@@ -55,6 +55,11 @@
       "command": "npx",
       "args": ["-y", "memory-graph"],
       "env": {}
+    },
+    "open-library": {
+      "command": "npx",
+      "args": ["-y", "github:8enSmith/mcp-open-library"],
+      "env": {}
     }
   }
 }
