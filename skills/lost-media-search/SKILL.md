@@ -525,6 +525,8 @@ Craft varied queries: synonyms, alternate titles, creator names, character names
 - **Full-text search** — Go to IA search bar, type your phrase, select **"search text contents"**
   to search OCR'd text across all digitized publications. Narrow by **publication year range**.
   IA has digitized *Time Magazine*, *Newsweek*, *Circus*, company annual reports, and much more.
+- Also check **Common Crawl** — it captures pages the Wayback Machine may have missed. Use
+  cc_search for specific URLs, cc_domain_summary to check if a dead domain was crawled.
 - Also check: **archive.is**, **WebCite**, **oocities.org** (for GeoCities).
 
 ### Layer 3: Video Platforms
@@ -737,6 +739,23 @@ collection filters for targeted searching (e.g., `collection:tvarchive`, `collec
 
 **Strategy**: Use search_archives to find what snapshots exist, then get_archived_url to
 retrieve specific versions. **Always save_url** for important finds — pages disappear.
+
+### Common Crawl (5 tools)
+
+| Tool | What It Does |
+|------|-------------|
+| **cc_search** | Search Common Crawl's CDX index for archived captures of a URL or domain. Filter by date range, MIME type, status code. Returns capture metadata including WARC file location |
+| **cc_fetch** | Extract the actual page content from a Common Crawl WARC archive. Given a URL and timestamp from cc_search, retrieves and decompresses the archived page |
+| **cc_list_crawls** | List available Common Crawl datasets and their date ranges. New crawls are released ~monthly |
+| **cc_batch_check** | Check which URLs from a list have been captured. Useful for checking a batch of dead links from a forum thread |
+| **cc_domain_summary** | Get capture statistics for a domain: total pages archived, date range, content types. Helps decide whether to dig deeper |
+
+**Strategy**: Common Crawl is a complement to the Wayback Machine, not a replacement.
+It captures pages the Wayback Machine may have missed — especially smaller sites, forums,
+and pages that were never submitted to archive.org. Use cc_search when Wayback Machine
+comes up empty, or cc_domain_summary to check if a dead domain was crawled at all. Use
+cc_batch_check when you have a list of dead links from a forum thread and want to quickly
+see which ones have archived copies. Use cc_fetch to retrieve the actual content.
 
 ### Video Analysis & Download (yt-dlp + video-reader + Gemini — 3 complementary toolsets)
 
@@ -989,6 +1008,9 @@ A typical escalation for a blocked archive site:
 | Navigate interactive sites (light) | Puppeteer |
 | Navigate interactive sites (heavy blocks, cookie walls, multi-step) | Selenium |
 | Bypass blocks via cached copies | Wayback Machine (get_archived_url) |
+| Check if dead pages were captured | cc_search (specific URL) or cc_batch_check (multiple URLs) |
+| Retrieve archived page content (Common Crawl) | cc_fetch (after cc_search gives you the record location) |
+| Check if a dead domain was crawled | cc_domain_summary |
 | Preserve a page before it disappears | save_url (Wayback Machine) |
 
 Cast a wide net first, then narrow. If the obvious paths dead-end, pivot creatively —

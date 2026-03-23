@@ -7,7 +7,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 A Claude Code plugin that provides a lost media research skill. It is **not** a traditional software project — there is no build step, no tests, no compiled code. The repository is a plugin definition consisting of:
 
 - **`.claude-plugin/plugin.json`** — Plugin metadata (name, description, author)
-- **`.mcp.json`** — MCP server configuration (11 servers for research tools)
+- **`.mcp.json`** — MCP server configuration (12 servers for research tools)
 - **`skills/lost-media-search/SKILL.md`** — The core skill definition (~600 lines of research methodology)
 - **`skills/lost-media-search/references/`** — 12 detailed reference guides for specific research scenarios
 - **`skills/lm-*/SKILL.md`** — 6 slash commands (`/lm-investigate`, `/lm-resume`, `/lm-search-status`, `/lm-draft-post`, `/lm-contact-plan`, `/lm-assess`)

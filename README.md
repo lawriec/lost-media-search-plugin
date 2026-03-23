@@ -23,7 +23,7 @@ This plugin turns Claude into a lost media researcher. It can:
 
 ## MCP Servers
 
-The plugin configures 10 MCP servers for research tools:
+The plugin configures 12 MCP servers for research tools:
 
 | Server | Package | Purpose | API Key Required |
 |--------|---------|---------|-----------------|
@@ -38,6 +38,7 @@ The plugin configures 10 MCP servers for research tools:
 | wayback-machine | `mcp-wayback-machine` | Wayback Machine lookups and saves | No |
 | memory-graph | `memory-graph` | Knowledge graph for connecting findings across investigations | No |
 | open-library | `github:8enSmith/mcp-open-library` | Search books, authors, and covers via Open Library API | No |
+| common-crawl | `github:lawriec/mcp-common-crawl` | Search and extract content from Common Crawl web archives | No |
 
 ### Setting API Keys
 
