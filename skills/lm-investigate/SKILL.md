@@ -84,20 +84,34 @@ Based on everything gathered so far:
    research. Be thorough — this prevents wasting effort on dead ends.
 6. **Backup plan** — What to try if online searching fails (physical archives, contacting
    people, community posts).
-7. **Questions for the user** — This is critical. There are things only the user knows
-   that no amount of internet research can uncover. **Always include questions** such as:
-   - Details about their memory that weren't in the initial description (what channel,
-     what time of day, what was on before/after, who else was watching)
+7. **Questions for the user** — Tailor these based on context. The user may be the person
+   who remembers the media, or they may be a researcher who found a forum thread. Ask
+   accordingly.
+
+   **If the user has personal memory of the media:**
+   - Details not in their initial description (what channel, time of day, what was on
+     before/after, who else was watching)
    - Whether they have any physical media, recordings, screenshots, or photos
    - Whether they know anyone who might also remember it (family, friends, classmates)
    - Whether they've contacted anyone already and what the response was
-   - Anything that seemed contradictory or unclear in their description or the source
-     material — ask for clarification rather than guessing
-   - Regional details (where they lived, which cable provider, local vs. national broadcast)
+   - Regional details (where they lived, cable provider, local vs. national broadcast)
+   - Anything contradictory or unclear — ask for clarification rather than guessing
+
+   **If the user is researching someone else's search (e.g., a forum link):**
+   - What drew them to this case — do they have a personal connection or just interest?
+   - Whether they have any expertise relevant to the media type or region
+   - Whether they're in contact with the original poster or other searchers
+   - Whether they have access to resources others might not (library subscriptions,
+     physical archives in the right region, language skills, industry contacts)
+   - How much time/effort they want to invest — casual assist or deep dive?
+
+   **Always ask** (regardless of context):
+   - Are there any constraints on the search (legal concerns, sensitivity, time pressure)?
+   - Is there anything they've noticed that the existing research seems to have missed?
 
    These human-in-the-loop questions often unlock the most productive search angles.
-   A detail like "my aunt recorded it on the same VHS as my birthday party" or "I think
-   the local station was WGBH" can be worth more than hours of web searching.
+   A detail like "my aunt recorded it on the same VHS as my birthday party" or "I actually
+   work at a TV station and can check the archive" can be worth more than hours of searching.
 8. **Investigation folder setup** — Ask the user where their investigations repo is (if
    not already known) so you can create the case folder after the plan is approved.
 
