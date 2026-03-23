@@ -236,6 +236,21 @@ spaces — e.g., `irish-power-rangers-dub/`, `lost-nickelodeon-bumper-1997/`). I
 The goal is that anyone (including you in a future session) can open the folder and understand
 exactly where the search stands, what's been tried, and what to do next.
 
+### Resuming an Existing Investigation
+
+When returning to an investigation that already has files, **read the investigation folder
+before doing anything else.** The order matters:
+
+1. **`dead-ends.md`** first — so you don't repeat failed approaches
+2. **`search-log.md`** — to understand what's been done and how far each layer progressed
+3. **`leads.md`** — to see active leads, their priority, and recommended next actions
+4. **`contact-strategy.md`** (if it exists) — to check contact status and pending follow-ups
+5. **Query the knowledge graph** for the MediaItem node — it may have cross-links to other
+   investigations that surfaced relevant findings since the last session
+
+Then present the user with a brief status summary and your recommended next steps before
+continuing the search.
+
 If no planning mode is available, still take a moment to think through the plan internally
 before executing searches. The handbook is emphatic: **finding lost media is never a simple task,
 and it is almost never possible to get what you want using your first plan.** Having a structured
@@ -645,7 +660,7 @@ Before closing out an investigation, update the graph so future searches benefit
 | Legal question, DMCA, fair use, public domain, copyright chart | `references/copyright-and-legal.md` |
 | Something was found — preservation, restoration, upload guidance | `references/preservation.md` |
 | Assessing authenticity, dealing with possible hoax or recreation | `references/hoaxes-and-community.md` |
-| User wants to draft a post to rally community help | `references/hoaxes-and-community.md` |
+| User wants to draft a post to rally community help | `references/forum-post-writing.md` (drafting) + `references/hoaxes-and-community.md` (pitch strategy) |
 | User asks about renegade preservation, trading, leaks | `references/preservation.md` |
 | Searching for lost books, newspapers, magazines, or print materials | `references/print-media.md` |
 | Using print sources as evidence (newspaper ads, TV listings, reviews) | `references/print-media.md` |

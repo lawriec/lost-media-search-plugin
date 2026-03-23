@@ -7,9 +7,10 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 A Claude Code plugin that provides a lost media research skill. It is **not** a traditional software project — there is no build step, no tests, no compiled code. The repository is a plugin definition consisting of:
 
 - **`.claude-plugin/plugin.json`** — Plugin metadata (name, description, author)
-- **`.mcp.json`** — MCP server configuration (10 servers for research tools)
+- **`.mcp.json`** — MCP server configuration (11 servers for research tools)
 - **`skills/lost-media-search/SKILL.md`** — The core skill definition (~600 lines of research methodology)
 - **`skills/lost-media-search/references/`** — 12 detailed reference guides for specific research scenarios
+- **`skills/lm-*/SKILL.md`** — 6 slash commands (`/lm-investigate`, `/lm-resume`, `/lm-search-status`, `/lm-draft-post`, `/lm-contact-plan`, `/lm-assess`)
 
 ## Architecture
 
@@ -17,6 +18,7 @@ The plugin works through Claude Code's plugin system. When installed, it:
 
 1. Registers MCP servers (defined in `.mcp.json`) that provide tools for web search, archive access, video/audio analysis, browser automation, and knowledge graph persistence
 2. Exposes the `lost-media-search` skill (defined in `SKILL.md`) that triggers automatically when users describe missing or forgotten media
+3. Provides 6 slash commands (`/lm-investigate`, `/lm-resume`, `/lm-search-status`, `/lm-draft-post`, `/lm-contact-plan`, `/lm-assess`) for key workflow actions
 
 **SKILL.md** is the most important file. It defines the complete research methodology: classification (Step 1), trait analysis (Step 2), 8-layer search strategy (Step 3), contact methodology (Step 4), and assessment/reporting (Step 5). Reference files in `references/` are loaded on-demand when specific scenarios arise.
 
@@ -24,7 +26,7 @@ The skill is designed to work with a separate **investigations repo** (created f
 
 ## MCP Servers
 
-Two servers require API keys via environment variables (`TAVILY_API_KEY`, `GEMINI_API_KEY`). The rest work without configuration. The `fetch` server uses `uvx` (Python); all others use `npx`.
+Two servers require API keys via environment variables (`TAVILY_API_KEY`, `GEMINI_API_KEY`). The `yt-dl` server optionally accepts `YTDLP_COOKIES_FILE` — a path to a Netscape-format cookies file exported from a browser. This lets yt-dlp authenticate as a real user, avoiding blocks on age-restricted or region-locked content. See [yt-dlp-mcp cookies docs](https://github.com/kevinwatt/yt-dlp-mcp/blob/main/docs/cookies.md) for setup. The rest work without configuration. The `fetch` server uses `uvx` (Python); all others use `npx`.
 
 ## Plugin Installation
 
