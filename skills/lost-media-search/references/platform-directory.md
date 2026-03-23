@@ -1,0 +1,270 @@
+# Platform Directory & Routing Guide
+
+This is your routing system for lost media research. Instead of guessing where to search, use
+this directory to find the right platform for the type of media, the region, and the kind of
+search you need to do.
+
+Read this reference when planning a search strategy, when you need to find the right platform
+for a specific region or media type, or when standard searches have failed and you need to
+cast a wider net.
+
+---
+
+## Meta Search Engines & Aggregators
+
+These search multiple engines at once, giving you broader coverage than any single engine:
+
+| Platform | URL | What It Does |
+|----------|-----|-------------|
+| **Dogpile** | dogpile.com | Aggregates results from Google, Yandex, Bing, and others |
+| **MetaGer** | metager.org | Open-source German meta search engine; strong privacy; searches multiple engines |
+| **Startpage** | startpage.com | Searches Google results but with full privacy (no tracking) |
+| **Searx/SearXNG** | Various instances | Open-source self-hosted meta search; searches dozens of engines. Find public instances at searx.space |
+| **eTools** | etools.ch | Swiss meta search that includes Marginalia, Mojeek, and Wiby alongside mainstream engines |
+
+## Indie & Small Web Search Engines
+
+These index parts of the web that Google ignores — old personal sites, hobbyist pages, and
+non-commercial content. Extremely valuable for lost media research:
+
+| Platform | URL | What It Does |
+|----------|-----|-------------|
+| **Marginalia** | search.marginalia.nu | Specifically indexes non-commercial, text-heavy websites. Surfaces obscure content that Google buries. Built for finding the "small web." |
+| **Wiby** | wiby.me | Indexes small hobbyist websites reminiscent of the 1990s/early 2000s internet. Only crawls submitted URLs — focuses on independent, static HTML pages. |
+| **Mojeek** | mojeek.com | UK-based indie search engine with its own crawler/index. Doesn't rely on Google or Bing. Often surfaces different results. |
+| **Indieseek** | indieseek.xyz | Directory of indie web resources and search tools. |
+
+## Search Engines by Region
+
+Use the search engine that dominates in the region your media comes from:
+
+| Region | Primary Engine | Notes |
+|--------|---------------|-------|
+| **Global** | Google (google.com) | Broadest index |
+| **Russia / CIS** | Yandex (yandex.ru) | Dominant in Russia; also strong for Eastern Europe, ex-Soviet content |
+| **China** | Baidu (baidu.com) | Only major engine that deeply indexes Chinese web content |
+| **South Korea** | Naver (naver.com) | Dominant Korean search engine; has its own ecosystem of content |
+| **Japan** | Yahoo Japan (yahoo.co.jp) | More popular than Google in Japan for many demographics |
+| **Czech Republic** | Seznam (seznam.cz) | Czech search engine; relevant since Czech file hosts like Uloz.to are important for lost media |
+
+## Video Platforms by Region
+
+Don't just search YouTube — content often migrates to or only exists on regional platforms:
+
+| Platform | Region | URL | Notes |
+|----------|--------|-----|-------|
+| **YouTube** | Global | youtube.com | Largest, but content gets taken down |
+| **Bilibili** | China | bilibili.com | 340M+ monthly users; strong for animation, gaming, user content. Features "bullet comments" |
+| **NicoNico (Nico Nico Douga)** | Japan | nicovideo.jp | Japan's primary video platform; scrolling comment overlay system |
+| **Rutube** | Russia | rutube.ru | Russian YouTube alternative; strong catalog of Russian TV, films, licensed content |
+| **VK Video** | Russia/CIS | vk.com | Huge library of content taken down elsewhere; part of VK social network |
+| **Dailymotion** | France/Global | dailymotion.com | French platform; sometimes hosts content removed from YouTube |
+| **Vimeo** | Global | vimeo.com | Higher quality focus; indie films, art, music videos |
+| **Douyin** | China | douyin.com | Chinese TikTok; short-form video; 766M+ monthly users |
+| **Kuaishou** | China | kuaishou.com | Chinese short-form video; 408M+ daily users |
+| **Odysee** | Global | odysee.com | Decentralized; some deleted YouTube content re-uploaded here |
+
+## Deleted YouTube Video Recovery
+
+When a YouTube video has been taken down, these tools search across archives:
+
+| Tool | URL | What It Does |
+|------|-----|-------------|
+| **YouTube Video Finder** | findyoutubevideo.thetechrobo.ca | Searches Wayback Machine, Archive.org, GhostArchive, Filmot, Odysee, PreserveTube and more for deleted videos. Needs the video ID. |
+| **Filmot** | filmot.com | Searches YouTube by subtitle content, can find unlisted videos, and indexes metadata of deleted videos |
+| **GhostArchive** | ghostarchive.org | Archives YouTube videos; check here for deleted content |
+| **RemovedEDM** | Community resource | Community-run archive of deleted YouTube videos |
+| **Internet Archive** | archive.org | Often captures page metadata (title, description, thumbnail) even if the video itself isn't saved |
+
+## File Hosts & File Search
+
+| Platform | URL | Searchable? | Notes |
+|----------|-----|-------------|-------|
+| **Uloz.to** | uloz.to | Yes (filename) | Czech; rarely deletes; images, video, sound, software. Hidden gem. |
+| **4shared** | 4shared.com | Yes (filename) | World's largest file locker. Quantity over quality. |
+| **MediaFire** | mediafire.com | Via MediaFireTrend | MediaFireTrend scrapes publicly shared links |
+| **MEGA** | mega.nz | No (encrypted) | But shared links persist. Incognito + VPN bypasses rate limits. |
+| **AnonFiles** | Various mirrors | Varies | Anonymous file hosting; files may not persist long |
+| **Google Drive** | drive.google.com | Via `site:drive.google.com` | Open/shared folders sometimes contain rare files |
+
+## FTP Search Engines
+
+| Platform | URL | Notes |
+|----------|-----|-------|
+| **Mamont** | mmnt.ru | World's largest FTP search engine; search by filename; filter by country |
+| **NAPALM FTP Indexer** | searchftps.net | Large FTP index with advanced search |
+| **Filesearching** | filesearching.com | Russian FTP search; 31M+ files indexed; images, video, music |
+| **FreewareWeb FTP** | freewareweb.com | Thousands of FTP sites indexed |
+
+## Torrent Search Aggregators
+
+These search across multiple torrent trackers at once:
+
+| Platform | URL | Notes |
+|----------|-----|-------|
+| **Torrentz2** | torrentz2.nz | Meta-search across dozens of trackers |
+| **SolidTorrents** | solidtorrents.to | DHT search engine; 23M+ indexed torrents; minimalist |
+| **Snowfl** | snowfl.com | Real-time torrent aggregator |
+| **XTORX** | xtorx.com | Multi-tracker search |
+| **Torrends** | torrends.to | Combines public trackers and some private tracker results |
+| **Academic Torrents** | academictorrents.com | Specifically for academic/research data |
+
+Key trackers to search individually for rare content:
+- **Rutracker** (rutracker.org) — Russian; enormous library of international content
+- **1337x** (1337x.to) — General; large community
+- **Nyaa** (nyaa.si) — Japanese anime, manga, games, music
+- **MySpleen** — Private; film scans, VHS transfers (invitation only)
+
+## Auction Sites by Region
+
+**Global eBay search tools** (search all eBay sites at once):
+- **eWorldSearch** (eworldsearch.com) — Searches all 13 eBay marketplaces from one box
+- **GlobalESearch** (globalesearch.com) — Cross-marketplace eBay search with price comparison
+- **Ekkiy** (ekkiy.com) — Global eBay search tool
+
+**Japan:**
+- **Yahoo Japan Auctions** (auctions.yahoo.co.jp) — Japan's largest auction site
+- **Jauce** (jauce.com) — Proxy service for Yahoo Japan Auctions (English interface)
+- **Buyee** (buyee.jp) — Another Yahoo Japan Auctions proxy
+- **FROM JAPAN** (fromjapan.co.jp) — Proxy bidding for Japanese auctions and shops
+- **Japamart** (japamart.com) — Japanese auction proxy + forwarding
+
+**South Korea:**
+- **Gmarket** (gmarket.co.kr) — Korea's largest marketplace
+- **Auction.co.kr** — Korea's first online auction platform (founded 1998)
+- **Naver Shopping** — Naver's marketplace; 72M+ monthly users
+
+**Europe:**
+- **Catawiki** (catawiki.com) — Netherlands-based; curated auctions for collectibles, vintage items, art, comics
+- **The-Saleroom** — Aggregator of hundreds of UK/European auction houses
+- **Barnebys** — Search engine/indexer for auctions and private sales across many houses
+- **Allegro** (allegro.pl) — Poland's dominant marketplace
+- **Shpock** — Austria-based; popular in Germany and UK for secondhand goods
+- **Leboncoin** (leboncoin.fr) — France's largest classifieds/marketplace
+
+**Other country-specific eBay domains:** ebay.co.uk, ebay.de, ebay.fr, ebay.it, ebay.es,
+ebay.com.au, ebay.ca — always check the domain for the media's country of origin.
+
+## Library Catalogs & Digital Collections
+
+| Platform | URL | Coverage |
+|----------|-----|---------|
+| **WorldCat** | worldcat.org | Global library catalogs — find which library holds a physical item |
+| **Europeana** | europeana.eu | Aggregates digital collections from European museums, archives, libraries |
+| **DPLA** | dp.la | Digital Public Library of America — aggregates US library/museum/archive collections |
+| **HathiTrust** | hathitrust.org | Massive digital library of books/periodicals from research libraries |
+| **Google Books** | books.google.com | Most comprehensive commercial book scanning project |
+| **EFG Portal** | efgproject.eu | European Film Gateway — film historical documents from European archives |
+| **Karlsruhe Virtual Catalog** | kvk.bibliothek.kit.edu | Searches library holdings across Germany, Austria, Switzerland, France, Spain, UK simultaneously |
+
+## National Digital Archives by Country
+
+These are country-level treasure troves — each holds millions of digitized documents:
+
+| Country | Archive | URL | Notes |
+|---------|---------|-----|-------|
+| **France** | Gallica (BnF) | gallica.bnf.fr | 10M+ documents — books, newspapers, manuscripts, maps, photos, music, video. One of the world's major digital libraries. Free. |
+| **Australia** | Trove (NLA) | trove.nla.gov.au | Australian newspapers (150+ years), books, images, maps, music, archives. Exceptional newspaper archive. |
+| **Japan** | National Diet Library Digital | dl.ndl.go.jp | Japanese and foreign materials — books, newspapers, magazines, government documents |
+| **USA** | Library of Congress | loc.gov | Massive digital collections including Chronicling America (newspapers) |
+| **USA** | Chronicling America | chroniclingamerica.loc.gov | 13M+ pages of historic American newspapers, 1756–1963 |
+| **Germany** | Deutsche Digitale Bibliothek | deutsche-digitale-bibliothek.de | Germany's central portal for digital cultural heritage |
+| **UK** | British Library | bl.uk | Digitized books, newspapers, maps, manuscripts |
+| **Netherlands** | Delpher | delpher.nl | Dutch newspapers, books, magazines from the last 400 years |
+| **Russia** | Russian State Library | rsl.ru | Digital collections of Russian-language materials |
+
+## Newspaper Archives
+
+| Platform | URL | Cost | Coverage |
+|----------|-----|------|---------|
+| **Newspapers.com** | newspapers.com | Paid (free via Ancestry or Wikipedia Library) | Three centuries, massive depth |
+| **Chronicling America** | chroniclingamerica.loc.gov | Free | US newspapers 1756–1963, 13M+ pages |
+| **Google Newspaper Archive** | news.google.com/newspapers | Free | Limited; mostly old and local |
+| **Trove** | trove.nla.gov.au | Free | 150+ years of Australian newspapers |
+| **Gallica** | gallica.bnf.fr | Free | French newspapers and periodicals |
+| **Fulton History** | fultonhistory.com | Free | New York state newspapers; enormous collection |
+| **British Newspaper Archive** | britishnewspaperarchive.co.uk | Paid | UK newspapers going back centuries |
+
+## Music Identification & Databases
+
+| Platform | URL | What It Does |
+|----------|-----|-------------|
+| **Discogs** | discogs.com | Community-built database of music releases; every pressing, edition, format. Essential for identifying obscure records. Also a marketplace. |
+| **MusicBrainz** | musicbrainz.org | Open music encyclopedia; comprehensive metadata on recordings, artists, releases |
+| **AcoustID** | acoustid.org | Audio fingerprint database (30M+ fingerprints); identifies recordings from audio samples; linked to MusicBrainz |
+| **WhoSampled** | whosampled.com | Tracks samples, covers, and remixes — useful for tracing musical lineage |
+| **SoundCloud** | soundcloud.com | Indie/amateur uploads; sometimes hosts obscure or unreleased content |
+| **Bandcamp** | bandcamp.com | Independent music platform; obscure releases often only available here |
+
+## Video Game Databases & Preservation
+
+| Platform | URL | What It Does |
+|----------|-----|-------------|
+| **MobyGames** | mobygames.com | Oldest, largest video game database (321K+ games, 1M+ industry professionals) |
+| **IGDB** | igdb.com | Internet Game Database; comprehensive metadata, covers, screenshots |
+| **BlueMaxima's Flashpoint** | flashpointarchive.org | Preservation project for web games (Flash, Shockwave, etc.); thousands preserved |
+| **ArcadeDB** | adb.arcadeitalia.net | Arcade game database using MAME filenames; images, videos, manuals, history |
+| **ScreenScraper** | screenscraper.fr | Free game metadata provider; covers, screenshots, descriptions |
+| **VGDB / various ROM sites** | Various | ROM archives; legal gray area but important for preservation |
+| **Internet Archive Software Library** | archive.org/details/software | IA's software collection; playable in-browser for many old games |
+
+## TV & Film Archives
+
+| Platform | URL | Notes |
+|----------|-----|-------|
+| **Internet Archive TV** | archive.org/details/tv | TV recordings, news broadcasts, commercials |
+| **Vanderbilt TV News Archive** | tvnews.vanderbilt.edu | Most extensive TV news archive in the world; US network news since 1968 |
+| **UCLA Film & Television Archive** | cinema.ucla.edu | Second-largest US film/TV repository after Library of Congress |
+| **Paley Center** | paleycenter.org | Archive of TV and radio; viewable on-site in NY and LA |
+| **EFG (European Film Gateway)** | efgproject.eu | Hundreds of thousands of film documents from European archives |
+| **BFI National Archive** | bfi.org.uk | British Film Institute; one of the largest film archives in the world |
+| **SONIC (Library of Congress)** | loc.gov/collections/national-jukebox | Sound recordings including music and spoken word |
+
+## Reverse Image Search
+
+| Platform | URL | Best For |
+|----------|-----|---------|
+| **Google Images** | images.google.com | Broadest coverage |
+| **TinEye** | tineye.com | Finding where an image has appeared; good for tracking down original sources |
+| **Yandex Images** | yandex.com/images | Often finds matches Google misses; strong for Eastern European content |
+| **SauceNAO** | saucenao.com | Specifically for finding source of anime/manga/illustration images |
+| **IQDB** | iqdb.org | Multi-service anime/manga image search |
+
+---
+
+## Routing Decision Tree
+
+**What type of media are you looking for?**
+
+→ **Video (film, TV, commercial):** Start with YouTube, then Internet Archive TV, then
+regional video platforms (Bilibili/NicoNico/VK/Rutube based on region), then torrent
+aggregators (especially Rutracker for international content), then file hosts (Uloz.to, 4shared),
+then auction sites for physical copies.
+
+→ **Deleted YouTube video:** YouTube Video Finder (need video ID) → Filmot → GhostArchive →
+Archive.org → Odysee.
+
+→ **Music / Audio:** Discogs + MusicBrainz for identification → Internet Archive audio →
+SoundCloud/Bandcamp → AcoustID if you have an audio sample → torrent trackers → regional
+platforms.
+
+→ **Video game:** Internet Archive Software Library → BlueMaxima's Flashpoint (web games) →
+MobyGames/IGDB for metadata → gaming preservation communities → torrent trackers → Nyaa
+(Japanese games).
+
+→ **Book / Print:** WorldCat for physical locations → Google Books / HathiTrust for digital
+→ Open Library → national archives (Gallica, Trove, LOC) → Internet Archive texts.
+
+→ **Web content (old sites, Flash, forums):** Wayback Machine → oocities.org (GeoCities) →
+Marginalia/Wiby (old web) → Flashpoint (Flash games) → URL guessing.
+
+→ **Newspaper mention / review / ad:** Newspapers.com (or Chronicling America if US) →
+Trove (Australia) → Gallica (France) → Google Newspaper Archive → state/local archives →
+Internet Archive full-text search.
+
+→ **Logo / trademark / branding:** USPTO (uspto.report → tsdr.uspto.gov) → Google Patents →
+Internet Archive for archived brand websites.
+
+→ **Physical item (VHS, film reel, merchandise):** eBay (use eWorldSearch for global) →
+country-specific auction sites → WorldCat for library holdings → Catawiki (European collectibles)
+→ contact collectors/fans.

@@ -1,0 +1,90 @@
+# Lost Media Search Plugin
+
+A [Claude Code plugin](https://docs.anthropic.com/en/docs/claude-code/plugins) for tracking down lost, obscure, and forgotten media — TV shows, films, music, video games, commercials, broadcasts, and other vanished content.
+
+Built on the methodology from *The Lost Media and Research Handbook* by Ziggy Cashmere, adapted for use with Claude Code's digital tools.
+
+## Installation
+
+```
+/plugin install lost-media-search@github:lawriec/lost-media-search-plugin
+```
+
+## What it does
+
+This plugin turns Claude into a lost media researcher. It can:
+
+- Track down media you remember but can't find
+- Search archives for deleted or vanished content
+- Identify unknown media from vague memories
+- Research availability of obscure content
+- Find old commercials, bumpers, and broadcasts
+- Analyze audio/video files to determine origin and era
+
+## MCP Servers
+
+The plugin configures 9 MCP servers for research tools:
+
+| Server | Package | Purpose | API Key Required |
+|--------|---------|---------|-----------------|
+| tavily | `tavily-mcp@latest` | Web search, content extraction, site crawling | Yes — `TAVILY_API_KEY` |
+| gemini | `github:lawriec/mcp-gemini-media` | AI analysis of video and audio files | Yes — `GEMINI_API_KEY` |
+| yt-dl | `@kevinwatt/yt-dlp-mcp@latest` | YouTube search, metadata, downloads | No (optional `YTDLP_COOKIES_FILE` for age-restricted content) |
+| internet-archive | `github:lawriec/mcp-internet-archive` | Internet Archive search and downloads | No |
+| video-reader | `github:lawriec/mcp-video-reader` | Video analysis, thumbnails, ffmpeg operations | No |
+| puppeteer | `@hisma/server-puppeteer` | Headless browser for JS-rendered pages | No |
+| selenium | `@angiejones/mcp-selenium@latest` | Full browser automation for blocked sites | No |
+| fetch | `mcp-server-fetch` (uvx) | Simple URL fetching | No |
+| wayback-machine | `mcp-wayback-machine` | Wayback Machine lookups and saves | No |
+
+### Setting API Keys
+
+Set these environment variables before starting Claude Code:
+
+```bash
+export TAVILY_API_KEY="your-tavily-api-key"
+export GEMINI_API_KEY="your-gemini-api-key"
+```
+
+Or add them to your shell profile (`~/.bashrc`, `~/.zshrc`, etc.).
+
+**Optional:** For age-restricted YouTube content, set `YTDLP_COOKIES_FILE` to the path of a cookies.txt file exported from your browser.
+
+Get API keys:
+- Tavily: https://tavily.com
+- Gemini: https://aistudio.google.com/apikey
+
+## Getting Started
+
+1. Install this plugin (see above)
+2. Set up your investigations workspace using the template repo:
+   https://github.com/lawriec/lost-media-investigations-template
+3. Start investigating — the skill triggers automatically when you describe lost or missing media
+
+## Reference Guides
+
+The skill includes detailed reference guides for specific research scenarios:
+
+| Guide | When to use |
+|-------|-------------|
+| `platform-directory.md` | Routing searches to the right platforms by media type and region |
+| `google-cheatsheet.md` | Search operator syntax and recipes for Google, Bing, Yandex, DuckDuckGo |
+| `forum-discovery.md` | Finding niche communities where the media was discussed |
+| `foreign-language-search.md` | Searching for non-English media across regional platforms |
+| `audio-techniques.md` | Audio fingerprinting, spectral analysis, metadata forensics |
+| `video-image-techniques.md` | Codec forensics, source format identification, reverse image search |
+| `print-media.md` | Searching for lost books, newspapers, magazines, and printed materials |
+| `making-contact.md` | Reaching out to people connected to the media |
+| `copyright-and-legal.md` | DMCA, fair use, public domain rules |
+| `preservation.md` | Preserving and restoring found media |
+| `hoaxes-and-community.md` | Assessing authenticity and rallying community help |
+| `forum-post-writing.md` | Writing effective forum posts to share findings |
+
+## Triggers
+
+The skill activates when you mention things like:
+
+- "lost media", "deleted video", "can't find this anywhere"
+- "old show I remember", "I saw this as a kid"
+- "it used to be on YouTube", "obscure media"
+- Any description of media that seems to have disappeared
