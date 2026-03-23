@@ -109,7 +109,15 @@ contain the accumulated knowledge of the search so far: what's been tried, what 
 leads, confirmed dead ends, and details the user may not have mentioned. Skipping this is like
 starting a detective case without reading the case file.
 
-- Use WebFetch, tavily_extract, or browser automation to read the full post
+- **For LMW forum threads** (`forums.lostmediawiki.com`): The forums block standard
+  scrapers. Use the LMW scraper script instead:
+  ```
+  uv run "$(find ~ -path '*/lm-investigate/scripts/scrape_lmw_thread.py' -type f 2>/dev/null | head -1)" \
+    "<forum_url>" --output-dir "<investigation>/evidence/"
+  ```
+  Then read the generated `thread.md`. This handles pagination and image downloading
+  automatically.
+- **For other URLs**: Use WebFetch, tavily_extract, or browser automation to read the full post
 - Read **every page** of multi-page forum threads — later posts often contain updates,
   corrections, and new leads that supersede the original post
 - Extract and note: confirmed facts, unconfirmed claims, leads that haven't been followed up,

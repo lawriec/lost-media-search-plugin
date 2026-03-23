@@ -1,4 +1,6 @@
 node_modules/
+__pycache__/
+test-output/
 .DS_Store
 Thumbs.db
 *.log
