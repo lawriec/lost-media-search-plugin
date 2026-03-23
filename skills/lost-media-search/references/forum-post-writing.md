@@ -21,24 +21,27 @@ Guidelines for drafting posts to share findings on lost media forums (LMW, Reddi
 ## Content
 
 - **Only include genuinely new findings.** Before drafting, re-read the original thread and cross-reference every finding against what has already been posted. If someone already shared a link, identified a URL, or mentioned a lead, don't repeat it. Go through each section of your draft and ask "would this be news to someone who has read the whole thread?"
-- **Lead with findings and contact leads.** The core of the post should be what you found and who could be contacted. This is what moves the search forward.
+- **Lead with findings.** The core of the post should be what you found — evidence, archived material, confirmed facts. This is what moves the search forward.
+- **Mention that contact leads exist, but don't share contact details publicly.** If you've identified people connected to the media (crew, historians, archivists), say so and offer to share details via DM/PM. Posting someone's LinkedIn profile, email, or phone number on a public forum is a privacy issue and can burn the lead — if a flood of strangers contacts them, they're less likely to respond to anyone. Keep contact info in your `contact-strategy.md` and reach out individually.
 - **Suggestions for next steps are fine, but keep them brief.** A short mention of an untried archive or angle is helpful — just don't make it the focus of the post. The community knows how to search; your evidence is more valuable than your advice.
 - **Keep it short.** Forum readers skim. One paragraph per finding, not three. Cut filler.
 - **Link everything.** Every claim should have a clickable URL so readers can verify immediately.
-- **Name people.** Include usernames/aliases of potential contacts, not just vague references like "the uploaders."
 - **Don't include technical download instructions.** If getting to the evidence requires code or technical steps (e.g. extracting from Common Crawl WARC archives), just say what you found, that code was needed, and offer to share the results. Don't turn a forum post into a tutorial.
 
 ### What to Include (Checklist)
 
 1. **One-sentence summary** of what you found (or what you're looking for, if starting a new thread)
 2. **Key evidence** — links, screenshots, archived URLs, with brief context for each
-3. **Contact leads** — names/handles of people connected to the media, with why they matter
+3. **Contact leads** — mention that you've identified people connected to the media and
+   offer to share details via DM. Do **not** post their contact info publicly.
 4. **What's been ruled out** — brief note on major dead ends so others don't repeat them
 5. **Specific ask** — what help do you need? "Can anyone access [archive]?" is better than "any info appreciated"
 
 ### What NOT to Include
 
 - Your full search methodology or play-by-play of what you tried
+- **Contact details for real people** — no LinkedIn profiles, email addresses, phone numbers,
+  or personal websites in public posts. Mention you have leads and offer to share via DM.
 - Speculation without evidence ("I think it might be...")
 - Information already posted in the thread
 - Technical instructions for tools or scripts
@@ -57,14 +60,14 @@ Guidelines for drafting posts to share findings on lost media forums (LMW, Reddi
 ### Good Post (LMW Forum — Contributing to Existing Thread)
 
 ```
-[b]New Leads — Crew Contacts & Archived Footage[/b]
+[b]New Leads — Director Identified & Air Date Narrowed[/b]
 
 Found two things that might move this forward:
 
 1. The segment director was [b]James Harlow[/b]. His archived resume
 (https://web.archive.org/web/2004/jamesharlow.com/resume.html) confirms he directed
-bumpers for the network in 1996-1998, which matches the timeframe. He's currently at
-a post-production house in LA — LinkedIn profile: [url=https://linkedin.com/in/jharlow]here[/url].
+bumpers for the network in 1996-1998, which matches the timeframe. I've found current
+contact info for him — DM me if you'd like to coordinate on reaching out.
 
 2. Internet Archive has a partial capture of the network's old site with a promo schedule
 from Feb 1997: [url=https://web.archive.org/web/19970215/network.com/schedule]link[/url].
@@ -74,8 +77,8 @@ air date to late Jan–early Feb 1997.
 [b]Dead ends:[/b] The YouTube channel "90sNetworkBumpers" doesn't have it — I went through
 all 340 videos. The Paley Center catalog has no holdings for this network's interstitials.
 
-[b]Suggested next step:[/b] Contacting Harlow directly. If anyone has connections in LA
-post-production, that might be the fastest route.
+[b]Next step:[/b] I'm planning to reach out to Harlow. If anyone has VHS recordings of
+this network from early 1997, that would also help narrow it down.
 ```
 
 ### Bad Post (Same Scenario)
@@ -104,27 +107,26 @@ the reader's time.
 
 ```
 **[Searching] 1997 network bumper featuring animated cityscape — director identified,
-need help reaching him**
+air date narrowed**
 
-**TL;DR:** Looking for a specific network bumper from early 1997. Found the director
-(James Harlow) and an archived promo schedule that narrows the air date. Need help
-contacting him or finding VHS recordings from that period.
+**TL;DR:** Looking for a specific network bumper from early 1997. Found the likely
+director and an archived promo schedule that narrows the air date. Planning to reach
+out to crew — looking for VHS recordings from that period.
 
 **What I know:**
 - Aired late Jan–early Feb 1997 on [network]
 - Featured an animated cityscape that transitioned into the network logo
-- Directed by James Harlow ([archived resume](https://web.archive.org/web/2004/jamesharlow.com/resume.html))
+- Director identified via [archived resume](https://web.archive.org/web/2004/jamesharlow.com/resume.html) — listed network bumpers 1996-1998
 
 **Evidence found:**
 - [Archived promo schedule (Feb 1997)](https://web.archive.org/web/19970215/network.com/schedule) — confirms the programming block
-- Harlow's resume lists network bumpers 1996-1998
 
 **Ruled out:**
 - YouTube (checked "90sNetworkBumpers" channel — all 340 videos, not there)
 - Paley Center (no holdings for this network's interstitials)
 
-**What would help:** Anyone with VHS recordings of this network from early 1997,
-or connections to LA post-production folks who might know Harlow.
+**What would help:** Anyone with VHS recordings of this network from early 1997.
+I have contact info for a crew member — DM me if you want to coordinate outreach.
 ```
 
 ## Handling Responses
