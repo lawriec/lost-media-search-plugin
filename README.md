@@ -40,16 +40,31 @@ The plugin configures 9 MCP servers for research tools:
 
 ### Setting API Keys
 
-Set these environment variables before starting Claude Code:
+The plugin's `.mcp.json` uses `${VARIABLE}` placeholders that expand from your shell
+environment variables at startup. You need to set them **before launching Claude Code**.
+
+**Linux / macOS** — add to your shell profile (`~/.bashrc`, `~/.zshrc`, etc.):
 
 ```bash
 export TAVILY_API_KEY="your-tavily-api-key"
 export GEMINI_API_KEY="your-gemini-api-key"
 ```
 
-Or add them to your shell profile (`~/.bashrc`, `~/.zshrc`, etc.).
+**Windows** — add to your PowerShell profile (`$PROFILE`) or set as System Environment Variables:
 
-**Optional:** For age-restricted YouTube content, set `YTDLP_COOKIES_FILE` to the path of a cookies.txt file exported from your browser.
+```powershell
+$env:TAVILY_API_KEY = "your-tavily-api-key"
+$env:GEMINI_API_KEY = "your-gemini-api-key"
+```
+
+Then restart Claude Code for the changes to take effect.
+
+**Optional:** For age-restricted YouTube content, also set `YTDLP_COOKIES_FILE` to the path
+of a cookies.txt file exported from your browser.
+
+**Important:** If a required environment variable is not set, the MCP server config will fail
+to parse and that server won't be available. The plugin will still work — you just won't have
+access to that server's tools.
 
 Get API keys:
 - Tavily: https://tavily.com
