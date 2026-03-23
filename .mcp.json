@@ -56,11 +56,6 @@
       "args": ["-y", "@modelcontextprotocol/server-memory"],
       "env": {}
     },
-    "open-library": {
-      "command": "npx",
-      "args": ["-y", "mcp-open-library"],
-      "env": {}
-    },
     "common-crawl": {
       "command": "npx",
       "args": ["-y", "github:lawriec/mcp-common-crawl"],

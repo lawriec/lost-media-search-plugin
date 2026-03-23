@@ -462,10 +462,9 @@ communities (people who specifically search for TV logos and bumpers).
 Flashpoint has preserved thousands of Flash games. URL guessing can find unlisted pages.
 Check oocities.org for GeoCities sites.
 
-**Books / Print Media:** Start with Open Library (get_book_by_title, get_book_by_id) to confirm
-the book exists and gather ISBNs, publishers, and edition history. Then use WorldCat for library
-holdings, HathiTrust and Google Books for digitized copies, and Internet Archive for full scans.
-For detailed guidance → read `references/print-media.md`.
+**Books / Print Media:** Use WorldCat for library holdings, HathiTrust and Google Books for
+digitized copies, and Internet Archive for full scans. For detailed guidance → read
+`references/print-media.md`.
 
 ### Region-Specific Notes
 
@@ -821,27 +820,6 @@ most videos longer than a few minutes. The same applies to long audio files: use
 5. `extract_audio` → separate audio track (split long audio as needed)
 6. `ask_question_about_audio` → AI audio identification
 7. Use fingerprinting/spectral analysis guidance from `references/audio-techniques.md`
-
-### Books (Open Library — 6 tools)
-
-| Tool | What It Does |
-|------|-------------|
-| **get_book_by_title** | Search for a book by title — returns editions, ISBNs, publication years, publishers |
-| **get_book_by_id** | Get detailed book info by ISBN, OCLC, LCCN, or Open Library ID |
-| **get_authors_by_name** | Search for authors by name — returns Open Library keys for deeper lookup |
-| **get_author_info** | Detailed author biography, birth/death dates, alternate names, and works list |
-| **get_book_cover** | Get cover image URL by ISBN, OCLC, LCCN, OLID, or internal ID |
-| **get_author_photo** | Get author photo URL by OLID |
-
-**Strategy**: Open Library is the Internet Archive's book catalog — over 20 million editions.
-Use it as a **first stop for book identification**: confirm a book exists, find its ISBN and
-publication details, discover alternate editions or translations, and identify the author's
-other works (which can lead to the lost title through shared publishers or series). The
-`get_book_by_id` tool is especially useful when you have a partial ISBN or OCLC number from
-a library catalog or auction listing. Cover images from `get_book_cover` can help the user
-visually confirm whether a result matches their memory. For actually locating physical or
-digital copies, combine with techniques from `references/print-media.md` (WorldCat,
-HathiTrust, rare book aggregators, ILL).
 
 ### Browser Automation (Puppeteer + Selenium)
 
