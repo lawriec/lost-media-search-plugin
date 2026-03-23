@@ -8,6 +8,10 @@ description: >
 
 # Start a New Investigation
 
+**First, read the core skill file `skills/lost-media-search/SKILL.md`** — it contains the
+full research methodology (classification, trait analysis, 8-layer search strategy, contact
+methodology, assessment) and all available tools. You need that context to do this well.
+
 You are starting a new lost media investigation.
 
 **If the user has already provided a link or description:** execute steps 1–4 autonomously
