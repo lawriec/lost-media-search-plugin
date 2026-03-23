@@ -84,10 +84,25 @@ Based on everything gathered so far:
    research. Be thorough — this prevents wasting effort on dead ends.
 6. **Backup plan** — What to try if online searching fails (physical archives, contacting
    people, community posts).
-7. **Investigation folder setup** — Ask the user where their investigations repo is (if
+7. **Questions for the user** — This is critical. There are things only the user knows
+   that no amount of internet research can uncover. **Always include questions** such as:
+   - Details about their memory that weren't in the initial description (what channel,
+     what time of day, what was on before/after, who else was watching)
+   - Whether they have any physical media, recordings, screenshots, or photos
+   - Whether they know anyone who might also remember it (family, friends, classmates)
+   - Whether they've contacted anyone already and what the response was
+   - Anything that seemed contradictory or unclear in their description or the source
+     material — ask for clarification rather than guessing
+   - Regional details (where they lived, which cable provider, local vs. national broadcast)
+
+   These human-in-the-loop questions often unlock the most productive search angles.
+   A detail like "my aunt recorded it on the same VHS as my birthday party" or "I think
+   the local station was WGBH" can be worth more than hours of web searching.
+8. **Investigation folder setup** — Ask the user where their investigations repo is (if
    not already known) so you can create the case folder after the plan is approved.
 
-The user will review and approve the plan before you begin executing searches.
+The user will review the plan and answer your questions before you begin executing searches.
+Their answers may significantly change the search strategy — be ready to adjust.
 
 ## After Plan Approval
 
