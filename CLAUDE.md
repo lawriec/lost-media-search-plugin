@@ -27,7 +27,7 @@ The skill is designed to work with a separate **investigations repo** (created f
 
 ## MCP Servers
 
-Two servers require API keys via environment variables (`TAVILY_API_KEY`, `GEMINI_API_KEY`). The `yt-dl` server optionally accepts `YTDLP_COOKIES_FROM_BROWSER` (set to a browser name like `chrome`) which lets yt-dlp read cookies directly from the browser's cookie store, authenticating as a real user to avoid blocks on age-restricted or region-locked content. See [yt-dlp-mcp cookies docs](https://github.com/kevinwatt/yt-dlp-mcp/blob/main/docs/cookies.md) for setup. The rest work without configuration. The `fetch` server uses `uvx` (Python); all others use `npx`.
+Two servers require API keys via environment variables (`TAVILY_API_KEY`, `GEMINI_API_KEY`). The `yt-dl` server accepts `YTDLP_COOKIES_FROM_BROWSER` (set to a browser name like `chrome`) which lets yt-dlp read cookies directly from the browser's cookie store. **Strongly recommended** — without cookies, YouTube aggressively blocks API requests, causing even basic operations like metadata lookups to fail. See [yt-dlp-mcp cookies docs](https://github.com/kevinwatt/yt-dlp-mcp/blob/main/docs/cookies.md) for setup. The rest work without configuration. The `fetch` server uses `uvx` (Python); all others use `npx`.
 
 ## Plugin Installation
 

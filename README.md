@@ -29,7 +29,7 @@ The plugin configures 11 MCP servers for research tools:
 |--------|---------|---------|-----------------|
 | tavily | `tavily-mcp@latest` | Web search, content extraction, site crawling | Yes — `TAVILY_API_KEY` |
 | gemini | `github:lawriec/mcp-gemini-media` | AI analysis of video and audio files | Yes — `GEMINI_API_KEY` |
-| yt-dl | `@kevinwatt/yt-dlp-mcp@latest` | YouTube search, metadata, downloads | No (optional `YTDLP_COOKIES_FROM_BROWSER`) |
+| yt-dl | `@kevinwatt/yt-dlp-mcp@latest` | YouTube search, metadata, downloads | No (but `YTDLP_COOKIES_FROM_BROWSER` strongly recommended) |
 | internet-archive | `github:lawriec/mcp-internet-archive` | Internet Archive search and downloads | No |
 | video-reader | `github:lawriec/mcp-video-reader` | Video analysis, thumbnails, ffmpeg operations | No |
 | puppeteer | `@hisma/server-puppeteer` | Headless browser for JS-rendered pages | No |
@@ -60,8 +60,9 @@ $env:GEMINI_API_KEY = "your-gemini-api-key"
 
 Then restart Claude Code for the changes to take effect.
 
-**Optional:** To let yt-dlp authenticate as your browser (avoiding blocks on age-restricted
-or region-locked content), set `YTDLP_COOKIES_FROM_BROWSER` to your browser name:
+**Strongly recommended:** Set `YTDLP_COOKIES_FROM_BROWSER` to your browser name. Without
+cookies, YouTube aggressively blocks API requests — even basic operations like metadata
+lookups and searches will frequently fail:
 
 ```bash
 # Linux / macOS
