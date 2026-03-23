@@ -50,6 +50,11 @@
       "command": "npx",
       "args": ["-y", "mcp-wayback-machine"],
       "env": {}
+    },
+    "memory-graph": {
+      "command": "npx",
+      "args": ["-y", "memory-graph"],
+      "env": {}
     }
   }
 }

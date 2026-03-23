@@ -36,6 +36,7 @@ The plugin configures 9 MCP servers for research tools:
 | selenium | `@angiejones/mcp-selenium@latest` | Full browser automation for blocked sites | No |
 | fetch | `mcp-server-fetch` (uvx) | Simple URL fetching | No |
 | wayback-machine | `mcp-wayback-machine` | Wayback Machine lookups and saves | No |
+| memory-graph | `memory-graph` | Knowledge graph for connecting findings across investigations | No |
 
 ### Setting API Keys
 
