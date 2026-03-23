@@ -8,6 +8,8 @@ Guidelines for drafting posts to share findings on lost media forums (LMW, Reddi
 - Keep tags simple — use `[b]` for section headers and `[url=...]` for links in BBCode.
 - Avoid `[code]`, `[list]`/`[*]`, and other tags that render unpredictably across forum software. Use plain `- item` dashes for lists instead.
 - Preview-proof: assume the forum's BBCode renderer is basic and may break on nested or unusual tags.
+- Use plain hyphens (`-`) not em dashes (`—`) — em dashes can render incorrectly on some forum software and look out of place in casual forum posts.
+- **Link every reference.** Every claim, source, video, or website you mention should have a clickable URL inline so readers can verify immediately. Don't make readers search for something you've already found — if you name it, link it.
 
 ### Platform-Specific Formatting
 
@@ -25,7 +27,6 @@ Guidelines for drafting posts to share findings on lost media forums (LMW, Reddi
 - **Mention that contact leads exist, but don't share contact details publicly.** If you've identified people connected to the media (crew, historians, archivists), say so and offer to share details via DM/PM. Posting someone's LinkedIn profile, email, or phone number on a public forum is a privacy issue and can burn the lead — if a flood of strangers contacts them, they're less likely to respond to anyone. Keep contact info in your `contact-strategy.md` and reach out individually.
 - **Suggestions for next steps are fine, but keep them brief.** A short mention of an untried archive or angle is helpful — just don't make it the focus of the post. The community knows how to search; your evidence is more valuable than your advice.
 - **Keep it short.** Forum readers skim. One paragraph per finding, not three. Cut filler.
-- **Link everything.** Every claim should have a clickable URL so readers can verify immediately.
 - **Don't include technical download instructions.** If getting to the evidence requires code or technical steps (e.g. extracting from Common Crawl WARC archives), just say what you found, that code was needed, and offer to share the results. Don't turn a forum post into a tutorial.
 
 ### What to Include (Checklist)
