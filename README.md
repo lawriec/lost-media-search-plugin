@@ -29,7 +29,7 @@ The plugin configures 11 MCP servers for research tools:
 |--------|---------|---------|-----------------|
 | tavily | `tavily-mcp@latest` | Web search, content extraction, site crawling | Yes — `TAVILY_API_KEY` |
 | gemini | `github:lawriec/mcp-gemini-media` | AI analysis of video and audio files | Yes — `GEMINI_API_KEY` |
-| yt-dl | `@kevinwatt/yt-dlp-mcp@latest` | YouTube search, metadata, downloads | No (but `YTDLP_COOKIES_FROM_BROWSER` strongly recommended) |
+| yt-dl | `@kevinwatt/yt-dlp-mcp@latest` | YouTube search, metadata, downloads | No (but cookies strongly recommended — see below) |
 | internet-archive | `github:lawriec/mcp-internet-archive` | Internet Archive search and downloads | No |
 | video-reader | `github:lawriec/mcp-video-reader` | Video analysis, thumbnails, ffmpeg operations | No |
 | puppeteer | `@hisma/server-puppeteer` | Headless browser for JS-rendered pages | No |
@@ -60,9 +60,10 @@ $env:GEMINI_API_KEY = "your-gemini-api-key"
 
 Then restart Claude Code for the changes to take effect.
 
-**Strongly recommended:** Set `YTDLP_COOKIES_FROM_BROWSER` to your browser name. Without
-cookies, YouTube aggressively blocks API requests — even basic operations like metadata
-lookups and searches will frequently fail:
+**Strongly recommended:** Without cookies, YouTube aggressively blocks API requests — even
+basic operations like metadata lookups and searches will frequently fail. Two options:
+
+**Option 1 — Read cookies from your browser** (easiest):
 
 ```bash
 # Linux / macOS
@@ -73,9 +74,22 @@ $env:YTDLP_COOKIES_FROM_BROWSER = "chrome"
 ```
 
 Supported values: `chrome`, `firefox`, `edge`, `safari`, `opera`, `brave`, `chromium`.
-This tells yt-dlp to read cookies directly from your browser's cookie store — no need to
-export a cookies file manually. See the
-[yt-dlp-mcp cookies docs](https://github.com/kevinwatt/yt-dlp-mcp/blob/main/docs/cookies.md)
+This tells yt-dlp to read cookies directly from your browser's cookie store.
+
+**Option 2 — Use a cookies file** (Netscape/Mozilla format):
+
+```bash
+# Linux / macOS
+export YTDLP_COOKIES_FILE="/path/to/cookies.txt"
+
+# Windows PowerShell
+$env:YTDLP_COOKIES_FILE = "C:\path\to\cookies.txt"
+```
+
+The file must start with `# Netscape HTTP Cookie File`. If both are set,
+`YTDLP_COOKIES_FILE` takes priority.
+
+See the [yt-dlp-mcp cookies docs](https://github.com/kevinwatt/yt-dlp-mcp/blob/main/docs/cookies.md)
 for details.
 
 **Important:** If a required environment variable is not set, the MCP server config will fail

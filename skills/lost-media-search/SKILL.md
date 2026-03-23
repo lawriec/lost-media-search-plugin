@@ -759,8 +759,8 @@ see which ones have archived copies. Use cc_fetch to retrieve the actual content
 ### Video Analysis & Download (yt-dlp + video-reader + Gemini — 3 complementary toolsets)
 
 **yt-dlp** — Works with online video URLs (YouTube, Vimeo, Dailymotion, etc.).
-**Note:** `YTDLP_COOKIES_FROM_BROWSER` should be set — without cookies, YouTube blocks most
-API requests and even metadata lookups will fail.
+**Note:** Cookies should be configured (`YTDLP_COOKIES_FROM_BROWSER` or `YTDLP_COOKIES_FILE`) —
+without cookies, YouTube blocks most API requests and even metadata lookups will fail.
 
 | Tool | What It Does |
 |------|-------------|
