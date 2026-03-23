@@ -1,0 +1,39 @@
+# CLAUDE.md
+
+This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+
+## What This Is
+
+A Claude Code plugin that provides a lost media research skill. It is **not** a traditional software project — there is no build step, no tests, no compiled code. The repository is a plugin definition consisting of:
+
+- **`.claude-plugin/plugin.json`** — Plugin metadata (name, description, author)
+- **`.mcp.json`** — MCP server configuration (10 servers for research tools)
+- **`skills/lost-media-search/SKILL.md`** — The core skill definition (~600 lines of research methodology)
+- **`skills/lost-media-search/references/`** — 12 detailed reference guides for specific research scenarios
+
+## Architecture
+
+The plugin works through Claude Code's plugin system. When installed, it:
+
+1. Registers MCP servers (defined in `.mcp.json`) that provide tools for web search, archive access, video/audio analysis, browser automation, and knowledge graph persistence
+2. Exposes the `lost-media-search` skill (defined in `SKILL.md`) that triggers automatically when users describe missing or forgotten media
+
+**SKILL.md** is the most important file. It defines the complete research methodology: classification (Step 1), trait analysis (Step 2), 8-layer search strategy (Step 3), contact methodology (Step 4), and assessment/reporting (Step 5). Reference files in `references/` are loaded on-demand when specific scenarios arise.
+
+The skill is designed to work with a separate **investigations repo** (created from a template) where search logs, leads, dead ends, and evidence are tracked per investigation.
+
+## MCP Servers
+
+Two servers require API keys via environment variables (`TAVILY_API_KEY`, `GEMINI_API_KEY`). The rest work without configuration. The `fetch` server uses `uvx` (Python); all others use `npx`.
+
+## Plugin Installation
+
+```
+/plugin install lost-media-search@github:lawriec/lost-media-search-plugin
+```
+
+## Editing Guidelines
+
+- **SKILL.md changes** affect the core research behavior. The methodology follows *The Lost Media and Research Handbook* by Ziggy Cashmere — preserve the structured step-based approach and search layer ordering.
+- **Reference files** are self-contained guides. Each is read by the skill only when relevant to the current research scenario. They should remain independently useful.
+- **`.mcp.json`** uses `${VARIABLE}` placeholders for API keys that expand from shell environment variables at startup.
