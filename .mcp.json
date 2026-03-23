@@ -53,12 +53,12 @@
     },
     "memory-graph": {
       "command": "npx",
-      "args": ["-y", "memory-graph"],
+      "args": ["-y", "@modelcontextprotocol/server-memory"],
       "env": {}
     },
     "open-library": {
       "command": "npx",
-      "args": ["-y", "github:8enSmith/mcp-open-library"],
+      "args": ["-y", "mcp-open-library"],
       "env": {}
     },
     "common-crawl": {

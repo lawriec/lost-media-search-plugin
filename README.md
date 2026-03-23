@@ -36,8 +36,8 @@ The plugin configures 12 MCP servers for research tools:
 | selenium | `@angiejones/mcp-selenium@latest` | Full browser automation for blocked sites | No |
 | fetch | `mcp-server-fetch` (uvx) | Simple URL fetching | No |
 | wayback-machine | `mcp-wayback-machine` | Wayback Machine lookups and saves | No |
-| memory-graph | `memory-graph` | Knowledge graph for connecting findings across investigations | No |
-| open-library | `github:8enSmith/mcp-open-library` | Search books, authors, and covers via Open Library API | No |
+| memory-graph | `@modelcontextprotocol/server-memory` | Knowledge graph for connecting findings across investigations | No |
+| open-library | `mcp-open-library` | Search books, authors, and covers via Open Library API | No |
 | common-crawl | `github:lawriec/mcp-common-crawl` | Search and extract content from Common Crawl web archives | No |
 
 ### Setting API Keys
