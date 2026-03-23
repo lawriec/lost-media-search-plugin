@@ -18,7 +18,7 @@
       "command": "npx",
       "args": ["-y", "@kevinwatt/yt-dlp-mcp@latest"],
       "env": {
-        "YTDLP_COOKIES_FILE": "${YTDLP_COOKIES_FILE}"
+        "YTDLP_COOKIES_FROM_BROWSER": "${YTDLP_COOKIES_FROM_BROWSER}"
       }
     },
     "internet-archive": {

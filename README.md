@@ -29,7 +29,7 @@ The plugin configures 10 MCP servers for research tools:
 |--------|---------|---------|-----------------|
 | tavily | `tavily-mcp@latest` | Web search, content extraction, site crawling | Yes — `TAVILY_API_KEY` |
 | gemini | `github:lawriec/mcp-gemini-media` | AI analysis of video and audio files | Yes — `GEMINI_API_KEY` |
-| yt-dl | `@kevinwatt/yt-dlp-mcp@latest` | YouTube search, metadata, downloads | No (optional `YTDLP_COOKIES_FILE` for age-restricted content) |
+| yt-dl | `@kevinwatt/yt-dlp-mcp@latest` | YouTube search, metadata, downloads | No (optional `YTDLP_COOKIES_FROM_BROWSER`) |
 | internet-archive | `github:lawriec/mcp-internet-archive` | Internet Archive search and downloads | No |
 | video-reader | `github:lawriec/mcp-video-reader` | Video analysis, thumbnails, ffmpeg operations | No |
 | puppeteer | `@hisma/server-puppeteer` | Headless browser for JS-rendered pages | No |
@@ -60,8 +60,22 @@ $env:GEMINI_API_KEY = "your-gemini-api-key"
 
 Then restart Claude Code for the changes to take effect.
 
-**Optional:** For age-restricted YouTube content, also set `YTDLP_COOKIES_FILE` to the path
-of a cookies.txt file exported from your browser.
+**Optional:** To let yt-dlp authenticate as your browser (avoiding blocks on age-restricted
+or region-locked content), set `YTDLP_COOKIES_FROM_BROWSER` to your browser name:
+
+```bash
+# Linux / macOS
+export YTDLP_COOKIES_FROM_BROWSER="chrome"
+
+# Windows PowerShell
+$env:YTDLP_COOKIES_FROM_BROWSER = "chrome"
+```
+
+Supported values: `chrome`, `firefox`, `edge`, `safari`, `opera`, `brave`, `chromium`.
+This tells yt-dlp to read cookies directly from your browser's cookie store — no need to
+export a cookies file manually. See the
+[yt-dlp-mcp cookies docs](https://github.com/kevinwatt/yt-dlp-mcp/blob/main/docs/cookies.md)
+for details.
 
 **Important:** If a required environment variable is not set, the MCP server config will fail
 to parse and that server won't be available. The plugin will still work — you just won't have
