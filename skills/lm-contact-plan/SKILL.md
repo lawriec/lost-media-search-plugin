@@ -21,7 +21,9 @@ search methodology — contacting people connected to the media.
 
 ## 2. Identify Contact Targets
 
-Read `references/making-contact.md` for the full methodology. In summary:
+Read `references/making-contact.md` for the full methodology. Targets fall into two categories:
+
+### People
 
 - Start with **credits** — focus on accessible departments (art, VFX, music, lower-level crew)
   rather than directors or executives who are harder to reach
@@ -29,6 +31,18 @@ Read `references/making-contact.md` for the full methodology. In summary:
 - Check if anyone involved is active on social media or has spoken publicly about related work
 - Look for **adjacent contacts** — people who worked at the same studio/network in the same era,
   even if not on this specific project
+
+### Archives, Libraries, and Institutions
+
+Refer to the "Contacting Archives, Libraries, and Institutions" section in
+`references/making-contact.md`. In summary:
+
+- Identify archives likely to hold this type of media (the reference has a table by media type)
+- Check their online catalogs first — don't waste their time asking about items you could
+  have found yourself
+- Consider interlibrary loan (ILL) for physical items found via WorldCat
+- Local libraries near the media's origin are often overlooked but may hold unique material
+  (community cable recordings, local broadcast tapes, newspaper microfilm)
 
 ## 3. Research Each Contact
 
@@ -54,7 +68,9 @@ differs).
 
 ## 5. Prioritize and Save
 
-Create or update `contact-strategy.md` with contacts in priority order. For each person:
+Create or update `contact-strategy.md` with contacts in priority order.
+
+**For people:**
 
 | Field | Content |
 |-------|---------|
@@ -66,7 +82,19 @@ Create or update `contact-strategy.md` with contacts in priority order. For each
 | **Draft message** | Ready-to-send message |
 | **Status** | Not contacted / Contacted [date] / Responded / No response / Dead end |
 
-Update the knowledge graph with Person nodes and planned CONTACTED edges.
+**For institutions:**
+
+| Field | Content |
+|-------|---------|
+| **Institution** | Name and type (archive, library, film institute, etc.) |
+| **Why contact** | What they likely hold and why it's relevant |
+| **Online catalog checked?** | Yes/No — what was found or not found |
+| **Contact method** | Email, web form, phone, ILL request |
+| **Draft inquiry** | Specific, detailed request following the archive inquiry guidelines |
+| **ILL possible?** | Whether the item could be requested via interlibrary loan |
+| **Status** | Not contacted / Inquiry sent [date] / Responded / No holdings / Dead end |
+
+Update the knowledge graph with Person and Organization nodes and planned CONTACTED edges.
 
 Present the strategy to the user for review before any outreach happens — **the user sends
-the messages, not you.**
+the messages and submits the requests, not you.**

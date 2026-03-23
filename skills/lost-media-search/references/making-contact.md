@@ -126,6 +126,91 @@ closet for decades.
 
 ---
 
+## Contacting Archives, Libraries, and Institutions
+
+People aren't the only leads worth contacting. **Institutions** often hold the media itself
+or records that can point you to it. These are different from individual contacts — they have
+formal processes, slower timelines, and staff who handle research requests as part of their job.
+
+### Who to Contact
+
+- **The Paley Center for Media** (New York, Los Angeles) — Holds over 160,000 TV and radio
+  programs. Their catalog is searchable online, but the collection is much larger than what's
+  indexed. Email their research services with specifics — title, network, approximate date.
+  Viewing is on-site only, but they can confirm whether something is in their holdings.
+- **Library of Congress** — The largest media archive in the US. Their Moving Image and
+  Recorded Sound divisions hold film, TV, radio, and music. Use their online catalog first,
+  then contact the relevant division if you need help. They accept research inquiries by email.
+- **National film institutes** — Most countries have one: the **BFI** (UK), **INA** (France),
+  **NHK Archives** (Japan), **Gosfilmofond** (Russia), **National Film Board of Canada**,
+  **Deutsche Kinemathek** (Germany). These hold national broadcast and film archives that are
+  often not fully digitized or cataloged online.
+- **University media libraries** — Film schools and media studies departments often have
+  archives of student and professional work. UCLA Film & Television Archive, the Academy
+  Film Archive, and the Wisconsin Center for Film and Theater Research are major ones.
+- **Local public libraries** — Often hold local newspaper microfilm, community cable
+  recordings, and regional media that no national archive has. Contact the reference desk
+  at the library nearest to where the media originated.
+- **State and regional historical societies** — May hold local broadcast recordings,
+  advertisements, and promotional materials.
+- **Studio and network archives** — Major studios and networks maintain their own archives,
+  though access is usually restricted. Some have research request processes. NBC, CBS, and
+  ABC have archive departments; smaller/defunct networks' materials may have been donated to
+  universities or the Library of Congress.
+
+### How to Write an Archive Inquiry
+
+Archive staff receive many requests. Make yours easy to act on:
+
+1. **Be specific.** Include every detail you have: title, date, network/studio, format,
+   episode number, creator names. "A cartoon that aired on CBS in the mid-1980s featuring
+   a talking dog" is much harder to search than "the CBS Saturday morning cartoon *Pound
+   Puppies*, specifically the episode 'How to Found a Pound' from September 1986."
+2. **State what you're looking for.** Do you want to confirm something exists in their
+   holdings? Do you want to view it? Do you want a copy? Different asks have different
+   processes.
+3. **Explain why.** "I'm researching the history of [subject] for a preservation project"
+   is better than no context. Staff are more motivated to help when they understand the
+   purpose.
+4. **Ask about access options.** Some archives offer on-site viewing only, some provide
+   copies for a fee, some can digitize on request. Ask what's possible rather than assuming.
+5. **Be patient.** Institutional responses take days to weeks, not hours. Follow up after
+   2 weeks if you haven't heard back.
+
+### Interlibrary Loan (ILL)
+
+If a library has a physical item (book, VHS tape, film reel, microfilm), you may be able
+to borrow it through **interlibrary loan** via your local library — even if the holding
+library is across the country.
+
+- **How it works:** Request the item through your local library's ILL service. They contact
+  the holding library, which ships it to your local branch. You view/use it there and return
+  it. The process typically takes 1–3 weeks.
+- **What's eligible:** Books almost always. AV materials (VHS, DVD, film) vary — some
+  libraries loan them, others don't. Microfilm is usually loanable. Rare or fragile items
+  are usually restricted to on-site use.
+- **How to start:** Use WorldCat to find which libraries hold the item. Then talk to a
+  reference librarian at your local library — they handle the ILL request for you.
+- **Cost:** Usually free or a few dollars. Some specialized requests (e.g., copying specific
+  microfilm pages) may have a small fee.
+
+### Key Archives by Media Type
+
+| Media Type | Best Archives to Contact |
+|---|---|
+| **US television** | Paley Center, Library of Congress, UCLA Film & Television Archive, Vanderbilt Television News Archive |
+| **US film** | Library of Congress, Academy Film Archive, UCLA, George Eastman Museum |
+| **UK television/film** | BFI National Archive, BBC Archive (limited public access) |
+| **Japanese media** | NHK Archives, National Film Archive of Japan |
+| **French media** | INA (Institut National de l'Audiovisuel) |
+| **Animation** | ASIFA-Hollywood Animation Archive, university collections |
+| **Radio** | Library of Congress Recorded Sound division, Paley Center, university radio archives |
+| **Commercials** | Very poorly archived. Try the Paley Center, the Ad Council archive, or university advertising collections. Many old commercials survive only on VHS recordings of TV broadcasts. |
+| **Local/regional broadcasts** | Local public libraries, state historical societies, local university media departments |
+| **Music recordings** | Library of Congress, ARChive of Contemporary Music (NYC), regional music archives |
+
+---
+
 ## When to Stop
 
 - Sometimes your lead's subject is **polluted with legal issues.** If you discover evidence of
