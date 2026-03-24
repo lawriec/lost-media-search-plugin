@@ -32,12 +32,21 @@ This skill has detailed reference guides for specific situations. Read them when
   recreations), or when the user wants to draft a community post to rally help.
 - **`references/forum-post-writing.md`** — Read when drafting a forum post to share findings.
   Covers BBCode formatting, what to include/exclude, keeping posts concise, and tone.
-- **`references/platform-directory.md`** — The routing system. Read when planning which platforms
-  to search, when you need region-specific auction/video/archive sites, or when standard searches
-  have failed. Contains: meta search engines, indie search engines, video platforms by country,
-  deleted YouTube recovery tools, file hosts, FTP engines, torrent aggregators, auction sites by
-  region, library catalogs, national digital archives, newspaper archives, music databases, game
-  preservation databases, reverse image search tools, and a decision tree for routing by media type.
+- **`references/platform-directory.md`** — The routing system for websites and platforms. Read
+  when planning which platforms to search, when you need region-specific auction/video/archive
+  sites, or when standard searches have failed. Contains: meta search engines, indie search
+  engines, video platforms by country, deleted YouTube recovery tools, file hosts, FTP engines,
+  torrent aggregators, auction sites by region, library catalogs, national digital archives,
+  newspaper archives, music databases, game preservation databases, reverse image search tools,
+  and a decision tree for routing by media type. For programmatic API access to many of these
+  platforms, see also `references/open-apis.md`.
+- **`references/open-apis.md`** — Quick reference for open APIs that can be queried directly
+  via WebFetch during research. Covers MusicBrainz, Wikidata, Wikipedia, Open Library, Library
+  of Congress, Chronicling America, HathiTrust, Gallica, Google Books, National Diet Library
+  (Japan), VIAF, and GND/lobid. **Read this whenever you need structured metadata** about a
+  media item (release dates, catalog numbers, creator info, authority records) or when website
+  scraping is blocked or slow. These APIs return JSON/XML and don't need API keys — just call
+  them via WebFetch. Always prefer an API over scraping a website.
 - **`references/foreign-language-search.md`** — Read whenever the target media comes from a
   non-English-speaking country, or when English searches are exhausted. Contains: translation
   quick reference table (Japanese, Korean, Russian, Chinese, Spanish, French, German), regional
@@ -992,6 +1001,17 @@ A typical escalation for a blocked archive site:
 | Retrieve archived page content (Common Crawl) | cc_fetch (after cc_search gives you the record location) |
 | Check if a dead domain was crawled | cc_domain_summary |
 | Preserve a page before it disappears | save_url (Wayback Machine) |
+| Look up a music release, artist, or recording | MusicBrainz API via WebFetch (see `references/open-apis.md`) |
+| Find structured facts about any entity (person, film, company) | Wikidata API via WebFetch |
+| Search Library of Congress collections | LOC API via WebFetch (append `?fo=json`) |
+| Search historic US newspapers (1756–1963) | Chronicling America API via WebFetch |
+| Look up a book by ISBN or identifier | Open Library MCP or HathiTrust API via WebFetch |
+| Cross-reference a creator across national libraries | VIAF API via WebFetch |
+| Search French national library (books, newspapers, music) | Gallica SRU API via WebFetch |
+| Search Japanese national library | National Diet Library API via WebFetch |
+
+**API-first:** When a platform has an open API, prefer it over scraping the website. See
+`references/open-apis.md` for endpoints and examples.
 
 Cast a wide net first, then narrow. If the obvious paths dead-end, pivot creatively —
 the whole point of lost media hunting is that the obvious approaches have already been tried.

@@ -232,6 +232,24 @@ These are country-level treasure troves — each holds millions of digitized doc
 
 ---
 
+## Programmatic API Access
+
+Many platforms listed above have open REST APIs that return structured data (JSON/XML).
+**Always prefer using an API over scraping a website** — it's faster, more reliable, and
+more respectful of the service.
+
+See **`references/open-apis.md`** for the complete API quick reference with base URLs,
+endpoints, example queries, and responsible use guidelines. APIs are available for:
+MusicBrainz, Wikidata, Wikipedia, Open Library, Library of Congress, Chronicling America,
+HathiTrust, Gallica, Google Books, VIAF, GND/lobid, National Diet Library (Japan), and
+Internet Archive.
+
+For services that require API keys (Discogs, TMDB, IGDB, Europeana, DPLA, DDB, Trove,
+AcoustID, and others), dedicated MCP servers are planned. Until then, use the website
+directly via WebFetch.
+
+---
+
 ## Routing Decision Tree
 
 **What type of media are you looking for?**

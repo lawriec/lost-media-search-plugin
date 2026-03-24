@@ -61,6 +61,11 @@
       "command": "npx",
       "args": ["-y", "github:lawriec/mcp-common-crawl"],
       "env": {}
+    },
+    "open-library": {
+      "command": "npx",
+      "args": ["-y", "github:lawriec/mcp-open-library"],
+      "env": {}
     }
   }
 }

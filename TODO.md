@@ -1,0 +1,138 @@
+# TODO — Lost Media Search Plugin
+
+## New MCPs to Build
+
+### High Priority
+
+- [ ] **TMDB MCP** — The Movie Database. Film/TV identification, cast/crew, release dates.
+  - Auth: Free API key (requires account + manual approval, ~1 week wait).
+  - API docs: https://developer.themoviedb.org/docs/getting-started
+  - Env var: `TMDB_API_KEY`
+
+- [ ] **IGDB MCP** — Internet Game Database. Game identification, metadata, covers, screenshots.
+  - Auth: Twitch OAuth2 Client Credentials (requires Twitch dev account).
+  - Token refresh flow needed — agent can't handle this ad-hoc.
+  - API docs: https://api-docs.igdb.com/
+  - Env vars: `TWITCH_CLIENT_ID`, `TWITCH_CLIENT_SECRET`
+
+- [ ] **Discogs MCP** — Music database. Release identification, pressings, label history, marketplace.
+  - Auth: Free personal access token (instant, in account settings).
+  - Rate limit: 60 req/min authenticated, 25 unauthenticated.
+  - API docs: https://www.discogs.com/developers
+  - Env var: `DISCOGS_TOKEN`
+
+### Medium Priority
+
+- [ ] **Europeana MCP** — European cultural heritage aggregator. 50M+ objects from European
+  museums, archives, libraries.
+  - Auth: Free API key (requires Europeana account, ~2 min registration).
+  - API docs: https://pro.europeana.eu/page/apis
+  - Env var: `EUROPEANA_API_KEY`
+
+- [ ] **DPLA MCP** — Digital Public Library of America. US library/museum/archive metadata.
+  - Auth: Free API key (POST email to receive key).
+  - API docs: https://pro.dp.la/developers/api-basics
+  - Env var: `DPLA_API_KEY`
+
+- [ ] **Deutsche Digitale Bibliothek MCP** — German digital library. CC0 metadata.
+  - Auth: Free API key (portal registration).
+  - API docs: https://api.deutsche-digitale-bibliothek.de/OpenAPI
+  - Env var: `DDB_API_KEY`
+
+- [ ] **Trove MCP** — Australian National Library. Newspapers, books, images.
+  - Auth: Free API key (NLA account).
+  - **Caution:** NLA tightened API access in 2025 — review current terms carefully before
+    building. Full-text download may be restricted to metadata-only access.
+  - API docs: https://trove.nla.gov.au/about/create-something/using-api
+  - Env var: `TROVE_API_KEY`
+
+- [ ] **AcoustID MCP** — Audio fingerprinting. Identify recordings from audio samples.
+  - Auth: Free client key (log in with MusicBrainz account).
+  - **Complex:** Requires Chromaprint native library (`fpcalc`) for fingerprint generation
+    before API lookup. MCP would need to bundle or depend on Chromaprint.
+  - API docs: https://acoustid.org/webservice
+  - Env var: `ACOUSTID_API_KEY`
+
+### Low Priority
+
+- [ ] **USPTO TSDR MCP** — Trademark status and documents.
+  - Auth: Free API key (registration on developer portal).
+  - Rate limit: 60 req/min.
+  - API docs: https://developer.uspto.gov/api-catalog/tsdr-data-api
+  - Env var: `USPTO_API_KEY`
+
+- [ ] **Genius MCP** — Lyrics database. Music identification via lyrics search.
+  - Auth: Free API key (requires Genius account).
+  - Referenced in `audio-techniques.md`.
+  - Env var: `GENIUS_API_KEY`
+
+- [ ] **SauceNAO MCP** — Anime/manga reverse image search.
+  - Auth: Free API key.
+  - Referenced in `platform-directory.md`.
+  - Env var: `SAUCENAO_API_KEY`
+
+- [ ] **MobyGames MCP** — Video game database, credits, screenshots.
+  - Auth: API key required since 2023.
+  - Referenced in `platform-directory.md`.
+  - Env var: `MOBYGAMES_API_KEY`
+
+- [ ] **OMDb MCP** — Open Movie Database. Complements TMDB with a simpler API.
+  - Auth: Free API key.
+  - Not currently referenced in docs but could be useful alongside TMDB.
+  - Env var: `OMDB_API_KEY`
+
+---
+
+## Additional API Research Needed
+
+These services are referenced in the docs and may have APIs worth investigating:
+
+- [ ] **Delpher (Netherlands)** — Dutch digital newspaper/book archive. May have open API
+  via KB.nl (Royal Library of the Netherlands). Check: https://www.kb.nl/
+- [ ] **TinEye** — Reverse image search. Has commercial API. Evaluate if free tier exists
+  or if it's cost-effective for lost media use.
+- [ ] **Filmot** — YouTube subtitle search engine. May have an API. Currently referenced as
+  website only.
+- [ ] **BoardReader** — Cross-forum search engine. May have an API. Currently referenced in
+  `forum-discovery.md` as website only.
+
+---
+
+## Architecture Improvements
+
+- [ ] **Review Puppeteer vs Selenium overlap** — Both provide browser automation with
+  significant tool overlap (navigate, screenshot, click, fill, execute JS). Consider:
+  - Can we drop one to reduce MCP count and plugin load time?
+  - Selenium is more capable (cookie management, diagnostics, multiple browsers, richer
+    locators) but heavier.
+  - Puppeteer is lighter and faster for simple JS-rendered pages.
+  - Current recommendation: keep both, but worth revisiting if startup time is an issue.
+
+- [ ] **Investigate IIIF MCP** — Many archives (Gallica, BnF, Europeana, HathiTrust, DDB)
+  use the IIIF standard for image access. A generic IIIF MCP could provide image/manifest
+  access across all of them with a single tool, avoiding per-archive implementations.
+
+- [ ] **Update SKILL.md Open Library tool docs** — After the open-library MCP is stable,
+  document its tools (get_book_by_title, get_book_by_id, get_authors_by_name, get_author_info,
+  get_book_cover, get_author_photo) in the Available Tools section alongside existing IA tools.
+
+- [ ] **Audit remaining platform-directory entries for APIs** — Systematically check each of
+  the 150+ services listed across all reference files for whether they have open or keyed APIs
+  we should document or build MCPs for. Priority: any service the agent currently scrapes via
+  WebFetch or browser automation that has a proper API.
+
+---
+
+## Decision Framework: API vs MCP vs Website
+
+When encountering a new external service, apply this decision tree:
+
+1. **No API exists** → Keep as website reference in `platform-directory.md`
+2. **Open API (no key needed)** → Add to `references/open-apis.md` with endpoints and examples
+3. **Free key, simple REST** → Build lightweight MCP (handles key via env var, provides clean
+   tool interface)
+4. **Free key, complex auth (OAuth, token refresh)** → Build MCP (auth complexity justifies it)
+5. **Paid/institutional API** → Note in docs but don't build MCP; use website + WebFetch
+
+**General principle:** Always prefer an API over scraping a website. It's more responsible,
+more reliable, and returns structured data.
