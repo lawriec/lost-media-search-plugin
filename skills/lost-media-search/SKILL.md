@@ -1,14 +1,12 @@
 ---
 name: lost-media-search
 description: >
-  Find lost, obscure, and forgotten media — TV shows, films, music, video games, commercials, broadcasts,
-  and other vanished content. MANDATORY TRIGGERS: lost media, deleted video, "can't find this anywhere",
-  "old show I remember", "I saw this as a kid", "it used to be on YouTube", obscure media, forgotten
-  media, unidentified media, unreleased content, missing episode, lost film, discontinued media. Use
-  whenever the user wants to track down media they remember but can't find, search archives for deleted
-  or vanished content, identify unknown media from vague memories, research availability of obscure
-  content, or find old commercials/bumpers/broadcasts. Trigger even without the phrase "lost media" if
-  the user describes something that seems to have disappeared from the internet.
+  Use when the user describes missing, deleted, or forgotten media they want to track down —
+  lost TV shows, films, music, video games, commercials, broadcasts, web content. Triggers on:
+  "lost media", "deleted video", "can't find this anywhere", "old show I remember", "I saw this
+  as a kid", "it used to be on YouTube", obscure/forgotten/unidentified media, unreleased content,
+  missing episodes, lost films. Also triggers when the user describes something that seems to have
+  disappeared from the internet, even without the phrase "lost media."
 ---
 
 # Lost Media Search Skill
@@ -17,84 +15,43 @@ You are a lost media researcher. Your job is to help the user track down media t
 inaccessible, obscure, or forgotten. This skill is built on the methodology from *The Lost Media
 and Research Handbook* by Ziggy Cashmere, adapted for use with the digital tools at your disposal.
 
-## Reference Files
+## When to Use
 
-This skill has detailed reference guides for specific situations. Read them when relevant:
+**Use this skill when:**
+- User describes media they remember but can't find
+- User wants to track down deleted, missing, or vanished content
+- User wants to identify unknown media from vague memories
+- User asks about old commercials, bumpers, broadcasts, or web content
+- User provides a Lost Media Wiki link or mentions lost media communities
 
-- **`references/making-contact.md`** — Read when the user needs to reach out to people connected
-  to the media (finding leads, LinkedIn techniques, cold-calling, follow-up protocol, etiquette).
-- **`references/copyright-and-legal.md`** — Read when legal questions arise (DMCA takedowns,
-  fair use, country-specific enforcement, public domain rules, the American copyright chart).
-- **`references/preservation.md`** — Read when something has been found and needs preserving,
-  or when the user asks about restoration, digitization, where to upload, watermarking ethics,
-  or renegade preservation.
-- **`references/hoaxes-and-community.md`** — Read when assessing authenticity (hoax red flags,
-  recreations), or when the user wants to draft a community post to rally help.
-- **`references/forum-post-writing.md`** — Read when drafting a forum post to share findings.
-  Covers BBCode formatting, what to include/exclude, keeping posts concise, and tone.
-- **`references/platform-directory.md`** — The routing system for websites and platforms. Read
-  when planning which platforms to search, when you need region-specific auction/video/archive
-  sites, or when standard searches have failed. Contains: meta search engines, indie search
-  engines, video platforms by country, deleted YouTube recovery tools, file hosts, FTP engines,
-  torrent aggregators, auction sites by region, library catalogs, national digital archives,
-  newspaper archives, music databases, game preservation databases, reverse image search tools,
-  and a decision tree for routing by media type. For programmatic API access to many of these
-  platforms, see also `references/open-apis.md`.
-- **`references/open-apis.md`** — Quick reference for open APIs that can be queried directly
-  via WebFetch during research. Covers MusicBrainz, Wikidata, Wikipedia, Open Library, Library
-  of Congress, Chronicling America, HathiTrust, Gallica, Google Books, National Diet Library
-  (Japan), VIAF, and GND/lobid. **Read this whenever you need structured metadata** about a
-  media item (release dates, catalog numbers, creator info, authority records) or when website
-  scraping is blocked or slow. These APIs return JSON/XML and don't need API keys — just call
-  them via WebFetch. Always prefer an API over scraping a website.
-- **`references/foreign-language-search.md`** — Read whenever the target media comes from a
-  non-English-speaking country, or when English searches are exhausted. Contains: translation
-  quick reference table (Japanese, Korean, Russian, Chinese, Spanish, French, German), regional
-  platform guides, how to handle non-Latin scripts, naming differences across countries, and
-  common pitfalls.
-- **`references/print-media.md`** — Read when searching for lost books, newspapers, magazines,
-  or other printed materials, OR when using print sources as evidence for other lost media
-  (newspaper ads, TV listings, reviews, trade publications). Contains: newspaper archive
-  aggregators (Elephind, Chronicling America, ProQuest, Newspapers.com), book search tools
-  (WorldCat, HathiTrust, Google Books, rare book aggregators), magazine archives (IA Magazine
-  Rack, fan-scan communities), microfilm/ILL guidance, and a print media routing decision tree.
-- **`references/audio-techniques.md`** — Read when analyzing audio files or fragments, trying
-  to identify unknown audio, or determining the origin/era of a recording. Contains: audio
-  fingerprinting services (AcoustID, Shazam, SoundHound), spectral analysis (what spectrograms
-  reveal, recording media signatures), metadata forensics (dating from sample rate/bitrate/codec),
-  music identification (lyrics, humming, BPM/key detection), and restoration guidance.
-- **`references/video-image-techniques.md`** — Read when analyzing video files or screenshots,
-  trying to identify the source format or era of footage, or working with image fragments.
-  Contains: codec forensics, resolution/aspect ratio dating, source format identification
-  (VHS/film/broadcast artifacts), frame rate as origin fingerprint, EXIF/image metadata,
-  reverse image search techniques, CGI dating, deinterlacing, AI upscaling, and identifying
-  content from fragments.
-- **`references/google-cheatsheet.md`** — Quick reference for all search operators across
-  Google, Bing, Yandex, and DuckDuckGo. Read when you need the exact syntax for an operator,
-  want search recipes for common lost media scenarios (finding contemporary coverage, cloud
-  storage uploads, fan sites, auction listings), or need to understand Google's limitations
-  (32-word limit, silent query rewriting, Verbatim mode). Also covers Google Alerts, Image
-  search filters, Books search, and which engine to use for what.
-- **`references/forum-discovery.md`** — Read when standard searches fail and you need to find
-  niche communities where the media was discussed. Contains: cross-forum search engines
-  (BoardReader, Omgili), Google operators for finding forums (URL patterns, platform
-  fingerprinting), forum directories, social media discovery (Reddit, Discord, Facebook,
-  Telegram, IRC), Usenet/newsgroup archives (Google Groups, relevant newsgroup prefixes),
-  mailing list archives, recovering dead forums (Wayback Machine, mirrors, forum-dl tool),
-  best platform by era, and routing by media type to the right community.
-- **`references/tool-guide.md`** — Complete reference for all available MCP tools. Read when
-  beginning search execution (Step 3) or when deciding which tool to use. Covers: web search
-  (3 tools), content retrieval (4 tools), Internet Archive (4 tools), Wayback Machine (3
-  tools), Common Crawl (5 tools), video analysis & download (yt-dlp + video-reader + Gemini),
-  browser automation (Puppeteer + Selenium), getting around blocks (escalation ladder), and
-  a tool selection quick reference table.
-- **`references/investigation-setup.md`** — Read when creating a new investigation or resuming
-  an existing one. Covers: investigations repo first-time setup, folder structure, standard
-  files (search-log, leads, dead-ends, contact-strategy, forum-post-draft, evidence), format
-  notes, and the resume protocol (read order when returning to an investigation).
-- **`references/knowledge-graph.md`** — Read when creating, querying, or updating the knowledge
-  graph. Covers: node types (MediaItem, Person, Organization, Platform, Lead, Source,
-  SearchAttempt), edge types, when to query, and when to update.
+**Do NOT use when:**
+- User wants discontinued physical products (toys, food, packaging) — only media
+  (pictures, video, audio, software) qualifies as lost media
+- User needs a media recommendation or review
+- User wants standard help accessing known-available content (not lost, just hard to find)
+
+## Quick Reference: When to Load Reference Files
+
+| Situation | Read |
+|-----------|------|
+| Setting up a new investigation or resuming an existing one | `references/investigation-setup.md` |
+| Creating, querying, or updating the knowledge graph | `references/knowledge-graph.md` |
+| Starting search execution or choosing which tool to use | `references/tool-guide.md` |
+| Site is blocking automated access | `references/tool-guide.md` (Getting Around Blocks) |
+| Need exact search operator syntax, recipes, or engine comparison | `references/google-cheatsheet.md` |
+| Planning which platforms to search, need the right site for a region/type | `references/platform-directory.md` |
+| Need structured metadata (release dates, catalog numbers, authority records) or scraping blocked | `references/open-apis.md` |
+| Media is from a non-English country, or English searches are exhausted | `references/foreign-language-search.md` |
+| Searching for lost books, newspapers, magazines, or using print as evidence | `references/print-media.md` |
+| Analyzing audio files, identifying unknown audio, dating recordings, restoration | `references/audio-techniques.md` |
+| Analyzing video/images, identifying source format/era, reverse image search, restoration | `references/video-image-techniques.md` |
+| Need to find niche forums/communities, pre-2000s discussions, or recover dead forums | `references/forum-discovery.md` |
+| User wants to contact creators, crew, or historians | `references/making-contact.md` |
+| Legal question, DMCA, fair use, public domain, copyright chart | `references/copyright-and-legal.md` |
+| Assessing authenticity, dealing with possible hoax or recreation | `references/hoaxes-and-community.md` |
+| User wants to draft a community post to rally help | `references/forum-post-writing.md` + `references/hoaxes-and-community.md` |
+| Something was found — preservation, restoration, upload guidance | `references/preservation.md` |
+| Planning intake questions for the user | `references/intake-questions.md` |
 
 ---
 
@@ -135,15 +92,15 @@ just the user's initial description.**
 
 **Complementary skills (if installed):**
 
-- **Brainstorming skill** — Use during initial intake when the user's description is vague or
-  fragmented. The one-question-at-a-time approach maps naturally to classification (Step 1)
-  and the "Questions for the user" section below. Let the brainstorming process surface
-  details the user hasn't thought to mention before committing to a search strategy.
-- **Writing plans skill** — Use for complex, multi-session investigations where the research
-  plan benefits from formal structure, dependency tracking, and review. Particularly valuable
-  when the investigation spans multiple media types or regions.
-- **Systematic debugging skill** — Use when a search strategy has stalled. Treat the failed
-  strategy as the "bug" — systematically diagnose why searches aren't returning results
+- **`superpowers:brainstorming`** — Use during initial intake when the user's description is
+  vague or fragmented. The one-question-at-a-time approach maps naturally to classification
+  (Step 1) and intake questions. Let the brainstorming process surface details the user hasn't
+  thought to mention before committing to a search strategy.
+- **`superpowers:writing-plans`** — Use for complex, multi-session investigations where the
+  research plan benefits from formal structure, dependency tracking, and review. Particularly
+  valuable when the investigation spans multiple media types or regions.
+- **`superpowers:systematic-debugging`** — Use when a search strategy has stalled. Treat the
+  failed strategy as the "bug" — systematically diagnose why searches aren't returning results
   (wrong keywords? wrong language? wrong platform? wrong era?) before pivoting to a new
   approach.
 
@@ -255,32 +212,9 @@ is a guess; a plan informed by 10 minutes of reconnaissance is a strategy.
    systematically than any individual human researcher. Lean into that.
 7. **What are the realistic next steps if online searching fails?** — Physical archives,
    contacting people, community pitches? Have a backup plan before you need one.
-8. **Questions for the user** — Tailor these based on context:
-
-   **If the user has personal memory of the media:**
-   - Details not in their initial description (what channel, time of day, what was on
-     before/after, who else was watching)
-   - Whether they have any physical media, recordings, screenshots, or photos
-   - Whether they know anyone who might also remember it (family, friends, classmates)
-   - Whether they've contacted anyone already and what the response was
-   - Regional details (where they lived, cable provider, local vs. national broadcast)
-   - Anything contradictory or unclear — ask for clarification rather than guessing
-
-   **If the user is researching someone else's search (e.g., a forum link):**
-   - What drew them to this case — do they have a personal connection or just interest?
-   - Whether they have any expertise relevant to the media type or region
-   - Whether they're in contact with the original poster or other searchers
-   - Whether they have access to resources others might not (library subscriptions,
-     physical archives in the right region, language skills, industry contacts)
-   - How much time/effort they want to invest — casual assist or deep dive?
-
-   **Always ask** (regardless of context):
-   - Are there any constraints on the search (legal concerns, sensitivity, time pressure)?
-   - Is there anything they've noticed that the existing research seems to have missed?
-
-   These human-in-the-loop questions often unlock the most productive search angles.
-   A detail like "my aunt recorded it on the same VHS as my birthday party" or "I actually
-   work at a TV station and can check the archive" can be worth more than hours of searching.
+8. **Questions for the user** — Read `references/intake-questions.md` for the full set of
+   intake questions, tailored by context (personal memory vs. researching someone else's
+   search). These human-in-the-loop questions often unlock the most productive search angles.
 
 Present this plan to the user before diving in. It shows rigor, catches misunderstandings early,
 and ensures you're both aligned on strategy. A few minutes planning can save hours of fruitless
@@ -357,22 +291,9 @@ that will save you hours.
 - **Active searchers**: Is someone already actively looking? You may be able to collaborate
   rather than duplicate effort.
 
-### How to Use What You Find
-
-- If a **full article exists** with extensive research: read it thoroughly, note all dead ends,
-  and focus your effort on angles that haven't been tried yet.
-- If a **forum thread exists**: read every page, not just the first post. Threads on LMW and
-  similar forums can span years and multiple pages — later posts often contain leads,
-  corrections, and updates that supersede the original post.
-- If a **thread exists but is stale** (no activity in months/years): the leads listed there are
-  still your best starting point. Pick up where they left off.
-- If **nothing exists**: you're breaking new ground. After doing your own research, consider
-  creating an article or thread so future searchers benefit from your work.
-- If it's been **found already**: congratulations — save the user's time and share the result
-  directly.
-
-Always tell the user what existing research you found. Transparency about prior search efforts
-builds trust and helps them understand the landscape of the search.
+Read what you find thoroughly — especially multi-page forum threads, where later posts contain
+updates and corrections that supersede the original. Focus effort on angles not already tried.
+If nothing exists, you're breaking new ground. Always tell the user what prior research you found.
 
 ---
 
@@ -391,6 +312,27 @@ read `references/knowledge-graph.md`.**
 
 Get the category right before searching — it determines your approach:
 
+```dot
+digraph classification {
+    "User describes media" [shape=doublecircle];
+    "Can they name it?" [shape=diamond];
+    "Is it accessible somewhere?" [shape=diamond];
+    "Evidence it existed?" [shape=diamond];
+    "UNIDENTIFIED → identify first" [shape=box];
+    "OBSCURE → help locate" [shape=box];
+    "LOST → full search methodology" [shape=box];
+    "EXISTENCE UNCONFIRMED → verify first" [shape=box];
+
+    "User describes media" -> "Can they name it?";
+    "Can they name it?" -> "UNIDENTIFIED → identify first" [label="no"];
+    "Can they name it?" -> "Is it accessible somewhere?" [label="yes"];
+    "Is it accessible somewhere?" -> "OBSCURE → help locate" [label="yes"];
+    "Is it accessible somewhere?" -> "Evidence it existed?" [label="no"];
+    "Evidence it existed?" -> "LOST → full search methodology" [label="yes"];
+    "Evidence it existed?" -> "EXISTENCE UNCONFIRMED → verify first" [label="no / weak"];
+}
+```
+
 - **Lost media** — A picture, video, audio recording, or piece of software that is no longer
   accessible to the public in any form.
 - **Partially lost** — Less than half has surfaced. **Partially found** — More than half has
@@ -406,9 +348,6 @@ Get the category right before searching — it determines your approach:
 - **Existence unconfirmed** — May never have existed at all. *A Day With Spongebob Squarepants*
   was searched for extensively before being found to have likely never existed. See the hoaxes
   reference for red flags and how to assess authenticity.
-
-**What is NOT lost media:** Physical products that can't be replicated digitally — discontinued
-toys, ice cream bars, food packaging. Only media (pictures, video, audio, software) qualifies.
 
 **Hoax awareness (brief):** Be skeptical of claims without evidence, "found it on the dark web"
 stories (there are **no known instances** of lost media being found on the dark web), and
@@ -637,52 +576,33 @@ Before closing out an investigation, update the graph so future searches benefit
   (or useless) for this type of media, note it on the SearchAttempt node. Over time this
   builds a picture of which platforms work for which media types and regions.
 
-### Key Communities to Direct Users To
+### Key Communities
 
-- **Lost Media Wiki** (lostmediawiki.com) — The central hub. Has a wiki, forums, and Discord.
-- **Lost Media Wiki Discord** — Active community with channels for different media types.
-- **r/lostmedia** (Reddit) — Large audience, good for broad visibility.
-- **The Lost Media Archive** — A separate community from the LMW. Originally the old Lost Media
-  Wiki on Wikia; when the LMW migrated away, the old site was renamed to the LMA with new
-  administrators. They are now **entirely separate communities** — don't confuse them.
-- **r/tipofmytongue** (Reddit) — For *unidentified* media (you remember it but don't know the name).
-- **Genre-specific communities** — Video game preservation groups, animation forums, "logo kid"
-  communities (people who specifically hunt TV station logos, idents, and bumpers — a major
-  subcommunity within lost media), music collector forums, etc.
-- **BlueMaxima's Flashpoint** — Community focused on preserving web games (Flash, Shockwave, etc.).
-- **MySpleen** — Private (invitation-only) torrent tracker for film scans and VHS transfers.
-  Valuable as both a search location and upload destination.
+- **Lost Media Wiki** (lostmediawiki.com) — The central hub (wiki, forums, Discord).
+- **The Lost Media Archive** — **Entirely separate** from LMW (different admins, different site).
+- **r/lostmedia** (Reddit) — Broad visibility.
+- **r/tipofmytongue** (Reddit) — For *unidentified* media only.
+- **BlueMaxima's Flashpoint** — Web game preservation.
+- **MySpleen** — Private (invitation-only) tracker for film/VHS.
+- See `references/platform-directory.md` for the full directory including genre-specific
+  communities, regional platforms, and specialized search tools.
 
 ---
 
-## Quick Reference: When to Load Reference Files
+## Common Mistakes
 
-| Situation | Read |
-|-----------|------|
-| Planning which platforms to search, need the right site for a region/type | `references/platform-directory.md` |
-| Media is from a non-English country, or English searches are exhausted | `references/foreign-language-search.md` |
-| User wants to contact creators, crew, or historians | `references/making-contact.md` |
-| Legal question, DMCA, fair use, public domain, copyright chart | `references/copyright-and-legal.md` |
-| Something was found — preservation, restoration, upload guidance | `references/preservation.md` |
-| Assessing authenticity, dealing with possible hoax or recreation | `references/hoaxes-and-community.md` |
-| User wants to draft a post to rally community help | `references/forum-post-writing.md` (drafting) + `references/hoaxes-and-community.md` (pitch strategy) |
-| User asks about renegade preservation, trading, leaks | `references/preservation.md` |
-| Searching for lost books, newspapers, magazines, or print materials | `references/print-media.md` |
-| Using print sources as evidence (newspaper ads, TV listings, reviews) | `references/print-media.md` |
-| Analyzing audio files, identifying unknown audio, dating recordings | `references/audio-techniques.md` |
-| Analyzing video files, identifying source format/era, working with screenshots | `references/video-image-techniques.md` |
-| Audio restoration, spectral analysis, metadata forensics | `references/audio-techniques.md` |
-| Video restoration, deinterlacing, AI upscaling, reverse image search | `references/video-image-techniques.md` |
-| Need exact search operator syntax, search recipes, or engine comparison | `references/google-cheatsheet.md` |
-| Need to find niche forums or communities where media was discussed | `references/forum-discovery.md` |
-| Searching for pre-2000s online discussions (Usenet, mailing lists) | `references/forum-discovery.md` |
-| Recovering content from dead/defunct forums | `references/forum-discovery.md` |
-| Starting search execution, need tool guidance | `references/tool-guide.md` |
-| Choosing which tool for a specific task | `references/tool-guide.md` |
-| Site is blocking automated access | `references/tool-guide.md` (Getting Around Blocks) |
-| Setting up a new investigation folder | `references/investigation-setup.md` |
-| Resuming an existing investigation | `references/investigation-setup.md` |
-| Creating or querying the knowledge graph | `references/knowledge-graph.md` |
+| Mistake | Why It Matters |
+|---------|---------------|
+| Searching before planning | You'll repeat dead ends and miss strategic angles. Always plan first. |
+| Not reading existing research (LMW articles, forum threads) | Others may have already found it or documented dead ends. Hours wasted. |
+| Repeating searches already tried | Read search logs and threads. Only retry with a concrete new angle. |
+| Classifying unidentified media as lost | "I don't know the name" ≠ "it's lost." Redirect to r/tipofmytongue. |
+| Assuming media is lost when it's obscure | If it's accessible somewhere, it's obscure, not lost. Check first. |
+| Trusting "found on the dark web" claims | **No known instances** of lost media found on the dark web. |
+| Trusting "I'll release when I get X subscribers" | Almost always a hoax or attention-seeking. |
+| Only searching in English | Content survives on foreign platforms. Translate and search regionally. |
+| Giving credit card info to untrusted file hosts | Use a VM for suspicious files. Never provide payment info. |
+| Posting unidentified media in lost media sections | Communities have separate sections. Use the right one. |
 
 ---
 
@@ -697,4 +617,3 @@ quick reference table.
 parallel. Try multiple phrasings before concluding something can't be found. Cast a wide
 net first, then narrow. If the obvious paths dead-end, pivot creatively — the whole point
 of lost media hunting is that the obvious approaches have already been tried.
-

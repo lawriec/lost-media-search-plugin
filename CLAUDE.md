@@ -9,7 +9,7 @@ A Claude Code plugin that provides a lost media research skill. It is **not** a 
 - **`.claude-plugin/plugin.json`** — Plugin metadata (name, description, author)
 - **`.mcp.json`** — MCP server configuration (11 servers for research tools)
 - **`skills/lost-media-search/SKILL.md`** — The core skill definition (research methodology, investigation workflow)
-- **`skills/lost-media-search/references/`** — 12 detailed reference guides for specific research scenarios
+- **`skills/lost-media-search/references/`** — 17 detailed reference guides for specific research scenarios
 - **`skills/lost-media-search/scripts/scrape_lmw_thread.py`** — Python script to scrape LMW forum threads (run via `uv run`, no pre-installation needed)
 
 ## Architecture
