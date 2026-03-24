@@ -177,7 +177,46 @@ is a guess; a plan informed by 10 minutes of reconnaissance is a strategy.
    to believe you can do a significantly more thorough job (e.g., better search terms, a
    different language angle, a new tool) and that the extra effort would plausibly yield
    results. "Trying the same thing again" is not a strategy.
-6. **What are the realistic next steps if online searching fails?** — Physical archives,
+6. **Calibrate your approach to the search maturity.** The right strategy depends on how
+   much prior effort has already gone into finding this media:
+
+   **Early-stage search** (user just remembered something, no community effort yet): Start
+   with the obvious — Google, YouTube, Internet Archive, the relevant databases for the
+   media type. The low-hanging fruit hasn't been picked yet. Basic searches with good
+   keywords often solve these quickly.
+
+   **Well-trodden search** (active LMW thread, Reddit posts, community has been looking for
+   months or years): The obvious avenues have been exhausted by humans. Don't repeat them.
+   Instead, **prioritize things you can do as an AI agent that exploit human blind spots:**
+   - **Bulk video/audio analysis** — Humans can't efficiently watch hundreds of videos or
+     listen to dozens of audio files. You can. Systematically work through playlists,
+     channels, or archive collections that humans would find too tedious to check.
+   - **Wide-net niche searching** — Query dozens of niche platforms, regional archives,
+     and specialized databases in a single session. Humans tend to check 2–3 obvious
+     platforms and stop. You can check 20, including ones they've never heard of. Use the
+     platform directory to cast as wide a net as possible.
+   - **Foreign-language searching** — This is one of the biggest human blind spots. Most
+     searchers only search in their own language. Translate key terms and search on
+     regional platforms (Bilibili, NicoNico, VK, Rutracker, Baidu, Naver, etc.). Content
+     often survives on foreign platforms because takedown efforts focus on English-language
+     sites.
+   - **API-powered cross-referencing** — Query MusicBrainz, Wikidata, LOC, VIAF, and other
+     open APIs to systematically cross-reference identifiers and find connections that
+     manual web browsing would miss.
+   - **Archive deep-dives** — Systematically search Common Crawl, Wayback Machine, and
+     Internet Archive with variations of URLs, domain names, and search terms. Use
+     `cc_batch_check` on lists of dead links from forum threads.
+   - **Metadata forensics** — If any media fragments exist, analyze them technically
+     (codec, resolution, frame rate, EXIF data, spectrograms) to extract clues about
+     origin and era that human searchers typically overlook.
+   - **URL guessing and site structure exploration** — Use `tavily_map` and URL pattern
+     analysis to find unlisted pages on archive sites, studio websites, and broadcaster
+     portals.
+
+   The key insight: your advantage as an agent is **breadth and patience**, not deeper
+   expertise. You can check more places, in more languages, analyzing more files, more
+   systematically than any individual human researcher. Lean into that.
+7. **What are the realistic next steps if online searching fails?** — Physical archives,
    contacting people, community pitches? Have a backup plan before you need one.
 
 Present this plan to the user before diving in. It shows rigor, catches misunderstandings early,
