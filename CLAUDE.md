@@ -8,10 +8,9 @@ A Claude Code plugin that provides a lost media research skill. It is **not** a 
 
 - **`.claude-plugin/plugin.json`** — Plugin metadata (name, description, author)
 - **`.mcp.json`** — MCP server configuration (11 servers for research tools)
-- **`skills/lost-media-search/SKILL.md`** — The core skill definition (~600 lines of research methodology)
+- **`skills/lost-media-search/SKILL.md`** — The core skill definition (research methodology, investigation workflow)
 - **`skills/lost-media-search/references/`** — 12 detailed reference guides for specific research scenarios
-- **`skills/lm-investigate/SKILL.md`** — The `/lm-investigate` slash command (scrapes forum threads, does autonomous research, enters plan mode)
-- **`skills/lm-investigate/scripts/scrape_lmw_thread.py`** — Python script to scrape LMW forum threads (run via `uv run`, no pre-installation needed)
+- **`skills/lost-media-search/scripts/scrape_lmw_thread.py`** — Python script to scrape LMW forum threads (run via `uv run`, no pre-installation needed)
 
 ## Architecture
 
@@ -19,7 +18,6 @@ The plugin works through Claude Code's plugin system. When installed, it:
 
 1. Registers MCP servers (defined in `.mcp.json`) that provide tools for web search, archive access, video/audio analysis, browser automation, and knowledge graph persistence
 2. Exposes the `lost-media-search` skill (defined in `SKILL.md`) that triggers automatically when users describe missing or forgotten media
-3. Provides the `/lm-investigate` slash command for starting new investigations (scrapes forum threads, does autonomous research, enters plan mode)
 
 **SKILL.md** is the most important file. It defines the complete research methodology: classification (Step 1), trait analysis (Step 2), 8-layer search strategy (Step 3), contact methodology (Step 4), and assessment/reporting (Step 5). Reference files in `references/` are loaded on-demand when specific scenarios arise.
 
