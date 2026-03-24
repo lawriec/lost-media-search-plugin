@@ -989,8 +989,8 @@ A typical escalation for a blocked archive site:
 | AI-identify unknown video | ask_question_about_video |
 | AI-identify unknown audio | ask_question_about_audio |
 | Extract audio from video for analysis | extract_audio |
-| Find a book / confirm it exists | get_book_by_title → get_book_by_id (ISBN/OCLC) |
-| Find a book's author or related works | get_authors_by_name → get_author_info |
+| Find a book / confirm it exists | Open Library API via WebFetch (`openlibrary.org/search.json?q=` or `/isbn/{isbn}.json`) |
+| Find a book's author or related works | Open Library API via WebFetch (`openlibrary.org/authors/{id}.json`) |
 | Search for digitized book scans | ia_search |
 | Map a website's structure | tavily_map |
 | Crawl a website systematically | tavily_crawl |
@@ -1005,7 +1005,7 @@ A typical escalation for a blocked archive site:
 | Find structured facts about any entity (person, film, company) | Wikidata API via WebFetch |
 | Search Library of Congress collections | LOC API via WebFetch (append `?fo=json`) |
 | Search historic US newspapers (1756–1963) | Chronicling America API via WebFetch |
-| Look up a book by ISBN or identifier | Open Library MCP or HathiTrust API via WebFetch |
+| Look up a book by ISBN or identifier | Open Library API or HathiTrust API via WebFetch |
 | Cross-reference a creator across national libraries | VIAF API via WebFetch |
 | Search French national library (books, newspapers, music) | Gallica SRU API via WebFetch |
 | Search Japanese national library | National Diet Library API via WebFetch |

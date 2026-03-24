@@ -133,11 +133,6 @@ Internet Archive's book database. Metadata on millions of editions.
 - **Rate limit:** Reasonable (no published hard limit).
 - **Format:** JSON.
 
-**Note:** We also have an **Open Library MCP** installed that provides structured tools
-(`get_book_by_title`, `get_book_by_id`, `get_authors_by_name`, `get_author_info`). **Prefer
-using the MCP tools** for book lookups. The raw API below is useful for edge cases the MCP
-doesn't cover.
-
 | Endpoint | What It Returns | Example |
 |----------|----------------|---------|
 | `/search.json?q={query}` | Book search results | `/search.json?q=lost+television+archives&limit=5` |
