@@ -146,6 +146,12 @@ to orient yourself:
 - **Look up key names, studios, and distributors** mentioned in the user's description to
   understand the context (e.g., what a studio's catalog looks like, whether a broadcaster has
   an archive)
+- **Consult the platform directory and API reference** — Read `references/platform-directory.md`
+  and `references/open-apis.md` to identify which platforms, databases, and APIs are most
+  relevant for this media's type, region, and era. Don't rely on memory — these references
+  contain hundreds of platforms organized by category, region, and media type, plus open APIs
+  that can be queried directly for structured metadata. Use the routing decision tree in the
+  platform directory to map out which avenues to pursue.
 
 This initial research shapes the plan. You can't prioritize search layers or identify promising
 angles without first understanding the terrain. A plan based purely on the user's description
