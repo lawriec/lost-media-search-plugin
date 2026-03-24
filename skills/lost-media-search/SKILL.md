@@ -106,7 +106,17 @@ over brute force. People who fail at finding lost media often do so because they
 and spend hours making forum posts, running the same Google searches, and begging others for
 help — when they haven't done the proper research yet.
 
-If a planning mode or planning tool is available to you, **use it.** Before executing any
+**When starting a new investigation**, work through this planning workflow autonomously —
+read the source material, do high-level research, classify the media, establish traits,
+and draft a plan — without pausing for user input at each step. Present the complete plan
+for review only after all the groundwork is done. Only stop to ask if you are genuinely
+blocked.
+
+If the user has not yet described what they're looking for, ask first. You need at minimum:
+what the media is, what they remember about it, and any links to existing research (forum
+threads, wiki articles, Reddit posts). Once they respond, proceed autonomously.
+
+If a planning mode or planning tool is available to you, **use it** (e.g., EnterPlanMode). Before executing any
 searches, draft a research plan — but **the plan itself must be informed by real research, not
 just the user's initial description.**
 
@@ -121,7 +131,7 @@ starting a detective case without reading the case file.
 - **For LMW forum threads** (`forums.lostmediawiki.com`): The forums block standard
   scrapers. Use the LMW scraper script instead:
   ```
-  uv run "$(find ~ -path '*/lm-investigate/scripts/scrape_lmw_thread.py' -type f 2>/dev/null | head -1)" \
+  uv run "$(find ~ -path '*/lost-media-search/scripts/scrape_lmw_thread.py' -type f 2>/dev/null | head -1)" \
     "<forum_url>" --output-dir "<investigation>/evidence/"
   ```
   Then read the generated `thread.md`. This handles pagination and image downloading
@@ -218,10 +228,46 @@ is a guess; a plan informed by 10 minutes of reconnaissance is a strategy.
    systematically than any individual human researcher. Lean into that.
 7. **What are the realistic next steps if online searching fails?** — Physical archives,
    contacting people, community pitches? Have a backup plan before you need one.
+8. **Questions for the user** — Tailor these based on context:
+
+   **If the user has personal memory of the media:**
+   - Details not in their initial description (what channel, time of day, what was on
+     before/after, who else was watching)
+   - Whether they have any physical media, recordings, screenshots, or photos
+   - Whether they know anyone who might also remember it (family, friends, classmates)
+   - Whether they've contacted anyone already and what the response was
+   - Regional details (where they lived, cable provider, local vs. national broadcast)
+   - Anything contradictory or unclear — ask for clarification rather than guessing
+
+   **If the user is researching someone else's search (e.g., a forum link):**
+   - What drew them to this case — do they have a personal connection or just interest?
+   - Whether they have any expertise relevant to the media type or region
+   - Whether they're in contact with the original poster or other searchers
+   - Whether they have access to resources others might not (library subscriptions,
+     physical archives in the right region, language skills, industry contacts)
+   - How much time/effort they want to invest — casual assist or deep dive?
+
+   **Always ask** (regardless of context):
+   - Are there any constraints on the search (legal concerns, sensitivity, time pressure)?
+   - Is there anything they've noticed that the existing research seems to have missed?
+
+   These human-in-the-loop questions often unlock the most productive search angles.
+   A detail like "my aunt recorded it on the same VHS as my birthday party" or "I actually
+   work at a TV station and can check the archive" can be worth more than hours of searching.
 
 Present this plan to the user before diving in. It shows rigor, catches misunderstandings early,
 and ensures you're both aligned on strategy. A few minutes planning can save hours of fruitless
 searching.
+
+### After Plan Approval
+
+Once the user approves the plan:
+
+1. **Set up the investigation folder** in the user's investigations repo (see structure
+   below). Ask the user where their investigations repo is if not already known.
+2. **Create the knowledge graph entry** — MediaItem node with known properties, linked to
+   Person, Organization, and Platform nodes for known entities.
+3. **Begin executing the search plan.**
 
 ### Set Up the Investigations Repo
 
