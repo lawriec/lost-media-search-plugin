@@ -32,12 +32,21 @@ This skill has detailed reference guides for specific situations. Read them when
   recreations), or when the user wants to draft a community post to rally help.
 - **`references/forum-post-writing.md`** — Read when drafting a forum post to share findings.
   Covers BBCode formatting, what to include/exclude, keeping posts concise, and tone.
-- **`references/platform-directory.md`** — The routing system. Read when planning which platforms
-  to search, when you need region-specific auction/video/archive sites, or when standard searches
-  have failed. Contains: meta search engines, indie search engines, video platforms by country,
-  deleted YouTube recovery tools, file hosts, FTP engines, torrent aggregators, auction sites by
-  region, library catalogs, national digital archives, newspaper archives, music databases, game
-  preservation databases, reverse image search tools, and a decision tree for routing by media type.
+- **`references/platform-directory.md`** — The routing system for websites and platforms. Read
+  when planning which platforms to search, when you need region-specific auction/video/archive
+  sites, or when standard searches have failed. Contains: meta search engines, indie search
+  engines, video platforms by country, deleted YouTube recovery tools, file hosts, FTP engines,
+  torrent aggregators, auction sites by region, library catalogs, national digital archives,
+  newspaper archives, music databases, game preservation databases, reverse image search tools,
+  and a decision tree for routing by media type. For programmatic API access to many of these
+  platforms, see also `references/open-apis.md`.
+- **`references/open-apis.md`** — Quick reference for open APIs that can be queried directly
+  via WebFetch during research. Covers MusicBrainz, Wikidata, Wikipedia, Open Library, Library
+  of Congress, Chronicling America, HathiTrust, Gallica, Google Books, National Diet Library
+  (Japan), VIAF, and GND/lobid. **Read this whenever you need structured metadata** about a
+  media item (release dates, catalog numbers, creator info, authority records) or when website
+  scraping is blocked or slow. These APIs return JSON/XML and don't need API keys — just call
+  them via WebFetch. Always prefer an API over scraping a website.
 - **`references/foreign-language-search.md`** — Read whenever the target media comes from a
   non-English-speaking country, or when English searches are exhausted. Contains: translation
   quick reference table (Japanese, Korean, Russian, Chinese, Spanish, French, German), regional
@@ -137,6 +146,12 @@ to orient yourself:
 - **Look up key names, studios, and distributors** mentioned in the user's description to
   understand the context (e.g., what a studio's catalog looks like, whether a broadcaster has
   an archive)
+- **Consult the platform directory and API reference** — Read `references/platform-directory.md`
+  and `references/open-apis.md` to identify which platforms, databases, and APIs are most
+  relevant for this media's type, region, and era. Don't rely on memory — these references
+  contain hundreds of platforms organized by category, region, and media type, plus open APIs
+  that can be queried directly for structured metadata. Use the routing decision tree in the
+  platform directory to map out which avenues to pursue.
 
 This initial research shapes the plan. You can't prioritize search layers or identify promising
 angles without first understanding the terrain. A plan based purely on the user's description
@@ -162,7 +177,46 @@ is a guess; a plan informed by 10 minutes of reconnaissance is a strategy.
    to believe you can do a significantly more thorough job (e.g., better search terms, a
    different language angle, a new tool) and that the extra effort would plausibly yield
    results. "Trying the same thing again" is not a strategy.
-6. **What are the realistic next steps if online searching fails?** — Physical archives,
+6. **Calibrate your approach to the search maturity.** The right strategy depends on how
+   much prior effort has already gone into finding this media:
+
+   **Early-stage search** (user just remembered something, no community effort yet): Start
+   with the obvious — Google, YouTube, Internet Archive, the relevant databases for the
+   media type. The low-hanging fruit hasn't been picked yet. Basic searches with good
+   keywords often solve these quickly.
+
+   **Well-trodden search** (active LMW thread, Reddit posts, community has been looking for
+   months or years): The obvious avenues have been exhausted by humans. Don't repeat them.
+   Instead, **prioritize things you can do as an AI agent that exploit human blind spots:**
+   - **Bulk video/audio analysis** — Humans can't efficiently watch hundreds of videos or
+     listen to dozens of audio files. You can. Systematically work through playlists,
+     channels, or archive collections that humans would find too tedious to check.
+   - **Wide-net niche searching** — Query dozens of niche platforms, regional archives,
+     and specialized databases in a single session. Humans tend to check 2–3 obvious
+     platforms and stop. You can check 20, including ones they've never heard of. Use the
+     platform directory to cast as wide a net as possible.
+   - **Foreign-language searching** — This is one of the biggest human blind spots. Most
+     searchers only search in their own language. Translate key terms and search on
+     regional platforms (Bilibili, NicoNico, VK, Rutracker, Baidu, Naver, etc.). Content
+     often survives on foreign platforms because takedown efforts focus on English-language
+     sites.
+   - **API-powered cross-referencing** — Query MusicBrainz, Wikidata, LOC, VIAF, and other
+     open APIs to systematically cross-reference identifiers and find connections that
+     manual web browsing would miss.
+   - **Archive deep-dives** — Systematically search Common Crawl, Wayback Machine, and
+     Internet Archive with variations of URLs, domain names, and search terms. Use
+     `cc_batch_check` on lists of dead links from forum threads.
+   - **Metadata forensics** — If any media fragments exist, analyze them technically
+     (codec, resolution, frame rate, EXIF data, spectrograms) to extract clues about
+     origin and era that human searchers typically overlook.
+   - **URL guessing and site structure exploration** — Use `tavily_map` and URL pattern
+     analysis to find unlisted pages on archive sites, studio websites, and broadcaster
+     portals.
+
+   The key insight: your advantage as an agent is **breadth and patience**, not deeper
+   expertise. You can check more places, in more languages, analyzing more files, more
+   systematically than any individual human researcher. Lean into that.
+7. **What are the realistic next steps if online searching fails?** — Physical archives,
    contacting people, community pitches? Have a backup plan before you need one.
 
 Present this plan to the user before diving in. It shows rigor, catches misunderstandings early,
@@ -980,8 +1034,8 @@ A typical escalation for a blocked archive site:
 | AI-identify unknown video | ask_question_about_video |
 | AI-identify unknown audio | ask_question_about_audio |
 | Extract audio from video for analysis | extract_audio |
-| Find a book / confirm it exists | get_book_by_title → get_book_by_id (ISBN/OCLC) |
-| Find a book's author or related works | get_authors_by_name → get_author_info |
+| Find a book / confirm it exists | Open Library API via WebFetch (`openlibrary.org/search.json?q=` or `/isbn/{isbn}.json`) |
+| Find a book's author or related works | Open Library API via WebFetch (`openlibrary.org/authors/{id}.json`) |
 | Search for digitized book scans | ia_search |
 | Map a website's structure | tavily_map |
 | Crawl a website systematically | tavily_crawl |
@@ -992,6 +1046,17 @@ A typical escalation for a blocked archive site:
 | Retrieve archived page content (Common Crawl) | cc_fetch (after cc_search gives you the record location) |
 | Check if a dead domain was crawled | cc_domain_summary |
 | Preserve a page before it disappears | save_url (Wayback Machine) |
+| Look up a music release, artist, or recording | MusicBrainz API via WebFetch (see `references/open-apis.md`) |
+| Find structured facts about any entity (person, film, company) | Wikidata API via WebFetch |
+| Search Library of Congress collections | LOC API via WebFetch (append `?fo=json`) |
+| Search historic US newspapers (1756–1963) | Chronicling America API via WebFetch |
+| Look up a book by ISBN or identifier | Open Library API or HathiTrust API via WebFetch |
+| Cross-reference a creator across national libraries | VIAF API via WebFetch |
+| Search French national library (books, newspapers, music) | Gallica SRU API via WebFetch |
+| Search Japanese national library | National Diet Library API via WebFetch |
+
+**API-first:** When a platform has an open API, prefer it over scraping the website. See
+`references/open-apis.md` for endpoints and examples.
 
 Cast a wide net first, then narrow. If the obvious paths dead-end, pivot creatively —
 the whole point of lost media hunting is that the obvious approaches have already been tried.
