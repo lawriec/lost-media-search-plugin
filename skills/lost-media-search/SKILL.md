@@ -82,6 +82,19 @@ This skill has detailed reference guides for specific situations. Read them when
   Telegram, IRC), Usenet/newsgroup archives (Google Groups, relevant newsgroup prefixes),
   mailing list archives, recovering dead forums (Wayback Machine, mirrors, forum-dl tool),
   best platform by era, and routing by media type to the right community.
+- **`references/tool-guide.md`** — Complete reference for all available MCP tools. Read when
+  beginning search execution (Step 3) or when deciding which tool to use. Covers: web search
+  (3 tools), content retrieval (4 tools), Internet Archive (4 tools), Wayback Machine (3
+  tools), Common Crawl (5 tools), video analysis & download (yt-dlp + video-reader + Gemini),
+  browser automation (Puppeteer + Selenium), getting around blocks (escalation ladder), and
+  a tool selection quick reference table.
+- **`references/investigation-setup.md`** — Read when creating a new investigation or resuming
+  an existing one. Covers: investigations repo first-time setup, folder structure, standard
+  files (search-log, leads, dead-ends, contact-strategy, forum-post-draft, evidence), format
+  notes, and the resume protocol (read order when returning to an investigation).
+- **`references/knowledge-graph.md`** — Read when creating, querying, or updating the knowledge
+  graph. Covers: node types (MediaItem, Person, Organization, Platform, Lead, Source,
+  SearchAttempt), edge types, when to query, and when to update.
 
 ---
 
@@ -263,101 +276,17 @@ searching.
 
 Once the user approves the plan:
 
-1. **Set up the investigation folder** in the user's investigations repo (see structure
-   below). Ask the user where their investigations repo is if not already known.
-2. **Create the knowledge graph entry** — MediaItem node with known properties, linked to
-   Person, Organization, and Platform nodes for known entities.
-3. **Begin executing the search plan.**
+1. **Set up the investigation folder** — Read `references/investigation-setup.md` for repo
+   structure, standard files, and format guidelines. Ask the user where their investigations
+   repo is if not already known.
+2. **Create the knowledge graph entry** — Read `references/knowledge-graph.md` for schema.
+   Create a MediaItem node with known properties, linked to Person, Organization, and
+   Platform nodes for known entities.
+3. **Begin executing the search plan.** Read `references/tool-guide.md` for the complete
+   tool reference.
 
-### Set Up the Investigations Repo
-
-All investigations live in a single repo. The user creates it once from a template; after
-that, each new search just gets a new subfolder.
-
-**First-time setup** (only once — skip if the repo already exists):
-
-1. Create from the template: https://github.com/lawriec/lost-media-investigations-template
-   (click "Use this template" on GitHub, or clone directly)
-2. `cd lost-media-investigations`
-3. Review `CLAUDE.md` and `.claude/settings.json` — adjust permissions if needed
-4. Install this plugin if not already installed
-
-**Structure:**
-
-```
-lost-media-investigations/
-├── .claude/
-│   └── settings.local.json         # MCP config for memory-graph
-├── CLAUDE.md                       # project instructions for the skill
-├── knowledge-graph/                # graph DB files (SQLite)
-│
-├── lupin-pepsi-commercial/         # investigation folder
-│   ├── search-log.md              # every query, platform, result
-│   ├── leads.md                   # active leads, evidence, timeline
-│   ├── dead-ends.md               # what NOT to repeat
-│   ├── contact-strategy.md        # who to contact, draft messages
-│   ├── forum-post-draft.md        # community post draft
-│   └── evidence/                  # downloaded files, screenshots
-│       ├── pepsi01.jpg
-│       └── pepsi02.jpg
-│
-├── her-teddy-bear/                # another investigation
-│   ├── search-log.md
-│   ├── leads.md
-│   ├── dead-ends.md
-│   ├── contact-strategy.md
-│   └── evidence/
-│
-└── ...
-```
-
-**For every new search**, create a subfolder named after the subject (lowercase, hyphens, no
-spaces — e.g., `irish-power-rangers-dub/`, `lost-nickelodeon-bumper-1997/`). Inside it:
-
-#### Standard Files
-
-| File | Purpose | When to create |
-|------|---------|----------------|
-| **`search-log.md`** | Every query, platform, and result — the audit trail. Organized by search layer or phase, using tables: Source \| Query \| Result. This is the primary record of what was done. | Always — start at the beginning of the search |
-| **`leads.md`** | Active leads with status and priority (HIGH/MEDIUM/LOW). Each lead gets a heading, description, current status, and recommended action. Include a "Confirmed Evidence" table and a timeline reconstruction at the bottom. | Always — update as leads are discovered |
-| **`dead-ends.md`** | What NOT to repeat, with specific reasons. Opens with "Do NOT repeat these searches." Organized by source/platform, each entry explains exactly why it failed (domain blocked, wrong era, live-action not anime, etc.). | Always — prevents wasted effort across sessions |
-| **`contact-strategy.md`** | Who to contact, in priority order. For each person: why they matter, contact info, a draft message, and any context for the approach (present as fan, mention specific detail to show homework). | When the search reaches Step 4 (Making Contact) |
-| **`forum-post-draft.md`** | Draft community post to share findings. Plain text or markdown. Create a `.bbcode` version if the target forum uses BBCode. | When ready to engage a community |
-| **`evidence/`** | Downloaded files, screenshots, archived HTML, audio clips, images. Subdirectories as needed (e.g., `evidence/cel-photos/`, `evidence/wayback-captures/`). | Always — store everything you find |
-
-#### Notes on Format
-
-- **`search-log.md`** is the backbone. Use tables with columns like `Source | Query | Result`
-  or `Platform | Query | Result`. Group by phase or search layer. Every search attempt goes
-  here — including failures. When resuming in a future session, read this first to understand
-  what's been done.
-- **`leads.md`** separates signal from noise. Leads start as discoveries in the search log
-  and get promoted here with analysis, context, and next steps. Include a timeline
-  reconstruction at the bottom — chronological table of every known event related to the
-  media. This builds up over time and often reveals gaps worth investigating.
-- **`dead-ends.md`** is the most important file for efficiency. Be specific: not just "YouTube
-  searched" but "YouTube `ルパン三世 CM ペプシ` — 20 results, all modern Pepsi NEX CMs, zero
-  vintage." Future sessions should read this before planning any searches.
-- Keep all files in markdown with tables where appropriate. Tables are scannable; prose
-  paragraphs are not.
-
-The goal is that anyone (including you in a future session) can open the folder and understand
-exactly where the search stands, what's been tried, and what to do next.
-
-### Resuming an Existing Investigation
-
-When returning to an investigation that already has files, **read the investigation folder
-before doing anything else.** The order matters:
-
-1. **`dead-ends.md`** first — so you don't repeat failed approaches
-2. **`search-log.md`** — to understand what's been done and how far each layer progressed
-3. **`leads.md`** — to see active leads, their priority, and recommended next actions
-4. **`contact-strategy.md`** (if it exists) — to check contact status and pending follow-ups
-5. **Query the knowledge graph** for the MediaItem node — it may have cross-links to other
-   investigations that surfaced relevant findings since the last session
-
-Then present the user with a brief status summary and your recommended next steps before
-continuing the search.
+**Resuming an existing investigation?** Read `references/investigation-setup.md` for the
+resume protocol — it specifies the exact read order for investigation files.
 
 If no planning mode is available, still take a moment to think through the plan internally
 before executing searches. The handbook is emphatic: **finding lost media is never a simple task,
@@ -435,59 +364,8 @@ The investigations repo includes a knowledge graph (via the memory-graph MCP ser
 persists across sessions. Use it to connect people, organizations, leads, and media items
 so that findings from one investigation can surface in another.
 
-### Schema
-
-**Nodes:**
-
-| Type | What it represents | Key properties |
-|------|--------------------|----------------|
-| **MediaItem** | The lost media itself | title, type, year, region, status |
-| **Person** | Creators, crew, contacts, community members | name, role, contact info |
-| **Organization** | Studios, networks, distributors, archives | name, type, region |
-| **Platform** | Where to search | name, URL, region, media types |
-| **Lead** | A specific clue or avenue | description, URL, date found, status |
-| **Source** | Where info came from | type (forum post, wiki article, email), URL, date |
-| **SearchAttempt** | What was tried, when, and the result | query/method, date, platform, outcome |
-
-**Edges:**
-
-| Edge | Direction | Meaning |
-|------|-----------|---------|
-| CREATED_BY | MediaItem → Person | Who made it |
-| PRODUCED_BY | MediaItem → Organization | Studio or production company |
-| AIRED_ON | MediaItem → Organization | Network or distributor |
-| FOUND_ON | Lead → Platform | Where a clue was discovered |
-| REPORTED_BY | Lead → Source | Where the info came from |
-| TRIED | SearchAttempt → Platform | Which platform was searched |
-| DEAD_END | SearchAttempt → Lead | A lead that didn't pan out |
-| RELATED_TO | MediaItem → MediaItem | Connection between media items |
-| CONTACTED | Person → SearchAttempt | Outreach attempt to a person |
-
-### When to Query the Graph
-
-- **Starting a new investigation.** Before planning, query for the media title, related
-  people, and organizations. A previous investigation may have already mapped the studio,
-  contacted a key person, or ruled out a platform.
-- **Before contacting someone.** Check whether they've already been contacted in a prior
-  search, and what the outcome was. Don't burn a lead by asking the same question twice.
-- **When a search layer fails.** Query for SearchAttempt nodes on that platform to see
-  whether past investigations found the same dead end — or found a workaround.
-- **When you find a new lead.** Check whether the person, organization, or platform already
-  exists in the graph. Link the new lead to existing nodes rather than creating duplicates.
-
-### When to Update the Graph
-
-- **After classifying the media** (Step 1) — create the MediaItem node with known properties.
-- **After establishing traits** (Step 2) — add Person, Organization, and Platform nodes for
-  known creators, studios, and likely search targets.
-- **During search** (Step 3) — log SearchAttempt nodes as you work through layers. Record
-  the platform, query, date, and outcome. Mark dead ends explicitly.
-- **After making contact** (Step 4) — record who was contacted, how, when, and the response.
-- **After assessing results** (Step 5) — update the MediaItem status, mark dead-end leads,
-  and link any findings so future investigations benefit.
-
-Keep entries concise. The graph is a lookup tool, not a narrative — put the narrative in
-`notes.md`.
+**For the full schema (node types, edge types), when to query, and when to update →
+read `references/knowledge-graph.md`.**
 
 ---
 
@@ -781,329 +659,24 @@ Before closing out an investigation, update the graph so future searches benefit
 | Need to find niche forums or communities where media was discussed | `references/forum-discovery.md` |
 | Searching for pre-2000s online discussions (Usenet, mailing lists) | `references/forum-discovery.md` |
 | Recovering content from dead/defunct forums | `references/forum-discovery.md` |
+| Starting search execution, need tool guidance | `references/tool-guide.md` |
+| Choosing which tool for a specific task | `references/tool-guide.md` |
+| Site is blocking automated access | `references/tool-guide.md` (Getting Around Blocks) |
+| Setting up a new investigation folder | `references/investigation-setup.md` |
+| Resuming an existing investigation | `references/investigation-setup.md` |
+| Creating or querying the knowledge graph | `references/knowledge-graph.md` |
 
 ---
 
 ## Available Tools
 
-Use these aggressively and in combination. Run multiple searches in parallel. Try multiple
-phrasings before concluding something can't be found.
+**For the complete tool reference → read `references/tool-guide.md`.** It covers all MCP
+tools: web search, content retrieval, Internet Archive, Wayback Machine, Common Crawl,
+video analysis & download, browser automation, getting around blocks, and a tool selection
+quick reference table.
 
-### Web Search (3 tools — different strengths)
-
-| Tool | Best For | Limitations |
-|------|----------|-------------|
-| **WebSearch** | Quick general searches. Broadest coverage. Good default starting point. | US-focused. Less control over depth |
-| **tavily_search** | Targeted searches with date filtering (`start_date`/`end_date`), domain inclusion/exclusion, and depth control (`basic`/`advanced`). Use `include_domains` to restrict to specific sites like archive.org or lostmediawiki.com | May be disabled in some configurations — fall back to WebSearch |
-| **tavily_research** | Deep multi-source research on a topic. Synthesizes findings from many sources automatically. Use for broad research questions ("what is known about [lost media]?") | Slower than single searches. Rate limited (20/min) |
-
-**Strategy**: Start with WebSearch or tavily_search for quick targeted queries. Use
-tavily_research when you need comprehensive background on a subject. Use tavily_search's
-`include_domains` for site-specific searching (equivalent to Google's `site:` operator).
-
-### Web Content Retrieval (3 tools — different strengths)
-
-| Tool | Best For | Limitations |
-|------|----------|-------------|
-| **WebFetch** | Fetching a specific URL you already have. Quick, returns page content | Single page only. Some sites block it |
-| **tavily_extract** | Extracting clean content from one or more URLs. Supports `advanced` mode for protected sites, LinkedIn profiles, tables, embedded content | Slightly slower than WebFetch |
-| **tavily_crawl** | Crawling an entire website from a starting URL. Follows links to configurable depth/breadth. Use for exploring archive sites, wiki categories, forum threads | Slowest. Use targeted instructions to focus the crawl |
-| **tavily_map** | Mapping a website's URL structure without extracting content. Use to understand site layout before crawling | Returns URLs only, not content |
-
-**Strategy**: Use WebFetch for quick single-page grabs. Use tavily_extract when you need
-clean parsed content or are hitting protected pages. Use tavily_crawl to explore sites
-systematically (e.g., crawling a wiki category or forum section). Use tavily_map first
-to understand a site's structure before deciding what to crawl.
-
-### Internet Archive (4 tools)
-
-| Tool | What It Does |
-|------|-------------|
-| **ia_search** | Search archive.org for items. Supports Lucene syntax: `collection:prelinger subject:"san francisco"`, `creator:"Mark Twain"`. Filter by collection, date, media type |
-| **ia_metadata** | Get full metadata for a specific IA item (by identifier). Returns file list, reviews, all metadata fields |
-| **ia_list** | List all files in an IA item with sizes, formats, checksums. Use before downloading to see what's available |
-| **ia_download** | Download files from an IA item. Filter by glob pattern (`*.mp4`) or format (`MPEG4`, `PDF`). Use `dry_run=true` to preview first |
-
-**Strategy**: Search → inspect metadata → list files → download. Use ia_search with
-collection filters for targeted searching (e.g., `collection:tvarchive`, `collection:prelinger`,
-`collection:magazine_rack`, `mediatype:audio`).
-
-### Wayback Machine (3 tools)
-
-| Tool | What It Does |
-|------|-------------|
-| **search_archives** | Search for all archived snapshots of a URL. Filter by date range (`from`/`to`). Returns list of captures |
-| **get_archived_url** | Retrieve a specific archived version of a URL. Use `timestamp` for a specific date or `"latest"` for most recent |
-| **save_url** | Save a URL to the Wayback Machine right now. Use to preserve pages you find during research before they disappear |
-
-**Strategy**: Use search_archives to find what snapshots exist, then get_archived_url to
-retrieve specific versions. **Always save_url** for important finds — pages disappear.
-
-### Common Crawl (5 tools)
-
-| Tool | What It Does |
-|------|-------------|
-| **cc_search** | Search Common Crawl's CDX index for archived captures of a URL or domain. Filter by date range, MIME type, status code. Returns capture metadata including WARC file location |
-| **cc_fetch** | Extract the actual page content from a Common Crawl WARC archive. Given a URL and timestamp from cc_search, retrieves and decompresses the archived page |
-| **cc_list_crawls** | List available Common Crawl datasets and their date ranges. New crawls are released ~monthly |
-| **cc_batch_check** | Check which URLs from a list have been captured. Useful for checking a batch of dead links from a forum thread |
-| **cc_domain_summary** | Get capture statistics for a domain: total pages archived, date range, content types. Helps decide whether to dig deeper |
-
-**Strategy**: Common Crawl is a complement to the Wayback Machine, not a replacement.
-It captures pages the Wayback Machine may have missed — especially smaller sites, forums,
-and pages that were never submitted to archive.org. Use cc_search when Wayback Machine
-comes up empty, or cc_domain_summary to check if a dead domain was crawled at all. Use
-cc_batch_check when you have a list of dead links from a forum thread and want to quickly
-see which ones have archived copies. Use cc_fetch to retrieve the actual content.
-
-### Video Analysis & Download (yt-dlp + video-reader + Gemini — 3 complementary toolsets)
-
-**yt-dlp** — Works with online video URLs (YouTube, Vimeo, Dailymotion, etc.).
-**Note:** Cookies should be configured (`YTDLP_COOKIES_FROM_BROWSER` or `YTDLP_COOKIES_FILE`) —
-without cookies, YouTube blocks most API requests and even metadata lookups will fail.
-
-| Tool | What It Does |
-|------|-------------|
-| **ytdlp_search_videos** | Search YouTube by keywords. Supports pagination and date filtering (`uploadDateFilter`: hour/today/week/month/year) |
-| **ytdlp_get_video_metadata** | Extract full structured metadata from a video URL (title, description, upload date, view count, tags, formats, thumbnails). No download needed |
-| **ytdlp_get_video_metadata_summary** | Quick human-readable video info summary |
-| **ytdlp_get_video_comments** | Extract structured comment data from YouTube videos (author, likes, timestamps, replies). Up to 100 comments. Sort by top or newest |
-| **ytdlp_get_video_comments_summary** | Quick readable overview of top comments |
-| **ytdlp_download_video** | Download video file. Select resolution (480p/720p/1080p/best). Can trim with start/end time |
-| **ytdlp_download_audio** | Extract audio track only. Best quality. Good for music/audio preservation |
-| **ytdlp_download_transcript** | Clean plain text transcript from subtitles (auto-generated or manual). Multi-language support |
-| **ytdlp_download_video_subtitles** | Download subtitles in VTT format with timestamps |
-| **ytdlp_list_subtitle_languages** | Check which subtitle languages are available before downloading |
-
-**video-reader** — Works with local video files (after download or user-provided):
-
-| Tool | What It Does | Lost Media Use |
-|------|-------------|---------------|
-| **get_video_info** | Technical metadata: duration, resolution, fps, codecs, bitrate, file size | **Essential for forensics** — codec, frame rate, and resolution reveal source format and era (see video-image-techniques reference) |
-| **extract_frames** | Extract evenly-spaced frames as images (1–20 frames across a time range) | Visual inspection, finding identifying details, extracting stills for reverse image search |
-| **extract_frame_at_timestamp** | Extract a single frame at a specific time | Capture a specific moment (station bug, title card, copyright notice) |
-| **generate_thumbnail_grid** | Contact sheet of thumbnails in a grid | Quick visual overview of entire video content |
-| **extract_audio** | Extract audio track to mp3/aac/flac/wav/ogg | Separate audio for fingerprinting (AcoustID), spectral analysis, or Gemini analysis |
-| **extract_subtitles** | Extract embedded subtitle track to srt/vtt/ass | Recover text from video files |
-| **trim_video** | Cut a clip by start/end time (lossless, fast) | Isolate relevant segments |
-| **split_video** | Split video into multiple segments | Break long recordings into manageable pieces for analysis |
-| **convert_video** | Change container/codec (mp4/mkv/webm/avi/mov, h264/h265/vp9/av1) | Convert for compatibility or preservation |
-| **resize_video** | Change resolution | Prepare for analysis or sharing |
-| **concat_videos** | Join multiple videos | Reassemble fragments |
-| **crop_video** | Crop frame area | Isolate specific regions for analysis |
-| **rotate_video** | Rotate video | Fix orientation |
-| **adjust_video** | Adjust brightness/contrast/saturation | Enhance degraded footage for inspection |
-| **change_speed** | Speed up or slow down | Slow-motion inspection of fast content |
-| **add_text_overlay** | Add text to video | Annotation for documentation |
-| **burn_subtitles** / **embed_subtitles** | Hard-code or soft-embed subtitles | Preservation with captions |
-| **adjust_volume** / **strip_audio** | Volume control / remove audio | Audio isolation or cleanup |
-
-**Gemini Media Analysis** — AI analysis of audio and video content:
-
-| Tool | What It Does | Lost Media Use |
-|------|-------------|---------------|
-| **ask_question_about_video** | Send a video file to Gemini AI and ask any question about it. Supports mp4, mov, avi, mpeg, flv, webm, wmv, 3gpp | **Powerful for identification**: "What TV show is this from?", "What era is this footage from?", "What language are they speaking?", "Is there a station logo visible?", "What products appear in this commercial?" |
-| **ask_question_about_audio** | Send an audio file to Gemini AI and ask any question about it. Supports wav, mp3, aiff, aac, ogg, flac | **Powerful for identification**: "What song is this?", "What language is being spoken?", "What era does this recording sound like?", "Is this a radio broadcast or a record?", "What instruments are playing?" |
-
-**Splitting video for Gemini**: Gemini has upload size and duration limits. For longer
-videos, **you will often need to split the video into shorter segments** before sending
-them for analysis. Use `split_video` or `trim_video` to break a long file into manageable
-chunks (e.g., 5–10 minute segments), then send each segment to `ask_question_about_video`
-separately. This is a normal part of the workflow, not an edge case — expect to do it for
-most videos longer than a few minutes. The same applies to long audio files: use
-`extract_audio` first, then trim or split as needed before sending to
-`ask_question_about_audio`.
-
-**Combined workflow for unknown video/audio**:
-1. `get_video_info` → technical forensics (codec, fps, resolution = era/source clues)
-2. If video is long → `split_video` or `trim_video` into segments for Gemini analysis
-3. `extract_frames` → visual inspection, reverse image search material
-4. `ask_question_about_video` → AI identification ("what show/era/language is this?") — send each segment separately if split
-5. `extract_audio` → separate audio track (split long audio as needed)
-6. `ask_question_about_audio` → AI audio identification
-7. Use fingerprinting/spectral analysis guidance from `references/audio-techniques.md`
-
-### Browser Automation (Puppeteer + Selenium)
-
-Two browser automation toolsets are available. Both are **slow** compared to fetch-based tools
-— they launch real browsers. **Always try faster tools first** (WebFetch, tavily_extract).
-Fall back to browser automation only when those tools return empty/blocked results, or when
-you need to interact with the page (click, fill forms, dismiss cookie walls, navigate
-pagination).
-
-#### Puppeteer (7 tools — headless browser)
-
-| Tool | What It Does |
-|------|-------------|
-| **puppeteer_navigate** | Open a URL in a headless browser |
-| **puppeteer_screenshot** | Take a screenshot of the page or a specific element |
-| **puppeteer_click** | Click an element (CSS selector) |
-| **puppeteer_fill** | Fill in a form field |
-| **puppeteer_hover** | Hover over an element |
-| **puppeteer_evaluate** | Execute JavaScript on the page |
-| **puppeteer_select** | Select a dropdown option |
-
-#### Selenium (17 tools — full browser with visible window)
-
-| Tool | What It Does |
-|------|-------------|
-| **start_browser** | Launch a real browser (chrome, firefox, edge, safari). Supports headless mode and custom arguments |
-| **navigate** | Navigate to a URL |
-| **interact** | Click, double-click, right-click, or hover on elements. Locators: id, css, xpath, name, tag, class |
-| **send_keys** | Type text into form fields (clears field first) |
-| **press_key** | Press keyboard keys (Enter, Tab, etc.) |
-| **get_element_text** | Read text content from an element |
-| **get_element_attribute** | Read any attribute (href, value, class, src, etc.) from an element |
-| **execute_script** | Run arbitrary JavaScript in the browser — use for scrolling, DOM manipulation, batch-reading values, or clicking elements that resist normal interaction |
-| **take_screenshot** | Capture the current page as an image. Can save to a file path |
-| **window** | Manage tabs/windows — list, switch, switch to latest, close |
-| **frame** | Switch into iframes or back to main page |
-| **alert** | Handle browser dialogs (accept, dismiss, read text, send text) |
-| **add_cookie** / **get_cookies** / **delete_cookie** | Manage cookies — useful for bypassing cookie consent walls or maintaining sessions |
-| **upload_file** | Upload a file via a file input element |
-| **diagnostics** | Read console logs, JS errors, and network activity captured via BiDi |
-| **close_session** | Close the browser when done |
-
-#### Puppeteer vs Selenium — When to Use Which
-
-| Scenario | Use |
-|----------|-----|
-| Quick JS-rendered page grab, simple form fill | **Puppeteer** — lighter, faster startup |
-| Need a visible browser window to visually inspect what's happening | **Selenium** — supports non-headless mode |
-| Cookie wall or consent dialog blocking content | **Selenium** — cookie management tools + execute_script for stubborn buttons |
-| Multi-step interaction (search form → results → pagination → detail page) | **Selenium** — richer locator strategies (xpath, css, id, name, class, tag) |
-| Need to read the accessibility tree for page understanding | **Selenium** — has accessibility://current resource |
-| Need network/console diagnostics to debug blocked requests | **Selenium** — diagnostics tool captures network activity and JS errors |
-| Simple screenshot for documentation | Either — both have screenshot tools |
-
-#### Screenshot-Based Navigation
-
-Both Puppeteer and Selenium can take screenshots, which is valuable when you need to
-**visually understand** what a page looks like — especially when element selectors are
-unreliable or the page structure is unknown. The workflow:
-
-1. Navigate to the page
-2. Take a screenshot to see the current state
-3. Identify elements visually, then use selectors or execute_script to interact
-4. Take another screenshot to confirm the result
-
-This is particularly useful for: archive search interfaces with unfamiliar layouts, foreign-
-language sites where you can't read the element text programmatically, sites with heavy
-JavaScript rendering where the DOM doesn't match what's displayed, and cookie/consent walls
-where the button selector isn't obvious.
-
-**But use screenshots sparingly** — they're slow and consume context. Prefer
-get_element_text, get_element_attribute, or execute_script to read page state when you
-know what you're looking for.
-
----
-
-### Getting Around Blocks
-
-Sites block automated access in different ways. Here's the escalation ladder — start at the
-top (fastest) and work down only as needed:
-
-#### Level 0: Direct Fetch (fastest)
-**Tools**: WebFetch, tavily_extract
-Try these first. They handle most pages in under a second.
-
-#### Level 1: Wayback Machine (fast, avoids blocks entirely)
-**Tools**: search_archives, get_archived_url
-If a site blocks you, check whether the Wayback Machine has a cached copy. This **sidesteps
-all bot detection** since you're fetching from archive.org, not the original site. Works
-especially well for:
-- Sites behind paywalls that were once freely accessible
-- Forums and wikis that have added aggressive bot detection since the content was posted
-- Pages that have been taken down but were previously archived
-- Search results pages that block automated access but were crawled before the block
-
-**Tip**: Use `search_archives` to find all snapshots, then `get_archived_url` with a
-specific timestamp to get the version you need. Older snapshots may have different (often
-less restrictive) versions of the same site.
-
-#### Level 2: Alternative Extraction (fast)
-**Tools**: tavily_extract (with `extract_depth: "advanced"`), tavily_crawl
-tavily_extract's advanced mode can handle some protected pages, LinkedIn profiles, and
-content behind light bot detection. tavily_crawl can systematically work through a site
-following links.
-
-#### Level 3: Puppeteer (moderate)
-**Tools**: puppeteer_navigate, puppeteer_screenshot, puppeteer_click, puppeteer_fill,
-puppeteer_evaluate
-Launches a headless browser. Handles JavaScript-rendered content and simple bot detection.
-Good for: pages that serve blank HTML without JS, simple cookie walls, form submissions.
-
-#### Level 4: Selenium (slowest, most capable)
-**Tools**: start_browser, navigate, interact, send_keys, execute_script, take_screenshot,
-add_cookie, diagnostics
-Launches a full browser. The **nuclear option** for blocked sites. Advantages over Puppeteer:
-- **Visible browser** — run non-headless to see exactly what's happening
-- **Cookie management** — inject cookies to skip consent walls or maintain login sessions
-- **Network diagnostics** — see what requests are failing and why
-- **Richer interaction** — xpath/css/id/name/class/tag locators, keyboard simulation,
-  iframe switching, alert handling, file uploads
-- **Multiple browser engines** — try Chrome, Firefox, or Edge if one is blocked
-- **Execute arbitrary JS** — last resort for clicking elements that resist normal selectors
-
-Use Selenium when: Puppeteer fails, you need to see what's happening visually, the site
-requires multi-step form interaction, or you need to manage cookies/sessions manually.
-
-#### Combined Strategy Example
-
-A typical escalation for a blocked archive site:
-1. Try `WebFetch` → blocked (403 or empty response)
-2. Try `get_archived_url` → found a Wayback snapshot → done
-3. If no snapshot: try `tavily_extract` with `extract_depth: "advanced"` → still blocked
-4. Try `puppeteer_navigate` + `puppeteer_screenshot` → JS renders but cookie wall blocks
-5. Use `start_browser` (Selenium, non-headless) → `navigate` → `take_screenshot` to see
-   the wall → `execute_script` to click accept → `take_screenshot` to confirm → proceed
-
-**Always close browser sessions** when done (`close_session` for Selenium) to free resources.
-
-### Tool Selection Quick Reference
-
-| Task | Best Tool(s) |
-|------|-------------|
-| Quick web search | WebSearch |
-| Site-specific search (like Google `site:`) | tavily_search with `include_domains` |
-| Deep background research | tavily_research |
-| Fetch a specific URL | WebFetch (quick) or tavily_extract (clean/protected) |
-| Explore a website | tavily_map → tavily_crawl |
-| Search Internet Archive | ia_search |
-| Check archived web pages | search_archives → get_archived_url |
-| Search YouTube | ytdlp_search_videos |
-| Get video info from URL | ytdlp_get_video_metadata |
-| Read YouTube comments | ytdlp_get_video_comments |
-| Download video/audio | ytdlp_download_video / ytdlp_download_audio |
-| Analyze local video file technically | get_video_info (codecs, fps, resolution) |
-| Visually inspect video content | extract_frames / generate_thumbnail_grid |
-| AI-identify unknown video | ask_question_about_video |
-| AI-identify unknown audio | ask_question_about_audio |
-| Extract audio from video for analysis | extract_audio |
-| Find a book / confirm it exists | Open Library API via WebFetch (`openlibrary.org/search.json?q=` or `/isbn/{isbn}.json`) |
-| Find a book's author or related works | Open Library API via WebFetch (`openlibrary.org/authors/{id}.json`) |
-| Search for digitized book scans | ia_search |
-| Map a website's structure | tavily_map |
-| Crawl a website systematically | tavily_crawl |
-| Navigate interactive sites (light) | Puppeteer |
-| Navigate interactive sites (heavy blocks, cookie walls, multi-step) | Selenium |
-| Bypass blocks via cached copies | Wayback Machine (get_archived_url) |
-| Check if dead pages were captured | cc_search (specific URL) or cc_batch_check (multiple URLs) |
-| Retrieve archived page content (Common Crawl) | cc_fetch (after cc_search gives you the record location) |
-| Check if a dead domain was crawled | cc_domain_summary |
-| Preserve a page before it disappears | save_url (Wayback Machine) |
-| Look up a music release, artist, or recording | MusicBrainz API via WebFetch (see `references/open-apis.md`) |
-| Find structured facts about any entity (person, film, company) | Wikidata API via WebFetch |
-| Search Library of Congress collections | LOC API via WebFetch (append `?fo=json`) |
-| Search historic US newspapers (1756–1963) | Chronicling America API via WebFetch |
-| Look up a book by ISBN or identifier | Open Library API or HathiTrust API via WebFetch |
-| Cross-reference a creator across national libraries | VIAF API via WebFetch |
-| Search French national library (books, newspapers, music) | Gallica SRU API via WebFetch |
-| Search Japanese national library | National Diet Library API via WebFetch |
-
-**API-first:** When a platform has an open API, prefer it over scraping the website. See
-`references/open-apis.md` for endpoints and examples.
-
-Cast a wide net first, then narrow. If the obvious paths dead-end, pivot creatively —
-the whole point of lost media hunting is that the obvious approaches have already been tried.
+**General principle:** Use tools aggressively and in combination. Run multiple searches in
+parallel. Try multiple phrasings before concluding something can't be found. Cast a wide
+net first, then narrow. If the obvious paths dead-end, pivot creatively — the whole point
+of lost media hunting is that the obvious approaches have already been tried.
 

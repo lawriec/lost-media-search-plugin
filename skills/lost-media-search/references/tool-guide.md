@@ -1,0 +1,329 @@
+# Tool Guide
+
+Complete reference for all available MCP tools. Read this when beginning search execution
+(Step 3) or when deciding which tool to use for a specific task.
+
+**General principle:** Use tools aggressively and in combination. Run multiple searches in
+parallel. Try multiple phrasings before concluding something can't be found.
+
+---
+
+## Web Search (3 tools — different strengths)
+
+| Tool | Best For | Limitations |
+|------|----------|-------------|
+| **WebSearch** | Quick general searches. Broadest coverage. Good default starting point. | US-focused. Less control over depth |
+| **tavily_search** | Targeted searches with date filtering (`start_date`/`end_date`), domain inclusion/exclusion, and depth control (`basic`/`advanced`). Use `include_domains` to restrict to specific sites like archive.org or lostmediawiki.com | May be disabled in some configurations — fall back to WebSearch |
+| **tavily_research** | Deep multi-source research on a topic. Synthesizes findings from many sources automatically. Use for broad research questions ("what is known about [lost media]?") | Slower than single searches. Rate limited (20/min) |
+
+**Strategy**: Start with WebSearch or tavily_search for quick targeted queries. Use
+tavily_research when you need comprehensive background on a subject. Use tavily_search's
+`include_domains` for site-specific searching (equivalent to Google's `site:` operator).
+
+## Web Content Retrieval (3 tools — different strengths)
+
+| Tool | Best For | Limitations |
+|------|----------|-------------|
+| **WebFetch** | Fetching a specific URL you already have. Quick, returns page content | Single page only. Some sites block it |
+| **tavily_extract** | Extracting clean content from one or more URLs. Supports `advanced` mode for protected sites, LinkedIn profiles, tables, embedded content | Slightly slower than WebFetch |
+| **tavily_crawl** | Crawling an entire website from a starting URL. Follows links to configurable depth/breadth. Use for exploring archive sites, wiki categories, forum threads | Slowest. Use targeted instructions to focus the crawl |
+| **tavily_map** | Mapping a website's URL structure without extracting content. Use to understand site layout before crawling | Returns URLs only, not content |
+
+**Strategy**: Use WebFetch for quick single-page grabs. Use tavily_extract when you need
+clean parsed content or are hitting protected pages. Use tavily_crawl to explore sites
+systematically (e.g., crawling a wiki category or forum section). Use tavily_map first
+to understand a site's structure before deciding what to crawl.
+
+## Internet Archive (4 tools)
+
+| Tool | What It Does |
+|------|-------------|
+| **ia_search** | Search archive.org for items. Supports Lucene syntax: `collection:prelinger subject:"san francisco"`, `creator:"Mark Twain"`. Filter by collection, date, media type |
+| **ia_metadata** | Get full metadata for a specific IA item (by identifier). Returns file list, reviews, all metadata fields |
+| **ia_list** | List all files in an IA item with sizes, formats, checksums. Use before downloading to see what's available |
+| **ia_download** | Download files from an IA item. Filter by glob pattern (`*.mp4`) or format (`MPEG4`, `PDF`). Use `dry_run=true` to preview first |
+
+**Strategy**: Search → inspect metadata → list files → download. Use ia_search with
+collection filters for targeted searching (e.g., `collection:tvarchive`, `collection:prelinger`,
+`collection:magazine_rack`, `mediatype:audio`).
+
+## Wayback Machine (3 tools)
+
+| Tool | What It Does |
+|------|-------------|
+| **search_archives** | Search for all archived snapshots of a URL. Filter by date range (`from`/`to`). Returns list of captures |
+| **get_archived_url** | Retrieve a specific archived version of a URL. Use `timestamp` for a specific date or `"latest"` for most recent |
+| **save_url** | Save a URL to the Wayback Machine right now. Use to preserve pages you find during research before they disappear |
+
+**Strategy**: Use search_archives to find what snapshots exist, then get_archived_url to
+retrieve specific versions. **Always save_url** for important finds — pages disappear.
+
+## Common Crawl (5 tools)
+
+| Tool | What It Does |
+|------|-------------|
+| **cc_search** | Search Common Crawl's CDX index for archived captures of a URL or domain. Filter by date range, MIME type, status code. Returns capture metadata including WARC file location |
+| **cc_fetch** | Extract the actual page content from a Common Crawl WARC archive. Given a URL and timestamp from cc_search, retrieves and decompresses the archived page |
+| **cc_list_crawls** | List available Common Crawl datasets and their date ranges. New crawls are released ~monthly |
+| **cc_batch_check** | Check which URLs from a list have been captured. Useful for checking a batch of dead links from a forum thread |
+| **cc_domain_summary** | Get capture statistics for a domain: total pages archived, date range, content types. Helps decide whether to dig deeper |
+
+**Strategy**: Common Crawl is a complement to the Wayback Machine, not a replacement.
+It captures pages the Wayback Machine may have missed — especially smaller sites, forums,
+and pages that were never submitted to archive.org. Use cc_search when Wayback Machine
+comes up empty, or cc_domain_summary to check if a dead domain was crawled at all. Use
+cc_batch_check when you have a list of dead links from a forum thread and want to quickly
+see which ones have archived copies. Use cc_fetch to retrieve the actual content.
+
+## Video Analysis & Download (yt-dlp + video-reader + Gemini — 3 complementary toolsets)
+
+**yt-dlp** — Works with online video URLs (YouTube, Vimeo, Dailymotion, etc.).
+**Note:** Cookies should be configured (`YTDLP_COOKIES_FROM_BROWSER` or `YTDLP_COOKIES_FILE`) —
+without cookies, YouTube blocks most API requests and even metadata lookups will fail.
+
+| Tool | What It Does |
+|------|-------------|
+| **ytdlp_search_videos** | Search YouTube by keywords. Supports pagination and date filtering (`uploadDateFilter`: hour/today/week/month/year) |
+| **ytdlp_get_video_metadata** | Extract full structured metadata from a video URL (title, description, upload date, view count, tags, formats, thumbnails). No download needed |
+| **ytdlp_get_video_metadata_summary** | Quick human-readable video info summary |
+| **ytdlp_get_video_comments** | Extract structured comment data from YouTube videos (author, likes, timestamps, replies). Up to 100 comments. Sort by top or newest |
+| **ytdlp_get_video_comments_summary** | Quick readable overview of top comments |
+| **ytdlp_download_video** | Download video file. Select resolution (480p/720p/1080p/best). Can trim with start/end time |
+| **ytdlp_download_audio** | Extract audio track only. Best quality. Good for music/audio preservation |
+| **ytdlp_download_transcript** | Clean plain text transcript from subtitles (auto-generated or manual). Multi-language support |
+| **ytdlp_download_video_subtitles** | Download subtitles in VTT format with timestamps |
+| **ytdlp_list_subtitle_languages** | Check which subtitle languages are available before downloading |
+
+**video-reader** — Works with local video files (after download or user-provided):
+
+| Tool | What It Does | Lost Media Use |
+|------|-------------|---------------|
+| **get_video_info** | Technical metadata: duration, resolution, fps, codecs, bitrate, file size | **Essential for forensics** — codec, frame rate, and resolution reveal source format and era (see video-image-techniques reference) |
+| **extract_frames** | Extract evenly-spaced frames as images (1–20 frames across a time range) | Visual inspection, finding identifying details, extracting stills for reverse image search |
+| **extract_frame_at_timestamp** | Extract a single frame at a specific time | Capture a specific moment (station bug, title card, copyright notice) |
+| **generate_thumbnail_grid** | Contact sheet of thumbnails in a grid | Quick visual overview of entire video content |
+| **extract_audio** | Extract audio track to mp3/aac/flac/wav/ogg | Separate audio for fingerprinting (AcoustID), spectral analysis, or Gemini analysis |
+| **extract_subtitles** | Extract embedded subtitle track to srt/vtt/ass | Recover text from video files |
+| **trim_video** | Cut a clip by start/end time (lossless, fast) | Isolate relevant segments |
+| **split_video** | Split video into multiple segments | Break long recordings into manageable pieces for analysis |
+| **convert_video** | Change container/codec (mp4/mkv/webm/avi/mov, h264/h265/vp9/av1) | Convert for compatibility or preservation |
+| **resize_video** | Change resolution | Prepare for analysis or sharing |
+| **concat_videos** | Join multiple videos | Reassemble fragments |
+| **crop_video** | Crop frame area | Isolate specific regions for analysis |
+| **rotate_video** | Rotate video | Fix orientation |
+| **adjust_video** | Adjust brightness/contrast/saturation | Enhance degraded footage for inspection |
+| **change_speed** | Speed up or slow down | Slow-motion inspection of fast content |
+| **add_text_overlay** | Add text to video | Annotation for documentation |
+| **burn_subtitles** / **embed_subtitles** | Hard-code or soft-embed subtitles | Preservation with captions |
+| **adjust_volume** / **strip_audio** | Volume control / remove audio | Audio isolation or cleanup |
+
+**Gemini Media Analysis** — AI analysis of audio and video content:
+
+| Tool | What It Does | Lost Media Use |
+|------|-------------|---------------|
+| **ask_question_about_video** | Send a video file to Gemini AI and ask any question about it. Supports mp4, mov, avi, mpeg, flv, webm, wmv, 3gpp | **Powerful for identification**: "What TV show is this from?", "What era is this footage from?", "What language are they speaking?", "Is there a station logo visible?", "What products appear in this commercial?" |
+| **ask_question_about_audio** | Send an audio file to Gemini AI and ask any question about it. Supports wav, mp3, aiff, aac, ogg, flac | **Powerful for identification**: "What song is this?", "What language is being spoken?", "What era does this recording sound like?", "Is this a radio broadcast or a record?", "What instruments are playing?" |
+
+**Splitting video for Gemini**: Gemini has upload size and duration limits. For longer
+videos, **you will often need to split the video into shorter segments** before sending
+them for analysis. Use `split_video` or `trim_video` to break a long file into manageable
+chunks (e.g., 5–10 minute segments), then send each segment to `ask_question_about_video`
+separately. This is a normal part of the workflow, not an edge case — expect to do it for
+most videos longer than a few minutes. The same applies to long audio files: use
+`extract_audio` first, then trim or split as needed before sending to
+`ask_question_about_audio`.
+
+**Combined workflow for unknown video/audio**:
+1. `get_video_info` → technical forensics (codec, fps, resolution = era/source clues)
+2. If video is long → `split_video` or `trim_video` into segments for Gemini analysis
+3. `extract_frames` → visual inspection, reverse image search material
+4. `ask_question_about_video` → AI identification ("what show/era/language is this?") — send each segment separately if split
+5. `extract_audio` → separate audio track (split long audio as needed)
+6. `ask_question_about_audio` → AI audio identification
+7. Use fingerprinting/spectral analysis guidance from `references/audio-techniques.md`
+
+## Browser Automation (Puppeteer + Selenium)
+
+Two browser automation toolsets are available. Both are **slow** compared to fetch-based tools
+— they launch real browsers. **Always try faster tools first** (WebFetch, tavily_extract).
+Fall back to browser automation only when those tools return empty/blocked results, or when
+you need to interact with the page (click, fill forms, dismiss cookie walls, navigate
+pagination).
+
+### Puppeteer (7 tools — headless browser)
+
+| Tool | What It Does |
+|------|-------------|
+| **puppeteer_navigate** | Open a URL in a headless browser |
+| **puppeteer_screenshot** | Take a screenshot of the page or a specific element |
+| **puppeteer_click** | Click an element (CSS selector) |
+| **puppeteer_fill** | Fill in a form field |
+| **puppeteer_hover** | Hover over an element |
+| **puppeteer_evaluate** | Execute JavaScript on the page |
+| **puppeteer_select** | Select a dropdown option |
+
+### Selenium (17 tools — full browser with visible window)
+
+| Tool | What It Does |
+|------|-------------|
+| **start_browser** | Launch a real browser (chrome, firefox, edge, safari). Supports headless mode and custom arguments |
+| **navigate** | Navigate to a URL |
+| **interact** | Click, double-click, right-click, or hover on elements. Locators: id, css, xpath, name, tag, class |
+| **send_keys** | Type text into form fields (clears field first) |
+| **press_key** | Press keyboard keys (Enter, Tab, etc.) |
+| **get_element_text** | Read text content from an element |
+| **get_element_attribute** | Read any attribute (href, value, class, src, etc.) from an element |
+| **execute_script** | Run arbitrary JavaScript in the browser — use for scrolling, DOM manipulation, batch-reading values, or clicking elements that resist normal interaction |
+| **take_screenshot** | Capture the current page as an image. Can save to a file path |
+| **window** | Manage tabs/windows — list, switch, switch to latest, close |
+| **frame** | Switch into iframes or back to main page |
+| **alert** | Handle browser dialogs (accept, dismiss, read text, send text) |
+| **add_cookie** / **get_cookies** / **delete_cookie** | Manage cookies — useful for bypassing cookie consent walls or maintaining sessions |
+| **upload_file** | Upload a file via a file input element |
+| **diagnostics** | Read console logs, JS errors, and network activity captured via BiDi |
+| **close_session** | Close the browser when done |
+
+### Puppeteer vs Selenium — When to Use Which
+
+| Scenario | Use |
+|----------|-----|
+| Quick JS-rendered page grab, simple form fill | **Puppeteer** — lighter, faster startup |
+| Need a visible browser window to visually inspect what's happening | **Selenium** — supports non-headless mode |
+| Cookie wall or consent dialog blocking content | **Selenium** — cookie management tools + execute_script for stubborn buttons |
+| Multi-step interaction (search form → results → pagination → detail page) | **Selenium** — richer locator strategies (xpath, css, id, name, class, tag) |
+| Need to read the accessibility tree for page understanding | **Selenium** — has accessibility://current resource |
+| Need network/console diagnostics to debug blocked requests | **Selenium** — diagnostics tool captures network activity and JS errors |
+| Simple screenshot for documentation | Either — both have screenshot tools |
+
+### Screenshot-Based Navigation
+
+Both Puppeteer and Selenium can take screenshots, which is valuable when you need to
+**visually understand** what a page looks like — especially when element selectors are
+unreliable or the page structure is unknown. The workflow:
+
+1. Navigate to the page
+2. Take a screenshot to see the current state
+3. Identify elements visually, then use selectors or execute_script to interact
+4. Take another screenshot to confirm the result
+
+This is particularly useful for: archive search interfaces with unfamiliar layouts, foreign-
+language sites where you can't read the element text programmatically, sites with heavy
+JavaScript rendering where the DOM doesn't match what's displayed, and cookie/consent walls
+where the button selector isn't obvious.
+
+**But use screenshots sparingly** — they're slow and consume context. Prefer
+get_element_text, get_element_attribute, or execute_script to read page state when you
+know what you're looking for.
+
+---
+
+## Getting Around Blocks
+
+Sites block automated access in different ways. Here's the escalation ladder — start at the
+top (fastest) and work down only as needed:
+
+### Level 0: Direct Fetch (fastest)
+**Tools**: WebFetch, tavily_extract
+Try these first. They handle most pages in under a second.
+
+### Level 1: Wayback Machine (fast, avoids blocks entirely)
+**Tools**: search_archives, get_archived_url
+If a site blocks you, check whether the Wayback Machine has a cached copy. This **sidesteps
+all bot detection** since you're fetching from archive.org, not the original site. Works
+especially well for:
+- Sites behind paywalls that were once freely accessible
+- Forums and wikis that have added aggressive bot detection since the content was posted
+- Pages that have been taken down but were previously archived
+- Search results pages that block automated access but were crawled before the block
+
+**Tip**: Use `search_archives` to find all snapshots, then `get_archived_url` with a
+specific timestamp to get the version you need. Older snapshots may have different (often
+less restrictive) versions of the same site.
+
+### Level 2: Alternative Extraction (fast)
+**Tools**: tavily_extract (with `extract_depth: "advanced"`), tavily_crawl
+tavily_extract's advanced mode can handle some protected pages, LinkedIn profiles, and
+content behind light bot detection. tavily_crawl can systematically work through a site
+following links.
+
+### Level 3: Puppeteer (moderate)
+**Tools**: puppeteer_navigate, puppeteer_screenshot, puppeteer_click, puppeteer_fill,
+puppeteer_evaluate
+Launches a headless browser. Handles JavaScript-rendered content and simple bot detection.
+Good for: pages that serve blank HTML without JS, simple cookie walls, form submissions.
+
+### Level 4: Selenium (slowest, most capable)
+**Tools**: start_browser, navigate, interact, send_keys, execute_script, take_screenshot,
+add_cookie, diagnostics
+Launches a full browser. The **nuclear option** for blocked sites. Advantages over Puppeteer:
+- **Visible browser** — run non-headless to see exactly what's happening
+- **Cookie management** — inject cookies to skip consent walls or maintain login sessions
+- **Network diagnostics** — see what requests are failing and why
+- **Richer interaction** — xpath/css/id/name/class/tag locators, keyboard simulation,
+  iframe switching, alert handling, file uploads
+- **Multiple browser engines** — try Chrome, Firefox, or Edge if one is blocked
+- **Execute arbitrary JS** — last resort for clicking elements that resist normal selectors
+
+Use Selenium when: Puppeteer fails, you need to see what's happening visually, the site
+requires multi-step form interaction, or you need to manage cookies/sessions manually.
+
+### Combined Strategy Example
+
+A typical escalation for a blocked archive site:
+1. Try `WebFetch` → blocked (403 or empty response)
+2. Try `get_archived_url` → found a Wayback snapshot → done
+3. If no snapshot: try `tavily_extract` with `extract_depth: "advanced"` → still blocked
+4. Try `puppeteer_navigate` + `puppeteer_screenshot` → JS renders but cookie wall blocks
+5. Use `start_browser` (Selenium, non-headless) → `navigate` → `take_screenshot` to see
+   the wall → `execute_script` to click accept → `take_screenshot` to confirm → proceed
+
+**Always close browser sessions** when done (`close_session` for Selenium) to free resources.
+
+---
+
+## Tool Selection Quick Reference
+
+| Task | Best Tool(s) |
+|------|-------------|
+| Quick web search | WebSearch |
+| Site-specific search (like Google `site:`) | tavily_search with `include_domains` |
+| Deep background research | tavily_research |
+| Fetch a specific URL | WebFetch (quick) or tavily_extract (clean/protected) |
+| Explore a website | tavily_map → tavily_crawl |
+| Search Internet Archive | ia_search |
+| Check archived web pages | search_archives → get_archived_url |
+| Search YouTube | ytdlp_search_videos |
+| Get video info from URL | ytdlp_get_video_metadata |
+| Read YouTube comments | ytdlp_get_video_comments |
+| Download video/audio | ytdlp_download_video / ytdlp_download_audio |
+| Analyze local video file technically | get_video_info (codecs, fps, resolution) |
+| Visually inspect video content | extract_frames / generate_thumbnail_grid |
+| AI-identify unknown video | ask_question_about_video |
+| AI-identify unknown audio | ask_question_about_audio |
+| Extract audio from video for analysis | extract_audio |
+| Find a book / confirm it exists | Open Library API via WebFetch (`openlibrary.org/search.json?q=` or `/isbn/{isbn}.json`) |
+| Find a book's author or related works | Open Library API via WebFetch (`openlibrary.org/authors/{id}.json`) |
+| Search for digitized book scans | ia_search |
+| Map a website's structure | tavily_map |
+| Crawl a website systematically | tavily_crawl |
+| Navigate interactive sites (light) | Puppeteer |
+| Navigate interactive sites (heavy blocks, cookie walls, multi-step) | Selenium |
+| Bypass blocks via cached copies | Wayback Machine (get_archived_url) |
+| Check if dead pages were captured | cc_search (specific URL) or cc_batch_check (multiple URLs) |
+| Retrieve archived page content (Common Crawl) | cc_fetch (after cc_search gives you the record location) |
+| Check if a dead domain was crawled | cc_domain_summary |
+| Preserve a page before it disappears | save_url (Wayback Machine) |
+| Look up a music release, artist, or recording | MusicBrainz API via WebFetch (see `references/open-apis.md`) |
+| Find structured facts about any entity (person, film, company) | Wikidata API via WebFetch |
+| Search Library of Congress collections | LOC API via WebFetch (append `?fo=json`) |
+| Search historic US newspapers (1756–1963) | Chronicling America API via WebFetch |
+| Look up a book by ISBN or identifier | Open Library API or HathiTrust API via WebFetch |
+| Cross-reference a creator across national libraries | VIAF API via WebFetch |
+| Search French national library (books, newspapers, music) | Gallica SRU API via WebFetch |
+| Search Japanese national library | National Diet Library API via WebFetch |
+
+**API-first:** When a platform has an open API, prefer it over scraping the website. See
+`references/open-apis.md` for endpoints and examples.
+
+Cast a wide net first, then narrow. If the obvious paths dead-end, pivot creatively —
+the whole point of lost media hunting is that the obvious approaches have already been tried.
