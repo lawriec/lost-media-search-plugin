@@ -183,8 +183,10 @@ is a guess; a plan informed by 10 minutes of reconnaissance is a strategy.
    months or years): The obvious avenues have been exhausted by humans. Don't repeat them.
    Instead, **prioritize things you can do as an AI agent that exploit human blind spots:**
    - **Bulk video/audio analysis** — Humans can't efficiently watch hundreds of videos or
-     listen to dozens of audio files. You can. Systematically work through playlists,
-     channels, or archive collections that humans would find too tedious to check.
+     listen to dozens of audio files. You can. Use frame-based scanning in a subagent to
+     visually scan videos fast and cheaply (see `references/video-scanning-strategy.md`).
+     Systematically work through playlists, channels, or archive collections that humans
+     would find too tedious to check.
    - **Wide-net niche searching** — Query dozens of niche platforms, regional archives,
      and specialized databases in a single session. Humans tend to check 2–3 obvious
      platforms and stop. You can check 20, including ones they've never heard of. Use the

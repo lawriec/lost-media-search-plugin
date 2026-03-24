@@ -135,11 +135,11 @@ most videos longer than a few minutes. The same applies to long audio files: use
 
 **Combined workflow for unknown video/audio**:
 1. `get_video_info` → technical forensics (codec, fps, resolution = era/source clues)
-2. If video is long → `split_video` or `trim_video` into segments for Gemini analysis
-3. `extract_frames` → visual inspection, reverse image search material
-4. `ask_question_about_video` → AI identification ("what show/era/language is this?") — send each segment separately if split
-5. `extract_audio` → separate audio track (split long audio as needed)
-6. `ask_question_about_audio` → AI audio identification
+2. **Frame-based scanning via subagent** → primary visual analysis method. Extract frames at intervals, read them in a subagent to keep images out of main context. Start coarse, refine on hits. See `references/video-scanning-strategy.md` for the full technique.
+3. `extract_frames` → also useful for reverse image search material
+4. `extract_audio` → separate audio track (split long audio as needed)
+5. `ask_question_about_audio` (Gemini) → AI audio identification — cheaper than Gemini video
+6. `ask_question_about_video` (Gemini) → **only when audio-visual correlation is needed** or single frames genuinely can't answer the question. This is the most expensive option.
 7. Use fingerprinting/spectral analysis guidance from `references/audio-techniques.md`
 
 ## Browser Automation (Puppeteer + Selenium)
