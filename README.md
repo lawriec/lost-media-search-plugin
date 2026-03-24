@@ -107,6 +107,31 @@ Get API keys:
    https://github.com/lawriec/lost-media-investigations-template
 3. Start investigating — the skill triggers automatically when you describe lost or missing media
 
+## Recommended Companion Plugins
+
+### Superpowers
+
+The [superpowers](https://github.com/anthropics/claude-plugins-official/tree/main/superpowers)
+plugin enhances the research workflow with structured planning and problem-solving skills.
+It's not required, but pairs well with lost media investigations.
+
+Skills that complement lost media research:
+
+| Skill | How it helps |
+|-------|-------------|
+| **Brainstorming** | Structures the initial intake when a user's memory is vague — asks clarifying questions one at a time to build up enough detail for classification and search planning |
+| **Writing Plans** | Formalizes complex research plans for multi-session investigations with dependency tracking and review gates |
+| **Systematic Debugging** | When search strategies stall, treats the failed approach as a problem to diagnose — identifies whether the issue is keywords, language, platform, era, or something else |
+
+Install with:
+
+```
+/plugin install superpowers@github:anthropics/claude-plugins-official?path=superpowers
+```
+
+The lost media skill detects these automatically when available — no additional configuration
+needed.
+
 ## Reference Guides
 
 The skill includes detailed reference guides for specific research scenarios:

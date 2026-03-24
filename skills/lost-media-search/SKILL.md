@@ -133,6 +133,20 @@ If a planning mode or planning tool is available to you, **use it** (e.g., Enter
 searches, draft a research plan — but **the plan itself must be informed by real research, not
 just the user's initial description.**
 
+**Complementary skills (if installed):**
+
+- **Brainstorming skill** — Use during initial intake when the user's description is vague or
+  fragmented. The one-question-at-a-time approach maps naturally to classification (Step 1)
+  and the "Questions for the user" section below. Let the brainstorming process surface
+  details the user hasn't thought to mention before committing to a search strategy.
+- **Writing plans skill** — Use for complex, multi-session investigations where the research
+  plan benefits from formal structure, dependency tracking, and review. Particularly valuable
+  when the investigation spans multiple media types or regions.
+- **Systematic debugging skill** — Use when a search strategy has stalled. Treat the failed
+  strategy as the "bug" — systematically diagnose why searches aren't returning results
+  (wrong keywords? wrong language? wrong platform? wrong era?) before pivoting to a new
+  approach.
+
 ### Read the Source Material First
 
 **If the user provides a forum post, wiki article, Reddit thread, or any other link describing
@@ -289,7 +303,11 @@ Once the user approves the plan:
 resume protocol — it specifies the exact read order for investigation files.
 
 If no planning mode is available, still take a moment to think through the plan internally
-before executing searches. The handbook is emphatic: **finding lost media is never a simple task,
+before executing searches. If a brainstorming or planning skill is available but no formal
+planning mode, prefer using the skill's structured process over ad-hoc internal planning —
+it produces better research plans and catches assumptions earlier.
+
+The handbook is emphatic: **finding lost media is never a simple task,
 and it is almost never possible to get what you want using your first plan.** Having a structured
 approach from the start means you can pivot intelligently when (not if) the first attempts fail.
 
