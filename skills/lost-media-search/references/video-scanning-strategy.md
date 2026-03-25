@@ -20,6 +20,10 @@ when you need to understand *how* something sounds or looks, not just what was s
 - You found a video *about* the lost media and the transcript is unavailable or too garbled to use — ask Gemini to summarize with a research focus, extracting names, dates, websites, and claims about where copies exist
 - Gemini audio (`ask_question_about_audio`) is still cheaper than Gemini video — extract and analyze audio separately when possible
 
+## Start with a Thumbnail Grid
+
+Before full frame-by-frame extraction, use `generate_thumbnail_grid` first. It produces a single contact sheet image showing thumbnails from across the entire video — extremely useful for getting an instant visual overview. Sometimes this alone is enough to identify content, spot title cards or logos, or confirm a video isn't relevant. But frame extraction via subagent is still cheap and fast — if the thumbnail grid shows anything promising or even loosely connected to the investigation, go ahead and dig in with the full scanning workflow below.
+
 ## Core Technique: Subagent + Progressive Refinement
 
 ### Why a Subagent
