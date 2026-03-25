@@ -38,8 +38,10 @@ RUN mkdir -p /home/node/.claude /home/node/investigations /home/node/.npm \
 USER node
 WORKDIR /home/node
 
-# Clone the investigations template (provides the folder structure for research)
-RUN git clone https://github.com/lawriec/lost-media-investigations-template /home/node/investigations
+# Seed the investigations directory with the standard folder structure.
+# The lost-media-search skill will populate files as investigations begin.
+RUN mkdir -p /home/node/investigations/knowledge-graph \
+    && git -C /home/node/investigations init
 
 # Copy entrypoint (sed strips Windows CRLF line endings if present)
 COPY --chown=node:node entrypoint.sh /home/node/entrypoint.sh
