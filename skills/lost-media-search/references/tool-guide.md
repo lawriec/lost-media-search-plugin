@@ -137,7 +137,7 @@ Configure via `YTDLP_COOKIES_FROM_BROWSER` or `YTDLP_COOKIES_FILE`.
 | **get_video_info** | Technical metadata: duration, resolution, fps, codecs, bitrate, file size | **Essential for forensics** — codec, frame rate, and resolution reveal source format and era (see video-image-techniques reference) |
 | **extract_frames** | Extract evenly-spaced frames as images (1–20 frames across a time range). Pass `output_dir` to save as files on disk (returns paths only, no images in response) — essential for frame-based scanning | Visual inspection, finding identifying details, extracting stills for reverse image search, bulk video scanning via subagent |
 | **extract_frame_at_timestamp** | Extract a single frame at a specific time | Capture a specific moment (station bug, title card, copyright notice) |
-| **generate_thumbnail_grid** | Contact sheet of thumbnails in a grid | Quick visual overview of entire video content |
+| **generate_thumbnail_grid** | Contact sheet of thumbnails in a grid | **Extremely useful** — gives a quick visual overview of an entire video in a single image. Great first step before frame extraction; can identify content, spot title cards, or rule out irrelevant videos. If anything looks even loosely relevant, proceed to full frame extraction |
 | **extract_audio** | Extract audio track to mp3/aac/flac/wav/ogg | Separate audio for fingerprinting (AcoustID), spectral analysis, or Gemini analysis |
 | **extract_subtitles** | Extract embedded subtitle track to srt/vtt/ass | Recover text from video files |
 | **trim_video** | Cut a clip by start/end time (lossless, fast) | Isolate relevant segments |
