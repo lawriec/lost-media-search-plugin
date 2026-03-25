@@ -24,19 +24,37 @@ investigation's downloads path as the output directory for any tool that accepts
 tavily_research when you need comprehensive background on a subject. Use tavily_search's
 `include_domains` for site-specific searching (equivalent to Google's `site:` operator).
 
-## Web Content Retrieval (3 tools — different strengths)
+## Web Content Retrieval
+
+These tools serve two different purposes — **fetching** (you have a URL and want its content)
+and **discovery** (you want to explore a site and find pages). Don't conflate them. See
+"Getting Around Blocks" below for the full escalation order when a fetch fails.
+
+### Single-Page Fetching (you have a URL)
 
 | Tool | Best For | Limitations |
 |------|----------|-------------|
-| **WebFetch** | Fetching a specific URL you already have. Quick, returns page content | Single page only. Some sites block it |
-| **tavily_extract** | Extracting clean content from one or more URLs. Supports `advanced` mode for protected sites, LinkedIn profiles, tables, embedded content | Slightly slower than WebFetch |
-| **tavily_crawl** | Crawling an entire website from a starting URL. Follows links to configurable depth/breadth. Use for exploring archive sites, wiki categories, forum threads | Slowest. Use targeted instructions to focus the crawl |
-| **tavily_map** | Mapping a website's URL structure without extracting content. Use to understand site layout before crawling | Returns URLs only, not content |
+| **WebFetch** | Quick fetch of a specific URL. Try this first — fastest option | Raw HTML, can be large. Some sites block it |
+| **fetch** (MCP) | Clean markdown output by default. Supports chunked reading of long pages via `start_index` + `max_length` (paginate through content without blowing up context). Use `raw: true` for actual HTML when needed | Slightly slower than WebFetch |
+| **tavily_extract** | Extracting clean content from one or more URLs. Supports `advanced` mode for protected sites, LinkedIn profiles, tables, embedded content. Fall back here when WebFetch/fetch are blocked | Requires API key. Slightly slower |
 
-**Strategy**: Use WebFetch for quick single-page grabs. Use tavily_extract when you need
-clean parsed content or are hitting protected pages. Use tavily_crawl to explore sites
-systematically (e.g., crawling a wiki category or forum section). Use tavily_map first
-to understand a site's structure before deciding what to crawl.
+**Escalation for single-page fetching**: WebFetch → fetch MCP (if you need clean markdown
+or chunked reading) → tavily_extract (if blocked or need `advanced` mode). See "Getting
+Around Blocks" for the full ladder including archive fallbacks and browser automation.
+
+### Multi-Page Discovery (you want to explore a site)
+
+| Tool | Best For | Limitations |
+|------|----------|-------------|
+| **tavily_map** | Mapping a website's URL structure without extracting content. Use first to understand site layout and find target pages before crawling or fetching | Returns URLs only, not content |
+| **tavily_crawl** | Crawling a website from a starting URL. Follows links to configurable depth/breadth. **The general-purpose tool for multi-page discovery**: forum threads, wiki categories, archive site exploration, any situation where you need to read across many linked pages | Slowest. Use targeted instructions to focus the crawl |
+
+**Crawling is the default for multi-page content.** When you need to read a forum thread
+with pagination, explore a wiki category, or survey an archive section, use tavily_crawl —
+don't manually fetch pages one by one. Use tavily_map first to understand the site's
+structure and identify the right entry point. Fall back to browser automation (Puppeteer/
+Selenium) only when crawling fails — e.g., the site requires JavaScript rendering, login,
+cookie consent, or interactive navigation to reveal content.
 
 ## Internet Archive (4 tools)
 
@@ -162,11 +180,14 @@ Fall back to browser automation only when those tools return empty/blocked resul
 you need to interact with the page (click, fill forms, dismiss cookie walls, navigate
 pagination).
 
-### Puppeteer (7 tools — headless browser)
+### Puppeteer (7 tools — headless by default)
+
+Puppeteer runs headless by default — no visible window. You can pass `launchOptions` via
+`puppeteer_navigate` to change this, but generally leave it headless.
 
 | Tool | What It Does |
 |------|-------------|
-| **puppeteer_navigate** | Open a URL in a headless browser |
+| **puppeteer_navigate** | Open a URL in a headless browser. Accepts `launchOptions` to configure the browser (restarts if changed) |
 | **puppeteer_screenshot** | Take a screenshot of the page or a specific element |
 | **puppeteer_click** | Click an element (CSS selector) |
 | **puppeteer_fill** | Fill in a form field |
@@ -174,11 +195,16 @@ pagination).
 | **puppeteer_evaluate** | Execute JavaScript on the page |
 | **puppeteer_select** | Select a dropdown option |
 
-### Selenium (17 tools — full browser with visible window)
+### Selenium (17 tools — full browser)
+
+**Always start Selenium in headless mode** (`headless: true`) unless you specifically need
+to see the page visually (e.g., debugging why a page looks wrong, or inspecting a layout
+you can't understand from the accessibility tree alone). A headless browser is faster and
+doesn't steal focus from the user.
 
 | Tool | What It Does |
 |------|-------------|
-| **start_browser** | Launch a real browser (chrome, firefox, edge, safari). Supports headless mode and custom arguments |
+| **start_browser** | Launch a browser. **Use `headless: true` by default.** Only set `headless: false` when you need visual inspection. Supports chrome, firefox, edge, safari and custom `arguments` |
 | **navigate** | Navigate to a URL |
 | **interact** | Click, double-click, right-click, or hover on elements. Locators: id, css, xpath, name, tag, class |
 | **send_keys** | Type text into form fields (clears field first) |
@@ -200,7 +226,7 @@ pagination).
 | Scenario | Use |
 |----------|-----|
 | Quick JS-rendered page grab, simple form fill | **Puppeteer** — lighter, faster startup |
-| Need a visible browser window to visually inspect what's happening | **Selenium** — supports non-headless mode |
+| Need a visible browser window to debug what's happening | **Selenium** with `headless: false` — only when headless isn't enough |
 | Cookie wall or consent dialog blocking content | **Selenium** — cookie management tools + execute_script for stubborn buttons |
 | Multi-step interaction (search form → results → pagination → detail page) | **Selenium** — richer locator strategies (xpath, css, id, name, class, tag) |
 | Need to read the accessibility tree for page understanding | **Selenium** — has accessibility://current resource |
@@ -235,13 +261,17 @@ Sites block automated access in different ways. Here's the escalation ladder —
 top (fastest) and work down only as needed:
 
 ### Level 0: Direct Fetch (fastest)
-**Tools**: WebFetch, tavily_extract
-Try these first. They handle most pages in under a second.
+**Tools**: WebFetch, fetch MCP, tavily_extract
+Try these first. WebFetch is fastest; use fetch MCP for clean markdown or chunked reading
+of long pages; use tavily_extract if those fail or you need clean parsed content. They
+handle most pages in under a second.
 
-### Level 1: Wayback Machine (fast, avoids blocks entirely)
-**Tools**: search_archives, get_archived_url
-If a site blocks you, check whether the Wayback Machine has a cached copy. This **sidesteps
-all bot detection** since you're fetching from archive.org, not the original site. Works
+### Level 1: Archived Copies (fast, avoids blocks entirely)
+**Tools**: search_archives, get_archived_url, cc_search, cc_fetch
+If a site blocks you, check whether an archived copy exists. This **sidesteps all bot
+detection** since you're fetching from archive.org or Common Crawl, not the original site.
+
+**Wayback Machine** — best for sites that were popular or submitted for archiving. Works
 especially well for:
 - Sites behind paywalls that were once freely accessible
 - Forums and wikis that have added aggressive bot detection since the content was posted
@@ -252,11 +282,16 @@ especially well for:
 specific timestamp to get the version you need. Older snapshots may have different (often
 less restrictive) versions of the same site.
 
-### Level 2: Alternative Extraction (fast)
-**Tools**: tavily_extract (with `extract_depth: "advanced"`), tavily_crawl
+**Common Crawl** — complements Wayback Machine. Captures pages that were never submitted
+to archive.org, especially smaller sites, niche forums, and pages that existed briefly.
+Use `cc_search` to check if a URL was captured, then `cc_fetch` to retrieve the content.
+Use `cc_batch_check` when you have a list of dead links and want to quickly check which
+have archived copies.
+
+### Level 2: Advanced Extraction (fast)
+**Tools**: tavily_extract (with `extract_depth: "advanced"`)
 tavily_extract's advanced mode can handle some protected pages, LinkedIn profiles, and
-content behind light bot detection. tavily_crawl can systematically work through a site
-following links.
+content behind light bot detection.
 
 ### Level 3: Puppeteer (moderate)
 **Tools**: puppeteer_navigate, puppeteer_screenshot, puppeteer_click, puppeteer_fill,
@@ -265,10 +300,11 @@ Launches a headless browser. Handles JavaScript-rendered content and simple bot 
 Good for: pages that serve blank HTML without JS, simple cookie walls, form submissions.
 
 ### Level 4: Selenium (slowest, most capable)
-**Tools**: start_browser, navigate, interact, send_keys, execute_script, take_screenshot,
-add_cookie, diagnostics
-Launches a full browser. The **nuclear option** for blocked sites. Advantages over Puppeteer:
-- **Visible browser** — run non-headless to see exactly what's happening
+**Tools**: start_browser (`headless: true`), navigate, interact, send_keys, execute_script,
+take_screenshot, add_cookie, diagnostics
+Launches a full browser (headless by default). The **nuclear option** for blocked sites.
+Advantages over Puppeteer:
+- **Visible browser when needed** — set `headless: false` to see exactly what's happening (only for debugging)
 - **Cookie management** — inject cookies to skip consent walls or maintain login sessions
 - **Network diagnostics** — see what requests are failing and why
 - **Richer interaction** — xpath/css/id/name/class/tag locators, keyboard simulation,
@@ -279,12 +315,22 @@ Launches a full browser. The **nuclear option** for blocked sites. Advantages ov
 Use Selenium when: Puppeteer fails, you need to see what's happening visually, the site
 requires multi-step form interaction, or you need to manage cookies/sessions manually.
 
+### Multi-Page Escalation
+
+When crawling fails (tavily_crawl returns empty or incomplete results), escalate to browser
+automation for multi-page discovery:
+1. Try `tavily_map` → understand site structure
+2. Try `tavily_crawl` → follow links and extract content
+3. If crawl fails (JS-rendered, login required, pagination needs interaction):
+   Use **Puppeteer** or **Selenium** to navigate page by page — screenshot to understand
+   layout, interact to paginate, extract content via `get_element_text` or `execute_script`
+
 ### Combined Strategy Example
 
 A typical escalation for a blocked archive site:
 1. Try `WebFetch` → blocked (403 or empty response)
-2. Try `get_archived_url` → found a Wayback snapshot → done
-3. If no snapshot: try `tavily_extract` with `extract_depth: "advanced"` → still blocked
+2. Try `get_archived_url` → no snapshot. Try `cc_search` + `cc_fetch` → no capture either
+3. Try `tavily_extract` with `extract_depth: "advanced"` → still blocked
 4. Try `puppeteer_navigate` + `puppeteer_screenshot` → JS renders but cookie wall blocks
 5. Use `start_browser` (Selenium, non-headless) → `navigate` → `take_screenshot` to see
    the wall → `execute_script` to click accept → `take_screenshot` to confirm → proceed
@@ -300,8 +346,9 @@ A typical escalation for a blocked archive site:
 | Quick web search | WebSearch |
 | Site-specific search (like Google `site:`) | tavily_search with `include_domains` |
 | Deep background research | tavily_research |
-| Fetch a specific URL | WebFetch (quick) or tavily_extract (clean/protected) |
-| Explore a website | tavily_map → tavily_crawl |
+| Fetch a specific URL (quick) | WebFetch → fetch MCP (clean/chunked) → tavily_extract (protected) |
+| Read a long page without blowing up context | fetch MCP with `max_length` + `start_index` pagination |
+| Explore a website / multi-page discovery | tavily_map → tavily_crawl → browser automation if crawl fails |
 | Search Internet Archive | ia_search |
 | Check archived web pages | search_archives → get_archived_url |
 | Search YouTube | ytdlp_search_videos |
