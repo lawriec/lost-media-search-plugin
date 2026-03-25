@@ -133,6 +133,12 @@ These services are referenced in the docs and may have APIs worth investigating:
   we should document or build MCPs for. Priority: any service the agent currently scrapes via
   WebFetch or browser automation that has a proper API.
 
+- [ ] **Unified cookies file for all authenticated MCPs** — When adding authentication for
+  Reddit, social media, and other cookie-based services, standardize on a single shared
+  Netscape-format cookies file (like yt-dl's `YTDLP_COOKIES_FILE`) rather than per-MCP cookie
+  configs. One env var (e.g. `PLUGIN_COOKIES_FILE`) pointing to a combined cookies.txt that
+  all MCPs read from. Avoids managing separate cookie files/browser exports per service.
+
 ---
 
 ## Decision Framework: API vs MCP vs Website
