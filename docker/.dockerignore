@@ -1,0 +1,4 @@
+# Only entrypoint.sh needs to be in the build context
+# Everything else is fetched at build time (git clone) or runtime (plugin install)
+cookies.txt
+*.md
