@@ -16,9 +16,19 @@ Gemini video analysis is the most expensive tool available. Frame extraction is 
 
 ### Why a Subagent
 
-Images fill up context fast. Dispatch a subagent to do the scanning so that dozens of frame images don't pollute the main investigation context. The subagent reads all the frames, analyzes them, and returns only structured findings (timestamps, descriptions of what was found). This cannot easily be done as a tool — it requires chaining extracted images back into the agent for visual analysis.
+Images fill up context fast. Dispatch a subagent to do the visual analysis so that dozens of frame images don't pollute the main investigation context. The subagent reads all the extracted frames, analyzes them, and returns only structured findings (timestamps, descriptions of what was found).
 
-### Step 1: Coarse Scan
+### How It Works
+
+Use `extract_frames` with the `output_dir` parameter to save frames as JPEG files on disk. This returns only text (file paths and timestamps) — no images in the response, no context pollution. Then dispatch a subagent with those file paths to do the visual analysis using the `Read` tool (which can view images).
+
+**Two-phase split** — extraction and analysis happen separately:
+1. **Main agent** calls `extract_frames` with `output_dir` → frames saved to disk, text response with paths
+2. **Subagent** uses `Read` tool to view each frame image and analyze it — all images stay in the subagent's context
+
+If the subagent identifies regions needing higher granularity, it reports back. The main agent extracts more frames for a follow-up subagent pass.
+
+### Step 1: Coarse Scan — Extract Frames (Main Agent)
 
 Extract frames at wide intervals to get rough coverage of the video.
 
@@ -33,16 +43,19 @@ Extract frames at wide intervals to get rough coverage of the video.
 | 30 min – 2 hr | Every 10–20 seconds | Every 30–60 seconds |
 | > 2 hr | Every 20–30 seconds | Every 60 seconds |
 
-**Implementation**: `extract_frames` extracts 1–20 evenly-spaced frames across a time range. For full video coverage, make multiple calls with sequential time ranges. For example, a 30-minute video scanned every 10 seconds = 180 frames = 9 calls of 20 frames each covering consecutive ~3.3 minute windows.
+**Implementation**: `extract_frames` with `output_dir` extracts 1–20 evenly-spaced frames across a time range, saving them as numbered JPEGs. For full video coverage, make multiple calls with sequential time ranges. For example, a 30-minute video scanned every 10 seconds = 180 frames = 9 calls of 20 frames each covering consecutive ~3.3 minute windows.
 
-### Step 2: Analyze Hits
+### Step 2: Analyze Frames (Subagent)
 
-When the coarse scan finds something promising, re-scan that region at higher granularity:
-- Narrow the time range to the area around the hit (e.g., ±30 seconds)
-- Extract frames at 1–2 second intervals
-- Confirm whether the hit is real and pinpoint the exact timing
+Dispatch a subagent with the list of frame file paths (from Step 1's text output) and what to look for. The subagent reads each image with the `Read` tool and reports findings.
 
-### Step 3: Report Back
+### Step 3: Refine Hits (Main Agent → Subagent)
+
+When the subagent reports promising hits:
+- **Main agent** extracts more frames around the hit region (e.g., ±30 seconds at 1–2 second intervals) using `extract_frames` with `output_dir`
+- **New subagent** analyzes the refined frames to confirm and pinpoint exact timing
+
+### Step 4: Report Back
 
 The subagent should return:
 - Confirmed hits with timestamps and descriptions
@@ -52,15 +65,13 @@ The subagent should return:
 
 ## Subagent Prompt Template
 
-When dispatching the scanning subagent, include:
-- The video file path
+The subagent receives **only file paths** (no MCP tools needed). Include:
+- The list of frame image file paths (with their corresponding timestamps — from `extract_frames` output)
 - What to look for (be as specific as possible — visual description, context clues)
-- The scanning interval to use
-- The time range to cover (or "full video")
 - What to return (timestamps, descriptions, confidence)
 
 Example prompt structure:
-> Scan the video at `[path]` for `[visual description of target]`. Extract frames every `[N]` seconds across the full duration using `extract_frames`. Read each batch of frames and look for `[specific visual cues]`. If you find potential matches, re-scan those regions at 1-2 second intervals to confirm. Return: timestamp, description of what you see, and confidence (high/medium/low) for each hit.
+> Read and analyze the following video frames extracted from `[video name]`. Look for `[visual description of target]`. For each frame, use the Read tool to view the image, then assess whether it matches. Report: frame file path, timestamp, description of what you see, and confidence (high/medium/low). Also note any frames that are close but not quite matching — these regions may need higher-granularity re-scanning. Frames: `[list of file paths with timestamps from extract_frames output]`
 
 ## Combining with Other Analysis
 
