@@ -75,9 +75,10 @@
   - Env var: `GENIUS_API_KEY`
 
 - [ ] **SauceNAO MCP** — Anime/manga reverse image search.
-  - Auth: Free API key.
+  - Auth: Free API key (200 searches/day free tier).
   - Referenced in `platform-directory.md`.
   - Env var: `SAUCENAO_API_KEY`
+  - Simple REST API — straightforward MCP wrapper. Good quick win for reverse image search.
 
 - [ ] **MobyGames MCP** — Video game database, credits, screenshots.
   - Auth: API key required since 2023.
@@ -97,8 +98,9 @@ These services are referenced in the docs and may have APIs worth investigating:
 
 - [ ] **Delpher (Netherlands)** — Dutch digital newspaper/book archive. May have open API
   via KB.nl (Royal Library of the Netherlands). Check: https://www.kb.nl/
-- [ ] **TinEye** — Reverse image search. Has commercial API. Evaluate if free tier exists
-  or if it's cost-effective for lost media use.
+- [ ] **TinEye** — Reverse image search. Has commercial API (~$200/mo starter). No free tier.
+  Returns all matches with dates — "sort by oldest" is crucial for finding original sources.
+  Structured JSON responses would make a clean MCP wrapper.
 - [ ] **Filmot** — YouTube subtitle search engine. May have an API. Currently referenced as
   website only.
 - [ ] **BoardReader** — Cross-forum search engine. May have an API. Currently referenced in
@@ -119,6 +121,12 @@ These services are referenced in the docs and may have APIs worth investigating:
 - [x] **Rethink video analysis subagent workflow** — Resolved: subagents inherit parent
   MCP tool permissions. Updated `video-scanning-strategy.md` so the subagent handles
   frame extraction, viewing, and analysis end-to-end (the main agent just dispatches).
+
+- [ ] **Selenium-based reverse image search** — Use existing Selenium MCP to automate
+  Google Lens and Yandex Images uploads. No API key needed, leverages tools we already have.
+  Brittle (subject to UI changes) but free and covers general-purpose + facial recognition
+  (Yandex). Could be a dedicated skill script or a lightweight MCP wrapping Selenium calls.
+  Recommended approach: pair with SauceNAO API for a free anime + general-purpose combo.
 
 - [ ] **Investigate IIIF MCP** — Many archives (Gallica, BnF, Europeana, HathiTrust, DDB)
   use the IIIF standard for image access. A generic IIIF MCP could provide image/manifest
