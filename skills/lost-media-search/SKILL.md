@@ -395,7 +395,13 @@ Audio recordings have separate copyright rules (see legal reference).
 
 **Commercials / Bumpers / TV Interstitials:** These are a huge subcategory. Check YouTube
 compilations of old commercial breaks, Internet Archive's TV collections, and "logo kid"
-communities (people who specifically search for TV logos and bumpers).
+communities (people who specifically search for TV logos and bumpers). Be aware that Saturday
+morning blocks (Kids' WB, Fox Kids, etc.) had multiple distinct promo formats: **split-screen
+end credits** (which typically promoted *other shows in the block*, not the next episode of the
+same show), **standalone commercial break promos** (show-specific teasers for upcoming episodes),
+and **lineup bumpers** (generic "coming up next" cards). Witnesses often misremember which format
+a specific promo used. Don't assume a promo aired during end credits just because someone says
+so — check commercial break recordings too, and vice versa.
 
 **Web Content (Flash games, old websites, forums):** Wayback Machine is essential. BlueMaxima's
 Flashpoint has preserved thousands of Flash games. URL guessing can find unlisted pages.

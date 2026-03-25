@@ -55,6 +55,13 @@ Guidelines for drafting posts to share findings on lost media forums (LMW, Reddi
 - Don't oversell partial finds — if you recovered a later version but not the original, say so clearly.
 - Thank the community and prior searchers if building on their work.
 - Stay neutral on disputes — if there's disagreement about authenticity or details, present evidence and let it speak.
+- **Sound like a person, not a bot.** Avoid phrases like "I analyzed," "I extracted frames,"
+  "I processed the video," or "after systematic examination." These read as AI-generated and
+  will get the post dismissed or removed. Instead, describe what you *saw* and *found*: "the
+  split-screen credits are visible after the second episode," "there's a promo at 0:54," "the
+  credits only show promos for other shows." You watched the tape and checked the credits —
+  say it that way. Frame your work as watching, checking, going through, and looking at things,
+  not analyzing, extracting, or processing them.
 
 ## Examples
 
