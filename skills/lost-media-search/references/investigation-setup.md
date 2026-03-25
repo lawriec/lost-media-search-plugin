@@ -60,6 +60,13 @@ spaces — e.g., `irish-power-rangers-dub/`, `lost-nickelodeon-bumper-1997/`). I
 | **`forum-post-draft.md`** | Draft community post to share findings. Plain text or markdown. Create a `.bbcode` version if the target forum uses BBCode. | When ready to engage a community |
 | **`evidence/`** | Downloaded files, screenshots, archived HTML, audio clips, images. Subdirectories as needed (e.g., `evidence/cel-photos/`, `evidence/wayback-captures/`). | Always — store everything you find |
 
+**All downloads go to `evidence/`.** When using tools that accept an output path
+(`ytdlp_download_video`, `ytdlp_download_audio`, `ia_download`, `extract_frames`,
+`take_screenshot`, etc.), always target `<investigation>/evidence/` or an appropriate
+subdirectory within it. Never download to the system Downloads folder or temp directories —
+files must stay with the investigation so they're preserved across sessions and linked to the
+search log entries that reference them.
+
 ## Notes on Format
 
 - **`search-log.md`** is the backbone. Use tables with columns like `Source | Query | Result`

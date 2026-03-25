@@ -6,6 +6,10 @@ Complete reference for all available MCP tools. Read this when beginning search 
 **General principle:** Use tools aggressively and in combination. Run multiple searches in
 parallel. Try multiple phrasings before concluding something can't be found.
 
+**Download location:** Always download files into the investigation's `evidence/` folder (or a
+subdirectory of it), never into the system Downloads folder or temp directories. Pass the
+investigation's evidence path as the output directory for any tool that accepts one.
+
 ---
 
 ## Web Search (3 tools — different strengths)
