@@ -108,6 +108,13 @@ These services are referenced in the docs and may have APIs worth investigating:
   - Puppeteer is lighter and faster for simple JS-rendered pages.
   - Current recommendation: keep both, but worth revisiting if startup time is an issue.
 
+- [ ] **Rethink video analysis subagent workflow** — Currently the main agent downloads
+  and splits videos, then dispatches a subagent to read extracted frames. Consider having
+  the subagent handle downloading, splitting, and Gemini calls itself to keep all of that
+  out of the main context. Need to figure out how MCP tool permissions work for subagents
+  — do they inherit the parent's permissions? Do they need separate approval? If permissions
+  block this, explore workarounds.
+
 - [ ] **Investigate IIIF MCP** — Many archives (Gallica, BnF, Europeana, HathiTrust, DDB)
   use the IIIF standard for image access. A generic IIIF MCP could provide image/manifest
   access across all of them with a single tool, avoiding per-archive implementations.
