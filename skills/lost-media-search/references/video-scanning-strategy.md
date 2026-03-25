@@ -6,11 +6,18 @@ Use when you need to visually scan video content for something specific — a sc
 
 Gemini video analysis is the most expensive tool available. Frame extraction is local (free, fast) and reading images uses standard vision capabilities (far cheaper than Gemini video tokens). For most visual identification tasks, individual frames contain everything you need.
 
+**Before reaching for Gemini, consider transcripts:** If the speech is the important part
+(e.g., a discussion video, podcast, or documentary about the lost media), download the
+transcript first (`ytdlp_download_transcript`). Transcripts are free, instant, and
+searchable — you can extract every name, date, and lead mentioned without spending Gemini
+tokens. Most YouTube videos have auto-generated captions. Only escalate to Gemini audio/video
+when you need to understand *how* something sounds or looks, not just what was said.
+
 **Use Gemini video instead only when:**
-- The question depends on audio (dialogue, music, sound effects)
+- The question depends on audio quality, music, or sound effects (not just speech content)
 - You need to correlate audio with video (e.g., "what's being said when this logo appears")
 - Motion/temporal relationships matter and single frames genuinely can't answer the question
-- You found a video *about* the lost media (documentary, retrospective, community discussion) and need to extract every lead from it — names, dates, websites, claims about where copies exist. Ask Gemini to summarize with a research focus. These videos often contain leads that never made it into written posts.
+- You found a video *about* the lost media and the transcript is unavailable or too garbled to use — ask Gemini to summarize with a research focus, extracting names, dates, websites, and claims about where copies exist
 - Gemini audio (`ask_question_about_audio`) is still cheaper than Gemini video — extract and analyze audio separately when possible
 
 ## Core Technique: Subagent + Progressive Refinement
