@@ -124,6 +124,14 @@ without cookies, YouTube blocks most API requests and even metadata lookups will
 | **ask_question_about_video** | Send a video file to Gemini AI and ask any question about it. Supports mp4, mov, avi, mpeg, flv, webm, wmv, 3gpp | **Powerful for identification**: "What TV show is this from?", "What era is this footage from?", "What language are they speaking?", "Is there a station logo visible?", "What products appear in this commercial?" |
 | **ask_question_about_audio** | Send an audio file to Gemini AI and ask any question about it. Supports wav, mp3, aiff, aac, ogg, flac | **Powerful for identification**: "What song is this?", "What language is being spoken?", "What era does this recording sound like?", "Is this a radio broadcast or a record?", "What instruments are playing?" |
 
+**Summarizing research videos**: When you find a YouTube video or podcast *about* the lost
+media (a documentary, retrospective, community discussion, or "lost media iceberg" video),
+download it and ask Gemini to summarize it with a focus on leads: "Summarize this video.
+List every specific name, date, location, website, or piece of evidence mentioned that
+could help track down [the media]. Note any claims about where copies might exist." This
+is often faster and more thorough than watching the whole thing, and community videos
+frequently contain leads that never made it into written forum posts.
+
 **Splitting video for Gemini**: Gemini has upload size and duration limits. For longer
 videos, **you will often need to split the video into shorter segments** before sending
 them for analysis. Use `split_video` or `trim_video` to break a long file into manageable

@@ -10,6 +10,7 @@ Gemini video analysis is the most expensive tool available. Frame extraction is 
 - The question depends on audio (dialogue, music, sound effects)
 - You need to correlate audio with video (e.g., "what's being said when this logo appears")
 - Motion/temporal relationships matter and single frames genuinely can't answer the question
+- You found a video *about* the lost media (documentary, retrospective, community discussion) and need to extract every lead from it — names, dates, websites, claims about where copies exist. Ask Gemini to summarize with a research focus. These videos often contain leads that never made it into written posts.
 - Gemini audio (`ask_question_about_audio`) is still cheaper than Gemini video — extract and analyze audio separately when possible
 
 ## Core Technique: Subagent + Progressive Refinement

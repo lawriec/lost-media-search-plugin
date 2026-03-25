@@ -472,6 +472,11 @@ Craft varied queries: synonyms, alternate titles, creator names, character names
   tools, or search archive.org for cached copies
 - Alternative platforms: Dailymotion, Vimeo, **Bilibili** (Chinese), **NicoNico** (Japanese),
   **VK** (Russian — huge library of content taken down elsewhere)
+- **Videos *about* the lost media**: Search for documentaries, retrospectives, "lost media
+  iceberg" videos, and community discussion videos. Download with yt-dlp and send to Gemini
+  (`ask_question_about_video`) asking it to summarize with a focus on leads — names, dates,
+  locations, websites, and claims about where copies might exist. Community videos often
+  contain leads that never made it into written posts.
 
 ### Layer 4: File Hosts & P2P
 
