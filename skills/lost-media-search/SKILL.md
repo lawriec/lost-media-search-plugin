@@ -116,7 +116,7 @@ starting a detective case without reading the case file.
   scrapers. Use the LMW scraper script instead:
   ```
   uv run "$(find ~ -path '*/lost-media-search/scripts/scrape_lmw_thread.py' -type f 2>/dev/null | head -1)" \
-    "<forum_url>" --output-dir "<investigation>/evidence/"
+    "<forum_url>" --output-dir "<investigation>/downloads/"
   ```
   Then read the generated `thread.md`. This handles pagination and image downloading
   automatically.

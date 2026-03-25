@@ -473,7 +473,7 @@ def extract_thread_id(url):
 def main():
     parser = argparse.ArgumentParser(description="Scrape a Lost Media Wiki forum thread")
     parser.add_argument("url", help="LMW forum thread URL")
-    parser.add_argument("--output-dir", required=True, help="Output directory (e.g. investigation evidence folder)")
+    parser.add_argument("--output-dir", required=True, help="Output directory (e.g. investigation downloads folder)")
     parser.add_argument("--no-images", action="store_true", help="Skip downloading images")
     parser.add_argument("--max-pages", type=int, default=DEFAULT_MAX_PAGES,
                         help=f"Maximum pages to scrape (default: {DEFAULT_MAX_PAGES})")

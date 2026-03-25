@@ -32,7 +32,7 @@ lost-media-investigations/
 │   ├── dead-ends.md               # what NOT to repeat
 │   ├── contact-strategy.md        # who to contact, draft messages
 │   ├── forum-post-draft.md        # community post draft
-│   └── evidence/                  # downloaded files, screenshots
+│   └── downloads/                 # downloaded files, screenshots
 │       ├── pepsi01.jpg
 │       └── pepsi02.jpg
 │
@@ -41,7 +41,7 @@ lost-media-investigations/
 │   ├── leads.md
 │   ├── dead-ends.md
 │   ├── contact-strategy.md
-│   └── evidence/
+│   └── downloads/
 │
 └── ...
 ```
@@ -58,11 +58,11 @@ spaces — e.g., `irish-power-rangers-dub/`, `lost-nickelodeon-bumper-1997/`). I
 | **`dead-ends.md`** | What NOT to repeat, with specific reasons. Opens with "Do NOT repeat these searches." Organized by source/platform, each entry explains exactly why it failed (domain blocked, wrong era, live-action not anime, etc.). | Always — prevents wasted effort across sessions |
 | **`contact-strategy.md`** | Who to contact, in priority order. For each person: why they matter, contact info, a draft message, and any context for the approach (present as fan, mention specific detail to show homework). | When the search reaches Step 4 (Making Contact) |
 | **`forum-post-draft.md`** | Draft community post to share findings. Plain text or markdown. Create a `.bbcode` version if the target forum uses BBCode. | When ready to engage a community |
-| **`evidence/`** | Downloaded files, screenshots, archived HTML, audio clips, images. Subdirectories as needed (e.g., `evidence/cel-photos/`, `evidence/wayback-captures/`). | Always — store everything you find |
+| **`downloads/`** | Downloaded files, screenshots, archived HTML, audio clips, images. Subdirectories as needed (e.g., `downloads/cel-photos/`, `downloads/wayback-captures/`). | Always — store everything you find |
 
-**All downloads go to `evidence/`.** When using tools that accept an output path
+**All downloads go to `downloads/`.** When using tools that accept an output path
 (`ytdlp_download_video`, `ytdlp_download_audio`, `ia_download`, `extract_frames`,
-`take_screenshot`, etc.), always target `<investigation>/evidence/` or an appropriate
+`take_screenshot`, etc.), always target `<investigation>/downloads/` or an appropriate
 subdirectory within it. Never download to the system Downloads folder or temp directories —
 files must stay with the investigation so they're preserved across sessions and linked to the
 search log entries that reference them.
