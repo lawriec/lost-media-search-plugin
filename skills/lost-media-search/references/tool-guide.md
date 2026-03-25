@@ -99,9 +99,23 @@ see which ones have archived copies. Use cc_fetch to retrieve the actual content
 
 ## Video Analysis & Download (yt-dlp + video-reader + Gemini — 3 complementary toolsets)
 
-**yt-dlp** — Works with online video URLs (YouTube, Vimeo, Dailymotion, etc.).
-**Note:** Cookies should be configured (`YTDLP_COOKIES_FROM_BROWSER` or `YTDLP_COOKIES_FILE`) —
-without cookies, YouTube blocks most API requests and even metadata lookups will fail.
+**yt-dlp** — Supports **1000+ sites**, not just YouTube. Try these tools on any video/audio
+URL you encounter. Major categories relevant to lost media research:
+- **Video platforms:** YouTube, Vimeo, Dailymotion, TikTok, Twitch, BitChute, Rumble, Odysee
+- **Social media:** Facebook, Instagram, Twitter/X, Reddit, Bluesky, Imgur, Flickr
+- **Public broadcasters:** BBC iPlayer, ARD/ZDF Mediathek, NRK, SVT, RTVE, France.tv, RAI, NHK
+- **News archives:** CNN, Reuters, Al Jazeera, C-SPAN, Sky News, France24, DW
+- **Music:** SoundCloud, Bandcamp, Audius
+- **Educational:** Coursera, Khan Academy, edX
+- **Archives/cultural:** Internet Archive (archive.org), various national film archives
+
+**Rule of thumb:** If a webpage has embedded video or audio, try `ytdlp_get_video_metadata`
+on the URL before resorting to browser automation. It often works on sites you wouldn't expect.
+
+**Cookies note:** Most sites work without authentication. Cookies are mainly needed for:
+- **YouTube** (strongly recommended — YouTube aggressively blocks unauthenticated requests)
+- Age-gated or login-required content on any platform
+Configure via `YTDLP_COOKIES_FROM_BROWSER` or `YTDLP_COOKIES_FILE`.
 
 | Tool | What It Does |
 |------|-------------|

@@ -21,6 +21,14 @@
   - API docs: https://www.discogs.com/developers
   - Env var: `DISCOGS_TOKEN`
 
+- [ ] **Reddit MCP** — Reddit search, post/comment reading, subreddit browsing.
+  - Options: Use existing `reddit-mcp-buddy` (no auth, `npx -y reddit-mcp-buddy`) or build
+    custom MCP that accepts browser cookies (like yt-dl's `YTDLP_COOKIES_FROM_BROWSER` /
+    `YTDLP_COOKIES_FILE` pattern) for authenticated access to age-gated or quarantined content.
+  - Building custom may be better — cookie-based auth avoids Reddit API's OAuth2 complexity
+    and matches the plugin's existing pattern for yt-dl.
+  - Env var (if custom): `REDDIT_COOKIES_FROM_BROWSER` or `REDDIT_COOKIES_FILE`
+
 ### Medium Priority
 
 - [ ] **Europeana MCP** — European cultural heritage aggregator. 50M+ objects from European
@@ -108,12 +116,9 @@ These services are referenced in the docs and may have APIs worth investigating:
   - Puppeteer is lighter and faster for simple JS-rendered pages.
   - Current recommendation: keep both, but worth revisiting if startup time is an issue.
 
-- [ ] **Rethink video analysis subagent workflow** — Currently the main agent downloads
-  and splits videos, then dispatches a subagent to read extracted frames. Consider having
-  the subagent handle downloading, splitting, and Gemini calls itself to keep all of that
-  out of the main context. Need to figure out how MCP tool permissions work for subagents
-  — do they inherit the parent's permissions? Do they need separate approval? If permissions
-  block this, explore workarounds.
+- [x] **Rethink video analysis subagent workflow** — Resolved: subagents inherit parent
+  MCP tool permissions. Updated `video-scanning-strategy.md` so the subagent handles
+  frame extraction, viewing, and analysis end-to-end (the main agent just dispatches).
 
 - [ ] **Investigate IIIF MCP** — Many archives (Gallica, BnF, Europeana, HathiTrust, DDB)
   use the IIIF standard for image access. A generic IIIF MCP could provide image/manifest

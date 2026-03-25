@@ -24,21 +24,22 @@ when you need to understand *how* something sounds or looks, not just what was s
 
 ### Why a Subagent
 
-Images fill up context fast. Dispatch a subagent to do the visual analysis so that dozens of frame images don't pollute the main investigation context. The subagent reads all the extracted frames, analyzes them, and returns only structured findings (timestamps, descriptions of what was found).
+Images fill up context fast. Dispatch a subagent to handle the entire video scanning workflow — frame extraction, viewing, and analysis — so that none of it pollutes the main investigation context. The subagent returns only structured findings (timestamps, descriptions of what was found).
+
+Subagents inherit MCP tool access from the parent, so they can call `extract_frames` directly.
 
 ### How It Works
 
-Use `extract_frames` with the `output_dir` parameter to save frames as JPEG files on disk. This returns only text (file paths and timestamps) — no images in the response, no context pollution. Then dispatch a subagent with those file paths to do the visual analysis using the `Read` tool (which can view images).
+The subagent handles everything end-to-end:
+1. **Extract frames** using `extract_frames` with `output_dir` → frames saved as numbered JPEGs on disk
+2. **Read each frame** using the `Read` tool (which can view images)
+3. **Analyze and report back** with structured findings
 
-**Two-phase split** — extraction and analysis happen separately:
-1. **Main agent** calls `extract_frames` with `output_dir` → frames saved to disk, text response with paths
-2. **Subagent** uses `Read` tool to view each frame image and analyze it — all images stay in the subagent's context
+If the subagent identifies regions needing higher granularity, it can extract more frames at tighter intervals around the hit and re-scan — all within the same subagent. For very long videos, dispatch multiple subagents covering different time ranges in parallel.
 
-If the subagent identifies regions needing higher granularity, it reports back. The main agent extracts more frames for a follow-up subagent pass.
+### Step 1: Dispatch Subagent
 
-### Step 1: Coarse Scan — Extract Frames (Main Agent)
-
-Extract frames at wide intervals to get rough coverage of the video.
+Give the subagent the video file path, an output directory for frames, what to look for, and the scanning parameters.
 
 **Choosing the interval** — depends on two things:
 - **Video length**: longer video → wider intervals to keep frame count manageable
@@ -53,17 +54,14 @@ Extract frames at wide intervals to get rough coverage of the video.
 
 **Implementation**: `extract_frames` with `output_dir` extracts 1–20 evenly-spaced frames across a time range, saving them as numbered JPEGs. For full video coverage, make multiple calls with sequential time ranges. For example, a 30-minute video scanned every 10 seconds = 180 frames = 9 calls of 20 frames each covering consecutive ~3.3 minute windows.
 
-### Step 2: Analyze Frames (Subagent)
+### Step 2: Subagent Scans and Refines
 
-Dispatch a subagent with the list of frame file paths (from Step 1's text output) and what to look for. The subagent reads each image with the `Read` tool and reports findings.
+The subagent:
+1. Extracts frames at coarse intervals across the video
+2. Reads each frame with the `Read` tool and assesses whether it matches
+3. When it finds promising hits, extracts more frames around the hit region (e.g., ±30 seconds at 1–2 second intervals) to pinpoint exact timing
 
-### Step 3: Refine Hits (Main Agent → Subagent)
-
-When the subagent reports promising hits:
-- **Main agent** extracts more frames around the hit region (e.g., ±30 seconds at 1–2 second intervals) using `extract_frames` with `output_dir`
-- **New subagent** analyzes the refined frames to confirm and pinpoint exact timing
-
-### Step 4: Report Back
+### Step 3: Report Back
 
 The subagent should return:
 - Confirmed hits with timestamps and descriptions
@@ -73,13 +71,14 @@ The subagent should return:
 
 ## Subagent Prompt Template
 
-The subagent receives **only file paths** (no MCP tools needed). Include:
-- The list of frame image file paths (with their corresponding timestamps — from `extract_frames` output)
+Include in the subagent prompt:
+- The video file path and an output directory for extracted frames
 - What to look for (be as specific as possible — visual description, context clues)
+- The scanning interval to use (from the table above)
 - What to return (timestamps, descriptions, confidence)
 
 Example prompt structure:
-> Read and analyze the following video frames extracted from `[video name]`. Look for `[visual description of target]`. For each frame, use the Read tool to view the image, then assess whether it matches. Report: frame file path, timestamp, description of what you see, and confidence (high/medium/low). Also note any frames that are close but not quite matching — these regions may need higher-granularity re-scanning. Frames: `[list of file paths with timestamps from extract_frames output]`
+> Scan the video at `[video path]` for `[visual description of target]`. Extract frames to `[output_dir]` using `extract_frames` with `output_dir`, starting with frames every `[interval]` seconds. Read each extracted frame with the Read tool and assess whether it matches. If you find promising hits, extract more frames around those timestamps at tighter intervals to pinpoint exact timing. Report: timestamp, description of what you see, and confidence (high/medium/low). Also note any near-misses worth investigating and which regions you scanned.
 
 ## Combining with Other Analysis
 
