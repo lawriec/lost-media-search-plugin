@@ -50,6 +50,22 @@ For each scraped thread, look for:
 
 Be specific. Note the exact thread and post where you found each technique. Only flag things that are genuinely not covered — do not flag things that are already well-documented in the skill.
 
+## Phase 3b — Holistic Skill Review
+
+After analyzing the forum threads, step back and review the overall state of the lost media skill. Consider:
+
+1. **Clarity** — Is SKILL.md clear and easy to follow? Are any sections confusing, redundant, or poorly organized? Would a new user understand the workflow?
+
+2. **Completeness** — Given what you've now seen from the community, are there obvious gaps in the methodology? Are any of the 8 search layers underexplained compared to their real-world importance?
+
+3. **Staleness** — Are any platforms, tools, URLs, or techniques mentioned in the skill or reference files outdated or defunct? Has anything changed since the files were last updated?
+
+4. **Consistency** — Do the reference files align with SKILL.md? Are there contradictions between files, or places where one file gives better advice than another on the same topic?
+
+5. **Missing reference files** — Based on the forum threads and your own assessment, are there topics substantial enough to warrant a new dedicated reference file that doesn't exist yet?
+
+Include any findings from this review alongside the forum-sourced findings in Phase 5. Label them clearly as "skill review" findings (vs. "forum-sourced" findings) in the PR.
+
 ## Phase 4 — Update Scan History
 
 Read the current history file (or create it if missing):

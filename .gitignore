@@ -5,3 +5,4 @@ test-output/
 Thumbs.db
 *.log
 .scan-history.json
+.claude/settings.local.json
