@@ -4,3 +4,4 @@ test-output/
 .DS_Store
 Thumbs.db
 *.log
+.scan-history.json
