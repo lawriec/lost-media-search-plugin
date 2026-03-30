@@ -1,0 +1,17 @@
+{
+  "name": "lost-media-search",
+  "owner": {
+    "name": "lawriec"
+  },
+  "plugins": [
+    {
+      "name": "lost-media-search",
+      "source": {
+        "source": "github",
+        "repo": "lawriec/lost-media-search-plugin"
+      },
+      "description": "Lost media research skill — find lost, obscure, and forgotten media using structured search methodology, archive tools, and community engagement techniques",
+      "version": "1.0.0"
+    }
+  ]
+}
