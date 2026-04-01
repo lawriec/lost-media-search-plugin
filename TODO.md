@@ -108,13 +108,9 @@ These services are referenced in the docs and may have APIs worth investigating:
 
 ## Architecture Improvements
 
-- [ ] **Review Puppeteer vs Selenium overlap** — Both provide browser automation with
-  significant tool overlap (navigate, screenshot, click, fill, execute JS). Consider:
-  - Can we drop one to reduce MCP count and plugin load time?
-  - Selenium is more capable (cookie management, diagnostics, multiple browsers, richer
-    locators) but heavier.
-  - Puppeteer is lighter and faster for simple JS-rendered pages.
-  - Current recommendation: keep both, but worth revisiting if startup time is an issue.
+- [x] **Review Puppeteer vs Selenium overlap** — Resolved: removed Puppeteer. Selenium
+  covers all the same use cases with more capabilities (cookie management, diagnostics,
+  multiple browser engines, richer locators). Puppeteer was redundant.
 
 - [x] **Rethink video analysis subagent workflow** — Resolved: subagents inherit parent
   MCP tool permissions. Updated `video-scanning-strategy.md` so the subagent handles

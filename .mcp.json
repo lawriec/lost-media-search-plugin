@@ -32,11 +32,6 @@
       "args": ["-y", "github:lawriec/mcp-video-reader"],
       "env": {}
     },
-    "puppeteer": {
-      "command": "npx",
-      "args": ["-y", "@hisma/server-puppeteer"],
-      "env": {}
-    },
     "selenium": {
       "command": "npx",
       "args": ["-y", "@angiejones/mcp-selenium@latest"],

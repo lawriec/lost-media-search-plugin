@@ -23,7 +23,7 @@ This plugin turns Claude into a lost media researcher. It can:
 
 ## MCP Servers
 
-The plugin configures 11 MCP servers for research tools:
+The plugin configures 10 MCP servers for research tools:
 
 | Server | Package | Purpose | API Key Required |
 |--------|---------|---------|-----------------|
@@ -32,8 +32,7 @@ The plugin configures 11 MCP servers for research tools:
 | yt-dl | `@kevinwatt/yt-dlp-mcp@latest` | YouTube search, metadata, downloads | No (but cookies strongly recommended — see below) |
 | internet-archive | `github:lawriec/mcp-internet-archive` | Internet Archive search and downloads | No |
 | video-reader | `github:lawriec/mcp-video-reader` | Video analysis, thumbnails, ffmpeg operations | No |
-| puppeteer | `@hisma/server-puppeteer` | Headless browser for JS-rendered pages | No |
-| selenium | `@angiejones/mcp-selenium@latest` | Full browser automation for blocked sites | No |
+| selenium | `@angiejones/mcp-selenium@latest` | Browser automation for JS-rendered/blocked sites | No |
 | fetch | `mcp-server-fetch` (uvx) | Simple URL fetching | No |
 | wayback-machine | `mcp-wayback-machine` | Wayback Machine lookups and saves | No |
 | memory-graph | `@modelcontextprotocol/server-memory` | Knowledge graph for connecting findings across investigations | No |
