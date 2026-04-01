@@ -349,17 +349,27 @@ A typical escalation for a blocked archive site:
 | Retrieve archived page content (Common Crawl) | cc_fetch (after cc_search gives you the record location) |
 | Check if a dead domain was crawled | cc_domain_summary |
 | Preserve a page before it disappears | save_url (Wayback Machine) |
-| Look up a music release, artist, or recording | MusicBrainz API via WebFetch (see `references/open-apis.md`) |
-| Find structured facts about any entity (person, film, company) | Wikidata API via WebFetch |
+| Look up a music release, artist, or recording | `query_musicbrainz.py` script (handles Lucene syntax, rate limiting, chaining) |
+| Chain a MusicBrainz search to full detail lookup | `query_musicbrainz.py chain "artist:X AND recording:Y" --type recording --includes artists,releases` |
+| Find structured facts about any entity (person, film, company) | Wikidata API via WebFetch (simple lookups) or `query_wikidata_sparql.py` (complex queries) |
+| Run a SPARQL query against Wikidata | `query_wikidata_sparql.py` script (pre-built templates for films, TV, games, music) |
 | Search Library of Congress collections | LOC API via WebFetch (append `?fo=json`) |
 | Search historic US newspapers (1756–1963) | Chronicling America API via WebFetch |
 | Look up a book by ISBN or identifier | Open Library API or HathiTrust API via WebFetch |
-| Cross-reference a creator across national libraries | VIAF API via WebFetch |
-| Search French national library (books, newspapers, music) | Gallica SRU API via WebFetch |
-| Search Japanese national library | National Diet Library API via WebFetch |
+| Cross-reference a creator across national libraries | `trace_authority.py` script (chains VIAF, LOC, MusicBrainz, Wikidata, HathiTrust) |
+| Look up VIAF authority record / extract linked IDs | `query_viaf.py` script (handles nested JSON, extracts all linked identifiers) |
+| Search French national library (books, newspapers, music) | `query_gallica.py` script (handles CQL queries and XML parsing) |
+| Search Japanese national library | `query_ndl.py` script (handles XML parsing and Japanese encoding) |
 
 **API-first:** When a platform has an open API, prefer it over scraping the website. See
-`references/open-apis.md` for endpoints and examples.
+`references/open-apis.md` for endpoints and examples. For complex APIs (MusicBrainz, Gallica,
+NDL, VIAF, Wikidata SPARQL), use the helper scripts in `scripts/` — they handle query
+construction, rate limiting, pagination, and response parsing automatically.
+
+**Script invocation pattern:**
+```
+uv run "$(find ~ -path '*/lost-media-search/scripts/<script_name>.py' -type f 2>/dev/null | head -1)" <args>
+```
 
 Cast a wide net first, then narrow. If the obvious paths dead-end, pivot creatively —
 the whole point of lost media hunting is that the obvious approaches have already been tried.
