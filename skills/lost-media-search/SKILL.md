@@ -196,9 +196,11 @@ is a guess; a plan informed by 10 minutes of reconnaissance is a strategy.
      regional platforms (Bilibili, NicoNico, VK, Rutracker, Baidu, Naver, etc.). Content
      often survives on foreign platforms because takedown efforts focus on English-language
      sites.
-   - **API-powered cross-referencing** — Query MusicBrainz, Wikidata, LOC, VIAF, and other
-     open APIs to systematically cross-reference identifiers and find connections that
-     manual web browsing would miss.
+   - **API-powered cross-referencing** — Use helper scripts in `scripts/` for complex APIs
+     (MusicBrainz, Gallica, NDL Japan, VIAF, Wikidata SPARQL) and WebFetch for simple ones
+     (Open Library, Wikipedia, LOC, Google Books). Use `trace_authority.py` to systematically
+     cross-reference identifiers across authority databases (VIAF, LOC, MusicBrainz, Wikidata,
+     HathiTrust) and find connections that manual web browsing would miss.
    - **Archive deep-dives** — Systematically search Common Crawl, Wayback Machine, and
      Internet Archive with variations of URLs, domain names, and search terms. Use
      `cc_batch_check` on lists of dead links from forum threads.
