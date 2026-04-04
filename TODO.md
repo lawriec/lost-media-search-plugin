@@ -90,6 +90,19 @@
   - Not currently referenced in docs but could be useful alongside TMDB.
   - Env var: `OMDB_API_KEY`
 
+- [ ] **Torrent Search MCP** — Search torrent indexes for rare/lost media files. Useful for
+  locating obscure content that has been shared peer-to-peer but removed from mainstream
+  platforms.
+  - Options: Wrap a public torrent search API (e.g. Torznab-compatible indexers, or
+    aggregators like Jackett/Prowlarr that normalize across multiple trackers).
+  - Auth: Varies by indexer. Many public trackers need no auth; private trackers require
+    invite + API key or cookie-based auth.
+  - **Caution:** Results are links/metadata only — the agent should never download
+    copyrighted content, only use torrent indexes as evidence that media exists/existed
+    and to gather metadata (filenames, dates, descriptions, file sizes).
+  - Consider: Jackett (`http://localhost:9117`) as a local backend that provides a
+    unified Torznab API across 500+ trackers.
+
 ---
 
 ## Additional API Research Needed
