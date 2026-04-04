@@ -29,6 +29,17 @@
     and matches the plugin's existing pattern for yt-dl.
   - Env var (if custom): `REDDIT_COOKIES_FROM_BROWSER` or `REDDIT_COOKIES_FILE`
 
+- [ ] **Discord MCP** — Read Discord messages, search channels, browse server history.
+  - Useful for reading LMW Discord, genre-specific lost media servers, and community
+    discussion channels where leads and tips are shared but not cross-posted to forums.
+  - Auth: Bot token (requires creating a Discord application + bot, then inviting to
+    servers) or user token via cookie/browser auth (against Discord TOS but commonly used
+    for read-only scraping).
+  - Bot token approach is cleaner but requires server admin to approve the bot. Cookie-based
+    approach matches the plugin's existing pattern (like yt-dl) and works on any server
+    the user is already a member of.
+  - Env var: `DISCORD_BOT_TOKEN` or `DISCORD_COOKIES_FROM_BROWSER`
+
 ### Medium Priority
 
 - [ ] **Europeana MCP** — European cultural heritage aggregator. 50M+ objects from European
