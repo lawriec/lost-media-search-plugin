@@ -29,6 +29,15 @@ Guidelines for drafting posts to share findings on lost media forums (LMW, Reddi
 - **Keep it short.** Forum readers skim. One paragraph per finding, not three. Cut filler.
 - **Don't include technical download instructions.** If getting to the evidence requires code or technical steps (e.g. extracting from Common Crawl WARC archives), just say what you found, that code was needed, and offer to share the results. Don't turn a forum post into a tutorial.
 
+### References and Link Verification
+
+- **Cite everything.** Every factual claim in the post should have a supporting link — archived pages, database entries, video timestamps, forum threads, catalog records, whatever backs it up. If you can't link to evidence for a claim, flag it as unverified rather than stating it as fact.
+- **Inline links next to the claim, not in a list at the bottom.** Readers should be able to verify each point as they read, not hunt through a footnote section.
+- **Prefer archived/permanent URLs.** Use Wayback Machine snapshots (`web.archive.org/web/...`) over live URLs for pages that may change or disappear. If you have both, link the archived version.
+- **Verify every link before posting.** Open each URL and confirm it loads and shows what you say it shows. Dead links, paywalled pages, or links that don't support the claim undermine the whole post. Use `fetch` or Puppeteer to check — don't assume a URL still works because it worked during research.
+- **For video evidence, include timestamps.** Link to the video with a timestamp parameter (e.g. `&t=54s` for YouTube) so readers go straight to the relevant moment.
+- **If a source is behind a login or paywall**, say so and describe what it contains. Don't link to something readers can't access without explanation.
+
 ### What to Include (Checklist)
 
 1. **One-sentence summary** of what you found (or what you're looking for, if starting a new thread)
