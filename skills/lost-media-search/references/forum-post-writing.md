@@ -64,6 +64,7 @@ Guidelines for drafting posts to share findings on lost media forums (LMW, Reddi
 - Don't oversell partial finds — if you recovered a later version but not the original, say so clearly.
 - Thank the community and prior searchers if building on their work.
 - Stay neutral on disputes — if there's disagreement about authenticity or details, present evidence and let it speak.
+- **Don't start with a bold title or header.** Real forum replies don't open with `[b]Update — New Findings[/b]` or `**Key Discovery**`. That's an AI tell. Just start talking — lead with your first finding or a casual sentence. If you're writing a new thread (not a reply), the thread title handles the headline; the body doesn't need one.
 - **Sound like a person, not a bot.** Avoid phrases like "I analyzed," "I extracted frames,"
   "I processed the video," or "after systematic examination." These read as AI-generated and
   will get the post dismissed or removed. Instead, describe what you *saw* and *found*: "the
@@ -77,8 +78,6 @@ Guidelines for drafting posts to share findings on lost media forums (LMW, Reddi
 ### Good Post (LMW Forum — Contributing to Existing Thread)
 
 ```
-[b]New Leads — Director Identified & Air Date Narrowed[/b]
-
 Found two things that might move this forward:
 
 1. The segment director was [b]James Harlow[/b]. His archived resume
