@@ -332,10 +332,22 @@ def main():
                         help="Comma-separated board slugs to scan (default: all non-skipped)")
     args = parser.parse_args()
 
-    # Check for Chromium/Chrome before starting
-    if not shutil.which("chromium") and not shutil.which("chromium-browser") and not shutil.which("google-chrome"):
-        log.error("No Chrome/Chromium binary found in PATH.")
-        log.error("Install Chromium or run scripts/setup-cloud-env.sh in cloud environments.")
+    # Check for Chrome/Chromium before starting
+    chrome_names = ["google-chrome", "chromium", "chromium-browser"]
+    if sys.platform == "win32":
+        chrome_names = ["chrome", "chrome.exe"]
+    has_chrome = any(shutil.which(name) for name in chrome_names)
+    if not has_chrome and sys.platform == "win32":
+        # Selenium finds Chrome in standard install paths on Windows even if not in PATH
+        from pathlib import PureWindowsPath
+        import os
+        for prog_dir in [os.environ.get("PROGRAMFILES", ""), os.environ.get("PROGRAMFILES(X86)", ""), os.environ.get("LOCALAPPDATA", "")]:
+            if prog_dir and (PureWindowsPath(prog_dir) / "Google" / "Chrome" / "Application" / "chrome.exe").is_file():
+                has_chrome = True
+                break
+    if not has_chrome:
+        log.error("No Chrome/Chromium binary found.")
+        log.error("Install Chrome, or on Linux run scripts/setup-cloud-env.sh.")
         sys.exit(1)
 
     history_path = Path(args.history) if args.history else None
