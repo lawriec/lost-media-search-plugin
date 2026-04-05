@@ -18,6 +18,7 @@ import json
 import logging
 import random
 import re
+import shutil
 import sys
 import time
 from datetime import datetime, timezone
@@ -50,6 +51,9 @@ KNOWN_BOARDS = [
     {"id": "10", "slug": "lesser-media", "name": "Lesser Known Media"},
     {"id": "9", "slug": "help", "name": "Help"},
 ]
+
+# Boards to skip — not useful for discovering research techniques
+SKIP_BOARD_SLUGS = {"off-topic", "help", "media"}
 
 # CSS selectors for ProBoards forum pages
 SEL_BOARD_LINK = "a.board-name"  # Board links on the forum index
@@ -160,15 +164,15 @@ def discover_boards(driver):
                 name = link.get_text(strip=True) or slug.replace("-", " ").title()
                 # Skip duplicates and non-content boards
                 if not any(b["id"] == board_id for b in boards):
-                    if slug not in ("off-topic",):
+                    if slug not in SKIP_BOARD_SLUGS:
                         boards.append({"id": board_id, "slug": slug, "name": name})
 
     if not boards:
         log.warning("No boards found dynamically, falling back to known boards")
         return KNOWN_BOARDS
 
-    # Filter out off-topic
-    boards = [b for b in boards if b["slug"] != "off-topic"]
+    # Filter out non-research boards
+    boards = [b for b in boards if b["slug"] not in SKIP_BOARD_SLUGS]
     log.info(f"Found {len(boards)} boards: {[b['name'] for b in boards]}")
     return boards
 
@@ -363,7 +367,15 @@ def main():
                         help="Path to scan history JSON (for filtering already-scanned threads)")
     parser.add_argument("--max-section-pages", type=int, default=3,
                         help="Max pages to scrape per board section (default: 3)")
+    parser.add_argument("--boards", type=str, default=None,
+                        help="Comma-separated board slugs to scan (default: all non-skipped)")
     args = parser.parse_args()
+
+    # Check for Chromium/Chrome before starting
+    if not shutil.which("chromium") and not shutil.which("chromium-browser") and not shutil.which("google-chrome"):
+        log.error("No Chrome/Chromium binary found in PATH.")
+        log.error("Install Chromium or run scripts/setup-cloud-env.sh in cloud environments.")
+        sys.exit(1)
 
     history_path = Path(args.history) if args.history else None
     history = load_history(history_path)
@@ -374,6 +386,10 @@ def main():
         log.info("WebDriver initialized")
 
         boards = discover_boards(driver)
+        if args.boards:
+            allowed = set(s.strip() for s in args.boards.split(","))
+            boards = [b for b in boards if b["slug"] in allowed]
+            log.info(f"Filtered to requested boards: {[b['name'] for b in boards]}")
         all_threads = []
         for board in boards:
             threads = scrape_board(driver, board, max_pages=args.max_section_pages)

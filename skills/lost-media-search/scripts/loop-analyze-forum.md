@@ -2,18 +2,15 @@
 
 You are running a recurring analysis of Lost Media Wiki forum threads to find research techniques the community uses that aren't yet covered by this plugin's skill definition or reference files. Follow these phases exactly.
 
-## Cloud Environment Requirements
+## Environment
 
-This loop is designed to run as a **cloud scheduled task** (`/schedule`). The cloud environment must be configured with:
-- **Full network access** (the scripts need to reach `forums.lostmediawiki.com`)
-- **Setup script**: paste the contents of `scripts/setup-cloud-env.sh` (installs Chromium for Selenium)
+This loop is designed to run as a **cloud scheduled task** via `/schedule`. The scheduled trigger should use `scripts/setup-cloud-env.sh` as its setup script (installs Chromium for Selenium). The agent starts in the repository root.
 
 ## Phase 1 — Discover & Select Threads
 
 Run the discovery script to find and randomly select 5 unscanned threads:
 
 ```bash
-cd "$CLAUDE_PROJECT_DIR"
 uv run skills/lost-media-search/scripts/discover_lmw_threads.py \
   --select 5 \
   --history skills/lost-media-search/scripts/.scan-history.json
