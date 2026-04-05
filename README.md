@@ -106,9 +106,13 @@ For a sandboxed setup with all permissions pre-granted, see [docker/README.md](d
 ## Getting Started
 
 1. Install this plugin (see above)
-2. Set up your investigations workspace using the template repo:
-   https://github.com/lawriec/lost-media-investigations-template
-3. Start investigating — the skill triggers automatically when you describe lost or missing media
+2. Create a folder for your investigations and open Claude Code there:
+   ```bash
+   mkdir lost-media-investigations && cd lost-media-investigations
+   claude
+   ```
+3. Describe what you're looking for — the agent sets up the directory structure automatically
+   and the skill triggers when you describe lost or missing media
 
 ## Recommended Companion Plugins
 

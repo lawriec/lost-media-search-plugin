@@ -1,0 +1,29 @@
+# Large media files
+*.mp4
+*.avi
+*.mkv
+*.swf
+*.flv
+*.mov
+*.wmv
+*.webm
+*.m4v
+*.mpg
+*.mpeg
+*.wav
+*.flac
+*.aiff
+
+# Knowledge graph database
+knowledge-graph/*.db
+knowledge-graph/*.db-journal
+knowledge-graph/*.db-wal
+
+# Claude local settings (user-specific)
+.claude/settings.local.json
+
+# Node / OS
+node_modules/
+.DS_Store
+Thumbs.db
+desktop.ini

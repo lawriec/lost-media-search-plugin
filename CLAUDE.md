@@ -27,7 +27,7 @@ The plugin works through Claude Code's plugin system. When installed, it:
 
 **SKILL.md** is the most important file. It defines the complete research methodology: classification (Step 1), trait analysis (Step 2), 8-layer search strategy (Step 3), contact methodology (Step 4), and assessment/reporting (Step 5). Reference files in `references/` are loaded on-demand when specific scenarios arise.
 
-The skill is designed to work with a separate **investigations repo** (created from a template) where search logs, leads, dead ends, and evidence are tracked per investigation.
+The skill is designed to work with an **investigations directory** (scaffolded by the agent on first use) where search logs, leads, dead ends, and evidence are tracked per investigation. Template files live in `skills/lost-media-search/templates/`.
 
 ## MCP Servers
 

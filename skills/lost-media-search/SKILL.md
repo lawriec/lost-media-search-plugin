@@ -229,9 +229,10 @@ searching.
 
 Once the user approves the plan:
 
-1. **Set up the investigation folder** — Read `references/investigation-setup.md` for repo
-   structure, standard files, and format guidelines. Ask the user where their investigations
-   repo is if not already known.
+1. **Set up the investigation folder** — Read `references/investigation-setup.md` for directory
+   structure, standard files, and format guidelines. If the current directory doesn't look
+   like an investigations workspace, follow the scaffolding protocol in that reference to
+   set one up.
 2. **Create the knowledge graph entry** — Read `references/knowledge-graph.md` for schema.
    Create a MediaItem node with known properties, linked to Person, Organization, and
    Platform nodes for known entities.
@@ -304,7 +305,7 @@ If nothing exists, you're breaking new ground. Always tell the user what prior r
 
 ## Knowledge Graph
 
-The investigations repo includes a knowledge graph (via the memory-graph MCP server) that
+The investigations directory includes a knowledge graph (via the memory-graph MCP server) that
 persists across sessions. Use it to connect people, organizations, leads, and media items
 so that findings from one investigation can surface in another.
 
