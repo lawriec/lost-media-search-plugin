@@ -10,7 +10,7 @@ with metadata, and optionally selects a random subset for analysis.
 Outputs JSON to stdout.
 
 Usage:
-    uv run discover_lmw_threads.py [--select N] [--history PATH] [--max-section-pages N]
+    uv run discover_lmw_threads.py [--select N] [--boards SLUGS] [--max-section-pages N]
 """
 
 import argparse
@@ -20,8 +20,6 @@ import random
 import re
 import sys
 import time
-from datetime import datetime, timezone
-from pathlib import Path
 from urllib.parse import parse_qs, urljoin, urlparse
 
 from bs4 import BeautifulSoup
@@ -268,51 +266,22 @@ def scrape_board(driver, board, max_pages=3):
 
 
 # ---------------------------------------------------------------------------
-# History management
-# ---------------------------------------------------------------------------
-
-def load_history(path):
-    """Load scan history from JSON file."""
-    if path and path.exists():
-        try:
-            return json.loads(path.read_text(encoding="utf-8"))
-        except (json.JSONDecodeError, OSError) as e:
-            log.warning(f"Could not load history from {path}: {e}")
-    return {"version": 1, "last_run": None, "scanned_threads": {}, "open_pr": None}
-
-
-def save_history(history, path):
-    """Save scan history to JSON file."""
-    if path:
-        history["last_run"] = datetime.now(timezone.utc).isoformat()
-        path.write_text(json.dumps(history, indent=2), encoding="utf-8")
-        log.info(f"History saved to {path}")
-
-
-# ---------------------------------------------------------------------------
 # Selection
 # ---------------------------------------------------------------------------
 
-def select_threads(threads, n, history):
-    """Select n random threads, excluding already-scanned ones."""
-    scanned_ids = set(history.get("scanned_threads", {}).keys())
-    unscanned = [t for t in threads if t["thread_id"] not in scanned_ids]
-
-    if not unscanned:
-        log.info("All discovered threads have been scanned previously")
-        return []
-
+def select_threads(threads, n):
+    """Select n random threads."""
     # Deduplicate by thread_id (same thread may appear in multiple pages)
     seen = set()
     unique = []
-    for t in unscanned:
+    for t in threads:
         if t["thread_id"] not in seen:
             seen.add(t["thread_id"])
             unique.append(t)
 
     count = min(n, len(unique))
     selected = random.sample(unique, count)
-    log.info(f"Selected {count} threads from {len(unique)} unscanned candidates")
+    log.info(f"Selected {count} threads from {len(unique)} candidates")
     return selected
 
 
@@ -324,16 +293,11 @@ def main():
     parser = argparse.ArgumentParser(description="Discover LMW forum threads")
     parser.add_argument("--select", type=int, default=0,
                         help="Randomly select N threads (0 = output all)")
-    parser.add_argument("--history", type=str, default=None,
-                        help="Path to scan history JSON (for filtering already-scanned threads)")
     parser.add_argument("--max-section-pages", type=int, default=3,
                         help="Max pages to scrape per board section (default: 3)")
     parser.add_argument("--boards", type=str, default=None,
-                        help="Comma-separated board slugs to scan (default: all non-skipped)")
+                        help="Comma-separated board slugs to scan (default: lost-media)")
     args = parser.parse_args()
-
-    history_path = Path(args.history) if args.history else None
-    history = load_history(history_path)
 
     driver = None
     try:
@@ -358,7 +322,7 @@ def main():
     log.info(f"Total threads discovered: {len(all_threads)}")
 
     if args.select > 0:
-        output = select_threads(all_threads, args.select, history)
+        output = select_threads(all_threads, args.select)
     else:
         # Deduplicate
         seen = set()
