@@ -71,8 +71,9 @@ PAGE_DELAY_MAX = 6.0
 def create_driver():
     options = webdriver.ChromeOptions()
     options.add_argument("--headless")
-    options.add_argument("--no-sandbox")
-    options.add_argument("--disable-dev-shm-usage")
+    if sys.platform != "win32":
+        options.add_argument("--no-sandbox")
+        options.add_argument("--disable-dev-shm-usage")
     options.add_argument("--disable-gpu")
     options.add_argument("--window-size=1920,1080")
     options.add_argument(
@@ -347,7 +348,10 @@ def main():
                 break
     if not has_chrome:
         log.error("No Chrome/Chromium binary found.")
-        log.error("Install Chrome, or on Linux run scripts/setup-cloud-env.sh.")
+        if sys.platform == "win32":
+            log.error("Install Google Chrome from https://www.google.com/chrome/")
+        else:
+            log.error("Install Chromium or run scripts/setup-cloud-env.sh.")
         sys.exit(1)
 
     history_path = Path(args.history) if args.history else None

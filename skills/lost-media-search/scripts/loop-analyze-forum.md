@@ -4,7 +4,7 @@ You are running a recurring analysis of Lost Media Wiki forum threads to find re
 
 ## Environment
 
-This runs as a cloud scheduled task. The agent starts in the repository root. Chromium is pre-installed by the environment's setup script.
+This runs as a scheduled task (local or cloud). The agent starts in the repository root.
 
 ## Phase 1 — Discover & Select Threads
 
@@ -23,7 +23,7 @@ For each selected thread, run the existing scraper:
 ```bash
 uv run skills/lost-media-search/scripts/scrape_lmw_thread.py \
   "<thread_url>" \
-  --output-dir /tmp/lmw-scan/ \
+  --output-dir lmw-scan/ \
   --no-images \
   --max-pages 10
 ```
@@ -103,11 +103,7 @@ For each proposed change, quote or summarize the relevant forum discussion.
 
 ## Cleanup
 
-Remove the `/tmp/lmw-scan/` directory contents after each run:
-
-```bash
-rm -rf /tmp/lmw-scan/
-```
+Remove the `lmw-scan/` directory after each run. Use `rm -rf lmw-scan/` on Linux/macOS or `rmdir /s /q lmw-scan` on Windows.
 
 ## When to build tooling
 
