@@ -347,7 +347,10 @@ digraph classification {
 - **Unidentified media** — Remembered in concept but not by name ("a show I watched as a kid
   with a blue dog"). Priority is identification first — direct the user to r/tipofmytongue,
   format/era-specific subreddits, and genre forums. Do NOT post unidentified media in lost
-  media sections — those communities have separate sections for it.
+  media sections — those communities have separate sections for it. For unidentified *YouTube
+  videos*, try **Filmot** (filmot.com) — it indexes YouTube subtitles/captions and lets you
+  search by keywords that would appear in the video's auto-generated transcript. This often
+  identifies a video from a verbal or visual description faster than community posts.
 - **NSFW / NSFL media** — Be aware that searching for NSFL content is often frowned upon.
   Consider: "Is this something that really needs to be seen by the public?"
 - **Existence unconfirmed** — May never have existed at all. *A Day With Spongebob Squarepants*
@@ -497,6 +500,12 @@ Craft varied queries: synonyms, alternate titles, creator names, character names
   uploader's channel name. Contact the uploader and request they make the video public again.
   This is distinct from deleted video recovery — the video is intact, you just need the owner's
   cooperation.
+- **Production company websites as Vimeo leads**: Production companies often host private or
+  unlisted project reels on Vimeo and embed them on their own site. If a production company
+  was involved in the lost media, find their archived website on the Wayback Machine, look for
+  embedded Vimeo players, and note the video IDs. Check whether those specific Vimeo videos
+  are still accessible — private Vimeo videos sometimes remain live for years and the owner may
+  grant access on request.
 - **Videos *about* the lost media**: Search for documentaries, retrospectives, "lost media
   iceberg" videos, and community discussion videos. **First try `ytdlp_download_transcript`**
   — transcripts are free, instant, and searchable. If the transcript is available and readable,

@@ -6,6 +6,13 @@ You are running a recurring analysis of Lost Media Wiki forum threads to find re
 
 This runs as a scheduled task (local, cloud, or GitHub Actions). The agent starts in the repository root.
 
+**Important: MCP tools are NOT available in this environment.** The plugin defines MCP servers in `.mcp.json` (wayback-machine, internet-archive, common-crawl, tavily, selenium, etc.) that provide tools during interactive use, but they are not loaded in CI runs. This means:
+
+- You **cannot** call or verify MCP tools during this run.
+- You **must not** assume a tool doesn't exist just because you can't see it in your current session. Always check `.mcp.json` and the tool documentation before concluding a tool is phantom or nonexistent.
+- If a reference file mentions a tool name you don't recognize, check `.mcp.json` first — it may be a real tool that simply isn't loaded in CI.
+- When reviewing tool references, verify against `.mcp.json` and the npm packages it references, not against your own available tool list.
+
 ## Phase 1 — Discover & Scrape Threads
 
 Run the discovery script to find and randomly select 5 threads:

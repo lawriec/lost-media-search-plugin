@@ -69,22 +69,26 @@ cookie consent, or interactive navigation to reveal content.
 collection filters for targeted searching (e.g., `collection:tvarchive`, `collection:prelinger`,
 `collection:magazine_rack`, `mediatype:audio`).
 
-## Wayback Machine
+## Wayback Machine (4 tools)
 
-No dedicated Wayback Machine MCP tools are currently available. Use these approaches instead:
+Provided by the `wayback-machine` MCP server (`mcp-wayback-machine` npm package).
 
-- **Search for snapshots**: Use `fetch` or `WebFetch` with the CDX API directly:
-  `https://web.archive.org/cdx/search/cdx?url=ENCODED_URL&output=json&limit=20`
-- **Retrieve a snapshot**: Fetch the archived page at
-  `https://web.archive.org/web/TIMESTAMP/URL` (e.g., `web.archive.org/web/2020/example.com`)
-- **Check if a URL was archived**: Use `cc_batch_check` (Common Crawl) as a complement —
-  it checks capture counts across Common Crawl datasets
-- **Save a page**: Use `fetch` to POST to `https://web.archive.org/save/URL` (may require
-  authentication), or use browser automation as a fallback
+| Tool | What It Does |
+|------|-------------|
+| **search** | Search for all archived snapshots of a URL. Returns timestamps and metadata for each capture |
+| **get** | Retrieve a specific archived version of a URL. Specify a timestamp to get a particular snapshot |
+| **save** | Save a URL to the Wayback Machine. Use this to preserve pages before they disappear |
+| **status** | Check the archive status of a URL — whether it has been archived and when |
 
-**Strategy**: Check the CDX API to find what snapshots exist, then fetch specific versions.
-For important finds, save them to the Wayback Machine before they disappear — use browser
-automation to visit `web.archive.org/save/URL` if the API approach doesn't work.
+**Strategy**: Use `search` to find all snapshots of a URL, then `get` with a specific timestamp
+to retrieve the version you need. Older snapshots may have different (often less restrictive)
+versions of the same site. For important finds, `save` them to the Wayback Machine before they
+disappear. Use `cc_batch_check` (Common Crawl) as a complement — it checks captures across
+datasets the Wayback Machine may have missed.
+
+**Fallback (if MCP tools unavailable)**: Query the CDX API directly via `fetch` or `WebFetch`:
+`https://web.archive.org/cdx/search/cdx?url=ENCODED_URL&output=json&limit=20`, then fetch
+`https://web.archive.org/web/TIMESTAMP/URL` to retrieve a snapshot.
 
 ## Common Crawl (5 tools)
 
@@ -259,7 +263,7 @@ of long pages; use tavily_extract if those fail or you need clean parsed content
 handle most pages in under a second.
 
 ### Level 1: Archived Copies (fast, avoids blocks entirely)
-**Tools**: search_archives, get_archived_url, cc_search, cc_fetch
+**Tools**: Wayback Machine MCP (search, get), cc_search, cc_fetch
 If a site blocks you, check whether an archived copy exists. This **sidesteps all bot
 detection** since you're fetching from archive.org or Common Crawl, not the original site.
 
@@ -270,9 +274,10 @@ especially well for:
 - Pages that have been taken down but were previously archived
 - Search results pages that block automated access but were crawled before the block
 
-**Tip**: Use `search_archives` to find all snapshots, then `get_archived_url` with a
-specific timestamp to get the version you need. Older snapshots may have different (often
-less restrictive) versions of the same site.
+**Tip**: Use `search` to find all snapshots, then `get` with a specific timestamp to retrieve
+the version you need. Older snapshots may have different (often less restrictive) versions of
+the same site. If the Wayback Machine MCP is unavailable, fall back to the CDX API directly
+via `fetch`/`WebFetch`.
 
 **Common Crawl** — complements Wayback Machine. Captures pages that were never submitted
 to archive.org, especially smaller sites, niche forums, and pages that existed briefly.
@@ -314,7 +319,7 @@ automation for multi-page discovery:
 
 A typical escalation for a blocked archive site:
 1. Try `WebFetch` → blocked (403 or empty response)
-2. Try `get_archived_url` → no snapshot. Try `cc_search` + `cc_fetch` → no capture either
+2. Try Wayback Machine `search` → no snapshot. Try `cc_search` + `cc_fetch` → no capture either
 3. Try `tavily_extract` with `extract_depth: "advanced"` → still blocked
 4. Use `start_browser` (Selenium, headless) → `navigate` → `take_screenshot` to see
    the wall → `execute_script` to click accept → `take_screenshot` to confirm → proceed
@@ -334,7 +339,7 @@ A typical escalation for a blocked archive site:
 | Read a long page without blowing up context | fetch MCP with `max_length` + `start_index` pagination |
 | Explore a website / multi-page discovery | tavily_map → tavily_crawl → browser automation if crawl fails |
 | Search Internet Archive | ia_search |
-| Check archived web pages | search_archives → get_archived_url |
+| Check archived web pages | Wayback Machine `search` → `get` with timestamp |
 | Search YouTube | ytdlp_search_videos |
 | Get video info from URL | ytdlp_get_video_metadata |
 | Read YouTube comments | ytdlp_get_video_comments |
@@ -350,11 +355,11 @@ A typical escalation for a blocked archive site:
 | Map a website's structure | tavily_map |
 | Crawl a website systematically | tavily_crawl |
 | Navigate interactive sites (JS rendering, cookie walls, multi-step) | Selenium |
-| Bypass blocks via cached copies | Wayback Machine (get_archived_url) |
+| Bypass blocks via cached copies | Wayback Machine `get` (or CDX API fallback) |
 | Check if dead pages were captured | cc_search (specific URL) or cc_batch_check (multiple URLs) |
 | Retrieve archived page content (Common Crawl) | cc_fetch (after cc_search gives you the record location) |
 | Check if a dead domain was crawled | cc_domain_summary |
-| Preserve a page before it disappears | save_url (Wayback Machine) |
+| Preserve a page before it disappears | Wayback Machine `save` (or POST to `web.archive.org/save/URL` via fetch, or Selenium) |
 | Look up a music release, artist, or recording | `query_musicbrainz.py` script (handles Lucene syntax, rate limiting, chaining) |
 | Chain a MusicBrainz search to full detail lookup | `query_musicbrainz.py chain "artist:X AND recording:Y" --type recording --includes artists,releases` |
 | Find structured facts about any entity (person, film, company) | Wikidata API via WebFetch (simple lookups) or `query_wikidata_sparql.py` (complex queries) |

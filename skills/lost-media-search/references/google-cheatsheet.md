@@ -53,7 +53,7 @@ precise control.
 
 | Operator | What It Does | Reliability |
 |----------|-------------|-------------|
-| `AROUND(X)` | Two terms within X words of each other: `"film" AROUND(5) "missing reel"` | Inconsistent — use as a secondary technique |
+| `AROUND(X)` | Two terms within X words of each other: `"film" AROUND(5) "missing reel"` | Largely non-functional as of 2023 — behaves identically to regular AND. Treat as removed |
 | `cache:` | Google's cached copy of a page | **Removed 2024** — no longer functional. Use Wayback Machine instead |
 | `define:` | Dictionary definition | Works but rarely useful for lost media |
 | `source:` | Results from specific news source (Google News only) | `source:bbc "archive footage"` |

@@ -54,6 +54,8 @@ If the subagent identifies regions needing higher granularity, it can extract mo
 
 ### Step 1: Dispatch Subagent
 
+**Prerequisites:** Before dispatching, confirm the video file is fully downloaded and accessible at the given path. Use `ia_list` to check file size before downloading from Internet Archive — large files (>4GB) should be split with `split_video` or `trim_video` into segments first, with each segment dispatched to a separate parallel subagent. Expect most archive downloads and VHS transfers to be large.
+
 Give the subagent the video file path, an output directory for frames, what to look for, and the scanning parameters.
 
 **Choosing the interval** — depends on two things:

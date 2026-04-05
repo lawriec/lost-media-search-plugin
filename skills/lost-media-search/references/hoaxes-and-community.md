@@ -127,6 +127,11 @@ Don't communicate exclusively with the lost media community. Cast a wide net:
 - **YouTubers and social media figures** — If you can get their attention, they may act as a
   megaphone for your search. Remember, though, that these are people with their own interests
   and their own lives. They're already being flooded with suggestions, so give them space.
+- **Twitter/X** — For searches involving artists or media from the social media era (post-2010),
+  Twitter/X functions as an active real-time coordination channel, not just a search target.
+  Follow researchers who are actively working on the same search, share leads publicly, and tag
+  people with relevant knowledge. Searchers often coordinate via X in parallel with forum posts,
+  and important updates and tips circulate there faster than on forums.
 
 ### Know as Much as You Can
 
