@@ -180,6 +180,32 @@ This is important to understand when determining what can legally be shared or u
 ### Audio Recordings
 
 Audio recordings have their **own separate copyright terms and conditions** that differ from
-visual and written works. If you need to determine the copyright status of a specific recording,
-research it independently — the chart above does not apply to audio. Music copyright law is
-especially complicated with the present laws.
+visual and written works. The chart above covers compositions and written works, but not sound
+recordings.
+
+**Two separate copyrights in music:**
+- The **composition** (melody + lyrics) — copyrighted by the songwriter/publisher
+- The **sound recording** (the specific performance/master) — copyrighted by the record label
+  or recording owner
+
+Both must be cleared for legal use. A recording entering the public domain doesn't mean the
+underlying composition does, or vice versa.
+
+**Pre-1972 US recordings (the Music Modernization Act):** Before 2018, sound recordings made
+before February 15, 1972 had no federal copyright protection — they were protected only under
+state law, which created a patchwork of different rules by state. The Music Modernization Act
+of 2018 changed this: pre-1972 recordings now have federal copyright protection, but on a
+special schedule:
+
+| Recording date | Federal protection until |
+|----------------|--------------------------|
+| Before 1923 | Public domain (as of 2022) |
+| 1923–1946 | 100 years from publication |
+| 1947–1956 | 110 years from publication |
+| Published 1957–Feb 15, 1972 | February 15, 2067 (fixed date) |
+| Unpublished, made before 1972 | February 15, 2067 |
+
+**Practical upshot for lost media searches:** A 1930s recorded song may be free to share even
+if the composition isn't. Always check both the recording date and the composition separately.
+For detailed research, use the Stanford Copyright Renewal Database and the RIAA master
+recording ownership database.

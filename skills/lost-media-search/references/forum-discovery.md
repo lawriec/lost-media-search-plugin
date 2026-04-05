@@ -15,7 +15,6 @@ individual communities.
 | Tool | URL | What It Does |
 |------|-----|-------------|
 | **BoardReader** | boardreader.com | Searches 2B+ posts across hundreds of thousands of forums. Time-range filtering. The dominant cross-forum search engine |
-| **Omgili** | omgili.com | Specialized forum/discussion search. Treats forums as active discussions, not just web pages. More niche-oriented |
 | **Google Groups** | groups.google.com | Usenet archive dating back to 1981. The only searchable archive of pre-web discussions. Essential for pre-2000s content |
 
 ---

@@ -119,8 +119,8 @@ decide how much to keep or remove.
 | **Phoenix Finish** | Specialized film restoration tool. |
 | **PF Clean** | Dedicated to removing dirt, scratches, and artifacts from film. |
 | **Adobe Photoshop** | For frame-by-frame cleanup of individual frames. |
-| **chaINNer** | ESRGAN-based AI upscaling — uses neural networks to enhance resolution. |
-| **Izotope Gigapixel** | AI-powered image/frame upscaling. |
+| **chaINNer** | Node-based upscaling framework — supports ESRGAN and many other AI upscaling models. |
+| **Topaz Gigapixel AI** / **Topaz Video AI** | AI-powered image and video upscaling (by Topaz Labs). |
 
 ### Audio Restoration Software
 

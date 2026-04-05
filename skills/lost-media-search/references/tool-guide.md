@@ -259,7 +259,7 @@ of long pages; use tavily_extract if those fail or you need clean parsed content
 handle most pages in under a second.
 
 ### Level 1: Archived Copies (fast, avoids blocks entirely)
-**Tools**: search_archives, get_archived_url, cc_search, cc_fetch
+**Tools**: CDX API via WebFetch/fetch, cc_search, cc_fetch
 If a site blocks you, check whether an archived copy exists. This **sidesteps all bot
 detection** since you're fetching from archive.org or Common Crawl, not the original site.
 
@@ -270,9 +270,10 @@ especially well for:
 - Pages that have been taken down but were previously archived
 - Search results pages that block automated access but were crawled before the block
 
-**Tip**: Use `search_archives` to find all snapshots, then `get_archived_url` with a
-specific timestamp to get the version you need. Older snapshots may have different (often
-less restrictive) versions of the same site.
+**Tip**: Query `https://web.archive.org/cdx/search/cdx?url=ENCODED_URL&output=json&limit=20`
+to find all snapshots, then fetch `https://web.archive.org/web/TIMESTAMP/URL` to retrieve a
+specific version. Older snapshots may have different (often less restrictive) versions of the
+same site.
 
 **Common Crawl** — complements Wayback Machine. Captures pages that were never submitted
 to archive.org, especially smaller sites, niche forums, and pages that existed briefly.
@@ -314,7 +315,7 @@ automation for multi-page discovery:
 
 A typical escalation for a blocked archive site:
 1. Try `WebFetch` → blocked (403 or empty response)
-2. Try `get_archived_url` → no snapshot. Try `cc_search` + `cc_fetch` → no capture either
+2. Try CDX API → no Wayback snapshot. Try `cc_search` + `cc_fetch` → no capture either
 3. Try `tavily_extract` with `extract_depth: "advanced"` → still blocked
 4. Use `start_browser` (Selenium, headless) → `navigate` → `take_screenshot` to see
    the wall → `execute_script` to click accept → `take_screenshot` to confirm → proceed
@@ -334,7 +335,7 @@ A typical escalation for a blocked archive site:
 | Read a long page without blowing up context | fetch MCP with `max_length` + `start_index` pagination |
 | Explore a website / multi-page discovery | tavily_map → tavily_crawl → browser automation if crawl fails |
 | Search Internet Archive | ia_search |
-| Check archived web pages | search_archives → get_archived_url |
+| Check archived web pages | CDX API via WebFetch (`web.archive.org/cdx/search/cdx?url=...`) → fetch snapshot at `web.archive.org/web/TIMESTAMP/URL` |
 | Search YouTube | ytdlp_search_videos |
 | Get video info from URL | ytdlp_get_video_metadata |
 | Read YouTube comments | ytdlp_get_video_comments |
@@ -350,11 +351,11 @@ A typical escalation for a blocked archive site:
 | Map a website's structure | tavily_map |
 | Crawl a website systematically | tavily_crawl |
 | Navigate interactive sites (JS rendering, cookie walls, multi-step) | Selenium |
-| Bypass blocks via cached copies | Wayback Machine (get_archived_url) |
+| Bypass blocks via cached copies | CDX API to find snapshot → fetch `web.archive.org/web/TIMESTAMP/URL` |
 | Check if dead pages were captured | cc_search (specific URL) or cc_batch_check (multiple URLs) |
 | Retrieve archived page content (Common Crawl) | cc_fetch (after cc_search gives you the record location) |
 | Check if a dead domain was crawled | cc_domain_summary |
-| Preserve a page before it disappears | save_url (Wayback Machine) |
+| Preserve a page before it disappears | POST to `web.archive.org/save/URL` via fetch, or use Selenium to visit that URL in a browser |
 | Look up a music release, artist, or recording | `query_musicbrainz.py` script (handles Lucene syntax, rate limiting, chaining) |
 | Chain a MusicBrainz search to full detail lookup | `query_musicbrainz.py chain "artist:X AND recording:Y" --type recording --includes artists,releases` |
 | Find structured facts about any entity (person, film, company) | Wikidata API via WebFetch (simple lookups) or `query_wikidata_sparql.py` (complex queries) |
