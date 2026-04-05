@@ -23,7 +23,7 @@ These search across multiple archives at once — always start here:
 | **Newspapers.com** | newspapers.com | Paid | 1B+ pages dating to 1690. US, UK, Canada, Australia, NZ, Ireland. Accessible via Ancestry subscription or Wikipedia Library (free after 6 months of Wikipedia editing) |
 | **ProQuest Historical Newspapers** | proquest.com | Institutional | Gold standard. 200+ key titles (NYT, WSJ, Guardian). Exact page facsimiles. Access via university/library subscriptions |
 | **GenealogyBank** | genealogybank.com | Paid | 316M+ obituaries from 16,000+ newspapers. 95% exclusive content. 327 years of coverage |
-| **Google Newspaper Archive** | news.google.com/newspapers | Free | Limited and discontinued, but archived content still searchable |
+| **Google Newspaper Archive** | news.google.com/newspapers | Free | Limited and discontinued, but archived content still searchable. Particularly valuable for TV listings — newspaper TV schedule sections often include episode titles, brief descriptions, and cast, making them one of the best ways to reconstruct what aired on a given date |
 | **Access World News** | accessworldnews.com | Institutional | 16,000+ US and global sources, multiple languages |
 
 ### National/Regional Newspaper Archives
@@ -242,7 +242,27 @@ typically restricted to reading-room use only at the borrowing library.
 → Very old/niche? Check Europeana, Gallica, Delpher for European content
 
 **Looking for evidence about other media in print sources?**
-→ TV/radio listings: newspaper archives (search for the station, date, or show title)
+→ TV/radio listings: newspaper archives (search for the station, date, or show title) + archived broadcaster schedule pages (see below)
 → Reviews/ads: newspaper archives + magazine archives
 → Credits/production info: trade publications (Variety, Billboard, Broadcasting) on Internet Archive
 → Patents/trademarks: see Layer 7 in core skill (USPTO, Google Patents)
+
+---
+
+## Archived Broadcaster Schedule Pages
+
+Many TV networks and cable channels maintained online program guides during the late 1990s and 2000s. These pages are often preserved in the Wayback Machine and can be far more detailed than what appeared in print — they frequently list episode titles, synopses, and exact air times that newspapers omitted.
+
+**How to use:**
+1. Identify the network that aired the content (e.g., Disney Channel, Nickelodeon, Cartoon Network)
+2. Search the Wayback Machine for the network's schedule pages. Common URL patterns:
+   - `web.archive.org/web/*/disney.go.com/DisneyChannel/ProgramGuide/`
+   - `web.archive.org/web/*/nick.com/schedule*`
+3. Navigate to the specific date you're researching. Many network schedule pages were organized by date (e.g., `ProgramGuide/dec1999/991211/`), making it possible to find what aired on any given day.
+4. Cross-reference with fan wikis like the Disney Broadcast Archives Wiki (DCBA) that systematically document broadcast schedules — they may have already indexed the same content.
+
+**When this is most useful:** Reconstructing which episode of a show aired on a specific date, finding episode titles that were never formally published elsewhere, and confirming that a specific episode existed. This technique is particularly effective for children's programming that aired on dedicated cable channels.
+
+**Google Books/Newspapers for local TV listings:** Regional newspapers (search Google Books Newspapers at `books.google.com/newspapers`) carried weekly TV listings that included episode titles and descriptions. A local paper's Saturday TV section from 1997 may be the only surviving record of an episode title. Search for the show name alongside the newspaper name — try major regional papers that covered the same cable market (e.g., The Vindicator for Ohio/Pennsylvania markets).
+
+**Internet Archive TV schedule documents:** The Internet Archive also holds digitized TV guide publications, "what's on" program booklets, and cable listing guides. Search `archive.org` for `[network name] schedule` or `[year] TV guide` — these are indexed separately from the video archive and can fill gaps when broadcaster pages weren't captured by Wayback.

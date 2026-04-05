@@ -262,3 +262,20 @@ footage valuable.
 - **Closed caption style**: Font and positioning of captions changed over time
 - **Copyright notices**: Year in copyright line directly dates content
 - **Forensic watermarks**: Some content has invisible watermarks identifying the distribution source — extractable with specialized tools
+
+---
+
+## Finding Embedded Videos via Production Company Archives
+
+Production companies, animation studios, and post-production houses often embedded preview or demo clips on their own websites — clips that were never posted to public platforms and are not findable via YouTube or Internet Archive search. When the company's website went offline, these embeds were preserved in the Wayback Machine, including the underlying platform links (often Vimeo or early YouTube).
+
+**Technique:**
+1. Identify the production company, animation studio, or post-production house that made the content.
+2. Search the Wayback Machine for the company's website: `web.archive.org/web/*/[company-domain]`
+3. Navigate to their "portfolio," "work," "projects," or "demos" pages in archived snapshots.
+4. Look for embedded video players. Wayback Machine often preserves the embed URL even when the player itself no longer renders — look for Vimeo or YouTube player URLs in the page source or visible in the embed frame.
+5. Try accessing the embedded URL directly. Private Vimeo videos sometimes remain accessible if you have the direct player link (e.g., `player.vimeo.com/video/[id]`) even when they are not listed publicly.
+
+**Why this works:** Studios would host private or unlisted clips for client review or showreel purposes. These were never intended for public discovery via search, so they don't appear in conventional searches. The Wayback Machine captures the embed context that reveals the hosting platform link.
+
+**Example:** The 2003 Higglytown Heroes mini-show pilot was found by checking the archived website of production company Halo Pictures, which had embedded a Vimeo player with the content on their portfolio page.
