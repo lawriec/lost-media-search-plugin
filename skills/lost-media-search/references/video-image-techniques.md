@@ -144,6 +144,7 @@ Beyond basic "upload and search":
 | **Bing Visual Search** | Strong for shopping and product identification |
 
 **Advanced techniques**:
+
 - **Crop-and-search**: Upload only the relevant portion of an image for partial matching
 - **Color filtering**: Filter results by dominant color to narrow matches
 - **Sort by date**: TinEye can sort by oldest occurrence — helps find the original source
@@ -270,6 +271,7 @@ footage valuable.
 Production companies, animation studios, and post-production houses often embedded preview or demo clips on their own websites — clips that were never posted to public platforms and are not findable via YouTube or Internet Archive search. When the company's website went offline, these embeds were preserved in the Wayback Machine, including the underlying platform links (often Vimeo or early YouTube).
 
 **Technique:**
+
 1. Identify the production company, animation studio, or post-production house that made the content.
 2. Search the Wayback Machine for the company's website: `web.archive.org/web/*/[company-domain]`
 3. Navigate to their "portfolio," "work," "projects," or "demos" pages in archived snapshots.

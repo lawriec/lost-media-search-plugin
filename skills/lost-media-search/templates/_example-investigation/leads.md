@@ -7,6 +7,7 @@ Search started: YYYY-MM-DD
 ## HIGH PRIORITY LEADS
 
 ### 1. [Lead Name]
+
 - **What:** [Description of the lead]
 - **Why it matters:** [Why this is significant]
 - **Source:** [Where you found this]
@@ -18,6 +19,7 @@ Search started: YYYY-MM-DD
 ## MEDIUM PRIORITY LEADS
 
 ### 1. [Lead Name]
+
 - **What:** [Description]
 - **Source:** [Where found]
 - **Action:** [Next step]
@@ -27,6 +29,7 @@ Search started: YYYY-MM-DD
 ## LOW PRIORITY LEADS
 
 ### 1. [Lead Name]
+
 - **What:** [Description]
 - **Action:** [Next step]
 

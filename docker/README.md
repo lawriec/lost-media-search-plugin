@@ -34,10 +34,12 @@ Follow the on-screen instructions:
 
 1. Claude Code prints an OAuth URL — open it in your browser, sign in, paste the code back
 2. Install the plugins:
+
    ```
    /plugin install lost-media-search@github:lawriec/lost-media-search-plugin
    /plugin install superpowers
    ```
+
 3. Exit (`/exit` or Ctrl+C)
 
 Your credentials and plugins are now saved in the `lm-claude-config` volume.

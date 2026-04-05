@@ -1,6 +1,7 @@
 # [Subject Name] — Contact Strategy
 
 ## Context for All Messages
+
 - [Key facts about the media to reference in outreach]
 - Present as an individual fan/researcher, not a community representative
 - Don't ask for a copy outright — frame as preservation/educational interest
@@ -13,6 +14,7 @@
 **Why:** [Why they are the most important contact]
 
 **Contact info:**
+
 - [Available contact methods — email, social media, LinkedIn, etc.]
 
 **Draft message:**
@@ -30,6 +32,7 @@
 **Why:** [Reason]
 
 **Contact info:**
+
 - [Methods]
 
 **Draft message:**

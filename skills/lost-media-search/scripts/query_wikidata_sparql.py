@@ -27,7 +27,8 @@ import time
 import httpx
 
 logging.basicConfig(
-    level=logging.INFO, format="%(asctime)s - %(levelname)s - %(message)s",
+    level=logging.INFO,
+    format="%(asctime)s - %(levelname)s - %(message)s",
     stream=sys.stderr,
 )
 log = logging.getLogger(__name__)
@@ -194,8 +195,7 @@ def execute_sparql(client: httpx.Client, sparql: str, retries: int = 2) -> dict:
     """Execute a SPARQL query against the Wikidata endpoint."""
     for attempt in range(retries + 1):
         rate_limiter.wait()
-        log.info("SPARQL query (attempt %d/%d): %s...", attempt + 1, retries + 1,
-                 sparql.strip()[:100])
+        log.info("SPARQL query (attempt %d/%d): %s...", attempt + 1, retries + 1, sparql.strip()[:100])
         try:
             resp = client.get(
                 SPARQL_URL,
@@ -274,7 +274,7 @@ def do_template(client: httpx.Client, template_name: str, args: list[str]) -> di
     if len(args) < len(expected_args):
         return {
             "error": f"Template '{template_name}' requires {len(expected_args)} arg(s): "
-                     f"{', '.join(expected_args)}. Got {len(args)}.",
+            f"{', '.join(expected_args)}. Got {len(args)}.",
         }
 
     # Escape args for SPARQL injection safety
@@ -367,7 +367,9 @@ def main():
         description="Query the Wikidata SPARQL endpoint.",
     )
     parser.add_argument(
-        "--format", choices=["json", "markdown"], default="json",
+        "--format",
+        choices=["json", "markdown"],
+        default="json",
         help="Output format (default: json)",
     )
 

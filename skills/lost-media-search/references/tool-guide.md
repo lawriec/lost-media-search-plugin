@@ -111,6 +111,7 @@ see which ones have archived copies. Use cc_fetch to retrieve the actual content
 
 **yt-dlp** — Supports **1000+ sites**, not just YouTube. Try these tools on any video/audio
 URL you encounter. Major categories relevant to lost media research:
+
 - **Video platforms:** YouTube, Vimeo, Dailymotion, TikTok, Twitch, BitChute, Rumble, Odysee
 - **Social media:** Facebook, Instagram, Twitter/X, Reddit, Bluesky, Imgur, Flickr
 - **Public broadcasters:** BBC iPlayer, ARD/ZDF Mediathek, NRK, SVT, RTVE, France.tv, RAI, NHK
@@ -123,6 +124,7 @@ URL you encounter. Major categories relevant to lost media research:
 on the URL before resorting to browser automation. It often works on sites you wouldn't expect.
 
 **Cookies note:** Most sites work without authentication. Cookies are mainly needed for:
+
 - **YouTube** (strongly recommended — YouTube aggressively blocks unauthenticated requests)
 - Age-gated or login-required content on any platform
 Configure via `YTDLP_COOKIES_FROM_BROWSER` or `YTDLP_COOKIES_FILE`.
@@ -199,6 +201,7 @@ most videos longer than a few minutes. The same applies to long audio files: use
 `ask_question_about_audio`.
 
 **Combined workflow for unknown video/audio**:
+
 1. `get_video_info` → technical forensics (codec, fps, resolution = era/source clues)
 2. **Frame-based scanning** → primary visual analysis method. Extract frames here (MCP tool), then dispatch a subagent to read the images (built-in Read tool) — keeps frames out of main context. Start coarse, refine on hits. See `references/video-scanning-strategy.md` for the full technique.
 3. `extract_frames` → also useful for reverse image search material
@@ -268,18 +271,21 @@ Sites block automated access in different ways. Here's the escalation ladder —
 top (fastest) and work down only as needed:
 
 ### Level 0: Direct Fetch (fastest)
+
 **Tools**: WebFetch, fetch MCP, tavily_extract
 Try these first. WebFetch is fastest; use fetch MCP for clean markdown or chunked reading
 of long pages; use tavily_extract if those fail or you need clean parsed content. They
 handle most pages in under a second.
 
 ### Level 1: Archived Copies (fast, avoids blocks entirely)
+
 **Tools**: Wayback Machine MCP (search, get), cc_search, cc_fetch
 If a site blocks you, check whether an archived copy exists. This **sidesteps all bot
 detection** since you're fetching from archive.org or Common Crawl, not the original site.
 
 **Wayback Machine** — best for sites that were popular or submitted for archiving. Works
 especially well for:
+
 - Sites behind paywalls that were once freely accessible
 - Forums and wikis that have added aggressive bot detection since the content was posted
 - Pages that have been taken down but were previously archived
@@ -297,14 +303,17 @@ Use `cc_batch_check` when you have a list of dead links and want to quickly chec
 have archived copies.
 
 ### Level 2: Advanced Extraction (fast)
+
 **Tools**: tavily_extract (with `extract_depth: "advanced"`)
 tavily_extract's advanced mode can handle some protected pages, LinkedIn profiles, and
 content behind light bot detection.
 
 ### Level 3: Selenium (slowest, most capable)
+
 **Tools**: start_browser (`headless: true`), navigate, interact, send_keys, execute_script,
 take_screenshot, add_cookie, diagnostics
 Launches a full browser (headless by default). The **nuclear option** for blocked sites.
+
 - **Visible browser when needed** — set `headless: false` to see exactly what's happening (only for debugging)
 - **Cookie management** — inject cookies to skip consent walls or maintain login sessions
 - **Network diagnostics** — see what requests are failing and why
@@ -320,6 +329,7 @@ site requires multi-step form interaction, or you need to manage cookies/session
 
 When crawling fails (tavily_crawl returns empty or incomplete results), escalate to browser
 automation for multi-page discovery:
+
 1. Try `tavily_map` → understand site structure
 2. Try `tavily_crawl` → follow links and extract content
 3. If crawl fails (JS-rendered, login required, pagination needs interaction):
@@ -329,6 +339,7 @@ automation for multi-page discovery:
 ### Combined Strategy Example
 
 A typical escalation for a blocked archive site:
+
 1. Try `WebFetch` → blocked (403 or empty response)
 2. Try Wayback Machine `search` → no snapshot. Try `cc_search` + `cc_fetch` → no capture either
 3. Try `tavily_extract` with `extract_depth: "advanced"` → still blocked
@@ -389,6 +400,7 @@ NDL, VIAF, Wikidata SPARQL), use the helper scripts in `scripts/` — they handl
 construction, rate limiting, pagination, and response parsing automatically.
 
 **Script invocation pattern:**
+
 ```
 uv run "$(find ~ -path '*/lost-media-search/scripts/<script_name>.py' -type f 2>/dev/null | head -1)" <args>
 ```

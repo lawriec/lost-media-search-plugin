@@ -28,12 +28,14 @@ the film available outside of the Disney Archives.
 Every medium has its own way of being preserved:
 
 ### Books & Print
+
 - Best done with a **proper book scanner** that doesn't damage the spine.
 - Without one, scan each page on a **flatbed scanner** (one by one).
 - As a last resort, **transcribe by hand** — slow but effective.
 - If you can't do it yourself, send it to someone who can scan it for you.
 
 ### Film
+
 - Requires a **film scanner** or projector setup to transfer to digital.
 - Different **sizes, color processes, and materials** all affect the approach.
 - **Eastman Kodak** prints are notorious for **fading to red** — if you've seen old family photos
@@ -43,6 +45,7 @@ Every medium has its own way of being preserved:
 - Different formats and formulas mean different restoration approaches.
 
 ### Tape (VHS, Betamax, etc.)
+
 - Need a **tape player** and a way to **transfer the signal** to your computer.
 - Methods range widely: a VCR with a cheap capture card on one end, to using gold-plated
   composite cables on the other. Everyone has their preferred method.
@@ -50,6 +53,7 @@ Every medium has its own way of being preserved:
   depends heavily on how they were transferred digitally.
 
 ### Laserdisc
+
 - The gold standard for transfer is the **Domesday Duplicator** — a device that captures the
   **RF signal directly from the player**, making it the most pure way of transfer. There's an
   entire community and method built around this approach.
@@ -57,6 +61,7 @@ Every medium has its own way of being preserved:
   prefer for tape.
 
 ### Ephemera (Menus, Packaging, Stickers, Coupons)
+
 - Use a **flatbed scanner and printer** combo.
 - These small-scale preservation acts matter more than you think.
 
@@ -67,17 +72,20 @@ Every medium has its own way of being preserved:
 Where you put things after transferring them matters for long-term survival:
 
 ### Scans & Images
+
 - **Flickr** — Popular for menus, food packaging, old coupons, stickers.
 - **Pinterest** — Another option for visual material.
 - **Internet Archive** — The most reliable long-term host.
 
 ### Audio Recordings
+
 - **Internet Archive** is the best choice, especially for copyrighted content. You'll have a
   far better chance of your upload surviving on IA than on YouTube if it's copyrighted.
 - YouTube is fine for non-copyrighted content or if you're willing to risk a takedown.
 - You could even make your own website to host material.
 
 ### Video
+
 - **Internet Archive** — Best for long-term survival and copyrighted content.
 - **YouTube** — Wider audience but copyrighted content gets taken down more readily.
 - **MySpleen** — A private torrent tracker filled with VHS transfers and film scans by
@@ -173,6 +181,7 @@ Sometimes media is known to exist but is locked away — exclusively available i
 the hands of someone who won't share it.
 
 ### Media in Archives
+
 - TV shows and movies sometimes sit in places like the **Paley Center**, available for viewing
   by visitors but not available digitally.
 - **University archives** may have restrictions on their content — view-only, no downloading
@@ -181,8 +190,10 @@ the hands of someone who won't share it.
   in-person but have never been digitally dumped.
 
 ### When Someone Won't Share
+
 There are times the only known copy is in someone's hands who either refuses or cannot share it.
 Some people have resorted to unauthorized methods:
+
 - The arcade game **Akka Arrh** appeared mysteriously online one day after years of owners
   refusing to dump it. There were claims it was stolen — that a repairman dumped the game
   behind the owner's back. The legitimacy of this story is debatable.
@@ -201,12 +212,14 @@ Some people have resorted to unauthorized methods:
   currency.
 
 ### Corporate Leaks
+
 - Cases like the **Nintendo Gigaleak** (massive unauthorized leak of internal Nintendo data)
   are a different category entirely. **Do not promote these in public communities.** Companies
   do not take leaks lightly and there can be very real legal consequences.
 - Sometimes you may have something that nobody has, and it should stay that way.
 
 ### The Cardinal Rule
+
 **If you engage in renegade preservation, be extremely smart about it. And never, ever tell
 anyone your source.**
 

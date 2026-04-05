@@ -14,6 +14,7 @@ tokens. Most YouTube videos have auto-generated captions. Only escalate to Gemin
 when you need to understand *how* something sounds or looks, not just what was said.
 
 **Use Gemini video instead only when:**
+
 - The question depends on audio quality, music, or sound effects (not just speech content)
 - You need to correlate audio with video (e.g., "what's being said when this logo appears")
 - Motion/temporal relationships matter and single frames genuinely can't answer the question
@@ -46,6 +47,7 @@ Subagents inherit MCP tool access from the parent, so they can call `extract_fra
 ### How It Works
 
 The subagent handles everything end-to-end:
+
 1. **Extract frames** using `extract_frames` with `output_dir` → frames saved as numbered JPEGs on disk
 2. **Read each frame** using the `Read` tool (which can view images)
 3. **Analyze and report back** with structured findings
@@ -59,6 +61,7 @@ If the subagent identifies regions needing higher granularity, it can extract mo
 Give the subagent the video file path, an output directory for frames, what to look for, and the scanning parameters.
 
 **Choosing the interval** — depends on two things:
+
 - **Video length**: longer video → wider intervals to keep frame count manageable
 - **Target duration**: how long the thing you're looking for would be visible
 
@@ -76,6 +79,7 @@ These are starting points — use your judgement. If you know the target is extr
 ### Step 2: Subagent Scans and Refines
 
 The subagent:
+
 1. Extracts frames at coarse intervals across the video
 2. Reads each frame with the `Read` tool and assesses whether it matches
 3. When it finds promising hits, extracts more frames around the hit region (e.g., ±30 seconds at 1–2 second intervals) to pinpoint exact timing
@@ -83,6 +87,7 @@ The subagent:
 ### Step 3: Report Back
 
 The subagent should return:
+
 - Confirmed hits with timestamps and descriptions
 - Confidence level for each hit
 - Any near-misses worth investigating
@@ -91,6 +96,7 @@ The subagent should return:
 ## Subagent Prompt Template
 
 Include in the subagent prompt:
+
 - The video file path and an output directory for extracted frames
 - What to look for (be as specific as possible — visual description, context clues)
 - The scanning interval to use (from the table above)
@@ -102,6 +108,7 @@ Example prompt structure:
 ## Combining with Other Analysis
 
 This strategy handles the visual side. For complete unknown video analysis:
+
 1. `get_video_info` → technical forensics first (codec, fps, resolution = era/source clues)
 2. **Frame-based scanning** (this technique) → visual identification via subagent
 3. `extract_audio` → separate audio track

@@ -111,6 +111,7 @@ of screenshots.
 
 Set up persistent monitoring for search terms. Get email notifications when new results
 appear. **Set alerts for**:
+
 - The media title
 - Creator names
 - Key descriptive phrases
@@ -121,6 +122,7 @@ Invaluable for long-running searches — you can't search every day, but alerts 
 ### Google Books Search (books.google.com)
 
 Additional operators in Google Books:
+
 - `inauthor:` — search by author name
 - `intitle:` — search book titles
 - `inpublisher:` — search by publisher
@@ -150,6 +152,7 @@ giant query.
 ### Silent Query Rewriting
 
 Google will, without telling you:
+
 - **Correct spelling** — `Squarepants` might match `Square Pants`
 - **Expand synonyms** — `film` might also match `movie`
 - **Drop stop words** — `the`, `a`, `in`, `on` may be ignored
@@ -223,6 +226,7 @@ or when trying to identify people in screenshots via reverse image search.
 | `intitle:` | Word in title |
 
 **Bang commands** (unique to DuckDuckGo — instant redirects to other search engines):
+
 - `!g` → Google
 - `!b` → Bing
 - `!w` → Wikipedia
@@ -243,6 +247,7 @@ commands make it a quick launcher for other engines. Less aggressive content fil
 ```
 "show title" after:1975-01-01 before:1976-12-31 site:newspapers.com
 ```
+
 Finds newspaper articles from when it originally aired.
 
 ### Find Physical Copies in Libraries
@@ -257,6 +262,7 @@ Finds newspaper articles from when it originally aired.
 ```
 "show title" (site:angelfire.com OR site:geocities.ws OR site:tripod.com OR site:homestead.com)
 ```
+
 Then check Wayback Machine for archived versions of any results.
 
 ### Find Open Google Drive / Dropbox / MEGA Uploads
@@ -266,6 +272,7 @@ Then check Wayback Machine for archived versions of any results.
 "title" site:dropbox.com
 "title" site:mega.nz
 ```
+
 People sometimes upload rare media to cloud storage with public links.
 
 ### Find Discussions Excluding Major Platforms
@@ -273,6 +280,7 @@ People sometimes upload rare media to cloud storage with public links.
 ```
 "lost media title" -site:reddit.com -site:twitter.com -site:youtube.com -site:pinterest.com -site:facebook.com
 ```
+
 Surfaces niche forums, personal blogs, and obscure sites.
 
 ### Find Specific File Types
@@ -325,11 +333,13 @@ checking on the Wayback Machine.
 ### Search for Error-Prone OCR Content
 
 Old newspaper OCR frequently misreads characters. Try phonetic variations:
+
 ```
 "show titIe" (with capital I instead of l)
 "show tit1e" (with 1 instead of l)
 "sh0w title" (with 0 instead of o)
 ```
+
 Also try searching with and without hyphens, spaces, and punctuation variations.
 
 ---
