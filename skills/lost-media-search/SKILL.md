@@ -255,6 +255,47 @@ The handbook is emphatic: **finding lost media is never a simple task,
 and it is almost never possible to get what you want using your first plan.** Having a structured
 approach from the start means you can pivot intelligently when (not if) the first attempts fail.
 
+### Dispatching Subagents
+
+When a search plan involves multiple independent tasks (e.g., searching different platforms,
+scanning different video files, querying different language variants), dispatch them as parallel
+subagents to save wall-clock time. But **every subagent must return provenance for its claims** —
+not just what it found, but how it found it. This is critical because the main agent needs to
+verify findings, write accurate posts, and avoid presenting unrecoverable claims.
+
+**Every subagent prompt must include this instruction:**
+
+> For every finding you report, include the **method chain** — the sequence of tools, queries,
+> and reasoning steps that led you to it. Specifically:
+>
+> - **Tool used** — which MCP tool or script (e.g., `tavily_search`, `cc_search`,
+>   `query_musicbrainz.py`, `ytdlp_download_transcript`)
+> - **Exact query or input** — the search terms, URL, API parameters, or script arguments
+> - **Where the result appeared** — the specific URL, page, timestamp, or record that contained
+>   the information
+> - **How you interpreted it** — if you drew a conclusion (e.g., "this is the same person"),
+>   explain the reasoning chain
+>
+> Format each finding as:
+> ```
+> **Finding:** [what you found]
+> **Method:** [tool] → [query/input] → [source URL or record]
+> **Reasoning:** [how you connected this to the investigation, if non-obvious]
+> **Confidence:** high / medium / low
+> ```
+
+This serves three purposes:
+
+1. **Recoverability** — The main agent (or a human) can re-run the exact same query to verify
+   or expand on the finding. A claim without a method is unverifiable.
+2. **Accurate reporting** — When writing forum posts or investigation reports, the main agent
+   can cite specific sources and describe the methodology, which builds community credibility.
+3. **Dead-end documentation** — Even negative results are valuable when paired with the method.
+   "Searched Gallica for X and found nothing" prevents the next investigator from repeating it.
+
+The video-scanning reference (`references/video-scanning-strategy.md`) already follows this
+pattern for visual analysis subagents. Apply the same discipline to all research subagents.
+
 ---
 
 ## Check Existing Research First
@@ -608,8 +649,11 @@ representative. Phone calls can be more effective than email.
 
 Organize findings clearly:
 
-- **What was found** — Links, archives, metadata, mentions, contact info
-- **What wasn't found** — Be honest about dead ends
+- **What was found** — Links, archives, metadata, mentions, contact info. For each finding,
+  include the method chain (tool → query → source) so it can be verified and cited. If findings
+  came from subagents, their provenance reports should feed directly into this section.
+- **What wasn't found** — Be honest about dead ends. Include the methods tried so the next
+  investigator doesn't repeat them.
 - **Status** — Found / Partially found / Partially lost / Lost / Existence unconfirmed
 - **Next steps the user can take:**
   - Contact people (see making-contact reference)
