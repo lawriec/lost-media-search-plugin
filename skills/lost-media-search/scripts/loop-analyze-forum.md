@@ -45,7 +45,7 @@ For each scraped thread, look for:
 
 3. **Creative approaches** — Are people doing anything clever (e.g., contacting specific types of people, using unconventional archives, cross-referencing unusual data sources, using AI tools in novel ways)?
 
-4. **Common frustrations** — Are people hitting walls that better documentation or tooling could address? Could a new MCP server help?
+4. **Common frustrations** — Are people hitting walls that better documentation or tooling could address? Could new tooling help? (See "When to build tooling" below.)
 
 5. **Corrections** — Does the community's experience contradict or refine any advice in SKILL.md or the reference files?
 
@@ -82,7 +82,7 @@ Include any findings from this review alongside the forum-sourced findings in Ph
    - Possible changes include:
      - Adding a technique or tip to SKILL.md
      - Adding a platform/service to a reference file
-     - Adding a new MCP candidate to TODO.md
+     - Adding a new script or MCP server (see "When to build tooling" below)
      - Creating a new reference file (only if the topic is substantial enough)
    - Commit with a descriptive message
    - Push the branch
@@ -108,6 +108,16 @@ Remove the `/tmp/lmw-scan/` directory contents after each run:
 ```bash
 rm -rf /tmp/lmw-scan/
 ```
+
+## When to build tooling
+
+When you identify a capability gap, choose the right form:
+
+- **Script** (`skills/lost-media-search/scripts/`) — for static chains: a fixed sequence of API calls, parsing, and output. Example: query an API, parse XML, format results. Run via `uv run`. This is the default choice.
+- **MCP server** (`mcps/<name>/`) — only when the agent needs to dynamically compose multiple operations, or when authentication/API keys make direct REST calls impractical. Signs an MCP is needed: the agent would need to make decisions between API calls, fan out based on intermediate results, or manage session state.
+- **Neither** — if a platform has a simple REST API with no auth, just document it in the references. The agent can call it directly via `fetch`.
+
+When building either a script or MCP, write it, test it, and include it in the PR. MCP servers go in `mcps/<name>/` as a subfolder (these can later be extracted to their own repos). Scripts go in `skills/lost-media-search/scripts/`.
 
 ## Important Notes
 
