@@ -1,6 +1,7 @@
 name: Lint
 
 on:
+  push:
   pull_request:
     types: [opened, synchronize, reopened]
 
@@ -18,7 +19,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: ${{ github.head_ref }}
+          ref: ${{ github.head_ref || github.ref }}
           fetch-depth: 0
           token: ${{ secrets.GITHUB_TOKEN }}
 
@@ -45,9 +46,10 @@ jobs:
           npm install -g markdownlint-cli
           markdownlint --fix '**/*.md' --ignore node_modules || true
 
-      # --- Commit auto-fixes if any ---
+      # --- Commit auto-fixes if any (skip on default branch) ---
       - name: Commit auto-fixes
         id: commit-fixes
+        if: github.ref != format('refs/heads/{0}', github.event.repository.default_branch)
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
@@ -86,7 +88,7 @@ jobs:
 
   claude-fix:
     needs: auto-fix
-    if: needs.auto-fix.outputs.has_remaining_issues == 'true'
+    if: needs.auto-fix.outputs.has_remaining_issues == 'true' && github.event_name == 'pull_request'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
