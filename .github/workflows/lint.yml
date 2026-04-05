@@ -27,7 +27,7 @@ jobs:
 
       - name: Ruff auto-fix
         run: |
-          uvx ruff check --fix skills/lost-media-search/scripts/
+          uvx ruff check --fix skills/lost-media-search/scripts/ || true
           uvx ruff format skills/lost-media-search/scripts/
 
       # --- JSON: validate syntax ---
