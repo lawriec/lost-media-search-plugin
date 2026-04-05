@@ -19,5 +19,18 @@ jobs:
         with:
           claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
           prompt: "Read skills/lost-media-search/scripts/loop-analyze-forum.md and follow its instructions exactly."
-          allowed_tools: "Bash,Read,Write,Edit,Glob,Grep,Agent"
           show_full_output: true
+          settings: |
+            {
+              "permissions": {
+                "allow": [
+                  "Bash",
+                  "Read",
+                  "Edit",
+                  "Write",
+                  "Glob",
+                  "Grep",
+                  "Agent"
+                ]
+              }
+            }
