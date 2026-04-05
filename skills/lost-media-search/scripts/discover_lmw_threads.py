@@ -18,7 +18,6 @@ import json
 import logging
 import random
 import re
-import shutil
 import sys
 import time
 from datetime import datetime, timezone
@@ -332,26 +331,6 @@ def main():
     parser.add_argument("--boards", type=str, default=None,
                         help="Comma-separated board slugs to scan (default: all non-skipped)")
     args = parser.parse_args()
-
-    # Check for Chrome/Chromium before starting
-    chrome_names = ["google-chrome", "chromium", "chromium-browser"]
-    if sys.platform == "win32":
-        chrome_names = ["chrome", "chrome.exe"]
-    has_chrome = any(shutil.which(name) for name in chrome_names)
-    if not has_chrome and sys.platform == "win32":
-        # Selenium finds Chrome in standard install paths on Windows even if not in PATH
-        import os
-        for prog_dir in [os.environ.get("PROGRAMFILES", ""), os.environ.get("PROGRAMFILES(X86)", ""), os.environ.get("LOCALAPPDATA", "")]:
-            if prog_dir and (Path(prog_dir) / "Google" / "Chrome" / "Application" / "chrome.exe").is_file():
-                has_chrome = True
-                break
-    if not has_chrome:
-        log.error("No Chrome/Chromium binary found.")
-        if sys.platform == "win32":
-            log.error("Install Google Chrome from https://www.google.com/chrome/")
-        else:
-            log.error("Install Chromium or run scripts/setup-cloud-env.sh.")
-        sys.exit(1)
 
     history_path = Path(args.history) if args.history else None
     history = load_history(history_path)
