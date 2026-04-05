@@ -508,7 +508,7 @@ antivirus updated. **Never give credit card info** to untrusted sites.
 - **MediaFire** — Search via **MediaFireTrend** (scrapes public links).
 - **MEGA** — Not searchable (encrypted), but shared links persist. Free user rate-limit workaround:
   open link in **incognito + VPN set to different country**.
-- **FTP servers** — Navigated like folders. **Mamont** (mamont.com) is the largest FTP search
+- **FTP servers** — Navigated like folders. **Mamont** (mmnt.ru) is the largest FTP search
   engine. Use **WinSCP** to browse FTP servers and explore neighboring folders for related files.
   For anonymous FTP servers, type "anonymous" as username. Some servers are offline and will
   time out — that's normal.
@@ -522,6 +522,16 @@ antivirus updated. **Never give credit card info** to untrusted sites.
 Search engines use "spiders" that follow links to index pages. If a page was never linked from
 anywhere, no spider can find it — but the page may still exist. Study URL patterns on a site
 and guess variations for unlisted content.
+
+**How to do it:**
+1. Find URLs for *known* content on the same site (e.g., other episodes, other pages).
+2. Identify the URL pattern — look for sequential IDs, dates, slugs, or predictable naming.
+3. Substitute identifiers to probe for unlisted pages (e.g., change episode numbers, increment
+   IDs, swap date segments).
+4. Use `tavily_map` to map a site's URL structure first — this reveals the naming convention
+   before you start guessing.
+5. Try both the live site and the **Wayback Machine** — a page that's been deleted from the
+   live site may still be archived if a crawler happened to visit it.
 
 Famous example: Radiohead's "Let Down" music video found by guessing the URL
 `http://simonhilton.tv/Directing/Pages/dRADIOHEAD_LD.html` based on the site's pattern.

@@ -112,6 +112,16 @@ Don't limit yourself to people who directly worked on the media:
 - **Obsessive fans** — Sometimes the most remarkable discoveries come from contacting fans who
   have been collecting material for decades out of pure love for the subject. Being interested
   in a subject is the most powerful thing you can give a research effort.
+- **Distribution and licensing companies** — Companies that license content for re-release
+  (Discotek Media, Shout Factory, Arrow Video, BFI, Criterion, etc.) are sometimes actively
+  searching for the same missing material. They have industry contacts, access to studio vaults,
+  and business motivation to locate complete runs. Reaching out can be mutually beneficial —
+  they may already have leads, or your research may help their release plans.
+- **Foreign broadcasters** — When media was broadcast internationally, the foreign network
+  (e.g., Cartoon Network Australia, Televisa, Southeast Asian broadcasters) may have retained
+  copies in their tape libraries even when the original production company has not. Contact
+  them about airing records and archive holdings. They may confirm broadcast dates even if
+  copies no longer exist, which helps narrow the search.
 
 ---
 

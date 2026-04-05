@@ -35,7 +35,8 @@ today. Sharing unavailable material is, historically, how some things survive.
 - If an upload is taken down, you can re-upload to other platforms: torrent trackers (public
   or private), file lockers (Google Drive, MEGA, MediaFire, AnonFiles). But understand:
   **nothing is guaranteed to stay on the internet forever** — that's how some things get lost
-  in the first place.
+  in the first place. Note: AnonFiles shut down permanently in August 2023 and is no longer
+  usable.
 
 ---
 

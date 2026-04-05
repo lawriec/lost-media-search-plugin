@@ -186,6 +186,13 @@ These are country-level treasure troves — each holds millions of digitized doc
 | **Fulton History** | fultonhistory.com | Free | New York state newspapers; enormous collection |
 | **British Newspaper Archive** | britishnewspaperarchive.co.uk | Paid | UK newspapers going back centuries |
 
+## Flash & Web Content Emulation
+
+| Tool | URL | What It Does |
+|------|-----|-------------|
+| **Ruffle** | ruffle.rs | Open-source Flash Player emulator written in Rust. Runs .swf files in modern browsers after Flash's end-of-life. Essential for viewing Flash content recovered from the Wayback Machine or other archives. The Wayback Machine itself uses Ruffle for some archived Flash pages, but standalone Ruffle is needed for .swf files downloaded from archives, file hosts, or other sources. |
+| **BlueMaxima's Flashpoint** | flashpointarchive.org | Preservation project with 200K+ Flash games and animations. Includes its own launcher and Flash emulation. Check here first before trying to recover a Flash game from archives. |
+
 ## Music Identification & Databases
 
 | Platform | URL | What It Does |
