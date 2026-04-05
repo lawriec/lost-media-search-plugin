@@ -185,6 +185,15 @@ formal processes, slower timelines, and staff who handle research requests as pa
   though access is usually restricted. Some have research request processes. NBC, CBS, and
   ABC have archive departments; smaller/defunct networks' materials may have been donated to
   universities or the Library of Congress.
+- **Local TV affiliate stations** — National programs were often recorded from local broadcasts.
+  The local ABC, NBC, CBS, or PBS affiliate that aired a show in a given market may have kept
+  tapes in their own archive, especially if the station used them for repeat airings, compliance
+  records, or promotional purposes. Local affiliates are distinct from the national network — even
+  if ABC has no record of a show, WEWS (Cleveland), KABC (Los Angeles), or any other affiliate
+  may independently hold recordings. Contact them via their station website's "contact us" form
+  or by calling the station directly and asking for their archival or news department. Frame the
+  request around the air date and broadcast market: "I'm researching a program that aired on your
+  station in [month/year] — do you maintain archives of that period?"
 
 ### National Broadcast Archive Listening Services
 
