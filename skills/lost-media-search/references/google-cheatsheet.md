@@ -303,7 +303,7 @@ Surfaces niche forums, personal blogs, and obscure sites.
 ### Exclude Modern Remakes/Reboots
 
 ```
-"title" -reboot -remake -"new series" -2020 -2021 -2022 -2023 -2024 -2025 before:2010-01-01
+"title" -reboot -remake -"new series" -2020 -2021 -2022 -2023 -2024 -2025 -2026 before:2010-01-01
 ```
 
 ### Search for Error-Prone OCR Content
