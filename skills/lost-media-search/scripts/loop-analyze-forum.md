@@ -56,9 +56,9 @@ For each scraped thread, look for:
 
 5. **Corrections** — Does the community's experience contradict or refine any advice in SKILL.md or the reference files?
 
-Be specific. Note the exact thread and post where you found each technique. Only flag things that are genuinely not covered **and significant enough to warrant adding to the skill**. A technique that one person tried once in a niche situation is not worth documenting. The bar is: "Would a researcher's search go meaningfully differently if they knew this?"
+Be specific. Note the exact thread and post where you found each technique. Only flag things that are genuinely not covered. Don't flag niche one-offs — look for techniques that would be broadly useful across multiple searches.
 
-The agent should return a structured list of findings with evidence. It is completely fine — and expected — to return an empty list.
+The agent should return a structured list of findings with evidence. Empty lists are fine — not every batch of threads will contain novel techniques.
 
 ### Agent B — Holistic Skill Review
 
@@ -67,19 +67,19 @@ Give this agent no thread content — it reviews the skill independently. It sho
 - All files in `skills/lost-media-search/references/`
 - `TODO.md`
 
-Its primary job is to **keep the skill lean and accurate**, not to find things to add. Consider:
+This agent should both improve and maintain the skill. Consider:
 
-1. **Redundancy and bloat** — Are there sections, bullet points, or reference entries that say the same thing in different places? Are there tips or techniques that are too niche to justify their space? Are any reference files growing unwieldy? **Propose removals** for content that doesn't carry its weight.
+1. **Staleness** — Are any platforms, tools, URLs, or techniques outdated or defunct? Propose removals or updates.
 
-2. **Staleness** — Are any platforms, tools, URLs, or techniques mentioned in the skill or reference files outdated or defunct? These should be removed, not just flagged.
+2. **Redundancy** — Is the same advice given in multiple places? Are there sections that could be consolidated? As the skill grows over time, look for content that has become repetitive or that duplicates what's said better elsewhere.
 
-3. **Clarity** — Is SKILL.md clear and easy to follow? Are any sections confusing, redundant, or poorly organized? Would a new user understand the workflow?
+3. **Clarity** — Is SKILL.md clear and easy to follow? Are any sections confusing or poorly organized? Would a new user understand the workflow?
 
-4. **Consistency** — Do the reference files align with SKILL.md? Are there contradictions between files, or places where one file gives better advice than another on the same topic?
+4. **Consistency** — Do the reference files align with SKILL.md? Are there contradictions between files?
 
-5. **Signal-to-noise** — Read the skill with fresh eyes. If a bullet point makes you think "is this really worth mentioning?", it probably isn't. The skill should contain only things that meaningfully change how a researcher approaches a search.
+5. **Bloat** — Are any sections growing long relative to their importance? Are there bullet points that are too niche to be useful to most researchers? Propose trimming where the detail isn't earning its space.
 
-The agent should return a structured list of findings. **Removals are just as valuable as additions** — propose trimming content that is redundant, obvious, or not pulling its weight.
+The agent should return a structured list of findings. Removals and consolidations are just as valuable as additions.
 
 ## Phase 3 — Combine & Create PR
 
@@ -136,8 +136,8 @@ When building either a script or MCP, write it, test it, and include it in the P
 
 ## Important Notes
 
-- **The bar for adding content is high.** Only propose additions that are genuinely significant — a technique, platform, or insight that would materially change how a search is conducted. If a forum thread mentions something mildly interesting but not essential, skip it. The skill should stay focused and concise, not grow into an encyclopedia.
-- **Most runs should produce no changes.** An empty PR (or no PR at all) is the expected outcome, not a failure. The skill is already comprehensive. Resist the urge to justify the run by finding something to change.
-- **Respect the existing structure.** SKILL.md follows a specific methodology from *The Lost Media and Research Handbook*. Don't reorganize it — add to it only when the addition is clearly load-bearing.
+- **Quality over quantity.** Propose additions that would be useful across multiple searches, not niche one-offs. A good addition is something like "production companies embed Vimeo reels on their sites — check the Wayback Machine" (broadly applicable technique). A bad addition is "one user found a specific video on a specific obscure site" (not transferable).
+- **Keep it lean.** The skill should grow slowly and stay focused. Every run should consider whether anything can be removed or consolidated, not just what can be added. Empty runs are normal and expected.
+- **Respect the existing structure.** SKILL.md follows a specific methodology from *The Lost Media and Research Handbook*. Don't reorganize it — add to it where appropriate.
 - **Don't duplicate.** If a technique is already covered somewhere in the skill or references, don't propose adding it again just because forum users mention it.
-- **Don't add noise.** A technique that works in one niche edge case doesn't warrant a bullet point. A platform that one person mentioned once isn't worth documenting. Ask: "Would omitting this actually hurt someone's search?" If not, leave it out.
+- **Fix errors confidently.** Factual corrections (wrong tool names, defunct platforms, incorrect attributions) should always be proposed — these aren't discretionary.
