@@ -341,8 +341,9 @@ digraph classification {
 
 - **Lost media** — A picture, video, audio recording, or piece of software that is no longer
   accessible to the public in any form.
-- **Partially lost** — Less than half has surfaced. **Partially found** — More than half has
-  surfaced. The threshold is 50%.
+- **Partially lost** — Less than half of the distinct segments (episodes, tracks, chapters,
+  reels) has surfaced. **Partially found** — More than half has surfaced. The 50% threshold
+  applies to distinct segments, not runtime or file size.
 - **Obscure media** — Currently available to the public, just not well known. If accessible,
   it's obscure, not lost.
 - **Unidentified media** — Remembered in concept but not by name ("a show I watched as a kid
