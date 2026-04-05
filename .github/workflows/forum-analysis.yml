@@ -1,0 +1,20 @@
+name: LMW Forum Analysis
+on:
+  schedule:
+    - cron: "0 9 * * 1"  # Weekly Monday 9am UTC (10am BST)
+  workflow_dispatch: {}    # Manual trigger via GitHub UI
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  analyze:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: anthropics/claude-code-action@v1
+        with:
+          anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}
+          prompt: "Read skills/lost-media-search/scripts/loop-analyze-forum.md and follow its instructions exactly."

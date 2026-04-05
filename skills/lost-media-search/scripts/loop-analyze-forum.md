@@ -4,7 +4,7 @@ You are running a recurring analysis of Lost Media Wiki forum threads to find re
 
 ## Environment
 
-This runs as a scheduled task (local or cloud). The agent starts in the repository root.
+This runs as a scheduled task (local, cloud, or GitHub Actions). The agent starts in the repository root.
 
 ## Phase 1 — Discover & Scrape Threads
 
