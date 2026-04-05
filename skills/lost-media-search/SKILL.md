@@ -472,6 +472,13 @@ Craft varied queries: synonyms, alternate titles, creator names, character names
   IA has digitized *Time Magazine*, *Newsweek*, *Circus*, company annual reports, and much more.
 - Also check **Common Crawl** — it captures pages the Wayback Machine may have missed. Use
   cc_search for specific URLs, cc_domain_summary to check if a dead domain was crawled.
+- **Wikipedia revision history** — If a Wikipedia article about your subject was deleted or
+  merged into another article, the old revision history and talk page may contain references,
+  external links, or source URLs that no longer appear anywhere else. Use
+  `en.wikipedia.org/w/index.php?title=<Article_Name>&action=history` to view revisions, and
+  check the Wayback Machine for snapshots of deleted article versions. Talk pages
+  (`Talk:<Article_Name>`) are especially valuable — editors often discuss and link to sources
+  that don't survive into the final article.
 - Also check: **archive.is**, **WebCite**, **oocities.org** (for GeoCities).
 
 ### Layer 3: Video Platforms

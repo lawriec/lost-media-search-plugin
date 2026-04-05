@@ -4,4 +4,5 @@ test-output/
 .DS_Store
 Thumbs.db
 *.log
+lmw-scan/
 docker/cookies.txt

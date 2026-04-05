@@ -75,6 +75,7 @@ When a YouTube video has been taken down, these tools search across archives:
 | **GhostArchive** | ghostarchive.org | Archives YouTube videos; check here for deleted content |
 | **RemovedEDM** | Community resource | Community-run archive of deleted YouTube videos |
 | **Internet Archive** | archive.org | Often captures page metadata (title, description, thumbnail) even if the video itself isn't saved |
+| **YouTube metadata datasets** | Various | Large-scale datasets of YouTube video metadata (titles, IDs, descriptions) compiled by researchers and archivists. Searching these datasets can surface deleted videos by title when the video ID is unknown — then check the Wayback Machine for snapshots. Community members have used these to find videos that no other recovery tool could locate. Search for "YouTube metadata dataset" or "YouTube research dataset" to find current sources. |
 
 ## File Hosts & File Search
 
@@ -189,7 +190,8 @@ These are country-level treasure troves — each holds millions of digitized doc
 
 | Platform | URL | What It Does |
 |----------|-----|-------------|
-| **Discogs** | discogs.com | Community-built database of music releases; every pressing, edition, format. Essential for identifying obscure records. Also a marketplace. |
+| **Discogs** | discogs.com | Community-built database of music releases; every pressing, edition, format. Essential for identifying obscure records. Also a marketplace. Check release page images for biographical notes, liner notes, and other embedded text that may contain leads. |
+| **cdandlp.com** | cdandlp.com | French-focused vinyl/CD marketplace with listening excerpts for many listings. Particularly valuable for obscure chanson française, European pressings, and records not listed on Discogs. Audio excerpts can confirm whether a lost recording matches a known release. |
 | **MusicBrainz** | musicbrainz.org | Open music encyclopedia; comprehensive metadata on recordings, artists, releases |
 | **AcoustID** | acoustid.org | Audio fingerprint database (30M+ fingerprints); identifies recordings from audio samples; linked to MusicBrainz |
 | **WhoSampled** | whosampled.com | Tracks samples, covers, and remixes — useful for tracing musical lineage |
@@ -207,6 +209,26 @@ These are country-level treasure troves — each holds millions of digitized doc
 | **ScreenScraper** | screenscraper.fr | Free game metadata provider; covers, screenshots, descriptions |
 | **VGDB / various ROM sites** | Various | ROM archives; legal gray area but important for preservation |
 | **Internet Archive Software Library** | archive.org/details/software | IA's software collection; playable in-browser for many old games |
+
+## Fandom Wikis & Specialist Encyclopedias
+
+Community-maintained wikis are often the most comprehensive sources for documenting media
+catalogs, episode lists, release histories, and obscure variants — especially for media that
+mainstream databases don't cover in detail. Use these as primary research sources during the
+planning phase to understand what exists and what's missing:
+
+| Platform | URL | Coverage |
+|----------|-----|----------|
+| **Bulbapedia** | bulbapedia.bulbagarden.net | Pokémon (games, anime, manga, merchandise, books) |
+| **Memory Alpha** | memory-alpha.fandom.com | Star Trek (episodes, production, behind-the-scenes) |
+| **TCRF** | tcrf.net | The Cutting Room Floor — unused/cut content in video games |
+| **Wookieepedia** | starwars.fandom.com | Star Wars (all media, including obscure releases) |
+| **MarioWiki** | mariowiki.com | Mario franchise (games, shows, merchandise) |
+| **Fandom/Wikia** | fandom.com | Hosts thousands of franchise-specific wikis; search `site:fandom.com` |
+
+**How to find the right wiki:** Search `"<franchise name> wiki"` or
+`site:fandom.com "<franchise name>"`. Major franchises almost always have a dedicated wiki
+with more detail than any general-purpose database.
 
 ## TV & Film Archives
 
@@ -260,7 +282,8 @@ aggregators (especially Rutracker for international content), then file hosts (U
 then auction sites for physical copies.
 
 → **Deleted YouTube video:** YouTube Video Finder (need video ID) → Filmot → GhostArchive →
-Archive.org → Odysee.
+Archive.org → Odysee. If you don't have the video ID, search YouTube metadata datasets by
+title keywords to find candidate IDs, then check Wayback Machine for snapshots.
 
 → **Music / Audio:** Discogs + MusicBrainz for identification → Internet Archive audio →
 SoundCloud/Bandcamp → AcoustID if you have an audio sample → torrent trackers → regional
