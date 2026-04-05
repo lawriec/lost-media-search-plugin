@@ -53,7 +53,7 @@ Be specific. Note the exact thread and post where you found each technique. Only
 
 ## Phase 3b — Holistic Skill Review
 
-After analyzing the forum threads, step back and review the overall state of the lost media skill. Consider:
+After analyzing the forum threads, step back and review the overall state of the lost media skill. Use the `/skill-creator` skill (installed as a project plugin) to guide your evaluation of skill quality.
 
 1. **Clarity** — Is SKILL.md clear and easy to follow? Are any sections confusing, redundant, or poorly organized? Would a new user understand the workflow?
 
