@@ -64,6 +64,7 @@ jobs:
       - name: Check remaining issues
         id: check-remaining
         run: |
+          set -o pipefail
           issues=false
 
           echo "## Ruff check" >> "$GITHUB_STEP_SUMMARY"
