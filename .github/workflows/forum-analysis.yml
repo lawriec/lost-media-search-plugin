@@ -32,5 +32,6 @@ jobs:
                   "Grep",
                   "Agent"
                 ]
-              }
+              },
+              "enableAllProjectMcpServers": false
             }
