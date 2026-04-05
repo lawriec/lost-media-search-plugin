@@ -19,6 +19,13 @@ information, or navigating interpersonal aspects of lost media research.
   enabled messaging, try **connecting with them** and write a condensed version of your message
   as the connection invitation.
 - Click **"contact info"** on LinkedIn profiles — sometimes they have their personal website linked.
+- **For defunct production companies**, trace the corporate structure before giving up.
+  Many small studios had a parent company, were acquired, or later incorporated under a different
+  name. Search the original company name on LinkedIn to find former employees — they often list
+  the subsidiary under work history. Look for the parent company in SEC filings, trademark
+  records (USPTO), or trade press (Variety, Hollywood Reporter archives). Former employees of
+  the subsidiary are findable by searching the *parent* company name on LinkedIn and filtering
+  by "past company." Even a single former employee can lead to the whole crew.
 - **Search engines** — Simply type someone's name and occupation. Artists, especially from the
   2000s, often had resumes and personal websites online. These frequently include phone numbers
   and email addresses.

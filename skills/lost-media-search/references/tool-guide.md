@@ -178,6 +178,17 @@ could help track down [the media]. Note any claims about where copies might exis
 is often faster and more thorough than watching the whole thing, and community videos
 frequently contain leads that never made it into written forum posts.
 
+**YouTube comment mining for eyewitness data**: Comments on known videos are an underused
+source of geographic and contextual information. Use `ytdlp_get_video_comments` on every
+video you find related to the subject — especially older or high-view-count videos — and
+scan for eyewitness accounts: city names, dates, personal memories of seeing/owning the
+media. This is particularly valuable for physical installations (animatronics, exhibitions,
+arcade cabinets), regional broadcasts, and merchandise distribution. When multiple videos
+exist on the same subject, mine comments on all of them and aggregate location claims —
+multiple independent commenters naming the same city is high-confidence confirmation.
+Extract comments with `sort: "top"` first (most-liked surface strongest signal), then
+`sort: "newest"` to catch recent developments.
+
 **Splitting video for Gemini**: Gemini has upload size and duration limits. For longer
 videos, **you will often need to split the video into shorter segments** before sending
 them for analysis. Use `split_video` or `trim_video` to break a long file into manageable

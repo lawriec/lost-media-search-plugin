@@ -136,6 +136,11 @@ Key trackers to search individually for rare content:
 - **Auction.co.kr** — Korea's first online auction platform (founded 1998)
 - **Naver Shopping** — Naver's marketplace; 72M+ monthly users
 
+**Institutional & specialty auctioneers** (production art, archival materials, rare memorabilia):
+- **Heritage Auctions** (ha.com / comics.ha.com) — The world's largest collectibles auctioneer. Specializes in original production art, concept drawings, promotional materials, and archival items that never appear on eBay. Archived auction pages often include high-resolution photos — valuable for documentation even when the lot has already sold. Search their auction archives for a production company name to find original artwork and blueprints.
+- **Sotheby's / Christie's** — Occasional media and entertainment lots, especially for high-profile productions
+- **Barnebys** (barnebys.com) — Aggregates lots across hundreds of auction houses; useful for finding niche items spread across smaller regional auctioneers
+
 **Europe:**
 - **Catawiki** (catawiki.com) — Netherlands-based; curated auctions for collectibles, vintage items, art, comics
 - **The-Saleroom** — Aggregator of hundreds of UK/European auction houses
@@ -236,13 +241,39 @@ search for the missing episodes by their translated titles on regional platforms
 sites. Foreign broadcasters who aired the show during the same period as the missing domestic
 episodes are the most promising leads — they may have archived their dubbed copies.
 
+### Identifying Uncredited Dub Voice Actors
+
+When dub credits are missing (common on VHS releases and early broadcast), these community
+databases and forums can identify voices from audio clips. Upload 10–20 second clips and
+post them to the appropriate community for crowdsourced identification:
+
+| Language | Database | Forum / Community |
+|----------|----------|-------------------|
+| **Italian** | antoniogenna.net | Forum del Doppiaggio (antoniogenna.net forum); Facebook group "Doppiaggio Italiano" |
+| **Spanish (Castilian)** | eldoblaje.com | eldoblaje.com forum → "Identificación de voces" section |
+| **Spanish (Latin America)** | Doblaje Wiki | Doblaje Wiki community forums or Discord |
+| **German** | synchronkartei.de | synchron-forum.com → dedicated voice identification board |
+
+**Narrowing the dubbing studio from known cast**: If you can identify even one voice actor
+in a dub, their home city often reveals the studio. Italian dubbing is split between Rome
+(studios: CDC, CVD, SEDIF) and Milan; Spanish between Madrid and Barcelona; German between
+Berlin, Hamburg, and Munich. Once you know the city, search `synchronkartei.de/synchronfirma/`
+or the equivalent for a list of studios that worked there. Contact a known voice actor from
+the production and ask who else was in the session — small casts recorded together often
+remember each other.
+
+**Finding the studio from VHS packaging**: The VHS distributor listed on the back cover
+often points to the dubbing city. Spanish releases from Filmax or Manga Films were typically
+dubbed in Barcelona; releases from Columbia TriStar Spain often point to Madrid. This
+narrows the studio search considerably before you make contact.
+
 ## Social Media as Archive
 
 Social media platforms can preserve content deleted from primary sources through re-sharing:
 
 | Platform | URL | Notes |
 |----------|-----|-------|
-| **Tumblr** | tumblr.com | Re-blog chains mean content propagates across accounts and persists even after the original post is deleted. Surprisingly good archive for fan content, music, and art from the 2010s. Search: `site:tumblr.com "title or artist"` |
+| **Tumblr** | tumblr.com | Re-blog chains mean content propagates across accounts and persists even after the original post is deleted. Surprisingly good archive for fan content, music, and art from the 2010s. Search: `site:tumblr.com "title or artist"`. Also valuable as a **discovery tool** for niche collector documentation: nostalgia and preservation blogs often link to Flickr albums, personal sites, and business archives held by private collectors that would never surface in a general web search. Search Tumblr for production company names, mascot names, or specific equipment models. |
 
 ## Fandom Wikis & Specialist Encyclopedias
 
