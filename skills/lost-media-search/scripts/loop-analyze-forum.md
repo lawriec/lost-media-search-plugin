@@ -76,7 +76,7 @@ The agent should return a structured list of findings.
 
 ## Phase 3 — Combine & Create PR
 
-Collect the findings from both agents. Deduplicate — if both agents flagged the same issue, keep the one with better evidence.
+Collect the findings from both agents. Deduplicate — if both agents flagged the same issue, keep the one with better evidence. Use the `/skill-creator` skill to guide your edits to skill files.
 
 **If no actionable findings were identified**, stop here. Not every run will produce changes — that's expected.
 
