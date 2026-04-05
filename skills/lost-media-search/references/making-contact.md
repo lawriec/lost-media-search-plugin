@@ -103,6 +103,12 @@ Don't limit yourself to people who directly worked on the media:
   focused on silent films, animation, news broadcasts, and many other genres. The original 1982
   Hanna Barbera *Rock Odyssey* was found through animation historian Jerry Beck's collection.
 - **Independent archivists** — hobbyists and collectors who may have amassed relevant material.
+- **eBay and auction site sellers** — Collectors who sell niche memorabilia on eBay often have
+  more inventory than they list. If you find a seller specializing in the right niche (e.g., a
+  Chuck E. Cheese memorabilia store), use the platform's messaging system to ask about specific
+  unlisted items. Be polite, specific about what you're looking for, and explain why — sellers
+  who specialize in a niche are often enthusiasts themselves and may be willing to help. Only
+  one person should make the request to avoid spamming the seller.
 - **Obsessive fans** — Sometimes the most remarkable discoveries come from contacting fans who
   have been collecting material for decades out of pure love for the subject. Being interested
   in a subject is the most powerful thing you can give a research effort.
