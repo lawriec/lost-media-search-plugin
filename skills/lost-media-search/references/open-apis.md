@@ -46,11 +46,13 @@ the **helper scripts** in `scripts/`. They handle query syntax, rate limiting, X
 pagination, and response normalization automatically.
 
 **Example — simple API via WebFetch:**
+
 ```
 WebFetch: https://openlibrary.org/search.json?q=lost+television+archives&limit=5
 ```
 
 **Example — complex API via script:**
+
 ```bash
 uv run "$(find ~ -path '*/lost-media-search/scripts/query_musicbrainz.py' -type f 2>/dev/null | head -1)" chain "artist:radiohead AND recording:creep" --type recording --includes artists,releases
 ```
@@ -71,6 +73,7 @@ parsing, and error recovery automatically.
 | `trace_authority.py` | VIAF + LOC + MusicBrainz + Wikidata + HathiTrust | Cross-referencing a creator across authority databases |
 
 **Invocation pattern:**
+
 ```bash
 uv run "$(find ~ -path '*/lost-media-search/scripts/<script_name>.py' -type f 2>/dev/null | head -1)" <args>
 ```
@@ -129,6 +132,7 @@ entity — films, TV shows, people, companies, songs, games.
 | `?action=wbgetentities&ids={qid}&props=claims&format=json` | Just the structured claims/properties | Useful for extracting specific facts |
 
 **Key properties for lost media research:**
+
 - `P577` — publication date
 - `P495` — country of origin
 - `P272` — production company
@@ -386,6 +390,7 @@ Or use `query_musicbrainz.py chain` to combine steps 1–3 in one command.
 ### Handling Pagination
 
 Most APIs return limited results per request. Look for these patterns:
+
 - `offset` / `limit` parameters (MusicBrainz, Open Library)
 - `startRecord` / `maximumRecords` (SRU/Gallica)
 - `start` / `rows` (Internet Archive advanced search)
@@ -396,6 +401,7 @@ Don't paginate exhaustively — check the first 1–2 pages and refine your quer
 ### When the API Isn't Enough
 
 If an API search returns nothing but you know the platform has relevant content:
+
 1. Try different search terms (transliterated, abbreviated, alternate spellings)
 2. Fall back to the website via WebFetch for its search interface
 3. Use `tavily_search` with `include_domains` to search the site via Tavily

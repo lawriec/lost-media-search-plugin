@@ -54,10 +54,12 @@ information, or navigating interpersonal aspects of lost media research.
 ## Contact Methods
 
 ### Email
+
 The most professional method, especially within the entertainment industry. However, not
 everyone checks email, and not everyone has one readily available.
 
 ### Phone Calls
+
 Can be **more effective than email**. Yes, cold-calling someone about media they worked on
 decades ago is daunting, but it works. Things have been discovered just by calling someone up.
 Kevin Schreck, director of the documentary "Persistence of Vision," was sent a high-quality
@@ -65,6 +67,7 @@ SVHS copy of *The Thief and the Cobbler* — often considered the world's best p
 animation — just as a byproduct of contacting crew members for his documentary.
 
 **Sample approach:**
+
 - "Hello, is this [name]?"
 - *"Yes, who is this?"*
 - "Hi! I'm [your name], how are you today?"
@@ -74,6 +77,7 @@ animation — just as a byproduct of contacting crew members for his documentary
   There are situations you can't push, and that's one of them.
 
 **Practical tips:**
+
 - Check the **time zone** before calling — don't call at bad hours.
 - If nobody answers, it may be because they're busy or think it's a wrong number. **Leave a message.**
 - Be patient — sometimes it takes days for them to see it.

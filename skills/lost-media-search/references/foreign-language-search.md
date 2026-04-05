@@ -70,6 +70,7 @@ Don't just translate your query and put it into Google. Use the **search engines
 that dominate in that region**:
 
 ### Japanese Content
+
 - **Yahoo Japan** (yahoo.co.jp) — More popular than Google in Japan for many users
 - **NicoNico** (nicovideo.jp) — Japan's main video platform
 - **Yahoo Japan Auctions** (auctions.yahoo.co.jp) — Use proxy services (Jauce, Buyee, FROM JAPAN)
@@ -80,6 +81,7 @@ that dominate in that region**:
 - Search terms: Use both Japanese script (漢字/カタカナ/ひらがな) and romaji transliterations
 
 ### Korean Content
+
 - **Naver** (naver.com) — Korea's dominant search engine; has its own blog, cafe (forum), and
   knowledge platforms that Google doesn't fully index
 - **Daum** (daum.net) — Another major Korean portal
@@ -88,6 +90,7 @@ that dominate in that region**:
 - Search in Hangul (한글) for best results
 
 ### Russian / CIS Content
+
 - **Yandex** (yandex.ru) — Russia's dominant search engine
 - **VK** (vk.com) — Social network with massive video library
 - **Rutube** (rutube.ru) — Russian video platform
@@ -96,6 +99,7 @@ that dominate in that region**:
 - Search in Cyrillic (кириллица) for best results
 
 ### Chinese Content
+
 - **Baidu** (baidu.com) — China's dominant search engine; only engine that deeply indexes the
   Chinese web
 - **Bilibili** (bilibili.com) — Major video platform; 340M+ monthly users
@@ -108,23 +112,28 @@ that dominate in that region**:
   for Taiwan/Hong Kong content
 
 ### French Content
+
 - **Gallica** (gallica.bnf.fr) — France's national digital library; 10M+ documents
 - **Dailymotion** (dailymotion.com) — French video platform
 - **Leboncoin** (leboncoin.fr) — France's largest classifieds marketplace
 
 ### German Content
+
 - **Deutsche Digitale Bibliothek** (deutsche-digitale-bibliothek.de) — Germany's digital
   cultural heritage portal
 - **eBay.de** — German eBay marketplace
 
 ### Spanish Content
+
 - Search both Spain Spanish and Latin American Spanish — they differ in vocabulary
 - **Mercado Libre** (mercadolibre.com) — Dominant marketplace in Latin America
 
 ### Australian Content
+
 - **Trove** (trove.nla.gov.au) — Exceptional for Australian newspapers, books, and media
 
 ### Dutch Content
+
 - **Delpher** (delpher.nl) — Dutch newspapers, books, magazines spanning 400 years
 
 ---

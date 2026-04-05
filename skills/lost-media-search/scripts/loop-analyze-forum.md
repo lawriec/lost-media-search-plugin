@@ -40,6 +40,7 @@ Launch two subagents in parallel:
 ### Agent A — Forum Thread Analysis
 
 Give this agent the scraped thread content and ask it to analyze against the current skill. It should use the `/skill-creator` skill (installed as a project plugin) to guide any proposed changes. It should read:
+
 - `skills/lost-media-search/SKILL.md`
 - All files in `skills/lost-media-search/references/`
 - `TODO.md`
@@ -63,6 +64,7 @@ The agent should return a structured list of findings with evidence. Empty lists
 ### Agent B — Holistic Skill Review
 
 Give this agent no thread content — it reviews the skill independently. It should use the `/skill-creator` skill (installed as a project plugin) to guide its evaluation. It should read:
+
 - `skills/lost-media-search/SKILL.md`
 - All files in `skills/lost-media-search/references/`
 - `TODO.md`

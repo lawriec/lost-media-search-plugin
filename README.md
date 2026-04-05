@@ -10,11 +10,14 @@ Built on the methodology from *The Lost Media and Research Handbook* by Ziggy Ca
 
 1. Ensure Claude Code has read access to the repo (public repos work automatically; for private repos, set up a GitHub token with repo access)
 2. Add the plugin from the marketplace:
+
    ```
    /plugin add marketplace lawriec/lost-media-search-plugin
    ```
+
 3. Set the required environment variables (see [Setting API Keys](#setting-api-keys) below)
 4. Install the plugin:
+
    ```
    /plugin install
    ```
@@ -111,8 +114,9 @@ to parse and that server won't be available. The plugin will still work — you 
 access to that server's tools.
 
 Get API keys:
-- Tavily: https://tavily.com
-- Gemini: https://aistudio.google.com/apikey
+
+- Tavily: <https://tavily.com>
+- Gemini: <https://aistudio.google.com/apikey>
 
 ## Running in Docker
 
@@ -122,10 +126,12 @@ For a sandboxed setup with all permissions pre-granted, see [docker/README.md](d
 
 1. Install this plugin (see above)
 2. Create a folder for your investigations and open Claude Code there:
+
    ```bash
    mkdir lost-media-investigations && cd lost-media-investigations
    claude
    ```
+
 3. Describe what you're looking for — the agent sets up the directory structure automatically
    and the skill triggers when you describe lost or missing media
 

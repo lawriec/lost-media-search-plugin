@@ -25,7 +25,8 @@ import xml.etree.ElementTree as ET
 import httpx
 
 logging.basicConfig(
-    level=logging.INFO, format="%(asctime)s - %(levelname)s - %(message)s",
+    level=logging.INFO,
+    format="%(asctime)s - %(levelname)s - %(message)s",
     stream=sys.stderr,
 )
 log = logging.getLogger(__name__)
@@ -57,8 +58,14 @@ class RateLimiter:
 rate_limiter = RateLimiter()
 
 
-def build_cql(title: str | None, creator: str | None, date: str | None,
-              subject: str | None, doc_type: str | None, raw_cql: str | None) -> str:
+def build_cql(
+    title: str | None,
+    creator: str | None,
+    date: str | None,
+    subject: str | None,
+    doc_type: str | None,
+    raw_cql: str | None,
+) -> str:
     """Build a CQL query from convenience flags, or pass through raw CQL."""
     if raw_cql:
         return raw_cql
@@ -96,9 +103,22 @@ def parse_sru_response(xml_text: str) -> dict:
             continue
 
         record = {}
-        for field in ["title", "creator", "date", "type", "description",
-                      "identifier", "subject", "publisher", "language",
-                      "format", "source", "rights", "relation", "coverage"]:
+        for field in [
+            "title",
+            "creator",
+            "date",
+            "type",
+            "description",
+            "identifier",
+            "subject",
+            "publisher",
+            "language",
+            "format",
+            "source",
+            "rights",
+            "relation",
+            "coverage",
+        ]:
             elements = record_data.findall(f"dc:{field}", NS)
             values = [el.text.strip() for el in elements if el.text and el.text.strip()]
             if len(values) == 1:
@@ -137,8 +157,7 @@ def parse_sru_response(xml_text: str) -> dict:
     }
 
 
-def do_search(client: httpx.Client, cql: str, start_record: int,
-              max_records: int, max_pages: int) -> dict:
+def do_search(client: httpx.Client, cql: str, start_record: int, max_records: int, max_pages: int) -> dict:
     """Search Gallica via SRU, optionally paginating."""
     all_records = []
     total_count = None
@@ -226,7 +245,7 @@ def format_markdown(data: dict) -> str:
     lines = []
 
     if "records" in data:
-        lines.append(f"# Gallica Search")
+        lines.append("# Gallica Search")
         lines.append(f"**CQL Query:** `{data['query']}`")
         lines.append(f"**Results:** {data['returned_count']} of {data['total_count']}")
         lines.append("")
@@ -261,7 +280,7 @@ def format_markdown(data: dict) -> str:
                 lines.append(f"**Type:** {doc_type}")
             lines.append("")
     elif "manifest_url" in data:
-        lines.append(f"# Gallica IIIF Manifest")
+        lines.append("# Gallica IIIF Manifest")
         lines.append(f"**ARK:** `{data['ark']}`")
         lines.append(f"**Label:** {data['label']}")
         lines.append(f"**Pages:** {data['page_count']}")
@@ -280,7 +299,9 @@ def main():
         description="Query the Gallica (BnF) SRU API.",
     )
     parser.add_argument(
-        "--format", choices=["json", "markdown"], default="json",
+        "--format",
+        choices=["json", "markdown"],
+        default="json",
         help="Output format (default: json)",
     )
 
@@ -307,8 +328,7 @@ def main():
         timeout=30.0,
     ) as client:
         if args.command == "search":
-            cql = build_cql(args.title, args.creator, args.date,
-                            args.subject, args.doc_type, args.cql)
+            cql = build_cql(args.title, args.creator, args.date, args.subject, args.doc_type, args.cql)
             result = do_search(client, cql, args.start, args.max_records, args.max_pages)
         elif args.command == "iiif":
             result = do_iiif(client, args.ark)

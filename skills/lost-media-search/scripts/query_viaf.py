@@ -17,14 +17,14 @@ Usage:
 import argparse
 import json
 import logging
-import os
 import sys
 import time
 
 import httpx
 
 logging.basicConfig(
-    level=logging.INFO, format="%(asctime)s - %(levelname)s - %(message)s",
+    level=logging.INFO,
+    format="%(asctime)s - %(levelname)s - %(message)s",
     stream=sys.stderr,
 )
 log = logging.getLogger(__name__)
@@ -133,12 +133,14 @@ def do_search(client: httpx.Client, name: str, limit: int) -> dict:
                 if src_code and src_code not in sources:
                     sources.append(src_code)
 
-        results.append({
-            "viaf_id": viaf_id,
-            "name_forms": name_forms[:5],
-            "source_count": len(sources),
-            "sources": sources,
-        })
+        results.append(
+            {
+                "viaf_id": viaf_id,
+                "name_forms": name_forms[:5],
+                "source_count": len(sources),
+                "sources": sources,
+            }
+        )
 
     return {
         "query": name,
@@ -226,7 +228,7 @@ def format_markdown(data: dict) -> str:
     lines = []
 
     if "results" in data:
-        lines.append(f"# VIAF Search: \"{data['query']}\"")
+        lines.append(f'# VIAF Search: "{data["query"]}"')
         lines.append(f"**Results:** {data['returned_count']} of {data['total_count']}")
         lines.append("")
         for i, r in enumerate(data["results"], 1):
@@ -261,7 +263,9 @@ def main():
         description="Query the VIAF authority file API.",
     )
     parser.add_argument(
-        "--format", choices=["json", "markdown"], default="json",
+        "--format",
+        choices=["json", "markdown"],
+        default="json",
         help="Output format (default: json)",
     )
 

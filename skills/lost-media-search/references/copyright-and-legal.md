@@ -46,6 +46,7 @@ commonly happens when a television station that only has broadcasting rights to 
 down YouTube uploads as if they owned the film outright.
 
 If you believe a takedown is incorrect:
+
 - You have the **legal right to appeal** (counter-notification).
 - **Make sure you have your facts straight** before appealing — you don't want a copyright strike
   because you were mistaken about who owns the rights.
@@ -57,12 +58,14 @@ If you believe a takedown is incorrect:
 
 Fair Use is a legal doctrine in the United States that allows use of copyrighted material
 without permission in certain contexts:
+
 - **Educational** use
 - **Parody**
 - **Transformative** works
 - **Critical** commentary
 
 Important caveats:
+
 - There is **no law that explicitly defines where fair use begins and ends.** It's a legal
   belief, not a clear-cut rule.
 - Whether your use qualifies as fair use is ultimately a **gamble** — it depends on who reads
@@ -84,6 +87,7 @@ Every country has its own copyright system, and this **directly affects your sea
 — content from countries with lax enforcement is far more likely to be found on public platforms.
 
 ### Japan
+
 Extremely strict copyright enforcement. Far stricter than the US or UK. Finding illegitimate
 digital copies of Japanese anime, games, or other media online is very difficult. This doesn't
 mean you can't find *information* about the media, but the media itself may be much harder to
@@ -91,13 +95,16 @@ locate. If you're looking for old anime like Hobberdy Dick, Willow Town, or Pink
 an especially tough search.
 
 ### Russia / India
+
 Copyright enforcement is almost **non-existent**. Russian torrent trackers are filled with
 content that Western trackers don't have. Piracy is far more rampant and carries much less
 risk there. This makes these regions valuable search targets for international content.
 
 ### Ex-Communist / Socialist Countries
+
 State-funded media from the Soviet era, Hungary, Czechoslovakia, etc. is often owned by the
 state or successor institutions:
+
 - **Russia**: Soyuzmultfilm, the state animation studio, uploads hundreds of Soviet-era animated
   pieces directly to YouTube.
 - **Hungary**: Socialist-era animation is now housed at the National Film Institute. Rights for
@@ -108,6 +115,7 @@ state or successor institutions:
   taken illegally or came from defectors.
 
 ### Implications for Searching
+
 - If your subject comes from a country with **strict enforcement** (Japan, parts of Western
   Europe), focus your search on official channels, archives, and physical sources.
 - If your subject comes from a country with **lax enforcement** (Russia, India, many developing
@@ -170,6 +178,7 @@ in 1923 expires January 1st, 2019, not in 2018.*
 A character's **design** can be **trademarked indefinitely** as long as the assignee continues
 to use that design — even if the underlying work enters the public domain. The character itself
 may be public domain, but its iconic design isn't. This creates legal ambiguity:
+
 - **Steamboat Willie** Mickey Mouse — the film is public domain, but Mickey's design is still
   trademarked by Disney.
 - **Zorro** — the original stories are public domain, but the character's visual identity
@@ -184,6 +193,7 @@ visual and written works. The chart above covers compositions and written works,
 recordings.
 
 **Two separate copyrights in music:**
+
 - The **composition** (melody + lyrics) — copyrighted by the songwriter/publisher
 - The **sound recording** (the specific performance/master) — copyrighted by the record label
   or recording owner

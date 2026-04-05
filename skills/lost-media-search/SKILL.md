@@ -18,6 +18,7 @@ and Research Handbook* by Ziggy Cashmere, adapted for use with the digital tools
 ## When to Use
 
 **Use this skill when:**
+
 - User describes media they remember but can't find
 - User wants to track down deleted, missing, or vanished content
 - User wants to identify unknown media from vague memories
@@ -25,6 +26,7 @@ and Research Handbook* by Ziggy Cashmere, adapted for use with the digital tools
 - User provides a Lost Media Wiki link or mentions lost media communities
 
 **Do NOT use when:**
+
 - User wants discontinued physical products (toys, food, packaging) — only media
   (pictures, video, audio, software) qualifies as lost media
 - User needs a media recommendation or review
@@ -115,10 +117,12 @@ starting a detective case without reading the case file.
 
 - **For LMW forum threads** (`forums.lostmediawiki.com`): The forums block standard
   scrapers. Use the LMW scraper script instead:
+
   ```
   uv run "$(find ~ -path '*/lost-media-search/scripts/scrape_lmw_thread.py' -type f 2>/dev/null | head -1)" \
     "<forum_url>" --output-dir "<investigation>/downloads/"
   ```
+
   Then read the generated `thread.md`. This handles pagination and image downloading
   automatically.
 - **For other URLs**: Use WebFetch, tavily_extract, or browser automation to read the full post
@@ -375,6 +379,7 @@ The **three most important factors** for any search:
 3. **Region** — Country, language, broadcast region of origin?
 
 **Difficulty scaling:**
+
 - Recent + digital + domestic = easiest (2010s American YouTube video)
 - Old + foreign + physical = hardest (1970s Japanese anime, 16th-century manuscript)
 
@@ -450,6 +455,7 @@ Work through these layers methodically. Thoroughness beats speed.
 ### Layer 1: Smart Web Searching
 
 Use advanced search operators:
+
 - **Exact phrases**: `"title of media"` — forces exact match
 - **Stacked quotes**: `"title" "creator" "year"` — narrows dramatically (up to **32-word limit**)
 - **Exclusions**: `-word`, `-site:reddit.com` — removes noise
@@ -543,6 +549,7 @@ anywhere, no spider can find it — but the page may still exist. Study URL patt
 and guess variations for unlisted content.
 
 **How to do it:**
+
 1. Find URLs for *known* content on the same site (e.g., other episodes, other pages).
 2. Identify the URL pattern — look for sequential IDs, dates, slugs, or predictable naming.
 3. Substitute identifiers to probe for unlisted pages (e.g., change episode numbers, increment
