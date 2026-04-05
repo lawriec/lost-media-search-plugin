@@ -10,7 +10,7 @@ with metadata, and optionally selects a random subset for analysis.
 Outputs JSON to stdout.
 
 Usage:
-    uv run discover_lmw_threads.py [--select N] [--boards SLUGS] [--max-section-pages N]
+    uv run discover_lmw_threads.py [--select N] [--boards SLUGS] [--page-range N] [--pages-to-scrape N]
 """
 
 import argparse
@@ -224,43 +224,50 @@ def get_board_page_urls(soup, board_url):
     return page_urls
 
 
-def scrape_board(driver, board, max_pages=3):
-    """Scrape thread listings from a single board section."""
+def scrape_board(driver, board, page_range=30, pages_to_scrape=3):
+    """Scrape thread listings from randomly selected pages of a board.
+
+    Loads page 1 to discover pagination, then randomly picks pages from
+    the first `page_range` pages to scrape. This gives broad coverage
+    without scraping every page.
+    """
     board_url = f"{FORUM_BASE}/board/{board['id']}/{board['slug']}"
     log.info(f"Scraping board: {board['name']} ({board_url})")
 
-    all_threads = []
-    visited = set()
-    current_url = board_url
+    # Load page 1 to get threads and discover pagination
+    source = fetch_page(driver, board_url, wait_selector=SEL_THREAD_ROW)
+    if not source:
+        log.warning(f"Failed to load {board_url}")
+        return []
 
-    for page_num in range(1, max_pages + 1):
-        if current_url in visited:
-            break
-        visited.add(current_url)
+    soup = BeautifulSoup(source, "html.parser")
+    all_threads = extract_threads_from_page(soup, board["name"])
+    log.info(f"Page 1: {len(all_threads)} threads")
 
-        source = fetch_page(driver, current_url, wait_selector=SEL_THREAD_ROW)
+    # Discover available pages
+    page_urls = get_board_page_urls(soup, board_url)
+    if not page_urls:
+        return all_threads
+
+    max_page = min(max(page_urls.keys()), page_range)
+    # Pick random pages from 2..max_page (page 1 already scraped)
+    available = [p for p in range(2, max_page + 1) if p in page_urls]
+    to_scrape = random.sample(available, min(pages_to_scrape, len(available)))
+    log.info(f"Randomly selected pages {to_scrape} from {len(available)} available (up to page {max_page})")
+
+    for page_num in to_scrape:
+        source = fetch_page(driver, page_urls[page_num], wait_selector=SEL_THREAD_ROW)
         if not source:
-            log.warning(f"Failed to load {current_url}")
-            break
+            log.warning(f"Failed to load page {page_num}")
+            continue
 
         soup = BeautifulSoup(source, "html.parser")
         threads = extract_threads_from_page(soup, board["name"])
-
-        if not threads:
-            log.info(f"No threads found on page {page_num} of {board['name']}")
-            break
-
-        all_threads.extend(threads)
-        log.info(f"Page {page_num}: {len(threads)} threads")
-
-        # Find next page
-        if page_num < max_pages:
-            page_urls = get_board_page_urls(soup, current_url)
-            next_page = page_num + 1
-            if next_page in page_urls:
-                current_url = page_urls[next_page]
-            else:
-                break
+        if threads:
+            all_threads.extend(threads)
+            log.info(f"Page {page_num}: {len(threads)} threads")
+        else:
+            log.info(f"No threads found on page {page_num}")
 
     return all_threads
 
@@ -293,8 +300,10 @@ def main():
     parser = argparse.ArgumentParser(description="Discover LMW forum threads")
     parser.add_argument("--select", type=int, default=0,
                         help="Randomly select N threads (0 = output all)")
-    parser.add_argument("--max-section-pages", type=int, default=3,
-                        help="Max pages to scrape per board section (default: 3)")
+    parser.add_argument("--page-range", type=int, default=30,
+                        help="Sample from the first N pages of each board (default: 30)")
+    parser.add_argument("--pages-to-scrape", type=int, default=3,
+                        help="Number of random pages to scrape per board (default: 3)")
     parser.add_argument("--boards", type=str, default=None,
                         help="Comma-separated board slugs to scan (default: lost-media)")
     args = parser.parse_args()
@@ -307,7 +316,7 @@ def main():
         boards = get_boards(args.boards)
         all_threads = []
         for board in boards:
-            threads = scrape_board(driver, board, max_pages=args.max_section_pages)
+            threads = scrape_board(driver, board, page_range=args.page_range, pages_to_scrape=args.pages_to_scrape)
             all_threads.extend(threads)
 
     except WebDriverException as e:
