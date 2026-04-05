@@ -179,6 +179,7 @@ Interlibrary loan lets you borrow materials from libraries you don't belong to, 
 own local library. This is one of the most underused tools in lost media research.
 
 **How it works:**
+
 1. Find the item in WorldCat or another catalog and note which libraries hold it
 2. Request it through your local library's ILL department
 3. Your library contacts the lending library and arranges the loan
@@ -254,6 +255,7 @@ typically restricted to reading-room use only at the borrowing library.
 Many TV networks and cable channels maintained online program guides during the late 1990s and 2000s. These pages are often preserved in the Wayback Machine and can be far more detailed than what appeared in print — they frequently list episode titles, synopses, and exact air times that newspapers omitted.
 
 **How to use:**
+
 1. Identify the network that aired the content (e.g., Disney Channel, Nickelodeon, Cartoon Network)
 2. Search the Wayback Machine for the network's schedule pages. Common URL patterns:
    - `web.archive.org/web/*/disney.go.com/DisneyChannel/ProgramGuide/`

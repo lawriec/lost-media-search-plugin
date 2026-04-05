@@ -29,9 +29,7 @@ from selenium.webdriver.common.by import By
 from selenium.webdriver.support import expected_conditions as EC
 from selenium.webdriver.support.ui import WebDriverWait
 
-logging.basicConfig(
-    level=logging.INFO, format="%(asctime)s - %(levelname)s - %(message)s"
-)
+logging.basicConfig(level=logging.INFO, format="%(asctime)s - %(levelname)s - %(message)s")
 log = logging.getLogger(__name__)
 
 # ---------------------------------------------------------------------------
@@ -65,6 +63,7 @@ PAGE_DELAY_MAX = 6.0
 # Selenium helpers (matching scrape_lmw_thread.py patterns)
 # ---------------------------------------------------------------------------
 
+
 def create_driver():
     options = webdriver.ChromeOptions()
     options.add_argument("--headless")
@@ -90,9 +89,7 @@ def fetch_page(driver, url, wait_selector=None, retries=3):
             time.sleep(delay)
             log.info(f"Page title: {driver.title}")
             if wait_selector:
-                WebDriverWait(driver, 20).until(
-                    EC.presence_of_element_located((By.CSS_SELECTOR, wait_selector))
-                )
+                WebDriverWait(driver, 20).until(EC.presence_of_element_located((By.CSS_SELECTOR, wait_selector)))
             if "rate limit" in driver.page_source.lower() or "too many requests" in driver.page_source.lower():
                 log.warning("Rate limited by server. Backing off 30s...")
                 time.sleep(30)
@@ -121,6 +118,7 @@ def fetch_page(driver, url, wait_selector=None, retries=3):
 # Board discovery
 # ---------------------------------------------------------------------------
 
+
 def get_boards(board_slugs=None):
     """Return the list of boards to scan. Use --boards to override defaults."""
     if board_slugs:
@@ -139,6 +137,7 @@ def get_boards(board_slugs=None):
 # ---------------------------------------------------------------------------
 # Thread listing extraction
 # ---------------------------------------------------------------------------
+
 
 def extract_threads_from_page(soup, board_name):
     """Extract thread metadata from a board listing page."""
@@ -276,6 +275,7 @@ def scrape_board(driver, board, page_range=30, pages_to_scrape=3):
 # Selection
 # ---------------------------------------------------------------------------
 
+
 def select_threads(threads, n):
     """Select n random threads."""
     # Deduplicate by thread_id (same thread may appear in multiple pages)
@@ -296,16 +296,19 @@ def select_threads(threads, n):
 # Main
 # ---------------------------------------------------------------------------
 
+
 def main():
     parser = argparse.ArgumentParser(description="Discover LMW forum threads")
-    parser.add_argument("--select", type=int, default=0,
-                        help="Randomly select N threads (0 = output all)")
-    parser.add_argument("--page-range", type=int, default=30,
-                        help="Sample from the first N pages of each board (default: 30)")
-    parser.add_argument("--pages-to-scrape", type=int, default=5,
-                        help="Number of random pages to scrape per board (default: 5)")
-    parser.add_argument("--boards", type=str, default=None,
-                        help="Comma-separated board slugs to scan (default: lost-media)")
+    parser.add_argument("--select", type=int, default=0, help="Randomly select N threads (0 = output all)")
+    parser.add_argument(
+        "--page-range", type=int, default=30, help="Sample from the first N pages of each board (default: 30)"
+    )
+    parser.add_argument(
+        "--pages-to-scrape", type=int, default=5, help="Number of random pages to scrape per board (default: 5)"
+    )
+    parser.add_argument(
+        "--boards", type=str, default=None, help="Comma-separated board slugs to scan (default: lost-media)"
+    )
     args = parser.parse_args()
 
     driver = None

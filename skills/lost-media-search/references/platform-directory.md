@@ -112,6 +112,7 @@ These search across multiple torrent trackers at once:
 | **Academic Torrents** | academictorrents.com | Specifically for academic/research data |
 
 Key trackers to search individually for rare content:
+
 - **Rutracker** (rutracker.org) — Russian; enormous library of international content
 - **1337x** (1337x.to) — General; large community
 - **Nyaa** (nyaa.si) — Japanese anime, manga, games, music
@@ -120,11 +121,13 @@ Key trackers to search individually for rare content:
 ## Auction Sites by Region
 
 **Global eBay search tools** (search all eBay sites at once):
+
 - **eWorldSearch** (eworldsearch.com) — Searches all 13 eBay marketplaces from one box
 - **GlobalESearch** (globalesearch.com) — Cross-marketplace eBay search with price comparison
 - **Ekkiy** (ekkiy.com) — Global eBay search tool
 
 **Japan:**
+
 - **Yahoo Japan Auctions** (auctions.yahoo.co.jp) — Japan's largest auction site
 - **Jauce** (jauce.com) — Proxy service for Yahoo Japan Auctions (English interface)
 - **Buyee** (buyee.jp) — Another Yahoo Japan Auctions proxy
@@ -132,16 +135,19 @@ Key trackers to search individually for rare content:
 - **Japamart** (japamart.com) — Japanese auction proxy + forwarding
 
 **South Korea:**
+
 - **Gmarket** (gmarket.co.kr) — Korea's largest marketplace
 - **Auction.co.kr** — Korea's first online auction platform (founded 1998)
 - **Naver Shopping** — Naver's marketplace; 72M+ monthly users
 
 **Institutional & specialty auctioneers** (production art, archival materials, rare memorabilia):
+
 - **Heritage Auctions** (ha.com / comics.ha.com) — The world's largest collectibles auctioneer. Specializes in original production art, concept drawings, promotional materials, and archival items that never appear on eBay. Archived auction pages often include high-resolution photos — valuable for documentation even when the lot has already sold. Search their auction archives for a production company name to find original artwork and blueprints.
 - **Sotheby's / Christie's** — Occasional media and entertainment lots, especially for high-profile productions
 - **Barnebys** (barnebys.com) — Aggregates lots across hundreds of auction houses; useful for finding niche items spread across smaller regional auctioneers
 
 **Europe:**
+
 - **Catawiki** (catawiki.com) — Netherlands-based; curated auctions for collectibles, vintage items, art, comics
 - **The-Saleroom** — Aggregator of hundreds of UK/European auction houses
 - **Barnebys** — Search engine/indexer for auctions and private sales across many houses

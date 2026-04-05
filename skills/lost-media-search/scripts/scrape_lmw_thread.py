@@ -31,9 +31,7 @@ from selenium.webdriver.common.by import By
 from selenium.webdriver.support import expected_conditions as EC
 from selenium.webdriver.support.ui import WebDriverWait
 
-logging.basicConfig(
-    level=logging.INFO, format="%(asctime)s - %(levelname)s - %(message)s"
-)
+logging.basicConfig(level=logging.INFO, format="%(asctime)s - %(levelname)s - %(message)s")
 log = logging.getLogger(__name__)
 
 # ---------------------------------------------------------------------------
@@ -52,8 +50,13 @@ SEL_PAGINATION = "ul.ui-pagination"
 
 # URL patterns to skip when downloading images (avatars, UI elements)
 SKIP_IMAGE_PATTERNS = [
-    "/avatars/", "/avatar/", "/icons/", "/emoji/", "/smilies/",
-    "gravatar.com", "defaultavatar",
+    "/avatars/",
+    "/avatar/",
+    "/icons/",
+    "/emoji/",
+    "/smilies/",
+    "gravatar.com",
+    "defaultavatar",
 ]
 
 # ---------------------------------------------------------------------------
@@ -78,6 +81,7 @@ DEFAULT_MAX_PAGES = 50
 # ---------------------------------------------------------------------------
 # Selenium helpers
 # ---------------------------------------------------------------------------
+
 
 def create_driver():
     options = webdriver.ChromeOptions()
@@ -134,6 +138,7 @@ def fetch_page(driver, url, retries=3):
 # Pagination
 # ---------------------------------------------------------------------------
 
+
 def get_page_urls(soup, base_url):
     """Extract all page URLs from the pagination element."""
     pagination = soup.find("ul", class_="ui-pagination")
@@ -173,6 +178,7 @@ def get_current_page(url):
 # ---------------------------------------------------------------------------
 # HTML to Markdown
 # ---------------------------------------------------------------------------
+
 
 def html_to_markdown(element, image_map=None):
     """Convert a BeautifulSoup element's content to markdown."""
@@ -302,6 +308,7 @@ def _convert_node(node, parts, image_map):
 # Post parsing
 # ---------------------------------------------------------------------------
 
+
 def parse_post(post_el, post_number, image_map):
     """Parse a single post element into a dict."""
     data = {"number": post_number}
@@ -363,6 +370,7 @@ def parse_post(post_el, post_number, image_map):
 # Image downloading
 # ---------------------------------------------------------------------------
 
+
 def download_images(image_urls, output_dir, base_url):
     """Download images and return a mapping of original URL → local relative path."""
     if not image_urls:
@@ -399,9 +407,11 @@ def download_images(image_urls, output_dir, base_url):
         try:
             # Throttle image downloads
             time.sleep(random.uniform(IMAGE_DELAY_MIN, IMAGE_DELAY_MAX))
-            resp = requests.get(full_url, timeout=15, headers={
-                "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36"
-            })
+            resp = requests.get(
+                full_url,
+                timeout=15,
+                headers={"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36"},
+            )
             if resp.status_code == 200:
                 (images_dir / filename).write_bytes(resp.content)
                 image_map[url] = f"images/{filename}"
@@ -420,6 +430,7 @@ def download_images(image_urls, output_dir, base_url):
 # ---------------------------------------------------------------------------
 # Markdown rendering
 # ---------------------------------------------------------------------------
+
 
 def render_markdown(thread_title, thread_url, posts, page_count, scrape_date):
     """Render all posts as a markdown document."""
@@ -464,6 +475,7 @@ def render_markdown(thread_title, thread_url, posts, page_count, scrape_date):
 # Main
 # ---------------------------------------------------------------------------
 
+
 def extract_thread_id(url):
     """Extract thread ID from LMW forum URL."""
     # URLs look like: /thread/12345/thread-title or /thread/12345/thread-title?page=2
@@ -476,8 +488,12 @@ def main():
     parser.add_argument("url", help="LMW forum thread URL")
     parser.add_argument("--output-dir", required=True, help="Output directory (e.g. investigation downloads folder)")
     parser.add_argument("--no-images", action="store_true", help="Skip downloading images")
-    parser.add_argument("--max-pages", type=int, default=DEFAULT_MAX_PAGES,
-                        help=f"Maximum pages to scrape (default: {DEFAULT_MAX_PAGES})")
+    parser.add_argument(
+        "--max-pages",
+        type=int,
+        default=DEFAULT_MAX_PAGES,
+        help=f"Maximum pages to scrape (default: {DEFAULT_MAX_PAGES})",
+    )
     args = parser.parse_args()
 
     thread_url = args.url
@@ -572,9 +588,7 @@ def main():
         # Replace original image URLs with local paths in post content
         for post in all_posts:
             for original_url, local_path in image_map.items():
-                post["content"] = post["content"].replace(
-                    f"]({original_url})", f"]({local_path})"
-                )
+                post["content"] = post["content"].replace(f"]({original_url})", f"]({local_path})")
                 # Also add provenance comment after local image references
                 post["content"] = post["content"].replace(
                     f"]({local_path})",

@@ -34,6 +34,7 @@ just for the fame. Other times, the media being searched for never existed in th
 Recreations are a significant challenge in lost media searching:
 
 **Well-intentioned recreations:**
+
 - People who search for television bumpers, logos, and commercials often recreate what they're
   looking for just to visualize what it would look like.
 - Most do NOT intend to fool others — they're doing it for fun or curiosity.
@@ -41,11 +42,13 @@ Recreations are a significant challenge in lost media searching:
   real and what isn't when searching for a particular thing.
 
 **Malicious recreations:**
+
 - Some people recreate things specifically to **deceive for personal gain** — to claim they
   "found" something and get attention or subscribers.
 - This causes serious harm to search efforts and no value is gained from it by anyone.
 
 **How to distinguish real from fake:**
+
 - If you know your material and its context well, there should **always be something within a
   recreation that stands out** from what it's pretending to be — a slight anachronism, wrong
   font, incorrect color, aspect ratio issues, or audio that doesn't match the era.

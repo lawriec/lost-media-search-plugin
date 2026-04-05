@@ -25,7 +25,8 @@ import xml.etree.ElementTree as ET
 import httpx
 
 logging.basicConfig(
-    level=logging.INFO, format="%(asctime)s - %(levelname)s - %(message)s",
+    level=logging.INFO,
+    format="%(asctime)s - %(levelname)s - %(message)s",
     stream=sys.stderr,
 )
 log = logging.getLogger(__name__)
@@ -183,9 +184,15 @@ def parse_atom_response(xml_text: str) -> dict:
     }
 
 
-def do_search(client: httpx.Client, any_query: str | None, title: str | None,
-              creator: str | None, start: int, count: int,
-              max_pages: int) -> dict:
+def do_search(
+    client: httpx.Client,
+    any_query: str | None,
+    title: str | None,
+    creator: str | None,
+    start: int,
+    count: int,
+    max_pages: int,
+) -> dict:
     """Search NDL, optionally paginating."""
     params: dict[str, str] = {}
     if any_query:
@@ -285,7 +292,9 @@ def main():
         description="Query the National Diet Library (Japan) OpenSearch API.",
     )
     parser.add_argument(
-        "--format", choices=["json", "markdown"], default="json",
+        "--format",
+        choices=["json", "markdown"],
+        default="json",
         help="Output format (default: json)",
     )
 
@@ -306,8 +315,7 @@ def main():
         timeout=30.0,
     ) as client:
         if args.command == "search":
-            result = do_search(client, args.any_query, args.title, args.creator,
-                               args.start, args.count, args.max_pages)
+            result = do_search(client, args.any_query, args.title, args.creator, args.start, args.count, args.max_pages)
         else:
             parser.print_help()
             sys.exit(1)

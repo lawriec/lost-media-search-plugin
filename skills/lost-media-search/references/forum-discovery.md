@@ -161,6 +161,7 @@ Usenet archive in 2001.
 - **Note**: Google stopped new Usenet posting in Feb 2024, but the historical archive remains
 
 **Relevant newsgroup prefixes**:
+
 - `rec.arts.tv.*` — Television discussions
 - `rec.arts.movies.*` — Film discussions
 - `rec.music.*` — Music discussions
@@ -173,6 +174,7 @@ Usenet archive in 2001.
 ### Broken Google Groups Links
 
 Old Usenet links frequently break. If you find a dead link:
+
 - Replace `/forum/#21msg/` with `/g/`
 - Add `/c/` after the group name
 - Add `/m/` between ID strings
@@ -235,6 +237,7 @@ you're hunting may no longer exist — but its content might be recoverable.
 ### Third-Party Mirrors
 
 Dead forums sometimes survive as:
+
 - **SEO scraper sites** that copied forum content for ad revenue — ugly but useful
 - **Reddit reposts** where someone quoted or linked forum discussions
 - **YouTube videos** where someone screencapped or discussed forum threads

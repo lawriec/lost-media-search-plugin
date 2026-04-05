@@ -25,7 +25,8 @@ import time
 import httpx
 
 logging.basicConfig(
-    level=logging.INFO, format="%(asctime)s - %(levelname)s - %(message)s",
+    level=logging.INFO,
+    format="%(asctime)s - %(levelname)s - %(message)s",
     stream=sys.stderr,
 )
 log = logging.getLogger(__name__)
@@ -87,14 +88,19 @@ def safe_get(client: httpx.Client, url: str, **kwargs) -> httpx.Response | None:
 # VIAF
 # -----------------------------------------------------------------------
 
+
 def viaf_search(client: httpx.Client, name: str) -> str | None:
     """Search VIAF by name, return the top VIAF ID."""
-    resp = safe_get(client, "https://viaf.org/viaf/search", params={
-        "query": f'local.names all "{name}"',
-        "maximumRecords": "1",
-        "sortKeys": "holdingscount",
-        "httpAccept": "application/json",
-    })
+    resp = safe_get(
+        client,
+        "https://viaf.org/viaf/search",
+        params={
+            "query": f'local.names all "{name}"',
+            "maximumRecords": "1",
+            "sortKeys": "holdingscount",
+            "httpAccept": "application/json",
+        },
+    )
     if not resp:
         return None
     data = resp.json()
@@ -150,6 +156,7 @@ def viaf_get_links(client: httpx.Client, viaf_id: str) -> dict:
 # Library of Congress
 # -----------------------------------------------------------------------
 
+
 def loc_lookup(client: httpx.Client, lccn: str) -> dict | None:
     """Fetch an authority record from the Library of Congress."""
     # Normalize LCCN
@@ -187,6 +194,7 @@ def loc_lookup(client: httpx.Client, lccn: str) -> dict | None:
 # -----------------------------------------------------------------------
 # MusicBrainz
 # -----------------------------------------------------------------------
+
 
 def musicbrainz_lookup(client: httpx.Client, mbid: str) -> dict | None:
     """Fetch an artist from MusicBrainz by MBID."""
@@ -247,6 +255,7 @@ def musicbrainz_search(client: httpx.Client, name: str) -> str | None:
 # -----------------------------------------------------------------------
 # Wikidata
 # -----------------------------------------------------------------------
+
 
 def wikidata_lookup(client: httpx.Client, qid: str) -> dict | None:
     """Fetch key properties from a Wikidata entity."""
@@ -355,6 +364,7 @@ def wikidata_search(client: httpx.Client, name: str) -> str | None:
 # HathiTrust
 # -----------------------------------------------------------------------
 
+
 def hathitrust_lookup(client: httpx.Client, lccn: str) -> dict | None:
     """Look up HathiTrust holdings by LCCN."""
     clean = lccn.strip().replace(" ", "")
@@ -397,8 +407,8 @@ def hathitrust_lookup(client: httpx.Client, lccn: str) -> dict | None:
 # Main orchestration
 # -----------------------------------------------------------------------
 
-def trace(client: httpx.Client, name: str | None, viaf_id: str | None,
-          mbid: str | None, lccn: str | None) -> dict:
+
+def trace(client: httpx.Client, name: str | None, viaf_id: str | None, mbid: str | None, lccn: str | None) -> dict:
     """Trace an authority across multiple databases."""
     profile = {
         "identifiers": {},
@@ -511,10 +521,7 @@ def trace(client: httpx.Client, name: str | None, viaf_id: str | None,
             profile["sources"]["hathitrust"] = ht_data
 
     # Clean up internal VIAF source keys
-    profile["identifiers"] = {
-        k: v for k, v in profile["identifiers"].items()
-        if not k.startswith("viaf_source_")
-    }
+    profile["identifiers"] = {k: v for k, v in profile["identifiers"].items() if not k.startswith("viaf_source_")}
 
     # Add the VIAF-linked sources as a separate summary
     if viaf_data:
@@ -584,7 +591,9 @@ def main():
     parser.add_argument("--mbid", help="Start from MusicBrainz artist ID")
     parser.add_argument("--lccn", help="Start from Library of Congress control number")
     parser.add_argument(
-        "--format", choices=["json", "markdown"], default="json",
+        "--format",
+        choices=["json", "markdown"],
+        default="json",
         help="Output format (default: json)",
     )
 
