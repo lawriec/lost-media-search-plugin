@@ -4,17 +4,7 @@ You are running a recurring analysis of Lost Media Wiki forum threads to find re
 
 ## Environment
 
-This loop is designed to run as a **cloud scheduled task** via `/schedule`. The scheduled trigger should use `scripts/setup-cloud-env.sh` as its setup script (installs Chromium for Selenium). The agent starts in the repository root.
-
-## Setup
-
-Before starting, install the skill-creator plugin for guidance on skill authoring best practices:
-
-```
-/plugin install skill-creator
-```
-
-Use its guidelines when editing SKILL.md or reference files in Phase 5.
+This runs as a cloud scheduled task. The agent starts in the repository root. Chromium is pre-installed by the environment's setup script.
 
 ## Phase 1 — Discover & Select Threads
 
