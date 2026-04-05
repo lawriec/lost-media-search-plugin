@@ -7,8 +7,8 @@
     {
       "name": "lost-media-search",
       "source": {
-        "source": "github",
-        "repo": "lawriec/lost-media-search-plugin"
+        "source": "url",
+        "url": "https://github.com/lawriec/lost-media-search-plugin.git"
       },
       "description": "Lost media research skill — find lost, obscure, and forgotten media using structured search methodology, archive tools, and community engagement techniques",
       "version": "1.0.0"
