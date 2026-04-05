@@ -1,0 +1,122 @@
+name: Lint
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+
+permissions:
+  contents: write
+  pull-requests: write
+  id-token: write
+
+jobs:
+  auto-fix:
+    runs-on: ubuntu-latest
+    if: github.event.pull_request.user.login != 'claude[bot]'
+    outputs:
+      has_remaining_issues: ${{ steps.check-remaining.outputs.has_issues }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.head_ref }}
+          fetch-depth: 0
+          token: ${{ secrets.GITHUB_TOKEN }}
+
+      # --- Python: ruff lint + format ---
+      - uses: astral-sh/setup-uv@v6
+
+      - name: Ruff auto-fix
+        run: |
+          uvx ruff check --fix skills/lost-media-search/scripts/ || true
+          uvx ruff format skills/lost-media-search/scripts/
+
+      # --- JSON: validate syntax ---
+      - name: Validate JSON
+        run: |
+          for f in .mcp.json .claude-plugin/plugin.json .claude-plugin/marketplace.json; do
+            if [ -f "$f" ]; then
+              python3 -m json.tool "$f" > /dev/null || echo "::error file=$f::Invalid JSON"
+            fi
+          done
+
+      # --- Markdown: auto-fix ---
+      - name: Markdownlint auto-fix
+        run: |
+          npm install -g markdownlint-cli
+          markdownlint --fix '**/*.md' --ignore node_modules || true
+
+      # --- Commit auto-fixes if any ---
+      - name: Commit auto-fixes
+        id: commit-fixes
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          if [ -n "$(git diff --name-only)" ]; then
+            git add -A
+            git commit -m "style: auto-fix lint issues (ruff + markdownlint)"
+            git push
+            echo "fixed=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "fixed=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      # --- Check for remaining issues that tools couldn't fix ---
+      - name: Check remaining issues
+        id: check-remaining
+        run: |
+          set -o pipefail
+          issues=false
+
+          echo "## Ruff check" >> "$GITHUB_STEP_SUMMARY"
+          if ! uvx ruff check skills/lost-media-search/scripts/ 2>&1 | tee -a "$GITHUB_STEP_SUMMARY"; then
+            issues=true
+          fi
+
+          echo "## Ruff format" >> "$GITHUB_STEP_SUMMARY"
+          if ! uvx ruff format --check skills/lost-media-search/scripts/ 2>&1 | tee -a "$GITHUB_STEP_SUMMARY"; then
+            issues=true
+          fi
+
+          echo "## Markdownlint" >> "$GITHUB_STEP_SUMMARY"
+          if ! markdownlint '**/*.md' --ignore node_modules 2>&1 | tee -a "$GITHUB_STEP_SUMMARY"; then
+            issues=true
+          fi
+
+          echo "has_issues=$issues" >> "$GITHUB_OUTPUT"
+
+  claude-fix:
+    needs: auto-fix
+    if: needs.auto-fix.outputs.has_remaining_issues == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.head_ref }}
+          fetch-depth: 1
+
+      - uses: anthropics/claude-code-action@v1
+        with:
+          claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          prompt: |
+            The lint CI job found issues that auto-fix couldn't resolve.
+            Run these commands to see the remaining errors:
+
+              uvx ruff check skills/lost-media-search/scripts/
+              npx markdownlint-cli '**/*.md' --ignore node_modules
+
+            Fix all reported issues. For Python, preserve the existing code style and
+            only change what's needed to pass ruff. For Markdown, follow the rules in
+            .markdownlint.jsonc. Commit your fixes with message "style: fix remaining lint issues".
+          settings: |
+            {
+              "permissions": {
+                "allow": [
+                  "Bash",
+                  "Read",
+                  "Edit",
+                  "Write",
+                  "Glob",
+                  "Grep"
+                ]
+              }
+            }

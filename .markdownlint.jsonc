@@ -1,0 +1,10 @@
+{
+  // Line length — our docs are prose-heavy, don't enforce
+  "MD013": false,
+  // Allow multiple top-level headings (SKILL.md has structured sections)
+  "MD025": false,
+  // Allow HTML in markdown (used in reference docs)
+  "MD033": false,
+  // Allow duplicate headings in different sections
+  "MD024": { "siblings_only": true }
+}
