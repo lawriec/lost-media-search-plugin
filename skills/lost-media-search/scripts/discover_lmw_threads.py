@@ -340,10 +340,9 @@ def main():
     has_chrome = any(shutil.which(name) for name in chrome_names)
     if not has_chrome and sys.platform == "win32":
         # Selenium finds Chrome in standard install paths on Windows even if not in PATH
-        from pathlib import PureWindowsPath
         import os
         for prog_dir in [os.environ.get("PROGRAMFILES", ""), os.environ.get("PROGRAMFILES(X86)", ""), os.environ.get("LOCALAPPDATA", "")]:
-            if prog_dir and (PureWindowsPath(prog_dir) / "Google" / "Chrome" / "Application" / "chrome.exe").is_file():
+            if prog_dir and (Path(prog_dir) / "Google" / "Chrome" / "Application" / "chrome.exe").is_file():
                 has_chrome = True
                 break
     if not has_chrome:
