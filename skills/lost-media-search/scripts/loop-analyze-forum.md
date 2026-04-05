@@ -39,7 +39,7 @@ Launch two subagents in parallel:
 
 ### Agent A — Forum Thread Analysis
 
-Give this agent the scraped thread content and ask it to analyze against the current skill. It should use the `/skill-creator` skill (installed as a project plugin) to guide any proposed changes. It should read:
+Give this agent all scraped thread content and ask it to analyze against the current skill. It should use the `/skill-creator` skill (installed as a project plugin) to guide any proposed changes. It should read:
 - `skills/lost-media-search/SKILL.md`
 - All files in `skills/lost-media-search/references/`
 - `TODO.md`
@@ -83,7 +83,7 @@ The agent should return a structured list of findings. Removals and consolidatio
 
 ## Phase 3 — Combine & Create PR
 
-Collect the findings from both agents. Deduplicate — if both agents flagged the same issue, keep the one with better evidence. Use the `/skill-creator` skill to guide your edits to skill files.
+Collect the findings from both agents. Deduplicate — if multiple agents flagged the same issue, keep the one with better evidence. Use the `/skill-creator` skill to guide your edits to skill files.
 
 **If no actionable findings were identified**, stop here. Not every run will produce changes — that's expected.
 
