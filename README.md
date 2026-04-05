@@ -6,6 +6,21 @@ Built on the methodology from *The Lost Media and Research Handbook* by Ziggy Ca
 
 ## Installation
 
+### From the Marketplace
+
+1. Ensure Claude Code has read access to the repo (public repos work automatically; for private repos, set up a GitHub token with repo access)
+2. Add the plugin from the marketplace:
+   ```
+   /plugin add marketplace lawriec/lost-media-search-plugin
+   ```
+3. Set the required environment variables (see [Setting API Keys](#setting-api-keys) below)
+4. Install the plugin:
+   ```
+   /plugin install
+   ```
+
+### Direct from GitHub
+
 ```
 /plugin install lost-media-search@github:lawriec/lost-media-search-plugin
 ```
