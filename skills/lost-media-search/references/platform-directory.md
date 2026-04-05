@@ -84,7 +84,7 @@ When a YouTube video has been taken down, these tools search across archives:
 | **4shared** | 4shared.com | Yes (filename) | World's largest file locker. Quantity over quality. |
 | **MediaFire** | mediafire.com | Via MediaFireTrend | MediaFireTrend scrapes publicly shared links |
 | **MEGA** | mega.nz | No (encrypted) | But shared links persist. Incognito + VPN bypasses rate limits. |
-| **AnonFiles** | Various mirrors | Varies | Anonymous file hosting; files may not persist long |
+| **AnonFiles** | *(defunct 2023)* | — | Shut down permanently in August 2023; no longer usable |
 | **Google Drive** | drive.google.com | Via `site:drive.google.com` | Open/shared folders sometimes contain rare files |
 
 ## FTP Search Engines

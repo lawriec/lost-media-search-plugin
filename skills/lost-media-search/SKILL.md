@@ -45,6 +45,7 @@ and Research Handbook* by Ziggy Cashmere, adapted for use with the digital tools
 | Searching for lost books, newspapers, magazines, or using print as evidence | `references/print-media.md` |
 | Analyzing audio files, identifying unknown audio, dating recordings, restoration | `references/audio-techniques.md` |
 | Analyzing video/images, identifying source format/era, reverse image search, restoration | `references/video-image-techniques.md` |
+| Visually scanning video content for a scene, logo, title card, or other element | `references/video-scanning-strategy.md` |
 | Need to find niche forums/communities, pre-2000s discussions, or recover dead forums | `references/forum-discovery.md` |
 | User wants to contact creators, crew, or historians | `references/making-contact.md` |
 | Legal question, DMCA, fair use, public domain, copyright chart | `references/copyright-and-legal.md` |
@@ -481,10 +482,12 @@ Craft varied queries: synonyms, alternate titles, creator names, character names
 - Alternative platforms: Dailymotion, Vimeo, **Bilibili** (Chinese), **NicoNico** (Japanese),
   **VK** (Russian — huge library of content taken down elsewhere)
 - **Videos *about* the lost media**: Search for documentaries, retrospectives, "lost media
-  iceberg" videos, and community discussion videos. Download with yt-dlp and send to Gemini
-  (`ask_question_about_video`) asking it to summarize with a focus on leads — names, dates,
-  locations, websites, and claims about where copies might exist. Community videos often
-  contain leads that never made it into written posts.
+  iceberg" videos, and community discussion videos. **First try `ytdlp_download_transcript`**
+  — transcripts are free, instant, and searchable. If the transcript is available and readable,
+  search it for names, dates, and leads without spending Gemini tokens. Only escalate to
+  `ask_question_about_video` when the transcript is unavailable or too garbled, or when you
+  need to understand audio quality or visual content, not just what was said. Community videos
+  often contain leads that never made it into written posts.
 
 ### Layer 4: File Hosts & P2P
 

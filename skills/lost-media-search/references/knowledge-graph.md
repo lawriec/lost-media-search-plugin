@@ -58,4 +58,4 @@ so that findings from one investigation can surface in another.
   and link any findings so future investigations benefit.
 
 Keep entries concise. The graph is a lookup tool, not a narrative — put the narrative in
-`notes.md`.
+`search-log.md` and `leads.md`.
