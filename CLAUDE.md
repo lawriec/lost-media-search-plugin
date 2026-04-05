@@ -7,10 +7,16 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 A Claude Code plugin that provides a lost media research skill. It is **not** a traditional software project — there is no build step, no tests, no compiled code. The repository is a plugin definition consisting of:
 
 - **`.claude-plugin/plugin.json`** — Plugin metadata (name, description, author)
-- **`.mcp.json`** — MCP server configuration (11 servers for research tools)
+- **`.mcp.json`** — MCP server configuration (10 servers for research tools)
 - **`skills/lost-media-search/SKILL.md`** — The core skill definition (research methodology, investigation workflow)
 - **`skills/lost-media-search/references/`** — 17 detailed reference guides for specific research scenarios
 - **`skills/lost-media-search/scripts/scrape_lmw_thread.py`** — Python script to scrape LMW forum threads (run via `uv run`, no pre-installation needed)
+- **`skills/lost-media-search/scripts/query_musicbrainz.py`** — MusicBrainz search, lookup, and search-to-detail chaining with rate limiting
+- **`skills/lost-media-search/scripts/query_viaf.py`** — VIAF authority record search and linked identifier extraction
+- **`skills/lost-media-search/scripts/query_gallica.py`** — Gallica/BnF SRU search with CQL query building and XML parsing
+- **`skills/lost-media-search/scripts/query_ndl.py`** — National Diet Library (Japan) search with XML parsing
+- **`skills/lost-media-search/scripts/query_wikidata_sparql.py`** — Wikidata SPARQL queries with pre-built templates for lost media research
+- **`skills/lost-media-search/scripts/trace_authority.py`** — Cross-reference a creator across VIAF, LOC, MusicBrainz, Wikidata, and HathiTrust
 
 ## Architecture
 

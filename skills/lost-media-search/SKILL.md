@@ -196,9 +196,11 @@ is a guess; a plan informed by 10 minutes of reconnaissance is a strategy.
      regional platforms (Bilibili, NicoNico, VK, Rutracker, Baidu, Naver, etc.). Content
      often survives on foreign platforms because takedown efforts focus on English-language
      sites.
-   - **API-powered cross-referencing** — Query MusicBrainz, Wikidata, LOC, VIAF, and other
-     open APIs to systematically cross-reference identifiers and find connections that
-     manual web browsing would miss.
+   - **API-powered cross-referencing** — Use helper scripts in `scripts/` for complex APIs
+     (MusicBrainz, Gallica, NDL Japan, VIAF, Wikidata SPARQL) and WebFetch for simple ones
+     (Open Library, Wikipedia, LOC, Google Books). Use `trace_authority.py` to systematically
+     cross-reference identifiers across authority databases (VIAF, LOC, MusicBrainz, Wikidata,
+     HathiTrust) and find connections that manual web browsing would miss.
    - **Archive deep-dives** — Systematically search Common Crawl, Wayback Machine, and
      Internet Archive with variations of URLs, domain names, and search terms. Use
      `cc_batch_check` on lists of dead links from forum threads.
@@ -393,7 +395,13 @@ Audio recordings have separate copyright rules (see legal reference).
 
 **Commercials / Bumpers / TV Interstitials:** These are a huge subcategory. Check YouTube
 compilations of old commercial breaks, Internet Archive's TV collections, and "logo kid"
-communities (people who specifically search for TV logos and bumpers).
+communities (people who specifically search for TV logos and bumpers). Be aware that Saturday
+morning blocks (Kids' WB, Fox Kids, etc.) had multiple distinct promo formats: **split-screen
+end credits** (which typically promoted *other shows in the block*, not the next episode of the
+same show), **standalone commercial break promos** (show-specific teasers for upcoming episodes),
+and **lineup bumpers** (generic "coming up next" cards). Witnesses often misremember which format
+a specific promo used. Don't assume a promo aired during end credits just because someone says
+so — check commercial break recordings too, and vice versa.
 
 **Web Content (Flash games, old websites, forums):** Wayback Machine is essential. BlueMaxima's
 Flashpoint has preserved thousands of Flash games. URL guessing can find unlisted pages.

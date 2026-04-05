@@ -1,6 +1,7 @@
 {
   "name": "lost-media-search",
   "description": "Lost media research skill — find lost, obscure, and forgotten media using structured search methodology, archive tools, and community engagement techniques",
+  "version": "1.0.0",
   "author": {
     "name": "lawriec"
   }

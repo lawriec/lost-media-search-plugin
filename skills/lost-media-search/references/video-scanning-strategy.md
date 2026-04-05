@@ -20,6 +20,21 @@ when you need to understand *how* something sounds or looks, not just what was s
 - You found a video *about* the lost media and the transcript is unavailable or too garbled to use — ask Gemini to summarize with a research focus, extracting names, dates, websites, and claims about where copies exist
 - Gemini audio (`ask_question_about_audio`) is still cheaper than Gemini video — extract and analyze audio separately when possible
 
+## Start with a Thumbnail Grid
+
+Before full frame-by-frame extraction, use `generate_thumbnail_grid` first. It produces a contact sheet image showing thumbnails from across the video — extremely useful for getting an instant visual overview. Sometimes this alone is enough to identify content, spot title cards or logos, or confirm a video isn't relevant. But frame extraction via subagent is still cheap and fast — if the thumbnail grid shows anything promising or even loosely connected to the investigation, go ahead and dig in with the full scanning workflow below.
+
+**Multiple grids for longer videos.** A single grid for a long video means tiny thumbnails where you can't read text or spot details. Generate multiple grids covering segments of the video so each thumbnail stays large enough to be useful:
+
+| Video Length | Grid Strategy |
+|---|---|
+| < 10 min | Single grid covers the whole video |
+| 10–30 min | 2–3 grids (one per ~10 min segment) |
+| 30 min – 2 hr | One grid per 10–15 min segment |
+| > 2 hr | One grid per 15–20 min segment |
+
+Use the `start_time` and `end_time` parameters on `generate_thumbnail_grid` to target each segment. Read all grids before deciding where to do detailed frame extraction.
+
 ## Core Technique: Subagent + Progressive Refinement
 
 ### Why a Subagent
@@ -45,14 +60,16 @@ Give the subagent the video file path, an output directory for frames, what to l
 - **Video length**: longer video → wider intervals to keep frame count manageable
 - **Target duration**: how long the thing you're looking for would be visible
 
-| Video Length | Target is brief (logo flash, title card) | Target is sustained (scene, segment) |
+| Video Length | Brief target (logo, title card, bumper) | Sustained target (scene, segment) |
 |---|---|---|
-| < 5 min | Every 2–5 seconds | Every 5–10 seconds |
-| 5–30 min | Every 5–10 seconds | Every 15–30 seconds |
-| 30 min – 2 hr | Every 10–20 seconds | Every 30–60 seconds |
-| > 2 hr | Every 20–30 seconds | Every 60 seconds |
+| < 5 min | Every 2–3 seconds | Every 5–10 seconds |
+| 5–30 min | Every 2–3 seconds | Every 5–10 seconds |
+| 30 min – 2 hr | Every 2–3 seconds | Every 10–20 seconds |
+| > 2 hr | Every 2–3 seconds | Every 15–30 seconds |
 
-**Implementation**: `extract_frames` with `output_dir` extracts 1–20 evenly-spaced frames across a time range, saving them as numbered JPEGs. For full video coverage, make multiple calls with sequential time ranges. For example, a 30-minute video scanned every 10 seconds = 180 frames = 9 calls of 20 frames each covering consecutive ~3.3 minute windows.
+These are starting points — use your judgement. If you know the target is extremely fleeting (e.g., a single-frame watermark), go tighter. If you're scanning a long video for a segment that's likely several minutes long, you can afford wider intervals. Frame extraction and reading are cheap, so when in doubt, err on the side of more frames rather than fewer. For long videos, use multiple parallel subagents covering different time ranges to keep wall-clock time down.
+
+**Implementation**: `extract_frames` with `output_dir` extracts 1–20 evenly-spaced frames across a time range, saving them as numbered JPEGs. For full video coverage, make multiple calls with sequential time ranges. For long videos this means many calls — that's fine. Parallelize by dispatching multiple subagents each covering a portion of the video (e.g., for a 2-hour video, 4 subagents each covering 30 minutes).
 
 ### Step 2: Subagent Scans and Refines
 

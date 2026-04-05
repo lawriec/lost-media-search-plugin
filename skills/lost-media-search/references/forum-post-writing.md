@@ -29,6 +29,15 @@ Guidelines for drafting posts to share findings on lost media forums (LMW, Reddi
 - **Keep it short.** Forum readers skim. One paragraph per finding, not three. Cut filler.
 - **Don't include technical download instructions.** If getting to the evidence requires code or technical steps (e.g. extracting from Common Crawl WARC archives), just say what you found, that code was needed, and offer to share the results. Don't turn a forum post into a tutorial.
 
+### References and Link Verification
+
+- **Cite everything.** Every factual claim in the post should have a supporting link — archived pages, database entries, video timestamps, forum threads, catalog records, whatever backs it up. If you can't link to evidence for a claim, flag it as unverified rather than stating it as fact.
+- **Inline links next to the claim, not in a list at the bottom.** Readers should be able to verify each point as they read, not hunt through a footnote section.
+- **Prefer archived/permanent URLs.** Use Wayback Machine snapshots (`web.archive.org/web/...`) over live URLs for pages that may change or disappear. If you have both, link the archived version.
+- **Verify every link before posting.** Open each URL and confirm it loads and shows what you say it shows. Dead links, paywalled pages, or links that don't support the claim undermine the whole post. Use `fetch` or Puppeteer to check — don't assume a URL still works because it worked during research.
+- **For video evidence, include timestamps.** Link to the video with a timestamp parameter (e.g. `&t=54s` for YouTube) so readers go straight to the relevant moment.
+- **If a source is behind a login or paywall**, say so and describe what it contains. Don't link to something readers can't access without explanation.
+
 ### What to Include (Checklist)
 
 1. **One-sentence summary** of what you found (or what you're looking for, if starting a new thread)
@@ -55,14 +64,20 @@ Guidelines for drafting posts to share findings on lost media forums (LMW, Reddi
 - Don't oversell partial finds — if you recovered a later version but not the original, say so clearly.
 - Thank the community and prior searchers if building on their work.
 - Stay neutral on disputes — if there's disagreement about authenticity or details, present evidence and let it speak.
+- **Don't start with a bold title or header.** Real forum replies don't open with `[b]Update — New Findings[/b]` or `**Key Discovery**`. That's an AI tell. Just start talking — lead with your first finding or a casual sentence. If you're writing a new thread (not a reply), the thread title handles the headline; the body doesn't need one.
+- **Sound like a person, not a bot.** Avoid phrases like "I analyzed," "I extracted frames,"
+  "I processed the video," or "after systematic examination." These read as AI-generated and
+  will get the post dismissed or removed. Instead, describe what you *saw* and *found*: "the
+  split-screen credits are visible after the second episode," "there's a promo at 0:54," "the
+  credits only show promos for other shows." You watched the tape and checked the credits —
+  say it that way. Frame your work as watching, checking, going through, and looking at things,
+  not analyzing, extracting, or processing them.
 
 ## Examples
 
 ### Good Post (LMW Forum — Contributing to Existing Thread)
 
 ```
-[b]New Leads — Director Identified & Air Date Narrowed[/b]
-
 Found two things that might move this forward:
 
 1. The segment director was [b]James Harlow[/b]. His archived resume

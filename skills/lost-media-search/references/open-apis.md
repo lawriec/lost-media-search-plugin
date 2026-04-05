@@ -3,7 +3,7 @@
 Many of the platforms listed in `platform-directory.md` have programmatic APIs that return
 structured data (JSON or XML). **Always prefer an API over scraping a website** — it's more
 responsible, more reliable, faster, and returns cleaner data. Only fall back to website
-scraping (WebFetch, Puppeteer, Selenium) when no API exists or the API doesn't expose what
+scraping (WebFetch, Selenium) when no API exists or the API doesn't expose what
 you need.
 
 Read this reference when you need structured metadata about a media item (release dates,
@@ -37,18 +37,46 @@ communities. Treat them with respect:
 
 ## How to Call These APIs
 
-Use **WebFetch** to call any of these endpoints. WebFetch handles the HTTP request and
-returns the response content. For JSON APIs, you'll get structured data back that you can
-parse directly.
+**Simple JSON APIs** (Wikipedia, Open Library, LOC, Chronicling America, HathiTrust, Google
+Books, GND/lobid): Use **WebFetch** directly. These return clean JSON with simple GET
+parameters.
 
-**Example pattern:**
+**Complex APIs** (MusicBrainz, Gallica, National Diet Library, VIAF, Wikidata SPARQL): Use
+the **helper scripts** in `scripts/`. They handle query syntax, rate limiting, XML parsing,
+pagination, and response normalization automatically.
+
+**Example — simple API via WebFetch:**
 ```
-WebFetch: https://musicbrainz.org/ws/2/recording?query=artist:radiohead+AND+recording:creep&fmt=json
-Prompt: "Extract the recording title, artist, and release date from the results"
+WebFetch: https://openlibrary.org/search.json?q=lost+television+archives&limit=5
 ```
 
-For APIs that return XML (Gallica SRU, National Diet Library), WebFetch still works — just
-ask for the relevant fields in your prompt.
+**Example — complex API via script:**
+```bash
+uv run "$(find ~ -path '*/lost-media-search/scripts/query_musicbrainz.py' -type f 2>/dev/null | head -1)" chain "artist:radiohead AND recording:creep" --type recording --includes artists,releases
+```
+
+## Helper Scripts
+
+For APIs with complex query languages, XML responses, or multi-step workflows, helper
+scripts are available in `scripts/`. These handle rate limiting, pagination, response
+parsing, and error recovery automatically.
+
+| Script | APIs Covered | When to Use |
+|--------|-------------|-------------|
+| `query_musicbrainz.py` | MusicBrainz | Always — handles Lucene syntax, 1 req/sec rate limit, search-to-detail chaining |
+| `query_gallica.py` | Gallica/BnF | Always — handles CQL queries, XML (SRU) parsing, IIIF manifests |
+| `query_ndl.py` | National Diet Library Japan | Always — handles XML (Atom) parsing and Japanese encoding |
+| `query_viaf.py` | VIAF | Always for detail/links — simple name search can also use WebFetch |
+| `query_wikidata_sparql.py` | Wikidata SPARQL | Only for SPARQL queries — use WebFetch for simple entity lookups (`wbsearchentities`, `wbgetentities`) |
+| `trace_authority.py` | VIAF + LOC + MusicBrainz + Wikidata + HathiTrust | Cross-referencing a creator across authority databases |
+
+**Invocation pattern:**
+```bash
+uv run "$(find ~ -path '*/lost-media-search/scripts/<script_name>.py' -type f 2>/dev/null | head -1)" <args>
+```
+
+All scripts output JSON to stdout by default. Add `--format markdown` for human-readable
+output. All respect rate limits and set proper User-Agent headers.
 
 ---
 
@@ -57,6 +85,10 @@ ask for the relevant fields in your prompt.
 These APIs can be called directly during research without any registration or API keys.
 
 ### MusicBrainz
+
+> **Use the helper script** (`query_musicbrainz.py`) instead of WebFetch — it handles
+> Lucene query construction, the strict 1 req/sec rate limit, pagination, and
+> search-to-detail chaining automatically.
 
 Open music encyclopedia. The most comprehensive open database of music metadata.
 
@@ -78,6 +110,10 @@ Open music encyclopedia. The most comprehensive open database of music metadata.
 **Linked to AcoustID** — audio fingerprint matches return MusicBrainz IDs.
 
 ### Wikidata
+
+> **Simple lookups** (`wbsearchentities`, `wbgetentities`): Call directly via WebFetch.
+> **SPARQL queries**: Use `query_wikidata_sparql.py` — it has pre-built templates for
+> common lost media research patterns.
 
 Structured knowledge base behind Wikipedia. Contains facts about virtually any notable
 entity — films, TV shows, people, companies, songs, games.
@@ -196,6 +232,9 @@ Returns HathiTrust item URLs, rights status (full view / limited), and bibliogra
 
 ### Gallica (BnF — French National Library)
 
+> **Use the helper script** (`query_gallica.py`) instead of WebFetch — it handles CQL query
+> construction, XML (SRU) response parsing, and IIIF manifest retrieval automatically.
+
 10M+ documents: books, newspapers, manuscripts, maps, photos, music, video. The French
 national digital library.
 
@@ -214,6 +253,9 @@ national digital library.
 **Also provides IIIF** for image access: `https://gallica.bnf.fr/iiif/ark:/{ark}/manifest.json`
 
 ### National Diet Library (Japan)
+
+> **Use the helper script** (`query_ndl.py`) instead of WebFetch — it handles XML
+> (Atom/OpenSearch) parsing and Japanese character encoding automatically.
 
 Japanese national library. Books, newspapers, magazines, government documents.
 
@@ -248,6 +290,11 @@ Largest commercial book scanning project. Works without an API key for basic sea
 **Search qualifiers:** `intitle:`, `inauthor:`, `inpublisher:`, `subject:`, `isbn:`, `lccn:`, `oclc:`.
 
 ### VIAF (Virtual International Authority File)
+
+> **Use the helper script** (`query_viaf.py`) for lookups and extracting linked identifiers —
+> it normalizes VIAF's deeply nested JSON. For cross-referencing a creator across multiple
+> databases, use `trace_authority.py` instead (it chains VIAF with LOC, MusicBrainz,
+> Wikidata, and HathiTrust).
 
 Links identities across national libraries worldwide. If you find someone in one library
 catalog, VIAF tells you their IDs in all others.
@@ -326,12 +373,15 @@ these services. See `platform-directory.md` for website details.
 
 APIs are most powerful when chained. A typical research chain:
 
-1. **Search broadly** — MusicBrainz search for an artist name
+1. **Search broadly** — `query_musicbrainz.py search artist "led zeppelin"`
 2. **Get the ID** — Extract the MusicBrainz ID (MBID) from results
-3. **Get detail** — Fetch full recording/release data with `inc=` parameters
-4. **Cross-reference** — Use VIAF or Wikidata to find the same entity in other databases
-5. **Verify** — Check Library of Congress or HathiTrust for corroborating records
+3. **Get detail** — `query_musicbrainz.py lookup <mbid> --type artist --includes aliases,url-rels`
+4. **Cross-reference** — `trace_authority.py --name "Led Zeppelin"` to find the same entity
+   across VIAF, Library of Congress, Wikidata, and HathiTrust automatically
+5. **Verify** — Check results from each database for corroborating records
 6. **Log everything** — Record the query, URL, and key findings in your search log
+
+Or use `query_musicbrainz.py chain` to combine steps 1–3 in one command.
 
 ### Handling Pagination
 
@@ -350,4 +400,4 @@ If an API search returns nothing but you know the platform has relevant content:
 2. Fall back to the website via WebFetch for its search interface
 3. Use `tavily_search` with `include_domains` to search the site via Tavily
 4. Check the Wayback Machine for archived versions of the site's search results
-5. As a last resort, use Puppeteer or Selenium for JS-rendered search pages
+5. As a last resort, use Selenium for JS-rendered search pages

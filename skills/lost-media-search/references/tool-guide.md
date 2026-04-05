@@ -52,8 +52,8 @@ Around Blocks" for the full ladder including archive fallbacks and browser autom
 **Crawling is the default for multi-page content.** When you need to read a forum thread
 with pagination, explore a wiki category, or survey an archive section, use tavily_crawl —
 don't manually fetch pages one by one. Use tavily_map first to understand the site's
-structure and identify the right entry point. Fall back to browser automation (Puppeteer/
-Selenium) only when crawling fails — e.g., the site requires JavaScript rendering, login,
+structure and identify the right entry point. Fall back to browser automation (Selenium)
+only when crawling fails — e.g., the site requires JavaScript rendering, login,
 cookie consent, or interactive navigation to reveal content.
 
 ## Internet Archive (4 tools)
@@ -137,7 +137,7 @@ Configure via `YTDLP_COOKIES_FROM_BROWSER` or `YTDLP_COOKIES_FILE`.
 | **get_video_info** | Technical metadata: duration, resolution, fps, codecs, bitrate, file size | **Essential for forensics** — codec, frame rate, and resolution reveal source format and era (see video-image-techniques reference) |
 | **extract_frames** | Extract evenly-spaced frames as images (1–20 frames across a time range). Pass `output_dir` to save as files on disk (returns paths only, no images in response) — essential for frame-based scanning | Visual inspection, finding identifying details, extracting stills for reverse image search, bulk video scanning via subagent |
 | **extract_frame_at_timestamp** | Extract a single frame at a specific time | Capture a specific moment (station bug, title card, copyright notice) |
-| **generate_thumbnail_grid** | Contact sheet of thumbnails in a grid | Quick visual overview of entire video content |
+| **generate_thumbnail_grid** | Contact sheet of thumbnails in a grid | **Extremely useful** — gives a quick visual overview of an entire video in a single image. Great first step before frame extraction; can identify content, spot title cards, or rule out irrelevant videos. If anything looks even loosely relevant, proceed to full frame extraction |
 | **extract_audio** | Extract audio track to mp3/aac/flac/wav/ogg | Separate audio for fingerprinting (AcoustID), spectral analysis, or Gemini analysis |
 | **extract_subtitles** | Extract embedded subtitle track to srt/vtt/ass | Recover text from video files |
 | **trim_video** | Cut a clip by start/end time (lossless, fast) | Isolate relevant segments |
@@ -186,30 +186,14 @@ most videos longer than a few minutes. The same applies to long audio files: use
 6. `ask_question_about_video` (Gemini) → **only when audio-visual correlation is needed** or single frames genuinely can't answer the question. This is the most expensive option.
 7. Use fingerprinting/spectral analysis guidance from `references/audio-techniques.md`
 
-## Browser Automation (Puppeteer + Selenium)
+## Browser Automation (Selenium)
 
-Two browser automation toolsets are available. Both are **slow** compared to fetch-based tools
-— they launch real browsers. **Always try faster tools first** (WebFetch, tavily_extract).
-Fall back to browser automation only when those tools return empty/blocked results, or when
-you need to interact with the page (click, fill forms, dismiss cookie walls, navigate
-pagination).
+Selenium is **slow** compared to fetch-based tools — it launches a real browser. **Always
+try faster tools first** (WebFetch, tavily_extract). Fall back to browser automation only
+when those tools return empty/blocked results, or when you need to interact with the page
+(click, fill forms, dismiss cookie walls, navigate pagination).
 
-### Puppeteer (7 tools — headless by default)
-
-Puppeteer runs headless by default — no visible window. You can pass `launchOptions` via
-`puppeteer_navigate` to change this, but generally leave it headless.
-
-| Tool | What It Does |
-|------|-------------|
-| **puppeteer_navigate** | Open a URL in a headless browser. Accepts `launchOptions` to configure the browser (restarts if changed) |
-| **puppeteer_screenshot** | Take a screenshot of the page or a specific element |
-| **puppeteer_click** | Click an element (CSS selector) |
-| **puppeteer_fill** | Fill in a form field |
-| **puppeteer_hover** | Hover over an element |
-| **puppeteer_evaluate** | Execute JavaScript on the page |
-| **puppeteer_select** | Select a dropdown option |
-
-### Selenium (17 tools — full browser)
+### Selenium (17 tools)
 
 **Always start Selenium in headless mode** (`headless: true`) unless you specifically need
 to see the page visually (e.g., debugging why a page looks wrong, or inspecting a layout
@@ -235,21 +219,9 @@ doesn't steal focus from the user.
 | **diagnostics** | Read console logs, JS errors, and network activity captured via BiDi |
 | **close_session** | Close the browser when done |
 
-### Puppeteer vs Selenium — When to Use Which
-
-| Scenario | Use |
-|----------|-----|
-| Quick JS-rendered page grab, simple form fill | **Puppeteer** — lighter, faster startup |
-| Need a visible browser window to debug what's happening | **Selenium** with `headless: false` — only when headless isn't enough |
-| Cookie wall or consent dialog blocking content | **Selenium** — cookie management tools + execute_script for stubborn buttons |
-| Multi-step interaction (search form → results → pagination → detail page) | **Selenium** — richer locator strategies (xpath, css, id, name, class, tag) |
-| Need to read the accessibility tree for page understanding | **Selenium** — has accessibility://current resource |
-| Need network/console diagnostics to debug blocked requests | **Selenium** — diagnostics tool captures network activity and JS errors |
-| Simple screenshot for documentation | Either — both have screenshot tools |
-
 ### Screenshot-Based Navigation
 
-Both Puppeteer and Selenium can take screenshots, which is valuable when you need to
+Selenium can take screenshots, which is valuable when you need to
 **visually understand** what a page looks like — especially when element selectors are
 unreliable or the page structure is unknown. The workflow:
 
@@ -307,17 +279,10 @@ have archived copies.
 tavily_extract's advanced mode can handle some protected pages, LinkedIn profiles, and
 content behind light bot detection.
 
-### Level 3: Puppeteer (moderate)
-**Tools**: puppeteer_navigate, puppeteer_screenshot, puppeteer_click, puppeteer_fill,
-puppeteer_evaluate
-Launches a headless browser. Handles JavaScript-rendered content and simple bot detection.
-Good for: pages that serve blank HTML without JS, simple cookie walls, form submissions.
-
-### Level 4: Selenium (slowest, most capable)
+### Level 3: Selenium (slowest, most capable)
 **Tools**: start_browser (`headless: true`), navigate, interact, send_keys, execute_script,
 take_screenshot, add_cookie, diagnostics
 Launches a full browser (headless by default). The **nuclear option** for blocked sites.
-Advantages over Puppeteer:
 - **Visible browser when needed** — set `headless: false` to see exactly what's happening (only for debugging)
 - **Cookie management** — inject cookies to skip consent walls or maintain login sessions
 - **Network diagnostics** — see what requests are failing and why
@@ -326,8 +291,8 @@ Advantages over Puppeteer:
 - **Multiple browser engines** — try Chrome, Firefox, or Edge if one is blocked
 - **Execute arbitrary JS** — last resort for clicking elements that resist normal selectors
 
-Use Selenium when: Puppeteer fails, you need to see what's happening visually, the site
-requires multi-step form interaction, or you need to manage cookies/sessions manually.
+Use Selenium when: fetch-based tools fail, you need to see what's happening visually, the
+site requires multi-step form interaction, or you need to manage cookies/sessions manually.
 
 ### Multi-Page Escalation
 
@@ -336,7 +301,7 @@ automation for multi-page discovery:
 1. Try `tavily_map` → understand site structure
 2. Try `tavily_crawl` → follow links and extract content
 3. If crawl fails (JS-rendered, login required, pagination needs interaction):
-   Use **Puppeteer** or **Selenium** to navigate page by page — screenshot to understand
+   Use **Selenium** to navigate page by page — screenshot to understand
    layout, interact to paginate, extract content via `get_element_text` or `execute_script`
 
 ### Combined Strategy Example
@@ -345,8 +310,7 @@ A typical escalation for a blocked archive site:
 1. Try `WebFetch` → blocked (403 or empty response)
 2. Try `get_archived_url` → no snapshot. Try `cc_search` + `cc_fetch` → no capture either
 3. Try `tavily_extract` with `extract_depth: "advanced"` → still blocked
-4. Try `puppeteer_navigate` + `puppeteer_screenshot` → JS renders but cookie wall blocks
-5. Use `start_browser` (Selenium, non-headless) → `navigate` → `take_screenshot` to see
+4. Use `start_browser` (Selenium, headless) → `navigate` → `take_screenshot` to see
    the wall → `execute_script` to click accept → `take_screenshot` to confirm → proceed
 
 **Always close browser sessions** when done (`close_session` for Selenium) to free resources.
@@ -379,24 +343,33 @@ A typical escalation for a blocked archive site:
 | Search for digitized book scans | ia_search |
 | Map a website's structure | tavily_map |
 | Crawl a website systematically | tavily_crawl |
-| Navigate interactive sites (light) | Puppeteer |
-| Navigate interactive sites (heavy blocks, cookie walls, multi-step) | Selenium |
+| Navigate interactive sites (JS rendering, cookie walls, multi-step) | Selenium |
 | Bypass blocks via cached copies | Wayback Machine (get_archived_url) |
 | Check if dead pages were captured | cc_search (specific URL) or cc_batch_check (multiple URLs) |
 | Retrieve archived page content (Common Crawl) | cc_fetch (after cc_search gives you the record location) |
 | Check if a dead domain was crawled | cc_domain_summary |
 | Preserve a page before it disappears | save_url (Wayback Machine) |
-| Look up a music release, artist, or recording | MusicBrainz API via WebFetch (see `references/open-apis.md`) |
-| Find structured facts about any entity (person, film, company) | Wikidata API via WebFetch |
+| Look up a music release, artist, or recording | `query_musicbrainz.py` script (handles Lucene syntax, rate limiting, chaining) |
+| Chain a MusicBrainz search to full detail lookup | `query_musicbrainz.py chain "artist:X AND recording:Y" --type recording --includes artists,releases` |
+| Find structured facts about any entity (person, film, company) | Wikidata API via WebFetch (simple lookups) or `query_wikidata_sparql.py` (complex queries) |
+| Run a SPARQL query against Wikidata | `query_wikidata_sparql.py` script (pre-built templates for films, TV, games, music) |
 | Search Library of Congress collections | LOC API via WebFetch (append `?fo=json`) |
 | Search historic US newspapers (1756–1963) | Chronicling America API via WebFetch |
 | Look up a book by ISBN or identifier | Open Library API or HathiTrust API via WebFetch |
-| Cross-reference a creator across national libraries | VIAF API via WebFetch |
-| Search French national library (books, newspapers, music) | Gallica SRU API via WebFetch |
-| Search Japanese national library | National Diet Library API via WebFetch |
+| Cross-reference a creator across national libraries | `trace_authority.py` script (chains VIAF, LOC, MusicBrainz, Wikidata, HathiTrust) |
+| Look up VIAF authority record / extract linked IDs | `query_viaf.py` script (handles nested JSON, extracts all linked identifiers) |
+| Search French national library (books, newspapers, music) | `query_gallica.py` script (handles CQL queries and XML parsing) |
+| Search Japanese national library | `query_ndl.py` script (handles XML parsing and Japanese encoding) |
 
 **API-first:** When a platform has an open API, prefer it over scraping the website. See
-`references/open-apis.md` for endpoints and examples.
+`references/open-apis.md` for endpoints and examples. For complex APIs (MusicBrainz, Gallica,
+NDL, VIAF, Wikidata SPARQL), use the helper scripts in `scripts/` — they handle query
+construction, rate limiting, pagination, and response parsing automatically.
+
+**Script invocation pattern:**
+```
+uv run "$(find ~ -path '*/lost-media-search/scripts/<script_name>.py' -type f 2>/dev/null | head -1)" <args>
+```
 
 Cast a wide net first, then narrow. If the obvious paths dead-end, pivot creatively —
 the whole point of lost media hunting is that the obvious approaches have already been tried.

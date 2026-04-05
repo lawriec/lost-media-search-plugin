@@ -29,6 +29,17 @@
     and matches the plugin's existing pattern for yt-dl.
   - Env var (if custom): `REDDIT_COOKIES_FROM_BROWSER` or `REDDIT_COOKIES_FILE`
 
+- [ ] **Discord MCP** — Read Discord messages, search channels, browse server history.
+  - Useful for reading LMW Discord, genre-specific lost media servers, and community
+    discussion channels where leads and tips are shared but not cross-posted to forums.
+  - Auth: Bot token (requires creating a Discord application + bot, then inviting to
+    servers) or user token via cookie/browser auth (against Discord TOS but commonly used
+    for read-only scraping).
+  - Bot token approach is cleaner but requires server admin to approve the bot. Cookie-based
+    approach matches the plugin's existing pattern (like yt-dl) and works on any server
+    the user is already a member of.
+  - Env var: `DISCORD_BOT_TOKEN` or `DISCORD_COOKIES_FROM_BROWSER`
+
 ### Medium Priority
 
 - [ ] **Europeana MCP** — European cultural heritage aggregator. 50M+ objects from European
@@ -75,9 +86,10 @@
   - Env var: `GENIUS_API_KEY`
 
 - [ ] **SauceNAO MCP** — Anime/manga reverse image search.
-  - Auth: Free API key.
+  - Auth: Free API key (200 searches/day free tier).
   - Referenced in `platform-directory.md`.
   - Env var: `SAUCENAO_API_KEY`
+  - Simple REST API — straightforward MCP wrapper. Good quick win for reverse image search.
 
 - [ ] **MobyGames MCP** — Video game database, credits, screenshots.
   - Auth: API key required since 2023.
@@ -89,6 +101,19 @@
   - Not currently referenced in docs but could be useful alongside TMDB.
   - Env var: `OMDB_API_KEY`
 
+- [ ] **Torrent Search MCP** — Search torrent indexes for rare/lost media files. Useful for
+  locating obscure content that has been shared peer-to-peer but removed from mainstream
+  platforms.
+  - Options: Wrap a public torrent search API (e.g. Torznab-compatible indexers, or
+    aggregators like Jackett/Prowlarr that normalize across multiple trackers).
+  - Auth: Varies by indexer. Many public trackers need no auth; private trackers require
+    invite + API key or cookie-based auth.
+  - **Caution:** Results are links/metadata only — the agent should never download
+    copyrighted content, only use torrent indexes as evidence that media exists/existed
+    and to gather metadata (filenames, dates, descriptions, file sizes).
+  - Consider: Jackett (`http://localhost:9117`) as a local backend that provides a
+    unified Torznab API across 500+ trackers.
+
 ---
 
 ## Additional API Research Needed
@@ -97,8 +122,9 @@ These services are referenced in the docs and may have APIs worth investigating:
 
 - [ ] **Delpher (Netherlands)** — Dutch digital newspaper/book archive. May have open API
   via KB.nl (Royal Library of the Netherlands). Check: https://www.kb.nl/
-- [ ] **TinEye** — Reverse image search. Has commercial API. Evaluate if free tier exists
-  or if it's cost-effective for lost media use.
+- [ ] **TinEye** — Reverse image search. Has commercial API (~$200/mo starter). No free tier.
+  Returns all matches with dates — "sort by oldest" is crucial for finding original sources.
+  Structured JSON responses would make a clean MCP wrapper.
 - [ ] **Filmot** — YouTube subtitle search engine. May have an API. Currently referenced as
   website only.
 - [ ] **BoardReader** — Cross-forum search engine. May have an API. Currently referenced in
@@ -108,17 +134,19 @@ These services are referenced in the docs and may have APIs worth investigating:
 
 ## Architecture Improvements
 
-- [ ] **Review Puppeteer vs Selenium overlap** — Both provide browser automation with
-  significant tool overlap (navigate, screenshot, click, fill, execute JS). Consider:
-  - Can we drop one to reduce MCP count and plugin load time?
-  - Selenium is more capable (cookie management, diagnostics, multiple browsers, richer
-    locators) but heavier.
-  - Puppeteer is lighter and faster for simple JS-rendered pages.
-  - Current recommendation: keep both, but worth revisiting if startup time is an issue.
+- [x] **Review Puppeteer vs Selenium overlap** — Resolved: removed Puppeteer. Selenium
+  covers all the same use cases with more capabilities (cookie management, diagnostics,
+  multiple browser engines, richer locators). Puppeteer was redundant.
 
 - [x] **Rethink video analysis subagent workflow** — Resolved: subagents inherit parent
   MCP tool permissions. Updated `video-scanning-strategy.md` so the subagent handles
   frame extraction, viewing, and analysis end-to-end (the main agent just dispatches).
+
+- [ ] **Selenium-based reverse image search** — Use existing Selenium MCP to automate
+  Google Lens and Yandex Images uploads. No API key needed, leverages tools we already have.
+  Brittle (subject to UI changes) but free and covers general-purpose + facial recognition
+  (Yandex). Could be a dedicated skill script or a lightweight MCP wrapping Selenium calls.
+  Recommended approach: pair with SauceNAO API for a free anime + general-purpose combo.
 
 - [ ] **Investigate IIIF MCP** — Many archives (Gallica, BnF, Europeana, HathiTrust, DDB)
   use the IIIF standard for image access. A generic IIIF MCP could provide image/manifest
