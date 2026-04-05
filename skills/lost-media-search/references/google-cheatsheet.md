@@ -54,7 +54,7 @@ precise control.
 | Operator | What It Does | Reliability |
 |----------|-------------|-------------|
 | `AROUND(X)` | Two terms within X words of each other: `"film" AROUND(5) "missing reel"` | Inconsistent — use as a secondary technique |
-| `cache:` | Google's cached copy of a page | Mostly broken since 2024 — use Wayback Machine instead |
+| `cache:` | Google's cached copy of a page | **Removed 2024** — no longer functional. Use Wayback Machine instead |
 | `define:` | Dictionary definition | Works but rarely useful for lost media |
 | `source:` | Results from specific news source (Google News only) | `source:bbc "archive footage"` |
 
@@ -299,6 +299,22 @@ Surfaces niche forums, personal blogs, and obscure sites.
 "title" (site:ebay.com OR site:catawiki.com OR site:invaluable.com)
 "title" "VHS" OR "film reel" OR "16mm" OR "35mm" (auction OR "for sale" OR listing)
 ```
+
+### Find Contemporaneous Social Media Reactions
+
+When you know the approximate release or broadcast date, search for reactions people posted
+in real time. These posts often contain direct links to content that has since been deleted,
+or embedded media clips (photos, audio snippets, video clips) that survive on the social
+platform even after the original source is gone.
+
+```
+"song title" OR "show title" site:twitter.com after:2016-05-14 before:2016-05-17
+"artist name" site:instagram.com after:2016-05-14 before:2016-05-17
+```
+
+Narrow the date range to the same week as the known release/broadcast. Check Twitter/X,
+Instagram, Facebook, and Tumblr. Follow any links in the posts — even dead links are worth
+checking on the Wayback Machine.
 
 ### Exclude Modern Remakes/Reboots
 

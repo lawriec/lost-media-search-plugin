@@ -69,16 +69,22 @@ cookie consent, or interactive navigation to reveal content.
 collection filters for targeted searching (e.g., `collection:tvarchive`, `collection:prelinger`,
 `collection:magazine_rack`, `mediatype:audio`).
 
-## Wayback Machine (3 tools)
+## Wayback Machine
 
-| Tool | What It Does |
-|------|-------------|
-| **search_archives** | Search for all archived snapshots of a URL. Filter by date range (`from`/`to`). Returns list of captures |
-| **get_archived_url** | Retrieve a specific archived version of a URL. Use `timestamp` for a specific date or `"latest"` for most recent |
-| **save_url** | Save a URL to the Wayback Machine right now. Use to preserve pages you find during research before they disappear |
+No dedicated Wayback Machine MCP tools are currently available. Use these approaches instead:
 
-**Strategy**: Use search_archives to find what snapshots exist, then get_archived_url to
-retrieve specific versions. **Always save_url** for important finds — pages disappear.
+- **Search for snapshots**: Use `fetch` or `WebFetch` with the CDX API directly:
+  `https://web.archive.org/cdx/search/cdx?url=ENCODED_URL&output=json&limit=20`
+- **Retrieve a snapshot**: Fetch the archived page at
+  `https://web.archive.org/web/TIMESTAMP/URL` (e.g., `web.archive.org/web/2020/example.com`)
+- **Check if a URL was archived**: Use `cc_batch_check` (Common Crawl) as a complement —
+  it checks capture counts across Common Crawl datasets
+- **Save a page**: Use `fetch` to POST to `https://web.archive.org/save/URL` (may require
+  authentication), or use browser automation as a fallback
+
+**Strategy**: Check the CDX API to find what snapshots exist, then fetch specific versions.
+For important finds, save them to the Wayback Machine before they disappear — use browser
+automation to visit `web.archive.org/save/URL` if the API approach doesn't work.
 
 ## Common Crawl (5 tools)
 

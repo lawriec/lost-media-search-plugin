@@ -87,7 +87,7 @@ If the user has not yet described what they're looking for, ask first. You need 
 what the media is, what they remember about it, and any links to existing research (forum
 threads, wiki articles, Reddit posts). Once they respond, proceed autonomously.
 
-If a planning mode or planning tool is available to you, **use it** (e.g., EnterPlanMode). Before executing any
+If a planning mode or planning tool is available to you, **use it**. Before executing any
 searches, draft a research plan — but **the plan itself must be informed by real research, not
 just the user's initial description.**
 
@@ -487,7 +487,16 @@ Craft varied queries: synonyms, alternate titles, creator names, character names
 - **Deleted YouTube videos**: use the Video ID (11 chars after `v=`) with **YouTube Video Finder**
   tools, or search archive.org for cached copies
 - Alternative platforms: Dailymotion, Vimeo, **Bilibili** (Chinese), **NicoNico** (Japanese),
-  **VK** (Russian — huge library of content taken down elsewhere)
+  **VK** (Russian — huge library of content taken down elsewhere), **TikTok** (nostalgia content
+  trends surface old recordings)
+- **Fragments in other content**: Search the creator's full catalog for clips of the lost media
+  embedded within other works — as intros, outros, background music, samples, or in
+  promotional montages. A deleted song may survive as a 2-second clip in another music video.
+- **Privated vs. deleted YouTube videos**: Privated videos still exist — the owner chose to
+  hide them. Check the Wayback Machine for snapshots of the video page, which may show the
+  uploader's channel name. Contact the uploader and request they make the video public again.
+  This is distinct from deleted video recovery — the video is intact, you just need the owner's
+  cooperation.
 - **Videos *about* the lost media**: Search for documentaries, retrospectives, "lost media
   iceberg" videos, and community discussion videos. **First try `ytdlp_download_transcript`**
   — transcripts are free, instant, and searchable. If the transcript is available and readable,
