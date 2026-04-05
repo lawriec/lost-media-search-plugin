@@ -91,7 +91,7 @@ All data persists across container restarts. No host filesystem is mounted.
 - `--shm-size=1g` is required — Chromium crashes with Docker's default 64MB shared memory
 - The container has full internet access for research
 - MCP servers (Tavily, Selenium, Puppeteer, etc.) start on demand via Claude Code's plugin system
-- First container start may be slow as npm downloads the 9 MCP server packages; subsequent starts use the cached packages
+- First container start may be slow as npm downloads the 10 MCP server packages; subsequent starts use the cached packages
 
 ## Resetting
 
