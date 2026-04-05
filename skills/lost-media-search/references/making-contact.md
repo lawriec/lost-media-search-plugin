@@ -121,7 +121,19 @@ Don't limit yourself to people who directly worked on the media:
   (e.g., Cartoon Network Australia, Televisa, Southeast Asian broadcasters) may have retained
   copies in their tape libraries even when the original production company has not. Contact
   them about airing records and archive holdings. They may confirm broadcast dates even if
-  copies no longer exist, which helps narrow the search.
+  copies no longer exist, which helps narrow the search. Some public broadcasters (BBC, Yle,
+  NHK, ARD/ZDF) have formal processes for purchasing copies of specific broadcasts — success
+  varies, but even a denial confirms the content exists in their archive.
+- **YouTube/social media archivists** — Some YouTubers specialize in uploading recovered TV
+  content, old commercials, rare broadcasts, and other niche material. They often have far
+  more material than they've published. Contact them directly about specific missing content —
+  they may have it in their collection but haven't gotten around to uploading it. Search for
+  channels that upload content in the same genre or era as your target.
+- **Venues and performance spaces** — For lost music, the bar, club, or theater where an artist
+  performed early in their career may have promotional materials, flyers, or performance
+  recordings. In the social media era, venue accounts on Instagram and Facebook often post
+  clips of performances — scroll back to the venue's earliest posts for the most valuable
+  material.
 
 ---
 
@@ -173,6 +185,24 @@ formal processes, slower timelines, and staff who handle research requests as pa
   though access is usually restricted. Some have research request processes. NBC, CBS, and
   ABC have archive departments; smaller/defunct networks' materials may have been donated to
   universities or the Library of Congress.
+
+### National Broadcast Archive Listening Services
+
+Some countries maintain broadcast archives that are accessible only at physical locations.
+These are distinct from digital archives — you can listen to or view content on-site, but
+typically cannot copy or download it. They are valuable for **confirming content exists** and
+taking notes, even if you cannot obtain the recording itself.
+
+| Country | Archive | URL | Access |
+|---------|---------|-----|--------|
+| **Finland** | RTVA/KAVI | rtva.kavi.fi | Physical listening points at libraries across Finland. Catalog is searchable online |
+| **France** | INA (Inathèque) | ina.fr | Consultation rooms in Paris and regional centers |
+| **UK** | BFI Mediatheque | bfi.org.uk | Free on-site viewing at BFI Southbank and partner venues |
+
+**Key limitation**: You can confirm content exists and take notes (titles, timestamps, names
+mentioned), but you typically cannot record or obtain a copy. However, the existence
+confirmation itself is valuable — it proves the content survives and can inform next steps
+(e.g., contacting the broadcaster's licensing department about purchase or re-broadcast).
 
 ### How to Write an Archive Inquiry
 

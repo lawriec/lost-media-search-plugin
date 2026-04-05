@@ -224,7 +224,7 @@ you're hunting may no longer exist — but its content might be recoverable.
 | **archive.is / archive.today** | archive.is | Some forums blocked archive.org but allowed archive.is |
 | **GhostArchive** | ghostarchive.org | Newer archive service |
 | **WebCite** | webcitation.org | Academic-focused web archiving |
-| **Google Cache** | `cache:url` | May contain partial text (mostly broken since 2024) |
+| **Google Cache** | `cache:url` | **Removed in 2024** — no longer functional. Use Wayback Machine instead |
 
 ### Forum Archiving Tools
 

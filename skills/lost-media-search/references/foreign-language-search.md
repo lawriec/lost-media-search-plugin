@@ -194,10 +194,15 @@ differ from the commonly circulated version. This is especially common with:
 - **Music** — Regional CD pressings may include different bonus tracks, alternate mixes, or
   different mastering.
 
-**How to search:** Identify countries where the media was released or broadcast. Search for
-those specific releases on regional auction sites, marketplace platforms, and fan communities.
-Check format-specific databases (Discogs for music, IMDB/TMDb for film) for variant release
-listings. Contact collectors who specialize in that region's releases.
+**How to search:** Start by checking dubbing databases — **Fandub Database**
+(fandubdb.fandom.com) and **Dubbing Database** (dubdb.fandom.com) — which document which
+countries dubbed a show, the voice cast, and the broadcast network. Cross-reference broadcast
+dates with the dates of missing episodes: if a foreign broadcaster was airing the show during
+the same period as the missing domestic episodes, they likely received and archived those
+episodes in dubbed form. Then search for those specific releases on regional auction sites,
+marketplace platforms, and fan communities. Check format-specific databases (Discogs for
+music, IMDB/TMDb for film) for variant release listings. Contact collectors who specialize
+in that region's releases.
 
 ---
 

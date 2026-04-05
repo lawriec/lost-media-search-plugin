@@ -60,6 +60,7 @@ Don't just search YouTube — content often migrates to or only exists on region
 | **VK Video** | Russia/CIS | vk.com | Huge library of content taken down elsewhere; part of VK social network |
 | **Dailymotion** | France/Global | dailymotion.com | French platform; sometimes hosts content removed from YouTube |
 | **Vimeo** | Global | vimeo.com | Higher quality focus; indie films, art, music videos |
+| **TikTok** | Global | tiktok.com | Short-form video; major driver of lost media rediscovery as nostalgia content trends. Users post old VHS recordings, TV clips, and forgotten media fragments. Not well-indexed by Google — search within the app or use `site:tiktok.com` |
 | **Douyin** | China | douyin.com | Chinese TikTok; short-form video; 766M+ monthly users |
 | **Kuaishou** | China | kuaishou.com | Chinese short-form video; 408M+ daily users |
 | **Odysee** | Global | odysee.com | Decentralized; some deleted YouTube content re-uploaded here |
@@ -200,6 +201,7 @@ These are country-level treasure troves — each holds millions of digitized doc
 | **Discogs** | discogs.com | Community-built database of music releases; every pressing, edition, format. Essential for identifying obscure records. Also a marketplace. Check release page images for biographical notes, liner notes, and other embedded text that may contain leads. |
 | **cdandlp.com** | cdandlp.com | French-focused vinyl/CD marketplace with listening excerpts for many listings. Particularly valuable for obscure chanson française, European pressings, and records not listed on Discogs. Audio excerpts can confirm whether a lost recording matches a known release. |
 | **MusicBrainz** | musicbrainz.org | Open music encyclopedia; comprehensive metadata on recordings, artists, releases |
+| **RateYourMusic** | rateyourmusic.com | Community music database with cover art, metadata, and user reviews. Often has cover art and release info for obscure or self-released singles that Discogs and MusicBrainz lack. CDN domain is e.snmc.io |
 | **AcoustID** | acoustid.org | Audio fingerprint database (30M+ fingerprints); identifies recordings from audio samples; linked to MusicBrainz |
 | **WhoSampled** | whosampled.com | Tracks samples, covers, and remixes — useful for tracing musical lineage |
 | **SoundCloud** | soundcloud.com | Indie/amateur uploads; sometimes hosts obscure or unreleased content |
@@ -216,6 +218,31 @@ These are country-level treasure troves — each holds millions of digitized doc
 | **ScreenScraper** | screenscraper.fr | Free game metadata provider; covers, screenshots, descriptions |
 | **VGDB / various ROM sites** | Various | ROM archives; legal gray area but important for preservation |
 | **Internet Archive Software Library** | archive.org/details/software | IA's software collection; playable in-browser for many old games |
+
+## Dubbing & Localization Databases
+
+When searching for partially lost TV shows, the missing episodes may survive as foreign dubs
+in international broadcast archives. These databases document which shows were dubbed and
+where they aired:
+
+| Platform | URL | What It Does |
+|----------|-----|-------------|
+| **Fandub Database** | fandubdb.fandom.com | Community wiki documenting international dubs — which countries dubbed a show, voice cast, broadcast network |
+| **Dubbing Database** | dubdb.fandom.com | Similar coverage to Fandub Database; cross-reference both for completeness |
+| **Dubbningshemsidan** | dubbningshemsidan.se/credits/ | Swedish dubbing credits database — detailed voice cast and production info for Swedish dubs |
+
+**Strategy**: Look up the show on both databases. Identify countries where it aired, then
+search for the missing episodes by their translated titles on regional platforms and auction
+sites. Foreign broadcasters who aired the show during the same period as the missing domestic
+episodes are the most promising leads — they may have archived their dubbed copies.
+
+## Social Media as Archive
+
+Social media platforms can preserve content deleted from primary sources through re-sharing:
+
+| Platform | URL | Notes |
+|----------|-----|-------|
+| **Tumblr** | tumblr.com | Re-blog chains mean content propagates across accounts and persists even after the original post is deleted. Surprisingly good archive for fan content, music, and art from the 2010s. Search: `site:tumblr.com "title or artist"` |
 
 ## Fandom Wikis & Specialist Encyclopedias
 
