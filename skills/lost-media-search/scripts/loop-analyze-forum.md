@@ -18,15 +18,13 @@ Use its guidelines when editing SKILL.md or reference files in Phase 5.
 
 ## Phase 1 — Discover & Select Threads
 
-Run the discovery script to find and randomly select 5 unscanned threads:
+Run the discovery script to find and randomly select 5 threads:
 
 ```bash
-uv run skills/lost-media-search/scripts/discover_lmw_threads.py \
-  --select 5 \
-  --history skills/lost-media-search/scripts/.scan-history.json
+uv run skills/lost-media-search/scripts/discover_lmw_threads.py --select 5
 ```
 
-Parse the JSON output. If the output is an empty array (`[]`), all discovered threads have been scanned — log this and stop. Do not create a PR.
+Parse the JSON output.
 
 ## Phase 2 — Scrape Selected Threads
 
@@ -79,31 +77,13 @@ After analyzing the forum threads, step back and review the overall state of the
 
 Include any findings from this review alongside the forum-sourced findings in Phase 5. Label them clearly as "skill review" findings (vs. "forum-sourced" findings) in the PR.
 
-## Phase 4 — Update Scan History
-
-Read the current history file (or create it if missing):
-
-```
-skills/lost-media-search/scripts/.scan-history.json
-```
-
-Add each scanned thread to `scanned_threads` with:
-- `title`: thread title
-- `first_scanned`: current ISO timestamp
-- `last_scanned`: current ISO timestamp
-- `techniques_found`: list of brief labels for any techniques identified
-
-Write the updated history back to the file.
-
-## Phase 5 — Create PR (Conditional)
+## Phase 4 — Create PR (Conditional)
 
 **If no actionable findings were identified**, stop here. Not every run will produce changes — that's expected.
 
 **If findings exist**, propose changes:
 
-1. Check the history file for `open_pr`. If there is an open PR number, check if it's still open. If it is, add your findings as a comment on that PR instead of creating a new one. If it's been merged or closed, clear the field and proceed to create a new PR.
-
-2. To create a new PR:
+1. To create a new PR:
    - Create a branch: `claude/forum-analysis-YYYYMMDD-HHMMSS` (use current date/time)
    - Make targeted, minimal edits to the relevant files. Each edit should:
      - Be well-justified with a citation to the forum thread(s) that motivated it
@@ -130,8 +110,6 @@ Write the updated history back to the file.
 ### Evidence
 For each proposed change, quote or summarize the relevant forum discussion.
 ```
-
-3. Store the PR number/URL in `.scan-history.json` under `open_pr`.
 
 ## Cleanup
 
