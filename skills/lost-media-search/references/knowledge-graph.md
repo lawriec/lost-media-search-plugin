@@ -1,6 +1,6 @@
 # Knowledge Graph
 
-The investigations repo includes a knowledge graph (via the memory-graph MCP server) that
+The investigations directory includes a knowledge graph (via the memory-graph MCP server) that
 persists across sessions. Use it to connect people, organizations, leads, and media items
 so that findings from one investigation can surface in another.
 

@@ -1,21 +1,43 @@
 # Investigation Setup & File Structure
 
-How to set up and manage investigation folders in the investigations repo.
+How to set up and manage investigation folders in the investigations directory.
 
 ---
 
-## Set Up the Investigations Repo
+## Detect or Set Up the Investigations Directory
 
-All investigations live in a single repo. The user creates it once from a template; after
-that, each new search just gets a new subfolder.
+All investigations live in a single directory. Each new search gets a subfolder.
 
-**First-time setup** (only once — skip if the repo already exists):
+**Detection:** Check if the current working directory is already an investigations workspace.
+Look for any of these signs:
 
-1. Create from the template: https://github.com/lawriec/lost-media-investigations-template
-   (click "Use this template" on GitHub, or clone directly)
-2. `cd lost-media-investigations`
-3. Review `CLAUDE.md` and `.claude/settings.json` — adjust permissions if needed
-4. Install this plugin if not already installed
+- A `knowledge-graph/` directory
+- An `_example-investigation/` directory
+- Subfolders containing `search-log.md` files (existing investigations)
+- A `CLAUDE.md` that mentions "investigations"
+
+If any match, this is the investigations workspace — skip setup and proceed.
+
+**First-time setup** (only if no workspace detected):
+
+1. Ask the user: set up the investigations workspace in the current directory, or a different
+   location?
+2. Find the plugin's template files. They live alongside this reference file:
+   ```bash
+   TEMPLATES_DIR="$(dirname "$(find ~ -path '*/lost-media-search/templates/investigations-CLAUDE.md' -type f 2>/dev/null | head -1)")"
+   ```
+3. Scaffold the workspace:
+   ```bash
+   # In the chosen directory:
+   git init
+   cp "$TEMPLATES_DIR/investigations-CLAUDE.md" CLAUDE.md
+   cp "$TEMPLATES_DIR/investigations-gitignore" .gitignore
+   mkdir -p knowledge-graph _example-investigation/evidence .claude
+   echo '{}' > .claude/settings.json
+   cp "$TEMPLATES_DIR/_example-investigation/"*.md _example-investigation/
+   git add -A && git commit -m "Initialize investigations workspace"
+   ```
+4. Tell the user the workspace is ready and they can start describing their lost media
 
 **Structure:**
 
