@@ -15,10 +15,10 @@ This runs as a scheduled task (local, cloud, or GitHub Actions). The agent start
 
 ## Phase 1 — Discover & Scrape Threads
 
-Run the discovery script to find and randomly select 20 threads:
+Run the discovery script to find and randomly select 10 threads:
 
 ```bash
-uv run skills/lost-media-search/scripts/discover_lmw_threads.py --select 20
+uv run skills/lost-media-search/scripts/discover_lmw_threads.py --select 10
 ```
 
 Parse the JSON output. For each selected thread, scrape it:
@@ -35,11 +35,11 @@ Read each generated `thread.md` file. If a thread fails to scrape, skip it and c
 
 ## Phase 2 — Parallel Analysis
 
-Split the scraped threads into batches of 5 and launch one forum analysis subagent per batch, plus one holistic skill review subagent — all in parallel.
+Launch two subagents in parallel:
 
-### Agents A1–A4 — Forum Thread Analysis (4 subagents, 5 threads each)
+### Agent A — Forum Thread Analysis
 
-Divide the 20 scraped threads into 4 batches of 5. Launch one subagent per batch. Give each subagent its batch of scraped thread content and ask it to analyze against the current skill. Each should use the `/skill-creator` skill (installed as a project plugin) to guide any proposed changes. Each should read:
+Give this agent all scraped thread content and ask it to analyze against the current skill. It should use the `/skill-creator` skill (installed as a project plugin) to guide any proposed changes. It should read:
 - `skills/lost-media-search/SKILL.md`
 - All files in `skills/lost-media-search/references/`
 - `TODO.md`
@@ -58,7 +58,7 @@ For each scraped thread, look for:
 
 Be specific. Note the exact thread and post where you found each technique. Only flag things that are genuinely not covered.
 
-Each agent should return a structured list of findings with evidence.
+The agent should return a structured list of findings with evidence.
 
 ### Agent B — Holistic Skill Review
 
@@ -83,7 +83,7 @@ The agent should return a structured list of findings.
 
 ## Phase 3 — Combine & Create PR
 
-Collect the findings from all 5 agents (A1–A4 + B). Deduplicate — if multiple agents flagged the same issue, keep the one with better evidence. Use the `/skill-creator` skill to guide your edits to skill files.
+Collect the findings from both agents. Deduplicate — if multiple agents flagged the same issue, keep the one with better evidence. Use the `/skill-creator` skill to guide your edits to skill files.
 
 **If no actionable findings were identified**, stop here. Not every run will produce changes — that's expected.
 
