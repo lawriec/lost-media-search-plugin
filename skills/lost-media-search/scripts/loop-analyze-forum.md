@@ -6,7 +6,7 @@ You are running a recurring analysis of Lost Media Wiki forum threads to find re
 
 This runs as a scheduled task (local or cloud). The agent starts in the repository root.
 
-## Phase 1 — Discover & Select Threads
+## Phase 1 — Discover & Scrape Threads
 
 Run the discovery script to find and randomly select 5 threads:
 
@@ -14,11 +14,7 @@ Run the discovery script to find and randomly select 5 threads:
 uv run skills/lost-media-search/scripts/discover_lmw_threads.py --select 5
 ```
 
-Parse the JSON output.
-
-## Phase 2 — Scrape Selected Threads
-
-For each selected thread, run the existing scraper:
+Parse the JSON output. For each selected thread, scrape it:
 
 ```bash
 uv run skills/lost-media-search/scripts/scrape_lmw_thread.py \
@@ -30,9 +26,13 @@ uv run skills/lost-media-search/scripts/scrape_lmw_thread.py \
 
 Read each generated `thread.md` file. If a thread fails to scrape, skip it and continue.
 
-## Phase 3 — Analyze for Techniques
+## Phase 2 — Parallel Analysis
 
-Read the current state of these files:
+Launch two subagents in parallel:
+
+### Agent A — Forum Thread Analysis
+
+Give this agent the scraped thread content and ask it to analyze against the current skill. It should read:
 - `skills/lost-media-search/SKILL.md`
 - All files in `skills/lost-media-search/references/`
 - `TODO.md`
@@ -49,25 +49,34 @@ For each scraped thread, look for:
 
 5. **Corrections** — Does the community's experience contradict or refine any advice in SKILL.md or the reference files?
 
-Be specific. Note the exact thread and post where you found each technique. Only flag things that are genuinely not covered — do not flag things that are already well-documented in the skill.
+Be specific. Note the exact thread and post where you found each technique. Only flag things that are genuinely not covered.
 
-## Phase 3b — Holistic Skill Review
+The agent should return a structured list of findings with evidence.
 
-After analyzing the forum threads, step back and review the overall state of the lost media skill. Use the `/skill-creator` skill (installed as a project plugin) to guide your evaluation of skill quality.
+### Agent B — Holistic Skill Review
+
+Give this agent no thread content — it reviews the skill independently. It should use the `/skill-creator` skill (installed as a project plugin) to guide its evaluation. It should read:
+- `skills/lost-media-search/SKILL.md`
+- All files in `skills/lost-media-search/references/`
+- `TODO.md`
+
+And consider:
 
 1. **Clarity** — Is SKILL.md clear and easy to follow? Are any sections confusing, redundant, or poorly organized? Would a new user understand the workflow?
 
-2. **Completeness** — Given what you've now seen from the community, are there obvious gaps in the methodology? Are any of the 8 search layers underexplained compared to their real-world importance?
+2. **Completeness** — Are there obvious gaps in the methodology? Are any of the 8 search layers underexplained compared to their real-world importance?
 
-3. **Staleness** — Are any platforms, tools, URLs, or techniques mentioned in the skill or reference files outdated or defunct? Has anything changed since the files were last updated?
+3. **Staleness** — Are any platforms, tools, URLs, or techniques mentioned in the skill or reference files outdated or defunct?
 
 4. **Consistency** — Do the reference files align with SKILL.md? Are there contradictions between files, or places where one file gives better advice than another on the same topic?
 
-5. **Missing reference files** — Based on the forum threads and your own assessment, are there topics substantial enough to warrant a new dedicated reference file that doesn't exist yet?
+5. **Missing reference files** — Are there topics substantial enough to warrant a new dedicated reference file that doesn't exist yet?
 
-Include any findings from this review alongside the forum-sourced findings in Phase 5. Label them clearly as "skill review" findings (vs. "forum-sourced" findings) in the PR.
+The agent should return a structured list of findings.
 
-## Phase 4 — Create PR (Conditional)
+## Phase 3 — Combine & Create PR
+
+Collect the findings from both agents. Deduplicate — if both agents flagged the same issue, keep the one with better evidence.
 
 **If no actionable findings were identified**, stop here. Not every run will produce changes — that's expected.
 
@@ -76,7 +85,7 @@ Include any findings from this review alongside the forum-sourced findings in Ph
 1. To create a new PR:
    - Create a branch: `claude/forum-analysis-YYYYMMDD-HHMMSS` (use current date/time)
    - Make targeted, minimal edits to the relevant files. Each edit should:
-     - Be well-justified with a citation to the forum thread(s) that motivated it
+     - Be well-justified with a citation to the source (forum thread or skill review)
      - Fit naturally into the existing document structure
      - Not reorganize or rewrite surrounding content
    - Possible changes include:
@@ -94,11 +103,14 @@ Include any findings from this review alongside the forum-sourced findings in Ph
 ### Threads Analyzed
 - [Thread title](url) — brief summary
 
-### Proposed Changes
+### Proposed Changes (Forum-Sourced)
+- **[file]**: description of change and why
+
+### Proposed Changes (Skill Review)
 - **[file]**: description of change and why
 
 ### Evidence
-For each proposed change, quote or summarize the relevant forum discussion.
+For each proposed change, quote or summarize the source.
 ```
 
 ## Cleanup
@@ -117,7 +129,7 @@ When building either a script or MCP, write it, test it, and include it in the P
 
 ## Important Notes
 
-- **Be conservative.** Only propose changes backed by clear evidence from the forums. Quality over quantity.
+- **Be conservative.** Only propose changes backed by clear evidence from the forums or skill review. Quality over quantity.
 - **Respect the existing structure.** SKILL.md follows a specific methodology from *The Lost Media and Research Handbook*. Don't reorganize it — add to it where appropriate.
 - **Don't duplicate.** If a technique is already covered somewhere in the skill or references, don't propose adding it again just because forum users mention it.
 - **Empty runs are fine.** If the community is using well-known techniques, that's a sign the skill is comprehensive. No need to force changes.
