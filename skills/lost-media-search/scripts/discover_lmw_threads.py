@@ -302,8 +302,8 @@ def main():
                         help="Randomly select N threads (0 = output all)")
     parser.add_argument("--page-range", type=int, default=30,
                         help="Sample from the first N pages of each board (default: 30)")
-    parser.add_argument("--pages-to-scrape", type=int, default=3,
-                        help="Number of random pages to scrape per board (default: 3)")
+    parser.add_argument("--pages-to-scrape", type=int, default=5,
+                        help="Number of random pages to scrape per board (default: 5)")
     parser.add_argument("--boards", type=str, default=None,
                         help="Comma-separated board slugs to scan (default: lost-media)")
     args = parser.parse_args()
