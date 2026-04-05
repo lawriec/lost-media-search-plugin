@@ -99,6 +99,10 @@ Get API keys:
 - Tavily: https://tavily.com
 - Gemini: https://aistudio.google.com/apikey
 
+## Running in Docker
+
+For a sandboxed setup with all permissions pre-granted, see [docker/README.md](docker/README.md).
+
 ## Getting Started
 
 1. Install this plugin (see above)
