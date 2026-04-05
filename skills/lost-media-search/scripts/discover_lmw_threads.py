@@ -42,21 +42,14 @@ log = logging.getLogger(__name__)
 # ---------------------------------------------------------------------------
 FORUM_BASE = "https://forums.lostmediawiki.com"
 
-# Known board sections (from forum index). The discovery script also attempts
-# to find these dynamically, but having them hardcoded provides a fallback.
-KNOWN_BOARDS = [
+# Default board to scan — the Lost Media board is where active research happens.
+# Other boards (Found Media, Help, etc.) aren't useful for discovering techniques.
+# Use --boards to override.
+DEFAULT_BOARDS = [
     {"id": "2", "slug": "lost-media", "name": "Lost Media"},
-    {"id": "6", "slug": "unidentified-media", "name": "Unidentified Media"},
-    {"id": "7", "slug": "media", "name": "Found Media"},
-    {"id": "10", "slug": "lesser-media", "name": "Lesser Known Media"},
-    {"id": "9", "slug": "help", "name": "Help"},
 ]
 
-# Boards to skip — not useful for discovering research techniques
-SKIP_BOARD_SLUGS = {"off-topic", "help", "media"}
-
 # CSS selectors for ProBoards forum pages
-SEL_BOARD_LINK = "a.board-name"  # Board links on the forum index
 SEL_THREAD_ROW = "tr.item.thread"  # Thread rows in board listings
 SEL_THREAD_LINK = "a.thread-link"  # Thread title links
 SEL_THREAD_CREATED_BY = "span.thread-by a"  # Thread author
@@ -97,8 +90,9 @@ def fetch_page(driver, url, wait_selector=None, retries=3):
             delay = random.uniform(PAGE_DELAY_MIN, PAGE_DELAY_MAX)
             log.info(f"Waiting {delay:.1f}s before reading page...")
             time.sleep(delay)
+            log.info(f"Page title: {driver.title}")
             if wait_selector:
-                WebDriverWait(driver, 10).until(
+                WebDriverWait(driver, 20).until(
                     EC.presence_of_element_located((By.CSS_SELECTOR, wait_selector))
                 )
             if "rate limit" in driver.page_source.lower() or "too many requests" in driver.page_source.lower():
@@ -129,52 +123,19 @@ def fetch_page(driver, url, wait_selector=None, retries=3):
 # Board discovery
 # ---------------------------------------------------------------------------
 
-def discover_boards(driver):
-    """Discover board sections from the forum index page."""
-    log.info("Discovering forum boards...")
-    source = fetch_page(driver, FORUM_BASE)
-    if not source:
-        log.warning("Could not load forum index, falling back to known boards")
-        return KNOWN_BOARDS
-
-    soup = BeautifulSoup(source, "html.parser")
-    boards = []
-
-    # Try to find board links on the index page
-    for link in soup.select(SEL_BOARD_LINK):
-        href = link.get("href", "")
-        name = link.get_text(strip=True)
-        # Parse board URL: /board/{id}/{slug}
-        match = re.search(r"/board/(\d+)/([^/?]+)", href)
-        if match:
-            boards.append({
-                "id": match.group(1),
-                "slug": match.group(2),
-                "name": name,
-            })
-
-    if not boards:
-        # Broader fallback: look for any links matching the board URL pattern
-        for link in soup.find_all("a", href=True):
-            href = link["href"]
-            match = re.search(r"/board/(\d+)/([^/?]+)", href)
-            if match:
-                board_id = match.group(1)
-                slug = match.group(2)
-                name = link.get_text(strip=True) or slug.replace("-", " ").title()
-                # Skip duplicates and non-content boards
-                if not any(b["id"] == board_id for b in boards):
-                    if slug not in SKIP_BOARD_SLUGS:
-                        boards.append({"id": board_id, "slug": slug, "name": name})
-
-    if not boards:
-        log.warning("No boards found dynamically, falling back to known boards")
-        return KNOWN_BOARDS
-
-    # Filter out non-research boards
-    boards = [b for b in boards if b["slug"] not in SKIP_BOARD_SLUGS]
-    log.info(f"Found {len(boards)} boards: {[b['name'] for b in boards]}")
-    return boards
+def get_boards(board_slugs=None):
+    """Return the list of boards to scan. Use --boards to override defaults."""
+    if board_slugs:
+        allowed = set(s.strip() for s in board_slugs.split(","))
+        # Build board list from known slugs, or synthesize entries for unknown ones
+        boards = [b for b in DEFAULT_BOARDS if b["slug"] in allowed]
+        for slug in allowed:
+            if not any(b["slug"] == slug for b in boards):
+                boards.append({"id": "0", "slug": slug, "name": slug.replace("-", " ").title()})
+        log.info(f"Using requested boards: {[b['name'] for b in boards]}")
+        return boards
+    log.info(f"Using default boards: {[b['name'] for b in DEFAULT_BOARDS]}")
+    return DEFAULT_BOARDS
 
 
 # ---------------------------------------------------------------------------
@@ -385,11 +346,7 @@ def main():
         driver = create_driver()
         log.info("WebDriver initialized")
 
-        boards = discover_boards(driver)
-        if args.boards:
-            allowed = set(s.strip() for s in args.boards.split(","))
-            boards = [b for b in boards if b["slug"] in allowed]
-            log.info(f"Filtered to requested boards: {[b['name'] for b in boards]}")
+        boards = get_boards(args.boards)
         all_threads = []
         for board in boards:
             threads = scrape_board(driver, board, max_pages=args.max_section_pages)
