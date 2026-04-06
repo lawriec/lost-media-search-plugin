@@ -14,6 +14,7 @@ Usage:
 """
 
 import argparse
+import contextlib
 import logging
 import os
 import random
@@ -330,10 +331,8 @@ def parse_post(post_el, post_number, image_map):
         if info_div:
             info_text = info_div.get_text(strip=True)
             if "Posts:" in info_text:
-                try:
+                with contextlib.suppress(IndexError):
                     data["user_posts"] = info_text.split("Posts:")[1].strip()
-                except IndexError:
-                    pass
     else:
         data["username"] = "N/A"
         data["user_posts"] = "N/A"

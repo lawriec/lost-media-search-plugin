@@ -299,7 +299,7 @@ def do_template(client: httpx.Client, template_name: str, args: list[str]) -> di
     return {
         "template": template_name,
         "template_description": template["description"],
-        "args": dict(zip(expected_args, args)),
+        "args": dict(zip(expected_args, args, strict=False)),
         "variables": variables,
         "result_count": len(results),
         "results": results,
@@ -382,7 +382,7 @@ def main():
     p_template.add_argument("name", help="Template name")
     p_template.add_argument("args", nargs="*", help="Template arguments")
 
-    p_list = sub.add_parser("list", help="List available templates")
+    sub.add_parser("list", help="List available templates")
 
     args = parser.parse_args()
 

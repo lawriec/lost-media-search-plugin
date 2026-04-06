@@ -386,7 +386,7 @@ def hathitrust_lookup(client: httpx.Client, lccn: str) -> dict | None:
     }
 
     # Extract record info
-    for rec_id, rec_data in records.items():
+    for _rec_id, rec_data in records.items():
         result["title"] = rec_data.get("titles", [""])[0] if rec_data.get("titles") else ""
         result["oclc"] = rec_data.get("oclcs", [""])[0] if rec_data.get("oclcs") else ""
         result["publisher"] = rec_data.get("publishDates", [""])[0] if rec_data.get("publishDates") else ""

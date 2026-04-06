@@ -109,8 +109,6 @@ def do_search(client: httpx.Client, entity: str, query: str, limit: int, offset:
         params = {"query": query, "limit": limit, "offset": current_offset}
         data = make_request(client, url, params)
 
-        # The response key varies by entity type
-        key = entity + "s" if not entity.endswith("s") else entity
         # MusicBrainz uses plural forms and hyphenated keys
         key_map = {
             "recording": "recordings",
