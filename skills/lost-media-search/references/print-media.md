@@ -18,7 +18,7 @@ These search across multiple archives at once — always start here:
 
 | Platform | URL | Access | Notes |
 |----------|-----|--------|-------|
-| **Elephind** | elephind.com | Free | Searches millions of pages across multiple digitized collections. Covers Colorado, Michigan, New York State, Virginia, and many more. Best free starting point. |
+| **Elephind** | elephind.com | Free | Searches millions of pages across multiple digitized collections. Covers Colorado, Michigan, New York State, Virginia, and many more. Best free starting point. **Note**: Elephind has had periods of downtime and limited maintenance. If unavailable, fall back to Chronicling America (US), Trove (Australia), or state-level newspaper archives. |
 | **Chronicling America** | chroniclingamerica.loc.gov | Free | 17.6M+ pages, 3,300 titles from 48 US states, 1756–1963 |
 | **Newspapers.com** | newspapers.com | Paid | 1B+ pages dating to 1690. US, UK, Canada, Australia, NZ, Ireland. Accessible via Ancestry subscription or Wikipedia Library (free after 6 months of Wikipedia editing) |
 | **ProQuest Historical Newspapers** | proquest.com | Institutional | Gold standard. 200+ key titles (NYT, WSJ, Guardian). Exact page facsimiles. Access via university/library subscriptions |

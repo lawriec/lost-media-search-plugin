@@ -71,7 +71,7 @@ that dominate in that region**:
 
 ### Japanese Content
 
-- **Yahoo Japan** (yahoo.co.jp) — More popular than Google in Japan for many users
+- **Yahoo Japan** (yahoo.co.jp) — Widely used in Japan alongside Google; important secondary engine
 - **NicoNico** (nicovideo.jp) — Japan's main video platform
 - **Yahoo Japan Auctions** (auctions.yahoo.co.jp) — Use proxy services (Jauce, Buyee, FROM JAPAN)
   to bid from outside Japan
