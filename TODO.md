@@ -169,6 +169,26 @@ These services are referenced in the docs and may have APIs worth investigating:
 
 ---
 
+## Autonomous Case Discovery
+
+- [ ] **Forum scanner for promising unsolved cases** — Scheduled agent that periodically
+  scans LMW forums (and potentially Reddit r/lostmedia, r/tipofmytongue, LMW Discord) for
+  unsolved cases that are good candidates for automated research. "Good candidate" means:
+  cases with enough detail to search on (names, dates, descriptions) but where the community
+  hasn't exhausted obvious leads yet. The agent would:
+  1. Scrape recent forum threads (using `scrape_lmw_thread.py` or Selenium)
+  2. Score each case on searchability (specificity of details, number of leads already tried,
+     media type match to our tool strengths — e.g. we're strong on web archives, video, print)
+  3. Filter out cases that are already found, too vague, or where the community has already
+     done thorough work
+  4. Output a ranked shortlist with case summaries, forum links, and suggested search strategies
+  - Could run as a Claude Code scheduled trigger (see `docker/`) on a daily/weekly cadence.
+  - Output could go to a `cases/candidates/` directory or post to a Discord/Slack channel.
+  - Needs careful scoping — avoid cases that require human-only actions (contacting people,
+    visiting physical archives) and prioritize cases where automated search tools can add value.
+
+---
+
 ## Decision Framework: API vs MCP vs Website
 
 When encountering a new external service, apply this decision tree:
