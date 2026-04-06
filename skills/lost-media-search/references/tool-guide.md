@@ -102,7 +102,7 @@ may have missed.
 | **cc_fetch** | Extract the actual page content from a Common Crawl WARC archive. Given a URL and timestamp from cc_search, retrieves and decompresses the archived page |
 | **cc_list_crawls** | List available Common Crawl datasets and their date ranges. New crawls are released ~monthly |
 | **cc_batch_check** | Check which URLs from a list have been captured. Useful for checking a batch of dead links from a forum thread |
-| **cc_domain_summary** | Get capture statistics for a domain: total pages archived, date range, content types. Helps decide whether to dig deeper |
+| **cc_domain_summary** | Get capture statistics for a domain: total pages archived, date range, content types. Helps decide whether to dig deeper. **Note:** This queries up to 1000 records with a wildcard domain search — it will time out on large domains (e.g. bbc.co.uk, reddit.com). Use it for small/medium domains and dead sites, not major web properties |
 
 **Strategy**: Common Crawl is a complement to the Wayback Machine, not a replacement.
 It captures pages the Wayback Machine may have missed — especially smaller sites, forums,
