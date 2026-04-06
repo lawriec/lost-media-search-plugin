@@ -526,11 +526,20 @@ Craft varied queries: synonyms, alternate titles, creator names, character names
 
 ### Layer 2: Internet Archive & Wayback Machine
 
-> **Tool rule**: The built-in `WebFetch` tool **cannot** fetch `web.archive.org` URLs — it will
-> always error. Use the **`fetch` MCP tool** (`mcp__fetch__fetch`) instead for any Wayback Machine
-> URL. For searching/browsing IA collections, use the **Internet Archive MCP tools** (`ia_search`,
-> `ia_metadata`, `ia_list`, `ia_download`). To find snapshots of a URL, query the CDX API via
-> the `fetch` MCP tool: `https://web.archive.org/cdx/search/cdx?url=ENCODED_URL&output=json&limit=20`.
+> **Tool rule**: Use **`query_wayback.py`** for all Wayback Machine access — it handles retries,
+> bypasses robots.txt issues, and provides reliable CDX search + content fetching. The built-in
+> `WebFetch` tool **cannot** fetch `web.archive.org` URLs, and the `fetch` MCP tool is unreliable
+> for archive.org due to intermittent connectivity and robots.txt failures.
+>
+> - **Find snapshots**: `uv run scripts/query_wayback.py cdx "URL" --limit 20 --status 200`
+> - **Fetch content**: `uv run scripts/query_wayback.py fetch "URL" --timestamp YYYYMMDD`
+> - **Latest snapshot**: `uv run scripts/query_wayback.py fetch "URL"` (auto-finds most recent)
+> - **Date range**: `uv run scripts/query_wayback.py cdx "URL" --from 20100101 --to 20151231`
+> - **Deduplicate**: add `--collapse digest` (unique content) or `--collapse timestamp:8` (daily)
+> - **Sort**: `--sort reverse` (newest first) or `--sort closest` (nearest to `--from` date)
+>
+> For searching/browsing IA collections, use the **Internet Archive MCP tools** (`ia_search`,
+> `ia_metadata`, `ia_list`, `ia_download`).
 
 - **Wayback Machine** — Search for archived websites: fan sites, official sites, dead forums.
   Click the **URLs button** to see all saved pages. Search for file extensions (.mp4, .swf, etc.).

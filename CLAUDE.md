@@ -17,6 +17,7 @@ A Claude Code plugin that provides a lost media research skill. It is **not** a 
 - **`skills/lost-media-search/scripts/query_ndl.py`** — National Diet Library (Japan) search with XML parsing
 - **`skills/lost-media-search/scripts/query_wikidata_sparql.py`** — Wikidata SPARQL queries with pre-built templates for lost media research
 - **`skills/lost-media-search/scripts/trace_authority.py`** — Cross-reference a creator across VIAF, LOC, MusicBrainz, Wikidata, and HathiTrust
+- **`skills/lost-media-search/scripts/query_wayback.py`** — Wayback Machine CDX search, snapshot fetching, and availability checks with automatic retries
 - **`skills/lost-media-search/scripts/discover_reddit_threads.py`** — Reddit thread discovery and scraping via Reddit API (redditwarp), used by the forum analysis workflow
 
 ## Architecture

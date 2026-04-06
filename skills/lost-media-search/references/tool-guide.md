@@ -69,25 +69,30 @@ cookie consent, or interactive navigation to reveal content.
 collection filters for targeted searching (e.g., `collection:tvarchive`, `collection:prelinger`,
 `collection:magazine_rack`, `mediatype:audio`).
 
-## Wayback Machine (REST APIs via `fetch` MCP tool)
+## Wayback Machine (`query_wayback.py` script)
 
-No MCP server — the Wayback Machine APIs are simple REST calls. Use the **`fetch` MCP tool**
-to hit them directly:
+Dedicated script with automatic retries, exponential backoff, and CDX API integration.
+Run via `uv run scripts/query_wayback.py`. Neither `WebFetch` nor the `fetch` MCP tool
+reliably access `web.archive.org` — always use this script instead.
 
-| Operation | URL pattern |
-|-----------|-------------|
-| **Find snapshots** | `https://web.archive.org/cdx/search/cdx?url=ENCODED_URL&output=json&limit=20` |
-| **Retrieve a snapshot** | `https://web.archive.org/web/TIMESTAMP/URL` |
+| Operation | Command |
+|-----------|---------|
+| **Find snapshots** | `uv run scripts/query_wayback.py cdx "URL" --limit 20 --status 200` |
+| **Retrieve content** | `uv run scripts/query_wayback.py fetch "URL" --timestamp YYYYMMDD` |
+| **Latest snapshot** | `uv run scripts/query_wayback.py fetch "URL"` |
+| **Check availability** | `uv run scripts/query_wayback.py available "URL"` |
 | **Save a URL** | Use Selenium to navigate to `https://web.archive.org/save/URL` |
-| **Check status** | `https://archive.org/wayback/available?url=ENCODED_URL` |
 
-**IMPORTANT**: The built-in `WebFetch` tool **cannot** fetch `web.archive.org` — it will
-always error. You **must** use the `fetch` MCP tool (provided by `mcp-server-fetch`) instead.
+**CDX options**: `--from`/`--to` (date range), `--mime` (MIME filter), `--status` (HTTP status),
+`--collapse` (`timestamp:8` for daily, `digest` for unique content), `--sort` (`reverse` for
+newest first, `closest` for nearest to `--from`). **Fetch options**: `--raw` (return HTML instead
+of extracted text), `--max-length` (truncate output, default 50000 chars). **Global**: `--format
+markdown` (before subcommand) for human-readable output.
 
-**Strategy**: Query the CDX API to find all snapshots, then fetch the specific snapshot you
-need. Older snapshots may have different (often less restrictive) versions of the same site.
-Use `cc_batch_check` (Common Crawl) as a complement — it checks captures across datasets
-the Wayback Machine may have missed.
+**Strategy**: Query CDX to find all snapshots, then fetch the specific one you need. Older
+snapshots may have different (often less restrictive) versions of the same site. Use
+`cc_batch_check` (Common Crawl) as a complement — it checks captures the Wayback Machine
+may have missed.
 
 ## Common Crawl (5 tools)
 
@@ -299,7 +304,7 @@ handle most pages in under a second.
 
 ### Level 1: Archived Copies (fast, avoids blocks entirely)
 
-**Tools**: `fetch` MCP tool (for `web.archive.org` URLs), cc_search, cc_fetch
+**Tools**: `query_wayback.py` (for Wayback Machine), cc_search, cc_fetch
 If a site blocks you, check whether an archived copy exists. This **sidesteps all bot
 detection** since you're fetching from archive.org or Common Crawl, not the original site.
 
@@ -311,10 +316,10 @@ especially well for:
 - Pages that have been taken down but were previously archived
 - Search results pages that block automated access but were crawled before the block
 
-**Tip**: Use the CDX API via the `fetch` MCP tool to find snapshots
-(`https://web.archive.org/cdx/search/cdx?url=ENCODED_URL&output=json&limit=20`), then fetch
-the snapshot URL with the `fetch` MCP tool. Never use the built-in `WebFetch` for
-`web.archive.org` — it will be blocked. The `fetch` MCP tool works.
+**Tip**: Use `uv run scripts/query_wayback.py cdx "URL" --status 200` to find snapshots,
+then `uv run scripts/query_wayback.py fetch "URL" --timestamp YYYYMMDD` to retrieve content.
+The script handles retries automatically. Never use `WebFetch` for `web.archive.org` — it is
+permanently blocked.
 
 **Common Crawl** — complements Wayback Machine. Captures pages that were never submitted
 to archive.org, especially smaller sites, niche forums, and pages that existed briefly.
@@ -397,7 +402,7 @@ A typical escalation for a blocked archive site:
 | Map a website's structure | tavily_map |
 | Crawl a website systematically | tavily_crawl |
 | Navigate interactive sites (JS rendering, cookie walls, multi-step) | Selenium |
-| Bypass blocks via cached copies | `fetch` MCP tool with `web.archive.org/web/TIMESTAMP/URL` |
+| Bypass blocks via cached copies | `query_wayback.py fetch "URL" --timestamp YYYYMMDD` |
 | Check if dead pages were captured | cc_search (specific URL) or cc_batch_check (multiple URLs) |
 | Retrieve archived page content (Common Crawl) | cc_fetch (after cc_search gives you the record location) |
 | Check if a dead domain was crawled | cc_domain_summary |
