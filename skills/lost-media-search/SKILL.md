@@ -277,6 +277,7 @@ verify findings, write accurate posts, and avoid presenting unrecoverable claims
 >   explain the reasoning chain
 >
 > Format each finding as:
+>
 > ```
 > **Finding:** [what you found]
 > **Method:** [tool] → [query/input] → [source URL or record]
