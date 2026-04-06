@@ -6,7 +6,8 @@ description: >
   "lost media", "deleted video", "can't find this anywhere", "old show I remember", "I saw this
   as a kid", "it used to be on YouTube", obscure/forgotten/unidentified media, unreleased content,
   missing episodes, lost films. Also triggers when the user describes something that seems to have
-  disappeared from the internet, even without the phrase "lost media."
+  disappeared from the internet, even without the phrase "lost media." Also triggers when the user
+  provides a Reddit URL from r/lostmedia, r/tipofmytongue, or similar communities.
 ---
 
 # Lost Media Search Skill
@@ -125,6 +126,11 @@ starting a detective case without reading the case file.
 
   Then read the generated `thread.md`. This handles pagination and image downloading
   automatically.
+- **For Reddit threads** (`reddit.com/r/*/comments/*`): Use `fetch_reddit_post_content`
+  with the post ID (the alphanumeric string after `/comments/` in the URL). This returns
+  the full post body and comment tree with authors and scores. Reddit blocks standard web
+  scrapers — this tool uses Reddit's API directly. Increase `comment_limit` and
+  `comment_depth` if the thread is large and you need more context.
 - **For other URLs**: Use WebFetch, tavily_extract, or browser automation to read the full post
 - Read **every page** of multi-page forum threads — later posts often contain updates,
   corrections, and new leads that supersede the original post
@@ -318,11 +324,16 @@ that will save you hours.
    `site:lostmediaarchive.fandom.com "title or description"`.
 
 3. **Reddit r/lostmedia** — Search for existing threads. People frequently post searches here,
-   and the comments often contain leads. Use `site:reddit.com/r/lostmedia "title or description"`.
+   and the comments often contain leads. Search with `tavily_search` using
+   `include_domains: ["reddit.com"]` or `site:reddit.com/r/lostmedia "title or description"`.
+   When you find a relevant thread, use `fetch_reddit_post_content` with the post ID to read
+   the full post and comment tree — comments often contain the best leads. You can also use
+   `fetch_reddit_hot_threads` with subreddit `lostmedia` to browse currently active searches.
 
 4. **Reddit r/tipofmytongue** — If the media is unidentified (the user remembers it but doesn't
    know the name), someone may have already identified it here. Search with
-   `site:reddit.com/r/tipofmytongue` plus descriptive keywords.
+   `site:reddit.com/r/tipofmytongue` plus descriptive keywords, then use
+   `fetch_reddit_post_content` to read promising threads with full comments.
 
 5. **Lost Media Wiki Discord** — Not directly searchable from outside, but LMW articles often
    reference Discord discussions. If an LMW article exists, check its talk page and references

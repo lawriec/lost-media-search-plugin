@@ -93,6 +93,8 @@ Browse these to discover communities organized by topic:
 | **Sidebar links** | Once you find one relevant subreddit, check its sidebar — related communities are usually listed |
 | **Google site search** | `site:reddit.com "[topic]"` — find threads, then note which subreddits host them |
 | **Similar subreddits** | anvaka.github.io/map-of-reddit — visual map showing related subreddits |
+| **Browse active threads** | Use `fetch_reddit_hot_threads` with a subreddit name to see what's currently active — useful for discovering ongoing searches and community activity |
+| **Read full threads** | Use `fetch_reddit_post_content` with a post ID to read the full post and comment tree — comments often contain the best leads |
 
 **Key lost media subreddits**: r/lostmedia, r/tipofmytongue, r/ObscureMedia, r/DataHoarder,
 r/DHExchange, r/Archiveteam, plus genre-specific subs (r/lostwave for music, r/retrogaming

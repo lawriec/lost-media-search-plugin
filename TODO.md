@@ -21,13 +21,9 @@
   - API docs: <https://www.discogs.com/developers>
   - Env var: `DISCOGS_TOKEN`
 
-- [ ] **Reddit MCP** — Reddit search, post/comment reading, subreddit browsing.
-  - Options: Use existing `reddit-mcp-buddy` (no auth, `npx -y reddit-mcp-buddy`) or build
-    custom MCP that accepts browser cookies (like yt-dl's `YTDLP_COOKIES_FROM_BROWSER` /
-    `YTDLP_COOKIES_FILE` pattern) for authenticated access to age-gated or quarantined content.
-  - Building custom may be better — cookie-based auth avoids Reddit API's OAuth2 complexity
-    and matches the plugin's existing pattern for yt-dl.
-  - Env var (if custom): `REDDIT_COOKIES_FROM_BROWSER` or `REDDIT_COOKIES_FILE`
+- [x] **Reddit MCP** — Done. Using `adhikasp/mcp-reddit` (redditwarp-based, anonymous access
+  with optional OAuth2 credentials). Provides `fetch_reddit_hot_threads` and
+  `fetch_reddit_post_content`. Also added `discover_reddit_threads.py` script for CI use.
 
 - [ ] **Discord MCP** — Read Discord messages, search channels, browse server history.
   - Useful for reading LMW Discord, genre-specific lost media servers, and community
@@ -194,7 +190,7 @@ These services are referenced in the docs and may have APIs worth investigating:
 ## Autonomous Case Discovery
 
 - [ ] **Forum scanner for promising unsolved cases** — Scheduled agent that periodically
-  scans LMW forums (and potentially Reddit r/lostmedia, r/tipofmytongue, LMW Discord) for
+  scans LMW forums and Reddit (r/lostmedia, r/tipofmytongue — now supported via `discover_reddit_threads.py`) and potentially LMW Discord for
   unsolved cases that are good candidates for automated research. "Good candidate" means:
   cases with enough detail to search on (names, dates, descriptions) but where the community
   hasn't exhausted obvious leads yet. The agent would:
