@@ -51,6 +51,15 @@
       "command": "npx",
       "args": ["-y", "github:lawriec/mcp-common-crawl"],
       "env": {}
+    },
+    "reddit": {
+      "command": "uvx",
+      "args": ["--from", "git+https://github.com/adhikasp/mcp-reddit.git", "mcp-reddit"],
+      "env": {
+        "REDDIT_CLIENT_ID": "${REDDIT_CLIENT_ID}",
+        "REDDIT_CLIENT_SECRET": "${REDDIT_CLIENT_SECRET}",
+        "REDDIT_REFRESH_TOKEN": "${REDDIT_REFRESH_TOKEN}"
+      }
     }
   }
 }

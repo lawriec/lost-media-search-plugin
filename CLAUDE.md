@@ -7,7 +7,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 A Claude Code plugin that provides a lost media research skill. It is **not** a traditional software project — there is no build step, no tests, no compiled code. The repository is a plugin definition consisting of:
 
 - **`.claude-plugin/plugin.json`** — Plugin metadata (name, description, author)
-- **`.mcp.json`** — MCP server configuration (9 servers for research tools)
+- **`.mcp.json`** — MCP server configuration (10 servers for research tools)
 - **`skills/lost-media-search/SKILL.md`** — The core skill definition (research methodology, investigation workflow)
 - **`skills/lost-media-search/references/`** — 17 detailed reference guides for specific research scenarios
 - **`skills/lost-media-search/scripts/scrape_lmw_thread.py`** — Python script to scrape LMW forum threads (run via `uv run`, no pre-installation needed)
@@ -17,6 +17,7 @@ A Claude Code plugin that provides a lost media research skill. It is **not** a 
 - **`skills/lost-media-search/scripts/query_ndl.py`** — National Diet Library (Japan) search with XML parsing
 - **`skills/lost-media-search/scripts/query_wikidata_sparql.py`** — Wikidata SPARQL queries with pre-built templates for lost media research
 - **`skills/lost-media-search/scripts/trace_authority.py`** — Cross-reference a creator across VIAF, LOC, MusicBrainz, Wikidata, and HathiTrust
+- **`skills/lost-media-search/scripts/discover_reddit_threads.py`** — Reddit thread discovery and scraping via Reddit API (redditwarp), used by the forum analysis workflow
 
 ## Architecture
 
@@ -31,7 +32,7 @@ The skill is designed to work with an **investigations directory** (scaffolded b
 
 ## MCP Servers
 
-Two servers require API keys via environment variables (`TAVILY_API_KEY`, `GEMINI_API_KEY`). The `yt-dl` server accepts `YTDLP_COOKIES_FROM_BROWSER` (browser name like `chrome`) or `YTDLP_COOKIES_FILE` (path to a Netscape-format cookies file) for YouTube authentication. **Strongly recommended** — without cookies, YouTube aggressively blocks API requests, causing even basic operations like metadata lookups to fail. If both are set, `YTDLP_COOKIES_FILE` takes priority. See [yt-dlp-mcp cookies docs](https://github.com/kevinwatt/yt-dlp-mcp/blob/main/docs/cookies.md) for setup. The rest work without configuration. The `fetch` server uses `uvx` (Python); all others use `npx`.
+Two servers require API keys via environment variables (`TAVILY_API_KEY`, `GEMINI_API_KEY`). The `yt-dl` server accepts `YTDLP_COOKIES_FROM_BROWSER` (browser name like `chrome`) or `YTDLP_COOKIES_FILE` (path to a Netscape-format cookies file) for YouTube authentication. **Strongly recommended** — without cookies, YouTube aggressively blocks API requests, causing even basic operations like metadata lookups to fail. If both are set, `YTDLP_COOKIES_FILE` takes priority. See [yt-dlp-mcp cookies docs](https://github.com/kevinwatt/yt-dlp-mcp/blob/main/docs/cookies.md) for setup. The `reddit` server optionally accepts `REDDIT_CLIENT_ID`, `REDDIT_CLIENT_SECRET`, and `REDDIT_REFRESH_TOKEN` for higher rate limits — it works without them in anonymous mode. The `fetch` and `reddit` servers use `uvx` (Python); all others use `npx`.
 
 ## Plugin Installation
 

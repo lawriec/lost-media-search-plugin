@@ -209,6 +209,27 @@ most videos longer than a few minutes. The same applies to long audio files: use
 6. `ask_question_about_video` (Gemini) → **only when audio-visual correlation is needed** or single frames genuinely can't answer the question. This is the most expensive option.
 7. Use fingerprinting/spectral analysis guidance from `references/audio-techniques.md`
 
+## Reddit (2 tools)
+
+Direct access to Reddit posts and comments via Reddit's API. Reddit blocks standard web
+scrapers (robots.txt disallows all), so these tools are the reliable way to read Reddit
+content. No API key required (anonymous access), though optional credentials unlock higher
+rate limits.
+
+| Tool | Best For | Limitations |
+|------|----------|-------------|
+| **fetch_reddit_hot_threads** | Browsing active posts in a subreddit. Discovery of ongoing searches in r/lostmedia, r/tipofmytongue, etc. Pass `subreddit` (no `r/` prefix) and optional `limit` (default 10) | No keyword search — use `tavily_search` with `include_domains: ["reddit.com"]` for that |
+| **fetch_reddit_post_content** | Reading a specific thread with full comment tree. Use when you find a relevant Reddit URL | Needs post ID (alphanumeric string from URL after `/comments/`). Default: 20 top-level comments, depth 3. Increase `comment_limit`/`comment_depth` for large threads |
+
+**Strategy**: For keyword searching Reddit, use `tavily_search` with
+`include_domains: ["reddit.com"]`. When you find a relevant thread, use
+`fetch_reddit_post_content` to read the full post and comments — this is where the real
+leads are. Use `fetch_reddit_hot_threads` to browse what's currently active in a subreddit.
+
+**Key subreddits for lost media**: `lostmedia`, `tipofmytongue`, `ObscureMedia`,
+`DataHoarder`, `DHExchange`, `Archiveteam`, `lostwave` (music), `retrogaming` (games),
+`obscurefilm`.
+
 ## Browser Automation (Selenium)
 
 Selenium is **slow** compared to fetch-based tools — it launches a real browser. **Always

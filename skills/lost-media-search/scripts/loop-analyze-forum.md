@@ -33,13 +33,29 @@ uv run skills/lost-media-search/scripts/scrape_lmw_thread.py \
 
 Read each generated `thread.md` file. If a thread fails to scrape, skip it and continue.
 
+### Reddit Threads
+
+Run the Reddit discovery script to fetch and randomly select 10 threads from r/lostmedia:
+
+```bash
+uv run skills/lost-media-search/scripts/discover_reddit_threads.py \
+  --subreddit lostmedia \
+  --sort new \
+  --limit 25 \
+  --select 10 \
+  --with-comments \
+  --output-dir reddit-scan/
+```
+
+Read each generated markdown file in `reddit-scan/`. The script fetches posts with full comment trees via Reddit's API (no browser needed). If the script fails (e.g. rate limited), skip Reddit threads and continue with LMW threads only.
+
 ## Phase 2 — Parallel Analysis
 
 Launch two subagents in parallel:
 
 ### Agent A — Forum Thread Analysis
 
-Give this agent all scraped thread content and ask it to analyze against the current skill. It should use the `/skill-creator` skill (installed as a project plugin) to guide any proposed changes. It should read:
+Give this agent all scraped thread content (from both `lmw-scan/` and `reddit-scan/`) and ask it to analyze against the current skill. It should use the `/skill-creator` skill (installed as a project plugin) to guide any proposed changes. It should read:
 
 - `skills/lost-media-search/SKILL.md`
 - All files in `skills/lost-media-search/references/`
@@ -124,7 +140,7 @@ For each proposed change, quote or summarize the source.
 
 ## Cleanup
 
-Remove the `lmw-scan/` directory after each run. Use `rm -rf lmw-scan/` on Linux/macOS or `rmdir /s /q lmw-scan` on Windows.
+Remove the `lmw-scan/` and `reddit-scan/` directories after each run. Use `rm -rf lmw-scan/ reddit-scan/` on Linux/macOS or `rmdir /s /q lmw-scan reddit-scan` on Windows.
 
 ## When to build tooling
 
