@@ -42,11 +42,6 @@
       "args": ["mcp-server-fetch"],
       "env": {}
     },
-    "wayback-machine": {
-      "command": "npx",
-      "args": ["-y", "mcp-wayback-machine"],
-      "env": {}
-    },
     "memory-graph": {
       "command": "npx",
       "args": ["-y", "@modelcontextprotocol/server-memory"],

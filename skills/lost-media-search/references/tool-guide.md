@@ -69,26 +69,25 @@ cookie consent, or interactive navigation to reveal content.
 collection filters for targeted searching (e.g., `collection:tvarchive`, `collection:prelinger`,
 `collection:magazine_rack`, `mediatype:audio`).
 
-## Wayback Machine (4 tools)
+## Wayback Machine (REST APIs via `fetch` MCP tool)
 
-Provided by the `wayback-machine` MCP server (`mcp-wayback-machine` npm package).
+No MCP server — the Wayback Machine APIs are simple REST calls. Use the **`fetch` MCP tool**
+to hit them directly:
 
-| Tool | What It Does |
-|------|-------------|
-| **search** | Search for all archived snapshots of a URL. Returns timestamps and metadata for each capture |
-| **get** | Retrieve a specific archived version of a URL. Specify a timestamp to get a particular snapshot |
-| **save** | Save a URL to the Wayback Machine. Use this to preserve pages before they disappear |
-| **status** | Check the archive status of a URL — whether it has been archived and when |
+| Operation | URL pattern |
+|-----------|-------------|
+| **Find snapshots** | `https://web.archive.org/cdx/search/cdx?url=ENCODED_URL&output=json&limit=20` |
+| **Retrieve a snapshot** | `https://web.archive.org/web/TIMESTAMP/URL` |
+| **Save a URL** | Use Selenium to navigate to `https://web.archive.org/save/URL` |
+| **Check status** | `https://archive.org/wayback/available?url=ENCODED_URL` |
 
-**Strategy**: Use `search` to find all snapshots of a URL, then `get` with a specific timestamp
-to retrieve the version you need. Older snapshots may have different (often less restrictive)
-versions of the same site. For important finds, `save` them to the Wayback Machine before they
-disappear. Use `cc_batch_check` (Common Crawl) as a complement — it checks captures across
-datasets the Wayback Machine may have missed.
+**IMPORTANT**: The built-in `WebFetch` tool **cannot** fetch `web.archive.org` — it will
+always error. You **must** use the `fetch` MCP tool (provided by `mcp-server-fetch`) instead.
 
-**Fallback (if MCP tools unavailable)**: Query the CDX API directly via `fetch` or `WebFetch`:
-`https://web.archive.org/cdx/search/cdx?url=ENCODED_URL&output=json&limit=20`, then fetch
-`https://web.archive.org/web/TIMESTAMP/URL` to retrieve a snapshot.
+**Strategy**: Query the CDX API to find all snapshots, then fetch the specific snapshot you
+need. Older snapshots may have different (often less restrictive) versions of the same site.
+Use `cc_batch_check` (Common Crawl) as a complement — it checks captures across datasets
+the Wayback Machine may have missed.
 
 ## Common Crawl (5 tools)
 
@@ -279,7 +278,7 @@ handle most pages in under a second.
 
 ### Level 1: Archived Copies (fast, avoids blocks entirely)
 
-**Tools**: Wayback Machine MCP (search, get), cc_search, cc_fetch
+**Tools**: `fetch` MCP tool (for `web.archive.org` URLs), cc_search, cc_fetch
 If a site blocks you, check whether an archived copy exists. This **sidesteps all bot
 detection** since you're fetching from archive.org or Common Crawl, not the original site.
 
@@ -291,10 +290,10 @@ especially well for:
 - Pages that have been taken down but were previously archived
 - Search results pages that block automated access but were crawled before the block
 
-**Tip**: Use `search` to find all snapshots, then `get` with a specific timestamp to retrieve
-the version you need. Older snapshots may have different (often less restrictive) versions of
-the same site. If the Wayback Machine MCP is unavailable, fall back to the CDX API directly
-via `fetch`/`WebFetch`.
+**Tip**: Use the CDX API via the `fetch` MCP tool to find snapshots
+(`https://web.archive.org/cdx/search/cdx?url=ENCODED_URL&output=json&limit=20`), then fetch
+the snapshot URL with the `fetch` MCP tool. Never use the built-in `WebFetch` for
+`web.archive.org` — it will be blocked. The `fetch` MCP tool works.
 
 **Common Crawl** — complements Wayback Machine. Captures pages that were never submitted
 to archive.org, especially smaller sites, niche forums, and pages that existed briefly.
@@ -377,11 +376,11 @@ A typical escalation for a blocked archive site:
 | Map a website's structure | tavily_map |
 | Crawl a website systematically | tavily_crawl |
 | Navigate interactive sites (JS rendering, cookie walls, multi-step) | Selenium |
-| Bypass blocks via cached copies | Wayback Machine `get` (or CDX API fallback) |
+| Bypass blocks via cached copies | `fetch` MCP tool with `web.archive.org/web/TIMESTAMP/URL` |
 | Check if dead pages were captured | cc_search (specific URL) or cc_batch_check (multiple URLs) |
 | Retrieve archived page content (Common Crawl) | cc_fetch (after cc_search gives you the record location) |
 | Check if a dead domain was crawled | cc_domain_summary |
-| Preserve a page before it disappears | Wayback Machine `save` (or POST to `web.archive.org/save/URL` via fetch, or Selenium) |
+| Preserve a page before it disappears | Selenium: navigate to `web.archive.org/save/URL` |
 | Look up a music release, artist, or recording | `query_musicbrainz.py` script (handles Lucene syntax, rate limiting, chaining) |
 | Chain a MusicBrainz search to full detail lookup | `query_musicbrainz.py chain "artist:X AND recording:Y" --type recording --includes artists,releases` |
 | Find structured facts about any entity (person, film, company) | Wikidata API via WebFetch (simple lookups) or `query_wikidata_sparql.py` (complex queries) |
