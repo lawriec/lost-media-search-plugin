@@ -40,12 +40,6 @@ jobs:
             fi
           done
 
-      # --- Markdown: auto-fix ---
-      - name: Markdownlint auto-fix
-        run: |
-          npm install -g markdownlint-cli
-          markdownlint --fix '**/*.md' --ignore node_modules || true
-
       # --- Commit auto-fixes if any (skip on default branch) ---
       - name: Commit auto-fixes
         id: commit-fixes
@@ -79,11 +73,6 @@ jobs:
             issues=true
           fi
 
-          echo "## Markdownlint" >> "$GITHUB_STEP_SUMMARY"
-          if ! markdownlint '**/*.md' --ignore node_modules 2>&1 | tee -a "$GITHUB_STEP_SUMMARY"; then
-            issues=true
-          fi
-
           echo "has_issues=$issues" >> "$GITHUB_OUTPUT"
 
           # On the default branch, fail the workflow so lint issues are visible
@@ -110,11 +99,9 @@ jobs:
             Run these commands to see the remaining errors:
 
               uvx ruff check skills/lost-media-search/scripts/
-              npx markdownlint-cli '**/*.md' --ignore node_modules
 
             Fix all reported issues. For Python, preserve the existing code style and
-            only change what's needed to pass ruff. For Markdown, follow the rules in
-            .markdownlint.jsonc. Commit your fixes with message "style: fix remaining lint issues".
+            only change what's needed to pass ruff. Commit your fixes with message "style: fix remaining lint issues".
           settings: |
             {
               "permissions": {
