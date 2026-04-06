@@ -245,20 +245,7 @@ Archive staff receive many requests. Make yours easy to act on:
 
 ### Interlibrary Loan (ILL)
 
-If a library has a physical item (book, VHS tape, film reel, microfilm), you may be able
-to borrow it through **interlibrary loan** via your local library — even if the holding
-library is across the country.
-
-- **How it works:** Request the item through your local library's ILL service. They contact
-  the holding library, which ships it to your local branch. You view/use it there and return
-  it. The process typically takes 1–3 weeks.
-- **What's eligible:** Books almost always. AV materials (VHS, DVD, film) vary — some
-  libraries loan them, others don't. Microfilm is usually loanable. Rare or fragile items
-  are usually restricted to on-site use.
-- **How to start:** Use WorldCat to find which libraries hold the item. Then talk to a
-  reference librarian at your local library — they handle the ILL request for you.
-- **Cost:** Usually free or a few dollars. Some specialized requests (e.g., copying specific
-  microfilm pages) may have a small fee.
+If a library has a physical item you need, you may be able to borrow it through interlibrary loan via your local library. See `references/print-media.md` for detailed ILL guidance including eligibility, process, and cost.
 
 ### Key Archives by Media Type
 

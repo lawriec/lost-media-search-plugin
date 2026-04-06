@@ -218,6 +218,13 @@ you're hunting may no longer exist — but its content might be recoverable.
 4. Navigate through category trees from the archived index
 5. **Expect gaps** — different pages were crawled at different times, and not everything was captured
 
+### Recovering Dead Wikis
+
+Fandom/MediaWiki wikis die frequently. The same Wayback Machine techniques apply, plus:
+
+- **Special:AllPages**: MediaWiki's `Special:AllPages` index page lists every page on a wiki. When a wiki is deleted, this page in the Wayback Machine gives you a complete inventory of what existed, even if individual pages weren't all captured. Search for `site:web.archive.org "Special:AllPages" "wikiname"` or navigate to `web.archive.org/web/*/https://wikiname.fandom.com/wiki/Special:AllPages`.
+- **Yahoo Groups/Clubs**: Historically important for fan communities (especially 1998–2010). Yahoo Groups was permanently deleted in 2020. Archive Team rescued some content — search `archive.org/details/yahoo-groups-*` — but much was lost. If forum discussions reference a Yahoo Group, check whether Archive Team captured it before deletion.
+
 ### Alternative Archives
 
 | Service | URL | Notes |

@@ -44,7 +44,7 @@ Use the search engine that dominates in the region your media comes from:
 | **Russia / CIS** | Yandex (yandex.ru) | Dominant in Russia; also strong for Eastern Europe, ex-Soviet content |
 | **China** | Baidu (baidu.com) | Only major engine that deeply indexes Chinese web content |
 | **South Korea** | Naver (naver.com) | Dominant Korean search engine; has its own ecosystem of content |
-| **Japan** | Yahoo Japan (yahoo.co.jp) | More popular than Google in Japan for many demographics |
+| **Japan** | Yahoo Japan (yahoo.co.jp) | Widely used in Japan alongside Google; important secondary engine |
 | **Czech Republic** | Seznam (seznam.cz) | Czech search engine; relevant since Czech file hosts like Uloz.to are important for lost media |
 
 ## Video Platforms by Region
@@ -63,6 +63,7 @@ Don't just search YouTube — content often migrates to or only exists on region
 | **TikTok** | Global | tiktok.com | Short-form video; major driver of lost media rediscovery as nostalgia content trends. Users post old VHS recordings, TV clips, and forgotten media fragments. Not well-indexed by Google — search within the app or use `site:tiktok.com` |
 | **Douyin** | China | douyin.com | Chinese TikTok; short-form video; 766M+ monthly users |
 | **Kuaishou** | China | kuaishou.com | Chinese short-form video; 408M+ daily users |
+| **Youku** | China | youku.com | Major Chinese video platform (Alibaba-owned); 500M+ users. Hosts content not available on Bilibili, especially older TV shows, films, and music videos. Lost Vocaloid songs and other deleted Japanese content have been found as reuploads here. |
 | **Odysee** | Global | odysee.com | Decentralized; some deleted YouTube content re-uploaded here |
 
 ## Deleted YouTube Video Recovery
@@ -77,6 +78,8 @@ When a YouTube video has been taken down, these tools search across archives:
 | **RemovedEDM** | Community resource | Community-run archive of deleted YouTube videos |
 | **Internet Archive** | archive.org | Often captures page metadata (title, description, thumbnail) even if the video itself isn't saved |
 | **YouTube metadata datasets** | Various | Large-scale datasets of YouTube video metadata (titles, IDs, descriptions) compiled by researchers and archivists. Searching these datasets can surface deleted videos by title when the video ID is unknown — then check the Wayback Machine for snapshots. Community members have used these to find videos that no other recovery tool could locate. Search for "YouTube metadata dataset" or "YouTube research dataset" to find current sources. |
+
+**Fan-curated reupload playlists and channels**: When a popular YouTube channel is deleted, fans often systematically re-upload its content into organized playlists or dedicated archive channels. Search for `"[deleted channel name]" reupload` or `"[deleted channel name]" archive` on YouTube. These are distinct from random re-uploads — they're curated preservation efforts that may include content not captured by automated tools. Check playlist descriptions for lists of which videos were and weren't recovered.
 
 ## File Hosts & File Search
 
@@ -100,7 +103,7 @@ When a YouTube video has been taken down, these tools search across archives:
 
 ## Torrent Search Aggregators
 
-These search across multiple torrent trackers at once:
+These search across multiple torrent trackers at once. **Note**: Torrent domain URLs are volatile and change frequently due to takedowns. If a URL below returns an error, search the web for the current domain.
 
 | Platform | URL | Notes |
 |----------|-----|-------|
@@ -217,6 +220,8 @@ These are country-level treasure troves — each holds millions of digitized doc
 | **WhoSampled** | whosampled.com | Tracks samples, covers, and remixes — useful for tracing musical lineage |
 | **SoundCloud** | soundcloud.com | Indie/amateur uploads; sometimes hosts obscure or unreleased content |
 | **Bandcamp** | bandcamp.com | Independent music platform; obscure releases often only available here |
+| **VocaDB** | vocadb.net | Community database for Vocaloid, UTAU, and voice synthesizer music. Tags, thumbnails, producer info. Covers a category of music not well-represented in MusicBrainz or Discogs. Useful for identifying lost Vocaloid/synthesizer songs by tag search (mood, theme, visual style). |
+| **Vocaloid Lyrics Wiki** | vocaloidlyrics.fandom.com | Documents Vocaloid song lyrics with metadata and thumbnails organized by voice bank (e.g., GUMI, Miku). Useful for systematic browsing when searching for a lost Vocaloid song by visual or thematic description. |
 
 ## Video Game Databases & Preservation
 
@@ -229,6 +234,7 @@ These are country-level treasure troves — each holds millions of digitized doc
 | **ScreenScraper** | screenscraper.fr | Free game metadata provider; covers, screenshots, descriptions |
 | **VGDB / various ROM sites** | Various | ROM archives; legal gray area but important for preservation |
 | **Internet Archive Software Library** | archive.org/details/software | IA's software collection; playable in-browser for many old games |
+| **European Coverdisc Archives** | Various (archive.org) | European computer magazines (PC Gamer, Computer Bild, etc.) bundled CD/DVD coverdiscs with software. Preserved disc images on the Internet Archive are a rich source of specific software versions from the late 1990s–2000s that may not survive elsewhere. Search IA for `"coverdisc"` or `"covermount"` + magazine name. Particularly useful for early versions of freeware/shareware games distributed regionally before the software had a web presence. |
 
 ## Dubbing & Localization Databases
 
@@ -375,8 +381,9 @@ Flashpoint (Flash games) → URL guessing.
 Trove (Australia) → Gallica (France) → Google Newspaper Archive → state/local archives →
 Internet Archive full-text search.
 
-→ **Logo / trademark / branding:** USPTO (uspto.report → tsdr.uspto.gov) → Google Patents →
-Internet Archive for archived brand websites.
+→ **Logo / trademark / branding:** AVID Wiki (avid.wiki) for TV logos, bumpers, and idents →
+AVID community (subreddit, Discord) for identification help → USPTO (uspto.report →
+tsdr.uspto.gov) → Google Patents → Internet Archive for archived brand websites.
 
 → **Physical item (VHS, film reel, merchandise):** eBay (use eWorldSearch for global) →
 country-specific auction sites → WorldCat for library holdings → Catawiki (European collectibles)

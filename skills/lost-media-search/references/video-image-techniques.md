@@ -149,6 +149,7 @@ Beyond basic "upload and search":
 - **Color filtering**: Filter results by dominant color to narrow matches
 - **Sort by date**: TinEye can sort by oldest occurrence — helps find the original source
 - **Multiple engines**: Each indexes differently. Always try at least TinEye + Yandex + Google
+- **Visual mockups**: When you remember what something looked like but can't find it (album cover, video thumbnail, title card, logo), create a rough visual approximation and run it through reverse image search. Search engines match on composition, color, and layout even when the mockup is imprecise. Yandex is particularly good at finding "visually similar" images from rough inputs. Refine the mockup iteratively as results narrow the search.
 
 ---
 
