@@ -54,7 +54,7 @@ Don't just search YouTube — content often migrates to or only exists on region
 | Platform | Region | URL | Notes |
 |----------|--------|-----|-------|
 | **YouTube** | Global | youtube.com | Largest, but content gets taken down |
-| **Bilibili** | China | bilibili.com | 340M+ monthly users; strong for animation, gaming, user content. Features "bullet comments" |
+| **Bilibili** | China | bilibili.com | 340M+ monthly users; strong for animation, gaming, user content. Also functions as a preservation archive — content deleted from YouTube and NicoNico (especially Japanese anime, commercials, and music videos) frequently survives here as reuploads. Check Bilibili when other platforms return nothing for Japanese or internationally produced content. |
 | **NicoNico (Nico Nico Douga)** | Japan | nicovideo.jp | Japan's primary video platform; scrolling comment overlay system |
 | **Rutube** | Russia | rutube.ru | Russian YouTube alternative; strong catalog of Russian TV, films, licensed content |
 | **VK Video** | Russia/CIS | vk.com | Huge library of content taken down elsewhere; part of VK social network |
@@ -81,6 +81,8 @@ When a YouTube video has been taken down, these tools search across archives:
 
 **Fan-curated reupload playlists and channels**: When a popular YouTube channel is deleted, fans often systematically re-upload its content into organized playlists or dedicated archive channels. Search for `"[deleted channel name]" reupload` or `"[deleted channel name]" archive` on YouTube. These are distinct from random re-uploads — they're curated preservation efforts that may include content not captured by automated tools. Check playlist descriptions for lists of which videos were and weren't recovered.
 
+**International official channels**: Major studios and broadcasters maintain separate YouTube channels by region (e.g., Warner Bros. Portugal, Disney Poland, Cartoon Network Australia). Promotional content — trailers, ads, behind-the-scenes clips — is distributed differently by region and is often not subject to the same takedowns as the main channel. When searching for lost promotional material, search each major regional variant of the official channel. A video absent from the US/UK channel may still be live on a smaller regional channel that receives less rights-enforcement attention.
+
 ## File Hosts & File Search
 
 | Platform | URL | Searchable? | Notes |
@@ -89,7 +91,6 @@ When a YouTube video has been taken down, these tools search across archives:
 | **4shared** | 4shared.com | Yes (filename) | World's largest file locker. Quantity over quality. |
 | **MediaFire** | mediafire.com | Via MediaFireTrend | MediaFireTrend scrapes publicly shared links |
 | **MEGA** | mega.nz | No (encrypted) | But shared links persist. Incognito + VPN bypasses rate limits. |
-| **AnonFiles** | *(defunct 2023)* | — | Shut down permanently in August 2023; no longer usable |
 | **Google Drive** | drive.google.com | Via `site:drive.google.com` | Open/shared folders sometimes contain rare files |
 
 ## FTP Search Engines
@@ -200,6 +201,19 @@ These are country-level treasure troves — each holds millions of digitized doc
 | **Gallica** | gallica.bnf.fr | Free | French newspapers and periodicals |
 | **Fulton History** | fultonhistory.com | Free | New York state newspapers; enormous collection |
 | **British Newspaper Archive** | britishnewspaperarchive.co.uk | Paid | UK newspapers going back centuries |
+
+## Regulatory Broadcast Records
+
+National broadcast regulators require broadcasters to file program schedules and sometimes retain copies. These records can **confirm exact air dates and schedules** for content that predates comprehensive online databases:
+
+| Country | Regulator | Resource |
+|---------|-----------|---------|
+| **Canada** | CRTC | crtc.gc.ca — Program logs and broadcast filings; search by broadcaster and date |
+| **USA** | FCC | fcc.gov/media — Public inspection files; some historical program logs |
+| **UK** | Ofcom | ofcom.org.uk — Program codes and scheduling data |
+| **Australia** | ACMA | acma.gov.au — Broadcast logs and compliance records |
+
+Use these to establish when something aired (which narrows the search window in tape archives) or to confirm a broadcast happened at all. CRTC logs in particular are frequently cited in Canadian TV research — the logs were filed by Canadian broadcasters and often record program titles, air times, and episode numbers.
 
 ## Flash & Web Content Emulation
 

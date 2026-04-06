@@ -106,6 +106,8 @@ comes up empty, or cc_domain_summary to check if a dead domain was crawled at al
 cc_batch_check when you have a list of dead links from a forum thread and want to quickly
 see which ones have archived copies. Use cc_fetch to retrieve the actual content.
 
+**Key advantage over Wayback Machine**: Many corporate websites (Nintendo, major broadcasters, studios) included a `robots.txt` that blocked the Wayback Machine's crawler — or later requested removal of existing captures. Common Crawl's crawler ignored or was not covered by many of these exclusions. If a corporate or official site returns nothing from Wayback Machine, try Common Crawl first before assuming the site was never archived.
+
 ## Video Analysis & Download (yt-dlp + video-reader + Gemini — 3 complementary toolsets)
 
 **yt-dlp** — Supports **1000+ sites**, not just YouTube. Try these tools on any video/audio

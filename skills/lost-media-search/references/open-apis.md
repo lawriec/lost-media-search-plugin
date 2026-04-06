@@ -346,6 +346,8 @@ We have a dedicated **Internet Archive MCP** (`ia_search`, `ia_metadata`, `ia_li
 
 ## APIs With Keys Required (Future MCPs Planned)
 
+For detailed implementation status, auth flow design notes, and priority rationale for each planned MCP, see `TODO.md` in the repository root.
+
 The following services have APIs that require registration and an API key. We will build
 dedicated MCP servers for these rather than calling them ad-hoc. **MCPs are the right
 approach here** because they handle key management via environment variables and provide

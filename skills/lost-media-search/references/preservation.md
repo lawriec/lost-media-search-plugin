@@ -67,6 +67,8 @@ Every medium has its own way of being preserved:
 
 ---
 
+For guidance on contacting these institutions to request access to materials before uploading, see `references/making-contact.md`.
+
 ## Where to Upload
 
 Where you put things after transferring them matters for long-term survival:

@@ -343,6 +343,13 @@ that will save you hours.
    If it's animation, check animation-focused communities. These niche communities often have
    deeper knowledge than the general lost media community.
 
+7. **Niche fan subreddits** — For media tied to a specific franchise or genre, the dedicated
+   fan subreddit (r/pokemon, r/mario, r/lupin3rd, r/anime, etc.) will often have far more
+   specific knowledge than r/lostmedia. Fans who've followed a franchise for years remember
+   details and have contacts that general lost media hunters don't. Search within these
+   subreddits using `site:reddit.com/r/[subreddit]` queries, and consider posting there
+   rather than (or in addition to) r/lostmedia.
+
 ### What to Look For
 
 - **Current status**: Has it already been found? Partially found? Confirmed to not exist?
@@ -649,6 +656,12 @@ Also used by **BlueMaxima's Flashpoint** project for recovering web games.
 Search eBay and **auction sites from the media's country of origin** — this is crucial. Scripts
 to *Doraemon '73* were recovered via auction purchases. Old VHS tapes, film reels, scripts,
 promotional materials, and merchandise can contain the media itself or provide leads.
+
+**When you find physical media, examine it for leads**: End credits, title cards, disc menus,
+packaging inserts, and liner notes often list other titles in a series, production catalog
+numbers, or companion releases that aren't documented anywhere online. These are primary source
+roadmaps to other lost titles. Even a VHS of a known episode can yield episode lists, production
+company info, or related titles printed on the sleeve that confirm additional missing content.
 
 ---
 

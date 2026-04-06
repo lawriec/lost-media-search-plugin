@@ -139,7 +139,17 @@ Don't limit yourself to people who directly worked on the media:
   content, old commercials, rare broadcasts, and other niche material. They often have far
   more material than they've published. Contact them directly about specific missing content —
   they may have it in their collection but haven't gotten around to uploading it. Search for
-  channels that upload content in the same genre or era as your target.
+  channels that upload content in the same genre or era as your target. To contact a YouTube
+  creator when no email is visible, check their channel's **About/Contact** tab and look for
+  a contact button or linked website. Their **Community posts** feed is also worth monitoring
+  — creators sometimes post about their archives or respond to preservation requests there.
+- **Internet Archive individual archivists** — When searching the Internet Archive, look not
+  just at the content but at *who uploaded it*. If someone has uploaded WARC files, VHS
+  captures, or web archives of related content (similar sites, sibling pages, the same
+  domain), contact them via their IA profile. They may have captured the specific material
+  you need, or may know who else was archiving in that domain during the relevant period.
+  Search IA for uploads by the same username across collections to understand their archive's
+  scope before reaching out.
 - **Venues and performance spaces** — For lost music, the bar, club, or theater where an artist
   performed early in their career may have promotional materials, flyers, or performance
   recordings. In the social media era, venue accounts on Instagram and Facebook often post
@@ -263,6 +273,8 @@ If a library has a physical item you need, you may be able to borrow it through 
 | **Music recordings** | Library of Congress, ARChive of Contemporary Music (NYC), regional music archives |
 
 ---
+
+If you find and preserve materials through your outreach, see `references/preservation.md` for where to upload them for long-term survival.
 
 ## When to Stop
 
