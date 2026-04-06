@@ -40,6 +40,28 @@
     the user is already a member of.
   - Env var: `DISCORD_BOT_TOKEN` or `DISCORD_COOKIES_FROM_BROWSER`
 
+- [ ] **Twitter/X MCP** — Read tweets, search posts, browse threads/replies for lost media leads.
+  - **No free read access exists.** The official X API free tier is write-only; read access
+    requires the Basic tier at **$100/month**.
+  - **Tavily workaround (current):** `tavily_search` with `include_domains: ["x.com", "twitter.com"]`
+    can find tweets without any Twitter auth. Works well for discovering standalone posts
+    (e.g. "lost media found", announcements, community accounts like `@LostFNaFMedia`,
+    `@LostMemeArchive`). However, **cannot access replies or thread conversations** — Twitter
+    renders these dynamically via JS, so web crawlers don't see them.
+  - **Unofficial option:** `gkydev/twitter-mcp-server` uses browser cookies (`ct0` + `auth_token`)
+    via the `twikit` library. Supports `get_tweet_replies`, `search_tweets`, `get_trends`.
+    No API keys needed, but unofficial/unsupported — same ToS risk as Discord self-botting.
+    Account could be flagged or banned.
+  - **Paid options:** `alexandrebouchez/twitterapi-io-mcp` uses twitterapi.io as a proxy
+    (usage-based pricing, cheaper than official API for light use). Official X API Basic
+    tier ($100/mo) gives full read access including replies.
+  - **Recommendation:** Use Tavily for tweet discovery (already works, no extra cost). Only
+    invest in a dedicated Twitter MCP if reply/thread access becomes a frequent need. If so,
+    the unofficial cookie-based approach is cheapest but riskiest; twitterapi.io is the
+    middle ground.
+  - Env var (if unofficial): `TWITTER_CT0`, `TWITTER_AUTH_TOKEN`
+  - Env var (if official): `TWITTER_BEARER_TOKEN`
+
 ### Medium Priority
 
 - [ ] **Europeana MCP** — European cultural heritage aggregator. 50M+ objects from European
