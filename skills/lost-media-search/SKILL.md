@@ -559,6 +559,12 @@ searxng_search(query: "失落的节目", engines: ["baidu"], language: "zh")    
 searxng_search(query: "série perdue", language: "fr")                       # French
 ```
 
+**VPN exit region affects results.** Google geo-filters aggressively — a UK exit returns more
+UK-specific results (local forums, BBC references) than a US or Asian exit. Other engines
+(Brave, Mojeek, Startpage) are more consistent across regions. When searching for media from
+a specific country, use a VPN exit in that region if available. See the
+[mcp-searxng VPN docs](https://github.com/lawriec/mcp-searxng#choosing-vpn-exit-region) for setup.
+
 #### Query Suggestions
 
 **Check suggestions in every SearXNG response.** They surface related terms, variant
