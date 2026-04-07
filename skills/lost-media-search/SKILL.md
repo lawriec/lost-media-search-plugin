@@ -525,6 +525,10 @@ Use `searxng_search` to query **multiple engines simultaneously**. For targeted 
 selection, pass `engines: ["google", "bing", "brave"]`. Use `searxng_engines` to discover
 available engines. Each engine indexes differently — what one misses, another may have.
 
+**Check query suggestions** in every SearXNG response — they surface related terms, variant
+spellings, and community-specific vocabulary from upstream engines. For non-English searches,
+suggestions come back in the target language, providing leads you didn't know to search for.
+
 **Category-specific searches** via SearXNG:
 - `categories: ["files"]` — search torrents and file hosts (Anna's Archive, 1337x, Nyaa, Piratebay)
 - `categories: ["videos"]` — search video platforms (YouTube, PeerTube, Niconico, Bilibili)

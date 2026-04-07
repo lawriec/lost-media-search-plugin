@@ -59,6 +59,16 @@ Results include which engine(s) found each result in the `engines` field. This t
 whether a result came from Google, Bing, Brave, etc. — useful for assessing reliability
 and for follow-up searches on the same engine.
 
+### Query Suggestions
+
+SearXNG returns query suggestions alongside results — alternative search terms that upstream
+engines recommend. These are especially valuable for lost media research because they surface
+related terms, variant spellings, and community-specific vocabulary you may not have thought
+of. For non-English searches, suggestions come back in the target language, providing leads
+into how native speakers discuss the topic.
+
+Check the suggestions in every response and use promising ones as follow-up queries.
+
 ---
 
 ## Google Operators (use with `engines: ["google"]`)
