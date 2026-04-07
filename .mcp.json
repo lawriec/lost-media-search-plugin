@@ -3,24 +3,17 @@
     "tavily": {
       "command": "npx",
       "args": ["-y", "tavily-mcp@latest"],
-      "env": {
-        "TAVILY_API_KEY": "${TAVILY_API_KEY}"
-      }
+      "env": {}
     },
     "gemini": {
       "command": "npx",
       "args": ["-y", "github:lawriec/mcp-gemini-media"],
-      "env": {
-        "GEMINI_API_KEY": "${GEMINI_API_KEY}"
-      }
+      "env": {}
     },
     "yt-dl": {
       "command": "npx",
       "args": ["-y", "@kevinwatt/yt-dlp-mcp@latest"],
-      "env": {
-        "YTDLP_COOKIES_FROM_BROWSER": "${YTDLP_COOKIES_FROM_BROWSER}",
-        "YTDLP_COOKIES_FILE": "${YTDLP_COOKIES_FILE}"
-      }
+      "env": {}
     },
     "internet-archive": {
       "command": "npx",
@@ -60,9 +53,7 @@
     "searxng": {
       "command": "npx",
       "args": ["-y", "github:lawriec/mcp-searxng"],
-      "env": {
-        "SEARXNG_URL": "${SEARXNG_URL}"
-      }
+      "env": {}
     }
   }
 }
