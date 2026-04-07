@@ -77,6 +77,7 @@ When a YouTube video has been taken down, these tools search across archives:
 | **GhostArchive** | ghostarchive.org | Archives YouTube videos; check here for deleted content |
 | **RemovedEDM** | Community resource | Community-run archive of deleted YouTube videos |
 | **Internet Archive** | archive.org | Often captures page metadata (title, description, thumbnail) even if the video itself isn't saved |
+| **Wayback Machine YouTube archive** | web.archive.org | Direct URL pattern for retrieving archived YouTube video files (not just page metadata): `web.archive.org/web/1oe_/http://wayback-fakeurl.archive.org/yt/{VIDEO_ID}`. Returns the actual video file when available. Works on any archived YouTube video — try this for any deleted video where you have the video ID. |
 | **YouTube metadata datasets** | Various | Large-scale datasets of YouTube video metadata (titles, IDs, descriptions) compiled by researchers and archivists. Searching these datasets can surface deleted videos by title when the video ID is unknown — then check the Wayback Machine for snapshots. Community members have used these to find videos that no other recovery tool could locate. Search for "YouTube metadata dataset" or "YouTube research dataset" to find current sources. |
 
 **Fan-curated reupload playlists and channels**: When a popular YouTube channel is deleted, fans often systematically re-upload its content into organized playlists or dedicated archive channels. Search for `"[deleted channel name]" reupload` or `"[deleted channel name]" archive` on YouTube. These are distinct from random re-uploads — they're curated preservation efforts that may include content not captured by automated tools. Check playlist descriptions for lists of which videos were and weren't recovered.
@@ -91,6 +92,7 @@ When a YouTube video has been taken down, these tools search across archives:
 | **MEGA** | mega.nz | No (encrypted) | But shared links persist. Incognito + VPN bypasses rate limits. |
 | **AnonFiles** | *(defunct 2023)* | — | Shut down permanently in August 2023; no longer usable |
 | **Google Drive** | drive.google.com | Via `site:drive.google.com` | Open/shared folders sometimes contain rare files |
+| **Soulseek** | slsknet.org | Yes (via app) | Peer-to-peer file sharing popular with music collectors. Unlike torrents, users can browse each other's shared folders directly. Requires installing the Soulseek client — cannot be searched via web. Particularly strong for MP3s, FLACs, and music video MP4s. Recommend to the user as a next step for music searches. |
 
 ## FTP Search Engines
 
@@ -222,6 +224,15 @@ These are country-level treasure troves — each holds millions of digitized doc
 | **Bandcamp** | bandcamp.com | Independent music platform; obscure releases often only available here |
 | **VocaDB** | vocadb.net | Community database for Vocaloid, UTAU, and voice synthesizer music. Tags, thumbnails, producer info. Covers a category of music not well-represented in MusicBrainz or Discogs. Useful for identifying lost Vocaloid/synthesizer songs by tag search (mood, theme, visual style). |
 | **Vocaloid Lyrics Wiki** | vocaloidlyrics.fandom.com | Documents Vocaloid song lyrics with metadata and thumbnails organized by voice bank (e.g., GUMI, Miku). Useful for systematic browsing when searching for a lost Vocaloid song by visual or thematic description. |
+
+### Regional Media Databases
+
+| Platform | URL | Coverage |
+|----------|-----|----------|
+| **Douban** | douban.com | China's dominant media database covering film, TV, books, and music — comparable to IMDb + Goodreads + Letterboxd combined. User reviews, ratings, cast/crew, and episode lists. Essential for any lost media research involving Chinese media. Has entries for shows unavailable on any English-language database. |
+| **Sohu TV** | tv.sohu.com | Chinese streaming and media info platform. Program listings and episode metadata can confirm existence of Chinese TV content. |
+
+**Tip: Archived streaming platform pages.** When music or video has been removed from Spotify, Apple Music, or other streaming services, the Wayback Machine may have captured the platform page including 30-second preview audio clips, tracklists, album art, and metadata. Always check `web.archive.org/web/*/open.spotify.com/album/{id}` or similar for removed content.
 
 ## Video Game Databases & Preservation
 

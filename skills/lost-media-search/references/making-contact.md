@@ -34,6 +34,26 @@ information, or navigating interpersonal aspects of lost media research.
 - Anyone you can find that worked on your subject is a lead. **Contact anyone you think could
   possibly help.**
 
+### Tracking Creators Through Username Changes
+
+Digital-first creators (webcomic artists, YouTubers, DeviantArt users, indie musicians) often
+change handles multiple times over a decade. When a creator seems to have vanished:
+
+1. **Check profile bios and journals** — DeviantArt journals, Tumblr "about" pages, and
+   Twitter/X bios often announce name changes or link to new accounts.
+2. **Wayback Machine on old profile URLs** — Archived profiles may show bio text linking to
+   newer accounts or announcing the transition.
+3. **Search the old username in quotes** — Other users referencing the change ("formerly known
+   as X", "@oldname is now @newname") surface in search results and forum posts.
+4. **Check platforms where handles persist** — Some platforms (Tumblr, Instagram) retain old
+   URLs as redirects. Others (DeviantArt) allow username changes that break old links.
+5. **Cross-platform search** — A creator who changed their DeviantArt name may still use the
+   old handle on a less-visited platform (Threads, Bluesky, a personal blog).
+
+Even when a creator has deleted their old work, they often still have it offline. Old journal
+entries or bios may confirm this ("I keep all my old art but prefer not to host it publicly").
+A polite, specific message explaining the search can lead them to share files directly.
+
 ---
 
 ## How to Approach People
@@ -120,6 +140,10 @@ Don't limit yourself to people who directly worked on the media:
   unlisted items. Be polite, specific about what you're looking for, and explain why — sellers
   who specialize in a niche are often enthusiasts themselves and may be willing to help. Only
   one person should make the request to avoid spamming the seller.
+- **Fanart and derivative work creators** — People who created fanart, fan videos, covers, or
+  cosplay may have saved the original source material for reference. Search DeviantArt, Tumblr,
+  and AO3 for derivative works, then contact the creators. Even if they no longer have files,
+  they may remember details about the original or know other fans who saved copies.
 - **Obsessive fans** — Sometimes the most remarkable discoveries come from contacting fans who
   have been collecting material for decades out of pure love for the subject. Being interested
   in a subject is the most powerful thing you can give a research effort.

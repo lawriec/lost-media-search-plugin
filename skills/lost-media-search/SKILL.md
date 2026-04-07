@@ -535,65 +535,24 @@ Omit `engines` for broadest coverage. Use `searxng_engines` to discover all avai
 Each engine indexes differently — what one misses, another may have. When Google returns
 nothing useful, try `engines: ["bing", "brave", "mojeek"]`.
 
-#### Categories — Search by Content Type
+#### Categories
 
-| Category | What it searches | When to use |
-|----------|-----------------|-------------|
-| *(omit)* | All default engines (general web) | First search, broad discovery |
-| `["files"]` | Anna's Archive, 1337x, Nyaa, Piratebay, KickassTorrents | Looking for actual media files, torrents, downloads |
-| `["videos"]` | YouTube, PeerTube, Dailymotion, Niconico, Bilibili, Rumble | Searching video platforms directly |
-| `["science"]` | arXiv, Google Scholar, Crossref, Semantic Scholar | Academic papers, preservation research |
-| `["social_media"]` | Reddit, Mastodon, Lemmy | Community discussions, forum threads |
-| `["music"]` | Bandcamp, Soundcloud, Genius | Lost music, unreleased tracks, lyrics |
-| `["news"]` | News engines | Contemporary coverage of old media |
-| `["images"]` | Image engines | Finding stills, screenshots, artwork |
+Use `categories` to focus searches: `["files"]` (torrents/downloads), `["videos"]` (video
+platforms), `["science"]` (academic papers), `["social_media"]` (Reddit, Mastodon),
+`["music"]` (Bandcamp, Soundcloud), `["news"]`, `["images"]`. Omit for general web.
 
-#### Language and Regional Search
+#### Language, Regional, and VPN Search
 
-For non-English media, search in the original language on regional engines:
+For non-English media, search in the original language with `language` and regional `engines`
+(e.g., `engines: ["yahoo"], language: "ja"` for Japanese). **VPN exit region affects results**
+— Google geo-filters aggressively. Use a VPN exit in the media's country of origin when
+available.
 
-```
-searxng_search(query: "幻のアニメ", engines: ["yahoo"], language: "ja")    # Japanese
-searxng_search(query: "잃어버린 방송", engines: ["naver"], language: "ko")   # Korean
-searxng_search(query: "失落的节目", engines: ["baidu"], language: "zh")      # Chinese
-searxng_search(query: "série perdue", language: "fr")                       # French
-```
+**Check suggestions in every SearXNG response** — they surface related terms and variant
+spellings from upstream engines, including in the target language.
 
-**VPN exit region affects results.** Google geo-filters aggressively — a UK exit returns more
-UK-specific results (local forums, BBC references) than a US or Asian exit. Other engines
-(Brave, Mojeek, Startpage) are more consistent across regions. When searching for media from
-a specific country, use a VPN exit in that region if available. See the
-[mcp-searxng VPN docs](https://github.com/lawriec/mcp-searxng#choosing-vpn-exit-region) for setup.
-
-#### Query Suggestions
-
-**Check suggestions in every SearXNG response.** They surface related terms, variant
-spellings, and community-specific vocabulary from upstream engines. For non-English searches,
-suggestions come back in the target language — these are leads you didn't know to search for.
-Use promising suggestions as follow-up queries.
-
-#### Key Search Recipes
-
-**Find contemporary coverage of old media:**
-`searxng_search(query: '"show title" after:1975-01-01 before:1976-12-31 site:newspapers.com', engines: ["google"])`
-
-**Find fan sites on Wayback Machine:**
-`searxng_search(query: '"show title" (site:angelfire.com OR site:geocities.ws OR site:tripod.com)', engines: ["google"])`
-
-**Find open cloud storage uploads:**
-`searxng_search(query: '"title" site:drive.google.com', engines: ["google"])` — also try `site:dropbox.com`, `site:mega.nz`
-
-**Find discussions excluding major platforms:**
-`searxng_search(query: '"lost media title" -site:reddit.com -site:twitter.com -site:youtube.com', engines: ["google", "bing", "brave"])`
-
-**Find auction listings (active & expired):**
-`searxng_search(query: '"title" (site:ebay.com OR site:catawiki.com OR site:invaluable.com)', engines: ["google", "bing"])`
-
-**Find a person connected to lost media:**
-`searxng_search(query: '"person name" (resume OR CV OR "worked on" OR credits) filetype:pdf', engines: ["google", "bing"])`
-
-For advanced operator reference (Google limitations, Bing-only operators, OCR tricks,
-Selenium-only features), read `references/searxng-cheatsheet.md`.
+For the full categories table, language examples, search recipes, Google-specific limitations,
+Bing-only operators, and Selenium-only features, read `references/searxng-cheatsheet.md`.
 
 #### Other Search Techniques
 
@@ -683,6 +642,10 @@ antivirus updated. **Never give credit card info** to untrusted sites.
   engine. Use **WinSCP** to browse FTP servers and explore neighboring folders for related files.
   For anonymous FTP servers, type "anonymous" as username. Some servers are offline and will
   time out — that's normal.
+- **Soulseek** (slsknet.org) — Peer-to-peer file sharing popular with music collectors. Users
+  can browse each other's shared folders directly. Requires installing the desktop client —
+  cannot be searched via web. Particularly strong for MP3s, FLACs, and music video MP4s.
+  Recommend to the user as a next step for lost music and music video searches.
 - **Torrents** — Search public trackers, especially **Russian trackers** for international content.
   Three forms: Torrent File (best), Magnet, Info Hash. Use **BiglyBT** client + **paid VPN**
   (never free). Wait at least a week before declaring a torrent dead. Always seed after

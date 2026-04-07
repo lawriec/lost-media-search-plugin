@@ -412,7 +412,7 @@ A typical escalation for a blocked archive site:
 | Read a long page without blowing up context | fetch MCP with `max_length` + `start_index` pagination |
 | Explore a website / multi-page discovery | tavily_map → tavily_crawl → browser automation if crawl fails |
 | Search Internet Archive | ia_search |
-| Check archived web pages | Wayback Machine `search` → `get` with timestamp |
+| Check archived web pages | `query_wayback.py cdx "URL"` + `query_wayback.py fetch "URL" --timestamp YYYYMMDD` |
 | Search YouTube | ytdlp_search_videos |
 | Get video info from URL | ytdlp_get_video_metadata |
 | Read YouTube comments | ytdlp_get_video_comments |
