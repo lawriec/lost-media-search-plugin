@@ -252,9 +252,7 @@ def do_fetch(
 ) -> dict:
     """Fetch the content of a Wayback Machine snapshot."""
     # If user passed a full web.archive.org URL, use it directly
-    wayback_pattern = re.match(
-        r"https?://web\.archive\.org/web/(\d+)(?:id_)?/(.*)", url
-    )
+    wayback_pattern = re.match(r"https?://web\.archive\.org/web/(\d+)(?:id_)?/(.*)", url)
     if wayback_pattern:
         ts = wayback_pattern.group(1)
         original = wayback_pattern.group(2)
@@ -351,7 +349,7 @@ def format_markdown(data: dict) -> str:
         lines.append(f"**URL:** `{data['url']}`")
         if data["available"]:
             snap = data["snapshot"]
-            lines.append(f"**Available:** Yes")
+            lines.append("**Available:** Yes")
             lines.append(f"**Timestamp:** {snap['timestamp']}")
             lines.append(f"**Snapshot URL:** {snap['url']}")
         else:
