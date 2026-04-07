@@ -91,10 +91,38 @@ $env:SEARXNG_URL = "http://localhost:8080"
 SearXNG runs as a lightweight Docker container. Start it before launching Claude Code and
 leave it running — it uses minimal resources when idle.
 
-**Optional: VPN protection** — route SearXNG's search traffic through a VPN to protect your
-IP from being flagged by upstream engines during intensive research. Drop your VPN provider's
-`.ovpn` files into a folder and start with the VPN override. See the
-[mcp-searxng VPN Setup](https://github.com/lawriec/mcp-searxng#vpn-setup-optional) for details.
+**Optional: VPN protection** — SearXNG queries upstream engines (Google, Bing, etc.) directly
+from your IP. During intensive research sessions this can lead to rate-limiting or blocking.
+The mcp-searxng Docker setup includes an optional OpenVPN sidecar that routes all search
+traffic through a VPN tunnel:
+
+1. Place `.ovpn` files from your VPN provider (NordVPN, ExpressVPN, Surfshark, ProtonVPN,
+   Mullvad, etc.) into a folder
+2. If your provider requires auth, add a `default.auth` file (username line 1, password line 2)
+3. Set environment variables and start with the VPN override:
+
+```bash
+# Linux / macOS — add to shell profile
+export OPENVPN_CONFIG_DIR="$HOME/vpn-profiles"
+export OPENVPN_PROFILE="us-east"  # .ovpn filename without extension
+
+# Windows PowerShell
+$env:OPENVPN_CONFIG_DIR = "$HOME\vpn-profiles"
+$env:OPENVPN_PROFILE = "us-east"
+```
+
+```bash
+cd mcp-searxng/docker
+docker compose -f docker-compose.yml -f docker-compose.vpn.yml up -d
+```
+
+The VPN container automatically rotates to a random profile every 30 minutes (configurable
+via `ROTATE_INTERVAL_MINS`). Set to `0` to stay on one profile.
+
+**Without VPN, everything works normally** — just use `docker compose up -d` as shown above.
+
+See the [mcp-searxng VPN Setup](https://github.com/lawriec/mcp-searxng#vpn-setup-optional)
+for verification steps, troubleshooting, and advanced multi-exit configuration.
 
 See the [mcp-searxng README](https://github.com/lawriec/mcp-searxng#readme) for engine
 customization and troubleshooting.
