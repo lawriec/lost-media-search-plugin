@@ -12,17 +12,27 @@ investigation's downloads path as the output directory for any tool that accepts
 
 ---
 
-## Web Search (3 tools — different strengths)
+## Web Search (4 tools — different strengths)
 
 | Tool | Best For | Limitations |
 |------|----------|-------------|
-| **WebSearch** | Quick general searches. Broadest coverage. Good default starting point. | US-focused. Less control over depth |
-| **tavily_search** | Targeted searches with date filtering (`start_date`/`end_date`), domain inclusion/exclusion, and depth control (`basic`/`advanced`). Use `include_domains` to restrict to specific sites like archive.org or lostmediawiki.com | May be disabled in some configurations — fall back to WebSearch |
-| **tavily_research** | Deep multi-source research on a topic. Synthesizes findings from many sources automatically. Use for broad research questions ("what is known about [lost media]?") | Slower than single searches. Rate limited (20/min) |
+| **searxng_search** | **Primary multi-engine search.** Queries Google, Bing, Brave, Yahoo, DuckDuckGo, and 250+ engines simultaneously through a self-hosted SearXNG instance. Full operator pass-through — Google operators (`site:`, `filetype:`, `intitle:`, `before:/after:`) work when Google is in the engine list. Use `engines` to target specific engines, `categories` for videos/files/science/images/social_media/news/music. Returns results with engine attribution and query suggestions (alternative search terms from upstream engines — check these for leads you didn't think of). | Requires local Docker (SearXNG instance). Slightly slower than single-engine search (aggregates multiple). Google may still rate-limit on heavy use. |
+| **WebSearch** | Quick single-engine fallback when SearXNG is unavailable. | Black box — can't choose engine, operators may not work. US-focused. Less control. |
+| **tavily_search** | Precise domain/date filtering (`include_domains`, `exclude_domains`, `start_date`/`end_date`). Advanced extraction mode (`search_depth: "advanced"`). | Tavily's own index — not Google/Bing. Requires API key. |
+| **tavily_research** | Deep multi-source synthesis on a topic. Synthesizes findings from many sources automatically. Use for broad research questions ("what is known about [lost media]?") | Slower than single searches. Rate limited (20/min) |
 
-**Strategy**: Start with WebSearch or tavily_search for quick targeted queries. Use
-tavily_research when you need comprehensive background on a subject. Use tavily_search's
-`include_domains` for site-specific searching (equivalent to Google's `site:` operator).
+**Strategy**: Use `searxng_search` as the default for web searching — it queries multiple
+engines and supports full operator syntax. Read `references/searxng-cheatsheet.md` for
+operator recipes and engine selection guidance. Use `WebSearch` only as a quick fallback
+if SearXNG is unavailable. Use `tavily_search` when you need precise date-range filtering
+or domain inclusion/exclusion. Use `tavily_research` for broad synthesis questions.
+
+**Regional VPN search**: If `searxng_vpn_regions` is available, the user has multi-region
+VPN configured. Use the `region` parameter on `searxng_search` to route queries through
+a VPN exit in that country — Google geo-filters aggressively, so a Japanese exit surfaces
+different results than a UK one. Call `searxng_vpn_regions()` to see available regions.
+Combine with `language` for maximum effect:
+`searxng_search(query: "幻のアニメ", region: "jp", language: "ja")`
 
 ## Web Content Retrieval
 
@@ -302,6 +312,15 @@ Try these first. WebFetch is fastest; use fetch MCP for clean markdown or chunke
 of long pages; use tavily_extract if those fail or you need clean parsed content. They
 handle most pages in under a second.
 
+### Level 0.5: Alternative Engines via SearXNG
+
+**Tool**: searxng_search
+If WebSearch returns sparse or no results, try `searxng_search` with different engine
+combinations before escalating to archives. Each engine indexes differently — what Google
+misses, Brave or Bing may have. Use `searxng_search(engines: ["brave", "bing", "mojeek"])`
+to search engines that are less likely to be blocking you. This is especially useful when
+you suspect results are being filtered rather than absent.
+
 ### Level 1: Archived Copies (fast, avoids blocks entirely)
 
 **Tools**: `query_wayback.py` (for Wayback Machine), cc_search, cc_fetch
@@ -379,8 +398,15 @@ A typical escalation for a blocked archive site:
 
 | Task | Best Tool(s) |
 |------|-------------|
-| Quick web search | WebSearch |
-| Site-specific search (like Google `site:`) | tavily_search with `include_domains` |
+| Quick web search | searxng_search (multi-engine) or WebSearch (fallback) |
+| Multi-engine search with operator pass-through | searxng_search with `engines` param (e.g. `["google", "bing", "brave"]`) |
+| Site-specific search (Google `site:` operator) | searxng_search with `site:` in query + `engines: ["google"]`, or tavily_search with `include_domains` |
+| File/torrent search | searxng_search with `categories: ["files"]` (Anna's Archive, 1337x, Nyaa, Piratebay) |
+| Video platform search | searxng_search with `categories: ["videos"]` (YouTube, PeerTube, Niconico, Bilibili) |
+| Academic/science search | searxng_search with `categories: ["science"]` (arXiv, Google Scholar, Crossref) |
+| Social media search | searxng_search with `categories: ["social_media"]` (Reddit, Mastodon, Lemmy) |
+| News search | searxng_search with `categories: ["news"]` |
+| Music search | searxng_search with `categories: ["music"]` (Bandcamp, Soundcloud, Genius) |
 | Deep background research | tavily_research |
 | Fetch a specific URL (quick) | WebFetch → fetch MCP (clean/chunked) → tavily_extract (protected) |
 | Read a long page without blowing up context | fetch MCP with `max_length` + `start_index` pagination |

@@ -56,6 +56,13 @@
       "command": "uvx",
       "args": ["--from", "git+https://github.com/adhikasp/mcp-reddit.git", "mcp-reddit"],
       "env": {}
+    },
+    "searxng": {
+      "command": "npx",
+      "args": ["-y", "github:lawriec/mcp-searxng"],
+      "env": {
+        "SEARXNG_URL": "${SEARXNG_URL}"
+      }
     }
   }
 }

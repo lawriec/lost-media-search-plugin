@@ -41,11 +41,12 @@ This plugin turns Claude into a lost media researcher. It can:
 
 ## MCP Servers
 
-The plugin configures 9 MCP servers for research tools:
+The plugin configures 10 MCP servers for research tools:
 
 | Server | Package | Purpose | API Key Required |
 |--------|---------|---------|-----------------|
-| tavily | `tavily-mcp@latest` | Web search, content extraction, site crawling | Yes — `TAVILY_API_KEY` |
+| **searxng** | `github:lawriec/mcp-searxng` | **Primary search tool.** Multi-engine web search via self-hosted SearXNG — queries Google, Bing, Brave, Yahoo, DuckDuckGo, and 250+ engines simultaneously. Full operator pass-through, category-based search (videos, files/torrents, science, music, social media), language filtering, and engine attribution. | No API key — requires Docker (see [SearXNG Setup](#searxng-setup)) |
+| tavily | `tavily-mcp@latest` | Targeted web search with date filtering, content extraction, site crawling | Yes — `TAVILY_API_KEY` |
 | gemini | `github:lawriec/mcp-gemini-media` | AI analysis of video and audio files | Yes — `GEMINI_API_KEY` |
 | yt-dl | `@kevinwatt/yt-dlp-mcp@latest` | YouTube search, metadata, downloads | No (but cookies strongly recommended — see below) |
 | internet-archive | `github:lawriec/mcp-internet-archive` | Internet Archive search and downloads | No |
@@ -54,6 +55,77 @@ The plugin configures 9 MCP servers for research tools:
 | fetch | `mcp-server-fetch` (uvx) | Simple URL fetching | No |
 | memory-graph | `@modelcontextprotocol/server-memory` | Knowledge graph for connecting findings across investigations | No |
 | common-crawl | `github:lawriec/mcp-common-crawl` | Search and extract content from Common Crawl web archives | No |
+
+### SearXNG Setup
+
+SearXNG is the plugin's primary search tool. It requires a local Docker instance — without
+it, searches fall back to the less capable `WebSearch` tool.
+
+**1. Install Docker** if you don't have it: <https://docs.docker.com/get-docker/>
+
+**2. Start SearXNG** using the pre-configured Docker Compose setup in the
+[mcp-searxng](https://github.com/lawriec/mcp-searxng) repo:
+
+```bash
+git clone https://github.com/lawriec/mcp-searxng.git
+cd mcp-searxng/docker
+docker compose up -d
+```
+
+**3. Verify** it's running:
+
+```bash
+curl "http://localhost:8080/search?q=test&format=json" | head -c 200
+```
+
+**4. Set the environment variable** (add to your shell profile):
+
+```bash
+# Linux / macOS
+export SEARXNG_URL="http://localhost:8080"
+
+# Windows PowerShell
+$env:SEARXNG_URL = "http://localhost:8080"
+```
+
+SearXNG runs as a lightweight Docker container. Start it before launching Claude Code and
+leave it running — it uses minimal resources when idle.
+
+**Optional: VPN protection** — SearXNG queries upstream engines (Google, Bing, etc.) directly
+from your IP. During intensive research sessions this can lead to rate-limiting or blocking.
+The mcp-searxng Docker setup includes an optional OpenVPN sidecar that routes all search
+traffic through a VPN tunnel:
+
+1. Place `.ovpn` files from your VPN provider (NordVPN, ExpressVPN, Surfshark, ProtonVPN,
+   Mullvad, etc.) into a folder
+2. If your provider requires auth, add a `default.auth` file (username line 1, password line 2)
+3. Set environment variables and start with the VPN override:
+
+```bash
+# Linux / macOS — add to shell profile
+export OPENVPN_CONFIG_DIR="$HOME/vpn-profiles"
+export OPENVPN_PROFILE="us-east"  # .ovpn filename without extension
+
+# Windows PowerShell
+$env:OPENVPN_CONFIG_DIR = "$HOME\vpn-profiles"
+$env:OPENVPN_PROFILE = "us-east"
+```
+
+```bash
+cd mcp-searxng/docker
+docker compose -f docker-compose.yml -f docker-compose.vpn.yml up -d
+```
+
+The VPN container automatically rotates to a random profile every 30 minutes (configurable
+via `ROTATE_INTERVAL_MINS`). Set to `0` to stay on one profile.
+
+**Without VPN, everything works normally** — just use `docker compose up -d` as shown above.
+
+See the [mcp-searxng VPN Setup](https://github.com/lawriec/mcp-searxng#vpn-setup-optional)
+for verification steps, troubleshooting, and advanced multi-exit configuration.
+
+See the [mcp-searxng README](https://github.com/lawriec/mcp-searxng#readme) for engine
+customization and troubleshooting.
 
 ### Setting API Keys
 
@@ -166,7 +238,7 @@ The skill includes detailed reference guides for specific research scenarios:
 | Guide | When to use |
 |-------|-------------|
 | `platform-directory.md` | Routing searches to the right platforms by media type and region |
-| `google-cheatsheet.md` | Search operator syntax and recipes for Google, Bing, Yandex, DuckDuckGo |
+| `searxng-cheatsheet.md` | SearXNG search operators, engine selection, and ready-to-use search recipes |
 | `forum-discovery.md` | Finding niche communities where the media was discussed |
 | `foreign-language-search.md` | Searching for non-English media across regional platforms |
 | `audio-techniques.md` | Audio fingerprinting, spectral analysis, metadata forensics |

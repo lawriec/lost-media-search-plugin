@@ -63,7 +63,7 @@ Give this agent all scraped thread content (from both `lmw-scan/` and `reddit-sc
 
 For each scraped thread, look for:
 
-1. **Search strategies** — What search engines, operators, or query patterns are people using? Are any approaches not covered in SKILL.md's 8-layer strategy or the google-cheatsheet reference?
+1. **Search strategies** — What search engines, operators, or query patterns are people using? Are any approaches not covered in SKILL.md's 8-layer strategy or the searxng-cheatsheet reference?
 
 2. **Tools and platforms** — What websites, apps, databases, or services are people referencing? Are any missing from platform-directory.md, tool-guide.md, or open-apis.md?
 

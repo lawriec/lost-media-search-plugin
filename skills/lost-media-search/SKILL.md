@@ -41,7 +41,7 @@ and Research Handbook* by Ziggy Cashmere, adapted for use with the digital tools
 | Creating, querying, or updating the knowledge graph | `references/knowledge-graph.md` |
 | Starting search execution or choosing which tool to use | `references/tool-guide.md` |
 | Site is blocking automated access | `references/tool-guide.md` (Getting Around Blocks) |
-| Need exact search operator syntax, recipes, or engine comparison | `references/google-cheatsheet.md` |
+| Need advanced operator details (Google gotchas, Bing-only operators, OCR tricks) | `references/searxng-cheatsheet.md` |
 | Planning which platforms to search, need the right site for a region/type | `references/platform-directory.md` |
 | Need structured metadata (release dates, catalog numbers, authority records) or scraping blocked | `references/open-apis.md` |
 | Media is from a non-English country, or English searches are exhausted | `references/foreign-language-search.md` |
@@ -508,17 +508,94 @@ Work through these layers methodically. Thoroughness beats speed.
 
 ### Layer 1: Smart Web Searching
 
-Use advanced search operators:
+`searxng_search` is the primary search tool for every investigation. It queries multiple
+engines simultaneously (Google, Bing, Brave, DuckDuckGo, Yahoo, and 250+ others), passes
+operators through verbatim, and returns results with engine attribution and query suggestions.
+
+#### Operators (pass through to each engine via SearXNG)
 
 - **Exact phrases**: `"title of media"` — forces exact match
 - **Stacked quotes**: `"title" "creator" "year"` — narrows dramatically (up to **32-word limit**)
 - **Exclusions**: `-word`, `-site:reddit.com` — removes noise
-- **Site-specific**: `site:archive.org`, `site:youtube.com`, `site:drive.google.com` (finds open
-  Google Drive uploads), `site:angelfire.com`, `site:geocities.ws`
+- **Site-specific**: `site:archive.org`, `site:youtube.com`, `site:drive.google.com`
 - **File types**: `filetype:pdf`, `filetype:doc`, `filetype:mp4`
+- **Date range** (Google only): `before:2005-01-01`, `after:2000-01-01` (index date, not content date)
+- **Title search**: `intitle:"lost episode"` — word must appear in page title
 
-Try **multiple search engines** — each indexes differently:
-Google, Bing, Yandex (Eastern European/Russian content), DuckDuckGo, Naver (Korean content).
+#### Engine Selection
+
+Use `engines` to target specific engines when operators need a particular engine:
+
+```
+searxng_search(query: '"lost episode" site:archive.org filetype:pdf', engines: ["google"])
+searxng_search(query: '"lost media" contains:mp4', engines: ["bing"])   # Bing-only operator
+```
+
+Omit `engines` for broadest coverage. Use `searxng_engines` to discover all available engines.
+Each engine indexes differently — what one misses, another may have. When Google returns
+nothing useful, try `engines: ["bing", "brave", "mojeek"]`.
+
+#### Categories — Search by Content Type
+
+| Category | What it searches | When to use |
+|----------|-----------------|-------------|
+| *(omit)* | All default engines (general web) | First search, broad discovery |
+| `["files"]` | Anna's Archive, 1337x, Nyaa, Piratebay, KickassTorrents | Looking for actual media files, torrents, downloads |
+| `["videos"]` | YouTube, PeerTube, Dailymotion, Niconico, Bilibili, Rumble | Searching video platforms directly |
+| `["science"]` | arXiv, Google Scholar, Crossref, Semantic Scholar | Academic papers, preservation research |
+| `["social_media"]` | Reddit, Mastodon, Lemmy | Community discussions, forum threads |
+| `["music"]` | Bandcamp, Soundcloud, Genius | Lost music, unreleased tracks, lyrics |
+| `["news"]` | News engines | Contemporary coverage of old media |
+| `["images"]` | Image engines | Finding stills, screenshots, artwork |
+
+#### Language and Regional Search
+
+For non-English media, search in the original language on regional engines:
+
+```
+searxng_search(query: "幻のアニメ", engines: ["yahoo"], language: "ja")    # Japanese
+searxng_search(query: "잃어버린 방송", engines: ["naver"], language: "ko")   # Korean
+searxng_search(query: "失落的节目", engines: ["baidu"], language: "zh")      # Chinese
+searxng_search(query: "série perdue", language: "fr")                       # French
+```
+
+**VPN exit region affects results.** Google geo-filters aggressively — a UK exit returns more
+UK-specific results (local forums, BBC references) than a US or Asian exit. Other engines
+(Brave, Mojeek, Startpage) are more consistent across regions. When searching for media from
+a specific country, use a VPN exit in that region if available. See the
+[mcp-searxng VPN docs](https://github.com/lawriec/mcp-searxng#choosing-vpn-exit-region) for setup.
+
+#### Query Suggestions
+
+**Check suggestions in every SearXNG response.** They surface related terms, variant
+spellings, and community-specific vocabulary from upstream engines. For non-English searches,
+suggestions come back in the target language — these are leads you didn't know to search for.
+Use promising suggestions as follow-up queries.
+
+#### Key Search Recipes
+
+**Find contemporary coverage of old media:**
+`searxng_search(query: '"show title" after:1975-01-01 before:1976-12-31 site:newspapers.com', engines: ["google"])`
+
+**Find fan sites on Wayback Machine:**
+`searxng_search(query: '"show title" (site:angelfire.com OR site:geocities.ws OR site:tripod.com)', engines: ["google"])`
+
+**Find open cloud storage uploads:**
+`searxng_search(query: '"title" site:drive.google.com', engines: ["google"])` — also try `site:dropbox.com`, `site:mega.nz`
+
+**Find discussions excluding major platforms:**
+`searxng_search(query: '"lost media title" -site:reddit.com -site:twitter.com -site:youtube.com', engines: ["google", "bing", "brave"])`
+
+**Find auction listings (active & expired):**
+`searxng_search(query: '"title" (site:ebay.com OR site:catawiki.com OR site:invaluable.com)', engines: ["google", "bing"])`
+
+**Find a person connected to lost media:**
+`searxng_search(query: '"person name" (resume OR CV OR "worked on" OR credits) filetype:pdf', engines: ["google", "bing"])`
+
+For advanced operator reference (Google limitations, Bing-only operators, OCR tricks,
+Selenium-only features), read `references/searxng-cheatsheet.md`.
+
+#### Other Search Techniques
 
 **Reverse image search** with TinEye and Yandex Images if you have screenshots or stills.
 
