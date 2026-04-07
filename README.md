@@ -166,7 +166,7 @@ The skill includes detailed reference guides for specific research scenarios:
 | Guide | When to use |
 |-------|-------------|
 | `platform-directory.md` | Routing searches to the right platforms by media type and region |
-| `google-cheatsheet.md` | Search operator syntax and recipes for Google, Bing, Yandex, DuckDuckGo |
+| `searxng-cheatsheet.md` | SearXNG search operators, engine selection, and ready-to-use search recipes |
 | `forum-discovery.md` | Finding niche communities where the media was discussed |
 | `foreign-language-search.md` | Searching for non-English media across regional platforms |
 | `audio-techniques.md` | Audio fingerprinting, spectral analysis, metadata forensics |

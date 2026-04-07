@@ -136,6 +136,29 @@ that dominate in that region**:
 
 - **Delpher** (delpher.nl) — Dutch newspapers, books, magazines spanning 400 years
 
+### SearXNG for Regional Engine Access
+
+Instead of visiting each regional engine individually, use `searxng_search` to query
+regional engines directly:
+
+```
+searxng_search(query: "幻のアニメ", engines: ["yahoo"], language: "ja")     # Japanese via Yahoo
+searxng_search(query: "잃어버린 방송", engines: ["naver"], language: "ko")    # Korean via Naver
+searxng_search(query: "потерянная передача", engines: ["brave"], language: "ru")  # Russian
+searxng_search(query: "失落的节目", engines: ["baidu"], language: "zh")       # Chinese via Baidu
+```
+
+SearXNG also has video platforms available by category:
+
+```
+searxng_search(query: "アニメ 幻", categories: ["videos"])   # Searches NicoNico, Bilibili, YouTube, etc.
+```
+
+**Tradeoff**: SearXNG gives you quick first-pass discovery across regional engines, but
+individual platforms have custom features SearXNG can't replicate (Naver Cafe's community
+forums, Yahoo Japan Auctions' proxy bidding, 2chan's thread archives). Use SearXNG for
+initial discovery, then drill into specific platforms when you find relevant leads.
+
 ---
 
 ## Step 3: Search for International Discussions

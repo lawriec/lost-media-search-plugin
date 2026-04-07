@@ -19,7 +19,7 @@ These search multiple engines at once, giving you broader coverage than any sing
 | **Dogpile** | dogpile.com | Aggregates results from Google, Yandex, Bing, and others |
 | **MetaGer** | metager.org | Open-source German meta search engine; strong privacy; searches multiple engines |
 | **Startpage** | startpage.com | Searches Google results but with full privacy (no tracking) |
-| **Searx/SearXNG** | Various instances | Open-source self-hosted meta search; searches dozens of engines. Find public instances at searx.space |
+| **SearXNG** (primary) | Self-hosted, localhost:8080 | **This plugin's primary search tool.** Self-hosted meta-search engine querying Google, Bing, Brave, Yahoo, DuckDuckGo, and 250+ others via `searxng_search`. Supports engine selection, category filtering (files, videos, science, music, social_media), and full operator pass-through. Also includes file/torrent engines (Anna's Archive, 1337x, Nyaa, Piratebay), video platforms (Niconico, Bilibili, PeerTube), regional engines (Naver, Baidu, Yahoo Japan), academic sources (arXiv, Google Scholar), and social media (Reddit, Mastodon). See `references/searxng-cheatsheet.md` for operators and recipes. |
 | **eTools** | etools.ch | Swiss meta search that includes Marginalia, Mojeek, and Wiby alongside mainstream engines |
 
 ## Indie & Small Web Search Engines

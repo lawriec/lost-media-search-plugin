@@ -41,7 +41,7 @@ and Research Handbook* by Ziggy Cashmere, adapted for use with the digital tools
 | Creating, querying, or updating the knowledge graph | `references/knowledge-graph.md` |
 | Starting search execution or choosing which tool to use | `references/tool-guide.md` |
 | Site is blocking automated access | `references/tool-guide.md` (Getting Around Blocks) |
-| Need exact search operator syntax, recipes, or engine comparison | `references/google-cheatsheet.md` |
+| Need exact search operator syntax, recipes, or engine comparison | `references/searxng-cheatsheet.md` |
 | Planning which platforms to search, need the right site for a region/type | `references/platform-directory.md` |
 | Need structured metadata (release dates, catalog numbers, authority records) or scraping blocked | `references/open-apis.md` |
 | Media is from a non-English country, or English searches are exhausted | `references/foreign-language-search.md` |
@@ -508,7 +508,11 @@ Work through these layers methodically. Thoroughness beats speed.
 
 ### Layer 1: Smart Web Searching
 
-Use advanced search operators:
+Use `searxng_search` as the primary search tool — it queries multiple engines simultaneously
+and supports engine-native operators. Read `references/searxng-cheatsheet.md` for the full
+operator reference and search recipes.
+
+Use advanced search operators (these pass through to each engine via SearXNG):
 
 - **Exact phrases**: `"title of media"` — forces exact match
 - **Stacked quotes**: `"title" "creator" "year"` — narrows dramatically (up to **32-word limit**)
@@ -517,8 +521,16 @@ Use advanced search operators:
   Google Drive uploads), `site:angelfire.com`, `site:geocities.ws`
 - **File types**: `filetype:pdf`, `filetype:doc`, `filetype:mp4`
 
-Try **multiple search engines** — each indexes differently:
-Google, Bing, Yandex (Eastern European/Russian content), DuckDuckGo, Naver (Korean content).
+Use `searxng_search` to query **multiple engines simultaneously**. For targeted engine
+selection, pass `engines: ["google", "bing", "brave"]`. Use `searxng_engines` to discover
+available engines. Each engine indexes differently — what one misses, another may have.
+
+**Category-specific searches** via SearXNG:
+- `categories: ["files"]` — search torrents and file hosts (Anna's Archive, 1337x, Nyaa, Piratebay)
+- `categories: ["videos"]` — search video platforms (YouTube, PeerTube, Niconico, Bilibili)
+- `categories: ["science"]` — search academic papers (arXiv, Google Scholar, Crossref)
+- `categories: ["social_media"]` — search forums and social platforms (Reddit, Mastodon, Lemmy)
+- `categories: ["music"]` — search music platforms (Bandcamp, Soundcloud, Genius)
 
 **Reverse image search** with TinEye and Yandex Images if you have screenshots or stills.
 
