@@ -27,6 +27,13 @@ operator recipes and engine selection guidance. Use `WebSearch` only as a quick 
 if SearXNG is unavailable. Use `tavily_search` when you need precise date-range filtering
 or domain inclusion/exclusion. Use `tavily_research` for broad synthesis questions.
 
+**Regional VPN search**: If `searxng_vpn_regions` is available, the user has multi-region
+VPN configured. Use the `region` parameter on `searxng_search` to route queries through
+a VPN exit in that country — Google geo-filters aggressively, so a Japanese exit surfaces
+different results than a UK one. Call `searxng_vpn_regions()` to see available regions.
+Combine with `language` for maximum effect:
+`searxng_search(query: "幻のアニメ", region: "jp", language: "ja")`
+
 ## Web Content Retrieval
 
 These tools serve two different purposes — **fetching** (you have a URL and want its content)

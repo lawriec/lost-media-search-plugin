@@ -159,6 +159,15 @@ individual platforms have custom features SearXNG can't replicate (Naver Cafe's 
 forums, Yahoo Japan Auctions' proxy bidding, 2chan's thread archives). Use SearXNG for
 initial discovery, then drill into specific platforms when you find relevant leads.
 
+**VPN exit region tip**: If `searxng_vpn_regions` is available, combine the `region` parameter
+with `language` for maximum regional relevance. Google geo-filters aggressively — a Japanese
+VPN exit returns different Google results than a UK exit for the same query. Example:
+```
+searxng_search(query: "幻のアニメ", region: "jp", language: "ja")   # Japanese exit + Japanese language
+searxng_search(query: "lost BBC programme", region: "uk")            # UK exit for British content
+```
+Call `searxng_vpn_regions()` first to check which regions are configured.
+
 ---
 
 ## Step 3: Search for International Discussions
