@@ -89,9 +89,15 @@ $env:SEARXNG_URL = "http://localhost:8080"
 ```
 
 SearXNG runs as a lightweight Docker container. Start it before launching Claude Code and
-leave it running — it uses minimal resources when idle. See the
-[mcp-searxng README](https://github.com/lawriec/mcp-searxng#readme) for engine customization,
-VPN recommendations, and troubleshooting.
+leave it running — it uses minimal resources when idle.
+
+**Optional: VPN protection** — route SearXNG's search traffic through a VPN to protect your
+IP from being flagged by upstream engines during intensive research. Drop your VPN provider's
+`.ovpn` files into a folder and start with the VPN override. See the
+[mcp-searxng VPN Setup](https://github.com/lawriec/mcp-searxng#vpn-setup-optional) for details.
+
+See the [mcp-searxng README](https://github.com/lawriec/mcp-searxng#readme) for engine
+customization and troubleshooting.
 
 ### Setting API Keys
 
