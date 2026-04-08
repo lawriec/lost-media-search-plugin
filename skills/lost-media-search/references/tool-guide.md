@@ -104,6 +104,11 @@ snapshots may have different (often less restrictive) versions of the same site.
 `cc_batch_check` (Common Crawl) as a complement — it checks captures the Wayback Machine
 may have missed.
 
+**Fallback**: If `wayback-machine` MCP tools (`get_archived_url`, `search_archives`) are
+available in the environment, they can be used for quick single-URL lookups. For CDX searches
+with filtering (date range, status code, MIME type, collapse/dedup), prefer `query_wayback.py`
+which provides more control.
+
 ## Common Crawl (5 tools)
 
 | Tool | What It Does |
@@ -412,7 +417,7 @@ A typical escalation for a blocked archive site:
 | Read a long page without blowing up context | fetch MCP with `max_length` + `start_index` pagination |
 | Explore a website / multi-page discovery | tavily_map → tavily_crawl → browser automation if crawl fails |
 | Search Internet Archive | ia_search |
-| Check archived web pages | Wayback Machine `search` → `get` with timestamp |
+| Check archived web pages | `query_wayback.py cdx` → `query_wayback.py fetch --timestamp` |
 | Search YouTube | ytdlp_search_videos |
 | Get video info from URL | ytdlp_get_video_metadata |
 | Read YouTube comments | ytdlp_get_video_comments |

@@ -235,6 +235,8 @@ These are country-level treasure troves — each holds millions of digitized doc
 | **VGDB / various ROM sites** | Various | ROM archives; legal gray area but important for preservation |
 | **Internet Archive Software Library** | archive.org/details/software | IA's software collection; playable in-browser for many old games |
 | **European Coverdisc Archives** | Various (archive.org) | European computer magazines (PC Gamer, Computer Bild, etc.) bundled CD/DVD coverdiscs with software. Preserved disc images on the Internet Archive are a rich source of specific software versions from the late 1990s–2000s that may not survive elsewhere. Search IA for `"coverdisc"` or `"covermount"` + magazine name. Particularly useful for early versions of freeware/shareware games distributed regionally before the software had a web presence. |
+| **Bootleg Games Wiki** | bootleggames.fandom.com | Documents bootleg/pirate games on Chinese-manufactured handhelds (NES clones, "X-in-1" devices from Wish/AliExpress). Covers game identification, console models, and ROM dumps. Useful when searching for games remembered from cheap imported handhelds. |
+| **NesBBS (NES Pirate Game Database)** | nesbbs.com | Chinese community that dumps and catalogs ROMs from Famiclone cartridges and handheld consoles. Many obscure games that don't appear in any English-language database are already dumped here. |
 
 ## Dubbing & Localization Databases
 
@@ -318,6 +320,19 @@ with more detail than any general-purpose database.
 | **EFG (European Film Gateway)** | efgproject.eu | Hundreds of thousands of film documents from European archives |
 | **BFI National Archive** | bfi.org.uk | British Film Institute; one of the largest film archives in the world |
 | **SONIC (Library of Congress)** | loc.gov/collections/national-jukebox | Sound recordings including music and spoken word |
+
+## Regulatory Broadcast Records
+
+Government regulators require broadcasters to log what they air. These records confirm broadcast dates, episode titles, and scheduling — useful for narrowing when lost content last aired.
+
+| Source | Country | URL / Access | Notes |
+|--------|---------|-------------|-------|
+| **CRTC logs** | Canada | crtc.gc.ca (request via broadcaster) | Canadian broadcasters file detailed program logs with the CRTC. Contact the broadcaster (e.g., YTV, CBC) to request log extracts for specific programs and date ranges. |
+| **FCC Public Inspection Files** | USA | publicfiles.fcc.gov | US stations' public files include programming information. Coverage varies by station type and era. |
+| **Ofcom** | UK | ofcom.org.uk | UK broadcast regulator; publishes complaints data and some scheduling records. Less detailed than CRTC for historical schedules. |
+| **INA (Institut national de l'audiovisuel)** | France | ina.fr | French broadcast archive and regulator; searchable catalog of French TV/radio broadcasts since 1949. |
+
+**Tip:** Even when full episode logs aren't publicly available, contacting the broadcaster's compliance department and citing regulatory record-keeping obligations can yield scheduling data that confirms when content last aired.
 
 ## Reverse Image Search
 

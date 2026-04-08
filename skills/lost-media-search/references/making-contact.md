@@ -29,6 +29,11 @@ information, or navigating interpersonal aspects of lost media research.
 - **Search engines** — Simply type someone's name and occupation. Artists, especially from the
   2000s, often had resumes and personal websites online. These frequently include phone numbers
   and email addresses.
+- **Instagram Reels / TikTok** — Animators, VFX artists, and other crew members increasingly
+  post portfolio clips on Instagram Reels and TikTok. These clips sometimes contain fragments
+  of otherwise-lost content (deleted scenes, unreleased animation, alternate cuts). Search for
+  crew names on these platforms — their portfolio posts are both a discovery tool and a contact
+  avenue.
 - **Wayback Machine** — If someone's website or resume is no longer online, try finding an
   archived version. Resumes from the 2000s that are no longer live may still be in the archive.
 - Anyone you can find that worked on your subject is a lead. **Contact anyone you think could
@@ -140,6 +145,11 @@ Don't limit yourself to people who directly worked on the media:
   more material than they've published. Contact them directly about specific missing content —
   they may have it in their collection but haven't gotten around to uploading it. Search for
   channels that upload content in the same genre or era as your target.
+- **VHS trading communities** — Sites like Sitcomsonline.com (sitcomsonline.com) have active
+  trading posts where VHS collectors exchange recordings of specific TV broadcasts, often
+  including original commercials. Members may accept payment or gift cards for recordings.
+  These communities are especially productive for finding lost broadcast recordings with
+  original commercial breaks — a very common search type.
 - **Venues and performance spaces** — For lost music, the bar, club, or theater where an artist
   performed early in their career may have promotional materials, flyers, or performance
   recordings. In the social media era, venue accounts on Instagram and Facebook often post
