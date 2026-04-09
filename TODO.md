@@ -160,11 +160,38 @@ These services are referenced in the docs and may have APIs worth investigating:
   MCP tool permissions. Updated `video-scanning-strategy.md` so the subagent handles
   frame extraction, viewing, and analysis end-to-end (the main agent just dispatches).
 
-- [ ] **Selenium-based reverse image search** — Use existing Selenium MCP to automate
+- [ ] **Selenium anti-detection improvements** — Non-headless mode (already configured) helps
+  avoid Cloudflare bot detection by passing basic headless fingerprint checks, but doesn't
+  solve all issues. Remaining problems: ChromeDriver has a distinct TLS fingerprint that
+  Cloudflare can flag regardless of headless mode; `navigator.webdriver` is still set to
+  `true` when controlled by ChromeDriver (overridable but detectable); rapid mechanical
+  navigation patterns trigger behavioral analysis. Options to investigate:
+  - **undetected-chromedriver** or **Playwright with stealth plugins** — patches ChromeDriver
+    binary to avoid TLS/fingerprint detection
+  - Pre-loading cookies from a real browser session via `add_cookie`
+  - Adding realistic delays and human-like interaction patterns in Selenium workflows
+  - Preferring `fetch`/`tavily` for initial page loads, falling back to Selenium only for
+    JS-heavy content that requires browser rendering
+
+- [ ] **Fix SearXNG reverse image search** — The `searxng_upload_image` tool is currently
+  broken/unreliable. Investigate and fix in the mcp-searxng repo so it works for reverse
+  image search via SearXNG's image proxy engines (Google, Yandex, TinEye, etc.). Once fixed,
+  this becomes the primary reverse image search method — no Selenium automation or API keys
+  needed, and it aggregates results from multiple engines in one call.
+
+- [ ] **Selenium-based reverse image search (fallback)** — Use existing Selenium MCP to automate
   Google Lens and Yandex Images uploads. No API key needed, leverages tools we already have.
   Brittle (subject to UI changes) but free and covers general-purpose + facial recognition
   (Yandex). Could be a dedicated skill script or a lightweight MCP wrapping Selenium calls.
   Recommended approach: pair with SauceNAO API for a free anime + general-purpose combo.
+  **Deprioritized** — fix SearXNG reverse image search first; only pursue this as fallback.
+
+- [ ] **Lean more heavily on SearXNG in SKILL.md** — SearXNG is our most versatile search
+  tool (multi-engine aggregation, category filtering, language/region targeting) but SKILL.md
+  still treats it as one option among many. Update the skill to position SearXNG as the
+  primary search tool across all layers — general web search, image search, news, academic,
+  and file search. Tavily and WebSearch should be secondary/fallback. This reduces API key
+  dependencies and leverages the self-hosted instance we already run.
 
 - [ ] **Investigate IIIF MCP** — Many archives (Gallica, BnF, Europeana, HathiTrust, DDB)
   use the IIIF standard for image access. A generic IIIF MCP could provide image/manifest
@@ -204,6 +231,23 @@ These services are referenced in the docs and may have APIs worth investigating:
   - Output could go to a `cases/candidates/` directory or post to a Discord/Slack channel.
   - Needs careful scoping — avoid cases that require human-only actions (contacting people,
     visiting physical archives) and prioritize cases where automated search tools can add value.
+
+---
+
+## Operational Notes: Common Crawl MCP
+
+- [ ] **Document CC tool reliability patterns** — Field testing (2026-04-06) revealed that
+  `cc_batch_check` uses different infrastructure than `cc_search`/`cc_domain_summary` and is
+  far more reliable (~100% success vs ~20% success during periods of API instability — the
+  others return 504 Gateway Timeout or fetch failures frequently).
+  - **Recommended workflow:** Don't guess URLs for `cc_batch_check` — exact matches are
+    required and blind guessing produces 0 hits. Instead, first discover real URLs via
+    Wayback CDX API (`web.archive.org/cdx/search/cdx?url=domain/*&output=json`), then
+    feed those exact URLs into `cc_batch_check` across multiple crawls. This combines
+    Wayback's broad URL discovery with CC's reliable batch verification and content retrieval.
+  - **Domain-level tools are fragile:** `cc_domain_summary` and `cc_search` are useful when
+    they work but can't be relied on for systematic sweeps. Build retry logic or have
+    fallback strategies when using them in agent workflows.
 
 ---
 
