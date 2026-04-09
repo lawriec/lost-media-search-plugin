@@ -234,7 +234,6 @@ Fandom/MediaWiki wikis die frequently. The same Wayback Machine techniques apply
 | **archive.is / archive.today** | archive.is | Some forums blocked archive.org but allowed archive.is |
 | **GhostArchive** | ghostarchive.org | Newer archive service |
 | **WebCite** | webcitation.org | Academic-focused web archiving |
-| **Google Cache** | `cache:url` | **Removed in 2024** — no longer functional. Use Wayback Machine instead |
 
 ### Forum Archiving Tools
 

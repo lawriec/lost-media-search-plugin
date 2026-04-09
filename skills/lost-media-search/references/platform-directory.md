@@ -89,7 +89,6 @@ When a YouTube video has been taken down, these tools search across archives:
 | **4shared** | 4shared.com | Yes (filename) | World's largest file locker. Quantity over quality. |
 | **MediaFire** | mediafire.com | Via MediaFireTrend | MediaFireTrend scrapes publicly shared links |
 | **MEGA** | mega.nz | No (encrypted) | But shared links persist. Incognito + VPN bypasses rate limits. |
-| **AnonFiles** | *(defunct 2023)* | — | Shut down permanently in August 2023; no longer usable |
 | **Google Drive** | drive.google.com | Via `site:drive.google.com` | Open/shared folders sometimes contain rare files |
 
 ## FTP Search Engines
@@ -207,6 +206,7 @@ These are country-level treasure troves — each holds millions of digitized doc
 |------|-----|-------------|
 | **Ruffle** | ruffle.rs | Open-source Flash Player emulator written in Rust. Runs .swf files in modern browsers after Flash's end-of-life. Essential for viewing Flash content recovered from the Wayback Machine or other archives. The Wayback Machine itself uses Ruffle for some archived Flash pages, but standalone Ruffle is needed for .swf files downloaded from archives, file hosts, or other sources. |
 | **BlueMaxima's Flashpoint** | flashpointarchive.org | Preservation project with 200K+ Flash games and animations. Includes its own launcher and Flash emulation. Check here first before trying to recover a Flash game from archives. |
+| **Flash Museum** | flashmuseum.org | Separate Flash preservation project hosting playable Flash games in-browser. Searchable. Complements Flashpoint — some content exists here that isn't in Flashpoint and vice versa. |
 
 ## Music Identification & Databases
 
@@ -233,6 +233,7 @@ These are country-level treasure troves — each holds millions of digitized doc
 | **ArcadeDB** | adb.arcadeitalia.net | Arcade game database using MAME filenames; images, videos, manuals, history |
 | **ScreenScraper** | screenscraper.fr | Free game metadata provider; covers, screenshots, descriptions |
 | **VGDB / various ROM sites** | Various | ROM archives; legal gray area but important for preservation |
+| **BoardGameGeek** | boardgamegeek.com | Authoritative database for board games, card games, and tabletop games. The MobyGames equivalent for physical games — comprehensive metadata, images, reviews. Useful when lost media includes board game tie-ins or when a franchise's obscure physical products are part of the search. |
 | **Internet Archive Software Library** | archive.org/details/software | IA's software collection; playable in-browser for many old games |
 | **European Coverdisc Archives** | Various (archive.org) | European computer magazines (PC Gamer, Computer Bild, etc.) bundled CD/DVD coverdiscs with software. Preserved disc images on the Internet Archive are a rich source of specific software versions from the late 1990s–2000s that may not survive elsewhere. Search IA for `"coverdisc"` or `"covermount"` + magazine name. Particularly useful for early versions of freeware/shareware games distributed regionally before the software had a web presence. |
 

@@ -140,6 +140,18 @@ Don't limit yourself to people who directly worked on the media:
   more material than they've published. Contact them directly about specific missing content —
   they may have it in their collection but haven't gotten around to uploading it. Search for
   channels that upload content in the same genre or era as your target.
+- **Licensed tie-in creators** — People who created book adaptations, merchandise art, tie-in
+  games, or other licensed products sometimes received production assets (screener copies,
+  reference stills, art bibles) that become the only surviving copies. A book illustrator may
+  have a disc of promotional materials from the production company that the animators themselves
+  no longer have. Contact these adjacent creators, not just the core production team.
+- **Amateur YouTube uploaders** — Many lost media leads point to YouTube channels run by
+  hobbyist collectors with no public contact info. Strategies for reaching them: check the
+  channel's **About** tab for a business email (click "...more" to reveal it); search for the
+  same username on other platforms (Twitter, Instagram, Reddit, Archive.org); check the Wayback
+  Machine for older versions of the channel page that may show contact info since removed.
+  If they ignore comments, try their Community tab. If all else fails, leave a polite comment
+  on their most recent upload and wait — some respond months later. Do not spam.
 - **Venues and performance spaces** — For lost music, the bar, club, or theater where an artist
   performed early in their career may have promotional materials, flyers, or performance
   recordings. In the social media era, venue accounts on Instagram and Facebook often post

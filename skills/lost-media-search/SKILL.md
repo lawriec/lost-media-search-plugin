@@ -375,25 +375,15 @@ read `references/knowledge-graph.md`.**
 
 Get the category right before searching — it determines your approach:
 
-```dot
-digraph classification {
-    "User describes media" [shape=doublecircle];
-    "Can they name it?" [shape=diamond];
-    "Is it accessible somewhere?" [shape=diamond];
-    "Evidence it existed?" [shape=diamond];
-    "UNIDENTIFIED → identify first" [shape=box];
-    "OBSCURE → help locate" [shape=box];
-    "LOST → full search methodology" [shape=box];
-    "EXISTENCE UNCONFIRMED → verify first" [shape=box];
-
-    "User describes media" -> "Can they name it?";
-    "Can they name it?" -> "UNIDENTIFIED → identify first" [label="no"];
-    "Can they name it?" -> "Is it accessible somewhere?" [label="yes"];
-    "Is it accessible somewhere?" -> "OBSCURE → help locate" [label="yes"];
-    "Is it accessible somewhere?" -> "Evidence it existed?" [label="no"];
-    "Evidence it existed?" -> "LOST → full search methodology" [label="yes"];
-    "Evidence it existed?" -> "EXISTENCE UNCONFIRMED → verify first" [label="no / weak"];
-}
+```
+User describes media
+└─ Can they name it?
+   ├─ No  → UNIDENTIFIED (identify first)
+   └─ Yes → Is it accessible somewhere?
+      ├─ Yes → OBSCURE (help locate)
+      └─ No  → Evidence it existed?
+         ├─ Yes       → LOST (full search methodology)
+         └─ No / weak → EXISTENCE UNCONFIRMED (verify first)
 ```
 
 - **Lost media** — A picture, video, audio recording, or piece of software that is no longer
@@ -572,28 +562,8 @@ spellings, and community-specific vocabulary from upstream engines. For non-Engl
 suggestions come back in the target language — these are leads you didn't know to search for.
 Use promising suggestions as follow-up queries.
 
-#### Key Search Recipes
-
-**Find contemporary coverage of old media:**
-`searxng_search(query: '"show title" after:1975-01-01 before:1976-12-31 site:newspapers.com', engines: ["google"])`
-
-**Find fan sites on Wayback Machine:**
-`searxng_search(query: '"show title" (site:angelfire.com OR site:geocities.ws OR site:tripod.com)', engines: ["google"])`
-
-**Find open cloud storage uploads:**
-`searxng_search(query: '"title" site:drive.google.com', engines: ["google"])` — also try `site:dropbox.com`, `site:mega.nz`
-
-**Find discussions excluding major platforms:**
-`searxng_search(query: '"lost media title" -site:reddit.com -site:twitter.com -site:youtube.com', engines: ["google", "bing", "brave"])`
-
-**Find auction listings (active & expired):**
-`searxng_search(query: '"title" (site:ebay.com OR site:catawiki.com OR site:invaluable.com)', engines: ["google", "bing"])`
-
-**Find a person connected to lost media:**
-`searxng_search(query: '"person name" (resume OR CV OR "worked on" OR credits) filetype:pdf', engines: ["google", "bing"])`
-
-For advanced operator reference (Google limitations, Bing-only operators, OCR tricks,
-Selenium-only features), read `references/searxng-cheatsheet.md`.
+For ready-to-use search recipes (contemporary coverage, fan sites, cloud storage, auction
+listings, person lookups) and advanced operator reference, read `references/searxng-cheatsheet.md`.
 
 #### Other Search Techniques
 
@@ -603,20 +573,8 @@ Craft varied queries: synonyms, alternate titles, creator names, character names
 
 ### Layer 2: Internet Archive & Wayback Machine
 
-> **Tool rule**: Use **`query_wayback.py`** for all Wayback Machine access — it handles retries,
-> bypasses robots.txt issues, and provides reliable CDX search + content fetching. The built-in
-> `WebFetch` tool **cannot** fetch `web.archive.org` URLs, and the `fetch` MCP tool is unreliable
-> for archive.org due to intermittent connectivity and robots.txt failures.
->
-> - **Find snapshots**: `uv run scripts/query_wayback.py cdx "URL" --limit 20 --status 200`
-> - **Fetch content**: `uv run scripts/query_wayback.py fetch "URL" --timestamp YYYYMMDD`
-> - **Latest snapshot**: `uv run scripts/query_wayback.py fetch "URL"` (auto-finds most recent)
-> - **Date range**: `uv run scripts/query_wayback.py cdx "URL" --from 20100101 --to 20151231`
-> - **Deduplicate**: add `--collapse digest` (unique content) or `--collapse timestamp:8` (daily)
-> - **Sort**: `--sort reverse` (newest first) or `--sort closest` (nearest to `--from` date)
->
-> For searching/browsing IA collections, use the **Internet Archive MCP tools** (`ia_search`,
-> `ia_metadata`, `ia_list`, `ia_download`).
+> **Tool rule**: Always use **`query_wayback.py`** for Wayback Machine access (not WebFetch or
+> fetch MCP). See `references/tool-guide.md` for commands and examples.
 
 - **Wayback Machine** — Search for archived websites: fan sites, official sites, dead forums.
   Click the **URLs button** to see all saved pages. Search for file extensions (.mp4, .swf, etc.).
@@ -659,6 +617,13 @@ Craft varied queries: synonyms, alternate titles, creator names, character names
   embedded Vimeo players, and note the video IDs. Check whether those specific Vimeo videos
   are still accessible — private Vimeo videos sometimes remain live for years and the owner may
   grant access on request.
+- **Incidental recordings by bystanders**: For media tied to physical locations (theme park
+  rides, restaurant animatronics, store displays, mall installations, exhibitions), search for
+  **personal videos by people who don't know what they captured** — family vacation vlogs, trip
+  compilations, home movies. These people don't use specialist terminology in their titles
+  ("Smith Family Disney Trip 2008" rather than "rare ride queue footage"), making them invisible
+  to targeted searches. Try generic queries like `"[venue name]" [year] (vlog OR trip OR visit
+  OR family)` on YouTube. This technique generalizes to any location-specific lost media.
 - **Videos *about* the lost media**: Search for documentaries, retrospectives, "lost media
   iceberg" videos, and community discussion videos. **First try `ytdlp_download_transcript`**
   — transcripts are free, instant, and searchable. If the transcript is available and readable,
