@@ -49,6 +49,13 @@ Use the search engine that dominates in the region your media comes from:
 
 ## Video Platforms by Region
 
+> **SearXNG first**: Most of the platforms in this section are reached in a single call via
+> `searxng_search(query, categories: ["videos"])` — this covers YouTube, Bilibili, NicoNico,
+> PeerTube, Dailymotion, and Rumble simultaneously. Use that as the opening move before
+> walking individual platforms. For region-specific coverage, pair with `region: "jp"` /
+> `"cn"` / `"ru"` and the matching language.
+
+
 Don't just search YouTube — content often migrates to or only exists on regional platforms:
 
 | Platform | Region | URL | Notes |
@@ -82,6 +89,12 @@ When a YouTube video has been taken down, these tools search across archives:
 **Fan-curated reupload playlists and channels**: When a popular YouTube channel is deleted, fans often systematically re-upload its content into organized playlists or dedicated archive channels. Search for `"[deleted channel name]" reupload` or `"[deleted channel name]" archive` on YouTube. These are distinct from random re-uploads — they're curated preservation efforts that may include content not captured by automated tools. Check playlist descriptions for lists of which videos were and weren't recovered.
 
 ## File Hosts & File Search
+
+> **SearXNG first**: `searxng_search(query, categories: ["files"])` covers Anna's Archive,
+> 1337x, Nyaa, Piratebay, and KickassTorrents in one call. Run it before walking individual
+> hosts. The hosts below (Uloz.to, 4shared, MediaFire, MEGA, FTP servers, dedicated trackers)
+> are for follow-up when the category pass doesn't surface what you need.
+
 
 | Platform | URL | Searchable? | Notes |
 |----------|-----|-------------|-------|
@@ -209,6 +222,11 @@ These are country-level treasure troves — each holds millions of digitized doc
 | **BlueMaxima's Flashpoint** | flashpointarchive.org | Preservation project with 200K+ Flash games and animations. Includes its own launcher and Flash emulation. Check here first before trying to recover a Flash game from archives. |
 
 ## Music Identification & Databases
+
+> **SearXNG first** for music platform discovery: `searxng_search(query, categories: ["music"])`
+> covers Bandcamp, Soundcloud, and Genius in one call. Use the identification tools below
+> (AcoustID, Shazam, MusicBrainz) for unknown-audio workflows rather than platform search.
+
 
 | Platform | URL | What It Does |
 |----------|-----|-------------|

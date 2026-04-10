@@ -21,18 +21,32 @@ investigation's downloads path as the output directory for any tool that accepts
 | **tavily_search** | Precise domain/date filtering (`include_domains`, `exclude_domains`, `start_date`/`end_date`). Advanced extraction mode (`search_depth: "advanced"`). | Tavily's own index — not Google/Bing. Requires API key. |
 | **tavily_research** | Deep multi-source synthesis on a topic. Synthesizes findings from many sources automatically. Use for broad research questions ("what is known about [lost media]?") | Slower than single searches. Rate limited (20/min) |
 
-**Strategy**: Use `searxng_search` as the default for web searching — it queries multiple
-engines and supports full operator syntax. Read `references/searxng-cheatsheet.md` for
-operator recipes and engine selection guidance. Use `WebSearch` only as a quick fallback
-if SearXNG is unavailable. Use `tavily_search` when you need precise date-range filtering
-or domain inclusion/exclusion. Use `tavily_research` for broad synthesis questions.
+**Strategy**: `searxng_search` is the first move for every search, not just general web.
+Its categories (`videos`, `files`, `science`, `social_media`, `music`, `news`) make it the
+correct entry point for Layers 3 (video), 4 (file hosts), 6 (libraries/academic), and for
+community/news discovery. Reach for platform-specific tools (`query_wayback.py`, `ytdlp_*`,
+WorldCat) *after* a SearXNG pass tells you where to look.
+
+- **Default engine stack for discovery**: `engines: ["brave", "bing", "mojeek"]`. Google
+  rate-limits aggressively during intensive sessions — reserve `engines: ["google"]` for
+  queries that genuinely need Google-only operators (`before:`, `after:`, `intitle:`).
+- **Mine the `suggestions` array** in every response — it's a leads source, not decoration.
+- **Fan out in parallel** when stuck: dispatch 3–5 subagents across engine/category/region
+  axes in a single message. This is the signature SearXNG technique for intensive work.
+- **`WebSearch`** is a fallback only — use when SearXNG is unavailable. **`tavily_search`**
+  for precise `start_date`/`end_date` or `include_domains`/`exclude_domains` filtering.
+  **`tavily_research`** for broad multi-source synthesis.
+
+Read `references/searxng-cheatsheet.md` for engine strategy, region & VPN strategy, query
+suggestion mining, parallel fan-out recipes, and the operator reference.
 
 **Regional VPN search**: If `searxng_vpn_regions` is available, the user has multi-region
-VPN configured. Use the `region` parameter on `searxng_search` to route queries through
-a VPN exit in that country — Google geo-filters aggressively, so a Japanese exit surfaces
-different results than a UK one. Call `searxng_vpn_regions()` to see available regions.
-Combine with `language` for maximum effect:
-`searxng_search(query: "幻のアニメ", region: "jp", language: "ja")`
+VPN configured. Call it **once at session start** if the investigation has any regional
+angle. Pass the `region` parameter on `searxng_search` to route queries through a VPN exit
+in that country — Google and Bing geo-filter hard, so a Japanese exit surfaces Japanese
+forums, broadcaster pages, and community threads that are invisible from US IPs. Combine
+with the matching engine stack and language:
+`searxng_search(query: "幻のアニメ", region: "jp", engines: ["yahoo"], language: "ja")`
 
 ## Web Content Retrieval
 

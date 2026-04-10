@@ -59,15 +59,165 @@ Results include which engine(s) found each result in the `engines` field. This t
 whether a result came from Google, Bing, Brave, etc. — useful for assessing reliability
 and for follow-up searches on the same engine.
 
-### Query Suggestions
+### Query Suggestions — Mine Them
 
-SearXNG returns query suggestions alongside results — alternative search terms that upstream
-engines recommend. These are especially valuable for lost media research because they surface
-related terms, variant spellings, and community-specific vocabulary you may not have thought
-of. For non-English searches, suggestions come back in the target language, providing leads
-into how native speakers discuss the topic.
+SearXNG returns a `suggestions` array alongside results — alternative search terms that
+upstream engines recommend. Treat this as a first-class source of leads, not an afterthought.
 
-Check the suggestions in every response and use promising ones as follow-up queries.
+**Why they matter**: suggestions are community vocabulary. Engines derive them from what real
+users actually typed next, so they surface variant spellings, community-specific terminology,
+alternate romanizations, nicknames, and topic adjacencies you would not have guessed. For
+non-English queries the suggestions come back in the target language — this is often the
+fastest way to bootstrap the correct native vocabulary for a piece of media.
+
+**The mining loop**:
+
+1. Run the initial search.
+2. Read both the results *and* the `suggestions` array.
+3. Pick the 2–3 suggestions that look genuinely adjacent to the target (not obvious spell
+   corrections, not unrelated tangents).
+4. Run each as a follow-up search.
+5. Stop when a round returns no new unique suggestions, or when suggestions start drifting
+   off-topic.
+
+**Anti-pattern**: running every suggestion blindly. That burns queries and pollutes your
+working set. Filter first — a suggestion is worth chasing when it contains a new proper
+noun, a new keyword, or a new language/romanization.
+
+**Anti-pattern**: ignoring suggestions on English searches because "I already know the
+words." Community vocabulary (e.g. "proto-version", "unaired pilot", "rough cut", "in-betweens")
+is exactly the kind of thing suggestions surface.
+
+---
+
+## Engine Strategy
+
+Picking engines is not just reactive ("Google returned nothing, try something else"). It is
+proactive — different engines have different indexes, different rate-limit behaviours, and
+different operator support. Choose the engine *before* you run the query.
+
+### The rate-limit reality
+
+Google is the strongest general index but rate-limits aggressively during intensive research
+sessions. After a few dozen queries in a short window you will start hitting CAPTCHAs,
+degraded results, or empty responses through SearXNG. During a deep investigation this is a
+real constraint.
+
+Practical rule: **reserve Google for queries that genuinely need Google-only operators**
+(`before:`/`after:`, `intitle:`, `allintext:`, `source:`, certain `site:` edge cases) or for
+the first search of a session where you want the strongest index. For general discovery and
+especially for fan-out phases, default to Brave + Bing + Mojeek. You will do an entire
+afternoon of research on those engines without being blocked.
+
+Brave, Mojeek, and DuckDuckGo all run their own independent indexes (not Google scrapers).
+What Google misses, they often have — especially older content, privacy-respecting sites,
+and independent forums.
+
+### Operator availability
+
+Not every operator works on every engine. Pair the operator to the engine:
+
+| Operator class | Use with |
+|---|---|
+| `"phrase"`, `-word`, `site:`, `filetype:` | Any of `google`, `bing`, `brave`, `duckduckgo` |
+| `before:` / `after:` (index date) | `google` only |
+| `intitle:` / `allintitle:` / `intext:` | `google` reliably; others inconsistent |
+| `contains:`, `feed:`, `ip:`, `language:`, `prefer:` | `bing` only |
+| `inurl:`, `allinurl:` | `google` (reliable), `bing` (partial) |
+| `OR` / `\|` | `google`, `bing`; uneven on others |
+
+If your query depends on one of these, put only the supporting engine in the `engines`
+parameter. If it doesn't, use the discovery stack below.
+
+### Default engine stacks
+
+Keep these in mind as named presets so you pick one explicitly per search:
+
+- **`discovery_stack`** — `["brave", "bing", "mojeek"]`. The workhorse for general searching
+  during intensive sessions. No Google rate-limiting exposure. Three independent indexes
+  blended.
+- **`google_operator_stack`** — `["google"]`. Use when the query contains `before:`,
+  `after:`, `intitle:`, `allintext:`, `source:`, or relies on Google's specific `site:`
+  behaviour. Expect rate limits — use sparingly and deliberately.
+- **`bing_operator_stack`** — `["bing"]`. Use only when the query contains `contains:`,
+  `feed:`, `ip:`, `language:`, or `prefer:`.
+- **`deep_index_stack`** — `["google", "bing", "brave", "mojeek", "duckduckgo"]`. Widest
+  possible coverage. Use when a first pass came back empty and you want to be absolutely
+  sure an English-language result isn't hiding in some index.
+- **`jp_stack`** — `["yahoo"]` + `language: "ja"`. Yahoo Japan uses a different index than
+  Google and dominates Japanese search.
+- **`kr_stack`** — `["naver"]` + `language: "ko"`. Naver is the dominant Korean search
+  engine by a wide margin; Google is far behind in Korea.
+- **`zh_stack`** — `["baidu"]` + `language: "zh"`. Baidu is the dominant Chinese engine.
+  Google is blocked in mainland China, so almost all Chinese-language community content
+  indexes through Baidu.
+- **`ru_stack`** — `["yandex"]` (where enabled). Yandex indexes Russian-language forums,
+  VK posts, and Cyrillic content that Google under-indexes. VK content in particular often
+  survives on Yandex long after Google drops it.
+
+Pick the stack as an explicit decision, not an accident of defaulting.
+
+---
+
+## Region & VPN Strategy
+
+The `mcp-searxng` server supports routing searches through SearXNG instances that sit behind
+VPN exits in different countries. When multi-region mode is configured, every `searxng_search`
+call can take a `region` parameter (e.g. `region: "jp"`) that determines which country's
+exit IP the upstream search engines see.
+
+### Why region matters
+
+Google and Bing both geo-filter results hard. The same query from a US exit, a UK exit, and
+a Japanese exit will return substantively different result sets — different local forums,
+different broadcaster references, different fan communities, different archived copies.
+This isn't a small effect; for regional media it is often the difference between finding a
+lead and finding nothing.
+
+Concrete cases where region pays off:
+
+- **Japanese lost media** — Japanese VPN exit surfaces 2ch/5ch threads, Nico discussions,
+  Yahoo Japan Chiebukuro (answers), and regional broadcaster pages that are effectively
+  invisible from a US IP.
+- **Korean lost media** — Korean exit surfaces Naver cafés, Daum discussions, and tvN/MBC/KBS
+  references that don't show up elsewhere.
+- **Chinese lost media** — Chinese exit surfaces Baidu Tieba threads, Bilibili discussion
+  pages, and Weibo references that are throttled or dropped from US searches.
+- **UK/European broadcast media** — UK exit returns BBC archive references, Radio Times
+  archive material, and Digital Spy forum threads that Google geo-filters out elsewhere.
+- **Russian/CIS content** — Russian exit returns Yandex results, VK references, and Rutube
+  pages that are harder to reach otherwise.
+
+### How to use it
+
+At the start of any investigation with a regional angle, call once:
+
+```
+searxng_vpn_regions()
+```
+
+The response lists configured regions (e.g. `{"uk": "http://localhost:8081", "jp": "http://localhost:8082"}`).
+If the response is empty or the tool is not exposed, multi-region is not configured — fall
+back to `language` and regional engines without `region`.
+
+If regions are configured, pass the region with the matching engine stack and language:
+
+```
+searxng_search(query: "幻のアニメ タイトル", engines: ["yahoo"], language: "ja", region: "jp")
+searxng_search(query: "잃어버린 방송",      engines: ["naver"], language: "ko", region: "kr")
+searxng_search(query: "失落的节目",         engines: ["baidu"], language: "zh", region: "cn")
+searxng_search(query: '"BBC archive" "lost episode"', engines: ["google"],    region: "uk")
+```
+
+### When to skip region
+
+- The media has no regional angle (e.g. pure US internet content).
+- Multi-region isn't configured (`searxng_vpn_regions` empty or unavailable).
+- You are running a large fan-out and don't want the extra dimension — pick the single
+  best-matching region rather than crossing region with every other axis.
+
+For users who don't yet have multi-region configured, the setup is documented in the
+[mcp-searxng VPN docs](https://github.com/lawriec/mcp-searxng#choosing-vpn-exit-region).
 
 ---
 
@@ -354,18 +504,136 @@ Searches arXiv, Google Scholar, Crossref, Semantic Scholar, PubMed.
 
 ---
 
+## Parallel Fan-Out Recipes
+
+SearXNG's real power shows when you run multiple searches in parallel along different axes
+of variation. This is the signature technique for intensive lost media work: dispatch a
+small batch of subagents, each running `searxng_search` with one axis varied, and merge the
+results. It exploits the fact that SearXNG queries are cheap, independent, and return
+structured results with engine attribution and suggestions.
+
+### When to fan out
+
+- A first pass did not surface the media and you need wider coverage.
+- The media spans multiple content types (video + forum discussion + archived fan site).
+- The media has a clear regional or linguistic angle and you want coverage in multiple
+  languages simultaneously.
+- You are stuck on terminology and want to mine suggestions from many parallel searches.
+
+### When NOT to fan out
+
+- A targeted single query is still returning fresh leads — keep going narrow.
+- You are on the very first search of an investigation — do one deliberate query first,
+  read the results, then decide if fan-out is warranted.
+- You already fanned out once on this layer — fanning out again on the same layer without
+  new information is usually wasted effort.
+
+**Budget**: 3–5 subagents per fan-out is the sweet spot. Fewer loses the parallelism
+benefit. More wastes context and rarely surfaces anything the first 5 didn't.
+
+### Merge rule
+
+Each subagent should return, in a compact form:
+
+- **Top unique URLs** with engine attribution (which engine found each).
+- **The `suggestions` array** from its search response.
+- **Any notable dead ends** (e.g. "all results were modern reboot references, not the
+  original").
+
+The dispatching agent merges results by URL, deduplicates, and queues the most promising
+unique suggestions as follow-up queries.
+
+### Axis 1 — Engine-set fan-out
+
+Four subagents, same query, different engine stacks. Best for when you suspect engine-index
+variance is hiding a result.
+
+```
+Agent A: searxng_search(query: Q, engines: ["google"])                    # operator-rich
+Agent B: searxng_search(query: Q, engines: ["brave", "mojeek"])           # independent indexes
+Agent C: searxng_search(query: Q, engines: ["bing"])                      # MS index + Bing-only operators
+Agent D: searxng_search(query: Q, engines: ["duckduckgo", "startpage"])   # privacy-bubble-free
+```
+
+### Axis 2 — Category fan-out
+
+Four subagents, same query, different content categories. Best for when the media type is
+ambiguous or you want simultaneous coverage across video/file/forum/academic.
+
+```
+Agent A: searxng_search(query: Q)                                 # general web
+Agent B: searxng_search(query: Q, categories: ["videos"])         # YT + Bilibili + Nico + PeerTube + Dailymotion + Rumble
+Agent C: searxng_search(query: Q, categories: ["files"])          # Anna's Archive + 1337x + Nyaa + Piratebay
+Agent D: searxng_search(query: Q, categories: ["social_media"])   # Reddit + Mastodon + Lemmy
+```
+
+Extend with `categories: ["science"]`, `["news"]`, or `["music"]` when the media type
+indicates.
+
+### Axis 3 — Region fan-out
+
+Three subagents, same query, different VPN regions. Best for media with unclear regional
+provenance, or when you want parallel coverage of Asian/European/Americas communities.
+
+```
+Agent A: searxng_search(query: Q, region: "jp", engines: ["yahoo"], language: "ja")
+Agent B: searxng_search(query: Q, region: "kr", engines: ["naver"], language: "ko")
+Agent C: searxng_search(query: Q, region: "uk", engines: ["google"])
+```
+
+Requires `searxng_vpn_regions()` to have returned configured regions. Skip regions that
+aren't configured rather than erroring.
+
+### Axis 4 — Language fan-out
+
+Three subagents, same concept, different languages/romanizations. Best when you know the
+media is foreign but the title has multiple written forms (kanji/hiragana/romaji, Hangul/
+romanization, simplified/traditional Chinese, Cyrillic/transliteration).
+
+```
+Agent A: searxng_search(query: "幻のアニメ タイトル",   engines: ["yahoo"], language: "ja")
+Agent B: searxng_search(query: "maboroshi no anime title", engines: ["google", "brave"])
+Agent C: searxng_search(query: '"english approximation"',  engines: ["google", "brave"])
+```
+
+### Axis 5 — Temporal fan-out
+
+Two subagents, same query, different time windows. Best for distinguishing historical
+discussion from recent rediscovery.
+
+```
+Agent A: searxng_search(query: Q)                           # no time filter — all history
+Agent B: searxng_search(query: Q, time_range: "year")       # recent year only
+```
+
+If a lead appears in Agent B but not Agent A, that indicates a recent find or recent
+community post — follow it up, someone else may be working the same problem.
+
+### Combining axes
+
+You can cross two axes for deeper fan-out — e.g. category × engine-set. Don't go past two
+axes; the result set gets unmanageable and the context cost outweighs the signal. If you
+need a third dimension, run a second fan-out batch after synthesizing the first.
+
+---
+
 ## Quick Decision: Which Engine/Category for What?
 
 | Situation | SearXNG Invocation |
 |-----------|-------------------|
-| General first search | `searxng_search(query: "...")` (all default engines) |
-| Google returned nothing useful | `searxng_search(query: "...", engines: ["bing", "brave", "mojeek"])` |
-| Need Google operators specifically | `searxng_search(query: "... site:... filetype:...", engines: ["google"])` |
-| Bing-only operators (contains:, feed:) | `searxng_search(query: "... contains:mp4", engines: ["bing"])` |
-| Korean content | `searxng_search(query: "...", engines: ["naver"], language: "ko")` |
-| Chinese content | `searxng_search(query: "...", engines: ["baidu"], language: "zh")` |
-| Japanese content | `searxng_search(query: "...", engines: ["yahoo"], language: "ja")` |
-| Identifying a person from a screenshot | Yandex Images (use Selenium — best facial recognition, not available via SearXNG text search) |
+| First deliberate search of a session | `searxng_search(query: "...")` (all default engines) |
+| Intensive discovery (avoiding Google rate-limits) | `searxng_search(query: "...", engines: ["brave", "bing", "mojeek"])` — the `discovery_stack` |
+| Need Google-only operators (`before:`/`after:`/`intitle:`) | `searxng_search(query: "... before:...", engines: ["google"])` |
+| Stuck — want widest possible English coverage | `searxng_search(query: "...", engines: ["google","bing","brave","mojeek","duckduckgo"])` — the `deep_index_stack` |
+| Bing-only operators (`contains:`, `feed:`) | `searxng_search(query: "... contains:mp4", engines: ["bing"])` |
+| Japanese content | `searxng_search(query: "...", engines: ["yahoo"], language: "ja", region: "jp")` |
+| Korean content | `searxng_search(query: "...", engines: ["naver"], language: "ko", region: "kr")` |
+| Chinese content | `searxng_search(query: "...", engines: ["baidu"], language: "zh", region: "cn")` |
+| Russian / CIS content | `searxng_search(query: "...", engines: ["yandex"], language: "ru")` |
+| UK / BBC archive content | `searxng_search(query: "...", region: "uk")` |
+| Check if multi-region VPN is configured | `searxng_vpn_regions()` once at session start |
+| Check what engines are available | `searxng_engines()` once at session start |
+| Parallel fan-out — stuck after initial pass | Dispatch 3–5 subagents across engine / category / region axes (see Parallel Fan-Out Recipes) |
 | Academic/research papers | `searxng_search(query: "...", categories: ["science"])` |
 | Historical newspapers | Elephind → Newspapers.com → Chronicling America |
 | Books and publications | Google Books (via Selenium) or `searxng_search(query: "...", categories: ["science"])` |

@@ -173,25 +173,11 @@ These services are referenced in the docs and may have APIs worth investigating:
   - Preferring `fetch`/`tavily` for initial page loads, falling back to Selenium only for
     JS-heavy content that requires browser rendering
 
-- [ ] **Fix SearXNG reverse image search** — The `searxng_upload_image` tool is currently
-  broken/unreliable. Investigate and fix in the mcp-searxng repo so it works for reverse
-  image search via SearXNG's image proxy engines (Google, Yandex, TinEye, etc.). Once fixed,
-  this becomes the primary reverse image search method — no Selenium automation or API keys
-  needed, and it aggregates results from multiple engines in one call.
-
-- [ ] **Selenium-based reverse image search (fallback)** — Use existing Selenium MCP to automate
-  Google Lens and Yandex Images uploads. No API key needed, leverages tools we already have.
-  Brittle (subject to UI changes) but free and covers general-purpose + facial recognition
-  (Yandex). Could be a dedicated skill script or a lightweight MCP wrapping Selenium calls.
-  Recommended approach: pair with SauceNAO API for a free anime + general-purpose combo.
-  **Deprioritized** — fix SearXNG reverse image search first; only pursue this as fallback.
-
-- [ ] **Lean more heavily on SearXNG in SKILL.md** — SearXNG is our most versatile search
-  tool (multi-engine aggregation, category filtering, language/region targeting) but SKILL.md
-  still treats it as one option among many. Update the skill to position SearXNG as the
-  primary search tool across all layers — general web search, image search, news, academic,
-  and file search. Tavily and WebSearch should be secondary/fallback. This reduces API key
-  dependencies and leverages the self-hosted instance we already run.
+- [x] **Lean more heavily on SearXNG in SKILL.md** — Done. SearXNG is now positioned as the
+  default entry point across every applicable layer (web, archives discovery, video, file
+  hosts, academic, auctions, community, news, music). Engine strategy, VPN region selection,
+  query suggestion mining, and parallel fan-out recipes are first-class techniques in
+  SKILL.md Step 3 and `references/searxng-cheatsheet.md`.
 
 - [ ] **Investigate IIIF MCP** — Many archives (Gallica, BnF, Europeana, HathiTrust, DDB)
   use the IIIF standard for image access. A generic IIIF MCP could provide image/manifest
