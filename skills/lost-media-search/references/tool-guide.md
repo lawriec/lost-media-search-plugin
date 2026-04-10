@@ -174,7 +174,7 @@ Configure via `YTDLP_COOKIES_FROM_BROWSER` or `YTDLP_COOKIES_FILE`.
 | Tool | What It Does | Lost Media Use |
 |------|-------------|---------------|
 | **get_video_info** | Technical metadata: duration, resolution, fps, codecs, bitrate, file size | **Essential for forensics** — codec, frame rate, and resolution reveal source format and era (see video-image-techniques reference) |
-| **extract_frames** | Extract evenly-spaced frames as images (1–20 frames across a time range). Pass `output_dir` to save as files on disk (returns paths only, no images in response) — essential for frame-based scanning | Visual inspection, finding identifying details, extracting stills for reverse image search, bulk video scanning via subagent |
+| **extract_frames** | Extract evenly-spaced frames as images (1–20 frames across a time range). Pass `output_dir` to save as files on disk (returns paths only, no images in response) — essential for frame-based scanning | Visual inspection, finding identifying details, bulk video scanning via subagent; feed the saved paths into `reverse_image_search` for programmatic Google Vision lookup |
 | **extract_frame_at_timestamp** | Extract a single frame at a specific time | Capture a specific moment (station bug, title card, copyright notice) |
 | **generate_thumbnail_grid** | Contact sheet of thumbnails in a grid | **Extremely useful** — gives a quick visual overview of an entire video in a single image. Great first step before frame extraction; can identify content, spot title cards, or rule out irrelevant videos. If anything looks even loosely relevant, proceed to full frame extraction |
 | **extract_audio** | Extract audio track to mp3/aac/flac/wav/ogg | Separate audio for fingerprinting (AcoustID), spectral analysis, or Gemini analysis |
@@ -231,7 +231,7 @@ most videos longer than a few minutes. The same applies to long audio files: use
 
 1. `get_video_info` → technical forensics (codec, fps, resolution = era/source clues)
 2. **Frame-based scanning** → primary visual analysis method. Extract frames here (MCP tool), then dispatch a subagent to read the images (built-in Read tool) — keeps frames out of main context. Start coarse, refine on hits. See `references/video-scanning-strategy.md` for the full technique.
-3. `extract_frames` → also useful for reverse image search material
+3. `extract_frames` → `reverse_image_search` for programmatic lookup (Google Vision)
 4. `extract_audio` → separate audio track (split long audio as needed)
 5. `ask_question_about_audio` (Gemini) → AI audio identification — cheaper than Gemini video
 6. `ask_question_about_video` (Gemini) → **only when audio-visual correlation is needed** or single frames genuinely can't answer the question. This is the most expensive option.

@@ -41,7 +41,7 @@ This plugin turns Claude into a lost media researcher. It can:
 
 ## MCP Servers
 
-The plugin configures 10 MCP servers for research tools:
+The plugin configures 9 MCP servers for research tools:
 
 | Server | Package | Purpose | API Key Required |
 |--------|---------|---------|-----------------|
@@ -52,6 +52,7 @@ The plugin configures 10 MCP servers for research tools:
 | internet-archive | `github:lawriec/mcp-internet-archive` | Internet Archive search and downloads | No |
 | video-reader | `github:lawriec/mcp-video-reader` | Video analysis, thumbnails, ffmpeg operations | No |
 | common-crawl | `github:lawriec/mcp-common-crawl` | Search and extract content from Common Crawl web archives | No |
+| google-reverse-image | `github:lawriec/mcp-google-reverse-image` | Reverse image search via Google Cloud Vision Web Detection — finds pages containing an image, exact/partial/visually-similar matches, best-guess label, and detected web entities. Accepts local file paths or public URLs. | Yes — `GOOGLE_VISION_API_KEY` |
 
 ### SearXNG Setup
 
@@ -134,6 +135,7 @@ environment variables at startup. You need to set them **before launching Claude
 ```bash
 export TAVILY_API_KEY="your-tavily-api-key"
 export GEMINI_API_KEY="your-gemini-api-key"
+export GOOGLE_VISION_API_KEY="your-google-vision-api-key"
 ```
 
 **Windows** — add to your PowerShell profile (`$PROFILE`) or set as System Environment Variables:
@@ -141,6 +143,7 @@ export GEMINI_API_KEY="your-gemini-api-key"
 ```powershell
 $env:TAVILY_API_KEY = "your-tavily-api-key"
 $env:GEMINI_API_KEY = "your-gemini-api-key"
+$env:GOOGLE_VISION_API_KEY = "your-google-vision-api-key"
 ```
 
 Then restart Claude Code for the changes to take effect.
@@ -185,6 +188,7 @@ Get API keys:
 
 - Tavily: <https://tavily.com>
 - Gemini: <https://aistudio.google.com/apikey>
+- Google Vision: <https://console.cloud.google.com/apis/credentials> (enable the Cloud Vision API first)
 
 ## Running in Docker
 
