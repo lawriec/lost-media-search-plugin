@@ -14,11 +14,6 @@
 *.flac
 *.aiff
 
-# Knowledge graph database
-knowledge-graph/*.db
-knowledge-graph/*.db-journal
-knowledge-graph/*.db-wal
-
 # Claude local settings (user-specific)
 .claude/settings.local.json
 

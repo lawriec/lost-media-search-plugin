@@ -11,7 +11,6 @@ All investigations live in a single directory. Each new search gets a subfolder.
 **Detection:** Check if the current working directory is already an investigations workspace.
 Look for any of these signs:
 
-- A `knowledge-graph/` directory
 - An `_example-investigation/` directory
 - Subfolders containing `search-log.md` files (existing investigations)
 - A `CLAUDE.md` that mentions "investigations"
@@ -35,7 +34,7 @@ If any match, this is the investigations workspace — skip setup and proceed.
    git init
    cp "$TEMPLATES_DIR/investigations-CLAUDE.md" CLAUDE.md
    cp "$TEMPLATES_DIR/investigations-gitignore" .gitignore
-   mkdir -p knowledge-graph _example-investigation/evidence .claude
+   mkdir -p _example-investigation/evidence .claude
    echo '{}' > .claude/settings.json
    cp "$TEMPLATES_DIR/_example-investigation/"*.md _example-investigation/
    git add -A && git commit -m "Initialize investigations workspace"
@@ -48,9 +47,8 @@ If any match, this is the investigations workspace — skip setup and proceed.
 ```
 lost-media-investigations/
 ├── .claude/
-│   └── settings.local.json         # MCP config for memory-graph
+│   └── settings.local.json         # user-specific tool permissions
 ├── CLAUDE.md                       # project instructions for the skill
-├── knowledge-graph/                # graph DB files (SQLite)
 │
 ├── lupin-pepsi-commercial/         # investigation folder
 │   ├── search-log.md              # every query, platform, result
@@ -123,8 +121,6 @@ before doing anything else.** The order matters:
 2. **`search-log.md`** — to understand what's been done and how far each layer progressed
 3. **`leads.md`** — to see active leads, their priority, and recommended next actions
 4. **`contact-strategy.md`** (if it exists) — to check contact status and pending follow-ups
-5. **Query the knowledge graph** for the MediaItem node — it may have cross-links to other
-   investigations that surfaced relevant findings since the last session
 
 Then present the user with a brief status summary and your recommended next steps before
 continuing the search.
