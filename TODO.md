@@ -160,19 +160,6 @@ These services are referenced in the docs and may have APIs worth investigating:
   MCP tool permissions. Updated `video-scanning-strategy.md` so the subagent handles
   frame extraction, viewing, and analysis end-to-end (the main agent just dispatches).
 
-- [ ] **Selenium anti-detection improvements** — Non-headless mode (already configured) helps
-  avoid Cloudflare bot detection by passing basic headless fingerprint checks, but doesn't
-  solve all issues. Remaining problems: ChromeDriver has a distinct TLS fingerprint that
-  Cloudflare can flag regardless of headless mode; `navigator.webdriver` is still set to
-  `true` when controlled by ChromeDriver (overridable but detectable); rapid mechanical
-  navigation patterns trigger behavioral analysis. Options to investigate:
-  - **undetected-chromedriver** or **Playwright with stealth plugins** — patches ChromeDriver
-    binary to avoid TLS/fingerprint detection
-  - Pre-loading cookies from a real browser session via `add_cookie`
-  - Adding realistic delays and human-like interaction patterns in Selenium workflows
-  - Preferring `fetch`/`tavily` for initial page loads, falling back to Selenium only for
-    JS-heavy content that requires browser rendering
-
 - [x] **Lean more heavily on SearXNG in SKILL.md** — Done. SearXNG is now positioned as the
   default entry point across every applicable layer (web, archives discovery, video, file
   hosts, academic, auctions, community, news, music). Engine strategy, VPN region selection,
@@ -207,7 +194,7 @@ These services are referenced in the docs and may have APIs worth investigating:
   unsolved cases that are good candidates for automated research. "Good candidate" means:
   cases with enough detail to search on (names, dates, descriptions) but where the community
   hasn't exhausted obvious leads yet. The agent would:
-  1. Scrape recent forum threads (using `scrape_lmw_thread.py` or Selenium)
+  1. Scrape recent forum threads (using `scrape_lmw_thread.py`)
   2. Score each case on searchability (specificity of details, number of leads already tried,
      media type match to our tool strengths — e.g. we're strong on web archives, video, print)
   3. Filter out cases that are already found, too vague, or where the community has already

@@ -51,9 +51,6 @@ The plugin configures 10 MCP servers for research tools:
 | yt-dl | `@kevinwatt/yt-dlp-mcp@latest` | YouTube search, metadata, downloads | No (but cookies strongly recommended — see below) |
 | internet-archive | `github:lawriec/mcp-internet-archive` | Internet Archive search and downloads | No |
 | video-reader | `github:lawriec/mcp-video-reader` | Video analysis, thumbnails, ffmpeg operations | No |
-| selenium | `@angiejones/mcp-selenium@latest` | Browser automation for JS-rendered/blocked sites | No |
-| fetch | `mcp-server-fetch` (uvx) | Simple URL fetching | No |
-| memory-graph | `@modelcontextprotocol/server-memory` | Knowledge graph for connecting findings across investigations | No |
 | common-crawl | `github:lawriec/mcp-common-crawl` | Search and extract content from Common Crawl web archives | No |
 
 ### SearXNG Setup

@@ -62,8 +62,8 @@ and **discovery** (you want to explore a site and find pages). Don't conflate th
 | **tavily_extract** | Extracting clean content from one or more URLs. Supports `advanced` mode for protected sites, LinkedIn profiles, tables, embedded content. Fall back here when WebFetch is blocked | Requires API key. Slightly slower |
 
 **Escalation for single-page fetching**: WebFetch → tavily_extract (if blocked or need
-`advanced` mode) → Selenium (for JS rendering / interactive navigation). See "Getting
-Around Blocks" for the full ladder including archive fallbacks.
+`advanced` mode) → archived copy via `query_wayback.py` or `cc_fetch`. See "Getting
+Around Blocks" for the full ladder.
 
 ### Multi-Page Discovery (you want to explore a site)
 
@@ -75,9 +75,10 @@ Around Blocks" for the full ladder including archive fallbacks.
 **Crawling is the default for multi-page content.** When you need to read a forum thread
 with pagination, explore a wiki category, or survey an archive section, use tavily_crawl —
 don't manually fetch pages one by one. Use tavily_map first to understand the site's
-structure and identify the right entry point. Fall back to browser automation (Selenium)
-only when crawling fails — e.g., the site requires JavaScript rendering, login,
-cookie consent, or interactive navigation to reveal content.
+structure and identify the right entry point. If crawling fails (the site requires
+JavaScript rendering, login, cookie consent, or interactive navigation), check whether
+an archived copy exists via `query_wayback.py` or `cc_search` — the archived version
+often bypasses the bot detection or auth wall that's blocking live access.
 
 ## Internet Archive (4 tools)
 
@@ -104,7 +105,6 @@ Run via `uv run scripts/query_wayback.py`. `WebFetch` cannot reliably access
 | **Retrieve content** | `uv run scripts/query_wayback.py fetch "URL" --timestamp YYYYMMDD` |
 | **Latest snapshot** | `uv run scripts/query_wayback.py fetch "URL"` |
 | **Check availability** | `uv run scripts/query_wayback.py available "URL"` |
-| **Save a URL** | Use Selenium to navigate to `https://web.archive.org/save/URL` |
 
 **CDX options**: `--from`/`--to` (date range), `--mime` (MIME filter), `--status` (HTTP status),
 `--collapse` (`timestamp:8` for daily, `digest` for unique content), `--sort` (`reverse` for
@@ -258,61 +258,6 @@ leads are. Use `fetch_reddit_hot_threads` to browse what's currently active in a
 `DataHoarder`, `DHExchange`, `Archiveteam`, `lostwave` (music), `retrogaming` (games),
 `obscurefilm`.
 
-## Browser Automation (Selenium)
-
-Selenium is **slow** compared to fetch-based tools — it launches a real browser. **Always
-try faster tools first** (WebFetch, tavily_extract). Fall back to browser automation only
-when those tools return empty/blocked results, or when you need to interact with the page
-(click, fill forms, dismiss cookie walls, navigate pagination).
-
-### Selenium (17 tools)
-
-**Always start Selenium in headless mode** (`headless: true`) unless you specifically need
-to see the page visually (e.g., debugging why a page looks wrong, or inspecting a layout
-you can't understand from the accessibility tree alone). A headless browser is faster and
-doesn't steal focus from the user.
-
-| Tool | What It Does |
-|------|-------------|
-| **start_browser** | Launch a browser. **Use `headless: true` by default.** Only set `headless: false` when you need visual inspection. Supports chrome, firefox, edge, safari and custom `arguments` |
-| **navigate** | Navigate to a URL |
-| **interact** | Click, double-click, right-click, or hover on elements. Locators: id, css, xpath, name, tag, class |
-| **send_keys** | Type text into form fields (clears field first) |
-| **press_key** | Press keyboard keys (Enter, Tab, etc.) |
-| **get_element_text** | Read text content from an element |
-| **get_element_attribute** | Read any attribute (href, value, class, src, etc.) from an element |
-| **execute_script** | Run arbitrary JavaScript in the browser — use for scrolling, DOM manipulation, batch-reading values, or clicking elements that resist normal interaction |
-| **take_screenshot** | Capture the current page as an image. Can save to a file path |
-| **window** | Manage tabs/windows — list, switch, switch to latest, close |
-| **frame** | Switch into iframes or back to main page |
-| **alert** | Handle browser dialogs (accept, dismiss, read text, send text) |
-| **add_cookie** / **get_cookies** / **delete_cookie** | Manage cookies — useful for bypassing cookie consent walls or maintaining sessions |
-| **upload_file** | Upload a file via a file input element |
-| **diagnostics** | Read console logs, JS errors, and network activity captured via BiDi |
-| **close_session** | Close the browser when done |
-
-### Screenshot-Based Navigation
-
-Selenium can take screenshots, which is valuable when you need to
-**visually understand** what a page looks like — especially when element selectors are
-unreliable or the page structure is unknown. The workflow:
-
-1. Navigate to the page
-2. Take a screenshot to see the current state
-3. Identify elements visually, then use selectors or execute_script to interact
-4. Take another screenshot to confirm the result
-
-This is particularly useful for: archive search interfaces with unfamiliar layouts, foreign-
-language sites where you can't read the element text programmatically, sites with heavy
-JavaScript rendering where the DOM doesn't match what's displayed, and cookie/consent walls
-where the button selector isn't obvious.
-
-**But use screenshots sparingly** — they're slow and consume context. Prefer
-get_element_text, get_element_attribute, or execute_script to read page state when you
-know what you're looking for.
-
----
-
 ## Getting Around Blocks
 
 Sites block automated access in different ways. Here's the escalation ladder — start at the
@@ -361,48 +306,30 @@ have archived copies.
 ### Level 2: Advanced Extraction (fast)
 
 **Tools**: tavily_extract (with `extract_depth: "advanced"`)
-tavily_extract's advanced mode can handle some protected pages, LinkedIn profiles, and
-content behind light bot detection.
+tavily_extract's advanced mode executes JavaScript and can handle most JS-rendered pages,
+protected pages, LinkedIn profiles, and content behind light bot detection. This is the
+last resort for live content — if it fails, check for an archived copy instead.
 
-### Level 3: Selenium (slowest, most capable)
+### Level 3: Give Up on Live, Go to Archives
 
-**Tools**: start_browser (`headless: true`), navigate, interact, send_keys, execute_script,
-take_screenshot, add_cookie, diagnostics
-Launches a full browser (headless by default). The **nuclear option** for blocked sites.
+If Level 0–2 all fail on the live site, the answer is almost always an archived copy
+rather than a more aggressive scraper. Stock browser automation is detected by Cloudflare
+and most modern anti-bot stacks anyway, so escalating to a real browser rarely helps.
 
-- **Visible browser when needed** — set `headless: false` to see exactly what's happening (only for debugging)
-- **Cookie management** — inject cookies to skip consent walls or maintain login sessions
-- **Network diagnostics** — see what requests are failing and why
-- **Richer interaction** — xpath/css/id/name/class/tag locators, keyboard simulation,
-  iframe switching, alert handling, file uploads
-- **Multiple browser engines** — try Chrome, Firefox, or Edge if one is blocked
-- **Execute arbitrary JS** — last resort for clicking elements that resist normal selectors
-
-Use Selenium when: fetch-based tools fail, you need to see what's happening visually, the
-site requires multi-step form interaction, or you need to manage cookies/sessions manually.
-
-### Multi-Page Escalation
-
-When crawling fails (tavily_crawl returns empty or incomplete results), escalate to browser
-automation for multi-page discovery:
-
-1. Try `tavily_map` → understand site structure
-2. Try `tavily_crawl` → follow links and extract content
-3. If crawl fails (JS-rendered, login required, pagination needs interaction):
-   Use **Selenium** to navigate page by page — screenshot to understand
-   layout, interact to paginate, extract content via `get_element_text` or `execute_script`
+- `query_wayback.py cdx` — find any snapshot of the URL
+- `cc_search` / `cc_batch_check` — find Common Crawl captures
+- `ia_search` — check if the content was uploaded to Internet Archive independently
 
 ### Combined Strategy Example
 
 A typical escalation for a blocked archive site:
 
 1. Try `WebFetch` → blocked (403 or empty response)
-2. Try Wayback Machine `search` → no snapshot. Try `cc_search` + `cc_fetch` → no capture either
-3. Try `tavily_extract` with `extract_depth: "advanced"` → still blocked
-4. Use `start_browser` (Selenium, headless) → `navigate` → `take_screenshot` to see
-   the wall → `execute_script` to click accept → `take_screenshot` to confirm → proceed
-
-**Always close browser sessions** when done (`close_session` for Selenium) to free resources.
+2. Try `tavily_extract` with `extract_depth: "advanced"` → still blocked
+3. Try `query_wayback.py cdx` → find a snapshot, then `fetch` → success
+4. If Wayback has nothing, try `cc_search` / `cc_fetch` → success
+5. If all archives are empty, the page is effectively gone — document the dead end
+   and pivot to adjacent sources (cached screenshots, forum discussion, mirrors)
 
 ---
 
@@ -420,8 +347,8 @@ A typical escalation for a blocked archive site:
 | News search | searxng_search with `categories: ["news"]` |
 | Music search | searxng_search with `categories: ["music"]` (Bandcamp, Soundcloud, Genius) |
 | Deep background research | tavily_research |
-| Fetch a specific URL (quick) | WebFetch → tavily_extract (protected) → Selenium |
-| Explore a website / multi-page discovery | tavily_map → tavily_crawl → browser automation if crawl fails |
+| Fetch a specific URL (quick) | WebFetch → tavily_extract (protected) → archived copy |
+| Explore a website / multi-page discovery | tavily_map → tavily_crawl → archived copies if crawl fails |
 | Search Internet Archive | ia_search |
 | Check archived web pages | Wayback Machine `search` → `get` with timestamp |
 | Search YouTube | ytdlp_search_videos |
@@ -438,12 +365,12 @@ A typical escalation for a blocked archive site:
 | Search for digitized book scans | ia_search |
 | Map a website's structure | tavily_map |
 | Crawl a website systematically | tavily_crawl |
-| Navigate interactive sites (JS rendering, cookie walls, multi-step) | Selenium |
+| Navigate interactive sites (JS rendering, cookie walls, multi-step) | tavily_extract with `extract_depth: "advanced"` (executes JS); fall back to archived copies |
 | Bypass blocks via cached copies | `query_wayback.py fetch "URL" --timestamp YYYYMMDD` |
 | Check if dead pages were captured | cc_search (specific URL) or cc_batch_check (multiple URLs) |
 | Retrieve archived page content (Common Crawl) | cc_fetch (after cc_search gives you the record location) |
 | Check if a dead domain was crawled | cc_domain_summary |
-| Preserve a page before it disappears | Selenium: navigate to `web.archive.org/save/URL` |
+| Preserve a page before it disappears | `curl -s "https://web.archive.org/save/URL"` (the Wayback save API is a plain HTTP GET) |
 | Look up a music release, artist, or recording | `query_musicbrainz.py` script (handles Lucene syntax, rate limiting, chaining) |
 | Chain a MusicBrainz search to full detail lookup | `query_musicbrainz.py chain "artist:X AND recording:Y" --type recording --includes artists,releases` |
 | Find structured facts about any entity (person, film, company) | Wikidata API via WebFetch (simple lookups) or `query_wikidata_sparql.py` (complex queries) |
