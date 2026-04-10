@@ -54,7 +54,7 @@ WebFetch: https://openlibrary.org/search.json?q=lost+television+archives&limit=5
 **Example — complex API via script:**
 
 ```bash
-uv run "$(find ~ -path '*/lost-media-search/scripts/query_musicbrainz.py' -type f 2>/dev/null | head -1)" chain "artist:radiohead AND recording:creep" --type recording --includes artists,releases
+uv run "${CLAUDE_SKILL_DIR}/scripts/query_musicbrainz.py" chain "artist:radiohead AND recording:creep" --type recording --includes artists,releases
 ```
 
 ## Helper Scripts
@@ -75,7 +75,7 @@ parsing, and error recovery automatically.
 **Invocation pattern:**
 
 ```bash
-uv run "$(find ~ -path '*/lost-media-search/scripts/<script_name>.py' -type f 2>/dev/null | head -1)" <args>
+uv run "${CLAUDE_SKILL_DIR}/scripts/<script_name>.py" <args>
 ```
 
 All scripts output JSON to stdout by default. Add `--format markdown` for human-readable

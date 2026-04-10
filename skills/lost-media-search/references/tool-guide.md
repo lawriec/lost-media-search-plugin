@@ -391,7 +391,7 @@ construction, rate limiting, pagination, and response parsing automatically.
 **Script invocation pattern:**
 
 ```
-uv run "$(find ~ -path '*/lost-media-search/scripts/<script_name>.py' -type f 2>/dev/null | head -1)" <args>
+uv run "${CLAUDE_SKILL_DIR}/scripts/<script_name>.py" <args>
 ```
 
 Cast a wide net first, then narrow. If the obvious paths dead-end, pivot creatively —

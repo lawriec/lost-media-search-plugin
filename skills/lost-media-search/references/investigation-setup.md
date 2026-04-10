@@ -20,25 +20,20 @@ If any match, this is the investigations workspace — skip setup and proceed.
 
 1. Ask the user: set up the investigations workspace in the current directory, or a different
    location?
-2. Find the plugin's template files. They live alongside this reference file:
-
-   ```bash
-   TEMPLATES_DIR="$(dirname "$(find ~ -path '*/lost-media-search/templates/investigations-CLAUDE.md' -type f 2>/dev/null | head -1)")"
-   ```
-
-3. Scaffold the workspace:
+2. Scaffold the workspace. The plugin's template files live at
+   `${CLAUDE_SKILL_DIR}/templates/`:
 
    ```bash
    # In the chosen directory:
    git init
-   cp "$TEMPLATES_DIR/investigations-CLAUDE.md" CLAUDE.md
-   cp "$TEMPLATES_DIR/investigations-gitignore" .gitignore
+   cp "${CLAUDE_SKILL_DIR}/templates/investigations-CLAUDE.md" CLAUDE.md
+   cp "${CLAUDE_SKILL_DIR}/templates/investigations-gitignore" .gitignore
    mkdir -p .claude
    echo '{}' > .claude/settings.json
    git add -A && git commit -m "Initialize investigations workspace"
    ```
 
-4. Tell the user the workspace is ready and they can start describing their lost media
+3. Tell the user the workspace is ready and they can start describing their lost media
 
 **Structure:**
 
