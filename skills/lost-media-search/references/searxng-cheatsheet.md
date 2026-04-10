@@ -348,23 +348,6 @@ aggressive content filtering.
 
 ---
 
-## Google Tools (manual, via Selenium)
-
-These features require a browser and cannot be used via `searxng_search`. Use Selenium
-if you need them:
-
-- **Verbatim Mode** — Search → Tools → All Results → Verbatim. Disables spell correction
-  and synonym expansion. Essential when Google rewrites your query.
-- **Custom Date Range** — Search → Tools → Any Time → Custom Range. More precise than
-  `before:`/`after:`.
-- **Image Search Filters** — Size, color, type, time, usage rights.
-- **Google Alerts** — google.com/alerts. Persistent monitoring for search terms.
-- **Google Books** — books.google.com. Extra operators: `inauthor:`, `intitle:`, `inpublisher:`.
-- **Google Scholar** — scholar.google.com. Academic papers, theses. Also accessible via
-  `searxng_search(categories: ["science"])`.
-
----
-
 ## Search Recipes for Lost Media
 
 Each recipe shows the raw query and the `searxng_search` invocation.
@@ -636,7 +619,7 @@ need a third dimension, run a second fan-out batch after synthesizing the first.
 | Parallel fan-out — stuck after initial pass | Dispatch 3–5 subagents across engine / category / region axes (see Parallel Fan-Out Recipes) |
 | Academic/research papers | `searxng_search(query: "...", categories: ["science"])` |
 | Historical newspapers | Elephind → Newspapers.com → Chronicling America |
-| Books and publications | Google Books (via Selenium) or `searxng_search(query: "...", categories: ["science"])` |
+| Books and publications | `searxng_search(query: "...", categories: ["science"])` or Open Library API |
 | Torrents / file downloads | `searxng_search(query: "...", categories: ["files"])` |
 | Video platforms | `searxng_search(query: "...", categories: ["videos"])` |
 | Music platforms | `searxng_search(query: "...", categories: ["music"])` |

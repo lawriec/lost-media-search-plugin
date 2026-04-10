@@ -25,11 +25,6 @@
       "args": ["-y", "github:lawriec/mcp-video-reader"],
       "env": {}
     },
-    "selenium": {
-      "command": "npx",
-      "args": ["-y", "@angiejones/mcp-selenium@latest"],
-      "env": {}
-    },
     "common-crawl": {
       "command": "npx",
       "args": ["-y", "github:lawriec/mcp-common-crawl"],

@@ -17,7 +17,7 @@ investigation-name/
 └── evidence/               # downloaded files, screenshots, archived HTML
 ```
 
-See `_example-investigation/` for templates showing the expected format for each file.
+The skill will create and populate these files as the investigation progresses.
 
 ## Standard Files
 

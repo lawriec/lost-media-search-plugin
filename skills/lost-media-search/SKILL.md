@@ -646,7 +646,7 @@ deliberately.
 `searxng_search(query: '"person name" (resume OR CV OR "worked on" OR credits) filetype:pdf', engines: ["google", "bing"])`
 
 For the full set of recipes (engine strategy, region dispatch, fan-out templates,
-Bing-only operators, OCR tricks, Selenium-only features), read `references/searxng-cheatsheet.md`.
+Bing-only operators, OCR tricks), read `references/searxng-cheatsheet.md`.
 
 #### Other Search Techniques
 

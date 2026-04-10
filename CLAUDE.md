@@ -24,7 +24,7 @@ A Claude Code plugin that provides a lost media research skill. It is **not** a 
 
 The plugin works through Claude Code's plugin system. When installed, it:
 
-1. Registers MCP servers (defined in `.mcp.json`) that provide tools for web search, archive access, video/audio analysis, browser automation, and knowledge graph persistence
+1. Registers MCP servers (defined in `.mcp.json`) that provide tools for web search, archive access, and video/audio analysis
 2. Exposes the `lost-media-search` skill (defined in `SKILL.md`) that triggers automatically when users describe missing or forgotten media
 
 **SKILL.md** is the most important file. It defines the complete research methodology: classification (Step 1), trait analysis (Step 2), 8-layer search strategy (Step 3), contact methodology (Step 4), and assessment/reporting (Step 5). Reference files in `references/` are loaded on-demand when specific scenarios arise.

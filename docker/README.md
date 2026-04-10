@@ -21,7 +21,6 @@ The first run is interactive — you'll authenticate with Claude and install the
 ```bash
 docker run -it \
   --name lm-agent \
-  --shm-size=1g \
   -e TAVILY_API_KEY=your-tavily-key \
   -e GEMINI_API_KEY=your-gemini-key \
   -v lm-claude-config:/home/node/.claude \
@@ -50,7 +49,6 @@ After first-run setup, the agent launches autonomously with `--dangerously-skip-
 
 ```bash
 docker run -it --rm \
-  --shm-size=1g \
   -e TAVILY_API_KEY=your-tavily-key \
   -e GEMINI_API_KEY=your-gemini-key \
   -v lm-claude-config:/home/node/.claude \
@@ -68,7 +66,6 @@ Without cookies, YouTube aggressively blocks requests. To add cookie authenticat
 
 ```bash
 docker run -it --rm \
-  --shm-size=1g \
   -e TAVILY_API_KEY=your-tavily-key \
   -e GEMINI_API_KEY=your-gemini-key \
   -e YTDLP_COOKIES_BASE64="$(base64 < cookies.txt)" \
@@ -90,10 +87,9 @@ All data persists across container restarts. No host filesystem is mounted.
 
 ## Notes
 
-- `--shm-size=1g` is required — Chromium crashes with Docker's default 64MB shared memory
 - The container has full internet access for research
-- MCP servers (Tavily, Selenium, Puppeteer, etc.) start on demand via Claude Code's plugin system
-- First container start may be slow as npm downloads the 10 MCP server packages; subsequent starts use the cached packages
+- MCP servers (SearXNG, Tavily, Internet Archive, Common Crawl, etc.) start on demand via Claude Code's plugin system
+- First container start may be slow as npm downloads the MCP server packages; subsequent starts use the cached packages
 
 ## Resetting
 

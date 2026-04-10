@@ -11,7 +11,6 @@ All investigations live in a single directory. Each new search gets a subfolder.
 **Detection:** Check if the current working directory is already an investigations workspace.
 Look for any of these signs:
 
-- An `_example-investigation/` directory
 - Subfolders containing `search-log.md` files (existing investigations)
 - A `CLAUDE.md` that mentions "investigations"
 
@@ -34,9 +33,8 @@ If any match, this is the investigations workspace — skip setup and proceed.
    git init
    cp "$TEMPLATES_DIR/investigations-CLAUDE.md" CLAUDE.md
    cp "$TEMPLATES_DIR/investigations-gitignore" .gitignore
-   mkdir -p _example-investigation/evidence .claude
+   mkdir -p .claude
    echo '{}' > .claude/settings.json
-   cp "$TEMPLATES_DIR/_example-investigation/"*.md _example-investigation/
    git add -A && git commit -m "Initialize investigations workspace"
    ```
 

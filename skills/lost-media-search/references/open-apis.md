@@ -3,7 +3,7 @@
 Many of the platforms listed in `platform-directory.md` have programmatic APIs that return
 structured data (JSON or XML). **Always prefer an API over scraping a website** — it's more
 responsible, more reliable, faster, and returns cleaner data. Only fall back to website
-scraping (WebFetch, Selenium) when no API exists or the API doesn't expose what
+scraping (WebFetch, tavily_extract) when no API exists or the API doesn't expose what
 you need.
 
 Read this reference when you need structured metadata about a media item (release dates,
@@ -405,5 +405,6 @@ If an API search returns nothing but you know the platform has relevant content:
 1. Try different search terms (transliterated, abbreviated, alternate spellings)
 2. Fall back to the website via WebFetch for its search interface
 3. Use `tavily_search` with `include_domains` to search the site via Tavily
-4. Check the Wayback Machine for archived versions of the site's search results
-5. As a last resort, use Selenium for JS-rendered search pages
+4. Use `tavily_extract` with `extract_depth: "advanced"` on the search URL — it executes
+   JavaScript and handles most JS-rendered search pages
+5. Check the Wayback Machine for archived versions of the site's search results
