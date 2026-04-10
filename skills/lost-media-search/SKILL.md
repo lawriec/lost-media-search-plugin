@@ -41,7 +41,7 @@ and Research Handbook* by Ziggy Cashmere, adapted for use with the digital tools
 | Creating, querying, or updating the knowledge graph | `references/knowledge-graph.md` |
 | Starting search execution or choosing which tool to use | `references/tool-guide.md` |
 | Site is blocking automated access | `references/tool-guide.md` (Getting Around Blocks) |
-| Need advanced operator details (Google gotchas, Bing-only operators, OCR tricks) | `references/searxng-cheatsheet.md` |
+| Need SearXNG engine strategy, VPN region selection, suggestion mining, parallel fan-out recipes, or advanced operator details | `references/searxng-cheatsheet.md` |
 | Planning which platforms to search, need the right site for a region/type | `references/platform-directory.md` |
 | Need structured metadata (release dates, catalog numbers, authority records) or scraping blocked | `references/open-apis.md` |
 | Media is from a non-English country, or English searches are exhausted | `references/foreign-language-search.md` |
@@ -506,11 +506,124 @@ read `references/platform-directory.md`.
 
 Work through these layers methodically. Thoroughness beats speed.
 
+### SearXNG is the default entry point for every layer
+
+`searxng_search` is not just a Layer 1 tool. It is the first move for most layers in this
+methodology, because its categories map directly onto the layers:
+
+| Layer | SearXNG call |
+|---|---|
+| 1 Web | `searxng_search(query, engines: discovery_stack)` |
+| 2 Archives (discovery) | `searxng_search(query: '"title" site:web.archive.org OR site:archive.org')` — before dropping to `query_wayback.py` |
+| 3 Video platforms | `searxng_search(query, categories: ["videos"])` — YT + Bilibili + NicoNico + PeerTube + Dailymotion + Rumble in one call |
+| 4 File hosts & P2P | `searxng_search(query, categories: ["files"])` — Anna's Archive + 1337x + Nyaa + Piratebay + KickassTorrents in one call |
+| 6 Libraries / academic | `searxng_search(query, categories: ["science"])` — arXiv + Semantic Scholar + Crossref + Google Scholar in one call |
+| 8 Auctions | `searxng_search(query: '"title" (site:ebay.com OR site:catawiki.com OR site:invaluable.com)', engines: ["google","bing"])` |
+| Community posts | `searxng_search(query, categories: ["social_media"])` — Reddit + Mastodon + Lemmy in one call |
+| Contemporary news | `searxng_search(query, categories: ["news"])` |
+| Music | `searxng_search(query, categories: ["music"])` — Bandcamp + Soundcloud + Genius |
+
+Treat a SearXNG call as the opening move for any layer above. Reach for the layer's
+specialized tools (`query_wayback.py`, `ytdlp_*`, torrent clients, WorldCat) *after* the
+SearXNG pass has told you where to look.
+
+#### Engine strategy is proactive, not reactive
+
+Google is the strongest single index but **rate-limits aggressively during intensive
+research sessions**. After a few dozen queries you'll hit CAPTCHAs and empty responses.
+Don't discover this mid-fan-out.
+
+- **Default to `engines: ["brave", "bing", "mojeek"]`** for general discovery (`discovery_stack`).
+  Brave, Mojeek, and DuckDuckGo run independent indexes, not Google scrapers — what Google
+  misses, they often have.
+- **Use `engines: ["google"]` only** when the query needs Google-only operators:
+  `before:`/`after:`, `intitle:`, `allintext:`, `source:`. Reserve Google deliberately.
+- **Use `engines: ["bing"]`** for Bing-only operators: `contains:`, `feed:`, `ip:`,
+  `language:`, `prefer:`.
+- At the start of any session, call `searxng_engines()` once to confirm what's available.
+
+See `references/searxng-cheatsheet.md` for the full set of pre-named engine stacks and
+operator/engine compatibility matrix.
+
+#### Regions matter — call `searxng_vpn_regions` once per session
+
+When `mcp-searxng` is configured with multi-region VPN, `searxng_search` accepts a `region`
+parameter that routes the query through a SearXNG instance behind a VPN exit in that
+country. Google and Bing geo-filter hard — the same query from a US exit vs. a Japanese
+exit returns substantively different result sets.
+
+At the start of any investigation with a regional angle:
+
+```
+searxng_vpn_regions()
+```
+
+- If it returns configured regions (`{"jp": "...", "uk": "...", ...}`), use them. Pass
+  `region: "jp"` + `engines: ["yahoo"]` + `language: "ja"` for Japanese content, etc.
+- If it's empty or the tool isn't exposed, multi-region isn't set up — fall back to
+  `language` and regional engines without `region`.
+
+Regional cases where this matters most:
+
+- **Japanese** — surfaces 2ch/5ch, Nico discussions, Yahoo Chiebukuro that are invisible from US IPs.
+- **Korean** — Naver cafés, Daum discussions, broadcaster pages.
+- **Chinese** — Baidu Tieba, Bilibili discussion pages, Weibo references.
+- **UK/European broadcast** — BBC archive material, Radio Times archive, Digital Spy forums.
+- **Russian/CIS** — VK, Rutube, Russian-language forums via Yandex.
+
+For setup, see the
+[mcp-searxng VPN docs](https://github.com/lawriec/mcp-searxng#choosing-vpn-exit-region).
+
+#### Mine query suggestions — they are leads, not decoration
+
+Every `searxng_search` response includes a `suggestions` array from upstream engines. These
+are real community vocabulary: variant spellings, nicknames, community terminology, alternate
+romanizations. For non-English searches they arrive in the target language — often the
+fastest way to bootstrap correct native vocabulary.
+
+The loop: search → read results → read suggestions → queue the 2–3 most adjacent ones as
+follow-up queries → repeat until suggestions stop producing new unique terms. Don't run
+every suggestion — filter for relevance (new proper noun, new keyword, new romanization).
+
+### Fan out in parallel when the first pass stalls
+
+The signature SearXNG technique for stuck investigations is **parallel fan-out**: dispatch
+3–5 subagents in a single message, each running `searxng_search` with a different axis of
+variation. SearXNG queries are cheap, independent, and return structured results with
+engine attribution — they're ideal for this.
+
+**When to fan out**: after a first deliberate pass fails to surface the media; when the
+media spans multiple content types; when you're stuck on terminology and want to mine
+suggestions from many parallel searches at once.
+
+**When NOT to fan out**: on the very first search of an investigation (do one deliberate
+query first), while a narrow query is still producing fresh leads, or on the same layer
+twice without new information.
+
+**The axes** (pick one or two, not more):
+
+1. **Engine-set** — same query, different engine stacks: `["google"]` vs. `["brave","mojeek"]` vs. `["bing"]` vs. `["duckduckgo","startpage"]`.
+2. **Category** — same query, different categories: `general` vs. `videos` vs. `files` vs. `social_media` vs. `science`.
+3. **Region** — same query, different VPN exits: `jp` vs. `kr` vs. `uk`. Requires configured regions.
+4. **Language** — same concept in different languages/romanizations: native script + romanization + English.
+5. **Temporal** — same query, with and without `time_range: "year"`, to distinguish historical discussion from recent rediscovery.
+
+**Merge rule**: each subagent returns (a) top unique URLs with engine attribution,
+(b) the `suggestions` array, (c) any notable dead ends. The dispatching agent merges by
+URL, deduplicates, and queues the best unseen suggestions as follow-up queries.
+
+**Budget**: 3–5 subagents is the sweet spot. More is wasteful. Cross at most two axes —
+e.g. category × engine-set. A third axis spirals the result set out of usefulness. For
+template subagent prompts and merge formats, see the **Parallel Fan-Out Recipes** section
+of `references/searxng-cheatsheet.md`.
+
+---
+
 ### Layer 1: Smart Web Searching
 
-`searxng_search` is the primary search tool for every investigation. It queries multiple
-engines simultaneously (Google, Bing, Brave, DuckDuckGo, Yahoo, and 250+ others), passes
-operators through verbatim, and returns results with engine attribution and query suggestions.
+Web search is the default first pass for every investigation. For Layer 1, SearXNG is not
+just "recommended" — it is the tool. Use the engine strategy, suggestion mining, and
+fan-out guidance above.
 
 #### Operators (pass through to each engine via SearXNG)
 
@@ -520,88 +633,56 @@ operators through verbatim, and returns results with engine attribution and quer
 - **Site-specific**: `site:archive.org`, `site:youtube.com`, `site:drive.google.com`
 - **File types**: `filetype:pdf`, `filetype:doc`, `filetype:mp4`
 - **Date range** (Google only): `before:2005-01-01`, `after:2000-01-01` (index date, not content date)
-- **Title search**: `intitle:"lost episode"` — word must appear in page title
+- **Title search** (Google only): `intitle:"lost episode"` — word must appear in page title
 
-#### Engine Selection
-
-Use `engines` to target specific engines when operators need a particular engine:
-
-```
-searxng_search(query: '"lost episode" site:archive.org filetype:pdf', engines: ["google"])
-searxng_search(query: '"lost media" contains:mp4', engines: ["bing"])   # Bing-only operator
-```
-
-Omit `engines` for broadest coverage. Use `searxng_engines` to discover all available engines.
-Each engine indexes differently — what one misses, another may have. When Google returns
-nothing useful, try `engines: ["bing", "brave", "mojeek"]`.
-
-#### Categories — Search by Content Type
-
-| Category | What it searches | When to use |
-|----------|-----------------|-------------|
-| *(omit)* | All default engines (general web) | First search, broad discovery |
-| `["files"]` | Anna's Archive, 1337x, Nyaa, Piratebay, KickassTorrents | Looking for actual media files, torrents, downloads |
-| `["videos"]` | YouTube, PeerTube, Dailymotion, Niconico, Bilibili, Rumble | Searching video platforms directly |
-| `["science"]` | arXiv, Google Scholar, Crossref, Semantic Scholar | Academic papers, preservation research |
-| `["social_media"]` | Reddit, Mastodon, Lemmy | Community discussions, forum threads |
-| `["music"]` | Bandcamp, Soundcloud, Genius | Lost music, unreleased tracks, lyrics |
-| `["news"]` | News engines | Contemporary coverage of old media |
-| `["images"]` | Image engines | Finding stills, screenshots, artwork |
-
-#### Language and Regional Search
-
-For non-English media, search in the original language on regional engines:
-
-```
-searxng_search(query: "幻のアニメ", engines: ["yahoo"], language: "ja")    # Japanese
-searxng_search(query: "잃어버린 방송", engines: ["naver"], language: "ko")   # Korean
-searxng_search(query: "失落的节目", engines: ["baidu"], language: "zh")      # Chinese
-searxng_search(query: "série perdue", language: "fr")                       # French
-```
-
-**VPN exit region affects results.** Google geo-filters aggressively — a UK exit returns more
-UK-specific results (local forums, BBC references) than a US or Asian exit. Other engines
-(Brave, Mojeek, Startpage) are more consistent across regions. When searching for media from
-a specific country, use a VPN exit in that region if available. See the
-[mcp-searxng VPN docs](https://github.com/lawriec/mcp-searxng#choosing-vpn-exit-region) for setup.
-
-#### Query Suggestions
-
-**Check suggestions in every SearXNG response.** They surface related terms, variant
-spellings, and community-specific vocabulary from upstream engines. For non-English searches,
-suggestions come back in the target language — these are leads you didn't know to search for.
-Use promising suggestions as follow-up queries.
+When your query uses only engine-neutral operators (`"phrase"`, `site:`, `filetype:`,
+exclusions), prefer `engines: ["brave", "bing", "mojeek"]` — the discovery stack. When it
+uses Google-only operators (`before:`, `after:`, `intitle:`), switch to `engines: ["google"]`
+deliberately.
 
 #### Key Search Recipes
 
-**Find contemporary coverage of old media:**
+**Find contemporary coverage of old media** (needs Google for `before:`/`after:`):
 `searxng_search(query: '"show title" after:1975-01-01 before:1976-12-31 site:newspapers.com', engines: ["google"])`
 
-**Find fan sites on Wayback Machine:**
+**Find fan sites on Wayback Machine** (Google-only `site:` reliability on archived domains):
 `searxng_search(query: '"show title" (site:angelfire.com OR site:geocities.ws OR site:tripod.com)', engines: ["google"])`
 
-**Find open cloud storage uploads:**
-`searxng_search(query: '"title" site:drive.google.com', engines: ["google"])` — also try `site:dropbox.com`, `site:mega.nz`
+**Find open cloud storage uploads**:
+`searxng_search(query: '"title" site:drive.google.com', engines: ["google", "brave"])` — also try `site:dropbox.com`, `site:mega.nz`
 
-**Find discussions excluding major platforms:**
-`searxng_search(query: '"lost media title" -site:reddit.com -site:twitter.com -site:youtube.com', engines: ["google", "bing", "brave"])`
+**Find discussions excluding major platforms**:
+`searxng_search(query: '"lost media title" -site:reddit.com -site:twitter.com -site:youtube.com', engines: ["brave", "bing", "mojeek"])`
 
-**Find auction listings (active & expired):**
+**Find auction listings (active & expired)**:
 `searxng_search(query: '"title" (site:ebay.com OR site:catawiki.com OR site:invaluable.com)', engines: ["google", "bing"])`
 
-**Find a person connected to lost media:**
+**Find a person connected to lost media**:
 `searxng_search(query: '"person name" (resume OR CV OR "worked on" OR credits) filetype:pdf', engines: ["google", "bing"])`
 
-For advanced operator reference (Google limitations, Bing-only operators, OCR tricks,
-Selenium-only features), read `references/searxng-cheatsheet.md`.
+For the full set of recipes (engine strategy, region dispatch, fan-out templates,
+Bing-only operators, OCR tricks, Selenium-only features), read `references/searxng-cheatsheet.md`.
 
 #### Other Search Techniques
 
-**Reverse image search** with TinEye and Yandex Images if you have screenshots or stills.
-
 Craft varied queries: synonyms, alternate titles, creator names, character names, quotes.
+If you have a screenshot or still, see `references/video-image-techniques.md` for the
+image-identification workflow.
 
 ### Layer 2: Internet Archive & Wayback Machine
+
+**Discover with SearXNG first, retrieve with `query_wayback.py`.** Before jumping into CDX
+queries, run a SearXNG pass to see what the outside world already knows Wayback and IA have
+indexed:
+
+```
+searxng_search(query: '"title" site:web.archive.org',  engines: ["google", "bing"])
+searxng_search(query: '"title" site:archive.org',      engines: ["google", "bing", "brave"])
+```
+
+Google's `site:web.archive.org` in particular surfaces archived fan pages and forum threads
+that are painful to find via Wayback's own search. Take any promising URLs from these
+results and pass them to `query_wayback.py fetch` / `cdx` for reliable retrieval.
 
 > **Tool rule**: Use **`query_wayback.py`** for all Wayback Machine access — it handles retries,
 > bypasses robots.txt issues, and provides reliable CDX search + content fetching. The built-in
@@ -639,6 +720,18 @@ Craft varied queries: synonyms, alternate titles, creator names, character names
 
 ### Layer 3: Video Platforms
 
+**Lead with a SearXNG video-category pass.** One call covers YouTube, Bilibili, NicoNico,
+PeerTube, Dailymotion, and Rumble simultaneously — use this before running individual
+platform queries:
+
+```
+searxng_search(query: '"title" OR "romanization" OR "creator"', categories: ["videos"])
+```
+
+For regional video platforms, combine with the right engine stack and region: Bilibili and
+NicoNico results are strongest via the `jp`/`cn` regions with native-language queries. Follow
+up with platform-specific tools below only for the URLs the SearXNG pass surfaces.
+
 - YouTube with varied search terms (titles, creators, characters, quotes)
 - **Deleted YouTube videos**: use the Video ID (11 chars after `v=`) with **YouTube Video Finder**
   tools, or search archive.org for cached copies
@@ -668,6 +761,19 @@ Craft varied queries: synonyms, alternate titles, creator names, character names
   often contain leads that never made it into written posts.
 
 ### Layer 4: File Hosts & P2P
+
+**Lead with a SearXNG files-category pass.** One call covers Anna's Archive, 1337x, Nyaa,
+Piratebay, and KickassTorrents simultaneously — use this before manually walking individual
+hosts:
+
+```
+searxng_search(query: '"title" OR "original title"', categories: ["files"])
+```
+
+For regional torrent trackers, pair with language + region: Nyaa is strongest for Japanese
+content, Rutracker-adjacent results for Russian content via `yandex` + `language: "ru"`.
+The hosts below (Uloz.to, 4shared, MediaFire, MEGA, FTP, dedicated trackers) are follow-ups
+for when the category pass doesn't surface what you need.
 
 **Safety first:** Use a **virtual machine** (Oracle VirtualBox) for suspicious files. Open unknown
 Word/PDF files in cloud-based processors (Google Docs) since they can contain macros. Keep
@@ -711,6 +817,16 @@ Also used by **BlueMaxima's Flashpoint** project for recovering web games.
 
 ### Layer 6: Libraries, Archives & Databases
 
+**Lead with a SearXNG science-category pass** for academic and preservation literature.
+One call covers arXiv, Google Scholar, Crossref, Semantic Scholar, and PubMed:
+
+```
+searxng_search(query: '"subject" preservation OR digitization OR archive', categories: ["science"])
+```
+
+Dissertations, film preservation papers, and regional archive reports are common hits. Then
+drop to the specialized catalogs below for physical holdings.
+
 - **WorldCat** (worldcat.org) — Library catalogs worldwide. Include maximum detail in advanced
   search. The hard part is getting to the physical location.
 - **Newspapers.com** — Three centuries of newspapers (paid). **Access via**: Ancestry subscription
@@ -735,6 +851,19 @@ Also used by **BlueMaxima's Flashpoint** project for recovering web games.
 Search eBay and **auction sites from the media's country of origin** — this is crucial. Scripts
 to *Doraemon '73* were recovered via auction purchases. Old VHS tapes, film reels, scripts,
 promotional materials, and merchandise can contain the media itself or provide leads.
+
+Use SearXNG to sweep multiple auction sites in one call:
+
+```
+searxng_search(
+  query: '"title" (site:ebay.com OR site:catawiki.com OR site:invaluable.com)',
+  engines: ["google", "bing"]
+)
+```
+
+For regional auction sites, pair with `region:` when the country is configured (e.g. Yahoo
+Japan Auctions from a `jp` exit). Expired listings are often still in the index even though
+the page is gone — follow up with `query_wayback.py` to pull archived listing pages.
 
 ---
 

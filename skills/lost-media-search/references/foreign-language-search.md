@@ -67,23 +67,32 @@ the title — translate:
 ## Step 2: Search on Regional Platforms
 
 Don't just translate your query and put it into Google. Use the **search engines and platforms
-that dominate in that region**:
+that dominate in that region** — reached through `searxng_search` with the matching engine,
+language, and (when configured) VPN region.
+
+Before running any regional search, call `searxng_vpn_regions()` once to see which country
+exits are configured. If the target region is configured, pass it as the `region` parameter
+so the upstream engine sees an in-country IP — this dramatically changes geo-filtered results.
 
 ### Japanese Content
 
 - **Yahoo Japan** (yahoo.co.jp) — Widely used in Japan alongside Google; important secondary engine
+  - SearXNG invocation: `searxng_search(query: "幻のアニメ タイトル", engines: ["yahoo"], language: "ja", region: "jp")`
 - **NicoNico** (nicovideo.jp) — Japan's main video platform
+  - SearXNG invocation: `searxng_search(query: "...", categories: ["videos"], language: "ja", region: "jp")` (NicoNico is reached via the `videos` category)
 - **Yahoo Japan Auctions** (auctions.yahoo.co.jp) — Use proxy services (Jauce, Buyee, FROM JAPAN)
   to bid from outside Japan
 - **2chan / 5chan** — Japanese forums; may have historical discussion threads
 - **National Diet Library** (dl.ndl.go.jp) — Japan's national archive
 - **Pixiv** — For artwork and illustration searches
-- Search terms: Use both Japanese script (漢字/カタカナ/ひらがな) and romaji transliterations
+- Search terms: Use both Japanese script (漢字/カタカナ/ひらがな) and romaji transliterations —
+  consider a **language fan-out** (native script + romaji + English) as three parallel subagents.
 
 ### Korean Content
 
 - **Naver** (naver.com) — Korea's dominant search engine; has its own blog, cafe (forum), and
   knowledge platforms that Google doesn't fully index
+  - SearXNG invocation: `searxng_search(query: "잃어버린 방송", engines: ["naver"], language: "ko", region: "kr")`
 - **Daum** (daum.net) — Another major Korean portal
 - **Gmarket** / **Auction.co.kr** — Korean auction/marketplace sites
 - **Naver Cafe** — Korean forum communities; huge amount of niche content here
@@ -92,17 +101,20 @@ that dominate in that region**:
 ### Russian / CIS Content
 
 - **Yandex** (yandex.ru) — Russia's dominant search engine
-- **VK** (vk.com) — Social network with massive video library
-- **Rutube** (rutube.ru) — Russian video platform
+  - SearXNG invocation: `searxng_search(query: "потерянная передача", engines: ["yandex"], language: "ru", region: "ru")`
+- **VK** (vk.com) — Social network with massive video library; Yandex indexes VK more deeply than Google
+- **Rutube** (rutube.ru) — Russian video platform (reached via `categories: ["videos"]`)
 - **Rutracker** (rutracker.org) — One of the world's largest torrent trackers; enormous catalog
-  of international content with Russian-language metadata
+  of international content with Russian-language metadata (reached via `categories: ["files"]`)
 - Search in Cyrillic (кириллица) for best results
 
 ### Chinese Content
 
 - **Baidu** (baidu.com) — China's dominant search engine; only engine that deeply indexes the
-  Chinese web
-- **Bilibili** (bilibili.com) — Major video platform; 340M+ monthly users
+  Chinese web. Google is blocked in mainland China, so most Chinese-language community content
+  is reachable only through Baidu.
+  - SearXNG invocation: `searxng_search(query: "失落的节目", engines: ["baidu"], language: "zh", region: "cn")`
+- **Bilibili** (bilibili.com) — Major video platform; 340M+ monthly users (reached via `categories: ["videos"]` with `region: "cn"`)
 - **Douyin** (douyin.com) — Chinese TikTok; short-form video
 - **Weibo** — Chinese social media; may have discussion threads
 - Note: China's internet is heavily firewalled; accessing these platforms from outside China
