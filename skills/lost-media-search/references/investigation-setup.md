@@ -20,14 +20,58 @@ If any match, this is the investigations workspace — skip setup and proceed.
 
 1. Ask the user: set up the investigations workspace in the current directory, or a different
    location?
-2. Scaffold the workspace. The plugin's template files live at
-   `${CLAUDE_SKILL_DIR}/templates/`:
+2. Scaffold the workspace. Use the Write tool to create `CLAUDE.md` and `.gitignore` with
+   the content below, then run the git commands:
+
+   **`CLAUDE.md`** — must mention "investigations" so the detection check above finds it on
+   future sessions:
+
+   ```markdown
+   # Lost Media Investigations
+
+   This is a working directory for lost media investigations, managed by the
+   `lost-media-search` skill. Each investigation gets its own subfolder containing a
+   `search-log.md`, `leads.md`, `dead-ends.md`, and `downloads/` directory.
+
+   The skill drives the full research methodology and file conventions — describe the lost
+   media you're looking for and it will scaffold a new investigation folder and begin the
+   search.
+   ```
+
+   **`.gitignore`** — large media files and Claude's local settings:
+
+   ```gitignore
+   # Large media files
+   *.mp4
+   *.avi
+   *.mkv
+   *.swf
+   *.flv
+   *.mov
+   *.wmv
+   *.webm
+   *.m4v
+   *.mpg
+   *.mpeg
+   *.wav
+   *.flac
+   *.aiff
+
+   # Claude local settings (user-specific)
+   .claude/settings.local.json
+
+   # Node / OS
+   node_modules/
+   .DS_Store
+   Thumbs.db
+   desktop.ini
+   ```
+
+   Then initialize the workspace:
 
    ```bash
-   # In the chosen directory:
+   # In the chosen directory, after CLAUDE.md and .gitignore exist:
    git init
-   cp "${CLAUDE_SKILL_DIR}/templates/investigations-CLAUDE.md" CLAUDE.md
-   cp "${CLAUDE_SKILL_DIR}/templates/investigations-gitignore" .gitignore
    mkdir -p .claude
    echo '{}' > .claude/settings.json
    git add -A && git commit -m "Initialize investigations workspace"
