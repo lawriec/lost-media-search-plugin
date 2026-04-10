@@ -877,7 +877,7 @@ Organize findings clearly:
   - Check physical archives (Paley Center, university collections, libraries)
   - Post in communities with a good pitch (see hoaxes-and-community reference)
   - Search auction sites from the media's country of origin
-  - Try reverse image search (TinEye, Yandex)
+  - Try reverse image search (`reverse_image_search` MCP tool for Google Vision; TinEye and Yandex as manual fallbacks)
   - Search in different languages
 
 ### Key Communities

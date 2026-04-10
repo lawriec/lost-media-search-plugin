@@ -339,11 +339,16 @@ with more detail than any general-purpose database.
 
 ## Reverse Image Search
 
+Google's leg of reverse image search is available programmatically as the
+`reverse_image_search` MCP tool (backed by Google Cloud Vision Web Detection) — call it
+first with a local file path or public URL. The entries below are manual-only fallbacks
+for cases Google Vision misses.
+
 | Platform | URL | Best For |
 |----------|-----|---------|
-| **Google Images** | images.google.com | Broadest coverage |
-| **TinEye** | tineye.com | Finding where an image has appeared; good for tracking down original sources |
-| **Yandex Images** | yandex.com/images | Often finds matches Google misses; strong for Eastern European content |
+| **Google Images** | images.google.com | Broadest coverage — [MCP: `reverse_image_search` covers this programmatically] |
+| **TinEye** | tineye.com | Finding where an image has appeared; good for tracking down original sources (manual — no MCP) |
+| **Yandex Images** | yandex.com/images | Often finds matches Google misses; strong for Eastern European content and faces (manual — no MCP) |
 | **SauceNAO** | saucenao.com | Specifically for finding source of anime/manga/illustration images |
 | **IQDB** | iqdb.org | Multi-service anime/manga image search |
 

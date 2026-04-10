@@ -39,6 +39,11 @@
       "command": "npx",
       "args": ["-y", "github:lawriec/mcp-searxng"],
       "env": {}
+    },
+    "google-reverse-image": {
+      "command": "npx",
+      "args": ["-y", "github:lawriec/mcp-google-reverse-image"],
+      "env": {}
     }
   }
 }

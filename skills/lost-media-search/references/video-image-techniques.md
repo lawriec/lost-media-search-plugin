@@ -134,7 +134,16 @@ without corroborating evidence.
 
 ### Reverse Image Search — Advanced Techniques
 
-Beyond basic "upload and search":
+**Programmatic (default):** `reverse_image_search` (MCP tool, backed by Google Cloud Vision
+Web Detection). Accepts a local image path (≤7 MB) or a public HTTPS URL. Returns pages
+containing the image, exact/partial/visually-similar matches, a best-guess label, and
+detected web entities — all in one call, without a browser. This is the first move whenever
+you have an image to search on: it covers the Google leg of the search instantly and feeds
+straight out of `extract_frames`.
+
+**Manual engines (complementary):** Each indexes differently. Once `reverse_image_search`
+has given you Google/Vision coverage, hit the others for the gaps — Yandex in particular
+finds things Google Vision won't:
 
 | Tool | Strength |
 |------|----------|
@@ -148,7 +157,7 @@ Beyond basic "upload and search":
 - **Crop-and-search**: Upload only the relevant portion of an image for partial matching
 - **Color filtering**: Filter results by dominant color to narrow matches
 - **Sort by date**: TinEye can sort by oldest occurrence — helps find the original source
-- **Multiple engines**: Each indexes differently. Always try at least TinEye + Yandex + Google
+- **Multiple engines**: Each indexes differently. Always try at least `reverse_image_search` (programmatic, Google Vision) + Yandex (manual) + TinEye (manual)
 - **Visual mockups**: When you remember what something looked like but can't find it (album cover, video thumbnail, title card, logo), create a rough visual approximation and run it through reverse image search. Search engines match on composition, color, and layout even when the mockup is imprecise. Yandex is particularly good at finding "visually similar" images from rough inputs. Refine the mockup iteratively as results narrow the search.
 
 ---
