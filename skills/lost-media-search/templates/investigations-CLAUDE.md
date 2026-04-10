@@ -30,14 +30,6 @@ See `_example-investigation/` for templates showing the expected format for each
 | forum-post-draft.md | When ready | Draft post for community engagement. |
 | evidence/ | Always | All downloaded artifacts. Subdirectories as needed. |
 
-## Knowledge Graph
-
-The `knowledge-graph/` directory stores a persistent graph database (via the memory-graph MCP
-server) that connects people, organizations, leads, and media items across investigations.
-Findings from one investigation can surface in another.
-
-The database files (*.db) are gitignored due to size. Each user maintains their own local copy.
-
 ## Starting a New Investigation
 
 1. Create a folder: `mkdir investigation-name`

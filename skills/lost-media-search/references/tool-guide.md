@@ -45,12 +45,11 @@ and **discovery** (you want to explore a site and find pages). Don't conflate th
 | Tool | Best For | Limitations |
 |------|----------|-------------|
 | **WebFetch** | Quick fetch of a specific URL. Try this first — fastest option | Raw HTML, can be large. Some sites block it |
-| **fetch** (MCP) | Clean markdown output by default. Supports chunked reading of long pages via `start_index` + `max_length` (paginate through content without blowing up context). Use `raw: true` for actual HTML when needed | Slightly slower than WebFetch |
-| **tavily_extract** | Extracting clean content from one or more URLs. Supports `advanced` mode for protected sites, LinkedIn profiles, tables, embedded content. Fall back here when WebFetch/fetch are blocked | Requires API key. Slightly slower |
+| **tavily_extract** | Extracting clean content from one or more URLs. Supports `advanced` mode for protected sites, LinkedIn profiles, tables, embedded content. Fall back here when WebFetch is blocked | Requires API key. Slightly slower |
 
-**Escalation for single-page fetching**: WebFetch → fetch MCP (if you need clean markdown
-or chunked reading) → tavily_extract (if blocked or need `advanced` mode). See "Getting
-Around Blocks" for the full ladder including archive fallbacks and browser automation.
+**Escalation for single-page fetching**: WebFetch → tavily_extract (if blocked or need
+`advanced` mode) → Selenium (for JS rendering / interactive navigation). See "Getting
+Around Blocks" for the full ladder including archive fallbacks.
 
 ### Multi-Page Discovery (you want to explore a site)
 
@@ -82,8 +81,8 @@ collection filters for targeted searching (e.g., `collection:tvarchive`, `collec
 ## Wayback Machine (`query_wayback.py` script)
 
 Dedicated script with automatic retries, exponential backoff, and CDX API integration.
-Run via `uv run scripts/query_wayback.py`. Neither `WebFetch` nor the `fetch` MCP tool
-reliably access `web.archive.org` — always use this script instead.
+Run via `uv run scripts/query_wayback.py`. `WebFetch` cannot reliably access
+`web.archive.org` — always use this script instead.
 
 | Operation | Command |
 |-----------|---------|
@@ -307,10 +306,9 @@ top (fastest) and work down only as needed:
 
 ### Level 0: Direct Fetch (fastest)
 
-**Tools**: WebFetch, fetch MCP, tavily_extract
-Try these first. WebFetch is fastest; use fetch MCP for clean markdown or chunked reading
-of long pages; use tavily_extract if those fail or you need clean parsed content. They
-handle most pages in under a second.
+**Tools**: WebFetch, tavily_extract
+Try these first. WebFetch is fastest; use tavily_extract if it fails or you need clean
+parsed content. They handle most pages in under a second.
 
 ### Level 0.5: Alternative Engines via SearXNG
 
@@ -408,8 +406,7 @@ A typical escalation for a blocked archive site:
 | News search | searxng_search with `categories: ["news"]` |
 | Music search | searxng_search with `categories: ["music"]` (Bandcamp, Soundcloud, Genius) |
 | Deep background research | tavily_research |
-| Fetch a specific URL (quick) | WebFetch → fetch MCP (clean/chunked) → tavily_extract (protected) |
-| Read a long page without blowing up context | fetch MCP with `max_length` + `start_index` pagination |
+| Fetch a specific URL (quick) | WebFetch → tavily_extract (protected) → Selenium |
 | Explore a website / multi-page discovery | tavily_map → tavily_crawl → browser automation if crawl fails |
 | Search Internet Archive | ia_search |
 | Check archived web pages | Wayback Machine `search` → `get` with timestamp |

@@ -38,7 +38,6 @@ and Research Handbook* by Ziggy Cashmere, adapted for use with the digital tools
 | Situation | Read |
 |-----------|------|
 | Setting up a new investigation or resuming an existing one | `references/investigation-setup.md` |
-| Creating, querying, or updating the knowledge graph | `references/knowledge-graph.md` |
 | Starting search execution or choosing which tool to use | `references/tool-guide.md` |
 | Site is blocking automated access | `references/tool-guide.md` (Getting Around Blocks) |
 | Need advanced operator details (Google gotchas, Bing-only operators, OCR tricks) | `references/searxng-cheatsheet.md` |
@@ -243,10 +242,7 @@ Once the user approves the plan:
    structure, standard files, and format guidelines. If the current directory doesn't look
    like an investigations workspace, follow the scaffolding protocol in that reference to
    set one up.
-2. **Create the knowledge graph entry** — Read `references/knowledge-graph.md` for schema.
-   Create a MediaItem node with known properties, linked to Person, Organization, and
-   Platform nodes for known entities.
-3. **Begin executing the search plan.** Read `references/tool-guide.md` for the complete
+2. **Begin executing the search plan.** Read `references/tool-guide.md` for the complete
    tool reference.
 
 **Resuming an existing investigation?** Read `references/investigation-setup.md` for the
@@ -357,17 +353,6 @@ that will save you hours.
 Read what you find thoroughly — especially multi-page forum threads, where later posts contain
 updates and corrections that supersede the original. Focus effort on angles not already tried.
 If nothing exists, you're breaking new ground. Always tell the user what prior research you found.
-
----
-
-## Knowledge Graph
-
-The investigations directory includes a knowledge graph (via the memory-graph MCP server) that
-persists across sessions. Use it to connect people, organizations, leads, and media items
-so that findings from one investigation can surface in another.
-
-**For the full schema (node types, edge types), when to query, and when to update →
-read `references/knowledge-graph.md`.**
 
 ---
 
@@ -605,8 +590,7 @@ Craft varied queries: synonyms, alternate titles, creator names, character names
 
 > **Tool rule**: Use **`query_wayback.py`** for all Wayback Machine access — it handles retries,
 > bypasses robots.txt issues, and provides reliable CDX search + content fetching. The built-in
-> `WebFetch` tool **cannot** fetch `web.archive.org` URLs, and the `fetch` MCP tool is unreliable
-> for archive.org due to intermittent connectivity and robots.txt failures.
+> `WebFetch` tool **cannot** fetch `web.archive.org` URLs.
 >
 > - **Find snapshots**: `uv run scripts/query_wayback.py cdx "URL" --limit 20 --status 200`
 > - **Fetch content**: `uv run scripts/query_wayback.py fetch "URL" --timestamp YYYYMMDD`
@@ -766,25 +750,6 @@ Organize findings clearly:
   - Search auction sites from the media's country of origin
   - Try reverse image search (TinEye, Yandex)
   - Search in different languages
-
-### Update the Knowledge Graph
-
-Before closing out an investigation, update the graph so future searches benefit:
-
-- **Set the MediaItem status** to the final assessment (found, partially found, lost, etc.).
-- **Mark dead-end leads explicitly** — add DEAD_END edges from SearchAttempt nodes to Lead
-  nodes that didn't pan out. Include a brief reason (e.g., "account deleted", "no response
-  after two follow-ups", "site returns 404"). This prevents future investigations from
-  chasing the same leads.
-- **Link findings to existing nodes.** If you discovered a connection between this media
-  and another (same creator, same distributor, same archive), add a RELATED_TO edge. These
-  cross-links are the most valuable part of the graph over time.
-- **Record contact outcomes.** If someone was contacted, update the Person node and the
-  CONTACTED edge with the result — even if the result was no response. "No response after
-  email on 2025-03-15" is useful data for the next investigator.
-- **Log platform-specific findings.** If a platform turned out to be unexpectedly useful
-  (or useless) for this type of media, note it on the SearchAttempt node. Over time this
-  builds a picture of which platforms work for which media types and regions.
 
 ### Key Communities
 
