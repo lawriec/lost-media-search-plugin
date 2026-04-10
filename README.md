@@ -180,9 +180,9 @@ The file must start with `# Netscape HTTP Cookie File`. If both are set,
 See the [yt-dlp-mcp cookies docs](https://github.com/kevinwatt/yt-dlp-mcp/blob/main/docs/cookies.md)
 for details.
 
-**Important:** If a required environment variable is not set, the MCP server config will fail
-to parse and that server won't be available. The plugin will still work — you just won't have
-access to that server's tools.
+**Note:** The `.mcp.json` uses `${VAR:-}` placeholders with empty defaults, so the plugin
+installs cleanly even if you haven't set every API key. Servers whose keys are missing will
+still start, but their tools will error when invoked — the rest of the plugin keeps working.
 
 Get API keys:
 
