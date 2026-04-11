@@ -134,11 +134,17 @@ them as plain `${KEY}` substitutions — meaning **you can set them either way**
   launching `claude`. Claude Code picks them up automatically at startup.
 
 You only need **one** of these paths for any given key. You do not need to fill in values
-you're not using — leaving a key blank disables that specific MCP server and leaves the
-rest of the plugin working.
+you're not using — each key in `.mcp.json` has a sensible default (empty string for API
+keys, `http://localhost:8080` for `SEARXNG_URL`), so leaving a key blank disables that
+specific MCP server's features but keeps the rest of the plugin working.
 
 > If a value is set in both places, the `/plugin` config takes precedence. For
 > predictability, pick one path per key and stick to it.
+
+> **`SEARXNG_URL` note**: this key defaults to `http://localhost:8080` — the address of
+> the Docker setup in [SearXNG Setup](#searxng-setup). If you run SearXNG on that port,
+> you do not need to set it anywhere. Set it (via either path) only if your instance
+> lives somewhere else.
 
 **Config keys:**
 
