@@ -9,24 +9,27 @@ Built on the methodology from *The Lost Media and Research Handbook* by Ziggy Ca
 ### From the Marketplace
 
 1. Ensure Claude Code has read access to the repo (public repos work automatically; for private repos, set up a GitHub token with repo access)
-2. Add the plugin from the marketplace:
+2. Add the marketplace:
 
    ```
-   /plugin add marketplace lawriec/lost-media-search-plugin
+   /plugin marketplace add lawriec/lost-media-search-plugin
    ```
 
-3. Set the required environment variables (see [Setting API Keys](#setting-api-keys) below)
-4. Install the plugin:
+3. Install the plugin:
 
    ```
-   /plugin install
+   /plugin install lost-media-search@lost-media-search-plugin
    ```
+
+4. **Configure credentials.** The plugin needs API keys and paths to wire up its MCP servers — see [Configuring the Plugin](#configuring-the-plugin) below. You can either set shell environment variables *before* launching `claude`, or walk through the `/plugin` configure UI after install. Until you do one of these, the optional-MCP servers will fail to connect and the skill will fall back to Claude Code's built-in search.
 
 ### Direct from GitHub
 
 ```
 /plugin install lost-media-search@github:lawriec/lost-media-search-plugin
 ```
+
+Same post-install step applies — see [Configuring the Plugin](#configuring-the-plugin).
 
 ## What it does
 
@@ -120,38 +123,89 @@ customization and troubleshooting.
 
 ### Configuring the Plugin
 
-When you install or enable the plugin, Claude Code prompts you for each configuration
-value declared in `plugin.json`'s `userConfig` field. You don't need to touch shell
-profiles or `settings.json` — just paste each value when asked. Sensitive values (API
-keys, OAuth tokens) are stored in your system keychain; non-sensitive values go to
-`settings.json` under `pluginConfigs`.
+Each MCP server needs credentials or config before it can connect. The plugin declares
+its configurable values in `plugin.json`'s `userConfig` block, and `.mcp.json` references
+them as plain `${KEY}` substitutions — meaning **you can set them either way**:
 
-**Every prompt accepts a blank value.** Leave anything you don't have empty and that
-specific MCP server's tools will be unavailable, but the rest of the plugin keeps
-working. You can reconfigure later by re-enabling the plugin or editing the relevant
-storage location.
+- **Path A — `/plugin` configure UI** (recommended for most users). Values are stored in
+  `settings.json` (non-sensitive) or your system keychain (sensitive), and exported to
+  each MCP server's subprocess as environment variables.
+- **Path B — shell environment variables.** Export them in your shell profile before
+  launching `claude`. Claude Code picks them up automatically at startup.
 
-| Prompt | Required? | Where to get it |
-|--------|-----------|-----------------|
-| `tavily_api_key` | Recommended | <https://tavily.com> |
-| `gemini_api_key` | Recommended | <https://aistudio.google.com/apikey> |
-| `google_vision_api_key` | Optional | <https://console.cloud.google.com/apis/credentials> (enable the Cloud Vision API first) |
-| `searxng_url` | Recommended | Your local SearXNG instance, usually `http://localhost:8080` (see [SearXNG Setup](#searxng-setup) above) |
-| `ytdlp_cookies_from_browser` | **Strongly recommended** | Browser name: `chrome`, `firefox`, `edge`, `safari`, `opera`, `brave`, or `chromium`. yt-dlp reads cookies directly from that browser's cookie store. |
-| `ytdlp_cookies_file` | Alternative to above | Absolute path to a Netscape-format `cookies.txt`. Takes priority over the browser option if both are set. |
-| `reddit_client_id` / `_secret` / `_refresh_token` | Optional | <https://www.reddit.com/prefs/apps> — only needed for higher Reddit API rate limits; leave blank to use anonymous mode |
+You only need **one** of these paths for any given key. You do not need to fill in values
+you're not using — leaving a key blank disables that specific MCP server and leaves the
+rest of the plugin working.
+
+> If a value is set in both places, the `/plugin` config takes precedence. For
+> predictability, pick one path per key and stick to it.
+
+**Config keys:**
+
+| Key | Required? | Where to get it |
+|-----|-----------|-----------------|
+| `TAVILY_API_KEY` | Recommended | <https://tavily.com> |
+| `GEMINI_API_KEY` | Recommended | <https://aistudio.google.com/apikey> |
+| `GOOGLE_VISION_API_KEY` | Optional | <https://console.cloud.google.com/apis/credentials> (enable the Cloud Vision API first) |
+| `SEARXNG_URL` | Recommended | Your local SearXNG instance, usually `http://localhost:8080` (see [SearXNG Setup](#searxng-setup) above) |
+| `YTDLP_COOKIES_FROM_BROWSER` | **Strongly recommended** | Browser name: `chrome`, `firefox`, `edge`, `safari`, `opera`, `brave`, or `chromium`. yt-dlp reads cookies directly from that browser's cookie store. |
+| `YTDLP_COOKIES_FILE` | Alternative to above | Absolute path to a Netscape-format `cookies.txt`. Takes priority over the browser option if both are set. |
+| `REDDIT_CLIENT_ID` / `REDDIT_CLIENT_SECRET` / `REDDIT_REFRESH_TOKEN` | Optional | <https://www.reddit.com/prefs/apps> — only needed for higher Reddit API rate limits; leave blank to use anonymous mode |
 
 **Why YouTube cookies matter:** without them, YouTube aggressively blocks `yt-dlp` —
-even basic metadata lookups fail. Setting `ytdlp_cookies_from_browser` to your browser
+even basic metadata lookups fail. Setting `YTDLP_COOKIES_FROM_BROWSER` to your browser
 name is the single biggest reliability win you can make. See the
 [yt-dlp-mcp cookies docs](https://github.com/kevinwatt/yt-dlp-mcp/blob/main/docs/cookies.md)
 for the full list of supported browsers and file format details.
 
-**Reconfiguring later:** run `/plugin` in Claude Code and re-enable the plugin to be
-prompted again, or edit the values directly — non-sensitive ones live in
-`~/.claude/settings.json` under `pluginConfigs["lost-media-search"].options`, and
-sensitive ones live in the system keychain (or `~/.claude/.credentials.json` on systems
-without a keychain).
+#### Setting values via the `/plugin` UI (Path A)
+
+1. Run `/plugin` in Claude Code
+2. Go to the **Installed** tab
+3. Find **lost-media-search** and open its configure action
+4. Walk through the prompts — paste a value for each key you want to set, leave the rest
+   blank
+
+Non-sensitive values (`SEARXNG_URL`, `YTDLP_COOKIES_FROM_BROWSER`, `YTDLP_COOKIES_FILE`,
+`REDDIT_CLIENT_ID`) are stored in plain text in `~/.claude/settings.json` under
+`pluginConfigs["lost-media-search@lost-media-search-plugin"].options`. Sensitive values
+(API keys, OAuth secrets/refresh tokens) go to your OS keychain (Windows Credential
+Manager / macOS Keychain / libsecret on Linux), or `~/.claude/.credentials.json` where no
+keychain is available.
+
+#### Setting values via shell environment variables (Path B)
+
+Export the keys from your shell profile before launching `claude`:
+
+```bash
+# Linux / macOS — add to ~/.bashrc, ~/.zshrc, etc.
+export TAVILY_API_KEY="tvly-..."
+export GEMINI_API_KEY="..."
+export GOOGLE_VISION_API_KEY="..."
+export SEARXNG_URL="http://localhost:8080"
+export YTDLP_COOKIES_FROM_BROWSER="chrome"
+```
+
+```powershell
+# Windows PowerShell — add to $PROFILE
+$env:TAVILY_API_KEY = "tvly-..."
+$env:GEMINI_API_KEY = "..."
+$env:GOOGLE_VISION_API_KEY = "..."
+$env:SEARXNG_URL = "http://localhost:8080"
+$env:YTDLP_COOKIES_FROM_BROWSER = "chrome"
+```
+
+Then start `claude` in that shell. `.mcp.json` references `${TAVILY_API_KEY}` etc.
+directly, so Claude Code expands them from the process environment at startup.
+
+#### Updating or changing a value
+
+Four options, in rough order of convenience:
+
+1. **`/plugin` configure UI (Path A)** — run `/plugin`, open **Installed** → **lost-media-search**, and re-enter the value you want to change. New values overwrite old ones in-place.
+2. **Reinstall the plugin.** `/plugin uninstall lost-media-search` followed by `/plugin install lost-media-search@lost-media-search-plugin` walks you through configuration from scratch.
+3. **Shell env var override (Path B).** For one-off or session-scoped changes, `export KEY=value` in the shell before launching `claude`. Note: if you've already set the same key via Path A, the `/plugin` config value wins — you'll need to clear it from the UI first, or pick a different key.
+4. **Manual settings edit (advanced).** Non-sensitive values can be edited directly in `~/.claude/settings.json` under `pluginConfigs["lost-media-search@lost-media-search-plugin"].options`. Sensitive values live in the OS keychain and need platform-specific tooling (Credential Manager on Windows, `security` on macOS, `secret-tool` on Linux). After editing, run `/reload-plugins` in Claude Code.
 
 ## Running in Docker
 
