@@ -20,25 +20,64 @@ If any match, this is the investigations workspace — skip setup and proceed.
 
 1. Ask the user: set up the investigations workspace in the current directory, or a different
    location?
-2. Find the plugin's template files. They live alongside this reference file:
+2. Scaffold the workspace. Use the Write tool to create `CLAUDE.md` and `.gitignore` with
+   the content below, then run the git commands:
 
-   ```bash
-   TEMPLATES_DIR="$(dirname "$(find ~ -path '*/lost-media-search/templates/investigations-CLAUDE.md' -type f 2>/dev/null | head -1)")"
+   **`CLAUDE.md`** — must mention "investigations" so the detection check above finds it on
+   future sessions:
+
+   ```markdown
+   # Lost Media Investigations
+
+   This is a working directory for lost media investigations, managed by the
+   `lost-media-search` skill. Each investigation gets its own subfolder containing a
+   `search-log.md`, `leads.md`, `dead-ends.md`, and `downloads/` directory.
+
+   The skill drives the full research methodology and file conventions — describe the lost
+   media you're looking for and it will scaffold a new investigation folder and begin the
+   search.
    ```
 
-3. Scaffold the workspace:
+   **`.gitignore`** — large media files and Claude's local settings:
+
+   ```gitignore
+   # Large media files
+   *.mp4
+   *.avi
+   *.mkv
+   *.swf
+   *.flv
+   *.mov
+   *.wmv
+   *.webm
+   *.m4v
+   *.mpg
+   *.mpeg
+   *.wav
+   *.flac
+   *.aiff
+
+   # Claude local settings (user-specific)
+   .claude/settings.local.json
+
+   # Node / OS
+   node_modules/
+   .DS_Store
+   Thumbs.db
+   desktop.ini
+   ```
+
+   Then initialize the workspace:
 
    ```bash
-   # In the chosen directory:
+   # In the chosen directory, after CLAUDE.md and .gitignore exist:
    git init
-   cp "$TEMPLATES_DIR/investigations-CLAUDE.md" CLAUDE.md
-   cp "$TEMPLATES_DIR/investigations-gitignore" .gitignore
    mkdir -p .claude
    echo '{}' > .claude/settings.json
    git add -A && git commit -m "Initialize investigations workspace"
    ```
 
-4. Tell the user the workspace is ready and they can start describing their lost media
+3. Tell the user the workspace is ready and they can start describing their lost media
 
 **Structure:**
 

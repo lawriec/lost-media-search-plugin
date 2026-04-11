@@ -76,15 +76,8 @@ docker compose up -d
 curl "http://localhost:8080/search?q=test&format=json" | head -c 200
 ```
 
-**4. Set the environment variable** (add to your shell profile):
-
-```bash
-# Linux / macOS
-export SEARXNG_URL="http://localhost:8080"
-
-# Windows PowerShell
-$env:SEARXNG_URL = "http://localhost:8080"
-```
+**4. Note the URL** — you'll be asked for it when you install the plugin (step below).
+   The default is `http://localhost:8080`.
 
 SearXNG runs as a lightweight Docker container. Start it before launching Claude Code and
 leave it running — it uses minimal resources when idle.
@@ -125,70 +118,40 @@ for verification steps, troubleshooting, and advanced multi-exit configuration.
 See the [mcp-searxng README](https://github.com/lawriec/mcp-searxng#readme) for engine
 customization and troubleshooting.
 
-### Setting API Keys
+### Configuring the Plugin
 
-The plugin's `.mcp.json` uses `${VARIABLE}` placeholders that expand from your shell
-environment variables at startup. You need to set them **before launching Claude Code**.
+When you install or enable the plugin, Claude Code prompts you for each configuration
+value declared in `plugin.json`'s `userConfig` field. You don't need to touch shell
+profiles or `settings.json` — just paste each value when asked. Sensitive values (API
+keys, OAuth tokens) are stored in your system keychain; non-sensitive values go to
+`settings.json` under `pluginConfigs`.
 
-**Linux / macOS** — add to your shell profile (`~/.bashrc`, `~/.zshrc`, etc.):
+**Every prompt accepts a blank value.** Leave anything you don't have empty and that
+specific MCP server's tools will be unavailable, but the rest of the plugin keeps
+working. You can reconfigure later by re-enabling the plugin or editing the relevant
+storage location.
 
-```bash
-export TAVILY_API_KEY="your-tavily-api-key"
-export GEMINI_API_KEY="your-gemini-api-key"
-export GOOGLE_VISION_API_KEY="your-google-vision-api-key"
-```
+| Prompt | Required? | Where to get it |
+|--------|-----------|-----------------|
+| `tavily_api_key` | Recommended | <https://tavily.com> |
+| `gemini_api_key` | Recommended | <https://aistudio.google.com/apikey> |
+| `google_vision_api_key` | Optional | <https://console.cloud.google.com/apis/credentials> (enable the Cloud Vision API first) |
+| `searxng_url` | Recommended | Your local SearXNG instance, usually `http://localhost:8080` (see [SearXNG Setup](#searxng-setup) above) |
+| `ytdlp_cookies_from_browser` | **Strongly recommended** | Browser name: `chrome`, `firefox`, `edge`, `safari`, `opera`, `brave`, or `chromium`. yt-dlp reads cookies directly from that browser's cookie store. |
+| `ytdlp_cookies_file` | Alternative to above | Absolute path to a Netscape-format `cookies.txt`. Takes priority over the browser option if both are set. |
+| `reddit_client_id` / `_secret` / `_refresh_token` | Optional | <https://www.reddit.com/prefs/apps> — only needed for higher Reddit API rate limits; leave blank to use anonymous mode |
 
-**Windows** — add to your PowerShell profile (`$PROFILE`) or set as System Environment Variables:
+**Why YouTube cookies matter:** without them, YouTube aggressively blocks `yt-dlp` —
+even basic metadata lookups fail. Setting `ytdlp_cookies_from_browser` to your browser
+name is the single biggest reliability win you can make. See the
+[yt-dlp-mcp cookies docs](https://github.com/kevinwatt/yt-dlp-mcp/blob/main/docs/cookies.md)
+for the full list of supported browsers and file format details.
 
-```powershell
-$env:TAVILY_API_KEY = "your-tavily-api-key"
-$env:GEMINI_API_KEY = "your-gemini-api-key"
-$env:GOOGLE_VISION_API_KEY = "your-google-vision-api-key"
-```
-
-Then restart Claude Code for the changes to take effect.
-
-**Strongly recommended:** Without cookies, YouTube aggressively blocks API requests — even
-basic operations like metadata lookups and searches will frequently fail. Two options:
-
-**Option 1 — Read cookies from your browser** (easiest):
-
-```bash
-# Linux / macOS
-export YTDLP_COOKIES_FROM_BROWSER="chrome"
-
-# Windows PowerShell
-$env:YTDLP_COOKIES_FROM_BROWSER = "chrome"
-```
-
-Supported values: `chrome`, `firefox`, `edge`, `safari`, `opera`, `brave`, `chromium`.
-This tells yt-dlp to read cookies directly from your browser's cookie store.
-
-**Option 2 — Use a cookies file** (Netscape/Mozilla format):
-
-```bash
-# Linux / macOS
-export YTDLP_COOKIES_FILE="/path/to/cookies.txt"
-
-# Windows PowerShell
-$env:YTDLP_COOKIES_FILE = "C:\path\to\cookies.txt"
-```
-
-The file must start with `# Netscape HTTP Cookie File`. If both are set,
-`YTDLP_COOKIES_FILE` takes priority.
-
-See the [yt-dlp-mcp cookies docs](https://github.com/kevinwatt/yt-dlp-mcp/blob/main/docs/cookies.md)
-for details.
-
-**Important:** If a required environment variable is not set, the MCP server config will fail
-to parse and that server won't be available. The plugin will still work — you just won't have
-access to that server's tools.
-
-Get API keys:
-
-- Tavily: <https://tavily.com>
-- Gemini: <https://aistudio.google.com/apikey>
-- Google Vision: <https://console.cloud.google.com/apis/credentials> (enable the Cloud Vision API first)
+**Reconfiguring later:** run `/plugin` in Claude Code and re-enable the plugin to be
+prompted again, or edit the values directly — non-sensitive ones live in
+`~/.claude/settings.json` under `pluginConfigs["lost-media-search"].options`, and
+sensitive ones live in the system keychain (or `~/.claude/.credentials.json` on systems
+without a keychain).
 
 ## Running in Docker
 

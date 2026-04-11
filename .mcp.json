@@ -3,17 +3,24 @@
     "tavily": {
       "command": "npx",
       "args": ["-y", "tavily-mcp@latest"],
-      "env": {}
+      "env": {
+        "TAVILY_API_KEY": "${user_config.tavily_api_key}"
+      }
     },
     "gemini": {
       "command": "npx",
       "args": ["-y", "github:lawriec/mcp-gemini-media"],
-      "env": {}
+      "env": {
+        "GEMINI_API_KEY": "${user_config.gemini_api_key}"
+      }
     },
     "yt-dl": {
       "command": "npx",
       "args": ["-y", "@kevinwatt/yt-dlp-mcp@latest"],
-      "env": {}
+      "env": {
+        "YTDLP_COOKIES_FROM_BROWSER": "${user_config.ytdlp_cookies_from_browser}",
+        "YTDLP_COOKIES_FILE": "${user_config.ytdlp_cookies_file}"
+      }
     },
     "internet-archive": {
       "command": "npx",
@@ -33,17 +40,25 @@
     "reddit": {
       "command": "uvx",
       "args": ["--from", "git+https://github.com/adhikasp/mcp-reddit.git", "mcp-reddit"],
-      "env": {}
+      "env": {
+        "REDDIT_CLIENT_ID": "${user_config.reddit_client_id}",
+        "REDDIT_CLIENT_SECRET": "${user_config.reddit_client_secret}",
+        "REDDIT_REFRESH_TOKEN": "${user_config.reddit_refresh_token}"
+      }
     },
     "searxng": {
       "command": "npx",
       "args": ["-y", "github:lawriec/mcp-searxng"],
-      "env": {}
+      "env": {
+        "SEARXNG_URL": "${user_config.searxng_url}"
+      }
     },
     "google-reverse-image": {
       "command": "npx",
       "args": ["-y", "github:lawriec/mcp-google-reverse-image"],
-      "env": {}
+      "env": {
+        "GOOGLE_VISION_API_KEY": "${user_config.google_vision_api_key}"
+      }
     }
   }
 }
