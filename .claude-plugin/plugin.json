@@ -1,60 +1,60 @@
 {
   "name": "lost-media-search",
   "description": "Lost media research skill — find lost, obscure, and forgotten media using structured search methodology, archive tools, and community engagement techniques",
-  "version": "1.1.1",
+  "version": "1.2.0",
   "author": {
     "name": "lawriec"
   },
   "userConfig": {
-    "tavily_api_key": {
+    "TAVILY_API_KEY": {
       "type": "string",
       "title": "Tavily API key",
       "description": "Tavily API key for targeted web search, content extraction, and site crawling. Get one at https://tavily.com. Leave blank to disable the tavily MCP server.",
       "sensitive": true
     },
-    "gemini_api_key": {
+    "GEMINI_API_KEY": {
       "type": "string",
       "title": "Google Gemini API key",
       "description": "Google Gemini API key for AI analysis of video and audio files. Get one at https://aistudio.google.com/apikey. Leave blank to disable the gemini MCP server.",
       "sensitive": true
     },
-    "google_vision_api_key": {
+    "GOOGLE_VISION_API_KEY": {
       "type": "string",
       "title": "Google Cloud Vision API key",
       "description": "Google Cloud Vision API key for reverse image search. Enable the Cloud Vision API at https://console.cloud.google.com/apis/credentials. Leave blank to disable the google-reverse-image MCP server.",
       "sensitive": true
     },
-    "searxng_url": {
+    "SEARXNG_URL": {
       "type": "string",
       "title": "SearXNG URL",
       "description": "URL of your local SearXNG instance (primary search tool). Usually http://localhost:8080 — see the plugin README for Docker setup. Leave blank to fall back to Claude Code's built-in WebSearch.",
       "sensitive": false
     },
-    "ytdlp_cookies_from_browser": {
+    "YTDLP_COOKIES_FROM_BROWSER": {
       "type": "string",
       "title": "yt-dlp cookies — browser name",
       "description": "Optional: browser name (chrome, firefox, edge, safari, opera, brave, chromium) for yt-dlp to read YouTube cookies from. STRONGLY recommended — without cookies, YouTube blocks most API requests. Leave blank to skip.",
       "sensitive": false
     },
-    "ytdlp_cookies_file": {
+    "YTDLP_COOKIES_FILE": {
       "type": "string",
       "title": "yt-dlp cookies — file path",
-      "description": "Optional: absolute path to a Netscape-format cookies.txt file for yt-dlp. Takes priority over ytdlp_cookies_from_browser if both are set. Leave blank to skip.",
+      "description": "Optional: absolute path to a Netscape-format cookies.txt file for yt-dlp. Takes priority over YTDLP_COOKIES_FROM_BROWSER if both are set. Leave blank to skip.",
       "sensitive": false
     },
-    "reddit_client_id": {
+    "REDDIT_CLIENT_ID": {
       "type": "string",
       "title": "Reddit OAuth client ID",
       "description": "Optional: Reddit OAuth client ID for higher rate limits. Create one at https://www.reddit.com/prefs/apps. Leave blank to use anonymous mode (works but rate-limited).",
       "sensitive": false
     },
-    "reddit_client_secret": {
+    "REDDIT_CLIENT_SECRET": {
       "type": "string",
       "title": "Reddit OAuth client secret",
-      "description": "Optional: Reddit OAuth client secret matching reddit_client_id. Leave blank to skip.",
+      "description": "Optional: Reddit OAuth client secret matching REDDIT_CLIENT_ID. Leave blank to skip.",
       "sensitive": true
     },
-    "reddit_refresh_token": {
+    "REDDIT_REFRESH_TOKEN": {
       "type": "string",
       "title": "Reddit OAuth refresh token",
       "description": "Optional: Reddit OAuth refresh token for persistent authentication. Leave blank to skip.",

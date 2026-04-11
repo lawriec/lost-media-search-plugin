@@ -4,22 +4,22 @@
       "command": "npx",
       "args": ["-y", "tavily-mcp@latest"],
       "env": {
-        "TAVILY_API_KEY": "${user_config.tavily_api_key}"
+        "TAVILY_API_KEY": "${TAVILY_API_KEY}"
       }
     },
     "gemini": {
       "command": "npx",
       "args": ["-y", "github:lawriec/mcp-gemini-media"],
       "env": {
-        "GEMINI_API_KEY": "${user_config.gemini_api_key}"
+        "GEMINI_API_KEY": "${GEMINI_API_KEY}"
       }
     },
     "yt-dl": {
       "command": "npx",
       "args": ["-y", "@kevinwatt/yt-dlp-mcp@latest"],
       "env": {
-        "YTDLP_COOKIES_FROM_BROWSER": "${user_config.ytdlp_cookies_from_browser}",
-        "YTDLP_COOKIES_FILE": "${user_config.ytdlp_cookies_file}"
+        "YTDLP_COOKIES_FROM_BROWSER": "${YTDLP_COOKIES_FROM_BROWSER}",
+        "YTDLP_COOKIES_FILE": "${YTDLP_COOKIES_FILE}"
       }
     },
     "internet-archive": {
@@ -41,23 +41,23 @@
       "command": "uvx",
       "args": ["--from", "git+https://github.com/adhikasp/mcp-reddit.git", "mcp-reddit"],
       "env": {
-        "REDDIT_CLIENT_ID": "${user_config.reddit_client_id}",
-        "REDDIT_CLIENT_SECRET": "${user_config.reddit_client_secret}",
-        "REDDIT_REFRESH_TOKEN": "${user_config.reddit_refresh_token}"
+        "REDDIT_CLIENT_ID": "${REDDIT_CLIENT_ID}",
+        "REDDIT_CLIENT_SECRET": "${REDDIT_CLIENT_SECRET}",
+        "REDDIT_REFRESH_TOKEN": "${REDDIT_REFRESH_TOKEN}"
       }
     },
     "searxng": {
       "command": "npx",
       "args": ["-y", "github:lawriec/mcp-searxng"],
       "env": {
-        "SEARXNG_URL": "${user_config.searxng_url}"
+        "SEARXNG_URL": "${SEARXNG_URL}"
       }
     },
     "google-reverse-image": {
       "command": "npx",
       "args": ["-y", "github:lawriec/mcp-google-reverse-image"],
       "env": {
-        "GOOGLE_VISION_API_KEY": "${user_config.google_vision_api_key}"
+        "GOOGLE_VISION_API_KEY": "${GOOGLE_VISION_API_KEY}"
       }
     }
   }
