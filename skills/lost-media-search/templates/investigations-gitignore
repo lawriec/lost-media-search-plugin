@@ -13,6 +13,7 @@
 *.wav
 *.flac
 *.aiff
+*.mp3
 
 # Claude local settings (user-specific)
 .claude/settings.local.json
