@@ -120,6 +120,10 @@ Don't limit yourself to people who directly worked on the media:
   unlisted items. Be polite, specific about what you're looking for, and explain why — sellers
   who specialize in a niche are often enthusiasts themselves and may be willing to help. Only
   one person should make the request to avoid spamming the seller.
+- **Discogs users who own rare pressings** — Discogs lets users catalog their physical music
+  collections. Search for a release on Discogs, then check who has it in their collection. Use
+  Discogs' messaging system to contact owners directly and ask if they'd share audio. This has
+  a high success rate because these collectors are enthusiasts who understand preservation value.
 - **Obsessive fans** — Sometimes the most remarkable discoveries come from contacting fans who
   have been collecting material for decades out of pure love for the subject. Being interested
   in a subject is the most powerful thing you can give a research effort.
@@ -145,6 +149,11 @@ Don't limit yourself to people who directly worked on the media:
   recordings. In the social media era, venue accounts on Instagram and Facebook often post
   clips of performances — scroll back to the venue's earliest posts for the most valuable
   material.
+- **Paid interaction services** — Cameo, personalized merchandise boxes, paid autograph
+  sessions, and meet-and-greet events create guaranteed touchpoints with creators. Purchasing
+  a Cameo video and asking about a specific project, or buying a creator's "mystery box" merch
+  with a note asking about lost content, has a higher response rate than cold-contact because
+  the person is already in a transactional relationship.
 
 ---
 

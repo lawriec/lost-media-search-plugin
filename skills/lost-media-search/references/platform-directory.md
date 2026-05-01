@@ -80,7 +80,7 @@ When a YouTube video has been taken down, these tools search across archives:
 | Tool | URL | What It Does |
 |------|-----|-------------|
 | **YouTube Video Finder** | findyoutubevideo.thetechrobo.ca | Searches Wayback Machine, Archive.org, GhostArchive, Filmot, Odysee, PreserveTube and more for deleted videos. Needs the video ID. |
-| **Filmot** | filmot.com | Searches YouTube by subtitle content, can find unlisted videos, and indexes metadata of deleted videos |
+| **Filmot** | filmot.com | Searches YouTube by subtitle content, finds unlisted videos, and indexes metadata of deleted/privated videos. **Channel page feature**: Use `filmot.com/channel/<channel_id>` to view all videos ever uploaded by a channel — including titles, upload dates, and links for privated and deleted videos. This is often more useful than subtitle search for lost media. Use a YouTube ID finder tool to get the channel ID from a channel URL if only the handle is known. |
 | **GhostArchive** | ghostarchive.org | Archives YouTube videos; check here for deleted content |
 | **RemovedEDM** | Community resource | Community-run archive of deleted YouTube videos |
 | **Internet Archive** | archive.org | Often captures page metadata (title, description, thumbnail) even if the video itself isn't saved |
@@ -102,7 +102,6 @@ When a YouTube video has been taken down, these tools search across archives:
 | **4shared** | 4shared.com | Yes (filename) | World's largest file locker. Quantity over quality. |
 | **MediaFire** | mediafire.com | Via MediaFireTrend | MediaFireTrend scrapes publicly shared links |
 | **MEGA** | mega.nz | No (encrypted) | But shared links persist. Incognito + VPN bypasses rate limits. |
-| **AnonFiles** | *(defunct 2023)* | — | Shut down permanently in August 2023; no longer usable |
 | **Google Drive** | drive.google.com | Via `site:drive.google.com` | Open/shared folders sometimes contain rare files |
 
 ## FTP Search Engines
@@ -149,6 +148,8 @@ Key trackers to search individually for rare content:
 - **Buyee** (buyee.jp) — Another Yahoo Japan Auctions proxy
 - **FROM JAPAN** (fromjapan.co.jp) — Proxy bidding for Japanese auctions and shops
 - **Japamart** (japamart.com) — Japanese auction proxy + forwarding
+- **Suruga-Ya** (suruga-ya.jp) — Japan's largest secondhand hobby goods shop. Far larger inventory than Yahoo Japan Auctions for anime/manga/game goods, doujin, and niche publications. Essential for Japanese media searches.
+- **Goods Republic** (goodsrepublic.com) — English-language proxy for Japanese secondhand goods, especially doujin and limited-edition publications
 
 **South Korea:**
 
@@ -220,6 +221,8 @@ These are country-level treasure troves — each holds millions of digitized doc
 |------|-----|-------------|
 | **Ruffle** | ruffle.rs | Open-source Flash Player emulator written in Rust. Runs .swf files in modern browsers after Flash's end-of-life. Essential for viewing Flash content recovered from the Wayback Machine or other archives. The Wayback Machine itself uses Ruffle for some archived Flash pages, but standalone Ruffle is needed for .swf files downloaded from archives, file hosts, or other sources. |
 | **BlueMaxima's Flashpoint** | flashpointarchive.org | Preservation project with 200K+ Flash games and animations. Includes its own launcher and Flash emulation. Check here first before trying to recover a Flash game from archives. |
+| **Newgrounds** | newgrounds.com | One of the oldest and most important Flash content hosting sites. Has actively preserved its Flash library using Ruffle for HTML5 playback. Many Flash animations and games that were removed from other sites survive on Newgrounds. Search here for Flash content before checking archives. |
+| **JPEXS Free Flash Decompiler** | github.com/jindrapetrik/jpexs-decompiler | Open-source SWF decompiler that extracts images, audio, ActionScript code, and other assets from Flash files. Distinct from emulation (Ruffle runs the file; JPEXS extracts what's inside it). Essential for analyzing recovered SWF files — can reveal dynamically loaded assets, embedded resources, and API endpoints. |
 
 ## Music Identification & Databases
 
@@ -240,6 +243,8 @@ These are country-level treasure troves — each holds millions of digitized doc
 | **Bandcamp** | bandcamp.com | Independent music platform; obscure releases often only available here |
 | **VocaDB** | vocadb.net | Community database for Vocaloid, UTAU, and voice synthesizer music. Tags, thumbnails, producer info. Covers a category of music not well-represented in MusicBrainz or Discogs. Useful for identifying lost Vocaloid/synthesizer songs by tag search (mood, theme, visual style). |
 | **Vocaloid Lyrics Wiki** | vocaloidlyrics.fandom.com | Documents Vocaloid song lyrics with metadata and thumbnails organized by voice bank (e.g., GUMI, Miku). Useful for systematic browsing when searching for a lost Vocaloid song by visual or thematic description. |
+| **SoulSeek (SLSK)** | slsknet.org | Peer-to-peer music sharing network with active users who curate personal music collections. Particularly strong for obscure, deleted, and rare tracks removed from streaming platforms. Unlike torrents, users are live and may have exactly one copy of a removed track. Search by artist/title. The user must have the SoulSeek client installed. |
+| **Osu! beatmap archives** | osu.ppy.sh | Rhythm game where users create custom beatmaps by importing audio files. The audio is distributed with the beatmap package (.osz). When a song is deleted from all streaming platforms, a copy may persist inside an Osu! beatmap. Search `osu.ppy.sh/beatmapsets` by song title/artist. Also check StepMania and Beat Saber custom song communities for the same pattern. |
 
 ## Video Game Databases & Preservation
 
@@ -253,6 +258,19 @@ These are country-level treasure troves — each holds millions of digitized doc
 | **VGDB / various ROM sites** | Various | ROM archives; legal gray area but important for preservation |
 | **Internet Archive Software Library** | archive.org/details/software | IA's software collection; playable in-browser for many old games |
 | **European Coverdisc Archives** | Various (archive.org) | European computer magazines (PC Gamer, Computer Bild, etc.) bundled CD/DVD coverdiscs with software. Preserved disc images on the Internet Archive are a rich source of specific software versions from the late 1990s–2000s that may not survive elsewhere. Search IA for `"coverdisc"` or `"covermount"` + magazine name. Particularly useful for early versions of freeware/shareware games distributed regionally before the software had a web presence. |
+| **Hidden Palace** | hiddenpalace.org | Major game preservation project cataloguing unreleased prototypes, development materials, and pre-release builds. Their Project Deluge releases include large batches of recovered prototypes. Essential for cancelled/unreleased game research. |
+| **delistedgames.com** | delistedgames.com | Tracks games removed from storefronts (App Store, Google Play, Steam, PlayStation Store, Xbox Store, Nintendo eShop). Documents when games were removed and from which platforms. Essential starting point for any delisted game search. |
+
+## Mobile App & Game Preservation
+
+Delisted mobile apps are a growing category of lost media. These resources help track and recover them:
+
+| Platform | URL | What It Does |
+|----------|-----|-------------|
+| **delistedgames.com** | delistedgames.com | Documents games removed from all storefronts with dates and details |
+| **APKPure** | apkpure.com | Archives Android APK files, including older versions of apps removed from Google Play |
+| **Uptodown** | uptodown.com | Android APK archive with version history for many removed apps |
+| **Apple purchase history** | Settings → Apple ID → Purchase History | Previously purchased iOS apps can sometimes be re-downloaded even after delisting. Check before assuming an app is unrecoverable. Also applies to Google Play (previously purchased apps remain in your library) and Steam. |
 
 ## Dubbing & Localization Databases
 
@@ -386,12 +404,13 @@ Archive.org → Odysee. If you don't have the video ID, search YouTube metadata 
 title keywords to find candidate IDs, then check Wayback Machine for snapshots.
 
 → **Music / Audio:** Discogs + MusicBrainz for identification → Internet Archive audio →
-SoundCloud/Bandcamp → AcoustID if you have an audio sample → torrent trackers → regional
-platforms.
+SoundCloud/Bandcamp → SoulSeek (P2P) → AcoustID if you have an audio sample → torrent
+trackers → Osu!/rhythm game beatmap archives (audio bundled with game maps) → regional platforms.
 
 → **Video game:** Internet Archive Software Library → BlueMaxima's Flashpoint (web games) →
-MobyGames/IGDB for metadata → gaming preservation communities → torrent trackers → Nyaa
-(Japanese games).
+MobyGames/IGDB for metadata → Hidden Palace (prototypes/unreleased) → gaming preservation
+communities → torrent trackers → Nyaa (Japanese games). For **delisted mobile games**:
+delistedgames.com → APK archives (APKPure, Uptodown) → purchase history re-download.
 
 → **Book / Print:** WorldCat for physical locations → Google Books / HathiTrust for digital
 → Open Library → national archives (Gallica, Trove, LOC) → Internet Archive texts.

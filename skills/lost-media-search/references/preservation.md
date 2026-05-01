@@ -74,7 +74,6 @@ Where you put things after transferring them matters for long-term survival:
 ### Scans & Images
 
 - **Flickr** — Popular for menus, food packaging, old coupons, stickers.
-- **Pinterest** — Another option for visual material.
 - **Internet Archive** — The most reliable long-term host.
 
 ### Audio Recordings
@@ -95,6 +94,24 @@ Where you put things after transferring them matters for long-term survival:
   location.
 
 **General principle:** Internet Archive gives uploads the best chance of surviving long-term.
+
+---
+
+## Proactive Archiving
+
+When a YouTube channel, website, or platform announces it will shut down or delete content,
+the window between announcement and deletion is the best time to preserve material. Act
+immediately:
+
+1. **Download videos** using yt-dlp before the channel is deleted
+2. **Save metadata** via Filmot's channel page (`filmot.com/channel/<id>`) — this preserves
+   titles, upload dates, and descriptions even after deletion
+3. **Archive pages** via the Wayback Machine's Save Page Now API (`save_url` tool) to capture
+   the current state of the content
+4. **Upload preserved content** to Internet Archive for long-term storage
+
+This is distinct from recovery (finding content after it's gone) — proactive archiving
+prevents loss in the first place.
 
 ---
 

@@ -130,7 +130,7 @@ starting a detective case without reading the case file.
   the full post body and comment tree with authors and scores. Reddit blocks standard web
   scrapers — this tool uses Reddit's API directly. Increase `comment_limit` and
   `comment_depth` if the thread is large and you need more context.
-- **For other URLs**: Use WebFetch, tavily_extract, or browser automation to read the full post
+- **For other URLs**: Use WebFetch or tavily_extract to read the full post
 - Read **every page** of multi-page forum threads — later posts often contain updates,
   corrections, and new leads that supersede the original post
 - Extract and note: confirmed facts, unconfirmed claims, leads that haven't been followed up,
@@ -339,6 +339,11 @@ that will save you hours.
    If it's animation, check animation-focused communities. These niche communities often have
    deeper knowledge than the general lost media community.
 
+7. **StackExchange sites** — SciFi.SE, Movies.SE, Gaming.SE, and Anime.SE have structured Q&A
+   threads where people identify media from vague descriptions. Their accepted-answer format
+   makes them more reliable than forums for identification. Search with
+   `site:scifi.stackexchange.com` or `site:movies.stackexchange.com` plus descriptive keywords.
+
 ### What to Look For
 
 - **Current status**: Has it already been found? Partially found? Confirmed to not exist?
@@ -455,6 +460,12 @@ so — check commercial break recordings too, and vice versa.
 **Web Content (Flash games, old websites, forums):** Wayback Machine is essential. BlueMaxima's
 Flashpoint has preserved thousands of Flash games. URL guessing can find unlisted pages.
 Check oocities.org for GeoCities sites.
+
+**Mobile Apps / Games:** Check delistedgames.com for removal documentation, APK archive sites
+(apkpure.com, uptodown.com) for Android APKs, and Apple/Google purchase history for re-download
+of previously purchased apps. For iOS, search for IPA archives. Try running old APKs in Android
+emulators (Bluestacks). See `references/platform-directory.md` for the full mobile preservation
+section.
 
 **Books / Print Media:** Use WorldCat for library holdings, HathiTrust and Google Books for
 digitized copies, and Internet Archive for full scans. For detailed guidance → read
@@ -777,6 +788,10 @@ antivirus updated. **Never give credit card info** to untrusted sites.
   Three forms: Torrent File (best), Magnet, Info Hash. Use **BiglyBT** client + **paid VPN**
   (never free). Wait at least a week before declaring a torrent dead. Always seed after
   downloading.
+- **SoulSeek (SLSK)** — Peer-to-peer network specifically for music sharing. Users curate
+  personal music collections and share them live. Particularly strong for obscure, deleted, and
+  rare tracks that have been removed from streaming platforms. Unlike torrents, SoulSeek has
+  active users who may have exactly one copy of a removed track in their collection.
 
 ### Layer 5: URL Guessing (Advanced)
 
@@ -907,6 +922,7 @@ Organize findings clearly:
 | Only searching in English | Content survives on foreign platforms. Translate and search regionally. |
 | Giving credit card info to untrusted file hosts | Use a VM for suspicious files. Never provide payment info. |
 | Posting unidentified media in lost media sections | Communities have separate sections. Use the right one. |
+| Trusting AI chatbot identification (ChatGPT, etc.) | LLMs confidently hallucinate titles, dates, and details. Never trust an AI-generated identification without independent verification. This skill uses AI tools for structured search and analysis — that's different from asking a chatbot "what show was this?" |
 
 ---
 
@@ -914,7 +930,7 @@ Organize findings clearly:
 
 **For the complete tool reference → read `references/tool-guide.md`.** It covers all MCP
 tools: web search, content retrieval, Internet Archive, Wayback Machine, Common Crawl,
-video analysis & download, browser automation, getting around blocks, and a tool selection
+video analysis & download, getting around blocks, and a tool selection
 quick reference table.
 
 **General principle:** Use tools aggressively and in combination. Run multiple searches in

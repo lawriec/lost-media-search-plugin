@@ -117,6 +117,12 @@ so the upstream engine sees an in-country IP — this dramatically changes geo-f
 - **Bilibili** (bilibili.com) — Major video platform; 340M+ monthly users (reached via `categories: ["videos"]` with `region: "cn"`)
 - **Douyin** (douyin.com) — Chinese TikTok; short-form video
 - **Weibo** — Chinese social media; may have discussion threads
+- **Tieba Baidu** (tieba.baidu.com) — Chinese forum platform organized by topic. Chinese
+  preservation communities on Tieba are often the most active archivists for defunct Japanese
+  online games and services (e.g., TinierMe/DreamSelfy SWF files were preserved primarily by
+  a Tieba community). Search Tieba directly for a game or service name to find compiled asset
+  packages, preservation tools, and community-built offline archives. Use Google Translate on
+  the translated URL format: `tieba-baidu-com.translate.goog/p/<post_id>`.
 - Note: China's internet is heavily firewalled; accessing these platforms from outside China
   may require specific tools. Content created for Chinese audiences may only exist within this
   ecosystem.
