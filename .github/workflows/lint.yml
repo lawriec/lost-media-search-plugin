@@ -7,15 +7,11 @@ on:
 
 permissions:
   contents: write
-  pull-requests: write
-  id-token: write
 
 jobs:
   auto-fix:
     runs-on: ubuntu-latest
     if: github.event.pull_request.user.login != 'claude[bot]'
-    outputs:
-      has_remaining_issues: ${{ steps.check-remaining.outputs.has_issues }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -58,7 +54,6 @@ jobs:
 
       # --- Check for remaining issues that tools couldn't fix ---
       - name: Check remaining issues
-        id: check-remaining
         run: |
           set -o pipefail
           issues=false
@@ -73,45 +68,8 @@ jobs:
             issues=true
           fi
 
-          echo "has_issues=$issues" >> "$GITHUB_OUTPUT"
-
           # On the default branch, fail the workflow so lint issues are visible
           if [ "$issues" = "true" ] && [ "${{ github.ref }}" = "refs/heads/${{ github.event.repository.default_branch }}" ]; then
             echo "::error::Lint issues found on default branch — see step summary above"
             exit 1
           fi
-
-  claude-fix:
-    needs: auto-fix
-    if: needs.auto-fix.outputs.has_remaining_issues == 'true' && github.event_name == 'pull_request' && github.ref != format('refs/heads/{0}', github.event.repository.default_branch)
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          ref: ${{ github.head_ref }}
-          fetch-depth: 1
-
-      - uses: anthropics/claude-code-action@v1
-        with:
-          claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
-          prompt: |
-            The lint CI job found issues that auto-fix couldn't resolve.
-            Run these commands to see the remaining errors:
-
-              uvx ruff check skills/lost-media-search/scripts/
-
-            Fix all reported issues. For Python, preserve the existing code style and
-            only change what's needed to pass ruff. Commit your fixes with message "style: fix remaining lint issues".
-          settings: |
-            {
-              "permissions": {
-                "allow": [
-                  "Bash",
-                  "Read",
-                  "Edit",
-                  "Write",
-                  "Glob",
-                  "Grep"
-                ]
-              }
-            }
