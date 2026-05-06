@@ -387,7 +387,11 @@ digraph classification {
   reels) has surfaced. **Partially found** — More than half has surfaced. The 50% threshold
   applies to distinct segments, not runtime or file size.
 - **Obscure media** — Currently available to the public, just not well known. If accessible,
-  it's obscure, not lost.
+  it's obscure, not lost. **Check modern streaming platforms before classifying music or
+  video as lost** — content deleted from YouTube or other free platforms is sometimes
+  officially re-released on Spotify, Apple Music, YouTube Music, or other streaming
+  services by publishers or rights aggregators. A quick search on these platforms can
+  reclassify a case from "lost" to "obscure" instantly.
 - **Unidentified media** — Remembered in concept but not by name ("a show I watched as a kid
   with a blue dog"). Priority is identification first — direct the user to r/tipofmytongue,
   format/era-specific subreddits, and genre forums. Do NOT post unidentified media in lost
@@ -725,6 +729,12 @@ up with platform-specific tools below only for the URLs the SearXNG pass surface
 - **Fragments in other content**: Search the creator's full catalog for clips of the lost media
   embedded within other works — as intros, outros, background music, samples, or in
   promotional montages. A deleted song may survive as a 2-second clip in another music video.
+- **Cast and crew show reels**: When a TV show, film, or production is lost, search for
+  show reels, demo reels, and portfolio videos uploaded by cast and crew members. Actors,
+  presenters, directors, and editors often compile clips from their work into self-promotional
+  reels on YouTube, Vimeo, or personal websites. These can contain footage of productions
+  that are otherwise completely unavailable. Search `"[person name]" showreel` or
+  `"[person name]" demo reel` on video platforms.
 - **Privated vs. deleted YouTube videos**: Privated videos still exist — the owner chose to
   hide them. Check the Wayback Machine for snapshots of the video page, which may show the
   uploader's channel name. Contact the uploader and request they make the video public again.

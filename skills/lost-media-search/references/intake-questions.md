@@ -10,6 +10,9 @@ searching.
 - Details not in their initial description (what channel, time of day, what was on before/after,
   who else was watching)
 - Whether they have any physical media, recordings, screenshots, or photos
+- Whether they still have the device (phone, laptop, tablet) they originally watched or
+  listened to the media on — browser history, YouTube watch history, or app usage logs may
+  still contain the URL or title, which can be checked against Filmot or the Wayback Machine
 - Whether they know anyone who might also remember it (family, friends, classmates)
 - Whether they've contacted anyone already and what the response was
 - Regional details (where they lived, cable provider, local vs. national broadcast)

@@ -80,7 +80,7 @@ When a YouTube video has been taken down, these tools search across archives:
 | Tool | URL | What It Does |
 |------|-----|-------------|
 | **YouTube Video Finder** | findyoutubevideo.thetechrobo.ca | Searches Wayback Machine, Archive.org, GhostArchive, Filmot, Odysee, PreserveTube and more for deleted videos. Needs the video ID. |
-| **Filmot** | filmot.com | Searches YouTube by subtitle content, can find unlisted videos, and indexes metadata of deleted videos |
+| **Filmot** | filmot.com | Searches YouTube by subtitle content, can find unlisted videos, and indexes metadata of deleted videos. Also indexes **channel-level metadata** — search for a deleted channel by name to find the titles, descriptions, and metadata of all its videos. This is distinct from subtitle search and is especially useful when you know the channel name but not individual video IDs |
 | **GhostArchive** | ghostarchive.org | Archives YouTube videos; check here for deleted content |
 | **RemovedEDM** | Community resource | Community-run archive of deleted YouTube videos |
 | **Internet Archive** | archive.org | Often captures page metadata (title, description, thumbnail) even if the video itself isn't saved |
