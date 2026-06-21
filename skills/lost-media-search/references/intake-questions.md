@@ -10,6 +10,9 @@ searching.
 - Details not in their initial description (what channel, time of day, what was on before/after,
   who else was watching)
 - Whether they have any physical media, recordings, screenshots, or photos
+- Whether they still have the device (phone, tablet, laptop) they originally watched or
+  accessed the media on — browser history, YouTube watch history, or app history on old
+  devices can reveal URLs, channel names, and video IDs that are impossible to find otherwise
 - Whether they know anyone who might also remember it (family, friends, classmates)
 - Whether they've contacted anyone already and what the response was
 - Regional details (where they lived, cable provider, local vs. national broadcast)

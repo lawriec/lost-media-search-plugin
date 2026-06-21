@@ -700,6 +700,18 @@ results and pass them to `query_wayback.py fetch` / `cdx` for reliable retrieval
   check the Wayback Machine for snapshots of deleted article versions. Talk pages
   (`Talk:<Article_Name>`) are especially valuable — editors often discuss and link to sources
   that don't survive into the final article.
+- **Cross-channel Wayback investigation**: When searching for a deleted YouTube channel's
+  content, don't only check Wayback snapshots of the target channel itself — also check
+  snapshots of **related channels** (collaborators, prominent commenters, people who
+  featured or responded to the creator). Archived channel pages may show the target's
+  videos in favorites lists, subscription feeds, or featured channel sidebars, revealing
+  video IDs, titles, and upload dates that no direct archive of the deleted channel captured.
+- **Archived YouTube search result pages**: The Wayback Machine sometimes captured YouTube
+  search result pages from specific time periods. Search for
+  `web.archive.org/web/*/youtube.com/results?search_query=KEYWORDS` to find snapshots of
+  what YouTube's search returned for relevant keywords at different points in time. Videos
+  that appeared in those results may have since been deleted but the snapshot preserves
+  their titles, channel names, and video IDs.
 - Also check: **archive.is**, **WebCite**, **oocities.org** (for GeoCities).
 
 ### Layer 3: Video Platforms
@@ -725,6 +737,13 @@ up with platform-specific tools below only for the URLs the SearXNG pass surface
 - **Fragments in other content**: Search the creator's full catalog for clips of the lost media
   embedded within other works — as intros, outros, background music, samples, or in
   promotional montages. A deleted song may survive as a 2-second clip in another music video.
+- **Cast and crew show reels**: Search YouTube and Vimeo for demo reels, show reels, and
+  portfolio videos from the cast, hosts, or crew of a lost production. Performers and
+  presenters often compile highlight clips from their work into public show reels — these
+  may contain footage from projects that are otherwise completely lost. Search for
+  `"[person name]" showreel OR "show reel" OR "demo reel"`. This is distinct from
+  production company website archives — show reels are posted directly to public video
+  platforms by the individuals themselves.
 - **Privated vs. deleted YouTube videos**: Privated videos still exist — the owner chose to
   hide them. Check the Wayback Machine for snapshots of the video page, which may show the
   uploader's channel name. Contact the uploader and request they make the video public again.
