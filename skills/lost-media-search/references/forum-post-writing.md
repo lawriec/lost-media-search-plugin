@@ -24,7 +24,7 @@ Guidelines for drafting posts to share findings on lost media forums (LMW, Reddi
 
 - **Only include genuinely new findings.** Before drafting, re-read the original thread and cross-reference every finding against what has already been posted. If someone already shared a link, identified a URL, or mentioned a lead, don't repeat it. Go through each section of your draft and ask "would this be news to someone who has read the whole thread?"
 - **Lead with findings.** The core of the post should be what you found — evidence, archived material, confirmed facts. This is what moves the search forward.
-- **Mention that contact leads exist, but don't share contact details publicly.** If you've identified people connected to the media (crew, historians, archivists), say so and offer to share details via DM/PM. Posting someone's LinkedIn profile, email, or phone number on a public forum is a privacy issue and can burn the lead — if a flood of strangers contacts them, they're less likely to respond to anyone. Keep contact info in your `contact-strategy.md` and reach out individually.
+- **Mention that contact leads exist, but don't post private contact details.** If you've identified people connected to the media (crew, historians, archivists), say so and offer to share details by message/PM. Don't reproduce someone's private email, phone number, or personal profile on a public forum. That is a privacy issue and can burn the lead, because if a flood of strangers contacts them they're less likely to respond to anyone. The exception is a contact point that is already public and meant for inquiries (an official website, a public business email, a verified social account they use to take messages): in that case link to it rather than copying the details across, so readers go to the source and you aren't republishing anything. Keep anything not already public in your `contact-strategy.md` and reach out individually.
 - **Suggestions for next steps are fine, but keep them brief.** A short mention of an untried archive or angle is helpful — just don't make it the focus of the post. The community knows how to search; your evidence is more valuable than your advice.
 - **Keep it short.** Forum readers skim. One paragraph per finding, not three. Cut filler.
 - **Don't include technical download instructions.** If getting to the evidence requires code or technical steps (e.g. extracting from Common Crawl WARC archives), just say what you found, that code was needed, and offer to share the results. Don't turn a forum post into a tutorial.
@@ -42,16 +42,19 @@ Guidelines for drafting posts to share findings on lost media forums (LMW, Reddi
 
 1. **One-sentence summary** of what you found (or what you're looking for, if starting a new thread)
 2. **Key evidence** — links, screenshots, archived URLs, with brief context for each
-3. **Contact leads** — mention that you've identified people connected to the media and
-   offer to share details via DM. Do **not** post their contact info publicly.
+3. **Contact leads.** Mention that you've identified people connected to the media and
+   offer to share details by message. Don't post private contact info publicly; if a
+   contact point is already public, link to it instead of copying it out.
 4. **What's been ruled out** — brief note on major dead ends so others don't repeat them
 5. **Specific ask** — what help do you need? "Can anyone access [archive]?" is better than "any info appreciated"
 
 ### What NOT to Include
 
 - Your full search methodology or play-by-play of what you tried
-- **Contact details for real people** — no LinkedIn profiles, email addresses, phone numbers,
-  or personal websites in public posts. Mention you have leads and offer to share via DM.
+- **Private contact details for real people.** No private email addresses, phone numbers,
+  or personal contact info in public posts. Mention you have leads and offer to share by
+  message. If a contact point is already publicly listed for inquiries, link to it rather
+  than copying the details into your post.
 - Speculation without evidence ("I think it might be...")
 - Information already posted in the thread
 - Technical instructions for tools or scripts
@@ -83,14 +86,14 @@ Found two things that might move this forward:
 1. The segment director was [b]James Harlow[/b]. His archived resume
 (https://web.archive.org/web/2004/jamesharlow.com/resume.html) confirms he directed
 bumpers for the network in 1996-1998, which matches the timeframe. I've found current
-contact info for him — DM me if you'd like to coordinate on reaching out.
+contact info for him, so DM me if you'd like to coordinate on reaching out.
 
 2. Internet Archive has a partial capture of the network's old site with a promo schedule
 from Feb 1997: [url=https://web.archive.org/web/19970215/network.com/schedule]link[/url].
 The bumper isn't directly listed but three shows from that block are, which narrows the
-air date to late Jan–early Feb 1997.
+air date to late Jan or early Feb 1997.
 
-[b]Dead ends:[/b] The YouTube channel "90sNetworkBumpers" doesn't have it — I went through
+[b]Dead ends:[/b] The YouTube channel "90sNetworkBumpers" doesn't have it. I went through
 all 340 videos. The Paley Center catalog has no holdings for this network's interstitials.
 
 [b]Next step:[/b] I'm planning to reach out to Harlow. If anyone has VHS recordings of
@@ -122,27 +125,27 @@ the reader's time.
 ### Good Post (Reddit r/lostmedia — New Thread)
 
 ```
-**[Searching] 1997 network bumper featuring animated cityscape — director identified,
+**[Searching] 1997 network bumper featuring animated cityscape, director identified,
 air date narrowed**
 
 **TL;DR:** Looking for a specific network bumper from early 1997. Found the likely
 director and an archived promo schedule that narrows the air date. Planning to reach
-out to crew — looking for VHS recordings from that period.
+out to crew and looking for VHS recordings from that period.
 
 **What I know:**
-- Aired late Jan–early Feb 1997 on [network]
+- Aired late Jan or early Feb 1997 on [network]
 - Featured an animated cityscape that transitioned into the network logo
-- Director identified via [archived resume](https://web.archive.org/web/2004/jamesharlow.com/resume.html) — listed network bumpers 1996-1998
+- Director identified via [archived resume](https://web.archive.org/web/2004/jamesharlow.com/resume.html), which lists network bumpers 1996-1998
 
 **Evidence found:**
-- [Archived promo schedule (Feb 1997)](https://web.archive.org/web/19970215/network.com/schedule) — confirms the programming block
+- [Archived promo schedule (Feb 1997)](https://web.archive.org/web/19970215/network.com/schedule) confirms the programming block
 
 **Ruled out:**
-- YouTube (checked "90sNetworkBumpers" channel — all 340 videos, not there)
+- YouTube (checked "90sNetworkBumpers" channel, all 340 videos, not there)
 - Paley Center (no holdings for this network's interstitials)
 
 **What would help:** Anyone with VHS recordings of this network from early 1997.
-I have contact info for a crew member — DM me if you want to coordinate outreach.
+I have contact info for a crew member, so DM me if you want to coordinate outreach.
 ```
 
 ## Handling Responses
