@@ -136,6 +136,14 @@ lyric + artist name if known. For non-English lyrics, search in the original lan
 **Best results**: Hum the chorus or most distinctive melodic hook. Complete melody lines
 work better than fragments. Unique hooks are most identifiable.
 
+### Rhythm Game Beatmaps as Audio Sources
+
+When a song has been deleted from all streaming platforms, a copy may persist inside a rhythm
+game beatmap. Users of games like **Osu!**, **StepMania**, and **Beat Saber** create custom
+maps by importing the original audio file, which is distributed with the beatmap package.
+Search `osu.ppy.sh/beatmapsets` by song title or artist. Beatmap packages (.osz files) are
+ZIP archives containing the audio as an MP3 or OGG file alongside the map data.
+
 ### BPM and Key Detection
 
 BPM and musical key can narrow a search significantly when combined with other clues.

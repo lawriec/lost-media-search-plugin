@@ -351,8 +351,8 @@ dedicated MCP servers for these rather than calling them ad-hoc. **MCPs are the 
 approach here** because they handle key management via environment variables and provide
 clean tool interfaces.
 
-Until MCPs are built, use the **website directly** via WebFetch or browser automation for
-these services. See `platform-directory.md` for website details.
+Until MCPs are built, use the **website directly** via WebFetch for these services.
+See `platform-directory.md` for website details.
 
 | Service | Auth Required | Lost Media Use | MCP Status |
 |---------|--------------|----------------|------------|
