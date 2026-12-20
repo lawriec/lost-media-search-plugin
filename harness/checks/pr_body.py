@@ -4,7 +4,7 @@ import re
 
 from harness.models.finding import Finding
 
-SECTIONS = ("Summary", "Changes", "Testing", "Living docs", "Glossary", "Review")
+SECTIONS = ("Summary", "Changes", "Testing", "Docs")
 
 HEADING = re.compile(r"^## +(.+?) *$", re.MULTILINE)
 COMMENT = re.compile(r"<!--.*?-->", re.DOTALL)

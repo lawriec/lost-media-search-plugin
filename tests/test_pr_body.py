@@ -16,17 +16,9 @@ Add a check.
 
 `task test` passed.
 
-## Living docs
+## Docs
 
 None required, because no behaviour changed.
-
-## Glossary
-
-None.
-
-## Review
-
-No findings.
 """
 
 
@@ -38,27 +30,34 @@ def test_a_body_with_text_in_each_section_passes() -> None:
     assert result.output == ""
 
 
+def test_a_section_that_the_template_does_not_have_is_permitted() -> None:
+    """A contributor can add a section, for example the findings of a review."""
+    body = COMPLETE + "\n## Review\n\nNo findings.\n"
+
+    result = CliRunner().invoke(main, ["pr-body", "-"], input=body)
+
+    assert result.exit_code == 0
+    assert result.output == ""
+
+
 def test_a_section_with_only_the_template_comment_fails() -> None:
-    """A Review section that holds only the comment of the template is empty."""
+    """A Docs section that holds only the comment of the template is empty."""
     body = COMPLETE.replace(
-        "No findings.\n", "<!-- Each finding of your review, and what you did. -->\n"
+        "None required, because no behaviour changed.\n",
+        "<!-- The docs that you changed, or the reason for no change. -->\n",
     )
 
     result = CliRunner().invoke(main, ["pr-body", "-"], input=body)
 
     assert result.exit_code == 1
-    assert result.output == "Review: this section of the pull request has no text\n"
+    assert result.output == "Docs: this section of the pull request has no text\n"
 
 
 def test_a_missing_section_fails() -> None:
-    """A body with no Living docs heading fails."""
-    body = COMPLETE.replace(
-        "## Living docs\n\nNone required, because no behaviour changed.\n\n", ""
-    )
+    """A body with no Testing heading fails."""
+    body = COMPLETE.replace("## Testing\n\n`task test` passed.\n\n", "")
 
     result = CliRunner().invoke(main, ["pr-body", "-"], input=body)
 
     assert result.exit_code == 1
-    assert (
-        result.output == "Living docs: this section of the pull request has no text\n"
-    )
+    assert result.output == "Testing: this section of the pull request has no text\n"

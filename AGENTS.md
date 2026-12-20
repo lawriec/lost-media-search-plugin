@@ -20,11 +20,31 @@ Set up with `uv run task install`.
 - Keep comments few.
   Write a comment only to give the reason for a decision that is not the obvious approach.
   Public modules, classes and functions have a docstring, and the code itself tells what it does.
-- Before you open a pull request, review your own diff against this file and the issue.
-  Record each finding and its result in the Review section of the pull request.
+- Before you open a pull request, review your own diff against this file and the PRD or the issue for the work.
+  Add a `Review` section to the pull request, with each finding and its result.
 - Merge your own pull request with a squash merge when CI passes, then tell the user.
   Then remove the local branch and the worktree.
+  A pull request that adds or changes a file in `docs/prds/` waits for the user's approval.
+- Create a GitHub issue only after the user approves it.
+  Propose the issue first, with its title and the reason that it is project-level work.
+  Keep the steps and the subtasks of your work in your own plan.
+- Use the words of `GLOSSARY.md` at the repo root, which holds the words of the lost media domain.
+  Agree a new word with the user, then add it.
+  Create the file when the first word is settled.
 - A plugin change reaches users only through a release: `uv run task release`.
+
+## A significant change
+
+This is the maintainer's usual sequence for a new capability or a change of structure.
+
+1. Interview the user about the design until you agree on each decision.
+   Find the facts yourself, with research or a prototype, and ask the user only for decisions.
+2. Write the PRD in `docs/prds/` with `Status: Draft`, and open a pull request that holds only the PRD.
+3. When the user approves it, change the status to `Accepted` and merge.
+4. Do the work from one main session.
+   Divide it into tasks in your own plan.
+   Give bounded research, prototypes, code and tests to subagents, and bring their results together.
+   Bring a question to the user only when it needs their judgment.
 
 ## The plugin
 
@@ -40,14 +60,12 @@ Set up with `uv run task install`.
 
 ## Where to read
 
+- `CONTRIBUTING.md`: the rules for each contributor, with or without an agent.
 - `docs/living/`: how the system works now.
   Read the file for an area before you change it, and update it in the same pull request.
-- `docs/agents/issue-tracker.md`: how to read and write issues.
-  Read it before you use the issue tracker.
-- `docs/agents/triage-labels.md`: the label for each triage state.
-- `docs/agents/domain.md`: the glossary and the decision records.
-- `docs/agents/hardening-candidates.md`: read it when a gate did not stop a problem, or when an agent went around a gate.
-- `docs/history/`: records from the past.
-  Read `docs/history/AGENTS.md` before you open a file there.
+- `docs/prds/`: the design history.
+  Read `docs/prds/README.md` before you write a PRD.
+  Read a PRD in a design discussion, or when your change goes against a rule in `docs/living/`.
+- `docs/living/hardening-candidates.md`: read it when a gate did not stop a problem, or when an agent went around a gate.
 - The old plugin: `uv run task legacy` opens tag `v1.2.1` at `.claude/worktrees/legacy-v1.2.1`.
   Use it only as source material.

@@ -22,4 +22,5 @@ You can give this section to your own agent.
 4. Check that the set-up works: `uv run task check` and `uv run task test`.
 
 No secrets are necessary.
-`docs/living/development.md` tells how to develop, and `AGENTS.md` gives the rules.
+`CONTRIBUTING.md` tells how to contribute, and `docs/living/development.md` gives the details.
+`AGENTS.md` holds the instructions for coding agents.

@@ -1,6 +1,6 @@
 ## Summary
 
-<!-- What this change does and why. Give the issue: "Closes #<number>". -->
+<!-- What this change does and why. If there is an issue: "Closes #<number>". -->
 
 ## Changes
 
@@ -8,16 +8,8 @@
 
 ## Testing
 
-<!-- The commands that you ran. Each new test, and how you made it fail one time on purpose. -->
+<!-- The commands that you ran, and the new tests. -->
 
-## Living docs
+## Docs
 
-<!-- What changed in docs/living/, or "None required, because ...". -->
-
-## Glossary
-
-<!-- The words that you added to GLOSSARY.md or changed, or "None". -->
-
-## Review
-
-<!-- Each finding of your review of your own diff, and what you did. -->
+<!-- What changed in docs/living/, docs/prds/ or GLOSSARY.md, or "None required, because ...". -->

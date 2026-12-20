@@ -89,8 +89,8 @@ version_files = [
 
 [tool.typos.files]
 extend-exclude = [
-  "docs/history/", # These records quote people word for word.
-  "uv.lock",       # The lock file holds hashes.
+  "docs/prds/records/", # These records quote people word for word.
+  "uv.lock",            # The lock file holds hashes.
 ]
 
 

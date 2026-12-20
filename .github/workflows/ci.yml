@@ -64,8 +64,8 @@ jobs:
           TITLE: ${{ github.event.pull_request.title }}
         run: uv run cz check --message "$TITLE"
 
-      - name: Branch name
-        if: ${{ !cancelled() }}
+      - name: Branch name, for a branch of this repo
+        if: ${{ !cancelled() && github.event.pull_request.head.repo.full_name == github.repository }}
         env:
           BRANCH: ${{ github.head_ref }}
         run: uv run harness branch-name "$BRANCH"

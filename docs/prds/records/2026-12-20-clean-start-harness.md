@@ -3,6 +3,8 @@
 A design discussion between the maintainer and an agent.
 The maintainer's messages are word for word, in text blocks.
 The agent's questions are shorter than as asked.
+[PRD 0001](../0001-clean-start-and-development-harness.md) holds the decisions that are in force.
+It replaced some of the answers below later on the same day.
 
 ## The request
 

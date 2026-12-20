@@ -1,0 +1,108 @@
+# 0001: Clean start and development harness
+
+Status: Accepted
+
+The record of the design conversation is [records/2026-12-20-clean-start-harness.md](records/2026-12-20-clean-start-harness.md).
+
+## Problem
+
+Version 1.2.1 of the plugin came from a time when agents and models could do less.
+
+- The plugin was the repo root, so an install copied development files to each user.
+- The MCP servers were in other repos, and some needed Docker, API keys or cookie files.
+- The skill needed a skill from another plugin.
+- A scheduled task proposed improvements that nobody had time to review.
+- The repo had no tests, no protection of `main`, and a lint workflow that failed.
+
+## Goals
+
+- One repo holds the skills and the tools of the plugin.
+- A developer can use the plugin and change it in the same checkout.
+- A user gets only the plugin, and no development files.
+- Gates keep the repo small and correct while agents do most of the work.
+- A contributor needs no AI tool and no special workflow.
+- The design work for the new plugin starts from an empty plugin folder.
+
+## Decisions
+
+### The repo
+
+- The plugin is in `plugins/lost-media-search/`, and the repo root is a marketplace that lists it.
+  The harness and the docs are at the root and do not ship.
+- Port nothing from the old plugin.
+  Tag `v1.2.1` keeps it, and the manifest stays at version 1.2.1 until the first release of the new plugin, so users keep the old plugin until then.
+- `AGENTS.md` is the one instruction file for coding agents.
+  There is no `CLAUDE.md`.
+- All prose is ASD-STE100 Simplified Technical English.
+  No tool checks it.
+- The repo names no external skill and no external author as a requirement.
+  A good idea from elsewhere becomes our own text.
+
+### The tools
+
+- The latest stable Python and tools, locked through `uv` in `pyproject.toml`.
+- Task is the one command runner: `install`, `check`, `test`, `upgrade`, `release`, `try` and `legacy`.
+- A linter for each file type.
+  ruff has all rules on, and a rule goes off only when it conflicts with another rule or tool.
+- prek runs the hooks on each commit, commit message and push.
+- The checks that no linter has are a click CLI in `harness/`, with tests at 100% coverage and an import-layer check.
+- commitizen calculates the version and writes `CHANGELOG.md`.
+  A release is a pull request from `uv run task release`.
+- `uv run task upgrade` moves the repo to the latest stable versions.
+  There is no scheduled upgrade job.
+
+### The workflow
+
+- `main` is the only long branch.
+  Each change is a branch and a pull request with a squash merge.
+- A ruleset on `main` stops a direct push and requires CI.
+  It requires no reviewer.
+- CI is one workflow: all checks, the tests, the title as a Conventional Commit, and the sections of the pull request body.
+  No AI tool runs in CI.
+- The agent that writes a change reviews its own diff before the pull request.
+  A reminder on each push and a rule in `AGENTS.md` support this.
+- An agent merges its own pull request when CI passes.
+  A pull request that adds or changes a PRD waits for the maintainer.
+- Gates that we did not add yet are in `docs/living/hardening-candidates.md`.
+  We add one only when there is evidence of a problem.
+
+### Designs, issues and contributors
+
+These decisions came later on the same day, and they replace answers 4, 5, 16 and 20 of the record.
+
+- PRDs in `docs/prds/` are the design history.
+  There are no separate decision records.
+- A PRD goes with the change that it describes, or comes before it in its own pull request.
+  No rule or gate says when a PRD is necessary.
+- GitHub issues hold project-level work that the maintainer selected.
+  An agent proposes an issue and creates it only after approval.
+  There are no triage labels for agents, and no issue for each step of a piece of work.
+- GitHub Discussions are for informal design conversations.
+- The maintainer's usual sequence for a significant change is a design interview, then a PRD, then a review, then the work from one main agent session.
+  It is optional, and `CONTRIBUTING.md` gives the usual GitHub path for each contributor.
+- The pull request template has four sections: `Summary`, `Changes`, `Testing` and `Docs`.
+  CI does not check a `Review` section.
+- CI checks the branch name only for a branch of this repo, so a fork can use any name.
+- `GLOSSARY.md` at the repo root holds the words of the lost media domain.
+  It starts when the first word is settled.
+
+## Alternatives that we did not select
+
+- **Keep the old plugin and change it in steps.**
+  Most of it goes, so a port costs more than a new start.
+- **A Vale style for the STE rules.**
+  No maintained style exists, and a hard check is not necessary.
+- **A gate guard**, which holds each change to a gate for the maintainer's approval.
+  We trust the agent until there is evidence against this.
+- **A review by an AI tool in CI.**
+  It adds friction, and the agent that wrote the code can do the review.
+- **Specs and tickets as GitHub issues with child issues.**
+  This makes many issues and needs a special workflow.
+- **A decision map of tickets before the product design.**
+  One design interview and one PRD are sufficient.
+
+## Not part of this PRD
+
+The design of the new plugin is PRD 0002.
+The record gives its open questions: search, audio and video, the tools that stay, the skill structure, the intake, the contact with people, and the improvement review.
+One more question is how the plugin installs the tools that it needs on a user's machine.

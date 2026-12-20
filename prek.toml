@@ -122,7 +122,7 @@ name = "markdown file length"
 language = "system"
 entry = "uv run --locked harness file-length --max-lines 300"
 types = ["markdown"]
-exclude = '^(docs/history/|CHANGELOG\.md$)'
+exclude = '^(docs/prds/records/|CHANGELOG\.md$)'
 
 [[repos.hooks]]
 id = "rumdl"
@@ -212,7 +212,7 @@ stages = ["pre-push"]
 id = "review-reminder"
 name = "review reminder"
 language = "system"
-entry = "echo Before the pull request: review your diff against AGENTS.md and the issue, and record each finding in the Review section."
+entry = "echo Before the pull request: review your own diff. An agent obeys the review rule in AGENTS.md."
 pass_filenames = false
 always_run = true
 verbose = true

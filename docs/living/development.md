@@ -31,7 +31,7 @@ There are no secrets.
 | Each commit | The checks in `prek.toml`: lint, format, types, import layers, file length, Markdown, YAML, workflows, TOML, spelling, secrets, plugin contents and plugin manifests |
 | Each commit message | Conventional Commits, with commitizen |
 | Each push | The branch name, the tests, and a reminder to review your diff |
-| Each pull request | CI runs all checks on all files and the tests, then checks the title, the branch name and the sections of the body |
+| Each pull request | CI runs all checks on all files and the tests, then checks the title and the sections of the body. For a branch of this repo, it also checks the branch name |
 
 The limits:
 
@@ -49,6 +49,14 @@ The limits:
 Each change is a branch `<type>/<slug>` and a pull request.
 The merge is a squash merge, so the pull request title becomes the commit message on `main`.
 A ruleset on `main` stops a direct push and requires CI.
+A branch in a fork can have any name.
+
+## Designs and issues
+
+A PRD in `docs/prds/` records a design, and `docs/prds/README.md` gives the convention.
+GitHub issues hold project-level work that a maintainer selected: bugs, features, research and maintenance.
+The steps of one piece of work stay in the pull request, not in more issues.
+`GLOSSARY.md` at the repo root holds the words of the lost media domain, and it starts when the first word is settled.
 
 ## Versions and releases
 

@@ -42,3 +42,10 @@ If you find such evidence, tell the user, and give the item and the evidence.
 - **Gap:** a skill can point to an archive or a forum that moved or closed.
 - **Hardening:** an on-demand task that checks the external links, for example with lychee.
   Keep it out of CI, because a website that changes would fail a pull request that did not change it.
+
+## An agent does not review its own diff
+
+- **Now:** a written rule in `AGENTS.md`, and a reminder on each push.
+- **Gap:** an agent can open a pull request with no review of its own diff.
+- **Hardening:** a CI check that a pull request from an agent has a `Review` section with text.
+  The check must not apply to other contributors.
