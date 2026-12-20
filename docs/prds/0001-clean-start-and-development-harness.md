@@ -106,3 +106,5 @@ These decisions came later on the same day, and they replace answers 4, 5, 16 an
 The design of the new plugin is PRD 0002.
 The record gives its open questions: search, audio and video, the tools that stay, the skill structure, the intake, the contact with people, and the improvement review.
 One more question is how the plugin installs the tools that it needs on a user's machine.
+The direction is that the skill tells the agent what to install, and the goal is one command that the agent can call for all the tools.
+A plugin cannot run a command when a user installs it.
