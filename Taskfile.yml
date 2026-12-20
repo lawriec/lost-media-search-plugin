@@ -1,0 +1,67 @@
+version: "3"
+
+tasks:
+  install:
+    desc: Install the tools and the git hooks, and load the plugin from this checkout in Claude Code. Safe to run again.
+    cmds:
+      - uv sync --locked
+      - uv run prek install --scope repo --install-hooks --overwrite
+      - task: dev-plugin
+
+  dev-plugin:
+    desc: Register this checkout as a local marketplace and install the plugin, in the local settings.
+    internal: true
+    status:
+      # Skip when Claude Code is not installed, or when the plugin is already installed here.
+      - "! command -v claude || grep -q '\"lost-media-search@lost-media-search\"' .claude/settings.local.json"
+    cmds:
+      - claude plugin marketplace add ./ --scope local
+      - claude plugin install lost-media-search@lost-media-search --scope local
+
+  check:
+    desc: Run every static check on every file.
+    cmds:
+      - uv run prek run --all-files
+
+  test:
+    desc: Run the tests with the coverage gate.
+    cmds:
+      - uv run pytest
+
+  upgrade:
+    desc: Upgrade Python, the tools and the hooks to the latest stable versions, then run the checks and tests.
+    cmds:
+      - uv python upgrade
+      - uv lock --upgrade
+      - uv sync
+      - uv run prek auto-update
+      - task: check
+      - task: test
+
+  release:
+    desc: Make a release branch that updates the versions and CHANGELOG.md. Open its pull request after.
+    vars:
+      NEXT:
+        sh: uv run cz bump --get-next
+    cmds:
+      - git switch --create chore/release-{{.NEXT}}
+      - uv run cz bump --version-files-only --changelog --yes
+      - 'git commit --all --message "chore(release): v{{.NEXT}}"'
+      - 'echo "Push the branch and open a pull request with the title chore(release): v{{.NEXT}}"'
+
+  try:
+    desc: Start Claude Code outside the repo with only the work-tree plugin, as a user sees it.
+    interactive: true
+    dir: "{{.TMPDIR}}"
+    vars:
+      TMPDIR:
+        sh: mktemp -d
+    cmds:
+      - claude --plugin-dir "{{.ROOT_DIR}}/plugins/lost-media-search"
+
+  legacy:
+    desc: Open the old plugin (tag v1.2.1) as a read-only source at .claude/worktrees/legacy-v1.2.1.
+    status:
+      - test -d .claude/worktrees/legacy-v1.2.1
+    cmds:
+      - git worktree add --detach .claude/worktrees/legacy-v1.2.1 v1.2.1

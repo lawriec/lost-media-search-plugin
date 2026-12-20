@@ -1,0 +1,77 @@
+name: CI
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, edited]
+  push:
+    branches: [main]
+
+permissions: {}
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  checks:
+    name: checks
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - name: Check out
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Install uv and Python
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951  # v10.4.2
+        with:
+          enable-cache: false
+
+      - name: Install the locked tools
+        run: uv sync --locked
+
+      - name: Static checks on every file
+        run: uv run task check
+
+      - name: Tests with the coverage gate
+        if: ${{ !cancelled() }}
+        run: uv run task test
+
+  pull-request:
+    name: pull request
+    if: ${{ github.event_name == 'pull_request' }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - name: Check out
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Install uv and Python
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951  # v10.4.2
+        with:
+          enable-cache: false
+
+      - name: Install the locked tools
+        run: uv sync --locked
+
+      - name: Title is a Conventional Commit, because the squash merge uses it
+        env:
+          TITLE: ${{ github.event.pull_request.title }}
+        run: uv run cz check --message "$TITLE"
+
+      - name: Branch name, for a branch of this repo
+        if: ${{ !cancelled() && github.event.pull_request.head.repo.full_name == github.repository }}
+        env:
+          BRANCH: ${{ github.head_ref }}
+        run: uv run harness branch-name "$BRANCH"
+
+      - name: Each section of the template has text
+        if: ${{ !cancelled() }}
+        env:
+          BODY: ${{ github.event.pull_request.body }}
+        run: printf '%s' "$BODY" | uv run harness pr-body -

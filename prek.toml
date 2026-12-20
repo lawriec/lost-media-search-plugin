@@ -1,0 +1,219 @@
+# The hooks are the one definition of each check.
+# `task check` and CI run the same hooks with `prek run --all-files`.
+# The Python tools come from uv.lock, so no version is in this file.
+
+default_install_hook_types = ["pre-commit", "commit-msg", "pre-push"]
+default_stages = ["pre-commit"]
+exclude = '^\.claude/worktrees/'
+
+[[repos]]
+repo = "builtin"
+
+[[repos.hooks]]
+id = "check-added-large-files"
+args = ["--maxkb=1024", "--enforce-all"]
+
+[[repos.hooks]]
+id = "check-case-conflict"
+
+[[repos.hooks]]
+id = "check-executables-have-shebangs"
+
+[[repos.hooks]]
+id = "check-illegal-windows-names"
+
+[[repos.hooks]]
+id = "check-json"
+
+[[repos.hooks]]
+id = "check-merge-conflict"
+
+[[repos.hooks]]
+id = "check-shebang-scripts-are-executable"
+
+[[repos.hooks]]
+id = "check-symlinks"
+
+[[repos.hooks]]
+id = "check-toml"
+
+[[repos.hooks]]
+id = "check-yaml"
+
+[[repos.hooks]]
+id = "destroyed-symlinks"
+
+[[repos.hooks]]
+id = "detect-private-key"
+
+[[repos.hooks]]
+id = "end-of-file-fixer"
+
+[[repos.hooks]]
+id = "fix-byte-order-marker"
+
+[[repos.hooks]]
+id = "forbid-new-submodules"
+
+[[repos.hooks]]
+id = "mixed-line-ending"
+args = ["--fix=lf"]
+
+[[repos.hooks]]
+id = "trailing-whitespace"
+
+[[repos]]
+repo = "https://github.com/gitleaks/gitleaks"
+rev = "v8.30.1"
+hooks = [{ id = "gitleaks" }]
+
+[[repos]]
+repo = "local"
+
+[[repos.hooks]]
+id = "ruff-check"
+name = "ruff check"
+language = "system"
+entry = "uv run --locked ruff check --fix"
+types = ["python"]
+
+[[repos.hooks]]
+id = "ruff-format"
+name = "ruff format"
+language = "system"
+entry = "uv run --locked ruff format"
+types = ["python"]
+
+[[repos.hooks]]
+id = "ty"
+name = "ty"
+language = "system"
+entry = "uv run --locked ty check"
+types = ["python"]
+pass_filenames = false
+
+[[repos.hooks]]
+id = "import-layers"
+name = "import layers"
+language = "system"
+entry = "uv run --locked lint-imports"
+types = ["python"]
+pass_filenames = false
+
+[[repos.hooks]]
+id = "python-file-length"
+name = "python file length"
+language = "system"
+entry = "uv run --locked harness file-length --max-lines 400"
+types = ["python"]
+exclude = '^tests/'
+
+[[repos.hooks]]
+id = "test-file-length"
+name = "test file length"
+language = "system"
+entry = "uv run --locked harness file-length --max-lines 600"
+types = ["python"]
+files = '^tests/'
+
+[[repos.hooks]]
+id = "markdown-file-length"
+name = "markdown file length"
+language = "system"
+entry = "uv run --locked harness file-length --max-lines 300"
+types = ["markdown"]
+exclude = '^(docs/prds/records/|CHANGELOG\.md$)'
+
+[[repos.hooks]]
+id = "rumdl"
+name = "rumdl"
+language = "system"
+entry = "uv run --locked rumdl check --fix"
+types = ["markdown"]
+
+[[repos.hooks]]
+id = "yamllint"
+name = "yamllint"
+language = "system"
+entry = "uv run --locked yamllint --strict"
+types = ["yaml"]
+
+[[repos.hooks]]
+id = "actionlint"
+name = "actionlint"
+language = "system"
+entry = "uv run --locked actionlint"
+files = '^\.github/workflows/'
+
+[[repos.hooks]]
+id = "zizmor"
+name = "zizmor"
+language = "system"
+entry = "uv run --locked zizmor --offline"
+files = '^\.github/.*\.ya?ml$'
+
+[[repos.hooks]]
+id = "taplo"
+name = "taplo"
+language = "system"
+entry = "uv run --locked taplo fmt"
+types = ["toml"]
+
+[[repos.hooks]]
+id = "typos"
+name = "typos"
+language = "system"
+entry = "uv run --locked typos --force-exclude"
+types = ["text"]
+
+[[repos.hooks]]
+id = "plugin-contents"
+name = "plugin contents"
+language = "system"
+entry = "uv run --locked harness plugin-contents --allow .claude-plugin --allow skills --allow scripts --allow README.md plugins/lost-media-search"
+pass_filenames = false
+always_run = true
+
+[[repos.hooks]]
+id = "plugin-validate"
+name = "claude plugin validate"
+language = "node"
+additional_dependencies = ["@anthropic-ai/claude-code@2.1.353"]
+entry = "claude plugin validate ."
+files = '(^|/)(\.claude-plugin/|plugins/)'
+pass_filenames = false
+
+[[repos.hooks]]
+id = "commit-message"
+name = "conventional commit message"
+language = "system"
+entry = "uv run --locked cz check --allow-abort --commit-msg-file"
+stages = ["commit-msg"]
+
+[[repos.hooks]]
+id = "branch-name"
+name = "branch name"
+language = "system"
+entry = "uv run --locked harness branch-name"
+pass_filenames = false
+always_run = true
+stages = ["pre-push"]
+
+[[repos.hooks]]
+id = "tests"
+name = "tests"
+language = "system"
+entry = "uv run --locked pytest --quiet"
+pass_filenames = false
+always_run = true
+stages = ["pre-push"]
+
+[[repos.hooks]]
+id = "review-reminder"
+name = "review reminder"
+language = "system"
+entry = "echo Before the pull request: review your own diff. An agent obeys the review rule in AGENTS.md."
+pass_filenames = false
+always_run = true
+verbose = true
+stages = ["pre-push"]

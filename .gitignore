@@ -1,8 +1,9 @@
-node_modules/
 __pycache__/
-test-output/
+.venv/
+.coverage
 .DS_Store
 Thumbs.db
 *.log
-lmw-scan/
-docker/cookies.txt
+.claude/worktrees/
+.claude/settings.local.json
+CLAUDE.local.md

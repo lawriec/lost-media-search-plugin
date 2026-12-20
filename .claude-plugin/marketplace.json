@@ -3,12 +3,15 @@
   "owner": {
     "name": "lawriec"
   },
+  "metadata": {
+    "description": "The lost-media-search plugin for Claude Code."
+  },
   "plugins": [
     {
       "name": "lost-media-search",
-      "source": "./",
-      "description": "Lost media research skill — find lost, obscure, and forgotten media using structured search methodology, archive tools, and community engagement techniques",
-      "version": "1.0.0"
+      "source": "./plugins/lost-media-search",
+      "description": "Find lost, obscure and unidentified media.",
+      "version": "1.2.1"
     }
   ]
 }
