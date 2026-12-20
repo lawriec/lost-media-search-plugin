@@ -1,0 +1,10 @@
+extends: default
+
+rules:
+  # GitHub workflows and Taskfile.yml start with no "---", as their docs show.
+  document-start: disable
+  # GitHub workflows use "on:" as a key. Values are still checked.
+  truthy:
+    check-keys: false
+  line-length:
+    max: 120

@@ -1,0 +1,71 @@
+"""The `harness` command line."""
+
+from pathlib import Path
+from typing import TextIO
+
+import click
+
+from harness.checks.branch_name import check_branch_name
+from harness.checks.file_length import check_file_length
+from harness.checks.plugin_contents import check_plugin_contents
+from harness.checks.pr_body import check_pr_body
+from harness.models.git import current_branch
+lazy from harness.models.finding import Finding
+
+
+def report(findings: list[Finding]) -> None:
+    """Print each finding, and stop with exit code 1 if there is one or more."""
+    for finding in findings:
+        click.echo(f"{finding.where}: {finding.message}")
+    if findings:
+        raise SystemExit(1)
+
+
+@click.group()
+def main() -> None:
+    """Run the checks of this repo that no linter has."""
+
+
+@main.command("file-length")
+@click.option(
+    "--max-lines", type=int, required=True, help="The most lines that a file can have."
+)
+@click.argument(
+    "files", nargs=-1, type=click.Path(exists=True, dir_okay=False, path_type=Path)
+)
+def file_length(max_lines: int, files: tuple[Path, ...]) -> None:
+    """Fail when one of FILES has more lines than the limit."""
+    report(check_file_length(files, max_lines))
+
+
+@main.command("plugin-contents")
+@click.option(
+    "--allow",
+    "allowed",
+    multiple=True,
+    help="A permitted top-level entry of the plugin.",
+)
+@click.argument("plugin", type=click.Path(exists=True, file_okay=False, path_type=Path))
+def plugin_contents(allowed: tuple[str, ...], plugin: Path) -> None:
+    """Fail when the PLUGIN folder holds something that must not ship."""
+    report(check_plugin_contents(plugin, allowed))
+
+
+@main.command("branch-name")
+@click.argument("name", required=False)
+def branch_name(name: str | None) -> None:
+    """Fail when NAME is not a permitted branch name.
+
+    With no NAME, check the current git branch.
+    """
+    report(check_branch_name(name or current_branch()))
+
+
+@main.command("pr-body")
+@click.argument("body", type=click.File(encoding="utf-8"))
+def pr_body(body: TextIO) -> None:
+    """Fail when a section of the pull request template in BODY has no text.
+
+    Use - as BODY to read stdin.
+    """
+    report(check_pr_body(body.read()))

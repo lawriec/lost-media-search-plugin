@@ -1,22 +1,107 @@
+[project]
+name = "lost-media-search-harness"
+version = "1.2.1"
+description = "Development harness for the lost-media-search plugin. It does not ship with the plugin."
+readme = "README.md"
+requires-python = ">=3.15"
+dependencies = ["click>=8.5.1"]
+
+[project.scripts]
+harness = "harness.commands.cli:main"
+
+[build-system]
+requires = ["uv_build>=0.14.0,<0.15.0"]
+build-backend = "uv_build"
+
+[tool.uv.build-backend]
+module-name = "harness"
+module-root = ""
+
+[dependency-groups]
+dev = [
+  "actionlint-py>=1.7.12.25",
+  "commitizen>=4.20.5",
+  "go-task-bin>=3.55.0",
+  "import-linter>=2.18",
+  "prek>=0.6.1",
+  "pytest>=9.2.0",
+  "pytest-cov>=7.1.0",
+  "ruff>=0.17.8",
+  "rumdl>=0.4.2",
+  "taplo>=0.9.3",
+  "ty>=1.5.0",
+  "typos>=1.53.0",
+  "yamllint>=1.38.0",
+  "zizmor>=1.33.1",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = ["--cov", "--strict-markers", "--strict-config"]
+xfail_strict = true
+
+[tool.coverage.run]
+branch = true
+source = ["harness"]
+
+[tool.coverage.report]
+fail_under = 100
+show_missing = true
+skip_covered = true
+
 [tool.ruff]
-target-version = "py311"
-line-length = 120
+target-version = "py315"
 
 [tool.ruff.lint]
-select = [
-  "E",    # pycodestyle errors
-  "W",    # pycodestyle warnings
-  "F",    # pyflakes
-  "I",    # isort
-  "B",    # flake8-bugbear
-  "UP",   # pyupgrade
-  "SIM",  # flake8-simplify
-  "RUF",  # ruff-specific rules
-]
+select = ["ALL"]
 ignore = [
-  "E501",   # line too long — handled by formatter
-  "SIM108", # ternary operator — readability preference
+  "COM812", # The ruff formatter does this work, and the ruff docs say that the rule conflicts with it.
+  "CPY001", # The repo has no copyright header in its files. A header in each file adds no information.
+  "D203",   # Conflicts with D211. The two rules cannot be on together.
+  "D213",   # Conflicts with D212. The two rules cannot be on together.
 ]
 
-[tool.ruff.lint.isort]
-known-first-party = []
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = [
+  "S101", # pytest uses the assert statement.
+  "S603", # Tests call git as a real boundary, with fixed arguments.
+  "S607", # Tests call git from PATH, as each developer and CI do.
+]
+
+[tool.importlinter]
+root_package = "harness"
+
+[[tool.importlinter.contracts]]
+name = "The layers are commands, then checks, then models"
+type = "layers"
+layers = ["harness.commands", "harness.checks", "harness.models"]
+
+[tool.commitizen]
+name = "cz_conventional_commits"
+version_provider = "uv"
+version_scheme = "semver"
+tag_format = "v$version"
+update_changelog_on_bump = true
+version_files = [
+  "plugins/lost-media-search/.claude-plugin/plugin.json:\"version\"",
+  ".claude-plugin/marketplace.json:\"version\"",
+]
+
+[tool.typos.files]
+extend-exclude = [
+  "docs/history/", # These records quote people word for word.
+  "uv.lock",       # The lock file holds hashes.
+]
+
+
+[tool.rumdl]
+exclude = [".claude/worktrees"]
+
+[tool.rumdl.MD013]
+line-length = 0
+reflow = true
+reflow-mode = "sentence-per-line"
+
+[tool.rumdl.per-file-ignores]
+# GitHub puts the template under the title of the pull request, so the template starts with a level 2 heading.
+".github/pull_request_template.md" = ["MD041"]
