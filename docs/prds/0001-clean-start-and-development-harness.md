@@ -108,3 +108,7 @@ The record gives its open questions: search, audio and video, the tools that sta
 One more question is how the plugin installs the tools that it needs on a user's machine.
 The direction is that the skill tells the agent what to install, and the goal is one command that the agent can call for all the tools.
 A plugin cannot run a command when a user installs it.
+
+The skill structure has one more input.
+Current guides for skills prefer a slim skill that works as a small mode switch for the agent.
+Lost media search is more like a handbook of many different skills, so PRD 0002 must examine which guidance applies before it sets the structure.
