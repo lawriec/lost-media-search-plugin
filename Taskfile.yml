@@ -12,8 +12,8 @@ tasks:
     desc: Register this checkout as a local marketplace and install the plugin, in the local settings.
     internal: true
     status:
-      - "! command -v claude"
-      - grep -q '"lost-media-search@lost-media-search"' .claude/settings.local.json
+      # Skip when Claude Code is not installed, or when the plugin is already installed here.
+      - "! command -v claude || grep -q '\"lost-media-search@lost-media-search\"' .claude/settings.local.json"
     cmds:
       - claude plugin marketplace add ./ --scope local
       - claude plugin install lost-media-search@lost-media-search --scope local

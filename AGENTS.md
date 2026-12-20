@@ -17,6 +17,9 @@ Set up with `uv run task install`.
   A gate is a hook, a CI check, a linter rule, a limit, the coverage level or a baseline.
   If a gate seems wrong, stop and tell the user.
   Do not use `--no-verify`, and do not add an ignore rule or a suppression comment.
+- Keep comments few.
+  Write a comment only to give the reason for a decision that is not the obvious approach.
+  Public modules, classes and functions have a docstring, and the code itself tells what it does.
 - Before you open a pull request, review your own diff against this file and the issue.
   Record each finding and its result in the Review section of the pull request.
 - Merge your own pull request with a squash merge when CI passes, then tell the user.

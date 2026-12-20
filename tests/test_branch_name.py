@@ -1,5 +1,6 @@
 """The `harness branch-name` command."""
 
+import os
 import subprocess
 lazy from pathlib import Path
 
@@ -48,6 +49,9 @@ def test_with_no_name_the_command_checks_the_current_git_branch(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     """The pre-push hook gives no name, so the command reads the branch from git."""
+    # A git hook sets GIT_DIR and other variables, which would point git at this repo.
+    for variable in [name for name in os.environ if name.startswith("GIT_")]:
+        monkeypatch.delenv(variable)
     subprocess.run(
         ["git", "init", "--quiet", "--initial-branch", "develop", str(tmp_path)],
         check=True,
