@@ -35,3 +35,10 @@ If you find such evidence, tell the user, and give the item and the evidence.
 
 - **Now:** one test suite, which runs on each push.
 - **Hardening:** lanes: a script maps the changed paths to the tests that they need, and the pre-push hook and CI use that script.
+
+## An external link breaks
+
+- **Now:** rumdl checks the links inside the repo, but not the `https://` links.
+- **Gap:** a skill can point to an archive or a forum that moved or closed.
+- **Hardening:** an on-demand task that checks the external links, for example with lychee.
+  Keep it out of CI, because a website that changes would fail a pull request that did not change it.
