@@ -73,3 +73,24 @@ When its pull request is on `main`, the release workflow makes the tag and the G
 A new minor version of Python is a change to `.python-version` and `requires-python` in `pyproject.toml`.
 New ruff rules can fail after an upgrade.
 Correct the code.
+
+## The old plugin
+
+`uv run task legacy` opens tag `v1.2.1` at `.claude/worktrees/legacy-v1.2.1`, as source material for the new plugin.
+Git ignores the folder, and nothing in it goes to `main`.
+
+To remove the folder:
+
+```bash
+git worktree remove .claude/worktrees/legacy-v1.2.1
+```
+
+Remove the `legacy` command when the new plugin has all that it needs from the old one.
+The release of version 2.0.0 is a good time.
+In one pull request:
+
+- Delete the `legacy` task in `Taskfile.yml`.
+- Delete this section, and the line about the old plugin in `AGENTS.md`.
+- Update the list of tasks in PRD 0001.
+
+Tag `v1.2.1` stays, so the old plugin is always available with `git checkout v1.2.1`.
