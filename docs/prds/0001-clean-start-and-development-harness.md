@@ -105,10 +105,33 @@ These decisions came later on the same day, and they replace answers 4, 5, 16 an
 
 The design of the new plugin is PRD 0002.
 The record gives its open questions: search, audio and video, the tools that stay, the skill structure, the intake, the contact with people, and the improvement review.
-One more question is how the plugin installs the tools that it needs on a user's machine.
-The direction is that the skill tells the agent what to install, and the goal is one command that the agent can call for all the tools.
-A plugin cannot run a command when a user installs it.
+Two more inputs came after the record.
 
-The skill structure has one more input.
+### How the plugin installs its tools
+
+A plugin cannot run a command when a user installs it.
+The direction is that the skill tells the agent what to install, and the goal is one command that the agent can call for all the tools.
+`uv` is the one prerequisite.
+
+A possible design is a Python set-up script in the plugin that `uv` runs.
+The script installs each tool, reports what is missing, and has tests in the harness.
+Each tool is optional where possible, so one tool that fails does not stop the plugin.
+
+The sources of a tool, from the least friction to the most:
+
+1. A Python package on PyPI, or a Python tool that `uv` installs from a git URL.
+2. A binary that a PyPI package carries.
+3. A binary from a release download, which the script gets for the user's system and checks against a checksum.
+4. An npm tool, which adds Node.js as a prerequisite.
+5. A system package, which the user must usually approve.
+6. Docker or a local server.
+
+A tool at level 4 or below needs evidence that no easier tool does the same work.
+
+A possible extension: if a user needs more than one command, for example to set up, to examine and to update the tools, the script becomes a small click CLI.
+Task stays a tool for developers only.
+
+### The shape of the skill
+
 Current guides for skills prefer a slim skill that works as a small mode switch for the agent.
 Lost media search is more like a handbook of many different skills, so PRD 0002 must examine which guidance applies before it sets the structure.
