@@ -7,6 +7,7 @@ service never gives.
 
 import base64
 import json
+from collections.abc import Callable
 from dataclasses import dataclass, field
 from datetime import date
 from pathlib import Path
@@ -21,6 +22,7 @@ KEPT_HEADERS = (
     "location",
     "memento-datetime",
     "retry-after",
+    "server-timing",
     "x-archive-wayback-runtime-error",
 )
 SECRET_PARAMS = frozenset({"access_token", "api_key", "key", "token"})
@@ -42,11 +44,16 @@ class Request:
 
 @dataclass(frozen=True)
 class Recorder:
-    """The requests of one service, and the folder of their files."""
+    """The requests of one service, and the folder of their files.
+
+    For a service on this computer, `start` starts it and gives its address, and
+    each request holds only the path.
+    """
 
     service: str
     folder: str
     requests: tuple[Request, ...]
+    start: Callable[[], str] | None = None
 
 
 def _hide(text: str) -> str:

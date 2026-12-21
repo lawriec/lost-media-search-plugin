@@ -58,6 +58,7 @@ def tools(monkeypatch: pytest.MonkeyPatch) -> Calls:
     monkeypatch.setattr(
         local_setup.imageio_ffmpeg, "get_ffmpeg_exe", lambda: "/bin/ffmpeg"
     )
+    monkeypatch.setattr(searxng, "doctor_checks", list)
     monkeypatch.setattr(wayback_machine, "doctor_checks", list)
     monkeypatch.setattr(common_crawl, "doctor_checks", list)
     monkeypatch.setenv("GEMINI_API_KEY", "k-1")

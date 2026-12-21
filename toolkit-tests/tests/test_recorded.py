@@ -243,8 +243,28 @@ def test_each_recorded_file_says_its_service_its_request_and_its_date(
 
     assert data["service"]
     date.fromisoformat(data["recorded"])
-    assert url.scheme == "https"
+    assert url.scheme == "https" or url.host == "127.0.0.1"
     for name in recorded.SECRET_PARAMS & set(url.params):
         assert url.params[name] == config.HIDDEN
     assert set(data["response"]["headers"]) <= set(recorded.KEPT_HEADERS)
     assert str(Path.home()) not in path.read_text(encoding="utf-8")
+
+
+def test_a_local_service_starts_and_gives_the_address_of_its_requests(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    """A service on this computer has a new port at each start."""
+    web = FakeWeb.install(monkeypatch, tmp_path / "state")
+    web.add("127.0.0.1/search", httpx.Response(200, content=b"{}"))
+    recorder = Recorder(
+        "Local",
+        "local",
+        (Request("one", "/search", {"q": "a"}),),
+        start=lambda: "http://127.0.0.1:40001",
+    )
+
+    with http.Client() as client:
+        paths, failed = record(recorder, client, folder=tmp_path, today=DAY)
+
+    assert (paths, failed) == ([tmp_path / "local" / "one.json"], [])
+    assert str(web.requests[0].url) == "http://127.0.0.1:40001/search?q=a"

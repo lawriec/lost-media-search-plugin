@@ -79,8 +79,10 @@ This is the maintainer's usual sequence for a new capability or a change of stru
   Each file at its root is the one home for one part: what the part is, how it is built and how it behaves now.
   - `docs/plugin.md`: the plugin layer, which is the manifest, the marketplace, the versions, and how each harness loads the plugin.
   - `docs/toolkit.md`: the toolkit `lmt`, which is its commands, its output contract, its start command, and how its tests run.
+  - `docs/search.md`: the command `lmt search` of the toolkit, with its local SearXNG and the region proxies.
   - `docs/archives.md`: the archive commands `lmt wayback` and `lmt commoncrawl` of the toolkit.
   - `docs/torrent.md`: the torrent commands `lmt torrent info` and `lmt torrent get` of the toolkit.
+  - `docs/http.md`: how the toolkit sends an HTTP request, with its time limits, its pacing and its retries.
   - `docs/processes.md`: how the toolkit starts a process, and the gate that keeps each process call in one module.
   - `docs/skill.md`: the skill `lost-media-search`, which is its files, the routing table, the rules for its text, and its checks.
   Read the file for a part before you change the part, and update it in the same pull request.

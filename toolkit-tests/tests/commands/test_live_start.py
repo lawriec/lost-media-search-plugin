@@ -116,6 +116,7 @@ def test_init_and_doctor_write_nothing_in_the_plugin_folder(tmp_path: Path) -> N
 
     made = start(TOOLKIT, "init", "test-case", cwd=tmp_path, env=env)
     doctor = start(TOOLKIT, "doctor", "--json", cwd=tmp_path, env=env)
+    stopped = start(TOOLKIT, "search", "--stop", cwd=tmp_path, env=env)
 
     assert made.returncode == 0, made.stderr
     entry = (tmp_path / "test-case" / "INVESTIGATION.md").read_text(encoding="utf-8")
@@ -126,6 +127,8 @@ def test_init_and_doctor_write_nothing_in_the_plugin_folder(tmp_path: Path) -> N
     assert checks["Gemini key"]["state"] == "fail"
     assert "https://aistudio.google.com/apikey" in checks["Gemini key"]["remedy"]
     assert checks["torrent"]["state"] == "skip"
+    assert checks["SearXNG"]["state"] == "ok", checks["SearXNG"]
+    assert stopped.stdout == "Stopped each SearXNG process: default.\n"
     assert files_in(plugin) == before
 
 

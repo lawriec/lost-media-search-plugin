@@ -6,7 +6,7 @@ No output shows a secret of the environment: `redact` changes each one to ***.
 import os
 from dataclasses import dataclass
 from importlib.metadata import version
-from urllib.parse import unquote, urlsplit, urlunsplit
+from urllib.parse import unquote
 
 from lost_media_toolkit.models.errors import SetupMissingError
 
@@ -82,13 +82,17 @@ def proxy(region: str) -> str | None:
     return proxies().get(region)
 
 
+def _password(url: str) -> str:
+    # A password with a character such as `#` makes the address wrong. A URL parser
+    # then finds no password, and the output would show it.
+    user = url.partition("://")[2].rpartition("@")[0]
+    return user.partition(":")[2]
+
+
 def mask(url: str) -> str:
-    """Give a URL with its password as ***."""
-    parts = urlsplit(url)
-    if parts.password is None:
-        return url
-    host = parts.netloc.rpartition("@")[2]
-    return urlunsplit(parts._replace(netloc=f"{parts.username}:***@{host}"))
+    """Give the address of a proxy with its password as ***."""
+    password = _password(url)
+    return url.replace(f":{password}@", f":{HIDDEN}@") if password else url
 
 
 def secrets() -> list[str]:
@@ -98,10 +102,16 @@ def secrets() -> list[str]:
     """
     values = {variable(GEMINI_KEY_VARIABLE), variable(GOOGLE_KEY_VARIABLE)}
     for url in proxies().values():
-        password = urlsplit(url).password
+        password = _password(url)
         if password:
             values |= {password, unquote(password)}
     return sorted((value for value in values if value), key=len, reverse=True)
+
+
+def secret_variables() -> list[str]:
+    """Give the name of each variable of the environment that can hold a secret."""
+    keys = (GEMINI_KEY_VARIABLE, GOOGLE_KEY_VARIABLE, PROXY_PREFIX)
+    return sorted(name for name in os.environ if name.startswith(keys))
 
 
 def redact(text: str) -> str:
