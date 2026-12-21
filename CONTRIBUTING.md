@@ -29,7 +29,7 @@ There are no secrets.
 1. Make a branch.
    A branch in this repo has the name `<type>/<slug>`, where `<type>` is a Conventional Commits type, for example `fix/archive-date`.
    A branch in a fork can have any name.
-2. Make the change, with tests for new code in `harness/` and in the toolkit.
+2. Make the change by the rules of the section "Code", with tests for new code in `harness/` and in the toolkit.
 3. Run `uv run task check` and `uv run task test`.
    The git hooks run the same checks when you commit and push.
 4. Review your diff, then open a pull request, and write text in each section of the template.
@@ -40,6 +40,41 @@ There are no secrets.
 
 `main` is the only long branch.
 The merge is a squash merge, and a ruleset on `main` stops a direct push and requires CI.
+
+## Code
+
+These rules are for each contributor, with or without an agent.
+A review checks the diff against them.
+
+### Layers
+
+- Each code base has one layered structure with named roles, and a layer imports only the layers below it.
+  Thus a reader knows where each piece of logic goes.
+- The harness: `commands`, then `checks`, then `models`.
+- The toolkit, from the top:
+  - `commands`: the options and the result of each command.
+  - `services`: the logic for one external service or one job.
+  - `client`: each boundary to the outside, such as HTTP, a process or the state folder.
+  - `models`: the data types, the errors and the configuration.
+- `docs/toolkit.md` gives the modules of each layer.
+- The hooks `import layers` and `import layers toolkit` check the layers.
+
+### Tests
+
+- Write each test before its code, and see it fail one time for the correct reason.
+  The pull request says how each new test failed.
+- A test replaces a thing only at a boundary: HTTP, a process, the clock, the file system or the torrent swarm.
+  It does not replace a function of our own code, because then the test checks the replacement and not the code.
+- One task records the answers of each real service into files, and a fake answer is one of these recorded answers.
+  Thus a test and the code cannot agree on a form that the service never gives.
+
+### Comments
+
+- Public modules, classes and functions have a docstring.
+- Write a block comment only to give a reason that is not obvious.
+- Write no comment at the end of a line of code, and no commented-out code.
+- Write no suppression comment, such as `noqa` or `type: ignore`: the hook `suppression comments` fails for it.
+  An exception to a rule is a line in the settings of the tool, with its reason, and a maintainer approves it first.
 
 ## Gates
 
@@ -54,16 +89,11 @@ The limits:
 
 - **ruff** has all rules on.
   `pyproject.toml` gives each rule that is off, and the reason.
-- **No suppression comment**, such as `noqa` or `type: ignore`: the hook `suppression comments` fails for it.
-  An exception to a rule is a line in the settings of the tool, with its reason, and a maintainer approves it first.
-  The hook reads a form where its tool reads it, so a file can tell about most forms in a string, a code span or a code block.
 - **Coverage** of `harness/` and of the toolkit is 100% for lines and branches.
 - **File length** is 400 lines for Python, 600 lines for tests and 300 lines for Markdown.
   A Markdown file of the skill has fewer than 300 lines.
 - **File size** is 1 MB.
-- **Import layers** are `commands`, then `checks`, then `models`.
-  A layer imports only the layers below it.
-  `docs/toolkit.md` gives the import layers of the toolkit.
+- **Suppression comments**: the hook reads a form only where its tool reads it, so most forms in a string, a code span or a code block do not fail.
 
 A gate is added only when there is evidence of a problem that the current gates did not stop.
 If you find such a problem, open an issue with the evidence.
