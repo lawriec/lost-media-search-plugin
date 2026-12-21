@@ -43,7 +43,7 @@ layers = [
   "archives | captions | investigation | media | searxng | torrent",
   "common_crawl | wayback_machine",
   "crawls | pages | records",
-  "bittorrent | http",
+  "bittorrent | http | process",
   "output | params | torrent_files",
   "state",
   "config",

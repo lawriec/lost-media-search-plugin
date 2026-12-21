@@ -22,6 +22,7 @@ plugins/lost-media-toolkit/skills/lost-media-search/toolkit/
     ├── errors.py         the error classes: code, exit code, and the three parts of the message
     ├── params.py         the click parameter types that several commands share: times, lists, timestamps, regions
     ├── http.py           one HTTP client: User-Agent, time limits, retries, Retry-After, pacing for each host
+    ├── process.py        the one place that starts a process (ruff TID251 bans it elsewhere): a list of arguments, no shell, a time limit, errors 3 and 4, secrets masked; a program to its end, or a long process
     ├── state.py          the state folder, lock files, process records, cached files
     ├── config.py         the environment variables, the region table, the default model
     ├── searxng.py        the install, the settings and the processes of SearXNG, and the proxy check
@@ -40,7 +41,7 @@ plugins/lost-media-toolkit/skills/lost-media-search/toolkit/
 ```
 
 - A Python file has at most 400 lines, because of the repo gate `python-file-length`.
-- Proposed: the import layers are `cli`, `doctor`, `gemini | search`, `archives | captions | investigation | media | searxng | torrent`, `common_crawl | wayback_machine`, `crawls | pages | records`, `bittorrent | http`, `output | params | torrent_files`, `state`, `config`, `errors`; the archive commands have five modules below `archives.py`, because one module is more than 400 lines.
+- Proposed: the import layers are `cli`, `doctor`, `gemini | search`, `archives | captions | investigation | media | searxng | torrent`, `common_crawl | wayback_machine`, `crawls | pages | records`, `bittorrent | http | process`, `output | params | torrent_files`, `state`, `config`, `errors`; the archive commands have five modules below `archives.py`, because one module is more than 400 lines.
   Thus `gemini` can import `media`, `search` can import `searxng`, and `doctor` can import the module of each check.
 - `bittorrent.py` imports `libtorrent` at the top of the module in a `try` block, and keeps the `ImportError`, so that the base install does not need the extra; a torrent command then stops with exit code 3.
 
@@ -57,7 +58,7 @@ uvx --python 3.13 --from "<skill folder>/toolkit[torrent]" lmt torrent <info|get
 - The repo gates target Python 3.15, so the toolkit tests and gates are in `toolkit-tests/`, a separate uv project on Python 3.13 with its own lock file; ruff targets 3.13 there, and ty and import-linter run in that environment.
 - `uvx` keeps a stale build when the code changes and the version does not, and `[tool.uv] cache-keys = [{file = "pyproject.toml"}, {file = "src/**/*.py"}]` corrects this (tested in the same record).
 - Proposed: `requires-python = ">=3.13,<3.14"`, the build backend is `uv_build` as in the repo, and the second cache key is `src/**/*`, so that a change to a template also causes a new build.
-- Proposed: the base packages are `click`, `httpx`, `warcio` (ARC and WARC), `beautifulsoup4` (charset and page text), `google-genai>=3.12`, `imageio-ffmpeg` (ffmpeg, no ffprobe), `av` (probe), `platformdirs` and `filelock` (a lock across processes for the pacing); the `torrent` extra holds only `libtorrent`, which also reads a `.torrent` file.
+- Proposed: the base packages are `click`, `httpx`, `warcio` (ARC and WARC), `beautifulsoup4` (charset and page text), `google-genai>=3.12`, `imageio-ffmpeg` (ffmpeg, no ffprobe), `av` (probe), `platformdirs`, `filelock` (a lock across processes for the pacing) and `psutil` (the start time, the children and the stop of a long process, by its pid); the `torrent` extra holds only `libtorrent`, which also reads a `.torrent` file.
 - The toolkit downloads no model and no binary at run time, and it writes nothing into the plugin folder: results go to the investigation folder, and state goes to the state folder.
 
 Proposed: the state folder is `$LMT_HOME`, or else `platformdirs.user_state_dir("lost-media-toolkit")`, with this content.
@@ -271,7 +272,7 @@ Proposed: the calls and the remedy texts.
 | --- | --- | --- |
 | State folder | write and delete a file in it | "Set LMT_HOME to a folder that you can write, for example `export LMT_HOME=\"$PWD/.lmt\"`." |
 | uv | `uv --version` | "Install uv with the command on `https://docs.astral.sh/uv/`." |
-| ffmpeg | `imageio_ffmpeg.get_ffmpeg_version()`, which runs `ffmpeg -version` | "This platform has no imageio-ffmpeg wheel. Tell the maintainer the platform." |
+| ffmpeg | `ffmpeg -version`, with the program of `imageio_ffmpeg.get_ffmpeg_exe()` | "This platform has no imageio-ffmpeg wheel. Tell the maintainer the platform." |
 | SearXNG | start the default process, then one JSON query | "Allow access to github.com and pypi.org, then run `lmt search --stop` and `lmt doctor` again." |
 | Each `LMT_PROXY_<R>` | a TCP check, then one search through that process | "Start the proxy, correct `LMT_PROXY_<R>`, or remove it." |
 | Wayback | the availability API and one CDX line for `example.com` | "Allow access to archive.org and web.archive.org." |
@@ -279,7 +280,7 @@ Proposed: the calls and the remedy texts.
 | Key | `GEMINI_API_KEY` is set; a warning when `GOOGLE_API_KEY` is also set | the key text below |
 | Model | a model lookup for the selected model, which uses no generation request | "Set `LMT_GEMINI_MODEL` to a model that your key can use." |
 | Torrent | import `libtorrent` | "Start the torrent commands with `toolkit[torrent]`." |
-| yt-dlp and ia | `uvx --from "yt-dlp[default,deno,curl-cffi]" yt-dlp --version` and `uvx --from internetarchive ia --version` | "Allow access to pypi.org." |
+| yt-dlp and ia | `uvx --from "yt-dlp[default,deno,curl-cffi]" yt-dlp --version` and `uvx --from internetarchive ia --version` | "Allow access to pypi.org.", or the uv remedy when `uvx` does not start |
 
 The key text gives the page `https://aistudio.google.com/apikey`, and tells the user not to give the key in the conversation.
 It gives the line `export GEMINI_API_KEY=<key>` for `~/.bashrc` or `~/.zshrc`, and `"env": {"GEMINI_API_KEY": "<key>"}` for `~/.claude/settings.json`.
@@ -289,7 +290,6 @@ The model check reports which model answers, and a newer model when the default 
 
 The build must verify these points.
 
-- How the toolkit starts a process (ruff S603 fails each `subprocess` call with arguments that are not literals); until the maintainer decides, `lmt doctor` only finds `uv` on PATH and has no check of yt-dlp and ia, and `lmt search` and the media commands cannot start a process.
 - The default model: whether Google offers a name that follows the newest model of the general tier (PRD 0002), and whether a model lookup shows its target; `gemini-helium` passed the tests.
 - Why Bing gives 0 results when a language is set (PRD 0002); with no fix, a region search can leave Bing out.
 - How to tell the daily limit from the limit for each minute in a 429 response, because the records do not show the error body.
