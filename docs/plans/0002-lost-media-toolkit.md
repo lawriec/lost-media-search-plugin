@@ -1,9 +1,9 @@
 # 0002: Lost Media Toolkit, implementation plan
 
-Part of [PRD 0002](0002-lost-media-toolkit.md).
+For [PRD 0002](../prds/0002-lost-media-toolkit.md).
 
 The PRD gives the decisions.
-The two specifications give the structure: [the toolkit](0002-lost-media-toolkit-spec-toolkit.md) and [the skill](0002-lost-media-toolkit-spec-skill.md).
+The two specifications give the structure: [the toolkit](../specs/0002-lost-media-toolkit-toolkit.md) and [the skill](../specs/0002-lost-media-toolkit-skill.md).
 This plan gives the work packages, their order, and the test that shows when each one is done.
 
 ## How the work runs
@@ -17,8 +17,9 @@ This plan gives the work packages, their order, and the test that shows when eac
   This pull request waits for the maintainer.
 - One main session does the work, and it gives a package or a part of one to a subagent.
   The session starts from a terminal where `GEMINI_API_KEY` is set, so that the live tests can run.
-- When the build shows that a specification is wrong, the package corrects the specification in the same pull request and names the change in its `Review` section.
+- When the build shows that a specification or this plan is wrong, the package corrects the file in the same pull request and names the change in its `Review` section.
   The maintainer sees each such change in the final pull request.
+  A change to a decision of the PRD is different: it needs the maintainer's approval first.
 - A question for the maintainer goes into the draft pull request as a comment, and the work continues with the packages that do not depend on the answer.
 
 ## Done, for each package

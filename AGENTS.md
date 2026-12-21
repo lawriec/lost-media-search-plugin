@@ -24,7 +24,7 @@ Set up with `uv run task install`.
   Add a `Review` section to the pull request, with each finding and its result.
 - Merge your own pull request with a squash merge when CI passes, then tell the user.
   Then remove the local branch and the worktree.
-  A pull request to `main` that adds or changes a file in `docs/prds/` waits for the user's approval.
+  A pull request that adds or changes a file in `docs/prds/` waits for the user's approval.
 - Create a GitHub issue only after the user approves it.
   Propose the issue first, with its title and the reason that it is project-level work.
   Keep the steps and the subtasks of your work in your own plan.
@@ -41,8 +41,9 @@ This is the maintainer's usual sequence for a new capability or a change of stru
    Find the facts yourself, with research or a prototype, and ask the user only for decisions.
 2. Write the PRD in `docs/prds/` with `Status: Draft`, and open a pull request that holds only the PRD.
 3. When the user approves it, change the status to `Accepted` and merge.
-4. For a large design, write the technical specification and the implementation plan as companion files of the PRD.
+4. For a large design, write the technical specification in `docs/specs/` and the implementation plan in `docs/plans/`.
    `docs/prds/README.md` gives the convention.
+   Open a pull request that holds them, and wait for the user's approval.
 5. Do the work from one main session.
    Follow the implementation plan when there is one.
    If there is none, divide the work into tasks in your own plan.
@@ -69,6 +70,8 @@ This is the maintainer's usual sequence for a new capability or a change of stru
 - `docs/prds/`: the design history.
   Read `docs/prds/README.md` before you write a PRD.
   Read a PRD in a design discussion, or when your change goes against a rule in `docs/living/`.
+- `docs/specs/` and `docs/plans/`: the structure and the work packages of a large design.
+  Read them before you build a part of that design, and correct them in your pull request when the build shows an error.
 - `docs/living/hardening-candidates.md`: read it when a gate did not stop a problem, or when an agent went around a gate.
 - The old plugin: `uv run task legacy` opens tag `v1.2.1` at `.claude/worktrees/legacy-v1.2.1`.
   Use it only as source material.
