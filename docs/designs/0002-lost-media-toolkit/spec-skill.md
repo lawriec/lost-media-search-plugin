@@ -64,7 +64,7 @@ In the source column, "old X" is a file of the old `references/` folder or the o
 
 | File | What the file answers | Source | Lines |
 | --- | --- | --- | --- |
-| `web-search.md` | How do I search the web with the built-in search and `lmt search`, with operators, dates and regions? | Record `web-search`; PRD "Search"; old searxng-cheatsheet "Google Operators", "Google Limitations", "Query Suggestions", "Search Recipes"; old SKILL "Layer 1". | 200 |
+| `web-search.md` | How do I search the web with the built-in search and `lmt search`, with operators, dates and regions? | Record `web-search`; PRD "Search"; old searxng-cheatsheet "Google Operators", "Google Limitations", "Query Suggestions", "Search Recipes"; old SKILL "Layer 1". | 210 |
 | `web-archives.md` | How do I find and read old copies of a page, and find pages that no link shows? | Record `web-archives` sections 1 to 3; old SKILL "Layer 2", "Layer 5"; old video-image-techniques "Finding Embedded Videos". | 220 |
 | `internet-archive.md` | How do I search, list, read and download Internet Archive items with `ia`? | Record `web-archives` (IA rows and section 2); record `torrents` section 3; old SKILL "Layer 2". | 140 |
 | `video-sites.md` | How do I use `yt-dlp` on YouTube and other video sites, and recover a deleted or private video? | Record `yt-dlp`; old SKILL "Layer 3"; old platform-directory "Deleted YouTube Video Recovery", "Video Platforms by Region"; old tool-guide "Video Analysis"; audit section 2 (PRs 44 to 46). | 260 |

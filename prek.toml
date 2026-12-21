@@ -216,7 +216,6 @@ always_run = true
 # The reference files that are not written yet.
 # Remove a line when its file is written.
 args = [
-  "--not-written=sources/web-search.md",
   "--not-written=sources/video-sites.md",
   "--not-written=techniques/audio-and-video.md",
 ]

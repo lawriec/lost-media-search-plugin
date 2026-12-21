@@ -41,10 +41,9 @@ tasks:
       - uv run --no-active --locked --directory toolkit-tests python -m tests.record {{.CLI_ARGS}}
 
   bench:
-    desc: Run the audio and the video benchmark of the default model.
+    desc: Run the audio and the video benchmark of a model. It costs money, and CI does not run it.
     cmds:
-      - 'echo "error: the benchmark runner is not built." >&2'
-      - exit 1
+      - uv run --no-active --locked --directory toolkit-tests python -m tests.benchmark.run {{.CLI_ARGS}}
 
   upgrade:
     desc: Upgrade Python, the tools and the hooks to the latest stable versions, then run the checks and tests.

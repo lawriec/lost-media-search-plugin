@@ -1,0 +1,15 @@
+{
+  "service": "Gemini API",
+  "recorded": "2026-12-21",
+  "request": {
+    "method": "GET",
+    "url": "https://generativelanguage.googleapis.com/v1/files/lmtnotthere0"
+  },
+  "response": {
+    "status": 403,
+    "headers": {
+      "content-type": "application/json; charset=UTF-8"
+    },
+    "text": "{\n  \"error\": {\n    \"code\": 403,\n    \"message\": \"You do not have permission to access the File lmtnotthere0 or it may not exist.\",\n    \"status\": \"PERMISSION_DENIED\"\n  }\n}\n"
+  }
+}

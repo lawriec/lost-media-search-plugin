@@ -22,7 +22,7 @@ plugins/lost-media-toolkit/skills/lost-media-search/toolkit/
     │   ├── params.py     the click parameters that several commands share: times, lists, timestamps, regions, archive options
     │   └── search.py, wayback.py, commoncrawl.py, gemini.py (ask, transcribe), media.py (frame), captions.py, torrent.py, investigation.py (init), doctor.py
     ├── services/         the logic for one external service or one job, and its doctor checks
-    │   ├── searxng.py, gemini.py   the install, the settings and the processes of SearXNG, the proxy check and the search; the model service: the key, upload, request, retries, parts, resume
+    │   ├── searxng.py, searxng_server.py, gemini.py   the proxy check, the search and the checks of its answer; the install, the settings and the processes of SearXNG; the question of lmt ask, and the model checks; below the services: model_service.py (the key, upload, request, daily limit) and media_source.py (a file or a YouTube URL), and transcription.py (parts, resume)
     │   ├── wayback_machine.py, common_crawl.py, crawls.py, pages.py, records.py   the CDX list and one capture; the crawl loop and one record; the list of crawls; the charset and the text of a page; one ARC or WARC record
     │   ├── frames.py, captions.py   the times and the files of lmt frame; the conversion of captions to clean text
     │   ├── torrent.py    the torrent jobs: the checks before a download, the attempts, the end of a download
@@ -30,19 +30,21 @@ plugins/lost-media-toolkit/skills/lost-media-search/toolkit/
     ├── client/           each boundary to the outside
     │   ├── http.py       one HTTP client: User-Agent, time limits, retries, Retry-After, pacing for each host
     │   ├── process.py    the one place that starts a process (ruff TID251 bans it elsewhere): a list of arguments, no shell, a time limit, errors 3 and 4, secrets masked; a program to its end, or a long process
+    │   ├── ports.py      a TCP check of a host and a port, and a free local port
     │   ├── state.py      the state folder, lock files, process records, cached files
     │   ├── files.py, terminal.py   the investigation folder and the result files; stdout and stderr, with each secret masked
-    │   └── bittorrent.py, video.py, ffmpeg.py   the optional import of libtorrent, and each call to it; each call to PyAV; Proposed: each call to ffmpeg: probe, cut, audio extraction
+    │   └── bittorrent.py, video.py, ffmpeg.py   the optional import of libtorrent, and each call to it; each call to PyAV; each call to ffmpeg: the length and the streams of a file, cut, audio extraction
     ├── models/           the data types, the errors and the configuration
     │   ├── results.py, errors.py   the result of a command and of a doctor check; the error classes: code, exit code, and the three parts of the message
+    │   ├── media.py, transcript.py   the length and the streams of a file; the lines of a transcript, and the join of two parts
     │   └── config.py, torrent_files.py, timestamps.py   the environment variables, the region table, the default model, the masking of secrets; the file list of a torrent, its flags and its text; the time of an archive timestamp
-    └── templates/        INVESTIGATION.md and the base SearXNG settings
+    └── templates/        INVESTIGATION.md
 ```
 
 - A Python file has at most 400 lines, because of the repo gate `python-file-length`.
 - The import layers are `commands`, `services`, `client` and `models`, and a layer imports only the layers below it.
   The modules of `commands` do not import each other, apart from `cli.py` above them and `output.py` and `params.py` below them.
-  The services do not import each other, apart from `crawls.py`, `pages.py` and `records.py` below them, which the archive services share.
+  The services do not import each other, apart from `crawls.py`, `pages.py` and `records.py` below them, which the archive services share, `searxng_server.py`, which only `searxng.py` uses, and `model_service.py` and `media_source.py`, which `gemini.py` and `transcription.py` share.
 - `client/bittorrent.py` imports `libtorrent` at the top of the module in a `try` block, and keeps the `ImportError`, so that the base install does not need the extra; a torrent command then stops with exit code 3.
 
 ## Start and state
@@ -58,7 +60,7 @@ uvx --python 3.13 --from "<skill folder>/toolkit[torrent]" lmt torrent <info|get
 - The repo gates target Python 3.15, so the toolkit tests and gates are in `toolkit-tests/`, a separate uv project on Python 3.13 with its own lock file; ruff targets 3.13 there, and ty and import-linter run in that environment.
 - `uvx` keeps a stale build when the code changes and the version does not, and `[tool.uv] cache-keys = [{file = "pyproject.toml"}, {file = "src/**/*.py"}]` corrects this (tested in the same record).
 - Proposed: `requires-python = ">=3.13,<3.14"`, the build backend is `uv_build` as in the repo, and the second cache key is `src/**/*`, so that a change to a template also causes a new build.
-- Proposed: the base packages are `click`, `httpx`, `warcio` (ARC and WARC), `beautifulsoup4` (charset and page text), `google-genai>=3.12`, `imageio-ffmpeg` (ffmpeg, no ffprobe), `av` (probe and frames), a package with the CA bundle for `av`, `platformdirs`, `filelock` (a lock across processes for the pacing) and `psutil` (the start time, the children and the stop of a long process, by its pid); the `torrent` extra holds only `libtorrent`, which also reads a `.torrent` file.
+- Proposed: the base packages are `click`, `httpx`, `warcio` (ARC and WARC), `beautifulsoup4` (charset and page text), `imageio-ffmpeg` (ffmpeg, no ffprobe), `av` (the frames of `lmt frame`), a package with the CA bundle for `av`, `platformdirs`, `filelock` (a lock across processes for the pacing) and `psutil` (the start time, the children and the stop of a long process, by its pid); the `torrent` extra holds only `libtorrent`, which also reads a `.torrent` file; the calls of the model service go through `client/http.py` and not through `google-genai`, which adds 1.1 s to the start of each command and does its own retries in silence.
 - The toolkit downloads no model and no binary at run time, and it writes nothing into the plugin folder: results go to the investigation folder, and state goes to the state folder.
 
 Proposed: the state folder is `$LMT_HOME`, or else `platformdirs.user_state_dir("lost-media-toolkit")`, with this content.
@@ -67,15 +69,15 @@ Proposed: the state folder is `$LMT_HOME`, or else `platformdirs.user_state_dir(
 | --- | --- |
 | `searxng/src/<commit>/` | the SearXNG source at the pinned commit, from the GitHub archive file, so git is not necessary |
 | `searxng/venv/` | the environment of SearXNG, made with the `uv` on PATH |
-| `searxng/<name>.yml`, `.json`, `.log` | for one process (`default` or a region code): the settings with mode 0600; the pid, port, start time and a hash of the proxy; the log |
+| `searxng/<name>.yml`, `.json`, `.log`, `.tmp/` | for one process (`default` or a region code): the settings with mode 0600, as JSON, which is also YAML, so the toolkit needs no YAML package; the pid, port, start time and a hash of the commit, the engines and the proxy; the log; its temporary folder, because another user can own the SearXNG cache in the shared one |
 | `cache/collinfo.json` | the list of Common Crawl crawls, read again after 7 days |
 | `pace/<host>`, `locks/` | the time of the last request to the host, under a lock file in `locks/`; a character that is not safe in a file name, such as `:`, becomes `_` |
-| `uploads.json` | the uploads to the model service: hash of the file, name at the service, expiry |
+| `uploads.json`, `transcripts/` | the uploads to the model service: hash of the file, name at the service, expiry; the finished parts of each transcript that is not complete |
 
 | Variable | Purpose | Default |
 | --- | --- | --- |
 | `GEMINI_API_KEY` | the key for `ask` and `transcribe` | none: these two commands stop |
-| `LMT_GEMINI_MODEL` | the model for `ask` and `transcribe` | see "Open points" |
+| `LMT_GEMINI_MODEL` | the model for `ask` and `transcribe` | `gemini-helium` |
 | `LMT_PROXY_<REGION>` | the proxy for one region, for example `LMT_PROXY_JP=socks5h://user:pass@host:port` | none: no proxy |
 | `LMT_HOME` | Proposed: the state folder | the platformdirs folder |
 | `GOOGLE_API_KEY` | not read; the Google library prefers it to `GEMINI_API_KEY` (2026-12-21-research-gemini-setup.md) | none |
@@ -124,17 +126,18 @@ A web search through a local SearXNG process.
 
 - Synopsis: `lmt search "<query>" [--region CODE] [--category general|videos|files|images|news|music] [--engines a,b] [--time-range day|week|month|year] [--page N] [--limit N]`.
 - Proposed: `lmt search --stop` ends each SearXNG process that the toolkit started, by the pid in its state file.
-- Proposed: `--region` takes a lower-case code from a table in `config.py` (for example `jp` gives `ja-JP`), and an unknown code is a usage error.
+- Proposed: `--region` takes a lower-case code from a table in `config.py` (for example `jp` gives `ja-JP`), and an unknown code is a usage error; `--engines` does not go with `--category`, because SearXNG adds the engines of the category to the named ones.
 - A region sets `language` for each engine, and `LMT_PROXY_<REGION>` adds a separate process for that region (2026-12-21-research-region-proxies.md).
-- Result: `query`, `region`, `language`, `proxy` (masked or null), `results` (`title`, `url`, `content`, `engines`, `published`), `answered_engines`, `unresponsive_engines` (name and reason), `suggestions`.
-- Errors: install failure (3); the process does not start, the proxy is dead, or each engine failed (4).
+- Result: `query`, `region`, `language`, `proxy` (masked or null), `results` (`title`, `url`, `content`, `engines`, `published`, `magnet`), `answered_engines`, `unresponsive_engines` (name and reason), `suggestions`; `magnet` is the link that `lmt torrent info` reads, or null.
+- Errors: install failure, Windows, which SearXNG does not support (it imports `pwd`), or a proxy variable that is not an address (3); the process does not start, the proxy is dead, or each engine failed (4); an engine name that SearXNG does not have, `bing` with a region, an option that no engine has, or a word that SearXNG reads as its command, such as `!!w`, `!bing`, `:fr` and `<3` (2).
 - Known traps (2026-12-20-research-web-search.md, 2026-12-21-research-region-proxies.md):
-  - The first start takes about one minute (download 23 s, install 12 s, 176 MB), so the command shows progress.
-  - The settings need a secret key, `formats: [html, json]`, `valkey.url: false` and `limiter: false`, and Wikipedia and Wikidata need `contact_url`.
-  - An `engines=` value with a suspended engine falls back to the default engines with no error, so the command checks `engines` in each result; a suspension after a connection error lasts 5 s, up to 120 s.
-  - Upstream disables google, bing and yahoo; "google cse" gives the Google results and passes `before:` and `after:`, but it is a scraper that can break, and Bing gives junk results, and 0 results when a language is set.
-  - Each proxy goes in the global `outgoing.proxies` of its own process, because a proxy for each engine leaks in a category search, and `socks5://` becomes `socks5h://`, so that DNS also goes through the proxy.
-  - A TCP check of the proxy runs before each region search; during a search, 0 results with "connection error" in each reason means a proxy failure, because the SearXNG log does not name the proxy.
+  - The first start takes up to about one minute (a download of 7 MB, an install of 150 MB), so the command shows progress.
+  - The settings need a secret key, `formats: [html, json]`, `valkey.url: false` and `limiter: false`; Wikipedia and Wikidata need `contact_url`, and the settings give none, so these engines do not load.
+  - An `engines=` value with only unknown names gives the default engines with no error, so the command checks each name against `/config`; a suspended engine gives an empty list and the reason `Suspended: ...`; SearXNG leaves out an engine with no paging, no time range or no such page and says nothing, so the command reads the engines that answered from the header `Server-Timing`; Yahoo has no filter for a year and does not tell it, so the command does not ask Yahoo then (checked 2026-12-21).
+  - Upstream disables google, bing and yahoo; "google cse" gives the Google results and passes `before:` and `after:`, but it is a scraper that can break, so the settings turn yahoo on as a second index, which also gives suggestions; brave gives addresses with no host.
+  - Bing web gives a "no results" page when `cc` or `mkt` names a country that is not the country of the IP address, and junk results with no country, so it stays off and the command refuses it for a region; Bing videos, images and news work with a language (checked 2026-12-21).
+  - Each proxy goes in the global `outgoing.proxies` of its own process, because a proxy for each engine leaks in a category search, and `socks5://` becomes `socks5h://`, so that DNS also goes through the proxy; `NO_PROXY` in the environment sends a request around this proxy, so the region process does not get it; the engine `radio browser` looks up a host name directly at the start, so it does not load (checked 2026-12-21).
+  - A TCP check of the proxy runs before each region search; during a search, 0 results with "connection error" or "proxy error" in each reason means a proxy failure, because the SearXNG log does not name the proxy.
   - Public SearXNG instances give 429 or 403, and the toolkit never uses one.
 
 ### lmt wayback
@@ -180,13 +183,13 @@ A question to the model service about one audio or video file, or a YouTube URL.
 - Result: `answer`, `model`, `source` (`path` or `url`, `kind`, `duration`), `range`, `detail`, `usage` (input, cached, thought and output tokens), `seconds`, `attempts`.
 - Errors: no key (3, with the key text of "Doctor"), file too large (3), service failure (4), daily limit (5).
 - Known traps (2026-12-21-prototype-gemini-benchmark.md, 2026-12-21-research-gemini-video.md, 2026-12-21-research-gemini-setup.md):
-  - A request with no time limit can wait for ever, and the library waits in silence after a refusal with a long wait, so each request has 120 s, the library makes one attempt, and the toolkit does visible retries.
+  - A request with no time limit can wait for ever, and the library waits in silence after a refusal with a long wait, so each request has 120 s, and the toolkit does visible retries with its own HTTP client.
   - The free tier allowed 20 requests a day for `gemini-helium`, and a retry cannot help, so at the daily limit the command stops and says so.
-    The `next:` line says that billing on the key removes the limit, and gives the measured cost: about half a cent for an audio question and 2 to 7 cents for a video question.
-  - The field for high detail is `resolution`, as in the `VideoContent` type of google-genai 3.12.0, and `start_offset`, `end_offset` and `fps` work only in static mode, and auto mode is the default for video, so a time range sets static mode.
+    The `next:` line says that billing on the key removes the limit, and gives the measured cost: about half a cent for an audio question and 2 to 9 cents for a video question (measured in 2026-12-21-probe-model-service.md).
+  - The field for high detail is `resolution`, as in the `VideoContent` type of google-genai 3.12.0; a time range sets static mode, because `start_offset` and `end_offset` work only there, and high detail also sets it; and a video question with no range names the mode `auto`, because a REST request with no mode loads the full video in static mode (56,664 tokens for 9 minutes).
   - A YouTube URL goes to the service directly, with no upload: public videos only, up to 8 hours a day on the free tier.
   - The Files API takes 2 GB for each file and keeps it 48 hours, the docs give 20 MB or 100 MB for inline requests, and the command waits while a file is `PROCESSING`.
-  - Proposed: a file over 2 GB with a time range gets a stream-copy cut of that range first; with no range, the command stops and gives the ffmpeg line.
+  - Proposed: a file over 2 GB with a time range gets a stream-copy cut of that range first, and the model gets the real start of the cut, which is at a key picture; with no range, the command stops and gives the ffmpeg line.
   - High detail for 60 minutes is more than the 1M-token context, so a long file needs a time range; newer models ignore `temperature`, so the command does not send it.
   - Proposed: the system instruction is the one of the benchmark (use only the media, say plainly when a thing is not in it, do not guess, give times as MM:SS), and an upload is used again for 47 hours, by the hash of the file, so that more questions on one file need no new upload.
 
@@ -196,12 +199,12 @@ A transcript with times, from one audio or video file, in parts.
 
 - Synopsis: `lmt transcribe <file|youtube-url> [--start T] [--end T] [--part-minutes N] [--model M] [--dry-run] [--out PATH]`.
 - The transcript always goes to a file, with one line for each utterance: `[HH:MM:SS] Speaker: text`.
-- Proposed: `--part-minutes` is 10; the command extracts the audio with ffmpeg, uploads it once, and sends one request for each part with offsets.
+- Proposed: `--part-minutes` is 10; the command extracts the audio with ffmpeg, uploads it once, and sends one request for each part with offsets; a YouTube URL needs `--end`, because its length is unknown, and only its sound goes to the model.
 - Result: `path`, `parts_done`, `parts_total`, `model`, `usage`, `complete`.
 - Errors: as `ask`; at a daily limit the command keeps the finished parts, and the same command continues later (5).
 - Known traps: the traps of `ask`, and these.
   - The command saves each part when it arrives and continues from the saved parts, because of the daily limit (2026-12-21-prototype-gemini-benchmark.md).
-  - When a part gets no answer after the retries, the command stops and does not skip the part, and the times in a part answer start at the part start, so the command adds the offset.
+  - When a part gets no answer after the retries, the command stops and does not skip the part, and the times in a part answer count from the start of the full media, also with offsets, so the command adds nothing.
   - Proposed: parts overlap by 5 s, and the command removes the lines that repeat.
   - The accuracy of the model's times is not documented, so the agent checks a time with `lmt frame`.
 
@@ -273,8 +276,8 @@ Proposed: the calls and the remedy texts.
 | State folder | write and delete a file in it | "Set LMT_HOME to a folder that you can write, for example `export LMT_HOME=\"$PWD/.lmt\"`." |
 | uv | `uv --version` | "Install uv with the command on `https://docs.astral.sh/uv/`." |
 | ffmpeg | `ffmpeg -version`, with the program of `imageio_ffmpeg.get_ffmpeg_exe()` | "This platform has no imageio-ffmpeg wheel. Tell the maintainer the platform." |
-| SearXNG | start the default process, then one JSON query | "Allow access to github.com and pypi.org, then run `lmt search --stop` and `lmt doctor` again." |
-| Each `LMT_PROXY_<R>` | a TCP check, then one search through that process | "Start the proxy, correct `LMT_PROXY_<R>`, or remove it." |
+| SearXNG | start the default process, then one JSON query | the next step of the error, for example "Allow access to github.com and pypi.org, then run the command again." |
+| Each `LMT_PROXY_<R>` | a TCP check, then one search through that process | the next step of the error, for example "Start the proxy, remove `LMT_PROXY_<R>`, or search with no region." |
 | Wayback | the availability API and one CDX line for `example.com` | "Allow access to archive.org and web.archive.org." |
 | Common Crawl | `collinfo.json`, and one index query on the newest crawl | "Allow access to index.commoncrawl.org and data.commoncrawl.org." |
 | Key | `GEMINI_API_KEY` is set; a warning when `GOOGLE_API_KEY` is also set | the key text below |
@@ -288,13 +291,8 @@ The model check reports which model answers, and a newer model when the default 
 
 ## Open points
 
-The build must verify these points.
+The build must verify these points; the points about the model service are settled in 2026-12-21-probe-model-service.md.
 
-- The default model: whether Google offers a name that follows the newest model of the general tier (PRD 0002), and whether a model lookup shows its target; `gemini-helium` passed the tests.
-- Why Bing gives 0 results when a language is set (PRD 0002); with no fix, a region search can leave Bing out.
-- How to tell the daily limit from the limit for each minute in a 429 response, because the records do not show the error body.
-- Whether offsets work on an audio file through the Files API and the Interactions API, and which part length keeps a transcript under the output limit.
-- Whether SearXNG at the pinned commit runs on Python 3.13, which endpoint shows that a process is ready, and which `contact_url` to give.
 - libtorrent on Windows (`MSVCP140.dll` from the uv Python) and on macOS older than 15.
 - The settings line for `GEMINI_API_KEY` in Codex CLI.
 - The exit code for a dead proxy: the record proposed 2, which click uses for a usage error, so this file uses 4.

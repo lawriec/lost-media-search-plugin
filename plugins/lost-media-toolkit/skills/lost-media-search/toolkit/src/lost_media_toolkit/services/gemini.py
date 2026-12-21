@@ -1,10 +1,178 @@
-"""The model service of `lmt ask` and `lmt transcribe`."""
+"""The question of `lmt ask` about one media file or one YouTube video."""
 
 from collections.abc import Callable
+from dataclasses import dataclass
+from functools import partial
+from pathlib import Path
 
-from lost_media_toolkit.client import terminal
+from lost_media_toolkit.client import ffmpeg, http, terminal
 from lost_media_toolkit.models import config
+from lost_media_toolkit.models.errors import InvalidInputError, ToolkitError
 from lost_media_toolkit.models.results import Check, sentence
+from lost_media_toolkit.models.timestamps import clock
+from lost_media_toolkit.services import media_source, model_service
+from lost_media_toolkit.services.media_source import Source, Span
+from lost_media_toolkit.services.model_service import Answer, ModelService, Upload
+
+INSTRUCTION = (
+    "You answer questions about one audio recording or one video. "
+    "Use only what you hear and see in it. Answer briefly. "
+    "Give times as MM:SS from the start of the file. "
+    "Quote text on the screen exactly. "
+    "If the thing that the question asks about is not in the media, "
+    "or if the media cannot show it, say so plainly. Do not guess."
+)
+CUT_NOTE = (
+    " The media is a cut of a longer file, and it starts at {start} of that file. "
+    "Give each time from the start of the longer file."
+)
+FLAC = "audio/flac"
+MODEL_REMEDY = "Set LMT_GEMINI_MODEL to a model that your key can use."
+# The general models of the service when DEFAULT_MODEL passed the benchmark.
+KNOWN_MODELS = frozenset(
+    {
+        "gemini-2.5-flash",
+        "gemini-2.5-flash-lite",
+        "gemini-2.5-pro",
+        "gemini-3.1-flash-lite",
+        "gemini-3.5-flash",
+        "gemini-3.5-flash-lite",
+        "gemini-3.6-flash",
+        "gemini-3.7-flash",
+        "gemini-3.8-flash",
+        "gemini-4-argon",
+        "gemini-4-carbon",
+        "gemini-4-helium",
+        "gemini-4-hydrogen",
+        "gemini-4-neon",
+        "gemini-helium",
+    }
+)
+# A model with one of these words in its name has another task.
+OTHER_TASKS = ("banana", "embedding", "image", "live", "omni", "preview", "tts")
+
+
+@dataclass(frozen=True)
+class Question:
+    """One question about one source, with its range and its detail."""
+
+    source: Source
+    text: str
+    span: Span
+    high_detail: bool = False
+    model: str | None = None
+
+    @property
+    def static(self) -> bool:
+        """Tell if the model loads all of a video, and not only parts of its choice."""
+        return bool(self.span) or self.high_detail
+
+    @property
+    def rate(self) -> int:
+        """Give the tokens for each second of this question in static mode."""
+        if self.source.kind == media_source.AUDIO:
+            return media_source.AUDIO_RATE
+        return media_source.HIGH_RATE if self.high_detail else media_source.VIDEO_RATE
+
+
+def estimate(question: Question) -> int | None:
+    """Give the estimated input tokens, and stop when the model cannot take them."""
+    media_source.check_span(question.source, question.span)
+    media_source.check_format(question.source)
+    if question.source.path and not question.span:
+        model_service.check_size(question.source.path)
+    tokens = media_source.tokens(question.source, question.span, question.rate)
+    limited = question.static or question.source.kind == media_source.AUDIO
+    if tokens is not None and tokens > model_service.CONTEXT and limited:
+        message = (
+            f"the question needs about {tokens:,} tokens, "
+            f"and the model takes {model_service.CONTEXT:,}."
+        )
+        raise InvalidInputError(
+            message,
+            not_done=media_source.NOTHING_SENT,
+            next_step="give a shorter range with --start and --end.",
+            code="too_long",
+        )
+    return tokens
+
+
+def ask(
+    question: Question, policy: http.HostPolicy = model_service.TIME_LIMITS
+) -> Answer:
+    """Send the question, with an upload when the source is a file."""
+    estimate(question)
+    with http.Client() as client:
+        service = ModelService(client, policy)
+        source, span = question.source, question.span
+        note = ""
+        if source.path is None:
+            uri, mime = source.url, None
+        else:
+            cut = bool(span) and source.path.stat().st_size > model_service.MAX_FILE
+            upload = service.upload(
+                *_sendable(source, source.path, span if cut else None)
+            )
+            uri, mime = upload.uri, upload.mime
+            if cut:
+                note = CUT_NOTE.format(start=clock(_cut_start(source, span, upload)))
+                span = Span()
+        processing = _processing(source, span, static=question.static)
+        media = media_source.block(source, uri, mime, processing)
+        if question.high_detail and source.kind == media_source.VIDEO:
+            media["resolution"] = "high"
+        answer = service.ask(
+            question.model or config.model(), INSTRUCTION + note, media, question.text
+        )
+    if not answer.complete:
+        terminal.warn("the answer is not complete. Ask for less in one question.")
+    return answer
+
+
+def _cut_start(source: Source, span: Span, cut: Upload) -> float:
+    """Give the start of a cut, which can be at an earlier key picture."""
+    length = cut.duration or 0
+    early = length - (span.seconds(source.duration) or length)
+    return max(0, round((span.start or 0) - max(0, early)))
+
+
+def _processing(
+    source: Source, span: Span, *, static: bool
+) -> str | dict[str, object] | None:
+    if static:
+        return media_source.static(span)
+    # With no mode in the request, the service loads all of a long video.
+    return "auto" if source.kind == media_source.VIDEO else None
+
+
+def _sendable(
+    source: Source, path: Path, cut: Span | None
+) -> tuple[str, str, Callable[[Path], Path]]:
+    """Give the upload key, the type, and the function that gives the file."""
+    key = model_service.file_key(path)
+    if cut is not None:
+        mime = FLAC if source.kind == media_source.AUDIO else source.mime or ""
+        return (
+            f"{key}:{cut.start}-{cut.end}",
+            mime,
+            partial(_cut, source, path, cut),
+        )
+    if source.mime is None:
+        return f"{key}:sound", FLAC, partial(_sound, path)
+    return key, source.mime, lambda _folder: path
+
+
+def _cut(source: Source, path: Path, span: Span, folder: Path) -> Path:
+    target = folder / f"cut{path.suffix}"
+    ffmpeg.cut(path, target, start=span.start or 0, end=span.end)
+    # The copy of a part of a FLAC file keeps the length of the source in its header.
+    return _sound(target, folder) if source.kind == media_source.AUDIO else target
+
+
+def _sound(path: Path, folder: Path) -> Path:
+    target = folder / "sound.flac"
+    ffmpeg.extract_audio(path, target)
+    return target
 
 
 def check_key() -> Check:
@@ -19,6 +187,38 @@ def check_key() -> Check:
     return Check("Gemini key", "ok", "GEMINI_API_KEY is set.")
 
 
+def check_model() -> Check:
+    """Look up the selected model, and name each newer one while it is the default."""
+    if config.gemini_key() is None:
+        return Check("Gemini model", "skip", "There is no key for a lookup.")
+    model = config.model()
+    with http.Client() as client:
+        service = ModelService(client)
+        try:
+            service.check_model(model)
+        except InvalidInputError as error:
+            return Check("Gemini model", "fail", error.message, MODEL_REMEDY)
+        except ToolkitError as error:
+            remedy = sentence(error.next_step)
+            return Check("Gemini model", "fail", error.message, remedy)
+        newer = _newer(service.models()) if model == config.DEFAULT_MODEL else []
+    detail = f"{model} answers ask and transcribe."
+    if newer:
+        detail += (
+            f" The service also has models that are newer: {', '.join(newer)}. "
+            "To use one, set LMT_GEMINI_MODEL."
+        )
+    return Check("Gemini model", "ok", detail)
+
+
+def _newer(names: set[str]) -> list[str]:
+    return sorted(
+        name
+        for name in names - KNOWN_MODELS
+        if name.startswith("gemini-") and not any(word in name for word in OTHER_TASKS)
+    )
+
+
 def doctor_checks() -> list[Callable[[], Check]]:
     """Give the checks of the key and of the model for `lmt doctor`."""
-    return [check_key]
+    return [check_key, check_model]

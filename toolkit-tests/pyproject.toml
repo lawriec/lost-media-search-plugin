@@ -62,12 +62,15 @@ layers = [
 # Two services share only the formats of an archived page and of a crawl record.
 # The list of crawls is a part of the Common Crawl service in its own module,
 # because the service is too long for one module.
-name = "The services do not import each other, apart from the shared archive modules"
+# The processes of SearXNG are a part of the search service in their own module,
+# for the same reason.
+# The two commands of the model service share the service and the source of the media.
+name = "The services do not import each other, apart from the shared modules and the parts of a service"
 type = "layers"
 containers = ["lost_media_toolkit.services"]
 layers = [
-  "captions | common_crawl | frames | gemini | investigation | local_setup | searxng | torrent | wayback_machine",
-  "crawls | pages | records",
+  "captions | common_crawl | frames | gemini | investigation | local_setup | searxng | torrent | transcription | wayback_machine",
+  "crawls | media_source | model_service | pages | records | searxng_server",
 ]
 
 [[tool.importlinter.contracts]]
@@ -80,7 +83,9 @@ source_modules = [
   "lost_media_toolkit.services.investigation",
   "lost_media_toolkit.services.local_setup",
   "lost_media_toolkit.services.searxng",
+  "lost_media_toolkit.services.searxng_server",
   "lost_media_toolkit.services.torrent",
+  "lost_media_toolkit.services.transcription",
 ]
 forbidden_modules = [
   "lost_media_toolkit.services.crawls",
@@ -89,16 +94,60 @@ forbidden_modules = [
 ]
 
 [[tool.importlinter.contracts]]
-name = "The boundaries keep their order: the state folder and the terminal are below the others"
-type = "layers"
-containers = ["lost_media_toolkit.client"]
-layers = ["bittorrent | files | http | process | video", "state | terminal"]
+name = "Only ask and transcribe use the model service"
+type = "forbidden"
+source_modules = [
+  "lost_media_toolkit.services.captions",
+  "lost_media_toolkit.services.common_crawl",
+  "lost_media_toolkit.services.frames",
+  "lost_media_toolkit.services.investigation",
+  "lost_media_toolkit.services.local_setup",
+  "lost_media_toolkit.services.searxng",
+  "lost_media_toolkit.services.searxng_server",
+  "lost_media_toolkit.services.torrent",
+  "lost_media_toolkit.services.wayback_machine",
+]
+forbidden_modules = [
+  "lost_media_toolkit.services.media_source",
+  "lost_media_toolkit.services.model_service",
+]
 
 [[tool.importlinter.contracts]]
-name = "The models keep their order: the results, then the configuration, then the errors"
+name = "Only the search service uses the processes of SearXNG"
+type = "forbidden"
+source_modules = [
+  "lost_media_toolkit.services.captions",
+  "lost_media_toolkit.services.common_crawl",
+  "lost_media_toolkit.services.frames",
+  "lost_media_toolkit.services.gemini",
+  "lost_media_toolkit.services.investigation",
+  "lost_media_toolkit.services.local_setup",
+  "lost_media_toolkit.services.torrent",
+  "lost_media_toolkit.services.transcription",
+  "lost_media_toolkit.services.wayback_machine",
+]
+forbidden_modules = ["lost_media_toolkit.services.searxng_server"]
+
+[[tool.importlinter.contracts]]
+name = "The boundaries keep their order: ffmpeg starts a process, and the state folder, the terminal and the ports are below the others"
+type = "layers"
+containers = ["lost_media_toolkit.client"]
+layers = [
+  "bittorrent | ffmpeg | files | http | video",
+  "process",
+  "ports | state | terminal",
+]
+
+[[tool.importlinter.contracts]]
+name = "The models keep their order: the transcript, then the results, then the configuration, then the errors"
 type = "layers"
 containers = ["lost_media_toolkit.models"]
-layers = ["results | timestamps | torrent_files", "config", "errors"]
+layers = [
+  "transcript",
+  "media | results | timestamps | torrent_files",
+  "config",
+  "errors",
+]
 
 [tool.ty.environment]
 python-version = "3.13"

@@ -1,0 +1,127 @@
+# The search command
+
+`lmt search` is a command of the toolkit `lmt`.
+`docs/toolkit.md` tells how the toolkit works: the start command, the output contract, the shared core and the tests.
+This file tells how the search works.
+
+## The command
+
+`lmt search "<query>"` sends one query to a SearXNG process on this computer, which asks the search engines.
+
+- `--category` selects the engines of one category.
+  `--engines` names the engines, so it does not go with `--category`.
+- `--region jp` sends `language=ja-JP`.
+  An engine that has a language or a country changes it into its own parameters, for example `gl=JP` and `hl=ja` for Google.
+  Yahoo has no site for some countries, such as Japan, and `seznam` and `naver` have no such parameter.
+  `config.REGIONS` holds the language of each region code.
+- The result gives the results, the engines that answered, the engines that did not answer with the reason of each one, and the suggestions.
+  In a result, `magnet` is the magnet link of a torrent, or null.
+- `--limit` keeps the first results of the page.
+- `--stop` ends each process that the toolkit started.
+  It takes no query and no other option of a search.
+- SearXNG does not run on Windows, because it imports the module `pwd` of Python, which Windows does not have.
+  There the command stops with `searxng_not_on_windows` (3) before the download.
+
+## Cases where an empty result would be false
+
+SearXNG gives an empty list, or a list from other engines, with no error.
+The command finds each of these cases:
+
+| Case | What SearXNG does | What the command does |
+| --- | --- | --- |
+| A name of an engine that SearXNG does not have | It uses its default engines | It reads the names from `/config` first, and stops with `unknown_engine` (2) and near names |
+| An engine with no second page or no time range, as `/config` tells | It leaves the engine out | The engine goes into `unresponsive_engines` with the reason |
+| `yahoo` with `--time-range year` | It gives results of any date, because the engine has no year | It does not ask the engine, and gives the reason |
+| A page after the last page of an engine, or an engine that did not load | It leaves the engine out | The engine is not in the header `Server-Timing` of the answer, so it goes into `unresponsive_engines` |
+| No engine has the page or the time range | It gives an empty list | It stops with `option_without_engine` (2) |
+| Each engine failed | It gives an empty list | It stops with `engines_failed` (4) and each reason |
+| Each engine failed to connect through a proxy | It gives an empty list, and its log does not name the proxy | It stops with `proxy_failed` (4) and the proxy with no password |
+| The engine `bing` with a region | It gives an empty list | It stops with `engine_without_region` (2) before the search |
+| A result with no host in its address, as `brave` gives | It gives the result | It leaves the result out, with a warning |
+| A word such as `!!w`, `!bing`, `:fr` or `<3` in the query | It uses another site, other engines, another language or another time limit | It stops with `query_is_a_command` (2) before the search |
+
+When an engine refuses a request, SearXNG does not ask it again for some minutes or hours, and the reason then starts with `Suspended:`.
+The command does not go around this.
+
+### Bing
+
+The web search of Bing gives a page that says "no results" when the request names a country (`cc` or `mkt`) that is not the country of the IP address.
+With no country, or with the country of the address, it gives results that have no relation to a longer query.
+SearXNG cannot correct this, because the page comes from Bing.
+Thus the settings turn `bing` off, and the command refuses it for a region.
+The engines `bing videos`, `bing images` and `bing news` give good results with a language, so they are on.
+
+## A region with a proxy
+
+When `LMT_PROXY_<REGION>` exists, a search for that region has its own SearXNG process, with the proxy in `outgoing.proxies`.
+
+- Before each search, a TCP check asks if the proxy accepts a connection.
+  If it does not, the command stops with `dead_proxy` (4), and it sends nothing and starts nothing.
+- An address with another scheme than `socks5`, `socks5h`, `http` or `https`, with no port, or with a character such as `#` in the password, gives `bad_proxy` (3).
+- The proxy is global for the process, because a proxy for each engine lets a category search go out directly.
+- The process does not get `NO_PROXY` and `no_proxy`.
+  The network library of SearXNG obeys these variables, and then it sends a request around the proxy of the settings.
+- With no such variable, a region uses the process `default`.
+
+## The local SearXNG
+
+`services/searxng_server.py` installs SearXNG, writes its settings, and starts and stops its processes.
+One lock covers all of this, so two commands at the same time make one install and one process.
+
+- The source comes from the archive file of one commit on GitHub, so git is not necessary.
+  `COMMIT` names the commit.
+- `uv` makes the environment on Python 3.13 and installs `requirements.txt` of the commit.
+  That file locks only the direct packages, so `--exclude-newer` with the date of the commit keeps the other packages at their versions of that day.
+  When you change `COMMIT`, change `PACKAGES_UNTIL` also, and record the answers again.
+- An install that did not reach its end runs again at the next search, and a failure gives `searxng_not_installed` (3).
+  A new commit stops each process, removes the old source, and installs again.
+- The settings start from the default settings of SearXNG.
+  They add JSON as a format, a new secret key, the address 127.0.0.1 and a free port, and they turn off the limiter and Valkey.
+  They turn `yahoo` on, because it is a second index and it gives suggestions, and they turn off the engines that translate words or change money.
+  They do not load `radio browser`, because it looks up a host name at the start, around the proxy of a region.
+- The settings have no `contact_url`, because the toolkit gives no address of a person or a project to a service.
+  Thus the engines `wikipedia`, `wikidata` and `openstreetmap` do not load.
+  The skill reads the wikis through their API.
+- A process listens on its port only when it is ready, so the command waits for the port, up to 120 s.
+  A process that stops or does not listen gives `searxng_not_started` (4), with the end of its log.
+- A process runs on after the command, and the next search uses it.
+  It starts again when the commit, the engines or the proxy changed, or when its port does not answer.
+- The process does not get the keys, the variables `LMT_PROXY_<REGION>` and the variables `SEARXNG_...` of the user.
+  A variable `SEARXNG_...` would replace a value of the settings, such as the port.
+
+| Path in the state folder | Content |
+| --- | --- |
+| `searxng/src/<commit>/` | The source |
+| `searxng/venv/` | The environment, with the file `searxng-commit` that shows a complete install |
+| `searxng/<name>.yml` | The settings of the process `default` or of a region, with mode 0600, because they can hold the password of a proxy. JSON is also YAML, so the file is JSON |
+| `searxng/<name>.json` | The pid, the start time, the port, and a hash of the commit, the engines and the proxy |
+| `searxng/<name>.log` | The output of the process since its last start |
+| `searxng/<name>.tmp/` | The temporary folder of the process, for the cache of SearXNG |
+
+`--stop` removes the settings and the record of each process.
+
+## The checks in lmt doctor
+
+- `SearXNG` starts the process `default` and sends one query, so it also installs SearXNG when it is not there.
+- `LMT_PROXY_<REGION>` does the TCP check and sends one query through the process of the region.
+  There is one check for each variable, and a code that is not in `config.REGIONS` fails.
+- The remedy of a check is the next step of its error.
+
+## The modules
+
+| Module | Use |
+| --- | --- |
+| `commands/search.py` | The options, the checks of the option combinations, and the results |
+| `services/searxng.py` | The proxy check, the query, the checks of the answer, and the doctor checks |
+| `services/searxng_server.py` | The install, the settings and the processes |
+| `client/ports.py` | The TCP check of a host and a port, and a free port |
+
+The command sends at most one search each 2 s to the local SearXNG, across processes.
+
+## Tests
+
+- The tests replace the processes, the TCP ports, the clock and HTTP: `toolkit-tests/tests/fake_searxng.py` and `fake_web.py` are the replacements.
+- The answers are recorded answers in `toolkit-tests/recordings/searxng/`.
+  `uv run task record -- searxng` starts the SearXNG of the toolkit and records them again.
+- The live tests in `toolkit-tests/tests/commands/test_live_search.py` install SearXNG in an empty state folder.
+  One of them sets `NO_PROXY=*` and a proxy that closes each connection, and shows that no engine gives a result.
