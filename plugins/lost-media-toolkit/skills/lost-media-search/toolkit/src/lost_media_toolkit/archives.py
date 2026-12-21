@@ -1,17 +1,35 @@
 """The commands `lmt wayback` and `lmt commoncrawl`: the captures of a page."""
 
-from collections.abc import Callable
+from collections.abc import Callable, Iterable
 from pathlib import Path
 from typing import TypedDict, Unpack
 
 import click
+from click.core import ParameterSource
 
-from lost_media_toolkit import output
-from lost_media_toolkit.errors import NotBuiltError
+from lost_media_toolkit import common_crawl, http, output, wayback_machine
+from lost_media_toolkit.errors import InvalidInputError, ToolkitError
 from lost_media_toolkit.output import Check
 from lost_media_toolkit.params import WAYBACK_TIMESTAMP
 
 MATCH_TYPES = ("exact", "prefix", "host", "domain")
+DEFAULT_LIMIT = 1000
+TIMESTAMP_DIGITS = 14
+WAYBACK_LIST_ONLY = (
+    "since",
+    "until",
+    "match",
+    "mime",
+    "status",
+    "collapse",
+    "limit",
+    "resume",
+)
+COMMONCRAWL_LIST_ONLY = ("since", "until", "match", "mime", "status", "limit")
+GET_ONLY = ("text", "out")
+CHECK_URL = "example.com"
+WAYBACK_REMEDY = "Allow access to archive.org and web.archive.org."
+COMMON_CRAWL_REMEDY = "Allow access to index.commoncrawl.org and data.commoncrawl.org."
 
 
 class WaybackOptions(TypedDict):
@@ -24,7 +42,8 @@ class WaybackOptions(TypedDict):
     mime: str | None
     status: int | None
     collapse: str | None
-    limit: int | None
+    limit: int
+    resume: str | None
     get: str | None
     text: bool
     out: Path | None
@@ -40,7 +59,7 @@ class CommonCrawlOptions(TypedDict):
     match: str
     mime: str | None
     status: int | None
-    limit: int | None
+    limit: int
     get: str | None
     text: bool
     out: Path | None
@@ -68,6 +87,8 @@ def _shared_options[F: Callable[..., output.Result]](func: F) -> F:
             click.option(
                 "--limit",
                 type=click.IntRange(min=1),
+                default=DEFAULT_LIMIT,
+                show_default=True,
                 metavar="N",
                 help="The most captures to give.",
             ),
@@ -110,14 +131,83 @@ def _get_options[F: Callable[..., output.Result]](func: F) -> F:
     help="Give one capture for each URL key, or for each content digest.",
 )
 @click.option(
+    "--resume",
+    metavar="KEY",
+    help="Continue a list from the resume key of the call before.",
+)
+@click.option(
     "--get",
     metavar="TS|latest",
     help="Get the bytes of the capture nearest to this timestamp.",
 )
 @_get_options
-def wayback(**_options: Unpack[WaybackOptions]) -> output.Result:
+def wayback(**options: Unpack[WaybackOptions]) -> output.Result:
     """List the captures of a page in the Wayback Machine, or get one capture."""
-    raise NotBuiltError(command="wayback")
+    url, requested = options["url"], options["get"]
+    if requested is not None:
+        _refuse(WAYBACK_LIST_ONLY, "cannot go with --get")
+        latest = requested == wayback_machine.LATEST
+        if not latest and not WAYBACK_TIMESTAMP.pattern.fullmatch(requested):
+            message = f"'{requested}' is not a timestamp or 'latest'."
+            raise InvalidInputError(
+                message,
+                not_done="the command sent no request.",
+                next_step="give 4 to 14 digits, from YYYY to YYYYMMDDhhmmss, "
+                "or 'latest'.",
+            )
+        return wayback_machine.get_result(
+            url, requested, text=options["text"], out=options["out"]
+        )
+    _refuse(GET_ONLY, "can only go with --get")
+    _check_range(options["since"], options["until"])
+    query = wayback_machine.Query(
+        url=url,
+        since=options["since"],
+        until=options["until"],
+        match=options["match"],
+        mime=options["mime"],
+        status=options["status"],
+        collapse=options["collapse"],
+        limit=options["limit"],
+        resume=options["resume"],
+    )
+    with http.Client() as client:
+        captures, resume = wayback_machine.list_captures(client, query)
+    return wayback_machine.list_result(url, captures, resume)
+
+
+def _refuse(names: Iterable[str], reason: str) -> None:
+    context = click.get_current_context()
+    given = [
+        _option_name(context, name)
+        for name in names
+        if context.get_parameter_source(name) is ParameterSource.COMMANDLINE
+    ]
+    if given:
+        message = f"{', '.join(given)} {reason}."
+        raise InvalidInputError(
+            message,
+            not_done="the command sent no request.",
+            next_step="run the command again with options that go together.",
+        )
+
+
+def _option_name(context: click.Context, name: str) -> str:
+    return next(param.opts[0] for param in context.command.params if param.name == name)
+
+
+def _padded(timestamp: str) -> str:
+    return timestamp.ljust(TIMESTAMP_DIGITS, "0")
+
+
+def _check_range(since: str | None, until: str | None) -> None:
+    if since is not None and until is not None and _padded(since) > _padded(until):
+        message = f"the first time {since} is after the last time {until}."
+        raise InvalidInputError(
+            message,
+            not_done="the command sent no request.",
+            next_step="give a --from that is before the --to.",
+        )
 
 
 @output.command("commoncrawl")
@@ -146,11 +236,58 @@ def wayback(**_options: Unpack[WaybackOptions]) -> output.Result:
     help="Get the record of the capture at this timestamp.",
 )
 @_get_options
-def commoncrawl(**_options: Unpack[CommonCrawlOptions]) -> output.Result:
+def commoncrawl(**options: Unpack[CommonCrawlOptions]) -> output.Result:
     """List the captures of a page in the Common Crawl index, or get one record."""
-    raise NotBuiltError(command="commoncrawl")
+    url, requested, ids = options["url"], options["get"], options["crawl"]
+    since, until = options["since"], options["until"]
+    if requested is not None:
+        _refuse(COMMONCRAWL_LIST_ONLY, "cannot go with --get")
+        if not common_crawl.valid_timestamp(requested):
+            message = f"'{requested}' is not a real date and time."
+            raise InvalidInputError(
+                message,
+                not_done="the command sent no request.",
+                next_step="give a timestamp from YYYY to YYYYMMDDhhmmss.",
+            )
+        return common_crawl.get_result(
+            url, requested, ids, text=options["text"], out=options["out"]
+        )
+    _refuse(GET_ONLY, "can only go with --get")
+    _check_range(
+        None if since is None else str(since), None if until is None else str(until)
+    )
+    filters = common_crawl.Filters(options["match"], options["mime"], options["status"])
+    with http.Client() as client:
+        chosen = common_crawl.select(common_crawl.crawls(client), ids, since, until)
+        found = common_crawl.search(client, chosen, url, filters, options["limit"])
+    return common_crawl.list_result(found)
+
+
+def check_wayback() -> Check:
+    """Ask the availability API and the CDX server about example.com."""
+    try:
+        with http.Client() as client:
+            http.json_body(
+                client.get(wayback_machine.AVAILABLE_URL, params={"url": CHECK_URL})
+            )
+            query = wayback_machine.Query(url=CHECK_URL, limit=1)
+            wayback_machine.list_captures(client, query)
+    except ToolkitError as error:
+        return Check("Wayback", "fail", error.message, WAYBACK_REMEDY)
+    return Check("Wayback", "ok", "the availability API and the CDX server answer.")
+
+
+def check_common_crawl() -> Check:
+    """Read the list of crawls, and ask the index of the newest crawl."""
+    try:
+        with http.Client() as client:
+            newest = common_crawl.crawls(client)[-1]
+            common_crawl.query(client, newest, CHECK_URL, common_crawl.Filters(), 1)
+    except ToolkitError as error:
+        return Check("Common Crawl", "fail", error.message, COMMON_CRAWL_REMEDY)
+    return Check("Common Crawl", "ok", f"the index of {newest.id} answers.")
 
 
 def doctor_checks() -> list[Callable[[], Check]]:
     """Give the checks of the Wayback Machine and Common Crawl for `lmt doctor`."""
-    return []
+    return [check_wayback, check_common_crawl]

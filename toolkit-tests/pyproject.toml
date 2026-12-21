@@ -41,6 +41,8 @@ layers = [
   "doctor",
   "gemini | search",
   "archives | captions | investigation | media | searxng | torrent",
+  "common_crawl | wayback_machine",
+  "pages | records",
   "http",
   "output | params",
   "state",
