@@ -129,17 +129,6 @@ Done when:
 - A download stops when it is complete and does not seed.
 - The base install works with no torrent package.
 
-### An early test in Cowork and in ChatGPT, after package 1
-
-The maintainer expects that a typical user comes from Claude Desktop or from ChatGPT, so the design must hold there before the large packages start.
-The agent gives the maintainer the steps to install the candidate in each app.
-The maintainer asks the agent in each app to run `lmt doctor`.
-
-Done when:
-
-- `docs/plugin.md` records for each app: if the skill loads, if the start command runs, and how a user sets `GEMINI_API_KEY` there.
-- When an app cannot run the toolkit, the maintainer decided what to do before package 2 starts.
-
 ### The sources of the method, before package 7
 
 The maintainer named three sources of technique that no research of the design read: the handbook, the Lost Media Wiki with its forum, and the Reddit communities of lost media.
@@ -219,6 +208,8 @@ Done when:
 ### Package 12: the release
 
 - The maintainer does the hand tests in Cowork and in ChatGPT from the checklist, and one real investigation.
+  `docs/plugin.md` records for each app: if the skill loads, if the start command runs, and how a user sets `GEMINI_API_KEY` there.
+  The maintainer decided that these tests do not come earlier: the layer of each app is thin, and a defect there does not change the toolkit or the skill.
 - The agent corrects what these show.
 - The final pull request sets version 2.0.0, removes the `legacy` task, and changes `CONTRIBUTING.md` for the end of the candidate branch.
   It also sets the status of this plan and of the two specifications to `Complete`.
@@ -232,5 +223,5 @@ Done when:
 | If the start command works from a folder that the user cannot write to | 0 |
 | The name that follows the newest Gemini model | 4 |
 | The cause of the Bing defect | 2 |
-| How a user of Cowork and of ChatGPT sets `GEMINI_API_KEY` | The early test |
+| How a user of Cowork and of ChatGPT sets `GEMINI_API_KEY` | 12 |
 | What works in a harness with a closed network | 12 |
