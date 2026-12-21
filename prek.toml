@@ -219,7 +219,6 @@ args = [
   "--not-written=sources/web-search.md",
   "--not-written=sources/web-archives.md",
   "--not-written=sources/video-sites.md",
-  "--not-written=sources/file-hosts-and-torrents.md",
   "--not-written=techniques/audio-and-video.md",
 ]
 
