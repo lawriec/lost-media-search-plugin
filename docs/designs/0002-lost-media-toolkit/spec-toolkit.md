@@ -26,7 +26,7 @@ plugins/lost-media-toolkit/skills/lost-media-search/toolkit/
     │   ├── wayback_machine.py, common_crawl.py, crawls.py, pages.py, records.py   the CDX list and one capture; the crawl loop and one record; the list of crawls; the charset and the text of a page; one ARC or WARC record
     │   ├── frames.py, captions.py   Proposed: the frames of lmt frame, with the decode by PyAV; the conversion of captions to clean text
     │   ├── torrent.py    the torrent jobs: the checks before a download, the attempts, the end of a download
-    │   └── investigation.py, machine.py   the folder of a new investigation; the checks of the state folder and of the programs
+    │   └── investigation.py, local_setup.py   the folder of a new investigation; the checks of the state folder and of the programs
     ├── client/           each boundary to the outside
     │   ├── http.py       one HTTP client: User-Agent, time limits, retries, Retry-After, pacing for each host
     │   ├── process.py    the one place that starts a process (ruff TID251 bans it elsewhere): a list of arguments, no shell, a time limit, errors 3 and 4, secrets masked; a program to its end, or a long process

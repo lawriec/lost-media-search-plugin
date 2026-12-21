@@ -1,4 +1,4 @@
-"""The checks of this machine for `lmt doctor`: the state folder and the programs.
+"""The checks of the local set-up for `lmt doctor`: the state folder and the programs.
 
 The programs are uv, ffmpeg, and the tools yt-dlp and ia that the skill starts.
 """

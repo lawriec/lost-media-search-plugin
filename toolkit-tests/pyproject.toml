@@ -60,7 +60,7 @@ name = "The services do not import each other, apart from the shared archive mod
 type = "layers"
 containers = ["lost_media_toolkit.services"]
 layers = [
-  "common_crawl | gemini | investigation | machine | searxng | torrent | wayback_machine",
+  "common_crawl | gemini | investigation | local_setup | searxng | torrent | wayback_machine",
   "crawls | pages | records",
 ]
 
@@ -70,7 +70,7 @@ type = "forbidden"
 source_modules = [
   "lost_media_toolkit.services.gemini",
   "lost_media_toolkit.services.investigation",
-  "lost_media_toolkit.services.machine",
+  "lost_media_toolkit.services.local_setup",
   "lost_media_toolkit.services.searxng",
   "lost_media_toolkit.services.torrent",
 ]

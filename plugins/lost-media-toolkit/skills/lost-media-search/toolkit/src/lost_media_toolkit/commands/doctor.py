@@ -11,7 +11,7 @@ from lost_media_toolkit.models.results import Check, Result, sentence
 from lost_media_toolkit.services import (
     common_crawl,
     gemini,
-    machine,
+    local_setup,
     searxng,
     torrent,
     wayback_machine,
@@ -21,7 +21,7 @@ from lost_media_toolkit.services import (
 def checks() -> list[Callable[[], Check]]:
     """Give each check in the order of the report."""
     return [
-        *machine.doctor_checks(),
+        *local_setup.doctor_checks(),
         *searxng.doctor_checks(),
         *wayback_machine.doctor_checks(),
         *common_crawl.doctor_checks(),

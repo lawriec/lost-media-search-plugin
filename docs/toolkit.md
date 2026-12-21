@@ -58,18 +58,18 @@ When a check fails, the exit code is 3, the code is `checks_failed`, and the res
 
 | Check | Call | Service module |
 | --- | --- | --- |
-| state folder | Write and delete a file in the state folder | `machine.py` |
-| uv | `uv --version` | `machine.py` |
-| ffmpeg | `ffmpeg -version`, with the program of `imageio_ffmpeg.get_ffmpeg_exe()` | `machine.py` |
-| yt-dlp | `uvx --from "yt-dlp[default,deno,curl-cffi]" yt-dlp --version` | `machine.py` |
-| ia | `uvx --from internetarchive ia --version` | `machine.py` |
+| state folder | Write and delete a file in the state folder | `local_setup.py` |
+| uv | `uv --version` | `local_setup.py` |
+| ffmpeg | `ffmpeg -version`, with the program of `imageio_ffmpeg.get_ffmpeg_exe()` | `local_setup.py` |
+| yt-dlp | `uvx --from "yt-dlp[default,deno,curl-cffi]" yt-dlp --version` | `local_setup.py` |
+| ia | `uvx --from internetarchive ia --version` | `local_setup.py` |
 | Wayback | The availability API and one CDX line for `example.com` | `wayback_machine.py` |
 | Common Crawl | The list of crawls, and one index query on the newest crawl | `common_crawl.py` |
 | Gemini key | `GEMINI_API_KEY` is set, and a warning when `GOOGLE_API_KEY` is also set | `gemini.py` |
 | torrent | Load `libtorrent`. With no extra, the state is `skip` | `torrent.py` |
 
 A service module adds its own checks with its function `doctor_checks()`, which gives a list of functions that each return a `Check` of `models/results.py`.
-`commands/doctor.py` puts them in this order: `machine`, `searxng`, `wayback_machine`, `common_crawl`, `gemini` and `torrent`.
+`commands/doctor.py` puts them in this order: `local_setup`, `searxng`, `wayback_machine`, `common_crawl`, `gemini` and `torrent`.
 A check gives a failure as a `Check` with the state `fail`.
 When a check raises a toolkit error, the doctor changes it into a failure with the name of the check function, so the next check still runs.
 The checks of uv, ffmpeg, yt-dlp and ia run each program through `process.run`, as `docs/processes.md` tells.
@@ -109,7 +109,7 @@ A layer imports only the layers below it.
 | Layer | Role | Modules |
 | --- | --- | --- |
 | `commands` | The options and the result of each command | `cli.py`, a module for each command in the table above, `output.py` and `params.py` |
-| `services` | The logic for one external service or one job | `wayback_machine.py`, `common_crawl.py`, `crawls.py`, `pages.py`, `records.py`, `torrent.py`, `investigation.py`, `machine.py`, `gemini.py` and `searxng.py` |
+| `services` | The logic for one external service or one job | `wayback_machine.py`, `common_crawl.py`, `crawls.py`, `pages.py`, `records.py`, `torrent.py`, `investigation.py`, `local_setup.py`, `gemini.py` and `searxng.py` |
 | `client` | Each boundary to the outside | `http.py`, `process.py`, `state.py`, `bittorrent.py` (libtorrent and the swarm), `files.py` (the investigation folder) and `terminal.py` (stdout and stderr) |
 | `models` | The data types, the errors and the configuration | `results.py`, `errors.py`, `config.py` and `torrent_files.py` |
 

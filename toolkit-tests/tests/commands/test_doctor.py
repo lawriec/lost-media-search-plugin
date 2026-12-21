@@ -11,7 +11,12 @@ from lost_media_toolkit.commands import doctor
 from lost_media_toolkit.commands.cli import main
 from lost_media_toolkit.models.errors import ServiceFailedError, SetupMissingError
 from lost_media_toolkit.models.results import Check
-from lost_media_toolkit.services import common_crawl, machine, searxng, wayback_machine
+from lost_media_toolkit.services import (
+    common_crawl,
+    local_setup,
+    searxng,
+    wayback_machine,
+)
 
 CHECKS = ["state folder", "uv", "ffmpeg", "yt-dlp", "ia", "Gemini key", "torrent"]
 TOOLS = 5
@@ -49,8 +54,10 @@ class Calls:
 def tools(monkeypatch: pytest.MonkeyPatch) -> Calls:
     """Give each tool and the key, with no real call."""
     calls = Calls()
-    monkeypatch.setattr(machine.process, "run", calls.run)
-    monkeypatch.setattr(machine.imageio_ffmpeg, "get_ffmpeg_exe", lambda: "/bin/ffmpeg")
+    monkeypatch.setattr(local_setup.process, "run", calls.run)
+    monkeypatch.setattr(
+        local_setup.imageio_ffmpeg, "get_ffmpeg_exe", lambda: "/bin/ffmpeg"
+    )
     monkeypatch.setattr(wayback_machine, "doctor_checks", list)
     monkeypatch.setattr(common_crawl, "doctor_checks", list)
     monkeypatch.setenv("GEMINI_API_KEY", "k-1")
@@ -178,7 +185,7 @@ def test_a_state_folder_that_is_not_writable_fails(
     blocker.write_text("", encoding="utf-8")
     monkeypatch.setenv("LMT_HOME", str(blocker / "state"))
 
-    check = machine.check_state_folder()
+    check = local_setup.check_state_folder()
 
     assert check.state == "fail"
     assert check.remedy.startswith("Set LMT_HOME to a folder that you can write")
@@ -189,9 +196,9 @@ def test_a_uv_that_does_not_run_fails(
     monkeypatch: pytest.MonkeyPatch, error: Exception
 ) -> None:
     """With no uv, or a uv that does not run, the check gives the install remedy."""
-    monkeypatch.setattr(machine.process, "run", fail_with(error))
+    monkeypatch.setattr(local_setup.process, "run", fail_with(error))
 
-    check = machine.check_uv()
+    check = local_setup.check_uv()
 
     assert check.state == "fail"
     assert check.detail == error.args[0]
@@ -210,22 +217,24 @@ def test_an_ffmpeg_that_does_not_run_fails(
     monkeypatch: pytest.MonkeyPatch, step: str, error: Exception
 ) -> None:
     """imageio-ffmpeg has no binary for some platforms."""
-    target = machine.imageio_ffmpeg if step == "get_ffmpeg_exe" else machine.process
+    target = (
+        local_setup.imageio_ffmpeg if step == "get_ffmpeg_exe" else local_setup.process
+    )
     monkeypatch.setattr(target, step, fail_with(error))
 
-    check = machine.check_ffmpeg()
+    check = local_setup.check_ffmpeg()
 
     assert check.state == "fail"
     assert check.detail.startswith("ffmpeg does not run: ")
     assert "tell the maintainer the platform" in check.remedy
 
 
-@pytest.mark.parametrize("check", [machine.check_yt_dlp, machine.check_ia])
+@pytest.mark.parametrize("check", [local_setup.check_yt_dlp, local_setup.check_ia])
 def test_a_tool_that_uvx_cannot_get_fails_with_the_pypi_remedy(
     monkeypatch: pytest.MonkeyPatch, check: Callable[[], Check]
 ) -> None:
     """At the first call, uvx gets the tool from PyPI."""
-    monkeypatch.setattr(machine.process, "run", fail_with(FAILED))
+    monkeypatch.setattr(local_setup.process, "run", fail_with(FAILED))
 
     result = check()
 
@@ -235,14 +244,14 @@ def test_a_tool_that_uvx_cannot_get_fails_with_the_pypi_remedy(
 
 
 @pytest.mark.parametrize("error", [MISSING, NOT_STARTED])
-@pytest.mark.parametrize("check", [machine.check_yt_dlp, machine.check_ia])
+@pytest.mark.parametrize("check", [local_setup.check_yt_dlp, local_setup.check_ia])
 def test_a_tool_with_no_uvx_that_runs_fails_with_the_uv_remedy(
     monkeypatch: pytest.MonkeyPatch,
     check: Callable[[], Check],
     error: SetupMissingError,
 ) -> None:
     """The program uvx comes with uv."""
-    monkeypatch.setattr(machine.process, "run", fail_with(error))
+    monkeypatch.setattr(local_setup.process, "run", fail_with(error))
 
     result = check()
 
