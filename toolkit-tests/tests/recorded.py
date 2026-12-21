@@ -7,6 +7,7 @@ service never gives.
 
 import base64
 import json
+from collections.abc import Callable, Mapping
 from dataclasses import dataclass, field
 from datetime import date
 from pathlib import Path
@@ -21,14 +22,18 @@ KEPT_HEADERS = (
     "location",
     "memento-datetime",
     "retry-after",
+    "x-goog-upload-url",
     "x-archive-wayback-runtime-error",
 )
-SECRET_PARAMS = frozenset({"access_token", "api_key", "key", "token"})
+URL_HEADERS = frozenset({"location", "x-goog-upload-url"})
+SECRET_PARAMS = frozenset({"access_token", "api_key", "key", "token", "upload_id"})
 
 
 @dataclass(frozen=True)
 class Request:
-    """One GET request that a recorder sends, and the name of its file.
+    """One request that a recorder sends, and the name of its file.
+
+    With a `body` it is a POST request, as `Client.post` sends it.
 
     The task does not follow a redirect, so a redirect and its target are two
     requests of the recorder.
@@ -38,15 +43,23 @@ class Request:
     url: str
     params: dict[str, str] = field(default_factory=dict)
     headers: dict[str, str] = field(default_factory=dict)
+    body: object = None
+
+
+type Step = Request | Callable[[Mapping[str, httpx.Response]], Request]
 
 
 @dataclass(frozen=True)
 class Recorder:
-    """The requests of one service, and the folder of their files."""
+    """The requests of one service, and the folder of their files.
+
+    A request that needs an earlier answer is a function: it gets the answers so
+    far, by the name of their request.
+    """
 
     service: str
     folder: str
-    requests: tuple[Request, ...]
+    requests: tuple[Step, ...]
 
 
 def _hide(text: str) -> str:
@@ -70,7 +83,7 @@ def as_record(service: str, response: httpx.Response, today: date) -> dict:
     answer: dict[str, object] = {
         "status": response.status_code,
         "headers": {
-            name: _url(httpx.URL(value)) if name == "location" else _hide(value)
+            name: _url(httpx.URL(value)) if name in URL_HEADERS else _hide(value)
             for name, value in response.headers.items()
             if name in KEPT_HEADERS
         },
@@ -85,6 +98,9 @@ def as_record(service: str, response: httpx.Response, today: date) -> dict:
     }
     if "range" in response.request.headers:
         request["headers"] = {"range": response.request.headers["range"]}
+    if response.request.headers.get("content-type") == "application/json":
+        sent = json.loads(response.request.content)
+        request["body"] = config.redact_data(sent)
     return {
         "service": service,
         "recorded": today.isoformat(),

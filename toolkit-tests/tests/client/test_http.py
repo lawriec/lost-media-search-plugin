@@ -1,5 +1,6 @@
 """The HTTP client: User-Agent, time limits, retries, Retry-After and pacing."""
 
+import json
 from collections.abc import Callable, Iterator
 from datetime import UTC, datetime
 from pathlib import Path
@@ -456,3 +457,60 @@ def test_a_retry_after_with_a_digit_that_is_not_ascii_is_none() -> None:
     response = httpx.Response(503, headers=[(b"Retry-After", "²".encode("latin-1"))])
 
     assert http.retry_after(response) is None
+
+
+def test_post_sends_json_and_gives_the_response() -> None:
+    """A service that takes a question gets it as a JSON body."""
+    seen: list[httpx.Request] = []
+
+    def handle(request: httpx.Request) -> httpx.Response:
+        seen.append(request)
+        return httpx.Response(200, json={"answer": "yes"})
+
+    response = client(handle, Recorder()).post(
+        "https://example.com/ask", body={"q": "é"}, headers={"x-key": "k"}
+    )
+
+    assert response.json() == {"answer": "yes"}
+    assert seen[0].method == "POST"
+    assert seen[0].headers["x-key"] == "k"
+    assert json.loads(seen[0].content) == {"q": "é"}
+
+
+def test_post_sends_a_file_and_its_length_again_after_a_failure(tmp_path: Path) -> None:
+    """A retry of an upload sends each byte of the file, and not only the rest."""
+    path = tmp_path / "clip.wav"
+    path.write_bytes(b"0123456789" * 20_000)
+    bodies = []
+
+    def handle(request: httpx.Request) -> httpx.Response:
+        bodies.append((request.read(), request.headers["content-length"]))
+        return httpx.Response(503 if len(bodies) == 1 else 200)
+
+    client(handle, Recorder()).post("https://example.com/up", body=path)
+
+    assert bodies == [(path.read_bytes(), "200000")] * 2
+
+
+def test_a_refusal_that_the_caller_knows_stops_with_no_retry() -> None:
+    """A caller reads the body of a retry status and can stop at once."""
+    recorder = Recorder()
+
+    def refused(response: httpx.Response) -> None:
+        raise RateLimitedError(response.text, not_done="x.", next_step="y.")
+
+    with pytest.raises(RateLimitedError, match="daily quota"):
+        client(answers(httpx.Response(429, text="daily quota")), recorder).post(
+            "https://example.com/ask", body={}, refused=refused
+        )
+
+    assert recorder.waits == []
+
+
+def test_a_response_tells_how_many_attempts_it_took() -> None:
+    """A paid request that went out more than one time can cost more."""
+    sent = client(answers(httpx.Response(503), httpx.Response(200)), Recorder())
+
+    response = sent.post("https://example.com/ask", body={})
+
+    assert http.attempts(response) == 1 + 1

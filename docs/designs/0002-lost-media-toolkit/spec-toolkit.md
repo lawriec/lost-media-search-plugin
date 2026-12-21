@@ -22,7 +22,7 @@ plugins/lost-media-toolkit/skills/lost-media-search/toolkit/
     │   ├── params.py     the click parameters that several commands share: times, lists, timestamps, regions, archive options
     │   └── search.py, wayback.py, commoncrawl.py, gemini.py (ask, transcribe), media.py (frame), captions.py, torrent.py, investigation.py (init), doctor.py
     ├── services/         the logic for one external service or one job, and its doctor checks
-    │   ├── searxng.py, gemini.py   the install, the settings and the processes of SearXNG, the proxy check and the search; the model service: the key, upload, request, retries, parts, resume
+    │   ├── searxng.py, gemini.py   the install, the settings and the processes of SearXNG, the proxy check and the search; the question of lmt ask, and the model checks; Proposed, below the services: model_service.py (the key, upload, request, daily limit) and media_source.py (a file or a YouTube URL), and transcription.py (parts, resume)
     │   ├── wayback_machine.py, common_crawl.py, crawls.py, pages.py, records.py   the CDX list and one capture; the crawl loop and one record; the list of crawls; the charset and the text of a page; one ARC or WARC record
     │   ├── frames.py, captions.py   Proposed: the frames of lmt frame, with the decode by PyAV; the conversion of captions to clean text
     │   ├── torrent.py    the torrent jobs: the checks before a download, the attempts, the end of a download
@@ -42,7 +42,7 @@ plugins/lost-media-toolkit/skills/lost-media-search/toolkit/
 - A Python file has at most 400 lines, because of the repo gate `python-file-length`.
 - The import layers are `commands`, `services`, `client` and `models`, and a layer imports only the layers below it.
   The modules of `commands` do not import each other, apart from `cli.py` above them and `output.py` and `params.py` below them.
-  The services do not import each other, apart from `crawls.py`, `pages.py` and `records.py` below them, which the archive services share.
+  The services do not import each other, apart from `crawls.py`, `pages.py` and `records.py` below them, which the archive services share, and `model_service.py` and `media_source.py`, which `gemini.py` and `transcription.py` share.
 - `client/bittorrent.py` imports `libtorrent` at the top of the module in a `try` block, and keeps the `ImportError`, so that the base install does not need the extra; a torrent command then stops with exit code 3.
 
 ## Start and state
@@ -58,7 +58,7 @@ uvx --python 3.13 --from "<skill folder>/toolkit[torrent]" lmt torrent <info|get
 - The repo gates target Python 3.15, so the toolkit tests and gates are in `toolkit-tests/`, a separate uv project on Python 3.13 with its own lock file; ruff targets 3.13 there, and ty and import-linter run in that environment.
 - `uvx` keeps a stale build when the code changes and the version does not, and `[tool.uv] cache-keys = [{file = "pyproject.toml"}, {file = "src/**/*.py"}]` corrects this (tested in the same record).
 - Proposed: `requires-python = ">=3.13,<3.14"`, the build backend is `uv_build` as in the repo, and the second cache key is `src/**/*`, so that a change to a template also causes a new build.
-- Proposed: the base packages are `click`, `httpx`, `warcio` (ARC and WARC), `beautifulsoup4` (charset and page text), `google-genai>=3.12`, `imageio-ffmpeg` (ffmpeg, no ffprobe), `av` (probe), `platformdirs`, `filelock` (a lock across processes for the pacing) and `psutil` (the start time, the children and the stop of a long process, by its pid); the `torrent` extra holds only `libtorrent`, which also reads a `.torrent` file.
+- Proposed: the base packages are `click`, `httpx`, `warcio` (ARC and WARC), `beautifulsoup4` (charset and page text), `imageio-ffmpeg` (ffmpeg, no ffprobe), `av` (probe), `platformdirs`, `filelock` (a lock across processes for the pacing) and `psutil` (the start time, the children and the stop of a long process, by its pid); the `torrent` extra holds only `libtorrent`, which also reads a `.torrent` file; the calls of the model service go through `client/http.py` and not through `google-genai`, which adds 1.1 s to the start of each command and does its own retries in silence.
 - The toolkit downloads no model and no binary at run time, and it writes nothing into the plugin folder: results go to the investigation folder, and state goes to the state folder.
 
 Proposed: the state folder is `$LMT_HOME`, or else `platformdirs.user_state_dir("lost-media-toolkit")`, with this content.
@@ -70,12 +70,12 @@ Proposed: the state folder is `$LMT_HOME`, or else `platformdirs.user_state_dir(
 | `searxng/<name>.yml`, `.json`, `.log` | for one process (`default` or a region code): the settings with mode 0600; the pid, port, start time and a hash of the proxy; the log |
 | `cache/collinfo.json` | the list of Common Crawl crawls, read again after 7 days |
 | `pace/<host>`, `locks/` | the time of the last request to the host, under a lock file in `locks/`; a character that is not safe in a file name, such as `:`, becomes `_` |
-| `uploads.json` | the uploads to the model service: hash of the file, name at the service, expiry |
+| `uploads.json`, `transcripts/` | the uploads to the model service: hash of the file, name at the service, expiry; the finished parts of each transcript that is not complete |
 
 | Variable | Purpose | Default |
 | --- | --- | --- |
 | `GEMINI_API_KEY` | the key for `ask` and `transcribe` | none: these two commands stop |
-| `LMT_GEMINI_MODEL` | the model for `ask` and `transcribe` | see "Open points" |
+| `LMT_GEMINI_MODEL` | the model for `ask` and `transcribe` | `gemini-helium` |
 | `LMT_PROXY_<REGION>` | the proxy for one region, for example `LMT_PROXY_JP=socks5h://user:pass@host:port` | none: no proxy |
 | `LMT_HOME` | Proposed: the state folder | the platformdirs folder |
 | `GOOGLE_API_KEY` | not read; the Google library prefers it to `GEMINI_API_KEY` (2026-12-21-research-gemini-setup.md) | none |
@@ -180,10 +180,10 @@ A question to the model service about one audio or video file, or a YouTube URL.
 - Result: `answer`, `model`, `source` (`path` or `url`, `kind`, `duration`), `range`, `detail`, `usage` (input, cached, thought and output tokens), `seconds`, `attempts`.
 - Errors: no key (3, with the key text of "Doctor"), file too large (3), service failure (4), daily limit (5).
 - Known traps (2026-12-21-prototype-gemini-benchmark.md, 2026-12-21-research-gemini-video.md, 2026-12-21-research-gemini-setup.md):
-  - A request with no time limit can wait for ever, and the library waits in silence after a refusal with a long wait, so each request has 120 s, the library makes one attempt, and the toolkit does visible retries.
+  - A request with no time limit can wait for ever, and the library waits in silence after a refusal with a long wait, so each request has 120 s, and the toolkit does visible retries with its own HTTP client.
   - The free tier allowed 20 requests a day for `gemini-helium`, and a retry cannot help, so at the daily limit the command stops and says so.
     The `next:` line says that billing on the key removes the limit, and gives the measured cost: about half a cent for an audio question and 2 to 7 cents for a video question.
-  - The field for high detail is `resolution`, as in the `VideoContent` type of google-genai 3.12.0, and `start_offset`, `end_offset` and `fps` work only in static mode, and auto mode is the default for video, so a time range sets static mode.
+  - The field for high detail is `resolution`, as in the `VideoContent` type of google-genai 3.12.0; a time range sets static mode, because `start_offset` and `end_offset` work only there; and a video question with no range names the mode `auto`, because a REST request with no mode loads the full video in static mode (56,664 tokens for 9 minutes).
   - A YouTube URL goes to the service directly, with no upload: public videos only, up to 8 hours a day on the free tier.
   - The Files API takes 2 GB for each file and keeps it 48 hours, the docs give 20 MB or 100 MB for inline requests, and the command waits while a file is `PROCESSING`.
   - Proposed: a file over 2 GB with a time range gets a stream-copy cut of that range first; with no range, the command stops and gives the ffmpeg line.
@@ -196,12 +196,12 @@ A transcript with times, from one audio or video file, in parts.
 
 - Synopsis: `lmt transcribe <file|youtube-url> [--start T] [--end T] [--part-minutes N] [--model M] [--dry-run] [--out PATH]`.
 - The transcript always goes to a file, with one line for each utterance: `[HH:MM:SS] Speaker: text`.
-- Proposed: `--part-minutes` is 10; the command extracts the audio with ffmpeg, uploads it once, and sends one request for each part with offsets.
+- Proposed: `--part-minutes` is 10; the command extracts the audio with ffmpeg, uploads it once, and sends one request for each part with offsets; a YouTube URL needs `--end`, because its length is unknown, and only its sound goes to the model.
 - Result: `path`, `parts_done`, `parts_total`, `model`, `usage`, `complete`.
 - Errors: as `ask`; at a daily limit the command keeps the finished parts, and the same command continues later (5).
 - Known traps: the traps of `ask`, and these.
   - The command saves each part when it arrives and continues from the saved parts, because of the daily limit (2026-12-21-prototype-gemini-benchmark.md).
-  - When a part gets no answer after the retries, the command stops and does not skip the part, and the times in a part answer start at the part start, so the command adds the offset.
+  - When a part gets no answer after the retries, the command stops and does not skip the part, and the times in a part answer count from the start of the full media, also with offsets, so the command adds nothing.
   - Proposed: parts overlap by 5 s, and the command removes the lines that repeat.
   - The accuracy of the model's times is not documented, so the agent checks a time with `lmt frame`.
 
@@ -288,12 +288,9 @@ The model check reports which model answers, and a newer model when the default 
 
 ## Open points
 
-The build must verify these points.
+The build must verify these points; the points about the model service are settled in 2026-12-21-probe-model-service.md.
 
-- The default model: whether Google offers a name that follows the newest model of the general tier (PRD 0002), and whether a model lookup shows its target; `gemini-helium` passed the tests.
 - Why Bing gives 0 results when a language is set (PRD 0002); with no fix, a region search can leave Bing out.
-- How to tell the daily limit from the limit for each minute in a 429 response, because the records do not show the error body.
-- Whether offsets work on an audio file through the Files API and the Interactions API, and which part length keeps a transcript under the output limit.
 - Whether SearXNG at the pinned commit runs on Python 3.13, which endpoint shows that a process is ready, and which `contact_url` to give.
 - libtorrent on Windows (`MSVCP140.dll` from the uv Python) and on macOS older than 15.
 - The settings line for `GEMINI_API_KEY` in Codex CLI.

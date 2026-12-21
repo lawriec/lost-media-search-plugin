@@ -1,0 +1,189 @@
+"""The media of a question: a file, or a public video on YouTube."""
+
+import re
+from dataclasses import dataclass
+from pathlib import Path
+from urllib.parse import parse_qs, urlsplit
+
+from lost_media_toolkit.client import ffmpeg
+from lost_media_toolkit.models.errors import InvalidInputError
+
+AUDIO, VIDEO = "audio", "video"
+# The service takes these formats. It also takes Matroska, which its docs do not say.
+TYPES = {
+    AUDIO: {
+        ".aac": "audio/aac",
+        ".aif": "audio/aiff",
+        ".aiff": "audio/aiff",
+        ".flac": "audio/flac",
+        ".m4a": "audio/m4a",
+        ".mp3": "audio/mp3",
+        ".oga": "audio/ogg",
+        ".ogg": "audio/ogg",
+        ".opus": "audio/opus",
+        ".wav": "audio/wav",
+    },
+    VIDEO: {
+        ".3gp": "video/3gpp",
+        ".avi": "video/avi",
+        ".flv": "video/x-flv",
+        ".m4v": "video/mp4",
+        ".mkv": "video/x-matroska",
+        ".mov": "video/mov",
+        ".mp4": "video/mp4",
+        ".mpeg": "video/mpeg",
+        ".mpg": "video/mpeg",
+        ".webm": "video/webm",
+        ".wmv": "video/wmv",
+    },
+}
+# Tokens for each second, as the service counted them. The automatic mode of a
+# long video can use fewer.
+AUDIO_RATE, VIDEO_RATE, HIGH_RATE = 30, 100, 310
+YOUTUBE_HOSTS = frozenset(
+    {"youtube.com", "www.youtube.com", "m.youtube.com", "music.youtube.com"}
+)
+YOUTUBE_ID = re.compile(r"[\w-]{11}")
+YOUTUBE_FOLDERS = frozenset({"embed", "live", "shorts", "v"})
+NOTHING_SENT = "nothing went to the model service."
+
+
+@dataclass(frozen=True)
+class Source:
+    """One media file or one YouTube video. `duration` is None when it is unknown."""
+
+    kind: str
+    duration: float | None = None
+    path: Path | None = None
+    url: str = ""
+    has_audio: bool = True
+
+    @property
+    def name(self) -> str:
+        """Give the file name or the URL, for messages and file names."""
+        return self.path.name if self.path else self.url
+
+    @property
+    def mime(self) -> str | None:
+        """Give the type of the file, or None when the service does not take it."""
+        return TYPES[self.kind].get(self.path.suffix.lower()) if self.path else None
+
+    def as_dict(self) -> dict[str, object]:
+        """Give the fields of the source for the JSON result."""
+        place = {"path": str(self.path)} if self.path else {"url": self.url}
+        return {**place, "kind": self.kind, "duration": self.duration}
+
+
+@dataclass(frozen=True)
+class Span:
+    """The part of the media that a question is about, in seconds."""
+
+    start: float | None = None
+    end: float | None = None
+
+    def __bool__(self) -> bool:
+        """Tell if the span is only a part of the media."""
+        return self.start is not None or self.end is not None
+
+    def as_dict(self) -> dict[str, float | None] | None:
+        """Give the fields of the span for the JSON result."""
+        return {"start": self.start, "end": self.end} if self else None
+
+    def seconds(self, duration: float | None) -> float | None:
+        """Give the length of the span, or None when it is unknown."""
+        ends = [end for end in (self.end, duration) if end is not None]
+        return min(ends) - (self.start or 0) if ends else None
+
+
+def resolve(text: str) -> Source:
+    """Give the source that a command line names, or stop when it is not usable."""
+    if "://" in text:
+        return Source(kind=VIDEO, url=_youtube(text))
+    path = Path(text).resolve()
+    if not path.is_file():
+        message = f"there is no file {text}."
+        raise _unusable(message, "check the path of the file.", "no_file")
+    media = ffmpeg.probe(path)
+    kind = VIDEO if media.has_video else AUDIO
+    return Source(
+        kind=kind, duration=media.duration, path=path, has_audio=media.has_audio
+    )
+
+
+def check_span(source: Source, span: Span) -> None:
+    """Stop when the start is not before the end, or not inside the media."""
+    length = span.seconds(source.duration)
+    if length is not None and length <= 0:
+        message = "the range is empty, or it starts after the end of the media."
+        if source.duration is not None:
+            message += f" The media has {source.duration:.0f} s."
+        next_step = "give a --start that is before the --end and inside the media."
+        raise _unusable(message, next_step, "bad_range")
+
+
+def check_format(source: Source) -> None:
+    """Stop at a video format that the service does not take."""
+    if source.path and source.kind == VIDEO and source.mime is None:
+        message = f"the model service does not take a video such as {source.name}."
+        next_step = (
+            "convert the video, then give the new file: "
+            f"ffmpeg -i {source.name} -c:v libx264 -c:a aac {source.path.stem}.mp4"
+        )
+        raise _unusable(message, next_step, "unsupported_format")
+
+
+def tokens(source: Source, span: Span, rate: int) -> int | None:
+    """Estimate the input tokens at `rate` a second, or None with no known length."""
+    length = span.seconds(source.duration)
+    return None if length is None else round(length * rate)
+
+
+def block(
+    source: Source,
+    uri: str,
+    mime: str | None,
+    processing: str | dict[str, object] | None,
+) -> dict[str, object]:
+    """Give the media part of a question, in the form of the service."""
+    fields = {
+        "type": source.kind,
+        "uri": uri,
+        "mime_type": mime,
+        "processing": processing,
+    }
+    return {name: value for name, value in fields.items() if value is not None}
+
+
+def static(span: Span) -> dict[str, object]:
+    """Give the static mode, the only one that takes offsets."""
+    offsets = {"start_offset": span.start, "end_offset": span.end}
+    given = {name: f"{time:.1f}s" for name, time in offsets.items() if time is not None}
+    return {"type": "static", **given}
+
+
+def _youtube(url: str) -> str:
+    parts = urlsplit(url)
+    host = (parts.hostname or "").lower()
+    folder, _, name = parts.path.strip("/").partition("/")
+    found = ""
+    if host == "youtu.be":
+        found = folder
+    elif host in YOUTUBE_HOSTS:
+        found = (
+            name
+            if folder in YOUTUBE_FOLDERS
+            else parse_qs(parts.query).get("v", [""])[0]
+        )
+    if not YOUTUBE_ID.fullmatch(found):
+        message = (
+            f"{url} is not a video on YouTube, the one site that the service reads."
+        )
+        next_step = "download the media with yt-dlp, then give the file."
+        raise _unusable(message, next_step, "not_youtube")
+    return f"https://www.youtube.com/watch?v={found}"
+
+
+def _unusable(message: str, next_step: str, code: str) -> InvalidInputError:
+    return InvalidInputError(
+        message, not_done=NOTHING_SENT, next_step=next_step, code=code
+    )

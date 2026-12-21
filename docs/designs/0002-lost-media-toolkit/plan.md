@@ -106,7 +106,7 @@ Done when:
 Done when:
 
 - Each known trap of the specification is a test case, with the service replaced in the unit tests.
-- `uv run task bench` runs the audio and the video benchmark from `benchmarks/`, gets the clips from their public sources, and writes a result file.
+- `uv run task bench` runs the audio and the video benchmark from `toolkit-tests/tests/benchmark/`, gets the clips from their public sources, and writes a result file.
 - The result is not worse than the recorded result of 2026-12-21.
 - A refusal for the daily limit gives the message of the specification.
 - The cost table of the skill has numbers from a real run.

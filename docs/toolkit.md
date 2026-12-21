@@ -50,6 +50,10 @@ The command never writes over a file: a folder that exists gives the code `folde
 
 `docs/archives.md` tells how the two archive commands work.
 
+### lmt ask and lmt transcribe
+
+`docs/model-service.md` tells how the two commands use the model service, and how the benchmark tests a model.
+
 ### lmt doctor
 
 `lmt doctor` runs each check, and a failure does not stop the next check.
@@ -66,6 +70,7 @@ When a check fails, the exit code is 3, the code is `checks_failed`, and the res
 | Wayback | The availability API and one CDX line for `example.com` | `wayback_machine.py` |
 | Common Crawl | The list of crawls, and one index query on the newest crawl | `common_crawl.py` |
 | Gemini key | `GEMINI_API_KEY` is set, and a warning when `GOOGLE_API_KEY` is also set | `gemini.py` |
+| Gemini model | A lookup of the selected model, and the list of models while the default is in use. With no key, the state is `skip` | `gemini.py` |
 | torrent | Load `libtorrent`. With no extra, the state is `skip` | `torrent.py` |
 
 A service module adds its own checks with its function `doctor_checks()`, which gives a list of functions that each return a `Check` of `models/results.py`.
@@ -109,9 +114,9 @@ A layer imports only the layers below it.
 | Layer | Role | Modules |
 | --- | --- | --- |
 | `commands` | The options and the result of each command | `cli.py`, a module for each command in the table above, `output.py` and `params.py` |
-| `services` | The logic for one external service or one job | `wayback_machine.py`, `common_crawl.py`, `crawls.py`, `pages.py`, `records.py`, `torrent.py`, `investigation.py`, `local_setup.py`, `gemini.py` and `searxng.py` |
-| `client` | Each boundary to the outside | `http.py`, `process.py`, `state.py`, `bittorrent.py` (libtorrent and the swarm), `files.py` (the investigation folder) and `terminal.py` (stdout and stderr) |
-| `models` | The data types, the errors and the configuration | `results.py`, `timestamps.py`, `errors.py`, `config.py` and `torrent_files.py` |
+| `services` | The logic for one external service or one job | `wayback_machine.py`, `common_crawl.py`, `crawls.py`, `pages.py`, `records.py`, `torrent.py`, `investigation.py`, `local_setup.py`, `gemini.py`, `transcription.py`, `media_source.py`, `model_service.py` and `searxng.py` |
+| `client` | Each boundary to the outside | `http.py`, `process.py`, `ffmpeg.py`, `state.py`, `bittorrent.py` (libtorrent and the swarm), `files.py` (the investigation folder) and `terminal.py` (stdout and stderr) |
+| `models` | The data types, the errors and the configuration | `results.py`, `timestamps.py`, `errors.py`, `config.py`, `torrent_files.py`, `media.py` and `transcript.py` |
 
 Where a new module goes:
 
@@ -127,12 +132,13 @@ The contracts of `[tool.importlinter]` in `toolkit-tests/pyproject.toml` check t
 
 - The modules of `commands` do not import each other.
   `cli.py` is above them, and `output.py` and `params.py` are below them.
-- The services do not import each other, apart from three modules below them.
+- The services do not import each other, apart from the modules below them.
   `pages.py` and `records.py` are the formats of an archived page and of a crawl record, which the two archive services share.
   `crawls.py` is the list of crawls: a part of the Common Crawl service in its own module, because of the file length.
   Only the two archive services use these three modules.
-- In `client`, `state.py` and `terminal.py` are below the other modules.
-- In `models`, `results.py`, `timestamps.py` and `torrent_files.py` are above `config.py`, and `config.py` is above `errors.py`.
+  `model_service.py` and `media_source.py` are the calls of the model service and the media of a question, and only `gemini.py` and `transcription.py` use them.
+- In `client`, `state.py` and `terminal.py` are below the other modules, and `process.py` is between them and the rest, because `ffmpeg.py` starts a process.
+- In `models`, `transcript.py` is above the other data types, and those are above `config.py`, and `config.py` is above `errors.py`.
 
 ### The shared core
 
@@ -143,12 +149,13 @@ The commands and the services use these modules for each task that two of them s
 | `models/config.py` | `VERSION`, `REGIONS`, `gemini_key()`, `require_gemini_key()`, `model()`, `proxies()`, `proxy(region)`, `mask(url)`, `secrets()`, `redact(text)`, `redact_data(data)` and `KEY_REMEDY` |
 | `models/errors.py` | The error classes, and `Partial` for what a command saved before it stopped |
 | `models/results.py` | `Result`, `Check` and `sentence` |
-| `models/timestamps.py` | `moment`, the time of an archive timestamp of 4 to 14 digits, and `valid_timestamp` |
+| `models/timestamps.py` | `moment`, the time of an archive timestamp of 4 to 14 digits, `valid_timestamp`, and `clock`, a time in media as `HH:MM:SS` |
 | `client/state.py` | `state_dir`, `ensure`, `held`, `lock`, `pace`, `write_private`, `write_json`, `read_json`, `write_cache` and `read_cache` |
 | `client/files.py` | `investigation_folder`, `result_path`, `slugify` and `now` |
 | `client/terminal.py` | `warn`, `progress` and `echo` |
-| `client/http.py` | `Client` with `get` and `download`, `HostPolicy`, `check_ok`, `json_body` and `retry_after` |
+| `client/http.py` | `Client` with `get`, `post` and `download`, `HostPolicy`, `check_ok`, `json_body` and `retry_after` |
 | `client/process.py` | `run`, `start`, `is_running`, `stop` and `log_tail`: the one place that starts a process, as `docs/processes.md` tells |
+| `client/ffmpeg.py` | `probe`, the length and the streams of a file, `extract_audio` and `cut` |
 | `commands/output.py` | `command`, and `saved` for the lines of a saved file and its text |
 | `services/pages.py` | The extension, the charset and the text of an archived page, and `write_text` |
 
@@ -169,25 +176,7 @@ No output shows the value of a key or the password of a proxy.
 
 ### The HTTP client
 
-`http.Client` is the one client for the services of the web.
-
-- The User-Agent is `lost-media-toolkit/<version>`.
-- `HostPolicy` gives the connect time limit, the read time limit and the minimum interval for one host.
-  `POLICIES` holds the archive hosts, and a caller can give its own policy, for example for the local SearXNG.
-- Before each request to a host with an interval, `state.pace` waits for the rest of the interval.
-  The time of the last request is in a file of the state folder, under a lock, so the pacing works across processes.
-- The client sends a request again after 429, 500, 502, 503, 504, a network error, a protocol error of the server, or a time-out, also while the body arrives.
-  Another transport error, for example a proxy error, stops the command at once with exit code 4.
-  The wait starts at 2 s, doubles, has up to 25% jitter, and stops at 60 s.
-  There are at most 4 retries, and each retry is one line on stderr.
-- `Retry-After`, in seconds or as a date, replaces the wait.
-  A `Retry-After` of more than 120 s stops the command at once with exit code 5.
-- After the last retry, 429 gives exit code 5, and another status or no answer gives exit code 4.
-- Another status, such as 404, comes back to the command, because it can mean "no captures".
-  `check_ok` stops at a status that the command does not allow, and `json_body` also stops when the body is not JSON, for example an error page in HTML.
-- `download` writes a body to a temporary file a part at a time, and puts it at its path only when the full body arrived.
-  Its `allow` names statuses that are not a success but still have a body to keep, such as an archived 404 page.
-  After an error, there is no file.
+`http.Client` is the one client for the services of the web, and `docs/http.md` tells how it works.
 
 ### The state folder
 
@@ -199,6 +188,7 @@ The state folder is `$LMT_HOME`, with `~` expanded and made absolute, or else th
 | `locks/` | The lock files |
 | `pace/<host>` | The time of the last request to the host |
 | `cache/` | Cached files, with their age from the file time |
+| `uploads.json`, `transcripts/` | The uploads to the model service, and the transcripts that are not complete |
 
 `held(name)` keeps a lock across processes for a `with` block.
 A lock that stays busy for 600 s stops the command with exit code 3 and the code `state_locked`.
@@ -265,14 +255,14 @@ Each test runs in a temporary folder with its own `LMT_HOME`.
 Thus a test writes nothing into the state folder of the user, and two test runs at the same time do not share a lock.
 
 - The tests are in four folders of `toolkit-tests/tests/`, one for each layer.
-  The shared helpers are at the top: `conftest.py`, `fake_web.py`, `recorded.py`, `record.py` and `swarm.py`, with their tests in `test_recorded.py`.
+  The shared helpers are at the top: `conftest.py`, `fake_web.py`, `make_media.py`, `model_web.py`, `recorded.py`, `record.py` and `swarm.py`, with their tests in `test_recorded.py`.
   The folder `recorders/` holds one recorder module for each service.
   A test of a command goes through the command line, so it is in `commands/`.
 - `uv run task test` runs the tests of the harness, then the tests of the toolkit, each with 100% coverage of lines and branches.
 - `uv run task live` runs the tests with the mark `live`, which call real services.
   CI does not run them.
 - A fake answer of a service is a recorded answer of the real service.
-  The tests of the Wayback Machine use recorded answers, and the tests of the other services still make their answers by hand.
+  The tests of the Wayback Machine and of the model service use recorded answers, and the tests of the other services still make their answers by hand.
   `uv run task record -- <module>` sends the requests of one module of `tests/recorders/`, and with no module it does each module.
   It writes each answer to `toolkit-tests/recordings/<folder>/<name>.json`, with its service, its request and its date.
   CI and `uv run task test` do not run it, and a service that costs money gets one module at a time.
@@ -281,12 +271,12 @@ Thus a test writes nothing into the state folder of the user, and two test runs 
   A new secret goes into one of these two lists, and you read each new file for personal details before you commit it.
 - A recorder module gives `RECORDER = Recorder(service, folder, requests)`, where the folder is the service name in lower case with hyphens.
   Its requests use subjects that do not change, and its docstring names them.
-  A `Request` is a GET with parameters and headers: the first recorder that needs another method or a body adds it to `Request` and `recorded.as_record`.
+  A `Request` with a `body` is a POST, and another one is a GET.
+  A step can also be a function that makes the request from the answers before it, for example for the address of an upload.
 - A test gets a recorded answer with `recorded.answer("<folder>/<name>")`, also for a request with other parameters when it does not check the parts that are different.
   A test reads a value that a new recording can change, such as the newest capture, with `recorded.json_of`.
   A test of a damaged or rare answer, for example a time-out, a 429, a 504 page or a cut body, can make its answer by hand, and its docstring says so.
-- `uv run task bench` is the command for the audio and the video benchmark.
-  The benchmark runner is not built, so the task stops with exit code 1.
+- `uv run task bench` runs the audio and the video benchmark of the model service, as `docs/model-service.md` tells.
 - ruff checks the toolkit with the rules of the repo and with Python 3.13 as its target.
   The settings are in the `pyproject.toml` of the repo, so the `pyproject.toml` of the toolkit holds only the package.
 - The hook `ty toolkit` checks the types of the toolkit and its tests on Python 3.13, with the packages of `toolkit-tests/`.

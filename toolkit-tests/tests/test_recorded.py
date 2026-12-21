@@ -223,6 +223,61 @@ def test_a_failed_request_keeps_its_old_file_and_the_others_continue(
     assert old.read_text(encoding="utf-8") == "old"
 
 
+def test_record_sends_a_body_and_uses_an_earlier_answer(tmp_path: Path) -> None:
+    """The address of an upload is in the answer of the request before it."""
+    web = FakeWeb()
+    started = response(
+        "https://a.org/start",
+        headers={"X-Goog-Upload-Url": "https://a.org/up?upload_id=abc&n=1"},
+    )
+    web.add("a.org/start", started)
+    web.add("a.org/up", response("https://a.org/up"))
+    recorder = Recorder(
+        "Service",
+        "service",
+        (
+            Request("start", "https://a.org/start", body={"q": "x"}),
+            lambda got: Request(
+                "finish", got["start"].headers["x-goog-upload-url"], body={}
+            ),
+        ),
+    )
+    client = http.Client(
+        transport=httpx.MockTransport(web.handle), pace=lambda _host, _wait: None
+    )
+
+    with client:
+        record(recorder, client, folder=tmp_path, today=DAY)
+
+    sent = web.to("a.org")
+    assert [(each.method, each.content) for each in sent] == [
+        ("POST", b'{"q":"x"}'),
+        ("POST", b"{}"),
+    ]
+    text = (tmp_path / "service" / "start.json").read_text(encoding="utf-8")
+    assert "upload_id=%2A%2A%2A&n=1" in text
+    assert "abc" not in text
+
+
+def test_a_record_gives_the_json_body_of_its_request(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """The answer of a service depends on the body, so the record shows it."""
+    monkeypatch.setenv("GEMINI_API_KEY", "k-secret-123")
+    request = httpx.Request(
+        "POST", "https://a.org/ask", json={"q": "é", "k": "k-secret-123"}
+    )
+    sent = httpx.Response(200, content=b"{}", request=request)
+
+    made = recorded.as_record("S", sent, DAY)
+
+    assert made["request"] == {
+        "method": "POST",
+        "url": "https://a.org/ask",
+        "body": {"q": "é", "k": "***"},
+    }
+
+
 def recorded_files() -> list[Path]:
     """Give each file of the recordings folder."""
     return sorted(recorded.RECORDINGS.rglob("*.json"))
