@@ -281,20 +281,21 @@ def test_a_process_that_ends_during_the_stop_is_stopped(
     def gone(_member: psutil.Process, **_options: object) -> None:
         raise psutil.NoSuchProcess(server.pid)
 
-    monkeypatch.setattr(psutil.Process, step, gone)
-    monkeypatch.setattr(psutil, "wait_procs", lambda procs, **_: (procs, []))
+    with monkeypatch.context() as patch:
+        patch.setattr(psutil.Process, step, gone)
+        patch.setattr(psutil, "wait_procs", lambda procs, **_: (procs, []))
 
-    assert process.stop(server) is True
+        assert process.stop(server) is True
 
 
 def test_a_process_that_does_not_stop_is_a_failure(
     server: process.Running, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     """The error names the pid, so that the user can stop it."""
-    monkeypatch.setattr(psutil, "wait_procs", lambda procs, **_: ([], procs))
-
-    with pytest.raises(ServiceFailedError) as caught:
-        process.stop(server, wait=0.1)
+    with monkeypatch.context() as patch:
+        patch.setattr(psutil, "wait_procs", lambda procs, **_: ([], procs))
+        with pytest.raises(ServiceFailedError) as caught:
+            process.stop(server, wait=0.1)
 
     assert caught.value.code == "process_not_stopped"
     assert str(server.pid) in caught.value.next_step

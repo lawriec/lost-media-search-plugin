@@ -1,0 +1,68 @@
+# The processes of the toolkit
+
+The toolkit `lmt` starts other programs: `uv`, `uvx` with yt-dlp and ia, ffmpeg, and the local SearXNG.
+`docs/toolkit.md` tells how the toolkit works: the start command, the output contract, the shared core and the tests.
+This file tells how the toolkit starts a process, and the gate that keeps each process call in one module.
+
+## The module process.py
+
+`process.py` is the one module of the toolkit that starts a process.
+It is in the layer `bittorrent | http | process`, so each command module and `doctor.py` can use it.
+
+- The arguments are a list, and never a shell line.
+  A string in place of a list gives a `TypeError`.
+- The first argument is a program on PATH or a path to a program.
+  The module finds the full path with `shutil.which`, so each platform starts the same file.
+- The program reads no input: stdin is empty.
+- `cwd` gives the folder of the process, and `env` adds variables to the environment of this process.
+- Each message of an error shows each secret of `config.secrets()` as `***`, also in the arguments and in the output of the program.
+
+| Function | Use |
+| --- | --- |
+| `run(args, *, timeout, cwd=None, env=None, allow=())` | Run a program to its end, and give a `Completed` with `args`, `code`, `stdout` and `stderr` as text |
+| `start(args, *, log, cwd=None, env=None)` | Start a long process that continues after the command ends, and give a `Running` with `pid` and `started` |
+| `is_running(running)` | Tell if the process still runs |
+| `stop(running, *, wait=10.0)` | Stop the process and each process that it started, and give `False` when it did not run |
+| `log_tail(log)` | Give the last 3 lines of a log file on one line, with each secret as `***` |
+
+### A program that runs to its end
+
+`run` catches stdout and stderr as UTF-8 text, and a byte that is not UTF-8 becomes a replacement character.
+
+| Event | Error class | Code |
+| --- | --- | --- |
+| The program is not on PATH, or its path does not exist | `SetupMissingError` (3) | `program_missing` |
+| The system does not start the program, for example with no permission to run | `SetupMissingError` (3) | `program_not_started` |
+| The exit code is not 0 and not in `allow` | `ServiceFailedError` (4) | `program_failed` |
+| The program does not end in `timeout` seconds | `ServiceFailedError` (4) | `program_timeout` |
+
+- The message of `program_failed` gives the command, the exit code, and the last 3 lines of stderr on one line, or of stdout when stderr is empty.
+- At the time limit, the module kills the program and each process that it started, so no child stays.
+- A command can catch an error and raise another error with its own `not_done` and `next` text.
+  For example, the doctor gives its own remedy for each tool.
+
+### A long process
+
+`start` is for a process that more than one command uses, such as the local SearXNG.
+
+- stdout and stderr go to the end of the log file, which the caller names.
+- The process has its own session, so Ctrl-C on the command does not stop it.
+  On Windows, it has the flags `CREATE_NEW_PROCESS_GROUP` and `DETACHED_PROCESS`.
+- `Running` holds the pid and the start time that the system gives for the process.
+  A command keeps the two values in its state file, and a later command makes a `Running` from them.
+- `is_running` and `stop` find the process by its pid, and accept it only when its start time is the same, to 1 s.
+  Thus a new program that gets the same pid, for example after a restart of the computer, is never stopped.
+  A zombie process does not run.
+- `stop` sends a terminate signal to the process and to each process that it started, waits up to `wait` seconds, then kills each one that still runs.
+  A process that does not stop after a second wait gives `process_not_stopped` (4), with the pid in the `next` text.
+- The library `psutil` gives the start time, the child processes and the signals on each platform.
+
+## The gate
+
+- The ruff rule S603 fails each process call with arguments that are not fixed.
+  The toolkit finds its programs at run time, so `process.py` has a per-file ignore of S603.
+- The ruff rule TID251 bans `subprocess`, `os.system` and `os.popen` in each other module of the toolkit.
+  `process.py` has a per-file ignore of TID251, because it is the module that holds these calls.
+- The two settings are in `[tool.ruff]` of the toolkit `pyproject.toml`, which extends the settings of the repo.
+  Thus the ban is for the toolkit only, and the harness and the tests can still call `git` and `uvx`.
+- The tests of the module start real Python processes with `sys.executable`, so they use no network.

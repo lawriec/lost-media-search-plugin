@@ -34,8 +34,7 @@ uvx --python 3.13 --from "<skill folder>/toolkit[torrent]" lmt torrent <info|get
 | `lmt init` | `investigation.py` | The folder of a new investigation |
 | `lmt doctor` | `doctor.py` | One real call for each tool and service |
 
-A command that has its options but not its body stops with the code `not_built` and exit code 1.
-`lmt <command> --help` gives the options of each command.
+A command that has its options but not its body stops with the code `not_built` and exit code 1, and `lmt <command> --help` gives the options of each command.
 
 ### lmt init
 
@@ -57,18 +56,20 @@ When a check fails, the exit code is 3, the code is `checks_failed`, and the res
 | Check | Call | Module |
 | --- | --- | --- |
 | state folder | Write and delete a file in the state folder | `doctor.py` |
-| uv | Find `uv` on PATH | `doctor.py` |
-| ffmpeg | `ffmpeg -version` through `imageio_ffmpeg.get_ffmpeg_version()` | `doctor.py` |
+| uv | `uv --version` | `doctor.py` |
+| ffmpeg | `ffmpeg -version`, with the program of `imageio_ffmpeg.get_ffmpeg_exe()` | `doctor.py` |
+| yt-dlp | `uvx --from "yt-dlp[default,deno,curl-cffi]" yt-dlp --version` | `doctor.py` |
+| ia | `uvx --from internetarchive ia --version` | `doctor.py` |
 | Wayback | The availability API and one CDX line for `example.com` | `archives.py` |
 | Common Crawl | The list of crawls, and one index query on the newest crawl | `archives.py` |
 | Gemini key | `GEMINI_API_KEY` is set, and a warning when `GOOGLE_API_KEY` is also set | `doctor.py` |
 | torrent | Load `libtorrent`. With no extra, the state is `skip` | `torrent.py` |
 
 A command module adds its own checks with its function `doctor_checks()`, which gives a list of functions that each return an `output.Check`.
-`doctor.checks()` puts them in this order: the state folder, uv and ffmpeg, then `searxng`, `archives`, the key, `gemini` and `torrent`.
+`doctor.checks()` puts them in this order: the state folder, uv, ffmpeg, yt-dlp and ia, then `searxng`, `archives`, the key, `gemini` and `torrent`.
 A check gives a failure as a `Check` with the state `fail`.
 When a check raises a toolkit error, the doctor changes it into a failure with the name of the check function, so the next check still runs.
-The uv check does not run uv, and there is no check of yt-dlp and ia, because the toolkit starts no process of its own.
+The checks of the tools run each program through `process.run`, and the first `uvx` call gets the tool from PyPI, so its time limit is 300 s; with no `uvx`, the remedy is the install of uv, and else it is "Allow access to pypi.org."
 
 ### lmt torrent info and lmt torrent get
 
@@ -165,6 +166,7 @@ The command modules use these modules for each task that two commands share.
 | `state.py` | `state_dir`, `ensure`, `held`, `lock`, `pace`, `write_private`, `write_json`, `read_json`, `write_cache` and `read_cache` |
 | `output.py` | `command`, `Result`, `Check`, `warn`, `progress`, `investigation_folder`, `result_path` and `slugify` |
 | `http.py` | `Client` with `get` and `download`, `HostPolicy`, `check_ok`, `json_body` and `retry_after` |
+| `process.py` | `run`, `start`, `is_running`, `stop` and `log_tail`: the one place that starts a process, as `docs/processes.md` tells |
 | `pages.py` | The extension, the charset and the text of an archived page, and `write_text` |
 
 ### The environment
@@ -276,22 +278,20 @@ An exception that the toolkit does not expect becomes the code `defect` with exi
 A module imports only the modules of the layers below it.
 Modules in one layer with `|` between them do not import each other.
 
-From the top: `cli`, `doctor`, `gemini | search`, `archives | captions | investigation | media | searxng | torrent`, `common_crawl | wayback_machine`, `crawls | pages | records`, `bittorrent | http`, `output | params | torrent_files`, `state`, `config`, `errors`.
+From the top: `cli`, `doctor`, `gemini | search`, `archives | captions | investigation | media | searxng | torrent`, `common_crawl | wayback_machine`, `crawls | pages | records`, `bittorrent | http | process`, `output | params | torrent_files`, `state`, `config`, `errors`.
 
 ## Tests and gates
 
 The tests and the gates of the toolkit are in `toolkit-tests/` at the repo root, so they do not ship.
 `toolkit-tests/` is a separate uv project on Python 3.13, with its own `uv.lock`, because the harness uses a newer Python.
 It installs the toolkit from its folder as a normal package, not as an editable one, so a test run writes nothing into the plugin folder.
+Each test runs in a temporary folder with its own `LMT_HOME`, so it writes nothing into the state folder of the user, and two test runs do not share a lock.
 
 - `uv run task test` runs the tests of the harness, then the tests of the toolkit, each with 100% coverage of lines and branches.
-- `uv run task live` runs the tests with the mark `live`, which call real services.
-  CI does not run them.
-- `uv run task bench` is the command for the audio and the video benchmark.
-  The benchmark runner is not built, so the task stops with exit code 1.
+- `uv run task live` runs the tests with the mark `live`, which call real services, and CI does not run them.
+- `uv run task bench` is the command for the audio and the video benchmark, and its runner is not built, so it stops with exit code 1.
 - ruff checks the toolkit with the rules of the repo and with Python 3.13 as its target.
-- The hook `ty toolkit` checks the types of the toolkit and its tests on Python 3.13, with the packages of `toolkit-tests/`.
-  The `ty` hook of the harness does not read these folders.
+- The hook `ty toolkit` checks the types of the toolkit and its tests on Python 3.13, with the packages of `toolkit-tests/`, and the `ty` hook of the harness does not read these folders.
 - The hook `import layers toolkit` checks the layers above.
 - `toolkit-tests/` installs the toolkit with the extra `torrent`.
   The torrent tests use the local swarm of `tests/swarm.py`: a seeder and an HTTP tracker on 127.0.0.1, with no DHT, so they use no network.
