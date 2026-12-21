@@ -30,16 +30,17 @@ plugins/lost-media-toolkit/skills/lost-media-search/toolkit/
     ├── media.py          ffmpeg and PyAV: probe, cut, audio extraction, and lmt frame
     ├── gemini.py         lmt ask and lmt transcribe: upload, request, retries, parts, resume
     ├── captions.py       lmt captions
-    ├── torrent.py        lmt torrent info and lmt torrent get
+    ├── torrent.py        lmt torrent info and lmt torrent get, with torrent_files.py for the file list
+    ├── bittorrent.py     the optional import of libtorrent, and each call to it
     ├── investigation.py  lmt init
     ├── doctor.py         lmt doctor
     └── templates/        INVESTIGATION.md and the base SearXNG settings
 ```
 
 - A Python file has at most 400 lines, because of the repo gate `python-file-length`.
-- Proposed: the import layers are `cli`, `doctor`, `gemini | search`, `archives | captions | investigation | media | searxng | torrent`, `http`, `output | params`, `state`, `config`, `errors`.
+- Proposed: the import layers are `cli`, `doctor`, `gemini | search`, `archives | captions | investigation | media | searxng | torrent`, `bittorrent | http`, `output | params | torrent_files`, `state`, `config`, `errors`.
   Thus `gemini` can import `media`, `search` can import `searxng`, and `doctor` can import the module of each check.
-- Proposed: `torrent.py` imports `libtorrent` and `torf` inside its functions, so that the base install does not need the extra.
+- `bittorrent.py` imports `libtorrent` at the top of the module in a `try` block, and keeps the `ImportError`, so that the base install does not need the extra; a torrent command then stops with exit code 3.
 
 ## Start and state
 
@@ -54,7 +55,7 @@ uvx --python 3.13 --from "<skill folder>/toolkit[torrent]" lmt torrent <info|get
 - The repo gates target Python 3.15, so the toolkit tests and gates are in `toolkit-tests/`, a separate uv project on Python 3.13 with its own lock file; ruff targets 3.13 there, and ty and import-linter run in that environment.
 - `uvx` keeps a stale build when the code changes and the version does not, and `[tool.uv] cache-keys = [{file = "pyproject.toml"}, {file = "src/**/*.py"}]` corrects this (tested in the same record).
 - Proposed: `requires-python = ">=3.13,<3.14"`, the build backend is `uv_build` as in the repo, and the second cache key is `src/**/*`, so that a change to a template also causes a new build.
-- Proposed: the base packages are `click`, `httpx`, `warcio` (ARC and WARC), `beautifulsoup4` (charset and page text), `google-genai>=3.12`, `imageio-ffmpeg` (ffmpeg, no ffprobe), `av` (probe), `platformdirs` and `filelock` (a lock across processes for the pacing); the `torrent` extra holds `libtorrent` and `torf` (parse of a `.torrent` file).
+- Proposed: the base packages are `click`, `httpx`, `warcio` (ARC and WARC), `beautifulsoup4` (charset and page text), `google-genai>=3.12`, `imageio-ffmpeg` (ffmpeg, no ffprobe), `av` (probe), `platformdirs` and `filelock` (a lock across processes for the pacing); the `torrent` extra holds only `libtorrent`, which also reads a `.torrent` file.
 - The toolkit downloads no model and no binary at run time, and it writes nothing into the plugin folder: results go to the investigation folder, and state goes to the state folder.
 
 Proposed: the state folder is `$LMT_HOME`, or else `platformdirs.user_state_dir("lost-media-toolkit")`, with this content.
@@ -236,18 +237,17 @@ The file list and the health of a torrent with no download of content, and the d
 - Synopsis: `lmt torrent info <file.torrent|magnet> [--timeout SECONDS]`, where the time limit is 90 s, inside the suggested 60 to 120 s.
 - Synopsis: `lmt torrent get <file.torrent|magnet> --files 0,2 --dest DIR [--idle-timeout SECONDS] [--max-size GB]`, where `--dest` is a new folder or the folder of an earlier attempt.
 - Proposed: `--idle-timeout` is 600 s and `--max-size` is 10 GB.
-- `info` result: `name`, `infohash`, `metadata` (true only when it arrived), `private`, `total_size`, `files` (`index`, `path`, `size`, `flag`), `trackers`, `web_seeds`, `scrape`.
+- `info` result: `name`, `infohash`, `metadata` (true only when it arrived), `private`, `total_size`, `files` (`index`, `path`, `size`, `flag`), `trackers`, `web_seeds`, `scrape`, `archive_item`, `downloaded` (bytes of content, 0).
 - `get` result: `dest`, `files` (`index`, `path`, `size`, `done`), `progress`, `complete`, `attempts` (the date of each attempt), `stopped_reason`.
-- Errors: size over the limit (2), no extra (3), no metadata before the time limit or no peers before the idle limit (4, "no peers now, try again later").
+- Errors: size over the limit, an index that is not a file, a folder with other files, or an Internet Archive torrent (2, with the HTTP URLs); a folder that cannot be written, a disk error, or a second run for the same torrent (2); no extra (3); no metadata before the time limit or no peers before the idle limit (4, "no peers now, try again later"); no confirmation that the metadata torrent was removed (4).
 - Known traps (2026-12-21-research-torrents.md):
   - Without the `upload_mode` flag the info step downloads content (68 MB in about 9 s).
   - `unchoke_slots_limit=0` makes the metadata take 14 to 50 s and not 1.5 s, so `info` does not set it.
   - No DHT bootstrap nodes means no metadata from a magnet, and a dead magnet gives no error, only a time-out, and spy peers on the DHT look like life, so only metadata is proof.
-  - A scrape of an Internet Archive torrent says "dead" and its direct web seeds are stale, so the command gives the HTTP URL of the item.
-  - Selected files stalled at 96 to 98% with archive.org web seeds, at the edge pieces that cross into neighbour files, and those bytes go into the `.parts` file.
-  - `flag` marks executables (`.exe`, `.scr`, `.bat`, `.lnk`, `.js`), archives, double extensions such as `x.mp4.exe`, and pad files; file indexes start at 0, as in libtorrent.
-  - Save the resume data before the process exits, and keep the date of each attempt in a state file in `DEST`, for the seven-day rule.
-  - Remove the torrent at completion, so that it does not seed, and use a free listen port, because two runs can collide on one port.
+  - A scrape of an Internet Archive torrent says "dead", its direct web seeds are stale, and selected files stalled at 96 to 98% with its web seeds, so the command gives the HTTP URL of the item; edge-piece bytes of neighbour files go into the `.parts` file.
+  - A peer with `upload_mode` or `default_dont_download` wants no data, so a seed closes the connection (found in the build); `get` gets the metadata of a magnet first, then adds the download with the priorities set, and it clears the executable bit that libtorrent sets from the torrent; the metadata step makes each empty file, so it uses a temporary folder; the idle limit counts bytes, because one piece can take longer than the limit.
+  - `flag` marks executables (`.exe`, `.scr`, `.bat`, `.lnk`, `.js`, `.cmd`, `.com`, `.msi`, `.ps1`, `.vbs`), archives, double extensions such as `x.mp4.exe`, and pad files; file indexes start at 0, as in libtorrent.
+  - Save the resume data before the process exits, also on Ctrl-C and SIGTERM, keep the date of each attempt in a state file in `DEST` for the seven-day rule, remove the torrent at completion so that it does not seed, and use a free listen port, because two runs can collide on one port.
   - Reject a path with `..` or an absolute path, cap the total size, and never run or extract a downloaded file.
   - libtorrent wheels need macOS 15 or later, and on Windows the module imports `MSVCP140.dll`.
 
@@ -278,7 +278,7 @@ Proposed: the calls and the remedy texts.
 | Common Crawl | `collinfo.json`, and one index query on the newest crawl | "Allow access to index.commoncrawl.org and data.commoncrawl.org." |
 | Key | `GEMINI_API_KEY` is set; a warning when `GOOGLE_API_KEY` is also set | the key text below |
 | Model | a model lookup for the selected model, which uses no generation request | "Set `LMT_GEMINI_MODEL` to a model that your key can use." |
-| Torrent | import `libtorrent` and `torf` | "Start the torrent commands with `toolkit[torrent]`." |
+| Torrent | import `libtorrent` | "Start the torrent commands with `toolkit[torrent]`." |
 | yt-dlp and ia | `uvx --from "yt-dlp[default,deno,curl-cffi]" yt-dlp --version` and `uvx --from internetarchive ia --version` | "Allow access to pypi.org." |
 
 The key text gives the page `https://aistudio.google.com/apikey`, and tells the user not to give the key in the conversation.

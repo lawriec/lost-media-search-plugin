@@ -125,4 +125,17 @@ def test_init_and_doctor_write_nothing_in_the_plugin_folder(tmp_path: Path) -> N
     checks = {check["name"]: check for check in envelope["result"]["checks"]}
     assert checks["Gemini key"]["state"] == "fail"
     assert "https://aistudio.google.com/apikey" in checks["Gemini key"]["remedy"]
+    assert checks["torrent"]["state"] == "skip"
     assert files_in(plugin) == before
+
+
+def test_the_base_install_has_no_libtorrent_and_says_so(tmp_path: Path) -> None:
+    """With no extra, a torrent command gives exit code 3 and the start command."""
+    magnet = "magnet:?xt=urn:btih:08ada5a7a6183aae1e09d831df6748d566095a10"
+
+    result = start(TOOLKIT, "torrent", "info", magnet, "--json", cwd=tmp_path)
+
+    envelope = json.loads(result.stdout)
+    assert result.returncode == SetupMissingError.exit_code, result.stderr
+    assert envelope["error"]["code"] == "extra_missing"
+    assert "toolkit[torrent]" in envelope["error"]["next"]
