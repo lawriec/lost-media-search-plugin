@@ -153,6 +153,9 @@ The audit read only the closed pull requests 44 to 46.
 Record `closed-pull-requests` holds the added lines of all 7 closed pull requests that nobody merged: 31, 33, 34, 35, 44, 45 and 46.
 A writer of a reference file reads the parts of that record for its topic, and places each idea in its file or rejects it with a reason.
 
+The Lost Media and Research Handbook by Ziggy Cashmere is also a source, and the plan tells when and how the build reads it.
+The skill gives its knowledge in our own words.
+
 ## The routing table
 
 `SKILL.md` has one row for each reference file, and each file is in exactly one row, so the mechanical check of the harness can find each file.
@@ -279,7 +282,7 @@ Commands:
 - Record `skill-guides` gives two voices for a description, third person and imperative, and this file proposes the imperative.
 - The guides give 100 or 300 lines as the size where a file needs a list of sections, and this file proposes 100.
 - Record `image-search-reddit-sites` proposes `imagehash` to compare frames.
-  The PRD does not name it, and a match by frame hash is on the candidate list, so no file names it.
+  The PRD does not name it, and a match by frame hash is an idea for later, so no file names it.
 - The Filmot API and AcoustID need a key, so `video-sites.md` and `identifying-media.md` give only links for the user.
 - The terms of Gemini for users in the EEA, the UK and Switzerland are not clear (record `gemini-setup`), so `audio-and-video.md` gives the facts and no legal advice.
 - The old skill excluded physical products, but old `preservation` keeps packaging and menus.

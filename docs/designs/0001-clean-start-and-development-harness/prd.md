@@ -63,8 +63,8 @@ Version 1.2.1 of the plugin came from a time when agents and models could do les
   A reminder on each push and a rule in `AGENTS.md` support this.
 - An agent merges its own pull request when CI passes.
   A pull request that adds or changes a PRD waits for the maintainer.
-- Gates that we did not add yet are in `docs/hardening-candidates.md`.
-  We add one only when there is evidence of a problem.
+- We add a gate only when there is evidence of a problem that the current gates did not stop.
+  A proposal for a new gate is a GitHub issue.
 
 ### Designs, issues and contributors
 

@@ -31,8 +31,8 @@ Set up with `uv run task install`.
 - Merge your own pull request with a squash merge when CI passes, then tell the user.
   Then remove the local branch and the worktree.
   A pull request that adds or changes a `prd.md` in `docs/designs/` waits for the user's approval.
-- Create a GitHub issue only after the user approves it.
-  Propose the issue first, with its title and the reason that it is project-level work.
+- Create a GitHub issue or a GitHub Discussion only after the user approves it.
+  Propose it first, with its title and the reason: an issue is project-level work, and a Discussion is an idea that waits for evidence.
   Keep the steps and the subtasks of your work in your own plan.
 - Use the words of `GLOSSARY.md` at the repo root, which holds the words of the lost media domain.
   Agree a new word with the user, then add it.
@@ -71,9 +71,16 @@ This is the maintainer's usual sequence for a new capability or a change of stru
 ## Where to read
 
 - `CONTRIBUTING.md`: the rules for each contributor, with or without an agent.
-- The files at the root of `docs/`: how the system works now.
-  Read the file for an area before you change it, and update it in the same pull request.
-- `docs/hardening-candidates.md`: read it when a gate did not stop a problem, or when an agent went around a gate.
+- `docs/`: the current knowledge of the system.
+  Each file at its root is the one home for one part: what the part is, how it is built and how it behaves now.
+  - `docs/plugin.md`: the plugin layer, which is the manifest, the marketplace, the versions, and how each harness loads the plugin.
+  Read the file for a part before you change the part, and update it in the same pull request.
+  When new knowledge has no home, add a file for its part, and add the file to this list.
+  Keep the files few.
+  A file holds no plan, no idea for later and no history.
+  An idea is a GitHub Discussion, and selected work is a GitHub issue: propose each one to the user first.
+  The history is in `docs/designs/`.
+- When a gate did not stop a problem, or when an agent went around a gate, tell the user and give the evidence.
 - `docs/designs/`: the design history, with one folder for each design.
   Old decisions must not steer new work, so do not read a design folder unless one of these is true:
   - The user asks, or you are in a design discussion.

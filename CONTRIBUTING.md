@@ -13,13 +13,16 @@ You can use any editor and any workflow, with or without an AI tool.
 ## Set up
 
 You need `uv` and `git`.
+For the plugin commands, you also need Claude Code and Node.js.
 
 ```bash
 uv run task install
 ```
 
-The command installs the locked Python and tools, and the git hooks.
-`docs/development.md` gives the details.
+The command installs the locked Python and tools, installs the git hooks, and loads the plugin from this checkout in Claude Code.
+You can run it again with no damage.
+There are no secrets.
+`docs/plugin.md` tells how the plugin loads.
 
 ## Make a change
 
@@ -34,6 +37,31 @@ The command installs the locked Python and tools, and the git hooks.
 5. CI runs the checks and the tests.
    A maintainer reviews the pull request and merges it.
 
+`main` is the only long branch.
+The merge is a squash merge, and a ruleset on `main` stops a direct push and requires CI.
+
+## Gates
+
+| When | What runs |
+| --- | --- |
+| Each commit | The checks in `prek.toml`: lint, format, types, import layers, file length, Markdown, YAML, workflows, TOML, spelling, secrets, plugin contents and plugin manifests |
+| Each commit message | Conventional Commits, with commitizen |
+| Each push | The branch name, the tests, and a reminder to review your diff |
+| Each pull request | CI runs all checks on all files and the tests, then checks the title and the sections of the body. For a branch of this repo, it also checks the branch name |
+
+The limits:
+
+- **ruff** has all rules on.
+  `pyproject.toml` gives each rule that is off, and the reason.
+- **Coverage** of `harness/` is 100% for lines and branches.
+- **File length** is 400 lines for Python, 600 lines for tests and 300 lines for Markdown.
+- **File size** is 1 MB.
+- **Import layers** are `commands`, then `checks`, then `models`.
+  A layer imports only the layers below it.
+
+A gate is added only when there is evidence of a problem that the current gates did not stop.
+If you find such a problem, open an issue with the evidence.
+
 ## Writing
 
 The docs and the skills use ASD-STE100 Simplified Technical English: short sentences, one meaning for each word, and the active voice.
@@ -44,6 +72,14 @@ Use its words in docs, skills, tests and code.
 When you need a word that it does not have, add the word in your pull request.
 The file starts when the first word is settled.
 
+## Docs
+
+Each file at the root of `docs/` is the one home for the current knowledge of one part of the system, for example the plugin.
+When you change a part, update its file in the same pull request.
+When new knowledge has no home, add a file for its part.
+Keep the files few.
+A file holds no plan and no idea for later: an idea is a GitHub Discussion, and selected work is a GitHub issue.
+
 ## Designs
 
 A PRD records a design: the problem, the alternatives and the decisions made.
@@ -51,3 +87,38 @@ It is the file `prd.md` in a folder of `docs/designs/`.
 Add or update a PRD in the same pull request as the change.
 For a large design, you can first open a pull request that holds only the PRD, so the review of the design comes before the code.
 `docs/designs/README.md` gives the convention.
+GitHub issues hold project-level work that a maintainer selected.
+The steps of one piece of work stay in the pull request, not in more issues.
+
+## Releases and upgrades
+
+`uv run task release` calculates the next version from the commit types since the last tag.
+It updates the version files and `CHANGELOG.md` on a branch `chore/release-<version>`.
+When its pull request is on `main`, the release workflow makes the tag and the GitHub release.
+`docs/plugin.md` names the version files.
+
+`uv run task upgrade` upgrades Python patch versions, the locked tools and the hook revisions, then runs all checks and tests.
+A new minor version of Python is a change to `.python-version` and `requires-python` in `pyproject.toml`.
+New ruff rules can fail after an upgrade.
+Correct the code.
+
+## The old plugin
+
+`uv run task legacy` opens tag `v1.2.1` at `.claude/worktrees/legacy-v1.2.1`, as source material for the new plugin.
+Git ignores the folder, and nothing in it goes to `main`.
+
+To remove the folder:
+
+```bash
+git worktree remove .claude/worktrees/legacy-v1.2.1
+```
+
+Remove the `legacy` command when the new plugin has all that it needs from the old one.
+The release of version 2.0.0 is a good time.
+In one pull request:
+
+- Delete the `legacy` task in `Taskfile.yml`.
+- Delete this section, and the line about the old plugin in `AGENTS.md`.
+- Update the list of tasks in PRD 0001.
+
+Tag `v1.2.1` stays, so the old plugin is always available with `git checkout v1.2.1`.

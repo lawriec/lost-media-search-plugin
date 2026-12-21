@@ -31,7 +31,7 @@ A package is done when all of these are true:
 - Each new behaviour has a test that failed first.
 - `uv run task check` and `uv run task test` pass, with 100% coverage of the toolkit and of the harness.
 - The "done when" test of the package passes.
-- The docs at the root of `docs/` tell how the new part works.
+- The file for the part at the root of `docs/` tells how the new part works.
 - The pull request has a `Review` section against `AGENTS.md`, the PRD and the specification.
 
 ## Packages
@@ -129,6 +129,34 @@ Done when:
 - A download stops when it is complete and does not seed.
 - The base install works with no torrent package.
 
+### An early test in Cowork and in ChatGPT, after package 1
+
+The maintainer expects that a typical user comes from Claude Desktop or from ChatGPT, so the design must hold there before the large packages start.
+The agent gives the maintainer the steps to install the candidate in each app.
+The maintainer asks the agent in each app to run `lmt doctor`.
+
+Done when:
+
+- `docs/plugin.md` records for each app: if the skill loads, if the start command runs, and how a user sets `GEMINI_API_KEY` there.
+- When an app cannot run the toolkit, the maintainer decided what to do before package 2 starts.
+
+### The sources of the method, before package 7
+
+The maintainer named three sources of technique that no research of the design read: the handbook, the Lost Media Wiki with its forum, and the Reddit communities of lost media.
+The research examined only how an agent reads those sites.
+
+The Lost Media and Research Handbook by Ziggy Cashmere is the first source.
+The maintainer's copy is version 1.6 of 2023-08-27, with 50 pages, at `~/Downloads/The Lost Media and Research Handbook.pdf`.
+It is the work of another author, so it does not go into the repo.
+If the file is not there, ask the maintainer for it.
+
+Before package 7 starts, a subagent reads all of the handbook and writes a record `research-handbook` in `records/`.
+It also reads the guides that the two communities wrote about how to search, to a limit of about 10 pages: the guide pages of the wiki through its API, and the wiki and the pinned posts of the Reddit communities through the archive.
+The record gives the structure of the handbook, its method, and a table of each piece of knowledge with its home in the skill.
+Each row has one mark: in the old skill, new, or in conflict with the skill specification.
+The record gives the knowledge in its own words and copies no passage.
+A conflict with a decision of the PRD goes to the maintainer before the writing starts.
+
 ### Package 7: `SKILL.md`, the templates and the skill checks
 
 It delivers `SKILL.md` with the method, the lenses and the full routing table, and the templates.
@@ -137,8 +165,11 @@ It delivers the checks of the harness for the skill.
 Done when:
 
 - The checks pass: each reference file of the routing table exists or is in a list of files that are not written yet, the text has no variable of one harness, and each file is below its limit.
+- A check finds each file path that a skill file names in a code span, and it fails when the file does not exist.
+  The link check of Markdown does not see such a path.
 - The check of the versions passes: the manifest, the marketplace file and the package have one version.
 - `SKILL.md` names only commands that the toolkit has.
+- The pull request says what the method took from the handbook record.
 
 ### Packages 8 and 9: the reference files
 
@@ -151,16 +182,20 @@ Done when:
 - Each command in a file ran one time during the work, and the pull request says so.
 - Each piece of knowledge that the audit lists as worth keeping is in exactly one file.
 - Each idea in the record of the closed pull requests is in a file, or the pull request says why it is not.
+- Each row of the handbook record with the mark "new" is in a file, or the pull request says why it is not.
 - No file names a thing that the PRD removed.
 
 ### Package 10: the install guide, the README files and the docs
 
-It delivers the install guide for an agent, the README of the plugin and of the repo, the docs for the toolkit and the skill, `docs/candidates.md`, the procedure for an improvement review, and the checklist for the hand tests.
+It delivers the install guide for an agent, the README of the plugin and of the repo, `docs/toolkit.md` and `docs/skill.md`, the facts of each harness in `docs/plugin.md`, the procedure for an improvement review in `CONTRIBUTING.md`, and the checklist for the hand tests.
 
 Done when:
 
 - A new agent in an empty folder installs the plugin from the guide alone, and `lmt doctor` passes.
-- `docs/candidates.md` holds each idea of the PRD section "Not part of this PRD".
+- The procedure for an improvement review says that a person starts it and no schedule does.
+  It names its sources: the handbook, the Lost Media Wiki and its forum, the Reddit communities of lost media, and the investigations that users did.
+  It says that each proposal gives its evidence, and that its result is a pull request, a Discussion or no change.
+- The agent wrote the text of one GitHub Discussion for each idea of the PRD section "Not part of this PRD", and it created them after the maintainer approved the text.
 
 ### Package 11: acceptance
 
@@ -185,7 +220,7 @@ Done when:
 
 - The maintainer does the hand tests in Cowork and in ChatGPT from the checklist, and one real investigation.
 - The agent corrects what these show.
-- The final pull request sets version 2.0.0, removes the `legacy` task, and changes `docs/development.md` for the end of the candidate branch.
+- The final pull request sets version 2.0.0, removes the `legacy` task, and changes `CONTRIBUTING.md` for the end of the candidate branch.
   It also sets the status of this plan and of the two specifications to `Complete`.
 - The maintainer approves the pull request, runs the release, and gives the repo its new name.
 
@@ -197,4 +232,5 @@ Done when:
 | If the start command works from a folder that the user cannot write to | 0 |
 | The name that follows the newest Gemini model | 4 |
 | The cause of the Bing defect | 2 |
+| How a user of Cowork and of ChatGPT sets `GEMINI_API_KEY` | The early test |
 | What works in a harness with a closed network | 12 |

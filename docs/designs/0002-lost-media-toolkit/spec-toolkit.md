@@ -175,6 +175,7 @@ A question to the model service about one audio or video file, or a YouTube URL.
 - Known traps (2026-12-21-prototype-gemini-benchmark.md, 2026-12-21-research-gemini-video.md, 2026-12-21-research-gemini-setup.md):
   - A request with no time limit can wait for ever, and the library waits in silence after a refusal with a long wait, so each request has 120 s, the library makes one attempt, and the toolkit does visible retries.
   - The free tier allowed 20 requests a day for `gemini-helium`, and a retry cannot help, so at the daily limit the command stops and says so.
+    The `next:` line says that billing on the key removes the limit, and gives the measured cost: about half a cent for an audio question and 2 to 7 cents for a video question.
   - The field for high detail is `resolution`, as in the `VideoContent` type of google-genai 3.12.0, and `start_offset`, `end_offset` and `fps` work only in static mode, and auto mode is the default for video, so a time range sets static mode.
   - A YouTube URL goes to the service directly, with no upload: public videos only, up to 8 hours a day on the free tier.
   - The Files API takes 2 GB for each file and keeps it 48 hours, the docs give 20 MB or 100 MB for inline requests, and the command waits while a file is `PROCESSING`.
