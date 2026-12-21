@@ -12,6 +12,7 @@ dependencies = [
   "httpx>=0.29.0",
   "imageio-ffmpeg>=0.8.2",
   "platformdirs>=4.16.0",
+  "psutil>=7.2.2",
   "warcio>=1.8.2",
 ]
 
@@ -27,3 +28,17 @@ build-backend = "uv_build"
 
 [tool.uv]
 cache-keys = [{ file = "pyproject.toml" }, { file = "src/**/*" }]
+
+[tool.ruff]
+extend = "../../../../../pyproject.toml"
+
+[tool.ruff.lint.flake8-tidy-imports.banned-api]
+"subprocess".msg = "Start a process only through the module process."
+"os.system".msg = "Start a process only through the module process."
+"os.popen".msg = "Start a process only through the module process."
+
+[tool.ruff.lint.per-file-ignores]
+"src/lost_media_toolkit/process.py" = [
+  "S603",   # The toolkit starts programs that it finds at run time, so no path is fixed. This module is the one place that starts a process: never a shell, always a time limit.
+  "TID251", # The ban of process calls is for each other module. This module is the one that holds them.
+]

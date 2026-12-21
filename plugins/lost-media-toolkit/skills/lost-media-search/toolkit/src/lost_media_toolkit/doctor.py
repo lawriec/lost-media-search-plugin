@@ -3,17 +3,30 @@
 Each command module gives its own checks through its function `doctor_checks`.
 """
 
-import shutil
-import subprocess
 from collections.abc import Callable
 
 import imageio_ffmpeg
 
-from lost_media_toolkit import archives, config, gemini, output, searxng, state, torrent
+from lost_media_toolkit import (
+    archives,
+    config,
+    gemini,
+    output,
+    process,
+    searxng,
+    state,
+    torrent,
+)
 from lost_media_toolkit.errors import Partial, SetupMissingError, ToolkitError
 from lost_media_toolkit.output import Check
 
 UV_REMEDY = "Install uv with the command on https://docs.astral.sh/uv/."
+PYPI_REMEDY = "Allow access to pypi.org."
+VERSION_WAIT = 30.0
+# The first call of uvx downloads the tool and its packages.
+UVX_WAIT = 300.0
+YT_DLP = ("uvx", "--from", "yt-dlp[default,deno,curl-cffi]", "yt-dlp", "--version")
+IA = ("uvx", "--from", "internetarchive", "ia", "--version")
 FFMPEG_REMEDY = (
     "Check that IMAGEIO_FFMPEG_EXE is not set to a bad path. "
     "If it is not set, tell the maintainer the platform: "
@@ -34,21 +47,52 @@ def check_state_folder() -> Check:
     return Check("state folder", "ok", str(folder))
 
 
+def _first_line(text: str) -> str:
+    return text.strip().splitlines()[0] if text.strip() else ""
+
+
 def check_uv() -> Check:
-    """Find uv on PATH. The toolkit needs it to start SearXNG, yt-dlp and ia."""
-    uv = shutil.which("uv")
-    if uv is None:
-        return Check("uv", "fail", "uv is not on PATH.", UV_REMEDY)
-    return Check("uv", "ok", f"{uv}. The check does not run uv.")
+    """Run `uv --version`. The toolkit needs uv to start SearXNG, yt-dlp and ia."""
+    try:
+        done = process.run(["uv", "--version"], timeout=VERSION_WAIT)
+    except ToolkitError as error:
+        return Check("uv", "fail", error.message, UV_REMEDY)
+    return Check("uv", "ok", _first_line(done.stdout))
 
 
 def check_ffmpeg() -> Check:
     """Run `ffmpeg -version` with the ffmpeg of imageio-ffmpeg."""
     try:
-        version = imageio_ffmpeg.get_ffmpeg_version()
-    except (RuntimeError, OSError, subprocess.CalledProcessError) as error:
+        done = process.run(
+            [imageio_ffmpeg.get_ffmpeg_exe(), "-version"], timeout=VERSION_WAIT
+        )
+    except ToolkitError as error:
+        return Check(
+            "ffmpeg", "fail", f"ffmpeg does not run: {error.message}", FFMPEG_REMEDY
+        )
+    except RuntimeError as error:
         return Check("ffmpeg", "fail", f"ffmpeg does not run: {error}", FFMPEG_REMEDY)
+    version = _first_line(done.stdout).removeprefix("ffmpeg version ").split(" ")[0]
     return Check("ffmpeg", "ok", f"ffmpeg {version}")
+
+
+def _uvx_tool(name: str, command: tuple[str, ...]) -> Check:
+    try:
+        done = process.run(command, timeout=UVX_WAIT)
+    except ToolkitError as error:
+        missing = error.code == "program_missing"
+        return Check(name, "fail", error.message, UV_REMEDY if missing else PYPI_REMEDY)
+    return Check(name, "ok", f"{name} {_first_line(done.stdout)}")
+
+
+def check_yt_dlp() -> Check:
+    """Run `yt-dlp --version` through uvx, as the skill starts it."""
+    return _uvx_tool("yt-dlp", YT_DLP)
+
+
+def check_ia() -> Check:
+    """Run `ia --version` through uvx, as the skill starts it."""
+    return _uvx_tool("ia", IA)
 
 
 def check_key() -> Check:
@@ -67,6 +111,8 @@ def checks() -> list[Callable[[], Check]]:
         check_state_folder,
         check_uv,
         check_ffmpeg,
+        check_yt_dlp,
+        check_ia,
         *searxng.doctor_checks(),
         *archives.doctor_checks(),
         check_key,
