@@ -47,7 +47,7 @@ A package is done when all of these are true:
 | 6 | `lmt torrent` | 1 |
 | 7 | `SKILL.md`, the templates and the skill checks | 0 |
 | 8 | The reference files in `sources/` | 7, and the package of each command that a file names |
-| 9 | The reference files in `techniques/`, `media/` and `regions/` | 7 |
+| 9 | The reference files in `techniques/`, `media/` and `regions/` | 7, and 4 and 5 for `techniques/audio-and-video.md` |
 | 10 | The install guide, the README files and the docs | 2 to 9 |
 | 11 | Acceptance | 10 |
 | 12 | The release | 11, and the maintainer |
