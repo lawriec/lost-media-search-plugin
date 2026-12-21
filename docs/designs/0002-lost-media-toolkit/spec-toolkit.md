@@ -213,15 +213,16 @@ A transcript with times, from one audio or video file, in parts.
 Full-size frames from a video file at exact times or at an interval, with no model.
 
 - Synopsis: `lmt frame <file|url> (--at T[,T...] | --every SECONDS [--start T] [--end T]) [--max N] [--format png|jpg] [--out DIR]`.
-- `--max` is 200, and a warning tells which frames are left out; the end of an interval, `--end` or the end of the file, always gets a frame.
+- `--max` is 200, and a warning gives the number and the first time of the frames that are left out; the end of an interval, `--end` or the end of the file, also gets a frame.
 - Result: `source`, `duration`, `frames` (`requested`, `actual` time from the pts, `path`, `width`, `height`).
-- Errors: a time after the end (2), a file that does not exist or cannot be written (2), no video stream or only a cover picture (3), decode failure or pictures with no times (4).
+- Errors: a time after the end (2), a file that does not exist or cannot be written (2), no video stream or only a cover picture (3), decode failure or pictures with no times (4), a 429 for a URL (5).
 - Known traps (2026-12-20-research-media-tools.md):
   - Use the pts for each time and never a frame count, because archive.org MP4 files give an average frame rate that is not the base rate, and use the largest video stream of a file that is not a cover picture (`attached_pic`).
   - Non-square pixels (NTSC SAR 40/33) distort a frame, so scale by the sample aspect ratio, and interlaced material needs `yadif` with the next picture, because one picture alone keeps some comb lines (found in the build).
   - A seek in MPEG-PS, MPEG-TS and AVI usually gives a picture after the time, and near the end it hits the end of the file, so try again from an earlier time and decode forward (found in the build: also in a file that was not cut), and PyAV could not demux a RealMedia SureStream file that the ffmpeg CLI read.
-  - PyAV fails on https until its `ca_file` option names a CA bundle, and a 1.7 GB file at a URL took 215 s for 16 seeks, so download first for more than a few frames, and discard the other streams: with the hint tracks of an archive.org MP4, two frames were not complete after 180 s, and took 27 s without them (found in the build).
+  - PyAV fails on https until its `ca_file` option names a CA bundle, and a 1.7 GB file at a URL took 215 s for 16 seeks, so download first for more than a few frames (PyAV reads the URL itself, with no retry and no pacing), and discard the other streams: with the hint tracks of an archive.org MP4, two frames were not complete after 180 s, and took 27 s without them (found in the build).
   - An interval always adds a frame near the end of the file, because the sample tool missed the last seconds (2026-12-21-research-gemini-video.md).
+  - The picture can end before the sound or before the end of a download that is not complete, so a warning tells it, and the later times get no frame (found in the build).
 
 ### lmt captions
 
@@ -231,7 +232,7 @@ The conversion of downloaded captions to clean text with times.
 - Result: `source`, `format`, `lines` (the number), `path`, with lines in the file of the form `[HH:MM:SS] text`.
 - Errors: unknown format (2), a file that does not parse or is not UTF-8 (4).
 - Known traps (2026-12-20-research-yt-dlp.md):
-  - Auto-caption VTT has rolling duplicate lines and inline word tags, so a simple conversion doubles the lines (1306 against 654); a program that changes it to SRT removes the tags and keeps the duplicates (found in the build).
+  - Auto-caption VTT has rolling duplicate lines and inline word tags, so a simple conversion doubles the lines (1306 against 654); a program that changes it to SRT removes the tags and keeps the duplicates, and the speech captions of the Internet Archive have only two digits after the comma (found in the build).
   - `json3` is the better input, and the skill tells the agent to download it with `--sub-format json3`.
 
 ### lmt torrent info and lmt torrent get

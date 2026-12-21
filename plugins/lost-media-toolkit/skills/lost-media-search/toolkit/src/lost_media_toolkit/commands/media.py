@@ -90,5 +90,5 @@ def frame(**options: Unpack[FrameOptions]) -> Result:
         files=written.paths(),
         items=written.lines(),
         items_field="frames",
-        subject=Path(job.source).stem,
+        subject=frames.name_of(job.source),
     )

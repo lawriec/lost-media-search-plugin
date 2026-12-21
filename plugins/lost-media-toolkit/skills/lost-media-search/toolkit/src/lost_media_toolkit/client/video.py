@@ -15,7 +15,12 @@ from av.container import InputContainer
 from av.stream import Discard, Disposition
 from av.video.stream import VideoStream
 
-from lost_media_toolkit.models.errors import ServiceFailedError, SetupMissingError
+from lost_media_toolkit.models.errors import (
+    RateLimitedError,
+    ServiceFailedError,
+    SetupMissingError,
+    ToolkitError,
+)
 
 type EncoderName = Literal["png", "mjpeg"]
 
@@ -26,7 +31,8 @@ ENCODERS: dict[str, tuple[EncoderName, str]] = {
 # A seek in some containers gives only pictures after the time or no picture, so
 # the next try starts this number of seconds earlier.
 MARGINS = (0, 2, 10, 60)
-# To decode this number of seconds is faster than a seek.
+# For a time this near, the decode continues. A seek can need more than one try,
+# and it is a new request to a web server.
 NEAR = 5
 TOLERANCE = 1
 TIMEOUT = 60
@@ -97,7 +103,7 @@ class Video:
             self._open()
             self.duration = self._length()
         except av.error.FFmpegError as error:
-            raise self._unreadable(str(error.strerror)) from error
+            raise self._failure(error) from error
 
     def close(self) -> None:
         """Close the file."""
@@ -115,7 +121,7 @@ class Video:
             while shot.after is not None and shot.after.time <= time:
                 shot = self._from(shot.after)
         except av.error.FFmpegError as error:
-            raise self._unreadable(str(error.strerror)) from error
+            raise self._failure(error) from error
         self._shot = shot
         return shot
 
@@ -124,6 +130,17 @@ class Video:
         shot = self.shot(time)
         end = shot.now.time + shot.now.length + TOLERANCE
         return shot.after is None and time > end
+
+    def _failure(self, error: av.error.FFmpegError) -> ToolkitError:
+        if not isinstance(error, av.error.HTTPTooManyRequestsError):
+            return self._unreadable(str(error.strerror))
+        message = f"the server of {self._source} limits the requests (429)."
+        return RateLimitedError(
+            message,
+            code="rate_limited",
+            not_done="the command stopped before the next frame.",
+            next_step="wait, then download the file, and run the command on the file.",
+        )
 
     def _unreadable(self, reason: str) -> ServiceFailedError:
         message = f"the video in {self._source} cannot be read: {reason}."

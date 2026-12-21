@@ -25,6 +25,7 @@ from tests.count_film import (
 from tests.make_media import PICTURE, TONE, make
 
 COMB_LIMIT = 40
+JPEG_ERROR = 0.9
 MOVING = "geq=lum='if(lt(mod(X-N*4,64),16),235,16)':cb=128:cr=128,format=yuv420p"
 BAR = ("-f", "lavfi", "-i", f"color=black:size=64x48:rate=50,{MOVING}")
 
@@ -133,6 +134,19 @@ def test_pixels_that_are_not_square_become_square(
     image = picture(Path(frame["path"]))
     assert (frame["width"], frame["height"]) == (78, 48)
     assert (image.width, image.height) == (78, 48)
+
+
+def test_a_jpeg_keeps_the_colour_and_the_detail(tmp_path: Path) -> None:
+    """Small text on a frame must stay readable."""
+    film = make(tmp_path / "film.mkv", *PICTURE, codecs=("-c:v", "ffv1"), seconds=1)
+    [exact] = frames_of(run(film, "--at", "0.5"))
+
+    [frame] = frames_of(run(film, "--at", "0.5", "--format", "jpg"))
+
+    assert picture(Path(frame["path"])).format.name == "yuvj444p"
+    right = b"".join(grey_rows(Path(exact["path"])))
+    points = zip(right, b"".join(grey_rows(Path(frame["path"]))), strict=True)
+    assert sum(abs(one - other) for one, other in points) / len(right) < JPEG_ERROR
 
 
 def test_an_interlaced_picture_has_no_comb_lines(tmp_path: Path) -> None:
@@ -290,8 +304,37 @@ def test_the_picture_that_ends_before_the_sound(tmp_path: Path) -> None:
 
     assert [frame["actual"] for frame in envelope["result"]["frames"]] == [1.0, 1.96]
     [warning] = envelope["warnings"]
-    assert warning.startswith("the video ends at 1.96 s, before the end of the file: ")
-    assert warning.endswith(": 2 later times have no frame.")
+    assert warning == (
+        "the picture ends at 1.96 s, before the end of the file: the frame of 5.0 s "
+        "shows this last picture. 2 later times have no frame."
+    )
+
+
+@pytest.mark.parametrize(
+    ("times", "end"),
+    [
+        ("7", "the frame of 7.0 s shows this last picture."),
+        ("5,7", "last picture. 1 later time has no frame."),
+    ],
+)
+def test_the_last_time_after_the_end_of_the_picture_also_gets_a_warning(
+    tmp_path: Path, times: str, end: str
+) -> None:
+    """The frame is not from the time that the user asked for."""
+    inputs = ("-t", "2", *COUNT, *TONE)
+    film = make(tmp_path / "film.mkv", *inputs, codecs=H264, seconds=8)
+
+    [warning] = envelope_of(run(film, "--at", times))["warnings"]
+
+    assert warning.endswith(end)
+
+
+def test_a_time_just_after_the_last_picture_gives_no_warning(tmp_path: Path) -> None:
+    """In most files the sound is a little longer than the picture."""
+    inputs = ("-t", "2", *COUNT, *TONE)
+    film = make(tmp_path / "film.mkv", *inputs, codecs=H264, seconds=8)
+
+    assert envelope_of(run(film, "--at", "2.9"))["warnings"] == []
 
 
 def test_a_last_picture_that_stays_for_some_seconds(tmp_path: Path) -> None:

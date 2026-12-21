@@ -14,6 +14,10 @@ FORMATS = ("json3", "vtt", "srt")
 JSON3_KEYS = {"events", "wireMagic"}
 CLOCK = r"(?:(\d+):)?(\d+):(\d+)[.,](\d{1,3})"
 TIMING = re.compile(rf"\s*{CLOCK}\s*-->\s*{CLOCK}")
+# The start of an SRT cue. Some files have no empty line or too many before a time.
+SRT_START = re.compile(
+    rf"^(?:[ \t]*\d+[ \t]*\n\s*)?(?=[ \t]*{CLOCK}[ \t]*-->)", re.MULTILINE
+)
 TAG = re.compile(r"</?[a-zA-Z][^<>]*>|<[\d:.]+>|\{\\[^{}]*\}")
 TIME_TAG = re.compile(r"<[\d:]+\.\d{3}>")
 SHORT_CUE = 0.0105
@@ -74,7 +78,7 @@ def _block_cues(text: str) -> list[Cue]:
             start, end = _seconds(*times.groups()[:4]), _seconds(*times.groups()[4:])
             cues.append(Cue(start, end, rows[place + 1 :]))
         elif cues and not block.startswith(NOT_CAPTIONS):
-            cues[-1].rows.extend(rows)
+            cues[-1].rows.extend(["", *rows])
     return cues
 
 
@@ -125,7 +129,7 @@ def _line(cue: Cue) -> str | None:
 def _cues(text: str, kind: str) -> list[Cue]:
     if kind == "json3":
         return _json3_cues(text)
-    cues = _block_cues(text)
+    cues = _block_cues(SRT_START.sub("\n\n", text) if kind == "srt" else text)
     if kind == "vtt" and not text.startswith("WEBVTT"):
         message = "it does not start with WEBVTT"
         raise ValueError(message)
@@ -164,6 +168,6 @@ def convert(source: Path, *, out: Path | None) -> Converted:
             "writes json3 with --sub-format json3.",
         )
     lines = [line for cue in _read(source, kind) if (line := _line(cue))]
-    data = "".join(f"{line}\n" for line in lines).encode()
+    data = "".join(f"{line}\n" for line in lines).encode(errors="replace")
     path = files.write_result("captions", source.name, "txt", data, out=out)
     return Converted(format=kind, lines=lines, path=path)

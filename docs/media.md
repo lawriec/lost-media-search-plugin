@@ -12,7 +12,7 @@ They use no model and no key.
 
 ### The times
 
-- A frame is the picture that a player shows at the time: the last picture whose time is not after it.
+- A frame is the picture that is on the screen at the time: the last picture whose time is not after it.
   The first picture is the answer for a time before it.
 - Each time comes from the pts of the picture, minus the start time of the file, and the command rounds it to 1 ms for a comparison.
   A frame count gives incorrect times, because the average frame rate of a file can be different from its base rate.
@@ -25,7 +25,7 @@ They use no model and no key.
   A warning gives the number of frames that are left out and the first time of them, so the agent can continue from there.
 - When the header has no length, the command reads the pts of each packet to find the length.
 - When the last picture ends more than 1 s before a time, that time gets the last picture, and the later times get no frame.
-  A warning tells this.
+  A warning tells this each time, because the frame is not from the time that the agent asked for.
   It occurs when the sound is longer than the picture, or when a download is not complete.
 
 ### The picture
@@ -33,11 +33,13 @@ They use no model and no key.
 - The largest video stream gives the picture.
   A cover picture is a video stream with the disposition `attached_pic`, and the command ignores it.
 - The width is multiplied by the sample aspect ratio, so the pixels are square.
+  The aspect ratio is the one of the stream: when it changes in the middle of a recording, the frames after the change keep the first one.
 - An interlaced picture goes through `yadif`, together with the next picture, because `yadif` alone leaves comb lines at the edges of a part that moves.
   When the size changes at the next picture, `yadif` gets only the one picture.
 - PNG has no loss.
-  JPEG has the best quality of the encoder and full colour resolution.
+  JPEG has a high quality and full colour resolution.
 - The command does not turn a picture that has a rotation in its header, for example from a telephone.
+  A player turns it.
 
 ### The seek
 
@@ -50,6 +52,7 @@ They use no model and no key.
 ### A URL
 
 - PyAV reads an `http` or `https` URL itself, and not through `http.Client`, so there is no retry and no pacing.
+  A 429 gives `rate_limited` with exit code 5, and each other refusal gives `video_not_read`.
   The time limit is 60 s for each read.
 - PyAV has no CA bundle and refuses each https server, so its option `ca_file` names the CA bundle of a Python package of the toolkit.
 - The command discards each other stream of the file.
@@ -69,6 +72,7 @@ With `--out DIR`, its name is `<HH-MM-SS-mmm>-<name of the source>.<format>`, an
 | `not_writable` | 2 | A file cannot be written, for example on a full disk |
 | `no_video` | 3 | The file has no video stream, or only a cover picture |
 | `video_not_read` | 4 | PyAV cannot open or decode the file, or the pictures have no times |
+| `rate_limited` | 5 | The server of a URL limits the requests |
 
 - For a file, the `next` text of `video_not_read` tells the agent to convert it with ffmpeg first.
   ffmpeg reads some files that PyAV cannot, such as some RealMedia files, and it gives a time to each picture of a raw stream.
@@ -83,7 +87,10 @@ With `--out DIR`, its name is `<HH-MM-SS-mmm>-<name of the source>.<format>`, an
 - One event of `json3`, or one cue of VTT and SRT, gives one line, with its line breaks as spaces.
   An event or a cue with no text gives no line.
 - The command removes tags such as `<c>`, `<i>` and `{\an8}`, and changes HTML entities to their characters.
-- A text line after an empty line in an SRT cue stays in the cue.
+- Each time line in an SRT file starts a new cue, also with no empty line before it, and the command removes the number of the cue.
+  A text line after an empty line stays in its cue.
+- A time has one to three digits after the comma or the point, as a decimal part of a second.
+  The speech captions of the Internet Archive have two.
 - An auto caption in VTT rolls: each cue shows the line before above the new line, and a cue of 10 ms comes between two lines.
   A file rolls when it has a time tag in its text, or when more than a quarter of its cues take 10 ms or less.
   The second sign is for a file that a program changed from VTT to SRT.
@@ -108,5 +115,7 @@ The data goes to a hidden `.part` file first, and the file gets its name when th
 - `tests/make_media.py` makes small media files with the ffmpeg of `imageio-ffmpeg`.
   The grey level of the film in `tests/count_film.py` counts its frames, so a test can tell which picture came out.
 - `tests/media_server.py` is a web server on 127.0.0.1 with TLS and a new certificate, for the tests with a URL.
-- The caption files are made by hand in the form that YouTube gives.
+- The caption files in the form of YouTube are made by hand, because the licence of a real one is not certain.
+  The SRT transcript in the form of the Internet Archive is the start of a real one.
 - The live tests in `tests/commands/test_live_frame.py` get the film Duck and Cover from the Internet Archive, and compare the frame at 0:48 with a small thumbnail of the title card.
+- The live test in `tests/commands/test_live_captions.py` gets the captions of a public NASA video from the Internet Archive, and checks that no line comes two times in sequence.

@@ -36,7 +36,6 @@ uvx --python 3.13 --from "<skill folder>/toolkit[torrent]" lmt torrent <info|get
 
 "The layers" below gives the modules of the other layers.
 
-A command that has its options but not its body stops with the code `not_built` and exit code 1.
 `lmt <command> --help` gives the options of each command.
 
 ### lmt init
@@ -248,7 +247,7 @@ next: <what to do now>
 | Exit code | Error class | Meaning |
 | --- | --- | --- |
 | 0 | none | Success, also for an empty result |
-| 1 | `ToolkitError`, `NotBuiltError` | A defect of the toolkit, or a command that is not built |
+| 1 | `ToolkitError` | A defect of the toolkit |
 | 2 | click usage error, `InvalidInputError` | A usage error |
 | 3 | `SetupMissingError` | A missing key, extra, `uv`, ffmpeg or state folder |
 | 4 | `ServiceFailedError` | A service that failed after the retries, a dead proxy, or a refusal that a retry does not change, such as `site_excluded` |

@@ -78,7 +78,7 @@ class Written:
         return {"source": self.source, "duration": self.duration, "frames": rows}
 
 
-def _name(source: str) -> str:
+def name_of(source: str) -> str:
     """Give the name of the file with no extension, also for a URL."""
     return Path(unquote(urlsplit(source).path) if video.is_url(source) else source).stem
 
@@ -135,11 +135,20 @@ def _permitted(job: Job, duration: float) -> list[float]:
 def _write_frame(job: Job, time: float, opened: video.Video) -> Frame:
     shot = opened.shot(time)
     image = video.image_file(shot, job.image_format)
-    subject = f"{clock(time)}.{round(time * 1000) % 1000:03} {_name(job.source)}"
+    subject = f"{clock(time)}.{round(time * 1000) % 1000:03} {name_of(job.source)}"
     name = f"{files.slugify(subject)}.{job.image_format}"
     out = None if job.folder is None else job.folder / name
     path = files.write_result("frame", subject, job.image_format, image.data, out=out)
     return Frame(time, shot.now.time, path, image.width, image.height)
+
+
+def _tell_end(last: Frame, *, later: int) -> None:
+    left = {0: "", 1: " 1 later time has no frame."}
+    terminal.warn(
+        f"the picture ends at {last.actual} s, before the end of the file: "
+        f"the frame of {last.requested} s shows this last picture."
+        + left.get(later, f" {later} later times have no frame.")
+    )
 
 
 def write(job: Job) -> Written:
@@ -167,13 +176,8 @@ def write(job: Job) -> Written:
         try:
             for place, time in enumerate(times, start=1):
                 written.frames.append(_write_frame(job, time, opened))
-                later = len(times) - place
-                if later and opened.ended(time):
-                    last = written.frames[-1].actual
-                    terminal.warn(
-                        f"the video ends at {last} s, before the end of the file: "
-                        f"{later} later times have no frame."
-                    )
+                if opened.ended(time):
+                    _tell_end(written.frames[-1], later=len(times) - place)
                     break
         except ToolkitError as error:
             error.partial = Partial(written.data(), written.paths(), written.text())

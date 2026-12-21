@@ -12,6 +12,8 @@ from lost_media_toolkit.models.errors import InvalidInputError
 
 from tests.count_film import count_film, envelope_of, error_of, run, shown
 
+MOST = 200
+
 
 @pytest.fixture(scope="module")
 def film(tmp_path_factory: pytest.TempPathFactory) -> Path:
@@ -93,6 +95,16 @@ def test_max_limits_the_frames_and_a_warning_tells_what_is_left_out(
 
     assert [frame["requested"] for frame in envelope["result"]["frames"]] == times
     assert envelope["warnings"] == [warning]
+
+
+def test_an_interval_writes_200_frames_with_no_max(film: Path) -> None:
+    """A small interval in a long film does not fill the disk."""
+    envelope = envelope_of(run(film, "--every", "0.01"))
+
+    assert sum(path.endswith(".png") for path in envelope["files"]) == MOST
+    assert envelope["warnings"] == [
+        "201 frames are left out, because --max is 200. The first one is at 2.0 s."
+    ]
 
 
 @pytest.mark.parametrize(

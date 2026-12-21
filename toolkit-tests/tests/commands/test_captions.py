@@ -1,11 +1,10 @@
 """The command `lmt captions`.
 
-The caption files are made by hand in the form that YouTube and yt-dlp give:
-the licence of a real caption file is not certain.
+The YouTube files are made by hand in the form that YouTube and yt-dlp give:
+the licence of a real one is not certain.
 """
 
 import json
-import re
 from collections.abc import Mapping
 from pathlib import Path
 
@@ -13,6 +12,8 @@ import pytest
 from click.testing import CliRunner, Result
 from lost_media_toolkit.commands.cli import main
 from lost_media_toolkit.models.errors import InvalidInputError, ServiceFailedError
+
+from tests.make_media import make
 
 JSON3 = {
     "wireMagic": "pb3",
@@ -103,6 +104,22 @@ No, no.
 01:00:06.000 --> 01:00:08.000
 No, no.
 """
+# The start of DuckandC1951.asr.srt, the published transcript of a public-domain film.
+ARCHIVE_SRT = """1
+00:00:32,57 --> 00:00:39,50
+You sure are
+
+2
+00:00:39,50 --> 00:00:43,29
+a member of what Bert the turtle just
+good friends because every one of us must
+
+3
+00:00:43,29 --> 00:00:46,86
+remember to do the same thing
+that's what this film is all about
+
+"""
 SRT = """1
 00:00:01,000 --> 00:00:03,000
 {\\an8}<font color="#fff">Good evening</font>,
@@ -146,34 +163,60 @@ def test_a_time_with_two_digits_after_the_comma_is_in_hundredths(
     tmp_path: Path,
 ) -> None:
     """The speech captions of the Internet Archive have such times."""
+    lines = convert(tmp_path, "film.asr.srt", ARCHIVE_SRT)
+
+    assert lines[0] == "[00:00:32] You sure are"
+    assert [line[1:9] for line in lines] == ["00:00:32", "00:00:39", "00:00:43"]
+
+
+@pytest.mark.parametrize(
+    ("first", "second", "gap"),
+    [
+        ("1\n", "2\n", ""),
+        ("1\n", " \n2\n", ""),
+        ("1\n\n", "\n2\n\n", "\n"),
+        ("", "", ""),
+    ],
+    ids=["no empty line", "a space", "too many empty lines", "no numbers"],
+)
+def test_an_srt_file_with_other_empty_lines_keeps_each_cue(
+    tmp_path: Path, first: str, second: str, gap: str
+) -> None:
+    """A cue does not go into the text of the cue before it."""
     text = (
-        "1\n00:00:32,57 --> 00:00:39,50\nYou sure are\n\n"
-        "2\n00:00:39,50 --> 00:00:39,57\na member\n\n"
-        "3\n00:00:39,57 --> 00:00:43,29\na member\n"
+        f"{first}00:00:01,000 --> 00:00:02,000\n{gap}Hello\n"
+        f"{second}00:00:03,000 --> 00:00:04,000\n{gap}Bye\n"
     )
 
-    lines = convert(tmp_path, "film.asr.srt", text)
+    lines = convert(tmp_path, "clip.srt", text)
 
-    assert lines == [
-        "[00:00:32] You sure are",
-        "[00:00:39] a member",
-        "[00:00:39] a member",
-    ]
+    assert lines == ["[00:00:01] Hello", "[00:00:03] Bye"]
+
+
+def test_a_character_that_is_not_complete_becomes_a_question_mark(
+    tmp_path: Path,
+) -> None:
+    """JSON can hold one half of a pair, which has no form in UTF-8."""
+    events = [{"tStartMs": 0, "segs": [{"utf8": "a \ud83d"}]}]
+
+    lines = convert(tmp_path, "clip.json3", json.dumps({"events": events}))
+
+    assert lines == ["[00:00:00] a ?"]
 
 
 def test_line_ends_and_a_byte_order_mark_of_windows_are_read(tmp_path: Path) -> None:
-    """Many SRT files come from Windows programs."""
-    source = tmp_path / "clip.srt"
+    """Many caption files come from Windows programs."""
+    source = tmp_path / "clip.vtt"
     source.write_bytes(
-        b"\xef\xbb\xbf1\r\n00:00:01,000 --> 00:00:02,000\r\nOne\r\n\r\n"
-        b"2\r\n00:00:03,000 --> 00:00:04,000\r\nTwo\r\n"
+        b"\xef\xbb\xbfWEBVTT\r\n\r\n00:01.000 --> 00:02.000\r\nOne\r\n\r\n"
+        b"00:03.000 --> 00:04.000\r\nTwo\r\n"
     )
     out = tmp_path / "new" / "clip.txt"
 
     result = run(str(source), "--out", str(out))
 
     assert out.read_text(encoding="utf-8") == "[00:00:01] One\n[00:00:03] Two\n"
-    assert result.stdout == f"2 lines of captions from clip.srt are in:\n{out}\n"
+    assert result.stdout == f"2 lines of captions from clip.vtt are in:\n{out}\n"
 
 
 ROLLING = """WEBVTT
@@ -238,15 +281,25 @@ def test_rolling_captions_that_a_program_changed_to_srt_give_the_same_lines(
     tmp_path: Path,
 ) -> None:
     """The change to SRT removes the time tags, but the cues of 10 ms stay."""
-    text = ROLLING.partition("en\n\n")[2].replace(" align:start position:0%", "")
-    for tag in ("<c>", "</c>"):
-        text = text.replace(tag, "")
-    text = "\n".join(
-        line if "-->" in line else re.sub(r"<[^>]*>", "", line)
-        for line in text.split("\n")
-    )
+    source = tmp_path / "clip.en.vtt"
+    source.write_text(ROLLING, encoding="utf-8")
+    srt = make(tmp_path / "changed.srt", "-i", str(source), seconds=60)
+    text = srt.read_text(encoding="utf-8")
+    assert "<" not in text
 
     assert convert(tmp_path, "clip.en.srt", text) == ROLLING_LINES
+
+
+def test_time_tags_alone_show_that_the_captions_roll(tmp_path: Path) -> None:
+    """A program can remove the cues of 10 ms and keep the tags."""
+    text = (
+        "WEBVTT\n\n00:01.000 --> 00:03.000\ngood<00:01.500><c> evening</c>\n\n"
+        "00:03.000 --> 00:05.000\ngood evening\nthis<00:03.500><c> is</c>\n"
+    )
+
+    lines = convert(tmp_path, "clip.en.vtt", text)
+
+    assert lines == ["[00:00:01] good evening", "[00:00:03] this is"]
 
 
 def test_a_file_with_no_captions_gives_an_empty_text_file(tmp_path: Path) -> None:

@@ -1,13 +1,14 @@
 """The command `lmt frame` with a URL, on a local web server with TLS."""
 
 from collections.abc import Iterator
+from http import HTTPStatus
 from pathlib import Path
 
 import av
 import certifi
 import pytest
 from lost_media_toolkit.client.http import USER_AGENT
-from lost_media_toolkit.models.errors import ServiceFailedError
+from lost_media_toolkit.models.errors import RateLimitedError, ServiceFailedError
 
 from tests.count_film import count_film, envelope_of, error_of, run, shown
 from tests.make_media import TONE, make
@@ -100,6 +101,17 @@ def test_many_frames_from_a_url_give_a_warning(server: MediaServer) -> None:
 
 
 @pytest.mark.usefixtures("trusted")
+def test_the_list_of_many_frames_has_the_name_of_the_film(
+    server: MediaServer,
+) -> None:
+    """The query of a URL can hold a signature, which is not part of a file name."""
+    envelope = envelope_of(run(f"{server.url}&sig=a/b", "--every", "0.1"))
+
+    [listing] = [path for path in envelope["files"] if not path.endswith(".png")]
+    assert listing.endswith("-frame-the-film.json")
+
+
+@pytest.mark.usefixtures("trusted")
 def test_a_url_that_does_not_exist_tells_the_agent_to_download_the_file(
     server: MediaServer,
 ) -> None:
@@ -111,6 +123,20 @@ def test_a_url_that_does_not_exist_tells_the_agent_to_download_the_file(
     assert error["code"] == "video_not_read"
     assert "404" in error["message"]
     assert error["next"].startswith("check the URL")
+
+
+@pytest.mark.usefixtures("trusted")
+def test_a_server_that_limits_the_requests_gives_exit_code_5(
+    server: MediaServer, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """The agent must wait, and not send the request again at once."""
+    monkeypatch.setattr(server, "refusal", HTTPStatus.TOO_MANY_REQUESTS)
+
+    error = error_of(run(server.url, "--at", "1"), RateLimitedError)
+
+    assert error["code"] == "rate_limited"
+    assert error["not_done"] == "the command stopped before the next frame."
+    assert "download the file" in error["next"]
 
 
 def test_a_server_with_a_certificate_that_is_not_known_is_refused(

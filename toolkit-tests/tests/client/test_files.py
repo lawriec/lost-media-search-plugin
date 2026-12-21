@@ -120,6 +120,28 @@ def test_a_result_file_gets_its_name_after_its_data_is_complete(
     assert list((tmp_path / "files").iterdir()) == [path]
 
 
+def test_a_link_gets_its_new_data_in_the_folder_of_its_target(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """The target can be on another disk, and a rename works only on one disk."""
+    target = tmp_path / "disk" / "real.txt"
+    target.parent.mkdir()
+    (tmp_path / "link.txt").symlink_to(target)
+    folders: list[Path] = []
+    write = Path.write_bytes
+
+    def watched(path: Path, data: bytes) -> int:
+        folders.append(path.parent)
+        return write(path, data)
+
+    monkeypatch.setattr(Path, "write_bytes", watched)
+
+    files.write_result("captions", "x", "txt", b"new", out=tmp_path / "link.txt")
+
+    assert folders == [target.parent]
+    assert target.read_bytes() == b"new"
+
+
 def test_a_write_that_fails_leaves_no_file(
     monkeypatch: pytest.MonkeyPatch, tmp_path: Path
 ) -> None:

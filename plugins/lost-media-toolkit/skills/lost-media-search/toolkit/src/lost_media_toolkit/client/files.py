@@ -88,7 +88,9 @@ def write_result(
     The data goes to a hidden `.part` file first, so a command that stops leaves
     no file that looks complete.
     """
-    folder = investigation_folder() / RESULT_FOLDER if out is None else out.parent
+    folder = (
+        investigation_folder() / RESULT_FOLDER if out is None else out.resolve().parent
+    )
     temporary = folder.resolve() / f".{uuid.uuid4().hex}.part"
     try:
         temporary.parent.mkdir(parents=True, exist_ok=True)

@@ -48,18 +48,23 @@ class MediaServer:
     """A server that gives the film, or a part of it from the byte in `Range`.
 
     It keeps the name of the client of each request.
+    With a `refusal`, it gives only this status.
     """
 
     def __init__(self, film: Path, certificate: Path) -> None:
         """Start the server on a free port."""
         self.film = film
         self.agents: list[str | None] = []
+        self.refusal: HTTPStatus | None = None
         server = self
 
         class Handler(BaseHTTPRequestHandler):
             def do_GET(self) -> None:
                 server.agents.append(self.headers["User-Agent"])
-                if self.path != "/The%20Film.mkv?key=1":
+                if server.refusal is not None:
+                    self.send_error(server.refusal)
+                    return
+                if not self.path.startswith("/The%20Film.mkv?key=1"):
                     self.send_error(HTTPStatus.NOT_FOUND)
                     return
                 data = server.film.read_bytes()
