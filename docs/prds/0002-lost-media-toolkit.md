@@ -1,6 +1,6 @@
 # 0002: Lost Media Toolkit
 
-Status: Draft
+Status: Accepted
 
 This PRD gives the design of version 2.0.0, which replaces the empty plugin that PRD 0001 left.
 It answers the two questions that PRD 0001 left open: how the plugin installs its tools, and the shape of the skill.
