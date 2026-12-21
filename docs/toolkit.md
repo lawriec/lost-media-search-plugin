@@ -282,7 +282,7 @@ From the top: `cli`, `doctor`, `gemini | search`, `archives | captions | investi
 
 The tests and the gates of the toolkit are in `toolkit-tests/` at the repo root, so they do not ship.
 `toolkit-tests/` is a separate uv project on Python 3.13, with its own `uv.lock`, because the harness uses a newer Python.
-It installs the toolkit from its folder as a normal package, not as an editable one, so a test run writes nothing into the plugin folder.
+It installs the toolkit from its folder as a normal package, not as an editable one, so a test run writes nothing into the plugin folder, and each test has its own state folder in `LMT_HOME`.
 
 - `uv run task test` runs the tests of the harness, then the tests of the toolkit, each with 100% coverage of lines and branches.
 - `uv run task live` runs the tests with the mark `live`, which call real services.

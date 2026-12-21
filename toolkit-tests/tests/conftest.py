@@ -11,8 +11,12 @@ from tests.swarm import LOCAL_SETTINGS, Tracker
 
 @pytest.fixture(autouse=True)
 def in_a_temporary_folder(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    """Run each test in a temporary folder, so that no test writes into the repo."""
+    """Run each test in a temporary folder, with its own state folder.
+
+    No test writes into the repo, and parallel test runs share no lock.
+    """
     monkeypatch.chdir(tmp_path)
+    monkeypatch.setenv("LMT_HOME", str(tmp_path / "lmt-home"))
 
 
 @pytest.fixture
