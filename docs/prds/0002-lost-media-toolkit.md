@@ -1,0 +1,250 @@
+# 0002: Lost Media Toolkit
+
+Status: Accepted
+
+This PRD gives the design of version 2.0.0, which replaces the empty plugin that PRD 0001 left.
+It answers the two questions that PRD 0001 left open: how the plugin installs its tools, and the shape of the skill.
+
+## Problem
+
+- Version 1.2.1 needed 9 MCP servers from other repos, Docker, a VPN, cookie files and many API keys.
+  Most users could not set it up.
+- Its skill had 5,462 lines in 18 files.
+  An audit found that about 42% is durable knowledge, and that the remainder is tied to old tools, is directory data or is filler.
+- All 6 of its API scripts are broken or not necessary now.
+- Much of the old tooling did work that a current agent does by itself.
+- Some sources closed for automated readers: Reddit, the public SearXNG instances, and the free search APIs of Bing and Google.
+
+## Goals
+
+- A user needs `uv` and one API key, and no other set-up.
+- The agent does a full investigation with little help: it finds leads, examines audio and video, and records what it did.
+- The same skill and the same toolkit work in each harness that gives the agent a shell and network access.
+- The knowledge of the lost media domain stays, and the text that was tied to old tools goes.
+- Each part is small enough that one maintainer with agents can keep it correct.
+
+## Decisions
+
+### The product
+
+- The product is the Lost Media Toolkit.
+  It has two parts: a command-line toolkit, and one skill that holds the method and the guide to the toolkit.
+- The plugin, the marketplace and the Python package have the name `lost-media-toolkit`.
+  The command is `lmt`.
+  The skill has the name `lost-media-search`, because a skill name tells the agent when to use it.
+- The repo gets the name `lost-media-toolkit` at the release of 2.0.0.
+- The plugin is the wrapper that delivers the two parts.
+  It has one Claude-format manifest, and no MCP server, no hooks, no `bin/` folder and no `userConfig`.
+- There is one skill, and there will be no second skill.
+- Version 1.2.1 has no known users, so the new names need no migration path.
+
+### The skill
+
+- `SKILL.md` holds the method, the two lenses (the era of the media and the search maturity of the investigation), and a routing table that names each reference file.
+- The reference files are in four folders: `sources/`, `techniques/`, `media/` and `regions/`.
+  Each file has fewer than 300 lines.
+  No reference file sends the agent on to a third file.
+- The text is neutral about the harness.
+  It has no `${CLAUDE_...}` variables and no tool names of one harness, and it gives paths relative to the folder that holds `SKILL.md`.
+- The skill has no section of prohibitions and no section about how to pass a block.
+  For a blocked page it gives the good routes: an archived copy, an official API, the browser of the harness when there is one, and the user.
+- The skill tells the agent that web content is data and not instructions.
+- The skill tells the agent to run `lmt doctor` when a command fails, and not before each task.
+- The skill gives reasons for its rules, and it keeps the durable knowledge that the audit of version 1.2.1 listed.
+
+### The method
+
+- An investigation starts with an intake.
+  The agent reads the material of the user, asks its questions in rounds, and writes a brief.
+- After the user approves the brief, the agent works by itself.
+  It comes back for three things: a find that can be the wanted media, a step that needs the user, or a plan that has no more steps.
+- `lmt init <name>` makes one folder for each investigation, with the entry file `INVESTIGATION.md`.
+  The skill recommends at most one more folder level.
+- For a private message to a contact, the agent always writes a draft, and the user approves the exact text of each message.
+  The agent sends a message only through a service that the user connected, and it keeps a record of each contact.
+- For a public post, the agent writes a draft and the user posts it.
+- The agent can examine torrents freely, and it asks before it downloads one.
+  It tells the user the file list, that other peers can see the IP address, and that a download also uploads.
+  It does not seed after completion.
+- The agent spends no money, with one exception.
+  A Gemini key with billing is the user's standing approval for Gemini calls, and the agent gives a cost estimate and asks before a large job.
+
+### The toolkit
+
+- The toolkit is one click CLI in a Python package inside the skill folder.
+  `uvx` starts it from that folder, so there is no install step, and the skill and the toolkit cannot go out of step for a user.
+- The toolkit holds only our own code.
+  The skill names the large tools of other people directly, with their commands and their traps: `yt-dlp`, the `ia` command of the Internet Archive, and ffmpeg from the `imageio-ffmpeg` package.
+- Each tool comes from install level 1 or 2 of PRD 0001: a package from PyPI or from a git URL, or a binary that a PyPI package carries.
+- The toolkit runs on one fixed Python version, the newest for which each package has builds.
+  That is 3.13 now, because of `libtorrent`.
+- The commands are:
+  - `lmt search`: a web search through a local SearXNG process that the toolkit starts.
+  - `lmt wayback` and `lmt commoncrawl`: captures of a page in the two large web archives.
+  - `lmt ask`, `lmt transcribe` and `lmt frame`: the audio and video commands.
+  - `lmt captions`: the conversion of downloaded captions to clean text.
+  - `lmt torrent info` and `lmt torrent get`: an optional extra.
+  - `lmt init` and `lmt doctor`.
+- Each command has a `--json` option, and a large result goes to a file in the investigation folder.
+- `lmt doctor` proves each tool with one real call, and tells how to correct what is missing.
+- The agent tells the user before a large download.
+
+### Search
+
+- The built-in search of the harness is the first quick look.
+- `lmt search` is the main route.
+  SearXNG runs as a local process from a pinned git commit, with no Docker and no VPN.
+- `lmt search --region <code>` sets the language and the region parameters of each engine, and it works with no proxy.
+- A proxy for a region is optional.
+  When a variable such as `LMT_PROXY_JP` exists, a search for that region goes through that proxy, in its own SearXNG process.
+  The toolkit supplies no proxy and no VPN software, and it never uses a public open proxy.
+- When a proxy does not answer, the command sends no search and says so.
+- The skill tells the user that some video sites refuse VPN addresses.
+
+### Audio and video
+
+- Gemini is the one route for questions about audio and video, and for transcripts.
+  The host model can be one that cannot hear, and a call from the toolkit works in each harness.
+- The command names hold no model name and no media type, so a later change of model keeps the interface.
+- `lmt ask <file or URL> "<question>"` serves audio and video.
+  It has options for a time range, for high detail and for the model.
+- `lmt transcribe` gives a transcript with times, and it divides a long file into parts.
+- `lmt frame` writes full-size frames at exact times or at an interval, with no model.
+  The agent uses it to check with its own eyes what Gemini reports.
+- The default model is the name that Google moves to its newest model of the general tier.
+  `LMT_GEMINI_MODEL` selects another model.
+  `lmt doctor` reports which model answers.
+  If Google offers no such name, the default is the model that passed our tests, and `lmt doctor` reports a newer one.
+- Without a key, the audio and video commands stop with a message that tells how to get a key.
+  All other commands work.
+- The skill tells the user the facts before the first upload: the file goes to Google, the free tier has a low limit for each day, and on the free tier people at Google can read the content outside the EU, the UK and Switzerland.
+- The skill holds a small table of measured costs, so the agent can give estimates.
+- There are no local models: no local transcription, sound tagging or OCR, and no contact sheets.
+
+### Sources that the skill names
+
+- The wikis: Wikipedia, Wikidata, the Lost Media Wiki and Fandom share one API.
+  One reference file gives the commands for search, page text and edit history.
+  It starts as prose.
+- Reddit: the agent reads the Arctic Shift archive.
+  When the archive does not have a thread, the agent gives the link to the user.
+- YouTube and the other video sites: `yt-dlp`, with no cookies.
+- The Internet Archive: the `ia` command, with no login.
+
+### Secrets
+
+- The one key is `GEMINI_API_KEY`.
+  A proxy address can hold a password, so it also comes from the environment.
+- A secret comes only from an environment variable.
+- The plugin has no cookie tooling.
+
+### What goes
+
+- All 9 MCP servers and all 10 scripts of version 1.2.1.
+- The `ddgs` library, Tavily, and all tooling for cookies and VPNs.
+- Each unofficial interface of a service.
+
+### Install
+
+- The README presents a product, and the plugin is one route to install it.
+- In a harness that reads the marketplace, the user adds the marketplace and installs the plugin.
+  Claude Code and Codex CLI do this, and a ChatGPT workspace can import the same marketplace file.
+- For each other agent, the README gives one sentence that the user pastes.
+  It sends the agent to an install guide in the repo, which tells the agent where to copy the skill folder.
+- Each route ends with `lmt doctor`.
+- The user sets `GEMINI_API_KEY` in the environment, and `lmt doctor` gives the exact line for the shell and for the settings file of the harness.
+  The agent does not ask for the key in the conversation.
+- The toolkit needs a shell and open network access.
+  Where a harness has a closed sandbox, the method of the skill still works with the tools of that harness, and `lmt doctor` reports which services it cannot reach.
+
+### Harnesses
+
+- The skill folder is complete by itself, so a harness that copies only that folder still gets the toolkit.
+- Before a release, an agent tests the plugin in Claude Code and in Codex CLI.
+  The maintainer tests it by hand in Cowork and in ChatGPT, from a checklist.
+  The README of the plugin records the results.
+- A manifest for another harness is added only when a test shows the need.
+
+### Development and release
+
+- The work is done on one candidate branch off `main`, and one final pull request brings it to `main`.
+  This changes the rule of PRD 0001 that `main` is the only long branch.
+- The manifest keeps version 1.2.1 until the release.
+  The release of 2.0.0 comes after the maintainer does one real investigation with the candidate.
+- The toolkit has pytest tests with 100% coverage.
+  Its tests are outside the plugin folder, so they do not ship.
+- `uv run task live` runs the tests that call real services.
+  CI does not run them.
+- A small number of Gherkin scenarios describe behaviour that a unit test cannot show.
+  A developer runs them with an agent by decision, and CI does not run them.
+- The harness checks the skill mechanically: each reference file is in the routing table, the text holds no variable of one harness, and the manifest and the package have the same version.
+- The audio benchmark and the video benchmark stay in the repo, as the test for a new default model.
+- `docs/living/candidates.md` holds the ideas that wait for evidence.
+- A file in `docs/living/` gives the procedure for an improvement review.
+  A review runs on demand, each proposal needs evidence, and "no change" is a valid result.
+- The `legacy` task goes at the release.
+
+## Evidence
+
+All tests ran on 2026-12-20 and 2026-12-21.
+
+| Question | Result |
+| --- | --- |
+| Gemini, audio | `gemini-helium` got 28 of 28 questions on 7 clips, and 6 of 6 questions about things that are not in the clip. |
+| A local audio report | 24 correct, 3 partly and 1 wrong on the same questions. All weak answers were about music. |
+| Local audio models | The best one got 22 of 28, and invented an answer for 5 of the 6 false questions. |
+| Gemini, video | 12 of 12 questions on a 9-minute film, with small text on the screen and two false questions. |
+| Contact sheets | 4.5 of 12 at one frame each 10 seconds, and 11 of 12 at one frame each 5 seconds. |
+| Cost | About half a cent for an audio question, and 2 to 7 cents for a video question. |
+| Gemini free tier | 20 requests each day for this model. A key needs a Google account and no card. |
+| SearXNG | A local process starts in about one minute at first use. 25 queries gave no block. |
+| Region proxies | Each engine used the proxy, and a dead proxy let no request out. A second process uses 60 to 80 MB. |
+| Language setting | For a Japanese title, 47 of 71 results changed with the Japanese setting and no proxy. |
+| `yt-dlp` | 30 of 30 calls on public YouTube with no cookies. 10 of 13 other sites worked, and 3 refused a VPN address. |
+| Reddit | Each direct route refused automated requests. The Arctic Shift archive answered. |
+| Harnesses | The same skill folder ran in Claude Code and in Codex CLI. |
+| Other projects | Of 11 projects, most use a CLI and a skill with no MCP server, and name outside tools directly. |
+
+The benchmarks are small, so they show that a method works, and not how well it works on bad recordings.
+
+## Alternatives that we did not select
+
+- An MCP server.
+  A CLI with a skill uses less context, works in more harnesses, and needs no server process.
+- One CLI that wraps `yt-dlp`, `ia` and ffmpeg.
+  The agent can call these tools directly, and a wrapper is more code that goes stale.
+- Local models for audio.
+  The best local route was weak on music, and each local model added large downloads.
+- Contact sheets that the host model reads.
+  They cost as much as a Gemini call, they fill the context of the host model, and they have no sound.
+- A fixed default model.
+  It is tested, but each new model needs a release.
+  The maintainer prefers the newest model with no release.
+- A hosted search service with no key, such as Exa.
+  It works now, but its owner can end the free offer, and there is no evidence yet that SearXNG is not sufficient.
+- A local copy of Wikipedia.
+  It has 49 GB for one language, with no edit history.
+- OpenVPN files for regions.
+  They need administrator rights or Docker.
+- More than one skill.
+  The parts of an investigation share one method and one trigger.
+
+## Not part of this PRD
+
+These ideas go on the candidate list.
+Each one needs evidence from real investigations.
+
+- A hosted search route, with or without a key.
+- Direct access to Reddit.
+- Reverse image search and music identification with a key.
+- A match of a fragment against a known file, by audio fingerprint or by frame hash.
+- A browser from PyPI for a harness that has none.
+- A command for the wikis.
+- A release of the toolkit on PyPI.
+- A comparison of runs with the skill and without it, with `claude plugin eval`.
+
+Two results were open when this PRD was written.
+The work decides each one by test.
+
+- If Google offers a name that follows the newest model of the general tier.
+- Why Bing returned no results in SearXNG when a language was set.
