@@ -10,7 +10,6 @@ from lost_media_toolkit.commands import output
 from lost_media_toolkit.models.config import VERSION
 from lost_media_toolkit.models.errors import (
     InvalidInputError,
-    NotBuiltError,
     RateLimitedError,
     ServiceFailedError,
     SetupMissingError,
@@ -25,8 +24,6 @@ def make(behaviour: str) -> click.Command:
     @output.command("demo")
     @click.argument("word")
     def demo(*, word: str) -> Result:
-        if behaviour == "not built":
-            raise NotBuiltError(command="demo")
         if behaviour == "service":
             message = f"the service refused '{word}'."
             raise ServiceFailedError(
@@ -125,19 +122,6 @@ def test_json_error_gives_the_envelope_with_the_error() -> None:
         "not_done": "nothing was saved.",
         "next": "try again later.",
     }
-
-
-def test_not_built_has_exit_code_one() -> None:
-    """A command that is not built stops with exit code 1."""
-    result = CliRunner().invoke(make("not built"), ["hello", "--json"])
-
-    assert result.exit_code == 1
-    error = json.loads(result.stdout)["error"]
-    assert error["code"] == "not_built"
-    assert (
-        error["message"]
-        == "the command 'lmt demo' is not built yet in this version of the toolkit."
-    )
 
 
 def test_an_unexpected_exception_is_a_defect_with_exit_code_one() -> None:

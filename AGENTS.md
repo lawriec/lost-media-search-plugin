@@ -82,6 +82,7 @@ This is the maintainer's usual sequence for a new capability or a change of stru
   - `docs/search.md`: the command `lmt search` of the toolkit, with its local SearXNG and the region proxies.
   - `docs/archives.md`: the archive commands `lmt wayback` and `lmt commoncrawl` of the toolkit.
   - `docs/torrent.md`: the torrent commands `lmt torrent info` and `lmt torrent get` of the toolkit.
+  - `docs/media.md`: the commands `lmt frame` and `lmt captions` of the toolkit.
   - `docs/model-service.md`: the commands `lmt ask` and `lmt transcribe` of the toolkit, the calls of the model service, and the benchmark.
   - `docs/http.md`: how the toolkit sends an HTTP request, with its time limits, its pacing and its retries.
   - `docs/recordings.md`: the recorded answers of the real services for the toolkit tests, and the recorder.
