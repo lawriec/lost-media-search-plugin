@@ -48,6 +48,7 @@ Find the cause of the loss first, because the cause tells you which copies can s
 ## Media at one place only
 
 Some media survives in one archive only, and the public can see it only at that archive.
+Such media is obscure media and not lost media, because the public can get it, with difficulty.
 
 - The Paley Center for Media holds more than 160,000 TV and radio programmes and advertisements (checked 2026-12).
   Its catalogue is online.

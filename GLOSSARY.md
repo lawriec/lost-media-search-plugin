@@ -26,6 +26,8 @@ _Avoid_: Lead, source
 **Dead end**: A search or a contact that gave no result, recorded with its method.
 _Avoid_: Ruled out, failure
 
+**Find**: Media, or a copy of it, that an investigation located, with its evidence.
+
 ### The media
 
 **Lost media**: A picture, a video, a sound recording, a text or software that the public cannot get in any form.
@@ -56,3 +58,5 @@ The status words follow the Lost Media Wiki.
 
 **Existence unconfirmed**: There is no good evidence that the media existed.
 _Avoid_: Never existed
+
+**Non-existence confirmed**: There is good evidence that the media never existed.

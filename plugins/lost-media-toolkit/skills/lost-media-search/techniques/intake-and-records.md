@@ -66,7 +66,7 @@ Approved by the user on <date>.
 
 ### Target
 
-<What the media is, its class (lost, obscure, unidentified, existence unconfirmed) and its status word.>
+<What the media is, its class (lost, obscure, unidentified, existence unconfirmed, non-existence confirmed) and its status word.>
 
 ### Known facts
 
