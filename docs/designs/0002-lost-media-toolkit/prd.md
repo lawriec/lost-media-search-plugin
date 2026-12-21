@@ -187,8 +187,9 @@ The benchmark data is in `benchmarks/` at the repo root.
   A developer runs them with an agent by decision, and CI does not run them.
 - The harness checks the skill mechanically: each reference file is in the routing table, the text holds no variable of one harness, and the manifest and the package have the same version.
 - The audio benchmark and the video benchmark stay in the repo, as the test for a new default model.
-- `docs/candidates.md` holds the ideas that wait for evidence.
-- A file at the root of `docs/` gives the procedure for an improvement review.
+- An idea that waits for evidence is a GitHub Discussion in the category `Ideas`.
+  When the maintainer selects one, it becomes an issue.
+- `CONTRIBUTING.md` gives the procedure for an improvement review.
   A review runs on demand, each proposal needs evidence, and "no change" is a valid result.
 - The `legacy` task goes at the release.
 
@@ -239,7 +240,7 @@ The benchmarks are small, so they show that a method works, and not how well it 
 
 ## Not part of this PRD
 
-These ideas go on the candidate list.
+These ideas become GitHub Discussions.
 Each one needs evidence from real investigations.
 
 - A hosted search route, with or without a key.

@@ -78,7 +78,7 @@ Each file at the root of `docs/` is the one home for the current knowledge of on
 When you change a part, update its file in the same pull request.
 When new knowledge has no home, add a file for its part.
 Keep the files few.
-A file holds no plan and no idea for later: those are GitHub issues.
+A file holds no plan and no idea for later: an idea is a GitHub Discussion, and selected work is a GitHub issue.
 
 ## Designs
 

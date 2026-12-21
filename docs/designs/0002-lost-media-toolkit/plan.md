@@ -157,12 +157,12 @@ Done when:
 
 ### Package 10: the install guide, the README files and the docs
 
-It delivers the install guide for an agent, the README of the plugin and of the repo, `docs/toolkit.md` and `docs/skill.md`, `docs/candidates.md`, the procedure for an improvement review, and the checklist for the hand tests.
+It delivers the install guide for an agent, the README of the plugin and of the repo, `docs/toolkit.md` and `docs/skill.md`, the procedure for an improvement review in `CONTRIBUTING.md`, and the checklist for the hand tests.
 
 Done when:
 
 - A new agent in an empty folder installs the plugin from the guide alone, and `lmt doctor` passes.
-- `docs/candidates.md` holds each idea of the PRD section "Not part of this PRD".
+- The agent wrote the text of one GitHub Discussion for each idea of the PRD section "Not part of this PRD", and it created them after the maintainer approved the text.
 
 ### Package 11: acceptance
 
