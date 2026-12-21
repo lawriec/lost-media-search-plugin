@@ -65,6 +65,7 @@ https://yandex.com/images/search?rpt=imageview&url=<image URL>
 https://tineye.com/search?url=<image URL>
 ```
 
+- Do not open the Google Lens address yourself: give it to the user.
 - TinEye refuses automated readers (checked 2026-12), so give its link to the user.
 - An upload to an image host makes the image public, and it can stay online.
   Ask the user before you upload a frame of the user's own material.

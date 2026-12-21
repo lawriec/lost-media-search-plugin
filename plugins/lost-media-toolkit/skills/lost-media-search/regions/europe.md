@@ -21,6 +21,7 @@ This file gives the national archives, broadcaster archives, search engines, vid
 - Look for the broadcast date in the digitised newspapers of the country, because their TV listings give the channel, the date and often the episode title.
 - A European archive often shows a programme only in its building.
   When the online catalogue lists the programme, a copy exists.
+  When the public can see the copy in the building, the programme is obscure media and not lost media.
   Record that the copy is available only on site, and give the user this fact.
 
 ## All of Europe

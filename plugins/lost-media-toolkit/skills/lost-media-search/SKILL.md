@@ -1,6 +1,6 @@
 ---
 name: lost-media-search
-description: 'Find lost, obscure and unidentified media: TV episodes, films, commercials, bumpers, broadcasts, music, radio, video games, software, web content and print that people remember but cannot find. Use this skill when the user mentions lost media, a deleted or missing video, episode or song, "something I saw as a kid", "it used to be on YouTube", or media they cannot name; when the user gives a Lost Media Wiki page or an r/lostmedia or r/tipofmytongue thread; when the user asks to continue an investigation folder that holds INVESTIGATION.md; or when the user wants to check if a find is genuine, examine an old clip or recording for facts about its source, or contact a person who can have the media. Do not use it for media that a normal web search or a streaming service finds at once, or for a review or a recommendation of media.'
+description: 'Find lost, obscure and unidentified media: TV episodes, films, commercials, bumpers, broadcasts, music, radio, video games, software, web content and print that people remember but cannot find. Use this skill when the user mentions lost media, a deleted or missing video, episode or song, "something I saw as a kid", "it used to be on YouTube", or media they cannot name; when the user gives a Lost Media Wiki page or an r/lostmedia or r/tipofmytongue thread; when the user asks to continue an investigation folder that holds INVESTIGATION.md; or when the user wants to check if a claimed find is genuine, examine an old clip or recording for facts about its source, or contact a person who can have the media. Do not use it for media that a normal web search or a streaming service finds at once, or for a review or a recommendation of media.'
 compatibility: Needs uv and open network access. The audio and video commands need GEMINI_API_KEY.
 ---
 
@@ -25,6 +25,7 @@ Use each of these words with one meaning, in the conversation and in the files o
 - A **lead** is information that the investigation can follow.
   A **contact** is a person or an organisation that can have the media, or knowledge of it.
   A **dead end** is a search or a contact that gave no result, recorded with its exact method.
+  A **find** is media, or a copy of it, that the investigation located, with its evidence.
 - **Lost media** is a picture, a video, a sound recording, a text or software that the public cannot get in any form.
   **Obscure media** is media that the public can get, but that is hard to find.
   **Unidentified media** is media that a person remembers, but cannot name.
@@ -40,6 +41,7 @@ The status words follow the Lost Media Wiki.
 | Partially lost | More than half of the content is found. |
 | Found | All of the content is found. |
 | Existence unconfirmed | There is no good evidence that the media existed. |
+| Non-existence confirmed | There is good evidence that the media never existed. |
 
 - Count distinct parts, such as episodes, tracks, chapters or reels, and not run time or file size.
 - Some communities call media lost when it is not online, but this skill uses the words "in any form".
@@ -124,11 +126,13 @@ The class decides the route, so find it before the plan.
    Identify it first with `techniques/identifying-media.md`, then classify it again.
    Unidentified media goes to the communities that identify media, such as r/tipofmytongue and the communities of its era and medium, and not to the sections for lost media.
 2. Can the public get it in any form: a stream, a store, a video site, a library, or a copy that a person can buy with little effort?
+   An archive that shows it to the public only on site is also such a form.
    Then it is obscure media, and the task is to show the user where it is.
    A tape that is for sale on an auction site is not lost, because only the digital copy is missing.
 3. Is there good evidence that it existed: a credit, a TV listing, a review, an advertisement or a record?
    Then it is lost media, and the full method applies.
-   If not, its status is "existence unconfirmed": look for evidence of existence first, and read `techniques/hoaxes.md`.
+   If not, its status is "existence unconfirmed", or "non-existence confirmed" when there is good evidence that it never existed.
+   Look for evidence of existence first, and read `techniques/hoaxes.md`.
 
 - For cancelled media, only production material with proof that someone made it can be lost.
   Without that proof, the status is "existence unconfirmed".
@@ -275,7 +279,7 @@ Do not read a file before its step, because each file uses context.
 | The media comes from another language, or the English searches are done. | `techniques/foreign-language.md` | Terms, scripts, romanization, diacritics, title changes. |
 | A person or an organisation can have the media, or knowledge of it. | `techniques/contacts.md` | How to find and approach contacts, follow-ups and when to stop. |
 | The user wants a community post or a pitch. | `techniques/public-posts.md` | The form of a good post, the pitch, the rules and tags of each community. |
-| You must judge if a claim, a find or a clip is genuine. | `techniques/hoaxes.md` | Signs of a hoax, recreations, real media with little evidence. |
+| You must judge if a claim, a claimed find or a clip is genuine. | `techniques/hoaxes.md` | Signs of a hoax, recreations, real media with little evidence. |
 | You found the media, or copyright changes where it can survive. | `techniques/preservation-and-copyright.md` | What to do after a find, where copies survive, the ethics of sharing. |
 | The media is an episode, a pilot, a film, a print or a workprint. | `media/film-and-tv.md` | Where film and TV survive, broadcaster schedule pages. |
 | The media is a commercial, a promo, a bumper or an ident. | `media/commercials-and-bumpers.md` | Where they survive, the promo formats that witnesses mix up. |
