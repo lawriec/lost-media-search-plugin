@@ -286,4 +286,5 @@ Commands:
 - The Filmot API and AcoustID need a key, so `video-sites.md` and `identifying-media.md` give only links for the user.
 - The terms of Gemini for users in the EEA, the UK and Switzerland are not clear (record `gemini-setup`), so `audio-and-video.md` gives the facts and no legal advice.
 - The old skill excluded physical products, but old `preservation` keeps packaging and menus.
-  `GLOSSARY.md` does not say if a picture of packaging is media.
+  Settled: a physical product is not media, but a picture of it, such as a scan of its packaging, is a picture, so it can be lost media.
+  `GLOSSARY.md` defines lost media as a picture among other things, and the handbook preserves such scans (record `handbook`, row 6).

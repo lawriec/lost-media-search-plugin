@@ -6,9 +6,12 @@ from typing import TextIO
 import click
 
 from harness.checks.branch_name import check_branch_name
+from harness.checks.design_history import check_design_history
 from harness.checks.file_length import check_file_length
 from harness.checks.plugin_contents import check_plugin_contents
 from harness.checks.pr_body import check_pr_body
+from harness.checks.skill import check_skill
+from harness.checks.versions import check_versions
 from harness.models.git import current_branch
 lazy from harness.models.finding import Finding
 
@@ -69,3 +72,53 @@ def pr_body(body: TextIO) -> None:
     Use - as BODY to read stdin.
     """
     report(check_pr_body(body.read()))
+
+
+@main.command("versions")
+@click.argument(
+    "files", nargs=-1, type=click.Path(exists=True, dir_okay=False, path_type=Path)
+)
+def versions(files: tuple[Path, ...]) -> None:
+    """Fail when FILES do not all have the version of the first file.
+
+    A JSON file gives its version, or the version of each entry of its plugins list.
+    A TOML file gives the version of its project table.
+    """
+    report(check_versions(files))
+
+
+@main.command("design-history")
+@click.option(
+    "--history",
+    type=click.Path(exists=True, file_okay=False, path_type=Path),
+    required=True,
+    help="The folder of the design history.",
+)
+@click.argument(
+    "files", nargs=-1, type=click.Path(exists=True, dir_okay=False, path_type=Path)
+)
+def design_history(history: Path, files: tuple[Path, ...]) -> None:
+    """Fail when one of FILES names the design history.
+
+    The names come from the folders and the Markdown files of the history.
+    """
+    report(check_design_history(history, files))
+
+
+@main.command("skill")
+@click.option(
+    "--not-written",
+    multiple=True,
+    metavar="PATH",
+    help="A reference file that is not written yet, relative to the skill folder.",
+)
+@click.argument(
+    "skill_dir", type=click.Path(exists=True, file_okay=False, path_type=Path)
+)
+def skill(not_written: tuple[str, ...], skill_dir: Path) -> None:
+    """Fail when the skill in SKILL_DIR breaks a rule.
+
+    The rules are for the frontmatter, the routing table, the paths in code spans
+    and the variables of one harness.
+    """
+    report(check_skill(skill_dir, not_written))

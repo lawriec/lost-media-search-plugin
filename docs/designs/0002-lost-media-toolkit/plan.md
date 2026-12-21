@@ -149,6 +149,8 @@ A conflict with a decision of the PRD goes to the maintainer before the writing 
 ### Package 7: `SKILL.md`, the templates and the skill checks
 
 It delivers `SKILL.md` with the method, the lenses and the full routing table, and the templates.
+The skill text of the templates is `techniques/intake-and-records.md`, so this package writes that file, and package 9 writes the other files of `techniques/`.
+The template of `INVESTIGATION.md` in the toolkit belongs to package 1, with `lmt init`.
 It delivers the checks of the harness for the skill.
 
 Done when:

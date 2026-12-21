@@ -262,6 +262,7 @@ version = "1.2.1"
 source = { editable = "." }
 dependencies = [
     { name = "click" },
+    { name = "pyyaml" },
 ]
 
 [package.dev-dependencies]
@@ -283,7 +284,10 @@ dev = [
 ]
 
 [package.metadata]
-requires-dist = [{ name = "click", specifier = ">=8.5.1" }]
+requires-dist = [
+    { name = "click", specifier = ">=8.5.1" },
+    { name = "pyyaml", specifier = ">=6.0.5" },
+]
 
 [package.metadata.requires-dev]
 dev = [
