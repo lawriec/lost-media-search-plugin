@@ -58,6 +58,7 @@ The benchmark data is in `benchmarks/` at the repo root.
 - The skill tells the agent to run `lmt doctor` when a command fails, and not before each task.
 - The skill gives reasons for its rules, and it keeps the durable knowledge that the audit of version 1.2.1 listed.
   The audit is [records/2026-12-20-research-legacy-audit.md](records/2026-12-20-research-legacy-audit.md).
+  The ideas of the old pull requests that nobody merged are in [records/2026-12-21-closed-pull-requests.md](records/2026-12-21-closed-pull-requests.md).
 
 ### The method
 
