@@ -9,8 +9,8 @@ Coverage and gitleaks read their forms anywhere in a line.
 import io
 import re
 import tokenize
-lazy from collections.abc import Iterable, Iterator
-lazy from pathlib import Path
+from collections.abc import Iterable, Iterator
+from pathlib import Path
 
 from harness.checks.skill_markdown import CODE_SPAN, prose_lines
 from harness.models.finding import Finding
@@ -65,7 +65,7 @@ def python_comments(text: str) -> Iterator[tuple[int, str]]:
     """
     try:
         tokens = list(tokenize.generate_tokens(io.StringIO(text).readline))
-    except tokenize.TokenError, SyntaxError:
+    except (tokenize.TokenError, SyntaxError):
         yield from enumerate(text.splitlines(), start=1)
         return
     for token in tokens:

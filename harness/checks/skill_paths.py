@@ -3,8 +3,8 @@
 The Markdown link check does not see a path in a code span.
 """
 
-lazy from collections.abc import Collection
-lazy from pathlib import Path
+from collections.abc import Collection
+from pathlib import Path
 
 from harness.checks.skill_markdown import (
     REFERENCE_FOLDERS,

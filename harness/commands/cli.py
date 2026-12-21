@@ -9,13 +9,19 @@ from harness.checks.branch_name import check_branch_name
 from harness.checks.design_history import check_design_history
 from harness.checks.file_length import check_file_length
 from harness.checks.line_end_comments import check_line_end_comments
+from harness.checks.next_python import (
+    packages_with_no_build,
+    python_of,
+    raise_python,
+    version_after,
+)
 from harness.checks.plugin_contents import check_plugin_contents
 from harness.checks.pr_body import check_pr_body
 from harness.checks.skill import check_skill
 from harness.checks.suppressions import check_suppressions
 from harness.checks.versions import check_versions
-from harness.models.git import current_branch
-lazy from harness.models.finding import Finding
+from harness.models.finding import Finding
+from harness.models.process import current_branch, python_releases
 
 
 def report(findings: list[Finding]) -> None:
@@ -145,3 +151,36 @@ def suppressions(files: tuple[Path, ...]) -> None:
 def line_end_comments(files: tuple[Path, ...]) -> None:
     """Fail when one of the Python FILES has a comment at the end of a line of code."""
     report(check_line_end_comments(files))
+
+
+@main.command("next-python")
+@click.argument("package", type=click.Path(exists=True, dir_okay=False, path_type=Path))
+@click.argument(
+    "files", nargs=-1, type=click.Path(exists=True, dir_okay=False, path_type=Path)
+)
+def next_python(package: Path, files: tuple[Path, ...]) -> None:
+    """Raise the Python version in FILES to the next minor version.
+
+    FILES change only when that version has a stable release and each package that
+    the project file PACKAGE names, also in an extra, has a build for it.
+    """
+    current = python_of(package)
+    if current is None:
+        message = f"{package} does not require one minor version of Python."
+        raise click.UsageError(message)
+    following = version_after(current)
+    if any(release.startswith(f"{following}.") for release in python_releases()):
+        reasons = [
+            f"uv finds no build of {name} for Python {following}, "
+            "or of a package that it needs."
+            for name in packages_with_no_build(package, following)
+        ]
+    else:
+        reasons = [f"Python {following} has no stable release."]
+    for reason in reasons:
+        click.echo(reason)
+    if reasons:
+        click.echo(f"The version stays {current}.")
+        return
+    for path in raise_python(files, current):
+        click.echo(f"{path}: Python {following}")

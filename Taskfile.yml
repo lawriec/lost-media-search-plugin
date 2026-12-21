@@ -5,7 +5,6 @@ tasks:
     desc: Install the tools and the git hooks, and load the plugin from this checkout in Claude Code. Safe to run again.
     cmds:
       - uv sync --locked
-      - uv sync --no-active --locked --directory toolkit-tests
       - uv run prek install --scope repo --install-hooks --overwrite
       - task: dev-plugin
 
@@ -25,34 +24,35 @@ tasks:
       - uv run prek run --all-files
 
   test:
-    desc: Run the tests of the harness and of the toolkit, each with the coverage gate.
+    desc: Run the tests of the harness and of the toolkit, with the coverage gate.
     cmds:
       - uv run --locked pytest
-      - uv run --no-active --locked --directory toolkit-tests pytest
 
   live:
     desc: Run the tests of the toolkit that call real services. CI does not run them.
     cmds:
-      - uv run --no-active --locked --directory toolkit-tests pytest -m live --no-cov
+      - uv run --locked pytest -m live --no-cov
 
   record:
-    desc: Record the answers of the real services into toolkit-tests/recordings/. CI does not run it.
+    desc: Record the answers of the real services into tests/toolkit/recordings/. CI does not run it.
     cmds:
-      - uv run --no-active --locked --directory toolkit-tests python -m tests.record {{.CLI_ARGS}}
+      - uv run --locked python -m tests.toolkit.record {{.CLI_ARGS}}
 
   bench:
     desc: Run the audio and the video benchmark of a model. It costs money, and CI does not run it.
     cmds:
-      - uv run --no-active --locked --directory toolkit-tests python -m tests.benchmark.run {{.CLI_ARGS}}
+      - uv run --locked python -m tests.toolkit.benchmark.run {{.CLI_ARGS}}
 
   upgrade:
-    desc: Upgrade Python, the tools and the hooks to the latest stable versions, then run the checks and tests.
+    desc: Upgrade Python, the packages and the hooks to the latest stable versions, then run the checks and tests.
     cmds:
       - uv python upgrade
+      - >-
+        uv run harness next-python
+        plugins/lost-media-toolkit/skills/lost-media-search/toolkit/pyproject.toml
+        $(git ls-files .python-version '*.toml' '*.md' '*.py' ':!docs/designs' ':!CHANGELOG.md')
       - uv lock --upgrade
-      - uv lock --upgrade --directory toolkit-tests
       - uv sync
-      - uv sync --no-active --directory toolkit-tests
       - uv run prek auto-update
       - task: check
       - task: test
@@ -65,7 +65,7 @@ tasks:
     cmds:
       - git switch --create chore/release-{{.NEXT}}
       - uv run cz bump --version-files-only --changelog --yes
-      - uv lock --directory toolkit-tests
+      - uv lock
       - 'git commit --all --message "chore(release): v{{.NEXT}}"'
       - 'echo "Push the branch and open a pull request with the title chore(release): v{{.NEXT}}"'
 

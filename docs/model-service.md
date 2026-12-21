@@ -77,7 +77,7 @@ The library makes the start of each command slower, and it does its own retries 
 ## The benchmark
 
 The benchmark is the test for a new default model.
-It is in `toolkit-tests/tests/benchmark/`, and its `README.md` tells what each file holds.
+It is in `tests/toolkit/benchmark/`, and its `README.md` tells what each file holds.
 
 `uv run task bench` asks each question with the code of `lmt ask`.
 Then a fixed judge model marks each answer against the correct one.
@@ -87,7 +87,7 @@ The task needs `GEMINI_API_KEY`, it costs about 0.80 USD with the marks of the j
 - The first run downloads the sources from their public sites.
   Wikimedia can refuse the file of the telephone clip with 429.
   The message then gives the path where you put the file that you got with a browser.
-- `toolkit-tests/benchmark-results/<model>.json` holds each answer, its mark, its tokens and its cost.
+- `benchmark-results/<model>.json` holds each answer, its mark, its tokens and its cost.
   Git does not keep this folder.
 - A run that stops continues with the same command, because it asks only the questions with no answer.
   To start again, delete the result file.

@@ -19,7 +19,8 @@ For the plugin commands, you also need Claude Code and Node.js.
 uv run task install
 ```
 
-The command installs the locked Python and tools, installs the git hooks, and loads the plugin from this checkout in Claude Code.
+The repo is one uv workspace: the harness at the root, and the toolkit as its member.
+The command installs the locked Python, packages and tools, installs the git hooks, and loads the plugin from this checkout in Claude Code.
 You can run it again with no damage.
 There are no secrets.
 `docs/plugin.md` tells how the plugin loads.
@@ -57,7 +58,7 @@ A review checks the diff against them.
   - `client`: each boundary to the outside, such as HTTP, a process or the state folder.
   - `models`: the data types, the errors and the configuration.
 - `docs/toolkit.md` gives the modules of each layer.
-- The hooks `import layers` and `import layers toolkit` check the layers.
+- The hook `import layers` checks the layers, and that the harness and the toolkit do not import each other.
 
 ### Tests
 
@@ -144,8 +145,18 @@ When its pull request is on `main`, the release workflow makes the tag and the G
 `docs/plugin.md` names the version files.
 
 `uv run task upgrade` upgrades Python patch versions, the locked tools and the hook revisions, then runs all checks and tests.
-A new minor version of Python is a change to `.python-version` and `requires-python` in `pyproject.toml`.
-The toolkit and `toolkit-tests/` stay on the Python version in `docs/toolkit.md`.
+The harness and the toolkit run on one minor version of Python.
+The task tries the next minor version with `harness next-python`: Python must have a stable release of it, and each package of the toolkit and of its extra must have a build for it on Linux, macOS and Windows.
+
+- If a package has no build, the version stays, and the task names that package.
+  The message of uv above it gives the reason.
+- If each package has a build, the task raises the version in `requires-python` of the two `pyproject.toml` files, in `.python-version`, and in each start command of the skill, the code and the docs.
+  The checks and the tests then run on the new version.
+  If one fails, correct the code and run `uv run task check` and `uv run task test`, because `uv run task upgrade` tries one more version.
+  When the specification of a design has `Status: Active`, correct the version there by hand.
+
+CI reads the version from `.python-version`.
+The version of Python for the local SearXNG is not a part of this: `docs/search.md` tells about it.
 New ruff rules can fail after an upgrade.
 Correct the code.
 

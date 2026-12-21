@@ -113,10 +113,10 @@ The data goes to a hidden `.part` file first, and the file gets its name when th
 
 ## Tests
 
-- `tests/make_media.py` makes small media files with the ffmpeg of `imageio-ffmpeg`.
-  The grey level of the film in `tests/count_film.py` counts its frames, so a test can tell which picture came out.
-- `tests/media_server.py` is a web server on 127.0.0.1 with TLS and a new certificate, for the tests with a URL.
+- `tests/toolkit/make_media.py` makes small media files with the ffmpeg of `imageio-ffmpeg`.
+  The grey level of the film in `tests/toolkit/count_film.py` counts its frames, so a test can tell which picture came out.
+- `tests/toolkit/media_server.py` is a web server on 127.0.0.1 with TLS and a new certificate, for the tests with a URL.
 - The caption files in the form of YouTube are made by hand, because the licence of a real one is not certain.
   The SRT transcript in the form of the Internet Archive is the start of a real one.
-- The live tests in `tests/commands/test_live_frame.py` get the film Duck and Cover from the Internet Archive, and compare the frame at 0:48 with a small thumbnail of the title card.
-- The live test in `tests/commands/test_live_captions.py` gets the captions of a public NASA video from the Internet Archive, and checks that no line comes two times in sequence.
+- The live tests in `tests/toolkit/commands/test_live_frame.py` get the film Duck and Cover from the Internet Archive, and compare the frame at 0:48 with a small thumbnail of the title card.
+- The live test in `tests/toolkit/commands/test_live_captions.py` gets the captions of a public NASA video from the Internet Archive, and checks that no line comes two times in sequence.

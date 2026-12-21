@@ -120,8 +120,8 @@ The command sends at most one search each 2 s to the local SearXNG, across proce
 
 ## Tests
 
-- The tests replace the processes, the TCP ports, the clock and HTTP: `toolkit-tests/tests/fake_searxng.py` and `fake_web.py` are the replacements.
-- The answers are recorded answers in `toolkit-tests/recordings/searxng/`.
+- The tests replace the processes, the TCP ports, the clock and HTTP: `tests/toolkit/fake_searxng.py` and `fake_web.py` are the replacements.
+- The answers are recorded answers in `tests/toolkit/recordings/searxng/`.
   `uv run task record -- searxng` starts the SearXNG of the toolkit and records them again.
-- The live tests in `toolkit-tests/tests/commands/test_live_search.py` install SearXNG in an empty state folder.
+- The live tests in `tests/toolkit/commands/test_live_search.py` install SearXNG in an empty state folder.
   One of them sets `NO_PROXY=*` and a proxy that closes each connection, and shows that no engine gives a result.

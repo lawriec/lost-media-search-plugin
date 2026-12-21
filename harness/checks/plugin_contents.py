@@ -1,7 +1,7 @@
 """The plugin contents rule: the plugin folder holds only what ships to a user."""
 
-lazy from collections.abc import Collection
-lazy from pathlib import Path
+from collections.abc import Collection
+from pathlib import Path
 
 from harness.models.finding import Finding
 
