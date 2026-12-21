@@ -6,6 +6,7 @@ import click
 
 from lost_media_toolkit.commands import output
 from lost_media_toolkit.commands.params import NAMES, REGION, refuse
+from lost_media_toolkit.models.config import REGIONS
 from lost_media_toolkit.models.errors import InvalidInputError
 from lost_media_toolkit.models.results import Result, sentence
 from lost_media_toolkit.services import searxng, searxng_server
@@ -43,7 +44,7 @@ class SearchOptions(TypedDict):
     "--region",
     type=REGION,
     metavar="CODE",
-    help="Search in the language of this region, for example jp.",
+    help=f"Search in the language of a region: {', '.join(REGIONS)}.",
 )
 @click.option(
     "--category",
