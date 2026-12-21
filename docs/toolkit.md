@@ -16,7 +16,10 @@ uvx --python 3.13 --from "<skill folder>/toolkit[torrent]" lmt torrent <info|get
 - There is no install step.
   `uvx` builds the package into its cache, and it writes nothing into the skill folder or into the current folder.
   The start command works when the current folder or the skill folder is read-only.
-- The package runs on Python 3.13 only, because `libtorrent` has no wheel for a newer version.
+- The package runs on one minor version of Python, the one in the start command, because each package must have a build for it.
+  `CONTRIBUTING.md` tells how the upgrade task raises the version.
+- `uvx` reads the `pyproject.toml` of the toolkit and no lock file.
+  So a user gets the newest version of each package that agrees with its limits.
 - `[tool.uv] cache-keys` names `pyproject.toml` and each file under `src/`, so that `uvx` builds again when the code or a template changes with no new version.
 
 ## Commands
@@ -133,7 +136,7 @@ Where a new module goes:
   A data type that only one service uses stays in that service.
 - A module that two services share, or a part of a long service, goes below the services in the services contract, with the reason in a comment.
 
-The contracts of `[tool.importlinter]` in `toolkit-tests/pyproject.toml` check these rules in each layer:
+The contracts of `[tool.importlinter]` in the `pyproject.toml` at the repo root check these rules in each layer:
 
 - The modules of `commands` do not import each other.
   `cli.py` is above them, and `output.py` and `params.py` are below them.
@@ -257,29 +260,35 @@ An exception that the toolkit does not expect becomes the code `defect` with exi
 
 ## Tests and gates
 
-The tests and the gates of the toolkit are in `toolkit-tests/` at the repo root, so they do not ship.
-`toolkit-tests/` is a separate uv project on Python 3.13, with its own `uv.lock`, because the harness uses a newer Python.
-It installs the toolkit from its folder as a normal package, not as an editable one, so a test run writes nothing into the plugin folder.
+The tests of the toolkit are in `tests/toolkit/` at the repo root, so they do not ship.
+The repo is one uv workspace with two project files, and `uv.lock` at the root is the one lock file:
+
+- The `pyproject.toml` at the root holds the harness, the tools, and the settings of each gate for the harness, the toolkit and the tests.
+- The `pyproject.toml` of the toolkit holds only the package, because it ships.
+  It names nothing of the workspace, so the folder of the toolkit builds alone.
+
+The harness and the toolkit run on one Python version, and one environment holds the packages of the two.
+The toolkit goes into the environment as a normal package, not as an editable one, so a test run writes nothing into the plugin folder.
 Each test runs in a temporary folder with its own `LMT_HOME`.
 Thus a test writes nothing into the state folder of the user, and two test runs at the same time do not share a lock.
 
-- The tests are in four folders of `toolkit-tests/tests/`, one for each layer.
+- The tests are in four folders of `tests/toolkit/`, one for each layer.
   The shared helpers are at the top: `conftest.py`, `fake_web.py`, `fake_searxng.py`, `make_media.py`, `count_film.py`, `media_server.py`, `model_web.py`, `recorded.py`, `record.py` and `swarm.py`, with their tests in `test_recorded.py`.
   The folder `recorders/` holds one recorder module for each service.
   The folder `benchmark/` holds the benchmark of the model service, with its tests in `test_benchmark.py`.
   A test of a command goes through the command line, so it is in `commands/`.
-- `uv run task test` runs the tests of the harness, then the tests of the toolkit, each with 100% coverage of lines and branches.
+- `uv run task test` runs the tests of the harness and of the toolkit in one run, with 100% coverage of lines and branches for each code base.
 - `uv run task live` runs the tests with the mark `live`, which call real services.
   CI does not run them.
 - A fake answer of a service is a recorded answer of the real service, and `docs/recordings.md` tells how the recorder works.
 - `uv run task bench` runs the audio and the video benchmark of the model service, as `docs/model-service.md` tells.
-- ruff checks the toolkit with the rules of the repo and with Python 3.13 as its target.
-  The settings are in the `pyproject.toml` of the repo, so the `pyproject.toml` of the toolkit holds only the package.
-- The hook `ty toolkit` checks the types of the toolkit and its tests on Python 3.13, with the packages of `toolkit-tests/`.
-  The `ty` hook of the harness does not read these folders.
-- The hook `import layers toolkit` checks the layers of "The layers".
-- `toolkit-tests/` installs the toolkit with the extra `torrent`.
-  The torrent tests use the local swarm of `tests/swarm.py`: a seeder and an HTTP tracker on 127.0.0.1, with no DHT, so they use no network.
+- ruff and ty check the harness, the toolkit and the tests with one set of rules.
+  They read the Python version from `requires-python`.
+- The hook `import layers` checks the layers of "The layers", and that the harness and the toolkit do not import each other.
+- `tests/test_packages.py` checks that each package that the harness or the toolkit imports is in its `pyproject.toml`.
+  The environment also holds the packages of the tools, so without this test, an import of one of them fails only for a user.
+- The environment holds the toolkit with the extra `torrent`.
+  The torrent tests use the local swarm of `tests/toolkit/swarm.py`: a seeder and an HTTP tracker on 127.0.0.1, with no DHT, so they use no network.
   The fixture `local_network` gives the settings of `swarm.LOCAL_SETTINGS` to each `lt.session` of the toolkit.
   A torrent test replaces only libtorrent, its import, or the clock, and not a function of the toolkit.
   For example, a subclass of `lt.session` gives an alert late and moves the clock past the wait, or sends SIGTERM during the download.

@@ -7,8 +7,8 @@ and the release updates all of these files together.
 
 import json
 import tomllib
-lazy from collections.abc import Iterable
-lazy from pathlib import Path
+from collections.abc import Iterable
+from pathlib import Path
 
 from harness.models.finding import Finding
 

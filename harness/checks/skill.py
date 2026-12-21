@@ -1,7 +1,7 @@
 """The skill rule: one skill folder is complete and works in each harness."""
 
-lazy from collections.abc import Collection
-lazy from pathlib import Path
+from collections.abc import Collection
+from pathlib import Path
 
 from harness.checks.skill_frontmatter import check_frontmatter
 from harness.checks.skill_paths import check_paths

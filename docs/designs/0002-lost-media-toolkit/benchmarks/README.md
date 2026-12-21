@@ -3,7 +3,7 @@
 These files are the tests behind the decisions of PRD 0002 about audio and video.
 
 The folder holds the results.
-The questions are in `toolkit-tests/tests/benchmark/`, beside the runner that `uv run task bench` starts.
+The questions are in `tests/toolkit/benchmark/`, beside the runner that `uv run task bench` starts.
 The scripts that ran these tests were prototypes, and one is in [the record of the prototype](../records/2026-12-21-prototype-gemini-benchmark.md).
 
 ## Audio

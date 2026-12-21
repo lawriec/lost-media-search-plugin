@@ -106,7 +106,7 @@ Done when:
 Done when:
 
 - Each known trap of the specification is a test case, with the service replaced in the unit tests.
-- `uv run task bench` runs the audio and the video benchmark from `toolkit-tests/tests/benchmark/`, gets the clips from their public sources, and writes a result file.
+- `uv run task bench` runs the audio and the video benchmark from `tests/toolkit/benchmark/`, gets the clips from their public sources, and writes a result file.
 - The result is not worse than the recorded result of 2026-12-21.
 - A refusal for the daily limit gives the message of the specification.
 - The cost table of the skill has numbers from a real run.
@@ -222,7 +222,7 @@ Done when:
 
 | Fact | Package |
 | --- | --- |
-| How the toolkit tests run on the Python version of a user, while the harness uses a newer version | 0 |
+| How the toolkit tests run on the Python version of a user. Settled: the harness and the toolkit are one uv workspace on that version | 0 |
 | If the start command works from a folder that the user cannot write to | 0 |
 | The name that follows the newest Gemini model | 4 |
 | The cause of the Bing defect. Settled: Bing gives a page with no results when the request names a country that is not the country of the IP address, so `bing` is off for a region search | 2 |

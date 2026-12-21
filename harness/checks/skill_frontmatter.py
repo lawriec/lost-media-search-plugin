@@ -3,7 +3,7 @@
 The standard is the Agent Skills standard.
 """
 
-lazy from pathlib import Path
+from pathlib import Path
 
 import yaml
 

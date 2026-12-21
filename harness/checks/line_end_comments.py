@@ -2,8 +2,8 @@
 
 import io
 import tokenize
-lazy from collections.abc import Iterable
-lazy from pathlib import Path
+from collections.abc import Iterable
+from pathlib import Path
 
 from harness.models.finding import Finding
 
@@ -26,7 +26,7 @@ def line_end_comments(text: str) -> list[tuple[int, str]]:
     """
     try:
         tokens = list(tokenize.generate_tokens(io.StringIO(text).readline))
-    except tokenize.TokenError, SyntaxError:
+    except (tokenize.TokenError, SyntaxError):
         return []
     code_lines: set[int] = set()
     found: list[tuple[int, str]] = []

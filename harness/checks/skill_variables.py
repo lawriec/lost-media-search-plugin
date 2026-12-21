@@ -1,7 +1,7 @@
 """The variable rule of a skill: it uses no variable that only one harness sets."""
 
 import re
-lazy from pathlib import Path
+from pathlib import Path
 
 from harness.checks.skill_markdown import markdown_files
 from harness.models.finding import Finding

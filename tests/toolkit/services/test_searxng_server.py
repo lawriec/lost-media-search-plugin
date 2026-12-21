@@ -1,0 +1,379 @@
+"""The install, the settings and the processes of the local SearXNG."""
+
+import io
+import tarfile
+from concurrent.futures import ThreadPoolExecutor, wait
+from pathlib import Path
+
+import httpx
+import pytest
+from lost_media_toolkit.client import state
+from lost_media_toolkit.models.errors import ServiceFailedError, SetupMissingError
+from lost_media_toolkit.services import searxng_server
+
+from tests.toolkit.fake_searxng import FIRST_PORT, FakePrograms, mode_of, settings_of
+from tests.toolkit.fake_web import FakeWeb
+
+ARCHIVE = "github.com/searxng/searxng/archive/"
+OWNER_ONLY = 0o600
+PROXY = "socks5h://me:s3cret@127.0.0.1:1080"
+
+
+@pytest.fixture
+def programs(monkeypatch: pytest.MonkeyPatch) -> FakePrograms:
+    """Give fake programs, with no real process."""
+    return FakePrograms.install(monkeypatch)
+
+
+@pytest.fixture
+def web(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> FakeWeb:
+    """Give a fake web that has the source of SearXNG."""
+    web = FakeWeb.install(monkeypatch, tmp_path / "state")
+    web.add(ARCHIVE, source_archive())
+    return web
+
+
+def source_archive(name: str = "requirements.txt") -> httpx.Response:
+    """Give a small archive in the form of GitHub: one folder with the commit.
+
+    The test makes the archive by hand, because the real one has 7 MB.
+    """
+    body = io.BytesIO()
+    with tarfile.open(fileobj=body, mode="w:gz") as archive:
+        info = tarfile.TarInfo(f"searxng-{searxng_server.COMMIT}/{name}")
+        archive.addfile(info, io.BytesIO())
+    return httpx.Response(200, content=body.getvalue())
+
+
+def folder() -> Path:
+    """Give the folder of SearXNG in the state folder."""
+    return state.state_dir() / "searxng"
+
+
+@pytest.mark.usefixtures("web")
+def test_the_first_start_installs_searxng_at_its_commit(
+    programs: FakePrograms, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """The source comes from GitHub, and uv installs its locked packages."""
+    port = searxng_server.ensure("default", None)
+
+    source = folder() / "src" / searxng_server.COMMIT
+    assert port == FIRST_PORT
+    assert (source / "requirements.txt").is_file()
+    make, install = programs.commands
+    assert make[:2] == ["uv", "venv"]
+    assert make[-1] == str(folder() / "venv")
+    assert install[:3] == ["uv", "pip", "install"]
+    assert install[-1] == str(source / "requirements.txt")
+    assert make[make.index("--python") + 1] == "3.13"
+    limit = install[install.index("--exclude-newer") + 1]
+    assert limit == searxng_server.PACKAGES_UNTIL
+    started = programs.started[0]
+    assert str(started["args"]).endswith("-m searx.webapp")
+    assert started["cwd"] == str(source)
+    assert "about one minute" in capsys.readouterr().err
+
+
+@pytest.mark.usefixtures("programs")
+def test_the_second_search_uses_the_process_that_runs(web: FakeWeb) -> None:
+    """The install and the start run one time."""
+    first = searxng_server.ensure("default", None)
+
+    assert searxng_server.ensure("default", None) == first
+    assert len(web.requests) == 1
+
+
+@pytest.mark.usefixtures("web", "programs")
+def test_the_settings_of_the_default_process() -> None:
+    """The process listens on 127.0.0.1, gives JSON, and has a secret key."""
+    searxng_server.ensure("default", None)
+
+    settings = settings_of("default")
+    assert settings["use_default_settings"] is True
+    assert settings["server"]["bind_address"] == "127.0.0.1"
+    assert settings["server"]["limiter"] is False
+    assert len(settings["server"]["secret_key"]) >= len("0123456789abcdef")
+    assert settings["search"]["formats"] == ["html", "json"]
+    assert settings["valkey"] == {"url": False}
+    assert "outgoing" not in settings
+    engines = {engine.pop("name"): engine for engine in settings["engines"]}
+    assert engines["yahoo"] == {"disabled": False}
+    assert engines["bing"] == engines["currency"] == {"disabled": True}
+    assert engines["radio browser"] == {"inactive": True}
+
+
+@pytest.mark.usefixtures("web")
+def test_a_region_process_has_the_proxy_for_each_engine(
+    programs: FakePrograms, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """NO_PROXY sends a request around the proxy, so the process does not see it."""
+    monkeypatch.setenv("NO_PROXY", "*")
+    monkeypatch.setenv("no_proxy", "*")
+
+    default = searxng_server.ensure("default", None)
+    region = searxng_server.ensure("jp", PROXY)
+
+    assert region != default
+    assert settings_of("jp")["outgoing"] == {"proxies": {"all://": [PROXY]}}
+    assert mode_of("jp.yml") == mode_of("jp.json") == OWNER_ONLY
+    assert "NO_PROXY" not in programs.started[0]
+    assert programs.started[1]["NO_PROXY"] is None
+    assert programs.started[1]["no_proxy"] is None
+
+
+@pytest.mark.usefixtures("web")
+def test_the_process_does_not_get_the_secrets_of_the_user(
+    programs: FakePrograms, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """SearXNG is the code of other people, and it needs no key."""
+    monkeypatch.setenv("GEMINI_API_KEY", "k-1")
+    monkeypatch.setenv("LMT_PROXY_JP", PROXY)
+
+    searxng_server.ensure("default", None)
+
+    assert programs.started[0]["GEMINI_API_KEY"] is None
+    assert programs.started[0]["LMT_PROXY_JP"] is None
+
+
+@pytest.mark.usefixtures("web")
+def test_a_searxng_variable_of_the_user_has_no_effect(
+    programs: FakePrograms, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Such a variable replaces a value of the settings, for example the address."""
+    monkeypatch.setenv("SEARXNG_BIND_ADDRESS", "192.0.2.1")
+    monkeypatch.setenv("SEARXNG_SETTINGS_PATH", "/etc/other.yml")
+
+    searxng_server.ensure("default", None)
+
+    assert programs.started[0]["SEARXNG_BIND_ADDRESS"] is None
+    assert programs.started[0]["SEARXNG_SETTINGS_PATH"] == str(folder() / "default.yml")
+
+
+def test_windows_gives_an_error_before_the_download(
+    web: FakeWeb, programs: FakePrograms, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """SearXNG imports the module `pwd`, which Python on Windows does not have."""
+    monkeypatch.setattr(searxng_server.sys, "platform", "win32")
+
+    with pytest.raises(SetupMissingError) as caught:
+        searxng_server.ensure("default", None)
+
+    assert caught.value.code == "searxng_not_on_windows"
+    assert "WSL" in caught.value.next_step
+    assert web.requests == []
+    assert programs.commands == []
+
+
+@pytest.mark.usefixtures("web")
+def test_two_commands_at_the_same_time_start_one_process(
+    programs: FakePrograms,
+) -> None:
+    """One lock covers the install and the start."""
+    with ThreadPoolExecutor() as pool:
+        with state.held("searxng"):
+            ports = [
+                pool.submit(searxng_server.ensure, "default", None) for _ in range(2)
+            ]
+            _, waiting = wait(ports, timeout=0.3)
+            assert len(waiting) == len(ports)
+            assert programs.started == []
+
+        assert {port.result() for port in ports} == {FIRST_PORT}
+
+    assert len(programs.started) == 1
+
+
+@pytest.mark.usefixtures("web")
+def test_a_change_of_the_engines_starts_the_process_again(
+    programs: FakePrograms, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """A process reads its settings one time, and its log starts again."""
+    searxng_server.ensure("default", None)
+    monkeypatch.setattr(searxng_server, "ENGINES", [])
+
+    searxng_server.ensure("default", None)
+
+    assert programs.alive == {2}
+    log = (folder() / "default.log").read_text(encoding="utf-8")
+    assert log == "the last line of the log"
+
+
+@pytest.mark.usefixtures("web")
+def test_each_process_has_its_own_temporary_folder(programs: FakePrograms) -> None:
+    """SearXNG keeps a cache there, and another user can own the shared one."""
+    searxng_server.ensure("default", None)
+
+    temporary = Path(str(programs.started[0]["TMPDIR"]))
+    assert temporary == folder() / "default.tmp"
+    assert temporary.is_dir()
+    assert programs.started[0]["TEMP"] == programs.started[0]["TMP"] == str(temporary)
+
+
+@pytest.mark.usefixtures("web")
+def test_a_new_proxy_starts_the_region_process_again(programs: FakePrograms) -> None:
+    """The old process would still use the old proxy."""
+    searxng_server.ensure("jp", PROXY)
+    searxng_server.ensure("jp", "http://127.0.0.1:3128")
+
+    assert programs.alive == {2}
+    proxies = settings_of("jp")["outgoing"]["proxies"]
+    assert proxies == {"all://": ["http://127.0.0.1:3128"]}
+
+
+@pytest.mark.usefixtures("web")
+def test_a_process_that_ended_or_does_not_listen_starts_again(
+    programs: FakePrograms,
+) -> None:
+    """A restart of the computer ends the process, and its record stays."""
+    searxng_server.ensure("default", None)
+    programs.alive.clear()
+    second = searxng_server.ensure("default", None)
+    programs.dead_ports[second] = "Connection refused"
+
+    third = searxng_server.ensure("default", None)
+
+    assert third not in {FIRST_PORT, second}
+    assert programs.alive == {3}
+
+
+def test_a_new_commit_stops_each_process_and_installs_again(
+    web: FakeWeb, programs: FakePrograms, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """All processes share one environment, so none can run while it changes."""
+    searxng_server.ensure("default", None)
+    searxng_server.ensure("jp", PROXY)
+    old = searxng_server.COMMIT
+    monkeypatch.setattr(searxng_server, "COMMIT", "f" * 40)
+    web.add(ARCHIVE, source_archive())
+
+    searxng_server.ensure("default", None)
+
+    assert programs.alive == {3}
+    assert not (folder() / "src" / old).exists()
+    assert (folder() / "src" / ("f" * 40)).is_dir()
+
+
+@pytest.mark.usefixtures("web")
+def test_an_install_that_fails_gives_exit_code_3_and_runs_again(
+    programs: FakePrograms,
+) -> None:
+    """The next step names the hosts, and a half install is not used."""
+    programs.fail = ServiceFailedError(
+        "'uv pip install' stopped with exit code 2: no route to pypi.org",
+        not_done="x.",
+        next_step="x.",
+    )
+    with pytest.raises(SetupMissingError) as caught:
+        searxng_server.ensure("default", None)
+
+    assert caught.value.code == "searxng_not_installed"
+    assert "no route to pypi.org" in caught.value.message
+    assert "github.com and pypi.org" in caught.value.next_step
+    assert caught.value.not_done == "no search was sent."
+
+    programs.fail = None
+    assert searxng_server.ensure("default", None) == FIRST_PORT
+
+
+def test_a_damaged_archive_is_an_install_failure(
+    programs: FakePrograms, monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    """A page of a sandbox can come in place of the archive.
+
+    The test makes the answer by hand, because GitHub does not give it.
+    """
+    web = FakeWeb.install(monkeypatch, tmp_path / "state")
+    web.add(ARCHIVE, httpx.Response(200, content=b"<html>blocked</html>"))
+
+    with pytest.raises(SetupMissingError) as caught:
+        searxng_server.ensure("default", None)
+
+    assert caught.value.code == "searxng_not_installed"
+    assert programs.commands == []
+
+
+@pytest.mark.usefixtures("web")
+def test_with_no_uv_the_next_step_is_the_install_of_uv(
+    programs: FakePrograms, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """The error of the missing program goes to the user as it is."""
+    missing = SetupMissingError(
+        "the program 'uv' is not on PATH.",
+        not_done="x.",
+        next_step="install uv.",
+        code="program_missing",
+    )
+    monkeypatch.setattr(programs, "fail", missing)
+
+    with pytest.raises(SetupMissingError) as caught:
+        searxng_server.ensure("default", None)
+
+    assert caught.value.code == "program_missing"
+
+
+@pytest.mark.usefixtures("web")
+def test_a_process_that_stops_at_once_gives_its_log(programs: FakePrograms) -> None:
+    """The log tells why the process does not start."""
+    programs.stops_at_once = True
+
+    with pytest.raises(ServiceFailedError) as caught:
+        searxng_server.ensure("default", None)
+
+    assert caught.value.code == "searxng_not_started"
+    assert "the last line of the log" in caught.value.message
+    assert caught.value.not_done == "no search was sent."
+
+
+@pytest.mark.usefixtures("web")
+def test_a_process_that_never_listens_is_stopped(
+    programs: FakePrograms, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """After the time limit, no process stays."""
+    clock = iter(range(0, 1000, 50))
+    monkeypatch.setattr(searxng_server.time, "monotonic", lambda: next(clock))
+    monkeypatch.setattr(searxng_server.time, "sleep", programs.waits.append)
+    programs.never_listens = True
+
+    with pytest.raises(ServiceFailedError) as caught:
+        searxng_server.ensure("default", None)
+
+    assert caught.value.code == "searxng_not_started"
+    assert "120 s" in caught.value.message
+    assert programs.alive == set()
+    assert programs.waits
+
+
+@pytest.mark.usefixtures("web")
+def test_stop_ends_each_process_and_removes_its_settings(
+    programs: FakePrograms,
+) -> None:
+    """The settings of a region hold the password of its proxy."""
+    searxng_server.ensure("default", None)
+    searxng_server.ensure("jp", PROXY)
+
+    assert searxng_server.stop() == ["default", "jp"]
+
+    assert programs.alive == set()
+    assert not (folder() / "jp.yml").exists()
+    assert not (folder() / "jp.json").exists()
+    assert searxng_server.stop() == []
+
+
+@pytest.mark.usefixtures("web")
+def test_stop_does_not_name_a_process_that_ended(programs: FakePrograms) -> None:
+    """Only a process that ran is in the list."""
+    searxng_server.ensure("default", None)
+    programs.alive.clear()
+
+    assert searxng_server.stop() == []
+
+
+@pytest.mark.usefixtures("web")
+def test_a_damaged_record_is_no_process(programs: FakePrograms) -> None:
+    """A record that does not parse, or has other fields, starts a new process."""
+    searxng_server.ensure("default", None)
+    (folder() / "default.json").write_text('{"pid": "x"}', encoding="utf-8")
+
+    searxng_server.ensure("default", None)
+
+    assert programs.started[1:]

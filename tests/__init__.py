@@ -1,1 +1,1 @@
-"""Tests for the harness. Each test calls the `harness` command line."""
+"""The tests of the harness and of the toolkit, with one folder for each."""
