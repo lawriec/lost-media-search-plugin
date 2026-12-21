@@ -104,7 +104,8 @@ curl -sG -A "generic-research-client/1.0" "https://nyaa.si/" --data-urlencode "p
 
 ## Examine a torrent
 
-Examine each torrent that can hold the media with `lmt torrent info`.
+Before the first torrent command of an investigation, tell the user that other peers can see their IP address.
+Then examine each torrent that can hold the media with `lmt torrent info`.
 It gets the file list and asks the trackers for the count of seeds, and it downloads no content:
 
 ```bash
@@ -122,8 +123,8 @@ lmt torrent info "magnet:?xt=urn:btih:08ada5a7a6183aae1e09d831df6748d566095a10&d
   Its peers come only through that tracker, which gives them only to its members.
 - When the result names an `archive_item`, the torrent comes from the Internet Archive.
   Get its files over HTTP, as the result tells.
-- The command joins the swarm to get the metadata.
-  So other peers can see the IP address of the computer, but no content goes in or out.
+- The command joins the swarm to get the metadata, so other peers see the IP address.
+  No content goes in or out.
 - Write each torrent that you examine in the search log, with its info hash, its name and the result.
 
 ## Get files from a torrent
