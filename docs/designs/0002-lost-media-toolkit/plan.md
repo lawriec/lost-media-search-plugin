@@ -18,7 +18,6 @@ This plan gives the work packages, their order, and the test that shows when eac
   Its text has one box for each package, and the agent ticks a box when the package is merged.
   This pull request waits for the maintainer.
 - One main session does the work, and it gives a package or a part of one to a subagent.
-  The maintainer asked that each subagent runs on an Opus model, because of the cost.
   The session starts from a terminal where `GEMINI_API_KEY` is set, so that the live tests can run.
 - When the build shows that a specification or this plan is wrong, the package corrects the file in the same pull request and names the change in its `Review` section.
   The maintainer sees each such change in the final pull request.
