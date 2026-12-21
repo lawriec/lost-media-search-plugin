@@ -9,6 +9,7 @@ The structure is in two specifications: [the toolkit](spec-toolkit.md) and [the 
 The work packages are in [the implementation plan](plan.md).
 
 The research reports for this design are in [records/](records/), in the files with `research` or `prototype` in the name.
+The design discussion, with the maintainer's messages word for word, is [records/2026-12-21-lost-media-toolkit.md](records/2026-12-21-lost-media-toolkit.md).
 The benchmark data is in `benchmarks/` at the repo root.
 
 ## Problem
