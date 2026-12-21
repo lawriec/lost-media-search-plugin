@@ -54,7 +54,7 @@ uvx --python 3.13 --from "<skill folder>/toolkit[torrent]" lmt torrent <info|get
 - The repo gates target Python 3.15, so the toolkit tests and gates are in `toolkit-tests/`, a separate uv project on Python 3.13 with its own lock file; ruff targets 3.13 there, and ty and import-linter run in that environment.
 - `uvx` keeps a stale build when the code changes and the version does not, and `[tool.uv] cache-keys = [{file = "pyproject.toml"}, {file = "src/**/*.py"}]` corrects this (tested in the same record).
 - Proposed: `requires-python = ">=3.13,<3.14"`, the build backend is `uv_build` as in the repo, and the second cache key is `src/**/*`, so that a change to a template also causes a new build.
-- Proposed: the base packages are `click`, `httpx`, `warcio` (ARC and WARC), `beautifulsoup4` (charset and page text), `google-genai>=3.12`, `imageio-ffmpeg` (ffmpeg, no ffprobe), `av` (probe) and `platformdirs`; the `torrent` extra holds `libtorrent` and `torf` (parse of a `.torrent` file).
+- Proposed: the base packages are `click`, `httpx`, `warcio` (ARC and WARC), `beautifulsoup4` (charset and page text), `google-genai>=3.12`, `imageio-ffmpeg` (ffmpeg, no ffprobe), `av` (probe), `platformdirs` and `filelock` (a lock across processes for the pacing); the `torrent` extra holds `libtorrent` and `torf` (parse of a `.torrent` file).
 - The toolkit downloads no model and no binary at run time, and it writes nothing into the plugin folder: results go to the investigation folder, and state goes to the state folder.
 
 Proposed: the state folder is `$LMT_HOME`, or else `platformdirs.user_state_dir("lost-media-toolkit")`, with this content.
@@ -65,7 +65,7 @@ Proposed: the state folder is `$LMT_HOME`, or else `platformdirs.user_state_dir(
 | `searxng/venv/` | the environment of SearXNG, made with the `uv` on PATH |
 | `searxng/<name>.yml`, `.json`, `.log` | for one process (`default` or a region code): the settings with mode 0600; the pid, port, start time and a hash of the proxy; the log |
 | `cache/collinfo.json` | the list of Common Crawl crawls, read again after 7 days |
-| `pace/<host>` | the time of the last request to the host, under a lock |
+| `pace/<host>`, `locks/` | the time of the last request to the host, under a lock file in `locks/`; a character that is not safe in a file name, such as `:`, becomes `_` |
 | `uploads.json` | the uploads to the model service: hash of the file, name at the service, expiry |
 
 | Variable | Purpose | Default |
@@ -95,7 +95,7 @@ next: start the proxy, remove LMT_PROXY_US, or search with no region.
 ```
 
 - The investigation folder is the nearest folder, from the current folder upward, that holds `INVESTIGATION.md`, or else the current folder, and a result file goes to `<investigation folder>/files/<YYYYMMDD-HHMMSS>-<command>-<slug>.<ext>`, or to `--out PATH`.
-- A result goes to a file when its plain text has more than 4,000 characters or more than 25 items, and stdout then gives the path, the count and the first 5 items; captures, binary bodies, transcripts, frames and downloads always go to files.
+- A result goes to a file when its plain text has more than 4,000 characters or more than 25 items, and stdout then gives the path, the count and the first 5 items; with `--json`, the file holds the full result and the list in `result` keeps the first 5 items; captures, binary bodies, transcripts, frames and downloads always go to files.
 - The User-Agent is `lost-media-toolkit/<version>`, with no name, address or e-mail of a person.
 - Retries apply to 429, 500, 502, 503, 504, connection errors and time-outs: the wait doubles from 2 s with jitter, to 60 s, for at most 4 retries, and each retry is one line on stderr.
 - The client obeys `Retry-After`, and when it is more than 120 s the command stops with exit code 5.
@@ -261,7 +261,7 @@ The file list and the health of a torrent with no download of content, and the d
 
 ## Doctor
 
-`lmt doctor` runs each check, and it continues after a failure.
+`lmt doctor` runs each check, and it continues after a failure; each command module gives its own checks with `doctor_checks()`.
 The result is a list of checks with `name`, `state` (`ok`, `fail` or `skip`), `detail` and `remedy`, and the exit code is 3 when a check fails.
 In a closed sandbox, each network check names the host that it cannot reach.
 
@@ -271,7 +271,7 @@ Proposed: the calls and the remedy texts.
 | --- | --- | --- |
 | State folder | write and delete a file in it | "Set LMT_HOME to a folder that you can write, for example `export LMT_HOME=\"$PWD/.lmt\"`." |
 | uv | `uv --version` | "Install uv with the command on `https://docs.astral.sh/uv/`." |
-| ffmpeg | `imageio_ffmpeg.get_ffmpeg_exe()`, then `ffmpeg -version` | "This platform has no imageio-ffmpeg wheel. Tell the maintainer the platform." |
+| ffmpeg | `imageio_ffmpeg.get_ffmpeg_version()`, which runs `ffmpeg -version` | "This platform has no imageio-ffmpeg wheel. Tell the maintainer the platform." |
 | SearXNG | start the default process, then one JSON query | "Allow access to github.com and pypi.org, then run `lmt search --stop` and `lmt doctor` again." |
 | Each `LMT_PROXY_<R>` | a TCP check, then one search through that process | "Start the proxy, correct `LMT_PROXY_<R>`, or remove it." |
 | Wayback | the availability API and one CDX line for `example.com` | "Allow access to archive.org and web.archive.org." |
@@ -289,6 +289,7 @@ The model check reports which model answers, and a newer model when the default 
 
 The build must verify these points.
 
+- How the toolkit starts a process (ruff S603 fails each `subprocess` call with arguments that are not literals); until the maintainer decides, `lmt doctor` only finds `uv` on PATH and has no check of yt-dlp and ia, and `lmt search` and the media commands cannot start a process.
 - The default model: whether Google offers a name that follows the newest model of the general tier (PRD 0002), and whether a model lookup shows its target; `gemini-helium` passed the tests.
 - Why Bing gives 0 results when a language is set (PRD 0002); with no fix, a region search can leave Bing out.
 - How to tell the daily limit from the limit for each minute in a 429 response, because the records do not show the error body.

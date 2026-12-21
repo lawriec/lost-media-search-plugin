@@ -180,3 +180,8 @@ def test_each_error_class_has_its_code_and_exit_code(
     error = error_class("a problem.", not_done="nothing.", next_step="wait.")
 
     assert (error.code, error.exit_code) == (code, exit_code)
+
+
+def test_now_is_the_local_time_with_its_zone() -> None:
+    """The name of a result file uses the local time of the user."""
+    assert output.now().tzinfo is not None

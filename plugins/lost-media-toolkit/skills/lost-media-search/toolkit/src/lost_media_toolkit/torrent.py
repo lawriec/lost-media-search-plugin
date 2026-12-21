@@ -3,6 +3,8 @@
 They need the extra `torrent`.
 """
 
+import importlib
+from collections.abc import Callable
 from pathlib import Path
 from typing import TypedDict, Unpack
 
@@ -10,7 +12,10 @@ import click
 
 from lost_media_toolkit import output
 from lost_media_toolkit.errors import NotBuiltError
+from lost_media_toolkit.output import Check
 from lost_media_toolkit.params import INDEXES
+
+TORRENT_REMEDY = "Start the torrent commands with toolkit[torrent]."
 
 
 class InfoOptions(TypedDict):
@@ -88,3 +93,23 @@ def get(**_options: Unpack[GetOptions]) -> output.Result:
 
 group.add_command(info)
 group.add_command(get)
+
+
+def check_torrent() -> Check:
+    """Load libtorrent and torf, which only the extra torrent installs."""
+    try:
+        libtorrent = importlib.import_module("libtorrent")
+        importlib.import_module("torf")
+    except ModuleNotFoundError as error:
+        detail = f"the extra torrent is not installed: {error.name} is missing."
+        return Check("torrent", "skip", detail, TORRENT_REMEDY)
+    except (ImportError, OSError) as error:
+        detail = f"libtorrent does not load: {error}"
+        remedy = "Tell the maintainer the platform and this message."
+        return Check("torrent", "fail", detail, remedy)
+    return Check("torrent", "ok", f"libtorrent {libtorrent.__version__}")
+
+
+def doctor_checks() -> list[Callable[[], Check]]:
+    """Give the checks of the torrent commands for `lmt doctor`."""
+    return [check_torrent]

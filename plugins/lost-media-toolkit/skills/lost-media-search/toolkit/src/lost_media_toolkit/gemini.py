@@ -1,5 +1,6 @@
 """The commands `lmt ask` and `lmt transcribe`, which use the model service."""
 
+from collections.abc import Callable
 from pathlib import Path
 from typing import TypedDict, Unpack
 
@@ -7,6 +8,7 @@ import click
 
 from lost_media_toolkit import output
 from lost_media_toolkit.errors import NotBuiltError
+from lost_media_toolkit.output import Check
 from lost_media_toolkit.params import TIME
 
 
@@ -80,3 +82,8 @@ def transcribe(**_options: Unpack[TranscribeOptions]) -> output.Result:
     SOURCE is an audio or video file, or a YouTube URL.
     """
     raise NotBuiltError(command="transcribe")
+
+
+def doctor_checks() -> list[Callable[[], Check]]:
+    """Give the checks of the model for `lmt doctor`."""
+    return []
