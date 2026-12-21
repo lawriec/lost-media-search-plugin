@@ -1,0 +1,58 @@
+# The skill
+
+The plugin has one skill, `lost-media-search`, in `plugins/lost-media-toolkit/skills/lost-media-search/`.
+The skill holds the method of an investigation and the guide to the toolkit.
+`docs/toolkit.md` tells how the toolkit works.
+
+## Files
+
+| Path in the skill folder | Content |
+| --- | --- |
+| `SKILL.md` | The frontmatter, the words, the start command of the toolkit, the method, the two lenses, the rules for people, money and downloads, the report, and the routing table |
+| `sources/` | One file for each kind of source, such as web archives or video sites |
+| `techniques/` | One file for each technique, such as the intake and the records, or contacts |
+| `media/` | One file for each kind of media, such as film and TV |
+| `regions/` | One file for each region or language group |
+| `toolkit/` | The toolkit `lmt` |
+
+- The routing table is the table in the section `## Where to read` of `SKILL.md`.
+  It has one row for each reference file, with the columns "When", "Read" and "It gives".
+  The agent reads a reference file only when its row matches the next step of the plan.
+- A reference file is directly in one of the four reference folders, with no deeper folder.
+- A reference file does not name another reference file, so that no file sends the agent on to a third file.
+- `techniques/intake-and-records.md` holds the forms of the brief, the search log, the findings and the contact records.
+  `lmt init` writes the headings of `INVESTIGATION.md`, and the file gives the content of each section.
+
+## Rules for the text
+
+- The text uses ASD-STE100 Simplified Technical English and the words of `GLOSSARY.md`.
+- The text is neutral about the harness.
+  It has no variable of one harness, such as `${CLAUDE_SKILL_DIR}` or `$ARGUMENTS`, and no tool name of one harness.
+  It gives each path relative to the skill folder, and it tells the agent to give tools the absolute path.
+- `SKILL.md` gives the full start command of the toolkit once.
+  The other files write only `lmt <command>`.
+- The frontmatter has only the fields of the Agent Skills standard, because a claude.ai upload refuses other fields.
+  The description has at most 1,024 characters.
+- Each file has fewer than 300 lines, and a reference file with more than 100 lines starts with a list of its sections.
+- No file of the plugin names the design history in `docs/designs/`.
+  The plugin tells what the system is now.
+
+## Checks
+
+| Gate | What it checks |
+| --- | --- |
+| The hook `skill structure` (`harness skill`) | The frontmatter; each reference file is in exactly one row of the routing table, and each row names a file that exists or a file that is not written yet; each path in a code span that starts with a reference folder or `toolkit/` exists; no variable of one harness |
+| The hook `design history` (`harness design-history`) | No file of the plugin names `docs/designs`, a PRD, a package number, or a folder or file of the design history |
+| The hook `versions` (`harness versions`) | The plugin manifest, the marketplace file, the toolkit package and the root package have one version |
+| The hook `skill file length` | Each Markdown file of the skill has fewer than 300 lines |
+| The toolkit test `test_skill_commands.py` | Each `lmt <command>` in a Markdown file of the skill is a command of the toolkit, and the template of `INVESTIGATION.md` has the level 2 headings that `techniques/intake-and-records.md` describes |
+
+The Markdown link check does not see a path in a code span, so the hook `skill structure` checks such paths.
+The toolkit test reads `lmt` and the next word as a command, also in prose.
+So in prose about the toolkit, put `lmt` in a code span.
+The hook `skill structure` reads each `!` before a backtick as a shell injection of one harness, so write a name that ends with `!` outside a code span.
+
+## Files that are not written yet
+
+The hook `skill structure` in `prek.toml` has an argument `--not-written` for each reference file that the routing table names but that does not exist yet.
+When you write such a file, remove its line, because the check fails when a file on the list exists.
