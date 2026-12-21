@@ -1,0 +1,53 @@
+# The archive commands
+
+`lmt wayback` and `lmt commoncrawl` are commands of the toolkit `lmt`.
+`docs/toolkit.md` tells how the toolkit works: the start command, the output contract, the shared core and the tests.
+This file tells how the two archive commands work.
+
+## The commands
+
+The two commands list the captures of a page, or get one capture with `--get`.
+`--text` and `--out` go only with `--get`, and the options of a list do not go with `--get`: a different combination gives the code `invalid_input`.
+No capture is an empty result with exit code 0.
+`--limit` is 1000 by default.
+
+- `lmt wayback` sends one CDX query to `web.archive.org/cdx/search/cdx`, with `showResumeKey`.
+  When there are more captures, the result gives `resume_key`, and `--resume KEY` gets the next part.
+  The mime and status filters go out as two `filter=` parameters, with the names `mimetype:` and `statuscode:`.
+- `lmt wayback --get TS|latest` finds the time of the nearest capture with the availability API on `archive.org`, then with a CDX query with `sort=closest`.
+  An empty availability answer is not proof, because the API can time out inside a 200 answer.
+  It writes the original bytes from the `id_` playback URL, and gives the time of the capture that came back, because a timestamp with fewer than 14 digits redirects.
+  When the CDX query fails, the `id_` URL with the requested time is the last step, and a 404 with no `Memento-Datetime` header means no capture.
+  The bytes go to a temporary file first, so no capture and no error leave a file, and a file at `--out` changes only when a capture arrives.
+- `lmt commoncrawl` reads the list of crawls from `collinfo.json` in `crawls.py`, with a cache of 7 days, and searches each crawl of `--crawl` or of the years, the oldest first, until `--limit`.
+  `--crawl` does not go with `--from` or `--to`.
+  Each index query has a page number, and a match that is not exact first asks for the number of pages.
+  A 404 is no captures, a crawl that fails is a warning and a name in `crawls_failed`, and the code `each_crawl_failed` comes when no crawl answered.
+  After 3 crawls that fail one after the other, the loop stops and puts the other crawls in `crawls_not_searched`, because a failed crawl takes about 80 s.
+  At a rate limit, the error holds the captures of the crawls before.
+- `lmt commoncrawl --get TS` takes the capture nearest to `TS` among the first 1000 captures in the crawls of that year, or of `--crawl`, and gets its record with a Range request to `data.commoncrawl.org`.
+  A year with no crawl gives no capture and a warning.
+  `records.py` reads ARC and WARC records, and finds a truncated body from `WARC-Truncated` or from a body shorter than its `Content-Length`.
+
+A capture goes to `files/` with the extension of its MIME type.
+With `--text`, `pages.py` decodes the body with the charset of the header, then of a meta element, then of detection, and writes the text of the page next to it.
+A binary capture gives a warning and no text file.
+
+## The modules
+
+| Module | Use |
+| --- | --- |
+| `archives.py` | The options, the checks of the option combinations, and the doctor checks `Wayback` and `Common Crawl` |
+| `wayback_machine.py` | The CDX list, the lookup and the bytes of one capture, and the results of `lmt wayback` |
+| `common_crawl.py` | The loop over crawls, the record fetch, and the results of `lmt commoncrawl` |
+| `crawls.py` | The list of crawls from `collinfo.json`, and the choice of crawls by ID or by year |
+| `records.py` | One ARC or WARC record: its status, its type, its body and its truncation |
+| `pages.py` | The extension, the charset and the text of an archived page, and the text file |
+
+Each request goes through `http.Client`, with the time limits and the pacing of each host in `http.POLICIES`: 2.5 s for `web.archive.org` and `archive.org`, 1 s for `index.commoncrawl.org`, and 0.5 s for `data.commoncrawl.org`.
+
+## Tests
+
+The tests use the fake web of `toolkit-tests/tests/fake_web.py`, with no network and no real wait.
+It records each request, each wait and each pacing call.
+The live tests in `toolkit-tests/tests/test_live_archives.py` use the real archives.

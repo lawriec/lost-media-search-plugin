@@ -96,7 +96,7 @@ In the source column, "old X" is a file of the old `references/` folder or the o
 | `film-and-tv.md` | Where do episodes, pilots, films, prints and workprints survive? | Old SKILL "Media-Type Quick Reference"; old platform-directory "TV & Film Archives"; old print-media "Archived Broadcaster Schedule Pages". | 160 |
 | `commercials-and-bumpers.md` | Where do commercials, promos, bumpers and idents survive, and how do witnesses mix them up? | Old SKILL "Media-Type Quick Reference" (commercials). | 120 |
 | `music-and-audio.md` | Where do songs, albums, radio and other recordings survive, and which music databases help? | Old SKILL "Media-Type Quick Reference"; old platform-directory "Music Identification & Databases"; audit section 4 (MusicBrainz). | 170 |
-| `games-and-web.md` | Where do games, apps, Flash works and old websites survive? | Old SKILL "Media-Type Quick Reference"; old platform-directory "Video Game Databases", "Flash & Web Content Emulation". | 200 |
+| `games-and-web.md` | Where do games, apps, Flash works and other web works survive? An old website as a page is the topic of `web-archives.md`. | Old SKILL "Media-Type Quick Reference"; old platform-directory "Video Game Databases", "Flash & Web Content Emulation". | 200 |
 | `print.md` | Where do books, magazines and comics survive when the print itself is the target? | Old print-media "Magazines", "Alternative Press", "Buying Rare/Out-of-Print Books". | 150 |
 
 ### regions/
@@ -131,6 +131,7 @@ Each piece has one home.
 | `file-hosts-and-torrents.md` | Uloz.to held *O Parádivé Sally* since 2014; wait one week before a torrent is dead; SoulSeek. |
 | `libraries-and-records.md` | Newspaper TV listings; OCR misreadings (rn for m); a wider date range (1978 to 1992 for "the 80s"); snippet view, then identify, then interlibrary loan; USPTO TSDR specimens; patents use formal names ("Panic Pete"). |
 | `marketplaces.md` | Auction sites in the country of origin; expired listings stay in indexes, so follow them to Wayback; Heritage Auctions photo archives. |
+| Region files | The auction sites, the shops and the proxy buyers of each region, with their traits. `marketplaces.md` gives the method that applies to each site: current and expired listings, alerts and archived listings. |
 | `audio-and-video.md` | Read transcripts and captions before a paid analysis. |
 | `media-forensics.md` | 25, 29.97 and 24 fps; 3:2 pulldown; the VHS checklist; station-bug dating; 50 or 60 Hz hum gives the region; a 16 kHz cut-off on a "320 kbps" file is a transcode; speed shift; keep the unmodified original. |
 | `identifying-media.md` | Reverse image search with mock-ups and crops; StackExchange identification; chatbots invent identifications. |
@@ -253,6 +254,8 @@ Commands:
   A reference file then writes only `lmt <command>`.
 - A file shows only the options that its task needs, with the names in the specification of the toolkit, and `--json` when the agent reads the result.
 - A tool of other people gets its full `uvx` line once in the one file that owns it: `yt-dlp` in `video-sites.md`, `ia` in `internet-archive.md`, ffmpeg from `imageio-ffmpeg` in `audio-and-video.md`.
+- `audio-and-video.md` gives the ffmpeg line for each task that other files name only by task: the stream summary of a file, a spectrogram picture, a frame at an exact time, and a cut of the audio.
+  The other files do not use ffprobe, because `imageio-ffmpeg` has no ffprobe.
 - Proposed: other files name such a tool only by its task, for example "download the video with yt-dlp", with no command line.
 
 ## What does not come back

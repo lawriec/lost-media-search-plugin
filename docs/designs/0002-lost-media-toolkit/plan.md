@@ -47,7 +47,7 @@ A package is done when all of these are true:
 | 6 | `lmt torrent` | 1 |
 | 7 | `SKILL.md`, the templates and the skill checks | 0 |
 | 8 | The reference files in `sources/` | 7, and the package of each command that a file names |
-| 9 | The reference files in `techniques/`, `media/` and `regions/` | 7 |
+| 9 | The reference files in `techniques/`, `media/` and `regions/` | 7, and 4 and 5 for `techniques/audio-and-video.md` |
 | 10 | The install guide, the README files and the docs | 2 to 9 |
 | 11 | Acceptance | 10 |
 | 12 | The release | 11, and the maintainer |
@@ -170,6 +170,7 @@ A writer reads the source, keeps the durable knowledge, and tests each command t
 Done when:
 
 - Each file of the routing table exists, and the list of files that are not written yet is empty.
+  `techniques/audio-and-video.md` comes after packages 4 and 5, because it gives their commands, so this line passes only then.
 - Each command in a file ran one time during the work, and the pull request says so.
 - Each piece of knowledge that the audit lists as worth keeping is in exactly one file.
 - Each idea in the record of the closed pull requests is in a file, or the pull request says why it is not.
