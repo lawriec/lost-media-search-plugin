@@ -13,7 +13,7 @@ from typing import Self
 
 import httpx
 
-from lost_media_toolkit.client import state, terminal
+from lost_media_toolkit.client import ports, state, terminal
 from lost_media_toolkit.models.config import VERSION
 from lost_media_toolkit.models.errors import RateLimitedError, ServiceFailedError
 
@@ -146,6 +146,9 @@ class Client:
             transport=transport,
             headers={"User-Agent": USER_AGENT},
             follow_redirects=True,
+            # A proxy variable of the environment is for the network, and a proxy
+            # cannot reach a process on this computer.
+            mounts={f"all://{ports.LOCAL}": None},
         )
         self._sleep = sleep
         self._jitter = jitter

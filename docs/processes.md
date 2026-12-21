@@ -15,7 +15,7 @@ It is in the layer `client`, so each service can use it.
   The module finds the full path with `shutil.which`, so each platform starts the same file.
   A relative path starts from `cwd`, or from the current folder when there is no `cwd`.
 - The program reads no input: stdin is empty.
-- `cwd` gives the folder of the process, and `env` adds variables to the environment of this process.
+- `cwd` gives the folder of the process, and `env` adds variables to the environment of this process, or removes a variable whose value is None.
 - Each message of an error shows each secret of `config.secrets()` as `***`, also in the arguments and in the output of the program.
 
 | Function | Use |

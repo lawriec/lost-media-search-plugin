@@ -9,6 +9,7 @@ The client is `client/http.py`, in the layer `client`, so each service can use i
 - The User-Agent is `lost-media-toolkit/<version>`.
 - `HostPolicy` gives the connect time limit, the read time limit and the minimum interval for one host.
   `POLICIES` holds the archive hosts, and a caller can give its own policy, for example for the local SearXNG.
+- A request to 127.0.0.1 never uses a proxy variable of the environment, such as `HTTP_PROXY`, because a proxy cannot reach a process on this computer.
 - Before each request to a host with an interval, `state.pace` waits for the rest of the interval.
   The time of the last request is in a file of the state folder, under a lock, so the pacing works across processes.
 - The client sends a request again after 429, 500, 502, 503, 504, a network error, a protocol error of the server, or a time-out, also while the body arrives.

@@ -162,6 +162,20 @@ def test_the_program_gets_its_folder_its_variables_and_no_input(
     assert done.stdout.split() == [str(tmp_path), "kept", "added", "''"]
 
 
+def test_a_variable_with_no_value_is_not_in_the_environment_of_the_program(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """An empty value would be a value, and a program can refuse it."""
+    monkeypatch.setenv("LMT_KEPT", "kept")
+    script = "import os; print('LMT_KEPT' in os.environ, 'LMT_NEW' in os.environ)"
+
+    done = process.run(
+        [PYTHON, "-c", script], timeout=30, env={"LMT_KEPT": None, "LMT_NEW": None}
+    )
+
+    assert done.stdout.split() == ["False", "False"]
+
+
 SERVER = "import sys, time; print('ready', flush=True); time.sleep(60)"
 
 

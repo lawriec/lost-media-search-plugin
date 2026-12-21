@@ -26,11 +26,12 @@ from tests import recorders
 from tests.recorded import RECORDINGS, Recorder, Request, as_record, write
 
 
-def _send(client: http.Client, request: Request) -> httpx.Response:
+def _send(client: http.Client, request: Request, address: str) -> httpx.Response:
+    url = f"{address}{request.url}"
     if request.body is not None:
-        return client.post(request.url, body=request.body, headers=request.headers)
+        return client.post(url, body=request.body, headers=request.headers)
     return client.get(
-        request.url,
+        url,
         params=request.params,
         headers=request.headers,
         follow_redirects=False,
@@ -51,6 +52,7 @@ def record(
     """
     paths = []
     failed = []
+    address = recorder.start() if recorder.start is not None else ""
     got: dict[str, httpx.Response] = {}
     for step in recorder.requests:
         try:
@@ -61,7 +63,7 @@ def record(
             continue
         name = f"{recorder.folder}/{request.name}"
         try:
-            response = _send(client, request)
+            response = _send(client, request, address)
         except ServiceFailedError as error:
             failed.append(f"{name}: {error.message}")
             continue

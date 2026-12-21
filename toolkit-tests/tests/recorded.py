@@ -22,6 +22,7 @@ KEPT_HEADERS = (
     "location",
     "memento-datetime",
     "retry-after",
+    "server-timing",
     "x-goog-upload-url",
     "x-archive-wayback-runtime-error",
 )
@@ -55,11 +56,15 @@ class Recorder:
 
     A request that needs an earlier answer is a function: it gets the answers so
     far, by the name of their request.
+
+    For a service on this computer, `start` starts it and gives its address, and
+    each request holds only the path.
     """
 
     service: str
     folder: str
     requests: tuple[Step, ...]
+    start: Callable[[], str] | None = None
 
 
 def _hide(text: str) -> str:

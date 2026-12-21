@@ -83,8 +83,9 @@ def _command(args: Args, cwd: Path | None) -> tuple[str, ...]:
     return (found, *command[1:])
 
 
-def _environment(env: Mapping[str, str] | None) -> dict[str, str]:
-    return {**os.environ, **(env or {})}
+def _environment(env: Mapping[str, str | None] | None) -> dict[str, str]:
+    merged = {**os.environ, **(env or {})}
+    return {name: value for name, value in merged.items() if value is not None}
 
 
 def _not_started(command: Sequence[str], error: OSError) -> SetupMissingError:
@@ -121,7 +122,7 @@ def run(
     *,
     timeout: float,
     cwd: Path | None = None,
-    env: Mapping[str, str] | None = None,
+    env: Mapping[str, str | None] | None = None,
     allow: Collection[int] = (),
 ) -> Completed:
     """Run a program to its end, and give its output as text.
@@ -195,7 +196,7 @@ def start(
     *,
     log: Path,
     cwd: Path | None = None,
-    env: Mapping[str, str] | None = None,
+    env: Mapping[str, str | None] | None = None,
 ) -> Running:
     """Start a long process that continues after this command ends.
 
