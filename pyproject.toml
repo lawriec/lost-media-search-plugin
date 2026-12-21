@@ -67,6 +67,9 @@ ignore = [
 ]
 
 [tool.ruff.lint.per-file-ignores]
+"harness/models/git.py" = [
+  "S607", # git is on PATH for each developer and in CI.
+]
 "tests/**" = [
   "S101", # pytest uses the assert statement.
   "S603", # Tests call git as a real boundary, with fixed arguments.

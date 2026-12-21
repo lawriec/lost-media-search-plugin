@@ -193,6 +193,13 @@ pass_filenames = false
 always_run = true
 
 [[repos.hooks]]
+id = "suppression-comments"
+name = "suppression comments"
+language = "system"
+entry = "uv run --locked harness suppressions"
+types = ["text"]
+
+[[repos.hooks]]
 id = "skill-structure"
 name = "skill structure"
 language = "system"
