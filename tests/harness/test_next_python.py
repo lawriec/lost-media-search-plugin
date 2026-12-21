@@ -76,7 +76,8 @@ def test_a_package_with_no_build_is_named_and_nothing_changes(
 
     assert result.exit_code == 0
     assert result.stdout == (
-        "old-package has no build for Python 3.21.\nThe version stays 3.20.\n"
+        "uv finds no build of old-package for Python 3.21, or of a package that it "
+        "needs.\nThe version stays 3.20.\n"
     )
     assert [path.read_text(encoding="utf-8") for path in files] == before
     assert "new-package" in (uv / "trials").read_text(encoding="utf-8")
@@ -133,6 +134,21 @@ def test_a_python_with_only_a_test_release_changes_nothing(
     )
     assert files[1].read_text(encoding="utf-8") == "3.20\n"
     assert not (uv / "trials").exists()
+
+
+@pytest.mark.usefixtures("uv")
+def test_a_file_that_is_not_text_stops_the_step_before_each_change(
+    tmp_path: Path,
+) -> None:
+    """The step reads each file first, so it changes all of the places or none."""
+    files = write_repo(tmp_path, "good-package")
+    binary = tmp_path / "picture.md"
+    binary.write_bytes(b"\xff\xfe")
+
+    result = next_python([*files, binary])
+
+    assert result.exit_code == 1
+    assert files[1].read_text(encoding="utf-8") == "3.20\n"
 
 
 @pytest.mark.usefixtures("uv")

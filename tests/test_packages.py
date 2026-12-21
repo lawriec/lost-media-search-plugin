@@ -52,6 +52,7 @@ def test_each_import_is_of_a_package_that_the_project_names(
     """The standard library and the code base itself need no package."""
     outside = imported(code) - set(sys.stdlib_module_names) - {code.name}
     packages = packages_distributions()
+    assert outside, f"no import in {code}"
 
     unnamed = {
         name

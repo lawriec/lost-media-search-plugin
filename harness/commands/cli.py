@@ -171,7 +171,8 @@ def next_python(package: Path, files: tuple[Path, ...]) -> None:
     following = version_after(current)
     if any(release.startswith(f"{following}.") for release in python_releases()):
         reasons = [
-            f"{name} has no build for Python {following}."
+            f"uv finds no build of {name} for Python {following}, "
+            "or of a package that it needs."
             for name in packages_with_no_build(package, following)
         ]
     else:

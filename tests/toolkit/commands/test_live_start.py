@@ -33,10 +33,14 @@ def start(
 ) -> subprocess.CompletedProcess[str]:
     """Run `lmt` with the start command that the text of the skill gives.
 
-    The text gives the start command, and then the one with the torrent extra.
+    The text gives one command for the base install and one with the torrent extra.
     """
-    commands = START.findall((skill / "SKILL.md").read_text(encoding="utf-8"))
-    command = commands[torrent].replace("<skill folder>", str(skill))
+    text = (skill / "SKILL.md").read_text(encoding="utf-8")
+    [command] = [
+        line.replace("<skill folder>", str(skill))
+        for line in START.findall(text)
+        if ("[torrent]" in line) == torrent
+    ]
     return subprocess.run(
         [*shlex.split(command), *args],
         cwd=cwd,

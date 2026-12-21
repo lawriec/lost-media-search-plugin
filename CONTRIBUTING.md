@@ -146,9 +146,12 @@ When its pull request is on `main`, the release workflow makes the tag and the G
 The harness and the toolkit run on one minor version of Python.
 The task tries the next minor version with `harness next-python`: Python must have a stable release of it, and each package of the toolkit and of its extra must have a build for it on Linux, macOS and Windows.
 
-- If a package has no build, the version stays, and the task names the package that holds it.
+- If a package has no build, the version stays, and the task names that package.
+  The message of uv above it gives the reason.
 - If each package has a build, the task raises the version in `requires-python` of the two `pyproject.toml` files, in `.python-version`, and in each start command of the skill, the code and the docs.
   The checks and the tests then run on the new version.
+  If one fails, correct the code and run `uv run task check` and `uv run task test`, because `uv run task upgrade` tries one more version.
+  When the specification of a design has `Status: Active`, correct the version there by hand.
 
 CI reads the version from `.python-version`.
 The version of Python for the local SearXNG is not a part of this: `docs/search.md` tells about it.

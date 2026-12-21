@@ -17,7 +17,6 @@ uvx --python 3.13 --from "<skill folder>/toolkit[torrent]" lmt torrent <info|get
   `uvx` builds the package into its cache, and it writes nothing into the skill folder or into the current folder.
   The start command works when the current folder or the skill folder is read-only.
 - The package runs on one minor version of Python, the one in the start command, because each package must have a build for it.
-  `libtorrent` holds this version: it has no build for a newer one.
   `CONTRIBUTING.md` tells how the upgrade task raises the version.
 - `uvx` reads the `pyproject.toml` of the toolkit and no lock file.
   So a user gets the newest version of each package that agrees with its limits.
@@ -101,11 +100,11 @@ class WaybackOptions(TypedDict):
     url: str
     ...
 
-
 @output.command("wayback")
 @click.argument("url")
 @click.option(...)
-def wayback(**options: Unpack[WaybackOptions]) -> Result: ...
+def wayback(**options: Unpack[WaybackOptions]) -> Result:
+    ...
 ```
 
 - `output.command` adds `--json`, runs the body, and changes each error into its output and its exit code.
@@ -229,9 +228,7 @@ At a rate limit or a daily limit, a command keeps what it saved: it catches the 
 try:
     part = client.get(url)
 except RateLimitedError as error:
-    error.partial = Partial(
-        result={"parts_done": done}, files=[path], text=f"{done} parts are done."
-    )
+    error.partial = Partial(result={"parts_done": done}, files=[path], text=f"{done} parts are done.")
     raise
 ```
 
@@ -288,7 +285,7 @@ Thus a test writes nothing into the state folder of the user, and two test runs 
 - ruff and ty check the harness, the toolkit and the tests with one set of rules.
   They read the Python version from `requires-python`.
 - The hook `import layers` checks the layers of "The layers", and that the harness and the toolkit do not import each other.
-- `tests/test_packages.py` checks that each package that the toolkit imports is in its `pyproject.toml`.
+- `tests/test_packages.py` checks that each package that the harness or the toolkit imports is in its `pyproject.toml`.
   The environment also holds the packages of the tools, so without this test, an import of one of them fails only for a user.
 - The environment holds the toolkit with the extra `torrent`.
   The torrent tests use the local swarm of `tests/toolkit/swarm.py`: a seeder and an HTTP tracker on 127.0.0.1, with no DHT, so they use no network.

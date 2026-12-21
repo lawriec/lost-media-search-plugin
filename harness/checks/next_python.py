@@ -56,7 +56,7 @@ def packages_with_no_build(package: Path, version: str) -> list[str]:
     lock of one large project names only the first package that stops it.
     """
     project = tomllib.loads(package.read_text(encoding="utf-8"))["project"]
-    extras = project["optional-dependencies"].values()
+    extras = project.get("optional-dependencies", {}).values()
     needed = [*project["dependencies"], *(line for extra in extras for line in extra)]
     missing = []
     for line in needed:
@@ -82,9 +82,9 @@ def raise_python(paths: Iterable[Path], current: str) -> list[Path]:
     """
     following = version_after(current)
     option = re.compile(rf"(--python ){re.escape(current)}(?![.\d])")
+    texts = {path: path.read_text(encoding="utf-8") for path in paths}
     changed = []
-    for path in paths:
-        text = path.read_text(encoding="utf-8")
+    for path, text in texts.items():
         if path.name == ".python-version":
             raised = text.replace(current, following)
         else:
