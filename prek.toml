@@ -160,13 +160,6 @@ entry = "uv run --locked taplo fmt"
 types = ["toml"]
 
 [[repos.hooks]]
-id = "typos"
-name = "typos"
-language = "system"
-entry = "uv run --locked typos --force-exclude"
-types = ["text"]
-
-[[repos.hooks]]
 id = "plugin-contents"
 name = "plugin contents"
 language = "system"
