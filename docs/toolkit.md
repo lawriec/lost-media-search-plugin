@@ -24,8 +24,8 @@ uvx --python 3.13 --from "<skill folder>/toolkit[torrent]" lmt torrent <info|get
 | Command | Module | What it does |
 | --- | --- | --- |
 | `lmt search` | `search.py` | A web search through a local SearXNG process |
-| `lmt wayback` | `archives.py` | The captures of a page in the Wayback Machine |
-| `lmt commoncrawl` | `archives.py` | The captures of a page in the Common Crawl index |
+| `lmt wayback` | `archives.py`, `wayback_machine.py` | The captures of a page in the Wayback Machine |
+| `lmt commoncrawl` | `archives.py`, `common_crawl.py` | The captures of a page in the Common Crawl index |
 | `lmt ask` | `gemini.py` | A question to the model service about audio or video |
 | `lmt transcribe` | `gemini.py` | A transcript with times, in parts |
 | `lmt frame` | `media.py` | Full-size frames at exact times or at an interval |
@@ -44,6 +44,31 @@ The template gives the title, the date and the sections, with a note in each sec
 It is the one source of the section headings of the entry file.
 The command never writes over a file: a folder that exists gives the code `folder_exists`, a name with no letters or digits gives `invalid_name`, and a folder that cannot be made gives `folder_not_made`, each with exit code 2.
 
+### lmt wayback and lmt commoncrawl
+
+The two commands list the captures of a page, or get one capture with `--get`.
+`--text` and `--out` go only with `--get`, and the options of a list do not go with `--get`: each other combination is the code `invalid_input`.
+No capture is an empty result with exit code 0.
+`--limit` is 1000 by default.
+
+- `lmt wayback` sends one CDX query to `web.archive.org/cdx/search/cdx`, with `showResumeKey`.
+  When there are more captures, the result gives `resume_key`, and `--resume KEY` gets the next part.
+  The mime and status filters go out as two `filter=` parameters, with the names `mimetype:` and `statuscode:`.
+- `lmt wayback --get TS|latest` finds the time of the nearest capture with the availability API on `archive.org`, then with a CDX query with `sort=closest`.
+  An empty availability answer is not proof, because the API can time out inside a 200 answer.
+  It writes the original bytes from the `id_` playback URL, and gives the time of the capture that came back, because a loose time redirects.
+  When the CDX query fails, the `id_` URL with the requested time is the last route, and a 404 with no `Memento-Datetime` header means no capture.
+- `lmt commoncrawl` reads the list of crawls from `collinfo.json`, with a cache of 7 days, and searches each crawl of `--crawl` or of the years, the oldest first, until `--limit`.
+  Each index query has a page number, and a match that is not exact first asks for the number of pages.
+  A 404 is no captures, a crawl that fails is a warning and a name in `crawls_failed`, and the code `each_crawl_failed` comes when no crawl answered.
+  At a rate limit, the error holds the captures of the crawls before.
+- `lmt commoncrawl --get TS` takes the capture nearest to `TS` in the crawls of that year, or of `--crawl`, and gets its record with a Range request to `data.commoncrawl.org`.
+  `records.py` reads ARC and WARC records, and finds a truncated body from `WARC-Truncated` or from a body shorter than its `Content-Length`.
+
+A capture goes to `files/` with the extension of its MIME type.
+With `--text`, `pages.py` decodes the body with the charset of the header, then of a meta element, then of detection, and writes the text of the page next to it.
+A binary capture gives a warning and no text file.
+
 ### lmt doctor
 
 `lmt doctor` runs each check, and a failure does not stop the next check.
@@ -55,6 +80,8 @@ When a check fails, the exit code is 3, the code is `checks_failed`, and the res
 | state folder | Write and delete a file in the state folder | `doctor.py` |
 | uv | Find `uv` on PATH | `doctor.py` |
 | ffmpeg | `ffmpeg -version` through `imageio_ffmpeg.get_ffmpeg_version()` | `doctor.py` |
+| Wayback | The availability API and one CDX line for `example.com` | `archives.py` |
+| Common Crawl | The list of crawls, and one index query on the newest crawl | `archives.py` |
 | Gemini key | `GEMINI_API_KEY` is set, and a warning when `GOOGLE_API_KEY` is also set | `doctor.py` |
 | torrent | Load `libtorrent` and `torf`. With no extra, the state is `skip` | `torrent.py` |
 
@@ -97,6 +124,7 @@ The command modules use these modules for each task that two commands share.
 | `state.py` | `state_dir`, `ensure`, `held`, `lock`, `pace`, `write_private`, `write_json`, `read_json`, `write_cache` and `read_cache` |
 | `output.py` | `command`, `Result`, `Check`, `warn`, `progress`, `investigation_folder`, `result_path` and `slugify` |
 | `http.py` | `Client` with `get` and `download`, `HostPolicy`, `check_ok`, `json_body` and `retry_after` |
+| `pages.py` | The extension, the charset and the text of an archived page, and `write_text` |
 
 ### The environment
 
@@ -132,6 +160,7 @@ No output shows the value of a key or the password of a proxy.
 - Another status, such as 404, comes back to the command, because it can mean "no captures".
   `check_ok` stops at a status that the command does not allow, and `json_body` also stops when the body is not JSON, for example an error page in HTML.
 - `download` writes a body to a temporary file a part at a time, and puts it at its path only when the full body arrived.
+  Its `allow` names statuses that are not a success but still have a body to keep, such as an archived 404 page.
   After an error, there is no file.
 
 ### The state folder
@@ -210,11 +239,13 @@ Modules in one layer with `|` between them do not import each other.
 2. `doctor`
 3. `gemini | search`
 4. `archives | captions | investigation | media | searxng | torrent`
-5. `http`
-6. `output | params`
-7. `state`
-8. `config`
-9. `errors`
+5. `common_crawl | wayback_machine`
+6. `pages | records`
+7. `http`
+8. `output | params`
+9. `state`
+10. `config`
+11. `errors`
 
 ## Tests and gates
 
