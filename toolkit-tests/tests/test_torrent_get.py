@@ -483,3 +483,35 @@ def test_a_complete_download_is_on_the_disk_before_the_cleanup(
     assert result.exit_code == 0, result.output
     assert on_disk == [FILES["b.ogv"]]
     assert time.monotonic() - start < bittorrent.SAVE_WAIT / 2
+
+
+def test_the_resume_data_can_come_in_a_later_batch_of_alerts(
+    tmp_path: Path, tracker: Tracker, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """A batch of alerts can come before the resume data, so the wait reads on."""
+    empty_batches: list[int] = []
+
+    class LateSession(lt.session):
+        def pop_alerts(self) -> list[lt.alert]:
+            if not empty_batches:
+                empty_batches.append(1)
+                return []
+            return super().pop_alerts()
+
+    def interrupted(*_: object) -> list[int]:
+        raise KeyboardInterrupt
+
+    monkeypatch.setattr(lt, "session", LateSession)
+    monkeypatch.setattr(bittorrent, "_transfer", interrupted)
+    made = make_torrent(tmp_path, FILES, trackers=[tracker.url])
+    dest = tmp_path / "dest"
+
+    run_get(str(made.path), "1", dest)
+
+    assert empty_batches == [1]
+    assert (dest / bittorrent.RESUME_FILE).exists()
+
+
+def test_each_test_has_its_own_state_folder(tmp_path: Path) -> None:
+    """No test uses the state folder of the user, so parallel runs share no lock."""
+    assert state.state_dir().is_relative_to(tmp_path)

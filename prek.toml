@@ -211,14 +211,8 @@ always_run = true
 args = [
   "--not-written=sources/web-search.md",
   "--not-written=sources/web-archives.md",
-  "--not-written=sources/internet-archive.md",
   "--not-written=sources/video-sites.md",
-  "--not-written=sources/wikis.md",
-  "--not-written=sources/lost-media-community.md",
-  "--not-written=sources/forums-and-old-web.md",
   "--not-written=sources/file-hosts-and-torrents.md",
-  "--not-written=sources/libraries-and-records.md",
-  "--not-written=sources/marketplaces.md",
   "--not-written=techniques/audio-and-video.md",
 ]
 
