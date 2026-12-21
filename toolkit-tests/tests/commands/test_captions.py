@@ -142,6 +142,25 @@ def test_srt_gives_the_text_of_each_cue_with_no_tags(tmp_path: Path) -> None:
     ]
 
 
+def test_a_time_with_two_digits_after_the_comma_is_in_hundredths(
+    tmp_path: Path,
+) -> None:
+    """The speech captions of the Internet Archive have such times."""
+    text = (
+        "1\n00:00:32,57 --> 00:00:39,50\nYou sure are\n\n"
+        "2\n00:00:39,50 --> 00:00:39,57\na member\n\n"
+        "3\n00:00:39,57 --> 00:00:43,29\na member\n"
+    )
+
+    lines = convert(tmp_path, "film.asr.srt", text)
+
+    assert lines == [
+        "[00:00:32] You sure are",
+        "[00:00:39] a member",
+        "[00:00:39] a member",
+    ]
+
+
 def test_line_ends_and_a_byte_order_mark_of_windows_are_read(tmp_path: Path) -> None:
     """Many SRT files come from Windows programs."""
     source = tmp_path / "clip.srt"

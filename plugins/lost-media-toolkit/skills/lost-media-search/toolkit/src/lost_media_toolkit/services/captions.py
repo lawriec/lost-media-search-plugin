@@ -12,7 +12,7 @@ from lost_media_toolkit.models.timestamps import clock
 
 FORMATS = ("json3", "vtt", "srt")
 JSON3_KEYS = {"events", "wireMagic"}
-CLOCK = r"(?:(\d+):)?(\d+):(\d+)[.,](\d{3})"
+CLOCK = r"(?:(\d+):)?(\d+):(\d+)[.,](\d{1,3})"
 TIMING = re.compile(rf"\s*{CLOCK}\s*-->\s*{CLOCK}")
 TAG = re.compile(r"</?[a-zA-Z][^<>]*>|<[\d:.]+>|\{\\[^{}]*\}")
 TIME_TAG = re.compile(r"<[\d:]+\.\d{3}>")
@@ -57,7 +57,7 @@ def _json3_cues(text: str) -> list[Cue]:
 
 def _seconds(hours: str | None, minutes: str, seconds: str, part: str) -> float:
     whole = int(hours or 0) * 3600 + int(minutes) * 60 + int(seconds)
-    return whole + int(part) / 1000
+    return whole + float(f"0.{part}")
 
 
 def _block_cues(text: str) -> list[Cue]:
