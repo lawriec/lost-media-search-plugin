@@ -153,7 +153,7 @@ It delivers the checks of the harness for the skill.
 
 Done when:
 
-- The checks pass: each reference file of the routing table exists or is in a list of files that are not written yet, the text has no variable of one harness, and each file is below its limit.
+- The checks pass: each reference file of the routing table exists or is in a list of files that are not written yet, the text has no variable of one harness, no file of the plugin names the design history, and each file is below its limit.
 - A check finds each file path that a skill file names in a code span, and it fails when the file does not exist.
   The link check of Markdown does not see such a path.
 - The check of the versions passes: the manifest, the marketplace file and the package have one version.

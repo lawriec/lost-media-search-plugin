@@ -20,6 +20,11 @@ Set up with `uv run task install`.
 - Keep comments few.
   Write a comment only to give the reason for a decision that is not the obvious approach.
   Public modules, classes and functions have a docstring, and the code itself tells what it does.
+- Keep the present and the history apart.
+  Code, comments, docstrings, tests, the plugin and the files at the root of `docs/` tell what the system is now.
+  They do not tell what it was before, how it changed, or which design, pull request or discussion made a decision.
+  They do not point to a file in `docs/designs/`, and a comment gives its reason in words that stand alone.
+  The history is in `docs/designs/`, the commit messages, the pull requests and `CHANGELOG.md`.
 - Before you open a pull request, review the diff.
   Use the `/code-review` command when your harness has it.
   If it does not, give the review to a subagent that did not write the change.

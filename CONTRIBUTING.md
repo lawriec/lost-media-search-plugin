@@ -80,6 +80,11 @@ When new knowledge has no home, add a file for its part.
 Keep the files few.
 A file holds no plan and no idea for later: an idea is a GitHub Discussion, and selected work is a GitHub issue.
 
+Keep the present and the history apart.
+The code, its comments, the tests, the plugin and the files at the root of `docs/` tell what the system is now.
+They do not tell what it was before or which design made a decision, and they do not point to a file in `docs/designs/`.
+The history is in `docs/designs/`, the commit messages, the pull requests and `CHANGELOG.md`.
+
 ## Designs
 
 A PRD records a design: the problem, the alternatives and the decisions made.
