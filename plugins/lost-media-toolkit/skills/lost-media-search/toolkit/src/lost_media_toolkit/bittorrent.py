@@ -5,17 +5,25 @@ libtorrent comes from the extra `torrent`, so the base install does not have it.
 
 from __future__ import annotations
 
+import signal
+import tempfile
 import time
 from dataclasses import asdict, dataclass, field
-from pathlib import Path, PurePath
-from typing import TYPE_CHECKING, TypedDict
-from urllib.parse import quote, urlsplit
+from typing import TYPE_CHECKING
 
 from lost_media_toolkit import output
 from lost_media_toolkit.errors import InvalidInputError, Partial, ServiceFailedError
+from lost_media_toolkit.torrent_files import (
+    Facts,
+    FileRow,
+    archive_item,
+    flag,
+    size_text,
+)
 
 if TYPE_CHECKING:
     from collections.abc import Callable
+    from pathlib import Path
 
 try:
     import libtorrent as lt
@@ -40,41 +48,7 @@ SCRAPE_WAIT = 10.0
 SAVE_WAIT = 10.0
 PROGRESS_INTERVAL = 10.0
 WANTED = 4
-EXECUTABLE = frozenset(
-    {".exe", ".scr", ".bat", ".lnk", ".js", ".cmd", ".com", ".msi", ".ps1", ".vbs"}
-)
-ARCHIVES = frozenset(
-    {".zip", ".rar", ".7z", ".tar", ".gz", ".tgz", ".bz2", ".xz", ".zst", ".cab"}
-)
-ARCHIVE_ORG = "archive.org"
 RESUME_FILE = ".lmt-torrent.resume"
-SIZE_UNITS = (("GB", 10**9), ("MB", 10**6), ("kB", 10**3))
-
-
-class FileRow(TypedDict):
-    """One file of a torrent. The index starts at 0, as in libtorrent."""
-
-    index: int
-    path: str
-    size: int
-    flag: str | None
-
-
-@dataclass
-class Facts:
-    """The file list and the health of a torrent, for `lmt torrent info`."""
-
-    name: str
-    infohash: str
-    metadata: bool = False
-    private: bool | None = None
-    total_size: int | None = None
-    files: list[FileRow] = field(default_factory=list)
-    trackers: list[str] = field(default_factory=list)
-    web_seeds: list[str] = field(default_factory=list)
-    scrape: list[dict[str, object]] = field(default_factory=list)
-    archive_item: str | None = None
-    downloaded: int = 0
 
 
 @dataclass
@@ -87,14 +61,6 @@ class Attempt:
     reason: str
     files: list[FileRow] = field(default_factory=list)
     progress: list[int] = field(default_factory=list)
-
-
-def size_text(count: int) -> str:
-    """Give a size in bytes as text with a decimal unit, for example 1.5 MB."""
-    for unit, scale in SIZE_UNITS:
-        if count >= scale:
-            return f"{count / scale:.1f} {unit}"
-    return f"{count} B"
 
 
 def version() -> str:
@@ -127,20 +93,6 @@ def infohash(params: lt.add_torrent_params) -> str:
     return str(best)
 
 
-def flag(path: str, *, pad: bool) -> str | None:
-    """Give the mark of a file that needs care before a download, or None."""
-    if pad:
-        return "pad"
-    pure = PurePath(path)
-    if pure.is_absolute() or ".." in pure.parts:
-        return "unsafe path"
-    suffixes = [suffix.lower() for suffix in pure.suffixes]
-    last = suffixes[-1] if suffixes else ""
-    if last in EXECUTABLE:
-        return "double extension" if len(suffixes) > 1 else "executable"
-    return "archive" if last in ARCHIVES else None
-
-
 def files_of(info: lt.torrent_info) -> list[FileRow]:
     """Give each file of the torrent, with its flag."""
     layout = info.layout()
@@ -153,20 +105,6 @@ def files_of(info: lt.torrent_info) -> list[FileRow]:
             FileRow(index=index, path=path, size=size, flag=flag(path, pad=pad))
         )
     return rows
-
-
-def archive_item(name: str, urls: list[str]) -> str | None:
-    """Give the Internet Archive item when a tracker or a web seed is there."""
-    for url in urls:
-        host = urlsplit(url).hostname or ""
-        if host == ARCHIVE_ORG or host.endswith(f".{ARCHIVE_ORG}"):
-            return f"https://archive.org/details/{quote(name)}"
-    return None
-
-
-def archive_url(row: FileRow) -> str:
-    """Give the HTTP URL of one file of an Internet Archive item."""
-    return f"https://archive.org/download/{quote(PurePath(row['path']).as_posix())}"
 
 
 def known_files(
@@ -296,58 +234,90 @@ def _resumed(params: lt.add_torrent_params, resume: Path) -> lt.add_torrent_para
     return saved
 
 
+def _check_disk(alerts: list[lt.alert]) -> None:
+    for alert in alerts:
+        if isinstance(alert, lt.file_error_alert | lt.torrent_error_alert):
+            message = f"the files cannot be written: {alert.message()}."
+            raise InvalidInputError(
+                message,
+                not_done="the download stopped.",
+                next_step="give a --dest that you can write, "
+                "on a disk with free space for the files.",
+                code="dest_not_writable",
+            )
+
+
 def _transfer(
     session: lt.session,
     handle: lt.torrent_handle,
     sizes: dict[int, int],
     idle_timeout: int,
 ) -> list[int]:
+    # A piece counts only after its hash check, and a large piece can take
+    # longer than the idle time, so the idle time counts the bytes that arrive.
     wanted = sum(sizes.values())
-    best = -1
+    received = -1
     last_change = last_line = time.monotonic()
     while True:
-        progress = handle.file_progress(lt.torrent_handle.piece_granularity)
-        done = sum(progress[index] for index in sizes)
+        verified = handle.file_progress(lt.torrent_handle.piece_granularity)
+        arrived = sum(handle.file_progress()[index] for index in sizes)
         now = time.monotonic()
-        if done > best:
-            best, last_change = done, now
-        if done >= wanted or now - last_change >= idle_timeout:
-            return progress
+        if arrived > received:
+            received, last_change = arrived, now
+        done = all(verified[index] == size for index, size in sizes.items())
+        if done or now - last_change >= idle_timeout:
+            return verified
         if now - last_line >= PROGRESS_INTERVAL:
             peers = len(handle.get_peer_info())
             output.progress(
-                f"{done / wanted:.0%} of {size_text(wanted)}, {peers} peers connected."
+                f"{arrived / wanted:.0%} of {size_text(wanted)}, "
+                f"{peers} peers connected."
             )
             last_line = now
-        _alerts(session)
+        _check_disk(_alerts(session))
 
 
-def _save(session: lt.session, handle: lt.torrent_handle) -> bytes | None:
-    flags = lt.torrent_handle.flush_disk_cache | lt.torrent_handle.save_info_dict
-    handle.save_resume_data(flags)
+def _keep_resume(session: lt.session, handle: lt.torrent_handle, resume: Path) -> None:
+    handle.save_resume_data(
+        lt.torrent_handle.flush_disk_cache | lt.torrent_handle.save_info_dict
+    )
     end = time.monotonic() + SAVE_WAIT
     while time.monotonic() < end:
         for alert in _alerts(session):
             if isinstance(alert, lt.save_resume_data_alert):
-                return lt.write_resume_data_buf(alert.params)
-    return None
+                part = resume.with_name(f"{resume.name}.new")
+                part.write_bytes(lt.write_resume_data_buf(alert.params))
+                part.replace(resume)
+                return
 
 
 def _fetch_metadata(
-    session: lt.session, params: lt.add_torrent_params, scratch: Path, limit: int
+    session: lt.session, params: lt.add_torrent_params, limit: int
 ) -> lt.torrent_info | None:
-    params.save_path = str(scratch)
-    params.flags |= lt.torrent_flags.upload_mode
-    handle = session.add_torrent(params)
-    info = _metadata(session, handle, limit)
-    session.remove_torrent(handle)
-    end = time.monotonic() + SAVE_WAIT
-    removed = False
-    while not removed and time.monotonic() < end:
-        removed = any(
-            isinstance(alert, lt.torrent_removed_alert) for alert in _alerts(session)
-        )
+    with tempfile.TemporaryDirectory() as scratch:
+        params.save_path = scratch
+        params.flags |= lt.torrent_flags.upload_mode
+        handle = session.add_torrent(params)
+        try:
+            info = _metadata(session, handle, limit)
+        finally:
+            session.remove_torrent(handle)
+        end = time.monotonic() + SAVE_WAIT
+        removed = False
+        while not removed and time.monotonic() < end:
+            alerts = _alerts(session)
+            removed = any(
+                isinstance(alert, lt.torrent_removed_alert) for alert in alerts
+            )
     params.flags &= ~lt.torrent_flags.upload_mode
+    if not removed:
+        message = f"libtorrent did not end the metadata step in {SAVE_WAIT:g} s."
+        raise ServiceFailedError(
+            message,
+            not_done="nothing was downloaded.",
+            next_step="run the command again.",
+            code="session_stuck",
+        )
     return info
 
 
@@ -356,39 +326,44 @@ def download(
     dest: Path,
     chosen: tuple[int, ...],
     idle_timeout: int,
-    check: Callable[[list[FileRow], str | None], None],
+    ready: Callable[[list[FileRow], str | None], None],
 ) -> Attempt:
     """Download the chosen files into `dest`, then leave the swarm.
 
-    A magnet first gets its metadata in a torrent with the flag upload_mode, so
-    that no content arrives before the check of the selection.
-    The download is then a new torrent with the priorities set from the start:
-    a seed closes the connection to a peer that wants no data, so neither
-    upload_mode nor the flag default_dont_download can stay during the download.
+    `ready` gets the file list and the archive item before the download starts.
+    A magnet first gets its metadata in a temporary folder, with the flag
+    upload_mode, so that no content arrives before `ready`.
+    The download is then a new torrent with the priorities set from the start.
+    A seed closes the connection to a peer that wants no data.
+    Thus upload_mode and default_dont_download cannot stay during the download.
     Each end removes the torrent from the session, so it never seeds.
-    The file RESUME_FILE in `dest` keeps the resume data of an attempt that stopped.
+    An attempt that stops, also with Ctrl-C or SIGTERM, keeps its resume data.
     """
     resume = dest / RESUME_FILE
     params = _resumed(params, resume)
     session = _session()
-    info = params.ti or _fetch_metadata(session, params, dest, idle_timeout)
+    info = params.ti or _fetch_metadata(session, params, idle_timeout)
     if info is None:
         return Attempt("no metadata")
     files = files_of(info)
-    check(files, archive_item(info.name(), [*params.trackers, *params.url_seeds]))
+    ready(files, archive_item(info.name(), [*params.trackers, *params.url_seeds]))
     params.ti = info
     params.save_path = str(dest)
     params.file_priorities = [
         WANTED if index in chosen else 0 for index in range(len(files))
     ]
     handle = session.add_torrent(params)
+    previous = signal.signal(signal.SIGTERM, signal.default_int_handler)
     try:
         sizes = {index: files[index]["size"] for index in chosen}
         progress = _transfer(session, handle, sizes, idle_timeout)
         complete = all(progress[index] == size for index, size in sizes.items())
-        saved = _save(session, handle)
-        if not complete and saved is not None:
-            resume.write_bytes(saved)
+        if not complete:
+            _keep_resume(session, handle, resume)
         return Attempt("complete" if complete else "no peers", files, progress)
+    except KeyboardInterrupt:
+        _keep_resume(session, handle, resume)
+        raise
     finally:
+        signal.signal(signal.SIGTERM, previous)
         session.remove_torrent(handle)

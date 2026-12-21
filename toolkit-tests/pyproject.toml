@@ -42,7 +42,7 @@ layers = [
   "gemini | search",
   "archives | captions | investigation | media | searxng | torrent",
   "bittorrent | http",
-  "output | params",
+  "output | params | torrent_files",
   "state",
   "config",
   "errors",

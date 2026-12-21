@@ -18,6 +18,8 @@ import libtorrent as lt
 
 NAME = "Item"
 PIECE_LENGTH = 16384
+ARCHIVE_SEED = "https://archive.org/download/"
+DEAD_PEER = "127.0.0.1:9"
 START_LIMIT = 10
 LOCAL_SETTINGS: dict[str, object] = {
     "listen_interfaces": "127.0.0.1:0",
@@ -49,6 +51,12 @@ def bencode(value: Bencoded) -> bytes:
 def sha1(data: bytes) -> bytes:
     """Give the SHA-1 digest, which BitTorrent version 1 uses for pieces and names."""
     return hashlib.sha1(data, usedforsecurity=False).digest()
+
+
+def no_swarm() -> lt.session:
+    """Stand in for the session in a test that must not reach the swarm."""
+    message = "the test reached the swarm"
+    raise AssertionError(message)
 
 
 @dataclass(frozen=True)
@@ -142,6 +150,9 @@ class Tracker:
         tracker = self
 
         class Handler(BaseHTTPRequestHandler):
+            def log_request(self, code: int | str = "-", size: int | str = "-") -> None:
+                """Keep the test output clean. An error still shows."""
+
             def do_GET(self) -> None:
                 """Answer an announce or a scrape."""
                 body = tracker.answer(self.path)
@@ -188,12 +199,17 @@ class Tracker:
 class Seeder:
     """A libtorrent session that seeds one torrent on 127.0.0.1."""
 
-    def __init__(self, torrent: Torrent) -> None:
-        """Start the session and wait for its port."""
+    def __init__(self, torrent: Torrent, upload_rate: int = 0) -> None:
+        """Start the session and wait for its port. A rate of 0 has no limit."""
         self.torrent = torrent
         self.sent_blocks = 0
         self.session = lt.session(
-            {**LOCAL_SETTINGS, "alert_mask": lt.alert_category.upload}
+            {
+                **LOCAL_SETTINGS,
+                "alert_mask": lt.alert_category.upload,
+                "upload_rate_limit": upload_rate,
+                "ignore_limits_on_local_network": False,
+            }
         )
         params = lt.add_torrent_params()
         params.ti = lt.torrent_info(str(torrent.path))
@@ -224,10 +240,3 @@ class Seeder:
     def peers(self) -> int:
         """Give the number of peers that the seeder has now."""
         return len(self.handle.get_peer_info())
-
-    def wait_for_no_peers(self) -> int:
-        """Wait until the seeder has no peer, and give the number that stayed."""
-        end = time.monotonic() + START_LIMIT
-        while self.peers() and time.monotonic() < end:
-            time.sleep(0.05)
-        return self.peers()

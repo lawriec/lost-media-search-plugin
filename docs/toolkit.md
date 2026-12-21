@@ -30,7 +30,7 @@ uvx --python 3.13 --from "<skill folder>/toolkit[torrent]" lmt torrent <info|get
 | `lmt transcribe` | `gemini.py` | A transcript with times, in parts |
 | `lmt frame` | `media.py` | Full-size frames at exact times or at an interval |
 | `lmt captions` | `captions.py` | Downloaded captions as clean text with times |
-| `lmt torrent info`, `lmt torrent get` | `torrent.py`, `bittorrent.py` | The file list of a torrent, and a download with no seeding |
+| `lmt torrent info`, `lmt torrent get` | `torrent.py`, `bittorrent.py`, `torrent_files.py` | The file list of a torrent, and a download with no seeding |
 | `lmt init` | `investigation.py` | The folder of a new investigation |
 | `lmt doctor` | `doctor.py` | One real call for each tool and service |
 
@@ -67,15 +67,15 @@ The uv check does not run uv, and there is no check of yt-dlp and ia, because th
 ### lmt torrent info and lmt torrent get
 
 `torrent.py` holds the two commands, and `bittorrent.py` holds each call to libtorrent.
+`torrent_files.py` holds the file list, the flags and the text, with no libtorrent.
 
 - `libtorrent` comes from the extra `torrent`.
-  `bittorrent.py` imports it at the top of the module in a `try` block, and keeps the `ImportError` in `LOAD_ERROR`.
-  Thus the base install imports the toolkit, and each other command works.
-- With no libtorrent, a torrent command stops with exit code 3.
-  The code `extra_missing` gives the start command with the extra.
+  `bittorrent.py` imports it at the top of the module in a `try` block and keeps the `ImportError` in `LOAD_ERROR`, so each other command works in the base install.
+- With no libtorrent, a torrent command stops with exit code 3, and the code `extra_missing` gives the start command with the extra.
   The code `libtorrent_not_loaded` is for a library that does not load on the platform, for example when `MSVCP140.dll` is missing on Windows.
 - `load_torrent_file` reads a `.torrent` file, and `parse_magnet_uri` reads a magnet.
   Another source gives `invalid_source` with exit code 2.
+- The libtorrent wheels need macOS 15 or later, so uv cannot install the extra on an older macOS.
 - The session listens on port 0, so the system gives a free port and two runs do not collide.
   The DHT has fixed bootstrap nodes, because an empty DHT gives no metadata for a magnet with no tracker.
   The settings `enable_lsd`, `enable_upnp` and `enable_natpmp` are off, so the session does not announce itself on the local network or open a port on the router.
@@ -94,9 +94,8 @@ The uv check does not run uv, and there is no check of yt-dlp and ia, because th
   There is no scrape, because a scrape of such a torrent says "dead", and its direct web seeds are stale.
   A `.torrent` file of the Internet Archive needs no swarm.
 - The result has `name`, `infohash` (version 1, or the first 20 bytes of the version 2 hash), `metadata`, `private`, `total_size`, `files`, `trackers`, `web_seeds`, `scrape`, `archive_item` and `downloaded`.
-  Each file has `index` (from 0, as in libtorrent), `path`, `size` and `flag`.
-- `flag` is `pad`, `unsafe path` (absolute, or with `..`), `double extension` (for example `x.mp4.exe`), `executable` (`.exe`, `.scr`, `.bat`, `.lnk`, `.js`, `.cmd`, `.com`, `.msi`, `.ps1`, `.vbs`), `archive` (`.zip`, `.rar`, `.7z`, `.tar`, `.gz`, `.tgz`, `.bz2`, `.xz`, `.zst`, `.cab`) or null.
-  libtorrent changes each `..` in a path to `_`.
+  Each file has `index` (from 0, as in libtorrent), `path` (where libtorrent changes each `..` to `_`), `size` and `flag`.
+- `flag` is `pad`, `unsafe path` (absolute, or with `..`), `double extension` (for example `x.mp4.exe`, but not `Setup 1.2.exe`), `executable` (`.exe`, `.scr`, `.bat`, `.lnk`, `.js`, `.cmd`, `.com`, `.msi`, `.ps1`, `.vbs`), `archive` (`.zip`, `.rar`, `.7z`, `.tar`, `.gz`, `.tgz`, `.bz2`, `.xz`, `.zst`, `.cab`) or null.
 
 `lmt torrent get <FILE.torrent|MAGNET> --files 0,2 --dest DIR [--idle-timeout 600] [--max-size 10]`:
 
@@ -108,20 +107,24 @@ The uv check does not run uv, and there is no check of yt-dlp and ia, because th
   More than `--max-size` GB (10^9 bytes) gives `too_large`.
   Each of these has exit code 2.
   A `.torrent` file gets the check before the swarm, and a magnet after its metadata.
-- A magnet gets its metadata in a torrent with the flag `upload_mode`, and the command then removes that torrent.
+- A magnet gets its metadata for up to `--idle-timeout` seconds, in a torrent with the flag `upload_mode` and a temporary folder, because libtorrent makes each empty file when the metadata arrives.
+  The command then removes that torrent, or stops with `session_stuck` and exit code 4 when libtorrent does not confirm the removal in 10 s.
   The download is a new torrent with the file priorities from the start.
   A seed closes the connection to a peer that wants no data, so `upload_mode` and `default_dont_download` cannot stay during the download.
-- At the start of each attempt, the command writes `.lmt-torrent.json` in `DIR` with the infohash, the indexes and the date of each attempt, for the seven-day rule.
-- When no data arrives for `--idle-timeout` seconds, the command saves the resume data in `.lmt-torrent.resume` and stops with `no_peers` and exit code 4.
-  A magnet with no metadata stops with `no_metadata`.
+- A lock in the state folder lets one `get` run for each torrent, and a second run gives `torrent_busy` with exit code 2.
+- After the check, the command writes `.lmt-torrent.json` in `DIR` with the infohash, the indexes and the date of each attempt, so that the agent calls a torrent dead only after attempts over 7 days.
+  A `DIR` that cannot be written, or a disk error during the download, gives `dest_not_writable` with exit code 2.
+- When no byte arrives for `--idle-timeout` seconds, the command saves the resume data in `.lmt-torrent.resume` and stops with `no_peers` and exit code 4.
+  It counts bytes and not pieces, because one large piece can take longer than the idle time.
+  A magnet with no metadata stops with `no_metadata`, and Ctrl-C and SIGTERM also save the resume data.
   The next attempt with the same `DIR` uses the resume data, and it ignores a damaged file.
-- At completion, the command removes the torrent and closes the session, so it does not seed.
+- At completion, the command removes the torrent at once, with no resume data, so it does not seed.
   Then it removes the executable bits of each downloaded file, because libtorrent sets them for a file that the torrent marks as executable.
   It deletes the `.parts` file, which holds the bytes of the edge pieces of the other files, and the resume file.
   It never runs or extracts a file.
-- During the download, other peers can see the IP address, and the client also uploads.
+- Both commands announce to the trackers and the DHT, so other peers can see the IP address, and during a download the client also uploads.
   A progress line goes to stderr each 10 s.
-- The result has `dest`, `files` (`index`, `path`, `size`, `done`), `progress`, `complete`, `attempts` and `stopped_reason` (`complete`, `no peers` or `no metadata`).
+- The result has `dest`, `files` (`index`, `path`, `size`, `done`), `progress`, `complete`, `attempts` and `stopped_reason` (`complete`, `no peers` or `no metadata`), and the envelope `files` give the absolute paths.
 
 ## How a command is made
 
@@ -270,7 +273,7 @@ Modules in one layer with `|` between them do not import each other.
 3. `gemini | search`
 4. `archives | captions | investigation | media | searxng | torrent`
 5. `bittorrent | http`
-6. `output | params`
+6. `output | params | torrent_files`
 7. `state`
 8. `config`
 9. `errors`

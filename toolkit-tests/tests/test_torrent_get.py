@@ -1,17 +1,24 @@
 """The command `lmt torrent get`: selected files, a resume, and no seeding."""
 
-import json
-import stat
-from pathlib import Path
+from __future__ import annotations
 
+import json
+import signal
+import stat
+from typing import TYPE_CHECKING
+
+import libtorrent as lt
 import pytest
 from click.testing import CliRunner, Result
-from lost_media_toolkit import bittorrent, torrent
+from lost_media_toolkit import bittorrent, state, torrent
 from lost_media_toolkit.cli import main
 from lost_media_toolkit.errors import InvalidInputError, ServiceFailedError
 
-from tests.swarm import Seeder, Tracker, make_torrent
-from tests.test_torrent import ARCHIVE_SEED, DEAD_PEER, no_swarm
+from tests import swarm
+from tests.swarm import ARCHIVE_SEED, DEAD_PEER, Seeder, Tracker, make_torrent, no_swarm
+
+if TYPE_CHECKING:
+    from pathlib import Path
 
 pytestmark = pytest.mark.usefixtures("local_network")
 
@@ -70,16 +77,6 @@ def test_get_downloads_only_the_selected_file(tmp_path: Path) -> None:
         "Item",
         "b.ogv",
     ]
-
-
-def test_get_leaves_the_swarm_at_completion(tmp_path: Path) -> None:
-    """The command removes the torrent at once, so it does not seed."""
-    seeder = Seeder(make_torrent(tmp_path, FILES))
-
-    result = run_get(seeder.magnet, "0", tmp_path / "dest")
-
-    assert result.exit_code == 0, result.output
-    assert seeder.wait_for_no_peers() == 0
 
 
 def test_get_from_a_torrent_file_finds_the_seeder_through_the_tracker(
@@ -178,7 +175,7 @@ def test_a_resume_that_is_not_saved_in_time_leaves_no_file(
 def test_a_magnet_with_no_metadata_stops_and_records_the_attempt(
     tmp_path: Path,
 ) -> None:
-    """The attempt counts for the seven-day rule."""
+    """The agent calls a torrent dead only after attempts over 7 days."""
     dest = tmp_path / "dest"
     magnet = f"magnet:?xt=urn:btih:{'ab' * 20}&x.pe={DEAD_PEER}"
 
@@ -300,7 +297,7 @@ def test_the_selection_of_a_magnet_is_checked_after_the_metadata(
 
     assert envelope_of(result)["error"]["code"] == "too_large"
     assert seeder.blocks_sent() == 0
-    assert not (dest / "Item").exists()
+    assert not dest.exists()
 
 
 def test_an_index_given_two_times_is_one_selection(tmp_path: Path) -> None:
@@ -310,3 +307,148 @@ def test_an_index_given_two_times_is_one_selection(tmp_path: Path) -> None:
     result = run_get(seeder.magnet, "2,2", tmp_path / "dest")
 
     assert [row["index"] for row in envelope_of(result)["result"]["files"]] == [2]
+
+
+def test_a_complete_download_removes_the_torrent_and_keeps_no_resume(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """A seed also closes a peer that has its pieces, so only the session tells."""
+    seeder = Seeder(make_torrent(tmp_path, FILES))
+    sessions: list[lt.session] = []
+    make_session = lt.session
+
+    def kept_session(settings: lt.settings_pack) -> lt.session:
+        sessions.append(make_session(settings))
+        return sessions[-1]
+
+    monkeypatch.setattr(lt, "session", kept_session)
+    monkeypatch.setattr(bittorrent, "_keep_resume", no_swarm)
+
+    result = run_get(seeder.magnet, "0", tmp_path / "dest")
+
+    assert result.exit_code == 0, result.output
+    assert [session.get_torrents() for session in sessions] == [[]]
+
+
+def test_a_slow_piece_does_not_count_as_no_data(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """One piece takes longer than the idle time, but its blocks keep arriving."""
+    monkeypatch.setattr(swarm, "PIECE_LENGTH", 4 * 16384)
+    made = make_torrent(tmp_path, {"slow.bin": b"s" * 4 * 16384})
+    seeder = Seeder(made, upload_rate=16384)
+
+    result = run_get(seeder.magnet, "0", tmp_path / "dest", "--idle-timeout", "2")
+
+    assert result.exit_code == 0, result.output
+
+
+def test_a_magnet_leaves_no_file_that_was_not_selected(tmp_path: Path) -> None:
+    """The metadata step makes each empty file, so it uses another folder."""
+    files = {"a.txt": b"a" * 20000, "empty.txt": b"", "c.txt": b"c" * 20000}
+    seeder = Seeder(make_torrent(tmp_path, files))
+    dest = tmp_path / "dest"
+
+    result = run_get(seeder.magnet, "0", dest)
+
+    assert result.exit_code == 0, result.output
+    assert envelope_of(result)["files"] == [str(dest / "Item" / "a.txt")]
+    assert sorted(path.name for path in dest.rglob("*")) == [
+        torrent.STATE_FILE,
+        "Item",
+        "a.txt",
+    ]
+
+
+def test_an_archive_magnet_gives_the_http_url_after_the_metadata(
+    tmp_path: Path,
+) -> None:
+    """A magnet gets its file list from the swarm, but no content."""
+    seeder = Seeder(make_torrent(tmp_path, FILES))
+
+    result = run_get(f"{seeder.magnet}&ws={ARCHIVE_SEED}", "1", tmp_path / "dest")
+
+    assert envelope_of(result)["error"]["code"] == "use_http"
+    assert seeder.blocks_sent() == 0
+
+
+def test_a_folder_that_cannot_be_written_is_refused(tmp_path: Path) -> None:
+    """A folder that cannot be written is a problem of the input."""
+    seeder = Seeder(make_torrent(tmp_path, FILES))
+    dest = tmp_path / "dest"
+    dest.mkdir(mode=0o500)
+
+    result = run_get(seeder.magnet, "0", dest)
+
+    assert envelope_of(result)["error"]["code"] == "dest_not_writable"
+    assert result.exit_code == InvalidInputError.exit_code
+
+
+def test_a_file_that_cannot_be_written_stops_with_the_cause(
+    tmp_path: Path, tracker: Tracker
+) -> None:
+    """A disk error pauses the torrent, and it must not look like a dead swarm."""
+    made = make_torrent(tmp_path, FILES, trackers=[tracker.url])
+    seeder = Seeder(made)
+    tracker.seeder_port = seeder.port
+    dest = tmp_path / "dest"
+    dest.mkdir()
+    record = {"infohash": made.infohash, "files": [0], "attempts": []}
+    (dest / torrent.STATE_FILE).write_text(json.dumps(record), encoding="utf-8")
+    (dest / "Item").write_text("a file where the folder must be", encoding="utf-8")
+
+    result = run_get(str(made.path), "0", dest, "--idle-timeout", "5")
+
+    assert envelope_of(result)["error"]["code"] == "dest_not_writable"
+    assert result.exit_code == InvalidInputError.exit_code
+
+
+def test_a_second_run_for_the_same_torrent_is_refused(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Two runs would write the same files and lose a date of an attempt."""
+    monkeypatch.setattr(bittorrent, "_session", no_swarm)
+    made = make_torrent(tmp_path, FILES)
+    other_run = state.lock(f"torrent-{made.infohash}")
+    other_run.acquire()
+
+    result = run_get(str(made.path), "0", tmp_path / "dest")
+
+    other_run.release()
+    assert envelope_of(result)["error"]["code"] == "torrent_busy"
+    assert result.exit_code == InvalidInputError.exit_code
+
+
+def test_an_interrupted_download_keeps_its_resume_data(
+    tmp_path: Path, tracker: Tracker, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """SIGTERM ends the download as Ctrl-C does, so the resume data is saved."""
+    handlers = []
+
+    def interrupted(*_: object) -> list[int]:
+        handlers.append(signal.getsignal(signal.SIGTERM))
+        raise KeyboardInterrupt
+
+    monkeypatch.setattr(bittorrent, "_transfer", interrupted)
+    made = make_torrent(tmp_path, FILES, trackers=[tracker.url])
+    dest = tmp_path / "dest"
+
+    result = run_get(str(made.path), "1", dest)
+
+    assert result.exit_code != 0
+    assert handlers == [signal.default_int_handler]
+    assert signal.getsignal(signal.SIGTERM) is not signal.default_int_handler
+    assert (dest / bittorrent.RESUME_FILE).exists()
+
+
+def test_a_metadata_step_that_does_not_end_stops_with_a_clear_error(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """With no confirmation of the removal, a new add of the torrent can fail."""
+    monkeypatch.setattr(bittorrent, "SAVE_WAIT", 0)
+    seeder = Seeder(make_torrent(tmp_path, FILES))
+
+    result = run_get(seeder.magnet, "0", tmp_path / "dest")
+
+    assert envelope_of(result)["error"]["code"] == "session_stuck"
+    assert result.exit_code == ServiceFailedError.exit_code

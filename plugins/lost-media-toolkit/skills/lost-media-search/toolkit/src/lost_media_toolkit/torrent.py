@@ -5,24 +5,20 @@ They need the extra `torrent`, which installs libtorrent.
 `get` downloads the selected files, then leaves the swarm, so that it does not seed.
 """
 
+from __future__ import annotations
+
 import stat
 import tempfile
-from collections.abc import Callable
 from dataclasses import asdict
 from datetime import UTC, datetime
 from pathlib import Path
-from typing import TypedDict, Unpack
+from typing import TYPE_CHECKING, TypedDict, Unpack
 
 import click
+from filelock import Timeout
 
 from lost_media_toolkit import bittorrent, output, state
-from lost_media_toolkit.bittorrent import (
-    RESUME_FILE,
-    Attempt,
-    Facts,
-    FileRow,
-    size_text,
-)
+from lost_media_toolkit.bittorrent import RESUME_FILE, Attempt
 from lost_media_toolkit.errors import (
     InvalidInputError,
     Partial,
@@ -31,6 +27,19 @@ from lost_media_toolkit.errors import (
 )
 from lost_media_toolkit.output import Check
 from lost_media_toolkit.params import INDEXES
+from lost_media_toolkit.torrent_files import (
+    FileRow,
+    archive_url,
+    count_text,
+    file_line,
+    info_text,
+    size_text,
+)
+
+if TYPE_CHECKING:
+    from collections.abc import Callable
+
+    import libtorrent as lt
 
 TORRENT_REMEDY = "Start the torrent commands with toolkit[torrent]."
 START_LINE = (
@@ -92,51 +101,6 @@ def require() -> None:
     )
 
 
-def file_line(row: FileRow) -> str:
-    """Give one line of the file list: the index, the size, the path and the flag."""
-    line = f"{row['index']:>5}  {size_text(row['size']):>9}  {row['path']}"
-    return f"{line}  [{row['flag']}]" if row["flag"] else line
-
-
-def scrape_line(answer: dict[str, object]) -> str:
-    """Give one line for the scrape answer of one tracker."""
-    if "error" in answer:
-        return f"Scrape of {answer['tracker']}: {answer['error']}."
-    return (
-        f"Scrape of {answer['tracker']}: {answer['seeds']} seeds, "
-        f"{answer['leechers']} leechers."
-    )
-
-
-def info_text(facts: Facts) -> str:
-    """Give the plain text above the file list."""
-    lines = [
-        (
-            f"{facts.name}: {len(facts.files)} files, "
-            f"{size_text(facts.total_size or 0)}, infohash {facts.infohash}."
-        ),
-        (
-            f"Private: {'yes' if facts.private else 'no'}. "
-            f"Content downloaded: {size_text(facts.downloaded)}."
-        ),
-        *(f"Tracker: {url}" for url in facts.trackers),
-        *(f"Web seed: {url}" for url in facts.web_seeds),
-        *(scrape_line(answer) for answer in facts.scrape),
-    ]
-    if facts.scrape:
-        lines.append(
-            "A scrape is advice only: only metadata proves that a torrent lives."
-        )
-    if facts.archive_item:
-        lines.append(
-            f"This torrent comes from the Internet Archive item {facts.archive_item}. "
-            "A scrape of such a torrent says that it is dead, and its direct web "
-            "seeds are stale: get the files over HTTP."
-        )
-    lines.append("index       size  path  [flag]")
-    return "\n".join(lines)
-
-
 @output.command("torrent info")
 @click.argument("source", metavar="FILE.torrent|MAGNET")
 @click.option(
@@ -153,7 +117,7 @@ def info(**options: Unpack[InfoOptions]) -> output.Result:
     with tempfile.TemporaryDirectory() as scratch:
         facts = bittorrent.examine(options["source"], Path(scratch), options["timeout"])
     return output.Result(
-        summary=f"{facts.name}: {len(facts.files)} files, "
+        summary=f"{facts.name}: {count_text(len(facts.files), 'file')}, "
         f"{size_text(facts.total_size or 0)}",
         text=info_text(facts),
         data=asdict(facts),
@@ -206,7 +170,7 @@ def check_choice(
             code="invalid_index",
         )
     if archive_item is not None:
-        urls = " ".join(bittorrent.archive_url(files[index]) for index in chosen)
+        urls = " ".join(archive_url(files[index]) for index in chosen)
         message = (
             f"this torrent comes from the Internet Archive item {archive_item}, "
             "and its web seeds stop a download of selected files before the end."
@@ -285,6 +249,68 @@ def get_text(attempt: Attempt, chosen: tuple[int, ...], data: dict[str, object])
     return "\n".join(lines)
 
 
+def record_attempt(
+    dest: Path, infohash: str, chosen: tuple[int, ...], attempts: list[str]
+) -> None:
+    """Add the date of this attempt to the state file in DEST.
+
+    The agent calls a torrent dead only after attempts over 7 days.
+    """
+    attempts.append(datetime.now(UTC).isoformat(timespec="seconds"))
+    record = {"infohash": infohash, "files": list(chosen), "attempts": attempts}
+    try:
+        state.write_json(dest / STATE_FILE, record)
+    except OSError as error:
+        message = f"the folder {dest} cannot be written: {error.strerror}."
+        raise InvalidInputError(
+            message,
+            not_done="nothing was downloaded.",
+            next_step="give a --dest that you can write.",
+            code="dest_not_writable",
+        ) from error
+
+
+def _download(
+    options: GetOptions,
+    params: lt.add_torrent_params,
+    infohash: str,
+    chosen: tuple[int, ...],
+) -> output.Result:
+    dest = options["dest"].resolve()
+    limit = options["max_size"]
+    attempts = earlier_attempts(dest, infohash)
+    known = bittorrent.known_files(params)
+    if known is not None:
+        check_choice(*known, chosen, limit)
+
+    def ready(files: list[FileRow], item: str | None) -> None:
+        check_choice(files, item, chosen, limit)
+        record_attempt(dest, infohash, chosen, attempts)
+
+    attempt = bittorrent.download(params, dest, chosen, options["idle_timeout"], ready)
+    if attempt.reason == "no metadata":
+        record_attempt(dest, infohash, chosen, attempts)
+    data = get_data(dest, chosen, attempt, attempts)
+    text = get_text(attempt, chosen, data)
+    if attempt.reason != "complete":
+        raise ServiceFailedError(
+            STOP_MESSAGES[attempt.reason].format(limit=options["idle_timeout"]),
+            not_done=f"the download is not complete: {data['progress']:.0%}. "
+            f"The folder {dest} keeps what arrived.",
+            next_step="no peers now, try again later with the same --dest. "
+            "Call the torrent dead only after attempts over 7 days.",
+            code=attempt.reason.replace(" ", "_"),
+            partial=Partial(result=data, text=text),
+        )
+    finish(dest, attempt.files, chosen)
+    return output.Result(
+        summary=f"{count_text(len(chosen), 'file')} complete in {dest}",
+        text=text,
+        data=data,
+        files=[dest / attempt.files[index]["path"] for index in chosen],
+    )
+
+
 @output.command("torrent get")
 @click.argument("source", metavar="FILE.torrent|MAGNET")
 @click.option(
@@ -318,39 +344,22 @@ def get(**options: Unpack[GetOptions]) -> output.Result:
     require()
     params = bittorrent.load(options["source"])
     infohash = bittorrent.infohash(params)
-    dest = options["dest"].resolve()
     chosen = tuple(dict.fromkeys(options["files"]))
-    limit = options["max_size"]
-    attempts = earlier_attempts(dest, infohash)
-    known = bittorrent.known_files(params)
-    if known is not None:
-        check_choice(*known, chosen, limit)
-    attempts.append(datetime.now(UTC).isoformat(timespec="seconds"))
-    record = {"infohash": infohash, "files": list(chosen), "attempts": attempts}
-    state.write_json(dest / STATE_FILE, record)
-    attempt = bittorrent.download(
-        params,
-        dest,
-        chosen,
-        options["idle_timeout"],
-        lambda files, item: check_choice(files, item, chosen, limit),
-    )
-    data = get_data(dest, chosen, attempt, attempts)
-    text = get_text(attempt, chosen, data)
-    if attempt.reason != "complete":
-        raise ServiceFailedError(
-            STOP_MESSAGES[attempt.reason].format(limit=options["idle_timeout"]),
-            not_done=f"the download is not complete: {data['progress']:.0%}. "
-            f"The folder {dest} keeps what arrived.",
-            next_step="no peers now, try again later with the same --dest. "
-            "Call the torrent dead only after attempts over 7 days.",
-            code=attempt.reason.replace(" ", "_"),
-            partial=Partial(result=data, text=text),
-        )
-    finish(dest, attempt.files, chosen)
-    return output.Result(
-        summary=f"{len(chosen)} files complete in {dest}", text=text, data=data
-    )
+    lock = state.lock(f"torrent-{infohash}")
+    try:
+        lock.acquire(timeout=0)
+    except Timeout as error:
+        message = "another lmt process downloads this torrent now."
+        raise InvalidInputError(
+            message,
+            not_done="nothing was downloaded.",
+            next_step="wait for the other process to stop, then run the command again.",
+            code="torrent_busy",
+        ) from error
+    try:
+        return _download(options, params, infohash, chosen)
+    finally:
+        lock.release()
 
 
 group.add_command(info)

@@ -10,7 +10,7 @@ from pathlib import Path
 import libtorrent as lt
 import pytest
 from click.testing import CliRunner, Result
-from lost_media_toolkit import bittorrent, torrent
+from lost_media_toolkit import bittorrent, torrent, torrent_files
 from lost_media_toolkit.cli import main
 from lost_media_toolkit.errors import (
     InvalidInputError,
@@ -19,13 +19,24 @@ from lost_media_toolkit.errors import (
 )
 from lost_media_toolkit.output import Check
 
-from tests.swarm import Seeder, Tracker, make_torrent
+from tests.swarm import (
+    ARCHIVE_SEED,
+    DEAD_PEER,
+    Seeder,
+    Tracker,
+    make_torrent,
+    no_swarm,
+)
 
 pytestmark = pytest.mark.usefixtures("local_network")
 
-ARCHIVE_SEED = "https://archive.org/download/"
-DEAD_PEER = "127.0.0.1:9"
 SETTINGS = dict(bittorrent.SETTINGS)
+NODES = {
+    "dht.libtorrent.org:25401",
+    "router.bittorrent.com:6881",
+    "router.utorrent.com:6881",
+    "dht.transmissionbt.com:6881",
+}
 
 
 def invoke(*args: str) -> Result:
@@ -36,12 +47,6 @@ def invoke(*args: str) -> Result:
 def run_info(*args: str) -> dict:
     """Run `lmt torrent info` with --json, and give the envelope."""
     return json.loads(invoke("info", *args, "--json").stdout)
-
-
-def no_swarm() -> lt.session:
-    """Stand in for the session in a test that must not reach the swarm."""
-    message = "the test reached the swarm"
-    raise AssertionError(message)
 
 
 def test_info_of_a_torrent_file_gives_each_file_with_its_index(tmp_path: Path) -> None:
@@ -217,6 +222,8 @@ def test_libtorrent_makes_a_path_with_two_dots_safe(tmp_path: Path) -> None:
         ("Item/film.mp4.exe", False, "double extension"),
         ("Item/SETUP.EXE", False, "executable"),
         ("Item/note.lnk", False, "executable"),
+        ("Item/Setup v1.2.exe", False, "executable"),
+        ("Item/Player 2.0.exe", False, "executable"),
         ("Item/episodes.rar", False, "archive"),
         ("Item/tape.tar.gz", False, "archive"),
         ("Item/README", False, None),
@@ -226,7 +233,7 @@ def test_the_flag_marks_each_file_that_needs_care(
     path: str, *, pad: bool, expected: str | None
 ) -> None:
     """Executables, archives, double extensions, pad files and unsafe paths."""
-    assert bittorrent.flag(path, pad=pad) == expected
+    assert torrent_files.flag(path, pad=pad) == expected
 
 
 def test_the_flag_of_a_pad_file_comes_from_the_torrent(tmp_path: Path) -> None:
@@ -240,12 +247,12 @@ def test_the_flag_of_a_pad_file_comes_from_the_torrent(tmp_path: Path) -> None:
     assert [row["flag"] for row in envelope["result"]["files"]] == [None, "pad"]
 
 
-def test_the_session_finds_peers_and_gets_a_free_port() -> None:
+def test_the_settings_turn_on_the_dht_and_ask_for_a_free_port() -> None:
     """The settings avoid the traps of a magnet, of the metadata and of the port."""
     settings = SETTINGS
 
     assert settings["enable_dht"] is True
-    assert str(settings["dht_bootstrap_nodes"]).count(":") >= 1
+    assert set(str(settings["dht_bootstrap_nodes"]).split(",")) == NODES
     assert all(
         interface.endswith(":0")
         for interface in str(settings["listen_interfaces"]).split(",")
@@ -350,3 +357,9 @@ def test_the_import_keeps_the_error_when_libtorrent_does_not_load(
     importlib.reload(bittorrent)
 
     assert type(bittorrent.LOAD_ERROR) is ImportError
+
+
+@pytest.mark.parametrize(("count", "expected"), [(1, "1 file"), (3, "3 files")])
+def test_a_count_has_the_correct_noun(count: int, expected: str) -> None:
+    """One file is singular, and each other count is plural."""
+    assert torrent_files.count_text(count, "file") == expected
