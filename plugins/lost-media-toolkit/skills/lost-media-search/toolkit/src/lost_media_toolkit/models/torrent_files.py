@@ -1,4 +1,4 @@
-"""The file list of a torrent: the flags, the sizes, the text lines and the HTTP URLs.
+"""The file list of a torrent: the flags, the sizes and the HTTP URLs.
 
 This module does not need libtorrent.
 """
@@ -52,11 +52,6 @@ def size_text(count: int) -> str:
     return f"{count} B"
 
 
-def count_text(count: int, noun: str) -> str:
-    """Give a count with its noun, for example "1 file" or "3 files"."""
-    return f"{count} {noun}" if count == 1 else f"{count} {noun}s"
-
-
 def flag(path: str, *, pad: bool) -> str | None:
     """Give the mark of a file that needs care before a download, or None.
 
@@ -75,22 +70,6 @@ def flag(path: str, *, pad: bool) -> str | None:
     return "archive" if last in ARCHIVES else None
 
 
-def file_line(row: FileRow) -> str:
-    """Give one line of the file list: the index, the size, the path and the flag."""
-    line = f"{row['index']:>5}  {size_text(row['size']):>9}  {row['path']}"
-    return f"{line}  [{row['flag']}]" if row["flag"] else line
-
-
-def scrape_line(answer: dict[str, object]) -> str:
-    """Give one line for the scrape answer of one tracker."""
-    if "error" in answer:
-        return f"Scrape of {answer['tracker']}: {answer['error']}."
-    return (
-        f"Scrape of {answer['tracker']}: {answer['seeds']} seeds, "
-        f"{answer['leechers']} leechers."
-    )
-
-
 def archive_item(name: str, urls: list[str]) -> str | None:
     """Give the Internet Archive item when a tracker or a web seed is there."""
     for url in urls:
@@ -103,32 +82,3 @@ def archive_item(name: str, urls: list[str]) -> str | None:
 def archive_url(row: FileRow) -> str:
     """Give the HTTP URL of one file of an Internet Archive item."""
     return f"https://archive.org/download/{quote(PurePath(row['path']).as_posix())}"
-
-
-def info_text(facts: Facts) -> str:
-    """Give the plain text above the file list."""
-    lines = [
-        (
-            f"{facts.name}: {count_text(len(facts.files), 'file')}, "
-            f"{size_text(facts.total_size or 0)}, infohash {facts.infohash}."
-        ),
-        (
-            f"Private: {'yes' if facts.private else 'no'}. "
-            f"Content downloaded: {size_text(facts.downloaded)}."
-        ),
-        *(f"Tracker: {url}" for url in facts.trackers),
-        *(f"Web seed: {url}" for url in facts.web_seeds),
-        *(scrape_line(answer) for answer in facts.scrape),
-    ]
-    if facts.scrape:
-        lines.append(
-            "A scrape is advice only: only metadata proves that a torrent lives."
-        )
-    if facts.archive_item:
-        lines.append(
-            f"This torrent comes from the Internet Archive item {facts.archive_item}. "
-            "A scrape of such a torrent says that it is dead, and its direct web "
-            "seeds are stale: get the files over HTTP."
-        )
-    lines.append("index       size  path  [flag]")
-    return "\n".join(lines)

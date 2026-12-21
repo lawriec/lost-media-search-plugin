@@ -118,14 +118,21 @@ Where a new module goes:
 - A new command goes in `commands/`, with its options, its input checks and its result.
   `commands/cli.py` adds it to the group, and its logic goes in a service.
 - The logic for a new external service or a new job goes in `services/`, with the doctor checks of that service.
-- A new boundary, for example a new library that talks to a network, goes in `client/`.
+- A new boundary, for example a new library that connects to a network, goes in `client/`.
 - A data type that two layers or two services use goes in `models/`.
   A data type that only one service uses stays in that service.
 - A module that two services share, or a part of a long service, goes below the services in the services contract, with the reason in a comment.
 
-The modules of `commands` do not import each other: they share only `output.py` and `params.py`.
-The services do not import each other, apart from three modules below them: `pages.py` and `records.py`, the formats of an archived page and of a crawl record, which the two archive services share, and `crawls.py`, the list of crawls, which is a part of the Common Crawl service in its own module because of the file length.
-The contracts of `[tool.importlinter]` in `toolkit-tests/pyproject.toml` check these rules.
+The contracts of `[tool.importlinter]` in `toolkit-tests/pyproject.toml` check these rules in each layer:
+
+- The modules of `commands` do not import each other.
+  `cli.py` is above them, and `output.py` and `params.py` are below them.
+- The services do not import each other, apart from three modules below them.
+  `pages.py` and `records.py` are the formats of an archived page and of a crawl record, which the two archive services share.
+  `crawls.py` is the list of crawls: a part of the Common Crawl service in its own module, because of the file length.
+  Only the two archive services use these three modules.
+- In `client`, `state.py` and `terminal.py` are below the other modules.
+- In `models`, `results.py` and `torrent_files.py` are above `config.py`, and `config.py` is above `errors.py`.
 
 ### The shared core
 

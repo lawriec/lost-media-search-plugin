@@ -24,7 +24,7 @@ plugins/lost-media-toolkit/skills/lost-media-search/toolkit/
     ├── services/         the logic for one external service or one job, and its doctor checks
     │   ├── searxng.py, gemini.py   the install, the settings and the processes of SearXNG, the proxy check and the search; the model service: the key, upload, request, retries, parts, resume
     │   ├── wayback_machine.py, common_crawl.py, crawls.py, pages.py, records.py   the CDX list and one capture; the crawl loop and one record; the list of crawls; the charset and the text of a page; one ARC or WARC record
-    │   ├── frames.py, captions.py   the frames of lmt frame; the conversion of captions to clean text
+    │   ├── frames.py, captions.py   Proposed: the frames of lmt frame, with the decode by PyAV; the conversion of captions to clean text
     │   ├── torrent.py    the torrent jobs: the checks before a download, the attempts, the end of a download
     │   └── investigation.py, machine.py   the folder of a new investigation; the checks of the state folder and of the programs
     ├── client/           each boundary to the outside
@@ -32,7 +32,7 @@ plugins/lost-media-toolkit/skills/lost-media-search/toolkit/
     │   ├── process.py    the one place that starts a process (ruff TID251 bans it elsewhere): a list of arguments, no shell, a time limit, errors 3 and 4, secrets masked; a program to its end, or a long process
     │   ├── state.py      the state folder, lock files, process records, cached files
     │   ├── files.py, terminal.py   the investigation folder and the result files; stdout and stderr, with each secret masked
-    │   └── bittorrent.py, media.py   the optional import of libtorrent, and each call to it; ffmpeg and PyAV: probe, cut, audio extraction, decode
+    │   └── bittorrent.py, ffmpeg.py   the optional import of libtorrent, and each call to it; Proposed: each call to ffmpeg: probe, cut, audio extraction
     ├── models/           the data types, the errors and the configuration
     │   ├── results.py, errors.py   the result of a command and of a doctor check; the error classes: code, exit code, and the three parts of the message
     │   └── config.py, torrent_files.py   the environment variables, the region table, the default model, the masking of secrets; the file list of a torrent, its flags and its text
@@ -262,7 +262,7 @@ The file list and the health of a torrent with no download of content, and the d
 
 ## Doctor
 
-`lmt doctor` runs each check, and it continues after a failure; each command module gives its own checks with `doctor_checks()`.
+`lmt doctor` runs each check, and it continues after a failure; each service module gives its own checks with `doctor_checks()`.
 The result is a list of checks with `name`, `state` (`ok`, `fail` or `skip`), `detail` and `remedy`, and the exit code is 3 when a check fails.
 In a closed sandbox, each network check names the host that it cannot reach.
 

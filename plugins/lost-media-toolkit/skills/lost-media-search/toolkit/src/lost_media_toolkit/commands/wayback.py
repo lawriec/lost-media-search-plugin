@@ -5,7 +5,6 @@ from typing import TypedDict, Unpack
 
 import click
 
-from lost_media_toolkit.client import http
 from lost_media_toolkit.commands import output
 from lost_media_toolkit.commands.params import (
     WAYBACK_TIMESTAMP,
@@ -101,9 +100,7 @@ def wayback(**options: Unpack[WaybackOptions]) -> Result:
         limit=options["limit"],
         resume=options["resume"],
     )
-    with http.Client() as client:
-        captures, resume = wayback_machine.list_captures(client, query)
-    return list_result(url, captures, resume)
+    return list_result(url, *wayback_machine.captures(query))
 
 
 def list_result(url: str, captures: list[dict[str, str]], resume: str | None) -> Result:

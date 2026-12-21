@@ -9,7 +9,7 @@ This file tells how the two torrent commands work.
 `commands/torrent.py` holds the options and the results of the two commands.
 `services/torrent.py` holds the jobs: the checks before a download, the attempts, the lock and the end of a download.
 `client/bittorrent.py` holds each call to libtorrent.
-`models/torrent_files.py` holds the file list, the flags and the text, with no libtorrent.
+`models/torrent_files.py` holds the file list, the flags and the sizes, with no libtorrent.
 
 - `libtorrent` comes from the extra `torrent`.
   `bittorrent.py` imports it at the top of the module in a `try` block and keeps the `ImportError` in `LOAD_ERROR`, so each other command works in the base install.

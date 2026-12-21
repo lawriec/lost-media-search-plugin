@@ -203,6 +203,20 @@ def search_crawls(
     return found
 
 
+def search(
+    url: str,
+    ids: tuple[str, ...],
+    years: tuple[int | None, int | None],
+    filters: Filters,
+    limit: int,
+) -> CrawlResults:
+    """Search the crawls that the user named, or else the crawls of the years."""
+    since, until = years
+    with http.Client() as client:
+        chosen = select(crawls(client), ids, since, until)
+        return search_crawls(client, chosen, url, filters, limit)
+
+
 def _moment(timestamp: str) -> datetime:
     padded = timestamp + TIMESTAMP_PADDING[len(timestamp) :]
     return datetime.strptime(padded, TIMESTAMP_FORMAT).replace(tzinfo=UTC)

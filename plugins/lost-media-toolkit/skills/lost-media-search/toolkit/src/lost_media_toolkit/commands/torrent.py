@@ -1,4 +1,4 @@
-"""The commands `lmt torrent info` and `lmt torrent get`."""
+"""The commands `lmt torrent info` and `lmt torrent get`, and their result text."""
 
 from __future__ import annotations
 
@@ -12,12 +12,7 @@ from lost_media_toolkit.commands import output
 from lost_media_toolkit.commands.params import INDEXES
 from lost_media_toolkit.models.errors import Partial, ServiceFailedError
 from lost_media_toolkit.models.results import Result
-from lost_media_toolkit.models.torrent_files import (
-    count_text,
-    file_line,
-    info_text,
-    size_text,
-)
+from lost_media_toolkit.models.torrent_files import Facts, FileRow, size_text
 from lost_media_toolkit.services import torrent
 
 if TYPE_CHECKING:
@@ -27,6 +22,56 @@ STOP_MESSAGES = {
     "no metadata": "no metadata arrived in {limit} s.",
     "no peers": "no data arrived in {limit} s.",
 }
+
+
+def count_text(count: int, noun: str) -> str:
+    """Give a count with its noun, for example "1 file" or "3 files"."""
+    return f"{count} {noun}" if count == 1 else f"{count} {noun}s"
+
+
+def file_line(row: FileRow) -> str:
+    """Give one line of the file list: the index, the size, the path and the flag."""
+    line = f"{row['index']:>5}  {size_text(row['size']):>9}  {row['path']}"
+    return f"{line}  [{row['flag']}]" if row["flag"] else line
+
+
+def scrape_line(answer: dict[str, object]) -> str:
+    """Give one line for the scrape answer of one tracker."""
+    if "error" in answer:
+        return f"Scrape of {answer['tracker']}: {answer['error']}."
+    return (
+        f"Scrape of {answer['tracker']}: {answer['seeds']} seeds, "
+        f"{answer['leechers']} leechers."
+    )
+
+
+def info_text(facts: Facts) -> str:
+    """Give the plain text above the file list."""
+    lines = [
+        (
+            f"{facts.name}: {count_text(len(facts.files), 'file')}, "
+            f"{size_text(facts.total_size or 0)}, infohash {facts.infohash}."
+        ),
+        (
+            f"Private: {'yes' if facts.private else 'no'}. "
+            f"Content downloaded: {size_text(facts.downloaded)}."
+        ),
+        *(f"Tracker: {url}" for url in facts.trackers),
+        *(f"Web seed: {url}" for url in facts.web_seeds),
+        *(scrape_line(answer) for answer in facts.scrape),
+    ]
+    if facts.scrape:
+        lines.append(
+            "A scrape is advice only: only metadata proves that a torrent lives."
+        )
+    if facts.archive_item:
+        lines.append(
+            f"This torrent comes from the Internet Archive item {facts.archive_item}. "
+            "A scrape of such a torrent says that it is dead, and its direct web "
+            "seeds are stale: get the files over HTTP."
+        )
+    lines.append("index       size  path  [flag]")
+    return "\n".join(lines)
 
 
 class InfoOptions(TypedDict):

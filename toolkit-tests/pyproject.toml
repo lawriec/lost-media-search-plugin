@@ -43,7 +43,7 @@ layers = [
 ]
 
 [[tool.importlinter.contracts]]
-name = "The commands do not import each other, and they share only output and params"
+name = "The commands do not import each other: cli is above them, and output and params are below them"
 type = "layers"
 containers = ["lost_media_toolkit.commands"]
 layers = [
@@ -63,6 +63,34 @@ layers = [
   "common_crawl | gemini | investigation | machine | searxng | torrent | wayback_machine",
   "crawls | pages | records",
 ]
+
+[[tool.importlinter.contracts]]
+name = "Only the archive services use the shared archive modules"
+type = "forbidden"
+source_modules = [
+  "lost_media_toolkit.services.gemini",
+  "lost_media_toolkit.services.investigation",
+  "lost_media_toolkit.services.machine",
+  "lost_media_toolkit.services.searxng",
+  "lost_media_toolkit.services.torrent",
+]
+forbidden_modules = [
+  "lost_media_toolkit.services.crawls",
+  "lost_media_toolkit.services.pages",
+  "lost_media_toolkit.services.records",
+]
+
+[[tool.importlinter.contracts]]
+name = "The boundaries keep their order: the state folder and the terminal are below the others"
+type = "layers"
+containers = ["lost_media_toolkit.client"]
+layers = ["bittorrent | files | http | process", "state | terminal"]
+
+[[tool.importlinter.contracts]]
+name = "The models keep their order: the results, then the configuration, then the errors"
+type = "layers"
+containers = ["lost_media_toolkit.models"]
+layers = ["results | torrent_files", "config", "errors"]
 
 [tool.ty.environment]
 python-version = "3.13"

@@ -122,6 +122,12 @@ def list_captures(
     return rows, resume
 
 
+def captures(query: Query) -> tuple[list[dict[str, str]], str | None]:
+    """Give the captures of a CDX query, and the resume key when there are more."""
+    with http.Client() as client:
+        return list_captures(client, query)
+
+
 def _dig(data: object, *keys: str) -> object:
     for key in keys:
         data = data.get(key) if isinstance(data, dict) else None

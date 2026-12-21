@@ -68,7 +68,11 @@ It is in the layer `client`, so each service can use it.
 - The ruff rule TID251 bans `subprocess`, `os.system`, `os.popen`, `asyncio.create_subprocess_exec`, `asyncio.create_subprocess_shell` and `pty.spawn` in each module of the repo.
   The rule S606 already stops `os.exec*` and `os.spawn*`.
 - The settings are in the `pyproject.toml` of the repo, which does not ship.
-  Each module that can start a process has a per-file ignore of TID251 there, with its reason: `client/process.py` in the toolkit, `harness/models/git.py` in the harness, the tests of the harness, which call `git`, and the live test of the start command, which calls `uvx`.
+  Each module that can start a process has a per-file ignore of TID251 there, with its reason:
+  - `client/process.py` in the toolkit.
+  - `harness/models/git.py` in the harness.
+  - `tests/test_branch_name.py`, which calls `git`.
+  - `toolkit-tests/tests/commands/test_live_start.py`, the live test of the start command, which calls `uvx`.
 - The tests of the module start real Python processes with `sys.executable`, so they use no network.
 
 ## The checks of the tools in lmt doctor

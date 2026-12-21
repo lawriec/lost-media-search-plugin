@@ -5,7 +5,6 @@ from typing import TypedDict, Unpack
 
 import click
 
-from lost_media_toolkit.client import http
 from lost_media_toolkit.commands import output
 from lost_media_toolkit.commands.params import (
     WAYBACK_TIMESTAMP,
@@ -16,7 +15,7 @@ from lost_media_toolkit.commands.params import (
 )
 from lost_media_toolkit.models.errors import InvalidInputError
 from lost_media_toolkit.models.results import Result
-from lost_media_toolkit.services import common_crawl, crawls, pages
+from lost_media_toolkit.services import common_crawl, pages
 
 LIST_ONLY = ("since", "until", "match", "mime", "status", "limit")
 GET_ONLY = ("text", "out")
@@ -85,11 +84,7 @@ def commoncrawl(**options: Unpack[CommonCrawlOptions]) -> Result:
         None if since is None else str(since), None if until is None else str(until)
     )
     filters = common_crawl.Filters(options["match"], options["mime"], options["status"])
-    with http.Client() as client:
-        chosen = crawls.select(crawls.crawls(client), ids, since, until)
-        found = common_crawl.search_crawls(
-            client, chosen, url, filters, options["limit"]
-        )
+    found = common_crawl.search(url, ids, (since, until), filters, options["limit"])
     return list_result(found)
 
 
