@@ -185,3 +185,82 @@ def test_a_state_folder_that_is_read_only_fails_the_write_check(home: Path) -> N
         home.chmod(0o700)
 
     assert caught.value.code == "state_not_writable"
+
+
+@pytest.mark.parametrize("value", ["   ", ""])
+def test_lmt_home_with_only_spaces_is_the_same_as_none(
+    monkeypatch: pytest.MonkeyPatch, value: str
+) -> None:
+    """A variable with only spaces does not select a relative folder."""
+    monkeypatch.setenv("LMT_HOME", value)
+
+    assert state.state_dir().name == "lost-media-toolkit"
+
+
+def test_lmt_home_expands_the_home_folder_and_is_absolute(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    """A settings file gives ~ with no shell, so the toolkit expands it."""
+    monkeypatch.setenv("HOME", str(tmp_path))
+    monkeypatch.setenv("LMT_HOME", "~/lmt")
+
+    assert state.state_dir() == tmp_path / "lmt"
+
+
+def test_a_relative_lmt_home_is_made_absolute(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """The folder does not change with the current folder of a later call."""
+    monkeypatch.setenv("LMT_HOME", "rel")
+
+    assert state.state_dir() == tmp_path / "rel"
+
+
+def test_a_cache_name_is_safe_in_a_file_name(home: Path) -> None:
+    """A name with a slash stays inside the cache folder."""
+    path = state.write_cache("../x/collinfo.json", b"[]")
+
+    assert path.parent == home / "cache"
+
+
+def test_the_cache_write_leaves_no_temporary_file(home: Path) -> None:
+    """The cache file is replaced in one step, so a reader never sees a part."""
+    state.write_cache("collinfo.json", b"[1]")
+    state.write_cache("collinfo.json", b"[2]")
+
+    assert [p.name for p in (home / "cache").iterdir()] == ["collinfo.json"]
+    assert state.read_cache("collinfo.json", 60) == b"[2]"
+
+
+@pytest.mark.usefixtures("home")
+def test_a_lock_that_another_process_keeps_stops_the_command(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """A lock that does not come free gives a clear error, not a defect."""
+    monkeypatch.setattr(state, "LOCK_TIMEOUT", 0.01)
+    held = state.lock("pace-example.org")
+    held.acquire()
+    try:
+        with pytest.raises(SetupMissingError) as caught:
+            state.pace("example.org", 1.0, sleep=lambda _: None)
+    finally:
+        held.release()
+
+    assert caught.value.code == "state_locked"
+
+
+def test_a_failed_private_write_leaves_no_temporary_file(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """When the write fails, the temporary file goes."""
+
+    def broken(*_: object, **__: object) -> None:
+        message = "disk full"
+        raise OSError(message)
+
+    monkeypatch.setattr(state.Path, "replace", broken)
+
+    with pytest.raises(OSError, match="disk full"):
+        state.write_private(tmp_path / "a" / "settings.yml", "x")
+
+    assert list((tmp_path / "a").iterdir()) == []

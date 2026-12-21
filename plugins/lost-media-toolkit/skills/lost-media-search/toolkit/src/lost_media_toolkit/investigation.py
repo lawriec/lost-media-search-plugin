@@ -48,7 +48,7 @@ def init(**options: Unpack[InitOptions]) -> output.Result:
         message = f"the name '{name}' has no letters or digits."
         raise InvalidInputError(
             message,
-            not_done="no folder was made.",
+            not_done="the command made no folder.",
             next_step="give a name with letters or digits.",
             code="invalid_name",
         )
@@ -59,7 +59,7 @@ def init(**options: Unpack[InitOptions]) -> output.Result:
         message = f"the folder {folder} exists."
         raise InvalidInputError(
             message,
-            not_done="no file was written. The command never writes over a file.",
+            not_done="the command wrote no file, because it never writes over a file.",
             next_step="give another name, or continue the investigation there.",
             code="folder_exists",
         ) from error
@@ -67,7 +67,7 @@ def init(**options: Unpack[InitOptions]) -> output.Result:
         message = f"the folder {folder} cannot be made: {error.strerror}."
         raise InvalidInputError(
             message,
-            not_done="no folder was made.",
+            not_done="the command made no folder.",
             next_step="give --in with a folder that you can write.",
             code="folder_not_made",
         ) from error

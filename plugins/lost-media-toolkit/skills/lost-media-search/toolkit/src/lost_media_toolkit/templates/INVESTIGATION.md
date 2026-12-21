@@ -33,7 +33,7 @@
 
 ### Stop conditions
 
-<!-- When to come back to the user, and the limits of time and money. -->
+<!-- The three return points: a find that can be the media, a step that needs the user, and a plan with no more steps. The limits of time and money. -->
 
 ### Needs
 

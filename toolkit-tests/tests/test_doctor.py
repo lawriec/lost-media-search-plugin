@@ -8,7 +8,7 @@ import pytest
 from click.testing import CliRunner
 from lost_media_toolkit import doctor, torrent
 from lost_media_toolkit.cli import main
-from lost_media_toolkit.errors import SetupMissingError
+from lost_media_toolkit.errors import ServiceFailedError, SetupMissingError
 from lost_media_toolkit.output import Check
 
 CHECKS = ["state folder", "uv", "ffmpeg", "Gemini key", "torrent"]
@@ -47,7 +47,7 @@ def test_the_plain_text_gives_one_line_for_each_check() -> None:
 
     lines = result.stdout.splitlines()
     assert lines[0].startswith("ok    state folder: ")
-    assert lines[1] == "ok    uv: /bin/uv"
+    assert lines[1] == "ok    uv: /bin/uv. The check does not run uv."
 
 
 def test_the_order_of_the_checks_includes_the_hook_of_each_module(
@@ -148,7 +148,7 @@ def test_an_ffmpeg_that_does_not_run_fails(
     check = doctor.check_ffmpeg()
 
     assert check.state == "fail"
-    assert "Tell the maintainer the platform" in check.remedy
+    assert "tell the maintainer the platform" in check.remedy
 
 
 def test_the_torrent_check_skips_with_no_extra(monkeypatch: pytest.MonkeyPatch) -> None:
@@ -193,3 +193,22 @@ def test_a_libtorrent_that_does_not_load_fails(monkeypatch: pytest.MonkeyPatch) 
 
     assert check.state == "fail"
     assert "MSVCP140.dll" in check.detail
+
+
+def test_a_check_that_raises_a_toolkit_error_is_a_failure(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """A network check that stops after its retries does not stop the doctor."""
+
+    def check_wayback() -> Check:
+        message = "web.archive.org did not answer."
+        raise ServiceFailedError(message, not_done="x.", next_step="allow access.")
+
+    monkeypatch.setattr(doctor.archives, "doctor_checks", lambda: [check_wayback])
+
+    checks = by_name(doctor.run_checks())
+
+    assert checks["wayback"] == Check(
+        "wayback", "fail", "web.archive.org did not answer.", "Allow access."
+    )
+    assert "torrent" in checks

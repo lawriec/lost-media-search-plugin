@@ -1,6 +1,6 @@
 """The HTTP client: User-Agent, time limits, retries, Retry-After and pacing."""
 
-from collections.abc import Callable
+from collections.abc import Callable, Iterator
 from datetime import UTC, datetime
 from pathlib import Path
 
@@ -92,7 +92,7 @@ def test_the_time_limits_come_from_the_host() -> None:
 
 
 def test_a_host_with_an_interval_is_paced_before_each_request() -> None:
-    """Pacing works across processes, through the state folder."""
+    """The client asks for pacing before each request to a host with an interval."""
     recorder = Recorder()
     handler = answers(httpx.Response(200), httpx.Response(200))
 
@@ -346,3 +346,100 @@ def test_download_stops_at_an_error_status_and_writes_nothing(tmp_path: Path) ->
         session.download("https://example.org/a", path)
 
     assert not path.exists()
+
+
+class BrokenBody(httpx.SyncByteStream):
+    """A body that sends one part, then times out."""
+
+    def __iter__(self) -> Iterator[bytes]:
+        """Give one part, then raise a time-out."""
+        yield b"part"
+        message = "the body stopped"
+        raise httpx.ReadTimeout(message)
+
+
+def test_a_time_out_while_the_body_arrives_is_sent_again() -> None:
+    """A slow body is a time-out, so the client tries again."""
+    recorder = Recorder()
+    handler = answers(
+        httpx.Response(200, stream=BrokenBody()), httpx.Response(200, text="ok")
+    )
+
+    with client(handler, recorder) as session:
+        response = session.get("https://web.archive.org/cdx/search/cdx")
+
+    assert response.text == "ok"
+    assert recorder.waits == [2.0]
+
+
+def test_a_body_that_never_arrives_stops_with_exit_code_4() -> None:
+    """After the retries, a body that times out is a service failure."""
+    bodies = [httpx.Response(200, stream=BrokenBody()) for _ in range(5)]
+
+    with (
+        client(answers(*bodies), Recorder()) as session,
+        pytest.raises(ServiceFailedError) as caught,
+    ):
+        session.get("https://example.org/")
+
+    assert caught.value.code == "no_answer"
+
+
+def test_a_proxy_error_stops_at_once_with_exit_code_4() -> None:
+    """A set-up error such as a bad proxy gets no retry."""
+    recorder = Recorder()
+
+    with (
+        client(answers(httpx.ProxyError("refused")), recorder) as session,
+        pytest.raises(ServiceFailedError) as caught,
+    ):
+        session.get("https://example.org/")
+
+    assert recorder.waits == []
+    assert caught.value.message.startswith("example.org did not answer: ProxyError")
+
+
+def test_a_download_that_stops_is_sent_again_and_leaves_no_part(tmp_path: Path) -> None:
+    """The file appears only when the full body arrived."""
+    path = tmp_path / "capture.bin"
+    handler = answers(
+        httpx.Response(200, stream=BrokenBody()), httpx.Response(200, content=b"full")
+    )
+
+    with client(handler, Recorder()) as session:
+        session.download("https://example.org/a", path)
+
+    assert path.read_bytes() == b"full"
+    assert [p.name for p in tmp_path.iterdir()] == ["capture.bin"]
+
+
+def test_a_download_that_never_ends_leaves_no_file(tmp_path: Path) -> None:
+    """After the retries, there is no partial file."""
+    path = tmp_path / "capture.bin"
+    bodies = [httpx.Response(200, stream=BrokenBody()) for _ in range(5)]
+
+    with (
+        client(answers(*bodies), Recorder()) as session,
+        pytest.raises(ServiceFailedError),
+    ):
+        session.download("https://example.org/a", path)
+
+    assert list(tmp_path.iterdir()) == []
+
+
+@pytest.mark.parametrize(
+    "value", ["Wed, 21 Dec 2026 10:00:30 -0000", "Wed, 21 Dec 2026 10:00:30 GMT"]
+)
+def test_a_retry_after_date_with_no_zone_is_utc(value: str) -> None:
+    """A date with the zone -0000 does not stop the command."""
+    response = httpx.Response(503, headers={"Retry-After": value})
+    now = datetime(2026, 12, 21, 10, 0, 0, tzinfo=UTC)
+
+    assert http.retry_after(response, now=now) == pytest.approx(30.0)
+
+
+def test_a_retry_after_with_a_digit_that_is_not_ascii_is_none() -> None:
+    """Only the digits 0 to 9 make a number of seconds."""
+    response = httpx.Response(503, headers=[(b"Retry-After", "²".encode("latin-1"))])
+
+    assert http.retry_after(response) is None

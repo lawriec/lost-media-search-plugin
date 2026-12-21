@@ -9,13 +9,14 @@ import os
 import re
 import tempfile
 import time
-from collections.abc import Callable
+from collections.abc import Callable, Generator
+from contextlib import contextmanager
 from pathlib import Path
 
 import platformdirs
-from filelock import FileLock
+from filelock import FileLock, Timeout
 
-from lost_media_toolkit.config import HOME_VARIABLE
+from lost_media_toolkit.config import HOME_VARIABLE, variable
 from lost_media_toolkit.errors import SetupMissingError
 
 APP_NAME = "lost-media-toolkit"
@@ -29,9 +30,9 @@ UNSAFE_IN_A_NAME = re.compile(r"[^A-Za-z0-9.-]")
 
 def state_dir() -> Path:
     """Give the state folder: LMT_HOME, or else the state folder of the platform."""
-    home = os.environ.get(HOME_VARIABLE)
-    if home:
-        return Path(home)
+    home = variable(HOME_VARIABLE)
+    if home is not None:
+        return Path(home).expanduser().resolve()
     return Path(platformdirs.user_state_dir(APP_NAME, appauthor=False))
 
 
@@ -74,8 +75,29 @@ def safe_name(key: str) -> str:
 
 
 def lock(name: str) -> FileLock:
-    """Give a lock that works across processes, for one name."""
+    """Give the lock file of one name. `held` is the usual way to keep it."""
     return FileLock(ensure("locks") / f"{safe_name(name)}.lock", timeout=LOCK_TIMEOUT)
+
+
+@contextmanager
+def held(name: str) -> Generator[None]:
+    """Keep the lock of one name for a `with` block, across processes."""
+    file_lock = lock(name)
+    try:
+        file_lock.acquire()
+    except Timeout as error:
+        message = f"the lock {file_lock.lock_file} stayed busy for {LOCK_TIMEOUT} s."
+        raise SetupMissingError(
+            message,
+            not_done="the command did not send its request.",
+            next_step="end the other lmt process that keeps the lock, "
+            "or wait and run the command again.",
+            code="state_locked",
+        ) from error
+    try:
+        yield
+    finally:
+        file_lock.release()
 
 
 def pace(
@@ -90,7 +112,7 @@ def pace(
     Each `lmt` call is a new process, so the time of the last request is in a file.
     """
     path = ensure("pace") / safe_name(key)
-    with lock(f"pace-{key}"):
+    with held(f"pace-{key}"):
         try:
             last = float(path.read_text(encoding="utf-8"))
         except (OSError, ValueError):
@@ -102,13 +124,22 @@ def pace(
         path.write_text(repr(clock()), encoding="utf-8")
 
 
+def _replace(path: Path, data: bytes) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    handle, name = tempfile.mkstemp(dir=path.parent, prefix=f".{path.name}.")
+    temporary = Path(name)
+    try:
+        with os.fdopen(handle, "wb") as file:
+            file.write(data)
+        temporary.replace(path)
+    except BaseException:
+        temporary.unlink()
+        raise
+
+
 def write_private(path: Path, text: str) -> None:
     """Write a file that only the user can read, and replace it in one step."""
-    path.parent.mkdir(parents=True, exist_ok=True)
-    handle, temporary = tempfile.mkstemp(dir=path.parent, prefix=f".{path.name}.")
-    with os.fdopen(handle, "w", encoding="utf-8") as file:
-        file.write(text)
-    Path(temporary).replace(path)
+    _replace(path, text.encode("utf-8"))
 
 
 def write_json(path: Path, data: object) -> None:
@@ -128,8 +159,8 @@ def write_cache(
     name: str, data: bytes, *, clock: Callable[[], float] = time.time
 ) -> Path:
     """Keep a file in the cache of the state folder."""
-    path = ensure("cache") / name
-    path.write_bytes(data)
+    path = ensure("cache") / safe_name(name)
+    _replace(path, data)
     now = clock()
     os.utime(path, (now, now))
     return path
@@ -139,7 +170,7 @@ def read_cache(
     name: str, max_age: float, *, clock: Callable[[], float] = time.time
 ) -> bytes | None:
     """Give a cached file while it is newer than `max_age` seconds, or else None."""
-    path = state_dir() / "cache" / name
+    path = state_dir() / "cache" / safe_name(name)
     try:
         if clock() - path.stat().st_mtime > max_age:
             return None

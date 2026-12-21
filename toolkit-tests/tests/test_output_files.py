@@ -1,6 +1,7 @@
 """The output contract: progress, secrets, the investigation folder and result files."""
 
 import json
+import os
 from datetime import UTC, datetime
 from pathlib import Path
 
@@ -118,6 +119,10 @@ def test_result_path_uses_out_when_the_user_gives_it(in_tmp: Path) -> None:
         ("--", ""),
         ("a" * 80, "a" * 60),
         ("a" * 59 + " b", "a" * 59),
+        ("हिन्दी फ़िल्म", "हिन्दी-फ़िल्म"),
+        ("ルパン" * 30, "ルパン" * 13 + "ル"),
+        ("CON", "con-1"),
+        ("lpt9", "lpt9-1"),
     ],
 )
 def test_slugify_keeps_letters_and_digits_of_each_script(text: str, slug: str) -> None:
@@ -229,3 +234,90 @@ def test_a_check_has_a_name_a_state_a_detail_and_a_remedy() -> None:
         "detail": "uv is not on PATH.",
         "remedy": "Install uv.",
     }
+
+
+def test_a_secret_that_json_escapes_is_not_shown(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """The output removes a secret before it encodes the JSON."""
+    monkeypatch.setenv("LMT_PROXY_JP", 'http://u:a"b@host:1')
+
+    result = run(Result(summary='the password a"b', data={"text": 'a"b'}), "--json")
+
+    assert 'a\\"b' not in result.stdout
+    assert json.loads(result.stdout)["result"] == {"text": "***"}
+
+
+def test_a_short_secret_does_not_change_the_json_fields(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Only the text values change, so numbers and names stay valid."""
+    monkeypatch.setenv("LMT_PROXY_JP", "http://u:1@host:1")
+
+    envelope = json.loads(run(Result(summary="1 item", data={"n": 1}), "--json").stdout)
+
+    assert envelope["summary"] == "*** item"
+    assert envelope["result"] == {"n": 1}
+    assert envelope["version"] == output.VERSION
+
+
+def test_a_result_file_holds_no_secret(
+    in_tmp: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """A large result goes to a file, and the file also hides each secret."""
+    monkeypatch.setenv("GEMINI_API_KEY", "k-secret-123")
+    secret = Result(summary="s", items=["k-secret-123"] * 30, subject="q")
+
+    run(secret)
+
+    text = (in_tmp / "files" / "20261221-090507-demo-q.txt").read_text(encoding="utf-8")
+    assert "k-secret-123" not in text
+
+
+def test_a_large_result_in_a_read_only_folder_goes_to_stdout(in_tmp: Path) -> None:
+    """When no file can be written, the full result goes to stdout with a warning."""
+    if os.name != "posix" or os.geteuid() == 0:
+        pytest.skip("the test uses POSIX modes, and root can write each folder")
+    in_tmp.chmod(0o500)
+    try:
+        result = run(items(30))
+    finally:
+        in_tmp.chmod(0o700)
+
+    assert result.exit_code == 0
+    assert result.stdout.splitlines()[-1] == "- item 29"
+    assert result.stderr.startswith("warning: the result file cannot be written")
+
+
+def test_the_json_summary_counts_the_list_of_the_data() -> None:
+    """With no plain items, the summary counts the items of the data."""
+    rows = [{"n": n} for n in range(30)]
+    large = Result(summary="30 rows", data={"rows": rows}, items_field="rows")
+
+    envelope = json.loads(run(large, "--json").stdout)
+
+    assert envelope["summary"].startswith("30 rows. These are 5 of 30 items.")
+    assert len(envelope["result"]["rows"]) == output.SHOWN_ITEMS
+
+
+def test_result_path_reserves_the_file() -> None:
+    """The path exists at once, so a second process gets another name."""
+    first = output.result_path("search", "q", "txt")
+
+    assert first.exists()
+    assert output.result_path("search", "q", "txt") != first
+
+
+def test_a_large_json_result_in_a_read_only_folder_stays_whole(in_tmp: Path) -> None:
+    """With --json and no file, the envelope holds the full result."""
+    if os.name != "posix" or os.geteuid() == 0:
+        pytest.skip("the test uses POSIX modes, and root can write each folder")
+    in_tmp.chmod(0o500)
+    try:
+        result = run(items(30), "--json")
+    finally:
+        in_tmp.chmod(0o700)
+
+    envelope = json.loads(result.stdout)
+    assert envelope["result"] == items(30).data
+    assert envelope["warnings"][0].startswith("the result file cannot be written")

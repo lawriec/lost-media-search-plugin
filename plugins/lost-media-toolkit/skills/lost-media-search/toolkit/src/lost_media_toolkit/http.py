@@ -1,10 +1,11 @@
 """The one HTTP client of the toolkit: User-Agent, time limits, retries and pacing."""
 
 import email.utils
+import os
 import random
+import tempfile
 import time
-from collections.abc import Callable, Generator, Mapping
-from contextlib import contextmanager
+from collections.abc import Callable, Mapping
 from dataclasses import dataclass
 from datetime import UTC, datetime
 from pathlib import Path
@@ -24,6 +25,7 @@ MAX_WAIT = 60.0
 MAX_RETRY_AFTER = 120.0
 JITTER = 0.25
 CHUNK = 1 << 16
+RETRY_ERRORS = (httpx.TimeoutException, httpx.NetworkError, httpx.RemoteProtocolError)
 
 
 @dataclass(frozen=True)
@@ -52,14 +54,14 @@ def retry_after(
 ) -> float | None:
     """Give the wait of a Retry-After header in seconds, or None when there is none."""
     value = response.headers.get("Retry-After", "").strip()
-    if not value:
-        return None
-    if value.isdigit():
+    if value.isascii() and value.isdecimal():
         return float(value)
     try:
         when = email.utils.parsedate_to_datetime(value)
     except (TypeError, ValueError):
         return None
+    if when.tzinfo is None:
+        when = when.replace(tzinfo=UTC)
     return max(0.0, (when - (now or datetime.now(UTC))).total_seconds())
 
 
@@ -84,7 +86,7 @@ def check_ok(
 def json_body(response: httpx.Response) -> object:
     """Give the JSON body of a successful response, or stop when it is not JSON.
 
-    A service can give an error page in HTML, so the type is checked first.
+    A service can give an error page in HTML, so the function checks the type first.
     """
     check_ok(response)
     content_type = response.headers.get("Content-Type", "")
@@ -149,15 +151,13 @@ class Client:
         A status that is not a retry status comes back as it is.
         `check_ok` and `json_body` check it.
         """
-        with self._send(
-            url,
-            params=params,
-            headers=headers,
-            policy=policy,
-            follow_redirects=follow_redirects,
-        ) as response:
+        request = self._request(url, params=params, headers=headers, policy=policy)
+
+        def read(response: httpx.Response) -> httpx.Response:
             response.read()
             return response
+
+        return self._send(request, policy, read, follow_redirects=follow_redirects)
 
     def download(
         self,
@@ -167,34 +167,56 @@ class Client:
         headers: Mapping[str, str] | None = None,
         policy: HostPolicy | None = None,
     ) -> httpx.Response:
-        """Write the body of a successful GET request to `path`, a part at a time."""
-        with self._send(url, headers=headers, policy=policy) as response:
+        """Write the body of a successful GET request to `path`, a part at a time.
+
+        The file appears only when the full body arrived.
+        """
+        request = self._request(url, params=None, headers=headers, policy=policy)
+        path.parent.mkdir(parents=True, exist_ok=True)
+
+        def write(response: httpx.Response) -> httpx.Response:
             check_ok(response)
-            path.parent.mkdir(parents=True, exist_ok=True)
-            with path.open("wb") as file:
-                for chunk in response.iter_bytes(CHUNK):
-                    file.write(chunk)
+            handle, name = tempfile.mkstemp(dir=path.parent, prefix=f".{path.name}.")
+            temporary = Path(name)
+            try:
+                with os.fdopen(handle, "wb") as file:
+                    for chunk in response.iter_bytes(CHUNK):
+                        file.write(chunk)
+                temporary.replace(path)
+            except BaseException:
+                temporary.unlink()
+                raise
             return response
 
-    @contextmanager
-    def _send(
+        return self._send(request, policy, write)
+
+    def _request(
         self,
         url: str,
         *,
-        params: Params | None = None,
-        headers: Mapping[str, str] | None = None,
-        policy: HostPolicy | None = None,
-        follow_redirects: bool = True,
-    ) -> Generator[httpx.Response]:
-        host = httpx.URL(url).host
-        rules = policy or POLICIES.get(host, DEFAULT_POLICY)
-        request = self._client.build_request(
+        params: Params | None,
+        headers: Mapping[str, str] | None,
+        policy: HostPolicy | None,
+    ) -> httpx.Request:
+        rules = policy or POLICIES.get(httpx.URL(url).host, DEFAULT_POLICY)
+        return self._client.build_request(
             "GET",
             url,
             params=params,
             headers=headers,
             timeout=httpx.Timeout(rules.read, connect=rules.connect),
         )
+
+    def _send[T](
+        self,
+        request: httpx.Request,
+        policy: HostPolicy | None,
+        use: Callable[[httpx.Response], T],
+        *,
+        follow_redirects: bool = True,
+    ) -> T:
+        host = request.url.host
+        rules = policy or POLICIES.get(host, DEFAULT_POLICY)
         attempt = -1
         while True:
             attempt += 1
@@ -204,26 +226,18 @@ class Client:
                 response = self._client.send(
                     request, stream=True, follow_redirects=follow_redirects
                 )
-            except httpx.TransportError as error:
-                reason = f"{type(error).__name__}: {error}"
-                if attempt == MAX_RETRIES:
-                    message = f"{host} did not answer: {reason}."
-                    raise ServiceFailedError(
-                        message,
-                        not_done="the command got no data from this request.",
-                        next_step="check the network access to this host, "
-                        "or try again later.",
-                        code="no_answer",
-                    ) from error
-                self._wait(attempt, host, reason, None)
-                continue
-            if response.status_code not in RETRY_STATUSES:
                 try:
-                    yield response
+                    if response.status_code not in RETRY_STATUSES:
+                        return use(response)
                 finally:
                     response.close()
-                return
-            response.close()
+            except RETRY_ERRORS as error:
+                if attempt == MAX_RETRIES:
+                    raise _no_answer(host, error) from error
+                self._wait(attempt, host, f"{type(error).__name__}: {error}", None)
+                continue
+            except httpx.TransportError as error:
+                raise _no_answer(host, error) from error
             reason = f"{response.status_code} {response.reason_phrase}"
             asked = retry_after(response)
             if asked is not None and asked > MAX_RETRY_AFTER:
@@ -247,6 +261,17 @@ class Client:
         retry = f"retry {attempt + 1} of {MAX_RETRIES}"
         output.progress(f"{retry} for {host} in {asked:.1f} s: {reason}")
         self._sleep(asked)
+
+
+def _no_answer(host: str, error: httpx.TransportError) -> ServiceFailedError:
+    message = f"{host} did not answer: {type(error).__name__}: {error}."
+    return ServiceFailedError(
+        message,
+        not_done="the command got no data from this request.",
+        next_step="check the network access to this host and the proxy variables, "
+        "or try again later.",
+        code="no_answer",
+    )
 
 
 def _limit(host: str, reason: str, detail: str) -> RateLimitedError:

@@ -10,12 +10,14 @@ from collections.abc import Callable
 import imageio_ffmpeg
 
 from lost_media_toolkit import archives, config, gemini, output, searxng, state, torrent
-from lost_media_toolkit.errors import Partial, SetupMissingError
+from lost_media_toolkit.errors import Partial, SetupMissingError, ToolkitError
 from lost_media_toolkit.output import Check
 
 UV_REMEDY = "Install uv with the command on https://docs.astral.sh/uv/."
 FFMPEG_REMEDY = (
-    "This platform has no imageio-ffmpeg wheel. Tell the maintainer the platform."
+    "Check that IMAGEIO_FFMPEG_EXE is not set to a bad path. "
+    "If it is not set, tell the maintainer the platform: "
+    "imageio-ffmpeg can have no ffmpeg for it."
 )
 
 
@@ -37,7 +39,7 @@ def check_uv() -> Check:
     uv = shutil.which("uv")
     if uv is None:
         return Check("uv", "fail", "uv is not on PATH.", UV_REMEDY)
-    return Check("uv", "ok", uv)
+    return Check("uv", "ok", f"{uv}. The check does not run uv.")
 
 
 def check_ffmpeg() -> Check:
@@ -73,9 +75,18 @@ def checks() -> list[Callable[[], Check]]:
     ]
 
 
+def _run(check: Callable[[], Check]) -> Check:
+    try:
+        return check()
+    except ToolkitError as error:
+        name = getattr(check, "__name__", "check").removeprefix("check_")
+        name = name.replace("_", " ")
+        return Check(name, "fail", error.message, _sentence(error.next_step))
+
+
 def run_checks() -> list[Check]:
     """Run each check. A failure does not stop the next check."""
-    return [check() for check in checks()]
+    return [_run(check) for check in checks()]
 
 
 def _line(check: Check) -> str:
@@ -101,7 +112,7 @@ def doctor() -> output.Result:
             partial=Partial(result=data, text=text),
         )
     return output.Result(
-        summary=f"each of the {len(results)} checks passed or was skipped",
+        summary=f"no check of the {len(results)} checks failed",
         text=text,
         data=data,
     )

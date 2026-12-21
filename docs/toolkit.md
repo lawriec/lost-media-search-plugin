@@ -35,11 +35,13 @@ uvx --python 3.13 --from "<skill folder>/toolkit[torrent]" lmt torrent <info|get
 | `lmt doctor` | `doctor.py` | One real call for each tool and service |
 
 A command that has its options but not its body stops with the code `not_built` and exit code 1.
+`lmt <command> --help` gives the options of each command.
 
 ### lmt init
 
 `lmt init <name> [--in DIR]` makes `<DIR>/<slug>/` with `INVESTIGATION.md` from `templates/INVESTIGATION.md`, an empty `search-log.md`, and the folders `contacts/`, `posts/` and `files/`.
 The template gives the title, the date and the sections, with a note in each section.
+It is the one source of the section headings of the entry file.
 The command never writes over a file: a folder that exists gives the code `folder_exists`, a name with no letters or digits gives `invalid_name`, and a folder that cannot be made gives `folder_not_made`, each with exit code 2.
 
 ### lmt doctor
@@ -58,8 +60,9 @@ When a check fails, the exit code is 3, the code is `checks_failed`, and the res
 
 A command module adds its own checks with its function `doctor_checks()`, which gives a list of functions that each return an `output.Check`.
 `doctor.checks()` puts them in this order: the state folder, uv and ffmpeg, then `searxng`, `archives`, the key, `gemini` and `torrent`.
-A check gives a failure as a `Check` with the state `fail`, and does not raise.
-`lmt <command> --help` gives the options of each command.
+A check gives a failure as a `Check` with the state `fail`.
+When a check raises a toolkit error, the doctor changes it into a failure with the name of the check function, so the next check still runs.
+The uv check does not run uv, and there is no check of yt-dlp and ia, because the toolkit starts no process of its own.
 
 ## How a command is made
 
@@ -91,9 +94,9 @@ The command modules use these modules for each task that two commands share.
 | --- | --- |
 | `config.py` | `VERSION`, `REGIONS`, `gemini_key()`, `require_gemini_key()`, `model()`, `proxies()`, `proxy(region)`, `mask(url)`, `secrets()` and `KEY_REMEDY` |
 | `errors.py` | The error classes, and `Partial` for what a command saved before it stopped |
+| `state.py` | `state_dir`, `ensure`, `held`, `lock`, `pace`, `write_private`, `write_json`, `read_json`, `write_cache` and `read_cache` |
 | `output.py` | `command`, `Result`, `Check`, `warn`, `progress`, `investigation_folder`, `result_path` and `slugify` |
 | `http.py` | `Client` with `get` and `download`, `HostPolicy`, `check_ok`, `json_body` and `retry_after` |
-| `state.py` | `state_dir`, `ensure`, `lock`, `pace`, `write_private`, `write_json`, `read_json`, `write_cache` and `read_cache` |
 
 ### The environment
 
@@ -105,8 +108,10 @@ The command modules use these modules for each task that two commands share.
 | `LMT_HOME` | The state folder | The state folder of the platform, from `platformdirs` |
 | `GOOGLE_API_KEY` | Not used. `lmt doctor` gives a warning when it is set, because the Google library prefers it | None |
 
-An empty variable is the same as no variable.
-No output shows the value of a key or the password of a proxy: `output` changes each value of `config.secrets()` to `***`, and `config.mask` shows a proxy URL with `***` for the password.
+An empty variable, or one with only spaces, is the same as no variable.
+No output shows the value of a key or the password of a proxy.
+`output` changes each value of `config.secrets()` to `***` in plain text, in each text value of the JSON envelope before it encodes the JSON, and in each result file.
+`config.mask` shows a proxy URL with `***` for the password.
 
 ### The HTTP client
 
@@ -117,7 +122,8 @@ No output shows the value of a key or the password of a proxy: `output` changes 
   `POLICIES` holds the archive hosts, and a caller can give its own policy, for example for the local SearXNG.
 - Before each request to a host with an interval, `state.pace` waits for the rest of the interval.
   The time of the last request is in a file of the state folder, under a lock, so the pacing works across processes.
-- The client sends a request again after 429, 500, 502, 503, 504, a connection error or a time-out.
+- The client sends a request again after 429, 500, 502, 503, 504, a network error, a protocol error of the server, or a time-out, also while the body arrives.
+  Another transport error, for example a proxy error, stops the command at once with exit code 4.
   The wait starts at 2 s, doubles, has up to 25% jitter, and stops at 60 s.
   There are at most 4 retries, and each retry is one line on stderr.
 - `Retry-After`, in seconds or as a date, replaces the wait.
@@ -125,11 +131,12 @@ No output shows the value of a key or the password of a proxy: `output` changes 
 - After the last retry, 429 gives exit code 5, and another status or no answer gives exit code 4.
 - Another status, such as 404, comes back to the command, because it can mean "no captures".
   `check_ok` stops at a status that the command does not allow, and `json_body` also stops when the body is not JSON, for example an error page in HTML.
-- `download` writes a body to a file a part at a time, and writes no file after an error status.
+- `download` writes a body to a temporary file a part at a time, and puts it at its path only when the full body arrived.
+  After an error, there is no file.
 
 ### The state folder
 
-The state folder is `$LMT_HOME`, or else the state folder of the platform.
+The state folder is `$LMT_HOME`, with `~` expanded and made absolute, or else the state folder of the platform.
 `state.ensure` makes a part of it when a command needs it, and a folder that cannot be made stops the command with exit code 3 and the remedy for `LMT_HOME`.
 
 | Path | Content |
@@ -138,18 +145,37 @@ The state folder is `$LMT_HOME`, or else the state folder of the platform.
 | `pace/<host>` | The time of the last request to the host |
 | `cache/` | Cached files, with their age from the file time |
 
-`write_private` writes a file with mode 0600 and replaces the old file in one step.
+`held(name)` keeps a lock across processes for a `with` block.
+A lock that stays busy for 600 s stops the command with exit code 3 and the code `state_locked`.
+`write_private` and `write_cache` write a temporary file and replace the old file in one step, and `write_private` gives the file mode 0600.
 A record that does not exist or does not parse reads as `None`.
 
 ### Result files
 
 - The investigation folder is the nearest folder, from the current folder upward, that holds `INVESTIGATION.md`, or else the current folder.
-- `output.result_path(command, subject, extension)` gives `<investigation folder>/files/<YYYYMMDD-HHMMSS>-<command>-<slug>.<extension>`, or the `--out` path of the user.
-  It makes the folder, and it adds `-2`, `-3` and so on, so that it never names a file that exists.
-- A slug keeps the letters and digits of each script in lower case, with hyphens, to 60 characters.
+- `output.result_path(command, subject, extension)` gives `<investigation folder>/files/<YYYYMMDD-HHMMSS>-<command>-<slug>.<extension>`, and makes the folder.
+  It makes the file empty at once, and adds `-2`, `-3` and so on, so that two processes never get one name.
+- With `out=PATH` from the option `--out`, it gives that path with no number, so the user can replace a file.
+- A slug keeps the letters, the digits and the combining marks of each script in lower case, with hyphens, to 60 characters and 120 bytes.
+  A name that Windows reserves for a device, such as `con`, gets `-1`.
 - A command that gives a list sets `items` (one line of plain text for each item), `items_field` (the name of the list in `data`) and `subject`.
   When the plain text has more than 4,000 characters or more than 25 items, the full text goes to a `.txt` file, and stdout gives the heading, the first 5 items and the path.
   With `--json`, the full result goes to a `.json` file, the list in `result` keeps the first 5 items, `files` names the file, and `summary` gives the count and the path.
+- When the file cannot be written, for example in a read-only folder, stdout holds the full result, with a warning.
+
+### A partial result
+
+At a rate limit or a daily limit, a command keeps what it saved: it catches the error, adds a `Partial`, and raises the error again.
+
+```python
+try:
+    part = client.get(url)
+except RateLimitedError as error:
+    error.partial = Partial(result={"parts_done": done}, files=[path], text=f"{done} parts are done.")
+    raise
+```
+
+The output then gives the partial text on stdout, or the partial result and files in the envelope, with the error.
 
 ## Output and errors
 

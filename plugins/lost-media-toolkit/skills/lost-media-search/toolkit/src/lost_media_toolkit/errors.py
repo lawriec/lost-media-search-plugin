@@ -20,7 +20,7 @@ class ToolkitError(Exception):
     """A failure, with what went wrong, what was not done, and the next step.
 
     The class gives the exit code and the default code.
-    The message never holds a key or a proxy password.
+    The output removes each key and proxy password from the message.
     """
 
     exit_code = 1

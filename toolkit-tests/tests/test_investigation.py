@@ -1,13 +1,17 @@
 """The command `lmt init`: the folder of a new investigation."""
 
 import json
-from datetime import datetime
+import os
+from datetime import UTC, datetime
 from pathlib import Path
 
 import click
 import pytest
 from click.testing import CliRunner
+from lost_media_toolkit import output
 from lost_media_toolkit.cli import main
+
+NOW = datetime(2026, 12, 21, 23, 59, 59, tzinfo=UTC)
 
 SECTIONS = [
     "## State",
@@ -44,8 +48,11 @@ def test_init_makes_the_folder_with_the_entry_file(tmp_path: Path) -> None:
     assert all((folder / name).is_dir() for name in ("contacts", "posts", "files"))
 
 
-def test_the_entry_file_has_the_title_the_date_and_each_section(tmp_path: Path) -> None:
+def test_the_entry_file_has_the_title_the_date_and_each_section(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
     """The template gives the sections of the entry file."""
+    monkeypatch.setattr(output, "now", lambda: NOW)
     CliRunner().invoke(main, ["init", "The Lost Pilot", "--in", str(tmp_path)])
 
     text = (tmp_path / "the-lost-pilot" / "INVESTIGATION.md").read_text(
@@ -53,8 +60,7 @@ def test_the_entry_file_has_the_title_the_date_and_each_section(tmp_path: Path) 
     )
     lines = text.splitlines()
     assert lines[0] == "# The Lost Pilot"
-    today = datetime.now().astimezone().date().isoformat()
-    assert f"- Last session: {today}" in lines
+    assert "- Last session: 2026-12-21" in lines
     headings = [line for line in lines if line.startswith("##")]
     assert headings == SECTIONS
 
@@ -120,6 +126,8 @@ def test_a_folder_that_exists_is_not_written_over(tmp_path: Path) -> None:
 
 def test_a_folder_that_cannot_be_made_is_a_usage_error(tmp_path: Path) -> None:
     """A parent that is read-only gives the error, and not a defect."""
+    if os.name != "posix" or os.geteuid() == 0:
+        pytest.skip("the test uses POSIX modes, and root can write each folder")
     parent = tmp_path / "read-only"
     parent.mkdir()
     parent.chmod(0o500)

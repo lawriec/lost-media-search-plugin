@@ -270,7 +270,7 @@ Proposed: the calls and the remedy texts.
 | Check | Real call | Remedy |
 | --- | --- | --- |
 | State folder | write and delete a file in it | "Set LMT_HOME to a folder that you can write, for example `export LMT_HOME=\"$PWD/.lmt\"`." |
-| uv | `uv --version`; Settled: until the maintainer decides how the toolkit starts a process (ruff S603), the check only finds `uv` on PATH | "Install uv with the command on `https://docs.astral.sh/uv/`." |
+| uv | `uv --version` | "Install uv with the command on `https://docs.astral.sh/uv/`." |
 | ffmpeg | `imageio_ffmpeg.get_ffmpeg_version()`, which runs `ffmpeg -version` | "This platform has no imageio-ffmpeg wheel. Tell the maintainer the platform." |
 | SearXNG | start the default process, then one JSON query | "Allow access to github.com and pypi.org, then run `lmt search --stop` and `lmt doctor` again." |
 | Each `LMT_PROXY_<R>` | a TCP check, then one search through that process | "Start the proxy, correct `LMT_PROXY_<R>`, or remove it." |
@@ -279,7 +279,7 @@ Proposed: the calls and the remedy texts.
 | Key | `GEMINI_API_KEY` is set; a warning when `GOOGLE_API_KEY` is also set | the key text below |
 | Model | a model lookup for the selected model, which uses no generation request | "Set `LMT_GEMINI_MODEL` to a model that your key can use." |
 | Torrent | import `libtorrent` and `torf` | "Start the torrent commands with `toolkit[torrent]`." |
-| yt-dlp and ia | not built until the decision on ruff S603: `uvx --from "yt-dlp[default,deno,curl-cffi]" yt-dlp --version` and `uvx --from internetarchive ia --version` | "Allow access to pypi.org." |
+| yt-dlp and ia | `uvx --from "yt-dlp[default,deno,curl-cffi]" yt-dlp --version` and `uvx --from internetarchive ia --version` | "Allow access to pypi.org." |
 
 The key text gives the page `https://aistudio.google.com/apikey`, and tells the user not to give the key in the conversation.
 It gives the line `export GEMINI_API_KEY=<key>` for `~/.bashrc` or `~/.zshrc`, and `"env": {"GEMINI_API_KEY": "<key>"}` for `~/.claude/settings.json`.
@@ -289,6 +289,7 @@ The model check reports which model answers, and a newer model when the default 
 
 The build must verify these points.
 
+- How the toolkit starts a process (ruff S603 fails each `subprocess` call with arguments that are not literals); until the maintainer decides, `lmt doctor` only finds `uv` on PATH and has no check of yt-dlp and ia, and `lmt search` and the media commands cannot start a process.
 - The default model: whether Google offers a name that follows the newest model of the general tier (PRD 0002), and whether a model lookup shows its target; `gemini-helium` passed the tests.
 - Why Bing gives 0 results when a language is set (PRD 0002); with no fix, a region search can leave Bing out.
 - How to tell the daily limit from the limit for each minute in a 429 response, because the records do not show the error body.

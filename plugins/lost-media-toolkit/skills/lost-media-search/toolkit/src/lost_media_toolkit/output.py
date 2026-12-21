@@ -6,6 +6,7 @@ No output shows a key or a proxy password.
 
 import functools
 import json
+import unicodedata
 from collections.abc import Callable
 from dataclasses import asdict, dataclass, field
 from datetime import datetime
@@ -24,6 +25,11 @@ MAX_CHARACTERS = 4000
 MAX_ITEMS = 25
 SHOWN_ITEMS = 5
 MAX_SLUG = 60
+MAX_SLUG_BYTES = 120
+RESERVED_NAMES = frozenset(
+    {"con", "prn", "aux", "nul"}
+    | {f"{port}{number}" for port in ("com", "lpt") for number in range(1, 10)}
+)
 HIDDEN = "***"
 
 
@@ -75,6 +81,21 @@ def redact(text: str) -> str:
     return text
 
 
+def redact_data(data: object) -> object:
+    """Give the data with each secret in each text value as ***."""
+    if isinstance(data, str):
+        return redact(data)
+    if isinstance(data, dict):
+        return {key: redact_data(value) for key, value in data.items()}
+    if isinstance(data, list | tuple):
+        return [redact_data(value) for value in data]
+    return data
+
+
+def _dumps(data: object, *, indent: int | None = None) -> str:
+    return json.dumps(redact_data(data), ensure_ascii=False, indent=indent)
+
+
 def _echo(text: str, *, err: bool = False) -> None:
     click.echo(redact(text), err=err)
 
@@ -102,10 +123,20 @@ def investigation_folder(start: Path | None = None) -> Path:
     return first
 
 
+def _kept(char: str) -> bool:
+    return char.isalnum() or unicodedata.category(char).startswith("M")
+
+
 def slugify(text: str) -> str:
-    """Give a short name for a file: letters and digits of each script, and hyphens."""
-    words = "".join(char if char.isalnum() else " " for char in text.lower()).split()
-    return "-".join(words)[:MAX_SLUG].strip("-")
+    """Give a short name for a file: letters and digits of each script, and hyphens.
+
+    The name has at most 60 characters and 120 bytes, and it is never a name
+    that Windows reserves for a device.
+    """
+    words = "".join(char if _kept(char) else " " for char in text.lower()).split()
+    slug = "-".join(words)[:MAX_SLUG]
+    slug = slug.encode()[:MAX_SLUG_BYTES].decode(errors="ignore").strip("-")
+    return f"{slug}-1" if slug in RESERVED_NAMES else slug
 
 
 def result_path(
@@ -115,7 +146,8 @@ def result_path(
 
     The path is `out` when the user gave it, or else
     `<investigation folder>/files/<YYYYMMDD-HHMMSS>-<command>-<slug>.<extension>`.
-    A default path never names a file that exists.
+    A default path never names a file that exists: the function makes the file
+    empty, so that another process gets another name.
     """
     if out is not None:
         path = out.resolve()
@@ -127,10 +159,14 @@ def result_path(
     stem = "-".join(part for part in parts if part)
     path = folder / f"{stem}.{extension}"
     number = 2
-    while path.exists():
-        path = folder / f"{stem}-{number}.{extension}"
-        number += 1
-    return path
+    while True:
+        try:
+            path.open("x").close()
+        except FileExistsError:
+            path = folder / f"{stem}-{number}.{extension}"
+            number += 1
+        else:
+            return path
 
 
 def command(name: str) -> Callable[[Callable[..., Result]], click.Command]:
@@ -185,48 +221,66 @@ def _plain_lines(result: Result) -> tuple[list[str], list[str]]:
     return heading, body
 
 
+def _item_count(result: Result) -> int:
+    if result.items is not None:
+        return len(result.items)
+    if result.data is not None and result.items_field is not None:
+        return len(result.data[result.items_field])
+    return 0
+
+
 def _is_large(result: Result) -> bool:
     heading, body = _plain_lines(result)
     characters = len("\n".join([*heading, *body]))
-    return characters > MAX_CHARACTERS or (
-        result.items is not None and len(body) > MAX_ITEMS
-    )
+    return characters > MAX_CHARACTERS or _item_count(result) > MAX_ITEMS
 
 
-def _note(result: Result, path: Path) -> str:
-    _, body = _plain_lines(result)
-    kind = "items" if result.items is not None else "lines"
-    return (
-        f"These are {min(SHOWN_ITEMS, len(body))} of {len(body)} {kind}. "
-        f"All of them are in {path}."
-    )
+def _note(shown: int, total: int, kind: str, path: Path) -> str:
+    return f"These are {shown} of {total} {kind}. All of them are in {path}."
+
+
+def _write(name: str, result: Result, extension: str, text: str) -> Path | None:
+    try:
+        path = result_path(name, result.subject, extension)
+        path.write_text(text, encoding="utf-8")
+    except OSError as error:
+        warn(
+            f"the result file cannot be written ({error.strerror}), "
+            "so stdout holds the full result."
+        )
+        return None
+    return path
 
 
 def _succeed(name: str, result: Result, *, json_output: bool) -> None:
     large = _is_large(result)
     if json_output:
-        if large and result.data is not None and result.items_field is not None:
-            path = result_path(name, result.subject, "json")
-            path.write_text(
-                json.dumps(result.data, ensure_ascii=False, indent=2), encoding="utf-8"
-            )
-            shown = dict(result.data)
-            shown[result.items_field] = result.data[result.items_field][:SHOWN_ITEMS]
-            result = Result(
-                summary=f"{result.summary}. {_note(result, path)}",
-                data=shown,
-                files=[*result.files, path],
-                items=result.items,
-            )
-        _echo(_envelope(name, summary=result.summary, result=result, error=None))
+        _succeed_json(name, result, large=large)
         return
     heading, body = _plain_lines(result)
-    if not large:
-        _echo("\n".join([*heading, *body]) or result.summary)
+    text = "\n".join([*heading, *body])
+    path = _write(name, result, "txt", redact(text) + "\n") if large else None
+    if path is None:
+        _echo(text or result.summary)
         return
-    path = result_path(name, result.subject, "txt")
-    path.write_text("\n".join([*heading, *body]) + "\n", encoding="utf-8")
-    _echo("\n".join([*heading, *body[:SHOWN_ITEMS], _note(result, path)]))
+    kind = "items" if result.items is not None else "lines"
+    note = _note(min(SHOWN_ITEMS, len(body)), len(body), kind, path)
+    _echo("\n".join([*heading, *body[:SHOWN_ITEMS], note]))
+
+
+def _succeed_json(name: str, result: Result, *, large: bool) -> None:
+    data, field_name = result.data, result.items_field
+    if large and data is not None and field_name is not None:
+        path = _write(name, result, "json", _dumps(data, indent=2))
+        if path is not None:
+            rows = data[field_name]
+            note = _note(min(SHOWN_ITEMS, len(rows)), len(rows), "items", path)
+            result = Result(
+                summary=f"{result.summary}. {note}",
+                data={**data, field_name: rows[:SHOWN_ITEMS]},
+                files=[*result.files, path],
+            )
+    click.echo(_envelope(name, summary=result.summary, result=result, error=None))
 
 
 def _envelope(
@@ -240,32 +294,29 @@ def _envelope(
         data, files = error.partial.result, error.partial.files
     else:
         data, files = (result.data, result.files) if result else (None, [])
-    return json.dumps(
-        {
-            "ok": error is None,
-            "command": name,
-            "version": VERSION,
-            "summary": summary,
-            "result": data,
-            "files": [str(path.resolve()) for path in files],
-            "warnings": list(_warnings),
-            "error": None
-            if error is None
-            else {
-                "code": error.code,
-                "exit": error.exit_code,
-                "message": error.message,
-                "not_done": error.not_done,
-                "next": error.next_step,
-            },
+    told: dict[str, object] = {
+        "summary": summary,
+        "result": data,
+        "files": [str(path.resolve()) for path in files],
+        "warnings": list(_warnings),
+        "error": None
+        if error is None
+        else {
+            "code": error.code,
+            "exit": error.exit_code,
+            "message": error.message,
+            "not_done": error.not_done,
+            "next": error.next_step,
         },
-        ensure_ascii=False,
-    )
+    }
+    envelope = {"ok": error is None, "command": name, "version": VERSION}
+    envelope.update({key: redact_data(value) for key, value in told.items()})
+    return json.dumps(envelope, ensure_ascii=False)
 
 
 def _fail(name: str, error: ToolkitError, *, json_output: bool) -> SystemExit:
     if json_output:
-        _echo(_envelope(name, summary=error.message, result=None, error=error))
+        click.echo(_envelope(name, summary=error.message, result=None, error=error))
     else:
         if error.partial.text:
             _echo(error.partial.text)
