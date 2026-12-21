@@ -174,7 +174,7 @@ def test_a_tracker_with_no_answer_in_time_is_named(
     envelope = run_info(str(made.path))
 
     assert envelope["result"]["scrape"] == [
-        {"tracker": url, "error": f"no answer in {bittorrent.SCRAPE_WAIT:g} s"}
+        {"tracker": url, "error": "no answer in 10 s"}
     ]
 
 

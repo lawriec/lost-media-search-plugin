@@ -43,7 +43,7 @@ def local_network(monkeypatch: pytest.MonkeyPatch) -> None:
 @pytest.fixture
 def no_swarm(request: pytest.FixtureRequest, monkeypatch: pytest.MonkeyPatch) -> None:
     """Fail the test when the toolkit starts a libtorrent session."""
-    # The local session of a module mark must not come after this fixture.
+    # Start local_network first, so that its lt.session does not replace this one.
     request.getfixturevalue("local_network")
     monkeypatch.setattr(lt, "session", swarm.no_swarm)
 

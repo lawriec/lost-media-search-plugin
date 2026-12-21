@@ -6,8 +6,13 @@ hold it. The crawl CC-MAIN-2016-07 holds it in WARC records. The pages under
 geocities.com/Area51/ with status 301 are on two pages of the index of 2008,
 and the command asks the second page for the rest of the limit. The domain
 lost-media-toolkit.invalid has no capture. Only the list of crawls in
-`collinfo.json` grows, so a test reads its newest crawl from the recording.
+`collinfo.json` grows, so a test reads its newest crawl from the recording, and
+the doctor check asks the newest crawl of the same recording about example.com.
 """
+
+from collections.abc import Mapping
+
+import httpx
 
 from tests.recorded import Recorder, Request
 
@@ -63,11 +68,20 @@ def ranged(name: str, record: tuple[str, int, int]) -> Request:
     )
 
 
+def check(got: Mapping[str, httpx.Response]) -> Request:
+    """Give the request of the doctor check: example.com in the newest crawl."""
+    crawls = got["collinfo"].json()
+    newest = max(crawls, key=lambda crawl: crawl["from"])
+    params = {"url": "example.com", "output": "json", "limit": "1", "page": "0"}
+    return Request("index-check", newest["cdx-api"], params)
+
+
 RECORDER = Recorder(
     service="Common Crawl",
     folder="common-crawl",
     requests=(
         Request("collinfo", f"{INDEX}collinfo.json"),
+        check,
         Request("index-gnu-2008", index(OLD), exact(GNU)),
         Request("index-gnu-2009", index(MIDDLE), exact(GNU)),
         Request("index-gnu-2012", index(LATER), exact(GNU)),

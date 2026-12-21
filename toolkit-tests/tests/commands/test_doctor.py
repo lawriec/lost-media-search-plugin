@@ -13,7 +13,7 @@ from lost_media_toolkit.models.errors import ServiceFailedError, SetupMissingErr
 from lost_media_toolkit.models.results import Check
 from lost_media_toolkit.services import local_setup
 
-from tests.commands.test_commoncrawl import COLLINFO, index, no_captures
+from tests.commands.test_commoncrawl import COLLINFO, index
 from tests.commands.test_search import CONFIG, SEARCH
 from tests.commands.test_wayback import AVAILABLE, CDX, wayback
 from tests.fake_searxng import FakePrograms
@@ -88,7 +88,7 @@ def tools(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> Calls:
     web.add(AVAILABLE, wayback("available-latest"))
     web.add(CDX, wayback("cdx-one"))
     web.add(COLLINFO, crawl_list())
-    web.add(index(newest_crawl()), no_captures())
+    web.add(index(newest_crawl()), answer("common-crawl/index-check"))
     calls = Calls(FakePrograms.install(monkeypatch))
     monkeypatch.setattr(local_setup.process, "run", calls.run)
     monkeypatch.setattr(

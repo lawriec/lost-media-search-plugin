@@ -525,7 +525,7 @@ def test_the_resume_data_can_come_later_and_after_other_alerts(
     monkeypatch: pytest.MonkeyPatch,
     unhandled_sigterm: Callable[..., None],
 ) -> None:
-    """The wait reads on past a batch with no resume data, and past each other alert.
+    """The wait continues after a batch with no resume data, and after each other alert.
 
     SIGTERM comes at the first wait, so the alerts from before it stay in the queue.
     The session then gives an empty batch, and keeps the alerts in its queue.

@@ -102,7 +102,7 @@ def ranged(record: bytes) -> httpx.Response:
 
 
 def test_get_writes_the_body_of_an_old_arc_record(web: FakeWeb) -> None:
-    """Trap: records of 2008 to 2012 are ARC, and the charset is in a meta element."""
+    """Trap: records of 2008 to 2012 are ARC records, not WARC records."""
     add_record(web)
 
     code, envelope = run(GNU, "--get", "200811", "--text")
@@ -177,6 +177,24 @@ def test_get_searches_only_the_named_crawl(web: FakeWeb) -> None:
 
     assert result_of(envelope)["crawl"] == OLD
     assert web.to(index(MIDDLE)) == []
+
+
+def test_the_charset_of_the_header_decodes_the_text(web: FakeWeb) -> None:
+    """Trap: an old page can be in windows-1252, and its header names the charset.
+
+    The test makes the record by hand, because no recorded page gives a charset in
+    its header.
+    """
+    page = b"<html><body><p>r\xe9sum\xe9 \x93quoted\x94</p></body></html>"
+    web.add(index(WARC_CRAWL), common_crawl("index-gnu-2016"))
+    web.add(DATA, ranged(warc_record(page, "text/html; charset=windows-1252")))
+
+    _code, envelope = run(GNU, "--get", "2016", "--crawl", WARC_CRAWL, "--text")
+
+    result = result_of(envelope)
+    assert result["charset"] == "windows-1252"
+    text = Path(str(result["text_path"])).read_text(encoding="utf-8")
+    assert text == "résumé \u201cquoted\u201d\n"
 
 
 def test_a_binary_body_goes_to_a_file_with_no_text(web: FakeWeb) -> None:
