@@ -53,7 +53,12 @@ def record(
     failed = []
     got: dict[str, httpx.Response] = {}
     for step in recorder.requests:
-        request = step if isinstance(step, Request) else step(got)
+        try:
+            request = step if isinstance(step, Request) else step(got)
+        except KeyError as error:
+            message = f"a step has no answer of an earlier step: {error}"
+            failed.append(f"{recorder.folder}: {message}")
+            continue
         name = f"{recorder.folder}/{request.name}"
         try:
             response = _send(client, request)

@@ -56,3 +56,22 @@ The toolkit needs five calls, so it sends them with its own HTTP client.
 - Two minutes of speech gave about 680 output tokens and 1,300 thought tokens.
   So a part of 10 minutes stays far below the output limit of 65,536 tokens.
 - The numbers of the speakers can change from one part to the next.
+
+## The benchmark run
+
+`uv run task bench` ran the benchmark on 2026-12-21 with `gemini-helium`, and `gemini-helium` was also the judge.
+A person's check was not possible, so the build agent read each answer against its correct answer, and agreed with each mark.
+
+| Questions | Correct | Cost of one question in USD | Mean | Slowest answer |
+| --- | --- | --- | --- | --- |
+| Audio | 28 of 28 | 0.003 to 0.016 | 0.005 | 13 s |
+| False questions | 6 of 6 | 0.004 to 0.010 | 0.005 | 11 s |
+| Video | 12 of 12 | 0.019 to 0.088 | 0.039 | 42 s |
+
+The questions cost 0.63 USD and the marks 0.16 USD.
+The most expensive video question asks for a thing that the film does not show, so the model loaded much more of the film.
+
+Six of the seven sources came from their public sites.
+Wikimedia gave 429 for `Telephone.ogg` in each of two runs, some minutes apart, to the client name `lost-media-toolkit/1.2.1`.
+The run then used the copy of the file that the design session had.
+The seconds 200 to 230 of the laughter clip come from a comparison of the loudness curve of the old clip with the episode (correlation 0.97).

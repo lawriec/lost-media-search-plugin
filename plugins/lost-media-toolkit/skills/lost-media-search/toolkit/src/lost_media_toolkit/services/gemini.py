@@ -12,7 +12,7 @@ from lost_media_toolkit.models.results import Check, sentence
 from lost_media_toolkit.models.timestamps import clock
 from lost_media_toolkit.services import media_source, model_service
 from lost_media_toolkit.services.media_source import Source, Span
-from lost_media_toolkit.services.model_service import Answer, ModelService
+from lost_media_toolkit.services.model_service import Answer, ModelService, Upload
 
 INSTRUCTION = (
     "You answer questions about one audio recording or one video. "
@@ -63,6 +63,11 @@ class Question:
     model: str | None = None
 
     @property
+    def static(self) -> bool:
+        """Tell if the model loads all of a video, and not only parts of its choice."""
+        return bool(self.span) or self.high_detail
+
+    @property
     def rate(self) -> int:
         """Give the tokens for each second of this question in static mode."""
         if self.source.kind == media_source.AUDIO:
@@ -74,14 +79,11 @@ def estimate(question: Question) -> int | None:
     """Give the estimated input tokens, and stop when the model cannot take them."""
     media_source.check_span(question.source, question.span)
     media_source.check_format(question.source)
+    if question.source.path and not question.span:
+        model_service.check_size(question.source.path)
     tokens = media_source.tokens(question.source, question.span, question.rate)
-    # The automatic mode loads only parts of a long video.
-    automatic = (
-        question.source.kind == media_source.VIDEO
-        and not question.span
-        and not question.high_detail
-    )
-    if tokens is not None and tokens > model_service.CONTEXT and not automatic:
+    limited = question.static or question.source.kind == media_source.AUDIO
+    if tokens is not None and tokens > model_service.CONTEXT and limited:
         message = (
             f"the question needs about {tokens:,} tokens, "
             f"and the model takes {model_service.CONTEXT:,}."
@@ -113,9 +115,9 @@ def ask(
             )
             uri, mime = upload.uri, upload.mime
             if cut:
-                note = CUT_NOTE.format(start=clock(span.start or 0))
+                note = CUT_NOTE.format(start=clock(_cut_start(source, span, upload)))
                 span = Span()
-        processing = _processing(source, span, static=bool(question.span))
+        processing = _processing(source, span, static=question.static)
         media = media_source.block(source, uri, mime, processing)
         if question.high_detail and source.kind == media_source.VIDEO:
             media["resolution"] = "high"
@@ -125,6 +127,13 @@ def ask(
     if not answer.complete:
         terminal.warn("the answer is not complete. Ask for less in one question.")
     return answer
+
+
+def _cut_start(source: Source, span: Span, cut: Upload) -> float:
+    """Give the start of a cut, which can be at an earlier key picture."""
+    length = cut.duration or 0
+    early = length - (span.seconds(source.duration) or length)
+    return max(0, round((span.start or 0) - max(0, early)))
 
 
 def _processing(

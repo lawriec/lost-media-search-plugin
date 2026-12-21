@@ -53,6 +53,7 @@ class Transcript:
 
     path: Path | None = None
     total: int = 0
+    starts: list[float] = field(default_factory=list)
     done: list[list[Line]] = field(default_factory=list)
     usage: dict[str, int] = field(default_factory=dict)
     model: str = ""
@@ -103,34 +104,45 @@ def estimate(job: Job) -> tuple[int, int]:
 
 def transcribe(job: Job) -> Transcript:
     """Write the transcript, and continue one that stopped before its end."""
-    estimate(job)
-    with http.Client() as client:
-        service = ModelService(client, model_service.PACED)
-        place, duration, identity = _place(job, service)
-        ranges = _parts(job, duration)
-        record = state.ensure(FOLDER) / f"{_key(job, identity)}.json"
-        made = _saved(record)
-        made.total = len(ranges)
-        made.path = job.out or made.path
-        for number, (start, end) in enumerate(
-            ranges[len(made.done) :], len(made.done) + 1
-        ):
-            terminal.progress(
-                f"part {number} of {len(ranges)}: {clock(start)} to {clock(end)}"
-            )
-            try:
-                answer = service.ask(
-                    job.model, INSTRUCTION, _sound(place, start, end), REQUEST
-                )
-                _check_complete(answer, number)
-            except ToolkitError as error:
-                error.partial = _partial(made)
-                raise
-            _add(made, answer, start)
-            _write(made, ranges, job)
-            state.write_json(record, _as_record(made))
+    _, total = estimate(job)
+    path = job.source.path
+    identity = model_service.file_key(path) if path else job.source.url
+    record = state.ensure(FOLDER) / f"{_key(job, identity)}.json"
+    made = _saved(record)
+    made.total = total
+    try:
+        if made.done:
+            _write(made, job)
+        with http.Client() as client:
+            service = ModelService(client, model_service.PACED)
+            _continue(job, service, identity, made, record)
+    except ToolkitError as error:
+        if made.done:
+            error.partial = _partial(made)
+        raise
     record.unlink(missing_ok=True)
     return made
+
+
+def _continue(
+    job: Job, service: ModelService, identity: str, made: Transcript, record: Path
+) -> None:
+    place, duration = _place(job, service, identity)
+    ranges = _parts(job, duration)
+    made.total = len(ranges)
+    for number, (start, end) in enumerate(ranges, 1):
+        if number <= len(made.done):
+            continue
+        terminal.progress(
+            f"part {number} of {len(ranges)}: {clock(start)} to {clock(end)}"
+        )
+        answer = service.ask(job.model, INSTRUCTION, _sound(place, start, end), REQUEST)
+        _check_complete(answer, number)
+        _add(made, answer, start)
+        # The part is paid, so the record gets it before the file, which can fail.
+        state.write_json(record, _as_record(made))
+        _write(made, job)
+        state.write_json(record, _as_record(made))
 
 
 def _parts(job: Job, duration: float | None) -> list[tuple[float, float]]:
@@ -139,20 +151,17 @@ def _parts(job: Job, duration: float | None) -> list[tuple[float, float]]:
 
 
 def _place(
-    job: Job, service: ModelService
-) -> tuple[dict[str, object], float | None, str]:
-    """Give the media part with no range, its length, and what identifies it."""
-    if job.source.path is None:
-        return (
-            media_source.block(job.source, job.source.url, None, None),
-            None,
-            job.source.url,
-        )
-    key = model_service.file_key(job.source.path)
-    make = partial(_flac, job.source.path)
-    upload = service.upload(f"{key}:sound", FLAC, make)
-    sound = replace(job.source, kind=media_source.AUDIO)
-    return media_source.block(sound, upload.uri, FLAC, None), upload.duration, key
+    job: Job, service: ModelService, identity: str
+) -> tuple[dict[str, object], float | None]:
+    """Give the media part with no range, and its length."""
+    source = job.source
+    if source.path is None:
+        return media_source.block(source, source.url, None, None), None
+    upload = service.upload(f"{identity}:sound", FLAC, partial(_flac, source.path))
+    sound = replace(source, kind=media_source.AUDIO, duration=upload.duration)
+    # The sound of a film can end before its picture.
+    media_source.check_span(sound, job.span)
+    return media_source.block(sound, upload.uri, FLAC, None), upload.duration
 
 
 def _flac(path: Path, folder: Path) -> Path:
@@ -182,30 +191,42 @@ def _check_complete(answer: Answer, number: int) -> None:
 
 def _add(made: Transcript, answer: Answer, start: float) -> None:
     made.done.append(transcript.parse(answer.text, start))
+    made.starts.append(start)
     made.model = answer.model
     made.usage = {
         name: made.usage.get(name, 0) + count for name, count in answer.usage.items()
     }
 
 
-def _write(made: Transcript, ranges: list[tuple[float, float]], job: Job) -> None:
+def _write(made: Transcript, job: Job) -> None:
     lines: list[Line] = []
-    for (start, _), new in zip(ranges, made.done, strict=False):
+    for start, new in zip(made.starts, made.done, strict=True):
         lines = transcript.join(lines, new, start=start)
-    if made.path is None or job.out is not None:
-        made.path = result_path("transcribe", job.source.name, "txt", out=job.out)
-    made.path.parent.mkdir(parents=True, exist_ok=True)
-    made.path.write_text(config.redact(transcript.render(lines)), encoding="utf-8")
+    try:
+        if made.path is None or job.out is not None:
+            made.path = result_path("transcribe", job.source.name, "txt", out=job.out)
+        made.path.parent.mkdir(parents=True, exist_ok=True)
+        made.path.write_text(config.redact(transcript.render(lines)), encoding="utf-8")
+    except OSError as error:
+        made.path = None
+        message = f"the transcript cannot be written: {error}."
+        raise InvalidInputError(
+            message,
+            not_done="the transcript has no file. The finished parts are kept.",
+            next_step="run the same command with --out and a path that you can write. "
+            "It does not pay for the finished parts again.",
+            code="file_not_written",
+        ) from error
 
 
 def _partial(made: Transcript) -> Partial:
-    if not made.done or made.path is None:
-        return Partial(result={**made.as_dict(), "path": None})
-    text = (
-        f"{len(made.done)} of {made.total} parts are done. They are in {made.path}. "
-        "The same command continues with the next part."
+    done = f"{len(made.done)} of {made.total} parts are done."
+    where = f" They are in {made.path}." if made.path else ""
+    return Partial(
+        result=made.as_dict(),
+        files=[made.path] if made.path else [],
+        text=f"{done}{where} The same command continues with the next part.",
     )
-    return Partial(result=made.as_dict(), files=[made.path], text=text)
 
 
 def _key(job: Job, identity: str) -> str:
@@ -215,7 +236,8 @@ def _key(job: Job, identity: str) -> str:
 
 def _as_record(made: Transcript) -> dict[str, object]:
     return {
-        "path": str(made.path),
+        "path": str(made.path) if made.path else None,
+        "starts": made.starts,
         "done": made.done,
         "usage": made.usage,
         "model": made.model,
@@ -227,7 +249,8 @@ def _saved(record: Path) -> Transcript:
     if not isinstance(data, dict):
         return Transcript()
     return Transcript(
-        path=Path(data["path"]),
+        path=Path(data["path"]) if data["path"] else None,
+        starts=data["starts"],
         done=[[Line(*line) for line in part] for part in data["done"]],
         usage=data["usage"],
         model=data["model"],

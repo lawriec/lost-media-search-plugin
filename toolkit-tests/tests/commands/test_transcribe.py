@@ -4,8 +4,10 @@ import json
 from pathlib import Path
 
 import httpx
+import imageio_ffmpeg
 import pytest
 from click.testing import CliRunner, Result
+from lost_media_toolkit.client import process
 from lost_media_toolkit.commands.cli import main
 from lost_media_toolkit.services import transcription
 
@@ -14,6 +16,7 @@ from tests.make_media import PICTURE, TONE, make
 from tests.model_web import (
     ASK,
     FINISH,
+    START,
     VIDEO,
     add_upload,
     answer_with,
@@ -25,6 +28,7 @@ from tests.model_web import (
 from tests.recorded import answer, json_of
 
 SERVICE, LIMIT, USAGE = 4, 5, 2
+TWO_MINUTES = 120
 LONG = ("--end", "20:00")
 
 
@@ -117,6 +121,8 @@ def test_the_parts_are_paced_and_overlap_with_no_line_two_times(web: FakeWeb) ->
         "[00:10:09] A: First, the war.",
     ]
     assert [wait for _, wait in web.paced] == [13, 13]
+    limits = {each.extensions["timeout"]["read"] for each in web.to(ASK)}
+    assert limits == {TWO_MINUTES}
 
 
 def test_at_the_daily_limit_the_same_command_continues_later(web: FakeWeb) -> None:
@@ -155,6 +161,48 @@ def test_a_limit_before_the_first_part_leaves_no_file(web: FakeWeb) -> None:
     assert not list(Path.cwd().glob("files/*"))
 
 
+def test_a_limit_at_a_new_upload_still_names_the_finished_parts(
+    web: FakeWeb, tmp_path: Path
+) -> None:
+    """After 47 hours, the same command sends the sound again."""
+    sound = make(tmp_path / "sound.wav", *TONE, seconds=150)
+    args = (str(sound), "--part-minutes", "1")
+    add_upload(web)
+    web.add(ASK, answer_with("[00:05] A: One."), daily_limit())
+    path = json.loads(run(*args).stdout)["result"]["path"]
+    (tmp_path / "state" / "uploads.json").unlink()
+    web.add(START, daily_limit())
+
+    stopped = json.loads(run(*args).stdout)
+
+    assert stopped["error"]["exit"] == LIMIT
+    assert stopped["result"]["path"] == path
+    assert (stopped["result"]["parts_done"], stopped["result"]["parts_total"]) == (1, 2)
+
+
+def test_a_range_after_the_end_of_a_short_sound_stops(
+    web: FakeWeb, tmp_path: Path
+) -> None:
+    """A film can be longer than its sound, and the picture has no words."""
+    film = make(tmp_path / "film.mp4", *TONE, *PICTURE, seconds=2)
+    long = tmp_path / "long.mkv"
+    make(tmp_path / "picture.mp4", *PICTURE, seconds=9)
+    process.run(
+        [
+            *(imageio_ffmpeg.get_ffmpeg_exe(), "-v", "error"),
+            *("-i", str(tmp_path / "picture.mp4"), "-i", str(film)),
+            *("-map", "0:v", "-map", "1:a", "-c", "copy", str(long)),
+        ],
+        timeout=30,
+    )
+    add_upload(web)
+
+    error = error_of(run(str(long), "--start", "5"))
+
+    assert (error["code"], error["exit"]) == ("bad_range", USAGE)
+    assert not web.to(ASK)
+
+
 def test_a_part_with_no_answer_stops_the_command_and_is_not_skipped(
     web: FakeWeb,
 ) -> None:
@@ -176,6 +224,37 @@ def test_a_part_that_is_cut_stops_the_command(web: FakeWeb) -> None:
 
     assert (error["code"], error["exit"]) == ("part_not_complete", SERVICE)
     assert "--part-minutes" in error["next"]
+
+
+def test_a_new_out_gets_the_parts_that_are_done(web: FakeWeb, tmp_path: Path) -> None:
+    """A path in the output always names a file that exists."""
+    web.add(ASK, answer_with("[00:05] A: One."), daily_limit(), daily_limit())
+    run(VIDEO, *LONG)
+    path = tmp_path / "new.txt"
+
+    stopped = json.loads(run(VIDEO, *LONG, "--out", str(path)).stdout)
+
+    assert stopped["result"]["path"] == str(path)
+    assert path.read_text(encoding="utf-8") == "[00:00:05] A: One.\n"
+
+
+def test_a_file_that_cannot_be_written_keeps_the_paid_part(
+    web: FakeWeb, tmp_path: Path
+) -> None:
+    """The same command with another path sends no question again."""
+    web.add(ASK, answer_with("[00:05] A: One."))
+    blocker = tmp_path / "file"
+    blocker.write_text("", encoding="utf-8")
+    path = tmp_path / "good.txt"
+
+    error = error_of(run(VIDEO, "--end", "60", "--out", str(blocker / "x.txt")))
+    result = result_of(run(VIDEO, "--end", "60", "--out", str(path)))
+
+    assert (error["code"], error["exit"]) == ("file_not_written", USAGE)
+    assert "--out" in error["next"]
+    assert result["complete"] is True
+    assert path.read_text(encoding="utf-8") == "[00:00:05] A: One.\n"
+    assert len(web.to(ASK)) == 1
 
 
 def test_a_complete_transcript_starts_new_the_next_time(web: FakeWeb) -> None:

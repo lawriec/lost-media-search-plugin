@@ -17,7 +17,8 @@ This file tells how the two commands use the service, and how the benchmark test
 ## The model
 
 - The default is `gemini-helium`, and `--model` or `LMT_GEMINI_MODEL` selects another one.
-  The default is a fixed name, because each new default model must pass the benchmark first.
+  The default is a fixed name, because the service has no name that follows its newest general model.
+  The names that end in `latest` are only in `v1beta`, so they do not work here.
 - `lmt doctor` looks up the selected model with no generation request.
   While the default is in use, the check also names each general model that is not in `KNOWN_MODELS`.
 
@@ -38,19 +39,23 @@ The library makes the start of each command slower, and it does its own retries 
 ## The media
 
 - A URL must be a public YouTube video, which the service reads directly.
+  The free tier takes 8 hours of YouTube video a day.
   Each form of a YouTube URL becomes `https://www.youtube.com/watch?v=<id>`.
-- A file goes to the service one time.
+- A second question about a file uses the same upload.
+  `transcribe` sends only the sound, so it has its own upload of the file.
   `uploads.json` in the state folder keeps the name of the upload with the hash of the file for 47 hours, because the service deletes a file after 48.
   Before each use, the command asks if the service still has the file.
+  A lock for each file makes a second command wait for the upload of the first.
 - Audio in a format that the service does not take goes out as FLAC.
   Video in such a format stops the command, and the message gives the ffmpeg line.
 - A file of more than 2 GB needs `--start` and `--end`, and then only a cut of that range goes out.
-  The cut has no new encoding, so a video can start some seconds early.
+  The cut has no new encoding, so a video starts at the key picture before the range.
 - A video with no range uses the mode `auto`, where the model loads only the parts that it needs.
   The request must name this mode: with no mode, the service loads the full video.
 - A range uses the static mode, because offsets work only there.
+  `--high-detail` also uses it, and then the model loads the full range or the full video.
 - The times in an answer count from the start of the full media, also with offsets.
-  For a cut, the instruction tells the model where the cut starts.
+  For a cut, the instruction tells the model where the cut starts, and the length of the cut gives that time.
 - `--dry-run` sends nothing, and gives the tokens from the length: 30 for each second of audio, 100 of video, and 310 with `--high-detail`.
   It is the upper limit for a video in the mode `auto`.
 
@@ -65,6 +70,7 @@ The library makes the start of each command slower, and it does its own retries 
 - After each part, the command writes the file again and keeps the part in `transcripts/` of the state folder.
   When it stops at a limit or an error, the same command continues with the next part.
   A command never skips a part, because a reader cannot see the gap.
+  The state folder gets each part before the file, so a file that cannot be written (`file_not_written`, 2) loses no paid part.
 - An answer that stopped before its end gives `part_not_complete` (4), and a smaller `--part-minutes` corrects it.
 - The numbers of the speakers can change from one part to the next.
 
@@ -75,13 +81,17 @@ It is in `toolkit-tests/tests/benchmark/`, and its `README.md` tells what each f
 
 `uv run task bench` asks each question with the code of `lmt ask`.
 Then a fixed judge model marks each answer against the correct one.
-The task needs `GEMINI_API_KEY`, it costs about COST, and CI does not run it.
+The task needs `GEMINI_API_KEY`, it costs about 0.80 USD with the marks of the judge, and CI does not run it.
 
 - `-- --model NAME` tests another model, and `-- --interval 0` is for a key with billing.
 - The first run downloads the sources from their public sites.
+  Wikimedia can refuse the file of the telephone clip with 429.
+  The message then gives the path where you put the file that you got with a browser.
 - `toolkit-tests/benchmark-results/<model>.json` holds each answer, its mark, its tokens and its cost.
   Git does not keep this folder.
 - A run that stops continues with the same command, because it asks only the questions with no answer.
   To start again, delete the result file.
 - The exit code is 1 when a score is below `required.json`.
-  The output then gives each answer that is not `CORRECT`, for a person to check, because the judge can be wrong.
+  The output then gives each answer that is not `CORRECT`.
+- The judge can be wrong, and the default judge also marks its own answers.
+  Before you select a new default model, read each answer in the result file, also those with the mark `CORRECT`.

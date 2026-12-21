@@ -22,7 +22,7 @@ plugins/lost-media-toolkit/skills/lost-media-search/toolkit/
     │   ├── params.py     the click parameters that several commands share: times, lists, timestamps, regions, archive options
     │   └── search.py, wayback.py, commoncrawl.py, gemini.py (ask, transcribe), media.py (frame), captions.py, torrent.py, investigation.py (init), doctor.py
     ├── services/         the logic for one external service or one job, and its doctor checks
-    │   ├── searxng.py, gemini.py   the install, the settings and the processes of SearXNG, the proxy check and the search; the question of lmt ask, and the model checks; Proposed, below the services: model_service.py (the key, upload, request, daily limit) and media_source.py (a file or a YouTube URL), and transcription.py (parts, resume)
+    │   ├── searxng.py, gemini.py   the install, the settings and the processes of SearXNG, the proxy check and the search; the question of lmt ask, and the model checks; below the services: model_service.py (the key, upload, request, daily limit) and media_source.py (a file or a YouTube URL), and transcription.py (parts, resume)
     │   ├── wayback_machine.py, common_crawl.py, crawls.py, pages.py, records.py   the CDX list and one capture; the crawl loop and one record; the list of crawls; the charset and the text of a page; one ARC or WARC record
     │   ├── frames.py, captions.py   Proposed: the frames of lmt frame, with the decode by PyAV; the conversion of captions to clean text
     │   ├── torrent.py    the torrent jobs: the checks before a download, the attempts, the end of a download
@@ -32,9 +32,10 @@ plugins/lost-media-toolkit/skills/lost-media-search/toolkit/
     │   ├── process.py    the one place that starts a process (ruff TID251 bans it elsewhere): a list of arguments, no shell, a time limit, errors 3 and 4, secrets masked; a program to its end, or a long process
     │   ├── state.py      the state folder, lock files, process records, cached files
     │   ├── files.py, terminal.py   the investigation folder and the result files; stdout and stderr, with each secret masked
-    │   └── bittorrent.py, ffmpeg.py   the optional import of libtorrent, and each call to it; Proposed: each call to ffmpeg: probe, cut, audio extraction
+    │   └── bittorrent.py, ffmpeg.py   the optional import of libtorrent, and each call to it; each call to ffmpeg: the length and the streams of a file, cut, audio extraction
     ├── models/           the data types, the errors and the configuration
     │   ├── results.py, errors.py   the result of a command and of a doctor check; the error classes: code, exit code, and the three parts of the message
+    │   ├── media.py, transcript.py   the length and the streams of a file; the lines of a transcript, and the join of two parts
     │   └── config.py, torrent_files.py, timestamps.py   the environment variables, the region table, the default model, the masking of secrets; the file list of a torrent, its flags and its text; the time of an archive timestamp
     └── templates/        INVESTIGATION.md and the base SearXNG settings
 ```
@@ -58,7 +59,7 @@ uvx --python 3.13 --from "<skill folder>/toolkit[torrent]" lmt torrent <info|get
 - The repo gates target Python 3.15, so the toolkit tests and gates are in `toolkit-tests/`, a separate uv project on Python 3.13 with its own lock file; ruff targets 3.13 there, and ty and import-linter run in that environment.
 - `uvx` keeps a stale build when the code changes and the version does not, and `[tool.uv] cache-keys = [{file = "pyproject.toml"}, {file = "src/**/*.py"}]` corrects this (tested in the same record).
 - Proposed: `requires-python = ">=3.13,<3.14"`, the build backend is `uv_build` as in the repo, and the second cache key is `src/**/*`, so that a change to a template also causes a new build.
-- Proposed: the base packages are `click`, `httpx`, `warcio` (ARC and WARC), `beautifulsoup4` (charset and page text), `imageio-ffmpeg` (ffmpeg, no ffprobe), `av` (probe), `platformdirs`, `filelock` (a lock across processes for the pacing) and `psutil` (the start time, the children and the stop of a long process, by its pid); the `torrent` extra holds only `libtorrent`, which also reads a `.torrent` file; the calls of the model service go through `client/http.py` and not through `google-genai`, which adds 1.1 s to the start of each command and does its own retries in silence.
+- Proposed: the base packages are `click`, `httpx`, `warcio` (ARC and WARC), `beautifulsoup4` (charset and page text), `imageio-ffmpeg` (ffmpeg, no ffprobe), `av` (the frames of `lmt frame`), `platformdirs`, `filelock` (a lock across processes for the pacing) and `psutil` (the start time, the children and the stop of a long process, by its pid); the `torrent` extra holds only `libtorrent`, which also reads a `.torrent` file; the calls of the model service go through `client/http.py` and not through `google-genai`, which adds 1.1 s to the start of each command and does its own retries in silence.
 - The toolkit downloads no model and no binary at run time, and it writes nothing into the plugin folder: results go to the investigation folder, and state goes to the state folder.
 
 Proposed: the state folder is `$LMT_HOME`, or else `platformdirs.user_state_dir("lost-media-toolkit")`, with this content.
@@ -182,11 +183,11 @@ A question to the model service about one audio or video file, or a YouTube URL.
 - Known traps (2026-12-21-prototype-gemini-benchmark.md, 2026-12-21-research-gemini-video.md, 2026-12-21-research-gemini-setup.md):
   - A request with no time limit can wait for ever, and the library waits in silence after a refusal with a long wait, so each request has 120 s, and the toolkit does visible retries with its own HTTP client.
   - The free tier allowed 20 requests a day for `gemini-helium`, and a retry cannot help, so at the daily limit the command stops and says so.
-    The `next:` line says that billing on the key removes the limit, and gives the measured cost: about half a cent for an audio question and 2 to 7 cents for a video question.
-  - The field for high detail is `resolution`, as in the `VideoContent` type of google-genai 3.12.0; a time range sets static mode, because `start_offset` and `end_offset` work only there; and a video question with no range names the mode `auto`, because a REST request with no mode loads the full video in static mode (56,664 tokens for 9 minutes).
+    The `next:` line says that billing on the key removes the limit, and gives the measured cost: about half a cent for an audio question and 2 to 9 cents for a video question (measured in 2026-12-21-probe-model-service.md).
+  - The field for high detail is `resolution`, as in the `VideoContent` type of google-genai 3.12.0; a time range sets static mode, because `start_offset` and `end_offset` work only there, and high detail also sets it; and a video question with no range names the mode `auto`, because a REST request with no mode loads the full video in static mode (56,664 tokens for 9 minutes).
   - A YouTube URL goes to the service directly, with no upload: public videos only, up to 8 hours a day on the free tier.
   - The Files API takes 2 GB for each file and keeps it 48 hours, the docs give 20 MB or 100 MB for inline requests, and the command waits while a file is `PROCESSING`.
-  - Proposed: a file over 2 GB with a time range gets a stream-copy cut of that range first; with no range, the command stops and gives the ffmpeg line.
+  - Proposed: a file over 2 GB with a time range gets a stream-copy cut of that range first, and the model gets the real start of the cut, which is at a key picture; with no range, the command stops and gives the ffmpeg line.
   - High detail for 60 minutes is more than the 1M-token context, so a long file needs a time range; newer models ignore `temperature`, so the command does not send it.
   - Proposed: the system instruction is the one of the benchmark (use only the media, say plainly when a thing is not in it, do not guess, give times as MM:SS), and an upload is used again for 47 hours, by the hash of the file, so that more questions on one file need no new upload.
 

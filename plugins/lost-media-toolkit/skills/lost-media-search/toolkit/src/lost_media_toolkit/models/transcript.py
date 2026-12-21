@@ -16,7 +16,10 @@ SLACK = 3.0
 MIN_MATCH = 8
 # A short line such as "No." is a copy only when its time is almost the same.
 NEAR = 1.0
-TIMED = re.compile(r"\[(?:(\d+):)?(\d+):(\d+)\]\s*(.*)")
+# The model can add bold marks, a list mark, a part of a second or an end time.
+TIMED = re.compile(
+    r"[-*\s]*\[(?:(\d+):)?(\d+):(\d+)(?:\.\d+)?(?:\s*-[^\]]*)?\][*\s]*(.*)"
+)
 SPEAKER = re.compile(r"[^:]{1,40}: ")
 
 
@@ -35,7 +38,8 @@ def parse(answer: str, start: float) -> list[Line]:
         if timed:
             hours, minutes, seconds, text = timed.groups()
             time = int(hours or 0) * 3600 + int(minutes) * 60 + int(seconds)
-            lines.append(Line(time, text))
+            if text.strip("*.") != NO_SPEECH:
+                lines.append(Line(time, text))
         elif row.strip("[]*.") == NO_SPEECH:
             continue
         elif lines:

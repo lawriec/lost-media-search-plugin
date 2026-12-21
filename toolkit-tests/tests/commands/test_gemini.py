@@ -10,7 +10,7 @@ from lost_media_toolkit.client import ffmpeg
 from lost_media_toolkit.commands.cli import main
 from lost_media_toolkit.services import model_service
 
-from tests.fake_web import FakeWeb, json_answer
+from tests.fake_web import FakeWeb, html_answer, json_answer
 from tests.make_media import PICTURE, TONE, make
 from tests.model_web import (
     ASK,
@@ -77,6 +77,7 @@ def test_ask_uploads_a_sound_file_and_gives_the_answer(
     assert "processing" not in media
     assert question == {"type": "text", "text": "What do you hear?"}
     assert body["store"] is False
+    assert set(body) == {"model", "system_instruction", "input", "store"}
     assert "Do not guess" in body["system_instruction"]
     assert web.to(FINISH)[0].read() == sound.read_bytes()
     assert {each.headers["x-goog-api-key"] for each in web.to(HOST)} == {KEY}
@@ -295,7 +296,8 @@ def test_the_daily_limit_stops_with_no_retry(web: FakeWeb, body: dict) -> None:
 
     assert (error["code"], error["exit"]) == ("daily_limit", LIMIT)
     assert "Billing" in error["next"]
-    assert "half a cent" in error["next"]
+    assert "about half a cent" in error["next"]
+    assert "2 to 9 cents" in error["next"]
     assert web.waits == []
 
 
@@ -436,6 +438,30 @@ def test_a_file_over_the_limit_needs_a_range_and_goes_out_as_a_cut(
     assert "00:00:02" in body["system_instruction"]
 
 
+def test_a_cut_of_a_large_film_tells_its_real_start(
+    web: FakeWeb, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """A copy starts at the key picture before the range, here at the start."""
+    film = make(tmp_path / "film.mkv", *PICTURE, *TONE, seconds=20)
+    monkeypatch.setattr(model_service, "MAX_FILE", film.stat().st_size - 1)
+    add_upload(web)
+    web.add(ASK, answer("model-service/ask-video"))
+
+    result_of(run(str(film), "What?", "--start", "12", "--end", "16"))
+
+    assert "starts at 00:00:00 of" in sent(web)["system_instruction"]
+
+
+def test_high_detail_loads_the_full_film(web: FakeWeb) -> None:
+    """The automatic mode selects its own detail, so this option leaves it."""
+    web.add(ASK, answer("model-service/ask-video"))
+
+    result_of(run(VIDEO, "What?", "--high-detail"))
+
+    media = sent(web)["input"][0]
+    assert (media["processing"], media["resolution"]) == ({"type": "static"}, "high")
+
+
 def test_a_part_of_a_large_flac_file_has_its_own_length(
     web: FakeWeb, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
@@ -450,6 +476,40 @@ def test_a_part_of_a_large_flac_file_has_its_own_length(
     part = tmp_path / "part.flac"
     part.write_bytes(web.to(FINISH)[0].read())
     assert ffmpeg.probe(part).duration == pytest.approx(2, abs=0.3)
+
+
+def test_a_dry_run_also_stops_at_a_file_that_is_too_large(
+    web: FakeWeb, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """The estimate is for a command that can run."""
+    sound = make(tmp_path / "sound.wav", *TONE)
+    monkeypatch.setattr(model_service, "MAX_FILE", sound.stat().st_size - 1)
+
+    error = error_of(run(str(sound), "What?", "--dry-run"))
+
+    assert error["code"] == "file_too_large"
+    assert not web.requests
+
+
+def test_an_error_with_another_form_is_a_failure_of_the_service(web: FakeWeb) -> None:
+    """The message then gives the status (answer made by hand)."""
+    web.add(ASK, json_answer({"error": "broken"}, 400))
+
+    error = error_of(run(VIDEO, "What?"))
+
+    assert (error["code"], error["exit"]) == ("request_refused", SERVICE)
+    assert "400" in error["message"]
+
+
+def test_a_page_in_html_in_place_of_an_answer_is_a_failure_of_the_service(
+    web: FakeWeb,
+) -> None:
+    """A gateway can give a page with the status 200 (answer made by hand)."""
+    web.add(ASK, html_answer(200))
+
+    error = error_of(run(VIDEO, "What?"))
+
+    assert (error["code"], error["exit"]) == ("not_json", SERVICE)
 
 
 def test_plain_text_gives_the_answer_and_the_tokens(web: FakeWeb) -> None:

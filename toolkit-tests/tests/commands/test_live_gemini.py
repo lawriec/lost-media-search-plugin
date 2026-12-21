@@ -8,12 +8,17 @@ from pathlib import Path
 
 import pytest
 from click.testing import CliRunner
+from lost_media_toolkit.client import http
 from lost_media_toolkit.commands.cli import main
 from lost_media_toolkit.services import gemini
 
 from tests.make_media import TONE, make
 from tests.model_web import VIDEO, result_of
 
+READING = (
+    "https://archive.org/download/japanese_prints_1607_librivox/"
+    "japaneseprints_00_fletcher_64kb.mp3"
+)
 pytestmark = pytest.mark.live
 
 
@@ -23,7 +28,7 @@ def run(*args: str) -> dict:
 
 
 def test_a_question_about_a_range_of_a_youtube_video() -> None:
-    """The time in the answer counts from the start of the full video."""
+    """The model sees only the range."""
     question = "What is the title on the title card?"
 
     result = run("ask", VIDEO, question, "--start", "0", "--end", "20")
@@ -37,10 +42,13 @@ def test_two_questions_about_a_file_use_one_upload(tmp_path: Path) -> None:
     tone = make(tmp_path / "tone.wav", *TONE)
     question = "Is this speech, or a steady tone? Answer with one word."
 
-    first, second = (run("ask", str(tone), question) for _ in range(2))
+    results = [
+        CliRunner().invoke(main, ["ask", str(tone), question, "--json"])
+        for _ in range(2)
+    ]
 
-    assert "tone" in first["answer"].lower()
-    assert "tone" in second["answer"].lower()
+    assert all("tone" in result_of(each)["answer"].lower() for each in results)
+    assert ["upload of" in each.stderr for each in results] == [True, False]
 
 
 def test_a_transcript_of_a_youtube_video(tmp_path: Path) -> None:
@@ -55,6 +63,22 @@ def test_a_transcript_of_a_youtube_video(tmp_path: Path) -> None:
     assert result["complete"] is True
     assert lines
     assert all(line.startswith("[00:01:") for line in lines)
+
+
+def test_a_transcript_of_a_part_of_a_file(tmp_path: Path) -> None:
+    """The times also count from the start of the full file for an upload."""
+    sound, path = tmp_path / "reading.mp3", tmp_path / "reading.txt"
+    with http.Client() as client:
+        client.download(READING, sound)
+
+    run(
+        *("transcribe", str(sound), "--start", "60", "--end", "90"),
+        *("--out", str(path)),
+    )
+
+    lines = path.read_text(encoding="utf-8").splitlines()
+    assert "syllable" in " ".join(lines).lower()
+    assert all(line.startswith(("[00:01:", "[00:00:5")) for line in lines)
 
 
 def test_the_doctor_finds_the_default_model() -> None:

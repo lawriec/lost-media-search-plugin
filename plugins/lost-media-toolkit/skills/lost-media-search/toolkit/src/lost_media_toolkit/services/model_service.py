@@ -116,31 +116,28 @@ class ModelService:
         """Give the upload with this key, and send the file when there is none.
 
         `make` gets a temporary folder, and gives the file to send. It runs only
-        when the service does not have the file.
+        when the service does not have the file. A second command with the same
+        file waits, and then uses the upload of the first.
         """
-        path = state.state_dir() / UPLOADS
-        saved = _records(path).get(key)
-        if saved and saved["until"] > time.time() and self._has(saved["name"]):
-            return Upload(saved["uri"], saved["mime"], saved["duration"])
-        with tempfile.TemporaryDirectory() as folder:
-            file = make(Path(folder))
-            _check_size(file)
-            duration = ffmpeg.probe(file).duration
-            sent = self._ready(self._send(file, mime))
-        record = {
-            "name": sent["name"],
-            "uri": sent["uri"],
-            "mime": mime,
-            "duration": duration,
-            "until": time.time() + UPLOAD_LIFE,
-        }
-        with state.held("uploads"):
-            kept = {
-                name: each
-                for name, each in _records(path).items()
-                if each["until"] > time.time()
-            }
-            state.write_json(path, {**kept, key: record})
+        with state.held(f"upload-{key}"):
+            saved = _records().get(key)
+            if saved and saved["until"] > time.time() and self._has(saved["name"]):
+                return Upload(saved["uri"], saved["mime"], saved["duration"])
+            with tempfile.TemporaryDirectory() as folder:
+                file = make(Path(folder))
+                check_size(file)
+                duration = ffmpeg.probe(file).duration
+                sent = self._ready(self._send(file, mime))
+            _keep(
+                key,
+                {
+                    "name": sent["name"],
+                    "uri": sent["uri"],
+                    "mime": mime,
+                    "duration": duration,
+                    "until": time.time() + UPLOAD_LIFE,
+                },
+            )
         return Upload(sent["uri"], mime, duration)
 
     def _get(self, path: str) -> httpx.Response:
@@ -206,12 +203,21 @@ def file_key(path: Path) -> str:
         return hashlib.file_digest(file, "sha256").hexdigest()
 
 
-def _records(path: Path) -> dict[str, Any]:
-    data = state.read_json(path)
+def _records() -> dict[str, Any]:
+    data = state.read_json(state.state_dir() / UPLOADS)
     return data if isinstance(data, dict) else {}
 
 
-def _check_size(file: Path) -> None:
+def _keep(key: str, record: dict[str, Any]) -> None:
+    """Add the record of an upload, and remove the old ones."""
+    with state.held("uploads"):
+        now = time.time()
+        kept = {name: each for name, each in _records().items() if each["until"] > now}
+        state.write_json(state.state_dir() / UPLOADS, {**kept, key: record})
+
+
+def check_size(file: Path) -> None:
+    """Stop at a file that is too large for the service."""
     if file.stat().st_size > MAX_FILE:
         message = f"{file.name} has more than 2 GB, the limit for one file."
         raise SetupMissingError(
@@ -226,9 +232,10 @@ def _check_size(file: Path) -> None:
 def _error_of(response: httpx.Response) -> dict[str, Any]:
     """Give the error object of a response, or {} for a page of a gateway."""
     try:
-        return response.json()["error"]
+        error = response.json()["error"]
     except (ValueError, KeyError, TypeError):
         return {}
+    return error if isinstance(error, dict) else {}
 
 
 def _daily_limit(response: httpx.Response) -> None:
@@ -249,7 +256,8 @@ def _daily_limit(response: httpx.Response) -> None:
 
 def _data(response: httpx.Response) -> dict[str, Any]:
     _check(response)
-    return response.json()
+    data = http.json_body(response)
+    return data if isinstance(data, dict) else {}
 
 
 def _check(response: httpx.Response) -> None:

@@ -257,6 +257,7 @@ Thus a test writes nothing into the state folder of the user, and two test runs 
 - The tests are in four folders of `toolkit-tests/tests/`, one for each layer.
   The shared helpers are at the top: `conftest.py`, `fake_web.py`, `make_media.py`, `model_web.py`, `recorded.py`, `record.py` and `swarm.py`, with their tests in `test_recorded.py`.
   The folder `recorders/` holds one recorder module for each service.
+  The folder `benchmark/` holds the benchmark of the model service, with its tests in `test_benchmark.py`.
   A test of a command goes through the command line, so it is in `commands/`.
 - `uv run task test` runs the tests of the harness, then the tests of the toolkit, each with 100% coverage of lines and branches.
 - `uv run task live` runs the tests with the mark `live`, which call real services.
@@ -266,7 +267,7 @@ Thus a test writes nothing into the state folder of the user, and two test runs 
   `uv run task record -- <module>` sends the requests of one module of `tests/recorders/`, and with no module it does each module.
   It writes each answer to `toolkit-tests/recordings/<folder>/<name>.json`, with its service, its request and its date.
   CI and `uv run task test` do not run it, and a service that costs money gets one module at a time.
-  The task does not follow a redirect, so a redirect and its target are two requests.
+  The task does not follow a redirect of a GET, so a redirect and its target are two requests.
   It keeps only the headers in `recorded.KEPT_HEADERS`, and writes `~` for the home folder and `***` for each secret of `config.secrets()` and `recorded.SECRET_PARAMS`.
   A new secret goes into one of these two lists, and you read each new file for personal details before you commit it.
 - A recorder module gives `RECORDER = Recorder(service, folder, requests)`, where the folder is the service name in lower case with hyphens.

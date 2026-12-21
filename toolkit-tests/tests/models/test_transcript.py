@@ -18,6 +18,18 @@ def test_each_line_of_an_answer_has_its_time_and_its_text() -> None:
     ]
 
 
+@pytest.mark.parametrize(
+    "row",
+    ["**[00:07]** A: One.", "- [00:07.5] A: One.", "[00:07 - 00:09] A: One."],
+)
+def test_a_time_in_another_form_still_starts_a_line(row: str) -> None:
+    """The model does not always keep to the form (rows made by hand)."""
+    assert transcript.parse(f"[00:02] B: Zero.\n{row}", 0) == [
+        Line(2, "B: Zero."),
+        Line(7, "A: One."),
+    ]
+
+
 def test_a_line_with_no_time_belongs_to_the_line_before_it() -> None:
     """No word of the model gets lost."""
     lines = transcript.parse("Intro\n[00:12] A: one\ntwo", 10)
@@ -28,6 +40,7 @@ def test_a_line_with_no_time_belongs_to_the_line_before_it() -> None:
 def test_an_answer_with_no_speech_has_no_lines() -> None:
     """The model writes a fixed line for silence and music."""
     assert transcript.parse(f"{transcript.NO_SPEECH}.\n", 0) == []
+    assert transcript.parse(f"[00:00] {transcript.NO_SPEECH}", 0) == []
 
 
 def test_the_text_of_a_transcript_has_one_line_for_each_utterance() -> None:

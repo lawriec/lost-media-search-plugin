@@ -97,7 +97,7 @@ class Run:
         self.model = model
         self._judge = judge
         self._sources = work / "sources"
-        self._policy = http.HostPolicy(connect=10, read=300, interval=interval)
+        self._policy = http.HostPolicy(connect=10, read=120, interval=interval)
         saved = state.read_json(self.path)
         self.results: dict[str, dict[str, Any]] = (
             {each["id"]: each for each in saved["results"]}
@@ -110,8 +110,15 @@ class Run:
         source = self._sources / Path(unquote(urlsplit(clip.url).path)).name
         if not source.is_file():
             click.echo(f"download of {clip.url}")
-            with http.Client() as client:
-                client.download(clip.url, source)
+            try:
+                with http.Client() as client:
+                    client.download(clip.url, source)
+            except ToolkitError as error:
+                error.next_step = (
+                    "run the same command again later, or get the file with a browser "
+                    f"and put it at {source.resolve()}"
+                )
+                raise
         if not clip.span:
             return source
         target = self._sources / "clips" / f"{clip.name}.flac"
@@ -154,11 +161,15 @@ class Run:
             reply = ModelService(client, self._policy).ask(
                 self._judge, JUDGE_INSTRUCTION, None, text
             )
-        word, _, reason = reply.text.partition(" ")
+        word, *reason = reply.text.split(maxsplit=1)
         mark = word.strip(".:,*").upper()
-        result["mark"] = mark if mark in MARKS else UNCLEAR
-        result["reason"] = reason.strip()
-        result["mark_usd"] = _usd(self._judge, reply)
+        # A new dictionary, because another thread can write the old one to the file.
+        self.results[job.id] = {
+            **result,
+            "mark": mark if mark in MARKS else UNCLEAR,
+            "reason": "".join(reason),
+            "mark_usd": _usd(self._judge, reply),
+        }
 
     def score(self, required: dict[str, int]) -> dict[str, int]:
         """Give the number of correct answers of each question file."""

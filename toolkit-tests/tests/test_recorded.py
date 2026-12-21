@@ -223,6 +223,26 @@ def test_a_failed_request_keeps_its_old_file_and_the_others_continue(
     assert old.read_text(encoding="utf-8") == "old"
 
 
+def test_a_step_that_needs_a_failed_answer_is_also_a_failure(tmp_path: Path) -> None:
+    """The requests after it continue."""
+    web = FakeWeb()
+    web.add("a.org/3", response("https://a.org/3"))
+    recorder = Recorder(
+        "Service",
+        "service",
+        (
+            lambda got: Request("second", got["first"].headers["location"]),
+            Request("third", "https://a.org/3"),
+        ),
+    )
+
+    with http.Client(transport=httpx.MockTransport(web.handle)) as client:
+        paths, failed = record(recorder, client, folder=tmp_path, today=DAY)
+
+    assert [path.name for path in paths] == ["third.json"]
+    assert failed == ["service: a step has no answer of an earlier step: 'first'"]
+
+
 def test_record_sends_a_body_and_uses_an_earlier_answer(tmp_path: Path) -> None:
     """The address of an upload is in the answer of the request before it."""
     web = FakeWeb()

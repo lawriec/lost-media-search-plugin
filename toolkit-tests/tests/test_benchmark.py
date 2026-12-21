@@ -78,7 +78,8 @@ def test_a_run_writes_each_answer_with_its_mark_and_its_cost(
     """Each set reaches its score, so the exit code is 0."""
     for text in ("A tone.", "No dog.", "The title."):
         web.add(ASK, answer_with(text))
-    web.add(ASK, *(answer_with("CORRECT. It agrees.") for _ in range(3)))
+    web.add(ASK, answer_with("CORRECT\n\nIt agrees."))
+    web.add(ASK, *(answer_with("CORRECT. It agrees.") for _ in range(2)))
 
     result = bench(data)
 
@@ -106,6 +107,7 @@ def test_the_model_never_sees_the_correct_answer_before_it_answers(
     bench(data)
 
     sent = [json.dumps(body) for body in bodies(web)]
+    assert {each.extensions["timeout"]["read"] for each in web.to(ASK)} == {120}
     assert not any(truth in body for body in sent[:3] for truth in ("T1", "T2", "T9"))
     assert "T9" in sent[5]
     assert "R9" in sent[5]
@@ -159,6 +161,23 @@ def test_a_run_that_stops_continues_with_the_same_command(
     assert done.exit_code == 0, done.output
     assert len(bodies(web)) == 2 + 5
     assert len(web.to("a.org")) == 1 + 1
+
+
+def test_a_site_that_refuses_the_download_gives_the_place_for_the_file(
+    web: FakeWeb, data: Path
+) -> None:
+    """A person can get the file with a browser (refusal made by hand)."""
+    clips = json.loads((data / "audio/questions.json").read_text(encoding="utf-8"))
+    clips["c1"]["url"] = "https://b.org/gone.wav"
+    (data / "audio/questions.json").write_text(json.dumps(clips), encoding="utf-8")
+    web.add("b.org/gone.wav", *[httpx.Response(429)] * 5)
+
+    stopped = bench(data)
+
+    assert stopped.exit_code == 1
+    assert "https://b.org/gone.wav" in stopped.output
+    assert f"{Path('work/sources/gone.wav').resolve()}" in stopped.output
+    assert not web.to(ASK)
 
 
 def test_another_model_has_its_own_result_file_and_no_known_price(
