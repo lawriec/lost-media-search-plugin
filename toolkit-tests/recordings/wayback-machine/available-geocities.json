@@ -1,0 +1,15 @@
+{
+  "service": "Wayback Machine",
+  "recorded": "2026-12-21",
+  "request": {
+    "method": "GET",
+    "url": "https://archive.org/wayback/available?url=geocities.com&timestamp=20090108185234"
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "text": "{\"url\": \"geocities.com\", \"archived_snapshots\": {\"closest\": {\"status\": \"200\", \"available\": true, \"url\": \"http://web.archive.org/web/20071202031442/http://www.geocities.com/\", \"timestamp\": \"20071202031442\"}}, \"timestamp\": \"20090108185234\"}"
+  }
+}

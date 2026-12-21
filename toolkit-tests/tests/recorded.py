@@ -1,0 +1,117 @@
+"""The recorded answers of the real services, in the files of `recordings/`.
+
+The task `uv run task record` writes the files, and a test reads one as the answer
+of a fake service. Thus a test and the code cannot agree on a form that the
+service never gives.
+"""
+
+import base64
+import json
+from dataclasses import dataclass, field
+from datetime import date
+from pathlib import Path
+
+import httpx
+from lost_media_toolkit.models import config
+
+RECORDINGS = Path(__file__).resolve().parents[1] / "recordings"
+KEPT_HEADERS = (
+    "content-range",
+    "content-type",
+    "location",
+    "memento-datetime",
+    "retry-after",
+    "x-archive-wayback-runtime-error",
+)
+SECRET_PARAMS = frozenset({"access_token", "api_key", "key", "token"})
+
+
+@dataclass(frozen=True)
+class Request:
+    """One GET request that a recorder sends, and the name of its file.
+
+    The task does not follow a redirect, so a redirect and its target are two
+    requests of the recorder.
+    """
+
+    name: str
+    url: str
+    params: dict[str, str] = field(default_factory=dict)
+    headers: dict[str, str] = field(default_factory=dict)
+
+
+@dataclass(frozen=True)
+class Recorder:
+    """The requests of one service, and the folder of their files."""
+
+    service: str
+    folder: str
+    requests: tuple[Request, ...]
+
+
+def _hide(text: str) -> str:
+    return config.redact(text).replace(str(Path.home()), "~")
+
+
+def _url(url: httpx.URL) -> str:
+    params = [
+        (name, config.HIDDEN if name.lower() in SECRET_PARAMS else value)
+        for name, value in url.params.multi_items()
+    ]
+    return _hide(str(url.copy_with(params=params) if params else url))
+
+
+def as_record(service: str, response: httpx.Response, today: date) -> dict:
+    """Give the file content of one answer, with no secret and no home folder.
+
+    Only the headers that the toolkit reads stay, because another header, such
+    as a cookie, can identify a person or a session.
+    """
+    answer: dict[str, object] = {
+        "status": response.status_code,
+        "headers": {
+            name: _url(httpx.URL(value)) if name == "location" else _hide(value)
+            for name, value in response.headers.items()
+            if name in KEPT_HEADERS
+        },
+    }
+    try:
+        answer["text"] = _hide(response.content.decode("utf-8"))
+    except UnicodeDecodeError:
+        answer["base64"] = base64.b64encode(response.content).decode("ascii")
+    request: dict[str, object] = {
+        "method": response.request.method,
+        "url": _url(response.request.url),
+    }
+    if "range" in response.request.headers:
+        request["headers"] = {"range": response.request.headers["range"]}
+    return {
+        "service": service,
+        "recorded": today.isoformat(),
+        "request": request,
+        "response": answer,
+    }
+
+
+def write(path: Path, record: dict) -> None:
+    """Write a record to its file, and make its folder."""
+    path.parent.mkdir(parents=True, exist_ok=True)
+    text = json.dumps(record, ensure_ascii=False, indent=2)
+    path.write_text(f"{text}\n", encoding="utf-8")
+
+
+def answer(name: str, *, folder: Path = RECORDINGS) -> httpx.Response:
+    """Give the recorded answer `<service>/<name>` as a response of the service."""
+    data = json.loads((folder / f"{name}.json").read_text(encoding="utf-8"))
+    kept = data["response"]
+    body = (
+        base64.b64decode(kept["base64"])
+        if "base64" in kept
+        else kept["text"].encode("utf-8")
+    )
+    return httpx.Response(kept["status"], headers=kept["headers"], content=body)
+
+
+def json_of(name: str) -> object:
+    """Give the JSON body of a recorded answer, for the values that a test expects."""
+    return json.loads(answer(name).content)
