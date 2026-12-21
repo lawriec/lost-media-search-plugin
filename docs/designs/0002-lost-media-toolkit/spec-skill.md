@@ -153,6 +153,9 @@ The audit read only the closed pull requests 44 to 46.
 Record `closed-pull-requests` holds the added lines of all 7 closed pull requests that nobody merged: 31, 33, 34, 35, 44, 45 and 46.
 A writer of a reference file reads the parts of that record for its topic, and places each idea in its file or rejects it with a reason.
 
+The Lost Media and Research Handbook by Ziggy Cashmere is also a source, and the plan tells when and how the build reads it.
+The skill gives its knowledge in our own words.
+
 ## The routing table
 
 `SKILL.md` has one row for each reference file, and each file is in exactly one row, so the mechanical check of the harness can find each file.

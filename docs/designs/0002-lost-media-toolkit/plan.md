@@ -129,6 +129,19 @@ Done when:
 - A download stops when it is complete and does not seed.
 - The base install works with no torrent package.
 
+### The handbook, before package 7
+
+The Lost Media and Research Handbook by Ziggy Cashmere is a source of the skill that no research of the design read.
+The maintainer's copy is version 1.6 of 2023-08-27, with 50 pages, at `~/Downloads/The Lost Media and Research Handbook.pdf`.
+It is the work of another author, so it does not go into the repo.
+If the file is not there, ask the maintainer for it.
+
+Before package 7 starts, a subagent reads all of the handbook and writes a record `research-handbook` in `records/`.
+The record gives the structure of the handbook, its method, and a table of each piece of knowledge with its home in the skill.
+Each row has one mark: in the old skill, new, or in conflict with the skill specification.
+The record gives the knowledge in its own words and copies no passage.
+A conflict with a decision of the PRD goes to the maintainer before the writing starts.
+
 ### Package 7: `SKILL.md`, the templates and the skill checks
 
 It delivers `SKILL.md` with the method, the lenses and the full routing table, and the templates.
@@ -141,6 +154,7 @@ Done when:
   The link check of Markdown does not see such a path.
 - The check of the versions passes: the manifest, the marketplace file and the package have one version.
 - `SKILL.md` names only commands that the toolkit has.
+- The pull request says what the method took from the handbook record.
 
 ### Packages 8 and 9: the reference files
 
@@ -153,6 +167,7 @@ Done when:
 - Each command in a file ran one time during the work, and the pull request says so.
 - Each piece of knowledge that the audit lists as worth keeping is in exactly one file.
 - Each idea in the record of the closed pull requests is in a file, or the pull request says why it is not.
+- Each row of the handbook record with the mark "new" is in a file, or the pull request says why it is not.
 - No file names a thing that the PRD removed.
 
 ### Package 10: the install guide, the README files and the docs
@@ -162,6 +177,9 @@ It delivers the install guide for an agent, the README of the plugin and of the 
 Done when:
 
 - A new agent in an empty folder installs the plugin from the guide alone, and `lmt doctor` passes.
+- The procedure for an improvement review says that a person starts it and no schedule does.
+  It names its sources: the handbook, the Lost Media Wiki and its forum, the Reddit communities of lost media, and the investigations that users did.
+  It says that each proposal gives its evidence, and that its result is a pull request, a Discussion or no change.
 - The agent wrote the text of one GitHub Discussion for each idea of the PRD section "Not part of this PRD", and it created them after the maintainer approved the text.
 
 ### Package 11: acceptance
