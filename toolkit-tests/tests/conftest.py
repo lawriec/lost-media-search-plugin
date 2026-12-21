@@ -13,10 +13,11 @@ from tests.swarm import LOCAL_SETTINGS, Tracker
 def in_a_temporary_folder(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     """Run each test in a temporary folder, with its own state folder.
 
-    No test writes into the repo, and parallel test runs share no lock.
+    Thus no test writes into the repo or into the state folder of the user,
+    and two test runs at the same time do not share a lock.
     """
     monkeypatch.chdir(tmp_path)
-    monkeypatch.setenv("LMT_HOME", str(tmp_path / "lmt-home"))
+    monkeypatch.setenv("LMT_HOME", str(tmp_path / "lmt-state"))
 
 
 @pytest.fixture
