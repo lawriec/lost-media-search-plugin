@@ -13,3 +13,7 @@
 ## Docs
 
 <!-- What changed in docs/, docs/designs/ or GLOSSARY.md, or "None required, because ...". -->
+
+## Review
+
+<!-- Each finding of the review of your diff, and what you changed for it. If there was no finding, say who did the review. -->

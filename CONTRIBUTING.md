@@ -32,7 +32,8 @@ There are no secrets.
 2. Make the change, with tests for new code in `harness/`.
 3. Run `uv run task check` and `uv run task test`.
    The git hooks run the same checks when you commit and push.
-4. Open a pull request, and write text in each section of the template.
+4. Review your diff, then open a pull request, and write text in each section of the template.
+   The `Review` section gives each finding of your review and what you changed for it.
    The title is a Conventional Commit, for example `fix: read the archive date correctly`, because the squash merge uses it as the commit message.
 5. CI runs the checks and the tests.
    A maintainer reviews the pull request and merges it.
