@@ -107,7 +107,7 @@ curl -sG -A "generic-research-client/1.0" https://lostmediawiki.com/w/api.php --
 
 - When the status changes, editors rename the article, and the old title becomes a redirect.
   So some results have a new status: read the current title of each result.
-- The status categories give a full list: `Completely lost media`, `Partially found media`, `Partially lost media`, `Found media` and `Existence unconfirmed`.
+- The status categories give a full list: `Completely lost media`, `Partially found media`, `Partially lost media`, `Found media`, `Existence unconfirmed` and `Non-existence confirmed` (checked 2026-12).
 
 ```bash
 curl -sG -A "generic-research-client/1.0" https://lostmediawiki.com/w/api.php --data-urlencode action=query --data-urlencode list=categorymembers --data-urlencode "cmtitle=Category:Existence unconfirmed" --data-urlencode cmlimit=500 --data-urlencode format=json --data-urlencode formatversion=2
