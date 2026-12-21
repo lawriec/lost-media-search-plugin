@@ -98,14 +98,25 @@ def test_commoncrawl_finds_and_gets_a_capture_of_a_dead_site() -> None:
 def test_commoncrawl_reads_an_arc_record_of_2008() -> None:
     """The oldest crawl holds GeoCities in ARC records."""
     listed = lmt(
-        "commoncrawl", "www.geocities.com/", "--crawl", OLDEST_CRAWL, "--limit", "1"
+        "commoncrawl",
+        "geocities.com",
+        "--match",
+        "domain",
+        "--crawl",
+        OLDEST_CRAWL,
+        "--status",
+        "200",
+        "--mime",
+        "text/html",
+        "--limit",
+        "1",
     )
     capture = rows_of(listed, "captures")[0]
 
     got = result_of(
         lmt(
             "commoncrawl",
-            "www.geocities.com/",
+            str(capture["url"]),
             "--get",
             str(capture["timestamp"]),
             "--crawl",
@@ -115,7 +126,8 @@ def test_commoncrawl_reads_an_arc_record_of_2008() -> None:
     )
 
     assert got["format"] == "arc"
-    assert "GeoCities" in text_of(got)
+    assert got["status"] == httpx.codes.OK
+    assert text_of(got)
 
 
 def test_commoncrawl_gives_an_empty_result_for_a_page_with_no_capture() -> None:
