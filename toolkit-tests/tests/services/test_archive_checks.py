@@ -2,15 +2,35 @@
 
 from pathlib import Path
 
+import httpx
 import pytest
 from lost_media_toolkit.models.results import Check
 from lost_media_toolkit.services import common_crawl, wayback_machine
 
-from tests.commands.test_commoncrawl import NEW, collinfo, index, no_captures
+from tests.commands.test_commoncrawl import COLLINFO, index, no_captures
 from tests.commands.test_wayback import AVAILABLE, CDX, wayback
 from tests.fake_web import FakeWeb, html_answer
+from tests.recorded import answer, json_of
 
-COLLINFO = "index.commoncrawl.org/collinfo.json"
+
+def crawl_list() -> httpx.Response:
+    """Give the recorded list of crawls."""
+    return answer("common-crawl/collinfo")
+
+
+def check_answer() -> httpx.Response:
+    """Give the recorded answer of the newest crawl to the request of the check."""
+    return answer("common-crawl/index-check")
+
+
+def newest_crawl() -> str:
+    """Give the ID of the newest crawl in the recorded list of crawls.
+
+    The list grows with each crawl, so the test reads the ID from the recording.
+    """
+    crawls = json_of("common-crawl/collinfo")
+    assert isinstance(crawls, list)
+    return max(crawls, key=lambda crawl: crawl["from"])["id"]
 
 
 @pytest.fixture
@@ -37,10 +57,10 @@ def test_the_wayback_check_asks_the_availability_api_and_the_cdx(
     web: FakeWeb,
 ) -> None:
     """One real call to each Wayback host, for example.com."""
-    web.add(AVAILABLE, wayback("available-none"))
+    web.add(AVAILABLE, wayback("available-latest"))
     web.add(CDX, wayback("cdx-one"))
-    web.add(COLLINFO, collinfo())
-    web.add(index(NEW), no_captures())
+    web.add(COLLINFO, crawl_list())
+    web.add(index(newest_crawl()), check_answer())
 
     check = run_checks()["Wayback"]
 
@@ -54,10 +74,10 @@ def test_the_wayback_check_names_the_host_that_failed(web: FakeWeb) -> None:
 
     The test makes the 503 answers by hand, because the service gives them rarely.
     """
-    web.add(AVAILABLE, wayback("available-none"))
+    web.add(AVAILABLE, wayback("available-latest"))
     web.add(CDX, *[html_answer(503)] * 5)
-    web.add(COLLINFO, collinfo())
-    web.add(index(NEW), no_captures())
+    web.add(COLLINFO, crawl_list())
+    web.add(index(newest_crawl()), check_answer())
 
     check = run_checks()["Wayback"]
 
@@ -69,22 +89,37 @@ def test_the_wayback_check_names_the_host_that_failed(web: FakeWeb) -> None:
 def test_the_common_crawl_check_asks_the_index_of_the_newest_crawl(
     web: FakeWeb,
 ) -> None:
-    """A 404 from the index is an answer, so the check passes."""
-    web.add(AVAILABLE, wayback("available-none"))
+    """The check asks the newest crawl about example.com, and one capture is enough."""
+    web.add(AVAILABLE, wayback("available-latest"))
     web.add(CDX, wayback("cdx-one"))
-    web.add(COLLINFO, collinfo())
-    web.add(index(NEW), no_captures())
+    web.add(COLLINFO, crawl_list())
+    web.add(index(newest_crawl()), check_answer())
 
     check = run_checks()["Common Crawl"]
 
     assert check.state == "ok"
-    assert NEW in check.detail
-    assert web.to(index(NEW))[0].url.params["url"] == "example.com"
+    assert newest_crawl() in check.detail
+    assert web.to(index(newest_crawl()))[0].url.params["url"] == "example.com"
+
+
+def test_a_404_from_the_index_is_an_answer_and_the_check_passes(
+    web: FakeWeb,
+) -> None:
+    """The index gives 404 when the crawl has no capture of the page."""
+    web.add(COLLINFO, crawl_list())
+    web.add(index(newest_crawl()), no_captures())
+
+    check = common_crawl.check_common_crawl()
+
+    assert check.state == "ok"
 
 
 def test_the_common_crawl_check_names_the_host_that_failed(web: FakeWeb) -> None:
-    """The remedy names both hosts of Common Crawl."""
-    web.add(AVAILABLE, wayback("available-none"))
+    """The remedy names both hosts of Common Crawl.
+
+    The test makes the 504 answers by hand, because the service gives them at random.
+    """
+    web.add(AVAILABLE, wayback("available-latest"))
     web.add(CDX, wayback("cdx-one"))
     web.add(COLLINFO, *[html_answer(504)] * 5)
 

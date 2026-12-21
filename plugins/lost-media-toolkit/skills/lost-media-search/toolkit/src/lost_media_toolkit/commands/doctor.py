@@ -30,7 +30,11 @@ def checks() -> list[Callable[[], Check]]:
     ]
 
 
-def _run(check: Callable[[], Check]) -> Check:
+def run_check(check: Callable[[], Check]) -> Check:
+    """Run one check, and give a check that raises an error as a failure.
+
+    The name of the failure is the name of the function, with no `check_`.
+    """
     try:
         return check()
     except ToolkitError as error:
@@ -41,7 +45,7 @@ def _run(check: Callable[[], Check]) -> Check:
 
 def run_checks() -> list[Check]:
     """Run each check. A failure does not stop the next check."""
-    return [_run(check) for check in checks()]
+    return [run_check(check) for check in checks()]
 
 
 def _line(check: Check) -> str:

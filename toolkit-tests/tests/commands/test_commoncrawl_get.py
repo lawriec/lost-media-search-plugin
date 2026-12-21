@@ -13,31 +13,60 @@ from warcio.statusandheaders import StatusAndHeaders
 from warcio.warcwriter import WARCWriter
 
 from tests.commands.test_commoncrawl import (
+    INDEX,
     MIDDLE,
-    NEW,
-    OLD,
-    collinfo,
+    add_gnu,
+    common_crawl,
     index,
-    line,
-    lines,
     no_captures,
     result_of,
     run,
 )
 from tests.fake_web import FakeWeb, html_answer
+from tests.recorders.common_crawl import (
+    GNU,
+    GNU_RECORD,
+    GNU_TIME,
+    NO_PAGE,
+    OLD,
+    WARC_CRAWL,
+    WARC_TIME,
+)
 
 COLLINFO = "index.commoncrawl.org/collinfo.json"
 DATA = "data.commoncrawl.org/"
-GEOCITIES = "http://www.geocities.com/Area51/"
-OLD_PAGE = b"<html><body><h1>Area 51</h1><p>r\xe9sum\xe9 \x93news\x94</p></body></html>"
+WARC_HEAD = b"WARC/"
+
+
+def body_of(name: str) -> bytes:
+    """Give the HTTP body of a recorded record, without the code of the toolkit.
+
+    An ARC record gives its length at the end of its first line, and a WARC
+    record gives it in its Content-Length header.
+    """
+    data = gzip.decompress(common_crawl(name).content)
+    if data.startswith(WARC_HEAD):
+        head, rest = data.split(b"\r\n\r\n", 1)
+        fields = dict(line.split(b": ", 1) for line in head.split(b"\r\n")[1:])
+        block = rest[: int(fields[b"Content-Length"])]
+    else:
+        head, rest = data.split(b"\n", 1)
+        block = rest[: int(head.split()[-1])]
+    return block.split(b"\r\n\r\n", 1)[1]
 
 
 @pytest.fixture
 def web(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> FakeWeb:
-    """Give a fake web with the list of crawls."""
+    """Give a fake web with the recorded list of crawls."""
     fake = FakeWeb.install(monkeypatch, tmp_path / "state")
-    fake.add(COLLINFO, collinfo())
+    fake.add(COLLINFO, common_crawl("collinfo"))
     return fake
+
+
+def add_record(web: FakeWeb) -> None:
+    """Add the captures of the GNU page in 2008, and the ARC record of 20081120."""
+    add_gnu(web, OLD)
+    web.add(DATA, common_crawl("record-gnu"))
 
 
 def warc_record(
@@ -57,7 +86,7 @@ def warc_record(
     )
     warc_headers = {"WARC-Truncated": "length"} if truncated else None
     record = writer.create_warc_record(
-        "http://vine.co/",
+        f"http://{GNU}",
         "response",
         payload=io.BytesIO(body),
         http_headers=headers,
@@ -67,45 +96,34 @@ def warc_record(
     return buffer.getvalue()
 
 
-def arc_record(body: bytes, content_type: str = "text/html") -> bytes:
-    """Give one gzipped ARC record, as the crawls of 2008 to 2012 hold them."""
-    response = (
-        b"HTTP/1.0 200 OK\r\nContent-Type: "
-        + content_type.encode()
-        + b"\r\n\r\n"
-        + body
-    )
-    header = f"{GEOCITIES} 10.0.0.1 20080601000000 text/html {len(response)}\n"
-    return gzip.compress(header.encode() + response)
-
-
 def ranged(record: bytes) -> httpx.Response:
     """Give the answer of a Range request."""
     return httpx.Response(206, content=record)
 
 
 def test_get_writes_the_body_of_an_old_arc_record(web: FakeWeb) -> None:
-    """Trap: records of 2008 to 2012 are ARC, and their charset can be windows-1252."""
-    web.add(index(OLD), lines(line("20080601000000")))
-    web.add(DATA, ranged(arc_record(OLD_PAGE, "text/html; charset=windows-1252")))
+    """Trap: records of 2008 to 2012 are ARC records, not WARC records."""
+    add_record(web)
 
-    code, envelope = run("geocities.com/Area51/", "--get", "2008", "--text")
+    code, envelope = run(GNU, "--get", "200811", "--text")
 
     assert code == 0
     result = result_of(envelope)
     path = Path(str(result["path"]))
-    assert path.read_bytes() == OLD_PAGE
+    assert path.read_bytes() == body_of("record-gnu")
     assert path.suffix == ".html"
     text = Path(str(result["text_path"])).read_text(encoding="utf-8")
-    assert text == "Area 51\nrésumé “news”\n"
+    assert text.startswith("Le système d'exploitation GNU\n")
+    assert "Qu'est-ce qu'un logiciel libre ?" in text
     assert {key: result[key] for key in ("crawl", "format", "status", "mime")} == {
         "crawl": OLD,
         "format": "arc",
         "status": 200,
         "mime": "text/html",
     }
-    assert result["charset"] == "windows-1252"
-    assert result["length"] == len(OLD_PAGE)
+    assert result["timestamp"] == GNU_TIME
+    assert result["charset"] == "utf-8"
+    assert result["length"] == len(body_of("record-gnu"))
     assert result["truncated"] is False
 
 
@@ -113,62 +131,83 @@ def test_the_record_comes_with_a_range_request_to_the_https_host(
     web: FakeWeb,
 ) -> None:
     """Trap: anonymous S3 gives 403, so the data comes from data.commoncrawl.org."""
-    web.add(index(OLD), lines(line("20080601000000")))
-    web.add(DATA, ranged(arc_record(OLD_PAGE)))
+    add_record(web)
+    filename, offset, length = GNU_RECORD
 
-    run("geocities.com/Area51/", "--get", "2008")
+    run(GNU, "--get", GNU_TIME)
 
     request = web.to(DATA)[0]
-    assert request.url == httpx.URL(
-        "https://data.commoncrawl.org/crawl-002/2008/a.arc.gz"
-    )
-    assert request.headers["Range"] == "bytes=1000-1299"
+    assert request.url == httpx.URL(f"https://data.commoncrawl.org/{filename}")
+    assert request.headers["Range"] == f"bytes={offset}-{offset + length - 1}"
     assert ("data.commoncrawl.org", 0.5) in web.paced
 
 
 def test_get_reads_a_warc_record(web: FakeWeb) -> None:
     """A record of a later crawl is WARC."""
-    web.add(index(NEW), lines(line("20160210000000", "http://vine.co/")))
-    web.add(DATA, ranged(warc_record(b"<p>vine</p>")))
+    web.add(index(WARC_CRAWL), common_crawl("index-gnu-2016"))
+    web.add(DATA, common_crawl("record-gnu-2016"))
 
-    _code, envelope = run("vine.co/", "--get", "2016")
+    _code, envelope = run(GNU, "--get", "2016", "--crawl", WARC_CRAWL)
 
-    assert result_of(envelope)["format"] == "warc"
-    assert Path(str(result_of(envelope)["path"])).read_bytes() == b"<p>vine</p>"
+    result = result_of(envelope)
+    assert result["format"] == "warc"
+    assert result["timestamp"] == WARC_TIME
+    assert Path(str(result["path"])).read_bytes() == body_of("record-gnu-2016")
 
 
 def test_get_takes_the_capture_nearest_to_the_timestamp(web: FakeWeb) -> None:
-    """Of the captures in the crawls of that year, the nearest one comes back."""
-    web.add(
-        index(OLD),
-        lines(line("20080601000000"), line("20081201000000"), line("20080101000000")),
-    )
-    web.add(DATA, ranged(arc_record(OLD_PAGE)))
+    """Of the captures in the crawls of that year, the nearest one comes back.
 
-    _code, envelope = run("geocities.com/Area51/", "--get", "200811")
+    The capture of 20081120 is 50 days after the time, and the capture of
+    20080704 is 89 days before it.
+    """
+    add_record(web)
 
-    assert result_of(envelope)["timestamp"] == "20081201000000"
+    _code, envelope = run(GNU, "--get", "20081001")
+
+    assert result_of(envelope)["timestamp"] == GNU_TIME
     assert web.to(index(MIDDLE)) == []
 
 
 def test_get_searches_only_the_named_crawl(web: FakeWeb) -> None:
     """With --crawl, no other crawl gets a query."""
-    web.add(index(MIDDLE), lines(line("20120301000000")))
-    web.add(DATA, ranged(arc_record(OLD_PAGE)))
+    add_record(web)
 
-    _code, envelope = run("geocities.com/Area51/", "--get", "2012", "--crawl", MIDDLE)
+    _code, envelope = run(GNU, "--get", "2009", "--crawl", OLD)
 
-    assert result_of(envelope)["crawl"] == MIDDLE
+    assert result_of(envelope)["crawl"] == OLD
+    assert web.to(index(MIDDLE)) == []
+
+
+def test_the_charset_of_the_header_decodes_the_text(web: FakeWeb) -> None:
+    """Trap: an old page can be in windows-1252, and its header names the charset.
+
+    The test makes the record by hand, because no recorded page gives a charset in
+    its header.
+    """
+    page = b"<html><body><p>r\xe9sum\xe9 \x93quoted\x94</p></body></html>"
+    web.add(index(WARC_CRAWL), common_crawl("index-gnu-2016"))
+    web.add(DATA, ranged(warc_record(page, "text/html; charset=windows-1252")))
+
+    _code, envelope = run(GNU, "--get", "2016", "--crawl", WARC_CRAWL, "--text")
+
+    result = result_of(envelope)
+    assert result["charset"] == "windows-1252"
+    text = Path(str(result["text_path"])).read_text(encoding="utf-8")
+    assert text == "résumé \u201cquoted\u201d\n"
 
 
 def test_a_binary_body_goes_to_a_file_with_no_text(web: FakeWeb) -> None:
-    """Trap: a binary body is not decoded and not printed."""
+    """Trap: a binary body is not decoded and not printed.
+
+    The test makes the image record by hand, because the crawls hold few images.
+    """
     image = b"\xff\xd8\xff\xe0QXJPEGBODY"
-    web.add(index(NEW), lines(line("20160210000000", "http://vine.co/a.jpg")))
+    web.add(index(WARC_CRAWL), common_crawl("index-gnu-2016"))
     web.add(DATA, ranged(warc_record(image, "image/jpeg")))
 
     result = CliRunner().invoke(
-        main, ["commoncrawl", "vine.co/a.jpg", "--get", "2016", "--text"]
+        main, ["commoncrawl", GNU, "--get", "2016", "--crawl", WARC_CRAWL, "--text"]
     )
 
     assert result.exit_code == 0
@@ -180,24 +219,30 @@ def test_a_binary_body_goes_to_a_file_with_no_text(web: FakeWeb) -> None:
 
 
 def test_a_truncated_record_is_reported(web: FakeWeb) -> None:
-    """Trap: the crawler can keep only the start of a large body."""
-    web.add(index(NEW), lines(line("20160210000000", "http://vine.co/")))
+    """Trap: the crawler can keep only the start of a large body.
+
+    The test makes the truncated record by hand, because a real one is large.
+    """
+    web.add(index(WARC_CRAWL), common_crawl("index-gnu-2016"))
     web.add(DATA, ranged(warc_record(b"<p>start", truncated=True)))
 
-    _code, envelope = run("vine.co/", "--get", "2016")
+    _code, envelope = run(GNU, "--get", "2016", "--crawl", WARC_CRAWL)
 
     assert result_of(envelope)["truncated"] is True
     assert "only the start" in str(envelope["warnings"])
 
 
 def test_a_body_shorter_than_its_length_header_is_truncated(web: FakeWeb) -> None:
-    """An ARC record has no truncation field, so the length header tells it."""
-    web.add(index(OLD), lines(line("20080601000000")))
+    """An ARC record has no truncation field, so the length header tells it.
+
+    The test makes the short record by hand, because the crawls hold it rarely.
+    """
+    add_gnu(web, OLD)
     response = b"HTTP/1.0 200 OK\r\nContent-Length: 500\r\n\r\n<p>start"
-    header = f"{GEOCITIES} 10.0.0.1 20080601000000 text/html {len(response)}\n"
+    header = f"http://{GNU} 10.0.0.1 {GNU_TIME} text/html {len(response)}\n"
     web.add(DATA, ranged(gzip.compress(header.encode() + response)))
 
-    _code, envelope = run("geocities.com/Area51/", "--get", "2008")
+    _code, envelope = run(GNU, "--get", "2008")
 
     assert result_of(envelope)["truncated"] is True
 
@@ -206,19 +251,22 @@ def test_a_page_with_no_capture_gives_an_empty_result(web: FakeWeb) -> None:
     """No capture in the crawls of that year is not an error."""
     web.add(index(OLD), no_captures())
 
-    code, envelope = run("never.example/", "--get", "2008")
+    code, envelope = run(NO_PAGE, "--get", "2008")
 
     assert code == 0
     assert envelope["result"] is None
-    assert envelope["summary"] == "no capture of never.example/ in 1 crawl"
+    assert envelope["summary"] == f"no capture of {NO_PAGE} in 1 crawl"
     assert web.to(DATA) == []
 
 
 def test_when_each_crawl_of_the_year_fails_the_exit_code_is_4(web: FakeWeb) -> None:
-    """With no answer, the command cannot say that there is no capture."""
+    """With no answer, the command cannot say that there is no capture.
+
+    The test makes the 504 answers by hand, because the service gives them at random.
+    """
     web.add(index(OLD), *[html_answer(504)] * 5)
 
-    code, _envelope = run("vine.co/", "--get", "2008")
+    code, _envelope = run(GNU, "--get", "2008")
 
     assert code == ServiceFailedError.exit_code
 
@@ -228,11 +276,14 @@ def test_when_each_crawl_of_the_year_fails_the_exit_code_is_4(web: FakeWeb) -> N
     [b"not gzip", gzip.compress(b"not a record"), gzip.compress(b"")],
 )
 def test_a_damaged_record_stops_with_exit_code_4(web: FakeWeb, record: bytes) -> None:
-    """The command does not give a body that it cannot read."""
-    web.add(index(OLD), lines(line("20080601000000")))
+    """The command does not give a body that it cannot read.
+
+    The test makes the damaged records by hand, because the service gives them rarely.
+    """
+    add_gnu(web, OLD)
     web.add(DATA, ranged(record))
 
-    code, envelope = run("geocities.com/Area51/", "--get", "2008")
+    code, envelope = run(GNU, "--get", "2008")
 
     assert code == ServiceFailedError.exit_code
     error = envelope["error"]
@@ -242,7 +293,7 @@ def test_a_damaged_record_stops_with_exit_code_4(web: FakeWeb, record: bytes) ->
 
 def test_a_date_that_does_not_exist_is_a_usage_error(web: FakeWeb) -> None:
     """Month 13 is not a time."""
-    code, _envelope = run("vine.co/", "--get", "20081301")
+    code, _envelope = run(GNU, "--get", "20081301")
 
     assert code == InvalidInputError.exit_code
     assert web.requests == []
@@ -250,23 +301,20 @@ def test_a_date_that_does_not_exist_is_a_usage_error(web: FakeWeb) -> None:
 
 def test_out_writes_the_record_to_the_given_path(web: FakeWeb, tmp_path: Path) -> None:
     """The user can name the file, and the text goes next to it."""
-    web.add(index(OLD), lines(line("20080601000000")))
-    web.add(DATA, ranged(arc_record(OLD_PAGE)))
-    out = tmp_path / "area51.html"
+    add_record(web)
+    out = tmp_path / "gnu.html"
 
-    _code, envelope = run(
-        "geocities.com/Area51/", "--get", "2008", "--text", "--out", str(out)
-    )
+    _code, envelope = run(GNU, "--get", GNU_TIME, "--text", "--out", str(out))
 
-    assert out.read_bytes() == OLD_PAGE
-    assert result_of(envelope)["text_path"] == str(tmp_path / "area51.html.txt")
+    assert out.read_bytes() == body_of("record-gnu")
+    assert result_of(envelope)["text_path"] == str(tmp_path / "gnu.html.txt")
 
 
 def test_a_year_with_no_crawl_gives_no_capture(web: FakeWeb) -> None:
     """Common Crawl has no crawl of 2011, and that is not an error."""
-    code, envelope = run("vine.co/", "--get", "2011")
+    code, envelope = run(GNU, "--get", "2011")
 
     assert code == 0
     assert envelope["result"] is None
     assert "no crawl" in str(envelope["warnings"])
-    assert web.to("index.commoncrawl.org/CC") == []
+    assert web.to(INDEX + "CC") == []

@@ -5,7 +5,6 @@ from __future__ import annotations
 import json
 import signal
 import stat
-import time
 from typing import TYPE_CHECKING
 
 import libtorrent as lt
@@ -17,12 +16,23 @@ from lost_media_toolkit.models.errors import InvalidInputError, ServiceFailedErr
 from lost_media_toolkit.services import torrent
 
 from tests import swarm
-from tests.swarm import ARCHIVE_SEED, DEAD_PEER, Seeder, Tracker, make_torrent, no_swarm
+from tests.swarm import (
+    ARCHIVE_SEED,
+    DEAD_PEER,
+    Seeder,
+    Tracker,
+    is_removal,
+    is_resume,
+    late,
+    make_torrent,
+    stopped_by_sigterm,
+)
 
 if TYPE_CHECKING:
+    from collections.abc import Callable, Iterator
     from pathlib import Path
 
-    from lost_media_toolkit.models.torrent_files import FileRow
+    from tests.swarm import Clock
 
 pytestmark = pytest.mark.usefixtures("local_network")
 
@@ -55,6 +65,19 @@ def envelope_of(result: Result) -> dict:
 def record_of(dest: Path) -> dict:
     """Give the state file of a download folder."""
     return json.loads((dest / torrent.STATE_FILE).read_text(encoding="utf-8"))
+
+
+@pytest.fixture
+def unhandled_sigterm() -> Iterator[Callable[..., None]]:
+    """Give SIGTERM a handler that fails the test, so SIGTERM never stops pytest."""
+
+    def unhandled(*_: object) -> None:
+        message = "the toolkit did not handle SIGTERM"
+        raise AssertionError(message)
+
+    previous = signal.signal(signal.SIGTERM, unhandled)
+    yield unhandled
+    signal.signal(signal.SIGTERM, previous)
 
 
 def test_get_downloads_only_the_selected_file(tmp_path: Path) -> None:
@@ -163,10 +186,10 @@ def test_a_damaged_resume_file_is_ignored(tmp_path: Path) -> None:
 
 
 def test_a_resume_that_is_not_saved_in_time_leaves_no_file(
-    tmp_path: Path, tracker: Tracker, monkeypatch: pytest.MonkeyPatch
+    tmp_path: Path, tracker: Tracker, clock: Clock, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     """The command still stops, and the next attempt checks the folder again."""
-    monkeypatch.setattr(bittorrent, "SAVE_WAIT", 0)
+    monkeypatch.setattr(lt, "session", late(clock, is_resume))
     made = make_torrent(tmp_path, FILES, trackers=[tracker.url])
     dest = tmp_path / "dest"
 
@@ -193,15 +216,24 @@ def test_a_magnet_with_no_metadata_stops_and_records_the_attempt(
 
 
 def test_the_progress_goes_to_stderr(
-    tmp_path: Path, tracker: Tracker, monkeypatch: pytest.MonkeyPatch
+    tmp_path: Path, tracker: Tracker, clock: Clock, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    """A long download shows its progress, the size and the peers."""
-    monkeypatch.setattr(bittorrent, "PROGRESS_INTERVAL", 0)
+    """A long download shows its progress, the size and the peers.
+
+    Each wait for the alerts takes one progress interval of the clock.
+    """
+
+    class Slow(lt.session):
+        def pop_alerts(self) -> list[lt.alert]:
+            clock.advance(bittorrent.PROGRESS_INTERVAL)
+            return super().pop_alerts()
+
+    monkeypatch.setattr(lt, "session", Slow)
     made = make_torrent(tmp_path, FILES, trackers=[tracker.url])
 
-    result = run_get(str(made.path), "1", tmp_path / "dest", "--idle-timeout", "1")
+    result = run_get(str(made.path), "1", tmp_path / "dest", "--idle-timeout", "15")
 
-    assert "0% of 30.0 kB, 0 peers connected." in result.stderr
+    assert result.stderr.count("0% of 30.0 kB, 0 peers connected.") == 1
 
 
 def test_the_plain_text_gives_each_file_and_the_folder(tmp_path: Path) -> None:
@@ -253,15 +285,14 @@ def test_the_folder_of_another_torrent_is_refused(tmp_path: Path) -> None:
     ],
     ids=["no such index", "pad file", "too large"],
 )
+@pytest.mark.usefixtures("no_swarm")
 def test_a_selection_that_is_not_possible_stops_before_the_swarm(
     tmp_path: Path,
-    monkeypatch: pytest.MonkeyPatch,
     files: str,
     args: tuple[str, ...],
     code: str,
 ) -> None:
     """A .torrent file gives the file list, so the check needs no swarm."""
-    monkeypatch.setattr(bittorrent, "_session", no_swarm)
     made = make_torrent(
         tmp_path,
         {"a.txt": b"a" * 20000, ".pad/1": b"\0", "c.txt": b"c" * 20000},
@@ -276,11 +307,9 @@ def test_a_selection_that_is_not_possible_stops_before_the_swarm(
     assert not dest.exists()
 
 
-def test_an_archive_torrent_gives_the_http_url_of_each_file(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
-) -> None:
+@pytest.mark.usefixtures("no_swarm")
+def test_an_archive_torrent_gives_the_http_url_of_each_file(tmp_path: Path) -> None:
     """The web seeds of the Internet Archive stall a download of selected files."""
-    monkeypatch.setattr(bittorrent, "_session", no_swarm)
     made = make_torrent(tmp_path, FILES, web_seeds=[ARCHIVE_SEED])
 
     result = run_get(str(made.path), "1", tmp_path / "dest")
@@ -325,8 +354,12 @@ def test_a_complete_download_removes_the_torrent_and_keeps_no_resume(
         sessions.append(make_session(settings))
         return sessions[-1]
 
+    def no_resume(*_: object) -> None:
+        message = "the toolkit asked for the resume data"
+        raise AssertionError(message)
+
     monkeypatch.setattr(lt, "session", kept_session)
-    monkeypatch.setattr(bittorrent, "_keep_resume", no_swarm)
+    monkeypatch.setattr(lt.torrent_handle, "save_resume_data", no_resume)
 
     result = run_get(seeder.magnet, "0", tmp_path / "dest")
 
@@ -407,11 +440,9 @@ def test_a_file_that_cannot_be_written_stops_with_the_cause(
     assert result.exit_code == InvalidInputError.exit_code
 
 
-def test_a_second_run_for_the_same_torrent_is_refused(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
-) -> None:
+@pytest.mark.usefixtures("no_swarm")
+def test_a_second_run_for_the_same_torrent_is_refused(tmp_path: Path) -> None:
     """Two runs would write the same files and lose a date of an attempt."""
-    monkeypatch.setattr(bittorrent, "_session", no_swarm)
     made = make_torrent(tmp_path, FILES)
     other_run = state.lock(f"torrent-{made.infohash}")
     other_run.acquire()
@@ -424,32 +455,31 @@ def test_a_second_run_for_the_same_torrent_is_refused(
 
 
 def test_an_interrupted_download_keeps_its_resume_data(
-    tmp_path: Path, tracker: Tracker, monkeypatch: pytest.MonkeyPatch
+    tmp_path: Path,
+    tracker: Tracker,
+    monkeypatch: pytest.MonkeyPatch,
+    unhandled_sigterm: Callable[..., None],
 ) -> None:
-    """SIGTERM ends the download as Ctrl-C does, so the resume data is saved."""
-    handlers = []
+    """SIGTERM ends the download as Ctrl-C does, so the resume data is saved.
 
-    def interrupted(*_: object) -> list[int]:
-        handlers.append(signal.getsignal(signal.SIGTERM))
-        raise KeyboardInterrupt
-
-    monkeypatch.setattr(bittorrent, "_transfer", interrupted)
+    After the command, SIGTERM has its earlier handler again.
+    """
+    monkeypatch.setattr(lt, "session", stopped_by_sigterm())
     made = make_torrent(tmp_path, FILES, trackers=[tracker.url])
     dest = tmp_path / "dest"
 
     result = run_get(str(made.path), "1", dest)
 
     assert result.exit_code != 0
-    assert handlers == [signal.default_int_handler]
-    assert signal.getsignal(signal.SIGTERM) is not signal.default_int_handler
     assert (dest / bittorrent.RESUME_FILE).exists()
+    assert signal.getsignal(signal.SIGTERM) is unhandled_sigterm
 
 
 def test_a_metadata_step_that_does_not_end_stops_with_a_clear_error(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+    tmp_path: Path, clock: Clock, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     """With no confirmation of the removal, a new add of the torrent can fail."""
-    monkeypatch.setattr(bittorrent, "SAVE_WAIT", 0)
+    monkeypatch.setattr(lt, "session", late(clock, is_removal))
     seeder = Seeder(make_torrent(tmp_path, FILES))
 
     result = run_get(seeder.magnet, "0", tmp_path / "dest")
@@ -463,54 +493,73 @@ def test_a_complete_download_is_on_the_disk_before_the_cleanup(
 ) -> None:
     """A verified piece can wait in the disk cache, so the command flushes it.
 
-    The flush ends on its alert, long before the time limit.
+    The wait ends at the alert of the flush, and then the torrent leaves the session.
     """
-    monkeypatch.setattr(bittorrent, "SAVE_WAIT", 60)
-    on_disk: list[bytes] = []
-    finish = torrent.finish
+    events: list[bool | bytes | None] = []
+    path = tmp_path / "dest" / "Item" / "b.ogv"
 
-    def checked_finish(
-        dest: Path, files: list[FileRow], chosen: tuple[int, ...]
-    ) -> None:
-        on_disk.append((dest / "Item" / "b.ogv").read_bytes())
-        finish(dest, files, chosen)
+    class Watched(lt.session):
+        def pop_alerts(self) -> list[lt.alert]:
+            alerts = super().pop_alerts()
+            events.append(
+                any(isinstance(alert, lt.cache_flushed_alert) for alert in alerts)
+            )
+            return alerts
 
-    monkeypatch.setattr(torrent, "finish", checked_finish)
+        def remove_torrent(self, _handle: lt.torrent_handle, option: int = 0) -> None:
+            events.append(path.read_bytes() if path.exists() else None)
+            super().remove_torrent(_handle, option)
+
     seeder = Seeder(make_torrent(tmp_path, FILES))
-    start = time.monotonic()
+    monkeypatch.setattr(lt, "session", Watched)
 
     result = run_get(seeder.magnet, "1", tmp_path / "dest")
 
     assert result.exit_code == 0, result.output
-    assert on_disk == [FILES["b.ogv"]]
-    assert time.monotonic() - start < bittorrent.SAVE_WAIT / 2
+    assert events[-2:] == [True, FILES["b.ogv"]]
 
 
-def test_the_resume_data_can_come_in_a_later_batch_of_alerts(
-    tmp_path: Path, tracker: Tracker, monkeypatch: pytest.MonkeyPatch
+def test_the_resume_data_can_come_later_and_after_other_alerts(
+    tmp_path: Path,
+    tracker: Tracker,
+    monkeypatch: pytest.MonkeyPatch,
+    unhandled_sigterm: Callable[..., None],
 ) -> None:
-    """A batch of alerts can come before the resume data, so the wait reads on."""
-    empty_batches: list[int] = []
+    """The wait continues after a batch with no resume data, and after each other alert.
 
-    class LateSession(lt.session):
+    SIGTERM comes at the first wait, so the alerts from before it stay in the queue.
+    The session then gives an empty batch, and keeps the alerts in its queue.
+    Thus each alert from before the stop comes before the resume data.
+    libtorrent frees each alert at the next pop, so the test keeps only their kinds.
+    Another alert can come after the resume data in its batch.
+    """
+    given: list[list[bool]] = []
+
+    class LateResume(lt.session):
+        stopped = False
+
+        def wait_for_alert(self, _ms: int) -> bool:
+            if not self.stopped:
+                self.stopped = True
+                signal.raise_signal(signal.SIGTERM)
+            return super().wait_for_alert(_ms)
+
         def pop_alerts(self) -> list[lt.alert]:
-            if not empty_batches:
-                empty_batches.append(1)
-                return []
-            return super().pop_alerts()
+            alerts = super().pop_alerts() if given else []
+            given.append([is_resume(alert) for alert in alerts])
+            return alerts
 
-    def interrupted(*_: object) -> list[int]:
-        raise KeyboardInterrupt
-
-    monkeypatch.setattr(lt, "session", LateSession)
-    monkeypatch.setattr(bittorrent, "_transfer", interrupted)
+    monkeypatch.setattr(lt, "session", LateResume)
     made = make_torrent(tmp_path, FILES, trackers=[tracker.url])
     dest = tmp_path / "dest"
 
     run_get(str(made.path), "1", dest)
 
-    assert empty_batches == [1]
+    assert given[0] == []
+    assert given[1][0] is False
+    assert True in given[-1]
     assert (dest / bittorrent.RESUME_FILE).exists()
+    assert signal.getsignal(signal.SIGTERM) is unhandled_sigterm
 
 
 def test_each_test_has_its_own_state_folder(tmp_path: Path) -> None:
