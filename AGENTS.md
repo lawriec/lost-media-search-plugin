@@ -80,6 +80,7 @@ This is the maintainer's usual sequence for a new capability or a change of stru
   Each file at its root is the one home for one part: what the part is, how it is built and how it behaves now.
   - `docs/plugin.md`: the plugin layer, which is the manifest, the marketplace, the versions, and how each harness loads the plugin.
   - `docs/toolkit.md`: the toolkit `lmt`, which is its commands, its output contract, its start command, and how its tests run.
+  - `docs/skill.md`: the skill `lost-media-search`, which is its files, the routing table, the rules for its text, and its checks.
   Read the file for a part before you change the part, and update it in the same pull request.
   When new knowledge has no home, add a file for its part, and add the file to this list.
   Keep the files few.
