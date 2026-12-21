@@ -79,7 +79,7 @@ Approved by the user on <date>.
 ### Lenses
 
 - Era: <era and medium>, because <reason>.
-- Search maturity: <early stage or well-trodden>, because <reason>.
+- Search maturity: <early stage or much searched>, because <reason>.
 
 ### Plan
 
@@ -119,8 +119,8 @@ Use at most one more folder level in it, so that each file is easy to find.
   files/             downloads, frames, transcripts and large toolkit results
 ```
 
-- Give a file in `files/` a name that starts with its source and its date, for example `wayback-20260412-studio-home.html`, because there are no deeper folders.
-- `lmt` writes its large results to `files/` with such names.
+- Give a file in `files/` a name in the form `<YYYYMMDD-HHMMSS>-<source>-<slug>.<ext>`, for example `20260412-093000-wayback-studio-home.html`, because there are no deeper folders.
+- `lmt` writes its large results to `files/` in the same form, with the command as the source.
 - Keep each download, each frame and each archived page that a finding uses, because a link can die.
 
 ## `INVESTIGATION.md`
@@ -162,7 +162,7 @@ Write the line when you do the search, also when it finds nothing.
 For example:
 
 ```text
-- 2026-03-02 | lmt search --region jp | "ルパン三世 CM ペプシ" | 20 results, all Pepsi NEX ads from 2010 and later | dead end | files/search-20260302-lupin-pepsi.json
+- 2026-03-02 | YouTube | "ルパン三世 CM ペプシ" | 20 results, all modern Pepsi NEX ads | dead end | none
 ```
 
 - Write the exact query, with its quotes, its operators and its language.
@@ -175,7 +175,7 @@ A dead end in `INVESTIGATION.md` is the short form of one or more log lines.
 Make it specific, so that nobody repeats it:
 
 - Not specific: "Searched YouTube."
-- Specific: "YouTube, `ルパン三世 CM ペプシ`, 2026-03-02: 20 results, all Pepsi NEX ads from 2010 and later, none older."
+- Specific: "YouTube, `ルパン三世 CM ペプシ`, 2026-03-02: 20 results, all modern Pepsi NEX ads, none older."
 
 Give each lead a number, `L1`, `L2`, and so on, so that the log can name it.
 
@@ -249,8 +249,8 @@ You write the log and `INVESTIGATION.md` yourself, so that the records have one 
 
 When you resume an investigation, read in this order:
 
-1. `## State`, for the next step.
-2. `## Dead ends`, so that you do not repeat a failed search.
+1. `## Dead ends`, so that you do not repeat a dead end.
+2. `## State`, for the next step.
 3. `## Brief`, for the plan and the reference files of the next step.
 4. `## Leads` and `## Contacts`, for open actions and follow-up dates that are due.
 5. The end of `search-log.md`, for the last searches.

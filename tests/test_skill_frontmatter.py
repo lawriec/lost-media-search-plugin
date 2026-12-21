@@ -2,6 +2,8 @@
 
 lazy from pathlib import Path
 
+import pytest
+
 from tests.skill_folder import make_skill, run_skill
 
 
@@ -10,27 +12,31 @@ def test_a_complete_skill_passes(tmp_path: Path) -> None:
     assert run_skill(make_skill(tmp_path)) == (0, "")
 
 
-def test_a_skill_md_with_no_frontmatter_fails(tmp_path: Path) -> None:
+@pytest.mark.parametrize("frontmatter", ["", "---\nname: search\n"])
+def test_a_skill_md_with_no_frontmatter_fails(tmp_path: Path, frontmatter: str) -> None:
     """The frontmatter starts with a `---` line and ends at the next `---` line."""
-    for frontmatter in ("", "---\nname: search\n"):
-        skill = make_skill(tmp_path / str(len(frontmatter)), frontmatter=frontmatter)
+    skill = make_skill(tmp_path, frontmatter=frontmatter)
 
-        assert run_skill(skill) == (
-            1,
-            f"{skill / 'SKILL.md'}: no frontmatter between two lines '---'\n",
-        )
+    assert run_skill(skill) == (
+        1,
+        f"{skill / 'SKILL.md'}: no frontmatter between two lines '---'\n",
+    )
 
 
-def test_frontmatter_that_is_not_a_yaml_mapping_fails(tmp_path: Path) -> None:
+@pytest.mark.parametrize(
+    ("frontmatter", "message"),
+    [
+        ("---\nname: [search\n---\n", "the frontmatter is not valid YAML"),
+        ("---\n- search\n---\n", "the frontmatter is not a YAML mapping"),
+    ],
+)
+def test_frontmatter_that_is_not_a_yaml_mapping_fails(
+    tmp_path: Path, frontmatter: str, message: str
+) -> None:
     """The frontmatter must parse as YAML, and the YAML must be a mapping."""
-    cases = {
-        "---\nname: [search\n---\n": "the frontmatter is not valid YAML",
-        "---\n- search\n---\n": "the frontmatter is not a YAML mapping",
-    }
-    for number, (frontmatter, message) in enumerate(cases.items()):
-        skill = make_skill(tmp_path / str(number), frontmatter=frontmatter)
+    skill = make_skill(tmp_path, frontmatter=frontmatter)
 
-        assert run_skill(skill) == (1, f"{skill / 'SKILL.md'}: {message}\n")
+    assert run_skill(skill) == (1, f"{skill / 'SKILL.md'}: {message}\n")
 
 
 def test_each_field_with_a_problem_fails(tmp_path: Path) -> None:

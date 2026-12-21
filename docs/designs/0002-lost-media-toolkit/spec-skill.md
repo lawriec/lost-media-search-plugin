@@ -27,10 +27,10 @@ The skill uses only the fields of the Agent Skills standard, because a claude.ai
 | `license` | Not used yet. | The repo has no licence file now. When the maintainer selects a licence, this field names it, so a harness that copies only the skill folder still gets the terms. |
 | `metadata`, `allowed-tools` | Not used. | Proposed: the manifest and the package hold the version, and a third copy can go out of step. The values of `allowed-tools` name the tools of one harness. |
 
-Proposed description (818 characters, limit 1,024):
+Proposed description (835 characters, limit 1,024):
 
 ```text
-Find lost, obscure and unidentified media: TV episodes, films, commercials, bumpers, broadcasts, music, radio, video games, software, web content and print that people remember but cannot find. Use this skill when the user mentions lost media, a deleted or missing video, episode or song, "something I saw as a kid", "it used to be on YouTube", or media they cannot name; when the user gives a Lost Media Wiki page or an r/lostmedia or r/tipofmytongue thread; when the user asks to continue an investigation folder that holds INVESTIGATION.md; or when the user wants to check if a find is genuine, examine an old clip or recording for clues, or contact a person who can have the media. Do not use it for media that a normal web search or a streaming service finds at once, or for a review or a recommendation of media.
+Find lost, obscure and unidentified media: TV episodes, films, commercials, bumpers, broadcasts, music, radio, video games, software, web content and print that people remember but cannot find. Use this skill when the user mentions lost media, a deleted or missing video, episode or song, "something I saw as a kid", "it used to be on YouTube", or media they cannot name; when the user gives a Lost Media Wiki page or an r/lostmedia or r/tipofmytongue thread; when the user asks to continue an investigation folder that holds INVESTIGATION.md; or when the user wants to check if a find is genuine, examine an old clip or recording for facts about its source, or contact a person who can have the media. Do not use it for media that a normal web search or a streaming service finds at once, or for a review or a recommendation of media.
 ```
 
 ## The outline of SKILL.md
@@ -224,7 +224,7 @@ The recommended layout, with at most one more folder level:
   files/             downloads, frames, transcripts and large lmt results
 ```
 
-Proposed: a file in `files/` has a name that starts with its source and its date, because there are no deeper folders.
+Proposed: a file in `files/` has a name in the form that `lmt` uses for its result files, `<YYYYMMDD-HHMMSS>-<source>-<slug>.<ext>`, because there are no deeper folders.
 
 ## Rules for the writers of the skill
 

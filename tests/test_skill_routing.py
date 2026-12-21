@@ -123,16 +123,30 @@ def test_each_reference_file_that_the_table_does_not_name_fails(
     """
     skill = make_skill(tmp_path)
     write(skill / "techniques" / "hoaxes.md")
-    write(skill / "media" / "film" / "tv.md")
     write(skill / "sources" / "logo.png")
     write(skill / "toolkit" / "README.md")
 
     assert run_skill(skill) == (
         1,
         (
-            f"{skill / 'media' / 'film' / 'tv.md'}: "
-            "a reference file that the routing table does not name\n"
             f"{skill / 'techniques' / 'hoaxes.md'}: "
             "a reference file that the routing table does not name\n"
+        ),
+    )
+
+
+def test_a_reference_file_in_a_deeper_folder_fails(tmp_path: Path) -> None:
+    """A reference file is directly in its reference folder.
+
+    The routing table cannot name a path with more folders.
+    """
+    skill = make_skill(tmp_path)
+    write(skill / "media" / "film" / "tv.md")
+
+    assert run_skill(skill) == (
+        1,
+        (
+            f"{skill / 'media' / 'film' / 'tv.md'}: "
+            "a reference file must be directly in its reference folder\n"
         ),
     )

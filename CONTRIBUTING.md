@@ -56,6 +56,7 @@ The limits:
   `pyproject.toml` gives each rule that is off, and the reason.
 - **Coverage** of `harness/` and of the toolkit is 100% for lines and branches.
 - **File length** is 400 lines for Python, 600 lines for tests and 300 lines for Markdown.
+  A Markdown file of the skill has fewer than 300 lines.
 - **File size** is 1 MB.
 - **Import layers** are `commands`, then `checks`, then `models`.
   A layer imports only the layers below it.

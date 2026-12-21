@@ -86,9 +86,19 @@ def check_routing(skill: Path, not_written: Collection[str]) -> list[Finding]:
     references = sorted(
         path for folder in REFERENCE_FOLDERS for path in markdown_files(skill / folder)
     )
-    findings.extend(
-        Finding(str(path), "a reference file that the routing table does not name")
-        for path in references
-        if path.relative_to(skill).as_posix() not in rows
-    )
+    for path in references:
+        relative = path.relative_to(skill).as_posix()
+        if not REFERENCE_PATH.fullmatch(relative):
+            findings.append(
+                Finding(
+                    str(path),
+                    "a reference file must be directly in its reference folder",
+                )
+            )
+        elif relative not in rows:
+            findings.append(
+                Finding(
+                    str(path), "a reference file that the routing table does not name"
+                )
+            )
     return findings
