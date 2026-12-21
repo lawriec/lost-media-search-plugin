@@ -4,7 +4,7 @@ from collections.abc import Iterator
 from pathlib import Path
 
 import pytest
-from lost_media_toolkit import bittorrent
+from lost_media_toolkit.client import bittorrent
 
 from tests.swarm import LOCAL_SETTINGS, Tracker
 

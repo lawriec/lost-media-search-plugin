@@ -1,0 +1,77 @@
+"""The investigation folder, and the result files that commands write in it."""
+
+import unicodedata
+from datetime import datetime
+from pathlib import Path
+
+ENTRY_FILE = "INVESTIGATION.md"
+RESULT_FOLDER = "files"
+MAX_SLUG = 60
+MAX_SLUG_BYTES = 120
+RESERVED_NAMES = frozenset(
+    {"con", "prn", "aux", "nul"}
+    | {f"{port}{number}" for port in ("com", "lpt") for number in range(1, 10)}
+)
+
+
+def now() -> datetime:
+    """Give the local time, for the names of result files."""
+    return datetime.now().astimezone()
+
+
+def investigation_folder(start: Path | None = None) -> Path:
+    """Give the nearest folder upward that holds INVESTIGATION.md.
+
+    With no such folder, give the start folder, which is the current folder.
+    """
+    first = (start or Path.cwd()).resolve()
+    for folder in (first, *first.parents):
+        if (folder / ENTRY_FILE).is_file():
+            return folder
+    return first
+
+
+def _kept(char: str) -> bool:
+    return char.isalnum() or unicodedata.category(char).startswith("M")
+
+
+def slugify(text: str) -> str:
+    """Give a short name for a file: letters and digits of each script, and hyphens.
+
+    The name has at most 60 characters and 120 bytes, and it is never a name
+    that Windows reserves for a device.
+    """
+    words = "".join(char if _kept(char) else " " for char in text.lower()).split()
+    slug = "-".join(words)[:MAX_SLUG]
+    slug = slug.encode()[:MAX_SLUG_BYTES].decode(errors="ignore").strip("-")
+    return f"{slug}-1" if slug in RESERVED_NAMES else slug
+
+
+def result_path(
+    command: str, subject: str, extension: str, *, out: Path | None = None
+) -> Path:
+    """Give a new path for a result file, and make its folder.
+
+    The path is `out` when the user gave it, or else
+    `<investigation folder>/files/<YYYYMMDD-HHMMSS>-<command>-<slug>.<extension>`.
+    A default path never names a file that exists: the function makes the file
+    empty, so that another process gets another name.
+    """
+    if out is not None:
+        path = out.resolve()
+        path.parent.mkdir(parents=True, exist_ok=True)
+        return path
+    folder = investigation_folder() / RESULT_FOLDER
+    folder.mkdir(parents=True, exist_ok=True)
+    parts = [now().strftime("%Y%m%d-%H%M%S"), slugify(command), slugify(subject)]
+    stem = "-".join(part for part in parts if part)
+    path = folder / f"{stem}.{extension}"
+    number = 2
+    while True:
+        try:
+            path.open("x").close()
+        except FileExistsError:
+            path = folder / f"{stem}-{number}.{extension}"
+            number += 1
+        else:
+            return path

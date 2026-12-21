@@ -17,33 +17,33 @@ A file name in parentheses is a record in [records/](records/).
 plugins/lost-media-toolkit/skills/lost-media-search/toolkit/
 ├── pyproject.toml        distribution lost-media-toolkit, script lmt, extra torrent, cache-keys
 └── src/lost_media_toolkit/
-    ├── cli.py            the click group and the registration of each command
-    ├── output.py         the command wrapper, plain text, the JSON envelope, the investigation folder, the result files
-    ├── errors.py         the error classes: code, exit code, and the three parts of the message
-    ├── params.py         the click parameter types that several commands share: times, lists, timestamps, regions
-    ├── http.py           one HTTP client: User-Agent, time limits, retries, Retry-After, pacing for each host
-    ├── process.py        the one place that starts a process (ruff TID251 bans it elsewhere): a list of arguments, no shell, a time limit, errors 3 and 4, secrets masked; a program to its end, or a long process
-    ├── state.py          the state folder, lock files, process records, cached files
-    ├── config.py         the environment variables, the region table, the default model
-    ├── searxng.py        the install, the settings and the processes of SearXNG, and the proxy check
-    ├── search.py         lmt search
-    ├── archives.py       lmt wayback and lmt commoncrawl: the options, the input checks, the doctor checks
-    ├── wayback_machine.py, common_crawl.py, crawls.py   the CDX list and one capture; the crawl loop and one record; the list of crawls
-    ├── pages.py, records.py   the charset and the text of a page; one ARC or WARC record
-    ├── media.py          ffmpeg and PyAV: probe, cut, audio extraction, and lmt frame
-    ├── gemini.py         lmt ask and lmt transcribe: upload, request, retries, parts, resume
-    ├── captions.py       lmt captions
-    ├── torrent.py        lmt torrent info and lmt torrent get, with torrent_files.py for the file list
-    ├── bittorrent.py     the optional import of libtorrent, and each call to it
-    ├── investigation.py  lmt init
-    ├── doctor.py         lmt doctor
+    ├── commands/         the options and the result of each command
+    │   ├── cli.py, output.py   the click group and each command in it; the command wrapper, plain text, the JSON envelope, large results
+    │   ├── params.py     the click parameters that several commands share: times, lists, timestamps, regions, archive options
+    │   └── search.py, wayback.py, commoncrawl.py, gemini.py (ask, transcribe), media.py (frame), captions.py, torrent.py, investigation.py (init), doctor.py
+    ├── services/         the logic for one external service or one job, and its doctor checks
+    │   ├── searxng.py, gemini.py   the install, the settings and the processes of SearXNG, the proxy check and the search; the model service: the key, upload, request, retries, parts, resume
+    │   ├── wayback_machine.py, common_crawl.py, crawls.py, pages.py, records.py   the CDX list and one capture; the crawl loop and one record; the list of crawls; the charset and the text of a page; one ARC or WARC record
+    │   ├── frames.py, captions.py   Proposed: the frames of lmt frame, with the decode by PyAV; the conversion of captions to clean text
+    │   ├── torrent.py    the torrent jobs: the checks before a download, the attempts, the end of a download
+    │   └── investigation.py, local_setup.py   the folder of a new investigation; the checks of the state folder and of the programs
+    ├── client/           each boundary to the outside
+    │   ├── http.py       one HTTP client: User-Agent, time limits, retries, Retry-After, pacing for each host
+    │   ├── process.py    the one place that starts a process (ruff TID251 bans it elsewhere): a list of arguments, no shell, a time limit, errors 3 and 4, secrets masked; a program to its end, or a long process
+    │   ├── state.py      the state folder, lock files, process records, cached files
+    │   ├── files.py, terminal.py   the investigation folder and the result files; stdout and stderr, with each secret masked
+    │   └── bittorrent.py, ffmpeg.py   the optional import of libtorrent, and each call to it; Proposed: each call to ffmpeg: probe, cut, audio extraction
+    ├── models/           the data types, the errors and the configuration
+    │   ├── results.py, errors.py   the result of a command and of a doctor check; the error classes: code, exit code, and the three parts of the message
+    │   └── config.py, torrent_files.py, timestamps.py   the environment variables, the region table, the default model, the masking of secrets; the file list of a torrent, its flags and its text; the time of an archive timestamp
     └── templates/        INVESTIGATION.md and the base SearXNG settings
 ```
 
 - A Python file has at most 400 lines, because of the repo gate `python-file-length`.
-- Proposed: the import layers are `cli`, `doctor`, `gemini | search`, `archives | captions | investigation | media | searxng | torrent`, `common_crawl | wayback_machine`, `crawls | pages | records`, `bittorrent | http | process`, `output | params | torrent_files`, `state`, `config`, `errors`; the archive commands have five modules below `archives.py`, because one module is more than 400 lines.
-  Thus `gemini` can import `media`, `search` can import `searxng`, and `doctor` can import the module of each check.
-- `bittorrent.py` imports `libtorrent` at the top of the module in a `try` block, and keeps the `ImportError`, so that the base install does not need the extra; a torrent command then stops with exit code 3.
+- The import layers are `commands`, `services`, `client` and `models`, and a layer imports only the layers below it.
+  The modules of `commands` do not import each other, apart from `cli.py` above them and `output.py` and `params.py` below them.
+  The services do not import each other, apart from `crawls.py`, `pages.py` and `records.py` below them, which the archive services share.
+- `client/bittorrent.py` imports `libtorrent` at the top of the module in a `try` block, and keeps the `ImportError`, so that the base install does not need the extra; a torrent command then stops with exit code 3.
 
 ## Start and state
 
@@ -262,7 +262,7 @@ The file list and the health of a torrent with no download of content, and the d
 
 ## Doctor
 
-`lmt doctor` runs each check, and it continues after a failure; each command module gives its own checks with `doctor_checks()`.
+`lmt doctor` runs each check, and it continues after a failure; each service module gives its own checks with `doctor_checks()`.
 The result is a list of checks with `name`, `state` (`ok`, `fail` or `skip`), `detail` and `remedy`, and the exit code is 3 when a check fails.
 In a closed sandbox, each network check names the host that it cannot reach.
 

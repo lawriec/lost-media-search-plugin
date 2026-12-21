@@ -6,8 +6,8 @@ This file tells how the toolkit starts a process, and the gate that keeps each p
 
 ## The module process.py
 
-`process.py` is the one module of the toolkit that starts a process.
-It is in the layer `bittorrent | http | process`, so each command module and `doctor.py` can use it.
+`client/process.py` is the one module of the toolkit that starts a process.
+It is in the layer `client`, so each service can use it.
 
 - The arguments are a list, and never a shell line.
   A string in place of a list, or an empty list, gives a `TypeError`.
@@ -64,12 +64,15 @@ It is in the layer `bittorrent | http | process`, so each command module and `do
 ## The gate
 
 - The ruff rule S603 fails each process call with arguments that are not fixed.
-  The toolkit finds its programs at run time, so `process.py` has a per-file ignore of S603.
-- The ruff rule TID251 bans `subprocess`, `os.system`, `os.popen`, `asyncio.create_subprocess_exec`, `asyncio.create_subprocess_shell` and `pty.spawn` in each other module of the toolkit.
+  The toolkit finds its programs at run time, so `client/process.py` has a per-file ignore of S603.
+- The ruff rule TID251 bans `subprocess`, `os.system`, `os.popen`, `asyncio.create_subprocess_exec`, `asyncio.create_subprocess_shell` and `pty.spawn` in each module of the repo.
   The rule S606 already stops `os.exec*` and `os.spawn*`.
-  `process.py` has a per-file ignore of TID251, because it is the module that holds these calls.
-- The two settings are in `[tool.ruff]` of the toolkit `pyproject.toml`, which extends the settings of the repo.
-  Thus the ban is for the toolkit only, and the harness and the tests can still call `git` and `uvx`.
+- The settings are in the `pyproject.toml` of the repo, which does not ship.
+  Each module that can start a process has a per-file ignore of TID251 there, with its reason:
+  - `client/process.py` in the toolkit.
+  - `harness/models/git.py` in the harness.
+  - `tests/test_branch_name.py`, which calls `git`.
+  - `toolkit-tests/tests/commands/test_live_start.py`, the live test of the start command, which calls `uvx`.
 - The tests of the module start real Python processes with `sys.executable`, so they use no network.
 
 ## The checks of the tools in lmt doctor

@@ -1,0 +1,175 @@
+"""The configuration of the toolkit: the version, the environment and the regions.
+
+No output shows a secret of the environment: `redact` changes each one to ***.
+"""
+
+import os
+from dataclasses import dataclass
+from importlib.metadata import version
+from urllib.parse import unquote, urlsplit, urlunsplit
+
+from lost_media_toolkit.models.errors import SetupMissingError
+
+VERSION = version("lost-media-toolkit")
+
+GEMINI_KEY_VARIABLE = "GEMINI_API_KEY"
+GOOGLE_KEY_VARIABLE = "GOOGLE_API_KEY"
+MODEL_VARIABLE = "LMT_GEMINI_MODEL"
+HOME_VARIABLE = "LMT_HOME"
+PROXY_PREFIX = "LMT_PROXY_"
+HIDDEN = "***"
+DEFAULT_MODEL = "gemini-helium"
+KEY_REMEDY = (
+    "get a key at https://aistudio.google.com/apikey. "
+    "Do not give the key in the conversation. "
+    "Add the line `export GEMINI_API_KEY=<key>` to ~/.bashrc or ~/.zshrc, "
+    'or add `"env": {"GEMINI_API_KEY": "<key>"}` to ~/.claude/settings.json. '
+    "Then start the session again."
+)
+
+
+def variable(name: str) -> str | None:
+    """Give the value of an environment variable, or None when it is empty."""
+    return os.environ.get(name, "").strip() or None
+
+
+def gemini_key() -> str | None:
+    """Give GEMINI_API_KEY, or None when it is not set."""
+    return variable(GEMINI_KEY_VARIABLE)
+
+
+def require_gemini_key() -> str:
+    """Give GEMINI_API_KEY, or stop with exit code 3 and the remedy."""
+    key = gemini_key()
+    if key is None:
+        message = "GEMINI_API_KEY is not set."
+        raise SetupMissingError(
+            message,
+            not_done="nothing went to the model service.",
+            next_step=KEY_REMEDY,
+            code="no_key",
+        )
+    return key
+
+
+def google_key_is_set() -> bool:
+    """Tell if GOOGLE_API_KEY is set. The toolkit does not use it as its key."""
+    return variable(GOOGLE_KEY_VARIABLE) is not None
+
+
+def model() -> str:
+    """Give the model for `ask` and `transcribe`: LMT_GEMINI_MODEL, or the default."""
+    return variable(MODEL_VARIABLE) or DEFAULT_MODEL
+
+
+def proxies() -> dict[str, str]:
+    """Give the proxy of each region that has a variable LMT_PROXY_<REGION>.
+
+    A socks5 proxy becomes socks5h, so that the host names also resolve through it.
+    """
+    found = {}
+    for name in os.environ:
+        url = variable(name) if name.startswith(PROXY_PREFIX) else None
+        if url is not None:
+            if url.startswith("socks5://"):
+                url = "socks5h://" + url.removeprefix("socks5://")
+            found[name.removeprefix(PROXY_PREFIX).lower()] = url
+    return dict(sorted(found.items()))
+
+
+def proxy(region: str) -> str | None:
+    """Give the proxy for one region, or None."""
+    return proxies().get(region)
+
+
+def mask(url: str) -> str:
+    """Give a URL with its password as ***."""
+    parts = urlsplit(url)
+    if parts.password is None:
+        return url
+    host = parts.netloc.rpartition("@")[2]
+    return urlunsplit(parts._replace(netloc=f"{parts.username}:***@{host}"))
+
+
+def secrets() -> list[str]:
+    """Give each secret value of the environment, so that no output shows one.
+
+    The longest value comes first, so that a value inside another goes last.
+    """
+    values = {variable(GEMINI_KEY_VARIABLE), variable(GOOGLE_KEY_VARIABLE)}
+    for url in proxies().values():
+        password = urlsplit(url).password
+        if password:
+            values |= {password, unquote(password)}
+    return sorted((value for value in values if value), key=len, reverse=True)
+
+
+def redact(text: str) -> str:
+    """Give the text with each secret of the environment as ***."""
+    for secret in secrets():
+        text = text.replace(secret, HIDDEN)
+    return text
+
+
+def redact_data(data: object) -> object:
+    """Give the data with each secret in each text value as ***."""
+    if isinstance(data, str):
+        return redact(data)
+    if isinstance(data, dict):
+        return {key: redact_data(value) for key, value in data.items()}
+    if isinstance(data, list | tuple):
+        return [redact_data(value) for value in data]
+    return data
+
+
+@dataclass(frozen=True)
+class Region:
+    """A region that a search can target, with the language that its engines get."""
+
+    name: str
+    language: str
+
+
+REGIONS = {
+    "ar": Region("Argentina", "es-AR"),
+    "at": Region("Austria", "de-AT"),
+    "au": Region("Australia", "en-AU"),
+    "br": Region("Brazil", "pt-BR"),
+    "ca": Region("Canada", "en-CA"),
+    "ch": Region("Switzerland", "de-CH"),
+    "cl": Region("Chile", "es-CL"),
+    "cn": Region("China", "zh-CN"),
+    "co": Region("Colombia", "es-CO"),
+    "cz": Region("Czechia", "cs-CZ"),
+    "de": Region("Germany", "de-DE"),
+    "dk": Region("Denmark", "da-DK"),
+    "es": Region("Spain", "es-ES"),
+    "fi": Region("Finland", "fi-FI"),
+    "fr": Region("France", "fr-FR"),
+    "gb": Region("United Kingdom", "en-GB"),
+    "gr": Region("Greece", "el-GR"),
+    "hk": Region("Hong Kong", "zh-HK"),
+    "hu": Region("Hungary", "hu-HU"),
+    "id": Region("Indonesia", "id-ID"),
+    "ie": Region("Ireland", "en-IE"),
+    "in": Region("India", "en-IN"),
+    "it": Region("Italy", "it-IT"),
+    "jp": Region("Japan", "ja-JP"),
+    "kr": Region("South Korea", "ko-KR"),
+    "mx": Region("Mexico", "es-MX"),
+    "nl": Region("Netherlands", "nl-NL"),
+    "no": Region("Norway", "nb-NO"),
+    "nz": Region("New Zealand", "en-NZ"),
+    "pl": Region("Poland", "pl-PL"),
+    "pt": Region("Portugal", "pt-PT"),
+    "ro": Region("Romania", "ro-RO"),
+    "ru": Region("Russia", "ru-RU"),
+    "se": Region("Sweden", "sv-SE"),
+    "th": Region("Thailand", "th-TH"),
+    "tr": Region("Turkey", "tr-TR"),
+    "tw": Region("Taiwan", "zh-TW"),
+    "ua": Region("Ukraine", "uk-UA"),
+    "us": Region("United States", "en-US"),
+    "vn": Region("Vietnam", "vi-VN"),
+    "za": Region("South Africa", "en-ZA"),
+}

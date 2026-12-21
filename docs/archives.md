@@ -49,12 +49,15 @@ A binary capture gives a warning and no text file.
 
 | Module | Use |
 | --- | --- |
-| `archives.py` | The options, the checks of the option combinations, and the doctor checks `Wayback` and `Common Crawl` |
-| `wayback_machine.py` | The CDX list, the lookup and the bytes of one capture, and the results of `lmt wayback` |
-| `common_crawl.py` | The loop over crawls, the record fetch, and the results of `lmt commoncrawl` |
-| `crawls.py` | The list of crawls from `collinfo.json`, and the choice of crawls by ID or by year |
-| `records.py` | One ARC or WARC record: its status, its type, its body and its truncation |
-| `pages.py` | The extension, the charset and the text of an archived page, and the text file |
+| `commands/wayback.py` | The options of `lmt wayback`, the checks of the option combinations, and its results |
+| `commands/commoncrawl.py` | The options of `lmt commoncrawl`, the checks of the option combinations, and its results |
+| `commands/params.py` | The options that the two commands share, `refuse` and `check_range` |
+| `services/wayback_machine.py` | The CDX list, the lookup, the bytes of one capture in a file, and the doctor check `Wayback` |
+| `services/common_crawl.py` | The loop over crawls, the record fetch into a file, and the doctor check `Common Crawl` |
+| `services/crawls.py` | The list of crawls from `collinfo.json`, and the choice of crawls by ID or by year |
+| `services/records.py` | One ARC or WARC record: its status, its type, its body and its truncation |
+| `services/pages.py` | The extension, the charset and the text of an archived page, and the text file |
+| `models/timestamps.py` | The time of a timestamp of 4 to 14 digits, and the check for a real date, which the two commands and the two services use |
 
 Each request goes through `http.Client`, with the time limits and the pacing of each host in `http.POLICIES`: 2.5 s for `web.archive.org` and `archive.org`, 1 s for `index.commoncrawl.org`, and 0.5 s for `data.commoncrawl.org`.
 
@@ -62,4 +65,4 @@ Each request goes through `http.Client`, with the time limits and the pacing of 
 
 The tests use the fake web of `toolkit-tests/tests/fake_web.py`, with no network and no real wait.
 It records each request, each wait and each pacing call.
-The live tests in `toolkit-tests/tests/test_live_archives.py` use the real archives.
+The live tests in `toolkit-tests/tests/commands/test_live_archives.py` use the real archives.
