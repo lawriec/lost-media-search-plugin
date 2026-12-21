@@ -1,0 +1,15 @@
+{
+  "service": "Gemini API",
+  "recorded": "2026-12-21",
+  "request": {
+    "method": "GET",
+    "url": "https://generativelanguage.googleapis.com/v1/models/gemini-helium"
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json; charset=UTF-8"
+    },
+    "text": "{\n  \"name\": \"models/gemini-helium\",\n  \"version\": \"3.0\",\n  \"displayName\": \"Gemini Helium\",\n  \"description\": \"Gemini Helium\",\n  \"inputTokenLimit\": 1048576,\n  \"outputTokenLimit\": 65536,\n  \"supportedGenerationMethods\": [\n    \"generateContent\",\n    \"countTokens\",\n    \"batchGenerateContent\"\n  ],\n  \"temperature\": 1,\n  \"topP\": 0.95,\n  \"topK\": 64,\n  \"maxTemperature\": 2,\n  \"thinking\": true\n}\n"
+  }
+}

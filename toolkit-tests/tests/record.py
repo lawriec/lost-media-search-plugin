@@ -18,11 +18,24 @@ from datetime import UTC, date, datetime
 from pathlib import Path
 
 import click
+import httpx
 from lost_media_toolkit.client import http
 from lost_media_toolkit.models.errors import ServiceFailedError
 
 from tests import recorders
-from tests.recorded import RECORDINGS, Recorder, as_record, write
+from tests.recorded import RECORDINGS, Recorder, Request, as_record, write
+
+
+def _send(client: http.Client, request: Request, address: str) -> httpx.Response:
+    url = f"{address}{request.url}"
+    if request.body is not None:
+        return client.post(url, body=request.body, headers=request.headers)
+    return client.get(
+        url,
+        params=request.params,
+        headers=request.headers,
+        follow_redirects=False,
+    )
 
 
 def record(
@@ -40,18 +53,21 @@ def record(
     paths = []
     failed = []
     address = recorder.start() if recorder.start is not None else ""
-    for request in recorder.requests:
+    got: dict[str, httpx.Response] = {}
+    for step in recorder.requests:
+        try:
+            request = step if isinstance(step, Request) else step(got)
+        except KeyError as error:
+            message = f"a step has no answer of an earlier step: {error}"
+            failed.append(f"{recorder.folder}: {message}")
+            continue
         name = f"{recorder.folder}/{request.name}"
         try:
-            response = client.get(
-                f"{address}{request.url}",
-                params=request.params,
-                headers=request.headers,
-                follow_redirects=False,
-            )
+            response = _send(client, request, address)
         except ServiceFailedError as error:
             failed.append(f"{name}: {error.message}")
             continue
+        got[request.name] = response
         path = folder / f"{name}.json"
         write(path, as_record(recorder.service, response, today))
         paths.append(path)

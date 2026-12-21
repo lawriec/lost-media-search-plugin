@@ -1,6 +1,9 @@
 {
   "c1_speech_en": {
     "source": "LibriVox, John Gould Fletcher 'Japanese Prints', preface, 40-85 s (public domain)",
+    "url": "https://archive.org/download/japanese_prints_1607_librivox/japaneseprints_00_fletcher_64kb.mp3",
+    "start": 40,
+    "end": 85,
     "q": [
       [
         "Is there music? If yes, when?",
@@ -22,6 +25,9 @@
   },
   "c2_music_piano": {
     "source": "Musopen, Chopin Fantaisie-Impromptu Op. 66, 0-40 s (CC0)",
+    "url": "https://archive.org/download/musopen-chopin-complete-works-flac/Fantaisie%20-%20Impromptu%2C%20Op.%2066.mp3",
+    "start": 0,
+    "end": 40,
     "q": [
       [
         "Is there speech or singing?",
@@ -43,6 +49,9 @@
   },
   "c3_song": {
     "source": "Duck and Cover (1951, US government, public domain), 0-40 s",
+    "url": "https://archive.org/download/DuckandC1951/DuckandC1951.mp4",
+    "start": 0,
+    "end": 40,
     "q": [
       [
         "Is there music? If yes, when?",
@@ -64,6 +73,9 @@
   },
   "c4_speech_over_music": {
     "source": "Duck and Cover (1951), 44-74 s",
+    "url": "https://archive.org/download/DuckandC1951/DuckandC1951.mp4",
+    "start": 44,
+    "end": 74,
     "q": [
       [
         "Is there music under the speech? If yes, when?",
@@ -85,6 +97,9 @@
   },
   "c5_laughter": {
     "source": "The Beverly Hillbillies, 'Home for Christmas' (public domain episode), 30 s",
+    "url": "https://archive.org/download/Beverly_Hillbillies_Ep13_Home_For_Christmas/BH13_Home_For_Christmas_512kb.mp4",
+    "start": 200,
+    "end": 230,
     "q": [
       [
         "Is there laughter or applause? If yes, when?",
@@ -106,6 +121,9 @@
   },
   "c6_japanese": {
     "source": "LibriVox, Natsume Soseki 'Garasudo no uchi' chapter 1, 0-45 s (public domain)",
+    "url": "https://archive.org/download/garasudonouchi_1208_librivox/garasudonouchi_01_natsume_64kb.mp3",
+    "start": 0,
+    "end": 45,
     "q": [
       [
         "What language is spoken?",
@@ -127,6 +145,9 @@
   },
   "c7_telephone": {
     "source": "Wikimedia Commons 'Telephone.ogg' (public domain), binaural, 40 s",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/1/1c/Telephone.ogg",
+    "start": 0,
+    "end": 41,
     "q": [
       [
         "What sounds are in this clip, in order?",

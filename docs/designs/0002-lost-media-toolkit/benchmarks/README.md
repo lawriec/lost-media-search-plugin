@@ -1,17 +1,16 @@
 # Benchmarks
 
 These files are the tests behind the decisions of PRD 0002 about audio and video.
-They are also the test for a new default model: a new model must do as well as the results here.
 
-The folder holds data only.
-The scripts that ran the tests were prototypes, and one is in `docs/designs/0002-lost-media-toolkit/records/2026-12-21-prototype-gemini-benchmark.md`.
-The build of version 2.0.0 adds a tested runner.
+The folder holds the results.
+The questions are in `toolkit-tests/tests/benchmark/`, beside the runner that `uv run task bench` starts.
+The scripts that ran these tests were prototypes, and one is in [the record of the prototype](../records/2026-12-21-prototype-gemini-benchmark.md).
 
 ## Audio
 
-- `audio/questions.json`: 7 clips of 30 to 45 seconds from public domain and CC0 sources, with 4 questions and the correct answer for each.
+- `audio/questions.json`, in the folder of the runner: 7 clips of 30 to 45 seconds from public domain and CC0 sources, with 4 questions and the correct answer for each.
   The `source` field of a clip gives the recording and the seconds that the clip covers.
-- `audio/false-questions.json`: 6 questions about things that are not in the clip.
+- `audio/false-questions.json`, in the same folder: 6 questions about things that are not in the clip.
   A correct answer says that the thing is not there.
 - `audio/gemini-helium-2026-12-21.json`: the answers of `gemini-helium`, with the time and the token use of each request.
 
@@ -29,7 +28,7 @@ The full Gemini run cost 0.16 USD at the paid price, which is about half a cent 
 
 ## Video
 
-- `video/questions.json`: 12 questions about the film "Duck and Cover" (1951, public domain, 9 minutes, item `DuckandC1951` at the Internet Archive), with the correct answers.
+- `video/questions.json`, in the folder of the runner: 12 questions about the film "Duck and Cover" (1951, public domain, 9 minutes, item `DuckandC1951` at the Internet Archive), with the correct answers.
   Two questions are about things that the film does not show.
 - `video/gemini-helium-2026-12-21.json`: the answers of `gemini-helium` at the default settings, with the token use and the estimated price of each request.
 

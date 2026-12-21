@@ -1,5 +1,6 @@
 {
   "video": "DuckandC1951.mp4",
+  "url": "https://archive.org/download/DuckandC1951/DuckandC1951.mp4",
   "duration_s": 554.95,
   "source_note": "Duck and Cover (1951), Internet Archive item DuckandC1951. Frame 0:00 is the start of the MP4 file. The ground truth comes from frames at 1 per second and from the .asr.srt transcript. Times are +/- 2 s unless the entry says otherwise.",
   "questions": [

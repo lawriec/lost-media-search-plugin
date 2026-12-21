@@ -2,7 +2,7 @@
 
 The script that ran the audio benchmark for PRD 0002, word for word.
 It is a prototype and not part of the toolkit.
-The questions and the results are in `benchmarks/` at the repo root.
+The results are in [benchmarks/](../benchmarks/), and the questions are in `toolkit-tests/tests/benchmark/`.
 
 The script holds three lessons from its first runs:
 

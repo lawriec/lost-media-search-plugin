@@ -1,5 +1,6 @@
 """The commands `lmt ask` and `lmt transcribe`, which use the model service."""
 
+from dataclasses import replace
 from pathlib import Path
 from typing import TypedDict, Unpack
 
@@ -7,8 +8,12 @@ import click
 
 from lost_media_toolkit.commands import output
 from lost_media_toolkit.commands.params import TIME
-from lost_media_toolkit.models.errors import NotBuiltError
+from lost_media_toolkit.models import config
 from lost_media_toolkit.models.results import Result
+from lost_media_toolkit.services import gemini, transcription
+from lost_media_toolkit.services.media_source import Span, resolve
+
+SHOWN_LINES = 5
 
 
 class AskOptions(TypedDict):
@@ -45,12 +50,56 @@ class TranscribeOptions(TypedDict):
 @click.option(
     "--dry-run", is_flag=True, help="Send nothing, and give the estimated input tokens."
 )
-def ask(**_options: Unpack[AskOptions]) -> Result:
+def ask(**options: Unpack[AskOptions]) -> Result:
     """Ask the model service a question about one audio or video file, or a YouTube URL.
 
     SOURCE is an audio or video file, or a YouTube URL.
     """
-    raise NotBuiltError(command="ask")
+    question = gemini.Question(
+        source=resolve(options["source"]),
+        text=options["question"],
+        span=Span(options["start"], options["end"]),
+        high_detail=options["high_detail"],
+        model=options["model"],
+    )
+    facts: dict[str, object] = {
+        "source": question.source.as_dict(),
+        "range": question.span.as_dict(),
+        "detail": "high" if question.high_detail else "default",
+    }
+    if options["dry_run"]:
+        return _estimated(gemini.estimate(question), facts)
+    answer = gemini.ask(question)
+    used = answer.usage
+    line = (
+        f"({answer.model}, {used['input']:,} input tokens and "
+        f"{used['thought'] + used['output']:,} output tokens, {answer.seconds:.0f} s)"
+    )
+    return Result(
+        summary=f"{answer.model} answered the question about {question.source.name}",
+        text=f"{answer.text}\n{line}",
+        data={
+            "answer": answer.text,
+            "model": answer.model,
+            **facts,
+            "usage": used,
+            "seconds": answer.seconds,
+            "attempts": answer.attempts,
+        },
+        subject=question.source.name,
+    )
+
+
+def _estimated(tokens: int | None, facts: dict[str, object]) -> Result:
+    if tokens is None:
+        summary = "the length is unknown, so there is no estimate. Give --end"
+    else:
+        summary = f"about {tokens:,} input tokens. Nothing went to the model service"
+    return Result(
+        summary=summary,
+        text=f"{summary}.",
+        data={"estimated_input_tokens": tokens, **facts},
+    )
 
 
 @output.command("transcribe")
@@ -75,9 +124,33 @@ def ask(**_options: Unpack[AskOptions]) -> Result:
     metavar="PATH",
     help="Write the transcript to this file.",
 )
-def transcribe(**_options: Unpack[TranscribeOptions]) -> Result:
+def transcribe(**options: Unpack[TranscribeOptions]) -> Result:
     """Write a transcript with times from one audio or video file, in parts.
 
     SOURCE is an audio or video file, or a YouTube URL.
     """
-    raise NotBuiltError(command="transcribe")
+    job = transcription.Job(
+        source=resolve(options["source"]),
+        span=Span(options["start"], options["end"]),
+        part_minutes=options["part_minutes"],
+        model=options["model"] or config.model(),
+        out=options["out"].resolve() if options["out"] else None,
+    )
+    if options["dry_run"]:
+        tokens, count = transcription.estimate(job)
+        result = _estimated(tokens, {"source": job.source.as_dict()})
+        return replace(result, data={**(result.data or {}), "parts_total": count})
+    made = transcription.transcribe(job)
+    path = made.path or Path()
+    lines = path.read_text(encoding="utf-8").splitlines()
+    if lines:
+        summary = f"the transcript has {len(lines)} lines: {path}"
+    else:
+        summary = f"there is no speech in {job.source.name}. The file is empty: {path}"
+    return Result(
+        summary=summary,
+        text="\n".join([*lines[:SHOWN_LINES], summary]),
+        data=made.as_dict(),
+        files=[path],
+        subject=job.source.name,
+    )

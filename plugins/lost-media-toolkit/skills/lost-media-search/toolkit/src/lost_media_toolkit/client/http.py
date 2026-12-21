@@ -5,7 +5,7 @@ import os
 import random
 import tempfile
 import time
-from collections.abc import Callable, Mapping
+from collections.abc import Callable, Iterator, Mapping
 from dataclasses import dataclass
 from datetime import UTC, datetime
 from pathlib import Path
@@ -47,6 +47,28 @@ POLICIES: Mapping[str, HostPolicy] = {
 DEFAULT_POLICY = HostPolicy()
 
 type Params = Mapping[str, str | int | list[str]]
+type Refused = Callable[[httpx.Response], None]
+
+
+class _FileBody:
+    """The bytes of a file as a request body. Each attempt reads all of them."""
+
+    def __init__(self, path: Path) -> None:
+        self._path = path
+
+    def __iter__(self) -> Iterator[bytes]:
+        with self._path.open("rb") as file:
+            while chunk := file.read(CHUNK):
+                yield chunk
+
+
+def _retry_each(_: httpx.Response) -> None:
+    """Refuse nothing, so that each retry status gets its retries."""
+
+
+def attempts(response: httpx.Response) -> int:
+    """Give how many times the client sent the request of this response."""
+    return response.extensions["attempts"]
 
 
 def retry_after(
@@ -155,12 +177,38 @@ class Client:
         `check_ok` and `json_body` check it.
         """
         request = self._request(url, params=params, headers=headers, policy=policy)
+        return self._send(request, policy, _read, follow_redirects=follow_redirects)
 
-        def read(response: httpx.Response) -> httpx.Response:
-            response.read()
-            return response
+    def post(
+        self,
+        url: str,
+        *,
+        body: object,
+        headers: Mapping[str, str] | None = None,
+        policy: HostPolicy | None = None,
+        refused: Refused = _retry_each,
+    ) -> httpx.Response:
+        """Send a POST request with the bytes of a file, or with JSON data.
 
-        return self._send(request, policy, read, follow_redirects=follow_redirects)
+        A `Path` in `body` names the file, and other data goes out as JSON.
+        `refused` gets each response with a retry status before the wait. It
+        raises an error when a retry cannot help, for example at a daily limit.
+        """
+        sent = dict(headers or {})
+        file = body if isinstance(body, Path) else None
+        if file is not None:
+            sent["Content-Length"] = str(file.stat().st_size)
+        request = self._client.build_request(
+            "POST",
+            url,
+            json=body if file is None else None,
+            content=None if file is None else _FileBody(file),
+            headers=sent,
+            timeout=_timeout(policy or _policy(url)),
+        )
+        return self._send(
+            request, policy, _read, refused=lambda response: refused(_read(response))
+        )
 
     def download(
         self,
@@ -203,13 +251,12 @@ class Client:
         headers: Mapping[str, str] | None,
         policy: HostPolicy | None,
     ) -> httpx.Request:
-        rules = policy or POLICIES.get(httpx.URL(url).host, DEFAULT_POLICY)
         return self._client.build_request(
             "GET",
             url,
             params=params,
             headers=headers,
-            timeout=httpx.Timeout(rules.read, connect=rules.connect),
+            timeout=_timeout(policy or _policy(url)),
         )
 
     def _send[T](
@@ -219,9 +266,10 @@ class Client:
         use: Callable[[httpx.Response], T],
         *,
         follow_redirects: bool = True,
+        refused: Refused = _retry_each,
     ) -> T:
         host = request.url.host
-        rules = policy or POLICIES.get(host, DEFAULT_POLICY)
+        rules = policy or _policy(str(request.url))
         attempt = -1
         while True:
             attempt += 1
@@ -232,8 +280,10 @@ class Client:
                     request, stream=True, follow_redirects=follow_redirects
                 )
                 try:
+                    response.extensions["attempts"] = attempt + 1
                     if response.status_code not in RETRY_STATUSES:
                         return use(response)
+                    refused(response)
                 finally:
                     response.close()
             except RETRY_ERRORS as error:
@@ -266,6 +316,19 @@ class Client:
         retry = f"retry {attempt + 1} of {MAX_RETRIES}"
         terminal.progress(f"{retry} for {host} in {asked:.1f} s: {reason}")
         self._sleep(asked)
+
+
+def _policy(url: str) -> HostPolicy:
+    return POLICIES.get(httpx.URL(url).host, DEFAULT_POLICY)
+
+
+def _timeout(rules: HostPolicy) -> httpx.Timeout:
+    return httpx.Timeout(rules.read, connect=rules.connect)
+
+
+def _read(response: httpx.Response) -> httpx.Response:
+    response.read()
+    return response
 
 
 def _no_answer(host: str, error: httpx.TransportError) -> ServiceFailedError:
