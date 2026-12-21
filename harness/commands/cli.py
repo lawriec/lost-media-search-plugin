@@ -11,6 +11,7 @@ from harness.checks.file_length import check_file_length
 from harness.checks.plugin_contents import check_plugin_contents
 from harness.checks.pr_body import check_pr_body
 from harness.checks.skill import check_skill
+from harness.checks.suppressions import check_suppressions
 from harness.checks.versions import check_versions
 from harness.models.git import current_branch
 lazy from harness.models.finding import Finding
@@ -122,3 +123,15 @@ def skill(not_written: tuple[str, ...], skill_dir: Path) -> None:
     and the variables of one harness.
     """
     report(check_skill(skill_dir, not_written))
+
+
+@main.command("suppressions")
+@click.argument(
+    "files", nargs=-1, type=click.Path(exists=True, dir_okay=False, path_type=Path)
+)
+def suppressions(files: tuple[Path, ...]) -> None:
+    """Fail when one of FILES has a comment that turns off a check of a tool.
+
+    An exception to a rule is a line in the settings of the tool, with its reason.
+    """
+    report(check_suppressions(files))

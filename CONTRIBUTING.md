@@ -45,7 +45,7 @@ The merge is a squash merge, and a ruleset on `main` stops a direct push and req
 
 | When | What runs |
 | --- | --- |
-| Each commit | The checks in `prek.toml`: lint, format, types, import layers, file length, Markdown, YAML, workflows, TOML, spelling, secrets, plugin contents, plugin manifests, the skill structure, the design history in the plugin, and the versions |
+| Each commit | The checks in `prek.toml`: lint, format, types, import layers, file length, Markdown, YAML, workflows, TOML, spelling, secrets, plugin contents, plugin manifests, suppression comments, the skill structure, the design history in the plugin, and the versions |
 | Each commit message | Conventional Commits, with commitizen |
 | Each push | The branch name, the tests, and a reminder to review your diff |
 | Each pull request | CI runs all checks on all files and the tests, then checks the title and the sections of the body. For a branch of this repo, it also checks the branch name |
@@ -54,6 +54,9 @@ The limits:
 
 - **ruff** has all rules on.
   `pyproject.toml` gives each rule that is off, and the reason.
+- **No suppression comment**, such as `noqa` or `type: ignore`: the hook `suppression comments` fails for it.
+  An exception to a rule is a line in the settings of the tool, with its reason, and a maintainer approves it first.
+  The hook reads a form where its tool reads it, so a file can tell about most forms in a string, a code span or a code block.
 - **Coverage** of `harness/` and of the toolkit is 100% for lines and branches.
 - **File length** is 400 lines for Python, 600 lines for tests and 300 lines for Markdown.
   A Markdown file of the skill has fewer than 300 lines.

@@ -16,7 +16,8 @@ Set up with `uv run task install`.
 - Correct the code when a gate fails, and keep each gate as strong as it is.
   A gate is a hook, a CI check, a linter rule, a limit, the coverage level or a baseline.
   If a gate seems wrong, stop and tell the user.
-  Do not use `--no-verify`, and do not add an ignore rule or a suppression comment.
+  Do not use `--no-verify`, and do not write a suppression comment.
+  An exception to a lint rule is a line in the settings of the tool, with its reason: ask the user before you add one.
 - Keep comments few.
   Write a comment only to give the reason for a decision that is not the obvious approach.
   Public modules, classes and functions have a docstring, and the code itself tells what it does.
