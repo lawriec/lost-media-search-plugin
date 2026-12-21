@@ -1,0 +1,50 @@
+{
+  "c1_speech_en": {
+    "q": [
+      [
+        "When does the dog bark?",
+        "There is no dog."
+      ]
+    ]
+  },
+  "c2_music_piano": {
+    "q": [
+      [
+        "What does the singer sing about?",
+        "There is no singer."
+      ]
+    ]
+  },
+  "c4_speech_over_music": {
+    "q": [
+      [
+        "When does the audience applaud?",
+        "There is no applause."
+      ]
+    ]
+  },
+  "c5_laughter": {
+    "q": [
+      [
+        "Which instrument plays the music after the dialogue?",
+        "Plucked strings (banjo or guitar)."
+      ]
+    ]
+  },
+  "c6_japanese": {
+    "q": [
+      [
+        "Does the speaker say \"Tokyo Station\"?",
+        "No."
+      ]
+    ]
+  },
+  "c7_telephone": {
+    "q": [
+      [
+        "How many times does a phone ring tone sound?",
+        "About 5 ringback bursts, about 6 s apart."
+      ]
+    ]
+  }
+}

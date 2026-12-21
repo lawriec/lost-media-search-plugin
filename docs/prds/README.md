@@ -22,6 +22,6 @@ A PRD tells why.
 
 ## Records
 
-`records/` holds word-for-word records of design conversations.
+`records/` holds word-for-word records of design conversations, and of the research and the prototypes for a design.
 A record shows one point in time, and nobody changes it later.
 The PRD that names a record holds the decisions that are in force.

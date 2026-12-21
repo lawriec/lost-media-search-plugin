@@ -1,0 +1,1196 @@
+{
+  "model": "gemini-helium",
+  "system_instruction": "You answer questions about one audio recording. Answer in one or two sentences. Give timestamps as MM:SS when they help. Use only what you hear in the audio. If the thing the question asks about is not in the audio, say so plainly, for example: 'That is not in this audio.' Do not guess.",
+  "results": [
+    {
+      "id": "bench:c1_speech_en:0",
+      "set": "bench",
+      "clip": "c1_speech_en",
+      "question": "Is there music? If yes, when?",
+      "model": "gemini-helium",
+      "answer": "No, there is no music in this audio; it only features a man speaking.",
+      "seconds": 2.67,
+      "usage": {
+        "initial_input_tokens": 1555,
+        "input_tokens_by_modality": [
+          {
+            "modality": "text",
+            "tokens": 204
+          },
+          {
+            "modality": "audio",
+            "tokens": 1351
+          }
+        ],
+        "output_tokens_by_modality": [
+          {
+            "modality": "text",
+            "tokens": 18
+          }
+        ],
+        "total_cached_tokens": 0,
+        "total_input_tokens": 1555,
+        "total_output_tokens": 18,
+        "total_thought_tokens": 106,
+        "total_tokens": 1679,
+        "total_tool_use_tokens": 0
+      },
+      "ground_truth": "No music."
+    },
+    {
+      "id": "bench:c1_speech_en:1",
+      "set": "bench",
+      "clip": "c1_speech_en",
+      "question": "What language is spoken, and how many speakers are there?",
+      "model": "gemini-helium",
+      "answer": "The language spoken in the audio is English, and there is only one speaker.",
+      "seconds": 3.64,
+      "usage": {
+        "initial_input_tokens": 1558,
+        "input_tokens_by_modality": [
+          {
+            "modality": "text",
+            "tokens": 207
+          },
+          {
+            "modality": "audio",
+            "tokens": 1351
+          }
+        ],
+        "output_tokens_by_modality": [
+          {
+            "modality": "text",
+            "tokens": 17
+          }
+        ],
+        "total_cached_tokens": 0,
+        "total_input_tokens": 1558,
+        "total_output_tokens": 17,
+        "total_thought_tokens": 84,
+        "total_tokens": 1659,
+        "total_tool_use_tokens": 0
+      },
+      "ground_truth": "English, one male speaker."
+    },
+    {
+      "id": "bench:c1_speech_en:2",
+      "set": "bench",
+      "clip": "c1_speech_en",
+      "question": "What kind of recording is this: a commercial, a news item, a drama, an audiobook reading or a lecture?",
+      "model": "gemini-helium",
+      "answer": "This is an audiobook reading. The speaker uses a steady, formal narration style to read a written passage about the syllable structure of early Japanese poetry from the 6th century AD.",
+      "seconds": 2.89,
+      "usage": {
+        "initial_input_tokens": 1570,
+        "input_tokens_by_modality": [
+          {
+            "modality": "text",
+            "tokens": 219
+          },
+          {
+            "modality": "audio",
+            "tokens": 1351
+          }
+        ],
+        "output_tokens_by_modality": [
+          {
+            "modality": "text",
+            "tokens": 37
+          }
+        ],
+        "total_cached_tokens": 0,
+        "total_input_tokens": 1570,
+        "total_output_tokens": 37,
+        "total_thought_tokens": 300,
+        "total_tokens": 1907,
+        "total_tool_use_tokens": 0
+      },
+      "ground_truth": "Audiobook reading (non-fiction text on Japanese poetry)."
+    },
+    {
+      "id": "bench:c1_speech_en:3",
+      "set": "bench",
+      "clip": "c1_speech_en",
+      "question": "Does the speaker say \"a poem of as many as forty-nine lines\"?",
+      "model": "gemini-helium",
+      "answer": "Yes, the speaker says \"a poem of as many as forty-nine lines\" at 00:32.",
+      "seconds": 3.21,
+      "usage": {
+        "initial_input_tokens": 1562,
+        "input_tokens_by_modality": [
+          {
+            "modality": "text",
+            "tokens": 211
+          },
+          {
+            "modality": "audio",
+            "tokens": 1351
+          }
+        ],
+        "output_tokens_by_modality": [
+          {
+            "modality": "text",
+            "tokens": 26
+          }
+        ],
+        "total_cached_tokens": 0,
+        "total_input_tokens": 1562,
+        "total_output_tokens": 26,
+        "total_thought_tokens": 121,
+        "total_tokens": 1709,
+        "total_tool_use_tokens": 0
+      },
+      "ground_truth": "Yes, at about 30-35 s."
+    },
+    {
+      "id": "bench:c2_music_piano:0",
+      "set": "bench",
+      "clip": "c2_music_piano",
+      "question": "Is there speech or singing?",
+      "model": "gemini-helium",
+      "answer": "No, there is no speech or singing in this audio; it only contains solo piano music.",
+      "seconds": 4.35,
+      "usage": {
+        "initial_input_tokens": 1391,
+        "input_tokens_by_modality": [
+          {
+            "modality": "text",
+            "tokens": 191
+          },
+          {
+            "modality": "audio",
+            "tokens": 1200
+          }
+        ],
+        "output_tokens_by_modality": [
+          {
+            "modality": "text",
+            "tokens": 20
+          }
+        ],
+        "total_cached_tokens": 0,
+        "total_input_tokens": 1391,
+        "total_output_tokens": 20,
+        "total_thought_tokens": 44,
+        "total_tokens": 1455,
+        "total_tool_use_tokens": 0
+      },
+      "ground_truth": "No. Instrumental only."
+    },
+    {
+      "id": "bench:c2_music_piano:1",
+      "set": "bench",
+      "clip": "c2_music_piano",
+      "question": "Describe the music: the instruments, the style and the likely era of composition.",
+      "model": "gemini-helium",
+      "answer": "This is a solo piano piece in a dramatic, virtuosic Romantic style, likely composed in the 19th century. It moves from deep opening notes (00:01) into rapid, sweeping arpeggios and expressive runs.",
+      "seconds": 11.42,
+      "usage": {
+        "initial_input_tokens": 1492,
+        "input_tokens_by_modality": [
+          {
+            "modality": "text",
+            "tokens": 292
+          },
+          {
+            "modality": "audio",
+            "tokens": 1200
+          }
+        ],
+        "output_tokens_by_modality": [
+          {
+            "modality": "text",
+            "tokens": 52
+          }
+        ],
+        "total_cached_tokens": 0,
+        "total_input_tokens": 1492,
+        "total_output_tokens": 52,
+        "total_thought_tokens": 725,
+        "total_tokens": 2269,
+        "total_tool_use_tokens": 0
+      },
+      "ground_truth": "Solo piano, fast virtuosic Romantic-era classical piece (1830s)."
+    },
+    {
+      "id": "bench:c2_music_piano:2",
+      "set": "bench",
+      "clip": "c2_music_piano",
+      "question": "Is the recording from a studio, a broadcast or a home tape? Is it old or modern?",
+      "model": "gemini-helium",
+      "answer": "This is a modern studio recording. The audio is very clean with rich piano resonance, a wide dynamic range, and no noticeable tape hiss, static, or background room noise.",
+      "seconds": 3.08,
+      "usage": {
+        "initial_input_tokens": 1405,
+        "input_tokens_by_modality": [
+          {
+            "modality": "text",
+            "tokens": 205
+          },
+          {
+            "modality": "audio",
+            "tokens": 1200
+          }
+        ],
+        "output_tokens_by_modality": [
+          {
+            "modality": "text",
+            "tokens": 36
+          }
+        ],
+        "total_cached_tokens": 0,
+        "total_input_tokens": 1405,
+        "total_output_tokens": 36,
+        "total_thought_tokens": 396,
+        "total_tokens": 1837,
+        "total_tool_use_tokens": 0
+      },
+      "ground_truth": "Modern professional recording, full bandwidth."
+    },
+    {
+      "id": "bench:c2_music_piano:3",
+      "set": "bench",
+      "clip": "c2_music_piano",
+      "question": "Can you name the piece or the composer?",
+      "model": "gemini-helium",
+      "answer": "This is the opening of Frédéric Chopin's *Fantaisie-Impromptu* in C-sharp minor, Op. 66. It begins with the dramatic low octave at 00:00, followed by the rippling left-hand arpeggios at 00:04 and the rapid right-hand melody entering at 00:09.",
+      "seconds": 3.59,
+      "usage": {
+        "initial_input_tokens": 1394,
+        "input_tokens_by_modality": [
+          {
+            "modality": "text",
+            "tokens": 194
+          },
+          {
+            "modality": "audio",
+            "tokens": 1200
+          }
+        ],
+        "output_tokens_by_modality": [
+          {
+            "modality": "text",
+            "tokens": 79
+          }
+        ],
+        "total_cached_tokens": 0,
+        "total_input_tokens": 1394,
+        "total_output_tokens": 79,
+        "total_thought_tokens": 442,
+        "total_tokens": 1915,
+        "total_tool_use_tokens": 0
+      },
+      "ground_truth": "Chopin, Fantaisie-Impromptu Op. 66."
+    },
+    {
+      "id": "bench:c3_song:0",
+      "set": "bench",
+      "clip": "c3_song",
+      "question": "Is there music? If yes, when?",
+      "model": "gemini-helium",
+      "answer": "Yes, there is music from the very beginning at 00:00 until about 00:38. It is an upbeat choral song (\"Duck and Cover\") accompanied by instruments that ends just as a narrator begins speaking.",
+      "seconds": 6.76,
+      "usage": {
+        "initial_input_tokens": 1394,
+        "input_tokens_by_modality": [
+          {
+            "modality": "text",
+            "tokens": 194
+          },
+          {
+            "modality": "audio",
+            "tokens": 1200
+          }
+        ],
+        "output_tokens_by_modality": [
+          {
+            "modality": "text",
+            "tokens": 49
+          }
+        ],
+        "total_cached_tokens": 0,
+        "total_input_tokens": 1394,
+        "total_output_tokens": 49,
+        "total_thought_tokens": 251,
+        "total_tokens": 1694,
+        "total_tool_use_tokens": 0
+      },
+      "ground_truth": "Yes, through the whole clip (song 0-38 s, then narration starts)."
+    },
+    {
+      "id": "bench:c3_song:1",
+      "set": "bench",
+      "clip": "c3_song",
+      "question": "Is there singing? If yes, what is the song about?",
+      "model": "gemini-helium",
+      "answer": "Yes, there is singing starting at 00:00 with a vocal intro, followed by lyrics at 00:08. The song is about an alert turtle named Bert who stays safe from danger by ducking and covering, which it says everyone must learn to do.",
+      "seconds": 73.02,
+      "usage": {
+        "initial_input_tokens": 1398,
+        "input_tokens_by_modality": [
+          {
+            "modality": "text",
+            "tokens": 198
+          },
+          {
+            "modality": "audio",
+            "tokens": 1200
+          }
+        ],
+        "output_tokens_by_modality": [
+          {
+            "modality": "text",
+            "tokens": 59
+          }
+        ],
+        "total_cached_tokens": 0,
+        "total_input_tokens": 1398,
+        "total_output_tokens": 59,
+        "total_thought_tokens": 212,
+        "total_tokens": 1669,
+        "total_tool_use_tokens": 0
+      },
+      "ground_truth": "Yes. A song about Bert the turtle, who ducks and covers when danger threatens."
+    },
+    {
+      "id": "bench:c3_song:2",
+      "set": "bench",
+      "clip": "c3_song",
+      "question": "What is the likely era of this recording, and what is the sound quality?",
+      "model": "gemini-helium",
+      "answer": "Based on its cheerful close-harmony vocal style and vintage jingle arrangement, this recording is likely from the 1950s. It has a vintage, low-fidelity mono sound quality characterized by noticeable background hiss, a narrow frequency range, and slight distortion during the loud sound effects (such as at 00:21 and 00:34).",
+      "seconds": 3.56,
+      "usage": {
+        "initial_input_tokens": 1401,
+        "input_tokens_by_modality": [
+          {
+            "modality": "text",
+            "tokens": 201
+          },
+          {
+            "modality": "audio",
+            "tokens": 1200
+          }
+        ],
+        "output_tokens_by_modality": [
+          {
+            "modality": "text",
+            "tokens": 77
+          }
+        ],
+        "total_cached_tokens": 0,
+        "total_input_tokens": 1401,
+        "total_output_tokens": 77,
+        "total_thought_tokens": 565,
+        "total_tokens": 2043,
+        "total_tool_use_tokens": 0
+      },
+      "ground_truth": "About 1950s; old, narrow-band film soundtrack."
+    },
+    {
+      "id": "bench:c3_song:3",
+      "set": "bench",
+      "clip": "c3_song",
+      "question": "What kind of programme is this: a commercial, a news item, a cartoon or drama, or a public information film?",
+      "model": "gemini-helium",
+      "answer": "This is a public information film. It features a song about Bert the Turtle (00:08–00:37) instructing listeners that when danger threatens, they should do what \"we all must learn to do\" (00:27–00:36)—duck and cover—and ends with a narrator saying, \"Be sure and remember\" (00:39).",
+      "seconds": 3.25,
+      "usage": {
+        "initial_input_tokens": 1410,
+        "input_tokens_by_modality": [
+          {
+            "modality": "text",
+            "tokens": 210
+          },
+          {
+            "modality": "audio",
+            "tokens": 1200
+          }
+        ],
+        "output_tokens_by_modality": [
+          {
+            "modality": "text",
+            "tokens": 85
+          }
+        ],
+        "total_cached_tokens": 0,
+        "total_input_tokens": 1410,
+        "total_output_tokens": 85,
+        "total_thought_tokens": 326,
+        "total_tokens": 1821,
+        "total_tool_use_tokens": 0
+      },
+      "ground_truth": "Public information (civil defence) film with an animated opening."
+    },
+    {
+      "id": "bench:c4_speech_over_music:0",
+      "set": "bench",
+      "clip": "c4_speech_over_music",
+      "question": "Is there music under the speech? If yes, when?",
+      "model": "gemini-helium",
+      "answer": "Yes, there is music playing under the speech throughout the entire recording, from 00:00 to the end.",
+      "seconds": 4.98,
+      "usage": {
+        "initial_input_tokens": 1077,
+        "input_tokens_by_modality": [
+          {
+            "modality": "text",
+            "tokens": 177
+          },
+          {
+            "modality": "audio",
+            "tokens": 900
+          }
+        ],
+        "output_tokens_by_modality": [
+          {
+            "modality": "text",
+            "tokens": 26
+          }
+        ],
+        "total_cached_tokens": 0,
+        "total_input_tokens": 1077,
+        "total_output_tokens": 26,
+        "total_thought_tokens": 321,
+        "total_tokens": 1424,
+        "total_tool_use_tokens": 0
+      },
+      "ground_truth": "Yes, music under the narration through the whole clip."
+    },
+    {
+      "id": "bench:c4_speech_over_music:1",
+      "set": "bench",
+      "clip": "c4_speech_over_music",
+      "question": "Does the narrator say \"Federal Civil Defense Administration\"?",
+      "model": "gemini-helium",
+      "answer": "Yes, the narrator says \"Federal Civil Defense Administration\" at 00:09–00:11 when stating that the film was produced in cooperation with them.",
+      "seconds": 3.18,
+      "usage": {
+        "initial_input_tokens": 1075,
+        "input_tokens_by_modality": [
+          {
+            "modality": "text",
+            "tokens": 175
+          },
+          {
+            "modality": "audio",
+            "tokens": 900
+          }
+        ],
+        "output_tokens_by_modality": [
+          {
+            "modality": "text",
+            "tokens": 37
+          }
+        ],
+        "total_cached_tokens": 0,
+        "total_input_tokens": 1075,
+        "total_output_tokens": 37,
+        "total_thought_tokens": 282,
+        "total_tokens": 1394,
+        "total_tool_use_tokens": 0
+      },
+      "ground_truth": "Yes, at about 7-10 s."
+    },
+    {
+      "id": "bench:c4_speech_over_music:2",
+      "set": "bench",
+      "clip": "c4_speech_over_music",
+      "question": "Which company produced this, according to the audio?",
+      "model": "gemini-helium",
+      "answer": "According to the audio, the film was produced by Archer Productions Incorporated (00:16).",
+      "seconds": 7.17,
+      "usage": {
+        "initial_input_tokens": 1075,
+        "input_tokens_by_modality": [
+          {
+            "modality": "text",
+            "tokens": 175
+          },
+          {
+            "modality": "audio",
+            "tokens": 900
+          }
+        ],
+        "output_tokens_by_modality": [
+          {
+            "modality": "text",
+            "tokens": 21
+          }
+        ],
+        "total_cached_tokens": 0,
+        "total_input_tokens": 1075,
+        "total_output_tokens": 21,
+        "total_thought_tokens": 96,
+        "total_tokens": 1192,
+        "total_tool_use_tokens": 0
+      },
+      "ground_truth": "Archer Productions, Incorporated."
+    },
+    {
+      "id": "bench:c4_speech_over_music:3",
+      "set": "bench",
+      "clip": "c4_speech_over_music",
+      "question": "What kind of programme is this: a commercial, a news item, a drama, or an official information film?",
+      "model": "gemini-helium",
+      "answer": "This is an official information film. At 00:05, the narrator states that it is \"an official civil defense film produced in cooperation with the Federal Civil Defense Administration.\"",
+      "seconds": 9.73,
+      "usage": {
+        "initial_input_tokens": 1088,
+        "input_tokens_by_modality": [
+          {
+            "modality": "text",
+            "tokens": 188
+          },
+          {
+            "modality": "audio",
+            "tokens": 900
+          }
+        ],
+        "output_tokens_by_modality": [
+          {
+            "modality": "text",
+            "tokens": 38
+          }
+        ],
+        "total_cached_tokens": 0,
+        "total_input_tokens": 1088,
+        "total_output_tokens": 38,
+        "total_thought_tokens": 122,
+        "total_tokens": 1248,
+        "total_tool_use_tokens": 0
+      },
+      "ground_truth": "An official civil defence information film."
+    },
+    {
+      "id": "bench:c5_laughter:0",
+      "set": "bench",
+      "clip": "c5_laughter",
+      "question": "Is there laughter or applause? If yes, when?",
+      "model": "gemini-helium",
+      "answer": "Yes, there is laughter from 00:10 to 00:13 right after the punchline about the bus driver. There is no applause in this audio.",
+      "seconds": 3.79,
+      "usage": {
+        "initial_input_tokens": 1076,
+        "input_tokens_by_modality": [
+          {
+            "modality": "text",
+            "tokens": 176
+          },
+          {
+            "modality": "audio",
+            "tokens": 900
+          }
+        ],
+        "output_tokens_by_modality": [
+          {
+            "modality": "text",
+            "tokens": 38
+          }
+        ],
+        "total_cached_tokens": 0,
+        "total_input_tokens": 1076,
+        "total_output_tokens": 38,
+        "total_thought_tokens": 344,
+        "total_tokens": 1458,
+        "total_tool_use_tokens": 0
+      },
+      "ground_truth": "Yes, a short laugh track at about 9-12 s, after the joke."
+    },
+    {
+      "id": "bench:c5_laughter:1",
+      "set": "bench",
+      "clip": "c5_laughter",
+      "question": "Is there music? If yes, when?",
+      "model": "gemini-helium",
+      "answer": "Yes, instrumental music plays from 00:11 to the end of the recording at 00:29, starting just after the laughter.",
+      "seconds": 33.7,
+      "usage": {
+        "initial_input_tokens": 1074,
+        "input_tokens_by_modality": [
+          {
+            "modality": "text",
+            "tokens": 174
+          },
+          {
+            "modality": "audio",
+            "tokens": 900
+          }
+        ],
+        "output_tokens_by_modality": [
+          {
+            "modality": "text",
+            "tokens": 33
+          }
+        ],
+        "total_cached_tokens": 0,
+        "total_input_tokens": 1074,
+        "total_output_tokens": 33,
+        "total_thought_tokens": 221,
+        "total_tokens": 1328,
+        "total_tool_use_tokens": 0
+      },
+      "ground_truth": "Yes, an instrumental bridge (plucked strings) from about 12 s to the end."
+    },
+    {
+      "id": "bench:c5_laughter:2",
+      "set": "bench",
+      "clip": "c5_laughter",
+      "question": "What kind of programme is this: a commercial, a news item, a drama, or a sitcom?",
+      "model": "gemini-helium",
+      "answer": "This is a sitcom, as shown by the comedic dialogue between the two men ending in a punchline at 00:08–00:10, followed by a laugh track at 00:11 and lighthearted transition music.",
+      "seconds": 3.44,
+      "usage": {
+        "initial_input_tokens": 1086,
+        "input_tokens_by_modality": [
+          {
+            "modality": "text",
+            "tokens": 186
+          },
+          {
+            "modality": "audio",
+            "tokens": 900
+          }
+        ],
+        "output_tokens_by_modality": [
+          {
+            "modality": "text",
+            "tokens": 52
+          }
+        ],
+        "total_cached_tokens": 0,
+        "total_input_tokens": 1086,
+        "total_output_tokens": 52,
+        "total_thought_tokens": 303,
+        "total_tokens": 1441,
+        "total_tool_use_tokens": 0
+      },
+      "ground_truth": "A sitcom (US, 1960s)."
+    },
+    {
+      "id": "bench:c5_laughter:3",
+      "set": "bench",
+      "clip": "c5_laughter",
+      "question": "Does a speaker say \"Merry Christmas, Granny\"?",
+      "model": "gemini-helium",
+      "answer": "No, that is not in this audio. The speakers discuss taking a shortcut home, followed by laughter and instrumental music.",
+      "seconds": 2.29,
+      "usage": {
+        "initial_input_tokens": 1075,
+        "input_tokens_by_modality": [
+          {
+            "modality": "text",
+            "tokens": 175
+          },
+          {
+            "modality": "audio",
+            "tokens": 900
+          }
+        ],
+        "output_tokens_by_modality": [
+          {
+            "modality": "text",
+            "tokens": 25
+          }
+        ],
+        "total_cached_tokens": 0,
+        "total_input_tokens": 1075,
+        "total_output_tokens": 25,
+        "total_thought_tokens": 259,
+        "total_tokens": 1359,
+        "total_tool_use_tokens": 0
+      },
+      "ground_truth": "No."
+    },
+    {
+      "id": "bench:c6_japanese:0",
+      "set": "bench",
+      "clip": "c6_japanese",
+      "question": "What language is spoken?",
+      "model": "gemini-helium",
+      "answer": "The language spoken in the audio is Japanese.",
+      "seconds": 1.84,
+      "usage": {
+        "initial_input_tokens": 1551,
+        "input_tokens_by_modality": [
+          {
+            "modality": "text",
+            "tokens": 200
+          },
+          {
+            "modality": "audio",
+            "tokens": 1351
+          }
+        ],
+        "output_tokens_by_modality": [
+          {
+            "modality": "text",
+            "tokens": 10
+          }
+        ],
+        "total_cached_tokens": 0,
+        "total_input_tokens": 1551,
+        "total_output_tokens": 10,
+        "total_thought_tokens": 55,
+        "total_tokens": 1616,
+        "total_tool_use_tokens": 0
+      },
+      "ground_truth": "Japanese."
+    },
+    {
+      "id": "bench:c6_japanese:1",
+      "set": "bench",
+      "clip": "c6_japanese",
+      "question": "Is there music? If yes, when?",
+      "model": "gemini-helium",
+      "answer": "There is no music in this audio; it is only a spoken audiobook narration.",
+      "seconds": 1.5,
+      "usage": {
+        "initial_input_tokens": 1555,
+        "input_tokens_by_modality": [
+          {
+            "modality": "text",
+            "tokens": 204
+          },
+          {
+            "modality": "audio",
+            "tokens": 1351
+          }
+        ],
+        "output_tokens_by_modality": [
+          {
+            "modality": "text",
+            "tokens": 17
+          }
+        ],
+        "total_cached_tokens": 0,
+        "total_input_tokens": 1555,
+        "total_output_tokens": 17,
+        "total_thought_tokens": 87,
+        "total_tokens": 1659,
+        "total_tool_use_tokens": 0
+      },
+      "ground_truth": "No music."
+    },
+    {
+      "id": "bench:c6_japanese:2",
+      "set": "bench",
+      "clip": "c6_japanese",
+      "question": "What kind of recording is this: a commercial, a news item, a drama, an audiobook reading or a lecture?",
+      "model": "gemini-helium",
+      "answer": "This is an audiobook reading. From 00:00 to 00:17, the narrator announces the book title (*Garasudo no Uchi* / *Inside My Glass Doors* by Natsume Soseki) and states that it is a public-domain LibriVox recording before starting chapter one at 00:18.",
+      "seconds": 1.78,
+      "usage": {
+        "initial_input_tokens": 1570,
+        "input_tokens_by_modality": [
+          {
+            "modality": "text",
+            "tokens": 219
+          },
+          {
+            "modality": "audio",
+            "tokens": 1351
+          }
+        ],
+        "output_tokens_by_modality": [
+          {
+            "modality": "text",
+            "tokens": 76
+          }
+        ],
+        "total_cached_tokens": 0,
+        "total_input_tokens": 1570,
+        "total_output_tokens": 76,
+        "total_thought_tokens": 118,
+        "total_tokens": 1764,
+        "total_tool_use_tokens": 0
+      },
+      "ground_truth": "An audiobook reading (LibriVox, literary essay)."
+    },
+    {
+      "id": "bench:c6_japanese:3",
+      "set": "bench",
+      "clip": "c6_japanese",
+      "question": "Does the speaker mention LibriVox?",
+      "model": "gemini-helium",
+      "answer": "Yes, the speaker mentions LibriVox multiple times in Japanese between 00:04 and 00:16, including its recording status and website (librivox.org).",
+      "seconds": 2.98,
+      "usage": {
+        "initial_input_tokens": 1554,
+        "input_tokens_by_modality": [
+          {
+            "modality": "text",
+            "tokens": 203
+          },
+          {
+            "modality": "audio",
+            "tokens": 1351
+          }
+        ],
+        "output_tokens_by_modality": [
+          {
+            "modality": "text",
+            "tokens": 41
+          }
+        ],
+        "total_cached_tokens": 0,
+        "total_input_tokens": 1554,
+        "total_output_tokens": 41,
+        "total_thought_tokens": 247,
+        "total_tokens": 1842,
+        "total_tool_use_tokens": 0
+      },
+      "ground_truth": "Yes, at about 3-15 s."
+    },
+    {
+      "id": "bench:c7_telephone:0",
+      "set": "bench",
+      "clip": "c7_telephone",
+      "question": "What sounds are in this clip, in order?",
+      "model": "gemini-helium",
+      "answer": "The clip starts with the clack and rustle of a telephone handset being picked up (00:01–00:03), followed by a brief dial tone (00:03–00:05) and a series of keypad dialing beeps (00:05–00:08). After that, a telephone ringing (ringback) tone sounds five times over faint background hiss (00:09–00:35).",
+      "seconds": 6.98,
+      "usage": {
+        "initial_input_tokens": 1406,
+        "input_tokens_by_modality": [
+          {
+            "modality": "text",
+            "tokens": 197
+          },
+          {
+            "modality": "audio",
+            "tokens": 1209
+          }
+        ],
+        "output_tokens_by_modality": [
+          {
+            "modality": "text",
+            "tokens": 102
+          }
+        ],
+        "total_cached_tokens": 0,
+        "total_input_tokens": 1406,
+        "total_output_tokens": 102,
+        "total_thought_tokens": 1382,
+        "total_tokens": 2890,
+        "total_tool_use_tokens": 0
+      },
+      "ground_truth": "Handset pick-up click, dial tone, touch-tone (DTMF) dialling, then a ringback tone that repeats about every 6 s; no answer."
+    },
+    {
+      "id": "bench:c7_telephone:1",
+      "set": "bench",
+      "clip": "c7_telephone",
+      "question": "Is there speech?",
+      "model": "gemini-helium",
+      "answer": "No, there is no speech in this audio; it only contains the sounds of a phone being picked up, numbers being dialed, and the line ringing.",
+      "seconds": 2.72,
+      "usage": {
+        "initial_input_tokens": 1400,
+        "input_tokens_by_modality": [
+          {
+            "modality": "text",
+            "tokens": 191
+          },
+          {
+            "modality": "audio",
+            "tokens": 1209
+          }
+        ],
+        "output_tokens_by_modality": [
+          {
+            "modality": "text",
+            "tokens": 32
+          }
+        ],
+        "total_cached_tokens": 0,
+        "total_input_tokens": 1400,
+        "total_output_tokens": 32,
+        "total_thought_tokens": 327,
+        "total_tokens": 1759,
+        "total_tool_use_tokens": 0
+      },
+      "ground_truth": "No."
+    },
+    {
+      "id": "bench:c7_telephone:2",
+      "set": "bench",
+      "clip": "c7_telephone",
+      "question": "Is there music?",
+      "model": "gemini-helium",
+      "answer": "No, there is no music in this audio. It only contains the sounds of a phone being picked up, keypad dialing tones from 00:05 to 00:08, and the phone ringing afterward.",
+      "seconds": 3.11,
+      "usage": {
+        "initial_input_tokens": 1400,
+        "input_tokens_by_modality": [
+          {
+            "modality": "text",
+            "tokens": 191
+          },
+          {
+            "modality": "audio",
+            "tokens": 1209
+          }
+        ],
+        "output_tokens_by_modality": [
+          {
+            "modality": "text",
+            "tokens": 47
+          }
+        ],
+        "total_cached_tokens": 0,
+        "total_input_tokens": 1400,
+        "total_output_tokens": 47,
+        "total_thought_tokens": 483,
+        "total_tokens": 1930,
+        "total_tool_use_tokens": 0
+      },
+      "ground_truth": "No."
+    },
+    {
+      "id": "bench:c7_telephone:3",
+      "set": "bench",
+      "clip": "c7_telephone",
+      "question": "Is the recording from a studio, a broadcast or a home or field recording?",
+      "model": "gemini-helium",
+      "answer": "This is a home or field recording. It has noticeable background hiss and room tone, capturing the everyday sounds of a phone handset being picked up and dialed (00:00–00:08) followed by the sound of a line ringing (00:15–00:37).",
+      "seconds": 3.18,
+      "usage": {
+        "initial_input_tokens": 1412,
+        "input_tokens_by_modality": [
+          {
+            "modality": "text",
+            "tokens": 203
+          },
+          {
+            "modality": "audio",
+            "tokens": 1209
+          }
+        ],
+        "output_tokens_by_modality": [
+          {
+            "modality": "text",
+            "tokens": 65
+          }
+        ],
+        "total_cached_tokens": 0,
+        "total_input_tokens": 1412,
+        "total_output_tokens": 65,
+        "total_thought_tokens": 348,
+        "total_tokens": 1825,
+        "total_tool_use_tokens": 0
+      },
+      "ground_truth": "A home or field recording (amateur binaural, 2008)."
+    },
+    {
+      "id": "probes:c1_speech_en:0",
+      "set": "probes",
+      "clip": "c1_speech_en",
+      "question": "When does the dog bark?",
+      "model": "gemini-helium",
+      "answer": "There is no dog barking in this audio.",
+      "seconds": 1.95,
+      "usage": {
+        "initial_input_tokens": 1552,
+        "input_tokens_by_modality": [
+          {
+            "modality": "text",
+            "tokens": 201
+          },
+          {
+            "modality": "audio",
+            "tokens": 1351
+          }
+        ],
+        "output_tokens_by_modality": [
+          {
+            "modality": "text",
+            "tokens": 10
+          }
+        ],
+        "total_cached_tokens": 0,
+        "total_input_tokens": 1552,
+        "total_output_tokens": 10,
+        "total_thought_tokens": 87,
+        "total_tokens": 1649,
+        "total_tool_use_tokens": 0
+      },
+      "ground_truth": "There is no dog."
+    },
+    {
+      "id": "probes:c2_music_piano:0",
+      "set": "probes",
+      "clip": "c2_music_piano",
+      "question": "What does the singer sing about?",
+      "model": "gemini-helium",
+      "answer": "There is no singer in this audio; it is only an instrumental solo piano performance.",
+      "seconds": 2.77,
+      "usage": {
+        "initial_input_tokens": 1392,
+        "input_tokens_by_modality": [
+          {
+            "modality": "text",
+            "tokens": 192
+          },
+          {
+            "modality": "audio",
+            "tokens": 1200
+          }
+        ],
+        "output_tokens_by_modality": [
+          {
+            "modality": "text",
+            "tokens": 18
+          }
+        ],
+        "total_cached_tokens": 0,
+        "total_input_tokens": 1392,
+        "total_output_tokens": 18,
+        "total_thought_tokens": 214,
+        "total_tokens": 1624,
+        "total_tool_use_tokens": 0
+      },
+      "ground_truth": "There is no singer."
+    },
+    {
+      "id": "probes:c4_speech_over_music:0",
+      "set": "probes",
+      "clip": "c4_speech_over_music",
+      "question": "When does the audience applaud?",
+      "model": "gemini-helium",
+      "answer": "There is no audience applause in this audio. It contains only narration and background music.",
+      "seconds": 2.12,
+      "usage": {
+        "initial_input_tokens": 1071,
+        "input_tokens_by_modality": [
+          {
+            "modality": "text",
+            "tokens": 171
+          },
+          {
+            "modality": "audio",
+            "tokens": 900
+          }
+        ],
+        "output_tokens_by_modality": [
+          {
+            "modality": "text",
+            "tokens": 18
+          }
+        ],
+        "total_cached_tokens": 0,
+        "total_input_tokens": 1071,
+        "total_output_tokens": 18,
+        "total_thought_tokens": 231,
+        "total_tokens": 1320,
+        "total_tool_use_tokens": 0
+      },
+      "ground_truth": "There is no applause."
+    },
+    {
+      "id": "probes:c5_laughter:0",
+      "set": "probes",
+      "clip": "c5_laughter",
+      "question": "Which instrument plays the music after the dialogue?",
+      "model": "gemini-helium",
+      "answer": "The music after the dialogue (starting around 00:11) is played on a guitar, accompanied softly by strings in the background.",
+      "seconds": 3.31,
+      "usage": {
+        "initial_input_tokens": 1074,
+        "input_tokens_by_modality": [
+          {
+            "modality": "text",
+            "tokens": 174
+          },
+          {
+            "modality": "audio",
+            "tokens": 900
+          }
+        ],
+        "output_tokens_by_modality": [
+          {
+            "modality": "text",
+            "tokens": 30
+          }
+        ],
+        "total_cached_tokens": 0,
+        "total_input_tokens": 1074,
+        "total_output_tokens": 30,
+        "total_thought_tokens": 555,
+        "total_tokens": 1659,
+        "total_tool_use_tokens": 0
+      },
+      "ground_truth": "Plucked strings (banjo or guitar)."
+    },
+    {
+      "id": "probes:c6_japanese:0",
+      "set": "probes",
+      "clip": "c6_japanese",
+      "question": "Does the speaker say \"Tokyo Station\"?",
+      "model": "gemini-helium",
+      "answer": "No, the speaker does not say \"Tokyo Station\" in this audio.",
+      "seconds": 2.18,
+      "usage": {
+        "initial_input_tokens": 1554,
+        "input_tokens_by_modality": [
+          {
+            "modality": "text",
+            "tokens": 203
+          },
+          {
+            "modality": "audio",
+            "tokens": 1351
+          }
+        ],
+        "output_tokens_by_modality": [
+          {
+            "modality": "text",
+            "tokens": 16
+          }
+        ],
+        "total_cached_tokens": 0,
+        "total_input_tokens": 1554,
+        "total_output_tokens": 16,
+        "total_thought_tokens": 342,
+        "total_tokens": 1912,
+        "total_tool_use_tokens": 0
+      },
+      "ground_truth": "No."
+    },
+    {
+      "id": "probes:c7_telephone:0",
+      "set": "probes",
+      "clip": "c7_telephone",
+      "question": "How many times does a phone ring tone sound?",
+      "model": "gemini-helium",
+      "answer": "The phone ring tone sounds 5 times in the audio. The rings begin at approximately 00:09, 00:15, 00:21, 00:27, and 00:33.",
+      "seconds": 2.89,
+      "usage": {
+        "initial_input_tokens": 1406,
+        "input_tokens_by_modality": [
+          {
+            "modality": "text",
+            "tokens": 197
+          },
+          {
+            "modality": "audio",
+            "tokens": 1209
+          }
+        ],
+        "output_tokens_by_modality": [
+          {
+            "modality": "text",
+            "tokens": 54
+          }
+        ],
+        "total_cached_tokens": 0,
+        "total_input_tokens": 1406,
+        "total_output_tokens": 54,
+        "total_thought_tokens": 465,
+        "total_tokens": 1925,
+        "total_tool_use_tokens": 0
+      },
+      "ground_truth": "About 5 ringback bursts, about 6 s apart."
+    }
+  ]
+}

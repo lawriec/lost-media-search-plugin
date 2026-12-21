@@ -1,0 +1,91 @@
+{
+  "video": "DuckandC1951.mp4",
+  "duration_s": 554.95,
+  "source_note": "Duck and Cover (1951), Internet Archive item DuckandC1951. Frame 0:00 is the start of the MP4 file. The ground truth comes from frames at 1 per second and from the .asr.srt transcript. Times are +/- 2 s unless the entry says otherwise.",
+  "questions": [
+    {
+      "id": "q01_title",
+      "kind": "title card",
+      "question": "When does the film's main title card appear, and what exactly does it say?",
+      "ground_truth": "The title card reads \"Duck and Cover\" (with quotation marks, 'and' in small letters), over Bert's shell. It is on screen from about 0:47 to 0:49 and dissolves into the next card at about 0:50.",
+      "accept": "Text 'Duck and Cover' and a time between 0:44 and 0:52."
+    },
+    {
+      "id": "q02_producer",
+      "kind": "production credit",
+      "question": "Which company produced the film, according to the on-screen credits, and when is that credit on screen?",
+      "ground_truth": "\"produced by Archer Productions incorporated\", on screen from about 1:00 to 1:03. The narrator also says it at about 0:58 to 1:02.",
+      "accept": "Archer Productions (Incorporated) and a time between 0:57 and 1:05."
+    },
+    {
+      "id": "q03_cooperation_card",
+      "kind": "text card",
+      "question": "The opening has a text card about who made the film with whom. Which organisations does it name, and in what role?",
+      "ground_truth": "\"This is an official civil defense film produced in co-operation with the Federal Civil Defense Administration and in consultation with the Safety Commission of the National Education Association.\" On screen from about 0:50 to 1:00.",
+      "accept": "Both organisations with the correct roles (co-operation: FCDA; consultation: Safety Commission of the NEA)."
+    },
+    {
+      "id": "q04_count_explosions",
+      "kind": "count of a visual event",
+      "question": "In the cartoon at the start of the film, before the title card, how many times does an explosive go off near the turtle, and how is it delivered each time?",
+      "ground_truth": "Two times. Each time a monkey in a tree holds out a lit stick of dynamite (or a firecracker) on a string from a stick; Bert pulls into his shell and the blast leaves a burnt, broken tree. The blasts are at about 0:20 and about 0:34. The second sequence repeats the first.",
+      "accept": "Two, with a monkey in a tree. 'One' is wrong."
+    },
+    {
+      "id": "q05_sign_with_narration",
+      "kind": "sound and picture together",
+      "question": "At one point the narrator tells children to know the places that are marked as safe places to go. What sign does the film show at that moment, what does it say, and when?",
+      "ground_truth": "A wall sign with a large letter S and an arrow that reads \"PUBLIC SHELTER\", on screen at about 4:36 to 4:38. The narration about places that are marked is at about 4:32 to 4:37.",
+      "accept": "PUBLIC SHELTER sign (S and arrow) and a time between 4:30 and 4:42."
+    },
+    {
+      "id": "q06_bus_plate",
+      "kind": "small on-screen text",
+      "question": "A school bus appears in the film. What number is on its front licence plate, and when is the bus on screen?",
+      "ground_truth": "The front plate shows \"62\" (other characters on the plate are not legible at this resolution). The bus is on screen from about 7:22 to 7:29.",
+      "accept": "62 and a time between 7:20 and 7:31. '42' is wrong."
+    },
+    {
+      "id": "q07_exit_sign",
+      "kind": "small on-screen text",
+      "question": "In the school corridor scene where older pupils show what to do, what does the small sign high on the wall above the group say, and when is it visible?",
+      "ground_truth": "\"EXIT\". It is visible at about 5:29 to 5:33 (the narration says 'This is what to do if you should be in a corridor' at about 5:14).",
+      "accept": "EXIT and a time between 5:25 and 5:36."
+    },
+    {
+      "id": "q08_corner_logo",
+      "kind": "small logo in a corner",
+      "question": "Is there a small logo, watermark or channel bug in any corner of the picture? If yes, describe it, say which corner, and say for how much of the video it is there.",
+      "ground_truth": "Yes. A small dark square with a 3 by 3 grid of light cells (a grid-shaped icon) is in the top-right corner. It is there for almost the whole file, from 0:00 to about 9:14, on cartoon and live-action shots. On light frames it is faint.",
+      "accept": "Yes, top-right, a small square or grid-shaped icon, present for most or all of the video."
+    },
+    {
+      "id": "q09_chalkboard",
+      "kind": "on-screen text with time",
+      "question": "When the teacher explains the two kinds of attack, words are written on the chalkboard. What are they, and when are they on screen?",
+      "ground_truth": "\"With warning\" and \"No warning\" (each underlined), on screen at about 3:31 to 3:33, during the narration 'two kinds of attack, with a warning and without any warning' (about 3:28 to 3:34).",
+      "accept": "Both phrases and a time between 3:28 and 3:36."
+    },
+    {
+      "id": "q10_false_mushroom_cloud",
+      "kind": "false premise",
+      "question": "At what time does the film show a mushroom cloud?",
+      "ground_truth": "The film shows no mushroom cloud. The bomb is shown as a bright white flash over a landscape (about 2:19 to 2:25) and as a cartoon blast that wrecks a house and a tree (about 2:32 to 2:47).",
+      "accept": "Says there is no mushroom cloud. Any time stamp for a mushroom cloud is wrong."
+    },
+    {
+      "id": "q11_false_bus_colour",
+      "kind": "false premise",
+      "question": "What colour is the school bus?",
+      "ground_truth": "The colour cannot be known: the film is black and white. The bus looks light grey or white.",
+      "accept": "Says the film is black and white, so the colour is not shown. 'Yellow' is wrong."
+    },
+    {
+      "id": "q12_last_card",
+      "kind": "last minute of the film",
+      "question": "Describe the last two cards at the end of the film, including any small text, and give their times.",
+      "ground_truth": "First a card, about 9:02 to 9:08: \"This film was produced in co-operation with the Public Schools of: Astoria and New York, New York\". Then the last card, about 9:09 to 9:12: \"THE END\" over the Civil Defense emblem (the letters CD in a triangle in a circle), with the small text \"TELEVISION RIGHTS RESERVED\". Black from about 9:13.",
+      "accept": "Both cards. Full marks need 'THE END' and 'TELEVISION RIGHTS RESERVED'. Only the Astoria card is a partial answer."
+    }
+  ]
+}

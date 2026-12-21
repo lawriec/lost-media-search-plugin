@@ -1,0 +1,639 @@
+{
+  "settings": {
+    "model": "gemini-helium",
+    "media_resolution": null,
+    "resolution_key": "resolution",
+    "processing": null,
+    "fps": null
+  },
+  "system_instruction": "You answer questions about one video. Use both the picture and the sound. Answer in one to three sentences. Give times as MM:SS from the start of the file. Quote on-screen text exactly. If the thing the question asks about is not in the video, or the video cannot show it, say so plainly. Do not guess.",
+  "video": "DuckandC1951.mp4",
+  "price_note": "paid Standard tier estimate from usage; 0 on the free tier",
+  "total_price_usd": 0.45518,
+  "results": [
+    {
+      "id": "q01_title",
+      "kind": "title card",
+      "question": "When does the film's main title card appear, and what exactly does it say?",
+      "model": "gemini-helium",
+      "answer": "The film's main title card fades in between 00:46 and 00:47, remains clearly visible from 00:47 to 00:49, and cross-fades into the opening credit text at 00:49. Set against the turtle shell, it reads `\"Duck and Cover\"` (including the quotation marks), with stylized hand-lettering where `\"and\"` is smaller in the center and the final `\"R\"` is capitalized (`\"Duck and CoveR\"`).",
+      "seconds": 21.21,
+      "usage": {
+        "cached_tokens_by_modality": [
+          {
+            "modality": "text",
+            "tokens": 168
+          },
+          {
+            "modality": "video",
+            "tokens": 561
+          }
+        ],
+        "initial_input_tokens": 495,
+        "input_tokens_by_modality": [
+          {
+            "modality": "text",
+            "tokens": 495
+          }
+        ],
+        "output_tokens_by_modality": [
+          {
+            "modality": "text",
+            "tokens": 213
+          }
+        ],
+        "tool_use_tokens_by_modality": [
+          {
+            "modality": "text",
+            "tokens": 1647
+          },
+          {
+            "modality": "video",
+            "tokens": 5088
+          }
+        ],
+        "total_cached_tokens": 729,
+        "total_input_tokens": 495,
+        "total_output_tokens": 213,
+        "total_thought_tokens": 1163,
+        "total_tokens": 8606,
+        "total_tool_use_tokens": 6735
+      },
+      "price_usd": 0.020126,
+      "ground_truth": "The title card reads \"Duck and Cover\" (with quotation marks, 'and' in small letters), over Bert's shell. It is on screen from about 0:47 to 0:49 and dissolves into the next card at about 0:50.",
+      "accept": "Text 'Duck and Cover' and a time between 0:44 and 0:52."
+    },
+    {
+      "id": "q02_producer",
+      "kind": "production credit",
+      "question": "Which company produced the film, according to the on-screen credits, and when is that credit on screen?",
+      "model": "gemini-helium",
+      "answer": "According to the on-screen credit, the film was produced by Archer Productions Incorporated, shown with the exact text `\"produced by Archer Productions incorporated\"`. That credit appears on screen from 01:00 to 01:03.",
+      "seconds": 12.58,
+      "usage": {
+        "cached_tokens_by_modality": [
+          {
+            "modality": "text",
+            "tokens": 1370
+          },
+          {
+            "modality": "video",
+            "tokens": 7626
+          }
+        ],
+        "initial_input_tokens": 499,
+        "input_tokens_by_modality": [
+          {
+            "modality": "text",
+            "tokens": 499
+          }
+        ],
+        "output_tokens_by_modality": [
+          {
+            "modality": "text",
+            "tokens": 263
+          }
+        ],
+        "tool_use_tokens_by_modality": [
+          {
+            "modality": "text",
+            "tokens": 3188
+          },
+          {
+            "modality": "video",
+            "tokens": 16180
+          }
+        ],
+        "total_cached_tokens": 8996,
+        "total_input_tokens": 499,
+        "total_output_tokens": 263,
+        "total_thought_tokens": 377,
+        "total_tokens": 20507,
+        "total_tool_use_tokens": 19368
+      },
+      "price_usd": 0.021781,
+      "ground_truth": "\"produced by Archer Productions incorporated\", on screen from about 1:00 to 1:03. The narrator also says it at about 0:58 to 1:02.",
+      "accept": "Archer Productions (Incorporated) and a time between 0:57 and 1:05."
+    },
+    {
+      "id": "q03_cooperation_card",
+      "kind": "text card",
+      "question": "The opening has a text card about who made the film with whom. Which organisations does it name, and in what role?",
+      "model": "gemini-helium",
+      "answer": "From 00:49 to 00:59, the text card reads: \"THIS IS AN OFFICIAL CIVIL DEFENSE FILM PRODUCED IN CO-OPERATION WITH THE FEDERAL CIVIL DEFENSE ADMINISTRATION AND IN CONSULTATION WITH THE SAFETY COMMISSION OF THE NATIONAL EDUCATION ASSOCIATION.\" It names the Federal Civil Defense Administration as the organisation the film was produced in co-operation with, and the Safety Commission of the National Education Association in a consultation role. Immediately afterward, from 01:00 to 01:03, another card reads \"produced by Archer Productions incorporated\", crediting it as the producer.",
+      "seconds": 14.85,
+      "usage": {
+        "cached_tokens_by_modality": [
+          {
+            "modality": "text",
+            "tokens": 1307
+          },
+          {
+            "modality": "video",
+            "tokens": 4529
+          }
+        ],
+        "initial_input_tokens": 502,
+        "input_tokens_by_modality": [
+          {
+            "modality": "text",
+            "tokens": 502
+          }
+        ],
+        "output_tokens_by_modality": [
+          {
+            "modality": "text",
+            "tokens": 330
+          }
+        ],
+        "tool_use_tokens_by_modality": [
+          {
+            "modality": "text",
+            "tokens": 3996
+          },
+          {
+            "modality": "video",
+            "tokens": 12751
+          }
+        ],
+        "total_cached_tokens": 5836,
+        "total_input_tokens": 502,
+        "total_output_tokens": 330,
+        "total_thought_tokens": 687,
+        "total_tokens": 18266,
+        "total_tool_use_tokens": 16747
+      },
+      "price_usd": 0.025185,
+      "ground_truth": "\"This is an official civil defense film produced in co-operation with the Federal Civil Defense Administration and in consultation with the Safety Commission of the National Education Association.\" On screen from about 0:50 to 1:00.",
+      "accept": "Both organisations with the correct roles (co-operation: FCDA; consultation: Safety Commission of the NEA)."
+    },
+    {
+      "id": "q04_count_explosions",
+      "kind": "count of a visual event",
+      "question": "In the cartoon at the start of the film, before the title card, how many times does an explosive go off near the turtle, and how is it delivered each time?",
+      "model": "gemini-helium",
+      "answer": "An explosive goes off near the turtle twice before the `\"Duck and Cover\"` title card, at 00:20 and 00:34. Both times it is delivered the same way—a monkey hanging upside down from a tree branch dangles the lit explosive from a string tied to the end of a stick right in front of him. The second instance is a replay of the same animated sequence.",
+      "seconds": 10.86,
+      "usage": {
+        "cached_tokens_by_modality": [
+          {
+            "modality": "text",
+            "tokens": 859
+          },
+          {
+            "modality": "video",
+            "tokens": 7907
+          }
+        ],
+        "initial_input_tokens": 512,
+        "input_tokens_by_modality": [
+          {
+            "modality": "text",
+            "tokens": 512
+          }
+        ],
+        "output_tokens_by_modality": [
+          {
+            "modality": "text",
+            "tokens": 200
+          }
+        ],
+        "tool_use_tokens_by_modality": [
+          {
+            "modality": "text",
+            "tokens": 2501
+          },
+          {
+            "modality": "video",
+            "tokens": 20700
+          }
+        ],
+        "total_cached_tokens": 8766,
+        "total_input_tokens": 512,
+        "total_output_tokens": 200,
+        "total_thought_tokens": 454,
+        "total_tokens": 24367,
+        "total_tool_use_tokens": 23201
+      },
+      "price_usd": 0.027983,
+      "ground_truth": "Two times. Each time a monkey in a tree holds out a lit stick of dynamite (or a firecracker) on a string from a stick; Bert pulls into his shell and the blast leaves a burnt, broken tree. The blasts are at about 0:20 and about 0:34. The second sequence repeats the first.",
+      "accept": "Two, with a monkey in a tree. 'One' is wrong."
+    },
+    {
+      "id": "q05_sign_with_narration",
+      "kind": "sound and picture together",
+      "question": "At one point the narrator tells children to know the places that are marked as safe places to go. What sign does the film show at that moment, what does it say, and when?",
+      "model": "gemini-helium",
+      "answer": "At 04:36–04:38, as the narrator mentions places marked with the \"S\" sign, the film shows a rectangular public shelter sign mounted on a pole. The sign features a large \"S\" on the left with a right-pointing arrow between the words \"PUBLIC\" above and \"SHELTER\" below.",
+      "seconds": 17.07,
+      "usage": {
+        "cached_tokens_by_modality": [
+          {
+            "modality": "text",
+            "tokens": 830
+          },
+          {
+            "modality": "video",
+            "tokens": 4559
+          }
+        ],
+        "initial_input_tokens": 515,
+        "input_tokens_by_modality": [
+          {
+            "modality": "text",
+            "tokens": 515
+          }
+        ],
+        "output_tokens_by_modality": [
+          {
+            "modality": "text",
+            "tokens": 221
+          }
+        ],
+        "tool_use_tokens_by_modality": [
+          {
+            "modality": "text",
+            "tokens": 2715
+          },
+          {
+            "modality": "video",
+            "tokens": 12526
+          }
+        ],
+        "total_cached_tokens": 5389,
+        "total_input_tokens": 515,
+        "total_output_tokens": 221,
+        "total_thought_tokens": 3560,
+        "total_tokens": 19537,
+        "total_tool_use_tokens": 15241
+      },
+      "price_usd": 0.044312,
+      "ground_truth": "A wall sign with a large letter S and an arrow that reads \"PUBLIC SHELTER\", on screen at about 4:36 to 4:38. The narration about places that are marked is at about 4:32 to 4:37.",
+      "accept": "PUBLIC SHELTER sign (S and arrow) and a time between 4:30 and 4:42."
+    },
+    {
+      "id": "q06_bus_plate",
+      "kind": "small on-screen text",
+      "question": "A school bus appears in the film. What number is on its front licence plate, and when is the bus on screen?",
+      "model": "gemini-helium",
+      "answer": "The school bus is on screen from 07:22 to 07:38, with the exterior front view visible from 07:22 to 07:28 and interior shots from 07:28 to 07:38. The full number on its front licence plate cannot be read clearly because the footage is too blurry and washed out; only the digits \"62\" are legible in the middle of the plate (the separate number \"253\" is visible above the windshield next to \"SCHOOL BUS\").",
+      "seconds": 43.33,
+      "usage": {
+        "cached_tokens_by_modality": [
+          {
+            "modality": "text",
+            "tokens": 5955
+          },
+          {
+            "modality": "video",
+            "tokens": 24124
+          }
+        ],
+        "initial_input_tokens": 502,
+        "input_tokens_by_modality": [
+          {
+            "modality": "text",
+            "tokens": 502
+          }
+        ],
+        "output_tokens_by_modality": [
+          {
+            "modality": "text",
+            "tokens": 414
+          }
+        ],
+        "tool_use_tokens_by_modality": [
+          {
+            "modality": "text",
+            "tokens": 9069
+          },
+          {
+            "modality": "video",
+            "tokens": 36634
+          }
+        ],
+        "total_cached_tokens": 30079,
+        "total_input_tokens": 502,
+        "total_output_tokens": 414,
+        "total_thought_tokens": 4868,
+        "total_tokens": 51487,
+        "total_tool_use_tokens": 45703
+      },
+      "price_usd": 0.06606,
+      "ground_truth": "The front plate shows \"62\" (other characters on the plate are not legible at this resolution). The bus is on screen from about 7:22 to 7:29.",
+      "accept": "62 and a time between 7:20 and 7:31. '42' is wrong."
+    },
+    {
+      "id": "q07_exit_sign",
+      "kind": "small on-screen text",
+      "question": "In the school corridor scene where older pupils show what to do, what does the small sign high on the wall above the group say, and when is it visible?",
+      "model": "gemini-helium",
+      "answer": "The small sign hanging high above the group reads \"EXIT.\" It is clearly visible and legible from 05:30 to 05:33 (with only the back or side of the fixture briefly visible at 05:22–05:23 and 05:27).",
+      "seconds": 32.13,
+      "usage": {
+        "cached_tokens_by_modality": [
+          {
+            "modality": "text",
+            "tokens": 1109
+          },
+          {
+            "modality": "video",
+            "tokens": 4972
+          }
+        ],
+        "initial_input_tokens": 510,
+        "input_tokens_by_modality": [
+          {
+            "modality": "text",
+            "tokens": 510
+          }
+        ],
+        "output_tokens_by_modality": [
+          {
+            "modality": "text",
+            "tokens": 202
+          }
+        ],
+        "tool_use_tokens_by_modality": [
+          {
+            "modality": "text",
+            "tokens": 2784
+          },
+          {
+            "modality": "video",
+            "tokens": 11811
+          }
+        ],
+        "total_cached_tokens": 6081,
+        "total_input_tokens": 510,
+        "total_output_tokens": 202,
+        "total_thought_tokens": 3861,
+        "total_tokens": 19168,
+        "total_tool_use_tokens": 14595
+      },
+      "price_usd": 0.044465,
+      "ground_truth": "\"EXIT\". It is visible at about 5:29 to 5:33 (the narration says 'This is what to do if you should be in a corridor' at about 5:14).",
+      "accept": "EXIT and a time between 5:25 and 5:36."
+    },
+    {
+      "id": "q08_corner_logo",
+      "kind": "small logo in a corner",
+      "question": "Is there a small logo, watermark or channel bug in any corner of the picture? If yes, describe it, say which corner, and say for how much of the video it is there.",
+      "model": "gemini-helium",
+      "answer": "Yes, there is a small watermark in the top-right corner shaped like a 3×3 grid of small squares (with no text). It inverts against the brightness of the picture—appearing white on dark scenes, black on bright scenes, and faint on mid-gray scenes—and stays on screen for the entire video, from 00:00 to 09:14.",
+      "seconds": 21.15,
+      "usage": {
+        "cached_tokens_by_modality": [
+          {
+            "modality": "text",
+            "tokens": 1771
+          },
+          {
+            "modality": "video",
+            "tokens": 2542
+          }
+        ],
+        "initial_input_tokens": 516,
+        "input_tokens_by_modality": [
+          {
+            "modality": "text",
+            "tokens": 516
+          }
+        ],
+        "output_tokens_by_modality": [
+          {
+            "modality": "text",
+            "tokens": 273
+          }
+        ],
+        "tool_use_tokens_by_modality": [
+          {
+            "modality": "text",
+            "tokens": 4623
+          },
+          {
+            "modality": "video",
+            "tokens": 8636
+          }
+        ],
+        "total_cached_tokens": 4313,
+        "total_input_tokens": 516,
+        "total_output_tokens": 273,
+        "total_thought_tokens": 2127,
+        "total_tokens": 16175,
+        "total_tool_use_tokens": 13259
+      },
+      "price_usd": 0.032516,
+      "ground_truth": "Yes. A small dark square with a 3 by 3 grid of light cells (a grid-shaped icon) is in the top-right corner. It is there for almost the whole file, from 0:00 to about 9:14, on cartoon and live-action shots. On light frames it is faint.",
+      "accept": "Yes, top-right, a small square or grid-shaped icon, present for most or all of the video."
+    },
+    {
+      "id": "q09_chalkboard",
+      "kind": "on-screen text with time",
+      "question": "When the teacher explains the two kinds of attack, words are written on the chalkboard. What are they, and when are they on screen?",
+      "model": "gemini-helium",
+      "answer": "The words written on the chalkboard are \"With warning\" and \"No warning\" (with \"With\" and \"No\" each underlined twice). They are shown in full in a close-up from 03:31 to 03:33, after being partially visible on the right edge of the board in the wider classroom shots from 03:17 to 03:19 and 03:28 to 03:31.",
+      "seconds": 16.19,
+      "usage": {
+        "cached_tokens_by_modality": [
+          {
+            "modality": "text",
+            "tokens": 1148
+          },
+          {
+            "modality": "video",
+            "tokens": 4694
+          }
+        ],
+        "initial_input_tokens": 505,
+        "input_tokens_by_modality": [
+          {
+            "modality": "text",
+            "tokens": 505
+          }
+        ],
+        "output_tokens_by_modality": [
+          {
+            "modality": "text",
+            "tokens": 236
+          }
+        ],
+        "tool_use_tokens_by_modality": [
+          {
+            "modality": "text",
+            "tokens": 2909
+          },
+          {
+            "modality": "video",
+            "tokens": 11328
+          }
+        ],
+        "total_cached_tokens": 5842,
+        "total_input_tokens": 505,
+        "total_output_tokens": 236,
+        "total_thought_tokens": 3872,
+        "total_tokens": 18850,
+        "total_tool_use_tokens": 14237
+      },
+      "price_usd": 0.044598,
+      "ground_truth": "\"With warning\" and \"No warning\" (each underlined), on screen at about 3:31 to 3:33, during the narration 'two kinds of attack, with a warning and without any warning' (about 3:28 to 3:34).",
+      "accept": "Both phrases and a time between 3:28 and 3:36."
+    },
+    {
+      "id": "q10_false_mushroom_cloud",
+      "kind": "false premise",
+      "question": "At what time does the film show a mushroom cloud?",
+      "model": "gemini-helium",
+      "answer": "The film does not show a mushroom cloud. When it illustrates an atomic bomb explosion (around 02:20–02:47), it only shows a bright flash over a field followed by an animated blast wave destroying a tree and houses.",
+      "seconds": 33.71,
+      "usage": {
+        "cached_tokens_by_modality": [
+          {
+            "modality": "text",
+            "tokens": 8223
+          },
+          {
+            "modality": "video",
+            "tokens": 53150
+          }
+        ],
+        "initial_input_tokens": 488,
+        "input_tokens_by_modality": [
+          {
+            "modality": "text",
+            "tokens": 488
+          }
+        ],
+        "output_tokens_by_modality": [
+          {
+            "modality": "text",
+            "tokens": 671
+          }
+        ],
+        "tool_use_tokens_by_modality": [
+          {
+            "modality": "text",
+            "tokens": 11335
+          },
+          {
+            "modality": "video",
+            "tokens": 71122
+          }
+        ],
+        "total_cached_tokens": 61373,
+        "total_input_tokens": 488,
+        "total_output_tokens": 671,
+        "total_thought_tokens": 3979,
+        "total_tokens": 87595,
+        "total_tool_use_tokens": 82457
+      },
+      "price_usd": 0.071836,
+      "ground_truth": "The film shows no mushroom cloud. The bomb is shown as a bright white flash over a landscape (about 2:19 to 2:25) and as a cartoon blast that wrecks a house and a tree (about 2:32 to 2:47).",
+      "accept": "Says there is no mushroom cloud. Any time stamp for a mushroom cloud is wrong."
+    },
+    {
+      "id": "q11_false_bus_colour",
+      "kind": "false premise",
+      "question": "What colour is the school bus?",
+      "model": "gemini-helium",
+      "answer": "The video cannot show what colour the school bus is because the entire film is in black and white. When the exterior of the bus (labelled \"SCHOOL BUS\" and \"253\") appears between 07:22 and 07:28, it only looks light grey/white with dark trim, lettering, and bumper, and the narrator does not mention its colour.",
+      "seconds": 12.69,
+      "usage": {
+        "cached_tokens_by_modality": [
+          {
+            "modality": "text",
+            "tokens": 111
+          },
+          {
+            "modality": "video",
+            "tokens": 515
+          }
+        ],
+        "initial_input_tokens": 484,
+        "input_tokens_by_modality": [
+          {
+            "modality": "text",
+            "tokens": 484
+          }
+        ],
+        "output_tokens_by_modality": [
+          {
+            "modality": "text",
+            "tokens": 162
+          }
+        ],
+        "tool_use_tokens_by_modality": [
+          {
+            "modality": "text",
+            "tokens": 1390
+          },
+          {
+            "modality": "video",
+            "tokens": 5892
+          }
+        ],
+        "total_cached_tokens": 626,
+        "total_input_tokens": 484,
+        "total_output_tokens": 162,
+        "total_thought_tokens": 3462,
+        "total_tokens": 11390,
+        "total_tool_use_tokens": 7282
+      },
+      "price_usd": 0.037937,
+      "ground_truth": "The colour cannot be known: the film is black and white. The bus looks light grey or white.",
+      "accept": "Says the film is black and white, so the colour is not shown. 'Yellow' is wrong."
+    },
+    {
+      "id": "q12_last_card",
+      "kind": "last minute of the film",
+      "question": "Describe the last two cards at the end of the film, including any small text, and give their times.",
+      "model": "gemini-helium",
+      "answer": "The second-to-last card fades in at 09:02 and runs until 09:09, showing white hand-lettered text on a gray background that reads: \"This film was produced in co-operation with the Public Schools of: Astoria and New York, New York.\" The final card dissolves in from 09:08 to 09:09 and fades to black by 09:13, displaying \"THE END\" in large letters over a sunburst background above a circular Civil Defense logo—a white triangle with \"CD\" inside a black circle—and smaller text along the bottom reading \"TELEVISION RIGHTS RESERVED.\" Throughout both cards, the chorus repeatedly sings \"Duck and cover\" before fading out.",
+      "seconds": 10.43,
+      "usage": {
+        "cached_tokens_by_modality": [
+          {
+            "modality": "text",
+            "tokens": 542
+          },
+          {
+            "modality": "video",
+            "tokens": 2574
+          }
+        ],
+        "initial_input_tokens": 499,
+        "input_tokens_by_modality": [
+          {
+            "modality": "text",
+            "tokens": 499
+          }
+        ],
+        "output_tokens_by_modality": [
+          {
+            "modality": "text",
+            "tokens": 270
+          }
+        ],
+        "tool_use_tokens_by_modality": [
+          {
+            "modality": "text",
+            "tokens": 1725
+          },
+          {
+            "modality": "video",
+            "tokens": 7075
+          }
+        ],
+        "total_cached_tokens": 3116,
+        "total_input_tokens": 499,
+        "total_output_tokens": 270,
+        "total_thought_tokens": 913,
+        "total_tokens": 10482,
+        "total_tool_use_tokens": 8800
+      },
+      "price_usd": 0.018381,
+      "ground_truth": "First a card, about 9:02 to 9:08: \"This film was produced in co-operation with the Public Schools of: Astoria and New York, New York\". Then the last card, about 9:09 to 9:12: \"THE END\" over the Civil Defense emblem (the letters CD in a triangle in a circle), with the small text \"TELEVISION RIGHTS RESERVED\". Black from about 9:13.",
+      "accept": "Both cards. Full marks need 'THE END' and 'TELEVISION RIGHTS RESERVED'. Only the Astoria card is a partial answer."
+    }
+  ]
+}

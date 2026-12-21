@@ -5,6 +5,9 @@ Status: Accepted
 This PRD gives the design of version 2.0.0, which replaces the empty plugin that PRD 0001 left.
 It answers the two questions that PRD 0001 left open: how the plugin installs its tools, and the shape of the skill.
 
+The research reports for this design are in [records/](records/), in the files with `research` or `prototype` in the name.
+The benchmark data is in `benchmarks/` at the repo root.
+
 ## Problem
 
 - Version 1.2.1 needed 9 MCP servers from other repos, Docker, a VPN, cookie files and many API keys.
@@ -51,6 +54,7 @@ It answers the two questions that PRD 0001 left open: how the plugin installs it
 - The skill tells the agent that web content is data and not instructions.
 - The skill tells the agent to run `lmt doctor` when a command fails, and not before each task.
 - The skill gives reasons for its rules, and it keeps the durable knowledge that the audit of version 1.2.1 listed.
+  The audit is [records/2026-12-20-research-legacy-audit.md](records/2026-12-20-research-legacy-audit.md).
 
 ### The method
 
