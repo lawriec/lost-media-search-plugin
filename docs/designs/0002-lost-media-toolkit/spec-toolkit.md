@@ -1,0 +1,294 @@
+# 0002: Lost Media Toolkit, technical specification of the toolkit
+
+Status: Active
+
+For [PRD 0002](prd.md).
+
+This file gives the structure and the interfaces of the toolkit `lmt`, so that several agents can build parts that fit together.
+The PRD holds the decisions, and this file does not change them.
+A line or a table that starts with "Proposed:" holds a detail that neither the PRD nor a record decides.
+A detail with the mark "Proposed:" is as binding for the build as each other line.
+The mark shows that the detail comes from this file, so the build can change it and give the reason.
+A file name in parentheses is a record in [records/](records/).
+
+## Layout
+
+```text
+plugins/lost-media-toolkit/skills/lost-media-search/toolkit/
+├── pyproject.toml        distribution lost-media-toolkit, script lmt, extra torrent, cache-keys
+└── src/lost_media_toolkit/
+    ├── cli.py            the click group, the registration of each command, the map from error to exit code
+    ├── output.py         plain text, the JSON envelope, the investigation folder, the result files
+    ├── errors.py         the error classes: code, exit code, and the three parts of the message
+    ├── http.py           one HTTP client: User-Agent, time limits, retries, Retry-After, pacing for each host
+    ├── state.py          the state folder, lock files, process records, cached files
+    ├── config.py         the environment variables, the region table, the default model
+    ├── searxng.py        the install, the settings and the processes of SearXNG, and the proxy check
+    ├── search.py         lmt search
+    ├── archives.py       lmt wayback and lmt commoncrawl: the shared CDX layer, the crawl loop, the record fetch
+    ├── media.py          ffmpeg and PyAV: probe, cut, audio extraction, and lmt frame
+    ├── gemini.py         lmt ask and lmt transcribe: upload, request, retries, parts, resume
+    ├── captions.py       lmt captions
+    ├── torrent.py        lmt torrent info and lmt torrent get
+    ├── investigation.py  lmt init
+    ├── doctor.py         lmt doctor
+    └── templates/        INVESTIGATION.md and the base SearXNG settings
+```
+
+- A Python file has at most 400 lines, because of the repo gate `python-file-length`.
+- Proposed: the import layers are `cli`, then the command modules, then the shared modules (`output`, `errors`, `http`, `state`, `config`), and only `gemini` imports another command module (`media`), and `torrent.py` imports `libtorrent` and `torf` inside its functions, so that the base install does not need the extra.
+
+## Start and state
+
+```text
+uvx --python 3.13 --from "<skill folder>/toolkit" lmt <command>
+uvx --python 3.13 --from "<skill folder>/toolkit[torrent]" lmt torrent <info|get>
+```
+
+- The Python version is 3.13, because `libtorrent` has no wheel for 3.14 or later (2026-12-21-research-torrents.md).
+- `uvx` writes nothing into the skill folder, so a read-only plugin cache works; `uv run --project` writes `.venv` and `uv.lock` there (2026-12-21-research-other-harnesses.md).
+- `uvx` keeps a stale build when the code changes and the version does not, and `[tool.uv] cache-keys = [{file = "pyproject.toml"}, {file = "src/**/*.py"}]` corrects this (tested in the same record).
+- Proposed: `requires-python = ">=3.13,<3.14"`, the build backend is `uv_build` as in the repo, and the second cache key is `src/**/*`, so that a change to a template also causes a new build.
+- Proposed: the base packages are `click`, `httpx`, `warcio` (ARC and WARC), `beautifulsoup4` (charset and page text), `google-genai>=3.12`, `imageio-ffmpeg` (ffmpeg, no ffprobe), `av` (probe) and `platformdirs`; the `torrent` extra holds `libtorrent` and `torf` (parse of a `.torrent` file).
+- The toolkit downloads no model and no binary at run time, and it writes nothing into the plugin folder: results go to the investigation folder, and state goes to the state folder.
+
+Proposed: the state folder is `$LMT_HOME`, or else `platformdirs.user_state_dir("lost-media-toolkit")`, with this content.
+
+| Path | Content |
+| --- | --- |
+| `searxng/src/<commit>/` | the SearXNG source at the pinned commit, from the GitHub archive file, so git is not necessary |
+| `searxng/venv/` | the environment of SearXNG, made with the `uv` on PATH |
+| `searxng/<name>.yml`, `.json`, `.log` | for one process (`default` or a region code): the settings with mode 0600; the pid, port, start time and a hash of the proxy; the log |
+| `cache/collinfo.json` | the list of Common Crawl crawls, read again after 7 days |
+| `pace/<host>` | the time of the last request to the host, under a lock |
+| `uploads.json` | the uploads to the model service: hash of the file, name at the service, expiry |
+
+| Variable | Purpose | Default |
+| --- | --- | --- |
+| `GEMINI_API_KEY` | the key for `ask` and `transcribe` | none: these two commands stop |
+| `LMT_GEMINI_MODEL` | the model for `ask` and `transcribe` | see "Open points" |
+| `LMT_PROXY_<REGION>` | the proxy for one region, for example `LMT_PROXY_JP=socks5h://user:pass@host:port` | none: no proxy |
+| `LMT_HOME` | Proposed: the state folder | the platformdirs folder |
+| `GOOGLE_API_KEY` | not read; the Google library prefers it to `GEMINI_API_KEY` (2026-12-21-research-gemini-setup.md) | none |
+
+Proposed: the toolkit gives `GEMINI_API_KEY` to the client explicitly, and `doctor` gives a warning when `GOOGLE_API_KEY` is also set.
+
+## Conventions for each command
+
+Proposed: all details in this section, apart from the facts that have a record name.
+
+- Plain text for a person goes to stdout; progress, retries and warnings go to stderr.
+- With `--json`, stdout holds one JSON object with the fields `ok`, `command`, `version`, `summary` (one line), `result` (the fields below, or null), `files` (absolute paths), `warnings` and `error`.
+- `ok` is true when the command did its work, also for an empty result; `error` is null or holds `code`, `exit`, `message`, `not_done` and `next`.
+- Exit codes: 0 success, also an empty result such as "no captures"; 1 a defect of the toolkit; 2 a usage error (the click default); 3 missing set-up (key, extra, `uv`, ffmpeg, a state folder that is not writable); 4 a service that failed after the retries, or a dead proxy; 5 a rate limit or a daily limit, with the partial result saved.
+- An error message has three lines, and it never holds a key or a proxy password (the password shows as `***`).
+
+```text
+error: the proxy for region 'us' (socks5h://host:port) does not answer: Connection refused.
+not done: no search was sent.
+next: start the proxy, remove LMT_PROXY_US, or search with no region.
+```
+
+- The investigation folder is the nearest folder, from the current folder upward, that holds `INVESTIGATION.md`, or else the current folder, and a result file goes to `<investigation folder>/files/<YYYYMMDD-HHMMSS>-<command>-<slug>.<ext>`, or to `--out PATH`.
+- A result goes to a file when its plain text has more than 4,000 characters or more than 25 items, and stdout then gives the path, the count and the first 5 items; captures, binary bodies, transcripts, frames and downloads always go to files.
+- The User-Agent is `lost-media-toolkit/<version>`, with no name, address or e-mail of a person.
+- Retries apply to 429, 500, 502, 503, 504, connection errors and time-outs: the wait doubles from 2 s with jitter, to 60 s, for at most 4 retries, and each retry is one line on stderr.
+- The client obeys `Retry-After`, and when it is more than 120 s the command stops with exit code 5.
+- An error body can be HTML, so `http.py` checks the status and the content type before it parses a body (2026-12-20-research-web-archives.md).
+- Pacing works across processes, because each `lmt` call is a new process.
+
+| Host | Connect / read time limit | Minimum interval |
+| --- | --- | --- |
+| `web.archive.org`, `archive.org` | 10 s / 70 s (the gateway stops a CDX query at 60 s) | 2.5 s, from the limit of about 24 CDX requests a minute (2026-12-20-research-web-archives.md) |
+| `index.commoncrawl.org` | 10 s / 30 s (the server gives 504 at about 10 s) | 1 s |
+| `data.commoncrawl.org` | 10 s / 60 s | 0.5 s |
+| the model service | 120 s for each request, as in the benchmark | 13 s inside one `transcribe`, as in the benchmark |
+| the local SearXNG | 120 s for the first start, then 30 s | 2 s |
+
+## Commands
+
+`T` is a time in seconds, `MM:SS` or `HH:MM:SS`, each command also has `--json`, and the number after an error is its exit code.
+
+### lmt search
+
+A web search through a local SearXNG process.
+
+- Synopsis: `lmt search "<query>" [--region CODE] [--category general|videos|files|images|news|music] [--engines a,b] [--time-range day|week|month|year] [--page N] [--limit N]`.
+- Proposed: `lmt search --stop` ends each SearXNG process that the toolkit started, by the pid in its state file.
+- Proposed: `--region` takes a lower-case code from a table in `config.py` (for example `jp` gives `ja-JP`), and an unknown code is a usage error.
+- A region sets `language` for each engine, and `LMT_PROXY_<REGION>` adds a separate process for that region (2026-12-21-research-region-proxies.md).
+- Result: `query`, `region`, `language`, `proxy` (masked or null), `results` (`title`, `url`, `content`, `engines`, `published`), `answered_engines`, `unresponsive_engines` (name and reason), `suggestions`.
+- Errors: install failure (3); the process does not start, the proxy is dead, or each engine failed (4).
+- Known traps (2026-12-20-research-web-search.md, 2026-12-21-research-region-proxies.md):
+  - The first start takes about one minute (download 23 s, install 12 s, 176 MB), so the command shows progress.
+  - The settings need a secret key, `formats: [html, json]`, `valkey.url: false` and `limiter: false`, and Wikipedia and Wikidata need `contact_url`.
+  - An `engines=` value with a suspended engine falls back to the default engines with no error, so the command checks `engines` in each result; a suspension after a connection error lasts 5 s, up to 120 s.
+  - Upstream disables google, bing and yahoo; "google cse" gives the Google results and passes `before:` and `after:`, but it is a scraper that can break, and Bing gives junk results, and 0 results when a language is set.
+  - Each proxy goes in the global `outgoing.proxies` of its own process, because a proxy for each engine leaks in a category search, and `socks5://` becomes `socks5h://`, so that DNS also goes through the proxy.
+  - A TCP check of the proxy runs before each region search; during a search, 0 results with "connection error" in each reason means a proxy failure, because the SearXNG log does not name the proxy.
+  - Public SearXNG instances give 429 or 403, and the toolkit never uses one.
+
+### lmt wayback
+
+The captures of a page in the Wayback Machine, and the bytes of one capture.
+
+- Synopsis: `lmt wayback <url> [--from TS] [--to TS] [--match exact|prefix|host|domain] [--mime M] [--status N] [--collapse urlkey|digest] [--limit N]`.
+- Synopsis: `lmt wayback <url> --get <TS|latest> [--text] [--out PATH]`.
+- List result: `url`, `count`, `captures` (`timestamp`, `original`, `mimetype`, `statuscode`, `digest`, `length`, `playback_url`), `resume_key`.
+- `--get` result: `requested`, `timestamp` of the capture that came back, `original`, `statuscode`, `mimetype`, `length`, `path`.
+- Proposed: `--get` tries the availability API, then the CDX query with `closest`, then the `id_` URL; `--text` also writes the page text.
+- Errors: no capture (0, empty result), service failure (4), rate limit (5).
+- Known traps (2026-12-20-research-web-archives.md, 2026-12-20-research-web-search.md):
+  - The availability host is `archive.org/wayback/available`; `web.archive.org/wayback/available` gives 404, which the old script reported as "not available".
+  - The CDX query needs `sort=closest` and `closest=<TS>`, or it gives the newest capture.
+  - The hard limit is about 24 CDX requests a minute, with 429 since September 2026, so pace and obey `Retry-After`.
+  - 503 and 504 come with HTML bodies, a prefix query can take 26 to 60 s, and a large prefix needs `showResumeKey`, not `offset`.
+  - Two `filter=` parameters (mime and status) must both go out, with the Wayback names `mimetype:` and `statuscode:`, and `id_` gives the original bytes, other playback URLs add the Wayback toolbar, and a loose timestamp redirects to the nearest capture.
+  - The availability API found nothing for a URL with parentheses where a CDX wildcard query found it, and one page has forms with and without `www`, with `:80`, and encoded or not, so use `collapse=urlkey`.
+
+### lmt commoncrawl
+
+The captures of a page in the Common Crawl index, and the record of one capture.
+
+- Synopsis: `lmt commoncrawl <url> [--from YEAR] [--to YEAR] [--crawl ID]... [--match exact|prefix|host|domain] [--mime M] [--status N] [--limit N]`.
+- Synopsis: `lmt commoncrawl <url> --get <TS> [--crawl ID] [--text] [--out PATH]`.
+- List result: `url`, `crawls_searched`, `crawls_failed`, `captures` (`crawl`, `timestamp`, `url`, `mime`, `status`, `filename`, `offset`, `length`).
+- `--get` result: `crawl`, `timestamp`, `format` (`warc` or `arc`), `status`, `mime`, `charset`, `length`, `truncated`, `path`.
+- Errors: no capture (0), each crawl failed (4), rate limit (5).
+- Proposed: when some crawls fail, the command gives the other results and names the failed crawls in `warnings`.
+- Known traps (2026-12-20-research-web-archives.md):
+  - A dead site is only in old crawls, so the command loops over each crawl in the range, oldest first, and stops at `--limit`.
+  - A query can give 504 again and again while the same query with `page=0` passes, so always use paged queries.
+  - 404 means "no captures", not an error, and a 504 at about 10 s often passes on retry.
+  - The filter names are `status:` and `mime:`, not the Wayback names, and the data comes from `data.commoncrawl.org` with a Range GET, because anonymous S3 gives 403.
+  - Records of 2008 to 2012 are ARC, not WARC, the charset can be windows-1252, so do not decode each body as UTF-8, a binary body goes to a file, and a truncated record is reported.
+  - `cdx_toolkit` ignored the date range and looped for more than 5 minutes, so the toolkit does not use it.
+
+### lmt ask
+
+A question to the model service about one audio or video file, or a YouTube URL.
+
+- Synopsis: `lmt ask <file|youtube-url> "<question>" [--start T] [--end T] [--high-detail] [--model M] [--dry-run]`.
+- Proposed: `--dry-run` sends nothing and gives the estimated input tokens, for a cost estimate before a large job, and another URL is a usage error whose `next` line names `yt-dlp`, because the toolkit does not wrap it.
+- Result: `answer`, `model`, `source` (`path` or `url`, `kind`, `duration`), `range`, `detail`, `usage` (input, cached, thought and output tokens), `seconds`, `attempts`.
+- Errors: no key (3, with the key text of "Doctor"), file too large (3), service failure (4), daily limit (5).
+- Known traps (2026-12-21-prototype-gemini-benchmark.md, 2026-12-21-research-gemini-video.md, 2026-12-21-research-gemini-setup.md):
+  - A request with no time limit can wait for ever, and the library waits in silence after a refusal with a long wait, so each request has 120 s, the library makes one attempt, and the toolkit does visible retries.
+  - The free tier allowed 20 requests a day for `gemini-helium`, and a retry cannot help, so at the daily limit the command stops and says so.
+  - The field for high detail is `resolution`, as in the `VideoContent` type of google-genai 3.12.0, and `start_offset`, `end_offset` and `fps` work only in static mode, and auto mode is the default for video, so a time range sets static mode.
+  - A YouTube URL goes to the service directly, with no upload: public videos only, up to 8 hours a day on the free tier.
+  - The Files API takes 2 GB for each file and keeps it 48 hours, the docs give 20 MB or 100 MB for inline requests, and the command waits while a file is `PROCESSING`.
+  - Proposed: a file over 2 GB with a time range gets a stream-copy cut of that range first; with no range, the command stops and gives the ffmpeg line.
+  - High detail for 60 minutes is more than the 1M-token context, so a long file needs a time range; newer models ignore `temperature`, so the command does not send it.
+  - Proposed: the system instruction is the one of the benchmark (use only the media, say plainly when a thing is not in it, do not guess, give times as MM:SS), and an upload is used again for 47 hours, by the hash of the file, so that more questions on one file need no new upload.
+
+### lmt transcribe
+
+A transcript with times, from one audio or video file, in parts.
+
+- Synopsis: `lmt transcribe <file|youtube-url> [--start T] [--end T] [--part-minutes N] [--model M] [--dry-run] [--out PATH]`.
+- The transcript always goes to a file, with one line for each utterance: `[HH:MM:SS] Speaker: text`.
+- Proposed: `--part-minutes` is 10; the command extracts the audio with ffmpeg, uploads it once, and sends one request for each part with offsets.
+- Result: `path`, `parts_done`, `parts_total`, `model`, `usage`, `complete`.
+- Errors: as `ask`; at a daily limit the command keeps the finished parts, and the same command continues later (5).
+- Known traps: the traps of `ask`, and these.
+  - The command saves each part when it arrives and continues from the saved parts, because of the daily limit (2026-12-21-prototype-gemini-benchmark.md).
+  - When a part gets no answer after the retries, the command stops and does not skip the part, and the times in a part answer start at the part start, so the command adds the offset.
+  - Proposed: parts overlap by 5 s, and the command removes the lines that repeat.
+  - The accuracy of the model's times is not documented, so the agent checks a time with `lmt frame`.
+
+### lmt frame
+
+Full-size frames from a video file at exact times or at an interval, with no model.
+
+- Synopsis: `lmt frame <file|url> (--at T[,T...] | --every SECONDS [--start T] [--end T]) [--max N] [--format png|jpg] [--out DIR]`.
+- Proposed: `--max` is 200.
+- Result: `source`, `duration`, `frames` (`requested`, `actual` time from the pts, `path`, `width`, `height`).
+- Errors: a time after the end (2), no video stream (3), decode failure (4).
+- Known traps (2026-12-20-research-media-tools.md):
+  - Use the pts for each time and never a frame count, because archive.org MP4 files give an average frame rate that is not the base rate, and use the largest video stream of a file.
+  - Non-square pixels (NTSC SAR 40/33) distort a frame, so scale by the sample aspect ratio, and interlaced material needs `yadif`.
+  - A seek in an MPEG-PS file that was cut with stream copy hits an end-of-file error, so decode forward, and PyAV could not demux a RealMedia SureStream file that the ffmpeg CLI read.
+  - PyAV fails on https until its `ca_file` option names a CA bundle, and a 1.7 GB file at a URL took 215 s for 16 seeks, so download first for more than a few frames.
+  - An interval always adds a frame near the end of the file, because the sample tool missed the last seconds (2026-12-21-research-gemini-video.md).
+
+### lmt captions
+
+The conversion of downloaded captions to clean text with times.
+
+- Synopsis: `lmt captions <file.json3|file.vtt|file.srt> [--out PATH]`.
+- Result: `source`, `format`, `lines`, `path`, with lines of the form `[HH:MM:SS] text`.
+- Errors: unknown format (2), a file that does not parse (4).
+- Known traps (2026-12-20-research-yt-dlp.md):
+  - Auto-caption VTT has rolling duplicate lines and inline word tags, so a simple conversion doubles the lines (1306 against 654).
+  - `json3` is the better input, and the skill tells the agent to download it with `--sub-format json3`.
+
+### lmt torrent info and lmt torrent get
+
+The file list and the health of a torrent with no download of content, and the download of selected files with no seeding after completion.
+
+- Synopsis: `lmt torrent info <file.torrent|magnet> [--timeout SECONDS]`, where the time limit is 90 s, inside the suggested 60 to 120 s.
+- Synopsis: `lmt torrent get <file.torrent|magnet> --files 0,2 --dest DIR [--idle-timeout SECONDS] [--max-size GB]`, where `--dest` is a new folder or the folder of an earlier attempt.
+- Proposed: `--idle-timeout` is 600 s and `--max-size` is 10 GB.
+- `info` result: `name`, `infohash`, `metadata` (true only when it arrived), `private`, `total_size`, `files` (`index`, `path`, `size`, `flag`), `trackers`, `web_seeds`, `scrape`.
+- `get` result: `dest`, `files` (`index`, `path`, `size`, `done`), `progress`, `complete`, `attempts` (the date of each attempt), `stopped_reason`.
+- Errors: size over the limit (2), no extra (3), no metadata before the time limit or no peers before the idle limit (4, "no peers now, try again later").
+- Known traps (2026-12-21-research-torrents.md):
+  - Without the `upload_mode` flag the info step downloads content (68 MB in about 9 s).
+  - `unchoke_slots_limit=0` makes the metadata take 14 to 50 s and not 1.5 s, so `info` does not set it.
+  - No DHT bootstrap nodes means no metadata from a magnet, and a dead magnet gives no error, only a time-out, and spy peers on the DHT look like life, so only metadata is proof.
+  - A scrape of an Internet Archive torrent says "dead" and its direct web seeds are stale, so the command gives the HTTP URL of the item.
+  - Selected files stalled at 96 to 98% with archive.org web seeds, at the edge pieces that cross into neighbour files, and those bytes go into the `.parts` file.
+  - `flag` marks executables (`.exe`, `.scr`, `.bat`, `.lnk`, `.js`), archives, double extensions such as `x.mp4.exe`, and pad files; file indexes start at 0, as in libtorrent.
+  - Save the resume data before the process exits, and keep the date of each attempt in a state file in `DEST`, for the seven-day rule.
+  - Remove the torrent at completion, so that it does not seed, and use a free listen port, because two runs can collide on one port.
+  - Reject a path with `..` or an absolute path, cap the total size, and never run or extract a downloaded file.
+  - libtorrent wheels need macOS 15 or later, and on Windows the module imports `MSVCP140.dll`.
+
+### lmt init
+
+- Synopsis: `lmt init <name> [--in DIR]`.
+- The command makes the folder `<DIR>/<slug>/` with `INVESTIGATION.md` from the template, an empty `search-log.md`, and the folders `contacts/`, `posts/` and `files/`.
+- `DIR` is the current folder by default.
+- Result: `path` and `slug`; error: the folder exists (2), because the command never writes over a file.
+- The skill specification gives the sections of the template.
+
+## Doctor
+
+`lmt doctor` runs each check, and it continues after a failure.
+The result is a list of checks with `name`, `state` (`ok`, `fail` or `skip`), `detail` and `remedy`, and the exit code is 3 when a check fails.
+In a closed sandbox, each network check names the host that it cannot reach.
+
+Proposed: the calls and the remedy texts.
+
+| Check | Real call | Remedy |
+| --- | --- | --- |
+| State folder | write and delete a file in it | "Set LMT_HOME to a folder that you can write, for example `export LMT_HOME=\"$PWD/.lmt\"`." |
+| uv | `uv --version` | "Install uv with the command on `https://docs.astral.sh/uv/`." |
+| ffmpeg | `imageio_ffmpeg.get_ffmpeg_exe()`, then `ffmpeg -version` | "This platform has no imageio-ffmpeg wheel. Tell the maintainer the platform." |
+| SearXNG | start the default process, then one JSON query | "Allow access to github.com and pypi.org, then run `lmt search --stop` and `lmt doctor` again." |
+| Each `LMT_PROXY_<R>` | a TCP check, then one search through that process | "Start the proxy, correct `LMT_PROXY_<R>`, or remove it." |
+| Wayback | the availability API and one CDX line for `example.com` | "Allow access to archive.org and web.archive.org." |
+| Common Crawl | `collinfo.json`, and one index query on the newest crawl | "Allow access to index.commoncrawl.org and data.commoncrawl.org." |
+| Key | `GEMINI_API_KEY` is set; a warning when `GOOGLE_API_KEY` is also set | the key text below |
+| Model | a model lookup for the selected model, which uses no generation request | "Set `LMT_GEMINI_MODEL` to a model that your key can use." |
+| Torrent | import `libtorrent` and `torf` | "Start the torrent commands with `toolkit[torrent]`." |
+| yt-dlp and ia | `uvx --from "yt-dlp[default,deno,curl-cffi]" yt-dlp --version` and `uvx --from internetarchive ia --version` | "Allow access to pypi.org." |
+
+The key text gives the page `https://aistudio.google.com/apikey`, and tells the user not to give the key in the conversation.
+It gives the line `export GEMINI_API_KEY=<key>` for `~/.bashrc` or `~/.zshrc`, and `"env": {"GEMINI_API_KEY": "<key>"}` for `~/.claude/settings.json`.
+The model check reports which model answers, and a newer model when the default is the fixed fallback (PRD 0002).
+
+## Open points
+
+The build must verify these points.
+
+- The default model: whether Google offers a name that follows the newest model of the general tier (PRD 0002), and whether a model lookup shows its target; `gemini-helium` passed the tests.
+- Why Bing gives 0 results when a language is set (PRD 0002); with no fix, a region search can leave Bing out.
+- How to tell the daily limit from the limit for each minute in a 429 response, because the records do not show the error body.
+- Whether offsets work on an audio file through the Files API and the Interactions API, and which part length keeps a transcript under the output limit.
+- Whether SearXNG at the pinned commit runs on Python 3.13, which endpoint shows that a process is ready, and which `contact_url` to give.
+- The repo gates target Python 3.15, so ruff, ty, pytest, coverage and import-linter need a configuration for a package on 3.13, and the toolkit cannot use `lazy` imports.
+- libtorrent on Windows (`MSVCP140.dll` from the uv Python) and on macOS older than 15.
+- The settings line for `GEMINI_API_KEY` in Codex CLI.
+- The exit code for a dead proxy: the record proposed 2, which click uses for a usage error, so this file uses 4.

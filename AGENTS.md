@@ -25,12 +25,12 @@ Set up with `uv run task install`.
   If it does not, give the review to a subagent that did not write the change.
   If the harness has no subagents, do the review yourself.
   A review has two parts, and a subagent for each part can work at the same time:
-  - The standards: does the change follow this file and `docs/living/`?
+  - The standards: does the change follow this file and the docs at the root of `docs/`?
   - The intent: does the change do what the PRD, the specification, the plan or the issue asks, and no more?
   Add a `Review` section to the pull request, with each finding and its result.
 - Merge your own pull request with a squash merge when CI passes, then tell the user.
   Then remove the local branch and the worktree.
-  A pull request that adds or changes a file in `docs/prds/` waits for the user's approval.
+  A pull request that adds or changes a `prd.md` in `docs/designs/` waits for the user's approval.
 - Create a GitHub issue only after the user approves it.
   Propose the issue first, with its title and the reason that it is project-level work.
   Keep the steps and the subtasks of your work in your own plan.
@@ -45,10 +45,14 @@ This is the maintainer's usual sequence for a new capability or a change of stru
 
 1. Interview the user about the design until you agree on each decision.
    Find the facts yourself, with research or a prototype, and ask the user only for decisions.
-2. Write the PRD in `docs/prds/` with `Status: Draft`, and open a pull request that holds only the PRD.
+2. Write the PRD as `prd.md` in a new folder of `docs/designs/`, with `Status: Draft`, and open a pull request that holds only the PRD.
 3. When the user approves it, change the status to `Accepted` and merge.
-4. Do the work from one main session.
-   Divide it into tasks in your own plan.
+4. For a large design, write the technical specification and the implementation plan in the same folder.
+   `docs/designs/README.md` gives the convention.
+   Open a pull request that holds them, and wait for the user's approval.
+5. Do the work from one main session.
+   Follow the implementation plan when there is one.
+   If there is none, divide the work into tasks in your own plan.
    Give bounded research, prototypes, code and tests to subagents, and bring their results together.
    Bring a question to the user only when it needs their judgment.
 
@@ -67,11 +71,16 @@ This is the maintainer's usual sequence for a new capability or a change of stru
 ## Where to read
 
 - `CONTRIBUTING.md`: the rules for each contributor, with or without an agent.
-- `docs/living/`: how the system works now.
+- The files at the root of `docs/`: how the system works now.
   Read the file for an area before you change it, and update it in the same pull request.
-- `docs/prds/`: the design history.
-  Read `docs/prds/README.md` before you write a PRD.
-  Read a PRD in a design discussion, or when your change goes against a rule in `docs/living/`.
-- `docs/living/hardening-candidates.md`: read it when a gate did not stop a problem, or when an agent went around a gate.
+- `docs/hardening-candidates.md`: read it when a gate did not stop a problem, or when an agent went around a gate.
+- `docs/designs/`: the design history, with one folder for each design.
+  Old decisions must not steer new work, so do not read a design folder unless one of these is true:
+  - The user asks, or you are in a design discussion.
+  - Your change goes against a rule in the docs.
+  - You build a part of a design whose `plan.md` has `Status: Active`.
+    Then read its `spec` files and its plan, and correct them in your pull request when the build shows an error.
+    Read a file in `records/` only when the specification or the plan sends you to it for a fact.
+  Read `docs/designs/README.md` before you write a PRD, a specification or a plan.
 - The old plugin: `uv run task legacy` opens tag `v1.2.1` at `.claude/worktrees/legacy-v1.2.1`.
   Use it only as source material.
