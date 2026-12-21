@@ -228,8 +228,8 @@ id = "design-history"
 name = "design history"
 language = "system"
 entry = "uv run --locked harness design-history --history docs/designs"
-# The tests of this check hold names of the history as their data.
 files = '^(plugins/|docs/[^/]+\.md$|harness/|tests/|toolkit-tests/)'
+# The tests of this check hold names of the history as their data.
 exclude = '^tests/test_design_history\.py$'
 types = ["text"]
 

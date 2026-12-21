@@ -72,7 +72,8 @@ A review checks the diff against them.
 
 - Public modules, classes and functions have a docstring.
 - Write a block comment only to give a reason that is not obvious.
-- Write no comment at the end of a line of code, and no commented-out code.
+- Write no comment at the end of a line of code: the hook `line-end comments` fails for it in a Python file.
+  Write no commented-out code.
 - Write no suppression comment, such as `noqa` or `type: ignore`: the hook `suppression comments` fails for it.
   An exception to a rule is a line in the settings of the tool, with its reason, and a maintainer approves it first.
 
@@ -121,7 +122,7 @@ The code, its comments, the tests, the plugin and the files at the root of `docs
 They do not tell what it was before or which design made a decision, and they do not send the reader to `docs/designs/` for a reason.
 The history is in `docs/designs/`, the commit messages, the pull requests and `CHANGELOG.md`.
 The hook `design history` checks the live files: the plugin, the files at the root of `docs/`, the Python code and the tests.
-Only the files that state this rule, the settings of a gate and the tests of that hook name the history.
+Other files can name the history, such as `AGENTS.md`, this file, the pull request template, `CHANGELOG.md`, the settings of a gate and the tests of that hook.
 
 ## Designs
 

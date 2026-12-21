@@ -1,4 +1,4 @@
-"""The skill text agrees with the toolkit: its commands and its template."""
+"""The skill text agrees with the toolkit: commands, options and the template."""
 
 import re
 from pathlib import Path
@@ -14,6 +14,9 @@ SKILL = (
     / "lost-media-search"
 )
 NAMED = re.compile(r"\blmt ([a-z][a-z-]*)(?: ([a-z][a-z-]*))?")
+CALL = re.compile(r"\blmt ([a-z][a-z-]*)((?: [^`\n|;&#]*)?)")
+OPTION = re.compile(r"(?<![\w-])--[a-z][a-z0-9-]*")
+QUOTED = re.compile(r"\"[^\"]*\"|'[^']*'")
 
 
 def unknown_commands(text: str) -> list[str]:
@@ -37,14 +40,10 @@ def unknown_commands(text: str) -> list[str]:
     return unknown
 
 
-CALL = re.compile(r"\blmt ([a-z][a-z-]*)((?: [^`\n|;&]*)?)")
-OPTION = re.compile(r"(?<![\w-])--[a-z][a-z0-9-]*")
-
-
 def options_of(command: click.Command) -> set[str]:
-    """Give each option name of `command`, with `--help`."""
-    names = {"--help"}
-    for param in command.params:
+    """Give each option name of `command`, with its help option."""
+    names: set[str] = set()
+    for param in command.get_params(click.Context(command)):
         names.update(param.opts)
         names.update(param.secondary_opts)
     return names
@@ -53,7 +52,8 @@ def options_of(command: click.Command) -> set[str]:
 def unknown_options(text: str) -> list[str]:
     """Give each option after an `lmt` command in `text` that the command does not have.
 
-    The command ends at the end of its code span or line, or at a pipe or `;` or `&`.
+    The command ends at the end of its code span or line, or at `|`, `;`, `&` or `#`.
+    Text in quotes is an argument, not an option.
     """
     context = click.Context(main)
     unknown: list[str] = []
@@ -69,7 +69,7 @@ def unknown_options(text: str) -> list[str]:
             continue
         unknown.extend(
             f"{label} {option}"
-            for option in OPTION.findall(rest)
+            for option in OPTION.findall(QUOTED.sub("", rest))
             if option not in options_of(command)
         )
     return unknown
@@ -117,6 +117,13 @@ def test_an_option_after_a_command_of_a_group_is_checked() -> None:
 def test_an_option_after_a_pipe_belongs_to_the_next_program() -> None:
     """Only the options up to the end of the command belong to `lmt`."""
     text = "`lmt doctor --json | jq --raw-output .ok`"
+
+    assert unknown_options(text) == []
+
+
+def test_a_quoted_argument_and_a_shell_comment_hold_no_option() -> None:
+    """A query in quotes and the text after `#` are not options of the command."""
+    text = '`lmt search "--lang" --region jp  # then grep --color`'
 
     assert unknown_options(text) == []
 

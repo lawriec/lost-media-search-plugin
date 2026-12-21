@@ -42,13 +42,14 @@ The skill holds the method of an investigation and the guide to the toolkit.
 | Gate | What it checks |
 | --- | --- |
 | The hook `skill structure` (`harness skill`) | The frontmatter; each reference file is in exactly one row of the routing table, and each row names a file that exists or a file that is not written yet; each path in a code span that starts with a reference folder or `toolkit/` exists; no variable of one harness |
-| The hook `design history` (`harness design-history`) | No live file names the folder of the design history, the short name of a requirements document, a package number, or a folder or file of the design history. `CONTRIBUTING.md` names the live files |
+| The hook `design history` (`harness design-history`) | No live file names the design history: its folder, its designs and their files, or a package number. `CONTRIBUTING.md` names the live files |
 | The hook `versions` (`harness versions`) | The plugin manifest, the marketplace file, the toolkit package and the root package have one version |
 | The hook `skill file length` | Each Markdown file of the skill has fewer than 300 lines |
 | The toolkit test `test_skill_commands.py` | Each `lmt <command>` in a Markdown file of the skill is a command of the toolkit, each option after it is an option of that command, and the template of `INVESTIGATION.md` has the level 2 headings that `techniques/intake-and-records.md` describes |
 
 The Markdown link check does not see a path in a code span, so the hook `skill structure` checks such paths.
 The toolkit test reads `lmt` and the next word as a command, also in prose.
+It reads the long options after the command up to the end of its code span or line, or to `|`, `;`, `&` or `#`, so give an option in the same code span as its command.
 So in prose about the toolkit, put `lmt` in a code span.
 The hook `skill structure` reads each `!` before a backtick as a shell injection of one harness, so write a name that ends with `!` outside a code span.
 

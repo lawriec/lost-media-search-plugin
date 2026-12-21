@@ -64,3 +64,10 @@ def test_a_file_that_does_not_tokenize_is_skipped(tmp_path: Path) -> None:
     path = write(tmp_path, "x = (\n")
 
     assert run(path) == (0, "")
+
+
+def test_a_file_with_an_indentation_error_is_skipped(tmp_path: Path) -> None:
+    """An indentation error is also the work of ruff."""
+    path = write(tmp_path, "if x:\n    a = 1\n  b = 2  # c\n")
+
+    assert run(path) == (0, "")
