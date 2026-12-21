@@ -169,7 +169,7 @@ The captures of a page in the Common Crawl index, and the record of one capture.
 - Known traps (2026-12-20-research-web-archives.md):
   - A dead site is only in old crawls, so the command loops over each crawl in the range, oldest first, and stops at `--limit`.
   - A query can give 504 again and again while the same query with `page=0` passes, so always use paged queries; a match that is not exact first asks for `showNumPages`, which has no page number.
-  - 404 means "no captures", not an error, and a 504 at about 10 s often passes on retry; the index also gives 404 for a crawl ID that does not exist, so each `--crawl` is checked against `collinfo.json` (2026-12-21-probe-web-archives.md).
+  - 404 is one page with no capture that agrees with the query, not an error, and a later page can have one, and a 504 at about 10 s often passes on retry; the index also gives 404 for a crawl ID that does not exist, so each `--crawl` is checked against `collinfo.json` (2026-12-21-probe-web-archives.md).
   - The filter names are `status:` and `mime:`, not the Wayback names, and the data comes from `data.commoncrawl.org` with a Range GET, because anonymous S3 gives 403.
   - Records of 2008 to 2012 are ARC, not WARC, the charset can be windows-1252, so do not decode each body as UTF-8, a binary body goes to a file, and a truncated record is reported.
   - `cdx_toolkit` ignored the date range and looped for more than 5 minutes, so the toolkit does not use it.

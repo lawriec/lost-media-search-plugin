@@ -21,6 +21,8 @@ from tests.toolkit.recorders.common_crawl import (
     FIRST_PAGE_CAPTURES,
     GNU,
     LATER,
+    LATER_MIME,
+    LATER_PREFIX,
     LIMIT,
     MIDDLE,
     NO_PAGE,
@@ -195,6 +197,30 @@ def test_a_prefix_query_reads_each_page_of_the_index(web: FakeWeb) -> None:
         line["timestamp"]
         for name in ("index-page-0", "index-page-1")
         for line in lines_of(name)
+    ]
+
+
+def test_a_filtered_query_continues_after_a_page_with_no_match(web: FakeWeb) -> None:
+    """Trap: the number of pages does not depend on the filters.
+
+    The first page is a 404 when no capture on it agrees with the filters, and
+    the matches are on a later page.
+    """
+    web.add(
+        index(OLD),
+        common_crawl("index-later-pages"),
+        common_crawl("index-later-page-0"),
+        common_crawl("index-later-page-1"),
+    )
+
+    code, envelope = run(
+        LATER_PREFIX, "--match", "prefix", "--crawl", OLD, "--mime", LATER_MIME
+    )
+
+    assert code == 0
+    assert common_crawl("index-later-page-0").status_code == httpx.codes.NOT_FOUND
+    assert [row["url"] for row in rows_of(envelope, "captures")] == [
+        line["url"] for line in lines_of("index-later-page-1")
     ]
 
 
