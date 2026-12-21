@@ -45,7 +45,7 @@ The skill holds the method of an investigation and the guide to the toolkit.
 | The hook `design history` (`harness design-history`) | No live file names the folder of the design history, the short name of a requirements document, a package number, or a folder or file of the design history. `CONTRIBUTING.md` names the live files |
 | The hook `versions` (`harness versions`) | The plugin manifest, the marketplace file, the toolkit package and the root package have one version |
 | The hook `skill file length` | Each Markdown file of the skill has fewer than 300 lines |
-| The toolkit test `test_skill_commands.py` | Each `lmt <command>` in a Markdown file of the skill is a command of the toolkit, and the template of `INVESTIGATION.md` has the level 2 headings that `techniques/intake-and-records.md` describes |
+| The toolkit test `test_skill_commands.py` | Each `lmt <command>` in a Markdown file of the skill is a command of the toolkit, each option after it is an option of that command, and the template of `INVESTIGATION.md` has the level 2 headings that `techniques/intake-and-records.md` describes |
 
 The Markdown link check does not see a path in a code span, so the hook `skill structure` checks such paths.
 The toolkit test reads `lmt` and the next word as a command, also in prose.
