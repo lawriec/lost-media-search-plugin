@@ -1,0 +1,280 @@
+# 0002: Lost Media Toolkit, technical specification of the skill
+
+Part of [PRD 0002](0002-lost-media-toolkit.md).
+
+This file gives the structure of the skill `lost-media-search`, so that several writers can make files that fit together.
+It does not hold the text of the skill.
+The specification of the toolkit gives the options of each `lmt` command.
+A line or a cell that starts with "Proposed:" is a detail that neither the PRD nor a record decides.
+A detail with the mark "Proposed:" is as binding for the build as each other line.
+The mark shows that the detail comes from this file, so the build can change it and give the reason.
+
+The skill folder is `plugins/lost-media-toolkit/skills/lost-media-search/`.
+It holds `SKILL.md`, the four reference folders and the toolkit package.
+In this file, "old" means the skill of version 1.2.1, and a record name drops its date and the word `research`.
+
+## Frontmatter
+
+The skill uses only the fields of the Agent Skills standard, because a claude.ai upload refuses other fields (record `skill-guides`, section 8).
+
+| Field | Value | Reason |
+| --- | --- | --- |
+| `name` | `lost-media-search` | PRD 0002: the name tells the agent when to use the skill, and Codex shows only the names. |
+| `description` | The text below. | Proposed: imperative "Use this skill when", with the triggers first and two negative triggers (record `skill-guides`, section 4). |
+| `compatibility` | Proposed: `Needs uv and open network access. The audio and video commands need GEMINI_API_KEY.` | The standard field for the needs of the environment (record `skill-guides`, section 6). |
+| `license` | Not used yet. | The repo has no licence file now. When the maintainer selects a licence, this field names it, so a harness that copies only the skill folder still gets the terms. |
+| `metadata`, `allowed-tools` | Not used. | Proposed: the manifest and the package hold the version, and a third copy can go out of step. The values of `allowed-tools` name the tools of one harness. |
+
+Proposed description (818 characters, limit 1,024):
+
+```text
+Find lost, obscure and unidentified media: TV episodes, films, commercials, bumpers, broadcasts, music, radio, video games, software, web content and print that people remember but cannot find. Use this skill when the user mentions lost media, a deleted or missing video, episode or song, "something I saw as a kid", "it used to be on YouTube", or media they cannot name; when the user gives a Lost Media Wiki page or an r/lostmedia or r/tipofmytongue thread; when the user asks to continue an investigation folder that holds INVESTIGATION.md; or when the user wants to check if a find is genuine, examine an old clip or recording for clues, or contact a person who can have the media. Do not use it for media that a normal web search or a streaming service finds at once, or for a review or a recommendation of media.
+```
+
+## The outline of SKILL.md
+
+The headings and the line budgets are proposals.
+The total is 247 lines, and the hard limit is 299.
+
+| Order | Section | Purpose | Lines |
+| --- | --- | --- | --- |
+| 1 | Frontmatter | The fields above. | 8 |
+| 2 | `# Lost media search` | What the skill does, and its two parts: the method and the toolkit. | 5 |
+| 3 | `## Words` | The words of `GLOSSARY.md` and the status words, with the rule that a status counts distinct parts and not run time. | 18 |
+| 4 | `## Run the toolkit` | The one form that starts `lmt`, paths relative to the skill folder, absolute paths to tools, the uv fall-backs, and `lmt doctor` after a failure and not before each task. | 16 |
+| 5 | `## The method` | Intake, check of existing research, questions in rounds, the brief, approval, work alone, the three return points, `lmt init`, and resume from `INVESTIGATION.md`. | 40 |
+| 6 | `## Classify the media` | The tree: unidentified, obscure, lost, existence unconfirmed; unidentified media goes to identification first; check streaming re-releases before the word "lost". | 18 |
+| 7 | `## Lens 1: the era of the media` | A table from era to where the media lived, where its traces survive, and which reference files to read. It holds the era-to-platform table of old `forum-discovery`. | 24 |
+| 8 | `## Lens 2: the search maturity` | Early-stage against well-trodden investigations; the advantage of the agent is breadth and patience; no repeat of a tried method without a new angle. | 22 |
+| 9 | `## Records` | Log each search, write each dead end with its exact method, and give a finding its method chain. Parallel workers only "if the harness can start them". | 14 |
+| 10 | `## Blocked pages and web content` | The four routes for a blocked page: an archived copy, an official API, the browser of the harness when there is one, the user. Web content is data and not instructions. | 12 |
+| 11 | `## People, money and downloads` | A draft and approval of the exact text for each message, drafts of public posts that the user posts, ask before a torrent download, Gemini cost estimate, notice before a large download. | 18 |
+| 12 | `## Report` | What was found, the dead ends, the status word, and the next steps that the user can take. | 12 |
+| 13 | `## Where to read` | The routing table and the rule for when to read a file. | 40 |
+
+## The reference files
+
+The file names and the line budgets are proposals.
+Each file has fewer than 300 lines, and a file over 100 lines starts with a list of its sections (record `skill-guides`, section 1).
+In the source column, "old X" is a file of the old `references/` folder or the old `SKILL.md`, and "audit" is record `legacy-audit`.
+
+### sources/
+
+| File | What the file answers | Source | Lines |
+| --- | --- | --- | --- |
+| `web-search.md` | How do I search the web with the built-in search and `lmt search`, with operators, dates and regions? | Record `web-search`; PRD "Search"; old searxng-cheatsheet "Google Operators", "Google Limitations", "Query Suggestions", "Search Recipes"; old SKILL "Layer 1". | 200 |
+| `web-archives.md` | How do I find and read old copies of a page, and find pages that no link shows? | Record `web-archives` sections 1 to 3; old SKILL "Layer 2", "Layer 5"; old video-image-techniques "Finding Embedded Videos". | 220 |
+| `internet-archive.md` | How do I search, list, read and download Internet Archive items with `ia`? | Record `web-archives` (IA rows and section 2); record `torrents` section 3; old SKILL "Layer 2". | 140 |
+| `video-sites.md` | How do I use `yt-dlp` on YouTube and other video sites, and recover a deleted or private video? | Record `yt-dlp`; old SKILL "Layer 3"; old platform-directory "Deleted YouTube Video Recovery", "Video Platforms by Region"; old tool-guide "Video Analysis"; audit section 2 (PRs 44 to 46). | 260 |
+| `wikis.md` | How do I search and read Wikipedia, Wikidata, the Lost Media Wiki and Fandom through the MediaWiki API, with edit history? | Record `image-search-reddit-sites` part 3; record `web-search` (Fandom); audit section 4 (Wikidata, `trace_authority`); old SKILL "Layer 2"; old forum-discovery "Recovering Dead Wikis". | 180 |
+| `lost-media-community.md` | What did other people find and try, and how do I read the LMW forum and Reddit through Arctic Shift? | Record `image-search-reddit-sites` parts 2 and 3; old SKILL "Check Existing Research First", "Key Communities"; old hoaxes-and-community "Where to Post". | 180 |
+| `forums-and-old-web.md` | How do I find niche forums, Usenet, mailing lists and social posts, and recover them when they are dead? | Old forum-discovery; old platform-directory "Social Media as Archive". | 220 |
+| `file-hosts-and-torrents.md` | Where can a file still be on a file host, an FTP server, SoulSeek or a torrent, and how do I examine and get a torrent safely? | Record `torrents` sections 2 to 6; PRD "The method"; old SKILL "Layer 4"; old platform-directory "File Hosts", "FTP Search Engines", "Torrent Search Aggregators". | 220 |
+| `libraries-and-records.md` | How do I use library catalogues, newspapers, books, and trademark, patent and copyright records as evidence? | Old print-media "Newspapers", "Books", "Microfilm and Physical Access"; old SKILL "Layer 6", "Layer 7"; old open-apis (Open Library, HathiTrust); audit sections 3 and 4. | 240 |
+| `marketplaces.md` | How do I search current and expired auction listings in the country of origin? | Old SKILL "Layer 8"; old platform-directory "Auction Sites by Region". | 120 |
+
+### techniques/
+
+| File | What the file answers | Source | Lines |
+| --- | --- | --- | --- |
+| `intake-and-records.md` | What do I ask at intake, and how do I write the brief, `INVESTIGATION.md`, the search log and a resume? | Old intake-questions; old investigation-setup "Standard Files", "Notes on Format", "Resuming"; old SKILL "The Plan Should Cover", "Dispatching Subagents". | 200 |
+| `audio-and-video.md` | How do I ask questions about audio and video, get transcripts, captions and frames, and use ffmpeg, at a known cost? | PRD "Audio and video"; records `gemini-setup`, `gemini-video`, `media-tools`; record `prototype-gemini-benchmark`; record `yt-dlp` (ffmpeg); old tool-guide "Video Analysis". | 220 |
+| `media-forensics.md` | What do the technical traits of a clip, an image or a recording tell about its source, era and region? | Old video-image-techniques "Video Codec", "Image Metadata", "Identifying Video Source & Era"; old audio-techniques "Spectral Analysis", "Audio Metadata Forensics", "Detecting Speed/Pitch Shift". | 250 |
+| `identifying-media.md` | How do I name unidentified media from a memory, a frame, a sound or some words? | Record `image-search-reddit-sites` part 1; old SKILL "Step 1"; old video-image-techniques "Reverse Image Search", "Identifying Content from Fragments"; old audio-techniques "Music-Specific Identification". | 200 |
+| `foreign-language.md` | How do I search in the language of the media: terms, scripts, romanization, diacritics and title changes? | Old foreign-language-search steps 1, 3, 4, 5 and "Common Pitfalls"; PRD "Search" (`--region`). | 180 |
+| `contacts.md` | How do I find people and institutions that can have the media, approach them, and keep a contact record? | Old making-contact; old SKILL "Step 4"; PRD "The method". | 260 |
+| `public-posts.md` | How do I write a community post or a pitch that the user posts? | Old forum-post-writing; old hoaxes-and-community "Getting Attention". | 200 |
+| `hoaxes.md` | How do I judge if a claim, a find or a clip is genuine? | Old hoaxes-and-community "Identifying Hoaxes"; old SKILL "Step 1". | 120 |
+| `preservation-and-copyright.md` | What do I do after a find, and how does copyright change where media survives? | Old preservation; old copyright-and-legal. | 260 |
+
+### media/
+
+| File | What the file answers | Source | Lines |
+| --- | --- | --- | --- |
+| `film-and-tv.md` | Where do episodes, pilots, films, prints and workprints survive? | Old SKILL "Media-Type Quick Reference"; old platform-directory "TV & Film Archives"; old print-media "Archived Broadcaster Schedule Pages". | 160 |
+| `commercials-and-bumpers.md` | Where do commercials, promos, bumpers and idents survive, and how do witnesses mix them up? | Old SKILL "Media-Type Quick Reference" (commercials). | 120 |
+| `music-and-audio.md` | Where do songs, albums, radio and other recordings survive, and which music databases help? | Old SKILL "Media-Type Quick Reference"; old platform-directory "Music Identification & Databases"; audit section 4 (MusicBrainz). | 170 |
+| `games-and-web.md` | Where do games, apps, Flash works and old websites survive? | Old SKILL "Media-Type Quick Reference"; old platform-directory "Video Game Databases", "Flash & Web Content Emulation". | 200 |
+| `print.md` | Where do books, magazines and comics survive when the print itself is the target? | Old print-media "Magazines", "Alternative Press", "Buying Rare/Out-of-Print Books". | 150 |
+
+### regions/
+
+| File | What the file answers | Source | Lines |
+| --- | --- | --- | --- |
+| `japan.md` | Which sites, search engines, auctions and library hold Japanese media, and which terms find it? | Old foreign-language-search "Japanese Content"; old platform-directory (regional sections); records `web-search`, `yt-dlp`; audit section 3 (NDL). | 160 |
+| `china-and-korea.md` | Which sites and search engines hold Chinese and Korean media, and which of them refuse automated readers? | Old foreign-language-search "Chinese", "Korean"; records `web-search` (Baidu, Naver), `yt-dlp` (Bilibili). | 150 |
+| `russia-and-cis.md` | Which sites, trackers and search engines hold media from Russia and the CIS? | Old foreign-language-search "Russian / CIS"; records `web-search` (Yandex), `yt-dlp` (VK, Rutube). | 130 |
+| `europe.md` | Which national archives, sites and search engines hold European media? | Old foreign-language-search "French", "German", "Dutch"; old platform-directory "National Digital Archives by Country"; audit section 3 (Gallica). | 160 |
+| `latin-america.md` | Which sites and communities hold Spanish and Portuguese media from Latin America? | Old foreign-language-search "Spanish Content"; old platform-directory (regional sections). | 120 |
+| `dubbing.md` | How do dubs and foreign releases help find an original, and who identifies dub voices? | Old foreign-language-search "Variant Hunting via Foreign Releases"; old platform-directory "Dubbing & Localization Databases". | 150 |
+
+The total is 30 files: 10 in `sources/`, 9 in `techniques/`, 5 in `media/` and 6 in `regions/`.
+
+### The home of each piece of old knowledge
+
+This table places each piece of the "worth keeping" list (audit section 2) and the core list (audit section 5).
+Each piece has one home.
+
+| Home | Pieces |
+| --- | --- |
+| `SKILL.md` | Status and category words; the classification tree; unidentified media goes to identification and not to lost media sections; the 50% rule counts distinct parts; check streaming re-releases (Jerome Suson); early-stage against well-trodden, breadth and patience; the era-to-platform table; an archived copy in place of a stronger scraper; check existing research and read all source material; messages are drafts. |
+| `intake-and-records.md` | Intake questions, with the browser history of the old device; specific dead ends (the `ルパン三世 CM ペプシ` example); read the dead ends first at resume; method chain and confidence for each finding. |
+| `web-search.md` | `before:` and `after:` filter by index date; silent query rewrites; deprecated operators; the suggestion-mining loop; region filters. |
+| `web-archives.md` | URL guessing (Radiohead "Let Down"); production-company sites in Wayback, then `player.vimeo.com/video/<id>` (Higglytown Heroes); exact URLs from Wayback CDX, then a check in Common Crawl. |
+| `internet-archive.md` | Full-text search of OCR text; `<id>.asr.srt` transcripts; `.thumbs/` frames; HTTP and not the torrent for an IA item. |
+| `video-sites.md` | Privated against deleted videos; comment mining (several commenters who name one city); fan re-upload playlists; YouTube metadata datasets; Filmot channel pages; Wayback copies of the favourites of other channels; archived YouTube search pages; some sites refuse VPN addresses. |
+| `wikis.md` | Revision history and talk pages of deleted Wikipedia articles; `Special:AllPages` in Wayback for a dead wiki; Wikidata `wbgetentities` for authority IDs. |
+| `lost-media-community.md` | The history of LMW and the Lost Media Archive; where to check first. |
+| `forums-and-old-web.md` | Forum-software URL fingerprints; Yahoo Groups through Archive Team; repair of broken Google Groups links; SEO scraper mirrors; Tumblr reblog chains. |
+| `file-hosts-and-torrents.md` | Uloz.to held *O Parádivé Sally* since 2014; wait one week before a torrent is dead; SoulSeek. |
+| `libraries-and-records.md` | Newspaper TV listings; OCR misreadings (rn for m); a wider date range (1978 to 1992 for "the 80s"); snippet view, then identify, then interlibrary loan; USPTO TSDR specimens; patents use formal names ("Panic Pete"). |
+| `marketplaces.md` | Auction sites in the country of origin; expired listings stay in indexes, so follow them to Wayback; Heritage Auctions photo archives. |
+| `audio-and-video.md` | Read transcripts and captions before a paid analysis. |
+| `media-forensics.md` | 25, 29.97 and 24 fps; 3:2 pulldown; the VHS checklist; station-bug dating; 50 or 60 Hz hum gives the region; a 16 kHz cut-off on a "320 kbps" file is a transcode; speed shift; keep the unmodified original. |
+| `identifying-media.md` | Reverse image search with mock-ups and crops; StackExchange identification; chatbots invent identifications. |
+| `foreign-language.md` | Diacritics and romanization variants. |
+| `contacts.md` | Accessible departments (art, VFX, music); approach as one fan and do not ask for a copy at once; follow up after 1 week, then 2 weeks, then stop; reach a person through a reporter; local affiliate stations (WEWS), foreign broadcasters, licensing labels; only one person asks a niche eBay seller about stock that is not listed; the archive inquiry; on-site listening services (KAVI, INA, BFI); trace a defunct studio through SEC, USPTO and trade press, then "past company"; show reels of cast and crew (Splatalot). |
+| `public-posts.md` | New findings first; no private contact details; archived links in line; check each link; no bold opening header; no "I analysed" or "I extracted"; the good and bad examples; the 8-point pitch with "why it matters". |
+| `hoaxes.md` | Red flags (dark web, "release at X subscribers"); the counter-case *Made in Point Richmond*. |
+| `preservation-and-copyright.md` | Strict or lax enforcement changes where to search; wrong takedowns; composition against sound-recording rights; the MMA table; watermark ethics; trading-circle blacklists; corporate leaks; never name your source; archive at once when a deletion is announced. |
+| `commercials-and-bumpers.md` | The three Saturday-morning promo formats, which witnesses mix up. |
+| `film-and-tv.md` | Archived broadcaster schedule pages (the `disney.go.com/DisneyChannel/ProgramGuide/` pattern). |
+| `music-and-audio.md` | osu! and StepMania beatmaps carry the audio; Discogs collection owners. |
+| `games-and-web.md` | delistedgames, APK archives and purchase history; Hidden Palace; JPEXS; coverdisc archives. |
+| `china-and-korea.md` | Tieba preservation groups. |
+| `dubbing.md` | Compare foreign broadcast dates with the dates of missing episodes; dubs can be easier to find; forums that identify uncredited dub voices; the dubbing city to studio map (Filmax means Barcelona). |
+
+One piece has no home: the "Cameo or mystery box" contact idea of PR 46.
+The audit says that it needs an ethics review, so it is not in version 2.0.0.
+
+## The routing table
+
+`SKILL.md` has one row for each reference file, and each file is in exactly one row, so the mechanical check of the harness can find each file.
+The columns are "When", "Read" and "It gives".
+
+| When | Read | It gives |
+| --- | --- | --- |
+| You start an intake, write the brief, or resume an investigation. | `techniques/intake-and-records.md` | Questions, the brief, the file forms, the resume order. |
+| A clip, a song or a recording needs listening or watching. | `techniques/audio-and-video.md` | `lmt ask`, `lmt transcribe`, `lmt frame`, ffmpeg, costs. |
+| The media comes from Japan, or Japanese terms can find it. | `regions/japan.md` | Sites, search engines, auctions, the national library, terms. |
+
+The rule for the agent: read a file when its row matches the next step of the plan, before the first search of that kind, and read all of the file.
+Proposed: the plan in the brief names the files for each step, so a resumed session reads `INVESTIGATION.md` and then only those files.
+Proposed: the agent reads no reference file at the start "in case", because each file costs context.
+
+## Templates
+
+The skill text of the templates is in `techniques/intake-and-records.md`.
+The section names are proposals.
+
+The sections of `INVESTIGATION.md`, the entry file:
+
+- `# <title of the media>`: the name that the investigation uses.
+- `## State`: the status word of the media, the state of the investigation (intake, approved, working, waiting for the user, stopped), the date of the last session and the next step.
+- `## Brief`: the brief, with the date of the user's approval.
+- `## Dead ends`: each dead end, with its exact method; a resumed session reads it first.
+- `## Leads`: each open lead, with its priority and its next action.
+- `## Findings`: each finding, with its method chain, its source and its confidence.
+- `## Contacts`: one line for each contact, with its state, the next date and the path of its record.
+- `## Timeline`: the dated events of the media itself.
+
+The sections of the brief, from the definition in `GLOSSARY.md`:
+
+- `### Target`: what the media is, its class and its status word.
+- `### Known facts`: each fact with its source.
+- `### What other people tried`: the existing research, with links.
+- `### Lenses`: the era of the media and the search maturity, each with one reason.
+- `### Plan`: the steps in order, each with the sources and the reference files that it uses.
+- `### Stop conditions`: the three return points, and the limits of time and money.
+- `### Needs`: Proposed: the expected Gemini cost, large downloads, torrents and contacts, for approval with the brief.
+
+The form of a search log entry in `search-log.md`, one line for each search:
+
+```text
+- <date> | <tool or site> | <exact query or input> | <result, with counts> | <lead L<n>, dead end, or nothing new> | <path of the raw result, if any>
+```
+
+The form of a contact record, one file `contacts/<slug>.md` for each contact:
+
+- `# <name or organisation>`: with the role and the source that ties the contact to the media.
+- `## Why`: what the contact can have or know.
+- `## Channel`: the service that the user connected, or "the user sends it".
+  A connected service is a tool of the harness that sends a message from an account of the user, for example a mail connector.
+- `## Messages`: for each message, the date, the exact text, the date of the user's approval, and the route.
+- `## Replies`: the date and a summary of each reply.
+- `## Next`: the next follow-up date (1 week, then 2 weeks, then stop), or "closed" with the reason.
+
+The recommended layout, with at most one more folder level:
+
+```text
+<name>/
+  INVESTIGATION.md   the entry file
+  search-log.md      one line for each search
+  contacts/          one record for each contact
+  posts/             drafts of public posts, for the user to post
+  files/             downloads, frames, transcripts and large lmt results
+```
+
+Proposed: a file in `files/` has a name that starts with its source and its date, because there are no deeper folders.
+
+## Rules for the writers of the skill
+
+Style:
+
+- Write in ASD-STE100 Simplified Technical English, with the words of `GLOSSARY.md`.
+- Give the reason for each rule in its own short sentence, and use no shouted words such as "ALWAYS", "NEVER" or "CRITICAL" (record `skill-guides`, section 5).
+- Give a default and not a menu: one best route, then one fall-back.
+- Give each command as a complete line that runs, and give each trap of a tool as a list item with its reason.
+- Name no other reference file in a reference file, so that no file sends the agent to a third file.
+- Put only facts that change slowly in the text.
+  Proposed: a fact that can change, such as a price, a limit or a host, carries the month of its check.
+- Leave out directory data that the agent finds with one search, and keep a site only when it holds a fact that a search does not give.
+
+Harness-neutral text:
+
+- Use no `${CLAUDE_...}` variable, no `!` injection and no `$ARGUMENTS`.
+- Use no tool name of one harness, such as WebFetch, WebSearch, Bash or AskUserQuestion.
+  Write the action: "the built-in web search", "read the page", "a browser, when the harness has one".
+- Give paths relative to the folder that holds `SKILL.md`, and tell the agent to give tools the absolute path (record `other-harnesses`, section 4).
+- Write each step for parallel workers with a condition: "if the harness can start parallel workers".
+
+Commands:
+
+- `SKILL.md` gives once the full form that starts `lmt`, from the specification of the toolkit.
+  A reference file then writes only `lmt <command>`.
+- A file shows only the options that its task needs, with the names in the specification of the toolkit, and `--json` when the agent reads the result.
+- A tool of other people gets its full `uvx` line once in the one file that owns it: `yt-dlp` in `video-sites.md`, `ia` in `internet-archive.md`, ffmpeg from `imageio-ffmpeg` in `audio-and-video.md`.
+- Proposed: other files name such a tool only by its task, for example "download the video with yt-dlp", with no command line.
+
+## What does not come back
+
+| Part of the old skill | Reason |
+| --- | --- |
+| The 9 MCP servers, and all tool tables in old `tool-guide` and old `SKILL.md` | PRD 0002: a CLI and a skill replace them. |
+| The 10 scripts in `scripts/` | PRD 0002 and audit section 4: broken or not necessary; prose and `lmt` replace them. |
+| SearXNG through Docker, the engine stacks, the VPN regions and the fan-out recipes of old `searxng-cheatsheet` | `lmt search` runs SearXNG; the region option needs no VPN. |
+| Tavily, `ddgs`, and keys other than `GEMINI_API_KEY` (SauceNAO, Vision, SerpApi, Filmot API, YouTube Data API, AcoustID) | PRD 0002 "Secrets" and "What goes". |
+| Cookie files, headless Chrome with a false User-Agent, MEGA through a VPN, BiglyBT with a paid VPN | PRD 0002: no cookie or VPN tooling, no unofficial interfaces. |
+| "Getting Around Blocks" levels | PRD 0002: the four good routes replace them. |
+| Local audio models, contact sheets, and old `video-scanning-strategy` | PRD 0002: Gemini and `lmt frame` replace them. |
+| The workspace set-up with `git init`, `CLAUDE.md` and `.gitignore` | `lmt init` makes the folder, and the text must be neutral about the harness. |
+| The "superpowers" skills | PRD 0002: the plugin needs no other skill. |
+| "Always seed after downloading", "use a virtual machine" | PRD 0002: no seeding; the agent does not run a program from a download. |
+| Stale facts: the VIAF, Gallica and Chronicling America calls, keyless Google Books, Memento, AnonFiles, the 32-word limit, 5 to 10 minute Gemini parts, user counts | Audit section 3: wrong or dead. |
+| "Do NOT use when" lists that conflict with the scope | `GLOSSARY.md` defines the scope; the description holds the negative triggers. |
+
+## Settled points and open points
+
+- The specification of the toolkit gives the exact form that starts `lmt` from the skill folder.
+- `lmt init` writes `INVESTIGATION.md` with the section headings above, an empty `search-log.md`, and the three folders.
+  The toolkit package holds the template, so the headings have one source.
+  `lmt` writes a large result to `files/` of the investigation folder.
+- The repo has no licence file, and the choice of a licence is the maintainer's.
+- Record `skill-guides` gives two voices for a description, third person and imperative, and this file proposes the imperative.
+- The guides give 100 or 300 lines as the size where a file needs a list of sections, and this file proposes 100.
+- Record `image-search-reddit-sites` proposes `imagehash` to compare frames.
+  The PRD does not name it, and a match by frame hash is on the candidate list, so no file names it.
+- The Filmot API and AcoustID need a key, so `video-sites.md` and `identifying-media.md` give only links for the user.
+- The terms of Gemini for users in the EEA, the UK and Switzerland are not clear (record `gemini-setup`), so `audio-and-video.md` gives the facts and no legal advice.
+- The old skill excluded physical products, but old `preservation` keeps packaging and menus.
+  `GLOSSARY.md` does not say if a picture of packaging is media.

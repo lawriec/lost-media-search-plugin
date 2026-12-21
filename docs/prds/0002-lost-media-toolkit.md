@@ -5,6 +5,9 @@ Status: Accepted
 This PRD gives the design of version 2.0.0, which replaces the empty plugin that PRD 0001 left.
 It answers the two questions that PRD 0001 left open: how the plugin installs its tools, and the shape of the skill.
 
+The structure is in two specifications: [the toolkit](0002-lost-media-toolkit-spec-toolkit.md) and [the skill](0002-lost-media-toolkit-spec-skill.md).
+The work packages are in [the implementation plan](0002-lost-media-toolkit-plan.md).
+
 The research reports for this design are in [records/](records/), in the files with `research` or `prototype` in the name.
 The benchmark data is in `benchmarks/` at the repo root.
 

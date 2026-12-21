@@ -24,7 +24,7 @@ Set up with `uv run task install`.
   Add a `Review` section to the pull request, with each finding and its result.
 - Merge your own pull request with a squash merge when CI passes, then tell the user.
   Then remove the local branch and the worktree.
-  A pull request that adds or changes a file in `docs/prds/` waits for the user's approval.
+  A pull request to `main` that adds or changes a file in `docs/prds/` waits for the user's approval.
 - Create a GitHub issue only after the user approves it.
   Propose the issue first, with its title and the reason that it is project-level work.
   Keep the steps and the subtasks of your work in your own plan.
@@ -41,8 +41,11 @@ This is the maintainer's usual sequence for a new capability or a change of stru
    Find the facts yourself, with research or a prototype, and ask the user only for decisions.
 2. Write the PRD in `docs/prds/` with `Status: Draft`, and open a pull request that holds only the PRD.
 3. When the user approves it, change the status to `Accepted` and merge.
-4. Do the work from one main session.
-   Divide it into tasks in your own plan.
+4. For a large design, write the technical specification and the implementation plan as companion files of the PRD.
+   `docs/prds/README.md` gives the convention.
+5. Do the work from one main session.
+   Follow the implementation plan when there is one.
+   If there is none, divide the work into tasks in your own plan.
    Give bounded research, prototypes, code and tests to subagents, and bring their results together.
    Bring a question to the user only when it needs their judgment.
 

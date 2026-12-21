@@ -54,6 +54,7 @@ A branch in a fork can have any name.
 ## Designs and issues
 
 A PRD in `docs/prds/` records a design, and `docs/prds/README.md` gives the convention.
+A large design also has a technical specification and an implementation plan, as companion files of its PRD.
 GitHub issues hold project-level work that a maintainer selected: bugs, features, research and maintenance.
 The steps of one piece of work stay in the pull request, not in more issues.
 `GLOSSARY.md` at the repo root holds the words of the lost media domain, and it starts when the first word is settled.

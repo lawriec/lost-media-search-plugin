@@ -19,6 +19,14 @@ A PRD tells why.
   When a new design replaces it, write a new PRD and change the status of the old one.
 - A PRD holds decisions.
   The steps of the work are not part of it.
+- A large design can have companion files, which are part of the PRD:
+  - `NNNN-<slug>-spec-<part>.md` is a technical specification.
+    It gives the structure and the interfaces, so that parts from different agents fit together.
+  - `NNNN-<slug>-plan.md` is the implementation plan.
+    It gives the work packages, their order, and the test that shows when each one is done.
+  A small design needs neither file.
+- The companion files follow the build.
+  When the build shows that one is wrong, the pull request that finds it corrects it.
 
 ## Records
 
