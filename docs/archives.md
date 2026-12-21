@@ -34,7 +34,8 @@ No capture is an empty result with exit code 0.
 - `lmt commoncrawl` reads the list of crawls from `collinfo.json` in `crawls.py`, with a cache of 7 days, and searches each crawl of `--crawl` or of the years, the oldest first, until `--limit`.
   `--crawl` does not go with `--from` or `--to`.
   Each index query has a page number, and a match that is not exact first asks for the number of pages.
-  A 404 is no captures, a crawl that fails is a warning and a name in `crawls_failed`, and the code `each_crawl_failed` comes when no crawl answered.
+  The index counts the pages before it uses the filters, so a 404 is a page with no match, and the command reads the next page.
+  A crawl with a 404 for each page has no captures, a crawl that fails is a warning and a name in `crawls_failed`, and the code `each_crawl_failed` comes when no crawl answered.
   After 3 crawls that fail one after the other, the loop stops and puts the other crawls in `crawls_not_searched`, because a failed crawl takes about 80 s.
   At a rate limit, the error holds the captures of the crawls before.
 - `lmt commoncrawl --get TS` takes the capture nearest to `TS` among the first 1000 captures in the crawls of that year, or of `--crawl`, and gets its record with a Range request to `data.commoncrawl.org`.

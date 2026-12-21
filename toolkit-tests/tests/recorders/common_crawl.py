@@ -4,7 +4,9 @@ The old crawls do not change. The crawl of 2008 holds the French home page of
 www.gnu.org three times, in ARC records, and the crawls of 2009 and 2012 also
 hold it. The crawl CC-MAIN-2016-07 holds it in WARC records. The pages under
 geocities.com/Area51/ with status 301 are on two pages of the index of 2008,
-and the command asks the second page for the rest of the limit. The domain
+and the command asks the second page for the rest of the limit. The text files
+under geocities.com/Area51/Vault/ are only on the second of its two pages, so
+the first page is a 404. The domain
 lost-media-toolkit.invalid has no capture. Only the list of crawls in
 `collinfo.json` grows, so a test reads its newest crawl from the recording, and
 the doctor check asks the newest crawl of the same recording about example.com.
@@ -31,6 +33,8 @@ WARC_FILE = (
 WARC_RECORD = (WARC_FILE, 419471272, 9622)
 PREFIX = "geocities.com/Area51/"
 PREFIX_FILTERS = ["mime:text/html", "status:301"]
+LATER_PREFIX = "geocities.com/Area51/Vault/"
+LATER_MIME = "text/plain"
 LIMIT = 1000
 FIRST_PAGE_CAPTURES = 14
 NO_DOMAIN = "lost-media-toolkit.invalid"
@@ -54,6 +58,17 @@ def prefix(**params: str) -> dict[str, str | list[str]]:
         "output": "json",
         "matchType": "prefix",
         "filter": PREFIX_FILTERS,
+        **params,
+    }
+
+
+def later(**params: str) -> dict[str, str]:
+    """Give the parameters of the prefix query that matches only on the second page."""
+    return {
+        "url": LATER_PREFIX,
+        "output": "json",
+        "matchType": "prefix",
+        "filter": f"mime:{LATER_MIME}",
         **params,
     }
 
@@ -93,6 +108,9 @@ RECORDER = Recorder(
             index(OLD),
             prefix(limit=str(LIMIT - FIRST_PAGE_CAPTURES), page="1"),
         ),
+        Request("index-later-pages", index(OLD), later(showNumPages="true")),
+        Request("index-later-page-0", index(OLD), later(limit=str(LIMIT), page="0")),
+        Request("index-later-page-1", index(OLD), later(limit=str(LIMIT), page="1")),
         Request(
             "index-pages-none",
             index(OLD),
