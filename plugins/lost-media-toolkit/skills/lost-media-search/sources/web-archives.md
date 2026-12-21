@@ -1,6 +1,7 @@
 # Web archives
 
-This file tells how to find and read old copies of a page, how to find media inside an archived site, and how to find pages that no link shows.
+This file tells how to find and read old copies of a page.
+It also tells how to find media in an archived site, and pages that no link shows.
 
 - List the captures
 - Read a capture
@@ -35,27 +36,28 @@ lmt wayback "simonhilton.tv/Directing/Pages/" --match prefix --collapse urlkey
 - `--match host` gives the full host, and `--match domain` adds each subdomain.
 - `--collapse urlkey` gives each address one time, with its first capture.
   Without it, one busy page fills the list.
-- A long list goes to a file in `files/`: read all of it, because the useful address is often far down the list.
-- A large site can have more than 100,000 addresses: when the output gives a resume key, run the same line again with `--resume <key>`.
-- A prefix list can take a minute, so make the prefix as narrow as you can.
+- A long list goes to a file in `files/`.
+  Read all of the file, because the useful address is often far down the list.
+- When the output gives a resume key, there are more captures than `--limit` (1000 by default).
+  Run the same line again with `--resume <key>` to get the next part.
+- A prefix list can take a minute (checked 2026-12), so make the prefix as narrow as you can.
 
 ## Read a capture
 
-Get the capture nearest to a date, and also write the text of the page:
+Get the capture nearest to a date (or `latest`, the newest capture), and also write the text of the page:
 
 ```bash
 lmt wayback "simonhilton.tv/Directing/Pages/dRADIOHEAD_LD.html" --get 2016 --text --json
 ```
 
-- `--get latest` gets the newest capture.
 - The result gives the `timestamp` of the capture that came back, and the nearest capture can be years away.
   When it is outside the date that you asked for, a warning gives the distance, so read the `warnings`.
 - The file in `path` holds the original HTML, without the toolbar of the archive.
-  Read the HTML and not only the text, because the addresses of images, sounds, videos and players are only in the HTML.
+  Read the HTML, and not only the text.
+  The addresses of images, sounds, videos and players are only in the HTML.
 - A capture is often incomplete, because the archive saved each image and each player at its own time, or not at all.
   An incomplete capture can still be the best copy that exists, so record what it holds.
-- A capture with the `mimetype` `warc/revisit` has no body of its own: the page did not change.
-  Get the earlier capture with the same `digest`.
+- A capture with the `mimetype` `warc/revisit` means that the page did not change, and `--get` gives its content (checked 2026-12).
 
 ### Compare several captures
 
@@ -73,27 +75,28 @@ lmt wayback "simonhilton.tv/Directing/Pages/dRADIOHEAD_LD.html" --collapse diges
 ### Redirect captures
 
 A capture with status 301 or 302 is a redirect, and its target can be the page that you want.
-When the nearest capture is a redirect, `lmt wayback --get` follows it, and a warning names the redirect capture and the capture of the target in the file (checked 2026-12):
+When the nearest capture is a redirect, `lmt wayback --get` follows it to the capture of the target (checked 2026-12).
+Then warnings name the redirect capture, and the time of the capture in the file when it is not the time that you asked for:
 
 ```bash
 lmt wayback "geocities.com" --get 20090108185234 --json
 ```
 
-This capture of `www.geocities.com` goes to `geocities.yahoo.com`, so the `original` of the result is that address.
-List the captures of the target next.
+Here the `original` of the result is `geocities.yahoo.com`, so list the captures of that address next.
+When the target has no capture, the result is empty, but a warning names the target: search for it, and do not record a dead end.
 
 ### A link with no capture
 
-A link on an archived page can have no capture of its own, but the file can still be on the live site.
-This is frequent for a file, such as an `exe`, `mp3` or `zip`, that no new page links to.
-So test the original address on the live site:
+A link on an archived page can have no capture of its own, often for a file such as an `exe`, `mp3` or `zip`.
+But the file can still be on the live site, so test the original address:
 
 ```bash
 curl -sIL -A "generic-research-client/1.0" "http://www.simonhilton.tv/Directing/Experimental/RHEAD_LD.mov"
 ```
 
 - Status 200 with a correct `content-type` and `content-length` means that the file is there.
-- A 404 is a dead end for the live site only, so look for the same file name in the archives.
+- A 404 is a dead end for the live site only.
+  Look for the same file name in the archives.
 
 ## Media inside an archived site
 
@@ -124,12 +127,9 @@ Studios put private clips on Vimeo for their clients, and the player address can
 - Look in the HTML for `player.vimeo.com/video/<id>`, or for the old Flash form `vimeo.com/moogaloop.swf?clip_id=<id>`.
   The archive often keeps the address of the player when the player itself does not play.
 - The player address refuses automated readers (HTTP 401, checked 2026-12).
-  Open it in the browser of the harness, when it has one, or give the link to the user.
-- The oEmbed API of Vimeo gives the title and the owner of a video that is public or that its owner lets other sites embed (checked 2026-12):
-
-```bash
-curl -s -A "generic-research-client/1.0" "https://vimeo.com/api/oembed.json?url=https://vimeo.com/39843506"
-```
+  Open it in the browser of the harness, and if that is not possible or the player gives a challenge, give the link to the user.
+- The oEmbed API of Vimeo gives the title and the owner of a public video, or of a video that other sites can embed.
+  `vimeo.com` gives a CAPTCHA to automated readers (checked 2026-12), so give the link `https://vimeo.com/api/oembed.json?url=<video address>` to the user.
 
 ## Common Crawl
 
@@ -138,12 +138,13 @@ Use it in these cases:
 
 - The Wayback Machine has no capture of the address, or only broken captures.
 - The Wayback Machine excludes the site.
-  A site owner can ask the Internet Archive to hide all captures, and then each request for the site gives HTTP 403.
+  A site owner can ask the Internet Archive to hide all captures.
+  Then `lmt wayback` stops with the error code `site_excluded`, and a retry does not help.
   The crawler of Common Crawl obeys `robots.txt`, so it has captures only if the site let it in at the time.
   For example, the Wayback Machine excludes `dramafever.com`, but Common Crawl has captures of it from 2017 (checked 2026-12).
 
 The best route is exact addresses: list them with `lmt wayback` first, then check each one in Common Crawl.
-An exact query is fast, but a prefix query over many crawls is slow and often fails.
+An exact query is fast, but a prefix query over many crawls is slow and often fails (checked 2026-12).
 
 ```bash
 lmt commoncrawl "www.simonhilton.tv/" --from 2016 --to 2016 --json
@@ -161,21 +162,21 @@ Get the record of one capture, with its `timestamp` and `crawl` from the list:
 lmt commoncrawl "www.simonhilton.tv/" --get 20161207200906 --crawl CC-MAIN-2016-50 --text --json
 ```
 
-- `truncated` is true when the crawler kept only the first part of a large file.
-  Then the record is only a part of the file, so record it as a part.
+- `truncated` is true when the crawler kept only the first part of a large file: record it as a part.
 
 ## Pages that no link shows
 
-A crawler finds a page only through a link to it.
-A page with no link to it is not in a search engine, and often not in an archive, but it can still be on the server.
+A search engine does not show a page with no link to it, and an archive often does not have it.
+But the page can still be on the server.
 So learn the pattern of the addresses on a site, and type the address of the page that you expect.
 
-The director Simon Hilton put an unreleased cut of the Radiohead video "Let Down" on his site with no link to it, and a searcher found it at a guessed address.
+The director Simon Hilton put an unreleased cut of the Radiohead video "Let Down" on his site, with no link to it.
+A searcher found it at a guessed address.
 His archived pages show the pattern `d<ARTIST>_<initials of the title>.html`: `dRADIOHEAD_LD.html` is "Let Down", and `dBEATLES_WYWY.html` is another video.
 Common Crawl has captures of the home page of that site, but none of that page in the crawls of 2016 to 2019 (checked 2026-12).
 Flashpoint, which preserves web games, found many games in the same way.
 
-1. Find the addresses of known content of the same kind on the site, for example with a prefix list of the archive.
+1. Find the addresses of known content of the same kind on the site, with a prefix list of the archive.
 2. Find the pattern: a number in sequence, a date, a code of the title, or a name in a fixed form.
 3. Make the address of the content that you want.
    Try the forms with other capitals, and with `_` or `-`.
@@ -190,11 +191,11 @@ These archives hold captures that the Wayback Machine does not have.
 
 | Archive | What it holds | Access (checked 2026-12) |
 | --- | --- | --- |
-| archive.today (`archive.ph`) | Captures of single pages that people made, often of social posts and news | A CAPTCHA for automated readers: open `archive.ph/newest/<url>` in the browser of the harness, or give the link to the user. |
+| archive.today (`archive.ph`) | Captures of single pages that people made, often of social posts and news | A CAPTCHA for automated readers: give the link `archive.ph/newest/<url>` to the user. |
 | oocities (`www.oocities.org`) | A copy of GeoCities from 2009, with directory lists | No key. Change `geocities.com` to `www.oocities.org` in the old address. The copy is not complete, and a page can take 10 seconds. |
 | The Geocities Gallery (`geocities.restorativland.org`) | GeoCities sites sorted by neighbourhood, with their sounds | No key. |
 | WebCite (`webcitation.org`) | Captures of pages that scholarly articles cited | No new captures, and a CAPTCHA for each old capture: give the link to the user. |
-| Arquivo.pt | The Portuguese web archive, with pages from many countries | No key, with a full-text search. |
+| Arquivo.pt | The Portuguese web archive, with pages from many countries | No key, with a full-text search. Wait 5 s between requests, as its `robots.txt` asks. |
 
 The Wayback Machine has no full-text search, but Arquivo.pt has one:
 
@@ -202,18 +203,18 @@ The Wayback Machine has no full-text search, but Arquivo.pt has one:
 curl -sG -A "generic-research-client/1.0" "https://arquivo.pt/textsearch" --data-urlencode 'q="homestar runner"' --data-urlencode "to=2005" --data-urlencode "maxItems=20"
 ```
 
-Each item in `response_items` gives the `tstamp`, the `originalURL` and the `linkToArchive` of a capture.
+Each item in `response_items` gives the `tstamp` and the `originalURL` of a capture.
+Give its `linkToArchive` to the user, because the `robots.txt` of Arquivo.pt does not let a robot open it.
+To read the text of the page, open its `linkToExtractedText` one time (checked 2026-12).
 `from` and `to` take a timestamp, or a part of one such as a year.
 
 ## Traps
 
-- When the Wayback Machine excludes a site, `lmt wayback` stops with the error code `site_excluded`.
-  A retry does not help, so go to Common Crawl and the other web archives.
-- The Wayback Machine permits about 24 list requests a minute (checked 2026-12).
-  `lmt wayback` waits between its requests, but do not run many copies of it at the same time.
+- `lmt wayback` waits between its requests for the rate limit of the archive, also when several copies of it run.
 - Both archives often give 503 or 504, and the Common Crawl index gave 504 to each query for more than 10 minutes (checked 2026-12).
   Do not record a dead end from a request that failed.
 - An empty list is a fact about one exact address and one match type.
   Before a dead end, try the prefix match and the address without its parameters.
 - Some sites give an error page with status 200, so read the content before you report a find.
-- A page can load its content with a script from another address, so find that address in the HTML and list its captures.
+- A page can load its content with a script from another address.
+  Find that address in the HTML, and list its captures.

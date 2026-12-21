@@ -70,7 +70,8 @@ uvx --python 3.13 --from "<skill folder>/toolkit[torrent]" lmt torrent <info|get
   The output is one JSON object, and its field `files` gives the path of each file that the command wrote.
 - An error gives three lines: `error:`, `not done:` and `next:`.
   Do the `next:` step before you try again.
-  Exit code 3 means that set-up is missing, and exit code 4 means that a service failed after the retries.
+  Exit code 3 means that set-up is missing.
+  Exit code 4 means that a service failed after the retries, or that it refused in a way that a retry does not change, such as `site_excluded`.
   Exit code 5 means a rate limit, and the command saved the partial result.
 - When a command fails and its error does not tell you the cause, run `lmt doctor`.
   It makes one real call for each tool and service, and it gives the remedy for each failure.

@@ -15,15 +15,22 @@ No capture is an empty result with exit code 0.
   When there are more captures, the result gives `resume_key`, and `--resume KEY` gets the next part.
   The mime and status filters go out as two `filter=` parameters, with the names `mimetype:` and `statuscode:`.
 - For a site that the Wayback Machine excludes, the CDX server gives 403 with the header `x-archive-wayback-runtime-error` that holds `Blocked Site Error`.
-  Then the list and `--get` stop with the code `site_excluded` and exit code 4, and `next` names `lmt commoncrawl`, because a retry does not help.
-- `lmt wayback --get TS|latest` takes only a real date and time, and finds the time of the nearest capture with the availability API on `archive.org`, then with a CDX query with `sort=closest`.
+  Then the list and `--get` stop with the code `site_excluded` and exit code 4.
+  `next` names `lmt commoncrawl`, because a retry does not help.
+- `lmt wayback --get TS|latest` takes only a real date and time.
+  It finds the time of the nearest capture with the availability API on `archive.org`, then with a CDX query with `sort=closest`.
   An empty availability answer is not proof, because the API can time out inside a 200 answer.
-  The API gives only captures with status 200, so the CDX query also comes when the capture of the API is outside the requested time, that is, when its timestamp does not start with the digits of `TS`.
+  The API gives only captures with status 200.
+  So when the timestamp of the API capture does not start with the digits of `TS`, the CDX query comes next.
   It writes the original bytes from the `id_` playback URL, and gives the time of the capture that came back, because a timestamp with fewer than 14 digits redirects.
-  A capture outside the requested time gives a warning with the distance.
-  The `id_` URL of a redirect capture, which is a redirect with a `Memento-Datetime` header, goes to the capture of the target address: the command follows it, and a warning names the redirect capture and the capture in the file.
+  The digits of `TS` are a period, such as a year.
+  A capture outside the period gives a warning with the distance to the nearer edge of the period.
   When the CDX query fails, the `id_` URL with the requested time is the last step, and a 404 with no `Memento-Datetime` header means no capture.
   The bytes go to a temporary file first, so no capture and no error leave a file, and a file at `--out` changes only when a capture arrives.
+- A redirect capture is a redirect with a `Memento-Datetime` header.
+  Its `id_` URL goes to the capture of the target address.
+  The command follows it, and warnings name the redirect capture and the capture in the file.
+  When the target has no capture, the result is empty, and a warning names the redirect capture and the target address to search next.
 - `lmt commoncrawl` reads the list of crawls from `collinfo.json` in `crawls.py`, with a cache of 7 days, and searches each crawl of `--crawl` or of the years, the oldest first, until `--limit`.
   `--crawl` does not go with `--from` or `--to`.
   Each index query has a page number, and a match that is not exact first asks for the number of pages.

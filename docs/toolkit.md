@@ -212,7 +212,7 @@ next: <what to do now>
 | 1 | `ToolkitError`, `NotBuiltError` | A defect of the toolkit, or a command that is not built |
 | 2 | click usage error, `InvalidInputError` | A usage error |
 | 3 | `SetupMissingError` | A missing key, extra, `uv`, ffmpeg or state folder |
-| 4 | `ServiceFailedError` | A service that failed after the retries, or a dead proxy |
+| 4 | `ServiceFailedError` | A service that failed after the retries, a dead proxy, or a refusal that a retry does not change, such as `site_excluded` |
 | 5 | `RateLimitedError` | A rate limit or a daily limit, with the partial result saved |
 
 An exception that the toolkit does not expect becomes the code `defect` with exit code 1.

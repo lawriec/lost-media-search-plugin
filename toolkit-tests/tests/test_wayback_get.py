@@ -274,8 +274,11 @@ def test_a_capture_outside_the_requested_time_gives_a_warning_with_the_distance(
     )
 
 
-def test_a_redirect_capture_gives_a_warning_with_its_target(web: FakeWeb) -> None:
-    """Trap: `id_` of a redirect capture goes to the capture of another address."""
+def add_redirect_capture(web: FakeWeb) -> None:
+    """Add the route of `example.com` to its redirect capture at 20090108185234.
+
+    The capture of `http://www.example.com/` is a 301 to `http://example.org/`.
+    """
     redirect_capture = httpx.Response(
         301,
         headers={
@@ -286,16 +289,78 @@ def test_a_redirect_capture_gives_a_warning_with_its_target(web: FakeWeb) -> Non
     web.add(AVAILABLE, available("20090108185234"))
     web.add(f"{PLAYBACK}20090108185234id_/example.com", redirect("20090108185234"))
     web.add(f"{PLAYBACK}20090108185234id_/http://www.example.com/", redirect_capture)
-    web.add(f"{PLAYBACK}20090108185234id_/http://example.org/", playback(PAGE))
+
+
+def test_a_redirect_capture_gives_a_warning_with_its_target(web: FakeWeb) -> None:
+    """Trap: `id_` of a redirect capture goes to the capture of another address."""
+    add_redirect_capture(web)
+    nearest = f"https://{PLAYBACK}20090108185420id_/http://example.org/"
+    web.add(
+        f"{PLAYBACK}20090108185234id_/http://example.org/",
+        httpx.Response(302, headers={"Location": nearest}),
+    )
+    web.add(f"{PLAYBACK}20090108185420id_/http://example.org/", playback(PAGE))
 
     code, envelope = run("example.com", "--get", "20090108185234")
 
     assert code == 0
     assert result_of(envelope)["original"] == "http://example.org/"
-    warning = (
+    redirect_warning = (
         "the capture of http://www.example.com/ at 20090108185234 is a redirect "
         "with status 301, so the file holds the capture of http://example.org/ "
-        "at 20090108185234."
+        "at 20090108185420."
+    )
+    distance_warning = (
+        "the capture at 20090108185420 is not at the requested time "
+        "20090108185234: the distance is 0:01:46."
+    )
+    assert envelope["warnings"] == [redirect_warning, distance_warning]
+
+
+def test_a_redirect_capture_with_no_capture_of_its_target_names_the_target(
+    web: FakeWeb,
+) -> None:
+    """No capture of the target is not a dead end for the address that redirects."""
+    add_redirect_capture(web)
+    web.add(
+        f"{PLAYBACK}20090108185234id_/http://example.org/",
+        playback(b"not found", status=404, memento=False),
+    )
+
+    code, envelope = run("example.com", "--get", "20090108185234")
+
+    assert code == 0
+    assert envelope["result"] is None
+    warning = (
+        "the capture of http://www.example.com/ at 20090108185234 is a redirect "
+        "with status 301 to http://example.org/, and the archive has no capture "
+        "of that address. Search for http://example.org/ in other archives."
+    )
+    assert envelope["warnings"] == [warning]
+
+
+@pytest.mark.parametrize(
+    ("requested", "timestamp", "distance"),
+    [
+        ("2016", "20170301000000", "59 days, 0:00:01"),
+        ("201605", "20160408000000", "23 days, 0:00:00"),
+        ("2016022", "20160301000000", "0:00:01"),
+    ],
+)
+def test_the_distance_goes_to_the_nearer_edge_of_the_requested_period(
+    web: FakeWeb, requested: str, timestamp: str, distance: str
+) -> None:
+    """A loose timestamp is a period, so the distance is to its first or last second."""
+    row = [timestamp, "http://example.com/", "text/html", "200", "D", "9"]
+    web.add(AVAILABLE, available(None))
+    web.add(CDX, json_answer([FIELDS, row]))
+    web.add(PLAYBACK, playback(PAGE))
+
+    _code, envelope = run("example.com", "--get", requested)
+
+    warning = (
+        f"the capture at {timestamp} is not at the requested time {requested}: "
+        f"the distance is {distance}."
     )
     assert envelope["warnings"] == [warning]
 

@@ -1,5 +1,6 @@
 """The Wayback Machine: the CDX list of captures, and the bytes of one capture."""
 
+import calendar
 import re
 from dataclasses import dataclass
 from datetime import UTC, datetime
@@ -19,6 +20,8 @@ SERVED = re.compile(r"/web/([0-9]{14})id_/(.+)$")
 RESUME_ROWS = 2
 NOT_FOUND = 404
 ARCHIVED_STATUSES = tuple(range(400, 500))
+TIMESTAMP_DIGITS = 14
+CLOCK = ((8, 23), (10, 59), (12, 59))
 RUNTIME_ERROR = "x-archive-wayback-runtime-error"
 BLOCKED_SITE = "Blocked Site Error"
 SITE_EXCLUDED = "site_excluded"
@@ -186,11 +189,13 @@ def _inside(timestamp: str, requested: str) -> bool:
 def find(client: http.Client, url: str, requested: str) -> str | None:
     """Give the timestamp of the capture nearest to `requested`, or None.
 
-    The availability API comes first, and the CDX query is next, because the
-    API can find nothing, for example for a URL with parentheses.
-    The CDX query also comes when the capture of the API is outside the
-    requested time, because the API gives only captures with status 200, and
-    the nearest capture can be a redirect.
+    The availability API comes first.
+    The CDX query is next, because the API can find nothing, for example for a
+    URL with parentheses.
+    The API gives only captures with status 200, and the nearest capture can be
+    a redirect.
+    So the CDX query also comes when the capture of the API is outside the
+    requested time.
     """
     found = _available(client, url, requested)
     if found is not None and _inside(found, requested):
@@ -198,16 +203,31 @@ def find(client: http.Client, url: str, requested: str) -> str | None:
     return _closest(client, url, requested) or found
 
 
+def _edge(requested: str, fill: str) -> datetime:
+    """Give the first second (fill "0") or the last second (fill "9") of a period.
+
+    The digits of a loose timestamp are a period, such as a year or a month.
+    """
+    digits = requested.ljust(TIMESTAMP_DIGITS, fill)
+    year = int(digits[:4])
+    month = min(max(int(digits[4:6]), 1), 12)
+    day = min(max(int(digits[6:8]), 1), calendar.monthrange(year, month)[1])
+    hour, minute, second = (min(int(digits[at : at + 2]), top) for at, top in CLOCK)
+    return datetime(year, month, day, hour, minute, second, tzinfo=UTC)
+
+
 def _warn_far(requested: str, timestamp: str) -> None:
     if not _inside(timestamp, requested):
-        distance = abs(moment(timestamp) - moment(requested))
+        first, last = _edge(requested, "0"), _edge(requested, "9")
+        time = moment(timestamp)
+        distance = first - time if time < first else time - last
         output.warn(
             f"the capture at {timestamp} is not at the requested time "
             f"{requested}: the distance is {distance}."
         )
 
 
-def _warn_redirect(response: httpx.Response, timestamp: str, original: str) -> None:
+def _redirect(response: httpx.Response) -> str | None:
     """Name a redirect capture that the playback followed to another address.
 
     An archive redirect to the nearest capture has no Memento-Datetime header,
@@ -217,12 +237,11 @@ def _warn_redirect(response: httpx.Response, timestamp: str, original: str) -> N
         served = SERVED.search(step.url.raw_path.decode())
         if served and "Memento-Datetime" in step.headers:
             moved_at, moved = served.groups()
-            output.warn(
+            return (
                 f"the capture of {moved} at {moved_at} is a redirect with status "
-                f"{step.status_code}, so the file holds the capture of {original} "
-                f"at {timestamp}."
+                f"{step.status_code}"
             )
-            return
+    return None
 
 
 def get(client: http.Client, url: str, requested: str, path: Path) -> Capture | None:
@@ -232,7 +251,8 @@ def get(client: http.Client, url: str, requested: str, path: Path) -> Capture | 
     requested time is the last step, because the archive redirects it to the
     nearest capture.
     A warning names a capture outside the requested time, and a redirect
-    capture that the playback followed to another address.
+    capture that the playback followed to another address, also when that
+    address has no capture.
     Give None when there is no capture.
     """
     try:
@@ -254,12 +274,21 @@ def get(client: http.Client, url: str, requested: str, path: Path) -> Capture | 
     response = client.download(
         playback_url(timestamp, url), path, allow=ARCHIVED_STATUSES
     )
-    if response.status_code == NOT_FOUND and "Memento-Datetime" not in response.headers:
-        path.unlink()
-        return None
     served = SERVED.search(response.url.raw_path.decode())
     timestamp, original = served.groups() if served else (timestamp, url)
-    _warn_redirect(response, timestamp, original)
+    redirect = _redirect(response)
+    if response.status_code == NOT_FOUND and "Memento-Datetime" not in response.headers:
+        path.unlink()
+        if redirect is not None:
+            output.warn(
+                f"{redirect} to {original}, and the archive has no capture of that "
+                f"address. Search for {original} in other archives."
+            )
+        return None
+    if redirect is not None:
+        output.warn(
+            f"{redirect}, so the file holds the capture of {original} at {timestamp}."
+        )
     _warn_far(requested, timestamp)
     return Capture(
         timestamp=timestamp,
