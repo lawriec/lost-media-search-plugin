@@ -83,6 +83,9 @@ def test_the_proxies_come_from_lmt_proxy_variables(
         ("socks5h://user:pass@host:1080", "socks5h://user:***@host:1080"),
         ("http://user:p%40ss@host", "http://user:***@host"),
         ("http://host:3128", "http://host:3128"),
+        ("http://user@host:3128", "http://user@host:3128"),
+        ("socks5h://user:12#pass@host:1080", "socks5h://user:***@host:1080"),
+        ("socks5h://user:pa@ss@[::1:1080", "socks5h://user:***@[::1:1080"),
     ],
 )
 def test_mask_hides_the_password_of_a_proxy(url: str, masked: str) -> None:
@@ -100,3 +103,15 @@ def test_secrets_holds_each_key_and_proxy_password(
     monkeypatch.setenv("LMT_PROXY_US", "http://host:3128")
 
     assert set(config.secrets()) == {"k-123", "g-456", "p%40ss", "p@ss"}
+
+
+@pytest.mark.parametrize(
+    "url", ["socks5://user:12#pass@host:1080", "socks5://user:12#pass@[::1:1080"]
+)
+def test_secrets_holds_the_password_of_a_damaged_address(
+    monkeypatch: pytest.MonkeyPatch, url: str
+) -> None:
+    """A password can have a character that ends the host in a URL."""
+    monkeypatch.setenv("LMT_PROXY_JP", url)
+
+    assert config.secrets() == ["12#pass"]

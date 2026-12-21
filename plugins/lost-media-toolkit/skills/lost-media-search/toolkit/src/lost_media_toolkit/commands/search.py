@@ -1,16 +1,27 @@
 """The command `lmt search`: a web search through a local SearXNG process."""
 
-from typing import TypedDict, Unpack
+from typing import Any, TypedDict, Unpack
 
 import click
 
 from lost_media_toolkit.commands import output
-from lost_media_toolkit.commands.params import NAMES, REGION
-from lost_media_toolkit.models.errors import NotBuiltError
-from lost_media_toolkit.models.results import Result
+from lost_media_toolkit.commands.params import NAMES, REGION, refuse
+from lost_media_toolkit.models.errors import InvalidInputError
+from lost_media_toolkit.models.results import Result, sentence
+from lost_media_toolkit.services import searxng, searxng_server
 
 CATEGORIES = ("general", "videos", "files", "images", "news", "music")
 TIME_RANGES = ("day", "week", "month", "year")
+DATE_CHARACTERS = len("2026-12-21")
+NOT_WITH_STOP = (
+    "query",
+    "region",
+    "category",
+    "engines",
+    "time_range",
+    "page",
+    "limit",
+)
 
 
 class SearchOptions(TypedDict):
@@ -59,6 +70,79 @@ class SearchOptions(TypedDict):
 @click.option(
     "--stop", is_flag=True, help="End each SearXNG process that the toolkit started."
 )
-def search(**_options: Unpack[SearchOptions]) -> Result:
+def search(**options: Unpack[SearchOptions]) -> Result:
     """Search the web through a local SearXNG process."""
-    raise NotBuiltError(command="search")
+    if options["stop"]:
+        refuse(NOT_WITH_STOP, "cannot go with --stop")
+        return stop_result(searxng_server.stop())
+    text = (options["query"] or "").strip()
+    if not text:
+        message = "the query is missing."
+        raise InvalidInputError(
+            message,
+            not_done=searxng_server.NOT_DONE,
+            next_step='give a query, for example `lmt search "lost media"`.',
+        )
+    if options["engines"]:
+        refuse(("category",), "cannot go with --engines")
+    query = searxng.Query(
+        text=text,
+        region=options["region"],
+        category=options["category"],
+        engines=options["engines"] or (),
+        time_range=options["time_range"],
+        page=options["page"],
+    )
+    return search_result(query, searxng.search(query), options["limit"])
+
+
+def stop_result(names: list[str]) -> Result:
+    """Give the names of the processes that the command stopped."""
+    summary = (
+        f"stopped each SearXNG process: {', '.join(names)}"
+        if names
+        else "no SearXNG process ran"
+    )
+    return Result(summary, text=f"{sentence(summary)}.", data={"stopped": names})
+
+
+def _line(row: dict[str, Any]) -> str:
+    published = row["published"]
+    parts = [row["title"], row["url"], ", ".join(row["engines"])]
+    parts += [published[:DATE_CHARACTERS]] if published else []
+    parts += [row["magnet"]] if row["magnet"] else []
+    return " | ".join(parts)
+
+
+def search_result(
+    query: searxng.Query, found: searxng.Found, limit: int | None
+) -> Result:
+    """Give the results, the engines that did not answer, and the suggestions."""
+    rows = found.results[:limit]
+    failed = [{"name": name, "reason": reason} for name, reason in found.failed.items()]
+    noun = "result" if len(rows) == 1 else "results"
+    summary = f"{len(rows) or 'no'} {noun} for '{query.text}'"
+    if query.region is not None:
+        summary = f"{summary} in the region {query.region} ({found.language})"
+    heading = [f"{summary}{':' if rows else '.'}"]
+    if failed:
+        heading.append(f"No answer from: {searxng.reasons(found.failed)}.")
+    if found.suggestions:
+        heading.append(f"Suggestions: {' | '.join(found.suggestions)}")
+    return Result(
+        summary,
+        text="\n".join(heading),
+        data={
+            "query": query.text,
+            "region": query.region,
+            "language": found.language,
+            "proxy": found.proxy,
+            "results": rows,
+            "answered_engines": found.answered,
+            "unresponsive_engines": failed,
+            "suggestions": found.suggestions,
+        },
+        items=[_line(row) for row in rows],
+        items_field="results",
+        subject=query.text,
+    )

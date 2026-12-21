@@ -39,11 +39,12 @@ def record(
     """
     paths = []
     failed = []
+    address = recorder.start() if recorder.start is not None else ""
     for request in recorder.requests:
         name = f"{recorder.folder}/{request.name}"
         try:
             response = client.get(
-                request.url,
+                f"{address}{request.url}",
                 params=request.params,
                 headers=request.headers,
                 follow_redirects=False,
