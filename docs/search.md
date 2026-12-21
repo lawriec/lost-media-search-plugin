@@ -11,7 +11,8 @@ This file tells how the search works.
 - `--category` selects the engines of one category.
   `--engines` names the engines, so it does not go with `--category`.
 - `--region jp` sends `language=ja-JP`.
-  Each engine changes the language into its own parameters, for example `gl=JP` and `hl=ja` for Google.
+  An engine that has a language or a country changes it into its own parameters, for example `gl=JP` and `hl=ja` for Google.
+  Yahoo has no site for some countries, such as Japan, and `seznam` and `naver` have no such parameter.
   `config.REGIONS` holds the language of each region code.
 - The result gives the results, the engines that answered, the engines that did not answer with the reason of each one, and the suggestions.
   In a result, `magnet` is the magnet link of a torrent, or null.
@@ -30,6 +31,7 @@ The command finds each of these cases:
 | --- | --- | --- |
 | A name of an engine that SearXNG does not have | It uses its default engines | It reads the names from `/config` first, and stops with `unknown_engine` (2) and near names |
 | An engine with no second page or no time range, as `/config` tells | It leaves the engine out | The engine goes into `unresponsive_engines` with the reason |
+| `yahoo` with `--time-range year` | It gives results of any date, because the engine has no year | It does not ask the engine, and gives the reason |
 | A page after the last page of an engine, or an engine that did not load | It leaves the engine out | The engine is not in the header `Server-Timing` of the answer, so it goes into `unresponsive_engines` |
 | No engine has the page or the time range | It gives an empty list | It stops with `option_without_engine` (2) |
 | Each engine failed | It gives an empty list | It stops with `engines_failed` (4) and each reason |
