@@ -2,7 +2,7 @@
 
 Status: Active
 
-For [PRD 0002](../prds/0002-lost-media-toolkit.md).
+For [PRD 0002](prd.md).
 
 This file gives the structure of the skill `lost-media-search`, so that several writers can make files that fit together.
 It does not hold the text of the skill.

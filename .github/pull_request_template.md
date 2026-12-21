@@ -12,4 +12,4 @@
 
 ## Docs
 
-<!-- What changed in docs/living/, docs/prds/ or GLOSSARY.md, or "None required, because ...". -->
+<!-- What changed in docs/, docs/designs/ or GLOSSARY.md, or "None required, because ...". -->

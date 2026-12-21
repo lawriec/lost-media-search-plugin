@@ -63,14 +63,14 @@ Version 1.2.1 of the plugin came from a time when agents and models could do les
   A reminder on each push and a rule in `AGENTS.md` support this.
 - An agent merges its own pull request when CI passes.
   A pull request that adds or changes a PRD waits for the maintainer.
-- Gates that we did not add yet are in `docs/living/hardening-candidates.md`.
+- Gates that we did not add yet are in `docs/hardening-candidates.md`.
   We add one only when there is evidence of a problem.
 
 ### Designs, issues and contributors
 
 These decisions came later on the same day, and they replace answers 4, 5, 16 and 20 of the record.
 
-- PRDs in `docs/prds/` are the design history.
+- The design folders in `docs/designs/` are the design history, and each one holds a PRD.
   There are no separate decision records.
 - A PRD goes with the change that it describes, or comes before it in its own pull request.
   No rule or gate says when a PRD is necessary.

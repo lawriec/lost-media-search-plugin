@@ -2,10 +2,10 @@
 
 Status: Active
 
-For [PRD 0002](../prds/0002-lost-media-toolkit.md).
+For [PRD 0002](prd.md).
 
 The PRD gives the decisions.
-The two specifications give the structure: [the toolkit](../specs/0002-lost-media-toolkit-toolkit.md) and [the skill](../specs/0002-lost-media-toolkit-skill.md).
+The two specifications give the structure: [the toolkit](spec-toolkit.md) and [the skill](spec-skill.md).
 This plan gives the work packages, their order, and the test that shows when each one is done.
 
 ## How the work runs
@@ -31,7 +31,7 @@ A package is done when all of these are true:
 - Each new behaviour has a test that failed first.
 - `uv run task check` and `uv run task test` pass, with 100% coverage of the toolkit and of the harness.
 - The "done when" test of the package passes.
-- `docs/living/` tells how the new part works.
+- The docs at the root of `docs/` tell how the new part works.
 - The pull request has a `Review` section against `AGENTS.md`, the PRD and the specification.
 
 ## Packages
@@ -59,7 +59,7 @@ Packages 8 and 9 can run at the same time, with one subagent for each group of f
 
 It delivers:
 
-- The plugin folder with the new name, and the new name in the marketplace file, the tasks, the release settings and `docs/living/`.
+- The plugin folder with the new name, and the new name in the marketplace file, the tasks, the release settings and the docs.
 - The toolkit package with each command of the specification.
   A command has its options and its help text, and its body gives the error "not built yet" in the form of the specification, with exit code 1.
 - The gates for the toolkit: lint, types, import layers, and 100% coverage.
@@ -154,12 +154,12 @@ Done when:
 
 ### Package 10: the install guide, the README files and the docs
 
-It delivers the install guide for an agent, the README of the plugin and of the repo, `docs/living/` for the toolkit and the skill, `docs/living/candidates.md`, the procedure for an improvement review, and the checklist for the hand tests.
+It delivers the install guide for an agent, the README of the plugin and of the repo, the docs for the toolkit and the skill, `docs/candidates.md`, the procedure for an improvement review, and the checklist for the hand tests.
 
 Done when:
 
 - A new agent in an empty folder installs the plugin from the guide alone, and `lmt doctor` passes.
-- `docs/living/candidates.md` holds each idea of the PRD section "Not part of this PRD".
+- `docs/candidates.md` holds each idea of the PRD section "Not part of this PRD".
 
 ### Package 11: acceptance
 
@@ -184,7 +184,7 @@ Done when:
 
 - The maintainer does the hand tests in Cowork and in ChatGPT from the checklist, and one real investigation.
 - The agent corrects what these show.
-- The final pull request sets version 2.0.0, removes the `legacy` task, and changes `docs/living/development.md` for the end of the candidate branch.
+- The final pull request sets version 2.0.0, removes the `legacy` task, and changes `docs/development.md` for the end of the candidate branch.
   It also sets the status of this plan and of the two specifications to `Complete`.
 - The maintainer approves the pull request, runs the release, and gives the repo its new name.
 

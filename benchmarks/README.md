@@ -4,7 +4,7 @@ These files are the tests behind the decisions of PRD 0002 about audio and video
 They are also the test for a new default model: a new model must do as well as the results here.
 
 The folder holds data only.
-The scripts that ran the tests were prototypes, and one is in `docs/prds/records/2026-12-21-prototype-gemini-benchmark.md`.
+The scripts that ran the tests were prototypes, and one is in `docs/designs/0002-lost-media-toolkit/records/2026-12-21-prototype-gemini-benchmark.md`.
 The build of version 2.0.0 adds a tested runner.
 
 ## Audio

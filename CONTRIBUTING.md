@@ -19,7 +19,7 @@ uv run task install
 ```
 
 The command installs the locked Python and tools, and the git hooks.
-`docs/living/development.md` gives the details.
+`docs/development.md` gives the details.
 
 ## Make a change
 
@@ -46,7 +46,8 @@ The file starts when the first word is settled.
 
 ## Designs
 
-A PRD in `docs/prds/` records a design: the problem, the alternatives and the decisions made.
+A PRD records a design: the problem, the alternatives and the decisions made.
+It is the file `prd.md` in a folder of `docs/designs/`.
 Add or update a PRD in the same pull request as the change.
 For a large design, you can first open a pull request that holds only the PRD, so the review of the design comes before the code.
-`docs/prds/README.md` gives the convention.
+`docs/designs/README.md` gives the convention.

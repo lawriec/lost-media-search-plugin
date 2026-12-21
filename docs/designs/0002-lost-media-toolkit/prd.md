@@ -5,8 +5,8 @@ Status: Accepted
 This PRD gives the design of version 2.0.0, which replaces the empty plugin that PRD 0001 left.
 It answers the two questions that PRD 0001 left open: how the plugin installs its tools, and the shape of the skill.
 
-The structure is in two specifications: [the toolkit](../specs/0002-lost-media-toolkit-toolkit.md) and [the skill](../specs/0002-lost-media-toolkit-skill.md).
-The work packages are in [the implementation plan](../plans/0002-lost-media-toolkit.md).
+The structure is in two specifications: [the toolkit](spec-toolkit.md) and [the skill](spec-skill.md).
+The work packages are in [the implementation plan](plan.md).
 
 The research reports for this design are in [records/](records/), in the files with `research` or `prototype` in the name.
 The benchmark data is in `benchmarks/` at the repo root.
@@ -186,8 +186,8 @@ The benchmark data is in `benchmarks/` at the repo root.
   A developer runs them with an agent by decision, and CI does not run them.
 - The harness checks the skill mechanically: each reference file is in the routing table, the text holds no variable of one harness, and the manifest and the package have the same version.
 - The audio benchmark and the video benchmark stay in the repo, as the test for a new default model.
-- `docs/living/candidates.md` holds the ideas that wait for evidence.
-- A file in `docs/living/` gives the procedure for an improvement review.
+- `docs/candidates.md` holds the ideas that wait for evidence.
+- A file at the root of `docs/` gives the procedure for an improvement review.
   A review runs on demand, each proposal needs evidence, and "no change" is a valid result.
 - The `legacy` task goes at the release.
 

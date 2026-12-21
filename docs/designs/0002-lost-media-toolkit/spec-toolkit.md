@@ -2,14 +2,14 @@
 
 Status: Active
 
-For [PRD 0002](../prds/0002-lost-media-toolkit.md).
+For [PRD 0002](prd.md).
 
 This file gives the structure and the interfaces of the toolkit `lmt`, so that several agents can build parts that fit together.
 The PRD holds the decisions, and this file does not change them.
 A line or a table that starts with "Proposed:" holds a detail that neither the PRD nor a record decides.
 A detail with the mark "Proposed:" is as binding for the build as each other line.
 The mark shows that the detail comes from this file, so the build can change it and give the reason.
-A file name in parentheses is a record in [docs/prds/records/](../prds/records/).
+A file name in parentheses is a record in [records/](records/).
 
 ## Layout
 
