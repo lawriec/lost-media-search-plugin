@@ -66,7 +66,7 @@ A review checks the diff against them.
 - A test replaces a thing only at a boundary: HTTP, a TCP port, a process, the clock, the file system, libtorrent or the torrent swarm.
   It does not replace a function of our own code, because then the test checks the replacement and not the code.
   The import system is not a boundary.
-  The one exception is the test of the missing `torrent` extra, which must make the import of libtorrent fail.
+  The one exception is the test of a `torrent` extra that is missing or does not load, because the import of libtorrent must fail there.
 - One task records the answers of each real service into files, and a fake answer is one of these recorded answers.
   Thus a test and the code cannot agree on a form that the service never gives.
 
