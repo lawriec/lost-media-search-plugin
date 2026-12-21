@@ -23,7 +23,9 @@ class InitOptions(TypedDict):
     "parent",
     type=click.Path(exists=True, file_okay=False, path_type=Path),
     default=Path(),
-    help="Make the folder in this folder.  [default: the current folder]",
+    show_default="the current folder",
+    metavar="DIR",
+    help="Make the folder in this folder.",
 )
 def init(**_options: Unpack[InitOptions]) -> output.Result:
     """Make the folder of a new investigation, with its entry file INVESTIGATION.md."""

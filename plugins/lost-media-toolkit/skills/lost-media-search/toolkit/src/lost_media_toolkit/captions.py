@@ -21,6 +21,7 @@ class CaptionsOptions(TypedDict):
 @click.option(
     "--out",
     type=click.Path(dir_okay=False, path_type=Path),
+    metavar="PATH",
     help="Write the text to this file.",
 )
 def captions(**_options: Unpack[CaptionsOptions]) -> output.Result:

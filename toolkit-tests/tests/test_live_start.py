@@ -64,19 +64,26 @@ def test_the_start_command_works_from_a_folder_that_is_read_only(
     assert files_in(read_only) == set()
 
 
-def test_the_start_command_writes_nothing_in_a_skill_folder_that_is_read_only(
-    tmp_path: Path,
-) -> None:
-    """A plugin cache can be read-only, so the build writes nothing in the toolkit."""
+@pytest.fixture
+def read_only_toolkit(tmp_path: Path) -> Iterator[Path]:
+    """Give a read-only copy of the toolkit, and make it writable after."""
     copy = tmp_path / "toolkit"
     shutil.copytree(TOOLKIT, copy)
-    before = files_in(copy)
-    for path in [copy, *before]:
+    paths = [copy, *files_in(copy)]
+    for path in paths:
         path.chmod(path.stat().st_mode & ~(stat.S_IWUSR | stat.S_IWGRP | stat.S_IWOTH))
-
-    result = start(copy, "--help", cwd=tmp_path)
-
-    for path in [copy, *before]:
+    yield copy
+    for path in paths:
         path.chmod(path.stat().st_mode | stat.S_IWUSR)
+
+
+def test_the_start_command_writes_nothing_in_a_skill_folder_that_is_read_only(
+    read_only_toolkit: Path, tmp_path: Path
+) -> None:
+    """A plugin cache can be read-only, so the build writes nothing in the toolkit."""
+    before = files_in(read_only_toolkit)
+
+    result = start(read_only_toolkit, "--help", cwd=tmp_path)
+
     assert result.returncode == 0, result.stderr
-    assert files_in(copy) == before
+    assert files_in(read_only_toolkit) == before

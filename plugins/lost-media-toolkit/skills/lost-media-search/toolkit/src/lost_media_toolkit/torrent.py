@@ -62,6 +62,7 @@ def info(**_options: Unpack[InfoOptions]) -> output.Result:
     "--dest",
     type=click.Path(file_okay=False, path_type=Path),
     required=True,
+    metavar="DIR",
     help="A new folder, or the folder of an earlier attempt.",
 )
 @click.option(

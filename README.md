@@ -1,8 +1,8 @@
-# Lost media search
+# Lost Media Toolkit
 
 A plugin for Claude Code that helps you find lost, obscure and unidentified media.
 
-The plugin starts again from a clean base, and version 2.0.0 is in development.
+Version 2.0.0 is in development.
 The last full version is 1.2.1.
 To install it, type these commands in Claude Code:
 

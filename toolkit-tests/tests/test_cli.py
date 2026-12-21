@@ -91,8 +91,8 @@ def test_a_bad_option_is_a_usage_error(args: tuple[str, ...]) -> None:
     assert result.exit_code == click.UsageError.exit_code
 
 
-def test_captions_is_not_built(tmp_path: Path) -> None:
-    """`lmt captions` needs a file that exists."""
+def test_captions_with_a_file_that_exists_is_not_built(tmp_path: Path) -> None:
+    """With a file that exists, `lmt captions` reads its options and is not built."""
     captions = tmp_path / "clip.en.json3"
     captions.write_text("{}", encoding="utf-8")
 

@@ -27,7 +27,12 @@ class SearchOptions(TypedDict):
 
 @output.command("search")
 @click.argument("query", required=False)
-@click.option("--region", type=REGION, help="Search in the language of this region.")
+@click.option(
+    "--region",
+    type=REGION,
+    metavar="CODE",
+    help="Search in the language of this region, for example jp.",
+)
 @click.option(
     "--category",
     type=click.Choice(CATEGORIES),
@@ -44,9 +49,12 @@ class SearchOptions(TypedDict):
     type=click.IntRange(min=1),
     default=1,
     show_default=True,
+    metavar="N",
     help="The page of results.",
 )
-@click.option("--limit", type=click.IntRange(min=1), help="The most results to give.")
+@click.option(
+    "--limit", type=click.IntRange(min=1), metavar="N", help="The most results to give."
+)
 @click.option(
     "--stop", is_flag=True, help="End each SearXNG process that the toolkit started."
 )

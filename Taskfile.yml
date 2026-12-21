@@ -38,7 +38,8 @@ tasks:
   bench:
     desc: Run the audio and the video benchmark of the default model.
     cmds:
-      - echo "There is no benchmark runner yet."
+      - 'echo "error: the benchmark runner is not built." >&2'
+      - exit 1
 
   upgrade:
     desc: Upgrade Python, the tools and the hooks to the latest stable versions, then run the checks and tests.
@@ -60,6 +61,7 @@ tasks:
     cmds:
       - git switch --create chore/release-{{.NEXT}}
       - uv run cz bump --version-files-only --changelog --yes
+      - uv lock --directory toolkit-tests
       - 'git commit --all --message "chore(release): v{{.NEXT}}"'
       - 'echo "Push the branch and open a pull request with the title chore(release): v{{.NEXT}}"'
 

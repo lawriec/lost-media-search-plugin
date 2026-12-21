@@ -39,6 +39,7 @@ class FrameOptions(TypedDict):
     type=click.IntRange(min=1),
     default=200,
     show_default=True,
+    metavar="N",
     help="The most frames to write.",
 )
 @click.option(
@@ -52,6 +53,7 @@ class FrameOptions(TypedDict):
 @click.option(
     "--out",
     type=click.Path(file_okay=False, path_type=Path),
+    metavar="DIR",
     help="Write the frames to this folder.",
 )
 def frame(**_options: Unpack[FrameOptions]) -> output.Result:

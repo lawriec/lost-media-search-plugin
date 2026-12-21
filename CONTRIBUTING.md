@@ -106,6 +106,7 @@ When its pull request is on `main`, the release workflow makes the tag and the G
 
 `uv run task upgrade` upgrades Python patch versions, the locked tools and the hook revisions, then runs all checks and tests.
 A new minor version of Python is a change to `.python-version` and `requires-python` in `pyproject.toml`.
+The toolkit and `toolkit-tests/` stay on the Python version in `docs/toolkit.md`.
 New ruff rules can fail after an upgrade.
 Correct the code.
 

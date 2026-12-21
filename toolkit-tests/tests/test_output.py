@@ -7,7 +7,14 @@ import pytest
 from click.testing import CliRunner
 from lost_media_toolkit import output
 from lost_media_toolkit.config import VERSION
-from lost_media_toolkit.errors import NotBuiltError, ServiceFailedError
+from lost_media_toolkit.errors import (
+    InvalidInputError,
+    NotBuiltError,
+    RateLimitedError,
+    ServiceFailedError,
+    SetupMissingError,
+    ToolkitError,
+)
 from lost_media_toolkit.output import Result
 
 
@@ -154,3 +161,22 @@ def test_a_missing_argument_is_a_usage_error(args: list[str]) -> None:
     result = CliRunner().invoke(make("ok"), args)
 
     assert result.exit_code == click.UsageError.exit_code
+
+
+@pytest.mark.parametrize(
+    ("error_class", "code", "exit_code"),
+    [
+        (ToolkitError, "defect", 1),
+        (InvalidInputError, "invalid_input", 2),
+        (SetupMissingError, "setup_missing", 3),
+        (ServiceFailedError, "service_failed", 4),
+        (RateLimitedError, "rate_limited", 5),
+    ],
+)
+def test_each_error_class_has_its_code_and_exit_code(
+    error_class: type[ToolkitError], code: str, exit_code: int
+) -> None:
+    """The exit code tells an agent what kind of failure it is."""
+    error = error_class("a problem.", not_done="nothing.", next_step="wait.")
+
+    assert (error.code, error.exit_code) == (code, exit_code)

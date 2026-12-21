@@ -74,8 +74,10 @@ ignore = [
 ]
 "toolkit-tests/**" = [
   "S101", # pytest uses the assert statement.
-  "S603", # The live tests call uvx as a real boundary, with fixed arguments.
-  "S607", # The live tests call uvx from PATH, as an agent does.
+]
+"toolkit-tests/tests/test_live_start.py" = [
+  "S603", # The test calls uvx as a real boundary, with fixed arguments.
+  "S607", # The test calls uvx from PATH, as an agent does.
 ]
 
 [tool.ty.src]

@@ -108,8 +108,9 @@ It installs the toolkit from its folder as a normal package, not as an editable 
 - `uv run task test` runs the tests of the harness, then the tests of the toolkit, each with 100% coverage of lines and branches.
 - `uv run task live` runs the tests with the mark `live`, which call real services.
   CI does not run them.
-- `uv run task bench` is the command for the audio and the video benchmark, and it has nothing to run now.
+- `uv run task bench` is the command for the audio and the video benchmark.
+  The benchmark runner is not built, so the task stops with exit code 1.
 - ruff checks the toolkit with the rules of the repo and with Python 3.13 as its target.
-- The hook `ty toolkit` checks the types of the toolkit and its tests in the environment of `toolkit-tests/`.
+- The hook `ty toolkit` checks the types of the toolkit and its tests on Python 3.13, with the packages of `toolkit-tests/`.
   The `ty` hook of the harness does not read these folders.
 - The hook `import layers toolkit` checks the layers above.

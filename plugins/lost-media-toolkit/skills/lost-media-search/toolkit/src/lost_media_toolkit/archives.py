@@ -55,10 +55,20 @@ def _shared_options[F: Callable[..., output.Result]](func: F) -> F:
                 show_default=True,
                 help="Match the exact URL, the URLs under it, its host or its domain.",
             ),
-            click.option("--mime", help="Only captures with this MIME type."),
-            click.option("--status", type=int, help="Only captures with this status."),
             click.option(
-                "--limit", type=click.IntRange(min=1), help="The most captures to give."
+                "--mime", metavar="M", help="Only captures with this MIME type."
+            ),
+            click.option(
+                "--status",
+                type=int,
+                metavar="N",
+                help="Only captures with this status.",
+            ),
+            click.option(
+                "--limit",
+                type=click.IntRange(min=1),
+                metavar="N",
+                help="The most captures to give.",
             ),
         ]
     ):
@@ -75,6 +85,7 @@ def _get_options[F: Callable[..., output.Result]](func: F) -> F:
             click.option(
                 "--out",
                 type=click.Path(dir_okay=False, path_type=Path),
+                metavar="PATH",
                 help="With --get, write the capture to this file.",
             ),
         ]
@@ -95,7 +106,7 @@ def _get_options[F: Callable[..., output.Result]](func: F) -> F:
 @click.option(
     "--collapse",
     type=click.Choice(("urlkey", "digest")),
-    help="Give one capture for each URL form, or for each content.",
+    help="Give one capture for each URL key, or for each content digest.",
 )
 @click.option(
     "--get",
@@ -111,17 +122,27 @@ def wayback(**_options: Unpack[WaybackOptions]) -> output.Result:
 @output.command("commoncrawl")
 @click.argument("url")
 @click.option(
-    "--from", "since", type=click.IntRange(min=2008), help="The first year to search."
+    "--from",
+    "since",
+    type=click.IntRange(min=2008),
+    metavar="YEAR",
+    help="The first year to search.",
 )
 @click.option(
-    "--to", "until", type=click.IntRange(min=2008), help="The last year to search."
+    "--to",
+    "until",
+    type=click.IntRange(min=2008),
+    metavar="YEAR",
+    help="The last year to search.",
 )
 @click.option(
     "--crawl", multiple=True, metavar="ID", help="Search only this crawl. Repeat it."
 )
 @_shared_options
 @click.option(
-    "--get", metavar="TS", help="Get the record of the capture at this timestamp."
+    "--get",
+    type=WAYBACK_TIMESTAMP,
+    help="Get the record of the capture at this timestamp.",
 )
 @_get_options
 def commoncrawl(**_options: Unpack[CommonCrawlOptions]) -> output.Result:

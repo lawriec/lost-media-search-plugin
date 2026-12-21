@@ -40,7 +40,7 @@ class TranscribeOptions(TypedDict):
 @click.option("--start", type=TIME, help="Use the media from this time.")
 @click.option("--end", type=TIME, help="Use the media to this time.")
 @click.option("--high-detail", is_flag=True, help="Send video frames at high detail.")
-@click.option("--model", help="The model to use, in place of the default.")
+@click.option("--model", metavar="M", help="The model to use, in place of the default.")
 @click.option(
     "--dry-run", is_flag=True, help="Send nothing, and give the estimated input tokens."
 )
@@ -61,15 +61,17 @@ def ask(**_options: Unpack[AskOptions]) -> output.Result:
     type=click.IntRange(min=1),
     default=10,
     show_default=True,
+    metavar="N",
     help="The length of each part.",
 )
-@click.option("--model", help="The model to use, in place of the default.")
+@click.option("--model", metavar="M", help="The model to use, in place of the default.")
 @click.option(
     "--dry-run", is_flag=True, help="Send nothing, and give the estimated input tokens."
 )
 @click.option(
     "--out",
     type=click.Path(dir_okay=False, path_type=Path),
+    metavar="PATH",
     help="Write the transcript to this file.",
 )
 def transcribe(**_options: Unpack[TranscribeOptions]) -> output.Result:

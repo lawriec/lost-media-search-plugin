@@ -39,7 +39,7 @@ plugins/lost-media-toolkit/skills/lost-media-search/toolkit/
 - A Python file has at most 400 lines, because of the repo gate `python-file-length`.
 - Proposed: the import layers are `cli`, `doctor`, `gemini | search`, `archives | captions | investigation | media | searxng | torrent`, `http`, `output | params`, `state`, `config`, `errors`.
   Thus `gemini` can import `media`, `search` can import `searxng`, and `doctor` can import the module of each check.
-- `torrent.py` imports `libtorrent` and `torf` inside its functions with `importlib.import_module` (ruff PLC0415 stops an `import` statement there), so that the base install does not need the extra.
+- Proposed: `torrent.py` imports `libtorrent` and `torf` inside its functions, so that the base install does not need the extra.
 
 ## Start and state
 
@@ -50,9 +50,11 @@ uvx --python 3.13 --from "<skill folder>/toolkit[torrent]" lmt torrent <info|get
 
 - The Python version is 3.13, because `libtorrent` has no wheel for 3.14 or later (2026-12-21-research-torrents.md).
 - `uvx` writes nothing into the skill folder, so a read-only plugin cache works; `uv run --project` writes `.venv` and `uv.lock` there (2026-12-21-research-other-harnesses.md).
+  A live test shows that the start command works from a read-only current folder and from a read-only skill folder.
+- The repo gates target Python 3.15, so the toolkit tests and gates are in `toolkit-tests/`, a separate uv project on Python 3.13 with its own lock file; ruff targets 3.13 there, and ty and import-linter run in that environment.
 - `uvx` keeps a stale build when the code changes and the version does not, and `[tool.uv] cache-keys = [{file = "pyproject.toml"}, {file = "src/**/*.py"}]` corrects this (tested in the same record).
 - Proposed: `requires-python = ">=3.13,<3.14"`, the build backend is `uv_build` as in the repo, and the second cache key is `src/**/*`, so that a change to a template also causes a new build.
-- Proposed: the base packages are `click`, `httpx`, `warcio` (ARC and WARC), `beautifulsoup4` (charset and page text), `google-genai>=3.12`, `imageio-ffmpeg` (ffmpeg, no ffprobe), `av` (probe), `platformdirs` and `filelock` (a lock across processes on each operating system, for the pacing); the `torrent` extra holds `libtorrent` and `torf` (parse of a `.torrent` file).
+- Proposed: the base packages are `click`, `httpx`, `warcio` (ARC and WARC), `beautifulsoup4` (charset and page text), `google-genai>=3.12`, `imageio-ffmpeg` (ffmpeg, no ffprobe), `av` (probe) and `platformdirs`; the `torrent` extra holds `libtorrent` and `torf` (parse of a `.torrent` file).
 - The toolkit downloads no model and no binary at run time, and it writes nothing into the plugin folder: results go to the investigation folder, and state goes to the state folder.
 
 Proposed: the state folder is `$LMT_HOME`, or else `platformdirs.user_state_dir("lost-media-toolkit")`, with this content.
@@ -292,8 +294,6 @@ The build must verify these points.
 - How to tell the daily limit from the limit for each minute in a 429 response, because the records do not show the error body.
 - Whether offsets work on an audio file through the Files API and the Interactions API, and which part length keeps a transcript under the output limit.
 - Whether SearXNG at the pinned commit runs on Python 3.13, which endpoint shows that a process is ready, and which `contact_url` to give.
-- Settled: the repo gates target Python 3.15, so the toolkit tests and gates are in `toolkit-tests/`, a separate uv project on Python 3.13 with its own lock file; ruff targets 3.13 there, and ty and import-linter run in that environment.
-- Settled: the start command works from a read-only current folder and from a read-only skill folder; a live test shows both.
 - libtorrent on Windows (`MSVCP140.dll` from the uv Python) and on macOS older than 15.
 - The settings line for `GEMINI_API_KEY` in Codex CLI.
 - The exit code for a dead proxy: the record proposed 2, which click uses for a usage error, so this file uses 4.
