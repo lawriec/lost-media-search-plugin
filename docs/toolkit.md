@@ -21,18 +21,20 @@ uvx --python 3.13 --from "<skill folder>/toolkit[torrent]" lmt torrent <info|get
 
 ## Commands
 
-| Command | Module | What it does |
+| Command | Command module | What it does |
 | --- | --- | --- |
 | `lmt search` | `search.py` | A web search through a local SearXNG process |
-| `lmt wayback` | `archives.py`, `wayback_machine.py` | The captures of a page in the Wayback Machine |
-| `lmt commoncrawl` | `archives.py`, `common_crawl.py`, `crawls.py` | The captures of a page in the Common Crawl index |
+| `lmt wayback` | `wayback.py` | The captures of a page in the Wayback Machine |
+| `lmt commoncrawl` | `commoncrawl.py` | The captures of a page in the Common Crawl index |
 | `lmt ask` | `gemini.py` | A question to the model service about audio or video |
 | `lmt transcribe` | `gemini.py` | A transcript with times, in parts |
 | `lmt frame` | `media.py` | Full-size frames at exact times or at an interval |
 | `lmt captions` | `captions.py` | Downloaded captions as clean text with times |
-| `lmt torrent info`, `lmt torrent get` | `torrent.py`, `bittorrent.py`, `torrent_files.py` | The file list of a torrent, and a download with no seeding |
+| `lmt torrent info`, `lmt torrent get` | `torrent.py` | The file list of a torrent, and a download with no seeding |
 | `lmt init` | `investigation.py` | The folder of a new investigation |
 | `lmt doctor` | `doctor.py` | One real call for each tool and service |
+
+"The layers" below gives the modules of the other layers.
 
 A command that has its options but not its body stops with the code `not_built` and exit code 1.
 `lmt <command> --help` gives the options of each command.
@@ -54,20 +56,20 @@ The command never writes over a file: a folder that exists gives the code `folde
 Each check gives `name`, `state` (`ok`, `fail` or `skip`), `detail` and `remedy`.
 When a check fails, the exit code is 3, the code is `checks_failed`, and the result still holds each check.
 
-| Check | Call | Module |
+| Check | Call | Service module |
 | --- | --- | --- |
-| state folder | Write and delete a file in the state folder | `doctor.py` |
-| uv | `uv --version` | `doctor.py` |
-| ffmpeg | `ffmpeg -version`, with the program of `imageio_ffmpeg.get_ffmpeg_exe()` | `doctor.py` |
-| yt-dlp | `uvx --from "yt-dlp[default,deno,curl-cffi]" yt-dlp --version` | `doctor.py` |
-| ia | `uvx --from internetarchive ia --version` | `doctor.py` |
-| Wayback | The availability API and one CDX line for `example.com` | `archives.py` |
-| Common Crawl | The list of crawls, and one index query on the newest crawl | `archives.py` |
-| Gemini key | `GEMINI_API_KEY` is set, and a warning when `GOOGLE_API_KEY` is also set | `doctor.py` |
+| state folder | Write and delete a file in the state folder | `local_setup.py` |
+| uv | `uv --version` | `local_setup.py` |
+| ffmpeg | `ffmpeg -version`, with the program of `imageio_ffmpeg.get_ffmpeg_exe()` | `local_setup.py` |
+| yt-dlp | `uvx --from "yt-dlp[default,deno,curl-cffi]" yt-dlp --version` | `local_setup.py` |
+| ia | `uvx --from internetarchive ia --version` | `local_setup.py` |
+| Wayback | The availability API and one CDX line for `example.com` | `wayback_machine.py` |
+| Common Crawl | The list of crawls, and one index query on the newest crawl | `common_crawl.py` |
+| Gemini key | `GEMINI_API_KEY` is set, and a warning when `GOOGLE_API_KEY` is also set | `gemini.py` |
 | torrent | Load `libtorrent`. With no extra, the state is `skip` | `torrent.py` |
 
-A command module adds its own checks with its function `doctor_checks()`, which gives a list of functions that each return an `output.Check`.
-`doctor.checks()` puts them in this order: the state folder, uv, ffmpeg, yt-dlp and ia, then `searxng`, `archives`, the key, `gemini` and `torrent`.
+A service module adds its own checks with its function `doctor_checks()`, which gives a list of functions that each return a `Check` of `models/results.py`.
+`commands/doctor.py` puts them in this order: `local_setup`, `searxng`, `wayback_machine`, `common_crawl`, `gemini` and `torrent`.
 A check gives a failure as a `Check` with the state `fail`.
 When a check raises a toolkit error, the doctor changes it into a failure with the name of the check function, so the next check still runs.
 The checks of uv, ffmpeg, yt-dlp and ia run each program through `process.run`, as `docs/processes.md` tells.
@@ -78,7 +80,7 @@ The checks of uv, ffmpeg, yt-dlp and ia run each program through `process.run`, 
 
 ## How a command is made
 
-Each command module defines its click command with `output.command`, and `cli.py` adds it to the group.
+Each command module defines its click command with `output.command`, and `commands/cli.py` adds it to the group.
 
 ```python
 class WaybackOptions(TypedDict):
@@ -88,29 +90,66 @@ class WaybackOptions(TypedDict):
 @output.command("wayback")
 @click.argument("url")
 @click.option(...)
-def wayback(**options: Unpack[WaybackOptions]) -> output.Result:
+def wayback(**options: Unpack[WaybackOptions]) -> Result:
     ...
 ```
 
 - `output.command` adds `--json`, runs the body, and changes each error into its output and its exit code.
-- The body returns an `output.Result`, or raises an error of `errors.py`.
+- The body calls a service, and returns a `Result` of `models/results.py`, or raises an error of `models/errors.py`.
 - The options arrive as keyword arguments, and a `TypedDict` gives their types.
   An option whose name is a Python keyword, such as `--from`, has a different Python name, such as `since`.
-- `params.py` holds the parameter types that several commands share: `TIME` (seconds, `MM:SS` or `HH:MM:SS`), `TIMES`, `INDEXES`, `NAMES`, `WAYBACK_TIMESTAMP` and `REGION`.
+- `commands/params.py` holds the parameter types that several commands share: `TIME` (seconds, `MM:SS` or `HH:MM:SS`), `TIMES`, `INDEXES`, `NAMES`, `WAYBACK_TIMESTAMP` and `REGION`.
+  It also holds the options of the two archive commands, `check_range`, and `refuse`, which stops a command when the command line gives options that do not go together.
 
-## The shared core
+## The layers
 
-The command modules use these modules for each task that two commands share.
+The package `lost_media_toolkit` has four layers, each one a folder.
+A layer imports only the layers below it.
+
+| Layer | Role | Modules |
+| --- | --- | --- |
+| `commands` | The options and the result of each command | `cli.py`, a module for each command in the table above, `output.py` and `params.py` |
+| `services` | The logic for one external service or one job | `wayback_machine.py`, `common_crawl.py`, `crawls.py`, `pages.py`, `records.py`, `torrent.py`, `investigation.py`, `local_setup.py`, `gemini.py` and `searxng.py` |
+| `client` | Each boundary to the outside | `http.py`, `process.py`, `state.py`, `bittorrent.py` (libtorrent and the swarm), `files.py` (the investigation folder) and `terminal.py` (stdout and stderr) |
+| `models` | The data types, the errors and the configuration | `results.py`, `errors.py`, `config.py` and `torrent_files.py` |
+
+Where a new module goes:
+
+- A new command goes in `commands/`, with its options, its input checks and its result.
+  `commands/cli.py` adds it to the group, and its logic goes in a service.
+- The logic for a new external service or a new job goes in `services/`, with the doctor checks of that service.
+- A new boundary, for example a new library that connects to a network, goes in `client/`.
+- A data type that two layers or two services use goes in `models/`.
+  A data type that only one service uses stays in that service.
+- A module that two services share, or a part of a long service, goes below the services in the services contract, with the reason in a comment.
+
+The contracts of `[tool.importlinter]` in `toolkit-tests/pyproject.toml` check these rules in each layer:
+
+- The modules of `commands` do not import each other.
+  `cli.py` is above them, and `output.py` and `params.py` are below them.
+- The services do not import each other, apart from three modules below them.
+  `pages.py` and `records.py` are the formats of an archived page and of a crawl record, which the two archive services share.
+  `crawls.py` is the list of crawls: a part of the Common Crawl service in its own module, because of the file length.
+  Only the two archive services use these three modules.
+- In `client`, `state.py` and `terminal.py` are below the other modules.
+- In `models`, `results.py` and `torrent_files.py` are above `config.py`, and `config.py` is above `errors.py`.
+
+### The shared core
+
+The commands and the services use these modules for each task that two of them share.
 
 | Module | Use |
 | --- | --- |
-| `config.py` | `VERSION`, `REGIONS`, `gemini_key()`, `require_gemini_key()`, `model()`, `proxies()`, `proxy(region)`, `mask(url)`, `secrets()` and `KEY_REMEDY` |
-| `errors.py` | The error classes, and `Partial` for what a command saved before it stopped |
-| `state.py` | `state_dir`, `ensure`, `held`, `lock`, `pace`, `write_private`, `write_json`, `read_json`, `write_cache` and `read_cache` |
-| `output.py` | `command`, `Result`, `Check`, `warn`, `progress`, `investigation_folder`, `result_path` and `slugify` |
-| `http.py` | `Client` with `get` and `download`, `HostPolicy`, `check_ok`, `json_body` and `retry_after` |
-| `process.py` | `run`, `start`, `is_running`, `stop` and `log_tail`: the one place that starts a process, as `docs/processes.md` tells |
-| `pages.py` | The extension, the charset and the text of an archived page, and `write_text` |
+| `models/config.py` | `VERSION`, `REGIONS`, `gemini_key()`, `require_gemini_key()`, `model()`, `proxies()`, `proxy(region)`, `mask(url)`, `secrets()`, `redact(text)`, `redact_data(data)` and `KEY_REMEDY` |
+| `models/errors.py` | The error classes, and `Partial` for what a command saved before it stopped |
+| `models/results.py` | `Result`, `Check` and `sentence` |
+| `client/state.py` | `state_dir`, `ensure`, `held`, `lock`, `pace`, `write_private`, `write_json`, `read_json`, `write_cache` and `read_cache` |
+| `client/files.py` | `investigation_folder`, `result_path`, `slugify` and `now` |
+| `client/terminal.py` | `warn`, `progress` and `echo` |
+| `client/http.py` | `Client` with `get` and `download`, `HostPolicy`, `check_ok`, `json_body` and `retry_after` |
+| `client/process.py` | `run`, `start`, `is_running`, `stop` and `log_tail`: the one place that starts a process, as `docs/processes.md` tells |
+| `commands/output.py` | `command`, and `saved` for the lines of a saved file and its text |
+| `services/pages.py` | The extension, the charset and the text of an archived page, and `write_text` |
 
 ### The environment
 
@@ -124,7 +163,7 @@ The command modules use these modules for each task that two commands share.
 
 An empty variable, or one with only spaces, is the same as no variable.
 No output shows the value of a key or the password of a proxy.
-`output` changes each value of `config.secrets()` to `***` in plain text, in each text value of the JSON envelope before it encodes the JSON, and in each result file.
+`config.redact` changes each value of `config.secrets()` to `***` in plain text, in each text value of the JSON envelope before it encodes the JSON, and in each result file.
 `config.mask` shows a proxy URL with `***` for the password.
 
 ### The HTTP client
@@ -168,7 +207,7 @@ A record that does not exist or does not parse reads as `None`.
 ### Result files
 
 - The investigation folder is the nearest folder, from the current folder upward, that holds `INVESTIGATION.md`, or else the current folder.
-- `output.result_path(command, subject, extension)` gives `<investigation folder>/files/<YYYYMMDD-HHMMSS>-<command>-<slug>.<extension>`, and makes the folder.
+- `files.result_path(command, subject, extension)` gives `<investigation folder>/files/<YYYYMMDD-HHMMSS>-<command>-<slug>.<extension>`, and makes the folder.
   It makes the file empty at once, and adds `-2`, `-3` and so on, so that two processes never get one name.
 - With `out=PATH` from the option `--out`, it gives that path with no number, so the user can replace a file.
 - A slug keeps the letters, the digits and the combining marks of each script in lower case, with hyphens, to 60 characters and 120 bytes.
@@ -195,7 +234,7 @@ The output then gives the partial text on stdout, or the partial result and file
 ## Output and errors
 
 - Plain text for a person goes to stdout.
-  Warnings go to stderr, and `output.warn` also keeps each warning for the JSON envelope.
+  Warnings go to stderr, and `terminal.warn` also keeps each warning for the JSON envelope.
 - With `--json`, stdout holds one JSON object with the fields `ok`, `command`, `version`, `summary`, `result`, `files`, `warnings` and `error`.
 - An error gives three lines on stderr, or the `error` field with `code`, `exit`, `message`, `not_done` and `next`:
 
@@ -216,13 +255,6 @@ next: <what to do now>
 
 An exception that the toolkit does not expect becomes the code `defect` with exit code 1.
 
-## Import layers
-
-A module imports only the modules of the layers below it.
-Modules in one layer with `|` between them do not import each other.
-
-From the top: `cli`, `doctor`, `gemini | search`, `archives | captions | investigation | media | searxng | torrent`, `common_crawl | wayback_machine`, `crawls | pages | records`, `bittorrent | http | process`, `output | params | torrent_files`, `state`, `config`, `errors`.
-
 ## Tests and gates
 
 The tests and the gates of the toolkit are in `toolkit-tests/` at the repo root, so they do not ship.
@@ -231,15 +263,18 @@ It installs the toolkit from its folder as a normal package, not as an editable 
 Each test runs in a temporary folder with its own `LMT_HOME`.
 Thus a test writes nothing into the state folder of the user, and two test runs at the same time do not share a lock.
 
+- The tests are in four folders of `toolkit-tests/tests/`, one for each layer, with the shared helpers at the top: `conftest.py`, `fake_web.py` and `swarm.py`.
+  A test of a command goes through the command line, so it is in `commands/`.
 - `uv run task test` runs the tests of the harness, then the tests of the toolkit, each with 100% coverage of lines and branches.
 - `uv run task live` runs the tests with the mark `live`, which call real services.
   CI does not run them.
 - `uv run task bench` is the command for the audio and the video benchmark.
   The benchmark runner is not built, so the task stops with exit code 1.
 - ruff checks the toolkit with the rules of the repo and with Python 3.13 as its target.
+  The settings are in the `pyproject.toml` of the repo, so the `pyproject.toml` of the toolkit holds only the package.
 - The hook `ty toolkit` checks the types of the toolkit and its tests on Python 3.13, with the packages of `toolkit-tests/`.
   The `ty` hook of the harness does not read these folders.
-- The hook `import layers toolkit` checks the layers above.
+- The hook `import layers toolkit` checks the layers of "The layers".
 - `toolkit-tests/` installs the toolkit with the extra `torrent`.
   The torrent tests use the local swarm of `tests/swarm.py`: a seeder and an HTTP tracker on 127.0.0.1, with no DHT, so they use no network.
   The live tests use the free film Sintel of the Blender Foundation.
