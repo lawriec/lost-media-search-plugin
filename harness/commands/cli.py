@@ -8,6 +8,7 @@ import click
 from harness.checks.branch_name import check_branch_name
 from harness.checks.design_history import check_design_history
 from harness.checks.file_length import check_file_length
+from harness.checks.line_end_comments import check_line_end_comments
 from harness.checks.plugin_contents import check_plugin_contents
 from harness.checks.pr_body import check_pr_body
 from harness.checks.skill import check_skill
@@ -135,3 +136,12 @@ def suppressions(files: tuple[Path, ...]) -> None:
     An exception to a rule is a line in the settings of the tool, with its reason.
     """
     report(check_suppressions(files))
+
+
+@main.command("line-end-comments")
+@click.argument(
+    "files", nargs=-1, type=click.Path(exists=True, dir_okay=False, path_type=Path)
+)
+def line_end_comments(files: tuple[Path, ...]) -> None:
+    """Fail when one of the Python FILES has a comment at the end of a line of code."""
+    report(check_line_end_comments(files))

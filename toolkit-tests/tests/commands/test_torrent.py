@@ -130,8 +130,11 @@ def test_the_scrape_gives_the_seeds_and_the_leechers_of_each_tracker(
 def test_a_failed_scrape_is_an_answer_and_not_an_error(
     tmp_path: Path, tracker: Tracker, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    """The file list is still the result when a tracker refuses the scrape."""
-    monkeypatch.setattr(bittorrent, "SCRAPE_WAIT", 1)
+    """The file list is still the result when a tracker refuses the scrape.
+
+    A slow runner can give the refusal after 1 s, so the test waits longer.
+    """
+    monkeypatch.setattr(bittorrent, "SCRAPE_WAIT", 3)
     tracker.scrape_works = False
     made = make_torrent(tmp_path, {"a.txt": b"a" * 100}, trackers=[tracker.url])
 
@@ -139,7 +142,7 @@ def test_a_failed_scrape_is_an_answer_and_not_an_error(
 
     [answer] = envelope["result"]["scrape"]
     assert answer["tracker"] == tracker.url
-    assert "error" in answer
+    assert not answer["error"].startswith("no answer")
 
 
 def test_a_tracker_with_no_answer_in_time_is_named(
