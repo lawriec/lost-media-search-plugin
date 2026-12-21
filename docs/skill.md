@@ -34,7 +34,7 @@ The skill holds the method of an investigation and the guide to the toolkit.
 - The frontmatter has only the fields of the Agent Skills standard, because a claude.ai upload refuses other fields.
   The description has at most 1,024 characters.
 - Each file has fewer than 300 lines, and a reference file with more than 100 lines starts with a list of its sections.
-- No file of the plugin names the design history in `docs/designs/`.
+- No file of the plugin names the design history.
   The plugin tells what the system is now.
 
 ## Checks
@@ -42,7 +42,7 @@ The skill holds the method of an investigation and the guide to the toolkit.
 | Gate | What it checks |
 | --- | --- |
 | The hook `skill structure` (`harness skill`) | The frontmatter; each reference file is in exactly one row of the routing table, and each row names a file that exists or a file that is not written yet; each path in a code span that starts with a reference folder or `toolkit/` exists; no variable of one harness |
-| The hook `design history` (`harness design-history`) | No file of the plugin names `docs/designs`, a PRD, a package number, or a folder or file of the design history |
+| The hook `design history` (`harness design-history`) | No live file names the folder of the design history, the short name of a requirements document, a package number, or a folder or file of the design history. `CONTRIBUTING.md` names the live files |
 | The hook `versions` (`harness versions`) | The plugin manifest, the marketplace file, the toolkit package and the root package have one version |
 | The hook `skill file length` | Each Markdown file of the skill has fewer than 300 lines |
 | The toolkit test `test_skill_commands.py` | Each `lmt <command>` in a Markdown file of the skill is a command of the toolkit, and the template of `INVESTIGATION.md` has the level 2 headings that `techniques/intake-and-records.md` describes |

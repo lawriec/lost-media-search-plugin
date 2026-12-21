@@ -193,6 +193,13 @@ pass_filenames = false
 always_run = true
 
 [[repos.hooks]]
+id = "line-end-comments"
+name = "line-end comments"
+language = "system"
+entry = "uv run --locked harness line-end-comments"
+types = ["python"]
+
+[[repos.hooks]]
 id = "suppression-comments"
 name = "suppression comments"
 language = "system"
@@ -221,7 +228,9 @@ id = "design-history"
 name = "design history"
 language = "system"
 entry = "uv run --locked harness design-history --history docs/designs"
-files = '^plugins/'
+# The tests of this check hold names of the history as their data.
+files = '^(plugins/|docs/[^/]+\.md$|harness/|tests/|toolkit-tests/)'
+exclude = '^tests/test_design_history\.py$'
 types = ["text"]
 
 [[repos.hooks]]

@@ -3,6 +3,7 @@
 lazy from pathlib import Path
 
 from click.testing import CliRunner
+lazy import pytest
 
 from harness.commands.cli import main
 
@@ -36,11 +37,11 @@ def test_a_file_that_tells_only_the_present_passes(tmp_path: Path) -> None:
 
 
 def test_the_fixed_names_of_the_design_history_fail(tmp_path: Path) -> None:
-    """The path of the history, the word PRD and a package number are history."""
+    """The word PRD and a package number are history."""
     skill = tmp_path / "SKILL.md"
     skill.write_text(
         "# Search\n"
-        "See docs/designs for the reason.\n"
+        "See the design history for the reason.\n"
         "The PRD and the PRDs decide. A prd is not the word.\n"
         "Package 7 and package 12 made this, not packages 3 or package x.\n",
         "utf-8",
@@ -49,7 +50,6 @@ def test_the_fixed_names_of_the_design_history_fail(tmp_path: Path) -> None:
     assert run(make_history(tmp_path), skill) == (
         1,
         (
-            f"{skill}:2: names the design history: docs/designs\n"
             f"{skill}:3: names the design history: PRD\n"
             f"{skill}:4: names the design history: Package 7\n"
             f"{skill}:4: names the design history: package 12\n"
@@ -89,3 +89,18 @@ def test_a_file_that_is_not_utf8_text_is_skipped(tmp_path: Path) -> None:
     image.write_bytes(b"\x89PNG\xff PRD")
 
     assert run(make_history(tmp_path), image) == (0, "")
+
+
+def test_the_path_of_the_history_as_given_is_a_name(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """The folder of the history, as the command gets it, is history."""
+    monkeypatch.chdir(tmp_path)
+    history = make_history(tmp_path / "records")
+    skill = tmp_path / "SKILL.md"
+    skill.write_text("See records/designs for the reason.\n", "utf-8")
+
+    assert run(history.relative_to(tmp_path), skill) == (
+        1,
+        f"{skill}:1: names the design history: records/designs\n",
+    )
