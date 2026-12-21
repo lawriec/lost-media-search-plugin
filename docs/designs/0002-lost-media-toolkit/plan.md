@@ -18,6 +18,7 @@ This plan gives the work packages, their order, and the test that shows when eac
   Its text has one box for each package, and the agent ticks a box when the package is merged.
   This pull request waits for the maintainer.
 - One main session does the work, and it gives a package or a part of one to a subagent.
+  The maintainer asked that each subagent runs on an Opus model, because of the cost.
   The session starts from a terminal where `GEMINI_API_KEY` is set, so that the live tests can run.
 - When the build shows that a specification or this plan is wrong, the package corrects the file in the same pull request and names the change in its `Review` section.
   The maintainer sees each such change in the final pull request.
@@ -129,14 +130,29 @@ Done when:
 - A download stops when it is complete and does not seed.
 - The base install works with no torrent package.
 
-### The handbook, before package 7
+### An early test in Cowork and in ChatGPT, after package 1
 
-The Lost Media and Research Handbook by Ziggy Cashmere is a source of the skill that no research of the design read.
+The maintainer expects that a typical user comes from Claude Desktop or from ChatGPT, so the design must hold there before the large packages start.
+The agent gives the maintainer the steps to install the candidate in each app.
+The maintainer asks the agent in each app to run `lmt doctor`.
+
+Done when:
+
+- `docs/plugin.md` records for each app: if the skill loads, if the start command runs, and how a user sets `GEMINI_API_KEY` there.
+- When an app cannot run the toolkit, the maintainer decided what to do before package 2 starts.
+
+### The sources of the method, before package 7
+
+The maintainer named three sources of technique that no research of the design read: the handbook, the Lost Media Wiki with its forum, and the Reddit communities of lost media.
+The research examined only how an agent reads those sites.
+
+The Lost Media and Research Handbook by Ziggy Cashmere is the first source.
 The maintainer's copy is version 1.6 of 2023-08-27, with 50 pages, at `~/Downloads/The Lost Media and Research Handbook.pdf`.
 It is the work of another author, so it does not go into the repo.
 If the file is not there, ask the maintainer for it.
 
 Before package 7 starts, a subagent reads all of the handbook and writes a record `research-handbook` in `records/`.
+It also reads the guides that the two communities wrote about how to search, to a limit of about 10 pages: the guide pages of the wiki through its API, and the wiki and the pinned posts of the Reddit communities through the archive.
 The record gives the structure of the handbook, its method, and a table of each piece of knowledge with its home in the skill.
 Each row has one mark: in the old skill, new, or in conflict with the skill specification.
 The record gives the knowledge in its own words and copies no passage.
@@ -172,7 +188,7 @@ Done when:
 
 ### Package 10: the install guide, the README files and the docs
 
-It delivers the install guide for an agent, the README of the plugin and of the repo, `docs/toolkit.md` and `docs/skill.md`, the procedure for an improvement review in `CONTRIBUTING.md`, and the checklist for the hand tests.
+It delivers the install guide for an agent, the README of the plugin and of the repo, `docs/toolkit.md` and `docs/skill.md`, the facts of each harness in `docs/plugin.md`, the procedure for an improvement review in `CONTRIBUTING.md`, and the checklist for the hand tests.
 
 Done when:
 
@@ -217,4 +233,5 @@ Done when:
 | If the start command works from a folder that the user cannot write to | 0 |
 | The name that follows the newest Gemini model | 4 |
 | The cause of the Bing defect | 2 |
+| How a user of Cowork and of ChatGPT sets `GEMINI_API_KEY` | The early test |
 | What works in a harness with a closed network | 12 |

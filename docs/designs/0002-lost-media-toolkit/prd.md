@@ -251,6 +251,9 @@ Each one needs evidence from real investigations.
 - A command for the wikis.
 - A release of the toolkit on PyPI.
 - A comparison of runs with the skill and without it, with `claude plugin eval`.
+- A prompt for the key at the install, with `userConfig` of Claude Code.
+- A command that writes each search to the search log.
+- A test of what a proxy in another country changes in the results of a search.
 
 Two results were open when this PRD was written.
 The work decides each one by test.
