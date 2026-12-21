@@ -166,16 +166,18 @@ class Client:
         *,
         headers: Mapping[str, str] | None = None,
         policy: HostPolicy | None = None,
+        allow: tuple[int, ...] = (),
     ) -> httpx.Response:
-        """Write the body of a successful GET request to `path`, a part at a time.
+        """Write the body of a GET request to `path`, a part at a time.
 
+        The status is a success or in `allow`.
         The file appears only when the full body arrived.
         """
         request = self._request(url, params=None, headers=headers, policy=policy)
         path.parent.mkdir(parents=True, exist_ok=True)
 
         def write(response: httpx.Response) -> httpx.Response:
-            check_ok(response)
+            check_ok(response, allow=allow)
             handle, name = tempfile.mkstemp(dir=path.parent, prefix=f".{path.name}.")
             temporary = Path(name)
             try:

@@ -348,6 +348,19 @@ def test_download_stops_at_an_error_status_and_writes_nothing(tmp_path: Path) ->
     assert not path.exists()
 
 
+def test_download_writes_the_body_of_a_status_that_the_caller_allows(
+    tmp_path: Path,
+) -> None:
+    """An archived copy of a page that gave 404 is a body to keep."""
+    path = tmp_path / "capture.html"
+
+    with client(answers(httpx.Response(404, content=b"gone")), Recorder()) as session:
+        response = session.download("https://example.org/a", path, allow=(404,))
+
+    assert response.status_code == httpx.codes.NOT_FOUND
+    assert path.read_bytes() == b"gone"
+
+
 class BrokenBody(httpx.SyncByteStream):
     """A body that sends one part, then times out."""
 

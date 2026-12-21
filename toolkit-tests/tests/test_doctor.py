@@ -50,6 +50,7 @@ def tools(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> Calls:
     monkeypatch.setenv("LMT_HOME", str(tmp_path / "state"))
     monkeypatch.setattr(doctor.process, "run", calls.run)
     monkeypatch.setattr(doctor.imageio_ffmpeg, "get_ffmpeg_exe", lambda: "/bin/ffmpeg")
+    monkeypatch.setattr(doctor.archives, "doctor_checks", list)
     monkeypatch.setenv("GEMINI_API_KEY", "k-1")
     monkeypatch.delenv("GOOGLE_API_KEY", raising=False)
     return calls
