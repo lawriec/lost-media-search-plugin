@@ -1,0 +1,15 @@
+{
+  "service": "Common Crawl",
+  "recorded": "2026-12-21",
+  "request": {
+    "method": "GET",
+    "url": "https://index.commoncrawl.org/CC-MAIN-2016-07-index?url=www.gnu.org%2Fhome.fr.html&output=json&limit=1000&page=0"
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "text/x-ndjson"
+    },
+    "text": "{\"urlkey\": \"org,gnu)/home.fr.html\", \"timestamp\": \"20160206071942\", \"url\": \"http://www.gnu.org/home.fr.html\", \"mime\": \"text/html\", \"status\": \"200\", \"digest\": \"M4IJX2TMZOR5I66JQRP77LR4ANRKDHQ3\", \"length\": \"9622\", \"offset\": \"419471272\", \"filename\": \"crawl-data/CC-MAIN-2016-07/segments/1454701146196.88/warc/CC-MAIN-20160205193906-00095-ip-10-236-182-209.ec2.internal.warc.gz\"}\n{\"urlkey\": \"org,gnu)/home.fr.html\", \"timestamp\": \"20160209065541\", \"url\": \"http://www.gnu.org/home.fr.html\", \"mime\": \"text/html\", \"status\": \"200\", \"digest\": \"CXYRRTDO5RAUZUNFRIYJAQYNDAHJNCN2\", \"length\": \"9588\", \"offset\": \"418495104\", \"filename\": \"crawl-data/CC-MAIN-2016-07/segments/1454701156520.89/warc/CC-MAIN-20160205193916-00095-ip-10-236-182-209.ec2.internal.warc.gz\"}\n{\"urlkey\": \"org,gnu)/home.fr.html\", \"timestamp\": \"20160212145644\", \"url\": \"https://www.gnu.org/home.fr.html\", \"mime\": \"text/html\", \"status\": \"200\", \"digest\": \"XXVK5ZFO2BJ4Z2VULNKE62NWES35II32\", \"length\": \"9487\", \"offset\": \"868021194\", \"filename\": \"crawl-data/CC-MAIN-2016-07/segments/1454701164268.69/warc/CC-MAIN-20160205193924-00099-ip-10-236-182-209.ec2.internal.warc.gz\"}\n"
+  }
+}

@@ -11,15 +11,16 @@ from lost_media_toolkit.commands import doctor
 from lost_media_toolkit.commands.cli import main
 from lost_media_toolkit.models.errors import ServiceFailedError, SetupMissingError
 from lost_media_toolkit.models.results import Check
-from lost_media_toolkit.services import (
-    common_crawl,
-    local_setup,
-    searxng,
-    wayback_machine,
-)
+from lost_media_toolkit.services import local_setup
 
+from tests.commands.test_commoncrawl import COLLINFO, index, no_captures
+from tests.commands.test_search import CONFIG, SEARCH
+from tests.commands.test_wayback import AVAILABLE, CDX, wayback
+from tests.fake_searxng import FakePrograms
 from tests.fake_web import FakeWeb
 from tests.recorded import answer
+from tests.services.test_archive_checks import crawl_list, newest_crawl
+from tests.services.test_searxng_server import ARCHIVE, source_archive
 
 CHECKS = [
     "state folder",
@@ -27,11 +28,13 @@ CHECKS = [
     "ffmpeg",
     "yt-dlp",
     "ia",
+    "SearXNG",
+    "Wayback",
+    "Common Crawl",
     "Gemini key",
     "Gemini model",
     "torrent",
 ]
-TOOLS = 5
 MODELS = "generativelanguage.googleapis.com/v1/models"
 
 ANSWERS = {
@@ -49,15 +52,23 @@ ANSWERS = {
 
 
 class Calls:
-    """The programs that the doctor runs, with an answer for each one."""
+    """The version commands that the doctor runs, with an answer for each one.
 
-    def __init__(self) -> None:
+    The fake programs of SearXNG answer each other command.
+    """
+
+    def __init__(self, programs: FakePrograms) -> None:
         """Start with no calls."""
         self.calls: list[tuple[str, ...]] = []
+        self.programs = programs
 
-    def run(self, args: Sequence[str], *, timeout: float) -> process.Completed:
+    def run(
+        self, args: Sequence[str], *, timeout: float, **options: object
+    ) -> process.Completed:
         """Give the answer of the program, with no real process."""
         command = tuple(args)
+        if command not in ANSWERS:
+            return self.programs.run(args, timeout=timeout, **options)
         self.calls.append(command)
         assert timeout > 0
         return process.Completed(command, 0, ANSWERS[command], "")
@@ -65,17 +76,24 @@ class Calls:
 
 @pytest.fixture(autouse=True)
 def tools(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> Calls:
-    """Give each tool, the key and the model, with no real call."""
+    """Give each tool, the key, the model and the recorded answers of each service.
+
+    The doctor makes no real call and starts no real process.
+    """
     web = FakeWeb.install(monkeypatch, tmp_path / "state")
     web.add(MODELS, answer("model-service/model"), answer("model-service/models"))
-    calls = Calls()
+    web.add(ARCHIVE, source_archive())
+    web.add(CONFIG, answer("searxng/config"))
+    web.add(SEARCH, answer("searxng/general"))
+    web.add(AVAILABLE, wayback("available-latest"))
+    web.add(CDX, wayback("cdx-one"))
+    web.add(COLLINFO, crawl_list())
+    web.add(index(newest_crawl()), no_captures())
+    calls = Calls(FakePrograms.install(monkeypatch))
     monkeypatch.setattr(local_setup.process, "run", calls.run)
     monkeypatch.setattr(
         local_setup.imageio_ffmpeg, "get_ffmpeg_exe", lambda: "/bin/ffmpeg"
     )
-    monkeypatch.setattr(searxng, "doctor_checks", list)
-    monkeypatch.setattr(wayback_machine, "doctor_checks", list)
-    monkeypatch.setattr(common_crawl, "doctor_checks", list)
     monkeypatch.setenv("GEMINI_API_KEY", "k-1")
     monkeypatch.delenv("GOOGLE_API_KEY", raising=False)
     monkeypatch.delenv("LMT_GEMINI_MODEL", raising=False)
@@ -118,7 +136,11 @@ def by_name(checks: list[Check]) -> dict[str, Check]:
 
 
 def test_each_check_passes_when_each_tool_answers(tools: Calls) -> None:
-    """With each tool and the key, the doctor exits with 0."""
+    """With each tool, the key and each service, the doctor exits with 0.
+
+    Each service module adds its checks through its function doctor_checks, in
+    the order of the list.
+    """
     result = CliRunner().invoke(main, ["doctor", "--json"])
 
     assert result.exit_code == 0, result.output
@@ -141,18 +163,6 @@ def test_the_plain_text_gives_one_line_for_each_check() -> None:
     assert lines[1] == "ok    uv: uv 0.14.1 (x86_64-unknown-linux-gnu)"
 
 
-def test_the_order_of_the_checks_includes_the_hook_of_each_module(
-    monkeypatch: pytest.MonkeyPatch,
-) -> None:
-    """A service module adds its checks through its function doctor_checks."""
-    extra = Check("SearXNG", "ok", "answers")
-    monkeypatch.setattr(searxng, "doctor_checks", lambda: [lambda: extra])
-
-    names = [check.name for check in doctor.run_checks()]
-
-    assert names == [*CHECKS[:TOOLS], "SearXNG", *CHECKS[TOOLS:]]
-
-
 def test_with_no_key_the_doctor_gives_the_remedy_and_exit_code_3(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
@@ -165,7 +175,7 @@ def test_with_no_key_the_doctor_gives_the_remedy_and_exit_code_3(
     assert "fail  Gemini key: GEMINI_API_KEY is not set." in result.stdout
     assert "https://aistudio.google.com/apikey" in result.stdout
     assert "ok    ffmpeg: ffmpeg 9.0" in result.stdout
-    assert result.stderr.startswith("error: 1 of 8 checks failed: Gemini key.")
+    assert "\nerror: 1 of 11 checks failed: Gemini key." in result.stderr
 
 
 def test_the_json_of_a_failure_holds_each_check(
@@ -276,20 +286,16 @@ def test_a_tool_with_no_uvx_that_runs_fails_with_the_uv_remedy(
     assert "https://docs.astral.sh/uv/" in result.remedy
 
 
-def test_a_check_that_raises_a_toolkit_error_is_a_failure(
-    monkeypatch: pytest.MonkeyPatch,
-) -> None:
-    """A network check that stops after its retries does not stop the doctor."""
+def test_a_check_that_raises_a_toolkit_error_is_a_failure() -> None:
+    """A check that stops with an error does not stop the doctor.
+
+    The name of the failure comes from the name of the function.
+    """
 
     def check_wayback() -> Check:
         message = "web.archive.org did not answer."
         raise ServiceFailedError(message, not_done="x.", next_step="allow access.")
 
-    monkeypatch.setattr(wayback_machine, "doctor_checks", lambda: [check_wayback])
-
-    checks = by_name(doctor.run_checks())
-
-    assert checks["wayback"] == Check(
+    assert doctor.run_check(check_wayback) == Check(
         "wayback", "fail", "web.archive.org did not answer.", "Allow access."
     )
-    assert "torrent" in checks

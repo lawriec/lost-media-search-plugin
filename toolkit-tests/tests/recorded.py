@@ -36,13 +36,15 @@ class Request:
 
     With a `body` it is a POST request, as `Client.post` sends it.
 
+    A parameter with a list of values goes out one time for each value.
+
     The task does not follow a redirect, so a redirect and its target are two
     requests of the recorder.
     """
 
     name: str
     url: str
-    params: dict[str, str] = field(default_factory=dict)
+    params: Mapping[str, str | list[str]] = field(default_factory=dict)
     headers: dict[str, str] = field(default_factory=dict)
     body: object = None
 

@@ -5,7 +5,8 @@ This file tells how the recorder gets the answers of the real services, and how 
 The recorder is `toolkit-tests/tests/record.py`, and `toolkit-tests/tests/recorded.py` reads its files.
 
 - A fake answer of a service is a recorded answer of the real service.
-  The tests of the Wayback Machine, of SearXNG and of the model service use recorded answers, and the tests of the other services still make their answers by hand.
+  The tests of the Wayback Machine, of Common Crawl, of SearXNG and of the model service use recorded answers.
+  The torrent tests use the local swarm of `tests/swarm.py`, and the tests of `client/http.py` make their answers by hand.
   `uv run task record -- <module>` sends the requests of one module of `tests/recorders/`, and with no module it does each module.
   It writes each answer to `toolkit-tests/recordings/<folder>/<name>.json`, with its service, its request and its date.
   CI and `uv run task test` do not run it, and a service that costs money gets one module at a time.
@@ -16,7 +17,8 @@ The recorder is `toolkit-tests/tests/record.py`, and `toolkit-tests/tests/record
   Its requests use subjects that do not change, and its docstring names them.
   For a service on this computer, `start` starts it and gives its address, and each request holds only the path.
   A `Request` with a `body` is a POST, and another one is a GET.
+  A parameter with a list of values goes out one time for each value.
   A step can also be a function that makes the request from the answers before it, for example for the address of an upload.
 - A test gets a recorded answer with `recorded.answer("<folder>/<name>")`, also for a request with other parameters when it does not check the parts that are different.
   A test reads a value that a new recording can change, such as the newest capture, with `recorded.json_of`.
-  A test of a damaged or rare answer, for example a time-out, a 429, a 504 page or a cut body, can make its answer by hand, and its docstring says so.
+  A test of a damaged or rare answer, for example a time-out, a 429, a 504 page, a cut body or a form that the service does not give, can make its answer by hand, and its docstring says so.

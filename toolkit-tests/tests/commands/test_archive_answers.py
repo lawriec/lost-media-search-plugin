@@ -1,17 +1,33 @@
 """Answers of the archives that the commands cannot read, and rare cases."""
 
+import json
 from pathlib import Path
 
 import httpx
 import pytest
 from lost_media_toolkit.models.errors import ServiceFailedError
 
-from tests.commands.test_commoncrawl import COLLINFO, OLD, collinfo, index, line, lines
+from tests.commands.test_commoncrawl import (
+    COLLINFO,
+    common_crawl,
+    index,
+    lines_of,
+    no_captures,
+)
 from tests.commands.test_commoncrawl import run as commoncrawl
 from tests.commands.test_wayback import AVAILABLE, CDX, PLAYBACK
 from tests.commands.test_wayback import run as wayback
 from tests.fake_web import FakeWeb, html_answer, json_answer
 from tests.recorded import answer as recorded
+from tests.recorders.common_crawl import GNU, NO_DOMAIN, NO_PAGE, OLD
+
+CRAWLS_OF_2013_AND_2014 = (
+    "CC-MAIN-2013-20",
+    "CC-MAIN-2013-48",
+    "CC-MAIN-2014-10",
+    "CC-MAIN-2014-15",
+    "CC-MAIN-2014-23",
+)
 
 
 @pytest.fixture
@@ -56,40 +72,82 @@ def test_a_cdx_answer_that_is_not_a_table_stops_with_exit_code_4(
 def test_a_crawl_list_that_cannot_be_read_stops_with_exit_code_4(
     web: FakeWeb, data: object
 ) -> None:
-    """Each crawl needs its ID, its index and its dates."""
+    """Each crawl needs its ID, its index and its dates.
+
+    The test makes the lists by hand, because the service does not give them.
+    """
     web.add(COLLINFO, json_answer(data))
 
-    assert_bad_answer(*commoncrawl("vine.co/"))
+    assert_bad_answer(*commoncrawl(GNU))
+
+
+def ndjson(*rows: object) -> httpx.Response:
+    """Give an index answer with one JSON value on each line."""
+    body = "".join(json.dumps(row) + "\n" for row in rows)
+    return httpx.Response(
+        200, content=body.encode(), headers={"Content-Type": "text/x-ndjson"}
+    )
 
 
 def test_an_index_line_that_is_not_an_object_fails_the_crawl(web: FakeWeb) -> None:
-    """A line of JSON that is not an object is not a capture."""
-    web.add(COLLINFO, collinfo())
-    web.add(index(OLD), httpx.Response(200, content=b'["a"]\n'))
+    """A line of JSON that is not an object is not a capture.
 
-    assert_bad_answer(*commoncrawl("vine.co/", "--crawl", OLD))
+    The test makes the line by hand, because the service does not give it.
+    """
+    web.add(COLLINFO, common_crawl("collinfo"))
+    web.add(index(OLD), ndjson(["a"]))
+
+    assert_bad_answer(*commoncrawl(GNU, "--crawl", OLD))
 
 
 def test_empty_lines_of_the_index_are_not_captures(web: FakeWeb) -> None:
-    """The index can end its answer with an empty line."""
-    web.add(COLLINFO, collinfo())
-    answer = lines(line("20080601000000"))
-    web.add(index(OLD), httpx.Response(200, content=answer.content + b"\n\n"))
+    """The index can end its answer with an empty line.
 
-    code, envelope = commoncrawl("geocities.com/Area51/", "--crawl", OLD)
+    The test adds the empty lines by hand, because the recorded answer has none.
+    """
+    web.add(COLLINFO, common_crawl("collinfo"))
+    recorded_lines = common_crawl("index-gnu-2008")
+    web.add(
+        index(OLD),
+        httpx.Response(
+            200,
+            content=recorded_lines.content + b"\n\n",
+            headers=recorded_lines.headers,
+        ),
+    )
+
+    code, envelope = commoncrawl(GNU, "--crawl", OLD)
 
     assert code == 0
     result = envelope["result"]
     assert isinstance(result, dict)
-    assert result["count"] == 1
+    assert result["count"] == len(lines_of("index-gnu-2008"))
 
 
 def test_a_prefix_with_no_pages_gives_no_captures(web: FakeWeb) -> None:
-    """A 404 for the number of pages means that the crawl has no captures."""
-    web.add(COLLINFO, collinfo())
-    web.add(index(OLD), json_answer({"message": "No Captures"}, status=404))
+    """The index gives 0 pages for a domain with no captures, and no page query."""
+    web.add(COLLINFO, common_crawl("collinfo"))
+    web.add(index(OLD), common_crawl("index-pages-none"))
 
-    code, envelope = commoncrawl("vine.co/", "--crawl", OLD, "--match", "domain")
+    code, envelope = commoncrawl(NO_DOMAIN, "--crawl", OLD, "--match", "domain")
+
+    assert code == 0
+    assert len(web.to(index(OLD))) == 1
+    result = envelope["result"]
+    assert isinstance(result, dict)
+    assert result["captures"] == []
+
+
+def test_a_404_for_the_number_of_pages_gives_no_captures(web: FakeWeb) -> None:
+    """A 404 for the number of pages means that the crawl has no captures.
+
+    The test gives the recorded 404 of a page query, because the service gave
+    0 pages and not a 404 for a domain with no captures.
+    """
+    web.add(COLLINFO, common_crawl("collinfo"))
+    web.add(index(OLD), no_captures())
+
+    code, envelope = commoncrawl(NO_DOMAIN, "--crawl", OLD, "--match", "domain")
 
     assert code == 0
     assert len(web.to(index(OLD))) == 1
@@ -99,11 +157,14 @@ def test_a_prefix_with_no_pages_gives_no_captures(web: FakeWeb) -> None:
 
 
 def test_a_page_count_that_is_not_a_number_fails_the_crawl(web: FakeWeb) -> None:
-    """The command does not guess the number of pages."""
-    web.add(COLLINFO, collinfo())
+    """The command does not guess the number of pages.
+
+    The test makes the answer by hand, because the service does not give it.
+    """
+    web.add(COLLINFO, common_crawl("collinfo"))
     web.add(index(OLD), json_answer({"blocks": 3}))
 
-    assert_bad_answer(*commoncrawl("vine.co/", "--crawl", OLD, "--match", "host"))
+    assert_bad_answer(*commoncrawl(GNU, "--crawl", OLD, "--match", "host"))
 
 
 def test_with_out_and_no_capture_the_file_of_the_user_stays(
@@ -157,66 +218,68 @@ def test_an_error_during_get_leaves_no_file(web: FakeWeb) -> None:
     assert not any(Path("files").iterdir())
 
 
-def many_crawls(count: int) -> httpx.Response:
-    """Give a list of crawls, one for each year from 2013."""
-    return json_answer(
-        [
-            {
-                "id": f"CC-MAIN-{2013 + number}",
-                "cdx-api": f"https://{index(f'CC-MAIN-{2013 + number}')}",
-                "from": f"{2013 + number}-01-01T00:00:00",
-                "to": f"{2013 + number}-02-01T00:00:00",
-            }
-            for number in range(count)
-        ]
-    )
+def crawl_options(*crawls: str) -> list[str]:
+    """Give a `--crawl` option for each crawl."""
+    return [option for crawl in crawls for option in ("--crawl", crawl)]
 
 
 def test_the_loop_stops_after_three_crawls_fail_one_after_the_other(
     web: FakeWeb,
 ) -> None:
-    """An index that fails for each query does not keep the command for hours."""
-    web.add(COLLINFO, many_crawls(5))
-    web.add(index("CC-MAIN-2013"), lines(line("20130101000000")))
-    for year in (2014, 2015, 2016):
-        web.add(index(f"CC-MAIN-{year}"), *[html_answer(504)] * 5)
+    """An index that fails for each query does not keep the command for hours.
 
-    code, envelope = commoncrawl("vine.co/")
+    The test makes the 504 answers by hand, because the service gives them at random.
+    """
+    first, *failing, last = CRAWLS_OF_2013_AND_2014
+    web.add(COLLINFO, common_crawl("collinfo"))
+    web.add(index(first), no_captures())
+    for crawl in failing:
+        web.add(index(crawl), *[html_answer(504)] * 5)
+
+    code, envelope = commoncrawl(NO_PAGE, *crawl_options(*CRAWLS_OF_2013_AND_2014))
 
     assert code == 0
     result = envelope["result"]
     assert isinstance(result, dict)
-    assert result["crawls_failed"] == ["CC-MAIN-2014", "CC-MAIN-2015", "CC-MAIN-2016"]
-    assert result["crawls_not_searched"] == ["CC-MAIN-2017"]
-    assert web.to(index("CC-MAIN-2017")) == []
-    assert "CC-MAIN-2017" in str(envelope["warnings"])
+    assert result["crawls_failed"] == failing
+    assert result["crawls_not_searched"] == [last]
+    assert web.to(index(last)) == []
+    assert last in str(envelope["warnings"])
 
 
 def test_a_crawl_that_answers_starts_the_count_of_failures_again(
     web: FakeWeb,
 ) -> None:
-    """Only failures one after the other stop the loop."""
-    web.add(COLLINFO, many_crawls(5))
-    for year in (2013, 2014, 2016, 2017):
-        web.add(index(f"CC-MAIN-{year}"), *[html_answer(504)] * 5)
-    web.add(index("CC-MAIN-2015"), lines(line("20150101000000")))
+    """Only failures one after the other stop the loop.
 
-    code, envelope = commoncrawl("vine.co/")
+    The test makes the 504 answers by hand, because the service gives them at random.
+    """
+    answering = CRAWLS_OF_2013_AND_2014[2]
+    web.add(COLLINFO, common_crawl("collinfo"))
+    for crawl in CRAWLS_OF_2013_AND_2014:
+        if crawl != answering:
+            web.add(index(crawl), *[html_answer(504)] * 5)
+    web.add(index(answering), no_captures())
+
+    code, envelope = commoncrawl(NO_PAGE, *crawl_options(*CRAWLS_OF_2013_AND_2014))
 
     assert code == 0
     result = envelope["result"]
     assert isinstance(result, dict)
-    assert result["crawls_searched"] == ["CC-MAIN-2015"]
+    assert result["crawls_searched"] == [answering]
     assert result["crawls_not_searched"] == []
 
 
 def test_a_bad_crawl_list_is_not_kept_in_the_cache(web: FakeWeb) -> None:
-    """The next call reads the list again, and does not fail for 7 days."""
-    web.add(COLLINFO, json_answer([]), collinfo())
-    web.add(index(OLD), lines(line("20080601000000")))
+    """The next call reads the list again, and does not fail for 7 days.
 
-    first, _envelope = commoncrawl("vine.co/", "--crawl", OLD)
-    second, _envelope = commoncrawl("vine.co/", "--crawl", OLD)
+    The test makes the empty list by hand, because the service does not give it.
+    """
+    web.add(COLLINFO, json_answer([]), common_crawl("collinfo"))
+    web.add(index(OLD), no_captures())
+
+    first, _envelope = commoncrawl(NO_PAGE, "--crawl", OLD)
+    second, _envelope = commoncrawl(NO_PAGE, "--crawl", OLD)
 
     assert first == ServiceFailedError.exit_code
     assert second == 0
@@ -229,8 +292,12 @@ def test_a_bad_crawl_list_is_not_kept_in_the_cache(web: FakeWeb) -> None:
 def test_an_index_line_with_bad_values_fails_the_crawl(
     web: FakeWeb, fields: dict[str, object]
 ) -> None:
-    """A capture needs a full timestamp, an offset and a length."""
-    web.add(COLLINFO, collinfo())
-    web.add(index(OLD), lines({**line("20080601000000"), **fields}))
+    """A capture needs a full timestamp, an offset and a length.
 
-    assert_bad_answer(*commoncrawl("vine.co/", "--crawl", OLD))
+    The test changes a recorded line by hand, because the service does not give
+    these values.
+    """
+    web.add(COLLINFO, common_crawl("collinfo"))
+    web.add(index(OLD), ndjson({**lines_of("index-gnu-2008")[0], **fields}))
+
+    assert_bad_answer(*commoncrawl(GNU, "--crawl", OLD))

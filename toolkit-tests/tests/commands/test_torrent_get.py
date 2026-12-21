@@ -531,6 +531,7 @@ def test_the_resume_data_can_come_later_and_after_other_alerts(
     The session then gives an empty batch, and keeps the alerts in its queue.
     Thus each alert from before the stop comes before the resume data.
     libtorrent frees each alert at the next pop, so the test keeps only their kinds.
+    Another alert can come after the resume data in its batch.
     """
     given: list[list[bool]] = []
 
@@ -556,7 +557,7 @@ def test_the_resume_data_can_come_later_and_after_other_alerts(
 
     assert given[0] == []
     assert given[1][0] is False
-    assert given[-1][-1] is True
+    assert True in given[-1]
     assert (dest / bittorrent.RESUME_FILE).exists()
     assert signal.getsignal(signal.SIGTERM) is unhandled_sigterm
 

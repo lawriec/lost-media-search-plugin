@@ -1,0 +1,15 @@
+{
+  "service": "Common Crawl",
+  "recorded": "2026-12-21",
+  "request": {
+    "method": "GET",
+    "url": "https://index.commoncrawl.org/CC-MAIN-2012-index?url=www.gnu.org%2Fhome.fr.html&output=json&limit=1000&page=0"
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "text/x-ndjson"
+    },
+    "text": "{\"urlkey\": \"org,gnu)/home.fr.html\", \"timestamp\": \"20120204021948\", \"status\": \"200\", \"url\": \"http://www.gnu.org/home.fr.html\", \"filename\": \"parse-output/segment/1346823846125/1346828895976_3287.arc.gz\", \"length\": \"8082\", \"mime\": \"text/html\", \"offset\": \"92135643\", \"digest\": \"BOV5TKYX35MX3CEZHIEBA5MB7HI6YA2Q\"}\n{\"urlkey\": \"org,gnu)/home.fr.html\", \"timestamp\": \"20120516190843\", \"status\": \"200\", \"url\": \"http://www.gnu.org//home.fr.html\", \"filename\": \"parse-output/segment/1346876860782/1346908895426_2825.arc.gz\", \"length\": \"8262\", \"mime\": \"text/html\", \"offset\": \"2687336\", \"digest\": \"7DCUAGXAURKWLPT2ST32EUQR4MLSBXPA\"}\n{\"urlkey\": \"org,gnu)/home.fr.html\", \"timestamp\": \"20120518205806\", \"status\": \"200\", \"url\": \"http://www.gnu.org/home.fr.html\", \"filename\": \"parse-output/segment/1350433106987/1350509841302_248.arc.gz\", \"length\": \"8259\", \"mime\": \"text/html\", \"offset\": \"26983157\", \"digest\": \"7DCUAGXAURKWLPT2ST32EUQR4MLSBXPA\"}\n"
+  }
+}

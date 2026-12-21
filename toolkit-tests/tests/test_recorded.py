@@ -173,7 +173,7 @@ def test_record_sends_each_request_and_writes_each_answer(tmp_path: Path) -> Non
             Request(
                 "list",
                 "https://a.org/list",
-                params={"n": "1"},
+                params={"n": "1", "filter": ["a:1", "b:2"]},
                 headers={"Range": "bytes=0-9"},
             ),
         ),
@@ -190,6 +190,7 @@ def test_record_sends_each_request_and_writes_each_answer(tmp_path: Path) -> Non
     assert recorded.answer("service/page", folder=tmp_path).status_code == FOUND
     sent = web.to("a.org/list")[0]
     assert sent.url.params["n"] == "1"
+    assert sent.url.params.get_list("filter") == ["a:1", "b:2"]
     assert sent.headers["Range"] == "bytes=0-9"
 
 
