@@ -1,35 +1,136 @@
-"""The output contract: plain text for a person, or one JSON envelope with --json."""
+"""The output contract: plain text for a person, or one JSON envelope with --json.
+
+A large result goes to a file in the investigation folder.
+No output shows a key or a proxy password.
+"""
 
 import functools
 import json
 from collections.abc import Callable
-from dataclasses import dataclass, field
+from dataclasses import asdict, dataclass, field
+from datetime import datetime
 from pathlib import Path
-from typing import Any
+from typing import Any, Literal
 
 import click
 
+from lost_media_toolkit import config
 from lost_media_toolkit.config import VERSION
 from lost_media_toolkit.errors import ToolkitError
+
+ENTRY_FILE = "INVESTIGATION.md"
+RESULT_FOLDER = "files"
+MAX_CHARACTERS = 4000
+MAX_ITEMS = 25
+SHOWN_ITEMS = 5
+MAX_SLUG = 60
+HIDDEN = "***"
 
 
 @dataclass
 class Result:
-    """What a command gives when it did its work, also when the result is empty."""
+    """What a command gives when it did its work, also when the result is empty.
+
+    `text` is the plain text for a person, or the heading above `items`.
+    `items` holds one line of plain text for each item of the list `items_field`
+    in `data`, so that a large list can go to a file.
+    `subject` is the query, the URL or the file, for the name of a result file.
+    """
 
     summary: str
     text: str = ""
     data: dict[str, Any] | None = None
     files: list[Path] = field(default_factory=list)
+    items: list[str] | None = None
+    items_field: str | None = None
+    subject: str = ""
+
+
+@dataclass(frozen=True)
+class Check:
+    """The result of one check of `lmt doctor`."""
+
+    name: str
+    state: Literal["ok", "fail", "skip"]
+    detail: str
+    remedy: str = ""
+
+    def as_dict(self) -> dict[str, str]:
+        """Give the fields of the check for the JSON result."""
+        return asdict(self)
 
 
 _warnings: list[str] = []
 
 
+def now() -> datetime:
+    """Give the local time, for the names of result files."""
+    return datetime.now().astimezone()
+
+
+def redact(text: str) -> str:
+    """Give the text with each secret of the environment as ***."""
+    for secret in config.secrets():
+        text = text.replace(secret, HIDDEN)
+    return text
+
+
+def _echo(text: str, *, err: bool = False) -> None:
+    click.echo(redact(text), err=err)
+
+
+def progress(text: str) -> None:
+    """Show a progress line on stderr, for example a retry or a long download."""
+    _echo(text, err=True)
+
+
 def warn(text: str) -> None:
     """Show a warning on stderr now, and keep it for the `warnings` field."""
     _warnings.append(text)
-    click.echo(f"warning: {text}", err=True)
+    _echo(f"warning: {text}", err=True)
+
+
+def investigation_folder(start: Path | None = None) -> Path:
+    """Give the nearest folder upward that holds INVESTIGATION.md.
+
+    With no such folder, give the start folder, which is the current folder.
+    """
+    first = (start or Path.cwd()).resolve()
+    for folder in (first, *first.parents):
+        if (folder / ENTRY_FILE).is_file():
+            return folder
+    return first
+
+
+def slugify(text: str) -> str:
+    """Give a short name for a file: letters and digits of each script, and hyphens."""
+    words = "".join(char if char.isalnum() else " " for char in text.lower()).split()
+    return "-".join(words)[:MAX_SLUG].strip("-")
+
+
+def result_path(
+    command: str, subject: str, extension: str, *, out: Path | None = None
+) -> Path:
+    """Give a new path for a result file, and make its folder.
+
+    The path is `out` when the user gave it, or else
+    `<investigation folder>/files/<YYYYMMDD-HHMMSS>-<command>-<slug>.<extension>`.
+    A default path never names a file that exists.
+    """
+    if out is not None:
+        path = out.resolve()
+        path.parent.mkdir(parents=True, exist_ok=True)
+        return path
+    folder = investigation_folder() / RESULT_FOLDER
+    folder.mkdir(parents=True, exist_ok=True)
+    parts = [now().strftime("%Y%m%d-%H%M%S"), slugify(command), slugify(subject)]
+    stem = "-".join(part for part in parts if part)
+    path = folder / f"{stem}.{extension}"
+    number = 2
+    while path.exists():
+        path = folder / f"{stem}-{number}.{extension}"
+        number += 1
+    return path
 
 
 def command(name: str) -> Callable[[Callable[..., Result]], click.Command]:
@@ -78,17 +179,75 @@ def _run(name: str, *, json_output: bool, call: Callable[[], Result]) -> None:
         _succeed(name, result, json_output=json_output)
 
 
+def _plain_lines(result: Result) -> tuple[list[str], list[str]]:
+    heading = result.text.splitlines() if result.items is not None else []
+    body = result.items if result.items is not None else result.text.splitlines()
+    return heading, body
+
+
+def _is_large(result: Result) -> bool:
+    heading, body = _plain_lines(result)
+    characters = len("\n".join([*heading, *body]))
+    return characters > MAX_CHARACTERS or (
+        result.items is not None and len(body) > MAX_ITEMS
+    )
+
+
+def _note(result: Result, path: Path) -> str:
+    _, body = _plain_lines(result)
+    kind = "items" if result.items is not None else "lines"
+    return (
+        f"These are {min(SHOWN_ITEMS, len(body))} of {len(body)} {kind}. "
+        f"All of them are in {path}."
+    )
+
+
+def _succeed(name: str, result: Result, *, json_output: bool) -> None:
+    large = _is_large(result)
+    if json_output:
+        if large and result.data is not None and result.items_field is not None:
+            path = result_path(name, result.subject, "json")
+            path.write_text(
+                json.dumps(result.data, ensure_ascii=False, indent=2), encoding="utf-8"
+            )
+            shown = dict(result.data)
+            shown[result.items_field] = result.data[result.items_field][:SHOWN_ITEMS]
+            result = Result(
+                summary=f"{result.summary}. {_note(result, path)}",
+                data=shown,
+                files=[*result.files, path],
+                items=result.items,
+            )
+        _echo(_envelope(name, summary=result.summary, result=result, error=None))
+        return
+    heading, body = _plain_lines(result)
+    if not large:
+        _echo("\n".join([*heading, *body]) or result.summary)
+        return
+    path = result_path(name, result.subject, "txt")
+    path.write_text("\n".join([*heading, *body]) + "\n", encoding="utf-8")
+    _echo("\n".join([*heading, *body[:SHOWN_ITEMS], _note(result, path)]))
+
+
 def _envelope(
-    name: str, *, summary: str, result: Result | None, error: ToolkitError | None
+    name: str,
+    *,
+    summary: str,
+    result: Result | None,
+    error: ToolkitError | None,
 ) -> str:
+    if error is not None:
+        data, files = error.partial.result, error.partial.files
+    else:
+        data, files = (result.data, result.files) if result else (None, [])
     return json.dumps(
         {
             "ok": error is None,
             "command": name,
             "version": VERSION,
             "summary": summary,
-            "result": result.data if result else None,
-            "files": [str(path.resolve()) for path in result.files] if result else [],
+            "result": data,
+            "files": [str(path.resolve()) for path in files],
             "warnings": list(_warnings),
             "error": None
             if error is None
@@ -104,21 +263,16 @@ def _envelope(
     )
 
 
-def _succeed(name: str, result: Result, *, json_output: bool) -> None:
-    if json_output:
-        click.echo(_envelope(name, summary=result.summary, result=result, error=None))
-    else:
-        click.echo(result.text or result.summary)
-
-
 def _fail(name: str, error: ToolkitError, *, json_output: bool) -> SystemExit:
     if json_output:
-        click.echo(_envelope(name, summary=error.message, result=None, error=error))
+        _echo(_envelope(name, summary=error.message, result=None, error=error))
     else:
+        if error.partial.text:
+            _echo(error.partial.text)
         lines = (
             f"error: {error.message}",
             f"not done: {error.not_done}",
             f"next: {error.next_step}",
         )
-        click.echo("\n".join(lines), err=True)
+        _echo("\n".join(lines), err=True)
     return SystemExit(error.exit_code)

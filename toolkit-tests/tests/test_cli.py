@@ -33,8 +33,6 @@ NOT_BUILT = (
     ("frame", "film.mp4", "--at", "1:00,2:00", "--format", "jpg"),
     ("torrent", "info", "magnet:?xt=urn:btih:0"),
     ("torrent", "get", "a.torrent", "--files", "0,2", "--dest", "out"),
-    ("init", "test case"),
-    ("doctor",),
 )
 
 

@@ -1,0 +1,187 @@
+"""The state folder: its place, the pacing across processes, private files and cache."""
+
+import os
+import stat
+from pathlib import Path
+
+import pytest
+from lost_media_toolkit import state
+from lost_media_toolkit.errors import SetupMissingError
+
+
+@pytest.fixture(autouse=True)
+def home(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
+    """Put the state folder in a temporary folder."""
+    folder = tmp_path / "state"
+    monkeypatch.setenv("LMT_HOME", str(folder))
+    return folder
+
+
+def test_the_state_folder_is_lmt_home(home: Path) -> None:
+    """LMT_HOME selects the state folder."""
+    assert state.state_dir() == home
+
+
+def test_with_no_lmt_home_the_state_folder_is_the_platform_folder(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """With no LMT_HOME, the folder comes from platformdirs."""
+    monkeypatch.delenv("LMT_HOME")
+
+    assert state.state_dir().name == "lost-media-toolkit"
+
+
+def test_an_empty_lmt_home_is_the_same_as_none(monkeypatch: pytest.MonkeyPatch) -> None:
+    """An empty variable does not select the current folder."""
+    monkeypatch.setenv("LMT_HOME", "")
+
+    assert state.state_dir().name == "lost-media-toolkit"
+
+
+def test_ensure_makes_the_folder_and_its_parents(home: Path) -> None:
+    """A part of the state folder is made when a command needs it."""
+    folder = state.ensure("searxng", "src")
+
+    assert folder == home / "searxng" / "src"
+    assert folder.is_dir()
+
+
+def test_a_state_folder_that_cannot_be_made_is_missing_set_up(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """A state folder that is not writable stops the command with exit code 3."""
+    blocker = tmp_path / "file"
+    blocker.write_text("", encoding="utf-8")
+    monkeypatch.setenv("LMT_HOME", str(blocker / "state"))
+
+    with pytest.raises(SetupMissingError) as caught:
+        state.ensure()
+
+    assert caught.value.code == "state_not_writable"
+    assert "LMT_HOME" in caught.value.next_step
+
+
+def test_check_writable_writes_and_deletes_a_file(home: Path) -> None:
+    """The doctor check leaves no file behind."""
+    assert state.check_writable() == home
+    assert list(home.iterdir()) == []
+
+
+@pytest.mark.usefixtures("home")
+def test_pace_waits_for_the_rest_of_the_interval() -> None:
+    """A second request to a host waits until the interval is over."""
+    now = [100.0]
+    waits: list[float] = []
+
+    def sleep(seconds: float) -> None:
+        waits.append(seconds)
+        now[0] += seconds
+
+    state.pace("web.archive.org", 2.5, clock=lambda: now[0], sleep=sleep)
+    now[0] += 1.0
+    state.pace("web.archive.org", 2.5, clock=lambda: now[0], sleep=sleep)
+
+    assert waits == [pytest.approx(1.5)]
+
+
+@pytest.mark.usefixtures("home")
+def test_pace_does_not_wait_after_the_interval() -> None:
+    """A request after the interval goes at once."""
+    now = [100.0]
+    waits: list[float] = []
+    state.pace("example.org", 1.0, clock=lambda: now[0], sleep=waits.append)
+    now[0] += 5.0
+
+    state.pace("example.org", 1.0, clock=lambda: now[0], sleep=waits.append)
+
+    assert waits == []
+
+
+def test_pace_keeps_one_file_for_each_host(home: Path) -> None:
+    """Each host has its own time, and a port in the key is safe in a file name."""
+    state.pace("127.0.0.1:8888", 1.0, clock=lambda: 5.0, sleep=lambda _: None)
+
+    assert [path.name for path in (home / "pace").iterdir()] == ["127.0.0.1_8888"]
+
+
+def test_pace_reads_a_damaged_file_as_no_earlier_request(home: Path) -> None:
+    """A pace file with no number does not stop the command."""
+    (home / "pace").mkdir(parents=True)
+    (home / "pace" / "example.org").write_text("x", encoding="utf-8")
+    waits: list[float] = []
+
+    state.pace("example.org", 1.0, clock=lambda: 5.0, sleep=waits.append)
+
+    assert waits == []
+
+
+def test_write_private_makes_a_file_that_only_the_user_can_read(
+    tmp_path: Path,
+) -> None:
+    """Settings with a proxy password have mode 0600."""
+    path = tmp_path / "a" / "settings.yml"
+
+    state.write_private(path, "secret: x\n")
+
+    assert path.read_text(encoding="utf-8") == "secret: x\n"
+    if os.name == "posix":
+        assert stat.S_IMODE(path.stat().st_mode) == stat.S_IRUSR | stat.S_IWUSR
+
+
+def test_write_private_replaces_the_file(tmp_path: Path) -> None:
+    """A second write replaces the text, and leaves no temporary file."""
+    path = tmp_path / "settings.yml"
+    state.write_private(path, "one")
+
+    state.write_private(path, "two")
+
+    assert path.read_text(encoding="utf-8") == "two"
+    assert [p.name for p in tmp_path.iterdir()] == ["settings.yml"]
+
+
+def test_json_records_go_back_and_forth(tmp_path: Path) -> None:
+    """A process record is a JSON file."""
+    path = tmp_path / "default.json"
+
+    state.write_json(path, {"pid": 12, "port": 8888})
+
+    assert state.read_json(path) == {"pid": 12, "port": 8888}
+
+
+@pytest.mark.parametrize("text", [None, "{not json"])
+def test_a_missing_or_damaged_record_is_none(tmp_path: Path, text: str | None) -> None:
+    """A record that does not exist or does not parse gives None."""
+    path = tmp_path / "default.json"
+    if text is not None:
+        path.write_text(text, encoding="utf-8")
+
+    assert state.read_json(path) is None
+
+
+@pytest.mark.usefixtures("home")
+def test_a_cached_file_is_read_until_it_is_too_old() -> None:
+    """The cache gives the data while it is newer than the age limit."""
+    state.write_cache("collinfo.json", b"[]", clock=lambda: 1000.0)
+
+    assert state.read_cache("collinfo.json", 60, clock=lambda: 1059.0) == b"[]"
+    assert state.read_cache("collinfo.json", 60, clock=lambda: 1061.0) is None
+
+
+@pytest.mark.usefixtures("home")
+def test_a_missing_cached_file_is_none() -> None:
+    """There is no cached file before the first write."""
+    assert state.read_cache("collinfo.json", 60) is None
+
+
+@pytest.mark.skipif(os.name != "posix", reason="the test uses POSIX modes")
+def test_a_state_folder_that_is_read_only_fails_the_write_check(home: Path) -> None:
+    """The folder exists, but the user cannot write a file in it."""
+    home.mkdir()
+    home.chmod(0o500)
+    try:
+        with pytest.raises(SetupMissingError) as caught:
+            state.check_writable()
+    finally:
+        home.chmod(0o700)
+
+    assert caught.value.code == "state_not_writable"

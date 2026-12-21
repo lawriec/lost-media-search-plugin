@@ -1,9 +1,103 @@
-"""The configuration of the toolkit: the version and the region table."""
+"""The configuration of the toolkit: the version, the environment and the regions."""
 
+import os
 from dataclasses import dataclass
 from importlib.metadata import version
+from urllib.parse import unquote, urlsplit, urlunsplit
+
+from lost_media_toolkit.errors import SetupMissingError
 
 VERSION = version("lost-media-toolkit")
+
+GEMINI_KEY_VARIABLE = "GEMINI_API_KEY"
+GOOGLE_KEY_VARIABLE = "GOOGLE_API_KEY"
+MODEL_VARIABLE = "LMT_GEMINI_MODEL"
+HOME_VARIABLE = "LMT_HOME"
+PROXY_PREFIX = "LMT_PROXY_"
+DEFAULT_MODEL = "gemini-helium"
+KEY_REMEDY = (
+    "get a key at https://aistudio.google.com/apikey. "
+    "Do not give the key in the conversation. "
+    "Add the line `export GEMINI_API_KEY=<key>` to ~/.bashrc or ~/.zshrc, "
+    'or add `"env": {"GEMINI_API_KEY": "<key>"}` to ~/.claude/settings.json. '
+    "Then start the session again."
+)
+
+
+def variable(name: str) -> str | None:
+    """Give the value of an environment variable, or None when it is empty."""
+    return os.environ.get(name, "").strip() or None
+
+
+def gemini_key() -> str | None:
+    """Give GEMINI_API_KEY, or None when it is not set."""
+    return variable(GEMINI_KEY_VARIABLE)
+
+
+def require_gemini_key() -> str:
+    """Give GEMINI_API_KEY, or stop with exit code 3 and the remedy."""
+    key = gemini_key()
+    if key is None:
+        message = "GEMINI_API_KEY is not set."
+        raise SetupMissingError(
+            message,
+            not_done="nothing went to the model service.",
+            next_step=KEY_REMEDY,
+            code="no_key",
+        )
+    return key
+
+
+def google_key_is_set() -> bool:
+    """Tell if GOOGLE_API_KEY is set. The toolkit does not use it as its key."""
+    return variable(GOOGLE_KEY_VARIABLE) is not None
+
+
+def model() -> str:
+    """Give the model for `ask` and `transcribe`: LMT_GEMINI_MODEL, or the default."""
+    return variable(MODEL_VARIABLE) or DEFAULT_MODEL
+
+
+def proxies() -> dict[str, str]:
+    """Give the proxy of each region that has a variable LMT_PROXY_<REGION>.
+
+    A socks5 proxy becomes socks5h, so that the host names also resolve through it.
+    """
+    found = {}
+    for name in os.environ:
+        url = variable(name) if name.startswith(PROXY_PREFIX) else None
+        if url is not None:
+            if url.startswith("socks5://"):
+                url = "socks5h://" + url.removeprefix("socks5://")
+            found[name.removeprefix(PROXY_PREFIX).lower()] = url
+    return dict(sorted(found.items()))
+
+
+def proxy(region: str) -> str | None:
+    """Give the proxy for one region, or None."""
+    return proxies().get(region)
+
+
+def mask(url: str) -> str:
+    """Give a URL with its password as ***."""
+    parts = urlsplit(url)
+    if parts.password is None:
+        return url
+    host = parts.netloc.rpartition("@")[2]
+    return urlunsplit(parts._replace(netloc=f"{parts.username}:***@{host}"))
+
+
+def secrets() -> list[str]:
+    """Give each secret value of the environment, so that no output shows one.
+
+    The longest value comes first, so that a value inside another goes last.
+    """
+    values = {variable(GEMINI_KEY_VARIABLE), variable(GOOGLE_KEY_VARIABLE)}
+    for url in proxies().values():
+        password = urlsplit(url).password
+        if password:
+            values |= {password, unquote(password)}
+    return sorted((value for value in values if value), key=len, reverse=True)
 
 
 @dataclass(frozen=True)

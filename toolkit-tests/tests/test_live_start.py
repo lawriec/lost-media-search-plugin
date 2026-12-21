@@ -1,5 +1,7 @@
 """The start command of the toolkit, as an agent runs it outside the repo."""
 
+import json
+import os
 import shutil
 import stat
 import subprocess
@@ -7,8 +9,10 @@ from collections.abc import Iterator
 from pathlib import Path
 
 import pytest
+from lost_media_toolkit.errors import SetupMissingError
 
 from tests.test_cli import COMMANDS, listed_commands
+from tests.test_investigation import SECTIONS
 
 TOOLKIT = Path(__file__).parents[2] / (
     "plugins/lost-media-toolkit/skills/lost-media-search/toolkit"
@@ -17,11 +21,14 @@ TOOLKIT = Path(__file__).parents[2] / (
 pytestmark = pytest.mark.live
 
 
-def start(toolkit: Path, *args: str, cwd: Path) -> subprocess.CompletedProcess[str]:
+def start(
+    toolkit: Path, *args: str, cwd: Path, env: dict[str, str] | None = None
+) -> subprocess.CompletedProcess[str]:
     """Run `lmt` with the start command that the skill gives to the agent."""
     return subprocess.run(
         ["uvx", "--python", "3.13", "--from", str(toolkit), "lmt", *args],
         cwd=cwd,
+        env=env,
         capture_output=True,
         text=True,
         check=False,
@@ -87,3 +94,35 @@ def test_the_start_command_writes_nothing_in_a_skill_folder_that_is_read_only(
 
     assert result.returncode == 0, result.stderr
     assert files_in(read_only_toolkit) == before
+
+
+def without_keys(state: Path) -> dict[str, str]:
+    """Give the environment with no key and with a new state folder."""
+    env = {
+        name: value
+        for name, value in os.environ.items()
+        if name not in {"GEMINI_API_KEY", "GOOGLE_API_KEY"}
+        and not name.startswith("LMT_")
+    }
+    env["LMT_HOME"] = str(state)
+    return env
+
+
+def test_init_and_doctor_write_nothing_in_the_plugin_folder(tmp_path: Path) -> None:
+    """Lmt init makes the folder, and lmt doctor with no key gives exit code 3."""
+    plugin = TOOLKIT.parents[2]
+    before = files_in(plugin)
+    env = without_keys(tmp_path / "state")
+
+    made = start(TOOLKIT, "init", "test-case", cwd=tmp_path, env=env)
+    doctor = start(TOOLKIT, "doctor", "--json", cwd=tmp_path, env=env)
+
+    assert made.returncode == 0, made.stderr
+    entry = (tmp_path / "test-case" / "INVESTIGATION.md").read_text(encoding="utf-8")
+    assert [line for line in entry.splitlines() if line.startswith("##")] == SECTIONS
+    envelope = json.loads(doctor.stdout)
+    assert doctor.returncode == envelope["error"]["exit"] == SetupMissingError.exit_code
+    checks = {check["name"]: check for check in envelope["result"]["checks"]}
+    assert checks["Gemini key"]["state"] == "fail"
+    assert "https://aistudio.google.com/apikey" in checks["Gemini key"]["remedy"]
+    assert files_in(plugin) == before

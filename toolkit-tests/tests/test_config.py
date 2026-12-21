@@ -1,0 +1,102 @@
+"""The configuration: the environment variables, the key, the model and the proxies."""
+
+import os
+
+import pytest
+from lost_media_toolkit import config
+from lost_media_toolkit.errors import SetupMissingError
+
+
+@pytest.fixture(autouse=True)
+def clean(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Start each test with no variable of the toolkit."""
+    for name in ("GEMINI_API_KEY", "GOOGLE_API_KEY", "LMT_GEMINI_MODEL"):
+        monkeypatch.delenv(name, raising=False)
+    for name in list(os.environ):
+        if name.startswith("LMT_PROXY_"):
+            monkeypatch.delenv(name)
+
+
+def test_the_key_comes_from_gemini_api_key(monkeypatch: pytest.MonkeyPatch) -> None:
+    """GEMINI_API_KEY is the one key."""
+    monkeypatch.setenv("GEMINI_API_KEY", " k-123 ")
+
+    assert config.gemini_key() == "k-123"
+    assert config.require_gemini_key() == "k-123"
+
+
+@pytest.mark.parametrize("value", [None, "", "   "])
+def test_with_no_key_the_command_stops_with_the_remedy(
+    monkeypatch: pytest.MonkeyPatch, value: str | None
+) -> None:
+    """A missing or empty key gives exit code 3 and tells how to get a key."""
+    if value is not None:
+        monkeypatch.setenv("GEMINI_API_KEY", value)
+
+    with pytest.raises(SetupMissingError) as caught:
+        config.require_gemini_key()
+
+    assert caught.value.code == "no_key"
+    assert "https://aistudio.google.com/apikey" in caught.value.next_step
+    assert "Do not give the key in the conversation" in caught.value.next_step
+    assert "export GEMINI_API_KEY=<key>" in caught.value.next_step
+    assert '"env": {"GEMINI_API_KEY": "<key>"}' in caught.value.next_step
+
+
+def test_google_api_key_is_only_seen(monkeypatch: pytest.MonkeyPatch) -> None:
+    """The toolkit does not read GOOGLE_API_KEY as its key."""
+    monkeypatch.setenv("GOOGLE_API_KEY", "g-1")
+
+    assert config.google_key_is_set()
+    assert config.gemini_key() is None
+
+
+def test_the_model_is_the_default_or_lmt_gemini_model(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """LMT_GEMINI_MODEL selects another model."""
+    assert config.model() == config.DEFAULT_MODEL
+    monkeypatch.setenv("LMT_GEMINI_MODEL", "gemini-other")
+
+    assert config.model() == "gemini-other"
+
+
+def test_the_proxies_come_from_lmt_proxy_variables(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Each region code is in lower case, and socks5 becomes socks5h."""
+    monkeypatch.setenv("LMT_PROXY_JP", "socks5://user:pass@host:1080")
+    monkeypatch.setenv("LMT_PROXY_US", "http://host:3128")
+    monkeypatch.setenv("LMT_PROXY_DE", " ")
+
+    assert config.proxies() == {
+        "jp": "socks5h://user:pass@host:1080",
+        "us": "http://host:3128",
+    }
+    assert config.proxy("jp") == "socks5h://user:pass@host:1080"
+    assert config.proxy("de") is None
+
+
+@pytest.mark.parametrize(
+    ("url", "masked"),
+    [
+        ("socks5h://user:pass@host:1080", "socks5h://user:***@host:1080"),
+        ("http://user:p%40ss@host", "http://user:***@host"),
+        ("http://host:3128", "http://host:3128"),
+    ],
+)
+def test_mask_hides_the_password_of_a_proxy(url: str, masked: str) -> None:
+    """An error message shows the password as ***."""
+    assert config.mask(url) == masked
+
+
+def test_secrets_holds_each_key_and_proxy_password(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """The output removes each of these values, also in its decoded form."""
+    monkeypatch.setenv("GEMINI_API_KEY", "k-123")
+    monkeypatch.setenv("GOOGLE_API_KEY", "g-456")
+    monkeypatch.setenv("LMT_PROXY_JP", "socks5://user:p%40ss@host:1080")
+    monkeypatch.setenv("LMT_PROXY_US", "http://host:3128")
+
+    assert set(config.secrets()) == {"k-123", "g-456", "p%40ss", "p@ss"}
