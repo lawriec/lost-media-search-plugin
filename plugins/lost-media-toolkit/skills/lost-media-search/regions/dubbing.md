@@ -37,9 +37,8 @@ This file tells how dubs and foreign releases help to find an original, where th
 
 1. List the dates of the missing episodes in the country of origin.
 2. Find the broadcast dates of the same series in other countries.
-   National episode guides give them, for example:
-   - Fernsehserien.de for Germany, with the channel and the date of each episode;
-   - Planète Jeunesse (`planete-jeunesse.com`) for animation in France, with a section for the broadcasts, the episodes and the dub of each series (checked 2026-12).
+   National episode guides give them.
+   For example, Planète Jeunesse (`planete-jeunesse.com`) gives the broadcasts, the episodes and the dub of each animated series in France (checked 2026-12).
 3. Find a foreign broadcaster that aired the series in the same period as the missing episodes, or soon after.
    That broadcaster probably received those episodes, so its archive or the recordings of its viewers can hold them.
 4. Search for the dub of each missing episode by its foreign title, on the sites of that country.
@@ -51,21 +50,21 @@ Write the timeline of the foreign broadcasts in the investigation, because a gap
 Each database lists the voices of the dubs in one language.
 Many also give the studio and the dub director, who are possible contacts.
 
-| Language | Database | Access to a plain request (checked 2026-12) |
+| Language | Database | Access for an automated reader (checked 2026-12) |
 | --- | --- | --- |
-| Many languages | The Dubbing Database (`dubdb.fandom.com`) | HTML gave a Cloudflare challenge; the wiki API answered |
-| Spanish (Latin America) | Doblaje Wiki (`doblaje.fandom.com/es`) | HTML gave a Cloudflare challenge; the wiki API answered |
-| Portuguese (Brazil) | Dublapédia (`dublagem.fandom.com`) | HTML gave a Cloudflare challenge; the wiki API answered |
-| Spanish (Spain) | eldoblaje (`eldoblaje.com`) | Not reached from the test machine; a web search showed pages updated in 2026 |
-| Italian | Il mondo dei doppiatori (`antoniogenna.net/doppiaggio/`) | Answered |
-| German | Deutsche Synchronkartei (`synchronkartei.de`) | Answered, also its search |
-| French (France) | RS Doublage (`rsdoublage.com`) | Answered |
-| French (Quebec) | Doublage Québec (`doublagequebec.com`) | Answered |
-| Swedish | Dubbningshemsidan (`dubbningshemsidan.se`) | HTTP 403 |
+| Many languages | The Dubbing Database (`dubdb.fandom.com`) | The pages refuse it with a Cloudflare challenge; the wiki API works |
+| Spanish (Latin America) | Doblaje Wiki (`doblaje.fandom.com/es`) | The pages refuse it with a Cloudflare challenge; the wiki API works |
+| Portuguese (Brazil) | Dublapédia (`dublagem.fandom.com`) | The pages refuse it with a Cloudflare challenge; the wiki API works |
+| Spanish (Spain) | eldoblaje (`eldoblaje.com`) | No answer; the site has pages from 2026 |
+| Italian | Il mondo dei doppiatori (`antoniogenna.net/doppiaggio/`) | Works |
+| German | Deutsche Synchronkartei (`synchronkartei.de`) | Works, also its search |
+| French (France) | RS Doublage (`rsdoublage.com`) | Works |
+| French (Quebec) | Doublage Québec (`doublagequebec.com`) | Works |
+| Swedish | Dubbningshemsidan (`dubbningshemsidan.se`) | Refused (HTTP 403) |
 
 - The Deutsche Synchronkartei gives, for each German dub, the voices, the dialogue writer (Dialogbuch) and the dialogue director (Dialogregie).
 - A French dub made in France, a dub made in Quebec and a dub made in Belgium are different dubs, so check each French database.
-- A Fandom wiki gives a challenge to a plain request, but its MediaWiki API answers, so read it through the API.
+- A Fandom wiki refuses automated readers with a challenge, but its MediaWiki API works, so read it through the API.
 
 ## Identify an uncredited voice
 
@@ -75,7 +74,7 @@ Many dubs on VHS and in early broadcasts have no dub credits.
 2. Compare the voice with the actors that the database of that language lists for the same studio and period.
 3. Ask the community of that language to identify the voice.
    The users of the dub databases identify voices, for example on the forum of Il mondo dei doppiatori, which is on Tapatalk.
-   Tapatalk gave a Cloudflare challenge to a plain request (checked 2026-12).
+   Tapatalk refuses automated readers with a Cloudflare challenge (checked 2026-12).
 4. A post with the clip is a public post, so write a draft, and the user posts it.
 
 ## From a voice to a studio

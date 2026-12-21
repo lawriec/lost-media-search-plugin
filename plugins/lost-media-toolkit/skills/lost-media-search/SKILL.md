@@ -134,7 +134,6 @@ The class decides the route, so find it before the plan.
   Without that proof, the status is "existence unconfirmed".
 - A toy, a food or another physical product is not media.
   A picture of it, such as a scan of its packaging, is a picture, so it can be lost media.
-- A claim with no evidence, a find "on the dark web", or a copy that someone shares "at N subscribers" are signs of a hoax.
 
 ## Lens 1: the era of the media
 
@@ -281,7 +280,7 @@ Do not read a file before its step, because each file uses context.
 | The media is an episode, a pilot, a film, a print or a workprint. | `media/film-and-tv.md` | Where film and TV survive, broadcaster schedule pages. |
 | The media is a commercial, a promo, a bumper or an ident. | `media/commercials-and-bumpers.md` | Where they survive, the promo formats that witnesses mix up. |
 | The media is a song, an album, a radio broadcast or another recording. | `media/music-and-audio.md` | Where recordings survive, the music databases. |
-| The media is a game, an app, a Flash work or an old website. | `media/games-and-web.md` | Where games and web works survive, game databases, emulation. |
+| The media is a game, an app, a Flash work or another web work. | `media/games-and-web.md` | Where games and web works survive, game databases, emulation. |
 | The media is a book, a magazine or a comic. | `media/print.md` | Where print survives, copies that are difficult to get. |
 | The media comes from Japan, or Japanese terms can find it. | `regions/japan.md` | Sites, search engines, auctions, the national library, terms. |
 | The media comes from China or Korea. | `regions/china-and-korea.md` | Sites, search engines, and the sites that refuse automated readers. |

@@ -68,16 +68,16 @@ Players of rhythm games make maps for songs, and a map package often holds the s
 
 MusicBrainz is an open database of artists, releases and recordings.
 It gives the label, the catalogue number, the barcode, the country and the date of each release, and links to other databases.
-Its API needs no key.
+Its API needs no key (checked 2026-12).
 
 ```bash
-curl -s -A "lost-media-search/2.0 ( generic research client )" "https://musicbrainz.org/ws/2/recording?query=recording:%22Let%20Down%22%20AND%20artist:Radiohead&limit=3&fmt=json"
+curl -s -A "lost-media-toolkit/2.0 ( generic research client )" "https://musicbrainz.org/ws/2/recording?query=recording:%22Let%20Down%22%20AND%20artist:Radiohead&limit=3&fmt=json"
 ```
 
 - Send a User-Agent with a client name, because MusicBrainz can refuse a request without one.
-- Send at most one request each second, because MusicBrainz throttles faster clients.
+- Send at most one request each second, because MusicBrainz throttles faster clients (checked 2026-12).
 - Status 503 means a throttle, not a missing record.
-  Wait some seconds and send the request again: on 2026-12-21, two or more 503 results often came before a 200.
+  Wait some seconds and send the request again, because several 503 results can come before a 200 (checked 2026-12).
 - To search for a release, use `ws/2/release` with fields such as `release:`, `artist:`, `label:`, `catno:` and `barcode:`.
 - MusicBrainz has gaps for self-released, local and non-Western music.
   So a missing entry is not evidence that the recording did not exist.
@@ -89,7 +89,7 @@ Each entry can have the label, the catalogue number, the text in the run-out gro
 
 - Read the photos and the notes.
   They can name the studio, the producer or the pressing plant, which are leads that a search does not give.
-- The statistics page of a release, `discogs.com/release/stats/<release id>`, lists the members who have the release in their collection (an archived copy from 2024 showed the list; checked 2026-12).
+- The statistics page of a release, `discogs.com/release/stats/<release id>`, lists the members who have the release in their collection (checked 2026-12).
   A member who has the release can have the audio.
 - A message to a member goes from the user's Discogs account.
   Write a draft for the user, and record the member as a contact.

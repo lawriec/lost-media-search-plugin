@@ -15,7 +15,7 @@ This file tells how to judge if a claim, a find or a clip is genuine.
 - The person shares the copy only on a condition, such as a number of subscribers, money, follows or likes.
   A holder who wants to preserve the media has no reason to wait.
 - The person found the copy "on the dark web".
-  The Lost Media and Research Handbook knows no find of lost media from the dark web.
+  The Lost Media and Research Handbook records no find of lost media from the dark web.
 - The story does not make sense, or it changes from post to post.
 - The account is new, or it made false claims before.
 - No source of any kind names the media: no credit, listing, review, advertisement or record.
@@ -29,7 +29,8 @@ Several red flags together are strong evidence of a hoax.
   Most of them do not want to deceive anybody.
   But their recreations fill the search results, and they confuse searchers.
 - Some people make a recreation and show it as a find, for attention or for money.
-- A person who knows the context finds the error: a font, a logo version, a colour, a voice, the music, the aspect ratio, or a sound quality that does not agree with the era.
+- A person who knows the context finds the error.
+  Look for a font, a logo version, a colour, a voice, the music, the aspect ratio or a sound quality that does not agree with the era.
 - Compare the clip with genuine material of the same channel and the same year.
 - Check the technical traits of the file, such as the frame rate, the tape traits and the metadata, because they can show a modern source.
 - Look at the other uploads of the account.
@@ -53,13 +54,15 @@ Little evidence is not proof of a hoax.
 
 - In 2001, Pixar made the DVD *Made in Point Richmond* for its staff only.
   There was little public evidence, and people doubted that it existed.
-  In 2018, a copy of the full disc appeared, and the Lost Media Wiki now calls it found.
+  In 2018, a copy of the full disc appeared, and the Lost Media Wiki calls it found (checked 2026-12).
 - Media for staff, for a festival, for a local broadcast or for a short run has little evidence by nature.
 - For such media, keep the status "existence unconfirmed", and look for the people who were there: staff, crew and local viewers.
 
 ## Check a claimed find
 
-1. Ask for proof that only a holder can give: a photo of the physical copy with a paper that shows the date and the name of the account, a short sample with no edits, the label, the box or the run time.
+1. Ask for proof that only a holder can give.
+   For example, ask for a photo of the physical copy next to a paper with the date and the name of the account.
+   A short sample with no edits, the label, the box or the run time are also proof.
    Write the request as a draft, for the user to approve.
 2. Compare the find with the known facts: the run time, the credits, the cast, the listing, the broadcast date, the known stills and the descriptions of witnesses.
 3. Check the technical traits for the claimed source and era.

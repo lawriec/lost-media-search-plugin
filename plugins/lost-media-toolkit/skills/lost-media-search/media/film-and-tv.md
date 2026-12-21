@@ -43,7 +43,7 @@ Find the cause of the loss first, because the cause tells you which copies can s
 - A workprint is different from the release: it can have temporary music, effects that are not complete, and other scenes.
   Add the words "workprint", "rough cut" or "early cut" to the title in a search.
 - Collectors trade home recordings on forums, such as the trading board of Sitcoms Online, which refuses automated readers (checked 2026-12).
-  A trade or a purchase is the user's decision, because you spend no money and make no exchange.
+  A trade or a purchase is the user's decision.
 
 ## Media at one place only
 
@@ -107,7 +107,7 @@ Each of these sites holds facts that a web search does not show.
 - The old address of the Missing Episodes forum, `missing-episodes.com`, is now a parked domain (checked 2026-12).
   Use the address in the table.
 - BBC Genome refuses automated readers (checked 2026-12).
-  Read an archived copy of the page, or give the link to the user.
+  Find its pages with a web search with `site:genome.ch.bbc.co.uk`, read an archived copy of the page, or give the link to the user.
 - Lost Films works only at the address with `www.` (checked 2026-12).
 - The fragments in the identification section of Lost Films are unidentified media.
   A fragment that matches your target is a strong lead, because an archive holds the film.

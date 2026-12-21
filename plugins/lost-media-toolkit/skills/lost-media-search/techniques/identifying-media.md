@@ -83,14 +83,14 @@ Mock-ups help when the user remembers how something looked, but has no image:
 
 trace.moe finds the series, the episode and the time of an anime frame.
 It needs no key, and it accepts an upload, so you can search it yourself.
-Replace the file name with the absolute path of the frame:
+Save the frame as a JPEG file, and replace the file name with its absolute path:
 
 ```bash
-curl -s -X POST -H "Content-Type: image/jpeg" --data-binary "@frame.jpg" "https://api.trace.moe/search?cutBorders&anilistInfo"
+curl -s -A "generic-research-client/1.0" -X POST -H "Content-Type: image/jpeg" --data-binary "@frame.jpg" "https://api.trace.moe/search?cutBorders&anilistInfo"
 ```
 
 - Treat a similarity below 0.9 as no match.
-  In a test, a scene frame gave 0.989 for the correct episode, and a title card with text on black gave 0.896 for a wrong series (checked 2026-12).
+  A title card with text on black can give almost 0.9 for a wrong series, so use a scene frame (checked 2026-12).
 - `cutBorders` removes black borders before the search, and `anilistInfo` adds the titles of the series.
 - The free quota is 100 searches in 24 hours for each IP address, one search at a time (checked 2026-12).
 - The frame goes to trace.moe, so ask the user first when the frame is private.
@@ -106,7 +106,9 @@ curl -s -X POST -H "Content-Type: image/jpeg" --data-binary "@frame.jpg" "https:
 - For a post, the user records the hummed tune on Vocaroo (`vocaroo.com`), or enters the notes in Online Sequencer (`onlinesequencer.net`).
   Put the link in the post.
   Other people recognise a tune from a recording that no description can give.
-- Describe the sound in the post too: a man or a woman, a high or a low voice, the speed, the instruments, the style, and where and when the user heard it.
+- Describe the sound in the post too.
+  Give a man or a woman, a high or a low voice, the speed, the instruments and the style.
+  Also give where and when the user heard it.
 
 ## A memory with no material
 
@@ -115,7 +117,6 @@ curl -s -X POST -H "Content-Type: image/jpeg" --data-binary "@frame.jpg" "https:
   For example, a song with a woman who sings "do do-do do" with no instruments is often "Tom's Diner".
 - A horror scene from childhood that no film has often comes from an anthology film or an anthology TV series.
   Search the anthologies of the era and the country.
-- Give an age and a country, and not "as a kid", because the year depends on both.
 - Search the old posts of a community before a new post.
   Somebody can have solved a similar request already.
 
@@ -139,7 +140,7 @@ Still check it with a source.
   Change `site`, `tagged` and the words in `q`:
 
 ```bash
-curl -s --compressed "https://api.stackexchange.com/2.3/search/advanced?site=scifi&tagged=story-identification&q=lighthouse&accepted=True&sort=relevance&pagesize=20"
+curl -s -A "generic-research-client/1.0" --compressed "https://api.stackexchange.com/2.3/search/advanced?site=scifi&tagged=story-identification&q=lighthouse&accepted=True&sort=relevance&pagesize=20"
 ```
 
 - The result is JSON, and each item has a `title` and a `link`.

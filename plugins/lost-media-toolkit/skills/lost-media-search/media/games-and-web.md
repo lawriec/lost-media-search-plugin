@@ -27,7 +27,8 @@ Find the cause of the loss first, because the cause tells you which copies can s
   For example, the Galloping Ghost Arcade in Illinois holds arcade prototypes that the public can play only there.
 - An owner can refuse to copy ("dump") a unique game, so that the item keeps its value.
   For example, the owners of the three known cabinets of the Atari prototype *Akka Arrh* did not dump it.
-  A dump from an anonymous source came out in 2019, and people argued that someone took it without permission.
+  A dump from an anonymous person came out in 2019, and people argued that someone took it without permission.
+  Atari then released the original prototype officially in its 2022 collection *Atari 50*.
   Such a conflict can close a collection to all researchers, so record a refusal and its reason, and do not push.
 
 ## Released games
@@ -70,6 +71,8 @@ Find the cause of the loss first, because the cause tells you which copies can s
 - An APK from a mirror site can have changes, so tell the user that it is not an official copy.
 - An APK is a program.
   You can open it as a ZIP archive and examine its images, sounds and text, but the user installs and runs it.
+- Extract an APK, an `.osz` or a SWF file only to examine its contents, and run nothing from it.
+  A downloaded program can hold harmful code.
 - A mobile game that needed a server can start and then stop at the login.
   So a surviving APK is not the full game, and the status must say so.
 
@@ -108,8 +111,7 @@ Give the user the name and the purpose, and examine the files that the user give
 
 ## Board games
 
-A board game is a physical product, so it is not media.
-A picture of it, such as a scan of its box or its rules, is a picture, so it can be lost media.
-A video tape, an audio tape or a disc that came with a board game is media too.
-BoardGameGeek, `boardgamegeek.com`, holds photos and files that users add for each game, such as scans of rules and boxes.
+A video tape, an audio tape or a disc that came with a board game is media.
+BoardGameGeek, `boardgamegeek.com`, holds photos and files that users add for each game.
+A scan of the box or the rules is a picture.
 It refuses automated readers (checked 2026-12), so give the link to the user.

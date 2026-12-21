@@ -26,7 +26,9 @@ The original title finds pages that no translation finds.
 
 ## Translate the terms
 
-- Translate more than the title: the names of the characters, the studio, the channel and the people, and the words for the format, such as episode, pilot, commercial and opening theme.
+- Translate more than the title.
+  Translate the names of the characters, the studio, the channel and the people.
+  Also translate the words for the format, such as episode, pilot, commercial and opening theme.
 - Each market has its own format words.
   For example, Japanese uses CM for a TV commercial, and French uses générique for the music of the opening or closing credits.
 - Translate the words that fans use about missing media, such as unreleased, deleted and old.
@@ -71,7 +73,7 @@ Old pages often use an encoding from before Unicode:
   Make the percent-encoded form of a term in the old encoding, and use it in the address:
 
 ```bash
-python3 -c "import urllib.parse; print(urllib.parse.quote('魔女の宅急便'.encode('shift_jis')))"
+uv run --no-project python -c "import urllib.parse; print(urllib.parse.quote('魔女の宅急便'.encode('shift_jis')))"
 ```
 
 - The result for this example is `%96%82%8F%97%82%CC%91%EE%8B%7D%95%D6`.

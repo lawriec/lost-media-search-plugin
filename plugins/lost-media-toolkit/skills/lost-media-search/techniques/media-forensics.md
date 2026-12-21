@@ -27,17 +27,12 @@ This file tells what the technical traits of a clip, an image or a recording sho
 
 ## Read the stream facts
 
-Read the codec, the frame size, the frame rate, the field order, the sample rate and the tags of a file with ffprobe, which comes with ffmpeg.
-Read the tags of an audio file with mutagen.
-Replace the file name with the absolute path:
-
-```bash
-uvx --from mutagen mutagen-inspect recording.mp3
-```
+Read the stream summary that ffmpeg prints for the file.
+It gives the codec, the frame size, the frame rate, the field order, the sample rate, the tags and the encoder of a video or an audio file.
 
 - The creation date of a container is the date of the encode, not the date of the media.
   A re-upload gets a new date.
-- An encoder tag names the program that made the file, for example `Lavf` (the library of ffmpeg) with its version, or the MP3 tag `TSSE`.
+- An encoder tag names the program that made the file, for example `Lavf` (the library of ffmpeg) with its version, or the encoder of an MP3 file, which the ID3 tag `TSSE` holds.
   The release date of that version is the earliest date of the encode.
 - A video site encodes each upload again, so a downloaded copy has the traits of the site and not of the first file.
   Ask the uploader for the file that they uploaded.
@@ -112,19 +107,22 @@ Broadcast and signal traits:
 
 ## Image metadata
 
-Read the EXIF data of a photo with exifread.
+Read the EXIF data of a photo with Pillow.
 Replace the file name with the absolute path:
 
 ```bash
-uvx --from exifread EXIF.py -q photo.jpg
+uv run --no-project --with pillow python -c "import sys; from PIL import Image, ExifTags; e = Image.open(sys.argv[1]).getexif(); d = {**e, **e.get_ifd(0x8769)}; [print(ExifTags.TAGS.get(k, k), v) for k, v in d.items() if not isinstance(v, bytes)]" photo.jpg
 ```
+
+Each line gives the name of a field and its value, for example `DateTimeOriginal 2010:10:17 16:36:50`.
+The command does not print the binary fields, such as `MakerNote`, because they are long and not readable.
 
 - `DateTimeOriginal` is the time of capture, and `DateTime` is the time of the last save.
   A photo of 2009 that someone saved again in 2010 shows both dates, and the gap shows an edit.
 - `Make` and `Model` name the camera.
   The release date of the model is the earliest possible date of the photo.
 - `Software` names the program that last saved the file.
-- GPS fields, when they are present, give the place.
+- A `GPSInfo` line shows that the photo holds GPS fields, which can give the place.
 - Most social sites remove EXIF data at upload.
   A file with full EXIF data is often nearer to the first file.
 - Anyone can change EXIF data, so use it as a lead and not as proof.
@@ -192,7 +190,8 @@ They do not tell how to restore it.
 
 ## Physical media and places
 
-Read each part of a tape, a disc or a box: the end credits, the title cards, the disc menus, the inserts, the liner notes, the labels and the catalogue numbers.
+Read each part of a tape, a disc or a box.
+Look at the end credits, the title cards, the disc menus, the inserts, the liner notes, the labels and the catalogue numbers.
 
 - They often name other titles of a series, companion releases, the distributor and the production company, which no web page names.
   Search each new name, because it can lead to other missing titles.

@@ -170,6 +170,7 @@ A writer reads the source, keeps the durable knowledge, and tests each command t
 Done when:
 
 - Each file of the routing table exists, and the list of files that are not written yet is empty.
+  `techniques/audio-and-video.md` comes after packages 4 and 5, because it gives their commands, so this line passes only then.
 - Each command in a file ran one time during the work, and the pull request says so.
 - Each piece of knowledge that the audit lists as worth keeping is in exactly one file.
 - Each idea in the record of the closed pull requests is in a file, or the pull request says why it is not.

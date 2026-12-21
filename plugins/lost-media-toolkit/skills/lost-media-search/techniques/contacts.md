@@ -12,7 +12,7 @@ This file tells how to find the people and the institutions that can have the me
 - On-site viewing and listening services
 - The archive inquiry
 
-Keep one record for each contact in `contacts/<slug>.md`.
+Keep the record of a contact in `contacts/<slug>.md` in the investigation folder.
 Update the record after each message, each reply and each follow-up date.
 A later session reads the record to know what went out and what is due.
 
@@ -56,6 +56,8 @@ Use these routes in this order:
 1. The built-in web search, with the name and the occupation of the person.
    Artists often have a personal site with a résumé and a contact page.
 2. LinkedIn: the profile, and its "Contact info" section, which can link a personal site.
+   LinkedIn needs a login.
+   Ask the user to search it and give you the result, or use the browser of the harness when the user is signed in there.
 3. An archived copy of an old personal site in the Wayback Machine.
    A résumé from the 2000s often gives a phone number or an address.
    Old contact facts can fail, so go to the next person when they do.
@@ -72,12 +74,14 @@ Other routes:
 - **Portfolio clips.**
   Animators and visual effects artists post portfolio clips on Instagram Reels and TikTok.
   These clips can hold deleted scenes or unreleased animation.
-  Search the names of the crew on these sites.
+  Both sites need a login for a search.
+  Ask the user to search the names of the crew there, or use the browser of the harness when the user is signed in there.
 - **Video channels with no address.**
   Look at the About panel of the channel for an e-mail address, a site or links to other accounts.
   If the channel shows no address to you, give the link to the user.
   Search the same user name on other sites, and look at archived copies of the channel page for old contact facts.
   A comment on the newest upload is the last route, because many owners do not read comments.
+  A comment is a public post, so write a draft, and the user posts it.
 - **Changed user names.**
   A web artist or a video maker often changes the name across the years.
   Look at archived copies of the old profile, because the bio often links the new account.
@@ -94,7 +98,8 @@ The former staff can lead to the whole crew.
    - EDGAR, the filing database of the SEC: its full-text search reads filings from 2001 on (checked 2026-12);
    - the trademark records of the USPTO, which give the owner of a name and each transfer to a new owner;
    - the trade press, such as *Variety* and *The Hollywood Reporter*.
-2. Search LinkedIn for the studio and for the parent company, and filter the people by "past company".
+2. Ask the user to search LinkedIn for the studio and for the parent company, and to filter the people by "past company".
+   LinkedIn needs a login, so the user does this search, or you use the browser of the harness when the user is signed in there.
    Former staff often list the small studio under the parent company.
 
 ## Approach a person
@@ -112,6 +117,7 @@ The former staff can lead to the whole crew.
   Staff ignore mail from an address or a name that looks unprofessional, and some staff must not open it.
 - Think of the age, the culture and the language of the person, and write in their language when it is not English.
 - Keep the first message short: who the user is, what the work is, one or two questions.
+  A short message is easy to answer, and a busy person often does not read a long one.
 
 ## Channels
 
@@ -151,8 +157,9 @@ Institutions have staff for requests, formal processes and slow answers.
   It can also confirm the broadcast dates, which narrow the search.
   A reply that says that the archive holds the work is evidence that the work survives.
 - **The compliance department of a broadcaster.**
-  Broadcasters keep logs of what they aired, because the regulator of their country requires records.
-  Ask for the log of a programme for a range of dates, to confirm when it last aired.
+  In some countries, a broadcaster must keep a programme log.
+  For example, each TV licensee in Canada keeps a log and files it with the CRTC each month (checked 2026-12).
+  There, ask for the log of a programme for a range of dates, to confirm when it last aired.
 - **Licensing labels.**
   A label that re-releases old media, such as Arrow Video or the Criterion Collection, sometimes looks for the same material.
   It has contacts in the studios, and the research of the user can help its release.
@@ -168,7 +175,7 @@ The user can also write down titles, times and names, which give new leads.
 
 | Country | Service | Access |
 | --- | --- | --- |
-| Finland | The radio and TV archive of KAVI (RTVA) | Workstations in university libraries and the national library; the catalogue at `rtva.kavi.fi` did not answer a plain request (checked 2026-12), so give the link to the user. |
+| Finland | The radio and TV archive of KAVI (RTVA) | Workstations in university libraries and the national library; the catalogue at `rtva.kavi.fi` does not answer automated readers (checked 2026-12), so give the link to the user. |
 | France | The INAthèque of INA | Consultation sites across France for a person with a research project, after an accreditation (checked 2026-12). |
 | United Kingdom | The BFI Mediatheque at BFI Southbank, London | Free viewing of digitised titles of the BFI National Archive (checked 2026-12). |
 

@@ -11,7 +11,6 @@ This file gives the form of a community post and of a pitch, and the rules and t
 - After the post
 
 Write each draft in `posts/` of the investigation folder, with the name of the community in the file name.
-The user posts it.
 
 ## Where to post
 
@@ -30,11 +29,11 @@ In the records and in the report, use the status words of the skill.
 
 | Community | Rule | Check |
 | --- | --- | --- |
-| r/lostmedia | The title starts with one tag in brackets, or a bot removes the post: `[Fully Lost]`, `[Partially Lost]`, `[Unreleased Media]`, `[Found]` or `[Talk]`. | The post guidelines of the subreddit wiki, revision 2024-06, read through Arctic Shift (checked 2026-12). |
+| r/lostmedia | The title starts with one tag in brackets, or a bot removes the post: `[Fully Lost]`, `[Partially Lost]`, `[Unreleased Media]`, `[Found]` or `[Talk]`. | The post guidelines of the subreddit wiki, revision 2024-06 (checked 2026-12). |
 | r/lostmedia | The text of a post has more than 100 words. | The same page. |
 | r/lostmedia | Do not use the subreddit to identify media or to ask for pirated copies. | The same page. |
-| r/tipofmytongue | The title starts with `[TOMT]`. | The FAQ of the subreddit wiki, revision 2024-06, read through Arctic Shift (checked 2026-12). |
-| The forum of the Lost Media Wiki | The forum runs on ProBoards, so write the draft in BBCode. | A plain request to a thread (checked 2026-12). |
+| r/tipofmytongue | The title starts with `[TOMT]`. | The FAQ of the subreddit wiki, revision 2024-06 (checked 2026-12). |
+| The forum of the Lost Media Wiki | The forum runs on ProBoards, so write the draft in BBCode. | The page source of a thread (checked 2026-12). |
 
 - The r/lostmedia tag `[Partially Lost]` covers media that is partially lost or partially found.
   Select the tag with the words of the subreddit, and keep the status word of the skill in the records.

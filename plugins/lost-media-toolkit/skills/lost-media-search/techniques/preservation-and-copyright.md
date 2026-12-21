@@ -16,20 +16,16 @@ When the user must make a legal decision, give the facts and the source, and the
 
 ## After a find
 
-1. **Keep the unmodified original.**
-   Keep the file exactly as you downloaded or captured it, in `files/`.
-   Do all work, such as a cut, a conversion or a restoration, on a copy.
-   A conversion removes traits that tell the source and the era, and a later searcher can need them.
-2. **Record the method chain.**
+1. **Record the method chain.**
    Give the finding the tool, the exact input, the source address and the date.
    Add an archived copy of the source page, because the page can go.
-3. **Archive the source at once** when it can go, with the steps in the section "Archive at once".
-4. **Upload a copy**, with the steps in the section "Upload a copy".
+2. **Archive the source at once** when it can go, with the steps in the section "Archive at once".
+3. **Upload a copy**, with the steps in the section "Upload a copy".
    The user does the upload.
-5. **Update the wiki or the thread.**
+4. **Update the wiki or the thread.**
    Write a draft in `posts/` that gives the find, the link to the upload and the method in short form.
    The user posts it, or edits the wiki article.
-6. **Update the status word** in `INVESTIGATION.md`, and count the distinct parts that are now found.
+5. **Update the status word** in `INVESTIGATION.md`, and count the distinct parts that are now found.
 
 ## Upload a copy
 
@@ -81,10 +77,10 @@ Also save each live page or file that a finding uses, because it can go at any t
 - **Corporate leaks.**
   Do not promote a leak of internal company material, such as the Nintendo "Gigaleak", in a community.
   Companies take legal action against leaks.
-- **The source.**
+- **The person who gave a copy.**
   Do not name the person who gave a copy, in a post or in the description of an upload.
   Keep the name in the contact record only.
-  A named source can lose a job, a collection or the trust of a trading circle.
+  A person whose name is public can lose a job, a collection or the trust of a trading circle.
 - **Sales.**
   Do not sell copies of media that the user does not own.
   A sale gives the rights holder a strong reason to sue.
@@ -92,7 +88,6 @@ Also save each live page or file that a finding uses, because it can go at any t
 ## Copyright and where copies survive
 
 Sharing media without the rights is infringement.
-In practice, the usual result is a takedown, and a lawsuit is not usual unless someone sells copies.
 Some uploads of strictly protected media survive only days.
 The trading of copies kept much media alive, for example film prints that collectors traded in the 1970s and 1980s.
 
@@ -106,8 +101,10 @@ The copyright system of the country of origin tells where copies survive:
   Search the public video sites, the trackers and the file hosts of the region, in its language.
 - **Former socialist countries.**
   The state owned the studios, and now national institutes and heirs hold the rights.
-  In Hungary, the National Film Institute holds the animation of the Pannónia studio, and for some films, such as *Habfürdő* (1980), it shares the rights with the heir of the maker.
-  In Russia, the owners of the films of the Soviet studio Soyuzmultfilm moved them between a free YouTube channel and paid services, so an official copy can appear and go.
+  In Hungary, the National Film Institute holds the animation of the Pannónia studio.
+  For some films, such as *Habfürdő* (1979), it shares the rights with the heir of the maker.
+  In Russia, the owners of the films of the Soviet studio Soyuzmultfilm moved them between a free YouTube channel and paid services.
+  So an official copy can appear and go.
 - **North Korea.**
   The state owns all media, and most copies outside the country came from defectors.
 
@@ -116,7 +113,9 @@ The copyright system of the country of origin tells where copies survive:
 - **Wrong takedowns.**
   A TV station that has only the broadcast rights to a film sometimes takes down uploads of the film as if it owned it.
   The uploader can appeal with a counter-notification.
-  The facts about the rights holder must be correct before the appeal, because a wrong appeal can give the account a copyright strike.
+  A counter-notification is a statement under penalty of perjury.
+  It does not cause a copyright strike, but a false counter-notification can bring a lawsuit.
+  So the facts about the rights holder must be correct before the appeal.
 - **Fair use.**
   Fair use is a doctrine of United States law.
   It can protect education, parody, criticism and commentary.
@@ -133,9 +132,11 @@ Source: the circulars of the United States Copyright Office "Duration of Copyrig
 - A term runs to the end of its last calendar year.
   So a work enters the public domain on 1 January.
 - A work published before 1978 has a maximum term of 95 years from publication.
-  In 2026, each work published in the United States before 1931 is in the public domain.
+  So a work published in the United States more than 95 full years before the current year is in the public domain.
+  On 1 January of a year Y, the works published in the year Y − 96 enter the public domain.
+  For example, the works of 1923 entered the public domain on 2019-01-01.
 - The 1998 extension added 20 years to the terms.
-  So no published work entered the public domain from 1999 to 2018, and works of 1923 entered on 2019-01-01.
+  So no published work entered the public domain from 1999 to 2018.
 
 | Work | Status |
 | --- | --- |

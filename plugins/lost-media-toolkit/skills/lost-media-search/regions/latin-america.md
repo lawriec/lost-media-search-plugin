@@ -35,17 +35,17 @@ This file gives the communities, archives, newspapers and shops that hold Spanis
 
 - A programme of one country often aired in many countries of the region, years later.
   So a recording from another country can hold an episode that is lost in the country of origin.
-- For example, the first version of an episode of *El Chavo del Ocho* (in Brazil, "Seu Madruga Fotógrafo") aired only once, on Televisa in Mexico in 1974.
+- For example, the first version of an episode of *El Chavo del Ocho* (in Brazil, "Seu Madruga Fotógrafo") aired in Mexico only once, on Televisa in 1974.
   In 2025, a 1982 recording of it came from a home in Bucaramanga, Colombia, and a fan announced the find on the Fórum Chaves.
 - So ask where the programme aired outside its country, and add each of those countries to the search.
 
 ## Communities
 
 - The Spanish Lost Media wiki is at `lostmedia.fandom.com/es` (Wikia Lost Media).
-  Fandom pages gave a Cloudflare challenge to a plain request, but the API of the wiki answered (checked 2026-12).
+  Fandom pages refuse automated readers with a Cloudflare challenge, but the API of the wiki works (checked 2026-12).
   So read it through its API.
 - Fan forums for one programme hold much knowledge, for example the Fórum Chaves (`forumchaves.com.br`) for *El Chavo del Ocho* and *El Chapulín Colorado*.
-  It gave a Cloudflare challenge to a plain request (checked 2026-12), so give the link to the user.
+  It refuses automated readers with a Cloudflare challenge (checked 2026-12), so give the link to the user.
 - Taringa!, a large Argentine forum, closed on 2024-03-24.
   Its posts held many links to old media, so read them through an archived copy.
 
@@ -65,8 +65,8 @@ The TV listings of the newspapers give the channel, the date and often the episo
 
 ## Shops
 
-- Mercado Libre (in Brazil, Mercado Livre) is the main market of the region, with one site for each country, for example `mercadolibre.com.mx` and `mercadolivre.com.br`.
+- Mercado Libre (in Brazil, Mercado Livre) is an online market with one site for each country of the region, for example `mercadolibre.com.mx` and `mercadolivre.com.br`.
   Search the site of the country of origin.
-  A plain request went to an account check (checked 2026-12), so find listings with a web search, or give the links to the user.
-- OLX Brazil (`olx.com.br`) gave a Cloudflare challenge to a plain request (checked 2026-12).
+  It sends an automated reader to an account check (checked 2026-12), so find listings with a web search, or give the links to the user.
+- OLX Brazil (`olx.com.br`) refuses automated readers with a Cloudflare challenge (checked 2026-12).
 - A purchase is the user's decision.

@@ -43,7 +43,8 @@ So do not trust the format in a memory: look at recordings of the end credits an
 2. The archives in the next sections.
 3. Regional official channels.
    Studios and broadcasters keep a separate official channel on a video site for each country or region.
-   A promo or a trailer that is gone from the main channel can still be on a small regional channel, so search the regional channels too, with the title in the language of the region.
+   A promo or a trailer that is gone from the main channel can still be on a small regional channel.
+   So search the regional channels too, with the title in the language of the region.
 4. Posts on X, which was Twitter.
    People often post a personal memory of a commercial, and the date of the post can tell when the commercial aired.
    X shows search results only to a signed-in user (checked 2026-12).
@@ -76,7 +77,6 @@ No advertising archive is complete, so search several of them.
 National film and sound archives also log commercials, and some hold copies.
 
 - Ngā Taonga Sound & Vision holds New Zealand TV, radio and film, with commercials (checked 2026-12).
-- The BFI National Archive in the UK has an online collections search, at `collections-search.bfi.org.uk` (checked 2026-12).
 - Propagandas Históricas, `propagandashistoricas.com.br`, holds old Brazilian advertisements by decade, mainly print and stills, with a video channel (checked 2026-12).
 - The National Archives of the UK catalogue the public information films of the Central Office of Information in series INF 32, and the BFI keeps the films (checked 2026-12).
   The 2006 online exhibition of these films is gone from the live site, with status 410 (checked 2026-12).

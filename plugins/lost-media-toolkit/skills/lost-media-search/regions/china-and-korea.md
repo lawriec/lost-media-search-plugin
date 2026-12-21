@@ -33,8 +33,8 @@ This file gives the search engines, video sites, forums, databases and shops tha
 
 ## Chinese search engines
 
-- Baidu (`baidu.com`) indexes the Chinese web much more deeply than other engines.
-  It gave a captcha to a plain request (checked 2026-12).
+- Baidu (`baidu.com`) is a Chinese search engine, and it finds Chinese forum posts that other engines miss.
+  It refuses automated readers with a captcha (checked 2026-12).
 - A web search with the Chinese language setting finds part of the Chinese web, but it misses many forum posts.
 - When you need a deeper search, give the user the exact Baidu query, and ask the user to open it and give you the results.
 
@@ -44,31 +44,30 @@ This file gives the search engines, video sites, forums, databases and shops tha
   Search it when other video sites give nothing for Japanese or international media.
 - Search Bilibili with the Chinese title, the original title and the term 搬运.
   The description of a re-upload often names its source (来源), which can lead to an older copy.
-- The search page `https://search.bilibili.com/all?keyword=<term>` gave video IDs (`BV...`) to a plain request (checked 2026-12).
-- yt-dlp got HTTP 412 from Bilibili from a VPN address, because of the risk control of the site (checked 2026-12).
+- The search page `https://search.bilibili.com/all?keyword=<term>` gives video IDs (`BV...`) with no login (checked 2026-12).
+- Bilibili can refuse yt-dlp with HTTP 412, because of the risk control of the site (checked 2026-12).
   If a download fails in this way, tell the user, and give the link.
-- Youku, iQIYI and Sohu Video (`tv.sohu.com`) are licensed streaming services, and they answered a plain request (checked 2026-12).
+- Youku, iQIYI and Sohu Video (`tv.sohu.com`) are licensed streaming services.
   Their programme pages list the episodes of a Chinese series, so they can confirm that a series and an episode existed.
 
 ## Chinese forums and databases
 
 - Baidu Tieba (`tieba.baidu.com`) has one forum (吧) for each subject.
   Some of its groups preserve closed online games and services, also Japanese ones, and they share asset packages and offline copies.
-  Tieba gave a security check (HTTP 403) to a plain request, also through the page translation of Google (checked 2026-12).
+  Tieba refuses automated readers with a security check (HTTP 403, checked 2026-12).
   Find posts with a web search with `site:tieba.baidu.com`, then give the links to the user.
-- Douban (`douban.com`) is the main Chinese database of films, TV series, books and music, with episode lists and comments.
+- Douban (`douban.com`) is a Chinese database of films, TV series, books and music, with episode lists and comments.
   It has entries for Chinese media that no English database lists.
-  A plain request for an entry went to a security check (checked 2026-12), so find entries with a web search with `site:douban.com`.
-- Moegirl (`zh.moegirl.org.cn`) is a Chinese wiki about anime, comics and games, and it answered a plain request (checked 2026-12).
+  It refuses automated readers with a security check (checked 2026-12), so find entries with a web search with `site:douban.com`.
 - Baidu Baike (`baike.baidu.com`) is a Chinese encyclopedia with pages for many TV programmes.
-- Weibo sent a plain request to a visitor check (checked 2026-12).
+- Weibo refuses automated readers with a visitor check (checked 2026-12).
   Find posts with a web search, or give the link to the user.
 
 ## Baidu Wangpan
 
 Baidu Wangpan (百度网盘, `pan.baidu.com`) is a Chinese file host.
 Links to it in forum posts often hold files that are nowhere else.
-A download needs a Baidu account with a Chinese phone number.
+A download needs a Baidu account with a Chinese phone number (checked 2026-12).
 Give the user the link and this fact.
 
 ## Korean: terms
@@ -92,14 +91,14 @@ So a Korean viewer can remember a Japanese cartoon as Korean.
 
 ## Korean search engines and communities
 
-- Naver (`naver.com`) is the main Korean search engine and portal.
-  Its search page gave results with links to Naver Blog posts to a plain request (checked 2026-12).
+- Naver (`naver.com`) is a Korean search engine and portal.
+  Its search page works with no login, and it links Naver Blog posts (checked 2026-12).
 - Naver Blog, Naver Cafe and Naver Knowledge iN (지식iN) hold most Korean discussion of old media.
 - A Naver Cafe or a Daum Cafe is a forum, and a cafe can open a post only to its members.
   When a result needs a membership, give the link to the user.
-- Daum (`daum.net`) is the second Korean portal, with its own cafes.
+- Daum (`daum.net`) is another Korean portal, with its own cafes.
 - Namu Wiki (`namu.wiki`) is a large Korean wiki with detailed pages about programmes, and it lists lost episodes as 유실.
-  It gave a challenge (HTTP 403) to a plain request (checked 2026-12), so use an archived copy or give the link to the user.
+  It refuses automated readers with a challenge (HTTP 403, checked 2026-12), so use an archived copy or give the link to the user.
 
 ## Korean archives and video
 
@@ -110,6 +109,5 @@ So a Korean viewer can remember a Japanese cartoon as Korean.
 
 ## Korean shops
 
-- Bunjang (번개장터, `bunjang.co.kr`) is a second-hand market, and it answered a plain request (checked 2026-12).
-- Gmarket (`gmarket.co.kr`) gave HTTP 403 to a plain request (checked 2026-12), so give the link to the user.
+- Gmarket (`gmarket.co.kr`) refuses automated readers (HTTP 403, checked 2026-12), so give the link to the user.
 - A purchase is the user's decision.

@@ -84,7 +84,7 @@ Give the user the facts: the title, the edition, the year, the condition, the pr
 1. Search viaLibri, `vialibri.net`, which searches many antiquarian and second-hand dealers and eBay at the same time (checked 2026-12).
 2. Search BookFinder, `bookfinder.com`, which compares the prices of many sellers (checked 2026-12).
 
-- viaLibri can send an email when a matching copy goes on sale, but the alert needs an account.
+- viaLibri can send an e-mail when a matching copy goes on sale, but the alert needs an account (checked 2026-12).
   Tell the user that this alert exists, and let the user set it.
 - The same edition can have different printings, covers or inserts.
   Before the user buys, compare the details of the copy with the facts of the target.
