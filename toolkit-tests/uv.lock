@@ -456,6 +456,7 @@ source = { directory = "../plugins/lost-media-toolkit/skills/lost-media-search/t
 dependencies = [
     { name = "av" },
     { name = "beautifulsoup4" },
+    { name = "certifi" },
     { name = "click" },
     { name = "filelock" },
     { name = "google-genai" },
@@ -475,6 +476,7 @@ torrent = [
 requires-dist = [
     { name = "av", specifier = ">=19.1.0" },
     { name = "beautifulsoup4", specifier = ">=4.15.0" },
+    { name = "certifi", specifier = ">=2026.11.20" },
     { name = "click", specifier = ">=8.5.1" },
     { name = "filelock", specifier = ">=4.7.0" },
     { name = "google-genai", specifier = ">=3.12.0" },
@@ -497,6 +499,7 @@ dependencies = [
 
 [package.dev-dependencies]
 dev = [
+    { name = "cryptography" },
     { name = "import-linter" },
     { name = "pytest" },
     { name = "pytest-cov" },
@@ -508,6 +511,7 @@ requires-dist = [{ name = "lost-media-toolkit", extras = ["torrent"], directory 
 
 [package.metadata.requires-dev]
 dev = [
+    { name = "cryptography", specifier = ">=51.0.1" },
     { name = "import-linter", specifier = ">=2.18" },
     { name = "pytest", specifier = ">=9.2.0" },
     { name = "pytest-cov", specifier = ">=7.1.0" },

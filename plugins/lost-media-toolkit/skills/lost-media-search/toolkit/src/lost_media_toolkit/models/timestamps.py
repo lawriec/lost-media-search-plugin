@@ -22,3 +22,9 @@ def valid_timestamp(timestamp: str) -> bool:
     except ValueError:
         return False
     return True
+
+
+def clock(seconds: float) -> str:
+    """Give a time in seconds as HH:MM:SS, with the part of a second left out."""
+    whole = int(seconds)
+    return f"{whole // 3600:02}:{whole // 60 % 60:02}:{whole % 60:02}"
