@@ -129,8 +129,9 @@ def query(
 
     Each query has a page number, because a query with no page can give 504
     again and again where the same query with `page=0` passes.
-    A 404 means that the page has no capture that agrees with the filters. The
-    index counts the pages with no filter, so a later page can still have one.
+    A 404 means that the page has no capture that agrees with the query. The
+    index counts the pages before it uses the filters, so a later page can still
+    have one.
     """
     params: dict[str, str | int | list[str]] = {"url": url, "output": "json"}
     if filters.match != "exact":
