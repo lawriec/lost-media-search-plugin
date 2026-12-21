@@ -48,8 +48,8 @@ lmt wayback "simonhilton.tv/Directing/Pages/dRADIOHEAD_LD.html" --get 2016 --tex
 ```
 
 - `--get latest` gets the newest capture.
-- The result gives the `timestamp` of the capture that came back.
-  Compare it with the date that you asked for, because the nearest capture can be years away.
+- The result gives the `timestamp` of the capture that came back, and the nearest capture can be years away.
+  When it is outside the date that you asked for, a warning gives the distance, so read the `warnings`.
 - The file in `path` holds the original HTML, without the toolbar of the archive.
   Read the HTML and not only the text, because the addresses of images, sounds, videos and players are only in the HTML.
 - A capture is often incomplete, because the archive saved each image and each player at its own time, or not at all.
@@ -73,14 +73,14 @@ lmt wayback "simonhilton.tv/Directing/Pages/dRADIOHEAD_LD.html" --collapse diges
 ### Redirect captures
 
 A capture with status 301 or 302 is a redirect, and its target can be the page that you want.
-`lmt wayback --get` does not give a redirect capture: it gives the nearest capture with status 200.
-So read the target from the header `location` of the redirect capture, with `id_` after its timestamp:
+When the nearest capture is a redirect, `lmt wayback --get` follows it, and a warning names the redirect capture and the capture of the target in the file (checked 2026-12):
 
 ```bash
-curl -sI -A "generic-research-client/1.0" "https://web.archive.org/web/20090108185234id_/http://www.geocities.com/"
+lmt wayback "geocities.com" --get 20090108185234 --json
 ```
 
-This capture goes to `geocities.yahoo.com`, so list the captures of that address next.
+This capture of `www.geocities.com` goes to `geocities.yahoo.com`, so the `original` of the result is that address.
+List the captures of the target next.
 
 ### A link with no capture
 
@@ -207,8 +207,8 @@ Each item in `response_items` gives the `tstamp`, the `originalURL` and the `lin
 
 ## Traps
 
-- HTTP 403 from the Wayback Machine for a full site usually means that the site is excluded.
-  `lmt wayback` reports it as a service failure with "try again later", but a retry does not help, so go to Common Crawl.
+- When the Wayback Machine excludes a site, `lmt wayback` stops with the error code `site_excluded`.
+  A retry does not help, so go to Common Crawl and the other web archives.
 - The Wayback Machine permits about 24 list requests a minute (checked 2026-12).
   `lmt wayback` waits between its requests, but do not run many copies of it at the same time.
 - Both archives often give 503 or 504, and the Common Crawl index gave 504 to each query for more than 10 minutes (checked 2026-12).

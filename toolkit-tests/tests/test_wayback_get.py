@@ -6,9 +6,19 @@ import httpx
 import pytest
 from click.testing import CliRunner
 from lost_media_toolkit.cli import main
+from lost_media_toolkit.errors import ServiceFailedError
 
 from tests.fake_web import FakeWeb, html_answer, json_answer
-from tests.test_wayback import AVAILABLE, CDX, FIELDS, PLAYBACK, ROW, result_of, run
+from tests.test_wayback import (
+    AVAILABLE,
+    CDX,
+    FIELDS,
+    PLAYBACK,
+    ROW,
+    excluded,
+    result_of,
+    run,
+)
 
 PAGE = b"<html><body><h1>Show</h1><p>r\xe9sum\xe9</p></body></html>"
 
@@ -80,6 +90,7 @@ def test_get_writes_the_original_bytes_of_the_nearest_capture(web: FakeWeb) -> N
         "text_path": None,
     }
     assert envelope["files"] == [str(path)]
+    assert envelope["warnings"] == []
     assert web.to(AVAILABLE)[0].url.params["timestamp"] == "2005"
     assert web.to(PLAYBACK)[0].url.path == "/web/20050601233318id_/example.com"
 
@@ -123,6 +134,49 @@ def test_the_cdx_query_asks_for_the_closest_capture(web: FakeWeb) -> None:
     assert params["sort"] == "closest"
     assert params["closest"] == "20050601"
     assert params["limit"] == "1"
+
+
+def test_an_availability_answer_outside_the_requested_time_goes_to_the_cdx(
+    web: FakeWeb,
+) -> None:
+    """Trap: the API skips each capture that is not status 200, such as a redirect."""
+    row = ["20090108185234", "http://www.geocities.com/", "text/html", "301", "D", "9"]
+    web.add(AVAILABLE, available("20071202031442"))
+    web.add(CDX, json_answer([FIELDS, row]))
+    web.add(PLAYBACK, playback(PAGE))
+
+    code, envelope = run("geocities.com", "--get", "20090108185234")
+
+    assert code == 0
+    assert web.to(CDX)[0].url.params["closest"] == "20090108185234"
+    assert result_of(envelope)["timestamp"] == "20090108185234"
+
+
+def test_when_the_cdx_finds_nothing_the_capture_of_the_api_stays(
+    web: FakeWeb,
+) -> None:
+    """A capture outside the requested time is better than no capture."""
+    web.add(AVAILABLE, available("20071202031442"))
+    web.add(CDX, json_answer([]))
+    web.add(PLAYBACK, playback(PAGE))
+
+    code, envelope = run("geocities.com", "--get", "20090108185234")
+
+    assert code == 0
+    assert result_of(envelope)["timestamp"] == "20071202031442"
+    assert "20071202031442" in str(envelope["warnings"])
+
+
+def test_latest_with_an_availability_answer_sends_no_cdx_query(web: FakeWeb) -> None:
+    """The newest capture of the API has no requested time to be outside of."""
+    web.add(AVAILABLE, available("20250101000000"))
+    web.add(PLAYBACK, playback(PAGE))
+
+    code, envelope = run("example.com", "--get", "latest")
+
+    assert code == 0
+    assert web.to(CDX) == []
+    assert envelope["warnings"] == []
 
 
 def test_an_availability_answer_with_a_time_out_is_not_a_missing_capture(
@@ -178,6 +232,7 @@ def test_latest_asks_for_the_newest_capture(web: FakeWeb) -> None:
 
     assert code == 0
     assert result_of(envelope)["requested"] == "latest"
+    assert envelope["warnings"] == []
     assert "timestamp" not in web.to(AVAILABLE)[0].url.params
     params = web.to(CDX)[0].url.params
     assert params["limit"] == "-1"
@@ -199,6 +254,52 @@ def test_a_loose_timestamp_gives_the_time_of_the_capture_that_came_back(
     assert result["original"] == "http://www.example.com/"
 
 
+def test_a_capture_outside_the_requested_time_gives_a_warning_with_the_distance(
+    web: FakeWeb,
+) -> None:
+    """Trap: the nearest capture that came back can be more than one year away."""
+    row = ["20071202031427", "http://www.geocities.com/", "text/html", "200", "D", "9"]
+    web.add(AVAILABLE, available(None))
+    web.add(CDX, json_answer([FIELDS, row]))
+    web.add(PLAYBACK, playback(PAGE))
+
+    result = CliRunner().invoke(
+        main, ["wayback", "geocities.com", "--get", "20090108185234"]
+    )
+
+    assert result.exit_code == 0
+    assert (
+        "warning: the capture at 20071202031427 is not at the requested time "
+        "20090108185234: the distance is 403 days, 15:38:07." in result.stderr
+    )
+
+
+def test_a_redirect_capture_gives_a_warning_with_its_target(web: FakeWeb) -> None:
+    """Trap: `id_` of a redirect capture goes to the capture of another address."""
+    redirect_capture = httpx.Response(
+        301,
+        headers={
+            "Location": f"https://{PLAYBACK}20090108185234id_/http://example.org/",
+            "Memento-Datetime": "Thu, 08 Jan 2009 18:52:34 GMT",
+        },
+    )
+    web.add(AVAILABLE, available("20090108185234"))
+    web.add(f"{PLAYBACK}20090108185234id_/example.com", redirect("20090108185234"))
+    web.add(f"{PLAYBACK}20090108185234id_/http://www.example.com/", redirect_capture)
+    web.add(f"{PLAYBACK}20090108185234id_/http://example.org/", playback(PAGE))
+
+    code, envelope = run("example.com", "--get", "20090108185234")
+
+    assert code == 0
+    assert result_of(envelope)["original"] == "http://example.org/"
+    warning = (
+        "the capture of http://www.example.com/ at 20090108185234 is a redirect "
+        "with status 301, so the file holds the capture of http://example.org/ "
+        "at 20090108185234."
+    )
+    assert envelope["warnings"] == [warning]
+
+
 def test_when_each_list_fails_the_playback_url_is_the_last_route(
     web: FakeWeb,
 ) -> None:
@@ -213,6 +314,22 @@ def test_when_each_list_fails_the_playback_url_is_the_last_route(
     assert code == 0
     assert result_of(envelope)["timestamp"] == "20050601233318"
     assert "CDX" in str(envelope["warnings"])
+
+
+def test_get_of_an_excluded_site_stops_before_the_playback_url(web: FakeWeb) -> None:
+    """Trap: the last route must not write the 403 page of an excluded site."""
+    upstream = {"code": "upstream_error", "message": "query failed with 403"}
+    web.add(AVAILABLE, json_answer({"archived_snapshots": {}, "error": upstream}))
+    web.add(CDX, excluded())
+
+    code, envelope = run("dramafever.com", "--get", "2015")
+
+    assert code == ServiceFailedError.exit_code
+    error = envelope["error"]
+    assert isinstance(error, dict)
+    assert error["code"] == "site_excluded"
+    assert web.to(PLAYBACK) == []
+    assert not any(Path("files").iterdir())
 
 
 def test_on_the_last_route_a_404_with_no_memento_is_no_capture(

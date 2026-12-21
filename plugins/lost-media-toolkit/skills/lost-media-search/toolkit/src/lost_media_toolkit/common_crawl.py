@@ -2,7 +2,6 @@
 
 import json
 from dataclasses import dataclass, field
-from datetime import UTC, datetime
 from pathlib import Path
 
 import httpx
@@ -14,11 +13,10 @@ from lost_media_toolkit.errors import (
     RateLimitedError,
     ServiceFailedError,
 )
+from lost_media_toolkit.params import moment
 
 DATA_URL = "https://data.commoncrawl.org/"
 NOT_FOUND = 404
-TIMESTAMP_FORMAT = "%Y%m%d%H%M%S"
-TIMESTAMP_PADDING = "00000101000000"
 GET_LIMIT = 1000
 FAILURES_IN_A_ROW = 3
 TIMESTAMP_DIGITS = 14
@@ -197,20 +195,6 @@ def search_crawls(
     return found
 
 
-def _moment(timestamp: str) -> datetime:
-    padded = timestamp + TIMESTAMP_PADDING[len(timestamp) :]
-    return datetime.strptime(padded, TIMESTAMP_FORMAT).replace(tzinfo=UTC)
-
-
-def valid_timestamp(timestamp: str) -> bool:
-    """Tell if a timestamp of 4 to 14 digits is a real date and time."""
-    try:
-        _moment(timestamp)
-    except ValueError:
-        return False
-    return True
-
-
 def find(
     client: http.Client, chosen: list[Crawl], url: str, requested: str
 ) -> dict[str, object] | None:
@@ -218,10 +202,10 @@ def find(
     found = search_crawls(client, chosen, url, Filters(), GET_LIMIT)
     if not found.searched:
         raise each_failed(found.failed)
-    target = _moment(requested)
+    target = moment(requested)
     return min(
         found.captures,
-        key=lambda row: abs(_moment(str(row["timestamp"])) - target),
+        key=lambda row: abs(moment(str(row["timestamp"])) - target),
         default=None,
     )
 

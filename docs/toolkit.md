@@ -97,6 +97,7 @@ def wayback(**options: Unpack[WaybackOptions]) -> output.Result:
 - The options arrive as keyword arguments, and a `TypedDict` gives their types.
   An option whose name is a Python keyword, such as `--from`, has a different Python name, such as `since`.
 - `params.py` holds the parameter types that several commands share: `TIME` (seconds, `MM:SS` or `HH:MM:SS`), `TIMES`, `INDEXES`, `NAMES`, `WAYBACK_TIMESTAMP` and `REGION`.
+  It also holds `moment`, the time of a timestamp of 4 to 14 digits, and `valid_timestamp`, for the two archive commands.
 
 ## The shared core
 

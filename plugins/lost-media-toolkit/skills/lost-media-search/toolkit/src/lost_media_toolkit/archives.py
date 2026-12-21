@@ -10,7 +10,7 @@ from click.core import ParameterSource
 from lost_media_toolkit import common_crawl, crawls, http, output, wayback_machine
 from lost_media_toolkit.errors import InvalidInputError, ToolkitError
 from lost_media_toolkit.output import Check
-from lost_media_toolkit.params import WAYBACK_TIMESTAMP
+from lost_media_toolkit.params import WAYBACK_TIMESTAMP, valid_timestamp
 
 MATCH_TYPES = ("exact", "prefix", "host", "domain")
 DEFAULT_LIMIT = 1000
@@ -147,13 +147,14 @@ def wayback(**options: Unpack[WaybackOptions]) -> output.Result:
     if requested is not None:
         _refuse(WAYBACK_LIST_ONLY, "cannot go with --get")
         latest = requested == wayback_machine.LATEST
-        if not latest and not WAYBACK_TIMESTAMP.pattern.fullmatch(requested):
-            message = f"'{requested}' is not a timestamp or 'latest'."
+        digits = WAYBACK_TIMESTAMP.pattern.fullmatch(requested)
+        if not latest and not (digits and valid_timestamp(requested)):
+            message = f"'{requested}' is not a real timestamp or 'latest'."
             raise InvalidInputError(
                 message,
                 not_done="the command sent no request.",
-                next_step="give 4 to 14 digits, from YYYY to YYYYMMDDhhmmss, "
-                "or 'latest'.",
+                next_step="give a real date and time of 4 to 14 digits, "
+                "from YYYY to YYYYMMDDhhmmss, or 'latest'.",
             )
         return wayback_machine.get_result(
             url, requested, text=options["text"], out=options["out"]
@@ -242,7 +243,7 @@ def commoncrawl(**options: Unpack[CommonCrawlOptions]) -> output.Result:
     since, until = options["since"], options["until"]
     if requested is not None:
         _refuse(COMMONCRAWL_LIST_ONLY, "cannot go with --get")
-        if not common_crawl.valid_timestamp(requested):
+        if not valid_timestamp(requested):
             message = f"'{requested}' is not a real date and time."
             raise InvalidInputError(
                 message,
