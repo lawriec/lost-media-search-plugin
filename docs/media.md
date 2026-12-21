@@ -48,6 +48,7 @@ They use no model and no key.
   From a picture that is not after the time, the command decodes forward.
 - When the next time is at most 5 s later, the command decodes forward with no seek.
 - The decoder skips a packet that is damaged, and continues.
+- In an MPEG-PS file with several very small pictures in each packet, the times of the pictures can be out of order, and then a frame can be from a time near the correct one.
 
 ### A URL
 

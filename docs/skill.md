@@ -55,5 +55,6 @@ The hook `skill structure` reads each `!` before a backtick as a shell injection
 
 ## Files that are not written yet
 
-The hook `skill structure` in `prek.toml` has an argument `--not-written` for each reference file that the routing table names but that does not exist yet.
+The hook `skill structure` can have an argument `--not-written` in `prek.toml` for each reference file that the routing table names but that does not exist yet.
+Now each file exists, so the hook has no such argument.
 When you write such a file, remove its line, because the check fails when a file on the list exists.
