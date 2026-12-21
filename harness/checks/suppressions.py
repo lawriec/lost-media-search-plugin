@@ -1,8 +1,9 @@
 """The suppression rule: no comment in a file turns off a check.
 
 An exception to a rule is a line in the settings of the tool, with its reason.
-Each pattern finds a form only where its tool reads it,
-so a file can tell about a form in a string, a code span or a code block.
+Each pattern reads a form where its tool reads it, so a file can tell about
+most forms in a string, a code span or a code block.
+Coverage and gitleaks read their forms anywhere in a line.
 """
 
 import io
@@ -23,6 +24,9 @@ PYTHON: Patterns = (
     ("ruff", re.compile(r"isort:\s*(?:skip|off)")),
     ("ruff", re.compile(r"#\s*(?:fmt:\s*(?:off|skip)|yapf:\s*disable)")),
     ("ty", re.compile(r"#\s*(?:ty|type)\s*:\s*ignore")),
+)
+
+PYTHON_LINES: Patterns = (
     (
         "coverage",
         re.compile(
@@ -49,6 +53,8 @@ YAML: Patterns = (
     ),
 )
 
+HTML_COMMENT = re.compile(r"<!--.*?(?:-->|\Z)", re.DOTALL)
+
 ANY_TEXT: Patterns = (("gitleaks", re.compile(r"gitleaks\s*:\s*allow")),)
 
 
@@ -68,9 +74,16 @@ def python_comments(text: str) -> Iterator[tuple[int, str]]:
 
 
 def markdown_comments(text: str) -> Iterator[tuple[int, str]]:
-    """Yield each line of Markdown outside code blocks, with no code spans."""
+    """Yield the line number and the text of each HTML comment of Markdown.
+
+    A comment in a code span or in a fenced code block is text, so it is skipped.
+    """
+    lines = [""] * len(text.splitlines())
     for number, line in prose_lines(text):
-        yield number, CODE_SPAN.sub("", line)
+        lines[number - 1] = CODE_SPAN.sub("", line)
+    prose = "\n".join(lines)
+    for match in HTML_COMMENT.finditer(prose):
+        yield prose.count("\n", 0, match.start()) + 1, match[0]
 
 
 def is_yaml(path: Path) -> bool:
@@ -83,6 +96,8 @@ def comments(path: Path, text: str) -> Iterator[tuple[Patterns, int, str]]:
     for number, line in enumerate(text.splitlines(), start=1):
         yield ANY_TEXT, number, line
     if path.suffix in {".py", ".pyi"}:
+        for number, line in enumerate(text.splitlines(), start=1):
+            yield PYTHON_LINES, number, line
         for number, comment in python_comments(text):
             yield PYTHON, number, comment
     elif path.suffix == ".md":
@@ -105,7 +120,7 @@ def check_suppressions(paths: Iterable[Path]) -> list[Finding]:
         except UnicodeDecodeError:
             continue
         found = sorted(
-            (number, tool, match[0])
+            (number, tool, " ".join(match[0].split()))
             for patterns, number, part in comments(path, text)
             for tool, pattern in patterns
             if (match := pattern.search(part))

@@ -7,6 +7,9 @@ from click.testing import CliRunner
 
 from harness.commands.cli import main
 
+# Coverage reads its comment anywhere in a line of this file too, so the tests build it.
+PRAGMA = "pragma"
+
 PYTHON_COMMENTS = [
     ("ruff", "import os  # noqa"),
     ("ruff", "import os  #NOQA: F401"),
@@ -25,9 +28,9 @@ PYTHON_COMMENTS = [
     ("ty", "x: int = ''  # ty: ignore[invalid-assignment]"),
     ("ty", "x: int = ''  # type: ignore"),
     ("ty", "x: int = ''  #type:ignore[assignment]"),
-    ("coverage", "x = 1  # pragma: no cover"),
-    ("coverage", "if x:  # pragma: no branch"),
-    ("coverage", "x = 1  # PRAGMA NO COVER"),
+    ("coverage", f"x = 1  # {PRAGMA}: no cover"),
+    ("coverage", f"if x:  # {PRAGMA}: no branch"),
+    ("coverage", f"x = 1  # {PRAGMA.upper()} NO COVER"),
 ]
 
 MARKDOWN_COMMENTS = [
@@ -42,7 +45,7 @@ MARKDOWN_COMMENTS = [
     ("ruff", "<!-- blacken-docs:off -->"),
 ]
 
-# Gitleaks obeys its comment anywhere, also in this file, so the test builds it.
+# Gitleaks reads its comment anywhere, also in this file, so the tests build it.
 GITLEAKS = "gitleaks"
 GITLEAKS_ALLOW = f"{GITLEAKS}:allow"
 
@@ -78,7 +81,7 @@ def test_code_that_only_tells_about_suppression_comments_passes(
         "check.py",
         '"""Find # noqa and # type: ignore in a comment."""\n'
         "\n"
-        "FORMS = ['# noqa', '# pragma: no cover', '# fmt: off']\n"
+        "FORMS = ['# noqa', '# ty: ignore', '# fmt: off']\n"
         "# The check fails for noqa and for fmt off.\n",
     )
 
@@ -178,4 +181,22 @@ def test_the_findings_of_each_file_are_in_line_order(tmp_path: Path) -> None:
             f"{first}:2: a suppression comment of gitleaks: {GITLEAKS_ALLOW}\n"
             f"{second}:1: a suppression comment of ty: # type: ignore\n"
         ),
+    )
+
+
+def test_the_coverage_comment_fails_in_a_python_string(tmp_path: Path) -> None:
+    """Coverage reads its comment anywhere in a line of Python, also in a string."""
+    form = f"# {PRAGMA}: no cover"
+    path = write(tmp_path, "module.py", f'if x == "{form}":\n    y = 1\n')
+
+    assert run(path) == (1, f"{path}:1: a suppression comment of coverage: {form}\n")
+
+
+def test_a_markdown_comment_on_more_than_one_line_fails(tmp_path: Path) -> None:
+    """A comment that starts on one line and ends on a later line fails."""
+    path = write(tmp_path, "page.md", "# Page\n\n<!--\nrumdl-disable MD013\n-->\n")
+
+    assert run(path) == (
+        1,
+        f"{path}:3: a suppression comment of rumdl: <!-- rumdl-disable\n",
     )

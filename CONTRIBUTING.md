@@ -56,7 +56,7 @@ The limits:
   `pyproject.toml` gives each rule that is off, and the reason.
 - **No suppression comment**, such as `noqa` or `type: ignore`: the hook `suppression comments` fails for it.
   An exception to a rule is a line in the settings of the tool, with its reason, and a maintainer approves it first.
-  The hook reads a form only where its tool reads it, so a file can tell about a form in a string, a code span or a code block.
+  The hook reads a form where its tool reads it, so a file can tell about most forms in a string, a code span or a code block.
 - **Coverage** of `harness/` and of the toolkit is 100% for lines and branches.
 - **File length** is 400 lines for Python, 600 lines for tests and 300 lines for Markdown.
   A Markdown file of the skill has fewer than 300 lines.

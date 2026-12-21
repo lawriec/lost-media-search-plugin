@@ -1,4 +1,4 @@
-"""The parts of the Markdown of a skill that the skill rules read."""
+"""The parts of Markdown that the checks read: prose lines, code spans and paths."""
 
 import re
 lazy from collections.abc import Iterator
