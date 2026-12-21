@@ -6,7 +6,7 @@ from pathlib import Path
 
 import pytest
 from click.testing import CliRunner
-from lost_media_toolkit import doctor, torrent
+from lost_media_toolkit import doctor
 from lost_media_toolkit.cli import main
 from lost_media_toolkit.errors import ServiceFailedError, SetupMissingError
 from lost_media_toolkit.output import Check
@@ -149,50 +149,6 @@ def test_an_ffmpeg_that_does_not_run_fails(
 
     assert check.state == "fail"
     assert "tell the maintainer the platform" in check.remedy
-
-
-def test_the_torrent_check_skips_with_no_extra(monkeypatch: pytest.MonkeyPatch) -> None:
-    """The base install has no torrent packages, and that is not a failure."""
-
-    def missing(name: str) -> object:
-        raise ModuleNotFoundError(name=name)
-
-    monkeypatch.setattr(torrent.importlib, "import_module", missing)
-
-    check = torrent.check_torrent()
-
-    assert (check.state, check.remedy) == (
-        "skip",
-        "Start the torrent commands with toolkit[torrent].",
-    )
-
-
-def test_the_torrent_check_gives_the_libtorrent_version(
-    monkeypatch: pytest.MonkeyPatch,
-) -> None:
-    """With the extra, the check names the version of libtorrent."""
-
-    class Module:
-        __version__ = "2.1.3.0"
-
-    monkeypatch.setattr(torrent.importlib, "import_module", lambda _: Module)
-
-    assert torrent.check_torrent() == Check("torrent", "ok", "libtorrent 2.1.3.0")
-
-
-def test_a_libtorrent_that_does_not_load_fails(monkeypatch: pytest.MonkeyPatch) -> None:
-    """On Windows, libtorrent can need a library that is missing."""
-
-    def broken(_: str) -> object:
-        message = "DLL load failed: MSVCP140.dll"
-        raise ImportError(message)
-
-    monkeypatch.setattr(torrent.importlib, "import_module", broken)
-
-    check = torrent.check_torrent()
-
-    assert check.state == "fail"
-    assert "MSVCP140.dll" in check.detail
 
 
 def test_a_check_that_raises_a_toolkit_error_is_a_failure(

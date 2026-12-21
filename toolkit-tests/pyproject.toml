@@ -3,7 +3,7 @@ name = "lost-media-toolkit-tests"
 version = "0.0.0"
 description = "The tests and the gates of the toolkit, on the Python version that a user gets. It does not ship."
 requires-python = ">=3.13,<3.14"
-dependencies = ["lost-media-toolkit"]
+dependencies = ["lost-media-toolkit[torrent]"]
 
 [dependency-groups]
 dev = ["import-linter>=2.18", "pytest>=9.2.0", "pytest-cov>=7.1.0", "ty>=1.5.0"]
@@ -41,7 +41,7 @@ layers = [
   "doctor",
   "gemini | search",
   "archives | captions | investigation | media | searxng | torrent",
-  "http",
+  "bittorrent | http",
   "output | params",
   "state",
   "config",
