@@ -3,7 +3,7 @@ name = "lost-media-toolkit-harness"
 version = "1.2.1"
 description = "Development harness for the lost-media-toolkit plugin. It does not ship with the plugin."
 readme = "README.md"
-requires-python = ">=3.15"
+requires-python = ">=3.13,<3.14"
 dependencies = ["click>=8.5.1", "pyyaml>=6.0.5"]
 
 [project.scripts]
@@ -17,12 +17,21 @@ build-backend = "uv_build"
 module-name = "harness"
 module-root = ""
 
+[tool.uv.workspace]
+members = ["plugins/lost-media-toolkit/skills/lost-media-search/toolkit"]
+
+[tool.uv.sources]
+# An editable install runs from the plugin folder, and Python then writes its cache there.
+lost-media-toolkit = { workspace = true, editable = false }
+
 [dependency-groups]
 dev = [
   "actionlint-py>=1.7.12.25",
   "commitizen>=4.20.5",
+  "cryptography>=51.0.1",
   "go-task-bin>=3.55.0",
   "import-linter>=2.18",
+  "lost-media-toolkit[torrent]",
   "prek>=0.6.1",
   "pytest>=9.2.0",
   "pytest-cov>=7.1.0",
@@ -37,25 +46,18 @@ dev = [
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
-addopts = ["--cov", "--strict-markers", "--strict-config"]
+addopts = ["--cov", "--strict-markers", "--strict-config", "-m", "not live"]
+markers = ["live: calls a real service. Run it with `uv run task live`."]
 xfail_strict = true
 
 [tool.coverage.run]
 branch = true
-source = ["harness"]
+source = ["harness", "lost_media_toolkit"]
 
 [tool.coverage.report]
 fail_under = 100
 show_missing = true
 skip_covered = true
-
-[tool.ruff]
-target-version = "py315"
-
-[tool.ruff.per-file-target-version]
-# The toolkit runs on the Python version that a user gets, so it cannot use newer syntax.
-"plugins/lost-media-toolkit/skills/lost-media-search/toolkit/**" = "py313"
-"toolkit-tests/**" = "py313"
 
 [tool.ruff.lint]
 select = ["ALL"]
@@ -76,9 +78,9 @@ ignore = [
 "pty.spawn".msg = "Start a process only in a module that a per-file ignore of TID251 names."
 
 [tool.ruff.lint.per-file-ignores]
-"harness/models/git.py" = [
-  "S607",   # git is on PATH for each developer and in CI.
-  "TID251", # The one module of the harness that starts a process: it reads facts from git.
+"harness/models/process.py" = [
+  "S607",   # git and uv are on PATH for each developer and in CI.
+  "TID251", # The one module of the harness that starts a process: it reads facts from git and uv.
 ]
 "plugins/lost-media-toolkit/skills/lost-media-search/toolkit/src/lost_media_toolkit/client/process.py" = [
   "S603",   # The toolkit starts programs that it finds at run time, so no path is fixed. This module is the one place that starts a process: never a shell, always a time limit.
@@ -86,36 +88,143 @@ ignore = [
 ]
 "tests/**" = [
   "S101", # pytest uses the assert statement.
+]
+"tests/harness/**" = [
   "S603", # Tests call git as a real boundary, with fixed arguments.
   "S607", # Tests call git from PATH, as each developer and CI do.
 ]
-"tests/test_branch_name.py" = [
+"tests/harness/test_branch_name.py" = [
   "TID251", # The test makes a real git repository, with git as a real boundary.
 ]
-"toolkit-tests/**" = [
-  "S101", # pytest uses the assert statement.
-]
-"toolkit-tests/tests/commands/test_live_start.py" = [
+"tests/toolkit/commands/test_live_start.py" = [
   "S603",   # The test calls uvx as a real boundary, with fixed arguments.
   "S607",   # The test calls uvx from PATH, as an agent does.
   "TID251", # The test starts the toolkit as an agent does, outside the toolkit.
 ]
 
-[tool.ty.src]
-# The toolkit and its tests run on an older Python, with their own packages.
-# The hook `ty toolkit` checks them in that environment.
-exclude = [
-  "plugins/lost-media-toolkit/skills/lost-media-search/toolkit/",
-  "toolkit-tests/",
-]
-
 [tool.importlinter]
-root_package = "harness"
+root_packages = ["harness", "lost_media_toolkit"]
 
 [[tool.importlinter.contracts]]
-name = "The layers are commands, then checks, then models"
+name = "The harness and the toolkit do not import each other"
+type = "independence"
+modules = ["harness", "lost_media_toolkit"]
+
+[[tool.importlinter.contracts]]
+name = "The layers of the harness are commands, then checks, then models"
 type = "layers"
 layers = ["harness.commands", "harness.checks", "harness.models"]
+
+[[tool.importlinter.contracts]]
+name = "The layers of the toolkit are commands, then services, then client, then models"
+type = "layers"
+layers = [
+  "lost_media_toolkit.commands",
+  "lost_media_toolkit.services",
+  "lost_media_toolkit.client",
+  "lost_media_toolkit.models",
+]
+
+[[tool.importlinter.contracts]]
+name = "The commands do not import each other: cli is above them, and output and params are below them"
+type = "layers"
+containers = ["lost_media_toolkit.commands"]
+layers = [
+  "cli",
+  "captions | commoncrawl | doctor | gemini | investigation | media | search | torrent | wayback",
+  "output | params",
+]
+
+[[tool.importlinter.contracts]]
+# Two services share only the formats of an archived page and of a crawl record.
+# The list of crawls is a part of the Common Crawl service in its own module,
+# because the service is too long for one module.
+# The processes of SearXNG are a part of the search service in their own module,
+# for the same reason.
+# The two commands of the model service share the service and the source of the media.
+name = "The services do not import each other, apart from the shared modules and the parts of a service"
+type = "layers"
+containers = ["lost_media_toolkit.services"]
+layers = [
+  "captions | common_crawl | frames | gemini | investigation | local_setup | searxng | torrent | transcription | wayback_machine",
+  "crawls | media_source | model_service | pages | records | searxng_server",
+]
+
+[[tool.importlinter.contracts]]
+name = "Only the archive services use the shared archive modules"
+type = "forbidden"
+source_modules = [
+  "lost_media_toolkit.services.captions",
+  "lost_media_toolkit.services.frames",
+  "lost_media_toolkit.services.gemini",
+  "lost_media_toolkit.services.investigation",
+  "lost_media_toolkit.services.local_setup",
+  "lost_media_toolkit.services.searxng",
+  "lost_media_toolkit.services.searxng_server",
+  "lost_media_toolkit.services.torrent",
+  "lost_media_toolkit.services.transcription",
+]
+forbidden_modules = [
+  "lost_media_toolkit.services.crawls",
+  "lost_media_toolkit.services.pages",
+  "lost_media_toolkit.services.records",
+]
+
+[[tool.importlinter.contracts]]
+name = "Only ask and transcribe use the model service"
+type = "forbidden"
+source_modules = [
+  "lost_media_toolkit.services.captions",
+  "lost_media_toolkit.services.common_crawl",
+  "lost_media_toolkit.services.frames",
+  "lost_media_toolkit.services.investigation",
+  "lost_media_toolkit.services.local_setup",
+  "lost_media_toolkit.services.searxng",
+  "lost_media_toolkit.services.searxng_server",
+  "lost_media_toolkit.services.torrent",
+  "lost_media_toolkit.services.wayback_machine",
+]
+forbidden_modules = [
+  "lost_media_toolkit.services.media_source",
+  "lost_media_toolkit.services.model_service",
+]
+
+[[tool.importlinter.contracts]]
+name = "Only the search service uses the processes of SearXNG"
+type = "forbidden"
+source_modules = [
+  "lost_media_toolkit.services.captions",
+  "lost_media_toolkit.services.common_crawl",
+  "lost_media_toolkit.services.frames",
+  "lost_media_toolkit.services.gemini",
+  "lost_media_toolkit.services.investigation",
+  "lost_media_toolkit.services.local_setup",
+  "lost_media_toolkit.services.torrent",
+  "lost_media_toolkit.services.transcription",
+  "lost_media_toolkit.services.wayback_machine",
+]
+forbidden_modules = ["lost_media_toolkit.services.searxng_server"]
+
+[[tool.importlinter.contracts]]
+name = "The boundaries keep their order: ffmpeg starts a process, and the state folder, the terminal and the ports are below the others"
+type = "layers"
+containers = ["lost_media_toolkit.client"]
+layers = [
+  "bittorrent | ffmpeg | files | http | video",
+  "process",
+  "ports | state | terminal",
+]
+
+[[tool.importlinter.contracts]]
+name = "The models keep their order: the transcript, then the results, then the configuration, then the errors"
+type = "layers"
+containers = ["lost_media_toolkit.models"]
+layers = [
+  "transcript",
+  "media | results | timestamps | torrent_files",
+  "config",
+  "errors",
+]
 
 [tool.commitizen]
 name = "cz_conventional_commits"
@@ -133,7 +242,7 @@ version_files = [
 extend-exclude = [
   "docs/designs/*/records/",   # These records quote people word for word.
   "uv.lock",                   # The lock file holds hashes.
-  "toolkit-tests/recordings/", # The recorded answers are test data that we control, with the tokens of the services.
+  "tests/toolkit/recordings/", # The recorded answers are test data that we control, with the tokens of the services.
 ]
 
 

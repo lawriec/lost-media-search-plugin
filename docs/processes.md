@@ -70,9 +70,9 @@ It is in the layer `client`, so each service can use it.
 - The settings are in the `pyproject.toml` of the repo, which does not ship.
   Each module that can start a process has a per-file ignore of TID251 there, with its reason:
   - `client/process.py` in the toolkit.
-  - `harness/models/git.py` in the harness.
-  - `tests/test_branch_name.py`, which calls `git`.
-  - `toolkit-tests/tests/commands/test_live_start.py`, the live test of the start command, which calls `uvx`.
+  - `harness/models/process.py` in the harness, which calls `git` and `uv`.
+  - `tests/harness/test_branch_name.py`, which calls `git`.
+  - `tests/toolkit/commands/test_live_start.py`, the live test of the start command, which calls `uvx`.
 - The tests of the module start real Python processes with `sys.executable`, so they use no network.
 
 ## The checks of the tools in lmt doctor

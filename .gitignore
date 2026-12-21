@@ -4,7 +4,7 @@ __pycache__/
 .DS_Store
 Thumbs.db
 *.log
-toolkit-tests/benchmark-results/
+benchmark-results/
 .claude/worktrees/
 .claude/settings.local.json
 CLAUDE.local.md

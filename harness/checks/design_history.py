@@ -4,8 +4,8 @@ So a live file names no design.
 """
 
 import re
-lazy from collections.abc import Iterable
-lazy from pathlib import Path
+from collections.abc import Iterable
+from pathlib import Path
 
 from harness.models.finding import Finding
 

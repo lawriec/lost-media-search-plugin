@@ -5,8 +5,8 @@ Another table can name a reference file, but it is not the routing table.
 """
 
 from collections import Counter
-lazy from collections.abc import Collection
-lazy from pathlib import Path
+from collections.abc import Collection
+from pathlib import Path
 
 from harness.checks.skill_markdown import (
     REFERENCE_FOLDERS,

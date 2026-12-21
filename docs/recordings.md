@@ -2,13 +2,13 @@
 
 `docs/toolkit.md` tells how the tests of the toolkit `lmt` run.
 This file tells how the recorder gets the answers of the real services, and how a test uses one.
-The recorder is `toolkit-tests/tests/record.py`, and `toolkit-tests/tests/recorded.py` reads its files.
+The recorder is `tests/toolkit/record.py`, and `tests/toolkit/recorded.py` reads its files.
 
 - A fake answer of a service is a recorded answer of the real service.
   The tests of the Wayback Machine, of Common Crawl, of SearXNG and of the model service use recorded answers.
-  The torrent tests use the local swarm of `tests/swarm.py`, and the tests of `client/http.py` make their answers by hand.
-  `uv run task record -- <module>` sends the requests of one module of `tests/recorders/`, and with no module it does each module.
-  It writes each answer to `toolkit-tests/recordings/<folder>/<name>.json`, with its service, its request and its date.
+  The torrent tests use the local swarm of `tests/toolkit/swarm.py`, and the tests of `client/http.py` make their answers by hand.
+  `uv run task record -- <module>` sends the requests of one module of `tests/toolkit/recorders/`, and with no module it does each module.
+  It writes each answer to `tests/toolkit/recordings/<folder>/<name>.json`, with its service, its request and its date.
   CI and `uv run task test` do not run it, and a service that costs money gets one module at a time.
   The task does not follow a redirect of a GET, so a redirect and its target are two requests.
   It keeps only the headers in `recorded.KEPT_HEADERS`, and writes `~` for the home folder and `***` for each secret of `config.secrets()` and `recorded.SECRET_PARAMS`.

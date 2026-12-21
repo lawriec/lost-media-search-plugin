@@ -33,6 +33,6 @@ The plugin folder holds only `.claude-plugin/`, `skills/`, `scripts/` and `READM
 ## Versions
 
 The plugin version is in `plugins/lost-media-toolkit/.claude-plugin/plugin.json`, `.claude-plugin/marketplace.json`, the `pyproject.toml` of the toolkit and the `pyproject.toml` at the repo root.
-`toolkit-tests/uv.lock` also records the version of the toolkit, and `uv run task release` updates it.
+`uv.lock` also records the version of the two packages, and `uv run task release` updates it.
 Claude Code gives a user new plugin files only when the version changes.
 A plugin change reaches users only through a release.

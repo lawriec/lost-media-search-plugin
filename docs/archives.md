@@ -63,7 +63,7 @@ Each request goes through `http.Client`, with the time limits and the pacing of 
 
 ## Tests
 
-The tests use the fake web of `toolkit-tests/tests/fake_web.py`, with no network and no real wait.
+The tests use the fake web of `tests/toolkit/fake_web.py`, with no network and no real wait.
 It records each request, each wait and each pacing call.
-Its answers are the recorded answers in `toolkit-tests/recordings/wayback-machine/` and `toolkit-tests/recordings/common-crawl/`, except a damaged or rare answer, which a test makes by hand.
-The live tests in `toolkit-tests/tests/commands/test_live_archives.py` use the real archives.
+Its answers are the recorded answers in `tests/toolkit/recordings/wayback-machine/` and `tests/toolkit/recordings/common-crawl/`, except a damaged or rare answer, which a test makes by hand.
+The live tests in `tests/toolkit/commands/test_live_archives.py` use the real archives.

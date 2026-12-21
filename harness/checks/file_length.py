@@ -1,7 +1,7 @@
 """The file length rule: a long file must be divided."""
 
-lazy from collections.abc import Iterable
-lazy from pathlib import Path
+from collections.abc import Iterable
+from pathlib import Path
 
 from harness.models.finding import Finding
 

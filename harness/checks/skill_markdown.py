@@ -1,8 +1,8 @@
 """The parts of Markdown that the checks read: prose lines, code spans and paths."""
 
 import re
-lazy from collections.abc import Iterator
-lazy from pathlib import Path
+from collections.abc import Iterator
+from pathlib import Path
 
 REFERENCE_FOLDERS = ("sources", "techniques", "media", "regions")
 

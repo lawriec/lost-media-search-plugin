@@ -48,13 +48,25 @@ SYSTEM_INSTRUCTION = (
     "is not in the audio, say so plainly, for example: 'That is not in this audio.' "
     "Do not guess."
 )
-MIME = {".wav": "audio/wav", ".mp3": "audio/mp3", ".ogg": "audio/ogg", ".flac": "audio/flac"}
+MIME = {
+    ".wav": "audio/wav",
+    ".mp3": "audio/mp3",
+    ".ogg": "audio/ogg",
+    ".flac": "audio/flac",
+}
 
 
 def parse_args() -> argparse.Namespace:
     p = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    p.add_argument("--model", default=DEFAULT_MODEL, help=f"model ID (default: {DEFAULT_MODEL})")
-    p.add_argument("--clips", type=Path, default=BENCH_DIR / "clips", help="folder with the WAV clips")
+    p.add_argument(
+        "--model", default=DEFAULT_MODEL, help=f"model ID (default: {DEFAULT_MODEL})"
+    )
+    p.add_argument(
+        "--clips",
+        type=Path,
+        default=BENCH_DIR / "clips",
+        help="folder with the WAV clips",
+    )
     p.add_argument(
         "--questions",
         type=Path,
@@ -62,21 +74,31 @@ def parse_args() -> argparse.Namespace:
         default=[BENCH_DIR / "scripts/bench.json", BENCH_DIR / "scripts/probes.json"],
         help="question files: {clip: {'q': [[question, truth], ...]}}",
     )
-    p.add_argument("--only", nargs="*", help="clip names to run, for example c1_speech_en c7_telephone")
-    p.add_argument("--out", type=Path, default=Path("gemini_answers.json"), help="output JSON file")
+    p.add_argument(
+        "--only",
+        nargs="*",
+        help="clip names to run, for example c1_speech_en c7_telephone",
+    )
+    p.add_argument(
+        "--out", type=Path, default=Path("gemini_answers.json"), help="output JSON file"
+    )
     p.add_argument(
         "--interval",
         type=float,
         default=13.0,
         help="seconds between requests (default 13, which is below 5 requests a minute)",
     )
-    p.add_argument("--retries", type=int, default=4, help="retries on 429 or 5xx, with back-off")
+    p.add_argument(
+        "--retries", type=int, default=4, help="retries on 429 or 5xx, with back-off"
+    )
     p.add_argument(
         "--no-temperature",
         action="store_true",
         help="do not send temperature=0 (Gemini 3.5 and later, and Gemini 4, ignore it)",
     )
-    p.add_argument("--dry-run", action="store_true", help="print the requests and send nothing")
+    p.add_argument(
+        "--dry-run", action="store_true", help="print the requests and send nothing"
+    )
     return p.parse_args()
 
 
@@ -90,8 +112,15 @@ def load_jobs(args: argparse.Namespace) -> list[dict]:
             if args.only and clip not in args.only:
                 continue
             for i, (question, truth) in enumerate(entry["q"]):
-                jobs.append({"id": f"{kind}:{clip}:{i}", "set": kind, "clip": clip,
-                             "question": question, "ground_truth": truth})
+                jobs.append(
+                    {
+                        "id": f"{kind}:{clip}:{i}",
+                        "set": kind,
+                        "clip": clip,
+                        "question": question,
+                        "ground_truth": truth,
+                    }
+                )
     return jobs
 
 
@@ -121,7 +150,12 @@ def is_retryable(exc: Exception) -> bool:
     text = str(exc)
     name = type(exc).__name__.lower()
     timed_out = "timeout" in name or "connection" in name or "timed out" in text.lower()
-    return timed_out or code in (429, 500, 502, 503, 504) or "429" in text or "RESOURCE_EXHAUSTED" in text
+    return (
+        timed_out
+        or code in (429, 500, 502, 503, 504)
+        or "429" in text
+        or "RESOURCE_EXHAUSTED" in text
+    )
 
 
 def main() -> int:
@@ -132,16 +166,25 @@ def main() -> int:
         clip_path(args.clips, clip)
 
     if args.dry_run:
-        print(f"model: {args.model}; {len(clips)} clips; {len(jobs)} requests; "
-              f"about {len(jobs) * args.interval / 60:.1f} min at {args.interval:g} s each\n")
+        print(
+            f"model: {args.model}; {len(clips)} clips; {len(jobs)} requests; "
+            f"about {len(jobs) * args.interval / 60:.1f} min at {args.interval:g} s each\n"
+        )
         for clip in clips:
             path = clip_path(args.clips, clip)
-            print(f"UPLOAD {path} ({path.stat().st_size / 1e6:.1f} MB, {MIME[path.suffix]})")
+            print(
+                f"UPLOAD {path} ({path.stat().st_size / 1e6:.1f} MB, {MIME[path.suffix]})"
+            )
         print()
         for job in jobs:
-            ref = {"type": "audio", "uri": f"<files API uri of {job['clip']}>",
-                   "mime_type": MIME[clip_path(args.clips, job["clip"]).suffix]}
-            body = request_body(args.model, ref, job["question"], not args.no_temperature)
+            ref = {
+                "type": "audio",
+                "uri": f"<files API uri of {job['clip']}>",
+                "mime_type": MIME[clip_path(args.clips, job["clip"]).suffix],
+            }
+            body = request_body(
+                args.model, ref, job["question"], not args.no_temperature
+            )
             print(f"[{job['id']}]")
             print(json.dumps(body, indent=2, ensure_ascii=False))
         return 0
@@ -170,7 +213,11 @@ def main() -> int:
     )
     done = {}
     if args.out.exists():
-        done = {r["id"]: r for r in json.loads(args.out.read_text())["results"] if r.get("answer")}
+        done = {
+            r["id"]: r
+            for r in json.loads(args.out.read_text())["results"]
+            if r.get("answer")
+        }
         print(f"resuming: {len(done)} answers already in {args.out}")
 
     todo = [j for j in jobs if j["id"] not in done]
@@ -188,15 +235,33 @@ def main() -> int:
 
     def save() -> None:
         ordered = [results[j["id"]] for j in jobs if j["id"] in results]
-        args.out.write_text(json.dumps({"model": args.model, "system_instruction": SYSTEM_INSTRUCTION,
-                                        "results": ordered}, indent=2, ensure_ascii=False))
+        args.out.write_text(
+            json.dumps(
+                {
+                    "model": args.model,
+                    "system_instruction": SYSTEM_INSTRUCTION,
+                    "results": ordered,
+                },
+                indent=2,
+                ensure_ascii=False,
+            )
+        )
 
     try:
         for n, job in enumerate(todo, 1):
             f = uploads[job["clip"]]
-            ref = {"type": "audio", "uri": f.uri, "mime_type": f.mime_type or MIME[".wav"]}
-            body = request_body(args.model, ref, job["question"], not args.no_temperature)
-            record = {**{k: job[k] for k in ("id", "set", "clip", "question")}, "model": args.model}
+            ref = {
+                "type": "audio",
+                "uri": f.uri,
+                "mime_type": f.mime_type or MIME[".wav"],
+            }
+            body = request_body(
+                args.model, ref, job["question"], not args.no_temperature
+            )
+            record = {
+                **{k: job[k] for k in ("id", "set", "clip", "question")},
+                "model": args.model,
+            }
             for attempt in range(args.retries + 1):
                 start = time.monotonic()
                 try:
@@ -204,7 +269,9 @@ def main() -> int:
                     record["answer"] = interaction.output_text
                     record["seconds"] = round(time.monotonic() - start, 2)
                     usage = getattr(interaction, "usage", None)
-                    record["usage"] = usage.model_dump(exclude_none=True) if usage else None
+                    record["usage"] = (
+                        usage.model_dump(exclude_none=True) if usage else None
+                    )
                     record.pop("error", None)
                     break
                 except Exception as exc:  # the SDK raises several error classes
@@ -218,10 +285,16 @@ def main() -> int:
             record["ground_truth"] = job["ground_truth"]
             results[job["id"]] = record
             save()
-            print(f"[{n}/{len(todo)}] {job['id']}: {record.get('answer') or record['error']}", flush=True)
+            print(
+                f"[{n}/{len(todo)}] {job['id']}: {record.get('answer') or record['error']}",
+                flush=True,
+            )
             if not record.get("answer"):
-                print("Stopped: this request got no answer. The answers so far are saved. "
-                      "Run the same command again later to continue.", flush=True)
+                print(
+                    "Stopped: this request got no answer. The answers so far are saved. "
+                    "Run the same command again later to continue.",
+                    flush=True,
+                )
                 break
             if n < len(todo):
                 time.sleep(args.interval)
