@@ -1,0 +1,15 @@
+{
+  "service": "Gemini API",
+  "recorded": "2026-12-21",
+  "request": {
+    "method": "GET",
+    "url": "https://generativelanguage.googleapis.com/v1/files/tg8b2tgmew7h"
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json; charset=UTF-8"
+    },
+    "text": "{\n  \"name\": \"files/tg8b2tgmew7h\",\n  \"mimeType\": \"audio/wav\",\n  \"sizeBytes\": \"64044\",\n  \"createTime\": \"2026-12-21T21:19:09.325853Z\",\n  \"updateTime\": \"2026-12-21T21:19:09.325853Z\",\n  \"expirationTime\": \"2026-12-23T21:19:08.707354629Z\",\n  \"sha256Hash\": \"MWM5MDNmZTg0YTEyMmEzNTQ2YjVmMWY0M2Q4ODljYmQ1M2UxNDcwYzNiYjdkM2U3M2RkMjZjNmNjOTVjNzgyMg==\",\n  \"uri\": \"https://generativelanguage.googleapis.com/v1/files/tg8b2tgmew7h\",\n  \"state\": \"ACTIVE\",\n  \"source\": \"UPLOADED\"\n}\n"
+  }
+}

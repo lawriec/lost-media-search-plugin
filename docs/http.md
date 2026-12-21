@@ -24,3 +24,7 @@ The client is `client/http.py`, in the layer `client`, so each service can use i
 - `download` writes a body to a temporary file a part at a time, and puts it at its path only when the full body arrived.
   Its `allow` names statuses that are not a success but still have a body to keep, such as an archived 404 page.
   After an error, there is no file.
+- `post` sends JSON data, or the bytes of a file when `body` is a `Path`.
+  A file goes out a part at a time, and each attempt reads it from the start.
+  The function in `refused` sees each response with a retry status before the wait, and raises an error when a retry cannot help, for example at a daily limit.
+- `attempts(response)` gives how many times the client sent the request.

@@ -1,0 +1,25 @@
+{
+  "service": "Gemini API",
+  "recorded": "2026-12-21",
+  "request": {
+    "method": "POST",
+    "url": "https://generativelanguage.googleapis.com/v1/interactions",
+    "body": {
+      "model": "gemini-0-missing",
+      "input": [
+        {
+          "type": "text",
+          "text": "Say OK."
+        }
+      ],
+      "store": false
+    }
+  },
+  "response": {
+    "status": 404,
+    "headers": {
+      "content-type": "application/json; charset=UTF-8"
+    },
+    "text": "{\"error\":{\"message\":\"Model 'gemini-0-missing' not found. Did you mean 'gemini-4-argon'? Please verify the model name against the supported list: https://ai.google.dev/gemini-api/docs/models\",\"code\":\"not_found\"}}"
+  }
+}

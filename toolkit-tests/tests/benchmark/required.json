@@ -1,0 +1,8 @@
+{
+  "judge": "gemini-helium",
+  "correct": {
+    "audio": 28,
+    "false-questions": 6,
+    "video": 12
+  }
+}

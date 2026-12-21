@@ -18,8 +18,21 @@ from lost_media_toolkit.services import (
     wayback_machine,
 )
 
-CHECKS = ["state folder", "uv", "ffmpeg", "yt-dlp", "ia", "Gemini key", "torrent"]
+from tests.fake_web import FakeWeb
+from tests.recorded import answer
+
+CHECKS = [
+    "state folder",
+    "uv",
+    "ffmpeg",
+    "yt-dlp",
+    "ia",
+    "Gemini key",
+    "Gemini model",
+    "torrent",
+]
 TOOLS = 5
+MODELS = "generativelanguage.googleapis.com/v1/models"
 
 ANSWERS = {
     ("uv", "--version"): "uv 0.14.1 (x86_64-unknown-linux-gnu)\n",
@@ -51,8 +64,10 @@ class Calls:
 
 
 @pytest.fixture(autouse=True)
-def tools(monkeypatch: pytest.MonkeyPatch) -> Calls:
-    """Give each tool and the key, with no real call."""
+def tools(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> Calls:
+    """Give each tool, the key and the model, with no real call."""
+    web = FakeWeb.install(monkeypatch, tmp_path / "state")
+    web.add(MODELS, answer("model-service/model"), answer("model-service/models"))
     calls = Calls()
     monkeypatch.setattr(local_setup.process, "run", calls.run)
     monkeypatch.setattr(
@@ -63,6 +78,7 @@ def tools(monkeypatch: pytest.MonkeyPatch) -> Calls:
     monkeypatch.setattr(common_crawl, "doctor_checks", list)
     monkeypatch.setenv("GEMINI_API_KEY", "k-1")
     monkeypatch.delenv("GOOGLE_API_KEY", raising=False)
+    monkeypatch.delenv("LMT_GEMINI_MODEL", raising=False)
     return calls
 
 
@@ -149,7 +165,7 @@ def test_with_no_key_the_doctor_gives_the_remedy_and_exit_code_3(
     assert "fail  Gemini key: GEMINI_API_KEY is not set." in result.stdout
     assert "https://aistudio.google.com/apikey" in result.stdout
     assert "ok    ffmpeg: ffmpeg 9.0" in result.stdout
-    assert result.stderr.startswith("error: 1 of 7 checks failed: Gemini key.")
+    assert result.stderr.startswith("error: 1 of 8 checks failed: Gemini key.")
 
 
 def test_the_json_of_a_failure_holds_each_check(

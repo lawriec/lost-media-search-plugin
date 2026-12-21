@@ -1,0 +1,15 @@
+{
+  "service": "Gemini API",
+  "recorded": "2026-12-21",
+  "request": {
+    "method": "GET",
+    "url": "https://generativelanguage.googleapis.com/v1/models/gemini-0-missing"
+  },
+  "response": {
+    "status": 404,
+    "headers": {
+      "content-type": "application/json; charset=UTF-8"
+    },
+    "text": "{\n  \"error\": {\n    \"code\": 404,\n    \"message\": \"Model is not found: models/gemini-0-missing for api version v1\",\n    \"status\": \"NOT_FOUND\"\n  }\n}\n"
+  }
+}

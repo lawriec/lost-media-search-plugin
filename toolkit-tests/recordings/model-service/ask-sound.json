@@ -1,0 +1,30 @@
+{
+  "service": "Gemini API",
+  "recorded": "2026-12-21",
+  "request": {
+    "method": "POST",
+    "url": "https://generativelanguage.googleapis.com/v1/interactions",
+    "body": {
+      "model": "gemini-helium",
+      "input": [
+        {
+          "type": "audio",
+          "uri": "https://generativelanguage.googleapis.com/v1/files/tg8b2tgmew7h",
+          "mime_type": "audio/wav"
+        },
+        {
+          "type": "text",
+          "text": "What do you hear? Answer in five words."
+        }
+      ],
+      "store": false
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "text": "{\"status\":\"completed\",\"usage\":{\"total_tokens\":541,\"total_input_tokens\":108,\"input_tokens_by_modality\":[{\"modality\":\"text\",\"tokens\":48},{\"modality\":\"audio\",\"tokens\":60}],\"total_cached_tokens\":0,\"total_output_tokens\":7,\"output_tokens_by_modality\":[{\"modality\":\"text\",\"tokens\":7}],\"total_tool_use_tokens\":0,\"total_thought_tokens\":426,\"initial_input_tokens\":108},\"created\":\"2026-12-21T21:19:12Z\",\"updated\":\"2026-12-21T21:19:12Z\",\"service_tier\":\"standard\",\"steps\":[{\"signature\":\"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\",\"type\":\"thought\"},{\"content\":[{\"text\":\"I hear a steady tone.\",\"type\":\"text\"}],\"type\":\"model_output\"}],\"object\":\"interaction\",\"model\":\"gemini-helium\"}"
+  }
+}
