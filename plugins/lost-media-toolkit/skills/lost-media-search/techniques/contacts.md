@@ -170,7 +170,9 @@ Institutions have staff for requests, formal processes and slow answers.
 ## On-site viewing and listening services
 
 Some archives show their holdings only at their own sites.
+Media that the public can see there is obscure media and not lost media, because the public can get it, with difficulty.
 You cannot get a copy there, but a visit confirms that the work survives.
+Record that the work is available only on site, and give the user this fact.
 The user can also write down titles, times and names, which give new leads.
 
 | Country | Service | Access |

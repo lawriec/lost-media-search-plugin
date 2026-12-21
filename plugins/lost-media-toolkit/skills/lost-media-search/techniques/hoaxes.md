@@ -1,6 +1,6 @@
 # Hoaxes and recreations
 
-This file tells how to judge if a claim, a find or a clip is genuine.
+This file tells how to judge if a claim, a claimed find or a clip is genuine.
 
 - Red flags
 - Recreations
@@ -44,9 +44,11 @@ Several red flags together are strong evidence of a hoax.
 - The games Kekcroc and Paccie are examples: for each, the main evidence was a picture of a box.
 - A picture of a box is not evidence that the media exists.
   For Paccie, the Lost Media Wiki records that the box was a placeholder for a game that did not go past the concept stage (checked 2026-12).
+  So the game never existed, and its status is "non-existence confirmed".
 - Look first for evidence that the media existed: credits, listings, trade press, reviews, ratings boards, copyright records and advertisements.
 - Until there is good evidence, the status is "existence unconfirmed".
   Give the evidence of a hoax in the report.
+- When there is good evidence that the media never existed, the status is "non-existence confirmed".
 
 ## Real media with little evidence
 
