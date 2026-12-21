@@ -32,7 +32,8 @@ There are no secrets.
 2. Make the change, with tests for new code in `harness/`.
 3. Run `uv run task check` and `uv run task test`.
    The git hooks run the same checks when you commit and push.
-4. Open a pull request, and write text in each section of the template.
+4. Review your diff, then open a pull request, and write text in each section of the template.
+   The `Review` section gives each finding of your review and what you changed for it.
    The title is a Conventional Commit, for example `fix: read the archive date correctly`, because the squash merge uses it as the commit message.
 5. CI runs the checks and the tests.
    A maintainer reviews the pull request and merges it.
@@ -79,6 +80,11 @@ When you change a part, update its file in the same pull request.
 When new knowledge has no home, add a file for its part.
 Keep the files few.
 A file holds no plan and no idea for later: an idea is a GitHub Discussion, and selected work is a GitHub issue.
+
+Keep the present and the history apart.
+The code, its comments, the tests, the plugin and the files at the root of `docs/` tell what the system is now.
+They do not tell what it was before or which design made a decision, and they do not send the reader to `docs/designs/` for a reason.
+The history is in `docs/designs/`, the commit messages, the pull requests and `CHANGELOG.md`.
 
 ## Designs
 

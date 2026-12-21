@@ -20,6 +20,11 @@ Set up with `uv run task install`.
 - Keep comments few.
   Write a comment only to give the reason for a decision that is not the obvious approach.
   Public modules, classes and functions have a docstring, and the code itself tells what it does.
+- Keep the present and the history apart.
+  Code, comments, docstrings, tests, the plugin and the files at the root of `docs/` tell what the system is now.
+  They do not tell what it was before, how it changed, or which design, pull request or discussion made a decision.
+  They do not send the reader to `docs/designs/` for a reason: a comment gives its reason in words that stand alone.
+  The history is in `docs/designs/`, the commit messages, the pull requests and `CHANGELOG.md`.
 - Before you open a pull request, review the diff.
   Use the `/code-review` command when your harness has it.
   If it does not, give the review to a subagent that did not write the change.
@@ -27,7 +32,7 @@ Set up with `uv run task install`.
   A review has two parts, and a subagent for each part can work at the same time:
   - The standards: does the change follow this file and the docs at the root of `docs/`?
   - The intent: does the change do what the PRD, the specification, the plan or the issue asks, and no more?
-  Add a `Review` section to the pull request, with each finding and its result.
+  Write the `Review` section of the pull request: each finding, and what you changed for it.
 - Merge your own pull request with a squash merge when CI passes, then tell the user.
   Then remove the local branch and the worktree.
   A pull request that adds or changes a `prd.md` in `docs/designs/` waits for the user's approval.
