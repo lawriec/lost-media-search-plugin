@@ -20,7 +20,13 @@ Set up with `uv run task install`.
 - Keep comments few.
   Write a comment only to give the reason for a decision that is not the obvious approach.
   Public modules, classes and functions have a docstring, and the code itself tells what it does.
-- Before you open a pull request, review your own diff against this file and the PRD or the issue for the work.
+- Before you open a pull request, review the diff.
+  Use the `/code-review` command when your harness has it.
+  If it does not, give the review to a subagent that did not write the change.
+  If the harness has no subagents, do the review yourself.
+  A review has two parts, and a subagent for each part can work at the same time:
+  - The standards: does the change follow this file and `docs/living/`?
+  - The intent: does the change do what the PRD, the specification, the plan or the issue asks, and no more?
   Add a `Review` section to the pull request, with each finding and its result.
 - Merge your own pull request with a squash merge when CI passes, then tell the user.
   Then remove the local branch and the worktree.
