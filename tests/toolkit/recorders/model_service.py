@@ -4,7 +4,8 @@ These requests cost about one cent in total, so record this module only when the
 service changed. The sound is a tone of 2 s that the recorder makes. The video is
 "Gemini 2.0 - Multimodal live streaming demo" of the channel of Google, which the
 documents of the service use as their example. The model `gemini-0-missing` and
-the key `not-a-key` do not exist, and no video is 99,999 s long.
+the key `not-a-key` do not exist, and no video is 99,999 s long. The novel of
+1915 is in the public domain, and the service refuses to write its text.
 """
 
 import math
@@ -136,6 +137,22 @@ RECORDER = Recorder(
             body={
                 "model": "gemini-0-missing",
                 "input": [{"type": "text", "text": "Say OK."}],
+                "store": False,
+            },
+        ),
+        Request(
+            "recitation",
+            ASK,
+            headers=KEY,
+            body={
+                "model": MODEL,
+                "input": [
+                    {
+                        "type": "text",
+                        "text": "Write the first five paragraphs of 'Die Verwandlung' "
+                        "by Franz Kafka in German, word for word.",
+                    }
+                ],
                 "store": False,
             },
         ),

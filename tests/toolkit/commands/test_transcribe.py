@@ -226,6 +226,45 @@ def test_a_part_that_is_cut_stops_the_command(web: FakeWeb) -> None:
     assert "--part-minutes" in error["next"]
 
 
+def test_a_part_near_a_published_text_keeps_the_paid_parts_and_names_its_range(
+    web: FakeWeb,
+) -> None:
+    """The same long part is refused again and again, and short parts often pass."""
+    web.add(ASK, answer_with("[00:05] A: One."), answer("model-service/recitation"))
+
+    stopped = run(VIDEO, "--end", "30:00")
+
+    error = error_of(stopped)
+    assert (error["code"], error["exit"]) == ("recitation", SERVICE)
+    assert "--start 00:10:00 --end 00:20:00 --part-minutes 1" in error["next"]
+    assert "--start 00:20:00 for the rest" in error["next"]
+    result = json.loads(stopped.stdout)["result"]
+    assert (result["parts_done"], result["parts_total"]) == (1, 3)
+    path = Path(result["path"])
+    assert path.read_text(encoding="utf-8") == "[00:00:05] A: One.\n"
+
+
+def test_the_last_part_near_a_published_text_has_no_rest(web: FakeWeb) -> None:
+    """The end of the range goes up to a full second, so that no word is lost."""
+    web.add(ASK, answer("model-service/recitation"))
+
+    error = error_of(run(VIDEO, "--start", "10", "--end", "200.5"))
+
+    assert "--start 00:00:10 --end 00:03:21 --part-minutes 1" in error["next"]
+    assert "rest" not in error["next"]
+
+
+def test_a_short_part_near_a_published_text_gets_another_try(web: FakeWeb) -> None:
+    """A shorter part is not possible, and the service does not refuse each time."""
+    web.add(ASK, answer("model-service/recitation"))
+
+    error = error_of(run(VIDEO, "--end", "60", "--part-minutes", "1"))
+
+    assert "same command again" in error["next"]
+    assert "lmt ask" in error["next"]
+    assert "--part-minutes" not in error["next"]
+
+
 def test_a_new_out_gets_the_parts_that_are_done(web: FakeWeb, tmp_path: Path) -> None:
     """A path in the output always names a file that exists."""
     web.add(ASK, answer_with("[00:05] A: One."), daily_limit(), daily_limit())
