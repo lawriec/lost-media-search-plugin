@@ -32,7 +32,7 @@ Set up with `uv run task install`.
   A review has two parts, and a subagent for each part can work at the same time:
   - The standards: does the change follow this file and the docs at the root of `docs/`?
   - The intent: does the change do what the PRD, the specification, the plan or the issue asks, and no more?
-  Add a `Review` section to the pull request, with each finding and its result.
+  Write the `Review` section of the pull request: each finding, and what you changed for it.
 - Merge your own pull request with a squash merge when CI passes, then tell the user.
   Then remove the local branch and the worktree.
   A pull request that adds or changes a `prd.md` in `docs/designs/` waits for the user's approval.

@@ -19,6 +19,10 @@ Add a check.
 ## Docs
 
 None required, because no behaviour changed.
+
+## Review
+
+No findings.
 """
 
 
@@ -31,8 +35,8 @@ def test_a_body_with_text_in_each_section_passes() -> None:
 
 
 def test_a_section_that_the_template_does_not_have_is_permitted() -> None:
-    """A contributor can add a section, for example the findings of a review."""
-    body = COMPLETE + "\n## Review\n\nNo findings.\n"
+    """A contributor can add a section, for example a list of screenshots."""
+    body = COMPLETE + "\n## Screenshots\n\nNone.\n"
 
     result = CliRunner().invoke(main, ["pr-body", "-"], input=body)
 
@@ -61,3 +65,13 @@ def test_a_missing_section_fails() -> None:
 
     assert result.exit_code == 1
     assert result.output == "Testing: this section of the pull request has no text\n"
+
+
+def test_a_body_with_no_review_section_fails() -> None:
+    """A body that does not give the result of the review fails."""
+    body = COMPLETE.replace("\n## Review\n\nNo findings.\n", "")
+
+    result = CliRunner().invoke(main, ["pr-body", "-"], input=body)
+
+    assert result.exit_code == 1
+    assert result.output == "Review: this section of the pull request has no text\n"
