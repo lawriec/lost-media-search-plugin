@@ -15,6 +15,7 @@ from lost_media_toolkit.commands.params import (
 )
 from lost_media_toolkit.models.errors import InvalidInputError
 from lost_media_toolkit.models.results import Result
+from lost_media_toolkit.models.timestamps import valid_timestamp
 from lost_media_toolkit.services import common_crawl, pages
 
 LIST_ONLY = ("since", "until", "match", "mime", "status", "limit")
@@ -69,7 +70,7 @@ def commoncrawl(**options: Unpack[CommonCrawlOptions]) -> Result:
     since, until = options["since"], options["until"]
     if requested is not None:
         refuse(LIST_ONLY, "cannot go with --get")
-        if not common_crawl.valid_timestamp(requested):
+        if not valid_timestamp(requested):
             message = f"'{requested}' is not a real date and time."
             raise InvalidInputError(
                 message,

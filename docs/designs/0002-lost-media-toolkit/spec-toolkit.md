@@ -35,7 +35,7 @@ plugins/lost-media-toolkit/skills/lost-media-search/toolkit/
     │   └── bittorrent.py, ffmpeg.py   the optional import of libtorrent, and each call to it; Proposed: each call to ffmpeg: probe, cut, audio extraction
     ├── models/           the data types, the errors and the configuration
     │   ├── results.py, errors.py   the result of a command and of a doctor check; the error classes: code, exit code, and the three parts of the message
-    │   └── config.py, torrent_files.py   the environment variables, the region table, the default model, the masking of secrets; the file list of a torrent, its flags and its text
+    │   └── config.py, torrent_files.py, timestamps.py   the environment variables, the region table, the default model, the masking of secrets; the file list of a torrent, its flags and its text; the time of an archive timestamp
     └── templates/        INVESTIGATION.md and the base SearXNG settings
 ```
 
@@ -145,13 +145,13 @@ The captures of a page in the Wayback Machine, and the bytes of one capture.
 - Synopsis: `lmt wayback <url> --get <TS|latest> [--text] [--out PATH]`.
 - List result: `url`, `count`, `captures` (`timestamp`, `original`, `mimetype`, `statuscode`, `digest`, `length`, `playback_url`), `resume_key`; `--get` result: `requested`, `timestamp` of the capture that came back, `original`, `statuscode`, `mimetype`, `length`, `path`, `text_path`.
 - Proposed: `--get` tries the availability API, then the CDX query with `closest`, then the `id_` URL; `--text` also writes the page text; `--limit` is 1000 in both archive commands, and one call is one CDX query, with `--resume KEY` for the `resume_key` of the call before.
-- Errors: no capture (0, empty result), service failure (4), rate limit (5).
+- Errors: no capture (0, empty result), a site that the Wayback Machine excludes (4, `site_excluded`), service failure (4), rate limit (5).
 - Known traps (2026-12-20-research-web-archives.md, 2026-12-20-research-web-search.md):
-  - The availability host is `archive.org/wayback/available`; `web.archive.org/wayback/available` gives 404, which the old script reported as "not available"; the API can give 200 with an empty result and the error `timeout`, so an empty answer is not proof (2026-12-21-probe-web-archives.md).
+  - The availability host is `archive.org/wayback/available`; `web.archive.org/wayback/available` gives 404, which the old script reported as "not available"; the API can give 200 with an empty result and the error `timeout`, so an empty answer is not proof (2026-12-21-probe-web-archives.md); the API gives only captures with status 200, so for `geocities.com` at `20090108185234`, a 301 capture, it gave a capture of 13 months before, and the CDX query must follow when the capture of the API is outside the requested time, with a warning for a capture outside it, with the distance to the nearer edge of the requested period (checked 2026-12-21).
   - The CDX query needs `sort=closest` and `closest=<TS>`, or it gives the newest capture.
-  - The hard limit is about 24 CDX requests a minute, with 429 since September 2026, so pace and obey `Retry-After`.
+  - The hard limit is about 24 CDX requests a minute, with 429 since September 2026, so pace and obey `Retry-After`; an excluded site such as `dramafever.com` gives 403 with `x-archive-wayback-runtime-error: AdministrativeAccessControlException: Blocked Site Error`, which is permanent, so the command stops with `site_excluded` and names `lmt commoncrawl`, and not "try again later" (checked 2026-12-21).
   - 503 and 504 come with HTML bodies, a prefix query can take 26 to 60 s, and a large prefix needs `showResumeKey`, not `offset`.
-  - Two `filter=` parameters (mime and status) must both go out, with the Wayback names `mimetype:` and `statuscode:`, and `id_` gives the original bytes, other playback URLs add the Wayback toolbar, and a loose timestamp redirects to the nearest capture; `id_` gives 404 with `Memento-Datetime` for a capture of a 404 page, and 404 without it for no capture (2026-12-21-probe-web-archives.md).
+  - Two `filter=` parameters (mime and status) must both go out, with the Wayback names `mimetype:` and `statuscode:`, and `id_` gives the original bytes, other playback URLs add the Wayback toolbar, and a loose timestamp redirects to the nearest capture; `id_` gives 404 with `Memento-Datetime` for a capture of a 404 page, and 404 without it for no capture (2026-12-21-probe-web-archives.md); `id_` of a redirect capture gives the 3xx with `Memento-Datetime` and a `location` to the `id_` URL of the target address, so the command that follows it names the redirect in a warning, also when the target has no capture, because an empty result alone is a false dead end (checked 2026-12-21).
   - The availability API found nothing for a URL with parentheses where a CDX wildcard query found it, and one page has forms with and without `www`, with `:80`, and encoded or not, so use `collapse=urlkey`.
 
 ### lmt commoncrawl

@@ -15,6 +15,7 @@ from lost_media_toolkit.commands.params import (
 )
 from lost_media_toolkit.models.errors import InvalidInputError
 from lost_media_toolkit.models.results import Result
+from lost_media_toolkit.models.timestamps import valid_timestamp
 from lost_media_toolkit.services import pages, wayback_machine
 
 LIST_ONLY = (
@@ -78,13 +79,14 @@ def wayback(**options: Unpack[WaybackOptions]) -> Result:
     if requested is not None:
         refuse(LIST_ONLY, "cannot go with --get")
         latest = requested == wayback_machine.LATEST
-        if not latest and not WAYBACK_TIMESTAMP.pattern.fullmatch(requested):
-            message = f"'{requested}' is not a timestamp or 'latest'."
+        digits = WAYBACK_TIMESTAMP.pattern.fullmatch(requested)
+        if not latest and not (digits and valid_timestamp(requested)):
+            message = f"'{requested}' is not a real timestamp or 'latest'."
             raise InvalidInputError(
                 message,
                 not_done="the command sent no request.",
-                next_step="give 4 to 14 digits, from YYYY to YYYYMMDDhhmmss, "
-                "or 'latest'.",
+                next_step="give a real date and time of 4 to 14 digits, "
+                "from YYYY to YYYYMMDDhhmmss, or 'latest'.",
             )
         return get_result(url, requested, text=options["text"], out=options["out"])
     refuse(GET_ONLY, "can only go with --get")

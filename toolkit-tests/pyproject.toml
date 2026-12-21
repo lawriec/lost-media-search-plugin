@@ -90,7 +90,7 @@ layers = ["bittorrent | files | http | process", "state | terminal"]
 name = "The models keep their order: the results, then the configuration, then the errors"
 type = "layers"
 containers = ["lost_media_toolkit.models"]
-layers = ["results | torrent_files", "config", "errors"]
+layers = ["results | timestamps | torrent_files", "config", "errors"]
 
 [tool.ty.environment]
 python-version = "3.13"

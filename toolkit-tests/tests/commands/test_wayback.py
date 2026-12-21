@@ -66,6 +66,19 @@ def capture(
     )
 
 
+def excluded() -> httpx.Response:
+    """Give the CDX answer for a site that the Wayback Machine excludes."""
+    return httpx.Response(
+        403,
+        headers={
+            "Content-Type": "text/plain; charset=utf-8",
+            "x-archive-wayback-runtime-error": (
+                "AdministrativeAccessControlException: Blocked Site Error"
+            ),
+        },
+    )
+
+
 def result_of(envelope: dict[str, object]) -> dict[str, object]:
     """Give the result of an envelope."""
     result = envelope["result"]
@@ -222,6 +235,22 @@ def test_an_html_body_with_status_200_stops_with_exit_code_4(web: FakeWeb) -> No
     assert error["code"] == "not_json"
 
 
+def test_an_excluded_site_stops_with_the_code_site_excluded(web: FakeWeb) -> None:
+    """Trap: 403 with 'Blocked Site Error' is a permanent exclusion, not a failure."""
+    web.add(CDX, excluded())
+
+    code, envelope = run("dramafever.com")
+
+    assert code == ServiceFailedError.exit_code
+    error = envelope["error"]
+    assert isinstance(error, dict)
+    assert error["code"] == "site_excluded"
+    assert "excludes" in str(error["message"])
+    assert "try again" not in str(error["next"])
+    assert "lmt commoncrawl dramafever.com" in str(error["next"])
+    assert len(web.to(CDX)) == 1
+
+
 def test_each_request_is_paced_for_the_limit_of_24_a_minute(web: FakeWeb) -> None:
     """Trap: the hard limit is about 24 CDX requests a minute, so wait 2.5 s."""
     web.add(CDX, cdx(ROW))
@@ -272,6 +301,7 @@ def test_a_short_retry_after_is_obeyed(web: FakeWeb) -> None:
         ("--get", "2005", "--resume", "K"),
         ("--get", "2005", "--match", "prefix"),
         ("--get", "May 2005"),
+        ("--get", "20050231"),
         ("--from", "2006", "--to", "2005"),
     ],
 )

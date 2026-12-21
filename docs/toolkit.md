@@ -111,7 +111,7 @@ A layer imports only the layers below it.
 | `commands` | The options and the result of each command | `cli.py`, a module for each command in the table above, `output.py` and `params.py` |
 | `services` | The logic for one external service or one job | `wayback_machine.py`, `common_crawl.py`, `crawls.py`, `pages.py`, `records.py`, `torrent.py`, `investigation.py`, `local_setup.py`, `gemini.py` and `searxng.py` |
 | `client` | Each boundary to the outside | `http.py`, `process.py`, `state.py`, `bittorrent.py` (libtorrent and the swarm), `files.py` (the investigation folder) and `terminal.py` (stdout and stderr) |
-| `models` | The data types, the errors and the configuration | `results.py`, `errors.py`, `config.py` and `torrent_files.py` |
+| `models` | The data types, the errors and the configuration | `results.py`, `timestamps.py`, `errors.py`, `config.py` and `torrent_files.py` |
 
 Where a new module goes:
 
@@ -132,7 +132,7 @@ The contracts of `[tool.importlinter]` in `toolkit-tests/pyproject.toml` check t
   `crawls.py` is the list of crawls: a part of the Common Crawl service in its own module, because of the file length.
   Only the two archive services use these three modules.
 - In `client`, `state.py` and `terminal.py` are below the other modules.
-- In `models`, `results.py` and `torrent_files.py` are above `config.py`, and `config.py` is above `errors.py`.
+- In `models`, `results.py`, `timestamps.py` and `torrent_files.py` are above `config.py`, and `config.py` is above `errors.py`.
 
 ### The shared core
 
@@ -143,6 +143,7 @@ The commands and the services use these modules for each task that two of them s
 | `models/config.py` | `VERSION`, `REGIONS`, `gemini_key()`, `require_gemini_key()`, `model()`, `proxies()`, `proxy(region)`, `mask(url)`, `secrets()`, `redact(text)`, `redact_data(data)` and `KEY_REMEDY` |
 | `models/errors.py` | The error classes, and `Partial` for what a command saved before it stopped |
 | `models/results.py` | `Result`, `Check` and `sentence` |
+| `models/timestamps.py` | `moment`, the time of an archive timestamp of 4 to 14 digits, and `valid_timestamp` |
 | `client/state.py` | `state_dir`, `ensure`, `held`, `lock`, `pace`, `write_private`, `write_json`, `read_json`, `write_cache` and `read_cache` |
 | `client/files.py` | `investigation_folder`, `result_path`, `slugify` and `now` |
 | `client/terminal.py` | `warn`, `progress` and `echo` |
@@ -250,7 +251,7 @@ next: <what to do now>
 | 1 | `ToolkitError`, `NotBuiltError` | A defect of the toolkit, or a command that is not built |
 | 2 | click usage error, `InvalidInputError` | A usage error |
 | 3 | `SetupMissingError` | A missing key, extra, `uv`, ffmpeg or state folder |
-| 4 | `ServiceFailedError` | A service that failed after the retries, or a dead proxy |
+| 4 | `ServiceFailedError` | A service that failed after the retries, a dead proxy, or a refusal that a retry does not change, such as `site_excluded` |
 | 5 | `RateLimitedError` | A rate limit or a daily limit, with the partial result saved |
 
 An exception that the toolkit does not expect becomes the code `defect` with exit code 1.

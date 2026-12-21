@@ -1,14 +1,18 @@
 """The Wayback Machine: the CDX list of captures, and the bytes of one capture."""
 
+import calendar
 import re
 from collections.abc import Callable
 from dataclasses import dataclass, replace
 from datetime import UTC, datetime
 from pathlib import Path
 
+import httpx
+
 from lost_media_toolkit.client import files, http, terminal
 from lost_media_toolkit.models.errors import ServiceFailedError, ToolkitError
 from lost_media_toolkit.models.results import Check
+from lost_media_toolkit.models.timestamps import moment
 from lost_media_toolkit.services import pages
 
 CDX_URL = "https://web.archive.org/cdx/search/cdx"
@@ -19,6 +23,11 @@ SERVED = re.compile(r"/web/([0-9]{14})id_/(.+)$")
 RESUME_ROWS = 2
 NOT_FOUND = 404
 ARCHIVED_STATUSES = tuple(range(400, 500))
+TIMESTAMP_DIGITS = 14
+CLOCK = ((8, 23), (10, 59), (12, 59))
+RUNTIME_ERROR = "x-archive-wayback-runtime-error"
+BLOCKED_SITE = "Blocked Site Error"
+SITE_EXCLUDED = "site_excluded"
 CHECK_URL = "example.com"
 REMEDY = "Allow access to archive.org and web.archive.org."
 
@@ -62,6 +71,25 @@ def _bad_answer(detail: str) -> ServiceFailedError:
         next_step="try again later.",
         code="bad_answer",
     )
+
+
+def _excluded(url: str) -> ServiceFailedError:
+    return ServiceFailedError(
+        f"the Wayback Machine excludes the site of {url}: "
+        f"web.archive.org gave '{BLOCKED_SITE}'.",
+        not_done="the command got no captures, because the archive shows no "
+        "capture of an excluded site.",
+        next_step=f"a retry does not help. Search Common Crawl with "
+        f"'lmt commoncrawl {url}', and search other web archives.",
+        code=SITE_EXCLUDED,
+    )
+
+
+def _cdx(client: http.Client, url: str, params: http.Params) -> object:
+    response = client.get(CDX_URL, params=params)
+    if BLOCKED_SITE in response.headers.get(RUNTIME_ERROR, ""):
+        raise _excluded(url)
+    return http.json_body(response)
 
 
 def _table(data: object) -> list[list[str]]:
@@ -116,7 +144,7 @@ def list_captures(
     ]
     if filters:
         params["filter"] = filters
-    rows, resume = _rows(http.json_body(client.get(CDX_URL, params=params)))
+    rows, resume = _rows(_cdx(client, query.url, params))
     for row in rows:
         row["playback_url"] = playback_url(row["timestamp"], row["original"])
     return rows, resume
@@ -161,17 +189,70 @@ def _closest(client: http.Client, url: str, requested: str) -> str | None:
         params["limit"] = -1
     else:
         params.update({"sort": "closest", "closest": requested, "limit": 1})
-    rows, _resume = _rows(http.json_body(client.get(CDX_URL, params=params)))
+    rows, _resume = _rows(_cdx(client, url, params))
     return rows[0].get("timestamp") if rows else None
+
+
+def _inside(timestamp: str, requested: str) -> bool:
+    return requested == LATEST or timestamp.startswith(requested)
 
 
 def find(client: http.Client, url: str, requested: str) -> str | None:
     """Give the timestamp of the capture nearest to `requested`, or None.
 
-    The availability API comes first, and the CDX query is next, because the
-    API can find nothing, for example for a URL with parentheses.
+    The availability API comes first.
+    The CDX query is next, because the API can find nothing, for example for a
+    URL with parentheses.
+    The API gives only captures with status 200, and the nearest capture can be
+    a redirect.
+    So the CDX query also comes when the capture of the API is outside the
+    requested time.
     """
-    return _available(client, url, requested) or _closest(client, url, requested)
+    found = _available(client, url, requested)
+    if found is not None and _inside(found, requested):
+        return found
+    return _closest(client, url, requested) or found
+
+
+def _edge(requested: str, fill: str) -> datetime:
+    """Give the first second (fill "0") or the last second (fill "9") of a period.
+
+    The digits of a loose timestamp are a period, such as a year or a month.
+    """
+    digits = requested.ljust(TIMESTAMP_DIGITS, fill)
+    year = int(digits[:4])
+    month = min(max(int(digits[4:6]), 1), 12)
+    day = min(max(int(digits[6:8]), 1), calendar.monthrange(year, month)[1])
+    hour, minute, second = (min(int(digits[at : at + 2]), top) for at, top in CLOCK)
+    return datetime(year, month, day, hour, minute, second, tzinfo=UTC)
+
+
+def _warn_far(requested: str, timestamp: str) -> None:
+    if not _inside(timestamp, requested):
+        first, last = _edge(requested, "0"), _edge(requested, "9")
+        time = moment(timestamp)
+        distance = first - time if time < first else time - last
+        terminal.warn(
+            f"the capture at {timestamp} is not at the requested time "
+            f"{requested}: the distance is {distance}."
+        )
+
+
+def _redirect(response: httpx.Response) -> str | None:
+    """Name a redirect capture that the playback followed to another address.
+
+    An archive redirect to the nearest capture has no Memento-Datetime header,
+    but the capture of a redirect has one.
+    """
+    for step in response.history:
+        served = SERVED.search(step.url.raw_path.decode())
+        if served and "Memento-Datetime" in step.headers:
+            moved_at, moved = served.groups()
+            return (
+                f"the capture of {moved} at {moved_at} is a redirect with status "
+                f"{step.status_code}"
+            )
+    return None
 
 
 def get(client: http.Client, url: str, requested: str, path: Path) -> Capture | None:
@@ -180,11 +261,16 @@ def get(client: http.Client, url: str, requested: str, path: Path) -> Capture | 
     When the availability API and the CDX query fail, the playback URL with the
     requested time is the last step, because the archive redirects it to the
     nearest capture.
+    A warning names a capture outside the requested time, and a redirect
+    capture that the playback followed to another address, also when that
+    address has no capture.
     Give None when there is no capture.
     """
     try:
         timestamp = find(client, url, requested)
     except ServiceFailedError as error:
+        if error.code == SITE_EXCLUDED:
+            raise
         terminal.warn(
             f"the CDX server failed, so the command asks for the capture "
             f"directly: {error.message}"
@@ -199,11 +285,22 @@ def get(client: http.Client, url: str, requested: str, path: Path) -> Capture | 
     response = client.download(
         playback_url(timestamp, url), path, allow=ARCHIVED_STATUSES
     )
-    if response.status_code == NOT_FOUND and "Memento-Datetime" not in response.headers:
-        path.unlink()
-        return None
     served = SERVED.search(response.url.raw_path.decode())
     timestamp, original = served.groups() if served else (timestamp, url)
+    redirect = _redirect(response)
+    if response.status_code == NOT_FOUND and "Memento-Datetime" not in response.headers:
+        path.unlink()
+        if redirect is not None:
+            terminal.warn(
+                f"{redirect} to {original}, and the archive has no capture of that "
+                f"address. Search for {original} in other archives."
+            )
+        return None
+    if redirect is not None:
+        terminal.warn(
+            f"{redirect}, so the file holds the capture of {original} at {timestamp}."
+        )
+    _warn_far(requested, timestamp)
     return Capture(
         timestamp=timestamp,
         original=original,

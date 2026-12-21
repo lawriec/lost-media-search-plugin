@@ -10,6 +10,7 @@ import pytest
 from click.testing import CliRunner
 from lost_media_toolkit.client import http
 from lost_media_toolkit.commands.cli import main
+from lost_media_toolkit.models.errors import ServiceFailedError
 from lost_media_toolkit.services import common_crawl
 from warcio.archiveiterator import ArchiveIterator
 
@@ -22,6 +23,8 @@ OLDEST_CRAWL = "CC-MAIN-2008-2009"
 WARC_PATHS = "crawl-data/CC-MAIN-2016-07/warc.paths.gz"
 START = "bytes=0-1000000"
 NEVER_CAPTURED = "lost-media-toolkit.invalid/never-captured"
+EXCLUDED_SITE = "dramafever.com"
+REDIRECT_CAPTURE = "20090108185234"
 
 
 @pytest.fixture(autouse=True)
@@ -70,6 +73,25 @@ def test_wayback_gives_an_empty_result_for_a_page_with_no_capture() -> None:
 
     assert result_of(listed)["captures"] == []
     assert got["result"] is None
+
+
+def test_wayback_stops_with_site_excluded_for_an_excluded_site() -> None:
+    """The Wayback Machine excludes dramafever.com, and a retry does not help."""
+    result = CliRunner().invoke(main, ["wayback", EXCLUDED_SITE, "--json"])
+    error = json.loads(result.stdout)["error"]
+
+    assert result.exit_code == ServiceFailedError.exit_code
+    assert error["code"] == "site_excluded"
+
+
+def test_wayback_names_the_redirect_capture_of_geocities() -> None:
+    """The capture of geocities.com at this time is a 301 to geocities.yahoo.com."""
+    got = lmt("wayback", "geocities.com", "--get", REDIRECT_CAPTURE)
+
+    assert result_of(got)["original"] == "http://geocities.yahoo.com/"
+    assert f"at {REDIRECT_CAPTURE} is a redirect with status 301" in str(
+        got["warnings"]
+    )
 
 
 def test_commoncrawl_finds_and_gets_a_capture_of_a_dead_site() -> None:
