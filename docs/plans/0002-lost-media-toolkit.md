@@ -1,5 +1,7 @@
 # 0002: Lost Media Toolkit, implementation plan
 
+Status: Active
+
 For [PRD 0002](../prds/0002-lost-media-toolkit.md).
 
 The PRD gives the decisions.
@@ -183,6 +185,7 @@ Done when:
 - The maintainer does the hand tests in Cowork and in ChatGPT from the checklist, and one real investigation.
 - The agent corrects what these show.
 - The final pull request sets version 2.0.0, removes the `legacy` task, and changes `docs/living/development.md` for the end of the candidate branch.
+  It also sets the status of this plan and of the two specifications to `Complete`.
 - The maintainer approves the pull request, runs the release, and gives the repo its new name.
 
 ## Facts that the build settles

@@ -1,5 +1,7 @@
 # 0002: Lost Media Toolkit, technical specification of the toolkit
 
+Status: Active
+
 For [PRD 0002](../prds/0002-lost-media-toolkit.md).
 
 This file gives the structure and the interfaces of the toolkit `lmt`, so that several agents can build parts that fit together.

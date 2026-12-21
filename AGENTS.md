@@ -70,8 +70,12 @@ This is the maintainer's usual sequence for a new capability or a change of stru
 - `docs/prds/`: the design history.
   Read `docs/prds/README.md` before you write a PRD.
   Read a PRD in a design discussion, or when your change goes against a rule in `docs/living/`.
+  Do not read `docs/prds/records/` unless the user asks, or an active specification or plan sends you to one record for a fact.
 - `docs/specs/` and `docs/plans/`: the structure and the work packages of a large design.
-  Read them before you build a part of that design, and correct them in your pull request when the build shows an error.
+  Read a file with `Status: Active` only when you build a part of that design, and correct it in your pull request when the build shows an error.
+  A file with `Status: Complete` is history: do not read it unless the user asks.
+- Old decisions must not steer new work.
+  For how the system works now, `docs/living/` and the code are the sources.
 - `docs/living/hardening-candidates.md`: read it when a gate did not stop a problem, or when an agent went around a gate.
 - The old plugin: `uv run task legacy` opens tag `v1.2.1` at `.claude/worktrees/legacy-v1.2.1`.
   Use it only as source material.
