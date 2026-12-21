@@ -1,4 +1,4 @@
-"""The skill names only the commands that the toolkit has."""
+"""The skill text agrees with the toolkit: its commands and its template."""
 
 import re
 from pathlib import Path
@@ -58,3 +58,26 @@ def test_each_skill_file_names_only_commands_of_the_toolkit() -> None:
     ]
 
     assert unknown == []
+
+
+def test_the_template_has_the_sections_that_the_skill_describes() -> None:
+    """`lmt init` writes the level 2 headings that the skill text describes.
+
+    The template and the skill text each hold the headings, so they must agree.
+    """
+    template = (
+        SKILL
+        / "toolkit"
+        / "src"
+        / "lost_media_toolkit"
+        / "templates"
+        / "INVESTIGATION.md"
+    ).read_text(encoding="utf-8")
+    skill_text = (SKILL / "techniques" / "intake-and-records.md").read_text(
+        encoding="utf-8"
+    )
+
+    described = re.findall(r"^\| `(## [^`]+)` \|", skill_text, re.MULTILINE)
+    written = re.findall(r"^## .+$", template, re.MULTILINE)
+
+    assert written == described
