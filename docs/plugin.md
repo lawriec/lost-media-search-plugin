@@ -30,6 +30,13 @@ The plugin folder holds only `.claude-plugin/`, `skills/`, `scripts/` and `READM
 - **As a user sees it.**
   `uv run task try` starts Claude Code in an empty temporary folder with `--plugin-dir`, so only the plugin of your current worktree loads.
 
+## The licence
+
+The licence is MIT.
+Its text is in `LICENSE` at the repo root.
+`plugin.json`, `marketplace.json`, the `pyproject.toml` of the toolkit, the `pyproject.toml` at the repo root and the frontmatter of `SKILL.md` name it in the field `license`.
+A harness that copies only the skill folder gets the name of the licence from `SKILL.md`.
+
 ## Versions
 
 The plugin version is in `plugins/lost-media-toolkit/.claude-plugin/plugin.json`, `.claude-plugin/marketplace.json`, the `pyproject.toml` of the toolkit and the `pyproject.toml` at the repo root.

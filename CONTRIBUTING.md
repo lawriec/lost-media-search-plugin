@@ -63,8 +63,10 @@ A review checks the diff against them.
 
 - Write each test before its code, and see it fail one time for the correct reason.
   The pull request says how each new test failed.
-- A test replaces a thing only at a boundary: HTTP, a TCP port, a process, the clock, the file system or the torrent swarm.
+- A test replaces a thing only at a boundary: HTTP, a TCP port, a process, the clock, the file system, libtorrent or the torrent swarm.
   It does not replace a function of our own code, because then the test checks the replacement and not the code.
+  The import system is not a boundary.
+  The one exception is the test of the missing `torrent` extra, which must make the import of libtorrent fail.
 - One task records the answers of each real service into files, and a fake answer is one of these recorded answers.
   Thus a test and the code cannot agree on a form that the service never gives.
 

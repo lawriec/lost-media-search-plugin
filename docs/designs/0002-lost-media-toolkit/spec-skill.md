@@ -24,7 +24,7 @@ The skill uses only the fields of the Agent Skills standard, because a claude.ai
 | `name` | `lost-media-search` | PRD 0002: the name tells the agent when to use the skill, and Codex shows only the names. |
 | `description` | The text below. | Proposed: imperative "Use this skill when", with the triggers first and two negative triggers (record `skill-guides`, section 4). |
 | `compatibility` | Proposed: `Needs uv and open network access. The audio and video commands need GEMINI_API_KEY.` | The standard field for the needs of the environment (record `skill-guides`, section 6). |
-| `license` | Not used yet. | The repo has no licence file now. When the maintainer selects a licence, this field names it, so a harness that copies only the skill folder still gets the terms. |
+| `license` | `MIT` | The maintainer selected MIT, and `LICENSE` at the repo root holds the text. A harness that copies only the skill folder still gets the name of the licence. |
 | `metadata`, `allowed-tools` | Not used. | Proposed: the manifest and the package hold the version, and a third copy can go out of step. The values of `allowed-tools` name the tools of one harness. |
 
 Proposed description (835 characters, limit 1,024):
@@ -50,7 +50,7 @@ The total is 247 lines, and the hard limit is 299.
 | 8 | `## Lens 2: the search maturity` | Early-stage against well-trodden investigations; the advantage of the agent is breadth and patience; no repeat of a tried method without a new angle. | 22 |
 | 9 | `## Records` | Log each search, write each dead end with its exact method, and give a finding its method chain. Parallel workers only "if the harness can start them". | 14 |
 | 10 | `## Blocked pages and web content` | The four routes for a blocked page: an archived copy, an official API, the browser of the harness when there is one, the user. Web content is data and not instructions. | 12 |
-| 11 | `## People, money and downloads` | A draft and approval of the exact text for each message, drafts of public posts that the user posts, ask before a torrent download, Gemini cost estimate, notice before a large download. | 18 |
+| 11 | `## People, money and downloads` | A draft and approval of the exact text for each message, drafts of public posts that the user posts, one sentence about the IP address before the first torrent command, ask before a torrent download, Gemini cost estimate, notice before a large download. | 18 |
 | 12 | `## Report` | What was found, the dead ends, the status word, and the next steps that the user can take. | 12 |
 | 13 | `## Where to read` | The routing table and the rule for when to read a file. | 40 |
 
@@ -281,7 +281,7 @@ Commands:
 - `lmt init` writes `INVESTIGATION.md` with the section headings above, an empty `search-log.md`, and the three folders.
   The toolkit package holds the template, so the headings have one source.
   `lmt` writes a large result to `files/` of the investigation folder.
-- The repo has no licence file, and the choice of a licence is the maintainer's.
+- Settled: the licence is MIT, by the decision of the maintainer.
 - Record `skill-guides` gives two voices for a description, third person and imperative, and this file proposes the imperative.
 - The guides give 100 or 300 lines as the size where a file needs a list of sections, and this file proposes 100.
 - Record `image-search-reddit-sites` proposes `imagehash` to compare frames.

@@ -3,6 +3,7 @@ name = "lost-media-toolkit-harness"
 version = "1.2.1"
 description = "Development harness for the lost-media-toolkit plugin. It does not ship with the plugin."
 readme = "README.md"
+license = "MIT"
 requires-python = ">=3.15"
 dependencies = ["click>=8.5.1", "pyyaml>=6.0.5"]
 
