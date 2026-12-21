@@ -24,8 +24,8 @@ uvx --python 3.13 --from "<skill folder>/toolkit[torrent]" lmt torrent <info|get
 | Command | Module | What it does |
 | --- | --- | --- |
 | `lmt search` | `search.py` | A web search through a local SearXNG process |
-| `lmt wayback` | `archives.py` | The captures of a page in the Wayback Machine |
-| `lmt commoncrawl` | `archives.py` | The captures of a page in the Common Crawl index |
+| `lmt wayback` | `archives.py`, `wayback_machine.py` | The captures of a page in the Wayback Machine |
+| `lmt commoncrawl` | `archives.py`, `common_crawl.py`, `crawls.py` | The captures of a page in the Common Crawl index |
 | `lmt ask` | `gemini.py` | A question to the model service about audio or video |
 | `lmt transcribe` | `gemini.py` | A transcript with times, in parts |
 | `lmt frame` | `media.py` | Full-size frames at exact times or at an interval |
@@ -44,6 +44,10 @@ The template gives the title, the date and the sections, with a note in each sec
 It is the one source of the section headings of the entry file.
 The command never writes over a file: a folder that exists gives the code `folder_exists`, a name with no letters or digits gives `invalid_name`, and a folder that cannot be made gives `folder_not_made`, each with exit code 2.
 
+### lmt wayback and lmt commoncrawl
+
+`docs/archives.md` tells how the two archive commands work.
+
 ### lmt doctor
 
 `lmt doctor` runs each check, and a failure does not stop the next check.
@@ -55,6 +59,8 @@ When a check fails, the exit code is 3, the code is `checks_failed`, and the res
 | state folder | Write and delete a file in the state folder | `doctor.py` |
 | uv | Find `uv` on PATH | `doctor.py` |
 | ffmpeg | `ffmpeg -version` through `imageio_ffmpeg.get_ffmpeg_version()` | `doctor.py` |
+| Wayback | The availability API and one CDX line for `example.com` | `archives.py` |
+| Common Crawl | The list of crawls, and one index query on the newest crawl | `archives.py` |
 | Gemini key | `GEMINI_API_KEY` is set, and a warning when `GOOGLE_API_KEY` is also set | `doctor.py` |
 | torrent | Load `libtorrent`. With no extra, the state is `skip` | `torrent.py` |
 
@@ -159,6 +165,7 @@ The command modules use these modules for each task that two commands share.
 | `state.py` | `state_dir`, `ensure`, `held`, `lock`, `pace`, `write_private`, `write_json`, `read_json`, `write_cache` and `read_cache` |
 | `output.py` | `command`, `Result`, `Check`, `warn`, `progress`, `investigation_folder`, `result_path` and `slugify` |
 | `http.py` | `Client` with `get` and `download`, `HostPolicy`, `check_ok`, `json_body` and `retry_after` |
+| `pages.py` | The extension, the charset and the text of an archived page, and `write_text` |
 
 ### The environment
 
@@ -194,6 +201,7 @@ No output shows the value of a key or the password of a proxy.
 - Another status, such as 404, comes back to the command, because it can mean "no captures".
   `check_ok` stops at a status that the command does not allow, and `json_body` also stops when the body is not JSON, for example an error page in HTML.
 - `download` writes a body to a temporary file a part at a time, and puts it at its path only when the full body arrived.
+  Its `allow` names statuses that are not a success but still have a body to keep, such as an archived 404 page.
   After an error, there is no file.
 
 ### The state folder
@@ -268,15 +276,7 @@ An exception that the toolkit does not expect becomes the code `defect` with exi
 A module imports only the modules of the layers below it.
 Modules in one layer with `|` between them do not import each other.
 
-1. `cli`
-2. `doctor`
-3. `gemini | search`
-4. `archives | captions | investigation | media | searxng | torrent`
-5. `bittorrent | http`
-6. `output | params | torrent_files`
-7. `state`
-8. `config`
-9. `errors`
+From the top: `cli`, `doctor`, `gemini | search`, `archives | captions | investigation | media | searxng | torrent`, `common_crawl | wayback_machine`, `crawls | pages | records`, `bittorrent | http`, `output | params | torrent_files`, `state`, `config`, `errors`.
 
 ## Tests and gates
 
