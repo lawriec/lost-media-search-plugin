@@ -1,0 +1,15 @@
+{
+  "service": "Wayback Machine",
+  "recorded": "2026-12-21",
+  "request": {
+    "method": "GET",
+    "url": "https://web.archive.org/cdx/search/cdx?url=https%3A%2F%2Fexample.com%2F&output=json&fl=timestamp&sort=closest&closest=20130730214625&limit=1"
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "text": "[[\"timestamp\"],\n[\"20130730214625\"]]\n"
+  }
+}

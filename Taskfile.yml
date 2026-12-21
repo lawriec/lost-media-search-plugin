@@ -35,6 +35,11 @@ tasks:
     cmds:
       - uv run --no-active --locked --directory toolkit-tests pytest -m live --no-cov
 
+  record:
+    desc: Record the answers of the real services into toolkit-tests/recordings/. CI does not run it.
+    cmds:
+      - uv run --no-active --locked --directory toolkit-tests python -m tests.record {{.CLI_ARGS}}
+
   bench:
     desc: Run the audio and the video benchmark of the default model.
     cmds:

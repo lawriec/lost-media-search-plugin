@@ -131,8 +131,9 @@ version_files = [
 
 [tool.typos.files]
 extend-exclude = [
-  "docs/designs/*/records/", # These records quote people word for word.
-  "uv.lock",                 # The lock file holds hashes.
+  "docs/designs/*/records/",   # These records quote people word for word.
+  "uv.lock",                   # The lock file holds hashes.
+  "toolkit-tests/recordings/", # The recorded answers are test data that we control, with the tokens of the services.
 ]
 
 

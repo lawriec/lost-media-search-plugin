@@ -1,0 +1,15 @@
+{
+  "service": "Wayback Machine",
+  "recorded": "2026-12-21",
+  "request": {
+    "method": "GET",
+    "url": "https://archive.org/wayback/available?url=example.com&timestamp=20050601"
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "text": "{\"url\": \"example.com\", \"archived_snapshots\": {\"closest\": {\"status\": \"200\", \"available\": true, \"url\": \"http://web.archive.org/web/20050601233318/http://example.com:80/\", \"timestamp\": \"20050601233318\"}}, \"timestamp\": \"20050601\"}"
+  }
+}

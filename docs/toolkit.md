@@ -264,11 +264,27 @@ It installs the toolkit from its folder as a normal package, not as an editable 
 Each test runs in a temporary folder with its own `LMT_HOME`.
 Thus a test writes nothing into the state folder of the user, and two test runs at the same time do not share a lock.
 
-- The tests are in four folders of `toolkit-tests/tests/`, one for each layer, with the shared helpers at the top: `conftest.py`, `fake_web.py` and `swarm.py`.
+- The tests are in four folders of `toolkit-tests/tests/`, one for each layer.
+  The shared helpers are at the top: `conftest.py`, `fake_web.py`, `recorded.py`, `record.py` and `swarm.py`, with their tests in `test_recorded.py`.
+  The folder `recorders/` holds one recorder module for each service.
   A test of a command goes through the command line, so it is in `commands/`.
 - `uv run task test` runs the tests of the harness, then the tests of the toolkit, each with 100% coverage of lines and branches.
 - `uv run task live` runs the tests with the mark `live`, which call real services.
   CI does not run them.
+- A fake answer of a service is a recorded answer of the real service.
+  The tests of the Wayback Machine use recorded answers, and the tests of the other services still make their answers by hand.
+  `uv run task record -- <module>` sends the requests of one module of `tests/recorders/`, and with no module it does each module.
+  It writes each answer to `toolkit-tests/recordings/<folder>/<name>.json`, with its service, its request and its date.
+  CI and `uv run task test` do not run it, and a service that costs money gets one module at a time.
+  The task does not follow a redirect, so a redirect and its target are two requests.
+  It keeps only the headers in `recorded.KEPT_HEADERS`, and writes `~` for the home folder and `***` for each secret of `config.secrets()` and `recorded.SECRET_PARAMS`.
+  A new secret goes into one of these two lists, and you read each new file for personal details before you commit it.
+- A recorder module gives `RECORDER = Recorder(service, folder, requests)`, where the folder is the service name in lower case with hyphens.
+  Its requests use subjects that do not change, and its docstring names them.
+  A `Request` is a GET with parameters and headers: the first recorder that needs another method or a body adds it to `Request` and `recorded.as_record`.
+- A test gets a recorded answer with `recorded.answer("<folder>/<name>")`, also for a request with other parameters when it does not check the parts that are different.
+  A test reads a value that a new recording can change, such as the newest capture, with `recorded.json_of`.
+  A test of a damaged or rare answer, for example a time-out, a 429, a 504 page or a cut body, can make its answer by hand, and its docstring says so.
 - `uv run task bench` is the command for the audio and the video benchmark.
   The benchmark runner is not built, so the task stops with exit code 1.
 - ruff checks the toolkit with the rules of the repo and with Python 3.13 as its target.

@@ -11,6 +11,7 @@ from tests.commands.test_commoncrawl import run as commoncrawl
 from tests.commands.test_wayback import AVAILABLE, CDX, PLAYBACK
 from tests.commands.test_wayback import run as wayback
 from tests.fake_web import FakeWeb, html_answer, json_answer
+from tests.recorded import answer as recorded
 
 
 @pytest.fixture
@@ -34,7 +35,10 @@ def assert_bad_answer(code: int, envelope: dict[str, object]) -> None:
 def test_a_cdx_answer_that_is_not_a_table_stops_with_exit_code_4(
     web: FakeWeb, data: object
 ) -> None:
-    """The command does not guess the rows of a strange answer."""
+    """The command does not guess the rows of a strange answer.
+
+    The test makes the answers by hand, because the service does not give them.
+    """
     web.add(CDX, json_answer(data))
 
     assert_bad_answer(*wayback("example.com"))
@@ -106,8 +110,8 @@ def test_with_out_and_no_capture_the_file_of_the_user_stays(
     web: FakeWeb, tmp_path: Path
 ) -> None:
     """The command never removes a file that it did not write."""
-    web.add(AVAILABLE, json_answer({"archived_snapshots": {}}))
-    web.add(CDX, json_answer([]))
+    web.add(AVAILABLE, recorded("wayback-machine/available-none"))
+    web.add(CDX, recorded("wayback-machine/cdx-empty"))
     out = tmp_path / "mine.html"
     out.write_text("keep", encoding="utf-8")
 
@@ -120,10 +124,13 @@ def test_with_out_and_no_capture_the_file_of_the_user_stays(
 def test_with_out_the_last_route_with_no_capture_keeps_the_file_of_the_user(
     web: FakeWeb, tmp_path: Path
 ) -> None:
-    """A 404 with no capture does not replace or remove the file at --out."""
-    web.add(AVAILABLE, json_answer({"archived_snapshots": {}}))
+    """A 404 with no capture does not replace or remove the file at --out.
+
+    The test makes the 504 answers by hand, because the service gives them rarely.
+    """
+    web.add(AVAILABLE, recorded("wayback-machine/available-none"))
     web.add(CDX, *[html_answer(504)] * 5)
-    web.add(PLAYBACK, httpx.Response(404, content=b"not found"))
+    web.add(PLAYBACK, recorded("wayback-machine/playback-no-capture"))
     out = tmp_path / "mine.html"
     out.write_text("keep", encoding="utf-8")
 
@@ -136,9 +143,12 @@ def test_with_out_the_last_route_with_no_capture_keeps_the_file_of_the_user(
 
 
 def test_an_error_during_get_leaves_no_file(web: FakeWeb) -> None:
-    """After a failed download, the files of the investigation have no new file."""
-    web.add(AVAILABLE, json_answer({"archived_snapshots": {}}))
-    web.add(CDX, json_answer([["timestamp"], ["20050601233318"]]))
+    """After a failed download, the files of the investigation have no new file.
+
+    The test makes the 503 answers by hand, because the service gives them rarely.
+    """
+    web.add(AVAILABLE, recorded("wayback-machine/available-none"))
+    web.add(CDX, recorded("wayback-machine/cdx-closest"))
     web.add(PLAYBACK, *[html_answer(503)] * 5)
 
     code, _envelope = wayback("example.com", "--get", "2005")
