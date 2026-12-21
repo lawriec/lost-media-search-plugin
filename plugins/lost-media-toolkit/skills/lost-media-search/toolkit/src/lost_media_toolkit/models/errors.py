@@ -45,21 +45,6 @@ class ToolkitError(Exception):
         self.partial = partial or Partial()
 
 
-class NotBuiltError(ToolkitError):
-    """A command that has its options, but not its body yet."""
-
-    code = "not_built"
-
-    def __init__(self, *, command: str) -> None:
-        """Name the command that is not built."""
-        super().__init__(
-            f"the command 'lmt {command}' is not built yet "
-            "in this version of the toolkit.",
-            not_done="the command did nothing.",
-            next_step="do this step with other tools.",
-        )
-
-
 class InvalidInputError(ToolkitError):
     """An input that the command cannot use, found after click read the options."""
 

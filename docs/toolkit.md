@@ -36,7 +36,6 @@ uvx --python 3.13 --from "<skill folder>/toolkit[torrent]" lmt torrent <info|get
 
 "The layers" below gives the modules of the other layers.
 
-A command that has its options but not its body stops with the code `not_built` and exit code 1.
 `lmt <command> --help` gives the options of each command.
 
 ### lmt init
@@ -50,9 +49,9 @@ The command never writes over a file: a folder that exists gives the code `folde
 
 `docs/search.md` tells how the search command and its local SearXNG work.
 
-### lmt wayback and lmt commoncrawl
+### lmt wayback, lmt commoncrawl, lmt frame and lmt captions
 
-`docs/archives.md` tells how the two archive commands work.
+`docs/archives.md` tells how the two archive commands work, and `docs/media.md` tells how `lmt frame` and `lmt captions` work.
 
 ### lmt ask and lmt transcribe
 
@@ -120,8 +119,8 @@ A layer imports only the layers below it.
 | Layer | Role | Modules |
 | --- | --- | --- |
 | `commands` | The options and the result of each command | `cli.py`, a module for each command in the table above, `output.py` and `params.py` |
-| `services` | The logic for one external service or one job | `wayback_machine.py`, `common_crawl.py`, `crawls.py`, `pages.py`, `records.py`, `torrent.py`, `investigation.py`, `local_setup.py`, `gemini.py`, `transcription.py`, `media_source.py`, `model_service.py`, `searxng.py` and `searxng_server.py` |
-| `client` | Each boundary to the outside | `http.py`, `ports.py` (a TCP check, and a free port), `process.py`, `ffmpeg.py`, `state.py`, `bittorrent.py` (libtorrent and the swarm), `files.py` (the investigation folder) and `terminal.py` (stdout and stderr) |
+| `services` | The logic for one external service or one job | `wayback_machine.py`, `common_crawl.py`, `crawls.py`, `pages.py`, `records.py`, `frames.py`, `captions.py`, `torrent.py`, `investigation.py`, `local_setup.py`, `gemini.py`, `transcription.py`, `media_source.py`, `model_service.py`, `searxng.py` and `searxng_server.py` |
+| `client` | Each boundary to the outside | `http.py`, `ports.py` (a TCP check, and a free port), `process.py`, `ffmpeg.py`, `state.py`, `bittorrent.py` (libtorrent and the swarm), `video.py` (PyAV), `files.py` (the investigation folder) and `terminal.py` (stdout and stderr) |
 | `models` | The data types, the errors and the configuration | `results.py`, `timestamps.py`, `errors.py`, `config.py`, `torrent_files.py`, `media.py` and `transcript.py` |
 
 Where a new module goes:
@@ -159,7 +158,7 @@ The commands and the services use these modules for each task that two of them s
 | `models/results.py` | `Result`, `Check` and `sentence` |
 | `models/timestamps.py` | `moment`, the time of an archive timestamp of 4 to 14 digits, `valid_timestamp`, and `clock`, a time in media as `HH:MM:SS` |
 | `client/state.py` | `state_dir`, `ensure`, `held`, `lock`, `pace`, `write_private`, `write_json`, `read_json`, `write_cache` and `read_cache` |
-| `client/files.py` | `investigation_folder`, `result_path`, `slugify` and `now` |
+| `client/files.py` | `investigation_folder`, `result_path`, `write_result` (a file in one step), `slugify` and `now` |
 | `client/terminal.py` | `warn`, `progress` and `echo` |
 | `client/http.py` | `Client` with `get`, `post` and `download`, `HostPolicy`, `check_ok`, `json_body` and `retry_after` |
 | `client/ports.py` | `refusal`, the reason why a host does not accept a connection, and `free_port` |
@@ -248,7 +247,7 @@ next: <what to do now>
 | Exit code | Error class | Meaning |
 | --- | --- | --- |
 | 0 | none | Success, also for an empty result |
-| 1 | `ToolkitError`, `NotBuiltError` | A defect of the toolkit, or a command that is not built |
+| 1 | `ToolkitError` | A defect of the toolkit |
 | 2 | click usage error, `InvalidInputError` | A usage error |
 | 3 | `SetupMissingError` | A missing key, extra, `uv`, ffmpeg or state folder |
 | 4 | `ServiceFailedError` | A service that failed after the retries, a dead proxy, or a refusal that a retry does not change, such as `site_excluded` |
@@ -265,7 +264,7 @@ Each test runs in a temporary folder with its own `LMT_HOME`.
 Thus a test writes nothing into the state folder of the user, and two test runs at the same time do not share a lock.
 
 - The tests are in four folders of `toolkit-tests/tests/`, one for each layer.
-  The shared helpers are at the top: `conftest.py`, `fake_web.py`, `fake_searxng.py`, `make_media.py`, `model_web.py`, `recorded.py`, `record.py` and `swarm.py`, with their tests in `test_recorded.py`.
+  The shared helpers are at the top: `conftest.py`, `fake_web.py`, `fake_searxng.py`, `make_media.py`, `count_film.py`, `media_server.py`, `model_web.py`, `recorded.py`, `record.py` and `swarm.py`, with their tests in `test_recorded.py`.
   The folder `recorders/` holds one recorder module for each service.
   The folder `benchmark/` holds the benchmark of the model service, with its tests in `test_benchmark.py`.
   A test of a command goes through the command line, so it is in `commands/`.

@@ -5,6 +5,7 @@ This file tells how the toolkit sends a request: the time limits, the pacing, th
 The client is `client/http.py`, in the layer `client`, so each service can use it.
 
 `http.Client` is the one client for the services of the web.
+Only a video at a URL does not use it: PyAV reads the parts of the file itself, as `docs/media.md` tells.
 
 - The User-Agent is `lost-media-toolkit/<version>`.
 - `HostPolicy` gives the connect time limit, the read time limit and the minimum interval for one host.

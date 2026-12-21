@@ -1,13 +1,10 @@
 """The `lmt` group: each command of the toolkit, with its options and its help."""
 
-import json
-
 import click
 import pytest
 from click.testing import CliRunner
 from lost_media_toolkit.commands.cli import main
 from lost_media_toolkit.models.config import VERSION
-from lost_media_toolkit.models.errors import NotBuiltError
 
 COMMANDS = (
     "search",
@@ -21,14 +18,6 @@ COMMANDS = (
     "init",
     "doctor",
 )
-
-
-def assert_not_built(*args: str) -> None:
-    """Run a command with --json, and check that it stops with "not built"."""
-    result = CliRunner().invoke(main, [*args, "--json"])
-
-    assert result.exit_code == NotBuiltError.exit_code
-    assert json.loads(result.stdout)["error"]["code"] == NotBuiltError.code
 
 
 def listed_commands(help_text: str) -> set[str]:

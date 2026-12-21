@@ -1,8 +1,11 @@
 """The investigation folder, and the result files that commands write in it."""
 
 import unicodedata
+import uuid
 from datetime import datetime
 from pathlib import Path
+
+from lost_media_toolkit.models.errors import InvalidInputError
 
 ENTRY_FILE = "INVESTIGATION.md"
 RESULT_FOLDER = "files"
@@ -75,3 +78,34 @@ def result_path(
             number += 1
         else:
             return path
+
+
+def write_result(
+    command: str, subject: str, extension: str, data: bytes, *, out: Path | None = None
+) -> Path:
+    """Write a result file at the path of `result_path`, and give the path.
+
+    The data goes to a hidden `.part` file first, so a command that stops leaves
+    no file that looks complete.
+    """
+    folder = (
+        investigation_folder() / RESULT_FOLDER if out is None else out.resolve().parent
+    )
+    temporary = folder.resolve() / f".{uuid.uuid4().hex}.part"
+    try:
+        temporary.parent.mkdir(parents=True, exist_ok=True)
+        try:
+            temporary.write_bytes(data)
+            path = result_path(command, subject, extension, out=out)
+            temporary.replace(path)
+        finally:
+            temporary.unlink(missing_ok=True)
+    except OSError as error:
+        message = f"a file in {folder} cannot be written: {error.strerror}."
+        raise InvalidInputError(
+            message,
+            code="not_writable",
+            not_done="the result is not saved.",
+            next_step="give --out with a path that you can write.",
+        ) from error
+    return path

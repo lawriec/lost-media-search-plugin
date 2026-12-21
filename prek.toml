@@ -213,9 +213,6 @@ language = "system"
 entry = "uv run --locked harness skill plugins/lost-media-toolkit/skills/lost-media-search"
 pass_filenames = false
 always_run = true
-# The reference files that are not written yet.
-# Remove a line when its file is written.
-args = ["--not-written=sources/web-search.md"]
 
 [[repos.hooks]]
 id = "design-history"

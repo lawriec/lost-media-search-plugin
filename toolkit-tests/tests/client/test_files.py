@@ -1,10 +1,13 @@
 """The investigation folder, and the names of the result files in it."""
 
+import errno
+import os
 from datetime import UTC, datetime
 from pathlib import Path
 
 import pytest
 from lost_media_toolkit.client import files
+from lost_media_toolkit.models.errors import InvalidInputError
 
 NOW = datetime(2026, 12, 21, 9, 5, 7, tzinfo=UTC)
 LOCAL_NOW = files.now
@@ -94,3 +97,76 @@ def test_result_path_reserves_the_file() -> None:
 def test_now_is_the_local_time_with_its_zone() -> None:
     """The name of a result file uses the local time of the user."""
     assert LOCAL_NOW().tzinfo is not None
+
+
+def test_a_result_file_gets_its_name_after_its_data_is_complete(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    """While the data goes to the disk, the only file has the extension `.part`."""
+    seen: list[str] = []
+    write_bytes = Path.write_bytes
+
+    def watched(path: Path, data: bytes) -> int:
+        written = write_bytes(path, data)
+        seen.extend(entry.name for entry in path.parent.iterdir())
+        return written
+
+    monkeypatch.setattr(Path, "write_bytes", watched)
+
+    path = files.write_result("frame", "film", "png", b"picture")
+
+    assert [name.endswith(".part") for name in seen] == [True]
+    assert path.read_bytes() == b"picture"
+    assert list((tmp_path / "files").iterdir()) == [path]
+
+
+def test_a_link_gets_its_new_data_in_the_folder_of_its_target(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """The target can be on another disk, and a rename works only on one disk."""
+    target = tmp_path / "disk" / "real.txt"
+    target.parent.mkdir()
+    (tmp_path / "link.txt").symlink_to(target)
+    folders: list[Path] = []
+    write = Path.write_bytes
+
+    def watched(path: Path, data: bytes) -> int:
+        folders.append(path.parent)
+        return write(path, data)
+
+    monkeypatch.setattr(Path, "write_bytes", watched)
+
+    files.write_result("captions", "x", "txt", b"new", out=tmp_path / "link.txt")
+
+    assert folders == [target.parent]
+    assert target.read_bytes() == b"new"
+
+
+def test_a_write_that_fails_leaves_no_file(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    """A full disk can stop a write in the middle of the data."""
+
+    def full(path: Path, data: bytes) -> int:
+        with path.open("wb") as file:
+            file.write(data[:3])
+        raise OSError(errno.ENOSPC, os.strerror(errno.ENOSPC))
+
+    monkeypatch.setattr(Path, "write_bytes", full)
+
+    with pytest.raises(InvalidInputError) as caught:
+        files.write_result("frame", "film", "png", b"picture")
+
+    assert caught.value.code == "not_writable"
+    assert "No space left on device" in caught.value.message
+    assert list((tmp_path / "files").iterdir()) == []
+
+
+def test_a_result_path_below_a_file_cannot_be_written(tmp_path: Path) -> None:
+    """The option --out can name a folder that cannot exist."""
+    (tmp_path / "film.mp4").touch()
+
+    with pytest.raises(InvalidInputError):
+        files.write_result(
+            "frame", "film", "png", b"", out=tmp_path / "film.mp4" / "a.png"
+        )

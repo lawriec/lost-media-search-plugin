@@ -24,6 +24,8 @@ PROXY_SCHEMES = ("socks5h", "http", "https")
 # Bing gives a page with no results when a request names a country that is not the
 # country of the IP address.
 NO_REGION_ENGINES = ("bing",)
+# SearXNG tells that this engine has a time range, but it leaves out the year.
+NO_YEAR_ENGINES = ("yahoo",)
 PROXY_REASONS = ("connection error", "proxy error")
 SEARCH_POLICY = http.HostPolicy(connect=10, read=30, interval=2)
 NOT_DONE = searxng_server.NOT_DONE
@@ -173,11 +175,13 @@ def _asked(engines: Mapping[str, dict[str, Any]], query: Query) -> list[str]:
 
 
 def _cannot(engine: dict[str, Any], query: Query) -> str | None:
-    """Give the reason why SearXNG leaves the engine out of this search, or None."""
+    """Give the reason why the engine cannot do this search, or None."""
     if query.page > 1 and not engine["paging"]:
         return "it has no second page"
     if query.time_range is not None and not engine["time_range_support"]:
         return "it has no time range"
+    if query.time_range == "year" and engine["name"] in NO_YEAR_ENGINES:
+        return "it has no filter for a year"
     return None
 
 
@@ -198,7 +202,7 @@ def _refuse_options(failed: Mapping[str, str], *, not_done: str) -> None:
 
 
 def _send(
-    client: http.Client, url: str, query: Query, language: str
+    client: http.Client, url: str, query: Query, language: str, engines: list[str]
 ) -> tuple[object, list[str]]:
     """Give the answer, and the engines that answered."""
     params: dict[str, str | int | list[str]] = {
@@ -207,8 +211,8 @@ def _send(
         "language": language,
         "pageno": query.page,
     }
-    if query.engines:
-        params["engines"] = ",".join(query.engines)
+    if engines:
+        params["engines"] = ",".join(engines)
     else:
         params["categories"] = query.category
     if query.time_range is not None:
@@ -296,7 +300,9 @@ def search(query: Query) -> Found:
         }
         if len(failed) == len(asked):
             _refuse_options(failed, not_done=NOT_DONE)
-        data, answered = _send(client, url, query, language)
+        able = [engine for engine in asked if engine not in failed]
+        named = able if query.engines or failed else []
+        data, answered = _send(client, url, query, language, named)
     rows = _rows(data, "results")
     refused = dict(_rows(data, "unresponsive_engines"))
     failed |= refused
