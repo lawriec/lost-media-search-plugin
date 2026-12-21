@@ -31,7 +31,7 @@ Local papers covered local programmes, events and stations that national papers 
 
 - **Chronicling America** (`loc.gov/collections/chronicling-america`) holds free scans of United States newspapers from 1756 to 1963 (checked 2026-12).
   So it ends before most of the TV era.
-  Its old JSON search now goes to `loc.gov`, and `loc.gov` gives a script a Cloudflare challenge (HTTP 403, checked 2026-12).
+  `loc.gov` gives a script a Cloudflare challenge (HTTP 403, checked 2026-12).
   Find its pages with the built-in web search and `site:loc.gov`, or give the link to the user.
 - **Newspapers.com** is a paid service with United States and other English-language papers.
   - It refuses a script with a captcha (HTTP 403, checked 2026-12).
@@ -40,7 +40,8 @@ Local papers covered local programmes, events and stations that national papers 
   - A person with no subscription can open up to five clippings that other users made (checked 2026-12).
   - An Ancestry All Access membership includes Newspapers.com Basic (checked 2026-12).
     Basic has fewer recent papers than Publisher Extra.
-  - The Wikipedia Library gives Newspapers.com Publisher Extra free to an active editor: at least 6 months of edits, more than 500 edits, at least 10 edits in the last 30 days, and no block (checked 2026-12).
+  - The Wikipedia Library gives Newspapers.com Publisher Extra free to an active editor.
+    The editor has an account of at least 6 months, more than 500 edits, at least 10 edits in the last 30 days, and no block (checked 2026-12).
   - A subscription is the user's decision, so give the user these routes as facts.
 - **The Google News Archive** (`news.google.com/newspapers`) holds free scans of about 2,400 newspapers from many countries (checked 2026-12).
   Find the paper in the list on that page, and then open the issue by its date.
@@ -112,7 +113,8 @@ curl -s -A "generic-research-client/1.0" "https://catalog.hathitrust.org/api/vol
   "Full view" means that anyone can read the scan.
   "Limited (search-only)" means that the book is in copyright, so nobody can read it online.
 - A search-only book is still useful.
-  The search inside it gives the page numbers where a term occurs, and how many times, with no text (checked 2026-12).
+  The user can search inside it in a browser.
+  The result gives the page numbers where a term occurs, and how many times, with no text (checked 2026-12).
   Then ask for those pages through interlibrary loan.
 - The full-text search of HathiTrust (`babel.hathitrust.org`) gives a script a Cloudflare challenge (HTTP 403, checked 2026-12).
   Give the link of the search to the user.
@@ -120,7 +122,7 @@ curl -s -A "generic-research-client/1.0" "https://catalog.hathitrust.org/api/vol
 ### Google Books
 
 Google Books shows a snippet view for many books in copyright.
-A search inside such a book gives up to three short passages with the search term.
+A search inside such a book gives up to three short passages with the search term (checked 2026-12).
 
 - Google Books refuses a script, and sends it to a captcha page (checked 2026-12).
   Use the built-in web search with `site:books.google.com` and an exact phrase, or give the link to the user.
@@ -134,7 +136,7 @@ A search inside such a book gives up to three short passages with the search ter
     So use the advanced search with each known fact: the title, the year, the company, the people, and the format "Archival material" or "Video".
   - WorldCat sends a script to a login page (HTTP 302, checked 2026-12).
     A person needs a free account after some searches, and to see more of the holding libraries (checked 2026-12).
-    So the user does this search, or you use the browser of the harness when the user is signed in there.
+    So the user does this search.
 - **ArchiveGrid** (`researchworks.oclc.org/archivegrid`) searches more than seven million descriptions of archival collections, most of them in the United States (checked 2026-12).
   A finding aid can list a script or a tape inside the papers of a person or a company.
   It gives a script a Cloudflare challenge (HTTP 403, checked 2026-12), so give the link to the user.
@@ -163,7 +165,8 @@ Its specimens show how the owner used the name, and they can be the only copy of
 1. Search the name in the trademark search of the USPTO (`tmsearch.uspto.gov`).
 2. Find the earliest application for the name.
    Compare the filing dates, and not only the serial numbers.
-   In one series a lower number is older, but the series codes are not in date order: series 78 is from 2000 to 2006, and series 77 starts in 2006 (checked 2026-12).
+   In one series, a lower number is older.
+   But the series are not in date order: series 78 is from 2000 to 2006, and series 77 starts in 2006 (checked 2026-12).
 3. Open the application in TSDR (`tsdr.uspto.gov`) by its serial number, and open the documents.
 4. Look at each document with the label "specimen", and at the drawing of the mark.
 
@@ -183,7 +186,7 @@ So a search for the product name often fails.
 
 1. Search by the company, the inventor and the years, and not by the product name.
    Open all the patents of the company in the years of the media, and read their drawings.
-   Give the user a Google Patents link in this form, or open it in the browser of the harness: `https://patents.google.com/?assignee=Kenner&before=priority:19900101&after=priority:19800101`.
+   Give the user a Google Patents link in this form: `https://patents.google.com/?assignee=Kenner&before=priority:19900101&after=priority:19800101`.
 2. When you know the number, read the patent page.
    A Google Patents page of one patent works with a plain client (checked 2026-12):
 

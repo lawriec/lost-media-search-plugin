@@ -57,7 +57,8 @@ curl -sG -A "generic-research-client/1.0" https://en.wikipedia.org/w/api.php --d
 ## Edit history and old revisions
 
 Old revisions can hold names, claims and links that later edits removed.
-For example, the first revision of the Wikipedia article on *The Day the Clown Cried*, from 2005, links to a fan page and a script file that the current article does not have (checked 2026-12).
+For example, look at the first revision of the Wikipedia article on *The Day the Clown Cried*, from 2005.
+It links to a fan page and a script file that the current article does not have (checked 2026-12).
 
 ```bash
 curl -sG -A "generic-research-client/1.0" https://en.wikipedia.org/w/api.php --data-urlencode action=query --data-urlencode prop=revisions --data-urlencode "titles=The Day the Clown Cried" --data-urlencode "rvprop=ids|timestamp|user|comment|size" --data-urlencode rvlimit=50 --data-urlencode rvdir=newer --data-urlencode format=json --data-urlencode formatversion=2
@@ -89,7 +90,7 @@ curl -sG -A "generic-research-client/1.0" https://en.wikipedia.org/w/api.php --d
    The title of a later nomination ends with `(2nd nomination)`.
 4. The talk page is usually deleted with the article, but check it with the page text line.
 5. Look for an archived copy of `en.wikipedia.org/wiki/<title>` in the Wayback Machine.
-   One of four deleted articles of a test had a copy (checked 2026-12).
+   Some deleted articles have a copy.
 6. EverybodyWiki copied some articles before their deletion (checked 2026-12), so run the search line on its API.
 7. The user can ask at "Wikipedia:Requests for undeletion" for the text as a draft or by e-mail.
    This needs the user's account, so it is a step of the user.
@@ -118,7 +119,7 @@ The Lost Media Archive and the other Fandom wikis refuse automated readers of th
 Use `curl -sL`, because an old address of a Fandom wiki redirects to the new one:
 
 ```bash
-curl -sGL -A "generic-research-client/1.0" https://lostmedia.fandom.com/api.php --data-urlencode action=query --data-urlencode prop=revisions --data-urlencode "titles=Chuckles The Clown (Found 80's Premium Rate Telephone Service Ad)" --data-urlencode "rvprop=ids|timestamp|user|comment|size" --data-urlencode rvlimit=50 --data-urlencode format=json --data-urlencode formatversion=2
+curl -sGL -A "generic-research-client/1.0" https://lostmediaarchive.fandom.com/api.php --data-urlencode action=query --data-urlencode prop=revisions --data-urlencode "titles=Chuckles The Clown (Found 80's Premium Rate Telephone Service Ad)" --data-urlencode "rvprop=ids|timestamp|user|comment|size" --data-urlencode rvlimit=50 --data-urlencode format=json --data-urlencode formatversion=2
 ```
 
 - The search of Fandom is a different engine: it gives no snippets, it refuses `srwhat=title`, and its results are often weak.
@@ -134,18 +135,15 @@ When a wiki is gone, find what it held:
    It lists the titles of the pages, also of the pages that have no capture.
    On a large wiki, the page is an index of ranges, and each range is a different address with `from=`, with its own captures or none.
 2. List all archived addresses under `/wiki/` of the dead wiki in the Wayback Machine, and read the captures of the titles that you need.
-3. Look for a dump of the wiki on the Internet Archive, where WikiTeam saves many wikis with their history and images:
-
-```bash
-curl -sG -A "generic-research-client/1.0" https://archive.org/advancedsearch.php --data-urlencode 'q=collection:wikiteam AND subject:"dubdb.fandom.com"' --data-urlencode 'fl[]=identifier' --data-urlencode 'fl[]=addeddate' --data-urlencode rows=50 --data-urlencode output=json
-```
-
-- Download the dump with the `ia` command: `<host>-<date>-history.xml.zst` holds the text of each revision.
+3. Look for a dump of the wiki on the Internet Archive, where WikiTeam saves many wikis with their history and images.
+   Search the items with the query `collection:wikiteam AND subject:"<host of the wiki>"`, for example `subject:"dubdb.fandom.com"`.
+   The file `<host>-<date>-history.xml.zst` of a dump holds the text of each revision.
 
 ## Wikidata: authority IDs
 
 A Wikidata item links a person or a work to the records of libraries and databases, which a web search often does not show.
-One line gets the item of a Wikipedia article and its main authority IDs: VIAF, the Library of Congress (LCNAF), MusicBrainz, GND, the National Diet Library, the Bibliothèque nationale de France, IMDb and Discogs.
+One line gets the item of a Wikipedia article and its main authority IDs.
+These are the IDs of VIAF, the Library of Congress (LCNAF), MusicBrainz, GND, the National Diet Library, the Bibliothèque nationale de France, IMDb and Discogs.
 
 ```bash
 curl -sG -A "generic-research-client/1.0" https://www.wikidata.org/w/api.php --data-urlencode action=wbgetentities --data-urlencode sites=enwiki --data-urlencode "titles=Jim Henson" --data-urlencode props=claims --data-urlencode format=json | jq -c '.entities[] | {id, ids: (.claims | {VIAF: .P214, LCNAF: .P244, MusicBrainz: .P434, GND: .P227, NDL: .P349, BnF: .P268, IMDb: .P345, Discogs: .P1953} | map_values([.[]?.mainsnak.datavalue.value]))}'
@@ -164,15 +162,17 @@ curl -sG -A "generic-research-client/1.0" https://www.wikidata.org/w/api.php --d
 ```
 
 - Without `jq`, leave out the pipe and read `claims`, which is large: about 140 KB for a famous person.
-- The query service, `query.wikidata.org`, has had outages with HTTP 429 and 500, and these lines do not need it.
+- The query service, `query.wikidata.org`, often gives HTTP 429 or 500 (checked 2026-12).
+  These lines do not use it.
 
 ## Traps
 
 - Send a User-Agent, because Wikipedia refuses a request without one with HTTP 403 (checked 2026-12).
-- Send one request at a time, with a pause, and follow a redirect with `curl -L`.
+- Send one request at a time, with a pause, because the wikis limit automated readers.
+  Follow a redirect with `curl -L`.
   On Wikipedia, add `maxlag=5` to a long series of requests, and when the error is `maxlag`, wait and send it again.
 - `formatversion=2` gives simpler JSON: the pages come as a list, and the flags are `true`.
-- The limits for a reader with no account: 500 revisions for each request without their text, 50 with their text, and 500 search results.
+- The limits for a reader with no account: 500 revisions for each request without their text, 50 with their text, and 500 search results (checked 2026-12).
   The `continue` object gives the next part.
 - A page with its wikitext can be tens of KB, so save a large result in `files/` and read the parts that you need.
 - A wrong path of `api.php` gives HTTP 403 on the Lost Media Wiki, and a redirect to a page that refuses you on Fandom (checked 2026-12).

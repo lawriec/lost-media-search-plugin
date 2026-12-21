@@ -28,7 +28,7 @@ Search the sites of the country where the media was made or aired, in the langua
 A local item, such as a tape of a regional broadcast, is usually for sale only in its own country.
 Its seller writes the local title and the local words for "tape", "recording" or "script", and not the English words.
 
-- eBay has a site for each country, such as `ebay.com`, `ebay.co.uk`, `ebay.de`, `ebay.fr`, `ebay.com.au` and `ebay.ca`.
+- eBay has a site for each country, such as `ebay.de`.
   Search the site of the country of origin, because local sellers list their items there.
 - Classified sites hold items that private people sell, such as Craigslist in the United States and Canada, and Kijiji in Canada.
 - Each region has its own auction sites, shops and proxy buyers.
@@ -54,7 +54,8 @@ A sold or expired listing still holds evidence, and its seller can still be a co
 - An auction or a listing often stays in the indexes of search engines after it ends.
   For example, the built-in web search finds ended auction pages of Yahoo Japan with the notice "このオークションは終了しています" ("this auction has ended", checked 2026-12).
 - When a search finds a listing address that no longer works, read the archived copy of the listing in the Wayback Machine.
-  Also list the archived addresses of the item pages of a seller or of a search, because the archive can hold listings that no search engine still shows.
+  Also list the archived addresses of the item pages of a seller or of a search.
+  The archive can hold listings that no search engine shows.
 - An archived listing often has no photos, because the site keeps its photos on a different host.
   Look for the archived copy of each photo address too.
 - Older sold prices are in price databases.
@@ -70,16 +71,10 @@ Auction houses sell production material that rarely goes to eBay: original art, 
 Their past lots keep the photos and the descriptions, so they are evidence after the sale.
 
 - **LiveAuctioneers** shows the past lots of many auction houses, mostly in the United States, and some in Europe and Asia (checked 2026-12).
-  Its search page works with a plain client, and the page holds the lot data (checked 2026-12).
-  This line lists the past lots, with the address, the sale price and the title of each lot:
-
-```bash
-curl -s -A "generic-research-client/1.0" "https://www.liveauctioneers.com/search/?keyword=pee-wee%27s+playhouse&status=archive" | uv run --no-project python -I -c 'import re,sys; [print(f"https://www.liveauctioneers.com/item/{m[0]}_{m[2]}", m[1], m[3], sep=" | ") for m in re.findall(r"\"itemId\":(\d+),[^{}]*?\"salePrice\":([\d.]+),[^{}]*?\"slug\":\"([^\"]*)\"[^{}]*?\"title\":\"([^\"]*)\"", sys.stdin.read())]'
-```
-
-- A sale price of 0 usually means that the lot did not sell.
-- A LiveAuctioneers lot page refuses a script with a bot check (checked 2026-12).
-  Give the lot address to the user, or read an archived copy.
+  Its `robots.txt` disallows its search pages for automated readers, and a lot page refuses a script with a bot check (checked 2026-12).
+  So use the built-in web search with `site:liveauctioneers.com` and the title.
+  Give the user a search link in this form: `https://www.liveauctioneers.com/search/?keyword=pee-wee%27s+playhouse&status=archive`.
+  A sale price of 0 usually means that the lot did not sell.
 - **Heritage Auctions** (`ha.com`) keeps a large archive of past lots, with photos and descriptions, also of animation art and film and TV material.
   - The archive shows the sold price only to a person with a free account (checked 2026-12).
   - It refuses a script with a captcha (HTTP 403, checked 2026-12).
@@ -98,5 +93,6 @@ An alert needs an account or the e-mail address of the user, so tell the user ho
 - **Craigslist**: sign in, do the search, save it, and select the "alert" box on the page of saved searches (checked 2026-12).
   A saved search covers only one city site, so save one search for each city of the media.
 - **Kijiji**: do the search, and select "Notify me when new ads are posted" (checked 2026-12).
-- Give the user one alert for each form of the title, and one with the format word, such as the title and "VHS".
+- Give the user one alert for each form of the title, because a seller uses one form only.
+  Also give one alert with the format word, such as the title and "VHS".
 - Write the alerts in the state of the investigation, so that a later session knows that they exist.

@@ -10,7 +10,7 @@ This file tells how to find niche forums, Usenet posts, mailing lists and social
 
 People talked about media in places that a general search ranks low: small forums, newsgroups and mailing lists.
 A post there can give a broadcast date, a name of a person who has a copy, or a link to a file.
-Search the places of the era of the media first.
+Search the places of the era of the media first, because the people who discussed it then used those places.
 
 ## Find a forum by its software
 
@@ -40,7 +40,6 @@ Add one of these marks to the words of the media in the built-in web search, to 
 
 ## Read and recover a forum
 
-Read a live thread to its last page, because later posts correct the first post and give the dead ends of other people.
 When the forum or the thread is dead, use these routes in this order:
 
 1. The archived copy of the thread in the Wayback Machine.
@@ -60,7 +59,7 @@ When the forum or the thread is dead, use these routes in this order:
 5. Quotes in other places: a Reddit post, a blog post, or a video about the thread.
 
 A forum can refuse automated readers, or it can disallow them in its `robots.txt`.
-Then use the built-in web search with `site:<forum domain>`, an archived copy, or give the link to the user.
+Then search it with the built-in web search and `site:<forum domain>`.
 
 ## Usenet
 
@@ -84,7 +83,7 @@ Google Groups holds the old Usenet archive, with posts from 1981.
 It stopped new Usenet posts on 2024-02-22, but the old posts stay readable with no account (checked 2026-12).
 
 - Search one group with its search page.
-  The operators `before:` and `after:` take a date in the form `YYYY/MM/DD`, and they worked in a group search (checked 2026-12):
+  The operators `before:` and `after:` take a date in the form `YYYY/MM/DD`, and they work in a group search (checked 2026-12):
 
 ```bash
 curl -sG -A "generic-research-client/1.0" "https://groups.google.com/g/rec.arts.tv/search" --data-urlencode "q=pilot before:1996/01/01"
@@ -148,7 +147,7 @@ Most of them refuse automated readers.
 
 | Site | State for an automated reader (checked 2026-12) | Route |
 | --- | --- | --- |
-| Tumblr | Its `robots.txt` disallows the crawlers of AI companies, Anthropic among them. | The built-in web search with `site:tumblr.com`, an archived copy, or the user |
+| Tumblr | Its `robots.txt` disallows the crawlers of AI companies. | The built-in web search with `site:tumblr.com`, an archived copy, or the user |
 | Facebook | It sends a reader to the login page. | The built-in web search with `site:facebook.com`; the user searches the groups |
 | X | Its search gives no results without a login. | The built-in web search with `site:x.com`; give the user the exact queries |
 | Instagram | Its `robots.txt` disallows all readers. | The built-in web search with `site:instagram.com`, or the user |

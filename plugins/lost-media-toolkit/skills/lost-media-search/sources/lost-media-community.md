@@ -14,13 +14,13 @@ This file tells how to find what other people found and tried, and how to read t
 Do these searches before the plan, in this order.
 Search with the title, and also with two or three words of the description, because many threads have no title of the media.
 
-1. The Lost Media Wiki (LMW, `lostmediawiki.com`).
-   The LMW asks each user to search the wiki before a new article, so an article often exists already.
+1. The Lost Media Wiki (`lostmediawiki.com`).
+   The Lost Media Wiki asks each user to search the wiki before a new article, so an article often exists already.
    Find the article with the built-in web search, `site:lostmediawiki.com "<title>"`, and read it through the wiki API.
-2. The Lost Media Archive (LMA, `lostmediaarchive.fandom.com`).
-   It is a different community, so it can have an article that the LMW does not have.
+2. The Lost Media Archive (`lostmediaarchive.fandom.com`).
+   It is a different community, so it can have an article that the Lost Media Wiki does not have.
    Read it through its wiki API too.
-3. The forum of the LMW, with the routes in the section about the forum.
+3. The forum of the Lost Media Wiki, with the routes in the section about the forum.
 4. r/lostmedia, with a title search in Arctic Shift.
 5. For unidentified media, r/tipofmytongue.
    Search it for a solved thread first, with two words of the memory in a title search.
@@ -39,16 +39,14 @@ From each find, record these facts in the brief:
 - related media that someone found, such as other work of the same studio;
 - the people who search now, because they are possible contacts.
 
-Read each thread to its last page, because later posts correct the first post.
 If you find nothing, tell the user that the investigation starts at the beginning.
 
 ## The Lost Media Wiki and the Lost Media Archive
 
-- The LMW started on Wikia (now Fandom) in 2012, and moved to its own site from late 2014.
+- The Lost Media Wiki started on Wikia (now Fandom) in 2012, and moved to its own site in late 2014.
 - Fandom kept the old wiki, and it became the Lost Media Archive, with other administrators.
   The two wikis are separate communities with separate articles, so check both.
-- The LMW has a wiki, a forum and a Discord server.
-  A Discord server needs a login, so reading it or asking there is a step of the user.
+- The Lost Media Wiki has a wiki, a forum and a Discord server.
 - The HTML pages of both wikis give a Cloudflare challenge to automated readers (checked 2026-12).
   So use the wiki API, or an archived copy of the page.
 
@@ -58,7 +56,7 @@ The forum is at `forums.lostmediawiki.com`, on ProBoards.
 It has a board for lost media with a known name, and a board for unidentified media.
 A thread address has the form `forums.lostmediawiki.com/thread/<number>/<words>`, and `?page=2` gives the second page.
 
-The `robots.txt` of the forum disallows the crawlers and the agents of AI companies, Anthropic among them (checked 2026-12).
+The `robots.txt` of the forum disallows the crawlers and the agents of AI companies (checked 2026-12).
 So do not read the forum pages yourself.
 Use these routes:
 
@@ -95,8 +93,14 @@ Search the comments of one post for a word, for example a name or a year:
 curl -sG -A "generic-research-client/1.0" "https://arctic-shift.photon-reddit.com/api/comments/search" --data-urlencode "link_id=102vn86" --data-urlencode "body=Slamfest" --data-urlencode "limit=10" --data-urlencode "fields=id,author,body,created_utc"
 ```
 
-- A comment search in a whole subreddit, with `subreddit` and `body` in place of `link_id`, gave only HTTP 422 in each try (checked 2026-12).
-  So find the posts first, and then search their comments.
+Search the comments of a whole subreddit, with a date range of 6 months or less:
+
+```bash
+curl -sG -A "generic-research-client/1.0" "https://arctic-shift.photon-reddit.com/api/comments/search" --data-urlencode "subreddit=lostmedia" --data-urlencode "body=Slamfest" --data-urlencode "after=2023-01-01" --data-urlencode "before=2023-07-01" --data-urlencode "limit=10" --data-urlencode "fields=id,link_id,author,body,created_utc"
+```
+
+- With a longer date range, this search gives HTTP 422 (checked 2026-12).
+  So do it again for each part of the range.
 
 Read one post, and then all of its comments:
 
@@ -147,15 +151,17 @@ The field `created_utc` is a time in seconds from 1970-01-01, in UTC.
   Then ask for one ID in each request.
 - On HTTP 429, wait for the count of seconds in the header `X-RateLimit-Reset`.
   The service is free, so send few requests and keep a pause between them.
-- The newest post in the archive is from 2026-12-17, because Reddit blocked the collection on that day (checked 2026-12).
-  The archive can stay without new posts, so check the date of the newest post before you call a recent thread missing, and give the link of a newer thread to the user.
-- Since 2026-12, the archive gets no new posts from subreddits that Reddit marks as adult content (checked 2026-12).
+- The newest post in the archive is from 2026-12-17 (checked 2026-12).
+  So check the date of the newest post before you call a recent thread missing.
+  Give the link of a newer thread to the user.
+- The service is sometimes down, with HTTP 530 (checked 2026-12).
+  Then wait, and try again later.
 - The archive keeps each post and comment as it was at the time of capture.
   A post that the author deleted after the capture is often still in the archive.
   A comment that was removed before the capture shows only `[removed]` or `[deleted]`.
-- For the first 36 hours after a post, the score and the count of comments are 0 or 1.
+- For the first 36 hours after a post, the score and the count of comments are 0 or 1 (checked 2026-12).
   Do not use them to judge a new post.
-- The search of the text of a post (`selftext` and `query`) gave only HTTP 422 (checked 2026-12).
+- The search of the text of a post (`selftext` and `query`) gives HTTP 422 (checked 2026-12).
   So search the titles.
 - The field list does not accept `permalink`.
   Make the link yourself: `https://www.reddit.com/r/<subreddit>/comments/<id>/`.

@@ -38,7 +38,8 @@ The field `uploader` of an item is an e-mail address, so this line reads it from
 uvx --from internetarchive ia search "uploader:\"$(uvx --from internetarchive ia metadata 1985Commercials | grep -o '"uploader": "[^"]*"' | cut -d'"' -f4)\" AND title:(commercials)" -f title -f date -s 'date asc' -p rows:50 -p page:1
 ```
 
-The address is personal data, so do not write it in a post or in a report.
+The address is personal data, so write it in no file of the investigation.
+In the search log, write the query as "the items of the uploader of `<identifier>`".
 
 ## Search the text of books and magazines
 
@@ -53,7 +54,6 @@ uvx --from internetarchive ia search --fts '"Max Headroom" AND "New Coke" AND ye
 - Each JSON line gives the `identifier`, the `page_num` and a `highlight` with the words around each match.
   Read the highlight first, because it often holds the fact that you need.
 - The full-text search does not read the speech of videos.
-  A phrase from the transcript of a video gave only book results (checked 2026-12).
   To search speech, read the transcripts of the items.
 
 ## Read an item
@@ -88,13 +88,12 @@ uvx --from internetarchive ia download --search 'collection:prelinger AND title:
 uvx --from internetarchive ia download DuckandC1951 --glob='*.thumbs/*' --destdir files
 ```
 
-- For a sharp frame at an exact time, download the video and extract the frame with ffmpeg.
+- For a sharp frame at an exact time, download the video and extract the frame at that time.
 
 ## Download
 
 Download an item over HTTP with `ia`, and not through its `.torrent` file.
 The torrent of an item gets its data from the same servers, so it is not faster.
-Also, one torrent client stalled before the end of a selected file (checked 2026-12).
 
 ```bash
 uvx --from internetarchive ia download DuckandC1951 DuckandC1951.ogv --destdir files
@@ -123,11 +122,13 @@ curl -sG -A "generic-research-client/1.0" "https://discmaster.textfiles.com/sear
 
 - `qfields=name` searches file names, and `qfields=t` searches the text inside the files.
   Add `family=video` (or `audio`, `image`, `document`) to get one kind of file.
+- The `robots.txt` of Discmaster allows automated requests only when they are few and targeted (checked 2026-12).
+  So send few searches, each for one target.
 - The page `https://discmaster.textfiles.com<href>` of a result shows the file and links to the Internet Archive item.
 
 ## Traps
 
-- `ia search -n` with no page gave the same wrong count, 1244, for each query (checked 2026-12), so use the count line above.
+- Without `-p page:1`, `ia search -n` gives a wrong count (checked 2026-12), so use the count line above.
 - Without `-p page:1`, `ia search` gives all results, which can be millions of lines.
 - The query uses the advanced search syntax: `AND`, `OR` and `NOT` in capitals, `field:value`, quotes for an exact phrase, and `[1985 TO 1989]` for a range.
   Many items have no date, and a date filter drops them, so search again without it before you write a dead end.
@@ -135,5 +136,5 @@ curl -sG -A "generic-research-client/1.0" "https://discmaster.textfiles.com/sear
   A dark item gives `"is_dark": true` and no files: the Internet Archive closed it, so nobody can download it.
 - Files of the lending library (`inlibrary`) have `private` set to true, and a download gives 401 or 403 (checked 2026-12).
   Borrowing needs the user's account in a browser, so give the link to the user.
-- `ia` tries a request again after HTTP 429 or 5xx, and waits for the time in `Retry-After`.
+- `ia` tries a request again after HTTP 429 or 5xx, and waits for the time in `Retry-After` (checked 2026-12).
   If it still fails, stop for some minutes, because the Internet Archive blocks heavy automated traffic.
