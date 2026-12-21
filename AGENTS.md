@@ -9,6 +9,7 @@ Set up with `uv run task install`.
 
 ## Rules
 
+- Read the section "Code" of `CONTRIBUTING.md` before you write code.
 - Write all prose in ASD-STE100 Simplified Technical English, Issue 9: docs, skills, comments, commit messages and pull requests.
 - Do each piece of work in a git worktree at `.claude/worktrees/<branch>`, on a branch `<type>/<slug>`, where `<type>` is a Conventional Commits type.
 - Use test-driven development: write one test, see it fail for the correct reason, then write the code that makes it pass.
@@ -18,9 +19,7 @@ Set up with `uv run task install`.
   If a gate seems wrong, stop and tell the user.
   Do not use `--no-verify`, and do not write a suppression comment.
   An exception to a lint rule is a line in the settings of the tool, with its reason: ask the user before you add one.
-- Keep comments few.
-  Write a comment only to give the reason for a decision that is not the obvious approach.
-  Public modules, classes and functions have a docstring, and the code itself tells what it does.
+- Keep comments few, and let the code tell what it does.
 - Keep the present and the history apart.
   Code, comments, docstrings, tests, the plugin and the files at the root of `docs/` tell what the system is now.
   They do not tell what it was before, how it changed, or which design, pull request or discussion made a decision.
@@ -31,7 +30,7 @@ Set up with `uv run task install`.
   If it does not, give the review to a subagent that did not write the change.
   If the harness has no subagents, do the review yourself.
   A review has two parts, and a subagent for each part can work at the same time:
-  - The standards: does the change follow this file and the docs at the root of `docs/`?
+  - The standards: does the change follow this file, the section "Code" of `CONTRIBUTING.md` and the docs at the root of `docs/`?
   - The intent: does the change do what the PRD, the specification, the plan or the issue asks, and no more?
   Write the `Review` section of the pull request: each finding, and what you changed for it.
 - Merge your own pull request with a squash merge when CI passes, then tell the user.

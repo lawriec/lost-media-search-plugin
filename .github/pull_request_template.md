@@ -8,7 +8,7 @@
 
 ## Testing
 
-<!-- The commands that you ran, and the new tests. -->
+<!-- The commands that you ran, and the new tests. Say how each new test failed one time for the correct reason before the code. -->
 
 ## Docs
 
