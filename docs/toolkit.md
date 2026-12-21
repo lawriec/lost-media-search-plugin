@@ -34,7 +34,8 @@ uvx --python 3.13 --from "<skill folder>/toolkit[torrent]" lmt torrent <info|get
 | `lmt init` | `investigation.py` | The folder of a new investigation |
 | `lmt doctor` | `doctor.py` | One real call for each tool and service |
 
-A command that has its options but not its body stops with the code `not_built` and exit code 1, and `lmt <command> --help` gives the options of each command.
+A command that has its options but not its body stops with the code `not_built` and exit code 1.
+`lmt <command> --help` gives the options of each command.
 
 ### lmt init
 
@@ -69,69 +70,11 @@ A command module adds its own checks with its function `doctor_checks()`, which 
 `doctor.checks()` puts them in this order: the state folder, uv, ffmpeg, yt-dlp and ia, then `searxng`, `archives`, the key, `gemini` and `torrent`.
 A check gives a failure as a `Check` with the state `fail`.
 When a check raises a toolkit error, the doctor changes it into a failure with the name of the check function, so the next check still runs.
-The checks of the tools run each program through `process.run`, and the first `uvx` call gets the tool from PyPI, so its time limit is 300 s; with no `uvx`, the remedy is the install of uv, and else it is "Allow access to pypi.org."
+The checks of uv, ffmpeg, yt-dlp and ia run each program through `process.run`, as `docs/processes.md` tells.
 
 ### lmt torrent info and lmt torrent get
 
-`torrent.py` holds the two commands, and `bittorrent.py` holds each call to libtorrent.
-`torrent_files.py` holds the file list, the flags and the text, with no libtorrent.
-
-- `libtorrent` comes from the extra `torrent`.
-  `bittorrent.py` imports it at the top of the module in a `try` block and keeps the `ImportError` in `LOAD_ERROR`, so each other command works in the base install.
-- With no libtorrent, a torrent command stops with exit code 3, and the code `extra_missing` gives the start command with the extra.
-  The code `libtorrent_not_loaded` is for a library that does not load on the platform, for example when `MSVCP140.dll` is missing on Windows.
-- `load_torrent_file` reads a `.torrent` file, and `parse_magnet_uri` reads a magnet.
-  Another source gives `invalid_source` with exit code 2.
-- The libtorrent wheels need macOS 15 or later, so uv cannot install the extra on an older macOS.
-- The session listens on port 0, so the system gives a free port and two runs do not collide.
-  The DHT has fixed bootstrap nodes, because an empty DHT gives no metadata for a magnet with no tracker.
-  The settings `enable_lsd`, `enable_upnp` and `enable_natpmp` are off, so the session does not announce itself on the local network or open a port on the router.
-
-`lmt torrent info <FILE.torrent|MAGNET> [--timeout 90]`:
-
-- The torrent has the flag `upload_mode`, so no content arrives, and its folder is a temporary folder.
-  The field `downloaded` gives the bytes of content, which is 0.
-  The setting `unchoke_slots_limit` stays at its default, because 0 makes the metadata slow.
-- A magnet waits for its metadata until the time limit.
-  With no metadata, the command stops with `no_metadata` and exit code 4, and the result holds what the magnet gives.
-  A dead magnet gives only this time-out, and spy peers on the DHT look like life, so only metadata is proof.
-- The scrape asks each tracker for its seeds and leechers, for up to 10 s.
-  A tracker gives one answer for each local address, so only a reply ends the wait, and a failure stays in the result as `error`.
-- When a tracker or a web seed is on `archive.org`, the result names the item in `archive_item`, and the text tells the agent to get the files over HTTP.
-  There is no scrape, because a scrape of such a torrent says "dead", and its direct web seeds are stale.
-  A `.torrent` file of the Internet Archive needs no swarm.
-- The result has `name`, `infohash` (version 1, or the first 20 bytes of the version 2 hash), `metadata`, `private`, `total_size`, `files`, `trackers`, `web_seeds`, `scrape`, `archive_item` and `downloaded`.
-  Each file has `index` (from 0, as in libtorrent), `path` (where libtorrent changes each `..` to `_`), `size` and `flag`.
-- `flag` is `pad`, `unsafe path` (absolute, or with `..`), `double extension` (for example `x.mp4.exe`, but not `Setup 1.2.exe`), `executable` (`.exe`, `.scr`, `.bat`, `.lnk`, `.js`, `.cmd`, `.com`, `.msi`, `.ps1`, `.vbs`), `archive` (`.zip`, `.rar`, `.7z`, `.tar`, `.gz`, `.tgz`, `.bz2`, `.xz`, `.zst`, `.cab`) or null.
-
-`lmt torrent get <FILE.torrent|MAGNET> --files 0,2 --dest DIR [--idle-timeout 600] [--max-size 10]`:
-
-- `DIR` is a new folder, or the folder of an earlier attempt for the same torrent.
-  A folder with other files gives `dest_in_use`.
-- The command checks the selection before the download.
-  An index that is not in the list, or a pad file, gives `invalid_index`.
-  A torrent of the Internet Archive gives `use_http` with the HTTP URL of each selected file, because its web seeds stop a download of selected files at 96 to 98%.
-  More than `--max-size` GB (10^9 bytes) gives `too_large`.
-  Each of these has exit code 2.
-  A `.torrent` file gets the check before the swarm, and a magnet after its metadata.
-- A magnet gets its metadata for up to `--idle-timeout` seconds, in a torrent with the flag `upload_mode` and a temporary folder, because libtorrent makes each empty file when the metadata arrives.
-  The command then removes that torrent, or stops with `session_stuck` and exit code 4 when libtorrent does not confirm the removal in 10 s.
-  The download is a new torrent with the file priorities from the start.
-  A seed closes the connection to a peer that wants no data, so `upload_mode` and `default_dont_download` cannot stay during the download.
-- A lock in the state folder lets one `get` run for each torrent, and a second run gives `torrent_busy` with exit code 2.
-- After the check, the command writes `.lmt-torrent.json` in `DIR` with the infohash, the indexes and the date of each attempt, so that the agent calls a torrent dead only after attempts over 7 days.
-  A `DIR` that cannot be written, or a disk error during the download, gives `dest_not_writable` with exit code 2.
-- When no byte arrives for `--idle-timeout` seconds, the command saves the resume data in `.lmt-torrent.resume` and stops with `no_peers` and exit code 4.
-  It counts bytes and not pieces, because one large piece can take longer than the idle time.
-  A magnet with no metadata stops with `no_metadata`, and Ctrl-C and SIGTERM also save the resume data.
-  The next attempt with the same `DIR` uses the resume data, and it ignores a damaged file.
-- At completion, the command writes the disk cache to the files, then removes the torrent with no resume data, so it does not seed.
-  Then it removes the executable bits of each downloaded file, because libtorrent sets them for a file that the torrent marks as executable.
-  It deletes the `.parts` file, which holds the bytes of the edge pieces of the other files, and the resume file.
-  It never runs or extracts a file.
-- Both commands announce to the trackers and the DHT, so other peers can see the IP address, and during a download the client also uploads.
-  A progress line goes to stderr each 10 s.
-- The result has `dest`, `files` (`index`, `path`, `size`, `done`), `progress`, `complete`, `attempts` and `stopped_reason` (`complete`, `no peers` or `no metadata`), and the envelope `files` give the absolute paths.
+`docs/torrent.md` tells how the two torrent commands work.
 
 ## How a command is made
 
@@ -285,13 +228,17 @@ From the top: `cli`, `doctor`, `gemini | search`, `archives | captions | investi
 The tests and the gates of the toolkit are in `toolkit-tests/` at the repo root, so they do not ship.
 `toolkit-tests/` is a separate uv project on Python 3.13, with its own `uv.lock`, because the harness uses a newer Python.
 It installs the toolkit from its folder as a normal package, not as an editable one, so a test run writes nothing into the plugin folder.
-Each test runs in a temporary folder with its own `LMT_HOME`, so it writes nothing into the state folder of the user, and two test runs do not share a lock.
+Each test runs in a temporary folder with its own `LMT_HOME`.
+Thus a test writes nothing into the state folder of the user, and two test runs at the same time do not share a lock.
 
 - `uv run task test` runs the tests of the harness, then the tests of the toolkit, each with 100% coverage of lines and branches.
-- `uv run task live` runs the tests with the mark `live`, which call real services, and CI does not run them.
-- `uv run task bench` is the command for the audio and the video benchmark, and its runner is not built, so it stops with exit code 1.
+- `uv run task live` runs the tests with the mark `live`, which call real services.
+  CI does not run them.
+- `uv run task bench` is the command for the audio and the video benchmark.
+  The benchmark runner is not built, so the task stops with exit code 1.
 - ruff checks the toolkit with the rules of the repo and with Python 3.13 as its target.
-- The hook `ty toolkit` checks the types of the toolkit and its tests on Python 3.13, with the packages of `toolkit-tests/`, and the `ty` hook of the harness does not read these folders.
+- The hook `ty toolkit` checks the types of the toolkit and its tests on Python 3.13, with the packages of `toolkit-tests/`.
+  The `ty` hook of the harness does not read these folders.
 - The hook `import layers toolkit` checks the layers above.
 - `toolkit-tests/` installs the toolkit with the extra `torrent`.
   The torrent tests use the local swarm of `tests/swarm.py`: a seeder and an HTTP tracker on 127.0.0.1, with no DHT, so they use no network.

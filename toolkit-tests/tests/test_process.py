@@ -12,6 +12,7 @@ from lost_media_toolkit import process
 from lost_media_toolkit.errors import ServiceFailedError, SetupMissingError
 
 PYTHON = sys.executable
+QUICK = 10
 
 
 def test_run_gives_the_output_of_a_program_that_ends() -> None:
@@ -34,7 +35,7 @@ def test_run_finds_a_program_on_path_and_gives_its_full_path() -> None:
     assert Path(done.args[0]).is_absolute()
 
 
-def test_a_program_that_is_not_on_path_is_missing_set_up() -> None:
+def test_a_program_that_is_not_on_path_gives_a_set_up_error() -> None:
     """The error names the program, and the exit code is the one for set-up."""
     with pytest.raises(SetupMissingError) as caught:
         process.run(["lmt-no-such-program", "--version"], timeout=30)
@@ -44,7 +45,7 @@ def test_a_program_that_is_not_on_path_is_missing_set_up() -> None:
     assert "PATH" in caught.value.next_step
 
 
-def test_a_path_to_a_file_that_does_not_exist_is_missing_set_up(
+def test_a_path_to_a_file_that_does_not_exist_gives_a_set_up_error(
     tmp_path: Path,
 ) -> None:
     """A full path is used as it is, with no search on PATH."""
@@ -55,7 +56,7 @@ def test_a_path_to_a_file_that_does_not_exist_is_missing_set_up(
     assert str(tmp_path / "ffmpeg") in caught.value.message
 
 
-def test_a_program_that_cannot_start_is_missing_set_up(tmp_path: Path) -> None:
+def test_a_program_that_cannot_start_gives_a_set_up_error(tmp_path: Path) -> None:
     """A file with no permission to run gives the reason of the system."""
     program = tmp_path / "tool"
     program.write_text("not a program", encoding="utf-8")
@@ -191,6 +192,7 @@ def test_start_gives_the_pid_and_the_start_time_of_a_long_process(
     assert wait_for(lambda: process.log_tail(tmp_path / "server.log") == "ready")
 
 
+@pytest.mark.skipif(sys.platform == "win32", reason="A session is a POSIX idea.")
 def test_the_process_has_its_own_session(server: process.Running) -> None:
     """Ctrl-C on the command does not stop the process, so later commands use it."""
     assert os.getsid(server.pid) == server.pid
@@ -239,7 +241,7 @@ def test_a_pid_that_does_not_exist_is_not_running() -> None:
     assert not process.is_running(process.Running(pid=2**22 + 1, started=0.0))
 
 
-def test_a_long_process_that_cannot_start_is_missing_set_up(tmp_path: Path) -> None:
+def test_a_long_process_that_cannot_start_gives_a_set_up_error(tmp_path: Path) -> None:
     """The errors are the errors of run."""
     with pytest.raises(SetupMissingError) as caught:
         process.start(["lmt-no-such-program"], log=tmp_path / "x.log")
@@ -259,7 +261,7 @@ def test_the_log_tail_gives_the_last_lines_with_each_secret_masked(
     assert process.log_tail(tmp_path / "none.log") == ""
 
 
-def test_a_file_that_cannot_start_as_a_long_process_is_missing_set_up(
+def test_a_file_that_cannot_start_as_a_long_process_gives_a_set_up_error(
     tmp_path: Path,
 ) -> None:
     """The system refuses a file with no permission to run."""
@@ -273,7 +275,7 @@ def test_a_file_that_cannot_start_as_a_long_process_is_missing_set_up(
 
 
 @pytest.mark.parametrize("step", ["children", "terminate"])
-def test_a_process_that_ends_during_the_stop_is_stopped(
+def test_stop_accepts_a_process_that_ends_during_the_stop(
     server: process.Running, monkeypatch: pytest.MonkeyPatch, step: str
 ) -> None:
     """The process can end between the check and the signal."""
@@ -299,3 +301,75 @@ def test_a_process_that_does_not_stop_is_a_failure(
 
     assert caught.value.code == "process_not_stopped"
     assert str(server.pid) in caught.value.next_step
+
+
+def test_a_secret_at_the_cut_of_the_tail_is_masked(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """The module masks each secret before it cuts the tail to its length."""
+    monkeypatch.setenv("GEMINI_API_KEY", "kkkkkkkkkkkkmmmm")
+    line = "kkkkkkkkkkkkmmmm" + "y" * (process.TAIL_CHARACTERS - 8)
+    script = f"import sys; print({line!r}, file=sys.stderr); sys.exit(1)"
+
+    with pytest.raises(ServiceFailedError) as caught:
+        process.run([PYTHON, "-c", script], timeout=30)
+
+    assert "kkkkmmmm" not in caught.value.message
+
+
+def test_the_log_tail_of_a_large_log_starts_at_a_full_line(tmp_path: Path) -> None:
+    """The read starts near the end of the file, and the first line can be a part."""
+    log = tmp_path / "server.log"
+    log.write_text("a" * process.LOG_READ + "\nlast\n", encoding="utf-8")
+
+    assert process.log_tail(log) == "last"
+
+
+def test_an_empty_list_of_arguments_is_refused() -> None:
+    """A process needs a program."""
+    with pytest.raises(TypeError):
+        process.run([], timeout=30)
+
+
+def test_a_relative_path_to_a_program_is_found_from_the_folder_of_the_process(
+    tmp_path: Path,
+) -> None:
+    """The process gets the full path, from its own folder."""
+    (tmp_path / "bin").mkdir()
+    program = tmp_path / "bin" / "tool"
+    program.write_text(f"#!{PYTHON}\nprint('tool')\n", encoding="utf-8")
+    program.chmod(0o755)
+    elsewhere = tmp_path / "elsewhere"
+    elsewhere.mkdir()
+
+    done = process.run([Path("bin/tool")], timeout=30, cwd=tmp_path)
+
+    assert done.args[0] == str(program)
+    assert done.stdout == "tool\n"
+    with pytest.raises(SetupMissingError):
+        process.run([Path("bin/tool")], timeout=30, cwd=elsewhere)
+
+
+def test_a_time_out_does_not_wait_for_a_process_outside_the_tree(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """A process that left the tree can keep the output open after the kill."""
+    monkeypatch.setattr(process, "STOP_WAIT", 0.5)
+    marker = tmp_path / "orphan"
+    orphan = (
+        "import subprocess, sys; "
+        "child = subprocess.Popen("
+        "[sys.executable, '-c', 'import time; time.sleep(30)']); "
+        f"open({str(marker)!r}, 'w').write(str(child.pid))"
+    )
+    script = (
+        "import subprocess, sys, time; "
+        f"subprocess.run([sys.executable, '-c', {orphan!r}]); time.sleep(30)"
+    )
+
+    start = time.monotonic()
+    with pytest.raises(ServiceFailedError):
+        process.run([PYTHON, "-c", script], timeout=2)
+
+    assert time.monotonic() - start < QUICK
+    psutil.Process(int(marker.read_text(encoding="utf-8"))).kill()

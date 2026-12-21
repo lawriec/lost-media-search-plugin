@@ -80,7 +80,7 @@ def _uvx_tool(name: str, command: tuple[str, ...]) -> Check:
     try:
         done = process.run(command, timeout=UVX_WAIT)
     except ToolkitError as error:
-        missing = error.code == "program_missing"
+        missing = isinstance(error, SetupMissingError)
         return Check(name, "fail", error.message, UV_REMEDY if missing else PYPI_REMEDY)
     return Check(name, "ok", f"{name} {_first_line(done.stdout)}")
 

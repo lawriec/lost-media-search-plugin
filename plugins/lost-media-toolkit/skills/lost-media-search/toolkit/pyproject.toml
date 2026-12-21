@@ -30,12 +30,16 @@ build-backend = "uv_build"
 cache-keys = [{ file = "pyproject.toml" }, { file = "src/**/*" }]
 
 [tool.ruff]
+# The toolkit has the settings of the repo, and a ban of process calls that is for the toolkit only.
 extend = "../../../../../pyproject.toml"
 
 [tool.ruff.lint.flake8-tidy-imports.banned-api]
 "subprocess".msg = "Start a process only through the module process."
 "os.system".msg = "Start a process only through the module process."
 "os.popen".msg = "Start a process only through the module process."
+"asyncio.create_subprocess_exec".msg = "Start a process only through the module process."
+"asyncio.create_subprocess_shell".msg = "Start a process only through the module process."
+"pty.spawn".msg = "Start a process only through the module process."
 
 [tool.ruff.lint.per-file-ignores]
 "src/lost_media_toolkit/process.py" = [

@@ -22,7 +22,7 @@ plugins/lost-media-toolkit/skills/lost-media-search/toolkit/
     ├── errors.py         the error classes: code, exit code, and the three parts of the message
     ├── params.py         the click parameter types that several commands share: times, lists, timestamps, regions
     ├── http.py           one HTTP client: User-Agent, time limits, retries, Retry-After, pacing for each host
-    ├── process.py        the one place that starts a process: a program to its end, or a long process
+    ├── process.py        the one place that starts a process (ruff TID251 bans it elsewhere): a list of arguments, no shell, a time limit, errors 3 and 4, secrets masked; a program to its end, or a long process
     ├── state.py          the state folder, lock files, process records, cached files
     ├── config.py         the environment variables, the region table, the default model
     ├── searxng.py        the install, the settings and the processes of SearXNG, and the proxy check
@@ -41,9 +41,9 @@ plugins/lost-media-toolkit/skills/lost-media-search/toolkit/
 ```
 
 - A Python file has at most 400 lines, because of the repo gate `python-file-length`.
-- Proposed: the import layers are `cli`, `doctor`, `gemini | search`, `archives | captions | investigation | media | searxng | torrent`, `common_crawl | wayback_machine`, `crawls | pages | records`, `bittorrent | http | process`, `output | params | torrent_files`, `state`, `config`, `errors`; the archive commands have five modules below `archives.py`, because one module is more than 400 lines; thus `gemini` can import `media`, `search` can import `searxng`, and `doctor` can import the module of each check.
+- Proposed: the import layers are `cli`, `doctor`, `gemini | search`, `archives | captions | investigation | media | searxng | torrent`, `common_crawl | wayback_machine`, `crawls | pages | records`, `bittorrent | http | process`, `output | params | torrent_files`, `state`, `config`, `errors`; the archive commands have five modules below `archives.py`, because one module is more than 400 lines.
+  Thus `gemini` can import `media`, `search` can import `searxng`, and `doctor` can import the module of each check.
 - `bittorrent.py` imports `libtorrent` at the top of the module in a `try` block, and keeps the `ImportError`, so that the base install does not need the extra; a torrent command then stops with exit code 3.
-- Only `process.py` starts a process: a list of arguments and never a shell, a time limit, the output caught, a toolkit error for a missing program (3), a failure or a time-out (4), and each secret masked; ruff S603 has a per-file ignore for it, and TID251 bans `subprocess`, `os.system` and `os.popen` in each other module of the toolkit.
 
 ## Start and state
 
@@ -280,7 +280,7 @@ Proposed: the calls and the remedy texts.
 | Key | `GEMINI_API_KEY` is set; a warning when `GOOGLE_API_KEY` is also set | the key text below |
 | Model | a model lookup for the selected model, which uses no generation request | "Set `LMT_GEMINI_MODEL` to a model that your key can use." |
 | Torrent | import `libtorrent` | "Start the torrent commands with `toolkit[torrent]`." |
-| yt-dlp and ia | `uvx --from "yt-dlp[default,deno,curl-cffi]" yt-dlp --version` and `uvx --from internetarchive ia --version` | "Allow access to pypi.org." |
+| yt-dlp and ia | `uvx --from "yt-dlp[default,deno,curl-cffi]" yt-dlp --version` and `uvx --from internetarchive ia --version` | "Allow access to pypi.org.", or the uv remedy when `uvx` does not start |
 
 The key text gives the page `https://aistudio.google.com/apikey`, and tells the user not to give the key in the conversation.
 It gives the line `export GEMINI_API_KEY=<key>` for `~/.bashrc` or `~/.zshrc`, and `"env": {"GEMINI_API_KEY": "<key>"}` for `~/.claude/settings.json`.

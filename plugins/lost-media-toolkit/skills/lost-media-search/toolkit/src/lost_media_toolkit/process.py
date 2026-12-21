@@ -53,9 +53,10 @@ def _has_folder(program: str) -> bool:
     return Path(program).name != program
 
 
-def _find(program: str) -> str | None:
+def _find(program: str, cwd: Path | None) -> str | None:
     if _has_folder(program):
-        return program if Path(program).is_file() else None
+        path = (cwd or Path.cwd()) / program
+        return str(path.absolute()) if path.is_file() else None
     return shutil.which(program)
 
 
@@ -70,13 +71,13 @@ def _missing(program: str) -> SetupMissingError:
     )
 
 
-def _command(args: Args) -> tuple[str, ...]:
-    if isinstance(args, str | bytes):
-        message = "give the arguments as a list, not as one string."
+def _command(args: Args, cwd: Path | None) -> tuple[str, ...]:
+    if isinstance(args, str | bytes) or not args:
+        message = "give the arguments as a list with the program first."
         raise TypeError(message)
     command = [os.fspath(arg) for arg in args]
     program = command[0]
-    found = _find(program)
+    found = _find(program, cwd)
     if found is None:
         raise _missing(program)
     return (found, *command[1:])
@@ -97,7 +98,7 @@ def _not_started(command: Sequence[str], error: OSError) -> SetupMissingError:
 
 def _tail(text: str) -> str:
     lines = [line.strip() for line in text.splitlines() if line.strip()]
-    return " / ".join(lines[-TAIL_LINES:])[-TAIL_CHARACTERS:]
+    return redact(" / ".join(lines[-TAIL_LINES:]))[-TAIL_CHARACTERS:]
 
 
 def _signal(member: psutil.Process, send: Callable[[psutil.Process], None]) -> None:
@@ -129,7 +130,7 @@ def run(
     `env` adds variables to the environment of this process.
     An exit code that is not 0 and not in `allow` is a failure.
     """
-    command = _command(args)
+    command = _command(args, cwd)
     try:
         child = subprocess.Popen(
             command,
@@ -150,7 +151,10 @@ def run(
         except subprocess.TimeoutExpired as error:
             for member in _tree(child.pid):
                 _signal(member, psutil.Process.kill)
-            child.communicate()
+            try:
+                child.communicate(timeout=STOP_WAIT)
+            except subprocess.TimeoutExpired:
+                child.kill()
             message = f"'{_shown(command)}' did not end in {timeout:g} s."
             raise ServiceFailedError(
                 message,
@@ -162,7 +166,7 @@ def run(
     if child.returncode != 0 and child.returncode not in allow:
         message = (
             f"'{_shown(command)}' stopped with exit code {child.returncode}: "
-            f"{redact(_tail(stderr) or _tail(stdout))}"
+            f"{_tail(stderr) or _tail(stdout)}"
         )
         raise ServiceFailedError(
             message,
@@ -198,7 +202,7 @@ def start(
     Its stdout and its stderr go to the end of the log file.
     It has its own session, so Ctrl-C on the command does not stop it.
     """
-    command = _command(args)
+    command = _command(args, cwd)
     with log.open("ab") as sink:
         try:
             child = subprocess.Popen(
@@ -261,9 +265,12 @@ def stop(running: Running, *, wait: float = STOP_WAIT) -> bool:
 def log_tail(log: Path) -> str:
     """Give the last lines of a log file on one line, with each secret as ***."""
     try:
+        size = log.stat().st_size
         with log.open("rb") as file:
-            file.seek(max(0, log.stat().st_size - LOG_READ))
+            file.seek(max(0, size - LOG_READ))
             text = file.read().decode("utf-8", errors="replace")
     except FileNotFoundError:
         return ""
-    return redact(_tail(text))
+    if size > LOG_READ:
+        text = text.partition("\n")[2]
+    return _tail(text)

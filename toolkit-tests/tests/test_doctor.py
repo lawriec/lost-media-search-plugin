@@ -44,10 +44,9 @@ class Calls:
 
 
 @pytest.fixture(autouse=True)
-def tools(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> Calls:
+def tools(monkeypatch: pytest.MonkeyPatch) -> Calls:
     """Give each tool and the key, with no real call."""
     calls = Calls()
-    monkeypatch.setenv("LMT_HOME", str(tmp_path / "state"))
     monkeypatch.setattr(doctor.process, "run", calls.run)
     monkeypatch.setattr(doctor.imageio_ffmpeg, "get_ffmpeg_exe", lambda: "/bin/ffmpeg")
     monkeypatch.setattr(doctor.archives, "doctor_checks", list)
@@ -65,6 +64,12 @@ def fail_with(error: Exception) -> object:
     return run
 
 
+NOT_STARTED = SetupMissingError(
+    "the program 'uvx' did not start: Permission denied.",
+    not_done="x.",
+    next_step="install.",
+    code="program_not_started",
+)
 MISSING = SetupMissingError(
     "the program 'uvx' is not on PATH.",
     not_done="x.",
@@ -226,12 +231,15 @@ def test_a_tool_that_uvx_cannot_get_fails_with_the_pypi_remedy(
     assert result.remedy == "Allow access to pypi.org."
 
 
+@pytest.mark.parametrize("error", [MISSING, NOT_STARTED])
 @pytest.mark.parametrize("check", [doctor.check_yt_dlp, doctor.check_ia])
-def test_a_tool_with_no_uvx_fails_with_the_uv_remedy(
-    monkeypatch: pytest.MonkeyPatch, check: Callable[[], Check]
+def test_a_tool_with_no_uvx_that_runs_fails_with_the_uv_remedy(
+    monkeypatch: pytest.MonkeyPatch,
+    check: Callable[[], Check],
+    error: SetupMissingError,
 ) -> None:
     """The program uvx comes with uv."""
-    monkeypatch.setattr(doctor.process, "run", fail_with(MISSING))
+    monkeypatch.setattr(doctor.process, "run", fail_with(error))
 
     result = check()
 

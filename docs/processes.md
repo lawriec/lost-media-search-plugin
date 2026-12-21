@@ -10,9 +10,10 @@ This file tells how the toolkit starts a process, and the gate that keeps each p
 It is in the layer `bittorrent | http | process`, so each command module and `doctor.py` can use it.
 
 - The arguments are a list, and never a shell line.
-  A string in place of a list gives a `TypeError`.
+  A string in place of a list, or an empty list, gives a `TypeError`.
 - The first argument is a program on PATH or a path to a program.
   The module finds the full path with `shutil.which`, so each platform starts the same file.
+  A relative path starts from `cwd`, or from the current folder when there is no `cwd`.
 - The program reads no input: stdin is empty.
 - `cwd` gives the folder of the process, and `env` adds variables to the environment of this process.
 - Each message of an error shows each secret of `config.secrets()` as `***`, also in the arguments and in the output of the program.
@@ -23,7 +24,7 @@ It is in the layer `bittorrent | http | process`, so each command module and `do
 | `start(args, *, log, cwd=None, env=None)` | Start a long process that continues after the command ends, and give a `Running` with `pid` and `started` |
 | `is_running(running)` | Tell if the process still runs |
 | `stop(running, *, wait=10.0)` | Stop the process and each process that it started, and give `False` when it did not run |
-| `log_tail(log)` | Give the last 3 lines of a log file on one line, with each secret as `***` |
+| `log_tail(log)` | Give the last 3 lines of a log file on one line, with each secret as `***`. It reads only the last 64 KiB, from the first full line |
 
 ### A program that runs to its end
 
@@ -37,7 +38,9 @@ It is in the layer `bittorrent | http | process`, so each command module and `do
 | The program does not end in `timeout` seconds | `ServiceFailedError` (4) | `program_timeout` |
 
 - The message of `program_failed` gives the command, the exit code, and the last 3 lines of stderr on one line, or of stdout when stderr is empty.
+  The module masks each secret before it cuts these lines to 600 characters, so no part of a secret shows.
 - At the time limit, the module kills the program and each process that it started, so no child stays.
+  Then it waits up to 10 s for the end of the output, because a process that left the tree can keep the output open.
 - A command can catch an error and raise another error with its own `not_done` and `next` text.
   For example, the doctor gives its own remedy for each tool.
 
@@ -48,9 +51,10 @@ It is in the layer `bittorrent | http | process`, so each command module and `do
 - stdout and stderr go to the end of the log file, which the caller names.
 - The process has its own session, so Ctrl-C on the command does not stop it.
   On Windows, it has the flags `CREATE_NEW_PROCESS_GROUP` and `DETACHED_PROCESS`.
+  These flags do not move it out of a job object, so a harness that stops its job also stops the process.
 - `Running` holds the pid and the start time that the system gives for the process.
   A command keeps the two values in its state file, and a later command makes a `Running` from them.
-- `is_running` and `stop` find the process by its pid, and accept it only when its start time is the same, to 1 s.
+- `is_running` and `stop` find the process by its pid, and accept it only when the two start times differ by less than 1 s.
   Thus a new program that gets the same pid, for example after a restart of the computer, is never stopped.
   A zombie process does not run.
 - `stop` sends a terminate signal to the process and to each process that it started, waits up to `wait` seconds, then kills each one that still runs.
@@ -61,8 +65,21 @@ It is in the layer `bittorrent | http | process`, so each command module and `do
 
 - The ruff rule S603 fails each process call with arguments that are not fixed.
   The toolkit finds its programs at run time, so `process.py` has a per-file ignore of S603.
-- The ruff rule TID251 bans `subprocess`, `os.system` and `os.popen` in each other module of the toolkit.
+- The ruff rule TID251 bans `subprocess`, `os.system`, `os.popen`, `asyncio.create_subprocess_exec`, `asyncio.create_subprocess_shell` and `pty.spawn` in each other module of the toolkit.
+  The rule S606 already stops `os.exec*` and `os.spawn*`.
   `process.py` has a per-file ignore of TID251, because it is the module that holds these calls.
 - The two settings are in `[tool.ruff]` of the toolkit `pyproject.toml`, which extends the settings of the repo.
   Thus the ban is for the toolkit only, and the harness and the tests can still call `git` and `uvx`.
 - The tests of the module start real Python processes with `sys.executable`, so they use no network.
+
+## The checks of the tools in lmt doctor
+
+The checks of uv, ffmpeg, yt-dlp and ia each run one real call through `process.run`.
+
+- `uv --version` and `ffmpeg -version` have a time limit of 30 s.
+  ffmpeg is the program of `imageio_ffmpeg.get_ffmpeg_exe()`.
+- yt-dlp and ia start with `uvx`.
+  The first call gets the tool from PyPI, so the time limit is 300 s.
+- When `uv` or `uvx` is missing or does not start, the remedy is the install of uv.
+  When `uvx` cannot get a tool, the remedy is "Allow access to pypi.org."
+- The live test of these checks runs the real programs, so `uvx` uses the uv cache of the user.
