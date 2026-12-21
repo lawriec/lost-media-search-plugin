@@ -287,7 +287,9 @@ Commands:
 - Record `image-search-reddit-sites` proposes `imagehash` to compare frames.
   The PRD does not name it, and a match by frame hash is an idea for later, so no file names it.
 - The Filmot API and AcoustID need a key, so `video-sites.md` and `identifying-media.md` give only links for the user.
-- The terms of Gemini for users in the EEA, the UK and Switzerland are not clear (record `gemini-setup`), so `audio-and-video.md` gives the facts and no legal advice.
+- The terms of Gemini ask for a paid key when an app serves people in the EEA, the UK or Switzerland (record `gemini-setup`).
+  Settled: this is not relevant here, because each user uses their own key and the project is not a provider, so the skill does not name it.
+  `audio-and-video.md` keeps the privacy fact: where people at Google can read the content of the free tier.
 - The old skill excluded physical products, but old `preservation` keeps packaging and menus.
   Settled: a physical product is not media, but a picture of it, such as a scan of its packaging, is a picture, so it can be lost media.
   `GLOSSARY.md` defines lost media as a picture among other things, and the handbook preserves such scans (record `handbook`, row 6).

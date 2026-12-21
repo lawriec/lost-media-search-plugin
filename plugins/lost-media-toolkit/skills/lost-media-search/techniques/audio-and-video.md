@@ -37,8 +37,6 @@ Tell the user these facts one time, before you send the first file or address:
   It was 20 requests a day for the default model (checked 2026-12).
 - On the free tier, people at Google can read the content, and Google can use it to improve its products.
   In the EU, the UK and Switzerland, Google treats the content of the free tier as it treats paid content (checked 2026-12).
-- The terms of Google ask for a paid key when an app serves people in the EEA, the UK or Switzerland.
-  They do not say clearly if this is also for a person who uses their own key (checked 2026-12).
 - For material that the user got in private, such as a home tape, ask before you send it.
 
 When there is no key, the command tells how to get one.
