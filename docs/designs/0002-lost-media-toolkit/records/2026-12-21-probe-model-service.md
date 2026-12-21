@@ -56,6 +56,12 @@ The toolkit needs five calls, so it sends them with its own HTTP client.
 - Two minutes of speech gave about 680 output tokens and 1,300 thought tokens.
   So a part of 10 minutes stays far below the output limit of 65,536 tokens.
 - The numbers of the speakers can change from one part to the next.
+- The full film "Duck and Cover" (9:15) in one part took 24 s: 17,908 input tokens and 5,170 output and thought tokens, which cost 0.066 USD.
+  This is about 0.43 USD for one hour of speech.
+
+## A question in high detail
+
+A question about the seconds 44 to 52 of the film in high detail used 2,564 input tokens and 718 output and thought tokens, which cost 0.009 USD.
 
 ## The benchmark run
 

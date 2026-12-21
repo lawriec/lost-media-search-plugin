@@ -30,7 +30,7 @@ uvx --from "yt-dlp[default,deno,curl-cffi]" yt-dlp --no-update --skip-download -
 - The lines below start with `yt-dlp`, which stands for the full start `uvx --from "yt-dlp[default,deno,curl-cffi]" yt-dlp --no-update`.
 - When a site worked before and now fails, run the line one time with `uvx --refresh` in place of `uvx`.
   An old version stops to work within weeks, because the sites change.
-- yt-dlp also reads most news sites, broadcasters and pages with an embedded player, so try it on such a page before you use a browser.
+- yt-dlp often also reads news sites, broadcasters and pages with an embedded player, so try it on such a page before you use a browser.
 - Do not give yt-dlp the cookies of the user.
   A site can ban the account, and the export can hold the sign-ins of all sites.
 
@@ -43,8 +43,8 @@ yt-dlp --flat-playlist --print "%(id)s | %(title)s | %(channel)s | %(duration_st
 - Search the title, then the names of the creators, the characters and an exact line of speech, each in the original language.
 - The results of a search have no date.
   Read one video to get its date.
-- A search by date does not exist in yt-dlp (checked 2026-12).
-  To limit the date, use the built-in web search with `site:youtube.com` and the year.
+- To limit the date, add `before:2010` or `after:2008` to the search words, which YouTube reads.
+  yt-dlp has no search by date of its own (checked 2026-12).
 
 To list a channel, a playlist, or the search inside a channel, give its address:
 
@@ -70,12 +70,13 @@ Record the `channel_id` (`UC...`), because the name of a channel can change and 
 Comments hold names, dates and places that no page gives.
 
 ```bash
-yt-dlp --skip-download --write-comments --extractor-args "youtube:max_comments=200,all,50,10;comment_sort=top" --print-to-file "%(comments.:.text)j" "comments-%(id)s.json" "https://www.youtube.com/watch?v=<id>"
+yt-dlp --skip-download --write-comments --extractor-args "youtube:max_comments=200,all,50,10;comment_sort=top" --print-to-file "%(comments.:.{id,parent,author,text})+j" "files/%(epoch>%Y%m%d)s-youtube-%(id)s-comments.json" -o "files/%(epoch>%Y%m%d)s-youtube-%(id)s.%(ext)s" "https://www.youtube.com/watch?v=<id>"
 ```
 
 - Read the comments on the media, on each re-upload, and on each video about it.
-- Several people who do not answer each other and who name the same city, channel or year are strong evidence.
-  One person who names it is a lead only, and a reply can repeat the error of the comment before it.
+- Several people who name the same city, channel or year, and who do not answer each other, are strong evidence.
+  The word of one person is only a lead, and a reply can repeat the error of the comment before it.
+  A reply has a `parent` that is not `root`.
 - Look for "I worked on this", "I have this on tape" and "my father made this", and record the name of the account.
 - The time of a comment is approximate, so do not use it as a date.
 
@@ -84,17 +85,19 @@ yt-dlp --skip-download --write-comments --extractor-args "youtube:max_comments=2
 Read the captions of a video before you pay for an analysis, because they are free and you can search them.
 
 ```bash
-yt-dlp --skip-download --write-subs --write-auto-subs --sub-langs "en-orig,en" --sub-format json3 -o "%(id)s.%(ext)s" "https://www.youtube.com/watch?v=<id>"
+yt-dlp --skip-download --write-auto-subs --sub-langs "en-orig" --sub-format json3 -o "files/%(epoch>%Y%m%d)s-youtube-%(id)s.%(ext)s" "https://www.youtube.com/watch?v=<id>"
 ```
 
 Then change the file to clean text with times:
 
 ```bash
-lmt captions "<id>.en-orig.json3"
+lmt captions "files/<date>-youtube-<id>.en-orig.json3"
 ```
 
-- Ask only for the language of the speaker.
-  `<language>-orig` is the automatic captions in that language, and another automatic language is a translation, which YouTube refuses with 429 (checked 2026-12).
+- `<language>-orig` is the automatic captions in the language of the speaker.
+  Another automatic language is a translation, which YouTube refuses with 429 (checked 2026-12).
+- When there is no such file, ask for the captions that a person made: `--write-subs --sub-langs "en"` in place of the two options.
+  The file then ends with `.en.json3`.
 - Use `json3`, because the `vtt` file of automatic captions has each line two times.
 - Automatic captions spell names incorrectly, so search also for words that sound the same.
 - A video with no captions can get a transcript from `lmt transcribe`, which costs money.
@@ -102,16 +105,17 @@ lmt captions "<id>.en-orig.json3"
 ## Download a video
 
 Download a video that matters on the day that you find it, because it can go away.
+To examine a video, a copy with 480 lines is sufficient:
 
 ```bash
-yt-dlp -S "+res,+size" -f "b[ext=mp4]/b" --restrict-filenames --write-info-json -P files -o "%(extractor)s/%(id)s.%(ext)s" "https://www.dailymotion.com/video/x8vqf5a"
+yt-dlp -S "res:480" -f "b[ext=mp4]/b" --restrict-filenames --write-info-json -o "files/%(epoch>%Y%m%d)s-%(extractor)s-%(id)s.%(ext)s" "https://www.dailymotion.com/video/x8vqf5a"
 ```
 
-- This gives a small file, which is sufficient to examine the video.
-- For the best copy, remove `-S` and `-f`.
-  yt-dlp then needs ffmpeg, to join the picture and the sound.
-  Give the program with `--ffmpeg-location`.
-- `--write-info-json` keeps the title, the date and the description next to the file.
+- Keep the best copy of a video that can be the lost media, because this copy can become the only one.
+  Remove `-S` and `-f`, and add `--ffmpeg-location` with the path of ffmpeg, which joins the picture and the sound.
+  The Python package `imageio-ffmpeg` gives this path.
+- For a part of a long recording, add `--download-sections "*1:10:00-1:15:00"`, which also needs ffmpeg.
+  The cut starts and ends at key pictures, so take some seconds more on each side.
 - In a list of many videos, add `-t sleep`, because a wait between the videos prevents a block.
 
 ## When YouTube asks for a sign-in
@@ -124,34 +128,38 @@ So this message does not tell that the video is gone.
    Do not go around the check with cookies or another address.
 2. Continue with the search and the lists of channels, because they can still work.
 3. Give a public video directly to `lmt ask` or `lmt transcribe`, because the model service reads YouTube without yt-dlp.
+   The list of a search gives the length, which a transcript needs.
 4. Try one video again after some hours.
-   If it fails, give the user the link, and ask for the date, the description or a download.
+   If it fails, open the page in a browser, when the harness has one, or give the user the link, and ask for the date, the description or a download.
 
 ## Deleted or private: find out first
 
-The page of the video tells what happened, and each case has its own next step.
+The page of the video tells what happened (checked 2026-12).
+When you have the ID, look also in the archives in each case, because they can hold a private or removed video.
 
 | Message | What it means | Next step |
 | --- | --- | --- |
 | "Private video" | The file still exists, and its owner hid it. | Find the owner in an archived page, and ask for access. |
 | "This video is unavailable" or "removed by the uploader" | The file is gone from YouTube, or the ID is wrong. | Recover it from an archive. |
-| "Account terminated" | The full channel is gone. | Search for re-uploads of the channel. |
+| "Account terminated" | The full channel is gone. | Recover it from an archive, and search for re-uploads of the channel. |
+| "Confirm your age" or "members-only" | The video exists, and needs an account. | Give the user the link. |
 | "Not available in your country" | The video exists. | Ask a person in another country, or look for another upload. |
 
-A private video is a better lead than a deleted one, because a message to its owner can solve the case.
+A private video is a better lead than a deleted one, because its owner can still give the file.
+Write the message as a draft, and let the user send it.
 
 ## Recover a video when you have its ID
 
 The ID is the 11 characters after `v=`.
-Work in this order.
 
-1. Ask the finder, which searches about ten archives with one request:
+1. Ask the finder, which searches about ten archives with one request (checked 2026-12):
 
    ```bash
-   curl -s "https://findyoutubevideo.thetechrobo.ca/api/v5/<id>"
+   curl -s -A "generic-research-client/1.0" "https://findyoutubevideo.thetechrobo.ca/api/v5/<id>"
    ```
 
-   - In `keys`, each archive has `archived`, `metaonly` (only the title and the like) and `available`, with the addresses.
+   - In `keys`, each archive has `archived`, `metaonly` (only the title and the like), `available`, with the addresses, and `note`.
+     Read the `note`: some archives only take requests from a person, so give that address to the user.
    - An archive with an `error` did not answer, so that is not a "no".
      Ask again later, or look at that archive yourself.
 
@@ -162,10 +170,10 @@ Work in this order.
    ```
 
    - A result with the type `video/...` is the file itself.
-     Get it with the year of the capture: `lmt wayback "http://wayback-fakeurl.archive.org/yt/<id>" --get 2011 --out video.flv`.
-   - "No captures" means only that this archive has no copy of the file.
+     Get it with the year of the capture: `lmt wayback "http://wayback-fakeurl.archive.org/yt/<id>" --get 2011`.
 
-3. List the copies of the page: `lmt wayback "youtube.com/watch?v=<id>" --status 200`.
+3. List the copies of the page: `lmt wayback "youtube.com/watch?v=<id>" --match prefix --status 200`.
+   Old links have more after the ID, such as `&feature=related`, and `--match prefix` also finds their copies.
    The page gives the title, the channel, the date and the description, also when no file exists.
 
 4. Search the ID with quotation marks in the built-in web search.
@@ -179,19 +187,20 @@ Work in this order.
   Give the user the link `https://filmot.com/channel/<channel_id>`.
   Filmot lists videos of a channel with their titles, dates and IDs, also private and deleted ones.
   The site shows a captcha to a script, so the user opens it (checked 2026-12).
+  An archived page of the channel or of one of its videos holds the ID, which starts with `UC`.
   The search of Filmot also finds words in captions.
 
 - **Archived pages of the channel.**
-  List them with `lmt wayback "youtube.com/user/<name>"`, and also under `/channel/<channel_id>` and `/@<handle>`.
+  List them with `lmt wayback "youtube.com/user/<name>" --match prefix`, and also under `/channel/<channel_id>` and `/@<handle>`.
 
 - **The favourites of other people.**
   Old pages of friends, fans and commenters can show the lost video in their favourites, with its title and its ID.
 
   ```bash
-  lmt wayback "youtube.com/profile_favorites?user=99sven" --get latest --out favourites.html
+  lmt wayback "youtube.com/profile_favorites?user=<name>" --get latest
   ```
 
-  Search the HTML for `watch?v=`.
+  Search the saved HTML for `watch?v=`.
   Such pages are mostly from 2007 and the years after it.
 
 - **Archived search pages of YouTube.**
@@ -211,21 +220,17 @@ Work in this order.
   Researchers and archivists published large lists of titles and IDs.
   Search for "YouTube metadata dataset" together with the year, then look for the title in the list.
 
-- **The devices of the user.**
-  The browser history and the watch history on an old phone or computer can hold the address.
+- **A playlist with deleted videos.**
+  Give the user the link `https://quiteaplaylist.com` or `https://www.recovermy.video`.
+  These sites look for the titles of the deleted videos in a playlist.
 
 ## Videos that hold a part of the media
 
-- **Show reels.**
-  Actors, presenters and editors put parts of lost productions in their reels.
-  Search for `"<name>" showreel` and `"<name>" demo reel`, on YouTube and on Vimeo.
 - **Recordings by visitors.**
   For a ride, a shop, a show or an exhibition, families filmed the place and did not know what they recorded.
   Their titles do not use the words of a collector, so search for the place and the year with "trip", "visit" or "vacation".
 - **Other videos of the same creator.**
   A lost song or clip can be the intro, the background or a sample in another video.
-- **Channels of a company in other countries.**
-  A studio can have one channel for each country, and a trailer can stay on one of them.
 - **Videos about the media.**
   A documentary or a list video often shows the media and names its sources.
   Read its captions, its description and its comments.
@@ -238,16 +243,15 @@ Search the title in the original language with `lmt search "<title>" --category 
 | Site | Use | With yt-dlp (checked 2026-12) |
 | --- | --- | --- |
 | Internet Archive | Films, television recordings and copies of YouTube videos | Works |
-| Dailymotion | French and other television, and videos that YouTube removed | A video works, and its search gives nothing |
+| Dailymotion | French and other television, and videos that YouTube removed | A video works, and its search does not |
 | VK Video, Rutube | Russian television and films, and dubbed copies | A public video works |
-| Niconico | Japanese videos, with comments on the picture | A video works, and its search gives nothing |
+| Niconico | Japanese videos, with comments on the picture | A video works, and its search does not |
 | Bilibili | Chinese and Japanese videos, and copies of deleted ones | Can refuse with 412 |
 | Vimeo | Reels, short films and music videos | Can refuse with 403 |
 | TikTok | Parts of old tapes | Some posts refuse the network address |
 | Odysee | Copies of YouTube channels | Works |
 
 - Vimeo, Bilibili and TikTok refuse many VPN and hosting addresses.
-  A refusal of this kind tells nothing about the video, so give the link to the user.
-- A production company often shows its private Vimeo videos on its own site.
-  Look in the archived pages of the company for `player.vimeo.com/video/<number>`, and ask the company for access when the video is private.
-- On a site that yt-dlp cannot search, use the built-in web search with `site:` and the title.
+  A refusal of this kind tells nothing about the video, so open it in a browser, when the harness has one, or give the link to the user.
+- Dailymotion and Niconico have an official search API that needs no key, for example: `curl -sG -A "generic-research-client/1.0" "https://api.dailymotion.com/videos" --data-urlencode "search=lost commercial" --data-urlencode "fields=id,title,created_time,url" --data-urlencode "limit=20"`
+- On another site that yt-dlp cannot search, use the built-in web search with `site:` and the title.
