@@ -7,7 +7,7 @@ from typing import TypedDict, Unpack
 import click
 from click.core import ParameterSource
 
-from lost_media_toolkit import common_crawl, http, output, wayback_machine
+from lost_media_toolkit import common_crawl, crawls, http, output, wayback_machine
 from lost_media_toolkit.errors import InvalidInputError, ToolkitError
 from lost_media_toolkit.output import Check
 from lost_media_toolkit.params import WAYBACK_TIMESTAMP
@@ -253,13 +253,17 @@ def commoncrawl(**options: Unpack[CommonCrawlOptions]) -> output.Result:
             url, requested, ids, text=options["text"], out=options["out"]
         )
     _refuse(GET_ONLY, "can only go with --get")
+    if ids:
+        _refuse(("since", "until"), "cannot go with --crawl")
     _check_range(
         None if since is None else str(since), None if until is None else str(until)
     )
     filters = common_crawl.Filters(options["match"], options["mime"], options["status"])
     with http.Client() as client:
-        chosen = common_crawl.select(common_crawl.crawls(client), ids, since, until)
-        found = common_crawl.search(client, chosen, url, filters, options["limit"])
+        chosen = crawls.select(crawls.crawls(client), ids, since, until)
+        found = common_crawl.search_crawls(
+            client, chosen, url, filters, options["limit"]
+        )
     return common_crawl.list_result(found)
 
 
@@ -281,7 +285,7 @@ def check_common_crawl() -> Check:
     """Read the list of crawls, and ask the index of the newest crawl."""
     try:
         with http.Client() as client:
-            newest = common_crawl.crawls(client)[-1]
+            newest = crawls.crawls(client)[-1]
             common_crawl.query(client, newest, CHECK_URL, common_crawl.Filters(), 1)
     except ToolkitError as error:
         return Check("Common Crawl", "fail", error.message, COMMON_CRAWL_REMEDY)

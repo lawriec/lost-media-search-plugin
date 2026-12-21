@@ -162,8 +162,8 @@ def test_the_options_of_the_list_go_to_the_cdx_query(web: FakeWeb) -> None:
     assert params["limit"] == "50"
 
 
-def test_each_form_of_one_page_stays_in_the_list(web: FakeWeb) -> None:
-    """Trap: one page has forms with and without www and with :80, so keep each."""
+def test_with_no_collapse_each_form_of_one_page_stays(web: FakeWeb) -> None:
+    """One page has forms with and without www and :80, and `--collapse` joins them."""
     web.add(CDX, cdx(WWW_ROW, ROW))
 
     _code, envelope = run("example.com")
@@ -241,7 +241,7 @@ def test_a_prefix_query_can_take_60_seconds(web: FakeWeb) -> None:
 
 
 def test_a_rate_limit_with_a_long_wait_stops_with_exit_code_5(web: FakeWeb) -> None:
-    """Trap: 429 since September 2026, and the command obeys Retry-After."""
+    """Trap: the CDX server gives 429, and the command obeys Retry-After."""
     limited = httpx.Response(429, headers={"Retry-After": "600"})
     web.add(CDX, limited)
 

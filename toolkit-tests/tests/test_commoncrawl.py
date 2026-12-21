@@ -59,7 +59,7 @@ def index(crawl: str) -> str:
 
 def line(
     timestamp: str, url: str = "http://www.geocities.com/Area51/"
-) -> dict[str, str]:
+) -> dict[str, object]:
     """Give one line of the index."""
     return {
         "urlkey": "com,geocities)/area51",
@@ -74,7 +74,7 @@ def line(
     }
 
 
-def lines(*rows: dict[str, str]) -> httpx.Response:
+def lines(*rows: dict[str, object]) -> httpx.Response:
     """Give an index answer: one JSON object on each line."""
     body = "".join(json.dumps(row) + "\n" for row in rows)
     return httpx.Response(
@@ -315,6 +315,7 @@ def test_the_list_of_crawls_is_kept_for_7_days(web: FakeWeb, tmp_path: Path) -> 
     "args",
     [
         ("--crawl", "CC-MAIN-1999-01"),
+        ("--crawl", OLD, "--from", "2008"),
         ("--from", "2013", "--to", "2010"),
         ("--from", "2030"),
         ("--text",),

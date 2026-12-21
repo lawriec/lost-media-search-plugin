@@ -7,39 +7,21 @@ from pathlib import Path
 
 import httpx
 
-from lost_media_toolkit import http, output, pages, records, state
+from lost_media_toolkit import http, output, pages, records
+from lost_media_toolkit.crawls import Crawl, crawls, select
 from lost_media_toolkit.errors import (
-    InvalidInputError,
     Partial,
     RateLimitedError,
     ServiceFailedError,
 )
 
-COLLINFO_URL = "https://index.commoncrawl.org/collinfo.json"
 DATA_URL = "https://data.commoncrawl.org/"
-CACHE_NAME = "collinfo.json"
-CACHE_AGE = 7 * 24 * 3600
-INDEX_HOST = "index.commoncrawl.org"
 NOT_FOUND = 404
 TIMESTAMP_FORMAT = "%Y%m%d%H%M%S"
 TIMESTAMP_PADDING = "00000101000000"
 GET_LIMIT = 1000
-
-
-@dataclass(frozen=True)
-class Crawl:
-    """One crawl: its ID, the URL of its index, and its first and last year."""
-
-    id: str
-    api: str
-    first: str
-    last: str
-
-    def overlaps(self, since: int | None, until: int | None) -> bool:
-        """Tell if the crawl has a capture date in the range of years."""
-        return (since is None or int(self.last[:4]) >= since) and (
-            until is None or int(self.first[:4]) <= until
-        )
+FAILURES_IN_A_ROW = 3
+TIMESTAMP_DIGITS = 14
 
 
 @dataclass(frozen=True)
@@ -52,13 +34,14 @@ class Filters:
 
 
 @dataclass
-class Search:
-    """The captures of a loop over crawls, with the crawls that answered or failed."""
+class CrawlResults:
+    """The captures of a loop over crawls, and the crawls that it used or missed."""
 
     url: str
     captures: list[dict[str, object]] = field(default_factory=list)
     searched: list[str] = field(default_factory=list)
     failed: list[str] = field(default_factory=list)
+    not_searched: list[str] = field(default_factory=list)
 
     def as_data(self) -> dict[str, object]:
         """Give the fields of the result."""
@@ -66,6 +49,7 @@ class Search:
             "url": self.url,
             "crawls_searched": self.searched,
             "crawls_failed": self.failed,
+            "crawls_not_searched": self.not_searched,
             "count": len(self.captures),
             "captures": self.captures,
         }
@@ -78,62 +62,6 @@ def _bad_answer(host: str, detail: str) -> ServiceFailedError:
         next_step="try again later.",
         code="bad_answer",
     )
-
-
-def _crawl(entry: object) -> Crawl:
-    if not isinstance(entry, dict):
-        detail = "a crawl is not an object"
-        raise _bad_answer(INDEX_HOST, detail)
-    values = [entry.get(key) for key in ("id", "cdx-api", "from", "to")]
-    if not all(isinstance(value, str) for value in values):
-        detail = "a crawl has no ID or dates"
-        raise _bad_answer(INDEX_HOST, detail)
-    return Crawl(*(str(value) for value in values))
-
-
-def crawls(client: http.Client) -> list[Crawl]:
-    """Give each crawl, the oldest first.
-
-    The list comes from a cache that is read again after 7 days.
-    """
-    cached = state.read_cache(CACHE_NAME, CACHE_AGE)
-    if cached is None:
-        response = client.get(COLLINFO_URL)
-        data = http.json_body(response)
-        state.write_cache(CACHE_NAME, response.content)
-    else:
-        data = json.loads(cached)
-    if not isinstance(data, list) or not data:
-        detail = "the list of crawls is empty"
-        raise _bad_answer(INDEX_HOST, detail)
-    return sorted((_crawl(entry) for entry in data), key=lambda crawl: crawl.first)
-
-
-def _usage(message: str, next_step: str) -> InvalidInputError:
-    return InvalidInputError(
-        message, not_done="the command sent no index query.", next_step=next_step
-    )
-
-
-def select(
-    every: list[Crawl], ids: tuple[str, ...], since: int | None, until: int | None
-) -> list[Crawl]:
-    """Give the crawls that the user named, or else the crawls in the range of years."""
-    if ids:
-        known = {crawl.id for crawl in every}
-        unknown = [crawl_id for crawl_id in ids if crawl_id not in known]
-        if unknown:
-            message = f"Common Crawl has no crawl {', '.join(unknown)}."
-            hint = f"give an ID from {COLLINFO_URL}, for example {every[0].id}."
-            raise _usage(message, hint)
-        return [crawl for crawl in every if crawl.id in ids]
-    chosen = [crawl for crawl in every if crawl.overlaps(since, until)]
-    if not chosen:
-        first, last = since or "the start", until or "now"
-        message = f"Common Crawl has no crawl from {first} to {last}."
-        hint = f"the crawls are from {every[0].first[:4]} to {every[-1].last[:4]}."
-        raise _usage(message, hint)
-    return chosen
 
 
 def _lines(response: httpx.Response, crawl: Crawl) -> list[dict[str, object]]:
@@ -150,19 +78,32 @@ def _lines(response: httpx.Response, crawl: Crawl) -> list[dict[str, object]]:
         if not isinstance(row, dict):
             detail = "a line is not an object"
             raise _bad_answer(response.url.host, detail)
-        rows.append(
-            {
-                "crawl": crawl.id,
-                "timestamp": row.get("timestamp"),
-                "url": row.get("url"),
-                "mime": row.get("mime"),
-                "status": row.get("status"),
-                "filename": row.get("filename"),
-                "offset": int(row.get("offset") or 0),
-                "length": int(row.get("length") or 0),
-            }
-        )
+        rows.append(_capture(row, crawl, response.url.host))
     return rows
+
+
+def _capture(row: dict[str, object], crawl: Crawl, host: str) -> dict[str, object]:
+    timestamp, offset, length = (
+        row.get(key) for key in ("timestamp", "offset", "length")
+    )
+    texts = [value for value in (timestamp, offset, length) if isinstance(value, str)]
+    if (
+        len(texts) != len(("timestamp", "offset", "length"))
+        or not all(value.isdigit() for value in texts)
+        or len(texts[0]) != TIMESTAMP_DIGITS
+    ):
+        detail = "a capture has no full timestamp, offset or length"
+        raise _bad_answer(host, detail)
+    return {
+        "crawl": crawl.id,
+        "timestamp": texts[0],
+        "url": row.get("url"),
+        "mime": row.get("mime"),
+        "status": row.get("status"),
+        "filename": row.get("filename"),
+        "offset": int(texts[1]),
+        "length": int(texts[2]),
+    }
 
 
 def _pages(client: http.Client, crawl: Crawl, params: http.Params) -> int:
@@ -209,21 +150,31 @@ def query(
     return rows[:limit]
 
 
-def search(
+def search_crawls(
     client: http.Client,
     chosen: list[Crawl],
     url: str,
     filters: Filters,
     limit: int,
-) -> Search:
+) -> CrawlResults:
     """Search each crawl, the oldest first, until the limit is full.
 
-    A crawl that fails is named, and the loop continues.
+    A crawl that fails is named, and the loop continues, but after 3 failures
+    one after the other the loop stops and names the crawls that it missed,
+    because an index that fails takes about 80 s for each crawl.
     At a rate limit, the error holds the captures of the crawls before.
     """
-    found = Search(url)
+    found = CrawlResults(url)
+    in_a_row = 0
     for number, crawl in enumerate(chosen, start=1):
         if len(found.captures) >= limit:
+            break
+        if in_a_row == FAILURES_IN_A_ROW:
+            found.not_searched = [crawl.id for crawl in chosen[number - 1 :]]
+            output.warn(
+                f"{FAILURES_IN_A_ROW} crawls failed one after the other, so the "
+                f"command did not search {', '.join(found.not_searched)}."
+            )
             break
         output.progress(f"crawl {number} of {len(chosen)}: {crawl.id}")
         try:
@@ -231,14 +182,16 @@ def search(
         except RateLimitedError as error:
             error.partial = Partial(
                 result=found.as_data(),
-                text=f"{len(found.captures)} captures from {len(found.searched)} "
-                "crawls came before the limit.",
+                text=f"The command stopped at the rate limit, after "
+                f"{len(found.searched)} crawls.",
             )
             raise
         except ServiceFailedError as error:
             found.failed.append(crawl.id)
+            in_a_row += 1
             output.warn(f"the crawl {crawl.id} failed: {error.message}")
             continue
+        in_a_row = 0
         found.searched.append(crawl.id)
         found.captures += rows
     return found
@@ -262,7 +215,7 @@ def find(
     client: http.Client, chosen: list[Crawl], url: str, requested: str
 ) -> dict[str, object] | None:
     """Give the capture of the exact URL that is nearest to `requested`, or None."""
-    found = search(client, chosen, url, Filters(), GET_LIMIT)
+    found = search_crawls(client, chosen, url, Filters(), GET_LIMIT)
     if not found.searched:
         raise each_failed(found.failed)
     target = _moment(requested)
@@ -309,7 +262,7 @@ def _count(number: int, noun: str) -> str:
     return f"{number} {noun}" if number == 1 else f"{number} {noun}s"
 
 
-def list_result(found: Search) -> output.Result:
+def list_result(found: CrawlResults) -> output.Result:
     """Give the result of a search, or stop when each crawl failed."""
     if not found.searched:
         raise each_failed(found.failed)
@@ -343,8 +296,15 @@ def get_result(
     """
     year = int(requested[:4])
     with http.Client() as client:
-        chosen = select(crawls(client), ids, year, year)
-        capture = find(client, chosen, url, requested)
+        every = crawls(client)
+        chosen = (
+            select(every, ids, None, None)
+            if ids
+            else [crawl for crawl in every if crawl.overlaps(year, year)]
+        )
+        if not chosen:
+            output.warn(f"Common Crawl has no crawl of {year}.")
+        capture = find(client, chosen, url, requested) if chosen else None
         record = None if capture is None else fetch(client, capture)
     if capture is None or record is None:
         summary = f"no capture of {url} in {_count(len(chosen), 'crawl')}"

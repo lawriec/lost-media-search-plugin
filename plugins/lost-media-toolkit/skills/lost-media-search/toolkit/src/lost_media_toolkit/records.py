@@ -3,7 +3,6 @@
 The crawls of 2008 to 2012 are ARC, and the later crawls are WARC.
 """
 
-import gzip
 import io
 import zlib
 from dataclasses import dataclass
@@ -14,6 +13,8 @@ from warcio.exceptions import ArchiveLoadFailed
 from lost_media_toolkit.errors import ServiceFailedError
 
 DATA_HOST = "data.commoncrawl.org"
+GZIP = 31
+WARC = b"WARC/"
 
 
 @dataclass(frozen=True)
@@ -45,7 +46,7 @@ def parse(raw: bytes) -> Record:
     field for truncation.
     """
     try:
-        unpacked = gzip.decompress(raw)
+        start = zlib.decompressobj(wbits=GZIP).decompress(raw, len(WARC))
         record = next(iter(ArchiveIterator(io.BytesIO(raw), arc2warc=True)), None)
         headers = None if record is None else record.http_headers
         if record is None or headers is None:
@@ -59,7 +60,7 @@ def parse(raw: bytes) -> Record:
     encoded = headers.get_header("Content-Encoding") is not None
     status = headers.get_statuscode() or ""
     return Record(
-        format="warc" if unpacked.startswith(b"WARC/") else "arc",
+        format="warc" if start == WARC else "arc",
         status=int(status) if status.isdigit() else None,
         content_type=headers.get_header("Content-Type") or "",
         body=body,

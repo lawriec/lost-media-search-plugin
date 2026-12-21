@@ -166,8 +166,9 @@ def find(client: http.Client, url: str, requested: str) -> str | None:
 def get(client: http.Client, url: str, requested: str, path: Path) -> Capture | None:
     """Write the original bytes of the capture nearest to `requested` to `path`.
 
-    When the lists fail, the playback URL with the requested time is the last
-    route, because the archive redirects it to the nearest capture.
+    When the availability API and the CDX query fail, the playback URL with the
+    requested time is the last step, because the archive redirects it to the
+    nearest capture.
     Give None when there is no capture.
     """
     try:
@@ -241,19 +242,29 @@ def list_result(
 def get_result(
     url: str, requested: str, *, text: bool, out: Path | None
 ) -> output.Result:
-    """Write the capture nearest to `requested` to a file, and give the result."""
-    target = output.result_path("wayback", url, "part", out=out)
-    with http.Client() as client:
-        got = get(client, url, requested, target)
+    """Write the capture nearest to `requested` to a file, and give the result.
+
+    The bytes go to a temporary file first, so that no capture and no error
+    leave a file, and a file at `out` changes only when a capture arrives.
+    """
+    if out is None:
+        target = output.result_path("wayback", url, "part")
+    else:
+        out = out.resolve()
+        out.parent.mkdir(parents=True, exist_ok=True)
+        target = out.with_name(f".{out.name}.part")
+    try:
+        with http.Client() as client:
+            got = get(client, url, requested, target)
+    except BaseException:
+        target.unlink(missing_ok=True)
+        raise
     if got is None:
-        if out is None:
-            target.unlink(missing_ok=True)
+        target.unlink(missing_ok=True)
         summary = f"no capture of {url}"
         return output.Result(summary, text=f"{summary} in the Wayback Machine.")
-    path = target
-    if out is None:
-        path = output.result_path("wayback", url, pages.extension(got.content_type))
-        target.replace(path)
+    path = out or output.result_path("wayback", url, pages.extension(got.content_type))
+    target.replace(path)
     text_path = (
         pages.write_text("wayback", url, path, got.content_type, out=out)
         if text

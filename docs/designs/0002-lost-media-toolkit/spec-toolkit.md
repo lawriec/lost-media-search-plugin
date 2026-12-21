@@ -26,7 +26,9 @@ plugins/lost-media-toolkit/skills/lost-media-search/toolkit/
     ├── config.py         the environment variables, the region table, the default model
     ├── searxng.py        the install, the settings and the processes of SearXNG, and the proxy check
     ├── search.py         lmt search
-    ├── archives.py       lmt wayback and lmt commoncrawl, over wayback_machine, common_crawl, pages, records
+    ├── archives.py       lmt wayback and lmt commoncrawl: the options, the input checks, the doctor checks
+    ├── wayback_machine.py, common_crawl.py, crawls.py   the CDX list and one capture; the crawl loop and one record; the list of crawls
+    ├── pages.py, records.py   the charset and the text of a page; one ARC or WARC record
     ├── media.py          ffmpeg and PyAV: probe, cut, audio extraction, and lmt frame
     ├── gemini.py         lmt ask and lmt transcribe: upload, request, retries, parts, resume
     ├── captions.py       lmt captions
@@ -37,7 +39,7 @@ plugins/lost-media-toolkit/skills/lost-media-search/toolkit/
 ```
 
 - A Python file has at most 400 lines, because of the repo gate `python-file-length`.
-- Proposed: the import layers are `cli`, `doctor`, `gemini | search`, `archives | captions | investigation | media | searxng | torrent`, `common_crawl | wayback_machine`, `pages | records`, `http`, `output | params`, `state`, `config`, `errors`.
+- Proposed: the import layers are `cli`, `doctor`, `gemini | search`, `archives | captions | investigation | media | searxng | torrent`, `common_crawl | wayback_machine`, `crawls | pages | records`, `http`, `output | params`, `state`, `config`, `errors`; the archive commands have five modules below `archives.py`, because one module is more than 400 lines.
   Thus `gemini` can import `media`, `search` can import `searxng`, and `doctor` can import the module of each check.
 - Proposed: `torrent.py` imports `libtorrent` and `torf` inside its functions, so that the base install does not need the extra.
 
@@ -139,16 +141,15 @@ The captures of a page in the Wayback Machine, and the bytes of one capture.
 
 - Synopsis: `lmt wayback <url> [--from TS] [--to TS] [--match exact|prefix|host|domain] [--mime M] [--status N] [--collapse urlkey|digest] [--limit N] [--resume KEY]`.
 - Synopsis: `lmt wayback <url> --get <TS|latest> [--text] [--out PATH]`.
-- List result: `url`, `count`, `captures` (`timestamp`, `original`, `mimetype`, `statuscode`, `digest`, `length`, `playback_url`), `resume_key`.
-- `--get` result: `requested`, `timestamp` of the capture that came back, `original`, `statuscode`, `mimetype`, `length`, `path`, `text_path`.
+- List result: `url`, `count`, `captures` (`timestamp`, `original`, `mimetype`, `statuscode`, `digest`, `length`, `playback_url`), `resume_key`; `--get` result: `requested`, `timestamp` of the capture that came back, `original`, `statuscode`, `mimetype`, `length`, `path`, `text_path`.
 - Proposed: `--get` tries the availability API, then the CDX query with `closest`, then the `id_` URL; `--text` also writes the page text; `--limit` is 1000 in both archive commands, and one call is one CDX query, with `--resume KEY` for the `resume_key` of the call before.
 - Errors: no capture (0, empty result), service failure (4), rate limit (5).
 - Known traps (2026-12-20-research-web-archives.md, 2026-12-20-research-web-search.md):
-  - The availability host is `archive.org/wayback/available`; `web.archive.org/wayback/available` gives 404, which the old script reported as "not available"; on 2026-12-21 the API gave 200 with an empty result and the error `timeout`, so an empty answer is not proof.
+  - The availability host is `archive.org/wayback/available`; `web.archive.org/wayback/available` gives 404, which the old script reported as "not available"; the API can give 200 with an empty result and the error `timeout`, so an empty answer is not proof (2026-12-21-probe-web-archives.md).
   - The CDX query needs `sort=closest` and `closest=<TS>`, or it gives the newest capture.
   - The hard limit is about 24 CDX requests a minute, with 429 since September 2026, so pace and obey `Retry-After`.
   - 503 and 504 come with HTML bodies, a prefix query can take 26 to 60 s, and a large prefix needs `showResumeKey`, not `offset`.
-  - Two `filter=` parameters (mime and status) must both go out, with the Wayback names `mimetype:` and `statuscode:`, and `id_` gives the original bytes, other playback URLs add the Wayback toolbar, and a loose timestamp redirects to the nearest capture; `id_` gives 404 with `Memento-Datetime` for a capture of a 404 page, and 404 without it for no capture (seen on 2026-12-21).
+  - Two `filter=` parameters (mime and status) must both go out, with the Wayback names `mimetype:` and `statuscode:`, and `id_` gives the original bytes, other playback URLs add the Wayback toolbar, and a loose timestamp redirects to the nearest capture; `id_` gives 404 with `Memento-Datetime` for a capture of a 404 page, and 404 without it for no capture (2026-12-21-probe-web-archives.md).
   - The availability API found nothing for a URL with parentheses where a CDX wildcard query found it, and one page has forms with and without `www`, with `:80`, and encoded or not, so use `collapse=urlkey`.
 
 ### lmt commoncrawl
@@ -157,14 +158,13 @@ The captures of a page in the Common Crawl index, and the record of one capture.
 
 - Synopsis: `lmt commoncrawl <url> [--from YEAR] [--to YEAR] [--crawl ID]... [--match exact|prefix|host|domain] [--mime M] [--status N] [--limit N]`.
 - Synopsis: `lmt commoncrawl <url> --get <TS> [--crawl ID] [--text] [--out PATH]`.
-- List result: `url`, `crawls_searched`, `crawls_failed`, `count`, `captures` (`crawl`, `timestamp`, `url`, `mime`, `status`, `filename`, `offset`, `length`).
-- `--get` result: `crawl`, `timestamp`, `url`, `format` (`warc` or `arc`), `status`, `mime`, `charset`, `length`, `truncated` (true or false), `path`, `text_path`.
+- List result: `url`, `crawls_searched`, `crawls_failed`, `crawls_not_searched`, `count`, `captures` (`crawl`, `timestamp`, `url`, `mime`, `status`, `filename`, `offset`, `length`); `--get` result: `crawl`, `timestamp`, `url`, `format` (`warc` or `arc`), `status`, `mime`, `charset`, `length`, `truncated` (true or false), `path`, `text_path`.
 - Errors: no capture (0), each crawl failed (4), rate limit (5).
-- Proposed: when some crawls fail, the command gives the other results and names the failed crawls in `warnings`; `--get` takes the capture of the exact URL nearest to `TS` in the crawls of its year, or of `--crawl`.
+- Proposed: when some crawls fail, the command gives the other results and names the failed crawls in `warnings`; after 3 crawls that fail one after the other, the loop stops and names the crawls that it did not search, because each failed crawl takes about 80 s; `--crawl` does not go with `--from` or `--to`; `--get` takes the capture of the exact URL nearest to `TS` in the crawls of its year, or of `--crawl`, and a year with no crawl gives no capture (0) with a warning.
 - Known traps (2026-12-20-research-web-archives.md):
   - A dead site is only in old crawls, so the command loops over each crawl in the range, oldest first, and stops at `--limit`.
-  - A query can give 504 again and again while the same query with `page=0` passes, so always use paged queries.
-  - 404 means "no captures", not an error, and a 504 at about 10 s often passes on retry; the index also gives 404 for a crawl ID that does not exist, so each `--crawl` is checked against `collinfo.json` (seen on 2026-12-21).
+  - A query can give 504 again and again while the same query with `page=0` passes, so always use paged queries; a match that is not exact first asks for `showNumPages`, which has no page number.
+  - 404 means "no captures", not an error, and a 504 at about 10 s often passes on retry; the index also gives 404 for a crawl ID that does not exist, so each `--crawl` is checked against `collinfo.json` (2026-12-21-probe-web-archives.md).
   - The filter names are `status:` and `mime:`, not the Wayback names, and the data comes from `data.commoncrawl.org` with a Range GET, because anonymous S3 gives 403.
   - Records of 2008 to 2012 are ARC, not WARC, the charset can be windows-1252, so do not decode each body as UTF-8, a binary body goes to a file, and a truncated record is reported.
   - `cdx_toolkit` ignored the date range and looped for more than 5 minutes, so the toolkit does not use it.

@@ -260,3 +260,13 @@ def test_out_writes_the_record_to_the_given_path(web: FakeWeb, tmp_path: Path) -
 
     assert out.read_bytes() == OLD_PAGE
     assert result_of(envelope)["text_path"] == str(tmp_path / "area51.html.txt")
+
+
+def test_a_year_with_no_crawl_gives_no_capture(web: FakeWeb) -> None:
+    """Common Crawl has no crawl of 2011, and that is not an error."""
+    code, envelope = run("vine.co/", "--get", "2011")
+
+    assert code == 0
+    assert envelope["result"] is None
+    assert "no crawl" in str(envelope["warnings"])
+    assert web.to("index.commoncrawl.org/CC") == []

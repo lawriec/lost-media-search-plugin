@@ -1,7 +1,7 @@
 """The bytes of an archived page: the file extension, the charset and the text.
 
-An old page can use a charset such as windows-1252, so no body is decoded as
-UTF-8 before the charset is known.
+An old page can use a charset such as windows-1252, so the module decodes no
+body as UTF-8 before it knows the charset.
 """
 
 import mimetypes
