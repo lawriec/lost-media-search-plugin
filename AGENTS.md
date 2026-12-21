@@ -12,14 +12,13 @@ Set up with `uv run task install`.
 - Read the section "Code" of `CONTRIBUTING.md` before you write code.
 - Write all prose in ASD-STE100 Simplified Technical English, Issue 9: docs, skills, comments, commit messages and pull requests.
 - Do each piece of work in a git worktree at `.claude/worktrees/<branch>`, on a branch `<type>/<slug>`, where `<type>` is a Conventional Commits type.
-- Use test-driven development: write one test, see it fail for the correct reason, then write the code that makes it pass.
-  Coverage of `harness/` and of the toolkit is 100%.
+- Use test-driven development.
 - Correct the code when a gate fails, and keep each gate as strong as it is.
   A gate is a hook, a CI check, a linter rule, a limit, the coverage level or a baseline.
   If a gate seems wrong, stop and tell the user.
   Do not use `--no-verify`, and do not write a suppression comment.
-  An exception to a lint rule is a line in the settings of the tool, with its reason: ask the user before you add one.
-- Keep comments few, and let the code tell what it does.
+  Ask the user before you add an exception to a lint rule.
+- Keep comments few: the code tells what it does.
 - Keep the present and the history apart.
   Code, comments, docstrings, tests, the plugin and the files at the root of `docs/` tell what the system is now.
   They do not tell what it was before, how it changed, or which design, pull request or discussion made a decision.

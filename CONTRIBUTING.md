@@ -49,10 +49,14 @@ A review checks the diff against them.
 ### Layers
 
 - Each code base has one layered structure with named roles, and a layer imports only the layers below it.
-  Thus a reader knows where each piece of logic goes, and a test can replace a lower layer at its boundary.
+  Thus a reader knows where each piece of logic goes.
 - The harness: `commands`, then `checks`, then `models`.
-- The toolkit: `commands` (the options and the result of each command), then `services` (the logic for one external service or one job), then `client` (each boundary to the outside: HTTP, a process, the state folder), then `models` (the data types, the errors and the configuration).
-  `docs/toolkit.md` gives the modules of each layer.
+- The toolkit, from the top:
+  - `commands`: the options and the result of each command.
+  - `services`: the logic for one external service or one job.
+  - `client`: each boundary to the outside, such as HTTP, a process or the state folder.
+  - `models`: the data types, the errors and the configuration.
+- `docs/toolkit.md` gives the modules of each layer.
 - The hooks `import layers` and `import layers toolkit` check the layers.
 
 ### Tests
@@ -61,17 +65,16 @@ A review checks the diff against them.
   The pull request says how each new test failed.
 - A test replaces a thing only at a boundary: HTTP, a process, the clock, the file system or the torrent swarm.
   It does not replace a function of our own code, because then the test checks the replacement and not the code.
-- A fake answer of a service is an answer that the real service gave, which a task records into a file.
+- One task records the answers of each real service into files, and a fake answer is one of these recorded answers.
   Thus a test and the code cannot agree on a form that the service never gives.
 
 ### Comments
 
 - Public modules, classes and functions have a docstring.
-- Write a block comment only for a reason that the code cannot show.
-- Write no comment at the end of a line of code, and no code in a comment.
+- Write a block comment only to give a reason that is not obvious.
+- Write no comment at the end of a line of code, and no commented-out code.
 - Write no suppression comment, such as `noqa` or `type: ignore`: the hook `suppression comments` fails for it.
   An exception to a rule is a line in the settings of the tool, with its reason, and a maintainer approves it first.
-  The hook reads a form where its tool reads it, so a file can tell about most forms in a string, a code span or a code block.
 
 ## Gates
 
@@ -90,7 +93,7 @@ The limits:
 - **File length** is 400 lines for Python, 600 lines for tests and 300 lines for Markdown.
   A Markdown file of the skill has fewer than 300 lines.
 - **File size** is 1 MB.
-- **Import layers**: the section "Code" gives them.
+- **Suppression comments**: the hook reads a form only where its tool reads it, so most forms in a string, a code span or a code block do not fail.
 
 A gate is added only when there is evidence of a problem that the current gates did not stop.
 If you find such a problem, open an issue with the evidence.
