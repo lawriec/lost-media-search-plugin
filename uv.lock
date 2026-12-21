@@ -257,7 +257,7 @@ wheels = [
 ]
 
 [[package]]
-name = "lost-media-search-harness"
+name = "lost-media-toolkit-harness"
 version = "1.2.1"
 source = { editable = "." }
 dependencies = [

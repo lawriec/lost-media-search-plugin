@@ -1,0 +1,49 @@
+[project]
+name = "lost-media-toolkit-tests"
+version = "0.0.0"
+description = "The tests and the gates of the toolkit, on the Python version that a user gets. It does not ship."
+requires-python = ">=3.13,<3.14"
+dependencies = ["lost-media-toolkit"]
+
+[dependency-groups]
+dev = ["import-linter>=2.18", "pytest>=9.2.0", "pytest-cov>=7.1.0", "ty>=1.5.0"]
+
+[tool.uv]
+package = false
+
+[tool.uv.sources]
+lost-media-toolkit = { path = "../plugins/lost-media-toolkit/skills/lost-media-search/toolkit" }
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = ["--cov", "--strict-markers", "--strict-config", "-m", "not live"]
+markers = ["live: calls a real service. Run it with `uv run task live`."]
+xfail_strict = true
+
+[tool.coverage.run]
+branch = true
+source = ["lost_media_toolkit"]
+
+[tool.coverage.report]
+fail_under = 100
+show_missing = true
+skip_covered = true
+
+[tool.importlinter]
+root_package = "lost_media_toolkit"
+
+[[tool.importlinter.contracts]]
+name = "The layers are the group, the commands, then the shared modules"
+type = "layers"
+containers = ["lost_media_toolkit"]
+layers = [
+  "cli",
+  "doctor",
+  "gemini | search",
+  "archives | captions | investigation | media | searxng | torrent",
+  "http",
+  "output | params",
+  "state",
+  "config",
+  "errors",
+]
