@@ -5,6 +5,7 @@ from __future__ import annotations
 import json
 import signal
 import stat
+import time
 from typing import TYPE_CHECKING
 
 import libtorrent as lt
@@ -19,6 +20,8 @@ from tests.swarm import ARCHIVE_SEED, DEAD_PEER, Seeder, Tracker, make_torrent, 
 
 if TYPE_CHECKING:
     from pathlib import Path
+
+    from lost_media_toolkit.torrent_files import FileRow
 
 pytestmark = pytest.mark.usefixtures("local_network")
 
@@ -452,3 +455,31 @@ def test_a_metadata_step_that_does_not_end_stops_with_a_clear_error(
 
     assert envelope_of(result)["error"]["code"] == "session_stuck"
     assert result.exit_code == ServiceFailedError.exit_code
+
+
+def test_a_complete_download_is_on_the_disk_before_the_cleanup(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """A verified piece can wait in the disk cache, so the command flushes it.
+
+    The flush ends on its alert, long before the time limit.
+    """
+    monkeypatch.setattr(bittorrent, "SAVE_WAIT", 60)
+    on_disk: list[bytes] = []
+    finish = torrent.finish
+
+    def checked_finish(
+        dest: Path, files: list[FileRow], chosen: tuple[int, ...]
+    ) -> None:
+        on_disk.append((dest / "Item" / "b.ogv").read_bytes())
+        finish(dest, files, chosen)
+
+    monkeypatch.setattr(torrent, "finish", checked_finish)
+    seeder = Seeder(make_torrent(tmp_path, FILES))
+    start = time.monotonic()
+
+    result = run_get(seeder.magnet, "1", tmp_path / "dest")
+
+    assert result.exit_code == 0, result.output
+    assert on_disk == [FILES["b.ogv"]]
+    assert time.monotonic() - start < bittorrent.SAVE_WAIT / 2

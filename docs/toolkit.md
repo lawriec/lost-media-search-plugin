@@ -118,7 +118,7 @@ The uv check does not run uv, and there is no check of yt-dlp and ia, because th
   It counts bytes and not pieces, because one large piece can take longer than the idle time.
   A magnet with no metadata stops with `no_metadata`, and Ctrl-C and SIGTERM also save the resume data.
   The next attempt with the same `DIR` uses the resume data, and it ignores a damaged file.
-- At completion, the command removes the torrent at once, with no resume data, so it does not seed.
+- At completion, the command writes the disk cache to the files, then removes the torrent with no resume data, so it does not seed.
   Then it removes the executable bits of each downloaded file, because libtorrent sets them for a file that the torrent marks as executable.
   It deletes the `.parts` file, which holds the bytes of the edge pieces of the other files, and the resume file.
   It never runs or extracts a file.
