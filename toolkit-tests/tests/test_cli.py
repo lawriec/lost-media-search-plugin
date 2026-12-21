@@ -1,7 +1,6 @@
 """The `lmt` group: each command of the toolkit, with its options and its help."""
 
 import json
-from pathlib import Path
 
 import click
 import pytest
@@ -23,19 +22,13 @@ COMMANDS = (
     "doctor",
 )
 
-NOT_BUILT = (
-    ("search", "lost media"),
-    ("search", "--stop"),
-    ("wayback", "example.com", "--from", "2005", "--match", "prefix"),
-    ("commoncrawl", "example.com", "--crawl", "CC-MAIN-2008-2009", "--get", "2009"),
-    ("ask", "clip.mp4", "What is the title?", "--start", "1:00", "--high-detail"),
-    ("transcribe", "clip.mp4", "--part-minutes", "5"),
-    ("frame", "film.mp4", "--at", "1:00,2:00", "--format", "jpg"),
-    ("torrent", "info", "magnet:?xt=urn:btih:0"),
-    ("torrent", "get", "a.torrent", "--files", "0,2", "--dest", "out"),
-    ("init", "test case"),
-    ("doctor",),
-)
+
+def assert_not_built(*args: str) -> None:
+    """Run a command with --json, and check that it stops with "not built"."""
+    result = CliRunner().invoke(main, [*args, "--json"])
+
+    assert result.exit_code == NotBuiltError.exit_code
+    assert json.loads(result.stdout)["error"]["code"] == NotBuiltError.code
 
 
 def listed_commands(help_text: str) -> set[str]:
@@ -66,15 +59,6 @@ def test_version_gives_the_package_version() -> None:
     assert result.output == f"lmt, version {VERSION}\n"
 
 
-@pytest.mark.parametrize("args", NOT_BUILT, ids=" ".join)
-def test_a_command_that_is_not_built_gives_its_error(args: tuple[str, ...]) -> None:
-    """Each command reads its options, then stops with the error "not built yet"."""
-    result = CliRunner().invoke(main, [*args, "--json"])
-
-    assert result.exit_code == NotBuiltError.exit_code
-    assert json.loads(result.stdout)["error"]["code"] == NotBuiltError.code
-
-
 @pytest.mark.parametrize(
     "args",
     [
@@ -89,13 +73,3 @@ def test_a_bad_option_is_a_usage_error(args: tuple[str, ...]) -> None:
     result = CliRunner().invoke(main, list(args))
 
     assert result.exit_code == click.UsageError.exit_code
-
-
-def test_captions_with_a_file_that_exists_is_not_built(tmp_path: Path) -> None:
-    """With a file that exists, `lmt captions` reads its options and is not built."""
-    captions = tmp_path / "clip.en.json3"
-    captions.write_text("{}", encoding="utf-8")
-
-    result = CliRunner().invoke(main, ["captions", str(captions)])
-
-    assert result.exit_code == NotBuiltError.exit_code

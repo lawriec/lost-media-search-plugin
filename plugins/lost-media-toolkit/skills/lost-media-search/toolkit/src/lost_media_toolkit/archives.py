@@ -8,6 +8,7 @@ import click
 
 from lost_media_toolkit import output
 from lost_media_toolkit.errors import NotBuiltError
+from lost_media_toolkit.output import Check
 from lost_media_toolkit.params import WAYBACK_TIMESTAMP
 
 MATCH_TYPES = ("exact", "prefix", "host", "domain")
@@ -148,3 +149,8 @@ def wayback(**_options: Unpack[WaybackOptions]) -> output.Result:
 def commoncrawl(**_options: Unpack[CommonCrawlOptions]) -> output.Result:
     """List the captures of a page in the Common Crawl index, or get one record."""
     raise NotBuiltError(command="commoncrawl")
+
+
+def doctor_checks() -> list[Callable[[], Check]]:
+    """Give the checks of the Wayback Machine and Common Crawl for `lmt doctor`."""
+    return []

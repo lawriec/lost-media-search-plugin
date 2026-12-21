@@ -3,12 +3,24 @@
 Each error has a code, an exit code and a message in three parts.
 """
 
+from dataclasses import dataclass, field
+from pathlib import Path
+
+
+@dataclass
+class Partial:
+    """What a command saved before it stopped: data, files and plain text."""
+
+    result: dict[str, object] | None = None
+    files: list[Path] = field(default_factory=list)
+    text: str = ""
+
 
 class ToolkitError(Exception):
     """A failure, with what went wrong, what was not done, and the next step.
 
     The class gives the exit code and the default code.
-    The message never holds a key or a proxy password.
+    The output removes each key and proxy password from the message.
     """
 
     exit_code = 1
@@ -21,14 +33,16 @@ class ToolkitError(Exception):
         not_done: str,
         next_step: str,
         code: str | None = None,
+        partial: Partial | None = None,
     ) -> None:
-        """Keep the three parts of the message, and a code that is more exact."""
+        """Keep the parts of the message, a more exact code, and a partial result."""
         super().__init__(message)
         self.message = message
         self.not_done = not_done
         self.next_step = next_step
         if code is not None:
             self.code = code
+        self.partial = partial or Partial()
 
 
 class NotBuiltError(ToolkitError):
