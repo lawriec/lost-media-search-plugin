@@ -20,7 +20,7 @@ dependencies = [
 torrent = ["libtorrent>=2.1.3"]
 
 [project.scripts]
-lmt = "lost_media_toolkit.commands.cli:main"
+lmt = "lost_media_toolkit.commands.cli:start"
 
 [build-system]
 requires = ["uv_build>=0.14.0,<0.15.0"]

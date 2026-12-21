@@ -60,7 +60,7 @@ def flag(path: str, *, pad: bool) -> str | None:
     if pad:
         return "pad"
     pure = PurePath(path)
-    if pure.is_absolute() or ".." in pure.parts:
+    if pure.anchor or ".." in pure.parts:
         return "unsafe path"
     suffixes = [suffix.lower() for suffix in pure.suffixes]
     last = suffixes[-1] if suffixes else ""

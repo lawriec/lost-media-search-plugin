@@ -202,6 +202,7 @@ def test_lmt_home_expands_the_home_folder_and_is_absolute(
 ) -> None:
     """A settings file gives ~ with no shell, so the toolkit expands it."""
     monkeypatch.setenv("HOME", str(tmp_path))
+    monkeypatch.setenv("USERPROFILE", str(tmp_path))
     monkeypatch.setenv("LMT_HOME", "~/lmt")
 
     assert state.state_dir() == tmp_path / "lmt"

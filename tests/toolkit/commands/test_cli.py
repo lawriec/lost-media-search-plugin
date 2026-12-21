@@ -1,8 +1,14 @@
 """The `lmt` group: each command of the toolkit, with its options and its help."""
 
+import io
+import json
+import sys
+from pathlib import Path
+
 import click
 import pytest
 from click.testing import CliRunner
+from lost_media_toolkit.commands import cli
 from lost_media_toolkit.commands.cli import main
 from lost_media_toolkit.models.config import VERSION
 
@@ -62,3 +68,27 @@ def test_a_bad_option_is_a_usage_error(args: tuple[str, ...]) -> None:
     result = CliRunner().invoke(main, list(args))
 
     assert result.exit_code == click.UsageError.exit_code
+
+
+def test_the_output_is_utf_8_on_each_system(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    """A pipe on Windows has the code page of the system, such as cp1252.
+
+    That code page has no Japanese, so a name or a result would stop the command.
+    """
+    stdout = io.TextIOWrapper(io.BytesIO(), encoding="cp1252")
+    stderr = io.TextIOWrapper(io.BytesIO(), encoding="cp1252")
+    monkeypatch.setattr(sys, "stdout", stdout)
+    monkeypatch.setattr(sys, "stderr", stderr)
+    monkeypatch.setattr(sys, "argv", ["lmt", "init", "ノストラダムス", "--json"])
+
+    with pytest.raises(SystemExit) as ended:
+        cli.start()
+
+    stdout.seek(0)
+    envelope = json.loads(stdout.buffer.read().decode("utf-8"))
+    assert ended.value.code == 0
+    assert envelope["result"]["path"] == str(tmp_path / "ノストラダムス")
+    assert stderr.encoding == "utf-8"
+    assert stderr.errors == "backslashreplace"

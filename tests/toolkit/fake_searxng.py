@@ -4,6 +4,8 @@
 """
 
 import json
+import os
+import sys
 from collections.abc import Mapping, Sequence
 from pathlib import Path
 
@@ -11,6 +13,7 @@ import pytest
 from lost_media_toolkit.client import ports, process, state
 
 FIRST_PORT = 40001
+OWNER_ONLY = 0o600
 
 
 class FakePrograms:
@@ -31,6 +34,8 @@ class FakePrograms:
     def install(cls, monkeypatch: pytest.MonkeyPatch) -> "FakePrograms":
         """Put the fake at the boundaries: the processes and the ports."""
         fake = cls()
+        # The command refuses Windows before it starts a program.
+        monkeypatch.setattr(sys, "platform", "linux")
         monkeypatch.setattr(process, "run", fake.run)
         monkeypatch.setattr(process, "start", fake.start)
         monkeypatch.setattr(process, "is_running", fake.is_running)
@@ -97,6 +102,10 @@ def settings_of(name: str) -> dict:
     return json.loads(path.read_text(encoding="utf-8"))
 
 
-def mode_of(name: str) -> int:
-    """Give the permissions of a file in the folder of SearXNG."""
-    return (state.state_dir() / "searxng" / name).stat().st_mode & 0o777
+def only_the_user_reads(name: str) -> bool:
+    """Tell if a file in the folder of SearXNG has mode 0600.
+
+    Windows has no such mode, and the state folder there is private to the user.
+    """
+    mode = (state.state_dir() / "searxng" / name).stat().st_mode & 0o777
+    return os.name != "posix" or mode == OWNER_ONLY
