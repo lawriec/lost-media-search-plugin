@@ -46,9 +46,9 @@ The template gives the title, the date and the sections, with a note in each sec
 It is the one source of the section headings of the entry file.
 The command never writes over a file: a folder that exists gives the code `folder_exists`, a name with no letters or digits gives `invalid_name`, and a folder that cannot be made gives `folder_not_made`, each with exit code 2.
 
-### lmt wayback and lmt commoncrawl
+### lmt wayback, lmt commoncrawl, lmt frame and lmt captions
 
-`docs/archives.md` tells how the two archive commands work.
+`docs/archives.md` tells how the two archive commands work, and `docs/media.md` tells how `lmt frame` and `lmt captions` work.
 
 ### lmt doctor
 
@@ -109,8 +109,8 @@ A layer imports only the layers below it.
 | Layer | Role | Modules |
 | --- | --- | --- |
 | `commands` | The options and the result of each command | `cli.py`, a module for each command in the table above, `output.py` and `params.py` |
-| `services` | The logic for one external service or one job | `wayback_machine.py`, `common_crawl.py`, `crawls.py`, `pages.py`, `records.py`, `torrent.py`, `investigation.py`, `local_setup.py`, `gemini.py` and `searxng.py` |
-| `client` | Each boundary to the outside | `http.py`, `process.py`, `state.py`, `bittorrent.py` (libtorrent and the swarm), `files.py` (the investigation folder) and `terminal.py` (stdout and stderr) |
+| `services` | The logic for one external service or one job | `wayback_machine.py`, `common_crawl.py`, `crawls.py`, `pages.py`, `records.py`, `frames.py`, `captions.py`, `torrent.py`, `investigation.py`, `local_setup.py`, `gemini.py` and `searxng.py` |
+| `client` | Each boundary to the outside | `http.py`, `process.py`, `state.py`, `bittorrent.py` (libtorrent and the swarm), `video.py` (PyAV), `files.py` (the investigation folder) and `terminal.py` (stdout and stderr) |
 | `models` | The data types, the errors and the configuration | `results.py`, `timestamps.py`, `errors.py`, `config.py` and `torrent_files.py` |
 
 Where a new module goes:
@@ -143,9 +143,9 @@ The commands and the services use these modules for each task that two of them s
 | `models/config.py` | `VERSION`, `REGIONS`, `gemini_key()`, `require_gemini_key()`, `model()`, `proxies()`, `proxy(region)`, `mask(url)`, `secrets()`, `redact(text)`, `redact_data(data)` and `KEY_REMEDY` |
 | `models/errors.py` | The error classes, and `Partial` for what a command saved before it stopped |
 | `models/results.py` | `Result`, `Check` and `sentence` |
-| `models/timestamps.py` | `moment`, the time of an archive timestamp of 4 to 14 digits, and `valid_timestamp` |
+| `models/timestamps.py` | `moment`, the time of an archive timestamp of 4 to 14 digits, `valid_timestamp`, and `clock`, a time in seconds as `HH:MM:SS` |
 | `client/state.py` | `state_dir`, `ensure`, `held`, `lock`, `pace`, `write_private`, `write_json`, `read_json`, `write_cache` and `read_cache` |
-| `client/files.py` | `investigation_folder`, `result_path`, `slugify` and `now` |
+| `client/files.py` | `investigation_folder`, `result_path`, `write_result` (a file in one step), `slugify` and `now` |
 | `client/terminal.py` | `warn`, `progress` and `echo` |
 | `client/http.py` | `Client` with `get` and `download`, `HostPolicy`, `check_ok`, `json_body` and `retry_after` |
 | `client/process.py` | `run`, `start`, `is_running`, `stop` and `log_tail`: the one place that starts a process, as `docs/processes.md` tells |
@@ -265,7 +265,7 @@ Each test runs in a temporary folder with its own `LMT_HOME`.
 Thus a test writes nothing into the state folder of the user, and two test runs at the same time do not share a lock.
 
 - The tests are in four folders of `toolkit-tests/tests/`, one for each layer.
-  The shared helpers are at the top: `conftest.py`, `fake_web.py`, `recorded.py`, `record.py` and `swarm.py`, with their tests in `test_recorded.py`.
+  The shared helpers are at the top: `conftest.py`, `fake_web.py`, `recorded.py`, `record.py`, `swarm.py`, `make_media.py`, `count_film.py` and `media_server.py`, with their tests in `test_recorded.py`.
   The folder `recorders/` holds one recorder module for each service.
   A test of a command goes through the command line, so it is in `commands/`.
 - `uv run task test` runs the tests of the harness, then the tests of the toolkit, each with 100% coverage of lines and branches.

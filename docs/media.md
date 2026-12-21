@@ -1,0 +1,112 @@
+# The frame and captions commands
+
+`lmt frame` and `lmt captions` are commands of the toolkit `lmt`.
+`docs/toolkit.md` tells how the toolkit works: the start command, the output contract, the shared core and the tests.
+This file tells how the two commands work.
+They use no model and no key.
+
+## lmt frame
+
+`lmt frame <FILE|URL> (--at T[,T...] | --every SECONDS [--start T] [--end T]) [--max 200] [--format png|jpg] [--out DIR]` writes full-size frames.
+`commands/media.py` holds the options, `services/frames.py` holds the times and the files, and `client/video.py` holds each call to PyAV: the seek, the decode and the image encoders.
+
+### The times
+
+- A frame is the picture that a player shows at the time: the last picture whose time is not after it.
+  The first picture is the answer for a time before it.
+- Each time comes from the pts of the picture, minus the start time of the file, and the command rounds it to 1 ms for a comparison.
+  A frame count gives incorrect times, because the average frame rate of a file can be different from its base rate.
+- `--at` gives single times.
+  The frames come out in the order of the film, and each time only once.
+- `--every` gives a frame at each interval from `--start` to `--end`, and always one more frame at the end.
+  With no `--end`, that is the last picture of the file.
+  The smallest interval is 0.001 s.
+- `--max` keeps the first times.
+  A warning gives the number of frames that are left out and the first time of them, so the agent can continue from there.
+- When the header has no length, the command reads the pts of each packet to find the length.
+- When the last picture ends more than 1 s before a time, that time gets the last picture, and the later times get no frame.
+  A warning tells this.
+  It occurs when the sound is longer than the picture, or when a download is not complete.
+
+### The picture
+
+- The largest video stream gives the picture.
+  A cover picture is a video stream with the disposition `attached_pic`, and the command ignores it.
+- The width is multiplied by the sample aspect ratio, so the pixels are square.
+- An interlaced picture goes through `yadif`, together with the next picture, because `yadif` alone leaves comb lines at the edges of a part that moves.
+  When the size changes at the next picture, `yadif` gets only the one picture.
+- PNG has no loss.
+  JPEG has the best quality of the encoder and full colour resolution.
+- The command does not turn a picture that has a rotation in its header, for example from a telephone.
+
+### The seek
+
+- A seek in MPEG-PS, MPEG-TS and AVI usually gives a picture after the time, and near the end of a file it gives no picture.
+  So the next try starts 2 s, 10 s and then 60 s earlier, and the last try decodes from the start of the file.
+  From a picture that is not after the time, the command decodes forward.
+- When the next time is at most 5 s later, the command decodes forward with no seek.
+- The decoder skips a packet that is damaged, and continues.
+
+### A URL
+
+- PyAV reads an `http` or `https` URL itself, and not through `http.Client`, so there is no retry and no pacing.
+  The time limit is 60 s for each read.
+- PyAV has no CA bundle and refuses each https server, so its option `ca_file` names the CA bundle of a Python package of the toolkit.
+- The command discards each other stream of the file.
+  The files of the Internet Archive can have hint tracks at the end of the file, and a read of them between two pictures is a new request each time.
+- For more than 5 frames, a warning tells the agent to download the file first.
+
+### The result and the errors
+
+The result has `source`, `duration` and `frames` (`requested`, `actual`, `path`, `width`, `height`), and the envelope `files` give the images.
+A frame goes to `files/` of the investigation folder with the subject `<HH-MM-SS-mmm> <name of the source>`.
+With `--out DIR`, its name is `<HH-MM-SS-mmm>-<name of the source>.<format>`, and it replaces an older file with that name.
+
+| Code | Exit code | When |
+| --- | --- | --- |
+| `invalid_input` | 2 | Not one of `--at` and `--every`, `--start` or `--end` with no `--every`, a time after the end, or `--start` after `--end` |
+| `no_file` | 2 | The file does not exist |
+| `not_writable` | 2 | A file cannot be written, for example on a full disk |
+| `no_video` | 3 | The file has no video stream, or only a cover picture |
+| `video_not_read` | 4 | PyAV cannot open or decode the file, or the pictures have no times |
+
+- For a file, the `next` text of `video_not_read` tells the agent to convert it with ffmpeg first.
+  ffmpeg reads some files that PyAV cannot, such as some RealMedia files, and it gives a time to each picture of a raw stream.
+- An error after the first frame holds the frames that are complete.
+
+## lmt captions
+
+`lmt captions <FILE.json3|FILE.vtt|FILE.srt> [--out PATH]` changes downloaded captions to lines of the form `[HH:MM:SS] text`.
+`commands/captions.py` holds the options, and `services/captions.py` holds the conversion.
+
+- The extension of the file gives the format.
+- One event of `json3`, or one cue of VTT and SRT, gives one line, with its line breaks as spaces.
+  An event or a cue with no text gives no line.
+- The command removes tags such as `<c>`, `<i>` and `{\an8}`, and changes HTML entities to their characters.
+- A text line after an empty line in an SRT cue stays in the cue.
+- An auto caption in VTT rolls: each cue shows the line before above the new line, and a cue of 10 ms comes between two lines.
+  A file rolls when it has a time tag in its text, or when more than a quarter of its cues take 10 ms or less.
+  The second sign is for a file that a program changed from VTT to SRT.
+- In a file that rolls, the command removes the first rows of a cue that are the same as the last rows of the cue before.
+  An empty first row shows that the row below it is new speech.
+  So speech that a person repeats stays, and in a file that does not roll each cue stays.
+- The text always goes to a file, also when it is empty.
+  The result has `source`, `format`, `lines` (the number of lines) and `path`.
+- An unknown extension gives `unknown_format` with exit code 2.
+  A file that does not parse, or that is not UTF-8, gives `captions_not_read` with exit code 4.
+
+`json3` is the better input, because its events do not roll.
+yt-dlp writes it with `--sub-format json3`.
+
+## The files
+
+The two commands write each file with `files.write_result`.
+The data goes to a hidden `.part` file first, and the file gets its name when the data is complete.
+
+## Tests
+
+- `tests/make_media.py` makes small media files with the ffmpeg of `imageio-ffmpeg`.
+  The grey level of the film in `tests/count_film.py` counts its frames, so a test can tell which picture came out.
+- `tests/media_server.py` is a web server on 127.0.0.1 with TLS and a new certificate, for the tests with a URL.
+- The caption files are made by hand in the form that YouTube gives.
+- The live tests in `tests/commands/test_live_frame.py` get the film Duck and Cover from the Internet Archive, and compare the frame at 0:48 with a small thumbnail of the title card.

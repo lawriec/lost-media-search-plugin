@@ -66,7 +66,7 @@ name = "The services do not import each other, apart from the shared archive mod
 type = "layers"
 containers = ["lost_media_toolkit.services"]
 layers = [
-  "common_crawl | gemini | investigation | local_setup | searxng | torrent | wayback_machine",
+  "captions | common_crawl | frames | gemini | investigation | local_setup | searxng | torrent | wayback_machine",
   "crawls | pages | records",
 ]
 
@@ -74,6 +74,8 @@ layers = [
 name = "Only the archive services use the shared archive modules"
 type = "forbidden"
 source_modules = [
+  "lost_media_toolkit.services.captions",
+  "lost_media_toolkit.services.frames",
   "lost_media_toolkit.services.gemini",
   "lost_media_toolkit.services.investigation",
   "lost_media_toolkit.services.local_setup",
@@ -90,7 +92,7 @@ forbidden_modules = [
 name = "The boundaries keep their order: the state folder and the terminal are below the others"
 type = "layers"
 containers = ["lost_media_toolkit.client"]
-layers = ["bittorrent | files | http | process", "state | terminal"]
+layers = ["bittorrent | files | http | process | video", "state | terminal"]
 
 [[tool.importlinter.contracts]]
 name = "The models keep their order: the results, then the configuration, then the errors"

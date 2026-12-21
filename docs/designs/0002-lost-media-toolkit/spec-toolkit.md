@@ -24,7 +24,7 @@ plugins/lost-media-toolkit/skills/lost-media-search/toolkit/
     ├── services/         the logic for one external service or one job, and its doctor checks
     │   ├── searxng.py, gemini.py   the install, the settings and the processes of SearXNG, the proxy check and the search; the model service: the key, upload, request, retries, parts, resume
     │   ├── wayback_machine.py, common_crawl.py, crawls.py, pages.py, records.py   the CDX list and one capture; the crawl loop and one record; the list of crawls; the charset and the text of a page; one ARC or WARC record
-    │   ├── frames.py, captions.py   Proposed: the frames of lmt frame, with the decode by PyAV; the conversion of captions to clean text
+    │   ├── frames.py, captions.py   the times and the files of lmt frame; the conversion of captions to clean text
     │   ├── torrent.py    the torrent jobs: the checks before a download, the attempts, the end of a download
     │   └── investigation.py, local_setup.py   the folder of a new investigation; the checks of the state folder and of the programs
     ├── client/           each boundary to the outside
@@ -32,7 +32,7 @@ plugins/lost-media-toolkit/skills/lost-media-search/toolkit/
     │   ├── process.py    the one place that starts a process (ruff TID251 bans it elsewhere): a list of arguments, no shell, a time limit, errors 3 and 4, secrets masked; a program to its end, or a long process
     │   ├── state.py      the state folder, lock files, process records, cached files
     │   ├── files.py, terminal.py   the investigation folder and the result files; stdout and stderr, with each secret masked
-    │   └── bittorrent.py, ffmpeg.py   the optional import of libtorrent, and each call to it; Proposed: each call to ffmpeg: probe, cut, audio extraction
+    │   └── bittorrent.py, video.py, ffmpeg.py   the optional import of libtorrent, and each call to it; each call to PyAV; Proposed: each call to ffmpeg: probe, cut, audio extraction
     ├── models/           the data types, the errors and the configuration
     │   ├── results.py, errors.py   the result of a command and of a doctor check; the error classes: code, exit code, and the three parts of the message
     │   └── config.py, torrent_files.py, timestamps.py   the environment variables, the region table, the default model, the masking of secrets; the file list of a torrent, its flags and its text; the time of an archive timestamp
@@ -58,7 +58,7 @@ uvx --python 3.13 --from "<skill folder>/toolkit[torrent]" lmt torrent <info|get
 - The repo gates target Python 3.15, so the toolkit tests and gates are in `toolkit-tests/`, a separate uv project on Python 3.13 with its own lock file; ruff targets 3.13 there, and ty and import-linter run in that environment.
 - `uvx` keeps a stale build when the code changes and the version does not, and `[tool.uv] cache-keys = [{file = "pyproject.toml"}, {file = "src/**/*.py"}]` corrects this (tested in the same record).
 - Proposed: `requires-python = ">=3.13,<3.14"`, the build backend is `uv_build` as in the repo, and the second cache key is `src/**/*`, so that a change to a template also causes a new build.
-- Proposed: the base packages are `click`, `httpx`, `warcio` (ARC and WARC), `beautifulsoup4` (charset and page text), `google-genai>=3.12`, `imageio-ffmpeg` (ffmpeg, no ffprobe), `av` (probe), `platformdirs`, `filelock` (a lock across processes for the pacing) and `psutil` (the start time, the children and the stop of a long process, by its pid); the `torrent` extra holds only `libtorrent`, which also reads a `.torrent` file.
+- Proposed: the base packages are `click`, `httpx`, `warcio` (ARC and WARC), `beautifulsoup4` (charset and page text), `google-genai>=3.12`, `imageio-ffmpeg` (ffmpeg, no ffprobe), `av` (probe and frames), a package with the CA bundle for `av`, `platformdirs`, `filelock` (a lock across processes for the pacing) and `psutil` (the start time, the children and the stop of a long process, by its pid); the `torrent` extra holds only `libtorrent`, which also reads a `.torrent` file.
 - The toolkit downloads no model and no binary at run time, and it writes nothing into the plugin folder: results go to the investigation folder, and state goes to the state folder.
 
 Proposed: the state folder is `$LMT_HOME`, or else `platformdirs.user_state_dir("lost-media-toolkit")`, with this content.
@@ -210,14 +210,14 @@ A transcript with times, from one audio or video file, in parts.
 Full-size frames from a video file at exact times or at an interval, with no model.
 
 - Synopsis: `lmt frame <file|url> (--at T[,T...] | --every SECONDS [--start T] [--end T]) [--max N] [--format png|jpg] [--out DIR]`.
-- Proposed: `--max` is 200.
+- `--max` is 200, and a warning tells which frames are left out; the end of an interval, `--end` or the end of the file, always gets a frame.
 - Result: `source`, `duration`, `frames` (`requested`, `actual` time from the pts, `path`, `width`, `height`).
-- Errors: a time after the end (2), no video stream (3), decode failure (4).
+- Errors: a time after the end (2), a file that does not exist or cannot be written (2), no video stream or only a cover picture (3), decode failure or pictures with no times (4).
 - Known traps (2026-12-20-research-media-tools.md):
-  - Use the pts for each time and never a frame count, because archive.org MP4 files give an average frame rate that is not the base rate, and use the largest video stream of a file.
-  - Non-square pixels (NTSC SAR 40/33) distort a frame, so scale by the sample aspect ratio, and interlaced material needs `yadif`.
-  - A seek in an MPEG-PS file that was cut with stream copy hits an end-of-file error, so decode forward, and PyAV could not demux a RealMedia SureStream file that the ffmpeg CLI read.
-  - PyAV fails on https until its `ca_file` option names a CA bundle, and a 1.7 GB file at a URL took 215 s for 16 seeks, so download first for more than a few frames.
+  - Use the pts for each time and never a frame count, because archive.org MP4 files give an average frame rate that is not the base rate, and use the largest video stream of a file that is not a cover picture (`attached_pic`).
+  - Non-square pixels (NTSC SAR 40/33) distort a frame, so scale by the sample aspect ratio, and interlaced material needs `yadif` with the next picture, because one picture alone keeps some comb lines (found in the build).
+  - A seek in MPEG-PS, MPEG-TS and AVI usually gives a picture after the time, and near the end it hits the end of the file, so try again from an earlier time and decode forward (found in the build: also in a file that was not cut), and PyAV could not demux a RealMedia SureStream file that the ffmpeg CLI read.
+  - PyAV fails on https until its `ca_file` option names a CA bundle, and a 1.7 GB file at a URL took 215 s for 16 seeks, so download first for more than a few frames, and discard the other streams: with the hint tracks of an archive.org MP4, two frames were not complete after 180 s, and took 27 s without them (found in the build).
   - An interval always adds a frame near the end of the file, because the sample tool missed the last seconds (2026-12-21-research-gemini-video.md).
 
 ### lmt captions
@@ -225,10 +225,10 @@ Full-size frames from a video file at exact times or at an interval, with no mod
 The conversion of downloaded captions to clean text with times.
 
 - Synopsis: `lmt captions <file.json3|file.vtt|file.srt> [--out PATH]`.
-- Result: `source`, `format`, `lines`, `path`, with lines of the form `[HH:MM:SS] text`.
-- Errors: unknown format (2), a file that does not parse (4).
+- Result: `source`, `format`, `lines` (the number), `path`, with lines in the file of the form `[HH:MM:SS] text`.
+- Errors: unknown format (2), a file that does not parse or is not UTF-8 (4).
 - Known traps (2026-12-20-research-yt-dlp.md):
-  - Auto-caption VTT has rolling duplicate lines and inline word tags, so a simple conversion doubles the lines (1306 against 654).
+  - Auto-caption VTT has rolling duplicate lines and inline word tags, so a simple conversion doubles the lines (1306 against 654); a program that changes it to SRT removes the tags and keeps the duplicates (found in the build).
   - `json3` is the better input, and the skill tells the agent to download it with `--sub-format json3`.
 
 ### lmt torrent info and lmt torrent get

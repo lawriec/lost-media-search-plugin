@@ -6,9 +6,10 @@ from typing import TypedDict, Unpack
 import click
 
 from lost_media_toolkit.commands import output
-from lost_media_toolkit.commands.params import TIME, TIMES
-from lost_media_toolkit.models.errors import NotBuiltError
+from lost_media_toolkit.commands.params import TIME, TIMES, refuse
+from lost_media_toolkit.models.errors import InvalidInputError
 from lost_media_toolkit.models.results import Result
+from lost_media_toolkit.services import frames
 
 
 class FrameOptions(TypedDict):
@@ -29,7 +30,7 @@ class FrameOptions(TypedDict):
 @click.option("--at", type=TIMES, help="Write a frame at each of these times.")
 @click.option(
     "--every",
-    type=click.FloatRange(min=0, min_open=True),
+    type=click.FloatRange(min=0.001),
     metavar="SECONDS",
     help="Write a frame at this interval.",
 )
@@ -57,9 +58,37 @@ class FrameOptions(TypedDict):
     metavar="DIR",
     help="Write the frames to this folder.",
 )
-def frame(**_options: Unpack[FrameOptions]) -> Result:
+def frame(**options: Unpack[FrameOptions]) -> Result:
     """Write full-size frames from a video file or URL, with no model.
 
     Give --at or --every.
     """
-    raise NotBuiltError(command="frame")
+    if (options["at"] is None) == (options["every"] is None):
+        message = "give --at or --every, and not the two of them."
+        raise InvalidInputError(
+            message,
+            not_done="the command wrote no frame.",
+            next_step="use --at for single times, or --every for an interval.",
+        )
+    if options["every"] is None:
+        refuse(("start", "end"), "can only go with --every")
+    job = frames.Job(
+        source=options["source"],
+        at=options["at"] or (),
+        every=options["every"],
+        start=options["start"],
+        end=options["end"],
+        maximum=options["max"],
+        image_format=options["image_format"],
+        folder=options["out"],
+    )
+    written = frames.write(job)
+    return Result(
+        written.heading(),
+        text=f"{written.heading()}:",
+        data=written.data(),
+        files=written.paths(),
+        items=written.lines(),
+        items_field="frames",
+        subject=Path(job.source).stem,
+    )
