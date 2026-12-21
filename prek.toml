@@ -101,12 +101,30 @@ types = ["python"]
 pass_filenames = false
 
 [[repos.hooks]]
+id = "ty-toolkit"
+name = "ty toolkit"
+language = "system"
+entry = "uv run --no-active --locked --directory toolkit-tests ty check tests ../plugins/lost-media-toolkit/skills/lost-media-search/toolkit/src"
+types = ["python"]
+files = '^(plugins/lost-media-toolkit/skills/lost-media-search/toolkit/|toolkit-tests/)'
+pass_filenames = false
+
+[[repos.hooks]]
+id = "import-layers-toolkit"
+name = "import layers toolkit"
+language = "system"
+entry = "uv run --no-active --locked --directory toolkit-tests lint-imports"
+types = ["python"]
+files = '^plugins/lost-media-toolkit/skills/lost-media-search/toolkit/'
+pass_filenames = false
+
+[[repos.hooks]]
 id = "python-file-length"
 name = "python file length"
 language = "system"
 entry = "uv run --locked harness file-length --max-lines 400"
 types = ["python"]
-exclude = '^tests/'
+exclude = '^(tests|toolkit-tests/tests)/'
 
 [[repos.hooks]]
 id = "test-file-length"
@@ -114,7 +132,7 @@ name = "test file length"
 language = "system"
 entry = "uv run --locked harness file-length --max-lines 600"
 types = ["python"]
-files = '^tests/'
+files = '^(tests|toolkit-tests/tests)/'
 
 [[repos.hooks]]
 id = "markdown-file-length"
@@ -170,7 +188,7 @@ types = ["text"]
 id = "plugin-contents"
 name = "plugin contents"
 language = "system"
-entry = "uv run --locked harness plugin-contents --allow .claude-plugin --allow skills --allow scripts --allow README.md plugins/lost-media-search"
+entry = "uv run --locked harness plugin-contents --allow .claude-plugin --allow skills --allow scripts --allow README.md plugins/lost-media-toolkit"
 pass_filenames = false
 always_run = true
 
@@ -203,7 +221,7 @@ stages = ["pre-push"]
 id = "tests"
 name = "tests"
 language = "system"
-entry = "uv run --locked pytest --quiet"
+entry = "uv run --locked task test"
 pass_filenames = false
 always_run = true
 stages = ["pre-push"]

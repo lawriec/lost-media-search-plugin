@@ -1,1 +1,1 @@
-"""Development harness for the lost-media-search plugin."""
+"""Development harness for the lost-media-toolkit plugin."""

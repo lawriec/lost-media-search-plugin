@@ -29,7 +29,7 @@ There are no secrets.
 1. Make a branch.
    A branch in this repo has the name `<type>/<slug>`, where `<type>` is a Conventional Commits type, for example `fix/archive-date`.
    A branch in a fork can have any name.
-2. Make the change, with tests for new code in `harness/`.
+2. Make the change, with tests for new code in `harness/` and in the toolkit.
 3. Run `uv run task check` and `uv run task test`.
    The git hooks run the same checks when you commit and push.
 4. Review your diff, then open a pull request, and write text in each section of the template.
@@ -54,11 +54,12 @@ The limits:
 
 - **ruff** has all rules on.
   `pyproject.toml` gives each rule that is off, and the reason.
-- **Coverage** of `harness/` is 100% for lines and branches.
+- **Coverage** of `harness/` and of the toolkit is 100% for lines and branches.
 - **File length** is 400 lines for Python, 600 lines for tests and 300 lines for Markdown.
 - **File size** is 1 MB.
 - **Import layers** are `commands`, then `checks`, then `models`.
   A layer imports only the layers below it.
+  `docs/toolkit.md` gives the import layers of the toolkit.
 
 A gate is added only when there is evidence of a problem that the current gates did not stop.
 If you find such a problem, open an issue with the evidence.
@@ -105,6 +106,7 @@ When its pull request is on `main`, the release workflow makes the tag and the G
 
 `uv run task upgrade` upgrades Python patch versions, the locked tools and the hook revisions, then runs all checks and tests.
 A new minor version of Python is a change to `.python-version` and `requires-python` in `pyproject.toml`.
+The toolkit and `toolkit-tests/` stay on the Python version in `docs/toolkit.md`.
 New ruff rules can fail after an upgrade.
 Correct the code.
 

@@ -1,7 +1,7 @@
 [project]
-name = "lost-media-search-harness"
+name = "lost-media-toolkit-harness"
 version = "1.2.1"
-description = "Development harness for the lost-media-search plugin. It does not ship with the plugin."
+description = "Development harness for the lost-media-toolkit plugin. It does not ship with the plugin."
 readme = "README.md"
 requires-python = ">=3.15"
 dependencies = ["click>=8.5.1"]
@@ -52,6 +52,11 @@ skip_covered = true
 [tool.ruff]
 target-version = "py315"
 
+[tool.ruff.per-file-target-version]
+# The toolkit runs on the Python version that a user gets, so it cannot use newer syntax.
+"plugins/lost-media-toolkit/skills/lost-media-search/toolkit/**" = "py313"
+"toolkit-tests/**" = "py313"
+
 [tool.ruff.lint]
 select = ["ALL"]
 ignore = [
@@ -66,6 +71,21 @@ ignore = [
   "S101", # pytest uses the assert statement.
   "S603", # Tests call git as a real boundary, with fixed arguments.
   "S607", # Tests call git from PATH, as each developer and CI do.
+]
+"toolkit-tests/**" = [
+  "S101", # pytest uses the assert statement.
+]
+"toolkit-tests/tests/test_live_start.py" = [
+  "S603", # The test calls uvx as a real boundary, with fixed arguments.
+  "S607", # The test calls uvx from PATH, as an agent does.
+]
+
+[tool.ty.src]
+# The toolkit and its tests run on an older Python, with their own packages.
+# The hook `ty toolkit` checks them in that environment.
+exclude = [
+  "plugins/lost-media-toolkit/skills/lost-media-search/toolkit/",
+  "toolkit-tests/",
 ]
 
 [tool.importlinter]
@@ -83,8 +103,9 @@ version_scheme = "semver"
 tag_format = "v$version"
 update_changelog_on_bump = true
 version_files = [
-  "plugins/lost-media-search/.claude-plugin/plugin.json:\"version\"",
+  "plugins/lost-media-toolkit/.claude-plugin/plugin.json:\"version\"",
   ".claude-plugin/marketplace.json:\"version\"",
+  "plugins/lost-media-toolkit/skills/lost-media-search/toolkit/pyproject.toml:^version",
 ]
 
 [tool.typos.files]

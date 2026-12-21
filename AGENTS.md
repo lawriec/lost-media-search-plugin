@@ -1,7 +1,7 @@
 # Lost media search: development
 
-This repo holds the `lost-media-search` plugin and the harness that develops it.
-The plugin is in `plugins/lost-media-search/`, and only that folder ships to a user.
+This repo holds the `lost-media-toolkit` plugin and the harness that develops it.
+The plugin is in `plugins/lost-media-toolkit/`, and only that folder ships to a user.
 All other files are for development.
 
 Set up with `uv run task install`.
@@ -12,7 +12,7 @@ Set up with `uv run task install`.
 - Write all prose in ASD-STE100 Simplified Technical English, Issue 9: docs, skills, comments, commit messages and pull requests.
 - Do each piece of work in a git worktree at `.claude/worktrees/<branch>`, on a branch `<type>/<slug>`, where `<type>` is a Conventional Commits type.
 - Use test-driven development: write one test, see it fail for the correct reason, then write the code that makes it pass.
-  Coverage of `harness/` is 100%.
+  Coverage of `harness/` and of the toolkit is 100%.
 - Correct the code when a gate fails, and keep each gate as strong as it is.
   A gate is a hook, a CI check, a linter rule, a limit, the coverage level or a baseline.
   If a gate seems wrong, stop and tell the user.
@@ -79,6 +79,7 @@ This is the maintainer's usual sequence for a new capability or a change of stru
 - `docs/`: the current knowledge of the system.
   Each file at its root is the one home for one part: what the part is, how it is built and how it behaves now.
   - `docs/plugin.md`: the plugin layer, which is the manifest, the marketplace, the versions, and how each harness loads the plugin.
+  - `docs/toolkit.md`: the toolkit `lmt`, which is its commands, its output contract, its start command, and how its tests run.
   Read the file for a part before you change the part, and update it in the same pull request.
   When new knowledge has no home, add a file for its part, and add the file to this list.
   Keep the files few.
