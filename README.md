@@ -22,5 +22,5 @@ You can give this section to your own agent.
 4. Check that the set-up works: `uv run task check` and `uv run task test`.
 
 No secrets are necessary.
-`CONTRIBUTING.md` tells how to contribute, and `docs/development.md` gives the details.
+`CONTRIBUTING.md` tells how to contribute.
 `AGENTS.md` holds the instructions for coding agents.

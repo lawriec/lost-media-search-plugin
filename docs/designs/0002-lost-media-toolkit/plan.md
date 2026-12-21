@@ -31,7 +31,7 @@ A package is done when all of these are true:
 - Each new behaviour has a test that failed first.
 - `uv run task check` and `uv run task test` pass, with 100% coverage of the toolkit and of the harness.
 - The "done when" test of the package passes.
-- The docs at the root of `docs/` tell how the new part works.
+- The file for the part at the root of `docs/` tells how the new part works.
 - The pull request has a `Review` section against `AGENTS.md`, the PRD and the specification.
 
 ## Packages
@@ -137,6 +137,8 @@ It delivers the checks of the harness for the skill.
 Done when:
 
 - The checks pass: each reference file of the routing table exists or is in a list of files that are not written yet, the text has no variable of one harness, and each file is below its limit.
+- A check finds each file path that a skill file names in a code span, and it fails when the file does not exist.
+  The link check of Markdown does not see such a path.
 - The check of the versions passes: the manifest, the marketplace file and the package have one version.
 - `SKILL.md` names only commands that the toolkit has.
 
@@ -155,7 +157,7 @@ Done when:
 
 ### Package 10: the install guide, the README files and the docs
 
-It delivers the install guide for an agent, the README of the plugin and of the repo, the docs for the toolkit and the skill, `docs/candidates.md`, the procedure for an improvement review, and the checklist for the hand tests.
+It delivers the install guide for an agent, the README of the plugin and of the repo, `docs/toolkit.md` and `docs/skill.md`, `docs/candidates.md`, the procedure for an improvement review, and the checklist for the hand tests.
 
 Done when:
 
@@ -185,7 +187,7 @@ Done when:
 
 - The maintainer does the hand tests in Cowork and in ChatGPT from the checklist, and one real investigation.
 - The agent corrects what these show.
-- The final pull request sets version 2.0.0, removes the `legacy` task, and changes `docs/development.md` for the end of the candidate branch.
+- The final pull request sets version 2.0.0, removes the `legacy` task, and changes `CONTRIBUTING.md` for the end of the candidate branch.
   It also sets the status of this plan and of the two specifications to `Complete`.
 - The maintainer approves the pull request, runs the release, and gives the repo its new name.
 

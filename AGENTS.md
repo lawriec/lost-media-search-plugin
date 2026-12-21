@@ -71,9 +71,14 @@ This is the maintainer's usual sequence for a new capability or a change of stru
 ## Where to read
 
 - `CONTRIBUTING.md`: the rules for each contributor, with or without an agent.
-- The files at the root of `docs/`: how the system works now.
-  Read the file for an area before you change it, and update it in the same pull request.
-- `docs/hardening-candidates.md`: read it when a gate did not stop a problem, or when an agent went around a gate.
+- `docs/`: the current knowledge of the system.
+  Each file at its root is the one home for one part: what the part is, how it is built and how it behaves now.
+  - `docs/plugin.md`: the plugin layer, which is the manifest, the marketplace, the versions, and how each harness loads the plugin.
+  Read the file for a part before you change the part, and update it in the same pull request.
+  When new knowledge has no home, add a file for its part, and add the file to this list.
+  Keep the files few.
+  A file holds no plan, no idea for later and no history: a plan or an idea is a GitHub issue that you propose to the user, and the history is in `docs/designs/`.
+- When a gate did not stop a problem, or when an agent went around a gate, tell the user and give the evidence.
 - `docs/designs/`: the design history, with one folder for each design.
   Old decisions must not steer new work, so do not read a design folder unless one of these is true:
   - The user asks, or you are in a design discussion.
