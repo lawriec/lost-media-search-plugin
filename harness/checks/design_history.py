@@ -1,6 +1,6 @@
-"""The design history rule: the plugin tells what the system is now.
+"""The design history rule: a live file tells what the system is now.
 
-So a file of the plugin names no design.
+So a live file names no design.
 """
 
 import re
@@ -9,7 +9,7 @@ lazy from pathlib import Path
 
 from harness.models.finding import Finding
 
-FIXED_NAMES = (r"docs/designs", r"\bPRD\b", r"(?i:\bpackage \d+\b)")
+FIXED_NAMES = (r"\bPRD\b", r"(?i:\bpackage \d+\b)")
 
 
 def history_names(history: Path) -> list[str]:
@@ -28,12 +28,15 @@ def history_names(history: Path) -> list[str]:
 
 
 def history_pattern(history: Path) -> re.Pattern[str]:
-    """Return one pattern that finds each name of the design history."""
-    # A name is not a match inside a longer name, for example `plan.md` in `myplan.md`.
+    """Return one pattern that finds each name of the design history.
+
+    The path of the history, as the command gets it, is one of the names.
+    """
+    # A name is no match inside a longer name, for example `notes.md` in `mynotes.md`.
     names = [
         rf"(?<![\w-]){re.escape(name)}(?![\w-])" for name in history_names(history)
     ]
-    return re.compile("|".join((*FIXED_NAMES, *names)))
+    return re.compile("|".join((re.escape(history.as_posix()), *FIXED_NAMES, *names)))
 
 
 def check_design_history(history: Path, paths: Iterable[Path]) -> list[Finding]:
