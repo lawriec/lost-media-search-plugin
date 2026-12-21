@@ -7,7 +7,7 @@ from typing import Self
 
 import httpx
 import pytest
-from lost_media_toolkit import http
+from lost_media_toolkit.client import http
 
 type Answer = httpx.Response | Exception
 

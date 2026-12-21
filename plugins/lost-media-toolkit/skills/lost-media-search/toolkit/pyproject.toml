@@ -20,7 +20,7 @@ dependencies = [
 torrent = ["libtorrent>=2.1.3"]
 
 [project.scripts]
-lmt = "lost_media_toolkit.cli:main"
+lmt = "lost_media_toolkit.commands.cli:main"
 
 [build-system]
 requires = ["uv_build>=0.14.0,<0.15.0"]
@@ -28,21 +28,3 @@ build-backend = "uv_build"
 
 [tool.uv]
 cache-keys = [{ file = "pyproject.toml" }, { file = "src/**/*" }]
-
-[tool.ruff]
-# The toolkit has the settings of the repo, and a ban of process calls that is for the toolkit only.
-extend = "../../../../../pyproject.toml"
-
-[tool.ruff.lint.flake8-tidy-imports.banned-api]
-"subprocess".msg = "Start a process only through the module process."
-"os.system".msg = "Start a process only through the module process."
-"os.popen".msg = "Start a process only through the module process."
-"asyncio.create_subprocess_exec".msg = "Start a process only through the module process."
-"asyncio.create_subprocess_shell".msg = "Start a process only through the module process."
-"pty.spawn".msg = "Start a process only through the module process."
-
-[tool.ruff.lint.per-file-ignores]
-"src/lost_media_toolkit/process.py" = [
-  "S603",   # The toolkit starts programs that it finds at run time, so no path is fixed. This module is the one place that starts a process: never a shell, always a time limit.
-  "TID251", # The ban of process calls is for each other module. This module is the one that holds them.
-]

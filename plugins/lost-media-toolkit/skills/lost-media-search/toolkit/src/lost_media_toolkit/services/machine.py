@@ -1,0 +1,87 @@
+"""The checks of this machine for `lmt doctor`: the state folder and the programs.
+
+The programs are uv, ffmpeg, and the tools yt-dlp and ia that the skill starts.
+"""
+
+from collections.abc import Callable
+
+import imageio_ffmpeg
+
+from lost_media_toolkit.client import process, state
+from lost_media_toolkit.models.errors import SetupMissingError, ToolkitError
+from lost_media_toolkit.models.results import Check, sentence
+
+UV_REMEDY = "Install uv with the command on https://docs.astral.sh/uv/."
+PYPI_REMEDY = "Allow access to pypi.org."
+VERSION_WAIT = 30.0
+# The first call of uvx downloads the tool and its packages.
+UVX_WAIT = 300.0
+YT_DLP = ("uvx", "--from", "yt-dlp[default,deno,curl-cffi]", "yt-dlp", "--version")
+IA = ("uvx", "--from", "internetarchive", "ia", "--version")
+FFMPEG_REMEDY = (
+    "Check that IMAGEIO_FFMPEG_EXE is not set to a bad path. "
+    "If it is not set, tell the maintainer the platform: "
+    "imageio-ffmpeg can have no ffmpeg for it."
+)
+
+
+def check_state_folder() -> Check:
+    """Write and delete a file in the state folder."""
+    try:
+        folder = state.check_writable()
+    except SetupMissingError as error:
+        return Check("state folder", "fail", error.message, sentence(error.next_step))
+    return Check("state folder", "ok", str(folder))
+
+
+def _first_line(text: str) -> str:
+    return text.strip().splitlines()[0] if text.strip() else ""
+
+
+def check_uv() -> Check:
+    """Run `uv --version`. The toolkit needs uv to start SearXNG, yt-dlp and ia."""
+    try:
+        done = process.run(["uv", "--version"], timeout=VERSION_WAIT)
+    except ToolkitError as error:
+        return Check("uv", "fail", error.message, UV_REMEDY)
+    return Check("uv", "ok", _first_line(done.stdout))
+
+
+def check_ffmpeg() -> Check:
+    """Run `ffmpeg -version` with the ffmpeg of imageio-ffmpeg."""
+    try:
+        done = process.run(
+            [imageio_ffmpeg.get_ffmpeg_exe(), "-version"], timeout=VERSION_WAIT
+        )
+    except ToolkitError as error:
+        return Check(
+            "ffmpeg", "fail", f"ffmpeg does not run: {error.message}", FFMPEG_REMEDY
+        )
+    except RuntimeError as error:
+        return Check("ffmpeg", "fail", f"ffmpeg does not run: {error}", FFMPEG_REMEDY)
+    version = _first_line(done.stdout).removeprefix("ffmpeg version ").split(" ")[0]
+    return Check("ffmpeg", "ok", f"ffmpeg {version}")
+
+
+def _uvx_tool(name: str, command: tuple[str, ...]) -> Check:
+    try:
+        done = process.run(command, timeout=UVX_WAIT)
+    except ToolkitError as error:
+        missing = isinstance(error, SetupMissingError)
+        return Check(name, "fail", error.message, UV_REMEDY if missing else PYPI_REMEDY)
+    return Check(name, "ok", f"{name} {_first_line(done.stdout)}")
+
+
+def check_yt_dlp() -> Check:
+    """Run `yt-dlp --version` through uvx, as the skill starts it."""
+    return _uvx_tool("yt-dlp", YT_DLP)
+
+
+def check_ia() -> Check:
+    """Run `ia --version` through uvx, as the skill starts it."""
+    return _uvx_tool("ia", IA)
+
+
+def doctor_checks() -> list[Callable[[], Check]]:
+    """Give the checks of the state folder and of each program for `lmt doctor`."""
+    return [check_state_folder, check_uv, check_ffmpeg, check_yt_dlp, check_ia]
