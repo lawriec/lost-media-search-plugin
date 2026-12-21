@@ -82,7 +82,7 @@ A file holds no plan and no idea for later: an idea is a GitHub Discussion, and 
 
 Keep the present and the history apart.
 The code, its comments, the tests, the plugin and the files at the root of `docs/` tell what the system is now.
-They do not tell what it was before or which design made a decision, and they do not point to a file in `docs/designs/`.
+They do not tell what it was before or which design made a decision, and they do not send the reader to `docs/designs/` for a reason.
 The history is in `docs/designs/`, the commit messages, the pull requests and `CHANGELOG.md`.
 
 ## Designs
