@@ -280,6 +280,9 @@ Thus a test writes nothing into the state folder of the user, and two test runs 
 - The hook `import layers toolkit` checks the layers of "The layers".
 - `toolkit-tests/` installs the toolkit with the extra `torrent`.
   The torrent tests use the local swarm of `tests/swarm.py`: a seeder and an HTTP tracker on 127.0.0.1, with no DHT, so they use no network.
+  The fixture `local_network` gives these settings to each `lt.session` of the toolkit.
+  A torrent test replaces only libtorrent or the clock, and not a function of the toolkit.
+  For example, a subclass of `lt.session` gives an alert late and moves the clock past the wait, or sends SIGTERM during the download.
   The live tests use the free film Sintel of the Blender Foundation.
 - The stub file of libtorrent declares its classes with a metaclass that ty does not accept.
   Thus ty refuses each property of `torrent_status`, `info_hash_t` and `stats_metric`, and the toolkit uses methods in their place, for example `torrent_file()` and `file_progress()`.

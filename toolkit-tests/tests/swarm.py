@@ -1,15 +1,18 @@
 """A local swarm for the torrent tests: a seeder and a tracker on 127.0.0.1.
 
 The tests reach no peer and no tracker outside the machine.
+The module also holds the clock that a test moves forward,
+and the subclasses of lt.session that give their alerts late or send SIGTERM.
 """
 
 import hashlib
+import signal
 import socket
 import sys
 import threading
 import time
 import urllib.parse
-from collections.abc import Sequence
+from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -21,9 +24,11 @@ PIECE_LENGTH = 16384
 ARCHIVE_SEED = "https://archive.org/download/"
 DEAD_PEER = "127.0.0.1:9"
 START_LIMIT = 10
+HOUR = 3600
 LOCAL_SETTINGS: dict[str, object] = {
     "listen_interfaces": "127.0.0.1:0",
     "enable_dht": False,
+    "dht_bootstrap_nodes": "",
     "enable_lsd": False,
     "enable_upnp": False,
     "enable_natpmp": False,
@@ -31,6 +36,9 @@ LOCAL_SETTINGS: dict[str, object] = {
     "ssrf_mitigation": False,
     "stop_tracker_timeout": 1,
 }
+# A test can put another class in place of lt.session for the toolkit,
+# and the seeder must keep the session of libtorrent.
+SESSION = lt.session
 
 
 type Bencoded = bytes | int | list[Bencoded] | dict[bytes, Bencoded]
@@ -53,8 +61,8 @@ def sha1(data: bytes) -> bytes:
     return hashlib.sha1(data, usedforsecurity=False).digest()
 
 
-def no_swarm() -> lt.session:
-    """Stand in for the session in a test that must not reach the swarm."""
+def no_swarm(*_: object) -> lt.session:
+    """Stand in for lt.session in a test that must not reach the swarm."""
     message = "the test reached the swarm"
     raise AssertionError(message)
 
@@ -196,6 +204,88 @@ class Tracker:
         self.server.server_close()
 
 
+class Clock:
+    """The monotonic clock of the process, which a test moves forward.
+
+    A jump of the clock stands in for a long wait, so the test does not wait.
+    """
+
+    def __init__(self) -> None:
+        """Start with the real time."""
+        self.real = time.monotonic
+        self.offset = 0.0
+
+    def __call__(self) -> float:
+        """Give the real time, plus each jump until now."""
+        return self.real() + self.offset
+
+    def advance(self, seconds: float) -> None:
+        """Move the clock forward."""
+        self.offset += seconds
+
+
+def late(clock: Clock, is_late: Callable[[lt.alert], bool]) -> type[lt.session]:
+    """Give a session class that gives each late alert after the wait of the toolkit.
+
+    The session keeps the alert back, and the clock jumps an hour.
+    """
+
+    class Late(lt.session):
+        def pop_alerts(self) -> list[lt.alert]:
+            alerts = super().pop_alerts()
+            if any(is_late(alert) for alert in alerts):
+                clock.advance(HOUR)
+            return [alert for alert in alerts if not is_late(alert)]
+
+    return Late
+
+
+def is_resume(alert: lt.alert) -> bool:
+    """Tell if the alert holds the resume data."""
+    return isinstance(alert, lt.save_resume_data_alert)
+
+
+def is_removal(alert: lt.alert) -> bool:
+    """Tell if the alert confirms the removal of a torrent."""
+    return isinstance(alert, lt.torrent_removed_alert)
+
+
+def stopped_by_sigterm() -> type[lt.session]:
+    """Give a session class that gets SIGTERM when the toolkit first waits for an alert.
+
+    With a .torrent file, the first wait is in the download.
+    Make the class after the fixture local_network, so it keeps the local settings.
+    """
+
+    class Stopped(lt.session):
+        stopped = False
+
+        def wait_for_alert(self, _ms: int) -> bool:
+            if not self.stopped:
+                self.stopped = True
+                signal.raise_signal(signal.SIGTERM)
+            return super().wait_for_alert(_ms)
+
+    return Stopped
+
+
+class SilentTracker:
+    """A tracker on 127.0.0.1 that accepts each connection and never answers."""
+
+    def __init__(self) -> None:
+        """Listen on a free port. The system accepts each connection for us."""
+        self.socket = socket.create_server(("127.0.0.1", 0))
+
+    @property
+    def url(self) -> str:
+        """Give the announce URL."""
+        return f"http://127.0.0.1:{self.socket.getsockname()[1]}/announce"
+
+    def close(self) -> None:
+        """Stop the tracker."""
+        self.socket.close()
+
+
 class Seeder:
     """A libtorrent session that seeds one torrent on 127.0.0.1."""
 
@@ -203,7 +293,7 @@ class Seeder:
         """Start the session and wait for its port. A rate of 0 has no limit."""
         self.torrent = torrent
         self.sent_blocks = 0
-        self.session = lt.session(
+        self.session = SESSION(
             {
                 **LOCAL_SETTINGS,
                 "alert_mask": lt.alert_category.upload,

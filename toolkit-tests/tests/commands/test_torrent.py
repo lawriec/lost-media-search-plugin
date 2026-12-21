@@ -4,7 +4,7 @@ import importlib
 import importlib.abc
 import json
 import sys
-from collections.abc import Iterator
+from collections.abc import Callable, Iterator
 from pathlib import Path
 
 import libtorrent as lt
@@ -25,15 +25,16 @@ from lost_media_toolkit.services import torrent
 from tests.swarm import (
     ARCHIVE_SEED,
     DEAD_PEER,
+    HOUR,
+    Clock,
     Seeder,
+    SilentTracker,
     Tracker,
     make_torrent,
-    no_swarm,
 )
 
 pytestmark = pytest.mark.usefixtures("local_network")
 
-SETTINGS = dict(bittorrent.SETTINGS)
 NODES = {
     "dht.libtorrent.org:25401",
     "router.bittorrent.com:6881",
@@ -128,13 +129,21 @@ def test_the_scrape_gives_the_seeds_and_the_leechers_of_each_tracker(
 
 
 def test_a_failed_scrape_is_an_answer_and_not_an_error(
-    tmp_path: Path, tracker: Tracker, monkeypatch: pytest.MonkeyPatch
+    tmp_path: Path, tracker: Tracker, clock: Clock, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     """The file list is still the result when a tracker refuses the scrape.
 
-    A slow runner can give the refusal after 1 s, so the test waits longer.
+    Only a reply ends the wait, so the clock jumps past the wait after the refusal.
     """
-    monkeypatch.setattr(bittorrent, "SCRAPE_WAIT", 3)
+
+    class RefusalThenTimeOut(lt.session):
+        def pop_alerts(self) -> list[lt.alert]:
+            alerts = super().pop_alerts()
+            if any(isinstance(alert, lt.scrape_failed_alert) for alert in alerts):
+                clock.advance(HOUR)
+            return alerts
+
+    monkeypatch.setattr(lt, "session", RefusalThenTimeOut)
     tracker.scrape_works = False
     made = make_torrent(tmp_path, {"a.txt": b"a" * 100}, trackers=[tracker.url])
 
@@ -146,24 +155,34 @@ def test_a_failed_scrape_is_an_answer_and_not_an_error(
 
 
 def test_a_tracker_with_no_answer_in_time_is_named(
-    tmp_path: Path, tracker: Tracker, monkeypatch: pytest.MonkeyPatch
+    tmp_path: Path,
+    silent_tracker: SilentTracker,
+    clock: Clock,
+    monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     """The scrape waits a fixed time, and then gives the trackers with no answer."""
-    monkeypatch.setattr(bittorrent, "SCRAPE_WAIT", 0)
-    made = make_torrent(tmp_path, {"a.txt": b"a" * 100}, trackers=[tracker.url])
+
+    class SlowAlerts(lt.session):
+        def pop_alerts(self) -> list[lt.alert]:
+            clock.advance(HOUR)
+            return super().pop_alerts()
+
+    monkeypatch.setattr(lt, "session", SlowAlerts)
+    url = silent_tracker.url
+    made = make_torrent(tmp_path, {"a.txt": b"a" * 100}, trackers=[url])
 
     envelope = run_info(str(made.path))
 
     assert envelope["result"]["scrape"] == [
-        {"tracker": tracker.url, "error": "no answer in 0 s"}
+        {"tracker": url, "error": f"no answer in {bittorrent.SCRAPE_WAIT:g} s"}
     ]
 
 
+@pytest.mark.usefixtures("no_swarm")
 def test_an_archive_torrent_gives_the_item_and_does_not_reach_the_swarm(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+    tmp_path: Path,
 ) -> None:
     """A scrape of an Internet Archive torrent says "dead", so HTTP is the way."""
-    monkeypatch.setattr(bittorrent, "_session", no_swarm)
     made = make_torrent(tmp_path, {"a.ogv": b"a" * 100}, web_seeds=[ARCHIVE_SEED])
 
     result = invoke("info", str(made.path))
@@ -255,7 +274,7 @@ def test_the_flag_of_a_pad_file_comes_from_the_torrent(tmp_path: Path) -> None:
 
 def test_the_settings_turn_on_the_dht_and_ask_for_a_free_port() -> None:
     """The settings avoid the traps of a magnet, of the metadata and of the port."""
-    settings = SETTINGS
+    settings = bittorrent.SETTINGS
 
     assert settings["enable_dht"] is True
     assert set(str(settings["dht_bootstrap_nodes"]).split(",")) == NODES
@@ -266,13 +285,45 @@ def test_the_settings_turn_on_the_dht_and_ask_for_a_free_port() -> None:
     assert "unchoke_slots_limit" not in settings
 
 
-LOAD_ERRORS = [
-    (ModuleNotFoundError("No module named 'libtorrent'"), "extra_missing"),
-    (ImportError("DLL load failed: MSVCP140.dll"), "libtorrent_not_loaded"),
-]
+BROKEN = "DLL load failed while importing libtorrent: MSVCP140.dll is missing"
 
 
-@pytest.mark.parametrize(("error", "code"), LOAD_ERRORS)
+class BrokenLibrary(importlib.abc.MetaPathFinder):
+    """A finder that fails as a libtorrent with a missing system library fails."""
+
+    def find_spec(self, name: str, *_: object) -> None:
+        """Fail for libtorrent, and let the other finders find each other module."""
+        if name == "libtorrent":
+            raise ImportError(BROKEN)
+
+
+def no_libtorrent(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Import the toolkit again as the base install does, with no libtorrent."""
+    monkeypatch.setitem(sys.modules, "libtorrent", None)
+    importlib.reload(bittorrent)
+
+
+def broken_libtorrent(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Import the toolkit again with a libtorrent that does not load."""
+    monkeypatch.delitem(sys.modules, "libtorrent")
+    monkeypatch.setattr(sys, "meta_path", [BrokenLibrary(), *sys.meta_path])
+    importlib.reload(bittorrent)
+
+
+@pytest.fixture
+def import_again(monkeypatch: pytest.MonkeyPatch) -> Iterator[None]:
+    """Import the module again after the test changes how libtorrent loads."""
+    yield
+    monkeypatch.undo()
+    importlib.reload(bittorrent)
+
+
+@pytest.mark.usefixtures("import_again")
+@pytest.mark.parametrize(
+    ("load", "code"),
+    [(no_libtorrent, "extra_missing"), (broken_libtorrent, "libtorrent_not_loaded")],
+    ids=["missing", "broken"],
+)
 @pytest.mark.parametrize(
     "args",
     [("info", "x.torrent"), ("get", "x.torrent", "--files", "0", "--dest", "out")],
@@ -280,12 +331,12 @@ LOAD_ERRORS = [
 )
 def test_with_no_libtorrent_each_command_stops_with_exit_code_3(
     monkeypatch: pytest.MonkeyPatch,
-    error: ImportError,
+    load: Callable[[pytest.MonkeyPatch], None],
     code: str,
     args: tuple[str, ...],
 ) -> None:
     """The base install has no libtorrent, and the error tells what to do."""
-    monkeypatch.setattr(bittorrent, "LOAD_ERROR", error)
+    load(monkeypatch)
 
     result = invoke(*args, "--json")
 
@@ -300,69 +351,33 @@ def test_the_torrent_check_gives_the_libtorrent_version() -> None:
     )
 
 
+@pytest.mark.usefixtures("import_again")
 def test_the_torrent_check_skips_with_no_extra(monkeypatch: pytest.MonkeyPatch) -> None:
     """The base install has no libtorrent, and that is not a failure."""
-    monkeypatch.setattr(bittorrent, "LOAD_ERROR", LOAD_ERRORS[0][0])
+    no_libtorrent(monkeypatch)
 
     check = torrent.check_torrent()
 
+    assert isinstance(bittorrent.LOAD_ERROR, ModuleNotFoundError)
     assert (check.state, check.remedy) == (
         "skip",
         "Start the torrent commands with toolkit[torrent].",
     )
 
 
+@pytest.mark.usefixtures("import_again")
 def test_a_libtorrent_that_does_not_load_fails(monkeypatch: pytest.MonkeyPatch) -> None:
-    """On Windows, libtorrent can need a library that is missing."""
-    monkeypatch.setattr(bittorrent, "LOAD_ERROR", LOAD_ERRORS[1][0])
+    """On Windows, libtorrent can need a library that is missing.
+
+    The other commands still import the toolkit.
+    """
+    broken_libtorrent(monkeypatch)
 
     check = torrent.check_torrent()
 
-    assert check.state == "fail"
-    assert "MSVCP140.dll" in check.detail
-
-
-class BrokenLibrary(importlib.abc.MetaPathFinder):
-    """A finder that fails as a libtorrent with a missing system library fails."""
-
-    def find_spec(self, name: str, *_: object) -> None:
-        """Fail for libtorrent, and let the other finders find each other module."""
-        if name == "libtorrent":
-            message = "DLL load failed while importing libtorrent"
-            raise ImportError(message)
-
-
-@pytest.fixture
-def import_again(monkeypatch: pytest.MonkeyPatch) -> Iterator[None]:
-    """Import the module again after the test changes how libtorrent loads."""
-    yield
-    monkeypatch.undo()
-    importlib.reload(bittorrent)
-
-
-@pytest.mark.usefixtures("import_again")
-def test_the_import_keeps_the_error_when_libtorrent_is_missing(
-    monkeypatch: pytest.MonkeyPatch,
-) -> None:
-    """The base install imports the toolkit with no libtorrent."""
-    monkeypatch.setitem(sys.modules, "libtorrent", None)
-
-    importlib.reload(bittorrent)
-
-    assert isinstance(bittorrent.LOAD_ERROR, ModuleNotFoundError)
-
-
-@pytest.mark.usefixtures("import_again")
-def test_the_import_keeps_the_error_when_libtorrent_does_not_load(
-    monkeypatch: pytest.MonkeyPatch,
-) -> None:
-    """A platform library that is missing does not stop the other commands."""
-    monkeypatch.delitem(sys.modules, "libtorrent")
-    monkeypatch.setattr(sys, "meta_path", [BrokenLibrary(), *sys.meta_path])
-
-    importlib.reload(bittorrent)
-
     assert type(bittorrent.LOAD_ERROR) is ImportError
+    assert check.state == "fail"
+    assert BROKEN in check.detail
 
 
 @pytest.mark.parametrize(("count", "expected"), [(1, "1 file"), (3, "3 files")])
