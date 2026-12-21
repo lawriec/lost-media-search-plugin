@@ -15,6 +15,12 @@ def in_a_temporary_folder(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> No
     monkeypatch.chdir(tmp_path)
 
 
+@pytest.fixture(autouse=True)
+def own_state_folder(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """Give each test its own state folder, so that test runs share no lock."""
+    monkeypatch.setenv("LMT_HOME", str(tmp_path / "state"))
+
+
 @pytest.fixture
 def local_network(monkeypatch: pytest.MonkeyPatch) -> None:
     """Keep the torrent commands on 127.0.0.1, with no DHT."""
