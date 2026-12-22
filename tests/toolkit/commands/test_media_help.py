@@ -4,6 +4,8 @@ import pytest
 from click.testing import CliRunner
 from lost_media_toolkit.commands.cli import main
 
+from tests.toolkit.model_web import VIDEO
+
 
 def help_of(command: str) -> str:
     """Give the help of a command as one line, because click breaks its lines."""
@@ -88,3 +90,16 @@ def test_the_help_of_frame_tells_how_to_continue_after_the_limit(fact: str) -> N
 def test_the_help_of_captions_gives_the_form_of_a_line() -> None:
     """The agent searches the file for a time or for words."""
     assert "[HH:MM:SS] text" in help_of("captions")
+
+
+@pytest.mark.parametrize("options", [(), ("--json",)])
+@pytest.mark.parametrize("command", [("ask", VIDEO, "What?"), ("transcribe", VIDEO)])
+def test_a_dry_run_gives_the_message_to_the_user_as_the_next_step(
+    command: tuple[str, ...], options: tuple[str, ...]
+) -> None:
+    """An agent makes the estimate directly before it sends the media."""
+    result = CliRunner().invoke(main, [*command, "--end", "9", "--dry-run", *options])
+
+    text = " ".join(result.stdout.split())
+    assert "Before the first upload, write a message to the user" in text
+    assert "how long Google keeps it, who can read it, and the expected cost" in text

@@ -16,6 +16,12 @@ from lost_media_toolkit.services.media_source import Span, resolve
 SHOWN_LINES = 5
 
 
+BEFORE_UPLOAD = (
+    "Before the first upload, write a message to the user: the file goes to Google, "
+    "how long Google keeps it, who can read it, and the expected cost."
+)
+
+
 class AskOptions(TypedDict):
     """The options of `lmt ask`."""
 
@@ -120,8 +126,8 @@ def _estimated(tokens: int | None, facts: dict[str, object]) -> Result:
         summary = f"about {tokens:,} input tokens. Nothing went to the model service"
     return Result(
         summary=summary,
-        text=f"{summary}.",
-        data={"estimated_input_tokens": tokens, **facts},
+        text=f"{summary}.\nNext: {BEFORE_UPLOAD}",
+        data={"estimated_input_tokens": tokens, **facts, "next": BEFORE_UPLOAD},
     )
 
 

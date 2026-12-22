@@ -27,7 +27,8 @@ All other commands here work on this computer, with no key and no cost.
    Change a caption file to clean text with times: `lmt captions "files/film.en.vtt"`.
 2. Look at frames yourself with `lmt frame`, when a picture answers the question.
    Examples are a title card, a logo and a date.
-3. Ask a question with `lmt ask`, when you must hear or watch the media.
+3. When you must hear or watch the media, first write the message of "Before the first upload" to the user.
+   Then ask a question with `lmt ask`.
 4. Get a full transcript with `lmt transcribe`, when you must search all of the speech.
 5. Check each fact that matters with your own eyes: write the frame at the time that the model gave.
    Trap: the model can give a wrong time or a wrong name with confidence.
@@ -57,7 +58,7 @@ On the free tier the same requests cost nothing, but they use the daily limit.
 
 | Work | Cost |
 | --- | --- |
-| A question about 30 to 45 seconds of audio | About half a cent |
+| A question about 30 to 45 seconds of audio | About half a cent, and up to 3 cents for a question with many parts |
 | A question about a film of 9 minutes | 2 to 9 cents, usually 4 |
 | A question in high detail about 8 seconds of video | About 1 cent |
 | A transcript of 9 minutes of speech | About 7 cents |
@@ -71,7 +72,8 @@ On the free tier the same requests cost nothing, but they use the daily limit.
 lmt ask "film.mp4" "Which company names are on the screen?" --dry-run
 ```
 
-- 1 million input tokens cost 1.50 USD, and the answer adds up to some cents.
+- 1 million input tokens cost 1.50 USD, and 1 million output tokens cost 7.50 USD.
+  The thinking of the model is output, and it can cost more than the media.
 - For a transcript, use the price of an hour, because most of its cost is the output.
 
 ## Ask a question
