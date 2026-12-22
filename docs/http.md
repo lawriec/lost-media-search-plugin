@@ -1,11 +1,11 @@
 # The HTTP client of the toolkit
 
 `docs/toolkit.md` tells how the toolkit `lmt` works: the start command, the output contract, the shared core and the tests.
-This file tells how the toolkit sends a request: the time limits, the pacing, the retries and the download of a file.
+This file tells how the toolkit sends a request: the time limits, the pacing, the retries, the download of a file, the proxy and the certificates.
 The client is `client/http.py`, in the layer `client`, so each service can use it.
 
 `http.Client` is the one client for the services of the web.
-Only a video at a URL does not use it: PyAV reads the parts of the file itself, as `docs/media.md` tells.
+Only a video at a URL does not use it, but it uses the same httpx client from `network.session()`, as `docs/media.md` tells.
 
 - The User-Agent is `lost-media-toolkit/<version>`.
 - `HostPolicy` gives the connect time limit, the read time limit and the minimum interval for one host.
@@ -34,23 +34,24 @@ Only a video at a URL does not use it: PyAV reads the parts of the file itself, 
 
 ## The proxy and the certificates
 
-A company network or a closed sandbox can need a proxy, and its own certificate authority.
-`client/network.py` reads the variables for this, and `http.Client` and `client/video.py` use it.
+A company network or a closed sandbox can need a proxy, and its own certificates.
+`client/network.py` holds the transport `Network` below the client, which finds the way of each request, also after a redirect.
 SearXNG, yt-dlp, ia and uv are other programs: they get the same environment and read it themselves.
 
 | Variable | Use |
 | --- | --- |
 | `HTTP_PROXY`, `HTTPS_PROXY` | The proxy for the addresses with `http` and with `https` |
 | `ALL_PROXY` | The proxy for each address whose scheme has no variable of its own |
-| `NO_PROXY` | The hosts that the client asks directly, with commas between them. `example.org` is also for its subdomains, `.example.org` is only for them, and `*` is for each host |
+| `NO_PROXY` | The hosts with no proxy, with commas between them. `example.org` is also for its subdomains, `.example.org` is only for them, `example.org:8080` is for one port, and `*` is for each host |
 | `SSL_CERT_FILE` | A PEM file with the certificates that the client trusts, in place of the ones of `certifi`. It must also hold the public certificates |
-| `SSL_CERT_DIR` | A folder with these certificates, when there is no `SSL_CERT_FILE` |
+| `SSL_CERT_DIR` | A folder with these certificates, when there is no `SSL_CERT_FILE`. The toolkit does not check the folder |
 
-- Each proxy variable can also have small letters, and then it comes before the one in capitals.
-  With no variable, the proxy setting of Windows or of macOS is in use.
-- The address of a proxy starts with `http://`, `https://`, `socks5://` or `socks5h://`, and an address with no scheme gets `http://`.
-  The extra `socks` of httpx installs the package `socksio` for the SOCKS addresses.
-  With both SOCKS schemes, the proxy finds the address of the host.
+- The name of a proxy variable can also be in small letters, and that variable comes first.
+  With no variable, the client uses the proxy setting of Windows or of macOS.
+- The address of a proxy starts with `http://` or `https://`, and an address with no scheme gets `http://`.
+- A SOCKS proxy stops the command, but only when the request needs it.
+  httpx needs one more package for SOCKS, and it has no time limit for the first messages to such a proxy.
+  Thus a proxy that accepts the connection and does not answer would stop the command for ever.
 - A request to 127.0.0.1 never uses a proxy, because a proxy cannot reach a process on this computer.
 - httpx gives a dead proxy the same error as a dead host.
   So after a failed connection, a TCP check asks if the proxy accepts a connection.
@@ -58,9 +59,14 @@ SearXNG, yt-dlp, ia and uv are other programs: they get the same environment and
 
 | Code | Exit code | When |
 | --- | --- | --- |
-| `bad_proxy` | 3 | A proxy variable does not hold the address of a proxy. The message names the variable, and not its value, which can hold a password |
+| `bad_proxy` | 3 | A proxy variable does not hold the address of a proxy. The message does not show the value, which can hold a password |
+| `proxy_not_supported` | 3 | The proxy for the request is a SOCKS proxy |
 | `bad_certificate_file` | 3 | The file of `SSL_CERT_FILE` does not exist, or has no certificate |
-| `dead_proxy` | 4 | The proxy accepts no connection. The message names the variable |
+| `dead_proxy` | 4 | The proxy accepts no connection |
 | `certificate_not_trusted` | 4 | The client does not trust the certificate of the host. The next step names `SSL_CERT_FILE` |
 
-The tests in `tests/toolkit/client/test_http_local.py` use a real proxy on 127.0.0.1, from `tests/toolkit/local_proxy.py`, and a server with a certificate that nobody knows.
+- Each message names the variable, apart from the last code.
+- The last two codes are a `NetworkBlockedError` and not a `ServiceFailedError`.
+  So a service that continues after a failed request stops here, because its next request takes the same way.
+- `results.remedy` gives the next step of these errors to a check of `lmt doctor`.
+- The tests in `tests/toolkit/client/test_http_local.py` use the real proxy of `tests/toolkit/local_proxy.py` on 127.0.0.1, and a server with a certificate that nobody knows.

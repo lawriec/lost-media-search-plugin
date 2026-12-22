@@ -1,7 +1,6 @@
 """The pictures of a video, with the decode and the image encoders of PyAV."""
 
 import contextlib
-import sys
 from collections.abc import Iterator
 from dataclasses import dataclass
 from fractions import Fraction
@@ -11,14 +10,12 @@ from typing import Literal
 import av
 import av.error
 import av.filter
-import certifi
 from av.container import InputContainer
 from av.stream import Discard, Disposition
 from av.video.stream import VideoStream
 
-from lost_media_toolkit.client import network
+from lost_media_toolkit.client import network, web_file
 from lost_media_toolkit.models.errors import (
-    RateLimitedError,
     ServiceFailedError,
     SetupMissingError,
     ToolkitError,
@@ -37,7 +34,6 @@ MARGINS = (0, 2, 10, 60)
 # and it is a new request to a web server.
 NEAR = 5
 TOLERANCE = 1
-TIMEOUT = 60
 NO_TIMES = "its pictures have no times"
 
 
@@ -76,42 +72,6 @@ def is_url(source: str) -> bool:
     return source.lower().startswith(("http://", "https://"))
 
 
-def _proxy(url: str) -> str:
-    """Give the proxy for the option of PyAV, or an empty text for no proxy.
-
-    PyAV itself reads only `http_proxy`, and an empty option turns this off.
-    It ignores a proxy with another scheme, and then sends the request directly.
-    """
-    proxy = network.proxy_for(url)
-    if proxy is None:
-        return ""
-    if proxy.url.scheme != "http":
-        message = (
-            f"this command cannot use the proxy of {proxy.variable}, because its "
-            f"address starts with {proxy.url.scheme}:// and not with http://."
-        )
-        raise SetupMissingError(
-            message,
-            code="proxy_not_supported",
-            not_done="the command sent no request.",
-            next_step="download the file, and run the command on the file.",
-        )
-    return proxy.address
-
-
-def _opened(source: str, user_agent: str) -> InputContainer:
-    if not is_url(source):
-        # A full path, because ffmpeg takes a name with a colon as a protocol.
-        return av.open(str(Path(source).resolve()))
-    options = {"user_agent": user_agent, "http_proxy": _proxy(source)}
-    if sys.platform == "linux":
-        # The ffmpeg of PyAV has no CA bundle there, so it refuses each https server.
-        # On macOS and Windows, it uses the certificates of the system. On macOS, it
-        # also refuses each https address with this option.
-        options["ca_file"] = network.ca_file() or certifi.where()
-    return av.open(source, options=options, timeout=TIMEOUT)
-
-
 def _size(stream: VideoStream) -> int:
     context = stream.codec_context
     return context.width * context.height if context is not None else 0
@@ -123,20 +83,24 @@ class Video:
     The times start at 0, also when the first time in the file is not 0.
     """
 
-    def __init__(self, source: str, *, user_agent: str) -> None:
+    def __init__(self, source: str) -> None:
         """Open the file or the URL, and find its largest video stream."""
         self._source = source
-        self._user_agent = user_agent
+        self._session = network.session() if is_url(source) else None
+        self._failures: list[ToolkitError] = []
         self._shot: Shot | None = None
         try:
             self._open()
             self.duration = self._length()
         except av.error.FFmpegError as error:
             raise self._failure(error) from error
+        self._check()
 
     def close(self) -> None:
         """Close the file."""
         self._container.close()
+        if self._session is not None:
+            self._session.close()
 
     def shot(self, time: float) -> Shot:
         """Give the picture that the video shows at a time.
@@ -151,6 +115,7 @@ class Video:
                 shot = self._from(shot.after)
         except av.error.FFmpegError as error:
             raise self._failure(error) from error
+        self._check()
         self._shot = shot
         return shot
 
@@ -160,36 +125,44 @@ class Video:
         end = shot.now.time + shot.now.length + TOLERANCE
         return shot.after is None and time > end
 
+    def _check(self) -> None:
+        """Stop when a request failed, because PyAV can go on after it."""
+        if self._failures:
+            raise self._failures[0]
+
     def _failure(self, error: av.error.FFmpegError) -> ToolkitError:
-        if not isinstance(error, av.error.HTTPTooManyRequestsError):
-            dead = network.dead_proxy(self._source) if is_url(self._source) else None
-            return dead or self._unreadable(str(error.strerror))
-        message = f"the server of {self._source} limits the requests (429)."
-        return RateLimitedError(
-            message,
-            code="rate_limited",
-            not_done="the command stopped before the next frame.",
-            next_step="wait, then download the file, and run the command on the file.",
-        )
+        if self._failures:
+            return self._failures[0]
+        return self._unreadable(str(error.strerror))
 
     def _unreadable(self, reason: str) -> ServiceFailedError:
+        if is_url(self._source):
+            return web_file.unreadable(self._source, reason)
         message = f"the video in {self._source} cannot be read: {reason}."
-        step = "check the URL, or download the file, and run the command on the file."
-        if not is_url(self._source):
-            step = (
-                "convert the file first, for example with "
-                "`ffmpeg -i <file> -c:v libx264 -crf 16 converted.mp4`, "
-                "and run the command on the new file."
-            )
         return ServiceFailedError(
             message,
             code="video_not_read",
-            not_done="the command stopped before the next frame.",
-            next_step=step,
+            not_done=web_file.NOT_DONE,
+            next_step="convert the file first, for example with "
+            "`ffmpeg -i <file> -c:v libx264 -crf 16 converted.mp4`, "
+            "and run the command on the new file.",
         )
 
+    def _opened(self) -> InputContainer:
+        session = self._session
+        if session is None:
+            # A full path, because ffmpeg takes a name with a colon as a protocol.
+            return av.open(str(Path(self._source).resolve()))
+
+        def web(url: str, *_: object) -> web_file.WebFile:
+            return web_file.WebFile(session, url, self._failures)
+
+        file = web(self._source)
+        self._check()
+        return av.open(file, mode="r", io_open=web)
+
     def _open(self) -> None:
-        self._container: InputContainer = _opened(self._source, self._user_agent)
+        self._container: InputContainer = self._opened()
         videos = [
             stream
             for stream in self._container.streams.video

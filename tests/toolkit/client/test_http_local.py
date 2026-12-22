@@ -1,4 +1,4 @@
-"""The HTTP client and a service on this computer, when a proxy variable is set."""
+"""The HTTP client with real servers and a real proxy on this computer."""
 
 import threading
 from collections.abc import Callable, Iterator
@@ -9,12 +9,18 @@ from urllib.parse import urlsplit
 import httpx
 import pytest
 from lost_media_toolkit.client import http, ports
-from lost_media_toolkit.models.errors import ServiceFailedError, SetupMissingError
+from lost_media_toolkit.models.errors import (
+    NetworkBlockedError,
+    ServiceFailedError,
+    SetupMissingError,
+)
 
-from tests.toolkit.local_proxy import NAME, VARIABLES, LocalProxy
+from tests.toolkit.local_proxy import NAME, LocalProxy
 from tests.toolkit.media_server import MediaServer
 
 URL = f"http://{NAME}/"
+
+pytestmark = pytest.mark.usefixtures("no_network_variables")
 
 
 class Hello(BaseHTTPRequestHandler):
@@ -37,13 +43,6 @@ def address() -> Iterator[str]:
     server.shutdown()
     thread.join()
     server.server_close()
-
-
-@pytest.fixture(autouse=True)
-def no_variables(monkeypatch: pytest.MonkeyPatch) -> None:
-    """Remove the proxy and the certificates of the computer that runs the tests."""
-    for name in VARIABLES:
-        monkeypatch.delenv(name, raising=False)
 
 
 @pytest.fixture
@@ -99,17 +98,32 @@ def test_a_local_request_does_not_use_the_proxy_of_the_environment(
     assert response.text == "local"
 
 
-@pytest.mark.parametrize("scheme", ["http", "socks5", "socks5h"])
 def test_a_request_goes_through_the_proxy(
-    monkeypatch: pytest.MonkeyPatch, proxy: LocalProxy, get: Get, scheme: str
+    monkeypatch: pytest.MonkeyPatch, proxy: LocalProxy, get: Get
 ) -> None:
     """The proxy gets the name of the host, which only the proxy knows."""
-    monkeypatch.setenv("ALL_PROXY", f"{scheme}://{proxy.address}")
+    monkeypatch.setenv("ALL_PROXY", f"http://{proxy.address}")
 
     assert get(URL).text == "local"
-    assert [
-        target.removeprefix("http://")[: len(NAME)] for target in proxy.targets
-    ] == [NAME]
+    assert proxy.targets == [URL]
+
+
+@pytest.mark.parametrize("scheme", ["socks5", "socks5h"])
+def test_a_socks_proxy_stops_the_command(
+    monkeypatch: pytest.MonkeyPatch, proxy: LocalProxy, get: Get, scheme: str
+) -> None:
+    """Only the variable of the request counts, so another one can have SOCKS."""
+    monkeypatch.setenv("ALL_PROXY", f"{scheme}://me:s3cret@{proxy.address}")
+
+    with pytest.raises(SetupMissingError) as caught:
+        get(URL)
+
+    assert caught.value.code == "proxy_not_supported"
+    assert "ALL_PROXY" in caught.value.message
+    assert "s3cret" not in str(caught.value)
+
+    monkeypatch.setenv("HTTP_PROXY", f"http://{proxy.address}")
+    assert get(URL).text == "local"
 
 
 @pytest.mark.parametrize("name", ["HTTP_PROXY", "HTTPS_PROXY", "ALL_PROXY"])
@@ -131,21 +145,20 @@ def test_a_variable_that_is_not_the_address_of_a_proxy_is_named(
     assert "s3cret" not in caught.value.next_step
 
 
-@pytest.mark.parametrize("scheme", ["http", "socks5h"])
 def test_a_proxy_that_does_not_answer_stops_at_once(
-    monkeypatch: pytest.MonkeyPatch, get: Get, waits: list[float], scheme: str
+    monkeypatch: pytest.MonkeyPatch, get: Get, waits: list[float]
 ) -> None:
     """A retry cannot help. The message does not show the password."""
     address = f"127.0.0.1:{ports.free_port()}"
-    monkeypatch.setenv("HTTP_PROXY", f"{scheme}://me:s3cret@{address}")
+    monkeypatch.setenv("HTTP_PROXY", f"http://me:s3cret@{address}")
 
-    with pytest.raises(ServiceFailedError) as caught:
+    with pytest.raises(NetworkBlockedError) as caught:
         get(URL)
 
     assert waits == []
     assert caught.value.code == "dead_proxy"
     assert caught.value.message.startswith(
-        f"the proxy of HTTP_PROXY ({scheme}://me:***@{address}) does not answer: "
+        f"the proxy of HTTP_PROXY (http://me:***@{address}) does not answer: "
     )
 
 
@@ -166,7 +179,7 @@ def test_a_certificate_that_is_not_trusted_stops_at_once(
     secure_server: MediaServer, get: Get, waits: list[float]
 ) -> None:
     """The next step names the variable, for a network that decrypts https."""
-    with pytest.raises(ServiceFailedError) as caught:
+    with pytest.raises(NetworkBlockedError) as caught:
         get(secure_server.url)
 
     assert waits == []
@@ -185,6 +198,33 @@ def test_the_authority_of_the_user_makes_https_work(
     monkeypatch.setenv("SSL_CERT_FILE", str(tmp_path / "authority.pem"))
 
     assert get(secure_server.url).content == b"film"
+
+
+def test_a_folder_with_no_certificates_trusts_no_host(
+    monkeypatch: pytest.MonkeyPatch,
+    secure_server: MediaServer,
+    tmp_path: Path,
+    get: Get,
+) -> None:
+    """SSL_CERT_DIR is in use only with no SSL_CERT_FILE."""
+    monkeypatch.setenv("SSL_CERT_DIR", str(tmp_path))
+    with pytest.raises(NetworkBlockedError):
+        get(secure_server.url)
+
+    monkeypatch.setenv("SSL_CERT_FILE", f"{tmp_path / 'authority.pem'} ")
+    assert get(secure_server.url).content == b"film"
+
+
+def test_an_https_proxy_can_have_the_certificate_that_is_not_trusted(
+    monkeypatch: pytest.MonkeyPatch, secure_server: MediaServer, get: Get
+) -> None:
+    """The address of the request has no certificate here."""
+    monkeypatch.setenv("HTTP_PROXY", f"https://127.0.0.1:{secure_server.port}")
+
+    with pytest.raises(NetworkBlockedError) as caught:
+        get(URL)
+
+    assert f"{NAME}, or of the proxy of HTTP_PROXY, is not" in caught.value.message
 
 
 @pytest.mark.parametrize("name", ["film.mkv", "missing.pem"])

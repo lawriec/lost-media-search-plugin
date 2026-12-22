@@ -353,6 +353,26 @@ def test_stop_ends_the_process_and_each_process_that_it_started(
     assert wait_for(lambda: not any(child.is_running() for child in children))
 
 
+@pytest.mark.skipif(sys.platform == "win32", reason="Windows has no zombies.")
+def test_stop_accepts_a_process_that_another_command_started(tmp_path: Path) -> None:
+    """The process ends, and stays a zombie until the other command reads its code."""
+    script = (
+        "import subprocess, sys, time; "
+        "wait = [sys.executable, '-c', 'import time; time.sleep(60)']; "
+        "child = subprocess.Popen(wait); "
+        "print(child.pid, flush=True); time.sleep(60)"
+    )
+    log = tmp_path / "command.log"
+    command = process.start([PYTHON, "-c", script], log=log)
+    assert wait_for(lambda: process.log_tail(log).isdigit())
+    child = psutil.Process(int(process.log_tail(log)))
+
+    assert process.stop(process.Running(child.pid, child.create_time()), wait=5)
+    assert child.status() == psutil.STATUS_ZOMBIE
+
+    process.stop(command)
+
+
 def test_stop_does_nothing_when_the_process_ended(server: process.Running) -> None:
     """A second stop finds no process."""
     process.stop(server)
@@ -430,9 +450,10 @@ def test_a_process_that_does_not_stop_is_a_failure(
 ) -> None:
     """The error names the pid, so that the user can stop it."""
     with monkeypatch.context() as patch:
-        patch.setattr(psutil, "wait_procs", lambda procs, **_: ([], procs))
+        patch.setattr(psutil.Process, "terminate", lambda _member: None)
+        patch.setattr(psutil.Process, "kill", lambda _member: None)
         with pytest.raises(ServiceFailedError) as caught:
-            process.stop(server, wait=0.1)
+            process.stop(server, wait=2 * process.ZOMBIE_POLL)
 
     assert caught.value.code == "process_not_stopped"
     assert str(server.pid) in caught.value.next_step

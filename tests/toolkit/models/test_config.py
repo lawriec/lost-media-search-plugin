@@ -102,7 +102,9 @@ def test_secrets_holds_each_key_and_proxy_password(
     monkeypatch.setenv("LMT_PROXY_JP", "socks5://user:p%40ss@host:1080")
     monkeypatch.setenv("LMT_PROXY_US", "http://host:3128")
 
-    assert set(config.secrets()) == {"k-123", "g-456", "p%40ss", "p@ss"}
+    monkeypatch.setenv("https_proxy", "user:p-789@host:3128")
+
+    assert set(config.secrets()) == {"k-123", "g-456", "p%40ss", "p@ss", "p-789"}
 
 
 @pytest.mark.parametrize(
@@ -114,4 +116,4 @@ def test_secrets_holds_the_password_of_a_damaged_address(
     """A password can have a character that ends the host in a URL."""
     monkeypatch.setenv("LMT_PROXY_JP", url)
 
-    assert config.secrets() == ["12#pass"]
+    assert "12#pass" in config.secrets()

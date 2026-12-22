@@ -8,7 +8,7 @@ They use no model and no key.
 ## lmt frame
 
 `lmt frame <FILE|URL> (--at T[,T...] | --every SECONDS [--start T] [--end T]) [--max 200] [--format png|jpg] [--out DIR]` writes full-size frames.
-`commands/media.py` holds the options, `services/frames.py` holds the times and the files, and `client/video.py` holds each call to PyAV: the seek, the decode and the image encoders.
+`commands/media.py` holds the options, `services/frames.py` holds the times and the files, and `client/video.py` holds each call to PyAV: the seek, the decode and the image encoders, and `client/web_file.py` holds the requests for a URL.
 
 ### The times
 
@@ -52,16 +52,17 @@ They use no model and no key.
 
 ### A URL
 
-- PyAV reads an `http` or `https` URL itself, and not through `http.Client`, so there is no retry and no pacing.
+- `client/web_file.py` gives PyAV a Python object that reads an `http` or `https` URL.
+  Its requests use the way of the HTTP client, so the proxy and the certificates are as `docs/http.md` tells, on each system.
+  ffmpeg has its own HTTP client, but it uses one proxy also after a redirect, and it reads `no_proxy` with other rules.
+- There is no retry and no pacing, because a film needs many requests.
   A 429 gives `rate_limited` with exit code 5, and each other refusal gives `video_not_read`.
   The time limit is 60 s for each read.
-- PyAV on Linux has no CA bundle and refuses each https server, so its option `ca_file` names the file of `SSL_CERT_FILE`, or else the CA bundle of the package `certifi`.
-  On macOS and Windows, PyAV uses the certificates of the system, so it does not get this option: on macOS, it refuses each https address with it.
-  Thus `SSL_CERT_FILE` has no effect on this command there.
-- The command uses the same proxy variables as the HTTP client, with the same rules, as `docs/http.md` tells.
-  PyAV itself reads only `http_proxy`, so the command gives it the proxy in its option `http_proxy`.
-  With no proxy for the URL, the option is empty, and PyAV then does not read the variable.
-  PyAV ignores a SOCKS or `https://` proxy and sends the request directly, so the command stops with `proxy_not_supported`.
+- A seek of more than 256 KiB starts a new request from its place, with the header `Range`.
+  For a server that gives only the full file, the command decodes forward from the start.
+- PyAV can take an exception of the object as the end of the file.
+  So the object keeps each failure in a list, and `client/video.py` stops when the list has one.
+- The same object reads the parts of an HLS playlist.
 - The command discards each other stream of the file.
   The files of the Internet Archive can have hint tracks at the end of the file, and a read of them between two pictures is a new request each time.
 - For more than 5 frames, a warning tells the agent to download the file first.
@@ -78,9 +79,8 @@ With `--out DIR`, its name is `<HH-MM-SS-mmm>-<name of the source>.<format>`, an
 | `no_file` | 2 | The file does not exist |
 | `not_writable` | 2 | A file cannot be written, for example on a full disk |
 | `no_video` | 3 | The file has no video stream, or only a cover picture |
-| `bad_proxy`, `bad_certificate_file` | 3 | A variable for the network is wrong, as `docs/http.md` tells |
-| `proxy_not_supported` | 3 | The proxy for a URL has an address that does not start with `http://` |
-| `dead_proxy` | 4 | The proxy for a URL accepts no connection |
+| `bad_proxy`, `proxy_not_supported`, `bad_certificate_file` | 3 | The set-up of the network is wrong, as `docs/http.md` tells |
+| `dead_proxy`, `certificate_not_trusted` | 4 | The way to the server of a URL is blocked, as `docs/http.md` tells |
 | `video_not_read` | 4 | PyAV cannot open or decode the file, or the pictures have no times |
 | `rate_limited` | 5 | The server of a URL limits the requests |
 

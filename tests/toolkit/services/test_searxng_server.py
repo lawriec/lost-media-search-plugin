@@ -12,7 +12,10 @@ import certifi
 import httpx
 import pytest
 from lost_media_toolkit.client import state
-from lost_media_toolkit.models.errors import ServiceFailedError, SetupMissingError
+from lost_media_toolkit.models.errors import (
+    ServiceFailedError,
+    SetupMissingError,
+)
 from lost_media_toolkit.services import searxng_server
 
 from tests.toolkit.fake_searxng import (
@@ -42,16 +45,21 @@ def web(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> FakeWeb:
     return web
 
 
-def source_archive(*names: str) -> httpx.Response:
+def source_archive(*names: str, **texts: str) -> httpx.Response:
     """Give a small archive in the form of GitHub: one folder with the commit.
+
+    A name of `names` is an empty file, and `texts` gives the text of a file.
 
     The test makes the archive by hand, because the real one has 7 MB.
     """
     body = io.BytesIO()
     with tarfile.open(fileobj=body, mode="w:gz") as archive:
-        for name in names or ("requirements.txt",):
+        files = {**dict.fromkeys(names or ("requirements.txt",), ""), **texts}
+        for name, text in files.items():
             info = tarfile.TarInfo(f"searxng-{searxng_server.COMMIT}/{name}")
-            archive.addfile(info, io.BytesIO())
+            data = text.encode()
+            info.size = len(data)
+            archive.addfile(info, io.BytesIO(data))
     return httpx.Response(200, content=body.getvalue())
 
 
@@ -93,25 +101,6 @@ def test_the_second_search_uses_the_process_that_runs(web: FakeWeb) -> None:
     assert len(web.requests) == 1
 
 
-@pytest.mark.usefixtures("web")
-@pytest.mark.parametrize(
-    "name", ["HTTPS_PROXY", "all_proxy", "NO_PROXY", "SSL_CERT_FILE", "SSL_CERT_DIR"]
-)
-def test_a_change_of_a_network_variable_starts_the_process_again(
-    programs: FakePrograms, monkeypatch: pytest.MonkeyPatch, name: str
-) -> None:
-    """A process keeps the environment of its start."""
-    monkeypatch.delenv(name, raising=False)
-    searxng_server.ensure("default", None)
-    monkeypatch.setenv(name, "127.0.0.1")
-
-    searxng_server.ensure("default", None)
-    searxng_server.ensure("default", None)
-
-    starts = ["the first start", "the start after the change"]
-    assert len(programs.started) == len(starts)
-
-
 @pytest.mark.usefixtures("web", "programs")
 def test_the_settings_of_the_default_process() -> None:
     """The process listens on 127.0.0.1, gives JSON, and has a secret key."""
@@ -124,10 +113,10 @@ def test_the_settings_of_the_default_process() -> None:
     assert len(settings["server"]["secret_key"]) >= len("0123456789abcdef")
     assert settings["search"]["formats"] == ["html", "json"]
     assert settings["valkey"] == {"url": False}
-    assert "outgoing" not in settings
+    assert "proxies" not in settings["outgoing"]
     engines = {engine.pop("name"): engine for engine in settings["engines"]}
-    assert engines["yahoo"] == {"disabled": False}
-    assert engines["bing"] == engines["currency"] == {"disabled": True}
+    for name in ("bing", "brave", "currency"):
+        assert engines[name] == {"disabled": True}
     assert engines["radio browser"] == {"inactive": True}
 
 
@@ -143,7 +132,7 @@ def test_a_region_process_has_the_proxy_for_each_engine(
     region = searxng_server.ensure("jp", PROXY)
 
     assert region != default
-    assert settings_of("jp")["outgoing"] == {"proxies": {"all://": [PROXY]}}
+    assert settings_of("jp")["outgoing"]["proxies"] == {"all://": [PROXY]}
     assert only_the_user_reads("jp.yml")
     assert only_the_user_reads("jp.json")
     assert "NO_PROXY" not in programs.started[0]
@@ -384,16 +373,15 @@ def test_two_commands_at_the_same_time_start_one_process(
 
 
 @pytest.mark.usefixtures("web")
-def test_a_change_of_the_engines_starts_the_process_again(
-    programs: FakePrograms, monkeypatch: pytest.MonkeyPatch
+def test_a_change_of_the_settings_starts_the_process_again(
+    programs: FakePrograms,
 ) -> None:
     """A process reads its settings one time, and its log starts again."""
     searxng_server.ensure("default", None)
-    monkeypatch.setattr(searxng_server, "ENGINES", [])
-
-    searxng_server.ensure("default", None)
+    searxng_server.ensure("default", None, {"engines": []})
 
     assert programs.alive == {2}
+    assert settings_of("default")["engines"] == []
     log = (folder() / "default.log").read_text(encoding="utf-8")
     assert log == "the last line of the log"
 

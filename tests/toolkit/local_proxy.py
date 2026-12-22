@@ -1,4 +1,4 @@
-"""A proxy on 127.0.0.1 for the tests, for http, for https and for SOCKS."""
+"""A proxy on 127.0.0.1 for the tests, for http and for https."""
 
 import contextlib
 import socket
@@ -11,7 +11,6 @@ HOST = "127.0.0.1"
 NAME = "film.test"
 NAMES = ("HTTP_PROXY", "HTTPS_PROXY", "ALL_PROXY", "NO_PROXY")
 VARIABLES = (*NAMES, *map(str.lower, NAMES), "SSL_CERT_FILE", "SSL_CERT_DIR")
-SOCKS = b"\x05"
 
 
 def _relay(source: socket.socket, target: socket.socket) -> None:
@@ -31,11 +30,11 @@ class LocalProxy:
 
         class Handler(socketserver.StreamRequestHandler):
             def handle(self) -> None:
+                # The TCP check of the toolkit connects and sends nothing.
+                if not self.connection.recv(1, socket.MSG_PEEK):
+                    return
                 with socket.create_connection((HOST, server_port)) as server:
-                    if self.connection.recv(1, socket.MSG_PEEK) == SOCKS:
-                        self._socks()
-                    else:
-                        server.sendall(self._http())
+                    server.sendall(self._head())
                     back = threading.Thread(
                         target=_relay, args=(server, self.connection), daemon=True
                     )
@@ -43,17 +42,7 @@ class LocalProxy:
                     _relay(self.connection, server)
                     back.join()
 
-            def _socks(self) -> None:
-                methods = self.rfile.read(2)[1]
-                self.rfile.read(methods)
-                self.wfile.write(b"\x05\x00")
-                length = self.rfile.read(5)[4]
-                name = self.rfile.read(length).decode()
-                port = int.from_bytes(self.rfile.read(2))
-                proxy.targets.append(f"{name}:{port}")
-                self.wfile.write(b"\x05\x00\x00\x01" + bytes(6))
-
-            def _http(self) -> bytes:
+            def _head(self) -> bytes:
                 method, target, version = self.rfile.readline().split()
                 headers = b"".join(iter(self.rfile.readline, b"\r\n"))
                 proxy.targets.append(target.decode())
@@ -61,7 +50,7 @@ class LocalProxy:
                     self.wfile.write(b"HTTP/1.1 200 OK\r\n\r\n")
                     return b""
                 parts = urlsplit(target.decode())
-                path = f"{parts.path}?{parts.query}".encode()
+                path = parts._replace(scheme="", netloc="").geturl().encode()
                 return b" ".join((method, path, version)) + b"\r\n" + headers + b"\r\n"
 
         self._server = socketserver.ThreadingTCPServer((HOST, 0), Handler)

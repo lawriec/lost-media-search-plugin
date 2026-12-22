@@ -66,6 +66,16 @@ class ServiceFailedError(ToolkitError):
     code = "service_failed"
 
 
+class NetworkBlockedError(ToolkitError):
+    """A cause on the way to each service: a dead proxy, or a wrong certificate.
+
+    It is not a `ServiceFailedError`, because another request cannot help.
+    """
+
+    exit_code = 4
+    code = "network_blocked"
+
+
 class RateLimitedError(ToolkitError):
     """A rate limit or a daily limit. The command saved its partial result."""
 

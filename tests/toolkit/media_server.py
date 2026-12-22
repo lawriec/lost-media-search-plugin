@@ -93,7 +93,9 @@ class MediaServer:
     """A server that gives the film, or a part of it from the byte in `Range`.
 
     It keeps the name of the client of each request.
-    With a `refusal`, it gives only this status.
+    With a `refusal`, it gives only this status, and with a `redirect`, only the
+    other address. With no `ranges`, it always gives the full film. With a `cut`, it
+    sends only this number of bytes of each answer.
     """
 
     def __init__(self, film: Path, certificate: Path | None = None) -> None:
@@ -104,6 +106,9 @@ class MediaServer:
         self.film = film
         self.agents: list[str | None] = []
         self.refusal: HTTPStatus | None = None
+        self.redirect: str | None = None
+        self.ranges = True
+        self.cut: int | None = None
         server = self
 
         class Handler(BaseHTTPRequestHandler):
@@ -112,20 +117,33 @@ class MediaServer:
                 if server.refusal is not None:
                     self.send_error(server.refusal)
                     return
-                if not self.path.startswith("/The%20Film.mkv?key=1"):
-                    self.send_error(HTTPStatus.NOT_FOUND)
+                if server.redirect is not None:
+                    self.send_response(HTTPStatus.FOUND)
+                    self.send_header("Location", server.redirect)
+                    self.end_headers()
                     return
-                data = server.film.read_bytes()
+                if not self.path.startswith("/The%20Film.mkv?key=1"):
+                    other = server.film.with_name(self.path.strip("/"))
+                    if not other.is_file():
+                        self.send_error(HTTPStatus.NOT_FOUND)
+                        return
+                    data = other.read_bytes()
+                else:
+                    data = server.film.read_bytes()
                 asked = self.headers["Range"]
                 start = int(asked.removeprefix("bytes=").partition("-")[0])
-                self.send_response(HTTPStatus.PARTIAL_CONTENT)
+                if server.ranges:
+                    self.send_response(HTTPStatus.PARTIAL_CONTENT)
+                    place = f"bytes {start}-{len(data) - 1}/{len(data)}"
+                    self.send_header("Content-Range", place)
+                else:
+                    start = 0
+                    self.send_response(HTTPStatus.OK)
                 self.send_header("Content-Length", str(len(data) - start))
-                place = f"bytes {start}-{len(data) - 1}/{len(data)}"
-                self.send_header("Content-Range", place)
                 self.end_headers()
-                # ffmpeg closes the connection when it needs a different part.
+                # The toolkit closes the connection when it needs a different part.
                 with contextlib.suppress(OSError):
-                    self.wfile.write(data[start:])
+                    self.wfile.write(data[start:][: server.cut])
 
             def log_request(self, code: int | str = "-", size: int | str = "-") -> None:
                 """Keep the test output clean. An error still shows."""
