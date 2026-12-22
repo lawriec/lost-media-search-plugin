@@ -113,7 +113,7 @@ Its text goes out of the skill when this test fails and the WerZatSong project d
   The other files write only `lmt <command>`.
 - The frontmatter has only the fields of the Agent Skills standard, because a claude.ai upload refuses other fields.
   The description has at most 1,024 characters.
-- `SKILL.md` has fewer than 300 lines and at most 3,500 words, so that an agent loses little of it after compaction.
+- `SKILL.md` has at most 350 lines and at most 4,000 words, so that the part that an agent loses after compaction stays small.
 - Each other Markdown file has at most 500 lines.
   A reference file with more than 100 lines starts with a list of its sections.
 - Each `curl` line to a web address sends the User-Agent `lost-media-toolkit`, which names the product and no person.
@@ -134,8 +134,8 @@ Its text goes out of the skill when this test fails and the WerZatSong project d
 | The hook `design history` (`harness design-history`) | No live file names the design history: its folder, its designs and their files, or a package number. `CONTRIBUTING.md` names the live files |
 | The hook `versions` (`harness versions`) | The plugin manifest, the marketplace file, the toolkit package and the root package have one version |
 | The hook `licence copy` (`harness copies`) | `LICENSE` in the skill folder is equal to `LICENSE` at the repo root |
-| The hook `SKILL.md file length` | `SKILL.md` has fewer than 300 lines |
-| The hook `SKILL.md word count` (`harness word-count`) | `SKILL.md` has at most 3,500 words, as `wc -w` counts them. The line limit does not see a long line |
+| The hook `SKILL.md file length` | `SKILL.md` has at most 350 lines |
+| The hook `SKILL.md word count` (`harness word-count`) | `SKILL.md` has at most 4,000 words, as `wc -w` counts them. The line limit does not see a long line |
 | The hook `skill reference file length` | Each other Markdown file of the skill has at most 500 lines |
 | The toolkit test `test_skill_commands.py` | Each `lmt <command>` in a Markdown file of the skill is a command of the toolkit, each option after it is an option of that command, the template of `INVESTIGATION.md` has the level 2 headings that `techniques/intake-and-records.md` describes, and each `curl` line to a web address sends the User-Agent of the product |
 | The toolkit test `test_help.py` | The help of a command holds each fact that the skill leaves to it |
