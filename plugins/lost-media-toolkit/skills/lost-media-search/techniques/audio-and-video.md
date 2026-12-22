@@ -119,7 +119,8 @@ Look through one part of a video with a frame each 2 seconds:
 lmt frame "film.mp4" --every 2 --start 0:40 --end 1:10 --format jpg
 ```
 
-- Find the part first with the captions or with `lmt ask`, because a frame each 2 seconds gives 270 pictures for 9 minutes.
+- Find the part first with the captions or with `lmt ask`.
+  A frame each 2 seconds gives 270 pictures for 9 minutes.
 - With no key, look through the full video with `--every 10`, and then look closely at the parts that matter.
   Trap: a title card can be on the screen for only 2 seconds, so a frame each 10 seconds can miss it.
 - Use the frame, and not a photo of the screen, for a reverse image search.
