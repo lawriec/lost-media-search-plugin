@@ -61,7 +61,11 @@ class FrameOptions(TypedDict):
 def frame(**options: Unpack[FrameOptions]) -> Result:
     """Write full-size frames from a video file or URL, with no model.
 
-    Give --at or --every.
+    Give --at or --every. T is a time in seconds, MM:SS or HH:MM:SS.
+
+    The command stops at --max frames, and a warning gives the first time that
+    is left out. Continue from there with --start.
+    Download the file first when you need more than 5 frames of a URL.
     """
     if (options["at"] is None) == (options["every"] is None):
         message = "give --at or --every, and not the two of them."
