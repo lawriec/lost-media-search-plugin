@@ -33,6 +33,8 @@ uvx --python 3.13 --from "<skill folder>/toolkit[torrent]" lmt torrent <info|get
   It tests each tool and service, so plan with the routes that work.
   - `fail` is a defect of the set-up: do its remedy.
   - `refused` and `down` tell that a service does not work from this computer now: use the route in the remedy.
+  - `skip` is an optional part that is not set up.
+    For `Gemini key`, tell the user one time what the key adds and how to get it, then continue without it.
 - If `uvx` is not available, tell the user to install uv from `https://docs.astral.sh/uv/`.
 - If uv cannot write its cache, set `UV_CACHE_DIR` and `UV_TOOL_DIR` to two temporary folders outside the investigation folder.
 - If uv cannot get packages, tell the user to let the harness reach pypi.org and github.com.
@@ -108,12 +110,12 @@ Name the files for each step in the plan of the brief.
 | The user wants a community post or a pitch. | `techniques/public-posts.md` | The form of a post, the rules and tags of each community. |
 | You must judge if a claim, a find, a clip or a shared memory is genuine. | `techniques/hoaxes.md` | Signs of a hoax, AI works, recreations. |
 | You found the media, or copyright changes where it survives. | `techniques/preservation-and-copyright.md` | Steps after a find, rights, sharing. |
-| Film or TV: an episode, a pilot, a film, a print. | `media/film-and-tv.md` | Holders of film and TV, schedules. |
-| A commercial, a promo, a bumper or an ident. | `media/commercials-and-bumpers.md` | Collections, promo formats. |
-| A song, an album, radio or another recording. | `media/music-and-audio.md` | Music databases, holders of recordings. |
-| A game, an app, a Flash work or another web work. | `media/games-and-web.md` | Game databases, dumps, emulation. |
-| A book, a magazine or a comic. | `media/print.md` | Libraries, indexes, rare copies. |
-| A school film, a filmstrip, a stage recording, theme park media, a training video or a telephone recording. | `media/small-media.md` | Collections for each kind. |
+| Film or TV: an episode, a pilot, a film, a print. | `media/film-and-tv.md` | Holders of film and TV, prints abroad, schedules, captions. |
+| A commercial, a promo, a bumper or an ident. | `media/commercials-and-bumpers.md` | Collections, makers, promo formats. |
+| A song, also an unidentified one, an album, radio, a podcast or another recording. | `media/music-and-audio.md` | Steps for an unidentified song, registries, music databases, dead music sites. |
+| A game, an app, a Flash work or another web work. | `media/games-and-web.md` | Dump databases, prototypes, app packages, files of web games. |
+| A book, a magazine, a comic, a webcomic, a zine or a shop catalogue. | `media/print.md` | Solved book requests, indexes, rare copies. |
+| A school film, a filmstrip, a stage recording, theme park media, a training video, a telephone recording or another small kind. | `media/small-media.md` | Catalogues and holders for each kind. |
 | Japan, or Japanese terms. | `regions/japan.md` | Wikis, sites, auctions, schedules, libraries, terms. |
 | China, Taiwan, Hong Kong or Korea. | `regions/china-and-korea.md` | Wikis, sites, archives, newspapers, terms. |
 | Russia, Ukraine, Belarus, Moldova, the Caucasus or Central Asia. | `regions/russia-and-cis.md` | Wikis, schedules, archives, sites, terms. |

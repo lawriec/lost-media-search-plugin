@@ -74,6 +74,6 @@ SearXNG, yt-dlp, ia and uv are other programs: they get the same environment and
 - The last three codes are a `NetworkBlockedError` and not a `ServiceFailedError`.
   So a service that continues after a failed request stops here, because the cause is usually the same for its next request.
 - For a check of `lmt doctor`, `certificate_not_trusted` is the state `down`, because the site or the network can be the cause.
-  Only the install of SearXNG gives `fail` for it.
+  The install of SearXNG gives `fail` for it, and so do the checks yt-dlp and ia when `uvx` cannot get the tool.
   Each other code is the state `fail`, with the next step as the remedy.
 - The tests in `tests/toolkit/client/test_http_local.py` use the real proxy of `tests/toolkit/local_proxy.py` on 127.0.0.1, and a server with a certificate that nobody knows.

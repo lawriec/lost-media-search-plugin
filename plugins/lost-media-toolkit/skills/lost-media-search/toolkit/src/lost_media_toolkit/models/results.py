@@ -25,6 +25,7 @@ class Result:
     `items` holds one line of plain text for each item of the list `items_field`
     in `data`, so that a large list can go to a file.
     `subject` is the query, the URL or the file, for the name of a result file.
+    With `whole`, the plain text stays on stdout, also when it is large.
     """
 
     summary: str
@@ -34,6 +35,7 @@ class Result:
     items: list[str] | None = None
     items_field: str | None = None
     subject: str = ""
+    whole: bool = False
 
 
 @dataclass(frozen=True)

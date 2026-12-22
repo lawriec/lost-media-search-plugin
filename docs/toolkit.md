@@ -117,10 +117,11 @@ The contracts of `[tool.importlinter]` in the `pyproject.toml` at the repo root 
 - The modules of `commands` do not import each other.
   `cli.py` is above them, and `output.py` and `params.py` are below them.
 - The services do not import each other, apart from the modules below them.
-  `pages.py` and `records.py` are the formats of an archived page and of a crawl record, which the two archive services share.
+  `pages.py` is the format of an archived page, which the two archive services share.
+  `records.py` is the format of a crawl record, which only the Common Crawl service uses.
   `crawls.py` is the list of crawls: a part of the Common Crawl service in its own module, because of the file length.
-  Only the two archive services use these three modules.
-  `model_service.py` and `media_source.py` are the calls of the model service and the media of a question, and only `gemini.py` and `transcription.py` use them.
+  No other service uses these three modules.
+  `model_service.py` and `media_source.py` are the calls of the model service and the media of a question, and no service other than `gemini.py` and `transcription.py` uses them.
   The search service has six modules, because of the file length, and no other service uses them: `searxng_checks.py` uses `searxng.py`, `searxng_google.py` finds the end of the Google engines, `searxng_results.py` holds the order of the results, `searxng_server.py` holds the processes of SearXNG, and `searxng_settings.py` holds its settings.
 - In `client`, `ports.py`, `state.py` and `terminal.py` are the lowest modules, then `network.py`, `process.py` and `web_file.py`, and then the others.
 - In `models`, `transcript.py` is above the other data types, and those are above `config.py`, and `config.py` is above `errors.py`.
@@ -194,6 +195,7 @@ A record that does not exist or does not parse reads as `None`.
 - A command that gives a list sets `items` (one line of plain text for each item), `items_field` (the name of the list in `data`) and `subject`.
   When the plain text has more than 4,000 characters or more than 25 items, the full text goes to a `.txt` file, and stdout gives the heading, the first 5 items and the path.
   With `--json`, the full result goes to a `.json` file, the list in `result` keeps the first 5 items, `files` names the file, and `summary` gives the count and the path.
+  A command that sets `whole` keeps its text on stdout: only `lmt doctor` does so, because the agent needs each check.
 - When the file cannot be written, for example in a read-only folder, stdout holds the full result, with a warning.
 
 ### A partial result
@@ -261,7 +263,8 @@ Thus a test writes nothing into the state folder of the user, and two test runs 
 - `uv run task live` runs the tests with the mark `live`, which call real services, and the start tests.
   CI does not run those with the mark `live`.
   The workflow `Live on Windows` runs those of `lmt search`, `lmt frame` and `lmt doctor`, when a person starts it.
-- A fake answer of a service is a recorded answer of the real service, and `docs/recordings.md` tells how the recorder works.
+- A fake answer of a service is a recorded answer of the real service, apart from the cases that `docs/recordings.md` gives.
+  That file also tells how the recorder works.
 - `uv run task survey` asks the search engines of SearXNG one time each, as `docs/search.md` tells.
 - `uv run task bench` runs the audio and the video benchmark of the model service, as `docs/model-service.md` tells.
 - ruff and ty check the harness, the toolkit and the tests with one set of rules, and they read the Python version from `requires-python`.
