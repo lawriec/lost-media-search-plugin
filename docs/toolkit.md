@@ -47,7 +47,7 @@ The toolkit runs on Linux, macOS and Windows.
 | `lmt captions` | `captions.py` | Downloaded captions as clean text with times | `docs/media.md` |
 | `lmt torrent info`, `lmt torrent get` | `torrent.py` | The file list of a torrent, and a download with no seeding | `docs/torrent.md` |
 | `lmt init` | `investigation.py` | The folder of a new investigation | Below |
-| `lmt doctor` | `doctor.py` | One real call for each tool and service | Below |
+| `lmt doctor` | `doctor.py` | One real call for each tool and service | `docs/doctor.md` |
 
 "The layers" below gives the modules of the other layers.
 
@@ -62,31 +62,10 @@ The command never writes over a file: a folder that exists gives the code `folde
 
 ### lmt doctor
 
-`lmt doctor` runs each check, and a failure does not stop the next check.
-Each check gives `name`, `state` (`ok`, `fail` or `skip`), `detail` and `remedy`.
-When a check fails, the exit code is 3, the code is `checks_failed`, and the result still holds each check.
-
-| Check | Call | Service module |
-| --- | --- | --- |
-| state folder | Write and delete a file in the state folder | `local_setup.py` |
-| uv | `uv --version` | `local_setup.py` |
-| ffmpeg | `ffmpeg -version`, with the program of `imageio_ffmpeg.get_ffmpeg_exe()` | `local_setup.py` |
-| yt-dlp | `uvx --from "yt-dlp[default,deno,curl-cffi]" yt-dlp --version` | `local_setup.py` |
-| YouTube | Read one video with yt-dlp and `--simulate`, which downloads nothing. `docs/processes.md` tells about this check and the other checks of a program | `local_setup.py` |
-| ia | `uvx --from internetarchive ia --version` | `local_setup.py` |
-| SearXNG | Start the local SearXNG, and send one query | `searxng_checks.py` |
-| `LMT_PROXY_<REGION>`, one check for each variable | A TCP check of the proxy, and one query through it | `searxng_checks.py` |
-| contact address | `LMT_CONTACT` is set. If not, the state is `skip` | `searxng_checks.py` |
-| Wayback | The availability API and one CDX line for `example.com` | `wayback_machine.py` |
-| Common Crawl | The list of crawls, and one search in the newest crawl | `common_crawl.py` |
-| Gemini key | `GEMINI_API_KEY` is set, and a warning when `GOOGLE_API_KEY` is also set | `gemini.py` |
-| Gemini model | A lookup of the selected model, and the list of models while the default is in use. With no key, the state is `skip` | `gemini.py` |
-| torrent | Load `libtorrent`. With no extra, the state is `skip` | `torrent.py` |
-
-A service module adds its own checks with its function `doctor_checks()`, which gives a list of functions that each return a `Check` of `models/results.py`.
-`commands/doctor.py` puts them in this order: `local_setup`, `searxng_checks`, `wayback_machine`, `common_crawl`, `gemini` and `torrent`.
-A check gives a failure as a `Check` with the state `fail`.
-When a check raises a toolkit error, the doctor changes it into a failure with the name of the check function, so the next check still runs.
+`lmt doctor` makes one real call for each tool, then one for each service, all services at the same time.
+A defect of the set-up gives the exit code 3, and a service that refuses or is down gives a warning.
+With `--local`, it checks only this computer.
+`docs/doctor.md` tells about each check and each state.
 
 ## How a command is made
 
@@ -119,7 +98,7 @@ A layer imports only the layers below it.
 | Layer | Role | Modules |
 | --- | --- | --- |
 | `commands` | The options and the result of each command | `cli.py`, a module for each command in the table above, `output.py` and `params.py` |
-| `services` | The logic for one external service or one job | `wayback_machine.py`, `common_crawl.py`, `crawls.py`, `pages.py`, `records.py`, `frames.py`, `captions.py`, `torrent.py`, `investigation.py`, `local_setup.py`, `gemini.py`, `transcription.py`, `media_source.py`, `model_service.py`, `searxng.py`, `searxng_checks.py`, `searxng_google.py`, `searxng_results.py`, `searxng_server.py` and `searxng_settings.py` |
+| `services` | The logic for one external service or one job | `wayback_machine.py`, `common_crawl.py`, `crawls.py`, `pages.py`, `records.py`, `frames.py`, `captions.py`, `torrent.py`, `investigation.py`, `local_setup.py`, `video_sites.py`, `web_services.py`, `gemini.py`, `transcription.py`, `media_source.py`, `model_service.py`, `searxng.py`, `searxng_checks.py`, `searxng_google.py`, `searxng_results.py`, `searxng_server.py` and `searxng_settings.py` |
 | `client` | Each boundary to the outside | `http.py`, `network.py` (the proxy and the certificates), `ports.py` (a TCP check, and a free port), `process.py`, `ffmpeg.py`, `state.py`, `bittorrent.py` (libtorrent and the swarm), `video.py` (PyAV), `web_file.py` (a video at a URL), `files.py` (the investigation folder) and `terminal.py` (stdout and stderr) |
 | `models` | The data types, the errors and the configuration | `results.py`, `timestamps.py`, `errors.py`, `config.py`, `torrent_files.py`, `media.py` and `transcript.py` |
 
@@ -152,9 +131,9 @@ The commands and the services use these modules for each task that two of them s
 
 | Module | Use |
 | --- | --- |
-| `models/config.py` | `VERSION`, `REGIONS`, `gemini_key()`, `require_gemini_key()`, `model()`, `contact()`, `proxies()`, `proxy(region)`, `mask(url)`, `secret_variables()`, `redact(text)`, `redact_data(data)` and `KEY_REMEDY` |
+| `models/config.py` | `VERSION`, `REGIONS`, `gemini_key()`, `require_gemini_key()`, `model()`, `contact()`, `proxies()`, `proxy(region)`, `mask(url)`, `secret_variables()`, `redact(text)`, `redact_data(data)`, `KEY_REMEDY` and `YT_DLP`, the start command of yt-dlp |
 | `models/errors.py` | The error classes, and `Partial` for what a command saved before it stopped |
-| `models/results.py` | `Result`, `Check`, `remedy` and `sentence` |
+| `models/results.py` | `Result`, `Check`, `service_problem` and `sentence` |
 | `models/timestamps.py` | `moment`, the time of an archive timestamp of 4 to 14 digits, `valid_timestamp`, and `clock`, a time in media as `HH:MM:SS` |
 | `client/state.py` | `state_dir`, `ensure`, `held`, `lock`, `pace`, `write_private`, `write_json`, `read_json`, `write_cache`, `read_cache`, and `replace`, which waits up to 1 s while another process has the file open |
 | `client/files.py` | `investigation_folder`, `result_path`, `write_result` (a file in one step), `slugify` and `now` |
@@ -250,7 +229,7 @@ next: <what to do now>
 | 1 | `ToolkitError` | A defect of the toolkit |
 | 2 | click usage error, `InvalidInputError` | A usage error |
 | 3 | `SetupMissingError` | A missing key, extra, `uv`, ffmpeg or state folder, or a wrong variable for the network |
-| 4 | `ServiceFailedError`, `NetworkBlockedError` | A service that failed after the retries, a dead proxy, a certificate that is not trusted, or a refusal that a retry does not change, such as `site_excluded` |
+| 4 | `ServiceFailedError`, `NetworkBlockedError` | A service that failed after the retries, a dead proxy, a certificate that is not trusted, or a refusal that a retry does not change, such as `site_excluded`. `ServiceRefusedError` is a subclass of `ServiceFailedError` for the status 401 or 403, a challenge for a browser, and `request_refused` of the model service |
 | 5 | `RateLimitedError` | A rate limit or a daily limit, with the partial result saved |
 
 An exception that the toolkit does not expect becomes the code `defect` with exit code 1.
@@ -276,12 +255,12 @@ Thus a test writes nothing into the state folder of the user, and two test runs 
   A test of a command goes through the command line, so it is in `commands/`.
 - `uv run task test` runs the tests of the harness and of the toolkit in one run, with 100% coverage of lines and branches for each code base.
 - `uv run task start` runs the tests with the mark `start`: they start `lmt` and yt-dlp with the start commands of the skill, from a copy of the skill folder.
-  `lmt doctor` in these tests calls its real services, and the tests do not read the state of these checks.
+  They get packages from PyPI, and they send no request to another service: `lmt doctor` runs with `--local`.
 - CI runs the first command on Linux.
   The workflow `Systems` runs the tests of the toolkit with no coverage, then the start tests, on Windows, and no workflow runs them on macOS.
-- `uv run task live` runs the tests with the marks `live` and `start`, which call real services.
+- `uv run task live` runs the tests with the mark `live`, which call real services, and the start tests.
   CI does not run those with the mark `live`.
-  The workflow `Live on Windows` runs those of `lmt search` and `lmt frame`, when a person starts it.
+  The workflow `Live on Windows` runs those of `lmt search`, `lmt frame` and `lmt doctor`, when a person starts it.
 - A fake answer of a service is a recorded answer of the real service, and `docs/recordings.md` tells how the recorder works.
 - `uv run task survey` asks the search engines of SearXNG one time each, as `docs/search.md` tells.
 - `uv run task bench` runs the audio and the video benchmark of the model service, as `docs/model-service.md` tells.

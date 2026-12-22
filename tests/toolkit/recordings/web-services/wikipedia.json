@@ -1,0 +1,15 @@
+{
+  "service": "Web services",
+  "recorded": "2026-12-22",
+  "request": {
+    "method": "GET",
+    "url": "https://en.wikipedia.org/w/api.php?action=query&list=search&srsearch=cartoon&srlimit=1&srprop=&format=json&formatversion=2"
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json; charset=utf-8"
+    },
+    "text": "{\"batchcomplete\":true,\"continue\":{\"sroffset\":1,\"continue\":\"-||\"},\"query\":{\"searchinfo\":{\"totalhits\":52309,\"suggestion\":\"cartoons\",\"suggestionsnippet\":\"cartoons\"},\"search\":[{\"ns\":0,\"title\":\"Cartoon\",\"pageid\":7165}]}}"
+  }
+}
