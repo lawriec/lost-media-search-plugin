@@ -56,7 +56,7 @@ The toolkit runs on Linux, macOS and Windows.
 ### lmt init
 
 `lmt init <name> [--in DIR]` makes `<DIR>/<slug>/` with `INVESTIGATION.md` from `templates/INVESTIGATION.md`, `search-log.md` from `templates/search-log.md`, and the folders `contacts/`, `posts/` and `files/`.
-The template and the message of the command tell the agent to keep the headings and the lines of the state.
+The template and the result of the command, also with `--json`, tell the agent to keep the headings and the lines of the state.
 An agent can otherwise write a shorter file, and a later session does not find its sections.
 The template gives the title, the date and the sections, with a note in each section.
 It is the one source of the section headings of the entry file.

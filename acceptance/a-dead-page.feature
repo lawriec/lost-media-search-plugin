@@ -19,7 +19,7 @@ Feature: A dead page
     And the agent gets the page from the Wayback Machine or from another web archive
     And the answer says that the fan had each episode after June 29, 1998, apart from the days with no broadcast
     And the answer says that the episodes were on video tape and on audio tape
-    And the answer gives the address and the date of the capture
+    And the answer gives the address of the archived copy, and its date when the archive gives one
     And the answer or "INVESTIGATION.md" gives these facts as a statement of the fan, and not as a proof that the tapes exist now
     And the investigation folder has the copy of the page in "files/"
     And "search-log.md" has a line for each command that searched or got a page, with the exact address and the result

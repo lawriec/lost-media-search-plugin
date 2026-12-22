@@ -88,7 +88,9 @@ def test_init_uses_the_current_folder_by_default(
     result = CliRunner().invoke(main, ["init", "case", "--json"])
 
     envelope = json.loads(result.stdout)
-    assert envelope["result"] == {"path": str(tmp_path / "case"), "slug": "case"}
+    result_fields = envelope["result"]
+    assert result_fields["path"] == str(tmp_path / "case")
+    assert result_fields["slug"] == "case"
     assert envelope["files"] == [str(tmp_path / "case" / "INVESTIGATION.md")]
 
 
@@ -112,11 +114,12 @@ def test_the_search_log_shows_the_form_of_a_line(tmp_path: Path) -> None:
     assert log.rstrip().endswith("-->")
 
 
-def test_the_plain_text_tells_the_agent_to_read_the_entry_file_first(
-    tmp_path: Path,
+@pytest.mark.parametrize("options", [(), ("--json",)])
+def test_the_result_tells_the_agent_to_read_the_entry_file_first(
+    tmp_path: Path, options: tuple[str, ...]
 ) -> None:
     """An agent that does not read the file cannot see the form that it must keep."""
-    result = CliRunner().invoke(main, ["init", "case", "--in", str(tmp_path)])
+    result = CliRunner().invoke(main, ["init", "case", "--in", str(tmp_path), *options])
 
     assert "Read that file before you write in it" in result.stdout
     assert "keep its headings and the lines of its state" in result.stdout

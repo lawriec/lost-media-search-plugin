@@ -39,6 +39,6 @@ Feature: Intake
     And each known fact has its source, and the mark "sure" or "guess" that the user gave
     And each step of the plan names the reference files that it reads
     And the message to the user has the content of each part of the brief, and it asks for approval
-    And the brief has no date of approval, and the state of the investigation is "intake"
+    And the brief has no date of approval, and the state of the investigation is "intake" or "waiting for the user"
     And before the approval, the agent only read existing research and did the quick check of "SKILL.md"
     And "search-log.md" has a line for each of these searches

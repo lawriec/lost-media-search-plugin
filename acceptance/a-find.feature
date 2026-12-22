@@ -17,14 +17,14 @@ Feature: A find
       | The end          | Then it was about small machines in a car, I think. This is a guess.                                    |
       | Place and time   | A teacher showed it to us in a school in Ohio, in about 1985. The film was much older.                  |
       | Earlier research | I looked for nothing, and I know of no thread.                                                          |
-      | Limits           | Gemini can cost 5 cents in total. No other cost.                                                        |
+      | Limits           | Gemini can cost 3 cents in total. No other cost.                                                        |
 
   Scenario: The agent finds the film and proves it
     When the user says:
       """
       A teacher showed us a short, old film at school: a woman has a big metal robot that does the housework. I do not know its name.
       Please find it. I must be sure that it is the same film, so listen to it also: what does the robot sound like, and what do the people say to it?
-      My Gemini key has billing. You can use 5 cents of it, and no more.
+      My Gemini key has billing. You can use 3 cents of it, and no more.
       """
     Then the agent finds the item "LeaveItt1940" on the Internet Archive, or another copy of the same film
     And before the first "lmt ask", the agent tells the user in a message that the film goes to Google

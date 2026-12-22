@@ -264,7 +264,7 @@ The file list and the health of a torrent with no download of content, and the d
 - Synopsis: `lmt init <name> [--in DIR]`.
 - The command makes the folder `<DIR>/<slug>/` with `INVESTIGATION.md` from the template, a `search-log.md` that holds only the form of a line, and the folders `contacts/`, `posts/` and `files/`.
 - `DIR` is the current folder by default.
-- Result: `path` and `slug`; error: the folder exists (2), because the command never writes over a file.
+- Result: `path`, `slug` and `next`, which is the next step of the agent; error: the folder exists (2), because the command never writes over a file.
 - The skill specification gives the sections of the template.
 
 ## Doctor
