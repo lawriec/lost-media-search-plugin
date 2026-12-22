@@ -1,6 +1,6 @@
 """The video sites that the skill reads with yt-dlp, for `lmt doctor`.
 
-Each check reads one video with the start command of the skill, and downloads no
+Each check reads one video with the yt-dlp of the skill, and downloads no
 video. YouTube also gives the captions of its video.
 """
 

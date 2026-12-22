@@ -253,7 +253,7 @@ Thus a test writes nothing into the state folder of the user, and two test runs 
   The folder `benchmark/` holds the benchmark of the model service, with its tests in `test_benchmark.py`.
   A test of a command goes through the command line, so it is in `commands/`.
 - `uv run task test` runs the tests of the harness and of the toolkit in one run, with 100% coverage of lines and branches for each code base.
-- `uv run task start` runs the tests with the mark `start`: they start `lmt` with the start command of the skill, from a read-only copy of the skill folder.
+- `uv run task start` runs the tests with the mark `start`: they start `lmt` and yt-dlp with the start commands of the skill, from a copy of the skill folder.
   `lmt doctor` in these tests calls its real services, and the tests do not read the state of these checks.
 - CI runs the first command on Linux.
   The workflow `Systems` runs the tests of the toolkit with no coverage, then the start tests, on Windows and on macOS.

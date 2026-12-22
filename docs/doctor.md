@@ -81,7 +81,8 @@ Wikidata has none, because its interface runs on the same system as the one of W
 
 ## The video sites
 
-- yt-dlp starts with the start command of the skill, and it reads the configuration file of the user.
+- yt-dlp has the same extras as the start command of the skill, and it reads the configuration file of the user.
+  It does not get the options file `toolkit/yt-dlp.conf`, because that file is for downloads: it waits before each file, and it saves files into the investigation.
   So the check of YouTube uses the cookies file of a user who set one there.
   The toolkit itself reads no cookies and has no option for them.
 - The other sites get `--no-cookies`.
