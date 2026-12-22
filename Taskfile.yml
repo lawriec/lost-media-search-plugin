@@ -29,7 +29,7 @@ tasks:
       - uv run --locked pytest
 
   start:
-    desc: Start the toolkit with uvx from a copy of the skill folder, as a user gets it.
+    desc: Start the toolkit and yt-dlp with uvx from a copy of the skill folder, as a user gets them.
     cmds:
       - uv run --locked pytest -m start --no-cov
 
