@@ -31,6 +31,7 @@ CHECKS = [
     "uv",
     "ffmpeg",
     "yt-dlp",
+    "YouTube",
     "ia",
     "SearXNG",
     "contact address",
@@ -52,12 +53,23 @@ ANSWERS = {
         "yt-dlp",
         "--version",
     ): "2026.12.01\n",
+    (
+        "uvx",
+        "--from",
+        "yt-dlp[default,deno,curl-cffi]",
+        "yt-dlp",
+        "--no-update",
+        "--simulate",
+        "--print",
+        "id",
+        local_setup.YOUTUBE_VIDEO,
+    ): "jNQXAC9IVRw\n",
     ("uvx", "--from", "internetarchive", "ia", "--version"): "5.7.1\n",
 }
 
 
 class Calls:
-    """The version commands that the doctor runs, with an answer for each one.
+    """The commands of the programs that the doctor runs, with an answer for each one.
 
     The fake programs of SearXNG answer each other command.
     """
@@ -180,7 +192,7 @@ def test_with_no_key_the_doctor_gives_the_remedy_and_exit_code_3(
     assert "fail  Gemini key: GEMINI_API_KEY is not set." in result.stdout
     assert "https://aistudio.google.com/apikey" in result.stdout
     assert "ok    ffmpeg: ffmpeg 9.0" in result.stdout
-    assert "\nerror: 1 of 12 checks failed: Gemini key." in result.stderr
+    assert "\nerror: 1 of 13 checks failed: Gemini key." in result.stderr
 
 
 def test_the_json_of_a_failure_holds_each_check(

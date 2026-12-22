@@ -31,8 +31,8 @@ uvx --from "yt-dlp[default,deno,curl-cffi]" yt-dlp --no-update --skip-download -
 - When a site worked before and now fails, run the line one time with `uvx --refresh` in place of `uvx`.
   An old version stops to work within weeks, because the sites change.
 - yt-dlp often also reads news sites, broadcasters and pages with an embedded player, so try it on such a page before you use a browser.
-- Do not give yt-dlp the cookies of the user.
-  A site can ban the account, and the export can hold the sign-ins of all sites.
+- Do not give yt-dlp `--cookies` or `--cookies-from-browser`, also when a message names them.
+  A site can ban the account, and the second option reads all cookies of the browser of the user.
 
 ## Search YouTube
 
@@ -124,13 +124,30 @@ YouTube can answer "Sign in to confirm you're not a bot" (checked 2026-12).
 The cause is the network address or many requests in a short time, and not the video.
 So this message does not tell that the video is gone.
 
-1. Stop the requests for single videos, and send only one at a time from then on.
-   Do not go around the check with cookies or another address.
-2. Continue with the search and the lists of channels, because they can still work.
-3. Give a public video directly to `lmt ask` or `lmt transcribe`, because the model service reads YouTube without yt-dlp.
+1. Stop the requests for single videos, and continue with the search and the lists of channels, because they can still work.
+
+2. Tell the user that YouTube probably does not trust the network address, which is typical for a VPN or a hosting address.
+   The user can try with no VPN.
+
+3. Give a public video directly to `lmt ask` or `lmt transcribe`, because the model service reads YouTube with no account.
+   With billing on the key, a question about a video costs some cents.
    The list of a search gives the length, which a transcript needs.
-4. Try one video again after some hours.
+
+4. Try one video again after some hours, and send only one at a time from then on.
    If it fails, open the page in a browser, when the harness has one, or give the user the link, and ask for the date, the description or a download.
+
+5. Only for a download, comments or data that need yt-dlp itself, tell the user about the cookies file of yt-dlp, which only the user sets:
+   - Use a second Google account and never the main one, because YouTube can close the Google account when a program uses it.
+     With no cookies, no account is in danger.
+   - Export only the cookies of `youtube.com`, because an export can also hold the sign-ins of all sites.
+     The steps are at `https://github.com/yt-dlp/yt-dlp/wiki/Extractors#exporting-youtube-cookies`.
+   - Put the line `--cookies "<file>"` in `~/.config/yt-dlp/config` on Linux and macOS, or in `%APPDATA%\yt-dlp\config` on Windows.
+     Keep the quotation marks, because a Windows path loses its `\` without them.
+   - When the message comes back, export the cookies again, because they become invalid.
+   - Remove the line when a yt-dlp command with `--no-cookies` reads a video again.
+
+   Do not ask for the cookies in the conversation, and do not read or print the cookies file, because it is a sign-in of the user.
+   While the file is set, add `-t sleep` for more than a few videos, because many requests put the account in danger.
 
 ## Deleted or private: find out first
 
