@@ -1,9 +1,13 @@
-"""The TCP ports: a check that a host accepts a connection, and a free local port."""
+"""The ports: a check that a host accepts a connection, and a free local port."""
 
+import contextlib
 import socket
+
+from lost_media_toolkit.models.errors import SetupMissingError
 
 LOCAL = "127.0.0.1"
 CONNECT_WAIT = 5.0
+PORT_TRIES = 100
 
 
 def refusal(host: str, port: int, *, timeout: float = CONNECT_WAIT) -> str | None:
@@ -18,6 +22,22 @@ def refusal(host: str, port: int, *, timeout: float = CONNECT_WAIT) -> str | Non
 
 
 def free_port() -> int:
-    """Give a port of this computer that no process uses now."""
-    with socket.create_server((LOCAL, 0)) as server:
-        return server.getsockname()[1]
+    """Give a port of this computer that no process uses now, for TCP and for UDP."""
+    for _ in range(PORT_TRIES):
+        with (
+            socket.socket() as tcp,
+            socket.socket(type=socket.SOCK_DGRAM) as udp,
+        ):
+            tcp.bind(("", 0))
+            port = tcp.getsockname()[1]
+            # The system gives a port that is free for TCP, and does not look at UDP.
+            with contextlib.suppress(OSError):
+                udp.bind(("", port))
+                return port
+    message = "this computer has no port that is free for TCP and for UDP."
+    raise SetupMissingError(
+        message,
+        not_done="the command started nothing.",
+        next_step="close programs that use the network, then run the command again.",
+        code="no_free_port",
+    )

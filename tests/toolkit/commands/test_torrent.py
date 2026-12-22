@@ -205,6 +205,24 @@ def test_an_archive_magnet_gets_no_scrape(tmp_path: Path, tracker: Tracker) -> N
     assert result["scrape"] == []
 
 
+def test_info_asks_no_web_seed(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """A web seed gives only content, and this command downloads none."""
+    asked: list[str] = []
+    add_torrent = lt.session.add_torrent
+
+    def keep(session: lt.session, params: lt.add_torrent_params) -> lt.torrent_handle:
+        asked.extend(params.url_seeds)
+        return add_torrent(session, params)
+
+    seeder = Seeder(make_torrent(tmp_path, {"a.txt": b"a" * 10}))
+    monkeypatch.setattr(lt.session, "add_torrent", keep)
+
+    result = run_info(f"{seeder.magnet}&ws={ARCHIVE_SEED}")["result"]
+
+    assert result["web_seeds"] == [ARCHIVE_SEED]
+    assert asked == []
+
+
 def test_the_plain_text_gives_one_line_for_each_file(tmp_path: Path) -> None:
     """Each line has the index, the size, the path and the flag."""
     made = make_torrent(tmp_path, {"a.txt": b"a" * 1500, "setup.exe": b"x" * 10})
@@ -272,17 +290,36 @@ def test_the_flag_of_a_pad_file_comes_from_the_torrent(tmp_path: Path) -> None:
     assert [row["flag"] for row in envelope["result"]["files"]] == [None, "pad"]
 
 
-def test_the_settings_turn_on_the_dht_and_ask_for_a_free_port() -> None:
-    """The settings avoid the traps of a magnet, of the metadata and of the port."""
+def test_the_settings_turn_on_the_dht() -> None:
+    """The settings avoid the traps of a magnet and of the metadata."""
     settings = bittorrent.SETTINGS
 
     assert settings["enable_dht"] is True
     assert set(str(settings["dht_bootstrap_nodes"]).split(",")) == NODES
-    assert all(
-        interface.endswith(":0")
-        for interface in str(settings["listen_interfaces"]).split(",")
-    )
     assert "unchoke_slots_limit" not in settings
+
+
+def test_the_session_gets_a_port_that_is_free(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """With the port 0, libtorrent can end with no port, and then it asks no tracker."""
+    kept: list[dict[str, object]] = []
+
+    class Kept(lt.session):
+        def __init__(self, settings: dict[str, object]) -> None:
+            kept.append(settings)
+            super().__init__({**settings})
+
+    seeder = Seeder(make_torrent(tmp_path, {"a.txt": b"a" * 10}))
+    monkeypatch.setattr(lt, "session", Kept)
+
+    run_info(seeder.magnet)
+
+    [settings] = kept
+    interfaces = str(settings["listen_interfaces"])
+    port = int(interfaces.rpartition(":")[2])
+    assert port > 0
+    assert interfaces == f"0.0.0.0:{port},[::]:{port}"
 
 
 BROKEN = "DLL load failed while importing libtorrent: MSVCP140.dll is missing"

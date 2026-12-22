@@ -20,13 +20,18 @@ This file tells how the two torrent commands work.
   Another source gives `invalid_source` with exit code 2.
 - The libtorrent wheels need macOS 15 or later, so uv cannot install the extra on an older macOS.
   There is no wheel for Windows on an ARM processor.
-- The session listens on port 0, so the system gives a free port and two runs do not collide.
+- The session listens on a port that is free for TCP and for UDP, which `ports.free_port` finds, so two runs do not collide.
+  With port 0, the system looks only at TCP.
+  When the number is not free for UDP, libtorrent listens on no port and asks no tracker, and the command would wait for its full time.
   The DHT has fixed bootstrap nodes, because an empty DHT gives no metadata for a magnet with no tracker.
   The settings `enable_lsd`, `enable_upnp` and `enable_natpmp` are off, so the session does not announce itself on the local network or open a port on the router.
+- The session asks one tracker at a time, which is the default of libtorrent.
+  In a measurement with five torrents that have few seeds, `announce_to_all_trackers` and `announce_to_all_tiers` gave more known addresses for three of them, but not more connected peers and no earlier first peer.
 
 `lmt torrent info <FILE.torrent|MAGNET> [--timeout 90]`:
 
 - The torrent has the flag `upload_mode`, so no content arrives, and its folder is a temporary folder.
+  The session gets no web seed, because a web seed gives only content.
   The field `downloaded` gives the bytes of content, which is 0.
   The setting `unchoke_slots_limit` stays at its default, because 0 makes the metadata slow.
 - A magnet waits for its metadata until the time limit.

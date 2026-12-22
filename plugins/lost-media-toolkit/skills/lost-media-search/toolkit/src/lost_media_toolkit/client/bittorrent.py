@@ -12,7 +12,7 @@ from dataclasses import asdict, dataclass, field
 from pathlib import PurePath
 from typing import TYPE_CHECKING
 
-from lost_media_toolkit.client import terminal
+from lost_media_toolkit.client import ports, terminal
 from lost_media_toolkit.models.errors import (
     InvalidInputError,
     Partial,
@@ -38,8 +38,6 @@ else:
     LOAD_ERROR = None
 
 SETTINGS: dict[str, object] = {
-    # Port 0 gives a free port, so that two runs at the same time do not collide.
-    "listen_interfaces": "0.0.0.0:0,[::]:0",
     "enable_dht": True,
     # With no bootstrap nodes, the DHT stays empty and a magnet gets no metadata.
     "dht_bootstrap_nodes": "dht.libtorrent.org:25401,router.bittorrent.com:6881,"
@@ -130,7 +128,11 @@ def _session() -> lt.session:
         | lt.alert_category.tracker
         | lt.alert_category.storage
     )
-    return lt.session({**SETTINGS, "alert_mask": mask})
+    # With port 0, the system gives a port that is free for TCP. When its number is
+    # not free for UDP, libtorrent listens on no port, and then it asks no tracker.
+    port = ports.free_port()
+    listen = f"0.0.0.0:{port},[::]:{port}"
+    return lt.session({**SETTINGS, "listen_interfaces": listen, "alert_mask": mask})
 
 
 def _alerts(session: lt.session) -> list[lt.alert]:
@@ -189,6 +191,7 @@ def examine(source: str, scratch: Path, timeout: int) -> Facts:
     """Get the facts of a torrent with no download of content.
 
     The flag upload_mode stops the download of content, and `scratch` stays empty.
+    A web seed gives only content, so the session gets none of them.
     A torrent of the Internet Archive gets no scrape, because each scrape says "dead".
     """
     params = load(source)
@@ -204,12 +207,12 @@ def examine(source: str, scratch: Path, timeout: int) -> Facts:
             return facts
     params.save_path = str(scratch)
     params.flags |= lt.torrent_flags.upload_mode
+    params.url_seeds = []
     session = _session()
     handle = session.add_torrent(params)
     try:
         info = _metadata(session, handle, timeout)
         facts.trackers = [entry["url"] for entry in handle.trackers()]
-        facts.web_seeds = list(handle.url_seeds())
         if info is None:
             message = f"no metadata arrived in {timeout} s."
             raise ServiceFailedError(
