@@ -124,7 +124,7 @@ Each piece has one home.
 | `web-search.md` | `before:` and `after:` filter by index date; silent query rewrites; deprecated operators; the suggestion-mining loop; region filters. |
 | `web-archives.md` | URL guessing (Radiohead "Let Down"); production-company sites in Wayback, then `player.vimeo.com/video/<id>` (Higglytown Heroes); exact URLs from Wayback CDX, then a check in Common Crawl. |
 | `internet-archive.md` | Full-text search of OCR text; `<id>.asr.srt` transcripts; `.thumbs/` frames; HTTP and not the torrent for an IA item. |
-| `video-sites.md` | Privated against deleted videos; comment mining (several commenters who name one city); fan re-upload playlists; YouTube metadata datasets; Filmot channel pages; Wayback copies of the favourites of other channels; archived YouTube search pages; some sites refuse VPN addresses. |
+| `video-sites.md` | Privated against deleted videos; comment mining (several commenters who name one city); fan re-upload playlists; YouTube metadata datasets; Filmot channel pages; Wayback copies of the favourites of other channels; archived YouTube search pages; some sites refuse VPN addresses; the sign-in question of YouTube, with the cookies file as an option of the user. |
 | `wikis.md` | Revision history and talk pages of deleted Wikipedia articles; `Special:AllPages` in Wayback for a dead wiki; Wikidata `wbgetentities` for authority IDs. |
 | `lost-media-community.md` | The history of LMW and the Lost Media Archive; where to check first. |
 | `forums-and-old-web.md` | Forum-software URL fingerprints; Yahoo Groups through Archive Team; repair of broken Google Groups links; SEO scraper mirrors; Tumblr reblog chains. |
@@ -268,7 +268,7 @@ Commands:
 | The 10 scripts in `scripts/` | PRD 0002 and audit section 4: broken or not necessary; prose and `lmt` replace them. |
 | SearXNG through Docker, the engine stacks, the VPN regions and the fan-out recipes of old `searxng-cheatsheet` | `lmt search` runs SearXNG; the region option needs no VPN. |
 | Tavily, `ddgs`, and keys other than `GEMINI_API_KEY` (SauceNAO, Vision, SerpApi, Filmot API, YouTube Data API, AcoustID) | PRD 0002 "Secrets" and "What goes". |
-| Cookie files, headless Chrome with a false User-Agent, MEGA through a VPN, BiglyBT with a paid VPN | PRD 0002: no cookie or VPN tooling, no unofficial interfaces. |
+| Cookie tools and commands that read the cookies of a browser, headless Chrome with a false User-Agent, MEGA through a VPN, BiglyBT with a paid VPN | PRD 0002: no cookie or VPN tooling, no unofficial interfaces. `video-sites.md` gives the cookies file of yt-dlp as an option of the user. |
 | "Getting Around Blocks" levels | PRD 0002: the four good routes replace them. |
 | Local audio models, contact sheets, and old `video-scanning-strategy` | PRD 0002: Gemini and `lmt frame` replace them. |
 | The workspace set-up with `git init`, `CLAUDE.md` and `.gitignore` | `lmt init` makes the folder, and the text must be neutral about the harness. |
