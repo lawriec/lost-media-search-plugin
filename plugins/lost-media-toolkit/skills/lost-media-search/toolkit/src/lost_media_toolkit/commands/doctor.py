@@ -12,7 +12,7 @@ from lost_media_toolkit.services import (
     common_crawl,
     gemini,
     local_setup,
-    searxng,
+    searxng_checks,
     torrent,
     wayback_machine,
 )
@@ -22,7 +22,7 @@ def checks() -> list[Callable[[], Check]]:
     """Give each check in the order of the report."""
     return [
         *local_setup.doctor_checks(),
-        *searxng.doctor_checks(),
+        *searxng_checks.doctor_checks(),
         *wayback_machine.doctor_checks(),
         *common_crawl.doctor_checks(),
         *gemini.doctor_checks(),
