@@ -67,6 +67,44 @@ def test_a_program_that_cannot_start_gives_a_set_up_error(tmp_path: Path) -> Non
     assert caught.value.code == "program_not_started"
 
 
+def test_a_large_output_on_stdout_and_stderr_is_complete() -> None:
+    """A program does not wait for the reader of its output."""
+    size = 1_000_000
+    script = f"import sys; print('o' * {size}); print('e' * {size}, file=sys.stderr)"
+
+    done = process.run([PYTHON, "-c", script], timeout=30)
+
+    assert done.stdout == "o" * size + "\n"
+    assert done.stderr == "e" * size + "\n"
+
+
+def test_the_output_has_one_form_of_line_end_and_no_bad_byte() -> None:
+    """A program on Windows writes CR LF, and a program can write another charset."""
+    script = r"import sys; sys.stdout.buffer.write(b'one\r\ntwo \xe9\n')"
+
+    done = process.run([PYTHON, "-c", script], timeout=30)
+
+    assert done.stdout == "one\ntwo \ufffd\n"
+
+
+def test_a_child_that_runs_on_does_not_hold_the_result(tmp_path: Path) -> None:
+    """The child has the output of its parent, and the parent ended."""
+    marker = tmp_path / "child"
+    script = (
+        "import subprocess, sys; "
+        "child = subprocess.Popen("
+        "[sys.executable, '-c', 'import time; time.sleep(30)']); "
+        f"open({str(marker)!r}, 'w').write(str(child.pid)); print('done')"
+    )
+
+    start = time.monotonic()
+    done = process.run([PYTHON, "-c", script], timeout=20)
+
+    assert time.monotonic() - start < QUICK
+    assert done.stdout == "done\n"
+    psutil.Process(int(marker.read_text(encoding="utf-8"))).kill()
+
+
 def test_a_program_that_fails_gives_the_end_of_its_error_output() -> None:
     """The message holds the exit code and the last lines that the program wrote."""
     script = (

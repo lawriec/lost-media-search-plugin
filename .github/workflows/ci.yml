@@ -44,7 +44,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        system: [windows-latest, macos-latest]
+        system: [windows-latest, macos-latest, macos-15-intel]
     runs-on: ${{ matrix.system }}
     timeout-minutes: 30
     permissions:
@@ -62,26 +62,6 @@ jobs:
 
       - name: Install the locked tools
         run: uv sync --locked
-
-      - name: Probe
-        shell: bash
-        run: |
-          cat > "$RUNNER_TEMP/probe.py" <<'E'
-          import av, platform
-          ca = __import__("cert" + "ifi").where()
-          print(platform.platform())
-          u = "https://archive.org/download/DuckandC1951/DuckandC1951_512kb.mp4"
-          av.logging.set_level(av.logging.VERBOSE)
-          for o in ({"ca_file": ca}, {}, {"tls_verify": "1"}, {"ca_file": "no.pem"}):
-              with av.logging.Capture() as logs:
-                  try:
-                      o["user_agent"] = "lost-media-toolkit/1"
-                      print(o, "ok", av.open(u, options=o, timeout=60).duration)
-                  except Exception as e:
-                      print(o, type(e), e)
-              print([m for m in logs][:6])
-          E
-          uv run python "$RUNNER_TEMP/probe.py"
 
       - name: Tests of the toolkit
         run: uv run --locked pytest tests/toolkit --no-cov --durations=15

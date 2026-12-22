@@ -28,9 +28,10 @@ TAIL_CHARACTERS = 600
 STOP_WAIT = 10.0
 SAME_START = 1.0
 LOG_READ = 64 * 1024
-# CREATE_NEW_PROCESS_GROUP and DETACHED_PROCESS. The subprocess module defines them
+# CREATE_NEW_PROCESS_GROUP and CREATE_NO_WINDOW. The subprocess module defines them
 # only on Windows, so the values are here.
-WINDOWS_DETACHED = 0x00000200 | 0x00000008
+# With DETACHED_PROCESS, a child of the process gets a new console with a window.
+WINDOWS_OWN_CONSOLE = 0x00000200 | 0x08000000
 
 # Python warns when it deletes the object of a child that still runs, and a long
 # process runs on after the command ends.
@@ -229,7 +230,7 @@ def start(
                 cwd=cwd,
                 env=_environment(env),
                 start_new_session=True,
-                creationflags=WINDOWS_DETACHED if sys.platform == "win32" else 0,
+                creationflags=WINDOWS_OWN_CONSOLE if sys.platform == "win32" else 0,
             )
         except OSError as error:
             raise _not_started(command, error) from error

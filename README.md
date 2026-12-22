@@ -24,3 +24,7 @@ You can give this section to your own agent.
 No secrets are necessary.
 `CONTRIBUTING.md` tells how to contribute.
 `AGENTS.md` holds the instructions for coding agents.
+
+## Licence
+
+The licence is MIT, and `LICENSE` holds its text.

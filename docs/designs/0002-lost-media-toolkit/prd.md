@@ -205,7 +205,7 @@ All tests ran on 2026-12-20 and 2026-12-21.
 | Local audio models | The best one got 22 of 28, and invented an answer for 5 of the 6 false questions. |
 | Gemini, video | 12 of 12 questions on a 9-minute film, with small text on the screen and two false questions. |
 | Contact sheets | 4.5 of 12 at one frame each 10 seconds, and 11 of 12 at one frame each 5 seconds. |
-| Cost | About half a cent for an audio question, and 2 to 7 cents for a video question. |
+| Cost | About half a cent for an audio question, and 2 to 9 cents for a video question. |
 | Gemini free tier | 20 requests each day for this model. A key needs a Google account and no card. |
 | SearXNG | A local process starts in about one minute at first use. 25 queries gave no block. |
 | Region proxies | Each engine used the proxy, and a dead proxy let no request out. A second process uses 60 to 80 MB. |
