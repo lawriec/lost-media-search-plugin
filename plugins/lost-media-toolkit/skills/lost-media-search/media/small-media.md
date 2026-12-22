@@ -49,9 +49,9 @@ A school film is usually a 16 mm film that a company sold or lent to schools.
   Search the Internet Archive for the titles *Educational Screen*, *See and Hear* and *Business Screen*.
   Trap: the collection `pub_business-screen-magazine` gives no items, so search for the title of the magazine.
 - **Indiana University, for school films and school television online.**
-  Search `https://media.dlib.indiana.edu/catalog?q=<words>`, and put a phrase in quotation marks.
+  Search `https://media.dlib.indiana.edu/catalog?q=<words>`, put a phrase in quotation marks, and write `AND` between words.
   It also has the films of National Educational Television and of the Agency for Instructional Technology.
-  Trap: without the quotation marks, the search also gives the items that have only one of the words.
+  Trap: without `AND`, the search also gives the items that have only one of the words.
   For a film that is not online, ask its Moving Image Archive, `https://libraries.indiana.edu/moving-image-archive`.
 - **The Academic Film Archive of North America (AFANA), now at Johns Hopkins University.**
   Its site `https://www.afana.org/resources.htm` gives makers, directors and lists of old film shows.
@@ -71,13 +71,15 @@ A filmstrip is a roll of still pictures, often with its sound on a separate reco
 1. Find the title and the maker.
    Search the Internet Archive for "Motion Pictures and Filmstrips", which gives the lists of the Copyright Office and of the Library of Congress.
 2. Search `filmstrip_archive`, which is large.
-   It holds films of the pictures with their sound, and also separate sound items, so do the search with no limit on the kind of file.
+   It holds films of the pictures with their sound, and also separate sound items.
+   So do the search with no limit on the kind of file.
    Trap: `uncommon-ephemera-filmstrips` gives no items, so search `uncommon-ephemera`.
 3. Search `educationalfilmstrips`.
    For the Soviet Union, search `soviet_diafilm` in Russian, because its titles are in Russian.
 4. Look for the two halves apart.
    A title with "Missing Soundtrack" is a filmstrip with no sound, and its record can be for sale or in a music collection.
-   Trap: a sale of a "filmstrip" can be the record only or the pictures only, so ask the seller for the frame count and the number on the label.
+   Trap: a sale of a "filmstrip" can be the record only or the pictures only.
+   So ask the seller for the frame count and the number on the label.
 
 ## Medical films
 
@@ -132,7 +134,8 @@ Do these steps in this order.
    A theatre can have a tape with one camera for its own files.
 
 4. For sound, search `theatreaudioarchive`.
-   It has stage recordings, cast albums and radio plays, and the title of an item gives the author, the play, the year and the actors.
+   It has stage recordings, cast albums and radio plays.
+  The title of an item gives the author, the play, the year and the actors.
    Trap: a radio play with the same cast is not a recording of the stage show.
 
 5. For a television version of the show, search as for a TV programme.
@@ -142,18 +145,21 @@ Do these steps in this order.
 This kind has the music of a ride or an area, the announcements, the films before a ride, and the films for the staff.
 
 - **The exact name first.**
-  Find the ride, the park, the version and the years, because a ride of one name can have other sound in each park and after each change.
+  Find the ride, the park, the version and the years.
+  A ride of one name can have a different sound in each park and after each change.
 - **The words of the collectors.**
   Use "area music", "area loop", "queue music", "pre-show", "on-ride audio" and "source audio".
   "Source" is for a copy from the files of the park, and "live" is for a recording by a visitor.
 - **The online copies.**
   Search `themeparkfootage` for video.
   For sound, search all audio items of the Internet Archive for the name of the area with "area music" or "loop".
-  Trap: a file with the name of a loop can be a recreation from commercial records, so compare its length and its changes with a visitor recording of the time.
+  Trap: a file with the name of a loop can be a recreation from commercial records.
+  So compare its length and its changes with a recording by a visitor of that time.
 - **The forums.**
   Inside Universal has a thread for lost park media: `https://forums.insideuniversal.net/threads/theme-park-historical-preservation-lost-media.16931/`.
   The forum of the collectors is MouseBits, `https://forums.mousebits.com/`.
-  A script can read its front page, but a thread asks for a log-in (HTTP 403, checked 2026-12), so give the link to the user.
+  A script can read its front page, but a thread asks for a log-in (HTTP 403, checked 2026-12).
+  So give the link to the user.
   Trap: its old torrent tracker at `https://www.mousebits.com/` is read-only, and a member from after 2023-12-28 cannot use it.
   An older member can look there for the user.
 - **The makers.**
@@ -229,7 +235,7 @@ These are the sounds of the old telephone networks, recorded announcements, and 
 | Kind | Where to start | What it gives, and the trap |
 | --- | --- | --- |
 | Artists' video | `https://www.eai.org/title-search`, `https://www.vdb.org/collection/browser-artist-list`, `https://lux.org.uk/collection/works/`, `https://vtape.org/video-catalogue-basic-search` | Catalogues of distributors, by artist and title. A work in them is for rent or on site, so it is not lost. For another work, ask the artist, the gallery and the museum of the exhibition. |
-| Lost and stolen art | `https://www.lostart.de/en`, `https://artcrimes.fbi.gov/` | The first has art that the Nazi state took. The second has stolen art, and an item goes out when it comes back. |
+| Lost and stolen art | `https://www.lostart.de/en`, `https://artcrimes.fbi.gov/` | The first has art that the Nazi state took. The second has stolen art, and the FBI removes an item when somebody recovers it. |
 | Fonts | `https://fontsinuse.com/search?terms=<words>`, `https://luc.devroye.org/fonts.html` | The first shows a font on real things, and names it. The second has makers and history, but it is closed to new entries since 2022. |
 | Stage magic | `https://www.conjuringarchive.com/list/search?keyword=<words>`, `https://www.conjuringcredits.com/` | The first finds a trick in books and magazines. The second gives its inventor. They give references, and not recordings. |
 | Puppet shows | `https://wepa.unima.org/en/`, `https://www.puppet.org/`, `pub_puppetry-journal` | An encyclopedia by country and person, a museum with a research library, and a magazine from 1949. The Lost Media Wiki has the categories `Lost puppetry` and `Found puppetry`. For a company, ask its members or its family. |
@@ -242,8 +248,7 @@ These are the sounds of the old telephone networks, recorded announcements, and 
 Use these steps for a kind that has no good catalogue, such as in-flight audio, greeting cards with sound, talking toys, View-Master reels or church films.
 
 1. **A collection of the kind.**
-   Search the Internet Archive for collections with `mediatype:collection`, and with each name of the kind.
-   The lists of more sources give the method.
+   Search the Internet Archive with `mediatype:collection AND title:(<name of the kind>)`, for each name of the kind.
    Then search the single items by title, because many kinds have items and no collection.
 2. **The list of a collector.**
    Search for "checklist", "discography", "price guide" or "database" with the name of the kind.
@@ -258,4 +263,5 @@ Use these steps for a kind that has no good catalogue, such as in-flight audio, 
 5. **The listings for sale.**
    Search for the object and not for its sound, because a seller writes the brand, the year and the number.
    The photos of a listing give the exact title, the maker and the catalogue number, also when the item is sold.
-   Trap: a chip or a tape in a toy or a card fails with age, so ask the seller for a recording before the user buys it.
+   Trap: a chip or a tape in a toy or a card fails with age.
+   So ask the seller for a recording before the user buys it.

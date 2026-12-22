@@ -32,14 +32,19 @@ The help of each program, such as `curl` and `ia`, gives its options.
 ## Where they survive
 
 - **Home recordings that kept the breaks.**
-  Commercials and promos survive mainly there, because a release on tape, disc or streaming cuts the breaks.
+  A release on tape, disc or streaming cuts the breaks, so most commercials and promos survive only there.
   Search for recordings of a full broadcast by channel, date and programme, and for compilations of the breaks of a year.
   Record the programme around the break with each find, because it gives the date.
+- **Broadcasts that an archive recorded from the air.**
+  In some countries, the national archive recorded full days of TV, with the breaks.
+  Ask it for the channel, the date and the time.
 - **Regional official channels.**
   Studios and broadcasters have a separate channel on a video site for each country or region.
-  A promo that is gone from the main channel can still be on a small regional channel, so search there in the language of the region.
+  A promo that is gone from the main channel can still be on a small regional channel.
+  Search there in the language of the region.
 - **Posts on X.**
-  People post a memory of a commercial there, and the date of an old post can limit the time when the commercial aired.
+  People post a memory of a commercial there.
+  The commercial aired before the date of the post.
 - **The trade press of advertising.**
   An article about a campaign gives the agency, the director and the date.
 
@@ -101,10 +106,10 @@ uvx --from internetarchive ia search 'collection:adviews AND title:cereal' -f ti
 
 ## Archives of promos, bumpers and idents
 
-- **The AVID wiki**, `avid.wiki`, for logos, idents, bumpers and sound logos, by company, region and year.
+- **The AVID wiki**, `avid.wiki`: logos, idents, bumpers and sound logos, by company, region and year.
   It also shows prototypes and versions that nobody used.
   Its MediaWiki API is at `https://www.avid.wiki/w/api.php`.
-- **Bumpworthy**, `bumpworthy.com`, for the bumps of Adult Swim and Toonami, with the music of each bump.
+- **Bumpworthy**, `bumpworthy.com`: the bumps of Adult Swim and Toonami, with the music of each bump.
 
 ## Regulators, national archives and public information films
 
@@ -115,9 +120,11 @@ uvx --from internetarchive ia search 'collection:adviews AND title:cereal' -f ti
   In the saved HTML file, the link of the brand has a number, and the second command reads the complaint with that number.
   The page often names the agency too.
   Trap: the text file has no links, so take the number from the HTML file.
+  For the numbers 951 to 955, remove `.html` from the address.
 - **National film and sound archives.**
   They also log commercials, and some hold copies.
-  An entry gives the title, the date and often the agency, also when the film is not online, and the user can ask for access.
+  An entry gives the title, the date and often the agency, also when the film is not online.
+  The user can ask for access.
 - **Public information films of the UK.**
   The National Archives list the films of the Central Office of Information in the series `INF 32`, and the BFI keeps the films.
   The online exhibition of these films is gone (HTTP 410, checked 2026-12), so read an archived copy of `nationalarchives.gov.uk/films/`.

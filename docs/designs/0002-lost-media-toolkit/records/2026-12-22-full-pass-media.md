@@ -14,7 +14,7 @@ A place with only a section name is in the file of the heading.
 | --- | --- |
 | "Why film and TV get lost", the text | removed: general explanation |
 | Early live television exists only as a film of the screen | "Which copy, and who has it", row "telerecording" |
-| Before 1981 the BBC had no duty to keep an archive | removed here: the UK region file has the BBC facts |
+| Before 1981 the BBC had no duty to keep an archive | removed: general explanation. The UK region file links the BBC page that gives the causes |
 | Studios and laboratories threw away prints, and nitrate decays | removed: general explanation. The route to the stock of a laboratory is in "Films and prints abroad" |
 | A local programme had no sales copies | "Which copy, and who has it", row "master of a local programme" |
 | Music rights, contracts and sales of companies | "Before you call it lost", entry "No release, but no loss" |
@@ -55,7 +55,7 @@ A place with only a section name is in the file of the heading.
 | FT23, RO33 | "Sites for film and TV", Television Obscurities |
 | FT24 | "Sites for film and TV", and "The names of pilots" |
 | FT27 | "Before you call it lost", "Another version" |
-| FT29 | "TV copies outside the broadcaster", "The sponsor and the museum" |
+| FT29 | "TV copies outside the broadcaster", "The sponsor". The Smithsonian is in `media/commercials-and-bumpers.md` |
 | FT30 | "Pilots and work with no release", "The script, when no recording exists" |
 | FT31 | "Sites for film and TV", "Experts for unidentified silent film" |
 | FT32 | "Pilots and work with no release", "The names of pilots" |
@@ -66,7 +66,7 @@ A place with only a section name is in the file of the heading.
 | RS33 | "Which copy, and who has it", "Film cans outside archives" |
 | RS38 | out: an example of the route only, and the archive in Jos is for the region file of Africa |
 | RS46 | "Films and prints abroad", "The country of the film company" |
-| RO2 | "TV copies outside the broadcaster", "The stock of a foreign network" |
+| RO2 | "TV copies outside the broadcaster", "The stock of a foreign network", as a method. The NET collection, for British plays, is in the UK region file |
 | RO6 | "TV copies outside the broadcaster", "Recordings by a government" |
 | RE1 | "TV copies outside the broadcaster", "Preview and magazine programmes" |
 | RE26 | "TV copies outside the broadcaster", "A clip inside an interview" |
@@ -77,8 +77,8 @@ A place with only a section name is in the file of the heading.
 | Record, point 2: routes for pilots | "Pilots and work with no release" |
 | Record, point 3: the mark of a wiki | "Before you call it lost", "The notes of a wiki row" |
 | ML14, ML15, ML22 | out: confirmed in `sources/directories.md` |
-| FT2, FT8, FT16, FT21, FT28 | out: `techniques/contacts.md` has them |
-| FT1, FT6, FT9, FT10, FT11, FT12, FT19, FT26, TQ02, TQ04, TQ05, TQ07, PC6 | out: the files of `sources/` have them |
+| FT2, RF8, FT8, FT16, FT21, FT28 | out: `techniques/contacts.md` has them |
+| FT1, FT6, FT9, FT10, FT11, FT12, FT19, FT26, TQ02, TQ04, TQ05, TQ07, PC6, ML5, ML6, SK7 | out: the files of `sources/` have them |
 | FT13, RO1, RO4, RO8, RO10, RO11, RO25, RA8, RA27, RA28, RA33, RA35 | out: the files of `regions/` have them |
 | FT25, TL7 | out: `techniques/identifying-media.md` has them |
 
@@ -189,7 +189,7 @@ A place with only a section name is in the file of the heading.
 | Section cut | Where its content is now, or the reason |
 | --- | --- |
 | "Why print gets lost", all five causes | removed: general explanation. The facts on small presses and on tie-in books that tell where a copy can be are in "Who can have a copy" |
-| "A book or a story from a memory", steps 1 to 3 (search engines, full text of books, catalogues) | The guide has one compact entry. The catalogue filters have an entry. Full-text search of books has its home in `sources/libraries-and-records.md`, and web search in `sources/web-search.md` |
+| "A book or a story from a memory", steps 1 to 3 (search engines, full text of books, catalogues) | The guide has one compact entry. The catalogue filters have an entry. The Online Books Page has an entry. Google Books has its home in `sources/libraries-and-records.md`, and web search in `sources/web-search.md` |
 | The same section, "steps 4 to 6 need the user, write a draft" | removed: the rule is in `SKILL.md` |
 | "Magazines", "its full-text search reads the scanned pages" | removed: its home is `sources/internet-archive.md` |
 | "Comics", "in more than forty languages" | removed: a statistic |
@@ -210,7 +210,8 @@ A place with only a section name is in the file of the heading.
 | GW26 | "Webcomics" |
 | GW13 | Out: the entry is in the file on games, and print needs no line |
 | DS64 | Out: viaLibri and BookFinder search its sellers |
-| ML10 | Out: its home is `sources/directories.md` |
+| ML10, PC17 | Out: the home is `sources/directories.md` |
+| PC18 | Out: `sources/libraries-and-records.md` |
 
 ## `media/commercials-and-bumpers.md`
 
@@ -234,6 +235,7 @@ A place with only a section name is in the file of the heading.
 | TQ22 | "Codes on a slate or a label" |
 | FT29 | "The people and companies that made it", for the commercial use |
 | ML7 | Out: its home is `sources/directories.md` |
+| PC5, SK7 | Out: `sources/internet-archive.md` has the collections of commercials |
 
 ## `media/small-media.md`
 
@@ -253,6 +255,7 @@ This file is new, so nothing was cut.
 | Medical films | "Medical films" |
 | Stage sound recordings | "Stage recordings", step 4 |
 | Kinds with no list (in-flight audio, greeting cards, talking toys, View-Master, church films) | "A kind with no list" |
+| Recordings of security cameras | Out: `techniques/records-requests.md` has the request to a public body |
 | Ride films | "Ride films": the check found a list and a holder |
 | Finding aids by company (from "Searches that remain") | "Training videos and shop music" and "A kind with no list" |
 
@@ -263,8 +266,7 @@ These name one country, so the session for `regions/` has them.
 | Kind | IDs |
 | --- | --- |
 | UK and Ireland | FT13, RO4, RO5, RO11, RO25, RO26, RO27, PC9, RF9, RO23 |
-| Canada, Australia, New Zealand | RO1, RO8, RO10 |
-| Other countries | RA1, RA8, RA9, RA21, RA26 to RA28, RA33, RA35, RA40, RE2, RE15, RE30, RE40, RS9, RS24, RS38, PC12 |
+| All other countries | RO1, RO8, RO10, RA1, RA8, RA9, RA21, RA26 to RA28, RA33, RA35, RA40, RE2, RE15, RE30, RE40, RS9, RS24, RS38, PC12 |
 
 ## Where a live check does not agree with a research record
 
@@ -275,13 +277,13 @@ All checks are from 2026-12-22, and the skill has the fact of the live check.
 | SK6 | The GDELT TV API works. A query must name a station or a market, and one without them gives an error text with the status 200. `{}` means no match. |
 | FT4 | The Peabody archive makes a digital copy of an item on request, so a visit is not necessary. |
 | FT7 | The front page of `atvaudio.com` answers, and its search gives a captcha. |
-| MA11, MA12, MA29 | `last.fm`, `gnudb.org` and `etreedb.org` give the status 200 with a browser challenge. |
+| MA11, MA12, MA29 | `last.fm`, `gnudb.org` and `etreedb.org` give the status 200 with a browser challenge. For `gnudb.org`, MusicBrainz is a second route: its field `dur` searches by length. |
 | MA17 | The step from an archived Bandcamp page to its sound works. An archived SoundCloud page does not give the address of its sound. |
 | MA22 | The search of WFMU tells a script that it cannot run searches. The playlist pages answer. |
 | MA4 | BMI gives a captcha. The first page of J-WID asks people not to search with a script, so the user searches there. |
 | GW3 | Many systems in the undumped lists of No-Intro have only "All" or "Not yet created". |
 | GW4, GW6, GW7 | The searches of Redump, of the TestFlight index and of ESRB answer a script, so the agent reads them. |
-| GW9 | The Wayback Machine gives 39 `.cct` files under `candystand.com/games/` the type `text/plain`, so a list by type does not show them. |
+| GW9 | The Wayback Machine gives 39 `.cct` files under `candystand.com/games/` the type `text/plain`, so a list by type does not show them. The loader `cncfload11.dcr` holds the name of its second file in two parts, so the Python block does not show it. |
 | GW20 | `dedomil.net` is online. |
 | PC1 | The search needs `AND` in capitals between the words. |
 | PC2 | The reports go to December 2003, and one page lists all 937 complaints. |
@@ -294,5 +296,5 @@ All checks are from 2026-12-22, and the skill has the fact of the live check.
 
 - From a research record or a search result only, because the page did not answer or refused: the row on the Mobius Awards, the stock of the laboratories Rank, Bombay and Labor Ciné, the block of the old TestFlight addresses, the Showscan Collection, the lists of the Hagley Library, and the library of SimEx-Iwerks.
 - From general knowledge: the `[1]` that Internet Explorer adds to a name in its cache, the words of the collectors of theme park audio, the parts of a planetarium show with slides, and the general advice on makers, workers and sellers in `media/small-media.md`.
-- Not tested: the searches of SOCAN, SIAE, APRA AMCOS, GEMA, The MLC and ISWC (only their pages were opened), the step from an archived Apple page to its sound, and a real `.unity3d` or 3D Groove file.
+- Not tested: that the number in the Phoneky list is the number in the address of the page, the searches of SOCAN, SIAE, APRA AMCOS, GEMA, The MLC and ISWC (only their pages were opened), the step from an archived Apple page to its sound, and a real `.unity3d` or 3D Groove file.
 - The Wayback Machine refused many connections on this day, so the lines on Spotify previews and on the Disney Channel guide keep the facts of the old text.

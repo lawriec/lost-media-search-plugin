@@ -30,10 +30,11 @@ Look for a dump first, because the answer changes the next step:
 | No entry | Probably nobody made a dump. | Look for a copy: a sale, a collector, the maker. |
 
 - **Cartridges and other games with no disc.**
-  The MIA report of No-Intro is one page with all systems, so search in it:
+  The MIA report of No-Intro is one page with all systems.
+  This line gives the system and the name of each game that fits:
 
 ```bash
-curl -sL -A "lost-media-toolkit" "https://datomatic.no-intro.org/report_mia.html" | grep -i "<h3>.*arkanoid"
+curl -sL -A "lost-media-toolkit" "https://datomatic.no-intro.org/report_mia.html" | awk 'tolower($0) ~ /<h1>/ {s = $0} tolower($0) ~ /<h3>.*arkanoid/ {print s; print}'
 ```
 
 - **Games that nobody dumped.**
@@ -80,7 +81,7 @@ curl -sL --compressed -A "lost-media-toolkit" "https://adb.arcadeitalia.net/serv
 | CERO, Japan, from April 2004 | `https://www.cero.biz/search/search.cgi?name=<title>`, in the character set EUC-JP |
 | Australia | `https://www.classification.gov.au/` gave a script no answer (checked 2026-12), so give the link to the user. |
 
-  Trap: a site does not show each old rating, so ask the support of the board about a game that has no page.
+Trap: a site does not show each old rating, so ask the support of the board about a game that has no page.
 
 - **The credits and the releases by region.**
   MobyGames, `mobygames.com`, names the developers, who are contacts.
@@ -118,7 +119,8 @@ uvx --from internetarchive ia search 'collection:gamepresskits AND zelda' -f tit
   Its pages refuse a script (HTTP 403, checked 2026-12), but its wiki API answers: `https://bootleggames.fandom.com/api.php`.
 - **An online game.**
   The client can survive without its server.
-  Record a client that does not start a game as a part, and look for a group that makes a new server.
+  When the client does not start a game, record it as one part of the game.
+  Then look for a group that makes a new server.
 
 ## Sites by country and by machine
 
@@ -175,16 +177,15 @@ curl -sL -A "lost-media-toolkit" --data-urlencode "fnombre=gaelco" "https://www.
 | iOS (`.ipa`) | The index of the files on the Internet Archive, with the line below | A copy from a store is encrypted, and does not run without decryption. |
 
 - **Search the names and the bundle IDs of iOS apps.**
-  This line gives the name, the version, the bundle ID and the address of each file:
+  The user can search the same index at `https://stuffed18.github.io/ipa-archive-updated/`.
+  For a newer upload, search the collection `ipaarchive` of the Internet Archive too.
+  The item `iOSObscura` has its own list of names in `IPAList.txt`.
+  These lines give the name, the version, the bundle ID and the address of each file:
 
 ```bash
 curl -sL --compressed -A "lost-media-toolkit" "https://stuffed18.github.io/ipa-archive-updated/data/urls.json" > files/ipa-urls.json
-curl -sL --compressed -A "lost-media-toolkit" "https://stuffed18.github.io/ipa-archive-updated/data/ipa.json" | jq -r --slurpfile u files/ipa-urls.json '.[] | select((.[3] + " " + .[4]) | test("alphabetty"; "i")) | "\(.[3]) | \(.[5]) | \(.[4]) | \($u[0][.[6] | tostring])/\(.[7])"'
+curl -sL --compressed -A "lost-media-toolkit" "https://stuffed18.github.io/ipa-archive-updated/data/ipa.json" | jq -r --slurpfile u files/ipa-urls.json '.[] | select((.[3] + " " + .[4]) | test("alphabetty"; "i")) | "\(.[3]) | \(.[5]) | \(.[4]) | \("\($u[0][.[6] | tostring])/\(.[7])" | gsub(" "; "%20"))"'
 ```
-
-The user can search the same index at `https://stuffed18.github.io/ipa-archive-updated/`.
-For a newer upload, search the collection `ipaarchive` of the Internet Archive too.
-The item `iOSObscura` has its own list of names in `IPAList.txt`.
 
 - **Test versions of iOS apps, 2011 to 2015.**
   `https://syrupyy.dev/testflight/?q=<name>` searches 142,559 builds from TestFlight, and gives the bundle ID, the version, the date and the hashes.
@@ -193,34 +194,37 @@ The item `iOSObscura` has its own list of names in `IPAList.txt`.
 - **Examine a package.**
   An `.apk` and an `.ipa` are ZIP archives, so you can list and extract their pictures, sounds and text.
 - **An app that needs its server.**
-  It can start and then stop at the login, so a package file alone is not the full game, and the status must say so.
+  It can start and then stop at the log-in.
+  So a package file alone is not the full game, and the status must say so.
 
 ## Phone games before the app stores
 
 - **Java phone games (J2ME, `.jar`) and Symbian.**
-  The item `phoneky_dump` of the Internet Archive is a copy of a large download site, with lists of the file names, the titles and the makers:
+  The item `phoneky_dump` of the Internet Archive is a copy of a large download site.
+  Its lists give the file names, the titles and the makers.
+  The line below searches the Java games.
+  The lists `Phoneky-J2ME-Apps-list.txt`, `Phoneky-Symbian-Games.csv` and `Phoneky-Symbian-Apps.csv` hold the other parts.
+  Trap: the archive with the games has 63 GB.
+  So take the number of the game from the list, and give the user its page `https://phoneky.com/games/?id=j1j<number>`.
+  That page gives a script a browser check (checked 2026-12).
 
 ```bash
 uvx --from internetarchive ia download phoneky_dump Phoneky-J2ME-Games-list.txt --stdout | grep -i "rayman"
 ```
 
-The lists `Phoneky-J2ME-Apps-list.txt`, `Phoneky-Symbian-Games.csv` and `Phoneky-Symbian-Apps.csv` hold the other parts.
-Trap: the archive with the games has 63 GB, so take the number of the game from the list, and give the user its page `https://phoneky.com/games/?id=j1j<number>`.
-That page gives a script a browser check (checked 2026-12).
-
 - **More `.jar` files.**
   `dedomil.net` is still online, with a list of games by maker, phone and screen size.
   For a game that it removed, list its archived files by extension, as in the section "Flash works and web games".
 - **Games of Japanese phones, such as i-mode, EZweb and S!-Appli.**
-  Keitai Archive has the names of the games that people saved, with the carrier, in one file:
+  Keitai Archive has the names of the games that people saved, with the carrier, in one file, which the line below searches.
+  To play one, the user runs its launcher for Windows, from `https://keitaiarchive.org/downloads.html`.
+  Read about a game with the wiki API `https://keitaiwiki.com/w/api.php`.
+  A game that neither has is usually only on a phone or an SD card.
+  Find the phone models that had the game, and look for them on the Japanese markets.
 
 ```bash
 curl -sL -A "lost-media-toolkit" "https://keitaiarchive.org/searchable_media.csv" | grep -i "arkanoid"
 ```
-
-Read about a game with the wiki API `https://keitaiwiki.com/w/api.php`.
-A game that neither has is usually only on a phone or an SD card.
-Find the phone models that had the game, and look for them on the Japanese markets.
 
 ## Flash works and web games
 
@@ -240,22 +244,20 @@ Use this order:
 
 - **List the files by type.**
   An archived page often shows an empty box, but the archive can have the file.
+  For Flash, use `application/x-shockwave-flash`.
+  Trap: the archive gives many game files a wrong type, such as `text/plain` for a `.cct` file, so list them by extension too.
 
 ```bash
 lmt wayback "candystand.com" --match domain --mime application/x-director --status 200 --collapse urlkey
 ```
 
-For Flash, use `application/x-shockwave-flash`.
-Trap: the archive gives many game files a wrong type, such as `text/plain` for a `.cct` file, so list them by extension too.
-
 - **List the files by extension.**
+  Give one folder of the site, because a list of a full domain can give no answer in two minutes (checked 2026-12).
+  Trap: a game file with the type `text/html` and a size of some KB is usually an error page.
 
 ```bash
 curl -sG -m 120 -A "lost-media-toolkit" https://web.archive.org/cdx/search/cdx --data-urlencode "url=candystand.com/games/" --data-urlencode "matchType=prefix" --data-urlencode 'filter=original:.*\.(dcr|dxr|cct|cxt|cst|unity3d|class|jar).*' --data-urlencode "filter=statuscode:200" --data-urlencode "collapse=urlkey" --data-urlencode "limit=400"
 ```
-
-Give one folder of the site, because a list of a full domain can give no answer in two minutes (checked 2026-12).
-Trap: a file with the type `text/html` and the same small size as its neighbours is an error page.
 
 | Work | Files to look for |
 | --- | --- |
@@ -268,7 +270,7 @@ Trap: a file with the type `text/html` and the same small size as its neighbours
 - **A loader is not the game.**
   The most frequent failure is a capture of the loader only: a small `.swf` or `.dcr` that gets the content from a second file.
   The names often show the pair, such as `cncfload11.dcr` and `CNCFMain11.dcr`.
-  Read the names in the loader, as in the next section, and look for each file.
+  Read the names in the loader, as in the next section, and list its folder in the web archives.
   Compare the size with the size that an old page gives.
   Without the content, the status is at most "partially found".
 - **A game on a portal.**
@@ -285,9 +287,10 @@ Trap: a file with the type `text/html` and the same small size as its neighbours
   Trap: Internet Explorer adds a number to each name, such as `level1[1].swf`, so ask for the start of the name.
 - **A file with no title.**
   Search the file names of swfchan at `https://eye.swfchan.com/search/?q=<words>`.
-  Its pages also give the text in each file, and the item `swfchanswfpages` of the Internet Archive has these pages for about 261,000 files.
-  Trap: the item is one archive of 1 GB that needs 23 GB on the disk, and the site also has adult content, so tell the user.
-- **A game that used a server for scores, saves or other players** can run only in part.
+  Its pages also give the text in each file.
+  The item `swfchanswfpages` of the Internet Archive has these pages for about 261,000 files.
+  Trap: the item is one archive of 1 GB that needs 23 GB on the disk.
+  The site also has adult content, so tell the user.
 
 ## Names of missing files
 
@@ -299,19 +302,25 @@ It reads the file as data, also when the end of the file is missing:
 uv run --no-project python -I - "files/game.swf" <<'EOF'
 import lzma, re, struct, sys, zlib
 
-LIMIT = 200_000_000
 data = open(sys.argv[1], "rb").read()
-parts = [data]
-if data[:3] == b"ZWS":
-    size = struct.pack("<Q", struct.unpack("<I", data[4:8])[0] - 8)
-    stream = data[12:17] + size + data[17:]
-    parts.append(lzma.LZMADecompressor(lzma.FORMAT_ALONE).decompress(stream, LIMIT))
+parts, left = [data], 200_000_000
+try:
+    if data[:3] == b"ZWS":
+        size = struct.pack("<Q", struct.unpack("<I", data[4:8])[0] - 8)
+        stream = data[12:17] + size + data[17:]
+        parts.append(lzma.LZMADecompressor(lzma.FORMAT_ALONE).decompress(stream, left))
+        left -= len(parts[-1])
+except (lzma.LZMAError, struct.error) as error:
+    print("LZMA data not read:", error, file=sys.stderr)
 for match in re.finditer(rb"x[\x01\x5e\x9c\xda]", data):
+    if left <= 0:
+        break
     try:
-        parts.append(zlib.decompressobj().decompress(data[match.start():], LIMIT))
+        parts.append(zlib.decompressobj().decompress(memoryview(data)[match.start():], left))
+        left -= len(parts[-1])
     except zlib.error:
         pass
-names = rb"https?://[!-~]+|[\w%./-]+\.(?:swf|dcr|dxr|cct|cxt|cst|flv|f4v|mp3|mp4|xml|json|txt|php|asp|cgi|jpg|png|gif|dat|zip)"
+names = rb"https?://[!-~]+|(?<![\w%./-])[\w%./-]+\.(?:swf|dcr|dxr|cct|cxt|cst|flv|f4v|mp3|mp4|xml|json|txt|php|asp|cgi|jpg|png|gif|dat|zip)"
 for name in sorted({name for part in parts for name in re.findall(names, part, re.I)}):
     print(name.decode("ascii"))
 EOF
@@ -320,10 +329,12 @@ EOF
 1. Make the full address of each name from the folder of the file or of the page.
 2. Look for each address in the web archives, then on the live site.
 3. Record each file that is missing.
+4. List the folder of the loader in the web archives, and try the numbers after a file that you found.
+5. When the block prints nothing, the user can open the file with a program of the section "Files that the user runs".
 
-- Trap: a game can make a name from parts, such as `level` and a number, so also try the numbers after a file that you found.
-- Trap: a name can have one wrong character at its start or its end.
-- When the block prints nothing, the user can open the file with a program of the section "Files that the user runs".
+Trap: a game can make a name from parts, such as `CNCFMain11` and `.dcr`, or `level` and a number.
+The block does not show such a name.
+Trap: a name can have one wrong character at its start or its end.
 
 ## Levels, mods and demos
 
@@ -344,7 +355,7 @@ uvx --from internetarchive ia search 'identifier:gmod_addons_2937574904_*'
 
 ## Files that the user runs
 
-You do not run these programs: give the user the name and the address, and examine the files that the user gives back.
+Give the user the name and the address, and examine the files that the user gives back.
 
 | Program | Purpose | Address |
 | --- | --- | --- |
@@ -359,6 +370,7 @@ You do not run these programs: give the user the name and the address, and exami
 
 ## Board games
 
-A video tape, an audio tape or a disc that came with a board game is media, and a scan of the box or the rules is a picture.
+A video tape, an audio tape or a disc that came with a board game is media.
+A scan of the box or the rules is a picture.
 BoardGameGeek, `boardgamegeek.com`, holds photos and files that users add for each game.
 It refuses a script (checked 2026-12), so give the link to the user.

@@ -44,7 +44,8 @@ Do these steps in this order.
    Read each answer to it: a person who downloaded the file then can still have it, so record that person as a contact.
 
 3. **The services that recognise a song.**
-   Use them on the snippet, and on copies of it at other speeds, as the subject "name media from a sound" tells.
+   Use them on the snippet.
+   When they find nothing, use them on copies of it at other speeds.
    Write the date of each negative result.
 
 4. **The other songs of the same source.**
@@ -64,8 +65,7 @@ Do these steps in this order.
 7. **The registries of songwriters**, in the next section, with the same title.
 
 8. **The names from events.**
-   When no title helps, list the bands of the festivals, contests and radio events of that region and year.
-   Then search the local newspapers for each band.
+   When no title helps, find the bands of that region and year in the line-ups of festivals, contests and radio events.
 
 9. **Libraries of stock and production music.**
    Use them for a song from a film, a TV programme, a shop, a fitness tape or a video.
@@ -78,6 +78,7 @@ Do these steps in this order.
 10. **The track length.**
     Use it to test a candidate, and to find a song on a private or promotional CD.
     Remove the silence at the two ends of the full song, then compare its length to the second.
+    MusicBrainz searches by length in milliseconds, such as `dur:[298000 TO 300000]` together with `artist:`, in the recording search of the section "MusicBrainz".
     `https://gnudb.org/` has track lengths of many small CDs, but it gives a script a browser check (checked 2026-12).
     So the user searches it for the artist.
     Trap: a snippet, or a tape at a wrong speed, does not have the correct length.
@@ -106,7 +107,8 @@ It also lists songs that nobody released.
 - **To prove that an unreleased song exists**: the entry gives the title, the writers, the publisher and sometimes the performer.
 - **To find the recording**: each writer is a contact.
   The film and TV credits of a writer can name the work that used the song.
-- Trap: many works have the same title, so an entry is a candidate until a writer, a recording or a second source confirms it.
+
+Trap: many works have the same title, so an entry is a candidate until a writer, a recording or a second source confirms it.
 
 | Registry | Address | State (checked 2026-12) |
 | --- | --- | --- |
@@ -156,21 +158,22 @@ curl -sG -A "lost-media-toolkit" https://buildism.net/mp3-search/ --data-urlenco
 
 - **MySpace songs.**
   Get the list one time, and search it for a title, an artist or the name of a page.
-  The columns 2, 4 and 5 are the title, the artist and the page, and the last column is the old address of the file:
+  The columns 2, 4 and 5 are the title, the artist and the page.
+  The last column is the old address of the file:
 
 ```bash
 curl -sL -A "lost-media-toolkit" -o files/myspace.tsv https://archive.org/download/myspace_dragon_hoard_2010/metadata.tsv
 grep -i "bill nelson" files/myspace.tsv | cut -f 2,4,5,9
 ```
 
-A ZIP file of the item has up to 26 GB, but you can get one song from it.
-Use the last two parts of the old address, here `59/std_db98343d3aaeecdb267624ed12443bfd.mp3`:
+- **One MySpace song from its ZIP file.**
+  A ZIP file of the item has up to 26 GB, but you can get one song from it.
+  Use the last two parts of the old address, here `59/std_db98343d3aaeecdb267624ed12443bfd.mp3`.
+  Trap: the request can give HTTP 503, so send it again after some seconds.
 
 ```bash
 curl -sL -A "lost-media-toolkit" -o files/song.mp3 "https://archive.org/download/myspace_dragon_hoard_2010/59.zip/59%2Fstd_db98343d3aaeecdb267624ed12443bfd.mp3"
 ```
-
-  Trap: the request can give HTTP 503, so send it again after some seconds.
 
 ## Archived streams
 
@@ -207,8 +210,7 @@ lmt wayback "t4.bcbits.com/stream/47e8ca6f43a58712422862a1d9afad35/mp3-128/32323
 
 ### MusicBrainz
 
-MusicBrainz is an open database of artists, releases and recordings.
-It gives the label, the catalogue number, the barcode, the country and the date of each release, and links to other databases.
+MusicBrainz gives the label, the catalogue number, the barcode, the country and the date of each release, and links to other databases.
 Its API needs no key:
 
 ```bash
@@ -221,9 +223,11 @@ curl -s -A "lost-media-toolkit" "https://musicbrainz.org/ws/2/recording?query=re
   `https://musicbrainz.org/ws/2/isrc/<code>?fmt=json` gives its recordings.
   The user can also search `https://isrcsearch.ifpi.org/`, which has a captcha.
 - Send at most one request each second, with the User-Agent of this line, because MusicBrainz can refuse a request without one.
-- Trap: status 503 means that the server limits you or is busy, and not that a record is missing.
+- **Status 503.**
+  It means that the server limits you or is busy, and not that a record is missing.
   Wait and send the request again, because the 503 results can continue for some minutes (checked 2026-12).
-- Trap: MusicBrainz has gaps for self-released, local and non-Western music.
+- **Gaps.**
+  MusicBrainz has gaps for self-released, local and non-Western music.
   So a missing entry is not evidence that the recording did not exist.
 
 ### Apple
@@ -236,7 +240,8 @@ curl -sG -A "lost-media-toolkit" https://itunes.apple.com/search --data-urlencod
 
 - `entity=song` gives the `releaseDate`, the length and a `previewUrl`.
 - `entity=album` gives the `copyright` line, which names the owner.
-- Trap: each country has its own store, so change `country`, for example to `jp`, before you record a dead end.
+- **The country.**
+  Each country has its own store, so change `country`, for example to `jp`, before you record a dead end.
 
 ### Discogs
 
@@ -250,17 +255,18 @@ An entry can have the label, the catalogue number, the text in the run-out groov
   A message to a member goes from the Discogs account of the user, and the member is a contact.
 - Discogs refuses a script, and its API needs authentication for release data (checked 2026-12).
   So read archived copies, or give the links to the user.
-- Trap: members write the entries, so check each fact against the photos.
+- **The facts of an entry.**
+  Members write the entries, so check each fact against the photos.
 
 ### The codes on a CD
 
 Use them to tell a first pressing from a later one.
 
 - A CD made after 1994-04 usually has two codes with the word "IFPI" near its centre.
-  One gives the mastering machine, and one gives the plant.
+  The code with an `L` after "IFPI" gives the mastering machine, and the other one, the mould code, gives the plant.
   So a disc with the date 1989 and such a code is a later pressing.
+  Trap: a plant can change its owner and keep the code.
 - `http://pinkfloydarchives.com/IFPI.htm` lists the codes with their plants, and `https://wiki.musicbrainz.org/CD_Manufacturing_and_Matrix_Guide` shows where to look.
-- Trap: a plant can change its owner and keep the code.
 
 ### Other databases
 
@@ -288,8 +294,9 @@ Players of rhythm games make maps for songs, and a map package often holds the s
 - **StepMania.**
   A pack of simfiles usually holds each song with its step data.
   `https://zenius-i-vanisher.com/` lists many packs.
-- Trap: a map can use a short cut of the song, or a version with a changed speed or pitch.
-  Compare the length and the pitch with the facts about the original.
+
+Trap: a map can use a short cut of the song, or a version with a changed speed or pitch.
+Compare the length and the pitch with the facts about the original.
 
 ## Radio
 

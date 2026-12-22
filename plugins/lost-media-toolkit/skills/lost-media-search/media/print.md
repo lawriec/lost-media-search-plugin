@@ -1,7 +1,7 @@
 # Print
 
 This file tells where print survives when the print itself is the target, and how to find a copy.
-It covers books, magazines, comics, zines, catalogues and the alternative press.
+It covers books, magazines, comics, webcomics, zines, catalogues and the alternative press.
 
 - Who can have a copy
 - A book or a story from a memory
@@ -37,28 +37,32 @@ The addresses answered a script in 2026-12, if the entry does not say something 
   Search their old requests before the user posts.
 - **Librarians**: the Ask a Librarian service of the Library of Congress, or the reference desk of a public library.
   A librarian can also ask the mailing lists Fiction_L and Project Wombat.
-- **NoveList**, a database that searches by plot and character.
+- **NoveList.**
+  This database searches by plot and character.
   The user gets it through a public library.
 - **Library catalogues**: use the filters for date, audience and subject when the title is not known.
+- **The Online Books Page**, `https://onlinebooks.library.upenn.edu/`: a list of the free full texts of books and serials on many sites, by title, author and subject.
 
 ## Children's books and school readers
 
 - **A story from a school reader or an anthology.**
-  A catalogue often does not have the title of the story, so search the textbook series of that country and decade, and the tables of contents of anthologies.
-- **GLOTREC|Cat of the Georg Eckert Institute**, for school books of many countries.
+  A catalogue often does not have the title of the story.
+  So search the textbook series of that country and decade, and the tables of contents of anthologies.
+- **GLOTREC|Cat of the Georg Eckert Institute**: school books of many countries.
   Search with `https://glotrec.gei.de/cat/Search/Results?lookfor=<words>`.
   Its start page `https://glotrec.gei.de/cat/` also has a full-text search.
   The site is in German by default, so also search with the German word for the subject.
-- **International Children's Digital Library**, `https://www.childrenslibrary.org/`, with about 4,000 scanned books from many countries.
+- **International Children's Digital Library**: `https://www.childrenslibrary.org/`, with about 4,000 scanned books from many countries.
   Its lists by colour, shape, character, format and language fit a vague memory, for example `https://www.childrenslibrary.org/library/books_by_color.html`.
-- **Baldwin Library of the University of Florida**, scanned children's books in English: `https://ufdc.ufl.edu/collections/juv`.
+- **Baldwin Library of the University of Florida**: scanned children's books in English: `https://ufdc.ufl.edu/collections/juv`.
   The page needs JavaScript, so use the browser of the harness, or give the link to the user.
-- **International Youth Library in Munich**, children's books in many languages: `https://www.ijb.de/en/online-catalogues/overview` leads to its catalogues.
+- **International Youth Library in Munich**: children's books in many languages: `https://www.ijb.de/en/online-catalogues/overview` leads to its catalogues.
   The user reads the books on site, and orders them at least two weeks before the visit.
 
 ## Magazines
 
-- **The FictionMags Index**, for a story, an author or an issue of a fiction magazine: `http://www.philsp.com/homeville/FMI/0start.htm`.
+- **The FictionMags Index.**
+  Use it for a story, an author or an issue of a fiction magazine: `http://www.philsp.com/homeville/FMI/0start.htm`.
   It has indexes by name, title, series, issue and date.
   It also lists the issues with links to the full text, and the issues with missing contents.
   Trap: the site answers only with `http://`.
@@ -111,7 +115,7 @@ The addresses answered a script in 2026-12, if the entry does not say something 
 
 ## The alternative press
 
-- **Independent Voices**, a free collection on JSTOR of alternative newspapers, magazines and journals from the 1960s to the 1980s.
+- **Independent Voices**: a free collection on JSTOR of alternative newspapers, magazines and journals from the 1960s to the 1980s.
   It covers feminist, GI, campus, Native American, anti-war, Black Power, Hispanic, LGBT and right-wing press, and literary magazines.
   Trap: the old address `independentvoices.org` is dead (HTTP 404, checked 2026-12), and JSTOR gives a script a challenge page.
   Give the user `https://www.jstor.org/site/reveal-digital/independent-voices/`.

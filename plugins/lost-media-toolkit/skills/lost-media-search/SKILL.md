@@ -110,7 +110,7 @@ Name the files for each step in the plan of the brief.
 | A commercial, a promo, a bumper or an ident. | `media/commercials-and-bumpers.md` | Collections, makers, promo formats. |
 | A song, also an unidentified one, an album, radio, a podcast or another recording. | `media/music-and-audio.md` | Steps for an unidentified song, registries, music databases, dead music sites. |
 | A game, an app, a Flash work or another web work. | `media/games-and-web.md` | Dump databases, prototypes, app packages, files of web games. |
-| A book, a magazine, a comic or a shop catalogue. | `media/print.md` | Solved book requests, indexes, rare copies. |
+| A book, a magazine, a comic, a webcomic, a zine or a shop catalogue. | `media/print.md` | Solved book requests, indexes, rare copies. |
 | A school film, a filmstrip, a stage recording, theme park media, a training video, a telephone recording or another small kind. | `media/small-media.md` | Catalogues and holders for each kind. |
 | Japan, or Japanese terms. | `regions/japan.md` | Sites, auctions, the national library, terms. |
 | China or Korea. | `regions/china-and-korea.md` | Sites, search engines, terms. |

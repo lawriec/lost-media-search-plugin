@@ -29,12 +29,11 @@ Each address below answered a script (checked 2026-12), if its entry does not sa
   Search for the sound too, and record that the find has no picture.
 - **A wrong label in an archive.**
   "Not held" can come from a wrong title, year, country or type, such as a pilot with the label "trailer".
-  Ask again with these data:
+  Ask for the unidentified reels of that period too, and ask again with these data:
   - each release title, first the one in the country of the archive;
   - the other spellings of the title;
   - the years before and after;
   - the film gauge or the tape format, and the number of reels.
-  Then ask for the unidentified reels of that period.
 - **No release, but no loss.**
   Music rights, a contract or the sale of a company can stop a release when the owner still has the master.
   Find the present owner, and ask its licensing department what it holds.
@@ -64,7 +63,8 @@ Each address below answered a script (checked 2026-12), if its entry does not sa
 ## Films and prints abroad
 
 - **The route of the prints.**
-  Make a list of each country that bought the film or the series, because it is also a list of archives and broadcasters to ask.
+  Make a list of each country that bought the film or the series.
+  It is also a list of archives and broadcasters to ask.
   Follow the full chain, because one buyer often sent its prints to the next one.
   Trade papers and foreign listings name the buyers.
   An export film can end in a small market, such as a cinema or a collector in southern Africa.
@@ -97,9 +97,8 @@ Each address below answered a script (checked 2026-12), if its entry does not sa
 ## TV copies outside the broadcaster
 
 - **The stock of a foreign network.**
-  Get the inventory of a buyer, and compare it with the list of missing programmes.
-  For British plays and other imports of US educational TV, use the NET collection of the Library of Congress.
-  Ask the Moving Image Research Center for its inventory.
+  A national or a university library often has the stock of an educational or public network, with its imports.
+  Get the inventory of that stock, and compare it with the list of missing programmes.
 - **Copies for the armed forces.**
   The American forces network (AFRTS, on radio AFRS) got film copies of US network programmes, and some stayed at its sites.
   Add "AFRTS" or "AFRS" to the title in market and archive searches.
@@ -126,11 +125,9 @@ Each address below answered a script (checked 2026-12), if its entry does not sa
   A firm can own clips of a programme that is lost as a whole.
   `https://www.footage.net/` searches many firms, and its "Zap Request" sends one free message to more than 50 of them.
   The user sends that message.
-  Also search `https://www.historicfilms.com/search/?q=<words>`, for US entertainment, music and sport.
-- **The sponsor and the museum.**
+- **The sponsor.**
   A sponsor paid for early TV, and often kept film of it.
-  Search museum finding aids for the name of the sponsor, and not only for the programme.
-  Start with the Smithsonian, `https://sova.si.edu/`, which refuses a script (HTTP 403, checked 2026-12), so give the user the link.
+  Search the finding aids of museums for the name of the sponsor, and not only for the programme.
 
 ## Pilots and work with no release
 
@@ -148,10 +145,12 @@ Each address below answered a script (checked 2026-12), if its entry does not sa
 - **Entries for a festival.**
   Search the old programme pages of the festival, then ask the festival for the entry copy and for the address of the sender.
   For animation, start with Annecy.
-  Its present site shows only 2024 and 2025, and the old site had one page for each film and year:
+  Its present site shows only 2024 and 2025.
+  The old site had one page for each film, so list its archive with the year in the address, as below.
+  Trap: the address of a film page has a code and no title, so read the pages one by one.
 
 ```bash
-lmt wayback "annecy.org/about/archives/" --match prefix --status 200 --collapse urlkey
+lmt wayback "annecy.org/about/archives/1999/" --match prefix --status 200 --collapse urlkey
 ```
 
 - **Tapes for buyers and the press.**
@@ -188,7 +187,7 @@ Give the user the entry and the access rule.
 
 | Archive | What it holds | Search | Access |
 | --- | --- | --- | --- |
-| Moving Image Research Center, Library of Congress | TV films, series, pilots and films, many from copyright deposits | `https://catalog.loc.gov/` refuses a script (HTTP 403, checked 2026-12): the user searches it, or asks with the form at `https://ask.loc.gov/film-tv-video/` | Free viewing in Washington, DC. Answers can be slow |
+| Moving Image Research Center, Library of Congress | TV films, series, pilots and films, many from copyright deposits | The catalogue of the Library of Congress. `https://catalog.loc.gov/` refuses a script (HTTP 403, checked 2026-12), but the Library has a search service for programs. Ask with the form at `https://ask.loc.gov/film-tv-video/` | Free viewing in Washington, DC. Answers can be slow |
 | UCLA Film & Television Archive | Films, TV programmes, newsreels, news film of KTLA | `https://search.library.ucla.edu/discovery/search?vid=01UCS_LAL:UCLA&mode=advanced` runs in a browser | Viewing in Los Angeles only, with no copies. Send titles and inventory numbers to the address at `https://www.cinema.ucla.edu/archive-research-study-center/` |
 | Paley Center for Media | More than 160,000 TV and radio programmes and advertisements | `https://www.paleycenter.org/collection-2/CollectionSearchForm?Query=<words>&Category=all&Field=all&action_doSearch=Search` | Viewing at the museum in New York and at the public library of Beverly Hills |
 | Vanderbilt Television News Archive | Evening news of ABC, CBS and NBC from 1968, CNN from 1994, Fox News from 2004 | `https://tvnews.vanderbilt.edu/` runs in a browser, with free abstracts of the stories | A loan, or a visit |
@@ -224,10 +223,11 @@ lmt wayback "animax-southasia.com/schedule/" --match prefix --status 200 --colla
 - **One page for each day.**
   The Disney Channel guide has addresses such as `disney.go.com/DisneyChannel/ProgramGuide/dec1999/991201/index.html`, with month folders from `oct1998`.
 - **A date in the query.**
-  Other guides give the date as parameters, such as `daily.asp?fx=go&d=10&m=10&y=2006` at Animax South Asia.
+  Other guides give the date as parameters, such as `daily.asp?fx=go&d=10&m=10&y=2006&sec=` at Animax South Asia.
+  Trap: keep each parameter, also an empty one, because the archive gives no capture without it.
 - **Month schedules as PDF files.**
-  Pan-Asian channels put them on their sites, and `--mime application/pdf` finds them.
-  The schedule of Animax South Asia for 2006-03 gives "episode 63 of 65", so it also tells how many episodes a dub has.
+  Some channels put them on their sites, such as Animax South Asia, and `--mime application/pdf` finds them.
+  Its schedule for 2006-03 gives "episode 63 of 65", so it also tells how many episodes a dub has.
 - **Late captures.**
   The archive often captured a page some months after its date, so do not limit the search to the air date.
 - **The first and the last broadcast.**
@@ -265,14 +265,12 @@ curl -sG -A "lost-media-toolkit" https://api.gdeltproject.org/api/v2/tv/tv --dat
   Trap: it has no full programme log.
 - **The file of a film censor or a ratings board.**
   Each country, and some states and cities, where the film was shown can have its own file.
-  The file can hold the script or a dialogue list, the run time, the list of cuts, letters, the distributor and the date of the decision.
   Some boards also kept the pieces of film that they cut.
+  Trap: the file describes the version that was sent in, which can already be shorter than the original.
   1. Search the online database of the board for each local title, because its run time and date show which version came in.
-  2. Ask the board for its file.
+  2. Ask the board for its file, as in a request for records, and ask for the cut film too.
      When the board is closed or the film is old, ask the national or state archive.
   3. Give the local title, the original title, the distributor, the year and the certificate number.
-  4. Ask for the script, the list of cuts, and the cut film.
-  Trap: the file describes the version that was sent in, which can already be shorter than the original.
 
 ## Sites for film and TV
 
