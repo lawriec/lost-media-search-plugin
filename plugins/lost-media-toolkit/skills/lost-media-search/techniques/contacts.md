@@ -3,51 +3,70 @@
 This file tells how to find the people and the institutions that can have the media, how to approach them, and when to stop.
 
 - Who can have the media
+- The family, the estate and the collector
 - Find the contact facts
 - Trace a defunct studio
 - Approach a person
 - Channels
+- The media was deleted
 - Follow-ups and when to stop
 - Institutions
-- On-site viewing and listening services
 - The archive inquiry
-
-Keep the record of a contact in `contacts/<slug>.md` in the investigation folder.
-Update the record after each message, each reply and each follow-up date.
-A later session reads the record to know what went out and what is due.
 
 ## Who can have the media
 
-Start with the people who made the media, then go to the people around it.
-A contact often has material that was never public.
-The director Kevin Schreck got a high-quality copy of the workprint of *The Thief and the Cobbler* when he interviewed its crew for his documentary *Persistence of Vision*.
+Make a list of all the people who worked on the media, with a priority for each.
+Start with the people who made it, then go to the people around it.
 
-1. **The credits, from the top down.**
-   A director or a producer is often too busy to answer.
-   The art, visual effects and music departments answer more often, and they know the production well.
-2. **Licensed tie-in creators.**
-   The illustrator of a tie-in book, the artist of the merchandise or the studio of a tie-in game often got production material, such as reference stills or screeners.
-   The illustrator of a tie-in book of *Foodfight!*, an animated film, knew of a colouring book that was never published, and sent pictures of its pages.
-3. **Historians and professors of the field.**
-   The 1982 version of *Rock Odyssey* came from the collection of the animation historian Jerry Beck.
-4. **Fans and independent archivists.**
-   A fan who collected material for decades can have the only copy.
-5. **Uploaders.**
-   - A video channel that uploads old broadcasts or commercials of the same era often has more material than it shows.
-   - An Internet Archive uploader of tape captures or web archives of the same site or genre can have the wanted part.
-     Look at the other uploads of that account first, so that the message names their work.
-   - The makers of fan art, fan videos and covers often saved the source material for reference.
-6. **Niche sellers.**
-   A seller who specialises in the niche on eBay or another auction site often has stock that is not listed.
-   Ask through the message system of the site.
-   Only one person asks, because many requests from one community annoy the seller.
-7. **Institutions.**
-   Stations, broadcasters, labels and archives are in the section "Institutions".
+- **The credits, from the top down.**
+  A director or a producer is often too busy to answer.
+  The art, visual effects and music departments answer more often, and they know the production well.
+- **Editors and post-production sound staff.**
+  The editor, the mix engineer and the dubbing mixer can keep tapes when the producer has none.
+- **The star or the host.**
+  Some performers kept recordings of their own programmes, so ask the person, the manager, the family or the estate.
+- **Writers and technicians.**
+  They can have home recordings of their own work, also on a format that few people can play.
+  Trap: a later copy can have fewer episodes than the first tapes, so ask for the first tapes too.
+- **Licensed tie-in creators.**
+  The illustrator of a tie-in book, the artist of the merchandise or the studio of a tie-in game often got scripts, reference stills or tapes.
+- **Buyers, reporters and reviewers.**
+  The programme buyers of stations, and the reporters and critics who wrote about the media, often got a tape before the broadcast.
+  Take their names from the early reviews.
+- **Researchers of the subject.**
+  Historians, professors, authors and makers of documentaries collect copies, and they know the crew.
+- **Fans of the media, and independent archivists.**
+- **Fans of one performer.**
+  They recorded each programme with their performer, and not the series.
+  So ask the fan clubs of each guest, singer and actor in the cast.
+- **Tape traders.**
+  Many traders keep to one genre.
+  Facebook needs a login, so ask the user to search it for "<genre> tape trading".
+  Then the user posts a list of the exact missing episodes there.
+- **Uploaders.**
+  - A video channel with broadcasts or commercials of the same era often has more material than it shows.
+  - An Internet Archive uploader of tapes or web pages of the same kind can have the wanted part.
+    Look at the other uploads of the account first, so that the message names them.
+  - The makers of fan art, fan videos and covers often saved the source material.
+- **Niche sellers.**
+  A seller who specialises in the niche often has stock that is not listed.
+  Ask through the message system of the site.
+  Trap: many requests from one community annoy the seller, so only one person asks.
 
-- In an investigation with other people, suggest the contact in the thread before you write a draft.
-  Another searcher can have contacted the person already.
-- Anyone who worked on the media is a possible contact.
-  Make a list with a priority for each person, and approach the most likely person first.
+## The family, the estate and the collector
+
+Use this when a maker or a collector is dead.
+The family can have the only copy, or the rights that a release needs, and it often does not know the value of the collection.
+
+1. Search the name with "obituary", in the newspapers of the last home town too.
+   Write down the names of the family, the company, and the society or club of the person.
+2. Look for the widow or widower, the children and the grandchildren.
+   A former colleague, the society or a local reporter can pass on the message.
+3. Ask who has the collection now: the executor, a trust, an archive or an auction house.
+   Look in the file for the region for a trust that works with the families of collectors.
+4. Write with care, and some months after the death.
+   Trap: a family can sell or throw away a collection soon.
+   When it is in danger, write earlier, through the society or the executor.
 
 ## Find the contact facts
 
@@ -56,138 +75,186 @@ Use these routes in this order:
 1. The built-in web search, with the name and the occupation of the person.
    Artists often have a personal site with a résumé and a contact page.
 2. LinkedIn: the profile, and its "Contact info" section, which can link a personal site.
-   LinkedIn needs a login.
-   Ask the user to search it and give you the result, or use the browser of the harness when the user is signed in there.
+   It needs a login, so the user searches it, or you use the browser of the harness when the user is signed in there.
 3. An archived copy of an old personal site in the Wayback Machine.
    A résumé from the 2000s often gives a phone number or an address.
-   Old contact facts can fail, so go to the next person when they do.
-4. A reporter who interviewed the person.
-   The reporter can pass on a message, but the answer can take weeks.
+4. A reporter who interviewed the person, who can pass on a message.
 
 Other routes:
 
-- **Show reels of cast and crew.**
-  A host, an actor, an editor or an animator often puts clips of old work in a show reel on YouTube or Vimeo.
+- **The personal site and the video accounts of each crew member.**
+  Open each work on the site, its slideshows, and all uploads of the old Vimeo or YouTube account.
+  Look also at the works with no title, because the full media can be there and no search shows it.
+- **Show reels.**
+  A host, an actor, an editor or an animator puts clips of old work in a reel.
   Search `"<name>" showreel OR "show reel" OR "demo reel"` on the video sites.
-  The show reel of the host Kayne Tremills held footage of the Australian version of *Splatalot!*, which no other copy showed (forum of the Lost Media Wiki, 2024-05).
-  A show reel is both a find and a route to the person.
-- **Portfolio clips.**
-  Animators and visual effects artists post portfolio clips on Instagram Reels and TikTok.
-  These clips can hold deleted scenes or unreleased animation.
-  Both sites need a login for a search.
-  Ask the user to search the names of the crew there, or use the browser of the harness when the user is signed in there.
-- **Video channels with no address.**
-  Look at the About panel of the channel for an e-mail address, a site or links to other accounts.
-  If the channel shows no address to you, give the link to the user.
-  Search the same user name on other sites, and look at archived copies of the channel page for old contact facts.
-  A comment on the newest upload is the last route, because many owners do not read comments.
-  A comment is a public post, so write a draft, and the user posts it.
-- **Changed user names.**
-  A web artist or a video maker often changes the name across the years.
-  Look at archived copies of the old profile, because the bio often links the new account.
-  Search the old name in quotes, with words such as "formerly" or "now", because other users mention the change.
-  The person can use the old name still on a site that they visit less often.
-  A person who deleted old work often has it still offline.
+- **Portfolio clips on Instagram Reels and TikTok.**
+  They can hold deleted scenes or unreleased animation.
+  Both sites need a login for a search, so give the user the names of the crew.
+- **Interviews with the crew.**
+  Oral history projects record long interviews with technicians and producers, who name colleagues, companies and tapes.
+  Search for "oral history" with the studio, the broadcaster or the occupation.
+  For the UK, `https://historyproject.org.uk/interviews-index/` lists more than 800 people with their role and company, and it answers a script (checked 2026-12-22).
+- **The directory of a guild.**
+  `https://www.dga.org/The-Guild/Members` searches the living members of the Directors Guild of America by name (page checked 2026-12-22).
+  It shows contact facts only when the member allows it.
+  The actor locator of SAG-AFTRA refuses a script (HTTP 403, checked 2026-12-21), so the user opens it.
+- **A video channel with no address.**
+  Look at its About panel for an e-mail address, a site or other accounts, and at archived copies of the channel page.
+  Search the same user name on other sites.
+  A comment on the newest upload is the last route.
+  It is a public post, and many owners do not read comments.
+- **A changed user name.**
+  The bio on an archived copy of the old profile often links the new account.
+  Search the old name in quotes with "formerly" or "now", because other users mention the change.
+  The person can still use the old name on a site that they visit less often.
+- **One user name on many sites.**
+  Maigret (`https://github.com/soxoj/maigret`, `uvx maigret <user name>`) and Sherlock (`https://github.com/sherlock-project/sherlock`) look for a name on hundreds of sites.
+  Trap: they collect data on a private person and send a request to each site.
+  Use them only for one uploader, after the other routes fail and the user agrees.
+  The same name on two sites can be two people, so compare the content of the accounts.
 
 ## Trace a defunct studio
 
 A small studio often had a parent company, was sold, or changed its name.
-The former staff can lead to the whole crew.
 
-1. Look for the parent company and the new owner:
-   - EDGAR, the filing database of the SEC: its full-text search reads filings from 2001 on (checked 2026-12);
-   - the trademark records of the USPTO, which give the owner of a name and each transfer to a new owner;
-   - the trade press, such as *Variety* and *The Hollywood Reporter*.
-2. Ask the user to search LinkedIn for the studio and for the parent company, and to filter the people by "past company".
-   LinkedIn needs a login, so the user does this search, or you use the browser of the harness when the user is signed in there.
-   Former staff often list the small studio under the parent company.
+- **The owners, in the United States.**
+  The full-text search of EDGAR, `https://www.sec.gov/edgar/search/`, reads company filings from 2001 on.
+  It refuses a script (HTTP 403, checked 2026-12-22), so use the browser of the harness, or give the link to the user.
+- **The owners, in the UK.**
+  Companies House finds a company also by an old name: `https://find-and-update.company-information.service.gov.uk/search/companies?q=<name>` (it answers a script, checked 2026-12-22).
+  Add `/officers` to the address of a company for its directors and their correspondence addresses.
+  Add `/charges` for the lenders, who can hold rights.
+- **The liquidator, in the UK.**
+  The liquidator knows who bought the tapes, the computers and the rights.
+  `https://www.thegazette.co.uk/insolvency/notice?text=<company>` gives the notices that name the liquidator (it answers a script, checked 2026-12-22).
+- **The owners, in another country.**
+  `List of official business registers` on Wikipedia and `https://opencorporates.com/registers` name the company register of each country (checked 2026-12-22).
+- **The owner of the name.**
+  Trademark records give the owner and each transfer, and the file about libraries and records tells how to search them.
+- **The sale.**
+  Search the trade press, such as *Variety* and *The Hollywood Reporter*, for the studio with "acquired", "bankruptcy" or "closes".
+- **The former staff.**
+  Ask the user to filter the people on LinkedIn by "past company", for the studio and for the parent company.
+  Trap: former staff often list only the parent company.
 
 ## Approach a person
 
-- Write as one interested person, with an interest in the history of the work.
-  Do not say that you speak for a community, because that looks unprofessional and harms the community when the talk goes badly.
-- Ask about the experience of the person on the production.
-  A person who enjoys the talk often offers material without a request.
-- Do not ask for a copy in the first message.
-  A request "for a copy to share" makes a refusal more likely.
-- Some subjects are painful.
-  For example, the crew of *Foodfight!*, an animated film, did not want to talk about its production.
+- **Check if somebody wrote already.**
+  In an investigation with other people, ask in the thread if somebody wrote to the crew.
+  Trap: a name in public brings many messages, and then the person stops answering.
+  So give the name only by private message, also during the search.
+- **Check the sender.**
+  Look at the address and the display name of the connected service before the first message.
+  Staff ignore mail that looks unprofessional, and some staff must not open it.
+- **Write as one interested person.**
+  Do not say that you speak for a community.
+- **Keep the first message short.**
+  Give who the user is, what the work is, and one or two questions about the experience of the person.
+  Do not ask for a copy in this message, because a refusal is then more likely.
+  A person who enjoys the talk often offers material.
+- **Fit the message to the person.**
+  Think of the age, the culture and the language, and write in their language.
+- **A painful subject.**
+  A failed production or a bad employer can be painful.
   When a person does not want to talk, thank them and stop.
-- Before the first message, check the sender address and the name of the connected service.
-  Staff ignore mail from an address or a name that looks unprofessional, and some staff must not open it.
-- Think of the age, the culture and the language of the person, and write in their language when it is not English.
-- Keep the first message short: who the user is, what the work is, one or two questions.
-  A short message is easy to answer, and a busy person often does not read a long one.
 
 ## Channels
 
-- **E-mail** is the most professional channel, and the first choice.
-- **LinkedIn**: when a person does not accept messages, a connection request can carry a short version of the message.
-- **A phone call** works when there is no address.
-  A call is an action of the user.
-  Write a short script for it:
-  - a greeting, the name of the user, and one sentence about the work;
-  - one question about the experience of the person;
-  - a reminder to let the person speak, and to ask the next question only when the person stops;
-  - a polite close when the person does not want to talk.
-- Tell the user the local time of the contact, so that the user calls at a good hour.
-  If nobody answers, the user leaves a message, because many people do not answer a number that they do not know.
+- **E-mail** is the first choice.
+- **LinkedIn**: when a person does not accept messages, a connection request can carry a short version.
+- **A phone call**, when there is no address.
+  The user calls, so give the user the local time of the contact and this script:
+  1. A greeting, the name of the user, and one sentence about the work.
+  2. One question about the experience of the person.
+  3. The next question, only when the person stops.
+  4. A polite close when the person does not want to talk.
+  5. A message to leave when nobody answers, because many people do not answer an unknown number.
+
+## The media was deleted
+
+A contact who says "I wiped it" or "the disk is dead" can still have the media.
+This works for a hard disk, a memory card, a USB stick or a floppy disk.
+Send the owner these steps:
+
+1. Stop the use of the disk now, and write nothing to it, because each new file can destroy an old one.
+   Do not install a program on it.
+2. Connect it to another computer as a second disk, and do not let the system format or repair it.
+3. Make an image of the full disk on a different, larger disk.
+   On Linux, GNU ddrescue does this: `ddrescue -d /dev/<disk> disk.img disk.map`.
+   Trap: the source comes first, and a wrong order destroys the disk.
+4. Work only on the image, with the free programs of `https://www.cgsecurity.org/`.
+   Use `testdisk disk.img` first, for a lost partition or for deleted files with their names on a FAT or NTFS disk.
+   Then use `photorec disk.img`, which finds files by their content.
+5. Write the recovered files to a different disk.
+
+- Trap: PhotoRec gives files with no names, so sort them by type and size.
+- Trap: an SSD often clears deleted data by itself, so the chance is small.
+- When the disk makes a noise or does not start, stop, and tell the owner about a data recovery company.
+- The image holds all the private files of the owner, so the owner does the work and selects what to share.
 
 ## Follow-ups and when to stop
 
 1. One week after the first message, send one follow-up.
 2. Two weeks after that, look for other channels: another address, another site, or a reporter who interviewed the person.
-3. If there is no answer on any channel, stop, and close the record with the reason.
+3. If there is no answer on any channel, stop, and close the record as a dead end, with its channels and dates.
 
-- Do not send more messages after the stop.
-  A person who does not answer can have a reason, and more messages are harassment.
-- An answer can take a month, so a late answer is normal.
-- A closed record with no answer is a dead end, with its channels and dates.
+Do not send more messages after the stop, because they are harassment.
+A late answer is normal: a person can take a month, and an institution can take weeks.
 
 ## Institutions
 
-Institutions have staff for requests, formal processes and slow answers.
-
-- **Local affiliate stations.**
-  A national programme went out through local stations, and a local station sometimes kept its own tapes for repeats, news or records.
-  An affiliate such as WEWS in Cleveland can hold a programme that its network has no record of.
-  Ask for the archive or the news department, and name the air date and the market.
+- **Local stations.**
+  A station can have its own tapes of a national programme that the network does not have.
+  Ask for the archive or the news department, and give the air date and the market.
+- **News film of local stations, in the United States.**
+  The film often went to a university or a state archive.
+  Search "<call sign> collection" and "newsfilm" with the name of the city or the state.
+  `https://researchguides.library.vanderbilt.edu/tvnews_student/audiovisualresources` lists such archives (it answers a script, checked 2026-12-22).
+  These collections also answer a script: Milwaukee with some commercials (`https://uwm.edu/wtmjsearch/about/`), Boston (`https://bostonlocaltv.org/`, but its search gives a challenge) and Dallas (`https://www.smu.edu/libraries/locations/hamon/jones/collections/news`).
+  For Seattle, search for the film of KING and KIRO, and for Columbia in South Carolina, the film of WIS.
+  Trap: no list is complete, so ask the station where its film went.
+- **Tapes that an archive digitises now.**
+  Public TV stations, public libraries and cable access centres still put old local tapes online.
+  Search "digitizing" or "digitization" with the station or the town, and ask for the item before its turn.
+  For example, the Monroe County Public Library in Indiana digitises about 30,000 tapes of cable access, from the 1970s on, until 2030.
+  For public TV in the United States, look at `https://americanarchive.org/`.
+  Its inner pages give a script a challenge (checked 2026-12-21), so give the link to the user.
+  Trap: the result can be more recent than the last search, so search again in a resumed investigation.
 - **Foreign broadcasters.**
-  A broadcaster in another country that showed the media can have tapes in its library when the producer has none.
-  It can also confirm the broadcast dates, which narrow the search.
-  A reply that says that the archive holds the work is evidence that the work survives.
+  A broadcaster that bought the programme can have tapes, and it can confirm the broadcast dates.
+  Ask also the broadcaster of the neighbour country or region, because it can have shared or recorded the programme.
+- **A public appeal.**
+  A broadcaster or a union of broadcasters sometimes asks the public for lost programmes, and its staff want each clue.
+  Search for the broadcaster with "missing episodes", "lost recordings" or "appeal".
+  For example, the EBU asks for the Eurovision Song Contests of 1956 and 1964: `https://www.eurovision.com/newsroom/release/ebu-launches-hunt-for-missing-eurovision-song-contests/` (checked 2026-12-22).
 - **The compliance department of a broadcaster.**
   In some countries, a broadcaster must keep a programme log.
-  For example, each TV licensee in Canada keeps a log and files it with the CRTC each month (checked 2026-12).
-  The logs of Canada are public: the Internet Archive item `crtc-logs` and the open data site `open.canada.ca` hold them (checked 2026-12).
-  For a log that is not public, ask for the log of a programme for a range of dates, to confirm when it last aired.
-- **Licensing labels.**
-  A label that re-releases old media, such as Arrow Video or the Criterion Collection, sometimes looks for the same material.
-  It has contacts in the studios, and the research of the user can help its release.
-- **Archives and libraries.**
-  National film and sound archives, university media archives, local public libraries and historical societies hold media that is not in their online catalogues.
-  A local library often holds the local newspapers and the recordings of community cable.
-
-## On-site viewing and listening services
-
-Some archives show their holdings only at their own sites.
-Media that the public can see there is obscure media and not lost media, because the public can get it, with difficulty.
-You cannot get a copy there, but a visit confirms that the work survives.
-Record that the work is available only on site, and give the user this fact.
-The user can also write down titles, times and names, which give new leads.
-
-| Country | Service | Access |
-| --- | --- | --- |
-| Finland | The radio and TV archive of KAVI (RTVA) | Workstations in university libraries and the national library; the catalogue at `rtva.kavi.fi` does not answer automated readers (checked 2026-12), so give the link to the user. |
-| France | The INAthèque of INA | Consultation sites across France for a person with a research project, after an accreditation (checked 2026-12). |
-| United Kingdom | The BFI Mediatheque at BFI Southbank, London | Free viewing of digitised titles of the BFI National Archive (checked 2026-12). |
-
-After a visit confirms the work, the next contact is the licensing department of the owner, about a copy or a release.
+  Look first for a public copy of the logs, with the file for the region.
+  If there is none, ask for the log of the programme for a range of dates.
+- **Labels that re-release old media.**
+  A label such as Arrow Video or the Criterion Collection has contacts in the studios, and it can want the research of the user.
+- **Stock-footage and school-film libraries.**
+  They bought old collections, and their catalogues are not complete, so search the site and then ask.
+  `https://www.avgeeks.com/` has more than 37,000 films on 16 mm, and it answers a script (checked 2026-12-22).
+  The results of `https://www.historicfilms.com/search/?q=<words>` load with scripts (checked 2026-12-22), so give the link to the user.
+- **Libraries, historical societies and university archives.**
+  They have media that is not in their online catalogues.
+  A local library often has the recordings of community cable.
+- **A copy from a national archive.**
+  Find the item in the catalogue, and ask the archive who owns the rights.
+  Get the written permission of the owner, send it with the order, and ask for the price of the transfer.
+  Trap: this can take more than a year.
+  A group can share the cost.
+- **An archive that shows the media only on site.**
+  A visit confirms that the work survives, but it gives no copy.
+  Before the visit, ask for the opening rules, a reservation and permission to make notes.
+  The user writes down the titles, the times, the credits and the first and last scenes, which are new leads.
+  After the visit, write to the licensing department of the owner about a copy or a release.
 
 ## The archive inquiry
 
-Staff get many requests, so make the request easy to act on.
-Give each detail, say what you want, and give the purpose.
+Give each detail that the staff can search: "a cartoon about a dog in the 1980s" is not sufficient.
 Fill in the brackets, and give the draft to the user.
 
 ```text
@@ -207,8 +274,3 @@ Thank you for your help.
 <name of the user>
 <contact details of the user>
 ```
-
-- Specific details make the search easy for the staff.
-  The title, the network, the episode title and the air date are easy to search; "a cartoon about a dog in the 1980s" is not.
-- Ask what is possible: some archives allow viewing on-site only, some make copies for a fee, and some digitise on request.
-- Institutions answer in days or weeks, so use the same follow-up dates as for a person.

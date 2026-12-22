@@ -1,26 +1,26 @@
 # Preservation and copyright
 
-This file tells what to do after a find, how to save media before a deletion, and how copyright changes where copies survive.
+This file tells what to do after a find, and how to save media before a deletion.
+It also tells how copyright changes where copies survive and what the user can share.
 
 - After a find
 - Upload a copy
 - Archive at once
+- A holder who sets conditions
 - The ethics of sharing
 - Copyright and where copies survive
 - Takedowns and fair use
 - United States public domain
-- Sound recordings
+- Sound recordings in the United States
 
 This file gives facts, and it gives no legal advice.
-When the user must make a legal decision, give the facts and the source, and the user decides.
+For a legal decision, give the user the facts and the source, and the user decides.
 
 ## After a find
 
-1. **Record the method chain.**
-   Give the finding the tool, the exact input, the source address and the date.
-   Add an archived copy of the source page, because the page can go.
-2. **Archive the source at once** when it can go, with the steps in the section "Archive at once".
-3. **Upload a copy**, with the steps in the section "Upload a copy".
+1. **Record the method chain**, with an archived copy of the source page.
+2. **Archive the source at once** when it can go, with the steps in "Archive at once".
+3. **Upload a copy**, with the steps in "Upload a copy".
    The user does the upload.
 4. **Update the wiki or the thread.**
    Write a draft in `posts/` that gives the find, the link to the upload and the method in short form.
@@ -37,10 +37,8 @@ Give the user the files, the target site and a draft of the description.
 | Audio and video | The Internet Archive | Copyrighted media survives longer there than on YouTube. |
 | Scans of menus, packaging, stickers and print | Flickr or the Internet Archive | Both keep the full image and its description. |
 
-- Upload the unmodified original.
-  If you also upload a restored or a cut version, upload it next to the original.
-- Hobbyists often make the best copy outside the studio.
-  A scan of a 35 mm print of *Song of the South* by hobbyists is the best copy of the film outside the Disney archive.
+Upload the unmodified original.
+Put a restored or a cut version next to it, and not in its place.
 
 The description of an upload gives:
 
@@ -53,94 +51,89 @@ The description of an upload gives:
 
 ## Archive at once
 
-A deletion that someone announces, such as a channel or a site that closes, leaves a short time to save the media.
-Also save each live page or file that a finding uses, because it can go at any time.
+Use these steps when a channel or a site tells that it closes, and for each live page or file that a finding uses.
 
-1. Download the videos with yt-dlp, with their metadata.
+1. Download the videos with `yt-dlp`, with their metadata.
    Tell the user the size first.
-2. Save each important page in the Wayback Machine (Save Page Now).
-   The capture keeps the page as evidence, also after the deletion.
+2. Save each important page with Save Page Now, at `https://web.archive.org/save/`.
+   It often gives a script no answer (checked 2026-12), and then the user saves the page in a browser.
+   Trap: a capture can hold the page without its video or its download, so open the capture, and keep the file too.
 3. Record the title, the ID, the date and the description of each video or file.
    These facts identify a copy that appears later.
 4. Give the files to the user to upload to the Internet Archive.
 
+## A holder who sets conditions
+
+A collector, an heir or a company can have a copy and give it only on conditions.
+
+1. Ask for the conditions, and give them to the user, who decides.
+   A payment is the user's decision too.
+2. Write a draft of the agreement: which version, who publishes it, where, from which date, which credit, and what stays private.
+   Send it as a message, so that the two sides have the terms in writing.
+3. Keep the lead private until the date: no post, no wiki edit and no name.
+4. Write the terms and the next date in the contact record, and wait.
+   An agreement can take months, so go on with the other leads.
+
+Trap: a post about the copy before the agreement can end the talk.
+
 ## The ethics of sharing
 
 - **Watermarks.**
-  Do not put a watermark on media that you do not own.
-  A version with a watermark can become the only copy, so the mark of one person stays on the work of other people.
-  If the user restores a copy and wants credit, upload a clean version too.
+  Do not put a watermark on media that you do not own, because that version can become the only copy.
+  If the user wants credit for a restored copy, upload a clean version too.
 - **Trading circles.**
-  Collectors trade film prints, workprints and tapes in private circles.
-  A person who shares traded material in public loses access to the circle, and nobody trusts that person again.
-  This is why much traded media stays hidden.
+  Collectors trade film prints, workprints and tapes in private.
+  A person who shares traded material in public loses access to the circle.
+  Tell the user this fact before a post about such a copy.
 - **Corporate leaks.**
-  Do not promote a leak of internal company material, such as the Nintendo "Gigaleak", in a community.
-  Companies take legal action against leaks.
+  Do not promote a leak of internal company material in a community, because companies take legal action against leaks.
 - **The person who gave a copy.**
-  Do not name the person who gave a copy, in a post or in the description of an upload.
+  Do not name this person in a post or in the description of an upload.
   Keep the name in the contact record only.
-  A person whose name is public can lose a job, a collection or the trust of a trading circle.
 - **Sales.**
   Do not sell copies of media that the user does not own.
   A sale gives the rights holder a strong reason to sue.
 
 ## Copyright and where copies survive
 
-Sharing media without the rights is infringement.
-Some uploads of strictly protected media survive only days.
-The trading of copies kept much media alive, for example film prints that collectors traded in the 1970s and 1980s.
+Sharing media without the rights is infringement, and some uploads survive only days, so save a copy when you find one.
 
-The copyright system of the country of origin tells where copies survive:
-
-- **Strict enforcement, such as Japan.**
-  Few unofficial copies are online.
-  Search the official channels, the archives and the physical copies, and expect to find facts about the media more often than the media.
-- **Lax enforcement, such as Russia.**
-  Russian trackers hold content that other sites do not have.
-  Search the public video sites, the trackers and the file hosts of the region, in its language.
-- **Former socialist countries.**
-  The state owned the studios, and now national institutes and heirs hold the rights.
-  In Hungary, the National Film Institute holds the animation of the Pannónia studio.
-  For some films, such as *Habfürdő* (1979), it shares the rights with the heir of the maker.
-  In Russia, the owners of the films of the Soviet studio Soyuzmultfilm moved them between a free YouTube channel and paid services.
-  So an official copy can appear and go.
-- **North Korea.**
-  The state owns all media, and most copies outside the country came from defectors.
+| Place of origin | Where to look |
+| --- | --- |
+| A country with strict enforcement, such as Japan | Few unofficial copies are online: search the official channels, the archives and the physical copies. Expect facts about the media more often than the media. |
+| A country with lax enforcement, such as Russia | The public video sites, the trackers and the file hosts of the region, in its language, also for media of other countries. |
+| A former socialist country | The state owned the studios, so ask the national film institute, the successor of the studio, and the heirs of the maker, who can share the rights. The National Film Institute of Hungary holds the animation of the Pannónia studio. |
+| Russia, the studio Soyuzmultfilm | The owners moved its films between a free YouTube channel and paid services, so look again when an official copy is gone. |
+| North Korea | The state owns all media, and most copies outside the country came from defectors. |
 
 ## Takedowns and fair use
 
-- **Wrong takedowns.**
-  A TV station that has only the broadcast rights to a film sometimes takes down uploads of the film as if it owned it.
-  The uploader can appeal with a counter-notification.
-  A counter-notification is a statement under penalty of perjury.
-  It does not cause a copyright strike, but a false counter-notification can bring a lawsuit.
-  So the facts about the rights holder must be correct before the appeal.
-- **Fair use.**
-  Fair use is a doctrine of United States law.
-  It can protect education, parody, criticism and commentary.
-  No law gives a fixed limit, and the result depends on the facts of each dispute.
-- **Characters.**
-  A company can keep a character design as a trademark while it uses the design.
-  So a design can stay protected when the work is in the public domain.
+- **A takedown as a lead.**
+  The notice in the place of a removed video can name the company that made the claim.
+  This company says that it has the rights, so it is a possible contact.
+- **A wrong takedown.**
+  A TV station that has only the broadcast rights sometimes takes down uploads of a film as if it owned the film.
+  In the United States, the uploader can send a counter-notification.
+  The site puts the video back after 10 to 14 business days, if the claimant does not sue (17 U.S.C.
+  512(g), checked 2026-12).
+  Trap: it is a statement under penalty of perjury, and it gives the name and the address of the uploader to the claimant.
+  So prove who holds the rights first.
+- **Fair use** is a doctrine of United States law, for education, parody, criticism and commentary.
+  It has no fixed limit, so do not promise the user that a use is fair.
+- **Characters and logos** can stay protected as trademarks when the work is in the public domain.
 
 ## United States public domain
 
 These rules are for works that are not sound recordings.
-Source: the circulars of the United States Copyright Office "Duration of Copyright" (Circular 15A, revised 2026-04) and "Copyright Notice" (Circular 3) (checked 2026-12).
+Sources: `https://www.copyright.gov/circs/circ15a.pdf` (revised 2026-04) and `https://www.copyright.gov/circs/circ03.pdf` (checked 2026-12).
 
-- A term runs to the end of its last calendar year.
-  So a work enters the public domain on 1 January.
-- A work published before 1978 has a maximum term of 95 years from publication.
-  So a work published in the United States more than 95 full years before the current year is in the public domain.
-  On 1 January of a year Y, the works published in the year Y − 96 enter the public domain.
-  For example, the works of 1923 entered the public domain on 2019-01-01.
-- The 1998 extension added 20 years to the terms.
-  So no published work entered the public domain from 1999 to 2018.
+- The maximum term of a work published before 1978 is 95 years, to the end of the last calendar year.
+  So on 1 January of a year Y, the works published in the year Y − 96 enter the public domain.
+  In 2026, each work published in the United States before 1931 is free.
 
 | Work | Status |
 | --- | --- |
-| Published before 1978 without a notice | Public domain. *Night of the Living Dead* (1968) came out with no notice, so it is in the public domain. |
+| Published before 1978 without a notice | Public domain. |
 | Published from 1931 to 1963 with a notice, not renewed in its 28th year | Public domain at the end of the 28th year. |
 | Published from 1931 to 1963 with a notice, renewed | 95 years from publication. |
 | Published from 1964 to 1977 with a notice | 95 years from publication; the renewal is automatic. |
@@ -149,27 +142,31 @@ Source: the circulars of the United States Copyright Office "Duration of Copyrig
 | Created from 1978 on, for hire or anonymous | 95 years from publication or 120 years from creation, whichever is shorter. |
 | Created before 1978, but not published or registered before 1978 | Like a work of 1978; the term did not end before 2002-12-31, and if the work was published before 2003, not before 2047-12-31. |
 
-- Under the 1909 law, publication with a notice gave the copyright.
-  A notice was required until 1989-03-01, and it is optional now.
-- The rules on notice and renewal apply mainly to United States works.
-  In 1996, the law restored the copyright of many foreign works that lost it for no notice or no renewal.
+- Trap: a broadcast or a screening alone is not a publication (17 U.S.C.
+  101, checked 2026-12).
+  So a TV programme with no notice is not free only because it aired.
+  The offer of copies to a group of stations for broadcast is a publication.
+- Trap: the rules on notice and renewal are mainly for works of the United States.
+  On 1996-01-01, the law restored the copyright of many foreign works that lost it for no notice or no renewal.
+- To check a renewal, use the copyright records in the file about libraries and records.
 
-## Sound recordings
+## Sound recordings in the United States
 
-Music has two copyrights: the composition (the melody and the words) and the sound recording (one performance).
-The two have different terms, so check each one.
-A composition in the public domain does not make a recording of it free, and the reverse is also true.
-
-The United States gave federal protection to sound recordings fixed from 1972-02-15 on, with the normal terms.
-The Music Modernization Act of 2018 gave recordings fixed before 1972-02-15 their own terms.
-Source: the United States Code, title 17, section 1401(a)(2), and the page of the Copyright Office on pre-1972 sound recordings (checked 2026-12).
+Music has two copyrights with different terms: the composition (the melody and the words) and the sound recording (one performance).
+Check each one.
+A recording fixed from 1972-02-15 on has the terms of the table above.
+An older recording has its own terms: 17 U.S.C.
+1401(a)(2), `https://www.copyright.gov/title17/92chap14.html` (checked 2026-12).
 
 | Recording fixed before 1972-02-15, first published | Protection ends |
 | --- | --- |
 | Before 1923 | 2021-12-31: it is in the public domain. |
-| From 1923 to 1946 | At the end of the 100th year after publication: 95 years, plus 5 years. |
-| From 1947 to 1956 | At the end of the 110th year after publication: 95 years, plus 15 years. |
+| From 1923 to 1946 | At the end of the 100th year after publication. In 2026, a recording of 1925 is free, and one of 1926 is not. |
+| From 1947 to 1956 | At the end of the 110th year after publication. |
 | From 1957 on, or not published | 2067-02-15. |
 
-- So a recording published in 1930 is protected until the end of 2030.
 - The terms count from the first publication, not from the date of the recording.
+- **An old recording that nobody sells.**
+  For a recording from before 1972-02-15, a person can file a notice of noncommercial use with the Copyright Office.
+  The person must first search for a commercial release, and the owner has 90 days to object.
+  The user does this step, with `https://www.copyright.gov/music-modernization/pre1972-soundrecordings/` (checked 2026-12).

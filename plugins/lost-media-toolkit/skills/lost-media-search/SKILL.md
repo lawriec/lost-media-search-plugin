@@ -96,15 +96,15 @@ Name the files for each step in the plan of the brief.
 | You need catalogues, newspapers, books, or trademark, patent and copyright records. | `sources/libraries-and-records.md` | Catalogues, listings, registers. |
 | A copy can be for sale, now or in the past. | `sources/marketplaces.md` | Current, sold and expired listings, alerts. |
 | The named sources are used up, no file covers the country or the kind of source, or the Wayback Machine excludes a site. | `sources/directories.md` | Lists of archives, newspapers, databases, markets, dead sites and more web archives. |
-| You start an intake, write the brief, or resume. | `techniques/intake-and-records.md` | Questions, the brief, the file forms. |
+| You start an intake, write the brief, or resume. | `techniques/intake-and-records.md` | Questions, the date of a memory, the brief, the file forms. |
 | You must hear or watch a clip or a recording. | `techniques/audio-and-video.md` | `lmt ask`, `lmt transcribe`, `lmt frame`, ffmpeg, costs. |
-| Technical traits can tell the source, the era or the region of a copy. | `techniques/media-forensics.md` | Frame rates, tape traits, logos, hum. |
-| You must name media from a memory, a frame, a sound or some words. | `techniques/identifying-media.md` | Image and music search, the communities that identify media. |
-| The media comes from another language, or the English searches are done. | `techniques/foreign-language.md` | Terms, scripts, romanization, title changes. |
-| A person or an organisation can have the media, or knowledge of it. | `techniques/contacts.md` | Who to ask, how, and when to stop. |
+| Technical traits can tell the source, the era or the region of a copy. | `techniques/media-forensics.md` | Frame rates, tape traits, film edge codes, logos, hum. |
+| You must name media from a memory, a frame, a sound or some words. | `techniques/identifying-media.md` | Image and music search, what aired on a date, communities. |
+| The media comes from another language, or the English searches are done. | `techniques/foreign-language.md` | Terms, scripts, romanization, old encodings, title changes. |
+| A person or an organisation can have the media, or knowledge of it. | `techniques/contacts.md` | Who to ask, how, when to stop, and deleted disks. |
 | A police force, a court, an agency or another public body can hold a recording or a file. | `techniques/records-requests.md` | Requests under freedom of information laws, court files. |
 | The user wants a community post or a pitch. | `techniques/public-posts.md` | The form of a post, the rules and tags of each community. |
-| You must judge if a claim, a find or a clip is genuine. | `techniques/hoaxes.md` | Signs of a hoax, recreations. |
+| You must judge if a claim, a find, a clip or a shared memory is genuine. | `techniques/hoaxes.md` | Signs of a hoax, AI works, recreations. |
 | You found the media, or copyright changes where it survives. | `techniques/preservation-and-copyright.md` | Steps after a find, rights, sharing. |
 | Film or TV: an episode, a pilot, a film, a print. | `media/film-and-tv.md` | Holders of film and TV, schedules. |
 | A commercial, a promo, a bumper or an ident. | `media/commercials-and-bumpers.md` | Collections, promo formats. |

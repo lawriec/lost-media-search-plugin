@@ -1,137 +1,241 @@
 # Foreign-language searches
 
-This file tells how to search in the language of the media: the original title, the terms, the scripts, romanization, diacritics and local titles.
+This file tells how to search in the language of the media: the original title, the terms, the forms of a word in each script, romanization, old spelling, years, and old encodings.
 
-- Find the original title first
+- Find the original title and the names
 - Translate the terms
-- Scripts and character forms
-- Old encodings
+- The forms of a word in each script
 - Romanization
-- Diacritics
+- Old spelling rules
+- Digits and years
+- Characters with two codes
+- Old encodings
+- Unreadable text and file names
 - Local titles
 - Pitfalls
 
-## Find the original title first
+## Find the original title and the names
 
-The original title finds pages that no translation finds.
+Search the original title in its own script, because it finds pages that no translation finds.
+Do not translate the English title back into the language, because the original title is often different.
 
-1. Open the other language versions of the Wikipedia article, and read the labels of its Wikidata item.
-   They give the title in each language.
-2. If there is no article, look in the credits, on the box, in a TV listing of the country and in the databases of the country.
-3. Search the original title in its own script.
-   Do not translate the English title back into the language, because the original title is often different.
+- **The title in each language.**
+  This line gives the title of a Wikipedia article in each other language:
 
-- Record each form of the title in the known facts, with its source.
-- Record each query in the search log in its exact script.
+```bash
+curl -sG -A "lost-media-toolkit" https://en.wikipedia.org/w/api.php --data-urlencode action=query --data-urlencode "titles=List of lost films|Lost film" --data-urlencode redirects=1 --data-urlencode prop=langlinks --data-urlencode lllimit=500 --data-urlencode format=json --data-urlencode formatversion=2 | jq -r '.query.pages[].langlinks[]? | "\(.lang) \(.title)"'
+```
+
+- **Lost films of a country.**
+  The line above, with these two titles, gives the pages on lost films in the language of the country.
+  Open the page of that language, because it has local films that the English list does not have (checked 2026-12).
+  Trap: the page can be a list or an article on the subject, and some are very short, such as the Korean list.
+- **No article.**
+  Look in the credits, on the box, in a TV listing of the country and in the databases of the country.
+- **The other forms of the name of a person.**
+  VIAF joins the records of the national libraries, and it also has people with no Wikipedia article.
+  Get the number with the first line, then the forms of the name with the second (checked 2026-12):
+
+```bash
+curl -sL -A "lost-media-toolkit" -H "Accept: application/json" "https://viaf.org/viaf/AutoSuggest?query=lotte+reiniger" | jq -r '.result[]? | "\(.viafid) \(.nametype) \(.term)"'
+curl -sL -A "lost-media-toolkit" -H "Accept: application/json" "https://viaf.org/viaf/22177280" | jq -r '.["ns1:VIAFCluster"]["ns1:x400s"]["ns1:x400"] | if type == "array" then .[] else . end | .["ns1:datafield"]["ns1:normalized"]' | sort -u
+```
+
+  Trap: the forms have no capital letters and no accents, and some hold a description after the name.
+
+Record each form of the title in the known facts with its source, and write each query in the search log in its exact script.
 
 ## Translate the terms
 
-- Translate more than the title.
+- **More than the title.**
   Translate the names of the characters, the studio, the channel and the people.
-  Also translate the words for the format, such as episode, pilot, commercial and opening theme.
-- Each market has its own format words.
-  For example, Japanese uses CM for a TV commercial, and French uses générique for the music of the opening or closing credits.
-- Translate the words that fans use about missing media, such as unreleased, deleted and old.
-  For example, Japanese fans write 未DVD化 ("not released on DVD") and 幻の ("phantom") for media that is hard to see.
-- Take the terms from native pages.
+  Translate the format words, such as episode, pilot, commercial and opening theme.
+  Translate also the words of fans about missing media, such as unreleased, deleted and old.
+- **The format words and the genre words of the market**, because fans search with them.
+  In Japan, CM is a TV commercial, and 特撮 (tokusatsu) is live-action special-effects drama.
+  In France, générique is the music of the credits, and in Italy, sceneggiato is a TV drama serial.
+- **The words of native pages.**
   When you find a forum post or a page in the language, copy its exact words, and search them.
-  A translation tool often gives words that native speakers do not use.
-- Use the local genre word, because fans search with it.
-  For example, Japanese tokusatsu (特撮) for live-action special-effects drama, Italian sceneggiato for a TV drama serial, and Russian мультфильм for an animated film.
+  Trap: a translation tool often gives words that native speakers do not use.
 - Keep the search operators, such as quotes and `site:`, as they are.
 
-## Scripts and character forms
+## The forms of a word in each script
 
-- Search in the original script, also when a Latin form exists.
-  Regional search engines and forums index the native script.
-- A Japanese title can mix kanji, hiragana, katakana and Latin letters, and one word can appear in more than one of them.
-  Search each form that you find in a source.
-- Chinese has simplified characters (mainland China, Singapore) and traditional characters (Taiwan, Hong Kong, Macau).
-  A page uses one of the two, so search both.
-- A conversion from simplified to traditional can have more than one result for one character.
-  For example, 发 is 發 in some words and 髮 in others, so check your conversion against a native page.
-- Serbian uses Cyrillic and Latin letters, and a page can use either.
-- Old Japanese pages often use half-width katakana (ｶﾀｶﾅ) and full-width Latin letters and numbers (ＴＶ２).
-  Some search engines treat these as different characters, so also search these forms.
+Search in the original script, also when a Latin form exists.
+Then search each other form of the word, because many sites and file lists find only the exact form.
 
-## Old encodings
-
-Old pages often use an encoding from before Unicode:
-
-| Language | Usual old encodings |
+| Language | Forms to search |
 | --- | --- |
-| Japanese | Shift_JIS, EUC-JP |
-| Korean | EUC-KR |
-| Chinese | GB2312 (simplified), Big5 (traditional) |
-| Russian | Windows-1251, KOI8-R |
+| Arabic | With and without the hamza (أ, إ, آ and ا); ة and ه, or ى and ي, at the end of a word. Loan words change: كرتون and كارتون. A foreign p is ب or پ, a foreign v is ف or ڤ, and a foreign g is ج, غ, ق or ك, by country. |
+| Persian | The Persian letters ی and ک, and the Arabic letters ي and ك that many uploaders type: کارتون and كارتون. Parts of a word with a space, with no space, or with the invisible sign U+200C between them. |
+| Urdu | The letters ی, ک and ہ, and the Arabic ي, ك and ه. Search the word also in Devanagari and in Latin letters. |
+| Hebrew | The full spelling, with more ו and י, and the short spelling. A sign after a letter for a foreign sound (ג׳, ז׳, צ׳), as ׳, as an apostrophe, or absent. Trap: the mark " in an abbreviation ends a search in quotes, so leave the quotes out. |
+| Hindi | With and without the dot below (ज़ and ज, फ़ and फ), and two forms of the nasal sound (हिन्दी and हिंदी). Search also in Latin letters, because many uploaders write Hindi titles that way. |
+| Thai | Short words, because Thai puts no space between words, and a long phrase finds little. Loan words have more than one spelling. |
+| Chinese | Simplified characters (mainland China, Singapore) and traditional ones (Taiwan, Hong Kong, Macau). Trap: one simplified character can have two traditional ones, such as 发 for 發 and 髮, so check a conversion against a native page. Traditional text also has variants, such as 台 and 臺. |
+| Japanese | Kanji, hiragana, katakana and Latin letters; ヴァ and バ for a foreign v; with and without the mark ・ or a space between the parts of a name; old characters, such as 國 for 国; half-width katakana (ｶﾀｶﾅ) and full-width letters and numbers (ＴＶ２) on old pages. |
+| Korean | With and without the spaces between words, and each spelling of a loan word, such as 텔레비전 and 텔레비젼. |
+| Russian | ё and е: most people type е. Trap: some sellers and uploaders put a Latin letter that looks the same into a Cyrillic word, so also search a different word of the title. |
+| Ukrainian | і, ї, є and ґ, which a Russian page changes, and the apostrophe as ' or ’ or absent. |
+| Serbian | Cyrillic and Latin letters. |
+| Greek | With and without the accents, and in capitals, which have no accents. Old forums also write Greek in Latin letters. |
+| Vietnamese | With and without the tone marks, and d for đ. |
+| German | ä, ö, ü as ae, oe, ue or a, o, u, and ß as ss: Müller, Mueller and Muller. |
+| Danish, Norwegian | ø as oe or o, and å as aa or a. |
+| Polish | ł as l, and the other letters without their marks. |
+| Romanian | ș and ț with a comma, ş and ţ with a cedilla on old pages, and s and t. |
+| Turkish | ı as i, ş as s, ğ as g, ç as c. Trap: a tool that changes the case makes a wrong word, because the capital of i is İ, and the capital of ı is I. |
 
-- An archived copy can show unreadable text when the reader uses the wrong encoding.
-  The text is still there.
-  Read the page again with the encoding that its meta tag or its HTTP header gives.
-- The search form or the CGI address of an old site often takes the term in its old encoding.
-  A term in UTF-8 in such an address finds nothing.
-  Make the percent-encoded form of a term in the old encoding, and use it in the address:
-
-```bash
-uv run --no-project python -c "import urllib.parse; print(urllib.parse.quote('魔女の宅急便'.encode('shift_jis')))"
-```
-
-- The result for this example is `%96%82%8F%97%82%CC%91%EE%8B%7D%95%D6`.
-  Change the term and the encoding for each site.
-- File names on old FTP servers and in old archives can also be in an old encoding, so a file list can show them unreadable.
+For each other language with marks on its letters, search with and without the marks.
 
 ## Romanization
 
-A name in a script that is not Latin has many Latin spellings.
-Search each usual form, because each source selects its own.
+A name in a script that is not Latin has many Latin spellings, and each source selects its own.
+Search each usual form, and use the forms of the language in which the media could appear.
 
-- Japanese: Hepburn writes Tōkyō, Kunrei writes Tôkyô, and people also type Tokyo, Toukyou, Tookyoo and Tohkyoh.
-  The particles は and を appear as wa or ha, and as o or wo.
-- Korean: the Revised Romanization of 2000 and McCune–Reischauer give different spellings, such as Busan and Pusan.
-  Personal names keep older spellings: the family name 이 appears as Lee, Yi and Rhee.
-- Chinese: Hanyu Pinyin is the system of mainland China.
-  Older texts and Taiwan often use Wade–Giles, so the city that Pinyin writes Taibei is usually Taipei.
-  Names from Hong Kong often use a Cantonese romanization.
-- Cyrillic: the Latin form follows the language of the text.
-  Чехов is Chekhov in English, Tchekhov in French, Tschechow in German and Čechov in Czech.
-  So search the form of each language in which the media could appear.
-
-## Diacritics
-
-- Some search engines ignore diacritics, and some do not.
-  Site searches and file lists often need the exact form.
-  So search with and without the diacritics.
-- Many letters have a replacement form, which old systems and file names often use:
-
-| Letter | Replacement forms |
+| Script | What changes |
 | --- | --- |
-| German ä, ö, ü, ß | The vowel with an e after it, ss, or the letter without the marks |
-| Danish and Norwegian ø, å | oe or o, aa |
-| Polish ł | l |
-| Turkish ı | i |
+| Arabic | The vowels (Muhammad, Mohamed); the article al-, el- or ul-, with a hyphen, a space or no space; j, g (Egypt) or dj for ج. In North Africa and Lebanon, the French forms ch for sh and ou for u. In chat text, 2, 3, 5 and 7 for ء, ع, خ and ح. |
+| Persian | v or w, gh or q, and the end -e, -eh or -a. |
+| Hebrew | ch, h or kh for ח, tz, ts or z for צ, and v or b for ב. |
+| Scripts of India | aa or a, ee or i, oo or u, v or w, ph or f; the last a, which Hindi drops (Ramayana, Ramayan). |
+| Thai | The official form has no vowel lengths, and people and companies keep their own spelling. |
+| Japanese | Tōkyō (Hepburn), Tôkyô (Kunrei), Tokyo, Toukyou, Tookyoo and Tohkyoh; si or shi, tu or tsu; the particles は and を as wa or ha, and as o or wo. |
+| Korean | Busan (the system of 2000) and Pusan (McCune–Reischauer). A family name keeps older forms: 이 is Lee, Yi or Rhee. |
+| Chinese | Pinyin in mainland China, Wade–Giles in older texts and in Taiwan (Taibei and Taipei), and Cantonese forms in Hong Kong. |
+| Cyrillic | The form follows the language of the text: Чехов is Chekhov in English, Tchekhov in French, Tschechow in German and Čechov in Czech. |
+| Greek | v or b for β, i, e or h for η, ch, h or x for χ, and y, i or u for υ. |
 
-- For example, search Müller, Mueller and Muller, and Größe, Groesse and Grosse.
-- Old forums and file names often give Vietnamese with no tone marks, so search that form too.
+## Old spelling rules
+
+Old credits, listings and catalogues use the spelling of their time, so search the old form for an old work.
+
+| Language | Old form and present form |
+| --- | --- |
+| Indonesian, before 1972 | tj is now c, dj is j, j is y, nj is ny, sj is sy and ch is kh. Before 1947, oe is now u. Names often keep the old form: Soekarno, Sukarno. |
+| German, before the reform of 1996 | ß is now ss after a short vowel: daß, dass. |
+| Portuguese, before the agreement that started in 2009 | Portugal wrote silent letters: acção is now ação. Brazil wrote more marks: idéia is now ideia, and lingüiça is now linguiça. |
+| Romanian, 1953 to 1993 | î is now â in the middle of a word: sînt is now sunt, and pîine is now pâine. |
+| Russian, before 1918 | ѣ, і and ъ at the end of a word. |
+| Azerbaijani, Uzbek and Turkmen | Cyrillic letters in the Soviet time, and Latin letters after it. |
+| Turkish, before 1928 | Arabic letters. |
+
+## Digits and years
+
+- **Local digits.**
+  A title with a year or an episode number can have the digits of its script, so search both: Arabic ٠١٢٣٤٥٦٧٨٩, Persian and Urdu ۰۱۲۳۴۵۶۷۸۹, Hindi ०१२३४५६७८९, Bengali ০১২৩৪৫৬৭৮৯, Thai ๐๑๒๓๔๕๖๗๘๙.
+- **Local years.**
+  Uploads, listings and credits can give the year of the local calendar.
+
+| Calendar | How to get the common year | Example |
+| --- | --- | --- |
+| Thailand, Buddhist | Subtract 543 | ปี 2533 is 1990 |
+| Iran, solar | Add 621, or 622 for the last three months | 1392 is 2013 |
+| Islamic, lunar | Multiply by 0.97, and add 622 | 1400 is 1979 to 1980 |
+| Taiwan, Republic | Add 1911 | 民國75年 is 1986 |
+| Israel, Hebrew | Subtract 3760, or 3761 for the first months | 5750 is 1989 to 1990 |
+| Bengali | Add 593, or 594 for the last months | 1400 is 1993 to 1994 |
+| Nepal | Subtract 57, or 56 for the last months | 2047 is 1990 to 1991 |
+| Ethiopia | Add 7, or 8 for the later months | 1980 is 1987 to 1988 |
+
+## Characters with two codes
+
+Two texts that look the same can have different codes, and an exact search or `grep` then finds nothing.
+This occurs with Korean, the Japanese marks ゛ and ゜, Vietnamese, accents, and the dot below of Hindi and Bengali.
+It is frequent in file names from macOS.
+Search the two forms of the word, which this line gives for a web address:
+
+```bash
+uv run --no-project python -c "import sys, unicodedata as n, urllib.parse as u; [print(f, u.quote(n.normalize(f, sys.argv[1]))) for f in ('NFC', 'NFD')]" 'が'
+```
+
+Before you search in a file list, change the list and the term to one form with `NFKC`.
+This also changes half-width and full-width letters to the normal ones.
+
+## Old encodings
+
+The search form or the CGI address of an old site often takes the term in the encoding of the site.
+A term in UTF-8 then finds nothing.
+The names in this table are for Python:
+
+| Language | Web pages | Mail, Usenet, DOS files and ZIP names |
+| --- | --- | --- |
+| Japanese | `cp932` (Shift_JIS), `euc-jp` | `iso-2022-jp`, `cp932` |
+| Korean | `cp949` (EUC-KR) | `iso-2022-kr`, `cp949` |
+| Chinese, simplified | `gb18030` (GB2312, GBK) | `hz`, `gb18030` |
+| Chinese, traditional | `big5`, `big5hkscs` for Hong Kong | `big5` |
+| Russian | `windows-1251`, `koi8-r` | `koi8-r`, `cp866` |
+| Ukrainian | `windows-1251`, `koi8-u` | `koi8-u`, `cp866` |
+| Central Europe, with Romania | `windows-1250`, `iso-8859-2` | `cp852` |
+| Baltic countries | `windows-1257` | `cp775` |
+| Greek | `windows-1253`, `iso-8859-7` | `cp737` |
+| Turkish | `windows-1254`, `iso-8859-9` | `cp857` |
+| Arabic | `windows-1256`, `iso-8859-6` | `cp720`, `cp864` |
+| Persian, Urdu | `windows-1256` | |
+| Hebrew | `windows-1255`, `iso-8859-8` | `cp862` |
+| Thai | `windows-874`, `tis-620` | `tis-620` |
+| Vietnamese | `windows-1258` | |
+
+This line gives the term for the address of the site, and then the unreadable form of the term:
+
+```bash
+uv run --no-project python -c "import sys, urllib.parse as u; b = sys.argv[1].encode(sys.argv[2]); print(u.quote(b), b.decode('latin-1'))" '魔女の宅急便' cp932
+```
+
+For this example, the first part is `%96%82%8F%97%82%CC%91%EE%8B%7D%95%D6`.
+
+- **Persian.**
+  Trap: `windows-1256` has no Persian ی, so old pages have the Arabic ي, and you must write the term with it.
+- **Romanian.**
+  Trap: `windows-1250` has only ş and ţ with a cedilla.
+- **Hebrew.**
+  Trap: a page in `iso-8859-8` can hold each line in reverse order, so also search the word with its letters reversed: סרט and טרס.
+- **Vietnamese.**
+  Trap: `windows-1258` has ê but not ế, so write such a letter as ê and then the tone mark as a separate character.
+  Older pages use VISCII, TCVN or VNI, and Python has no name for them, but `iconv` on Linux knows `VISCII` and `TCVN`.
+- **Languages of India.**
+  Many old pages and PDF files use a font that shows Latin codes as local letters, such as Kruti Dev for Hindi.
+  A search in the local script finds nothing there.
+  Search the Latin letters that such a page holds, or read a picture of the page.
+  Tamil has the encoding TSCII, which `iconv` on Linux knows as `TSCII`.
+
+## Unreadable text and file names
+
+- **An archived page that is unreadable.**
+  The text is still there.
+  Read the page with the encoding of its meta tag or its HTTP header, or try each encoding of the language.
+- **A line of unreadable text**, for example in a file list or a tag of a music file.
+  This line gives `мультфильм`; if it gives an error, change `latin-1` to `cp1252`, and for a DOS or a ZIP name to `cp437`:
+
+```bash
+uv run --no-project python -c "import sys; print(sys.argv[1].encode('latin-1').decode(sys.argv[2]))" 'ìóëüòôèëüì' windows-1251
+```
+
+- **The unreadable form as a search term.**
+  A page, a file name or a video title that was read in the wrong encoding is in a list in its unreadable form.
+  So search the second output of the line in "Old encodings", for example `ìóëüòôèëüì`.
+- **The names in an old ZIP file.**
+  This line lists them with the correct letters:
+
+```bash
+uv run --no-project --python 3.13 python -m zipfile --metadata-encoding cp932 -l <file.zip>
+```
 
 ## Local titles
 
-- A work often has a different title in each market.
-  The title can also change between the first broadcast, the home video and the re-runs.
-- A local title is often not a translation of the original title.
-  For example, 千と千尋の神隠し (Sen to Chihiro no Kamikakushi) is Spirited Away in English, and Die Hard is Stirb langsam in German.
+- A work often has a different title in each market, and another one for the home video or the reruns.
+  It is often not a translation: 千と千尋の神隠し is Spirited Away in English, and Die Hard is Stirb langsam in German.
 - One local title can name two different works, so check the year and the credits of each result.
-- A title can be an English word written in the local script, such as katakana.
+- A title can be an English word in the local script, such as katakana.
   Search that form, and also the English word.
 - Episode titles change too.
   Use the episode number and the broadcast date of the country to connect a local episode title to the original.
 
 ## Pitfalls
 
-- A machine translation of a title gives a literal title that nobody used.
-  Find the local title in a source.
-- A word-for-word translation of a description misses the words that fans use.
+- A machine translation of a title gives a literal title that nobody used, so find the local title in a source.
 - Some pages in another language keep the English title, so also search the English title on the search engines of the region.
 - Translate each result page before you reject it.
   A dead end is valid only when you read each result.
-- A search engine that handles a script badly gives few results.
-  Few results do not prove that no page exists, so also try a search engine of the region.
+- Few results do not prove that no page exists, because a search engine can handle a script badly.
+  Also try a search engine of the region.

@@ -53,7 +53,9 @@ class TranscribeOptions(TypedDict):
 )
 @click.option("--model", metavar="M", help="The model to use, in place of the default.")
 @click.option(
-    "--dry-run", is_flag=True, help="Send nothing, and give the estimated input tokens."
+    "--dry-run",
+    is_flag=True,
+    help="Send nothing, and give the most input tokens that the command can use.",
 )
 def ask(**options: Unpack[AskOptions]) -> Result:
     """Ask the model service a question about one audio or video file, or a YouTube URL.
@@ -68,6 +70,7 @@ def ask(**options: Unpack[AskOptions]) -> Result:
     With no range, the model selects the parts of a video itself. With a range
     or --high-detail, it reads the full range, or the full video.
     A YouTube video needs --end for the estimate of --dry-run.
+    The free tier takes 8 hours of YouTube video a day.
     """
     question = gemini.Question(
         source=resolve(options["source"]),
@@ -131,7 +134,9 @@ def _estimated(tokens: int | None, facts: dict[str, object]) -> Result:
 )
 @click.option("--model", metavar="M", help="The model to use, in place of the default.")
 @click.option(
-    "--dry-run", is_flag=True, help="Send nothing, and give the estimated input tokens."
+    "--dry-run",
+    is_flag=True,
+    help="Send nothing, and give the most input tokens that the command can use.",
 )
 @click.option(
     "--out",
@@ -144,6 +149,7 @@ def transcribe(**options: Unpack[TranscribeOptions]) -> Result:
 
     SOURCE is an audio or video file, or the URL of a public YouTube video.
     A YouTube video needs --end for its length.
+    The free tier takes 8 hours of YouTube video a day.
 
     T is a time in seconds, MM:SS or HH:MM:SS. Each line of the transcript has
     the form "[HH:MM:SS] Speaker: text", in the language of the speaker.

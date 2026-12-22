@@ -25,6 +25,8 @@ def test_the_help_tells_what_a_source_needs(command: str) -> None:
 
     assert "the URL of a public YouTube video" in text
     assert "A YouTube video needs --end for" in text
+    assert "The free tier takes 8 hours of YouTube video a day" in text
+    assert "the most input tokens that the command can use" in text
 
 
 @pytest.mark.parametrize(

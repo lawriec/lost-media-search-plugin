@@ -4,11 +4,14 @@ This file tells how to name unidentified media from a memory, a frame, a sound o
 
 - Candidates and proof
 - Chatbots
+- A memory with no material
 - Words
 - A frame or a picture
+- Photos and unknown films
 - Anime frames
-- A sound or a tune
-- A memory with no material
+- A recording of a song
+- A hummed tune
+- What aired on a date
 - StackExchange
 
 ## Candidates and proof
@@ -18,45 +21,55 @@ This file tells how to name unidentified media from a memory, a frame, a sound o
   Only the person with the memory can confirm the match.
 - Compare each detail of the memory with the candidate, and record each detail that does not match.
   A memory often joins two works, so a detail that no candidate has can come from a second work.
-- Record each candidate as a finding, with its method chain and its confidence.
 
 ## Chatbots
 
 - A chatbot invents titles, dates, episode numbers and plot details that sound correct.
   Its answer is not a source.
 - This is also true for your own guesses.
-  A title that comes from your memory and not from a search result is only a candidate, so find a source before you give it to the user.
-- The identification communities reject information from AI chatbots, because it is often wrong.
+  Find a source for a title that comes from your memory before you give it to the user.
+- The identification communities reject information from chatbots.
   Do not put a chatbot answer in a post, and do not write that a chatbot suggested a title.
+
+## A memory with no material
+
+- **The first query.**
+  Put the characters, the objects and the scenes in it first.
+  The release date, the visual style and the place where the user saw it help less.
+  Trap: one detail can be false, so drop each detail in turn and search again.
+- **The frequent answers.**
+  Read the FAQ of r/tipofmytongue before a post, because many requests have the same few answers.
+  For example, a woman who sings "do do-do do" with no instruments is often "Tom's Diner".
+- **A horror scene from childhood that no film has**: search the anthology films and the anthology TV series of the era and the country.
+- **The old posts of a community**: search them before a new post, because somebody can have solved a similar request.
 
 ## Words
 
-- Search a remembered line in quotes.
-  Memory changes words, so also search the three to five most unusual words without quotes.
-- For a lyric, search the line in quotes with the word "lyrics".
-  Also try words that sound the same, because people often hear a lyric wrongly.
-- QuoDB (`www.quodb.com`) searches the lines of films.
-  Its results load with JavaScript, so a plain read of the page shows no results (checked 2026-12).
-  Use the browser of the harness, or give the link to the user.
-- Read the text in a frame or a picture yourself: a title, a credit, a sign or a phone number.
-  Search that text, because it is often more specific than the picture.
+- **A remembered line.**
+  Search it in quotes.
+  Trap: memory changes words, so also search the three to five most unusual words without quotes.
+- **A lyric.**
+  Search the line in quotes with the word "lyrics".
+  Trap: people often hear a lyric wrongly, so also try words that sound the same.
+- **A line of a film**: QuoDB (`www.quodb.com`) searches the lines of films.
+  Its results load with JavaScript, so use the browser of the harness, or give the link to the user (checked 2026-12).
+- **Text in a frame or a picture**: read a title, a credit, a sign or a phone number yourself, and search it.
+  It is often more specific than the picture.
 
 ## A frame or a picture
 
 1. Select the clearest frame.
-   Take a frame from a video with the toolkit or with ffmpeg.
-2. Make several crops: the full frame, and each distinct part, such as a face, a logo, a title or a character.
+2. Make several crops: the full frame, and each distinct part, such as a logo, a title or a character.
    Remove black borders and subtitles.
    An engine matches the full composition, so each crop can find a different match.
-3. Search each crop in Google Lens, Yandex Images and TinEye.
-   Each engine has a different index.
+3. Search each crop in Google Lens, Yandex Images and TinEye, because each engine has a different index.
    In TinEye, sort the results by the oldest, to find the first appearance of the image.
 4. Record each engine, each crop and each result in the search log.
 
 These engines need an upload or a public address of the image.
 
 - When the harness has a browser, upload the image there.
-- If not, give the user the image and the engines, and the user uploads it.
+  If not, give the user the image and the engines.
 - When the image has a public address already, give the user these links, with that address in place of `<image URL>`:
 
 ```text
@@ -66,65 +79,122 @@ https://tineye.com/search?url=<image URL>
 ```
 
 - Do not open the Google Lens address yourself: give it to the user.
-- TinEye refuses automated readers (checked 2026-12), so give its link to the user.
-- An upload to an image host makes the image public, and it can stay online.
-  Ask the user before you upload a frame of the user's own material.
-  Use an address that exists already, such as a frame of an Internet Archive item or the image address of the source page.
-- For drawn art and illustrations, the user can also upload the image to SauceNAO (`saucenao.com`).
-  Its interface for programs needs a key, so the skill does not use it.
+- TinEye refuses a script (HTTP 403, checked 2026-12), so give its link to the user.
+- **An address for the image.**
+  Use one that exists already, such as a frame of an Internet Archive item or the image address of the source page.
+  Trap: an upload to an image host makes the image public, and it can stay online, so ask the user before you upload their material.
+- **Drawn art and illustrations**: the user can also upload the image to SauceNAO (`saucenao.com`).
+- **An image that the user only remembers.**
+  Make a rough picture with the same layout, colours and shapes, for example of a cover, a title card or a logo, and search with it.
+  Change it with the corrections of the user, and search again.
+- **Printed or drawn art that an engine does not match.**
+  Make a version that looks more like a photo, and search with it, because the art can be a copy of a photo.
+  Trap: do not send the face of a private person to a face search engine.
 
-Mock-ups help when the user remembers how something looked, but has no image:
+## Photos and unknown films
 
-- Make a rough picture with the same layout, colours and shapes, for example a cover, a title card, a logo or a thumbnail.
-- Search with it.
-  The engines match composition and colour, so a rough picture can find the real one.
-- Change the mock-up with the corrections of the user, and search again.
+- **The first file name of a photo.**
+  Find the oldest post of the photo, and take the file name from it, for example `Dsc00161.jpg`.
+  Search this exact name in the web search, in old posts, and in the archived addresses of the sites that can have it.
+  Trap: many cameras give the same names, so compare the picture.
+- **Frames of unknown films.**
+  The Flickr account "Unidentified Films" of the Nitrate Film Interest Group has about 10,000 frames, at `https://www.flickr.com/photos/nfig/` (checked 2026-12).
+  Search it for a subject of your target, with a word in place of `train`: `https://www.flickr.com/search/?user_id=30124077@N07&text=train`.
+  A title that starts with "IDENTIFIED" has an answer.
+- **Signs that date and place a film**: car models, licence plates, bottles and clothes.
 
 ## Anime frames
 
 trace.moe finds the series, the episode and the time of an anime frame.
-It needs no key, and it accepts an upload, so you can search it yourself.
-Save the frame as a JPEG file, and replace the file name with its absolute path:
+It needs no key, and it accepts an upload.
+Save the frame as a JPEG file, and replace `frame.jpg` with its absolute path:
 
 ```bash
 curl -s -A "lost-media-toolkit" -X POST -H "Content-Type: image/jpeg" --data-binary "@frame.jpg" "https://api.trace.moe/search?cutBorders&anilistInfo"
 ```
 
 - Treat a similarity below 0.9 as no match.
-  A title card with text on black can give almost 0.9 for a wrong series, so use a scene frame (checked 2026-12).
+  Trap: a title card with text on black can give almost 0.9 for a wrong series, so use a scene frame (checked 2026-12).
 - `cutBorders` removes black borders before the search, and `anilistInfo` adds the titles of the series.
 - The free quota is 100 searches in 24 hours for each IP address, one search at a time (checked 2026-12).
 - The frame goes to trace.moe, so ask the user first when the frame is private.
 - Look at the frame at the time that the result gives, and compare it with your frame.
   A similar scene of another episode can give a high value.
 
-## A sound or a tune
+## A recording of a song
 
-- When there is a recording, cut the part with the clearest melody, with ffmpeg.
-  The user plays it to Shazam or SoundHound on a phone, because these are apps of the user.
-- When the user can hum the tune, the user hums it in the Google app, or on SoundHound.
-  The address `midomi.com` now opens SoundHound (checked 2026-12).
-- For a post, the user records the hummed tune on Vocaroo (`vocaroo.com`), or enters the notes in Online Sequencer (`onlinesequencer.net`).
-  Put the link in the post.
-  Other people recognise a tune from a recording that no description can give.
-- Describe the sound in the post too.
-  Give a man or a woman, a high or a low voice, the speed, the instruments and the style.
+The file about music gives the order of work for an unidentified song.
+This section gives the techniques.
+
+- **The recognisers.**
+  The user does this step, with the part of the recording that has the clearest melody.
+
+| Recogniser | What it takes |
+| --- | --- |
+| Shazam, `https://www.shazam.com/` | The sound that a phone hears |
+| SoundHound, `https://music.soundhound.com/soundhound` | The sound that a phone hears, or a hummed tune |
+| AudioTag, `https://audiotag.info/` | A file, or the address of a video. A part of 15 to 45 s is best, and it reads the first 5 minutes at most. Its upload page refuses a script (HTTP 403, checked 2026-12) |
+
+- **The result of a recogniser is only a candidate.**
+  Accept it when two parts of the recording give the same song, at places that agree, and then compare by ear.
+  Trap: people register unidentified songs as their own, so the name of the artist can be false.
+- **Copies at other speeds.**
+  Use this when the recognisers find nothing, because a tape, a radio recording or an upload often runs too fast or too slow.
+  Make copies at other speeds in small steps with ffmpeg, and recognise each one.
+  The file about audio and video gives the line.
+- **The words under the music.**
+  The user uploads the recording to MVSEP (`https://mvsep.com/en`), which separates the voice from the music.
+  Then listen for words, and search them as a lyric.
+- **WatZatSong** (`https://www.watzatsong.com/en`), where people name a song from a sample.
+  It refuses a script (HTTP 403, checked 2026-12), so the user searches it for the lyrics first, because the song can be there already.
+  If it is not there, the user posts the sample, and the file about public posts gives the rules.
+- **TuneID** (`https://www.tuneid.com/`), a forum for unknown dance and club music, with a board for each genre.
+- **The film credits of the writers.**
+  An unknown song can be background music of a cheap film.
+  When a similar song has a credit, read all the film credits of its writers, and check the music of these films.
+  Trap: some are adult films, so warn the user before you give a title or a link.
+- **Line-ups in local newspapers.**
+  Use this when you know the region and the years.
+  List the bands of its festivals, contests and radio events from the newspapers, and then search for recordings of each band.
+- **The copyright check of YouTube.**
+  The user uploads the recording to their own channel, and a copyright claim names a recording.
+  Trap: the upload can give the user a copyright strike, so tell them before.
+  The name in the claim can be false, so it is only a candidate.
+
+## A hummed tune
+
+- The user hums the tune in the Google app or in SoundHound.
+- For a post, the user records the tune on Vocaroo (`vocaroo.com`), or enters the notes in Online Sequencer (`onlinesequencer.net`), and puts the link in the post.
+- Describe the sound in the post too: a man or a woman, a high or a low voice, the speed, the instruments and the style.
   Also give where and when the user heard it.
 
-## A memory with no material
+## What aired on a date
 
-- Before a post, read the FAQ of r/tipofmytongue.
-  Many requests have the same few answers, and the FAQ lists them.
-  For example, a song with a woman who sings "do do-do do" with no instruments is often "Tom's Diner".
-- A horror scene from childhood that no film has often comes from an anthology film or an anthology TV series.
-  Search the anthologies of the era and the country.
-- Search the old posts of a community before a new post.
-  Somebody can have solved a similar request already.
+- **The programmes of one day in one country**: the TVmaze API, which needs no key.
+  Use it when a witness knows only the date, or to date a recording from the programmes next to the target.
+  This line gives the channel, the local time, the programme and the episode:
+
+```bash
+curl -s -A "lost-media-toolkit" "https://api.tvmaze.com/schedule?country=US&date=1998-02-11" | jq -r '.[] | [.show.network.name // .show.webChannel.name, .airtime, .show.name, .name] | @tsv'
+```
+
+- `country` takes the two-letter ISO code, so the United Kingdom is `GB` and not `UK`.
+- Send at most 20 requests in 10 s.
+- Trap: old lists are not complete, so an absence proves nothing.
+- Trap: a channel can have its name of today, for example "Sky Showcase" in a list of 1998.
+- **The series of a channel or of a year**: `https://epguides.com/common/allshows.txt` is one file with the title, the first and last month, the count of episodes, the network and the country of each series.
+  Search it for the channel and for the year in which the series started or ended:
+
+```bash
+curl -s -A "lost-media-toolkit" https://epguides.com/common/allshows.txt | grep -ai '"FOX"' | grep -a "1998"
+```
+
+- Trap: this file also has gaps for old and cancelled series.
 
 ## StackExchange
 
 These sites identify media in a question and answer form.
-An accepted answer is one that the person who asked confirmed, so it is stronger evidence than a guess in a forum.
+The person who asked confirmed an accepted answer, so it is stronger evidence than a guess in a forum.
 Still check it with a source.
 
 | Site (API name) | Tag | Scope |
@@ -134,16 +204,14 @@ Still check it with a source.
 | Literature (`literature`) | `identification-request` | Books, stories and poems |
 | Arqade (`gaming`) | `game-identification` | Video games; few new questions |
 
-- Anime & Manga StackExchange closes identification requests (checked 2026-12).
-  For an anime frame, use trace.moe.
-- Search the questions with accepted answers through the API.
-  It needs no key for 300 requests in a day from one IP address (checked 2026-12).
-  Change `site`, `tagged` and the words in `q`:
+Search the questions with accepted answers through the API.
+Change `site`, `tagged` and the words in `q`:
 
 ```bash
 curl -s -A "lost-media-toolkit" --compressed "https://api.stackexchange.com/2.3/search/advanced?site=scifi&tagged=story-identification&q=lighthouse&accepted=True&sort=relevance&pagesize=20"
 ```
 
-- The result is JSON, and each item has a `title` and a `link`.
-  Read the question and the accepted answer of each likely item.
+- The API needs no key for 300 requests in a day from one IP address (checked 2026-12).
+- Each item of the JSON has a `title` and a `link`: read the question and the accepted answer of each likely item.
+- Anime & Manga StackExchange closes identification requests (checked 2026-12).
 - A new question on these sites is a public post, so the user posts it.
