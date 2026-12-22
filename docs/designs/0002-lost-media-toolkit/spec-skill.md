@@ -277,7 +277,7 @@ Commands:
 | Local audio models, contact sheets, and old `video-scanning-strategy` | PRD 0002: Gemini and `lmt frame` replace them. |
 | The workspace set-up with `git init`, `CLAUDE.md` and `.gitignore` | `lmt init` makes the folder, and the text must be neutral about the harness. |
 | The "superpowers" skills | PRD 0002: the plugin needs no other skill. |
-| "Always seed after downloading", "use a virtual machine" | PRD 0002: no seeding; the agent does not run a program from a download. |
+| "Always seed after downloading", "use a virtual machine" | PRD 0002: no seeding; the agent does not run a program that an investigation found. |
 | Stale facts: the VIAF, Gallica and Chronicling America calls, keyless Google Books, Memento, AnonFiles, the 32-word limit, 5 to 10 minute Gemini parts, user counts | Audit section 3: wrong or dead. |
 | "Do NOT use when" lists that conflict with the scope | `GLOSSARY.md` defines the scope; the description holds the negative triggers. |
 

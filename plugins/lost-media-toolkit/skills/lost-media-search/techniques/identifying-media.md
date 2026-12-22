@@ -191,11 +191,12 @@ ln -sf "$(uv run -q --no-project --python 3.13 --with imageio-ffmpeg python -c '
    Many sets have 1 to 60 MB, and some archives have more than 10 GB.
    A `.zip` file holds many sets: extract it with `uv run --no-project python -m zipfile -e <file> sets/`, and search each `.pklz` file in turn.
 4. Get the set, then search it for `song.wav`, a cut of 15 s or more with the clearest music.
+   An MP3 or a FLAC file also works.
    The address here is an example, so put the address of your set in its place.
    Give each set its own file name, in the two commands.
    Trap: the site can send nothing for minutes.
    Then `curl` stops after 60 s with an error, so try again later.
-   An MP3 or a FLAC file also works:
+   Run these commands:
 
 ```bash
 curl -sSfL --speed-time 60 --speed-limit 1000 -A "lost-media-toolkit" -o sets/youtube-audio-1.pklz "https://wzs.cosine.club/librarymusic/YouTube%20Audio%20Library%20(Part%2001).pklz" && \
