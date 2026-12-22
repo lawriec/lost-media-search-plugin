@@ -124,7 +124,8 @@ def _tree(pid: int) -> list[psutil.Process]:
         return []
 
 
-def _output_folder() -> tempfile.TemporaryDirectory[str]:
+def temporary_folder() -> tempfile.TemporaryDirectory[str]:
+    """Make a folder for the output of a program, which goes away after its use."""
     # Windows does not delete a file that a child of the program still has open.
     try:
         return tempfile.TemporaryDirectory(ignore_cleanup_errors=True)
@@ -182,7 +183,7 @@ def run(
     command = _command(args, cwd)
     # A process that left the tree can keep a pipe open for a long time, and then
     # the read of the pipe does not end. A file has no such wait.
-    with _output_folder() as folder:
+    with temporary_folder() as folder:
         out, err = Path(folder, "stdout"), Path(folder, "stderr")
         with out.open("wb") as out_sink, err.open("wb") as err_sink:
             try:
