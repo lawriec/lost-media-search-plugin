@@ -12,9 +12,9 @@ I read the parts of the code that start programs, load the fingerprint sets and 
   It asks nothing, and it found the song in a cut of 15 s, also with moderate noise.
 - **Its engine also runs alone, with no Node.js.**
   The engine is a Python program in the same repo, and it gave the same hash counts as the full program.
-  This is the easier route for an agent.
-- **The Shazam mode: it runs, but it had no fair test.**
-  The one permitted run gave an answer that is almost certainly wrong, with the status `found`.
+- **The Shazam mode: it works in part, and its status is not reliable.**
+  In 8 runs it gave the status `found` 6 times, and 3 of these named a different recording.
+  A limit on the skew of each part removed each of these wrong answers.
 - **The AudioTag and MusicBrainz modes: they did not run.**
   Each one needs its own free key.
 
@@ -23,7 +23,6 @@ I read the parts of the code that start programs, load the fingerprint sets and 
 The README asks for Node.js 20, Python 3.13, FFmpeg, Rust and C++ build tools.
 Rust and the C++ tools were not necessary here: each Python package except `docopt` comes as a wheel, and `docopt` is plain Python.
 Row TL2 of `2026-12-21-research-tools.md` and the facts for MA2 in `2026-12-21-research-music-and-audio.md` say that the install needs these tools.
-This test did not need them.
 
 Node.js, npm and ffmpeg can also come from PyPI: `nodejs-wheel` gives `node` and `npm`, and `imageio-ffmpeg` gives ffmpeg.
 WerZatSong starts ffmpeg by the name `ffmpeg`, and the file of `imageio-ffmpeg` has a different name.
@@ -55,12 +54,9 @@ No npm package has an install script, so `npm install --ignore-scripts` is suffi
 | `--musicbrainz` | `api.acoustid.org`, with the program `fpcalc` from the repo | Yes, free account |
 
 - With no key, `--no-prompt` leaves the mode out with a warning.
-  When no other mode is left, the exit code is 1.
 - `shazamio` makes a signature of the audio on the computer and sends the signature, and not the audio.
 - `shazamio` sends the User-Agent of a random Android phone, and the address of the request names an iPhone.
   A comment in its code says that only the User-Agent of an app gets an answer.
-- The results can go to a Discord channel.
-  `--no-discord` stops this.
 
 ## 3. The fingerprint mode
 
@@ -129,36 +125,43 @@ A different program that loads a set can be without this protection.
 ## 4. The Shazam mode
 
 The maintainer decided on 2026-12-22 that the program can use its own client: "Let the maintainers of that handle the integration with Shazam but we can use that as well".
-The task permitted one run, so there was one run.
-The sample was the 15 s cut of "Carefree" with noise at 10 dB.
+There were 8 runs, one for each sample, with 18 parts of 12 s in total.
+The service refused no request, and no run showed a dialog.
+The songs are by Kevin MacLeod (CC BY 4.0), and Apple's catalogue has each one.
+A cut of 30 s is from the middle of the song, and a cut of 15 s starts at 60 s.
 
-| Fact | Value |
-| --- | --- |
-| Time | 2 s, one request, no dialog |
-| Answer | "人心伤了只有疼 (伴奏版)" by Yanyan Qiao, a Mandopop song of 2020 |
-| Second candidate in the answer | Only a number, `693737507`, with no title. The program ignores it |
-| Status in `_shazam_activity.jsonl` | `found` |
+| Sample | Status | Answer | Correct | Skew of each part | Time |
+| --- | --- | --- | --- | --- | --- |
+| "Monkeys Spinning Monkeys", 30 s | `found` | The song, by Kevin MacLeod & Kevin | Yes | 0.0002, 0.0000 | 4.5 s |
+| "Sneaky Snitch", 30 s | `found` | "Happy Snitch" by Ponkiland | The recording, but not the name | 0.0000, 0.0000 | 52 s |
+| "Fluffing a Duck", 30 s | `found` | "Maliya Mile Aao Na Re" by Nitesh Kumar | No | 0.0080, -0.0035, and 0.0000 for a third song | 54 s |
+| "Carefree", 30 s | `found_once` | The song, by Kevin MacLeod | Yes | 0.0000, and 0.0487 and -0.0078 for two other songs | 54 s |
+| "Carefree", 30 s, noise at 10 dB | `found` | The song, by Kevin MacLeod | Yes | -0.0001, -0.0003, and -0.0073 for a different song | 54 s |
+| "Carefree", 15 s | `found` | "人心伤了只有疼 (伴奏版)" by Yanyan Qiao | No | -0.0154 | 2 s |
+| "Carefree", 15 s, noise at 10 dB (the first run) | `found` | The same wrong song | No | -0.0118 | 2 s |
+| Pink noise, 30 s | `not_found` | None | Yes | None | 54 s |
 
-The answer is almost certainly wrong.
-The answer gave the address of a 90 s preview of the named song.
-The full song has a length of 177 s.
-I compared the preview with the two sets in the fingerprint mode.
-It gave no match with "Carefree", also after a correction of the speed.
-The full song "Carefree" in the same run gave VERY STRONG with 3,083 aligned hashes.
+To judge the answers, I compared Apple's previews of the named songs with the four songs, in the engine of section 3.
+The preview of "Happy Snitch" holds the recording of "Sneaky Snitch".
+The previews of the wrong songs gave no match, but a preview is only 90 s of a song.
 
-Two facts can explain the answer.
-
-- A sample of 24 s or more needs two parts that agree.
-  A shorter one counts as found after one part, and the README says that one part can give a confident match for the wrong song.
-- The answer had a skew of -0.0118, which is a difference in speed of about 1%, but the sample had the correct speed.
-  A comment in the code of `shazamio` says that wrong answers often have a larger skew.
-  In its test, a limit of 0.001 to each side refused 23 of 28 wrong answers and 15 of 611 correct ones.
-  The same comment says that a correct answer for a recording at the wrong speed also has a large skew.
-  For this reason WerZatSong writes the skew to its log and sets no limit.
-
-My sample was a weak test: it was short, it had noise, and I did not check first that Shazam knows the song.
-Thus the run shows that the service answers, and it does not show if the mode is good.
-A fair test needs a clean sample of 24 s or more.
+- **The four clean samples of 30 s.**
+  Two got the correct title and artist, and only one of the two had the status `found`.
+  One got the correct recording under a different name, and one got a wrong song.
+- **Two parts that agree do not separate the answers.**
+  The program asks for this from 24 s, and "Fluffing a Duck" passed it with a wrong song.
+- **The skew separates them in this test.**
+  With a limit of 0.001 to each side for each part, 8 of the 15 parts with an answer stay.
+  Seven of them are the correct recording.
+  The other one is a piece of 651 s by The Pocket Gods, and its preview does not reach the position of the match.
+  The 7 parts above the limit are all wrong.
+  The program gives only the mean, which hides this: 0.0023 for "Fluffing a Duck".
+- **The limit has a cost.**
+  A comment in the code of `shazamio` says that a limit of 0.001 refused 23 of 28 wrong answers and 15 of 611 correct ones.
+  It also says that a recording at the wrong speed has that speed as its skew, so the limit refuses a tape that runs fast or slow.
+- **The length and the noise.**
+  The clean cut of 15 s got the same wrong song as the first run, so the noise was not the cause.
+  Below 24 s one part is sufficient for `found`, so a short sample has no check.
 
 ## 5. The shortest commands
 
@@ -204,7 +207,6 @@ PATH="$PWD/bin:$PATH" uv run -q --no-project --python 3.13 --with docopt --with 
 ### The full program
 
 This route needs `uv`, `git` and an `ffmpeg` on `PATH`.
-It gives the newest commit, which was `245ea12` on the day of the test.
 
 ```bash
 git clone --depth 1 https://github.com/Nel80s/WerZatSong.git
@@ -235,9 +237,9 @@ A test in `uv run task live` can have these steps, with the route that the skill
    The answer must name "Carefree - Kevin MacLeod.mp3" at 60 s.
    A second sample that the set does not hold must give no match.
    The test must read the output, because the exit code is 0 in the two cases.
-4. For the Shazam mode, if it is selected: send one clean sample of 24 s or more, and read `resultStatus` and `song` in `_shazam_activity.jsonl`.
+4. For the Shazam mode, if it is selected: send the clean 30 s of "Monkeys Spinning Monkeys", and read `_shazam_activity.jsonl`.
+   The title must be correct, and each part in `windows` must have a skew below 0.001.
    `rate_limited`, `no_answer` and `error` show a problem of the service.
-   A person must first find a song that gets the correct answer.
 
 A live test runs only when a person starts it, so it does not tell us on the day when the program stops.
 The packages from PyPI have no fixed versions in these commands, so a new version can also be the cause of a failure.
@@ -250,8 +252,7 @@ The packages from PyPI have no fixed versions in these commands, so a new versio
 | Age | First commit 2025-03-26 |
 | Stars and forks | 26 and 4 |
 | People | GitHub counts 4 contributors: 28, 16, 8 and 1 commits. 87 of the 140 commits are from a bot that updates the credits |
-| Activity | Work in March, June and July 2025, one commit to the README in March 2026, then 31 commits in November and December 2026 |
-| Last change to the code | 2026-12-21, version 3.5.0 |
+| Activity | Work in March, June and July 2025, one commit to the README in March 2026, then 31 commits in November and December 2026. Version 3.5.0 is of 2026-12-21 |
 | Defects | 0 open. 1 issue and 9 pull requests in total, all closed |
 | Tests, releases, tags | None. The one workflow updates the credits |
 | Versions of its packages | `requirements.txt` gives a limit only for `shazamio`, and git ignores `package-lock.json` |
@@ -259,9 +260,7 @@ The packages from PyPI have no fixed versions in these commands, so a new versio
 | `shazamio` | 1,062 stars, MIT, last change 2026-12-21, no open issue and 1 open pull request |
 
 WerZatSong is not "a large project that people maintain well", as `AGENTS.md` asks.
-Two points are for it.
-Of the 546 pages of songs that were solved in 2026, 146 name it (row MA2).
-The community also makes the sets for this program.
+The point for it is its use: of the 546 pages of songs that were solved in 2026, 146 name it (row MA2).
 
 ## Recommendation
 
@@ -269,10 +268,12 @@ The community also makes the sets for this program.
    It is an optional step for an unidentified song, after the usual searches.
    It needs the maintainer's exception to the rule on large projects.
    Use one fixed commit that passed the live test, because the project has no releases and no tests.
-2. **Do not give the Shazam mode now, because it had no fair test.**
-   Decide after a test with several clean samples of 24 s or more, of songs that Shazam knows.
-   If the skill gives it later, the agent must use 24 s or more and compare the named song with the sample.
-   This mode also needs the full program, with Node.js.
+2. **Give the Shazam mode only as a source of leads, if the maintainer accepts the exception in the PRD.**
+   The agent uses a clean sample of 30 s or more, and it ignores the status.
+   It reads the skew of each part, and it keeps a part below 0.001 to each side.
+   It compares the named song with the sample, and the name can be that of a copy.
+   The test is small: four songs of one composer.
+   `scripts/shazam.py` is Python and prints each part, so this mode can possibly run without Node.js, but I did not test that.
 3. **Leave out the AudioTag and MusicBrainz modes**, because each one needs a second key.
 4. **Add the live test of section 6 in the same change.**
    Remove the text of the skill when the test fails and the project does not correct the cause.
@@ -291,7 +292,6 @@ The skill must also tell the agent three things:
   If the skill gives it, the line needs an exception that names it, because the PRD does not hold the decision of 2026-12-22.
 - **"Each tool comes from install level 1 or 2 of PRD 0001."**
   The engine is a Python tool from a git address with packages from PyPI, which is near to level 1.
-  It has no package file, so `uv` cannot install it directly, and the agent gets the repo with `git`.
   The full program needs npm packages, which is level 4, and PRD 0001 asks for evidence that no easier tool does the same work.
   For the fingerprint search, the engine alone is that easier tool.
 - **"The one key is `GEMINI_API_KEY`"** excludes the AudioTag and MusicBrainz modes.
