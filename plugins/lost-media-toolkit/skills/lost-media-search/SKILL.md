@@ -12,15 +12,16 @@ This file gives the method and the rules, and the reference files hold the techn
 The toolkit `lmt`, in the folder `toolkit/`, does the searches that a plain web search cannot do.
 
 You are an agent, so you can use a search and a tool in ways that most people cannot.
-Use that advantage to get the most from each search and each tool:
+Use that advantage fully:
 
-- Use the advanced features of a search: operators, exact phrases, date ranges, one site, one file type, one engine.
+- Use the advanced features of each search: operators, exact phrases, date filters, one site, one file type, one region.
+  For the web, `sources/web-search.md` gives them, with the choice of an engine, the categories and the query suggestions.
 - `lmt`, `yt-dlp`, `ia` and `ffmpeg` have many features that help to find lost media.
-  Explore each one with its help, and use its features fully, also those that this skill does not name.
-  The reference file of a tool gives its start line and the options that you must not use.
-- Join the tools when one tool alone does not find the media.
+  Explore each one with its `--help`, and use its features fully, also those that this skill does not name.
+  The reference file of `yt-dlp`, `ia` or `ffmpeg` gives its start line and the options that you must not use.
+- When one tool alone does not find the media, give its result to another tool.
 - Look in twenty places where a person looks in three, and in the language of the media.
-- Read long lists to the end: playlists, catalogues, and search results to page 50.
+- Read long lists to the end: playlists, catalogues, and each page of search results that an engine gives.
 - Examine the technical traits of each fragment, because they can give its source, era and region.
 - Examine many clips with `lmt ask` and `lmt frame`, and many captures with `lmt wayback`.
 - Read one or two wiki articles about found media of the same kind, for the method that found it.

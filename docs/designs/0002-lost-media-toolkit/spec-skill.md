@@ -41,7 +41,7 @@ Claude Code keeps only the first 5,000 tokens of a skill after compaction, so th
 | Order | Section | Purpose |
 | --- | --- | --- |
 | 1 | Frontmatter | The fields above. |
-| 2 | `# Lost media search` | What the skill is, and the advantage of the agent: it can use a search and a tool in ways that most people cannot, with the advanced features of a search, the many features of the tools, and breadth and patience. It is first, so that it stays after compaction. |
+| 2 | `# Lost media search` | What the skill is, and the advantage of the agent: it can use a search and a tool in ways that most people cannot, with the advanced features of a search, the many features of the tools and their use together, and breadth and patience. It is first, so that it stays after compaction. |
 | 3 | `## Run the toolkit` | The one form that starts `lmt`, the uv fall-backs, and `lmt doctor` one time at the start of each session of an investigation and again when a command fails. |
 | 4 | `## The method` | Intake, the brief and its approval, work alone with the three return points, the step to a directory when the named sources are used up, and resume from `INVESTIGATION.md`. |
 | 5 | `## Where to read` | The routing table and the rule for when to read a file. |
@@ -248,7 +248,7 @@ Harness-neutral text:
 - Use no tool name of one harness, such as WebFetch, WebSearch, Bash or AskUserQuestion.
   Write the action: "the built-in web search", "read the page", "a browser, when the harness has one".
 - Give paths relative to the folder that holds `SKILL.md`.
-- Write nothing on how a skill or an agent works, such as the use of parallel workers: `docs/skill.md` gives the rule.
+- Write nothing on how a skill or an agent works, such as the use of parallel workers: `docs/skill.md` gives the rule, and the reason for the text on the advantage of the agent.
 
 Commands:
 

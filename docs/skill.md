@@ -8,7 +8,7 @@ The skill holds the method of an investigation and the guide to the toolkit.
 
 | Path in the skill folder | Content |
 | --- | --- |
-| `SKILL.md` | The frontmatter, the start command of the toolkit, the method, the routing table, the rules for blocked pages, people, money and downloads, the records, the report, the words, the classes of media, and the two lenses |
+| `SKILL.md` | The frontmatter, the advantage of the agent, the start command of the toolkit, the method, the routing table, the rules for blocked pages, people, money and downloads, the records, the report, the words, the classes of media, and the two lenses |
 | `sources/` | One file for each kind of source, such as web archives or video sites, and `directories.md`, which gives lists of more sources |
 | `techniques/` | One file for each technique, such as the intake and the records, or contacts |
 | `media/` | One file for each kind of media, such as film and TV |
@@ -110,7 +110,9 @@ Its text goes out of the skill when this test fails and the WerZatSong project d
   An agent knows this without the skill, and the makers of the agents improve it all the time.
   The skill also does not tell how to use a general tool, such as `curl` or `jq`.
   But `lmt`, `yt-dlp`, `ia` and `ffmpeg` are the tools of the search, and their many features help to find lost media.
-  So `SKILL.md` tells the agent one time to explore them and to use them fully.
+  So `SKILL.md` tells the agent one time, at its start, to explore them and to use them fully.
+  It tells the same there for the advanced features of a search, which an agent can use more fully than most people.
+  This is the advantage of an agent in the search for lost media, so it is not text on how an agent works.
   Examples of text that stays out:
   - "Read this file again after a compaction."
   - "Open the picture with your file tool."
