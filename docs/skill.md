@@ -20,7 +20,7 @@ The skill holds the method of an investigation and the guide to the toolkit.
   It has one row for each reference file, with the columns "When", "Read" and "It gives".
   The agent reads a reference file only when its row matches the next step of the plan.
 - `SKILL.md` has its parts in the order of their value to an agent that lost the end of the file, because Claude Code keeps only the first 5,000 tokens of a skill after compaction.
-  The start command, the method, the routing table and the rules for blocked pages, people, money and downloads are in that part.
+  The start command, the method, the routing table and the rules for blocked pages, people, money and downloads come first, so that they stay in that part.
   The words, the classes and the lenses are last, because the brief and the state in `INVESTIGATION.md` hold their result.
 - A reference file is directly in one of the four reference folders, with no deeper folder.
 - A reference file does not name another reference file, so that no file sends the agent on to a third file.
