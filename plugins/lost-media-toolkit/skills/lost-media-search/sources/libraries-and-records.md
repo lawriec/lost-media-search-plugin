@@ -121,7 +121,8 @@ For a country that this table does not have, use the lists of newspapers by coun
 - **Film and broadcast trade papers in Lantern.**
   `https://lantern.mediahist.org/` searches the text of *Variety*, *Sponsor*, *Television Digest*, *Motion Picture Herald*, fan magazines, yearbooks and pressbooks.
   Use it for productions that never came out, sales of pilots, distributors and advertisements.
-  It answers a script (checked 2026-12), and this line gives the volume, the scanned page and the text near the words:
+  This line gives the volume, the scanned page and the text near the words.
+  Trap: the site answers some requests of a script, and then gives HTTP 403 (checked 2026-12), so send few, and then give the link to the user.
 
 ```bash
 curl -sG -A "lost-media-toolkit" https://lantern.mediahist.org/catalog --data-urlencode 'q="unsold pilot"' --data-urlencode "range[year][begin]=1955" --data-urlencode "range[year][end]=1965" --data-urlencode per_page=50 | sed 's#</*em>##g' | grep -oE 'itemprop="name" href="[^"]*">[^<]*|http://[^"]*/stream/[^"]*#page/n[0-9]+/"|blacklight-body">[^<]*'

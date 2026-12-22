@@ -237,7 +237,8 @@ A fact that went into the help of `lmt` has a test in `tests/toolkit/commands/te
 
 - TQ01: one answer of the search service of the Library of Congress is not limited to 50 records.
   A request for 300 gave 300.
-- FT6: `lantern.mediahist.org` answers a script, and the skill has a line for its search.
+- FT6: `lantern.mediahist.org` answered a script, and the skill has a line for its search.
+  After some requests on the same day, it gave HTTP 403.
 - FT19: only some stations use one prefix for their items.
   The items of `wcatv` have random identifiers.
 - SK3: the Wayback Machine excludes Justin.tv and Periscope, so it is not a route to their videos.
