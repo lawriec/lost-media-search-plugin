@@ -5,7 +5,7 @@ from pathlib import Path
 import pytest
 from lost_media_toolkit.models.errors import ServiceFailedError, SetupMissingError
 from lost_media_toolkit.models.results import Check
-from lost_media_toolkit.services import searxng
+from lost_media_toolkit.services import searxng_checks
 
 from tests.toolkit.commands.test_search import CONFIG, DEAD_PROXY, SEARCH, answered
 from tests.toolkit.fake_searxng import FakePrograms
@@ -32,7 +32,7 @@ def web(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> FakeWeb:
 
 def run_checks() -> list[Check]:
     """Run each check in its order."""
-    return [check() for check in searxng.doctor_checks()]
+    return [check() for check in searxng_checks.doctor_checks()]
 
 
 def test_with_no_proxy_there_is_one_check_with_a_search(web: FakeWeb) -> None:
@@ -47,11 +47,13 @@ def test_with_no_proxy_there_is_one_check_with_a_search(web: FakeWeb) -> None:
 
 def test_with_no_contact_address_the_check_tells_how_to_turn_on_the_engines() -> None:
     """These engines do not load with no address, and the user decides about it."""
-    check = searxng.check_contact()
+    check = searxng_checks.check_contact()
 
     assert check.state == "skip"
     assert "wikipedia, wikidata, openstreetmap" in check.detail
     assert "LMT_CONTACT" in check.remedy
+    services = "Wikipedia, Wikidata, Keenable, Mwmbl and Reader Funded"
+    assert services in check.remedy
 
 
 def test_the_check_of_the_contact_address_does_not_show_the_address(
@@ -60,7 +62,7 @@ def test_the_check_of_the_contact_address_does_not_show_the_address(
     """The report of the doctor can go into a bug report."""
     monkeypatch.setenv("LMT_CONTACT", "me@example.org")
 
-    check = searxng.check_contact()
+    check = searxng_checks.check_contact()
 
     assert check.state == "ok"
     assert "example.org" not in check.detail + check.remedy
@@ -75,7 +77,7 @@ def test_an_answer_with_nothing_from_a_wiki_is_not_an_answer(
     refused.headers["server-timing"] = "total_0_wikipedia;dur=1, total_1_wikidata;dur=1"
     web.routes[SEARCH] = [refused]
 
-    check = searxng.check_searxng()
+    check = searxng_checks.check_searxng()
 
     assert check.state == "fail"
     assert "access denied" in check.detail

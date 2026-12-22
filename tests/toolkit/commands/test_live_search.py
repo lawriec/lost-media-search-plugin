@@ -14,7 +14,7 @@ from lost_media_toolkit.client import ports, process, state
 from lost_media_toolkit.commands.cli import main
 from lost_media_toolkit.models.errors import ServiceFailedError
 from lost_media_toolkit.services import searxng_server
-from lost_media_toolkit.services.searxng import CONTACT_ENGINES
+from lost_media_toolkit.services.searxng_checks import CONTACT_ENGINES
 
 from tests.toolkit.commands.test_start import SKILL, start, without_keys
 
