@@ -11,7 +11,7 @@ Set up with `uv run task install`.
 
 - Read the section "Code" of `CONTRIBUTING.md` before you write code.
 - Write all prose in ASD-STE100 Simplified Technical English, Issue 9: docs, skills, comments, commit messages and pull requests.
-- Do each piece of work in a git worktree at `.claude/worktrees/<branch>`, on a branch `<type>/<slug>`, where `<type>` is a Conventional Commits type.
+- Give each branch the name `<type>/<slug>`, where `<type>` is a Conventional Commits type.
 - Use test-driven development.
 - Correct the code when a gate fails, and keep each gate as strong as it is.
   A gate is a hook, a CI check, a linter rule, a limit, the coverage level or a baseline.
@@ -33,10 +33,9 @@ Set up with `uv run task install`.
   - The intent: does the change do what the PRD, the specification, the plan or the issue asks, and no more?
   Write the `Review` section of the pull request: each finding, and what you changed for it.
 - Merge your own pull request with a squash merge when CI passes, then tell the user.
-  Then remove the local branch and the worktree.
   A pull request that adds or changes a `prd.md` in `docs/designs/` waits for the user's approval.
 - Create a GitHub issue or a GitHub Discussion only after the user approves it.
-  Propose it first, with its title and the reason: an issue is project-level work, and a Discussion is an idea that waits for evidence.
+  Propose it first, with its title and the reason: an issue is tangible work that somebody wants done and that is not done yet, and a Discussion is the forming of an idea, or a conversation.
   Keep the steps and the subtasks of your work in your own plan.
 - Use the words of `GLOSSARY.md` at the repo root, which holds the words of the lost media domain.
   Agree a new word with the user, then add it.
@@ -92,7 +91,7 @@ This is the maintainer's usual sequence for a new capability or a change of stru
   When new knowledge has no home, add a file for its part, and add the file to this list.
   Keep the files few.
   A file holds no plan, no idea for later and no history.
-  An idea is a GitHub Discussion, and selected work is a GitHub issue: propose each one to the user first.
+  An idea goes into a GitHub Discussion, and work that is not done yet goes into a GitHub issue: propose each one to the user first.
   The history is in `docs/designs/`.
 - When a gate did not stop a problem, or when an agent went around a gate, tell the user and give the evidence.
 - `docs/designs/`: the design history, with one folder for each design.
