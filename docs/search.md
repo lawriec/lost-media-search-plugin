@@ -32,6 +32,7 @@ The command finds each of these cases:
 | `yahoo` with `--time-range year` | It gives results of any date, because the engine has no year | It does not ask the engine, and gives the reason |
 | A page after the last page of an engine, or an engine that did not load | It leaves the engine out | The engine is not in the header `Server-Timing` of the answer, so it goes into `unresponsive_engines` |
 | No engine has the page or the time range | It gives an empty list | It stops with `option_without_engine` (2) |
+| Each index refused, and only `wikipedia` or `wikidata` answered, with nothing | It gives an empty list, because no page has the query as its title | It stops with `engines_failed` (4), unless `--engines` named the engine |
 | Each engine failed | It gives an empty list | It stops with `engines_failed` (4) and each reason |
 | Each engine failed to connect through a proxy | It gives an empty list, and its log does not name the proxy | It stops with `proxy_failed` (4) and the proxy with no password |
 | The engine `bing` with a region | It gives an empty list | It stops with `engine_without_region` (2) before the search |
@@ -77,6 +78,7 @@ One lock covers all of this, so two commands at the same time make one install a
   Thus on Windows the install writes an empty module `pwd.py` into the environment, and the source stays as it is.
   When you change `COMMIT`, start the workflow `Live on each system` for the branch, which shows that SearXNG still runs on Windows and on macOS.
 - An install that did not reach its end runs again at the next search, and a failure gives `searxng_not_installed` (3).
+  An error of the disk has its own next step, because on Windows another program can keep a file open.
   A new commit stops each process, removes the old source, and installs again.
 - The settings start from the default settings of SearXNG.
   They add JSON as a format, a new secret key, the address 127.0.0.1 and a free port, and they turn off the limiter and Valkey.
@@ -85,21 +87,26 @@ One lock covers all of this, so two commands at the same time make one install a
 - The engines `wikipedia`, `wikidata` and `openstreetmap` load only with a contact address, which their services ask for.
   By default the settings have none, because the toolkit gives no address of a person or a project to a service.
   The user sets `LMT_CONTACT` to an e-mail address or a web page, and the settings give it as `contact_url`.
-  SearXNG puts the address in its User-Agent for these three services, and for each other engine that uses the name of SearXNG and not the name of a browser, such as `mwmbl` or `photon`.
+  SearXNG puts the address in its User-Agent for Wikipedia and Wikidata, which are then in each plain search.
+  The engine `openstreetmap` sends it only to Wikidata.
+  Some other engines, such as `mwmbl` and `photon`, also send it when `--engines` names them.
 - The settings change `wikipedia` and `wikidata` to give a result in the list.
   By default they give only a box for a web page, which the JSON has in another field.
+  `wikipedia` finds only a page whose title is the query, and `openstreetmap` is in no category of `--category`, so `--engines` must name it.
 - A process listens on its port only when it is ready, so the command waits for the port, up to 120 s.
   A process that stops or does not listen gives `searxng_not_started` (4), with the end of its log.
 - A process runs on after the command, and the next search uses it.
   It starts again when the commit, the engines, the contact address or the proxy changed, or when its port does not answer.
-- The process does not get the keys, the variables `LMT_PROXY_<REGION>` and the variables `SEARXNG_...` of the user.
+- On Windows, the variable `SSL_CERT_FILE` gives the process its CA file by a path with no user name, because the network library cannot open a path with a character that the code page of the system does not have.
+  A CA file that the user set stays.
+- The process does not get the keys, the variables `LMT_PROXY_<REGION>`, the variables `SEARXNG_...`, and the variables of Python that change its modules.
   A variable `SEARXNG_...` would replace a value of the settings, such as the port.
 
 | Path in the state folder | Content |
 | --- | --- |
 | `searxng/src/<commit>/` | The source |
 | `searxng/venv/` | The environment, with the file `searxng-commit` that shows a complete install |
-| `searxng/<name>.yml` | The settings of the process `default` or of a region, with mode 0600, because they can hold the password of a proxy. JSON is also YAML, so the file is JSON |
+| `searxng/<name>.yml` | The settings of the process `default` or of a region, with mode 0600, because they can hold the password of a proxy and the contact address. JSON is also YAML, so the file is JSON |
 | `searxng/<name>.json` | The pid, the start time, the port, and a hash of the commit, the engines, the contact address and the proxy |
 | `searxng/<name>.log` | The output of the process since its last start |
 | `searxng/<name>.tmp/` | The temporary folder of the process, for the cache of SearXNG |

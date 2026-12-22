@@ -41,10 +41,14 @@ NOT_DONE = "no search was sent."
 PARTS = frozenset({"searx", "requirements.txt"})
 # Python on Windows has no module `pwd`. SearXNG imports it for one message about the
 # database Valkey, which the settings turn off.
+WINDOWS_PACKAGES = Path("Lib/site-packages")
 STAND_IN = (
     '"""A stand-in with no content, because SearXNG only imports this module."""\n'
 )
 INSTALL_REMEDY = "allow access to github.com and pypi.org, then run the command again."
+CA_VARIABLES = ("SSL_CERT_FILE", "CURL_CA_BUNDLE", "REQUESTS_CA_BUNDLE")
+# A variable of Python can hide the source, or put other packages first.
+PYTHON_VARIABLES = ("PYTHONPATH", "PYTHONHOME", "PYTHONSAFEPATH", "PYTHONUTF8")
 # The first list has engines for words and money, which are no web search.
 # The answers of Bing have no relation to the query.
 # Radio Browser looks up a host name at the start, around the proxy of a region.
@@ -77,7 +81,8 @@ def _folder() -> Path:
 
 def _get_source(source: Path) -> None:
     shutil.rmtree(source.parent, ignore_errors=True)
-    source.parent.mkdir(parents=True)
+    # Windows keeps the folder of an old source while another program uses it.
+    source.parent.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(dir=source.parent) as name:
         temporary = Path(name)
         packed = temporary / "source.tar.gz"
@@ -90,7 +95,7 @@ def _get_source(source: Path) -> None:
                 if PARTS.intersection(member.name.split("/")[1:2])
             ]
             archive.extractall(temporary, wanted, filter="data")
-        (temporary / f"searxng-{COMMIT}").rename(source)
+        state.replace(temporary / f"searxng-{COMMIT}", source)
 
 
 def _python(environment: Path) -> Path:
@@ -100,9 +105,8 @@ def _python(environment: Path) -> Path:
 
 
 def _write_stand_in(environment: Path) -> None:
-    packages = environment / "Lib" / "site-packages"
-    packages.mkdir(parents=True, exist_ok=True)
-    (packages / "pwd.py").write_text(STAND_IN, encoding="utf-8")
+    path = environment / WINDOWS_PACKAGES / "pwd.py"
+    path.write_text(STAND_IN, encoding="utf-8")
 
 
 def _install(folder: Path) -> Path:
@@ -143,7 +147,12 @@ def _install(folder: Path) -> Path:
         raise SetupMissingError(
             message,
             not_done=NOT_DONE,
-            next_step=INSTALL_REMEDY,
+            next_step=(
+                f"close each program that uses the folder {folder}, look at the free "
+                "space of the disk, then run the command again."
+                if isinstance(error, OSError)
+                else INSTALL_REMEDY
+            ),
             code="searxng_not_installed",
         ) from error
     state.write_json(marker, COMMIT)
@@ -178,6 +187,18 @@ def _setup(proxy: str | None) -> str:
     return hashlib.sha256(text.encode()).hexdigest()
 
 
+def _ca_file(folder: Path) -> Mapping[str, str]:
+    """Give the CA file of the environment by a path with no user name, on Windows.
+
+    The network library there cannot open a path with a character that the code page
+    of the system does not have. The process starts in the folder of the source.
+    """
+    if sys.platform != "win32" or any(map(config.variable, CA_VARIABLES)):
+        return {}
+    path = folder / "venv" / WINDOWS_PACKAGES / "certifi" / "cacert.pem"
+    return {"SSL_CERT_FILE": os.path.relpath(path, folder / "src" / COMMIT)}
+
+
 def _environment(
     folder: Path, name: str, proxy: str | None
 ) -> Mapping[str, str | None]:
@@ -185,15 +206,16 @@ def _environment(
     temporary = str(state.ensure("searxng", f"{name}.tmp"))
     # A variable of SearXNG replaces a value of the settings, such as the port.
     own = [variable for variable in os.environ if variable.startswith("SEARXNG_")]
-    hidden = dict.fromkeys([*config.secret_variables(), *own])
+    hidden = dict.fromkeys([*config.secret_variables(), *PYTHON_VARIABLES, *own])
     if proxy is not None:
         # The network library obeys NO_PROXY, and then sends a request around the
         # proxy of the settings.
         hidden |= dict.fromkeys(("NO_PROXY", "no_proxy"))
     return {
         **hidden,
+        **_ca_file(folder),
         # The log can hold a query in each script.
-        "PYTHONUTF8": "1",
+        "PYTHONIOENCODING": "utf-8",
         "SEARXNG_SETTINGS_PATH": str(folder / f"{name}.yml"),
         **dict.fromkeys(("TMPDIR", "TEMP", "TMP"), temporary),
     }

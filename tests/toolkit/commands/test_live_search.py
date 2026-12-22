@@ -51,8 +51,14 @@ def lmt(*args: str, exit_code: int = 0) -> dict:
     return json.loads(result.stdout)
 
 
-def test_a_search_installs_searxng_and_gives_results() -> None:
-    """The first search installs and starts SearXNG, and the next one uses it."""
+def test_a_search_installs_searxng_and_gives_results(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """The first search installs and starts SearXNG, and the next one uses it.
+
+    The state folder can hold a user name with spaces and in each script.
+    """
+    monkeypatch.setenv("LMT_HOME", str(tmp_path / "Jörg 日本" / "state"))
     assert not state.state_dir().exists()
 
     first = lmt(QUERY)["result"]

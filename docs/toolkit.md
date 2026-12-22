@@ -155,7 +155,7 @@ The commands and the services use these modules for each task that two of them s
 | `models/errors.py` | The error classes, and `Partial` for what a command saved before it stopped |
 | `models/results.py` | `Result`, `Check` and `sentence` |
 | `models/timestamps.py` | `moment`, the time of an archive timestamp of 4 to 14 digits, `valid_timestamp`, and `clock`, a time in media as `HH:MM:SS` |
-| `client/state.py` | `state_dir`, `ensure`, `held`, `lock`, `pace`, `write_private`, `write_json`, `read_json`, `write_cache`, `read_cache`, and `replace_file`, which waits up to 1 s while another process has the file open |
+| `client/state.py` | `state_dir`, `ensure`, `held`, `lock`, `pace`, `write_private`, `write_json`, `read_json`, `write_cache`, `read_cache`, and `replace`, which waits up to 1 s while another process has the file open |
 | `client/files.py` | `investigation_folder`, `result_path`, `write_result` (a file in one step), `slugify` and `now` |
 | `client/terminal.py` | `warn`, `progress`, `echo` and `use_utf_8` |
 | `client/http.py` | `Client` with `get`, `post` and `download`, `HostPolicy`, `check_ok`, `json_body` and `retry_after` |

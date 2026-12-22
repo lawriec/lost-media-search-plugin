@@ -66,6 +66,21 @@ def test_the_check_of_the_contact_address_does_not_show_the_address(
     assert "example.org" not in check.detail + check.remedy
 
 
+def test_an_answer_with_nothing_from_a_wiki_is_not_an_answer(
+    web: FakeWeb, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Wikipedia looks only for a title, so it answers when each index refuses."""
+    monkeypatch.setenv("LMT_CONTACT", "me@example.org")
+    refused = answer("searxng/refused")
+    refused.headers["server-timing"] = "total_0_wikipedia;dur=1, total_1_wikidata;dur=1"
+    web.routes[SEARCH] = [refused]
+
+    check = searxng.check_searxng()
+
+    assert check.state == "fail"
+    assert "access denied" in check.detail
+
+
 def test_each_proxy_has_a_check_with_one_search_through_it(
     web: FakeWeb, programs: FakePrograms, monkeypatch: pytest.MonkeyPatch
 ) -> None:

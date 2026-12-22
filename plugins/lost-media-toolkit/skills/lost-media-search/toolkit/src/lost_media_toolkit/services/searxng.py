@@ -313,7 +313,9 @@ def search(query: Query) -> Found:
         for engine in asked
         if engine not in failed and engine not in answered
     }
-    if not rows and not answered:
+    # Wikipedia and Wikidata answer with nothing for a query that is no title.
+    indexes = set(answered) - set(() if query.engines else CONTACT_ENGINES)
+    if not rows and not indexes:
         if not refused and query.page > 1:
             _refuse_options(failed, not_done="no engine got the query.")
         _stop_with_no_answer(refused, failed, proxy)
@@ -364,14 +366,15 @@ def check_contact() -> Check:
     """Tell if the engines that need a contact address are on."""
     names = ", ".join(CONTACT_ENGINES)
     if config.contact() is not None:
-        detail = f"{config.CONTACT_VARIABLE} is set, so these engines are on: {names}."
+        detail = f"{config.CONTACT_VARIABLE} is set for the engines {names}."
         return Check("contact address", "ok", detail)
     return Check(
         "contact address",
         "skip",
         f"these engines of lmt search are off: {names}.",
         f"To turn them on, set {config.CONTACT_VARIABLE} to an e-mail address or a "
-        "web page of the user. SearXNG sends it to these services.",
+        "web page of the user. SearXNG then sends it to Wikipedia and Wikidata with "
+        "each plain search, and to some other engines when --engines names them.",
     )
 
 

@@ -29,7 +29,8 @@ Then use `lmt search` as the main route, for these reasons:
 A plain search asks Google, Yahoo and DuckDuckGo.
 The first run downloads about 150 MB and takes about one minute.
 The engines `wikipedia`, `wikidata` and `openstreetmap` are off until the user sets `LMT_CONTACT` to an e-mail address or a web page.
-SearXNG sends this address to these services, so let the user decide.
+SearXNG then asks Wikipedia and Wikidata in each plain search and sends them the address, and it sends the address to some other engines when you name them, so let the user decide.
+Wikipedia gives a result only when the query is the title of a page.
 `sources/wikis.md` reads the wikis without it.
 
 ## Search with lmt search

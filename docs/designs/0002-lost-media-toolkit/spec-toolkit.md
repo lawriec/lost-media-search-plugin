@@ -60,7 +60,8 @@ uvx --python 3.13 --from "<skill folder>/toolkit[torrent]" lmt torrent <info|get
 - The repo is one uv workspace on Python 3.13, with the harness at the root and the toolkit as its member, one lock file, and the settings of each gate in the root `pyproject.toml`; the toolkit tests are in `tests/toolkit/`, and `uv run task upgrade` tries the next Python version.
 - `uvx` keeps a stale build when the code changes and the version does not, and `[tool.uv] cache-keys = [{file = "pyproject.toml"}, {file = "src/**/*.py"}]` corrects this (tested in the same record).
 - Proposed: `requires-python = ">=3.13,<3.14"`, the build backend is `uv_build` as in the repo, and the second cache key is `src/**/*`, so that a change to a template also causes a new build.
-- Proposed: the base packages are `click`, `httpx`, `warcio` (ARC and WARC), `beautifulsoup4` (charset and page text), `imageio-ffmpeg` (ffmpeg, no ffprobe), `av` (the frames of `lmt frame`), `certifi` (the CA bundle for `av`), `platformdirs`, `filelock` (a lock across processes for the pacing) and `psutil` (the start time, the children and the stop of a long process, by its pid); the `torrent` extra holds only `libtorrent`, which also reads a `.torrent` file; the calls of the model service go through `client/http.py` and not through `google-genai`, which adds 1.1 s to the start of each command and does its own retries in silence; the maintainer confirmed `psutil`.
+- Proposed: the base packages are `click`, `httpx`, `warcio` (ARC and WARC), `beautifulsoup4` (charset and page text), `imageio-ffmpeg` (ffmpeg, no ffprobe), `av` (the frames of `lmt frame`), `certifi` (the CA bundle for `av`), `platformdirs`, `filelock` (a lock across processes for the pacing) and `psutil` (the start time, the children and the stop of a long process, by its pid); the `torrent` extra holds only `libtorrent`, which also reads a `.torrent` file; the calls of the model service go through `client/http.py` and not through `google-genai`, which adds 1.1 s to the start of each command and does its own retries in silence.
+  The maintainer confirmed `psutil`.
 - The toolkit downloads no model and no binary at run time, and it writes nothing into the plugin folder: results go to the investigation folder, and state goes to the state folder.
 
 Proposed: the state folder is `$LMT_HOME`, or else `platformdirs.user_state_dir("lost-media-toolkit")`, with this content.
@@ -132,6 +133,7 @@ A web search through a local SearXNG process.
 - Result: `query`, `region`, `language`, `proxy` (masked or null), `results` (`title`, `url`, `content`, `engines`, `published`, `magnet`), `answered_engines`, `unresponsive_engines` (name and reason), `suggestions`; `magnet` is the link that `lmt torrent info` reads, or null.
 - Errors: install failure, or a proxy variable that is not an address (3); the process does not start, the proxy is dead, or each engine failed (4); an engine name that SearXNG does not have, `bing` with a region, an option that no engine has, or a word that SearXNG reads as its command, such as `!!w`, `!bing`, `:fr` and `<3` (2).
 - Known traps (2026-12-20-research-web-search.md, 2026-12-21-research-region-proxies.md):
+  - On Windows, Python has no module `pwd`, which SearXNG imports, so the install writes an empty `pwd.py` into the environment and the source stays unchanged; only `searx/` and `requirements.txt` come out of the archive, because Windows refuses other names in it; the CA file has a relative path, because the network library cannot open each user name (found in the build).
   - The first start takes up to about one minute (a download of 7 MB, an install of 150 MB), so the command shows progress.
   - The settings need a secret key, `formats: [html, json]`, `valkey.url: false` and `limiter: false`; Wikipedia, Wikidata and OpenStreetMap need `contact_url`, and the settings give it only from `LMT_CONTACT`, so without it these engines do not load; Wikipedia and Wikidata also need `display_type: [list]` to be in the results (found in the build).
   - An `engines=` value with only unknown names gives the default engines with no error, so the command checks each name against `/config`; a suspended engine gives an empty list and the reason `Suspended: ...`; SearXNG leaves out an engine with no paging, no time range or no such page and says nothing, so the command reads the engines that answered from the header `Server-Timing`; Yahoo has no filter for a year and does not tell it, so the command does not ask Yahoo then (checked 2026-12-21).
@@ -255,7 +257,7 @@ The file list and the health of a torrent with no download of content, and the d
   - `flag` marks executables (`.exe`, `.scr`, `.bat`, `.lnk`, `.js`, `.cmd`, `.com`, `.msi`, `.ps1`, `.vbs`), archives, double extensions such as `x.mp4.exe`, and pad files; file indexes start at 0, as in libtorrent.
   - Save the resume data before the process exits, also on Ctrl-C and SIGTERM, keep the date of each attempt in a state file in `DEST` for the seven-day rule, remove the torrent at completion so that it does not seed, and use a free listen port, because two runs can collide on one port.
   - Reject a path with `..` or an absolute path, cap the total size, and never run or extract a downloaded file.
-  - libtorrent wheels need macOS 15 or later, and on Windows the module imports `MSVCP140.dll`.
+  - libtorrent wheels need macOS 15 or later, and on Windows the module imports `MSVCP140.dll`, which the wheel does not hold, so the remedy names the Microsoft Visual C++ Redistributable; on a Mac with an Apple processor, `av` needs macOS 14 or later.
 
 ### lmt init
 
@@ -278,7 +280,8 @@ Proposed: the calls and the remedy texts.
 | State folder | write and delete a file in it | "Set LMT_HOME to a folder that you can write, for example `export LMT_HOME=\"$PWD/.lmt\"`." |
 | uv | `uv --version` | "Install uv with the command on `https://docs.astral.sh/uv/`." |
 | ffmpeg | `ffmpeg -version`, with the program of `imageio_ffmpeg.get_ffmpeg_exe()` | "This platform has no imageio-ffmpeg wheel. Tell the maintainer the platform." |
-| SearXNG, and the contact address | start the default process, then one JSON query; `LMT_CONTACT` is set, or else `skip` with the way to turn on its engines | the next step of the error, for example "Allow access to github.com and pypi.org, then run the command again." |
+| Contact address | `LMT_CONTACT` is set, or else `skip` | "To turn them on, set `LMT_CONTACT` to an e-mail address or a web page of the user." |
+| SearXNG | start the default process, then one JSON query | the next step of the error, for example "Allow access to github.com and pypi.org, then run the command again." |
 | Each `LMT_PROXY_<R>` | a TCP check, then one search through that process | the next step of the error, for example "Start the proxy, remove `LMT_PROXY_<R>`, or search with no region." |
 | Wayback | the availability API and one CDX line for `example.com` | "Allow access to archive.org and web.archive.org." |
 | Common Crawl | `collinfo.json`, and one index query on the newest crawl | "Allow access to index.commoncrawl.org and data.commoncrawl.org." |
@@ -293,8 +296,4 @@ The model check reports which model answers, and a newer model when the default 
 
 ## Open points
 
-The build must verify these points; the points about the model service are settled in 2026-12-21-probe-model-service.md.
-
-- libtorrent on Windows, settled: the wheel needs `MSVCP140.dll` and does not hold it, so the remedy names the Microsoft Visual C++ Redistributable; on macOS older than 15, there is no wheel of libtorrent, and on a Mac with an Apple processor, `av` needs macOS 14 or later.
-- The settings line for `GEMINI_API_KEY` in Codex CLI.
-- The exit code for a dead proxy: the record proposed 2, which click uses for a usage error, so this file uses 4.
+The build must verify the settings line for `GEMINI_API_KEY` in Codex CLI; the points about the model service are settled in 2026-12-21-probe-model-service.md.

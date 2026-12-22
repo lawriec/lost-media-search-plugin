@@ -98,7 +98,7 @@ def write_result(
         try:
             temporary.write_bytes(data)
             path = result_path(command, subject, extension, out=out)
-            state.replace_file(temporary, path)
+            state.replace(temporary, path)
         finally:
             temporary.unlink(missing_ok=True)
     except OSError as error:

@@ -64,7 +64,7 @@ def model() -> str:
 
 
 def contact() -> str | None:
-    """Give the contact address of the user for the services that ask for one."""
+    """Give the contact address of the user, which some search engines need."""
     return variable(CONTACT_VARIABLE)
 
 

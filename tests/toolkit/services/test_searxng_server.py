@@ -1,6 +1,8 @@
 """The install, the settings and the processes of the local SearXNG."""
 
+import errno
 import io
+import shutil
 import sys
 import tarfile
 from concurrent.futures import ThreadPoolExecutor, wait
@@ -19,6 +21,7 @@ from tests.toolkit.fake_searxng import (
     settings_of,
 )
 from tests.toolkit.fake_web import FakeWeb
+from tests.toolkit.recorders.searxng import RECORDER
 
 ARCHIVE = "github.com/searxng/searxng/archive/"
 PROXY = "socks5h://me:s3cret@127.0.0.1:1080"
@@ -209,7 +212,108 @@ def test_the_log_is_utf_8_on_each_system(programs: FakePrograms) -> None:
     """The log can hold a query in each script, and the toolkit reads it as UTF-8."""
     searxng_server.ensure("default", None)
 
-    assert programs.started[0]["PYTHONUTF8"] == "1"
+    assert programs.started[0]["PYTHONIOENCODING"] == "utf-8"
+
+
+@pytest.mark.usefixtures("web")
+def test_a_python_variable_of_the_user_has_no_effect(
+    programs: FakePrograms, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Such a variable can hide the source or put other packages first.
+
+    With PYTHONUTF8, the network library on Windows writes the path of its CA file
+    in a form that the system does not read.
+    """
+    names = ("PYTHONPATH", "PYTHONHOME", "PYTHONSAFEPATH", "PYTHONUTF8")
+    for name in names:
+        monkeypatch.setenv(name, "1")
+
+    searxng_server.ensure("default", None)
+
+    assert [programs.started[0][name] for name in names] == [None] * len(names)
+
+
+@pytest.mark.usefixtures("web", "programs")
+def test_a_recording_has_no_contact_address(monkeypatch: pytest.MonkeyPatch) -> None:
+    """SearXNG gives the address in `/config`, and the recordings are public."""
+    monkeypatch.setenv("LMT_CONTACT", "me@example.org")
+
+    assert RECORDER.start is not None
+    RECORDER.start()
+
+    assert "general" not in settings_of("default")
+
+
+CA_VARIABLES = ("SSL_CERT_FILE", "CURL_CA_BUNDLE", "REQUESTS_CA_BUNDLE")
+
+
+@pytest.mark.usefixtures("web")
+def test_on_windows_the_path_of_the_ca_file_has_no_user_name(
+    programs: FakePrograms, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """The network library cannot open a path that the code page does not have."""
+    monkeypatch.setattr(sys, "platform", "win32")
+    for name in CA_VARIABLES:
+        monkeypatch.delenv(name, raising=False)
+
+    searxng_server.ensure("default", None)
+
+    started = programs.started[0]
+    path = Path(str(started["SSL_CERT_FILE"]))
+    assert not path.is_absolute()
+    packages = folder() / "venv" / "Lib" / "site-packages"
+    found = Path(str(started["cwd"])) / path
+    assert found.resolve() == (packages / "certifi" / "cacert.pem").resolve()
+
+
+@pytest.mark.usefixtures("web")
+@pytest.mark.parametrize("name", CA_VARIABLES)
+def test_the_ca_file_of_the_user_stays(
+    programs: FakePrograms, monkeypatch: pytest.MonkeyPatch, name: str
+) -> None:
+    """A company network can need its own CA file."""
+    monkeypatch.setattr(sys, "platform", "win32")
+    for each in CA_VARIABLES:
+        monkeypatch.delenv(each, raising=False)
+    monkeypatch.setenv(name, "company.pem")
+
+    searxng_server.ensure("default", None)
+
+    assert "SSL_CERT_FILE" not in programs.started[0]
+
+
+@pytest.mark.usefixtures("web")
+def test_an_old_source_that_stays_does_not_stop_the_install(
+    programs: FakePrograms, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Windows does not delete a folder that another program uses."""
+    old = folder() / "src" / "old"
+    old.mkdir(parents=True)
+    monkeypatch.setattr(shutil, "rmtree", lambda *_args, **_options: None)
+
+    searxng_server.ensure("default", None)
+
+    assert old.is_dir()
+    assert programs.alive == {1}
+
+
+@pytest.mark.usefixtures("web", "programs")
+def test_a_disk_error_in_the_install_does_not_blame_the_network(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """A virus scanner can keep a new file open, or the disk can be full."""
+
+    def refuse(_source: Path, _target: Path) -> Path:
+        raise PermissionError(errno.EACCES, "Access is denied")
+
+    monkeypatch.setattr(Path, "replace", refuse)
+
+    with pytest.raises(SetupMissingError) as caught:
+        searxng_server.ensure("default", None)
+
+    assert caught.value.code == "searxng_not_installed"
+    assert "github.com" not in caught.value.next_step
+    assert str(folder()) in caught.value.next_step
 
 
 @pytest.mark.usefixtures("web")

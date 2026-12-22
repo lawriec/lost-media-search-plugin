@@ -48,7 +48,8 @@ class FakePrograms:
         if self.fail is not None:
             raise self.fail
         if "venv" in command:
-            Path(command[-1]).mkdir(parents=True, exist_ok=True)
+            packages = Path(command[-1]) / "Lib" / "site-packages"
+            packages.mkdir(parents=True, exist_ok=True)
         return process.Completed(tuple(command), 0, "", "")
 
     def start(
