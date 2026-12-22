@@ -131,6 +131,7 @@ Look for the media in these categories before a long search:
 The APIs answered a script on 2026-12-22.
 The file about wikis gives the status categories of the Lost Media Wiki, and the command that lists a category.
 Change the address and the category in that command.
+When the answer has `cmcontinue`, send its value in the next request to get the next pages.
 
 - Read the article for the reason.
   Trap: a page in `Non-existence confirmed` can be about genuine media with only one part that never existed, so read which part the article means.
