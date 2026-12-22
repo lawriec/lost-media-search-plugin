@@ -1,120 +1,291 @@
 # Film and TV
 
-This file tells where episodes, pilots, films, prints and workprints survive, why they get lost, and which sites hold facts that a web search does not give.
+This file tells where films, episodes, pilots, prints and workprints survive, which archives hold them, and which records prove a broadcast or a version.
 
-- Why film and TV get lost
-- Where copies survive
-- Media at one place only
+- Before you call it lost
+- Which copy, and who has it
+- Films and prints abroad
+- TV copies outside the broadcaster
+- Pilots and work with no release
+- Archives to search and ask
 - Broadcaster schedule pages
-- Records of regulators
+- Captions, logs and official files
 - Sites for film and TV
 
-## Why film and TV get lost
+Each address below answered a script (checked 2026-12), if its entry does not say something else.
 
-Find the cause of the loss first, because the cause tells you which copies can still exist.
+## Before you call it lost
 
-- Broadcasters erased videotape and used it again, because tape and recorders were expensive.
-- Much early television was live, and nobody recorded it.
-  A copy exists only if someone filmed the screen, as a telerecording or a kinescope.
-- Before 1981 the BBC had no legal duty to keep an archive, and many recordings were for short use only (BBC "Wiped, missing and lost", checked 2026-12).
-  Other old broadcasters have similar gaps.
-- Studios and laboratories threw away prints and negatives when they had no more commercial value.
-  Nitrate film also decays.
-- A local programme had no sales copies, so the station was often the only holder.
-- Music rights, contracts or the sale of a company can stop a re-release, also when the owner has the master.
-  Then the media is lost to the public, but it is not destroyed.
-- An unaired pilot or a cancelled episode had no broadcast, so no viewer recorded it.
+- **The notes of a wiki row.**
+  A list of episodes can mark an episode as "Lost" and say "Held at UCLA" beside it.
+  Read the notes of each row, and not only its mark.
+  An episode that an archive shows on site is obscure media.
+- **Another version.**
+  A missing scene can be in a TV cut, an international cut or a workprint.
+  `https://www.movie-censorship.com/` compares versions scene by scene, and tells which release holds a scene.
+  Search it with `site:movie-censorship.com "<title>"`.
+- **The sound without the picture.**
+  A lost programme can survive as an audio recording from the air.
+  Search for the sound too, and record that the find has no picture.
+- **A wrong label in an archive.**
+  "Not held" can come from a wrong title, year, country or type, such as a pilot with the label "trailer".
+  Ask for the unidentified reels of that period too, and ask again with these data:
+  - each release title, first the one in the country of the archive;
+  - the other spellings of the title;
+  - the years before and after;
+  - the film gauge or the tape format, and the number of reels.
+- **No release, but no loss.**
+  Music rights, a contract or the sale of a company can stop a release when the owner still has the master.
+  Find the present owner, and ask its licensing department what it holds.
 
-## Where copies survive
+## Which copy, and who has it
 
 | Copy | Who can have it |
 | --- | --- |
-| A sales copy for another country | Foreign broadcasters, their archives, and the collectors who bought their old stock |
-| A home recording | Viewers, and the collectors who trade recordings from the air |
-| A telerecording or kinescope on film | Film collectors, and broadcasters in the countries that bought it |
-| A film print | Film archives, film collectors, festivals and old distributors |
-| A workprint or a rough cut | Editors, post-production companies, the crew, and the people at a test screening |
-| An unaired pilot | The production company, the network, the cast and the crew |
-| Clips | News archives, anniversary and compilation programmes, trailers |
+| A telerecording (kinescope): a film of the screen, and the only possible copy of most early live TV | The broadcaster, the sponsor, foreign buyers, film collectors |
+| A sales copy for another country | Foreign broadcasters, their archives, the collectors who bought their old stock |
+| A copy for troops, schools or an educational network | Military media archives, national libraries, universities |
+| A home recording of picture or sound | Viewers, and the collectors who trade recordings from the air |
+| A master of a local programme with no sales copies | The station, its staff, and the university or the historical society that got its library |
+| A film print | Film archives, collectors, festivals, old distributors, cinemas at the end of the route |
+| A negative | The laboratory, or the archive that got its stock |
+| A workprint or a rough cut | Editors, post-production companies, the crew, people at a test screening |
+| A screener, a sales tape or a pitch tape | Stations, reporters, buyers, sellers of used tapes |
+| An entry copy | Festivals, award collections |
+| Clips | News archives, stock footage firms, compilation, magazine and interview programmes, trailers |
 
-- Private collectors found important BBC programmes as old sales copies in the stores of overseas broadcasters (BBC "Wiped, missing and lost", checked 2026-12).
-  For example, nine missing *Doctor Who* episodes came back in 2013 from a relay station in Nigeria.
-  So for a programme that was sold abroad, look at the countries that bought it.
-- A workprint is different from the release: it can have temporary music, effects that are not complete, and other scenes.
-  Add the words "workprint", "rough cut" or "early cut" to the title in a search.
-- Collectors trade home recordings on forums, such as the trading board of Sitcoms Online, which refuses automated readers (checked 2026-12).
-  A trade or a purchase is the user's decision.
+- **A trade between collectors.**
+  Look at the trading board of Sitcoms Online for home recordings of TV.
+  `sitcomsonline.com` refuses a script (a challenge page, checked 2026-12), so give the user the link.
+- **Film cans outside archives.**
+  When the archives have nothing, ask junk shops, sellers of decoration, closed cinemas, and families with an earlier link to cinema.
 
-## Media at one place only
+## Films and prints abroad
 
-Some media survives in one archive only, and the public can see it only at that archive.
-Such media is obscure media and not lost media, because the public can get it, with difficulty.
+- **The route of the prints.**
+  Make a list of each country that bought the film or the series.
+  It is also a list of archives and broadcasters to ask.
+  Follow the full chain, because one buyer often sent its prints to the next one.
+  Trade papers and foreign listings name the buyers.
+  An export film can end in a small market, such as a cinema or a collector in southern Africa.
+- **The state archives of the old buyers.**
+  For a film that the Soviet Union or China bought, ask Gosfilmofond and the China Film Archive.
+- **The export title.**
+  A foreign archive files a film under its local title, and possibly as a film of its own country.
+  Search with the export title, the title in the language of the archive, and each romanization.
+- **The laboratory.**
+  Many countries had no colour laboratory, so the negative stayed abroad.
+  Find the laboratory in the credits, and ask who has its stock now.
+  After a laboratory closed, an archive often got its negatives:
 
-- The Paley Center for Media holds more than 160,000 TV and radio programmes and advertisements (checked 2026-12).
-  Its catalogue is online.
-  A visitor watches an item at the Paley Museum in New York or at the Paley Archive in the Beverly Hills Public Library (checked 2026-12).
-- The Vanderbilt Television News Archive holds the evening news of ABC, CBS and NBC from 1968, of CNN from 1994 and of Fox News from 2004 (checked 2026-12).
-  Its index of story abstracts is free to search, and a person sees the video on a loan or at a visit.
-- An entry in such a catalogue proves that the media existed and that a copy survives.
-  Give the user the entry, and record that the copy is available only on site.
-- Do not ask an archive for a copy that its rules do not allow.
-  When someone shares a copy from an archive without permission, the archive can close its access for all researchers.
-- A holder can refuse a copy because of rights, the condition of the item, or the value of a unique item.
+| Laboratory | Archive |
+| --- | --- |
+| Rank, United Kingdom | BFI |
+| Bombay laboratories, India, also for African films | National Film Archive of India, Pune |
+| Labor Ciné, Belgium | CINEMATEK, Brussels |
+| Deluxe, United States | Academy Film Archive, `https://www.oscars.org/film-archive/collections/deluxe-laboratories-collection` (refuses a script, HTTP 403, checked 2026-12) |
+
+- **The country of the film company.**
+  When a foreign company made or distributed the film, ask the archives of the country of that company too.
+  For a film of Pathé, also from Asia, ask the Fondation Jérôme Seydoux-Pathé in Paris.
+  Its filmography is at `https://www.fondation-jeromeseydoux-pathe.com/cms/filmographie`.
+  Trap: the filmography says that some films are not in it, so write to the foundation when a title is absent.
+- **The complete print of a censored film.**
+  The print in its own country can have cuts.
+  Ask foreign festivals and cultural institutes, such as the Japan Foundation, for their print, and compare the run times.
+
+## TV copies outside the broadcaster
+
+- **The stock of a foreign network.**
+  A national or a university library often has the stock of an educational or public network, with its imports.
+  Get the inventory of that stock, and compare it with the list of missing programmes.
+- **Copies for the armed forces.**
+  The American forces network (AFRTS, on radio AFRS) got film copies of US network programmes, and some stayed at its sites.
+  Add "AFRTS" or "AFRS" to the title in market and archive searches.
+  Ask also the military media archive in Riverside, California.
+- **Recordings by a government.**
+  The Nixon Library has about 3,900 hours of US network TV from 1968 to 1974, which the White House recorded from the air.
+  The list at `https://www.nixonlibrary.gov/finding-aids/white-house-communications-agency-video-collection` is a PDF file of 12 MB with title, date, guests and run time.
+  Save it, and search its text for the programme and the guests.
+  Trap: most items are news, or programmes with a politician as a guest, so look for that episode of a talk show.
+- **Sound recordings of TV.**
+  Archival Television Audio has about 22,000 US programmes, recorded on audio tape from 1946 to 1982.
+  Its search gives a script a captcha (checked 2026-12), so give the user the link `https://www.atvaudio.com/ata_search.php?keywords=<words>`.
+  The form on the front page also searches by date.
+  Trap: the site sells copies, but some recordings are not for sale, so ask about the exact date.
+- **Preview and magazine programmes of another country.**
+  They showed clips of foreign series, and they were often on film.
+  Find the date of the foreign broadcast in a newspaper, then read the contents of the preview programme of that week.
+  Send the broadcaster one exact request, with the programme, the date and the item.
+- **A clip inside an interview.**
+  An interview with an actor, also in another country, can show a scene of a lost episode.
+  Search for old interviews with each member of the cast.
+  Date the scene from clothes, hair, furniture and marks on the set.
+- **Stock footage firms.**
+  A firm can own clips of a programme that is lost as a whole.
+  `https://www.footage.net/` searches many firms, and its "Zap Request" sends one free message to more than 50 of them.
+  The user sends that message.
+- **The sponsor.**
+  A sponsor paid for early TV, and often kept film of it.
+  Search the finding aids of museums for the name of the sponsor, and not only for the programme.
+
+## Pilots and work with no release
+
+- **An unaired pilot or episode.**
+  Ask the production company, the network, the cast and the crew.
+  Then use the routes below: an award, a festival, a sales tape and a copyright deposit.
+  Trap: nobody recorded it from the air, so doubt a "home recording" of it, unless another country broadcast it.
+- **Entries for an award.**
+  Broadcasters sent a copy with each entry, also local and foreign stations that kept nothing.
+  So find each award that the programme entered, and ask who keeps the entries, and not only the winners.
+  The largest collection is the Peabody Awards Collection, with radio from 1940 and TV from 1948.
+  Its search starts at `https://www.libs.uga.edu/bmac`.
+  The result pages refuse a script (HTTP 403, checked 2026-12), so give the user the link.
+  The user clicks "Request Item" and logs in, and the archive makes a digital copy to watch at home in some weeks.
+- **Entries for a festival.**
+  Search the old programme pages of the festival, then ask the festival for the entry copy and for the address of the sender.
+  For animation, start with Annecy.
+  Its present site shows only 2024 and 2025.
+  The old site had one page for each film, so list its archive with the year in the address, as below.
+  Trap: the address of a film page has a code and no title, so read the pages one by one.
+
+```bash
+lmt wayback "annecy.org/about/archives/1999/" --match prefix --status 200 --collapse urlkey
+```
+
+- **Tapes for buyers and the press.**
+  A distributor sent tapes to stations and reporters before a broadcast.
+  Search the title with "screener", "press kit", "pitch tape", "sales tape" and "promo reel".
+- **Press kits on disc.**
+  The Internet Archive collection `cdrompresskits` has film press kits from about 2000, with clips, trailers and pictures.
+  Each is a disc image, often of some hundred MB.
+  `ia search --help` gives each option of the line below.
+
+```bash
+uvx --from internetarchive ia search 'collection:cdrompresskits AND title:heartbreakers' -f title
+```
+
+- **A workprint.**
+  It can have temporary music, effects that are not complete, and other scenes.
+  Search the title with "workprint", "rough cut" and "early cut".
+- **The names of pilots.**
+  A list of projects gives the title and the makers, and thus the search terms for the crew.
+  `http://www.thefutoncritic.com/devwatch/` lists US projects by network, studio and status, from the season 2000-01 on.
+  Trap: this site works with `http://`, and `https://` gives a TLS error (checked 2026-12).
+  For older unsold US pilots, read the lists of the Classic TV Archive for drama (`https://ctva.biz/_UnsoldTVPilots.htm`), western (`https://ctva.biz/US/Western/_UnsoldTVPilots_Western.htm`) and comedy (`https://ctva.biz/US/Comedy/_UnsoldTVPilots_Comedy.htm`).
+- **The script, when no recording exists.**
+  The library of the Writers Guild Foundation in Los Angeles, `https://www.wgfoundation.org/library`, has more than 50,000 produced film and TV scripts.
+  A visitor reads them on site, by appointment.
+  Its catalogue gave a script no answer (checked 2026-12), so the user opens it from that page.
+  For game shows, ask the National Archives of Game Show History, `https://www.museumofplay.org/collections/national-archives-of-game-show-history/`, for scripts, run-downs, pitch papers and staff.
+  Trap: its page does not say that it has episodes.
+
+## Archives to search and ask
+
+An entry in these catalogues proves that the media existed and that a copy survives.
+Give the user the entry and the access rule.
+
+| Archive | What it holds | Search | Access |
+| --- | --- | --- | --- |
+| Moving Image Research Center, Library of Congress | TV films, series, pilots and films, many from copyright deposits | The catalogue of the Library of Congress. `https://catalog.loc.gov/` refuses a script (HTTP 403, checked 2026-12), but the Library has a search service for programs. Ask with the form at `https://ask.loc.gov/film-tv-video/` | Free viewing in Washington, DC. Answers can be slow |
+| UCLA Film & Television Archive | Films, TV programmes, newsreels, news film of KTLA | `https://search.library.ucla.edu/discovery/search?vid=01UCS_LAL:UCLA&mode=advanced` runs in a browser | Viewing in Los Angeles only, with no copies. Send titles and inventory numbers to the address at `https://www.cinema.ucla.edu/archive-research-study-center/` |
+| Paley Center for Media | More than 160,000 TV and radio programmes and advertisements | `https://www.paleycenter.org/collection-2/CollectionSearchForm?Query=<words>&Category=all&Field=all&action_doSearch=Search` | Viewing at the museum in New York and at the public library of Beverly Hills |
+| Vanderbilt Television News Archive | Evening news of ABC, CBS and NBC from 1968, CNN from 1994, Fox News from 2004 | `https://tvnews.vanderbilt.edu/` runs in a browser, with free abstracts of the stories | A loan, or a visit |
+| American Archive of Public Broadcasting | Programmes of US public stations | Its search gives a script a challenge (checked 2026-12): use `site:americanarchive.org/catalog <words>` | About 30% plays online, only in the United States. All of it: Boston and Washington, by the rules at `https://americanarchive.org/on-location` |
+| Wisconsin Center for Film and Theater Research | 2,300 episodes of Ziv TV (1948 to 1962), kinescopes, and papers of TV writers and producers | `https://wcftr.commarts.wisc.edu/index.php/access-materials/archive-search/` tells how | Viewing in Madison. It also has a scanning service |
+
+- **The words in a UCLA record.**
+  The location field tells the access.
+  "Study Copy" is ready in about one day, and "Research Copy" can take some weeks.
+  "Archival Copy" is usually not available for viewing.
+- **A record that is not online.**
+  A catalogue does not show each item, so send the archive one question with the title, the episode, the date and the network.
+- **The rules of the archive.**
+  Do not ask for a copy that the rules do not allow.
+  Trap: a copy that somebody shares without permission can close the archive to all researchers.
+- **A refusal.**
+  Rights, the condition of the item or the value of a unique item can be the reason.
   Record the refusal, its reason and its date.
 
 ## Broadcaster schedule pages
 
 From the late 1990s, many channels put a programme guide on their site.
-The Wayback Machine holds many of these pages.
-They can give episode titles, descriptions and air times that the printed listings did not give.
+Its archived pages can give episode titles, descriptions and air times that the printed listings do not have.
 
-- An archived home page of a channel shows what the channel aired at that time.
-  For example, the Wayback Machine holds home pages of YTV, a Canadian channel, from 1997 and 1998 (checked 2026-12).
-- Some guides have one page for each day.
-  The Disney Channel guide uses addresses in the form `disney.go.com/DisneyChannel/ProgramGuide/dec1999/991201/index.html`, with month folders from `oct1998`, and the Wayback Machine holds many of the daily pages (checked 2026-12).
-- To find the pattern of another channel, open an archived home page of the channel from the correct year, and follow its link to the schedule.
-  Then list all archived addresses under the folder of the schedule.
-- The archive often captured a page after its date.
-  For example, the Disney pages for December 1999 have captures from March 2000.
-  So look at captures from after the air date too.
-- A daily page gives the date of one broadcast.
-  The first and the last broadcasts need the pages of other days, so look at the full range.
+1. Open an archived home page of the channel from the correct year, and follow its link to the schedule.
+2. List all archived addresses under the folder of the schedule, as in the line below.
+3. Read the pattern of the dates in the addresses, and ask for the other days in that form.
 
-## Records of regulators
+```bash
+lmt wayback "animax-southasia.com/schedule/" --match prefix --status 200 --collapse urlkey
+```
 
-Some regulators keep records that broadcasters must file.
-These records can confirm that a programme aired, and when.
+- **One page for each day.**
+  The Disney Channel guide has addresses such as `disney.go.com/DisneyChannel/ProgramGuide/dec1999/991201/index.html`, with month folders from `oct1998`.
+- **A date in the query.**
+  Other guides give the date as parameters, such as `daily.asp?fx=go&d=10&m=10&y=2006&sec=` at Animax South Asia.
+  Trap: keep each parameter, also an empty one, because the archive gives no capture without it.
+- **Month schedules as PDF files.**
+  Some channels put them on their sites, such as Animax South Asia, and `--mime application/pdf` finds them.
+  Its schedule for 2006-03 gives "episode 63 of 65", so it also tells how many episodes a dub has.
+- **Late captures.**
+  The archive often captured a page some months after its date, so do not limit the search to the air date.
+- **The first and the last broadcast.**
+  One page proves one day only, so read the pages of the full range.
+- **A folder with no times.**
+  The captures of a schedule folder can be mostly pictures and frames.
+  For example, `nick.com/tv/schedule` gives programme names and no times, so use printed listings for such a channel.
 
-- United States: each full-power commercial TV station files a report on its children's programmes, and the report lists the core educational programmes that it aired (checked 2026-12).
-  The report is in the online public file of the station, at `publicfiles.fcc.gov`.
-  The public file holds no full programme log, so it helps only for children's educational programmes and for the other documents of the station.
-- Canada: each TV licensee must keep a programme log and file it with the CRTC each month (checked 2026-12).
-  The main site of the CRTC refuses automated readers, but the logs are public in two other places.
-  The Internet Archive item `crtc-logs` has them from August 1999 to December 2015 (checked 2026-12).
-  Its folders for the months are not complete, so look in the ZIP file of the year, such as `2003.zip`.
-  The page `https://archive.org/download/crtc-logs/2003.zip/` lists the logs in that file by month and channel.
-  The open data page of the CRTC lists the logs from September 2014: `https://open.canada.ca/data/en/dataset/800106c1-0b08-401e-8be2-ac45d62e662e`.
-  A script can download the CSV and ZIP files that it links (checked 2026-12).
-  One file for a month can have almost 1 GB, so tell the user the size before a download.
-  For a log that is in neither place, the user can ask the CRTC or the broadcaster for an extract of the dates.
+## Captions, logs and official files
+
+- **Captions of US TV news, 2009 to 2024-10.**
+  Use the GDELT TV API to find a clip, a commercial or a report that a news programme played.
+  It searches the captions of 159 stations of the TV News Archive, with no key.
+  Each clip has its show, its time, some words, and an address that opens the recording at that second.
+  Change the market to a city, such as "San Francisco", or use `station:CNN`.
+  `https://api.gdeltproject.org/api/v2/tv/tv?mode=stationdetails&format=json` gives each station, its market and its dates.
+  `curl --help all` gives the options of the command.
+  Wait 5 s between requests, and try again when the service gives no answer.
+  Trap: a query with no station and no market gives an error text with the status 200.
+  Trap: 0 results (`{}`) prove nothing, because captions have errors and gaps, so try single words and other stations.
+
+```bash
+curl -sG -A "lost-media-toolkit" https://api.gdeltproject.org/api/v2/tv/tv --data-urlencode 'query="lost episode" market:"National"' -d mode=clipgallery -d format=json -d startdatetime=20100101000000 -d enddatetime=20241010000000 -d maxrecords=50
+```
+
+- **The daily logs of NBC.**
+  The NBC Television Master Books (1936 to 1991) have programme logs, scripts and texts of commercials, on microfilm.
+  They can prove what aired on a day when no recording exists.
+  The guide at `https://findingaids.loc.gov/repositories/5/resources/337` refuses a script (HTTP 403, checked 2026-12), so give the user the link.
+  A visitor reads them at the Moving Image Research Center.
+- **The public file of a US station.**
+  `https://publicfiles.fcc.gov/` has the documents that each station must file.
+  The reports on children's programmes list the core educational programmes that a commercial station aired.
+  The quarterly lists of issues name the local programmes that spoke about them.
+  Trap: it has no full programme log.
+- **The file of a film censor or a ratings board.**
+  Each country, and some states and cities, where the film was shown can have its own file.
+  Some boards also kept the pieces of film that they cut.
+  Trap: the file describes the version that was sent in, which can already be shorter than the original.
+  1. Search the online database of the board for each local title, because its run time and date show which version came in.
+  2. Ask the board for its file, as in a request for records, and ask for the cut film too.
+     When the board is closed or the film is old, ask the national or state archive.
+  3. Give the local title, the original title, the distributor, the year and the certificate number.
 
 ## Sites for film and TV
 
-Each of these sites holds facts that a web search does not show.
-
-| Site | What it holds |
+| Site | Use it for |
 | --- | --- |
-| Missing Episodes forum, `missingepisodes.proboards.com` | Discussion of the gaps in British TV and radio archives, with boards for *Doctor Who*, *Top of the Pops* and radio (checked 2026-12) |
-| TV Brain, `tvbrain.info` | The history of UK television from 1936 by Kaleidoscope, with the archive holdings of each programme, lost programmes and untransmitted pilots (checked 2026-12) |
-| BBC Genome, `genome.ch.bbc.co.uk` | The Radio Times listings of BBC TV and radio from 1923 to 2009 (checked 2026-12) |
-| BBC "Wiped, missing and lost", `bbc.co.uk/archiveservices/wiped-missing-and-lost` | The reasons for each kind of gap in the BBC archive (checked 2026-12) |
-| Lost Films, `www.lost-films.eu` | More than 3,500 film titles that are believed lost, from the Deutsche Kinemathek and other European film archives, and a section of film fragments that need identification (checked 2026-12) |
-| Missing Movies, `missingmovies.org` | A list of films that the public cannot get, and help to find the materials and clear the rights (checked 2026-12) |
+| Lost Films, `https://www.lost-films.eu/` | More than 3,500 films that are believed lost, with surviving documents, from European film archives. Trap: it works only with `www.` |
+| Missing Movies, `https://www.missingmovies.org/film-fans/list-of-missing-movies` | Films that the public cannot get, with the old release of each. The group also helps to find materials and rights |
+| Television Obscurities, `https://www.tvobscurities.com/lost/` | Status guides with the surviving episodes of some US network series, recovered programmes, and unidentified programmes. Trap: it covers few series |
+| Classic TV Archive, `https://ctva.biz/index.htm` | Episode guides of old US series. Trap: some old addresses are gone, so start at this page |
+| Television Academy Interviews, `https://interviews.televisionacademy.com/search?q=<name>` | Long interviews with makers of US TV, for facts and names of crew. Trap: memories can be wrong, and the search gives loose matches |
 
-- The old address of the Missing Episodes forum, `missing-episodes.com`, is now a parked domain (checked 2026-12).
-  Use the address in the table.
-- BBC Genome refuses automated readers (checked 2026-12).
-  Find its pages with a web search with `site:genome.ch.bbc.co.uk`, read an archived copy of the page, or give the link to the user.
-- Lost Films works only at the address with `www.` (checked 2026-12).
-- The fragments in the identification section of Lost Films are unidentified media.
+- **Unidentified film in an archive.**
+  The section "Identify" of Lost Films shows pictures and clips of unidentified films.
   A fragment that matches your target is a strong lead, because an archive holds the film.
+- **Experts for unidentified silent film.**
+  The Library of Congress held a workshop with the name "Mostly Lost", where experts named silent films from signs in the picture.
+  `https://blogs.loc.gov/now-see-hear/2018/06/a-report-from-mostly-lost-8-help-us-identify-these-films/` shows its open questions.
+  No date for a new workshop is known (checked 2026-12), so ask the Moving Image Research Center.
