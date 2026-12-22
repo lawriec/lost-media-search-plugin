@@ -285,8 +285,8 @@ Thus a test writes nothing into the state folder of the user, and two test runs 
   The workflow `Live on each system` runs those of `lmt search` and `lmt frame` on Windows and on macOS, when a person starts it.
 - A fake answer of a service is a recorded answer of the real service, and `docs/recordings.md` tells how the recorder works.
 - `uv run task bench` runs the audio and the video benchmark of the model service, as `docs/model-service.md` tells.
-- ruff and ty check the harness, the toolkit and the tests with one set of rules.
-  They read the Python version from `requires-python`.
+- ruff and ty check the harness, the toolkit and the tests with one set of rules, and they read the Python version from `requires-python`.
+- The hook `unused code` checks the harness and the toolkit, and `CONTRIBUTING.md` tells how it works.
 - The hook `import layers` checks the layers of "The layers", and that the harness and the toolkit do not import each other.
 - `tests/test_packages.py` checks that each package that the harness or the toolkit imports is in its `pyproject.toml`.
   The environment also holds the packages of the tools, so without this test, an import of one of them fails only for a user.

@@ -93,6 +93,14 @@ types = ["python"]
 pass_filenames = false
 
 [[repos.hooks]]
+id = "unused-code"
+name = "unused code"
+language = "system"
+entry = "uv run --locked vulture"
+types = ["python"]
+pass_filenames = false
+
+[[repos.hooks]]
 id = "import-layers"
 name = "import layers"
 language = "system"
