@@ -67,9 +67,10 @@ class ServiceFailedError(ToolkitError):
 
 
 class NetworkBlockedError(ToolkitError):
-    """A cause on the way to each service: a dead proxy, or a wrong certificate.
+    """A dead proxy, or a certificate that is not trusted.
 
-    It is not a `ServiceFailedError`, because another request cannot help.
+    It is not a `ServiceFailedError`, because the same request cannot get an answer
+    later.
     """
 
     exit_code = 4

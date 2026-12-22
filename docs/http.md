@@ -1,7 +1,7 @@
 # The HTTP client of the toolkit
 
 `docs/toolkit.md` tells how the toolkit `lmt` works: the start command, the output contract, the shared core and the tests.
-This file tells how the toolkit sends a request: the time limits, the pacing, the retries, the download of a file, the proxy and the certificates.
+This file tells how the toolkit sends a request: the time limits, the pacing, the retries, the downloads, the proxy and the certificates.
 The client is `client/http.py`, in the layer `client`, so each service can use it.
 
 `http.Client` is the one client for the services of the web.
@@ -42,7 +42,7 @@ SearXNG, yt-dlp, ia and uv are other programs: they get the same environment and
 | --- | --- |
 | `HTTP_PROXY`, `HTTPS_PROXY` | The proxy for the addresses with `http` and with `https` |
 | `ALL_PROXY` | The proxy for each address whose scheme has no variable of its own |
-| `NO_PROXY` | The hosts with no proxy, with commas between them. `example.org` is also for its subdomains, `.example.org` is only for them, `example.org:8080` is for one port, and `*` is for each host |
+| `NO_PROXY` | The hosts with no proxy, with commas between them. `example.org` is also for its subdomains, `.example.org` is only for them, `example.org:8080` is for one port, and `*` is for each host. A scheme in an entry has no effect |
 | `SSL_CERT_FILE` | A PEM file with the certificates that the client trusts, in place of the ones of `certifi`. It must also hold the public certificates |
 | `SSL_CERT_DIR` | A folder with these certificates, when there is no `SSL_CERT_FILE`. The toolkit does not check the folder |
 
@@ -51,7 +51,7 @@ SearXNG, yt-dlp, ia and uv are other programs: they get the same environment and
 - The address of a proxy starts with `http://` or `https://`, and an address with no scheme gets `http://`.
 - A SOCKS proxy stops the command, but only when the request needs it.
   httpx needs one more package for SOCKS, and it has no time limit for the first messages to such a proxy.
-  Thus a proxy that accepts the connection and does not answer would stop the command for ever.
+  Thus the command would wait with no end for a proxy that accepts the connection and does not answer.
 - A request to 127.0.0.1 never uses a proxy, because a proxy cannot reach a process on this computer.
 - httpx gives a dead proxy the same error as a dead host.
   So after a failed connection, a TCP check asks if the proxy accepts a connection.
@@ -65,8 +65,8 @@ SearXNG, yt-dlp, ia and uv are other programs: they get the same environment and
 | `dead_proxy` | 4 | The proxy accepts no connection |
 | `certificate_not_trusted` | 4 | The client does not trust the certificate of the host. The next step names `SSL_CERT_FILE` |
 
-- Each message names the variable, apart from the last code.
+- Each message names the variable, but `certificate_not_trusted` names the host.
 - The last two codes are a `NetworkBlockedError` and not a `ServiceFailedError`.
-  So a service that continues after a failed request stops here, because its next request takes the same way.
+  So a service that continues after a failed request stops here, because the cause is usually the same for its next request.
 - `results.remedy` gives the next step of these errors to a check of `lmt doctor`.
 - The tests in `tests/toolkit/client/test_http_local.py` use the real proxy of `tests/toolkit/local_proxy.py` on 127.0.0.1, and a server with a certificate that nobody knows.

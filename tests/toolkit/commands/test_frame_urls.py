@@ -1,6 +1,6 @@
 """The command `lmt frame` with a URL, on a local web server."""
 
-from collections.abc import Iterator
+from collections.abc import Callable, Iterator
 from http import HTTPStatus
 from pathlib import Path
 
@@ -151,6 +151,18 @@ def test_a_url_that_does_not_exist_tells_the_agent_to_download_the_file(
     assert error["next"].startswith("check the URL")
 
 
+def test_a_film_that_is_cut_off_gives_its_first_frames(
+    server: MediaServer, film: Path, monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    """The index at the start of the film names places after its end."""
+    data = film.read_bytes()
+    cut = tmp_path / "cut.mkv"
+    cut.write_bytes(data[: len(data) * 3 // 5])
+    monkeypatch.setattr(server, "film", cut)
+
+    assert shown(run(server.url, "--at", "1"))[0] == (1.0, 25)
+
+
 def test_a_page_in_place_of_the_film_is_not_read(
     server: MediaServer, monkeypatch: pytest.MonkeyPatch, tmp_path: Path
 ) -> None:
@@ -220,18 +232,74 @@ def test_a_url_goes_through_the_proxy(
     assert set(proxy.targets) == {f"http://{FILM}"}
 
 
+@pytest.fixture
+def playlist(film: Path, tmp_path: Path) -> Callable[..., str]:
+    """Give a function that writes a playlist of 4 parts next to the film."""
+
+    def write(*options: str) -> str:
+        codecs = ("-c:v", "libx264", "-qp", "4", "-g", "25", "-an")
+        name = f"{tmp_path.name}.m3u8"
+        parts = ("-hls_time", "1", "-hls_playlist_type", "vod", *options)
+        make(film.with_name(name), "-i", str(film), codecs=(*codecs, *parts), seconds=4)
+        return name
+
+    return write
+
+
 def test_a_playlist_goes_through_the_proxy_with_its_parts(
-    film: Path, proxy: LocalProxy, monkeypatch: pytest.MonkeyPatch
+    playlist: Callable[..., str], proxy: LocalProxy, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     """PyAV asks for each part of the film with its own address."""
-    parts = ("-i", str(film), "-an", "-hls_time", "1", "-hls_playlist_type", "vod")
-    make(film.with_name("list.m3u8"), *parts, seconds=4)
+    name = playlist()
     monkeypatch.setenv("HTTP_PROXY", f"http://{proxy.address}")
 
-    [frame] = shown(run(f"http://{NAME}/list.m3u8", "--at", "1"))
+    assert shown(run(f"http://{NAME}/{name}", "--at", "1")) == [(1.0, 25)]
+    assert f"http://{NAME}/{name.removesuffix('.m3u8')}0.ts" in proxy.targets
 
-    assert frame[0] == 1
-    assert f"http://{NAME}/list0.ts" in proxy.targets
+
+def test_a_playlist_can_have_its_parts_in_one_file(
+    playlist: Callable[..., str], server: MediaServer
+) -> None:
+    """Each part is a range of the file, and each picture is the correct one."""
+    url = f"http://127.0.0.1:{server.port}/{playlist('-hls_flags', 'single_file')}"
+
+    assert shown(run(url, "--at", "0,1,2,3")) == [
+        (0.0, 0),
+        (1.0, 25),
+        (2.0, 50),
+        (3.0, 75),
+    ]
+
+
+def test_a_playlist_with_a_missing_part_gives_the_other_frames(
+    playlist: Callable[..., str], server: MediaServer, film: Path
+) -> None:
+    """A playlist of an archive often has missing parts."""
+    name = playlist()
+    missing = name.replace(".m3u8", "1.ts")
+    film.with_name(missing).unlink()
+
+    result = run(f"http://127.0.0.1:{server.port}/{name}", "--at", "0,3")
+
+    assert shown(result) == [(0.0, 0), (3.0, 75)]
+    assert f"{missing} gave 404" in str(envelope_of(result)["warnings"])
+
+
+def test_an_encrypted_playlist_is_refused(
+    playlist: Callable[..., str], server: MediaServer, film: Path, tmp_path: Path
+) -> None:
+    """The toolkit does not decrypt the parts."""
+    key = film.with_name("key")
+    key.write_bytes(bytes(16))
+    info = tmp_path / "info"
+    info.write_text(f"http://127.0.0.1:{server.port}/key\n{key}\n", encoding="utf-8")
+    name = playlist("-hls_key_info_file", str(info))
+
+    url = f"http://127.0.0.1:{server.port}/{name}"
+    error = error_of(run(url, "--at", "1"), ServiceFailedError)
+
+    assert error["code"] == "video_not_read"
+    assert "its playlist is encrypted" in error["message"]
 
 
 def test_a_server_that_gives_only_the_full_file_can_give_the_first_frames(

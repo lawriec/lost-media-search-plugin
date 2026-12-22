@@ -143,7 +143,7 @@ The contracts of `[tool.importlinter]` in the `pyproject.toml` at the repo root 
   Only the two archive services use these three modules.
   `model_service.py` and `media_source.py` are the calls of the model service and the media of a question, and only `gemini.py` and `transcription.py` use them.
   The search service has six modules, because of the file length, and no other service uses them: `searxng_checks.py` uses `searxng.py`, `searxng_google.py` finds the end of the Google engines, `searxng_results.py` holds the order of the results, `searxng_server.py` holds the processes of SearXNG, and `searxng_settings.py` holds its settings.
-- In `client`, `ports.py`, `state.py` and `terminal.py` are the lowest modules, then `network.py`, then `process.py` and `web_file.py`, and then the others.
+- In `client`, `ports.py`, `state.py` and `terminal.py` are the lowest modules, then `network.py`, `process.py` and `web_file.py`, and then the others.
 - In `models`, `transcript.py` is above the other data types, and those are above `config.py`, and `config.py` is above `errors.py`.
 
 ### The shared core

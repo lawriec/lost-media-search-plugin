@@ -194,7 +194,8 @@ One lock covers all of this, so two commands at the same time make one install a
   A process that stops or does not listen gives `searxng_not_started` (4), with the end of its log.
 - A process runs on after the command, and the next search uses it.
   It starts again when the commit, the settings, the contact address or the proxy changed, or when its port does not answer.
-  It also starts again when a variable of `docs/http.md` for a proxy or for certificates changed, because a process keeps the environment of its start.
+  It also starts again when a variable for a proxy or for certificates changed, because a process keeps the environment of its start.
+  `NO_PROXY` does not count for the process of a region, which does not get it.
   When two terminals have different variables, a search in one of them can thus stop a search that runs in the other one.
 - On Windows, the variable `SSL_CERT_FILE` gives the process its CA file by a path with no user name, because the network library cannot open a path with a character that the code page of the system does not have.
   A CA file that the user set stays.

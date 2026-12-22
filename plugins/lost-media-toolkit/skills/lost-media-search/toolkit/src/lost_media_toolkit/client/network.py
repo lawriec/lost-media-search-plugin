@@ -5,7 +5,6 @@ request, also after a redirect, and names the variable when one of them is the c
 of a failure.
 """
 
-import os
 import ssl
 import urllib.request
 from dataclasses import dataclass
@@ -39,7 +38,7 @@ def _proxy(scheme: str, value: str) -> Proxy:
     names = (f"{scheme.upper()}_PROXY", f"{scheme}_proxy")
     # Windows and macOS can also give a proxy with no variable.
     variable = next(
-        (name for name in names if os.environ.get(name) == value), SYSTEM_SETTING
+        (name for name in names if config.variable(name) == value), SYSTEM_SETTING
     )
     try:
         url = httpx.URL(value if "://" in value else f"http://{value}")
@@ -68,8 +67,8 @@ def _proxy(scheme: str, value: str) -> Proxy:
 
 def _proxies() -> dict[str, Proxy]:
     found = urllib.request.getproxies()
-    schemes = [scheme for scheme in ("http", "https", "all") if found.get(scheme)]
-    return {scheme: _proxy(scheme, found[scheme]) for scheme in schemes}
+    values = {name: found.get(name, "").strip() for name in ("http", "https", "all")}
+    return {name: _proxy(name, value) for name, value in values.items() if value}
 
 
 def _is_direct(url: httpx.URL) -> bool:

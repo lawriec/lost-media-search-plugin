@@ -27,6 +27,15 @@ def test_each_variable_names_the_proxy(
     assert proxy.url == PROXY
 
 
+def test_a_variable_with_only_spaces_is_no_variable(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """The same rule is for each variable of the toolkit."""
+    monkeypatch.setenv("HTTPS_PROXY", " ")
+
+    assert network.proxy_for(URL) is None
+
+
 def test_the_variable_of_the_scheme_comes_before_all_proxy(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:

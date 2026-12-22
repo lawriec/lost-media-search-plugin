@@ -364,13 +364,14 @@ def test_stop_accepts_a_process_that_another_command_started(tmp_path: Path) -> 
     )
     log = tmp_path / "command.log"
     command = process.start([PYTHON, "-c", script], log=log)
-    assert wait_for(lambda: process.log_tail(log).isdigit())
-    child = psutil.Process(int(process.log_tail(log)))
+    try:
+        assert wait_for(lambda: process.log_tail(log).isdigit())
+        child = psutil.Process(int(process.log_tail(log)))
 
-    assert process.stop(process.Running(child.pid, child.create_time()), wait=5)
-    assert child.status() == psutil.STATUS_ZOMBIE
-
-    process.stop(command)
+        assert process.stop(process.Running(child.pid, child.create_time()), wait=5)
+        assert child.status() == psutil.STATUS_ZOMBIE
+    finally:
+        process.stop(command)
 
 
 def test_stop_does_nothing_when_the_process_ended(server: process.Running) -> None:

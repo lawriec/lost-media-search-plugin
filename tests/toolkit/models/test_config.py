@@ -93,6 +93,7 @@ def test_mask_hides_the_password_of_a_proxy(url: str, masked: str) -> None:
     assert config.mask(url) == masked
 
 
+@pytest.mark.usefixtures("no_network_variables")
 def test_secrets_holds_each_key_and_proxy_password(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
@@ -110,10 +111,13 @@ def test_secrets_holds_each_key_and_proxy_password(
 @pytest.mark.parametrize(
     "url", ["socks5://user:12#pass@host:1080", "socks5://user:12#pass@[::1:1080"]
 )
+@pytest.mark.usefixtures("no_network_variables")
 def test_secrets_holds_the_password_of_a_damaged_address(
     monkeypatch: pytest.MonkeyPatch, url: str
 ) -> None:
     """A password can have a character that ends the host in a URL."""
+    for name in ("GEMINI_API_KEY", "GOOGLE_API_KEY"):
+        monkeypatch.delenv(name, raising=False)
     monkeypatch.setenv("LMT_PROXY_JP", url)
 
-    assert "12#pass" in config.secrets()
+    assert config.secrets() == ["12#pass"]

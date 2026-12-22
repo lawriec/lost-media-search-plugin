@@ -12,10 +12,7 @@ import certifi
 import httpx
 import pytest
 from lost_media_toolkit.client import state
-from lost_media_toolkit.models.errors import (
-    ServiceFailedError,
-    SetupMissingError,
-)
+from lost_media_toolkit.models.errors import ServiceFailedError, SetupMissingError
 from lost_media_toolkit.services import searxng_server
 
 from tests.toolkit.fake_searxng import (

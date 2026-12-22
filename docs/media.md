@@ -8,7 +8,9 @@ They use no model and no key.
 ## lmt frame
 
 `lmt frame <FILE|URL> (--at T[,T...] | --every SECONDS [--start T] [--end T]) [--max 200] [--format png|jpg] [--out DIR]` writes full-size frames.
-`commands/media.py` holds the options, `services/frames.py` holds the times and the files, and `client/video.py` holds each call to PyAV: the seek, the decode and the image encoders, and `client/web_file.py` holds the requests for a URL.
+`commands/media.py` holds the options, and `services/frames.py` holds the times and the files.
+`client/video.py` holds each call to PyAV: the seek, the decode and the image encoders.
+`client/web_file.py` holds the requests for a URL.
 
 ### The times
 
@@ -58,11 +60,15 @@ They use no model and no key.
 - There is no retry and no pacing, because a film needs many requests.
   A 429 gives `rate_limited` with exit code 5, and each other refusal gives `video_not_read`.
   The time limit is 60 s for each read.
-- A seek of more than 256 KiB starts a new request from its place, with the header `Range`.
+- A seek backward, or of more than 256 KiB forward, starts a new request from its place, with the header `Range`.
   For a server that gives only the full file, the command decodes forward from the start.
 - PyAV can take an exception of the object as the end of the file.
   So the object keeps each failure in a list, and `client/video.py` stops when the list has one.
-- The same object reads the parts of an HLS playlist.
+- When an answer ends before the end of the file, the object asks for the rest.
+  An answer with no data is then a failure, so a short answer is never the end of the film.
+- The same object reads the parts of an HLS playlist, also when each part is a range of one file.
+  A part that the server refuses is empty, with a warning, and ffmpeg goes on to the next part.
+  An encrypted playlist gives `video_not_read`.
 - The command discards each other stream of the file.
   The files of the Internet Archive can have hint tracks at the end of the file, and a read of them between two pictures is a new request each time.
 - For more than 5 frames, a warning tells the agent to download the file first.

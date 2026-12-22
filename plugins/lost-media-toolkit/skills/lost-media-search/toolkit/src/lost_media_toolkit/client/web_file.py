@@ -6,9 +6,11 @@ reads only some variables of the environment.
 
 import re
 from collections.abc import Iterator
+from dataclasses import dataclass
 
 import httpx
 
+from lost_media_toolkit.client import terminal
 from lost_media_toolkit.models.errors import (
     RateLimitedError,
     ServiceFailedError,
@@ -20,6 +22,8 @@ CHUNK = 1 << 16
 # To read this number of bytes is faster than a new request.
 NEAR = 1 << 18
 TOTAL = re.compile(r"/(\d+)$")
+# A signed address can be valid for a short time only.
+EXPIRED = (httpx.codes.UNAUTHORIZED, httpx.codes.FORBIDDEN, httpx.codes.GONE)
 NOT_DONE = "the command stopped before the next frame."
 
 
@@ -30,8 +34,8 @@ def unreadable(url: str, reason: str) -> ServiceFailedError:
         message,
         code="video_not_read",
         not_done=NOT_DONE,
-        next_step="check the URL, or download the file, and run the command on the "
-        "file.",
+        next_step="check the URL and the proxy variables, or download the file, and "
+        "run the command on the file.",
     )
 
 
@@ -47,6 +51,14 @@ def _refused(url: str, response: httpx.Response) -> ToolkitError:
     )
 
 
+@dataclass(frozen=True)
+class Part:
+    """A part of a playlist, which can start and end at places in its file."""
+
+    start: int = 0
+    end: int | None = None
+
+
 class WebFile:
     """The bytes at a web address. A seek starts a new request at its place.
 
@@ -57,13 +69,19 @@ class WebFile:
     _chunks: Iterator[bytes]
 
     def __init__(
-        self, session: httpx.Client, url: str, failures: list[ToolkitError]
+        self,
+        session: httpx.Client,
+        url: str,
+        failures: list[ToolkitError],
+        part: Part | None = None,
     ) -> None:
         """Send the first request, which gives the size and the last address."""
         self._session = session
+        self._url = url
         self._failures = failures
-        self._place = 0
-        self._size: int | None = None
+        self._part = part
+        self._place = part.start if part is not None else 0
+        self._size = part.end if part is not None else None
         self._in_parts = False
         self._response: httpx.Response | None = None
         self._chunks = iter(())
@@ -94,15 +112,20 @@ class WebFile:
 
     def read(self, size: int) -> bytes:
         """Give at most this number of bytes, and none at the end of the file."""
-        if self._response is None and self._place != self._size:
-            self._request()
-        if self._failures or self._place == self._size:
+        if self._failures or self._at_end():
             return b""
-        try:
-            self._rest = self._rest or next(self._chunks, b"")
-        except httpx.TransportError as error:
-            self._fail(f"{type(error).__name__}: {error}")
-        data, self._rest = self._rest[:size], self._rest[size:]
+        if self._response is None:
+            self._request()
+        if not self._rest:
+            self._rest = self._next()
+        if not self._rest and self._size is not None and not self._failures:
+            # The server gave only a part of the bytes that the request asked for.
+            self._request()
+            self._rest = self._next()
+            if not self._rest and not self._failures:
+                self._fail("the answer ends before the end of the file")
+        left = size if self._size is None else min(size, self._size - self._place)
+        data, self._rest = self._rest[:left], self._rest[left:]
         self._place += len(data)
         return data
 
@@ -112,31 +135,69 @@ class WebFile:
             self._response.close()
         self._response, self._chunks, self._rest = None, iter(()), b""
 
+    def _at_end(self) -> bool:
+        # The index of a damaged film can name a place after its end.
+        return self._size is not None and self._place >= self._size
+
+    def _next(self) -> bytes:
+        try:
+            return next(self._chunks, b"")
+        except httpx.RequestError as error:
+            self._fail(f"{type(error).__name__}: {error}")
+            return b""
+
     def _fail(self, reason: str) -> None:
-        self._failures.append(unreadable(self.name, reason.removesuffix(".")))
+        self._failures.append(unreadable(self._url, reason.removesuffix(".")))
+
+    def _send(self, address: str) -> httpx.Response:
+        last = (
+            "" if self._part is None or self._part.end is None else self._part.end - 1
+        )
+        place = {
+            "Range": f"bytes={self._place}-{last}",
+            "Accept-Encoding": "identity",
+        }
+        request = self._session.build_request(
+            "GET", address, headers=place, timeout=TIMEOUT
+        )
+        return self._session.send(request, stream=True)
 
     def _request(self) -> None:
-        place = {"Range": f"bytes={self._place}-", "Accept-Encoding": "identity"}
+        self.close()
         try:
-            request = self._session.build_request(
-                "GET", self.name, headers=place, timeout=TIMEOUT
-            )
-            response = self._session.send(request, stream=True)
+            response = self._send(self.name)
+            if response.status_code in EXPIRED and self.name != self._url:
+                response.close()
+                response = self._send(self._url)
         except ToolkitError as error:
             self._failures.append(error)
-            return
         except (httpx.RequestError, httpx.InvalidURL) as error:
             self._fail(f"{type(error).__name__}: {error}")
-            return
+        else:
+            self._use(response)
+
+    def _use(self, response: httpx.Response) -> None:
         self._response = response
-        self._chunks = response.iter_raw(CHUNK)
-        self._in_parts = response.status_code == httpx.codes.PARTIAL_CONTENT
-        if not response.is_success:
-            self._failures.append(_refused(self.name, response))
-        elif self._place and not self._in_parts:
-            self._fail("the server does not give a part of the file")
-        elif self._size is None:
-            total = TOTAL.search(response.headers.get("Content-Range", ""))
-            length = total[1] if total else response.headers.get("Content-Length")
-            self._size = int(length) if length else None
         self.name = str(response.url)
+        part = response.status_code == httpx.codes.PARTIAL_CONTENT
+        limited = response.status_code == httpx.codes.TOO_MANY_REQUESTS
+        if self._part is not None and response.is_error and not limited:
+            # ffmpeg goes on to the next part, and a playlist can have a dead quality.
+            terminal.warn(
+                f"{self._url} gave {response.status_code}: this part is empty."
+            )
+            self._size = self._place
+        elif not response.is_success:
+            self._failures.append(_refused(self._url, response))
+        elif self._place and not part:
+            self._fail("the server does not give a part of the file")
+        elif "Content-Encoding" in response.headers:
+            # The size and the places are the ones of the compressed bytes.
+            self._chunks = response.iter_bytes(CHUNK)
+        else:
+            self._chunks = response.iter_raw(CHUNK)
+            self._in_parts = part or response.headers.get("Accept-Ranges") == "bytes"
+            if self._size is None:
+                total = TOTAL.search(response.headers.get("Content-Range", ""))
+                size = total[1] if total else response.headers.get("Content-Length")
+                self._size = int(size) if size else None

@@ -1,7 +1,7 @@
 """The pictures of a video, with the decode and the image encoders of PyAV."""
 
 import contextlib
-from collections.abc import Iterator
+from collections.abc import Iterator, Mapping
 from dataclasses import dataclass
 from fractions import Fraction
 from pathlib import Path
@@ -154,12 +154,19 @@ class Video:
             # A full path, because ffmpeg takes a name with a colon as a protocol.
             return av.open(str(Path(self._source).resolve()))
 
-        def web(url: str, *_: object) -> web_file.WebFile:
-            return web_file.WebFile(session, url, self._failures)
+        def part(
+            url: str, _flags: int, options: Mapping[str, str] | None
+        ) -> web_file.WebFile:
+            if url.startswith("crypto"):
+                self._failures.append(self._unreadable("its playlist is encrypted"))
+            places = options or {}
+            end = int(places["end_offset"]) if "end_offset" in places else None
+            place = web_file.Part(int(places.get("offset", 0)), end)
+            return web_file.WebFile(session, url, self._failures, place)
 
-        file = web(self._source)
+        file = web_file.WebFile(session, self._source, self._failures)
         self._check()
-        return av.open(file, mode="r", io_open=web)
+        return av.open(file, mode="r", io_open=part)
 
     def _open(self) -> None:
         self._container: InputContainer = self._opened()
