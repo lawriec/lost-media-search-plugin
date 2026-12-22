@@ -18,27 +18,31 @@ It gives the operators that each engine obeys, the date filters, the region sear
 - **The built-in web search.**
   Use it for the first quick look, because it is fast and needs no install.
   Trap: it can ignore an operator and not tell you.
-  In three tests it ignored `site:` and gave pages of other sites, but it obeyed its own setting for a site (checked 2026-12).
+  It ignored `site:` in three tests, but it obeyed its own setting for a site (checked 2026-12).
   So limit it to a site with that setting, when it has one.
 - **`lmt search`.**
-  Use it as the main route, because it asks many indexes at the same time, and no index has all pages.
+  Use it as the main route.
+  It asks many indexes at the same time, and no index has all pages.
   It also sends your operators to the engines, searches in one country or language, and gives query suggestions.
   A plain search asks Google, Yahoo, DuckDuckGo, Qwant and Yandex, and smaller indexes, such as Wiby and Neocities for personal sites and BoardReader for forums.
   Trap: the first run takes about one minute.
 - **Wiby.**
-  It has only small, hand-made pages in the style of the 1990s web, such as old programme lists and fan pages, which large engines put last.
+  It has only small, hand-made pages in the style of the 1990s web, which large engines put last.
+  Examples are old programme lists and fan pages.
   Use it with one or two words, with `lmt search 'Pinwheel Nickelodeon' --engines wiby`.
   Its own search also needs no key: `https://wiby.me/json/?q=<words>` (checked 2026-12).
   Trap: it has few pages, so an empty answer proves nothing.
+- **Marginalia.**
+  It is an index of small sites with much text, most of them in English.
+  It shows a script a waiting page (checked 2026-12), so give the user `https://marginalia-search.com/search?query=<words>`.
 - **Wikipedia and Wikidata in the search.**
-  They are off until the user sets `LMT_CONTACT` to an e-mail address or a web page.
-  Trap: each plain search then sends that address to Wikipedia and Wikidata, and to Keenable, Mwmbl and Reader Funded, so let the user decide.
+  They are off until the user sets `LMT_CONTACT`.
+  Trap: each plain search then sends its value to Wikipedia, Wikidata, Keenable, Mwmbl and Reader Funded.
+  So let the user decide.
   Trap: Wikipedia gives a result only when the query is the title of a page.
-  You can read the wikis without this setting, with their own interface.
+  You can read the wikis without this setting, with their own API.
 
 ## Search with lmt search
-
-`lmt search --help` gives each option and each field of the result.
 
 ```bash
 lmt search '"About Dressy Sally" Pinwheel' --json
@@ -56,19 +60,22 @@ lmt search '"About Dressy Sally" Pinwheel' --json
 - **A long list.**
   Read all of the file that `files` names, because `results` then holds only the first results.
 - **More pages.**
-  For a rare title, add `--page 2` and the next numbers until a page gives nothing new, because engines put popular pages first.
+  For an obscure title, add `--page 2` and the next numbers until a page gives nothing new.
+  Engines put popular pages first.
   Trap: Google gives at most 5 pages here, so change the query when you need more.
 - **One kind of media.**
   Use `--category videos` for a clip or a broadcast, because it asks YouTube, Bing Videos, PeerTube sites and more.
   Use `--category files` for torrent indexes and Wikimedia Commons.
-  Use `images` for a frame, a cover or an advertisement, `news` for a report of a find, and `music` for a song.
+  Use `images` for a frame, a cover or an advertisement.
+  Use `news` for a report of a find, and `music` for a song.
 
 ```bash
 lmt search 'Pinwheel Nickelodeon 1980' --category videos
 ```
 
 - **One engine.**
-  Use `--engines` when an operator works only there, or when a broad query must not use up the limit of Google.
+  Use `--engines` when an operator works only there.
+  Use it also when a broad query must not use up the limit of Google.
   The name of the Google engine is `google cse`: `lmt search '"Clockman" "Nickelodeon"' --engines 'google cse,yahoo'`.
 
 ## Operators
@@ -106,7 +113,8 @@ The table gives the engines that had a test (checked 2026-12):
 - **Words that an engine changes.**
   Engines correct the spelling, add synonyms and leave out words, and do not tell you.
   Put each word that must stay in quotation marks.
-  Trap: Yahoo gives pages with no relation to a quoted word, so open the page and look for the word before you use the page as evidence.
+  Trap: Yahoo gives pages with no relation to a quoted word.
+  So open the page and look for the word before you use the page as evidence.
 
 ## Dates
 
@@ -117,10 +125,10 @@ This is the date when the page came online or into the index, and not the date o
   Put the year in the query as a word: `"Pinwheel" Nickelodeon 1980`.
   Trap: a scan of a newspaper from 1960 that came online in 2015 has a date of 2015, so `before:1970-01-01` does not find it.
 - **Media that became popular.**
-  Use `before:` with the date of the find or of the first article, to get the forum posts from before it.
+  To get the older forum posts, use `before:` with the date of the find or of the first article.
   On Yandex, use `date:<YYYYMMDD`.
 - **News since the last entry in the search log.**
-  Use `after:` with the date of the entry, or `--time-range` for the last day, week, month or year:
+  Use `after:` with the date of the entry, or `--time-range`:
 
 ```bash
 lmt search 'lost media found' --time-range month
@@ -140,10 +148,12 @@ lmt search 'ルパン三世 CM ペプシ' --region jp
 ```
 
 - **The indexes of a country.**
-  `--region` also adds the engines of the region: `cz` adds Seznam, `kr` adds Naver, `no` adds ABC Nyheter, and `cn`, `hk` and `tw` add Baidu, Sogou, Quark and 360 Search.
+  `--region` also adds the engines of the region.
+  For example, `cz` adds Seznam, `kr` adds Naver, and `no` adds ABC Nyheter.
+  `cn`, `hk` and `tw` add Baidu, Sogou, Quark and 360 Search.
   With `--category videos`, `cn` adds Chinese video sites, and `fr` adds the archive INA.
   Trap: Naver gave some addresses that do not go with their titles (checked 2026-12), so open the page before you record it.
-  Trap: Baidu and Sogou gave an error in each search (checked 2026-12).
+  Trap: Baidu and Sogou gave an error in each search, while 360 Search and Quark gave results (checked 2026-12).
 
 ```bash
 lmt search 'O parádivé Sally' --region cz
@@ -151,12 +161,13 @@ lmt search 'O parádivé Sally' --region cz
 
 - **An address in the country.**
   Some engines give other results to an address in their country.
-  When the user has a proxy there, they can set a variable such as `LMT_PROXY_JP`, and `--region jp` then uses it.
+  When the user has a proxy there, they can set the variable that the help gives, and the search with that region then uses it.
   Do not ask for the proxy address in the conversation, because it can hold a password.
   Do not look for a free public proxy, because its owner can read the traffic.
   Trap: the proxy is only for the search, and it does not open the pages of the results.
 - **The engine `bing`.**
-  Do not use it: with a region it gives nothing, and with no region its results do not go with the query (checked 2026-12).
+  Do not use it, because its results do not go with the query (checked 2026-12).
+  The command refuses it with a region.
 
 ## Query suggestions
 
@@ -180,15 +191,9 @@ They can give a spelling, a nickname or a term of a community that you do not kn
 lmt search '"Clockman" (site:angelfire.com OR site:tripod.com)'
 ```
 
-- **Open folders on servers.**
-  They have the words "index of" in their title, so add a file name or a file type that you expect.
-
-```bash
-lmt search 'intitle:"index of" "nickelodeon" mp4' --engines 'google cse'
-```
-
 - **A common title.**
-  Add a second fact in quotation marks, such as the creator, a character or the channel, and remove a remake with `-word`.
+  Add a second fact in quotation marks, such as the creator, a character or the channel.
+  Remove a remake with `-word`.
 - **Company reports, school newspapers and press kits**: the title with `filetype:pdf` for Google, or with `mime:pdf` for Yandex.
 - **People who worked on the media**: the name in quotation marks with `resume`, `credits` or `"worked on"`.
 - **Discussions outside the large sites**: the title with `-site:reddit.com -site:youtube.com -site:fandom.com`.
@@ -196,8 +201,10 @@ lmt search 'intitle:"index of" "nickelodeon" mp4' --engines 'google cse'
 ## When a search gives nothing
 
 1. Look at `unresponsive_engines`.
-   When Google did not answer, write this in the search log, and search again later before you record a dead end.
-   When a warning says that `google cse` can stop for good, do not wait for it: use Yandex, Yahoo and the built-in web search, and write that `google cse` did not answer.
+   When Google did not answer, write this in the search log.
+   Search again later before you record a dead end.
+   When a warning says that `google cse` can stop for good, do not wait for it.
+   Use Yandex, Yahoo and the built-in web search, and write that `google cse` did not answer.
 2. Remove one operator at a time.
 3. Change the words: another title, the creator, a character, a line of the dialogue, or a description.
 4. Search in the language of the media, with its region.

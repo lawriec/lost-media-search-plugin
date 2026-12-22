@@ -1,6 +1,6 @@
 # Internet Archive
 
-This file tells how to search, list, read and download Internet Archive items with the `ia` command, and which collections to search.
+This file tells how to search, read and download Internet Archive items with the `ia` command, and which collections to search.
 It also tells how to search inside disc images with Discmaster.
 
 - Search the metadata
@@ -28,7 +28,8 @@ uvx --from internetarchive ia search '"Max Headroom" AND mediatype:movies AND ye
 ```
 
 - **The syntax of the query.**
-  Use `AND`, `OR` and `NOT` in capitals, `field:value`, quotes for an exact phrase, `*` at the end of a value, and `[1985 TO 1989]` for a range.
+  Use `AND`, `OR` and `NOT` in capitals, and `field:value` for one field.
+  Use quotes for an exact phrase, `*` at the end of a value, and `[1985 TO 1989]` for a range.
   Useful fields: `title`, `description`, `subject`, `creator`, `date`, `year`, `mediatype` (`movies`, `audio`, `texts`, `software`, `image`), `collection`, `uploader` and `addeddate` (the upload date).
   Trap: many items have no date, and a filter on `year` or `date` drops them.
   So search also with the year as a word of the title, `title:(1988)`, before you write a dead end.
@@ -67,14 +68,15 @@ Put the query of the table in the search line above (all checked 2026-12).
 | `movie_trailers` | About 63,000 trailers and TV spots | The title and the year of the film | Some items are copies from other sites or full films, so do not use one as proof of the source |
 | `community_media` | Public access stations and other local media, many in the United States: local shows, parades, school events, council meetings | Find the station of the town with `mediatype:collection AND title:("cable access" OR "public access")`, then search `collection:<identifier>` | Only about 4,500 items have a date from 1975 to 1999, so search the title and not the date |
 | The items of one station with no collection of its own | As above | Some stations start each identifier with the same letters, so `identifier:<prefix>*` gives all of them, for example `identifier:vvaa_mctv_*` | Other stations use random identifiers, so read some identifiers first |
-| `tvarchive` | About 4.9 million broadcasts, most from 2009 on, and about 5,000 from 2001 to 2008 | One station on one day: `collection:tvarchive AND identifier:WJZ_20100502*`. Many stations have a collection, such as `TV-WJZ`. `subject` holds names and places from the captions | The video and the captions are closed (401), but the frames are public. The date and the time in the identifier are UTC, so an evening broadcast in the United States can have the date of the next day. The title gives the local time |
+| `tvarchive` | About 4.9 million broadcasts, most from 2009 on, and about 5,000 from 2001 to 2008 | One station on one day: `collection:tvarchive AND identifier:WJZ_20100502*`. Many stations have a collection, such as `TV-WJZ`. `subject` holds names and places from the captions | The video and the captions are closed (401), but the frames are public. The date and the time in the identifier are UTC. So an evening broadcast in the United States can have the date of the next day. The title gives the local time |
 | `netlabels` | About 81,000 free releases of net labels | The artist, the title or the catalogue number. Each label can have a collection: `mediatype:collection AND collection:netlabels AND title:(<label>)` | Some items have no `creator` |
 | `hiphopmixtapes` | About 8,400 mixtapes | The artist in the title: `title:(gucci)` | Most items have no `creator`, so do not search that field |
 | `tucows` | About 32,000 programs of the download site Tucows, for example screensavers and small games | The name of the program | It is one site, so search the shareware discs with Discmaster too |
 | `stage6` | 789 videos of the video site Stage6 (2006 to 2008) | The title, the tags, or the user name with `creator:<name>` | The video is closed, but the small animated `<number>.gif` is public. `original_url` gives the address for a web archive |
 | `yahoovideo_rewind` | About 24,000 videos of Yahoo Video | A word of the title. The number at the start of the title seems to be the user, so try `title:(<number>)` for more of their videos | The files are closed. The title is evidence, and words for a search on other sites |
 
-To look at the frames of a broadcast, which are 30 seconds apart, use the line for `*.thumbs/*` in the section "Read an item".
+The frames of a broadcast are 30 seconds apart.
+To look at them, use the line for `*.thumbs/*` in the section "Read an item".
 
 ## Find a collection
 
@@ -90,7 +92,8 @@ uvx --from internetarchive ia search 'mediatype:collection AND title:(television
 - **The parts of a large collection.**
   Search `mediatype:collection AND collection:vhsvault`.
 - **The collections of one good item.**
-  Read the field `collection` of its metadata, because the item is often near others of its kind.
+  The item is often near others of its kind.
+  Read its collections with `uvx --from internetarchive ia metadata <identifier> | jq '.metadata.collection'`.
 
 ## Search the text of books and magazines
 
@@ -108,8 +111,13 @@ uvx --from internetarchive ia search --fts '"Max Headroom" AND "New Coke" AND ye
 
 ## Read an item
 
+- **The data and the file list.**
+  The first line gives the data of the item, and the second line gives its files.
+  Trap: the data can hold the e-mail address of the uploader or of a curator, so keep `del(...)` in the line.
+  With no `jq`, do not run the first line, and read the page of the item.
+
 ```bash
-uvx --from internetarchive ia metadata DuckandC1951
+uvx --from internetarchive ia metadata DuckandC1951 | jq 'del(.metadata.uploader, .metadata.curation)'
 uvx --from internetarchive ia list -c name,size,format,source DuckandC1951
 ```
 
@@ -138,7 +146,8 @@ uvx --from internetarchive ia download --search 'collection:prelinger AND title:
   Many video items have a folder `<identifier>.thumbs/` with frames that are 160 pixels wide, and the file name gives the time in seconds.
   Look at them to check the content before a large download.
   A short video has a frame for each 30 seconds, and a long video that a user uploaded has about 60 frames in total (checked 2026-12).
-  Trap: a short item in a long tape can be between two frames, so for an exact time, download the video and extract the frame.
+  Trap: a short item in a long tape can be between two frames.
+  So for an exact time, download the video and extract the frame.
 
 ```bash
 uvx --from internetarchive ia download DuckandC1951 --glob='*.thumbs/*' --destdir files
@@ -158,14 +167,16 @@ uvx --from internetarchive ia download DuckandC1951 DuckandC1951.ogv --destdir f
 
 - **All original files of an item, as evidence.**
   Add `--source original`, because with no file name `ia` also gets each derivative.
-  Then save the data of the item next to it, with the dates, the description and the checksum of each file:
+  Then save the data of the item next to it.
+  The data has the dates, the description and the checksum of each file:
 
   ```bash
   uvx --from internetarchive ia download DuckandC1951 --source original --glob='*' --exclude='*_meta.xml|*_meta.sqlite' --destdir files
   uvx --from internetarchive ia metadata DuckandC1951 | jq 'del(.metadata.uploader, .metadata.curation)' > files/ia-DuckandC1951.json
   ```
 
-  Trap: the data of an item can hold the e-mail address of the uploader or of a curator, so keep `--exclude` and `del(...)` in these lines.
+  Trap: the two files that `--exclude` names can also hold the e-mail address of a person.
+  So keep `--exclude` and `del(...)` in these lines.
 
 - **A check of a complete folder.**
   Run the same download again with `--checksum`, which gets each file again that is different from the original.
@@ -184,9 +195,11 @@ curl -L -C - -A "lost-media-toolkit" -o files/DuckandC1951.ogv https://archive.o
 ## Discmaster
 
 - **Files inside discs.**
-  Discmaster, at `discmaster.textfiles.com`, searches the files inside the CD-ROM, disk and FTP images of about 44,000 Internet Archive items, also inside archives such as `.zip` (checked 2026-12).
+  Discmaster, at `discmaster.textfiles.com`, searches inside about 44,000 Internet Archive items (checked 2026-12).
+  It reads the files in CD-ROM, disk and FTP images, and also in archives such as `.zip`.
   The search of the Internet Archive does not see these files.
-  Use it for a game, a demo, a clip, a sound, a picture or a document that can be on a magazine disc or in a shareware collection.
+  Use it for a file that can be on a magazine disc or in a shareware collection.
+  Examples are a game, a demo, a clip, a sound, a picture and a document.
   Use it also when no web archive has the site of the file.
 
 ```bash
@@ -201,7 +214,8 @@ curl -sG -A "lost-media-toolkit" "https://discmaster.textfiles.com/search" --dat
   `https://discmaster.textfiles.com<href>` shows a result and links to the Internet Archive item.
 - **Other names of the file.**
   A disc often has a short name of at most 8 characters, a version number, or the name of the archive file.
-  So search also for a part of the title, such as `teletub`, for the name of the author, and for a line of the text.
+  So search also for a part of the title, such as `teletub`.
+  Search also for the name of the author and for a line of the text.
   Trap: the site is small, so send few searches, each for one target.
 
 ## Traps
@@ -211,7 +225,9 @@ curl -sG -A "lost-media-toolkit" "https://discmaster.textfiles.com/search" --dat
   A dark item gives `"is_dark": true` and no files: the Internet Archive closed it, so nobody can download it.
 - An item with `access-restricted-item: true` shows its titles, but its files have `private` set to true, and a download gives 401 or 403 (checked 2026-12).
   Look at its file list, because a preview picture can be public.
-  - For an item of the lending library (`inlibrary`), borrowing needs the user's account in a browser, so give the link to the user.
-  - For an item of an Archive Team collection, look for the original address in the Wayback Machine, which can play the capture.
+  - For an item of the lending library (`inlibrary`), give the link to the user.
+    Borrowing needs the user's account in a browser.
+  - For an item of an Archive Team collection, look for the original address in the Wayback Machine.
+    It can play the capture.
 - `ia` tries a request again after HTTP 429 or 5xx, and waits for the time in `Retry-After` (checked 2026-12).
   If it still fails, stop for some minutes, because the Internet Archive blocks heavy automated traffic.

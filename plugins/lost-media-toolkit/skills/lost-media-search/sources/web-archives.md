@@ -17,8 +17,8 @@ It also tells how to find media in an archived site, pages that no link shows, a
 - Traps
 
 Start with the Wayback Machine, because it has the most captures (copies of a page at one time).
-Then use Common Crawl, and then the other archives, because each one can hold pages that the others do not have.
-`curl --help all` gives each option of `curl`.
+Then use Common Crawl, and then the other archives.
+Each one can hold pages that the others do not have.
 
 ## List the captures
 
@@ -58,7 +58,8 @@ lmt wayback "dmoz.org/Arts/Television/Commercials/" --match prefix --collapse ur
 `lmt wayback "<address>" --get 2016 --text --json` gets the capture nearest to that date, and also writes the text of the page.
 
 - **The HTML.**
-  Read the HTML, and not only the text, because the addresses of images, sounds, videos and players are only in the HTML.
+  Read the HTML, and not only the text.
+  The addresses of images, sounds, videos and players are only in the HTML.
 - **The date.**
   The nearest capture can be years away, so read the `warnings`.
 - **An incomplete capture.**
@@ -83,7 +84,8 @@ uvx waybackpack "<address>" -d files/versions --raw --collapse digest --delay 3 
   Search for that address before you record a dead end.
 - **A link with no capture.**
   A file such as an `exe`, `mp3` or `zip` often has no capture, but it can still be on the live site.
-  Test its original address with the line below: status 200 with a correct `content-type` and `content-length` means that the file is there.
+  Test its original address with the line below.
+  Status 200 with a correct `content-type` and `content-length` means that the file is there.
   Trap: a 404 is a dead end for the live site only, so look for the same file name in the archives.
 
 ```bash
@@ -92,14 +94,15 @@ curl -sIL -A "lost-media-toolkit" "<address of the file>"
 
 ## Media inside an archived site
 
-Studios, production companies and directors put demo clips, pilots and show reels on their own sites, and often not on public video sites.
+Studios, production companies and directors put demo clips, pilots and show reels on their own sites.
+These clips are often not on public video sites.
 
 1. Find the company that made the media, from the credits, a trade article or a crew show reel.
 2. List all addresses of its site with `--match host --collapse urlkey`.
 3. Search the list for media files by extension, because the MIME type of a capture can be wrong (an `.m4v` as `text/plain`):
 
 ```bash
-grep -iE '\.(mov|mp4|m4v|flv|f4v|wmv|asf|avi|mpg|rm|ram|mp3|wav|swf|dcr|dir)([?]|$)' files/<list>.txt
+grep -iE '\.(mov|mp4|m4v|flv|f4v|wmv|asf|avi|mpg|rm|ram|mp3|wav|swf|dcr|dir)([?]|$)' "files/<list>.txt"
 ```
 
 4. Read the pages "work", "portfolio", "projects", "reel" or "clients", and the page of the title.
@@ -108,7 +111,8 @@ grep -iE '\.(mov|mp4|m4v|flv|f4v|wmv|asf|avi|mpg|rm|ram|mp3|wav|swf|dcr|dir)([?]
    When one has no capture, test the live address.
 
 - **A small file.**
-  The `length` of a capture is about the size of the file, so a capture of some hundred bytes is not the file.
+  The `length` of a capture is about the size of the file, so a capture of some hundred bytes is usually not the file.
+  Trap: a capture of the type `warc/revisit` is also that small, but `--get` writes the full file.
 - **A playlist file.**
   A small `.ram`, `.asx`, `.m3u` or `.smil` file is text that holds the address of the real stream.
 - **An embedded Vimeo player.**
@@ -143,7 +147,8 @@ lmt commoncrawl "www.simonhilton.tv/" --get 20161207200906 --crawl CC-MAIN-2016-
 ```
 
 - **Crawls with no answer.**
-  Run the line again later with one `--crawl` for each crawl in `crawls_failed` and `crawls_not_searched`, before you record a dead end.
+  `crawls_failed` and `crawls_not_searched` name them.
+  Before you record a dead end, run the line again later for each of them, with one `--crawl`.
 
 ## A site that the Wayback Machine excludes
 
@@ -156,6 +161,7 @@ Use these routes in this order:
    To find more addresses, list the host in one crawl of a year when the site was online.
 3. Ask each archive of the next section for its captures of the address.
 4. For single pages, look also in `https://ghostarchive.org/`.
+   It gave HTTP 522 in 2026-12, so try it later.
 
 The page `List of websites excluded from the Wayback Machine` of the Archive Team wiki names the known sites.
 Its sub-pages `/Partial exclusions`, `/Time exclusions` and `/Former exclusions` give hidden folders, hidden years and sites that came back.
@@ -179,7 +185,8 @@ curl -sL -m 120 -A "lost-media-toolkit" "https://wayback.archive-it.org/all/time
 ```
 
 - Each line gives the address and the date of one capture.
-- For the original HTML, put `id_` after the timestamp in the address of the capture, in place of `mp_` when the address has it.
+- For the original HTML, put `id_` after the timestamp in the address of the capture.
+  When the address has `mp_` there, put `id_` in its place.
 - Trap: an answer that is an HTML page is a refusal, and not an empty list.
 - Trap: the front page of a large site can give a list of 50 MB or more, so ask for the exact page.
 - **More archives with such a list**: `https://raw.githubusercontent.com/oduwsdl/MemGator/master/docs/archives.json` gives the address `timemap` of each.
@@ -212,7 +219,7 @@ Each address answers a script, if its row does not say something else (checked 2
 | Iceland | `https://vefsafn.is/` | Open copies, but its list of captures refuses a script (HTTP 403): give the link to the user |
 | Austria | `https://webarchiv.onb.ac.at/` | A search by address and in the text; the copies are in the reading rooms |
 | Switzerland | `https://www.e-helvetica.nb.admin.ch/` | A search that needs a browser; the copies are in the reading rooms |
-| Norway | `https://nettarkivet.nb.no/` | Sites under `.no`; ask the library for access |
+| Norway | `https://www.nb.no/samlingen/nettarkivet/` | Sites under `.no`; ask the library for access |
 | United States, federal | `https://eotarchive.org/` | Government sites at the end of each presidency |
 
 - **Another country**: `List of web archiving initiatives` on Wikipedia.
@@ -263,7 +270,7 @@ curl -sG -A "lost-media-toolkit" https://wiki.archiveteam.org/api.php --data-url
   Read the page of the site itself, such as `TestFlight`.
   Its section "Site structure" gives the form of the addresses of pages, files and the API, so you can build an exact address for `lmt wayback`.
 - **A site that closes soon, or closed in a known month**: the page `Deathwatch`.
-  Save the pages that you need before the date.
+  Save the pages that you need before the date, as the file about preservation and copyright tells.
 - **All collections of Archive Team**: search the Internet Archive for a word of the site, as below.
   Then list the old address of the page with `lmt wayback`.
 
@@ -279,11 +286,13 @@ A search engine does not show a page with no link to it, but the page can still 
 So learn the pattern of the addresses on a site, and type the address of the page that you expect.
 
 1. Find the addresses of known content of the same kind on the site, with a prefix list of the archive.
-2. Find the pattern: a number in sequence, a date, a code of the title, or a name in a fixed form.
+2. Find the pattern.
+   It can be a number in sequence, a date, a code of the title, or a name in a fixed form.
    For example, `dRADIOHEAD_LD.html` and `dBEATLES_WYWY.html` show the pattern `d<ARTIST>_<initials of the title>.html`.
 3. Make the address of the content that you want.
    Try the forms with other capitals, and with `_` or `-`.
-4. Test each address on the live site with the `curl -sIL` line above, then in the Wayback Machine and in Common Crawl.
+4. Test each address on the live site with the `curl -sIL` line above.
+   Then test it in the Wayback Machine and in Common Crawl.
 
 - Send few requests, with a pause between them, because many fast requests to a small site look like an attack.
 - Record each address that you tried, also each 404, so that a later searcher does not try it again.
@@ -291,7 +300,7 @@ So learn the pattern of the addresses on a site, and type the address of the pag
 ## Files from an archive
 
 - **A file with a wrong type or no extension.**
-  `uvx puremagic <file>` names its type from its first bytes.
+  `uvx puremagic "<file>"` names its type from its first bytes.
 - **A WARC or WACZ file.**
   It holds a saved site.
   The user opens it in the browser with `https://replayweb.page/`, and looks through the site.

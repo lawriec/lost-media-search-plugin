@@ -7,7 +7,7 @@ It also gives the dub databases, and it tells how to identify the voices of a du
 - Where a foreign copy survives
 - Compare the broadcast dates
 - Dub databases
-- Lists of lost and unknown dubs
+- Lists of lost dubs
 - Identify an uncredited voice
 - From a voice to a studio
 - Traps
@@ -21,7 +21,7 @@ Each address below answered a script in 2026-12, if its entry does not say somet
   Wikipedia in other languages and the alternative titles of IMDb also give foreign broadcasts.
 - **The sales list of the distributor.**
   A distributor can publish a PDF with the countries and the channels that bought a series, often with "sales to date" in its name.
-  Look on its site, then list the archived PDF files with `lmt wayback <site of the distributor> --match domain --mime application/pdf --collapse urlkey`.
+  Look on its site, then list the archived PDF files with `lmt wayback "<site of the distributor>" --match domain --mime application/pdf --collapse urlkey`.
   Search each country and channel of the list.
 - **The local title.**
   Search the title of each dub on the video sites, the auction sites and the forums of that country.
@@ -48,13 +48,10 @@ Each address below answered a script in 2026-12, if its entry does not say somet
   Search for the name of that programme too.
 
 - **A second language on a disc.**
-  An Asian DVD can hold a rare English dub, so read the languages on the box and examine each audio track.
+  An Asian DVD can hold an obscure English dub.
+  Read the languages on the box, and examine each audio track.
   A Video CD can have one language in the left channel and a different one in the right channel.
-  This line writes the right channel to a file, and `c0=c0` gives the left one (`ffmpeg -h` gives each option):
-
-  ```bash
-  ffmpeg -i <file> -af "pan=mono|c0=c1" files/right.wav
-  ```
+  The file about audio and video gives the line that writes one channel.
 
 - **A foreign home release.**
   It can come from an earlier master, with the original title cards, scenes or sound mix.
@@ -90,7 +87,7 @@ Each address below answered a script in 2026-12, if its entry does not say somet
 - **Germany**: `https://www.zeichentrickserien.de/` gives episode guides with German and original titles for more than 650 cartoon series.
   Its list `https://www.zeichentrickserien.de/vhs/index.htm` gives dubs that came out only on VHS, but it is not complete.
 - **An English dub that was made in Canada**: the list of certified Canadian programmes gives its title, date and run time.
-  The guide on Canada gives the address.
+  The file for Canada gives the address.
 
 ## Dub databases
 
@@ -113,17 +110,13 @@ Each database gives the voices of the dubs, and many also give the studio and th
 | Portuguese (Brazil) | Dublapédia, `dublagem.fandom.com` | Wiki API |
 | Spanish (Latin America) | Doblaje Wiki, `doblaje.fandom.com/es` | Wiki API |
 | Spanish (Spain) | eldoblaje, `https://www.eldoblaje.com/` | Its name gave a DNS error; see below |
-| Swedish, and some Norwegian | Dubbningshemsidan, `https://www.dubbningshemsidan.se/` | It closes the connection of a script; see below |
+| Swedish, and some Norwegian | Dubbningshemsidan, `https://www.dubbningshemsidan.se/` | It refuses a script (HTTP 403); see below |
 | Turkish | Dublaj Wikia, `dublaj.fandom.com/tr`: a small wiki | Wiki API |
 
 - **"Wiki API" in the table.**
-  The pages of a Fandom wiki refuse a script with a challenge, but this line searches the text of its articles.
-  Put the host of the table, with its language part, in the place of `<wiki>` (`curl --help all` gives each option).
-  For Dubbingpedia, use the address in the table:
-
-  ```bash
-  curl -sGL -A "lost-media-toolkit" "https://<wiki>/api.php" --data-urlencode action=query --data-urlencode list=search --data-urlencode "srsearch=<words>" --data-urlencode srwhat=text --data-urlencode srlimit=20 --data-urlencode format=json --data-urlencode formatversion=2
-  ```
+  The file about wikis gives the search line for a Fandom wiki.
+  Put the host of the table, with its language part, in the place of `<wiki>`.
+  For Dubbingpedia, use the address in the table.
 
 - **eldoblaje.**
   Each dub has a page with a number, so search the web for `eldoblaje.com <Spanish title>` to get the number.
@@ -133,9 +126,9 @@ Each database gives the voices of the dubs, and many also give the studio and th
   List its archived credits with `lmt wayback www.dubbningshemsidan.se/credits/ --match prefix --collapse urlkey`, and read a page with `--get latest --text`.
 
 - **French dubs.**
-  A dub from France, a dub from Quebec and a dub from Belgium are different dubs, so check each French database.
+  The dubs from France, Quebec and Belgium are different dubs, so check each French database.
 
-## Lists of lost and unknown dubs
+## Lists of lost dubs
 
 - **Lost dubs of one language.**
   The Lost Dubbing Wiki has a category for each language, and its pages tell which channel aired the dub and which copies survive.
@@ -175,7 +168,7 @@ The distributor on the back of a VHS box often points to the city too.
 | Italian | Rome (CDC, CVD, SEDIF) or Milan |
 | Portuguese (Brazil) | Mostly São Paulo and Rio de Janeiro |
 | Spanish (Latin America) | Mostly Mexico City, and some from Venezuela, Argentina, Chile and Colombia |
-| Spanish (Spain) | Madrid or Barcelona. A VHS from Filmax or Manga Films was usually dubbed in Barcelona |
+| Spanish (Spain) | Madrid or Barcelona. A VHS from Filmax or Manga Films was usually dubbed in Barcelona. A VHS from Columbia TriStar often points to Madrid |
 | Turkish | Istanbul (İmaj Seslendirme, Saran Digital Studios) |
 
 - **The studios of another city.**
@@ -193,9 +186,11 @@ The distributor on the back of a VHS box often points to the city too.
   It is a recreation and not an official dub.
   Check the studio and the broadcaster before you call a dub on a video site the lost dub.
 - **A first dub and a redub.**
-  The first dub is often the lost one, and the redub is easy to find, so check the year and the cast of each copy.
+  The first dub is often the lost one, and the redub is easy to find.
+  So check the year and the cast of each copy.
 - **More than one dub in one language.**
   A series can have an English dub for North America and a different one for Asia.
   The Dubbing Database puts the studio in the title of the page, such as `One Piece (English, Odex)`.
 - **A cut broadcast.**
-  A foreign broadcast can cut or censor scenes, so compare its run time with the original before you call it complete.
+  A foreign broadcast can cut or censor scenes.
+  So compare its run time with the original before you call it complete.

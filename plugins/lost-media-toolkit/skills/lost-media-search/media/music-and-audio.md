@@ -14,7 +14,6 @@ This file tells how to work on an unidentified song, and where songs, albums, ra
 - Concerts, mixes, old records and sound effects
 
 Each address below answered a script in 2026-12, if its entry does not say something else.
-The help of each program, such as `curl --help all`, gives the options of the command lines.
 
 ## An unidentified song
 
@@ -23,7 +22,8 @@ Do these steps in this order.
 
 1. **The wiki "Lostwave's Finest".**
    It is large, and it has a page for each known snippet, with the lyrics, the first post, the false leads and the answer.
-   Search it for a line of the lyrics, and for the placeholder name, which is the name that people gave the song:
+   Search it for a line of the lyrics.
+   Search it also for the placeholder name, which is the name that people gave the song:
 
    ```bash
    curl -sG -A "lost-media-toolkit" https://lostwaves-finest.fandom.com/api.php --data-urlencode action=query --data-urlencode list=search --data-urlencode 'srsearch="check it in check it out"' --data-urlencode srwhat=text --data-urlencode srlimit=20 --data-urlencode format=json | jq -r '.query.search[].title'
@@ -40,12 +40,16 @@ Do these steps in this order.
    The page of an identified song has the real title, so search the text and not the titles.
 
 2. **The first post of the snippet.**
-   Go back past the famous upload to the first one, because an earlier post can hold a longer part or a better copy.
-   Read each answer to it: a person who downloaded the file then can still have it, so record that person as a contact.
+   Go back past the famous upload to the first one.
+   An earlier post can hold a longer part or a better copy.
+   Read each answer to it.
+   A person who downloaded the file then can still have it, so record that person as a contact.
 
-3. **The services that recognise a song.**
+3. **The recognisers.**
    Use them on the snippet.
    When they find nothing, use them on copies of it at other speeds.
+   The file about identifying media gives them, and four more techniques for a recording.
+   These are the words under the music, the copyright check, the film credits and the fingerprint sets.
    Write the date of each negative result.
 
 4. **The other songs of the same source.**
@@ -65,14 +69,15 @@ Do these steps in this order.
 7. **The registries of songwriters**, in the next section, with the same title.
 
 8. **The names from events.**
-   When no title helps, find the bands of that region and year in the line-ups of festivals, contests and radio events.
+   When no title helps, find the bands of that region and year.
+   Look in the line-ups of festivals, contests and radio events.
 
 9. **Libraries of stock and production music.**
    Use them for a song from a film, a TV programme, a shop, a fitness tape or a video.
    A library sells its songs to producers, so a store often does not have them.
    Search a title or a line of the chorus in `https://www.apmmusic.com/search/<words>` and `https://www.extrememusic.com/search?query=<words>`.
    Their results load with scripts, so use the browser of the harness.
-   `https://www.universalproductionmusic.com/` refuses a script (HTTP 403, checked 2026-12).
+   `https://www.universalproductionmusic.com/` can refuse a script (HTTP 403, checked 2026-12): then give the link to the user.
    For old library records, read the forum `https://librarymusicthemes.com/`.
 
 10. **The track length.**
@@ -92,11 +97,10 @@ Do these steps in this order.
     When you know a probable label or genre, look at the pictures of its releases on Discogs.
 
 13. **A community post.**
-    The user posts the snippet with no change to its sound, and with the list of the steps that you did.
-    The hiss and the hum of the snippet can show its source to other people.
+    The user posts the snippet with the list of your steps, as the file about public posts tells.
 
 At each resume of the investigation, do step 3 again.
-Old songs come to the streaming services each month, and the services that recognise a song then know them.
+Old songs come to the streaming services each month, and the recognisers then know them.
 
 ## Registries of songwriters
 
@@ -115,7 +119,7 @@ Trap: many works have the same title, so an entry is a candidate until a writer,
 | SOCAN, Canada | `https://www.socan.com/repertoire-search/` | The page answers, and the search is a form |
 | SIAE, Italy | `https://servizionline.siae.it/it/archivioOpere` | The page answers. Select "MUSICA" |
 | APRA AMCOS, Australia and New Zealand | `https://www.apraamcos.com.au/works-search` | The page answers, and the search needs a browser |
-| GEMA, Germany | `https://www.gema.de/portal/app/repertoiresuche/werksuche` | It needs a browser |
+| GEMA, Germany | `https://portal.gema.de/app/repertoiresuche/werksuche` | It needs a browser |
 | J-WID of JASRAC, Japan | `https://www2.jasrac.or.jp/eJwid/` | It answers, and its first page asks people not to search with a script. The user searches |
 | The MLC, United States | `https://portal.themlc.com/search` | It needs a browser |
 | ISWC, works of all countries by title, writer or code | `https://iswcnet.cisac.org/` | It needs a browser |
@@ -123,7 +127,8 @@ Trap: many works have the same title, so an entry is a candidate until a writer,
 | ASCAP, United States | `https://www.ascap.com/repertory` | It refuses a script (HTTP 403) |
 | SACEM, France | `https://repertoire.sacem.fr/` | It refuses a script (HTTP 403) |
 
-Use the browser of the harness for a page that needs one, and give the user the link and the title for the others.
+Use the browser of the harness for a page that needs one.
+For the others, give the user the link and the title.
 
 ## Where a recording survives
 
@@ -189,7 +194,8 @@ A page can give the track list, the cover art and the address of the sound.
 | Bandcamp | `mp3-128`, with `t4.bcbits.com/stream/<hash>/mp3-128/<track id>` | The full track |
 | Apple | `audio-ssl.itunes.apple.com/<path>.m4a` | A preview |
 
-3. List the captures of that address without its end from `?` on, because that end is a key that changes at each visit:
+3. The end of the address, from `?` on, is a key that changes at each visit.
+   So list the captures of the address without that end:
 
 ```bash
 lmt wayback "t4.bcbits.com/stream/47e8ca6f43a58712422862a1d9afad35/mp3-128/3232383425" --match prefix --json
@@ -222,7 +228,8 @@ curl -s -A "lost-media-toolkit" "https://musicbrainz.org/ws/2/recording?query=re
   It stays in MusicBrainz and in archived pages after a store removes the track, and it can find a second release with another title.
   `https://musicbrainz.org/ws/2/isrc/<code>?fmt=json` gives its recordings.
   The user can also search `https://isrcsearch.ifpi.org/`, which has a captcha.
-- Send at most one request each second, with the User-Agent of this line, because MusicBrainz can refuse a request without one.
+- Send at most one request each second.
+  Send also a User-Agent, as the line above does, because MusicBrainz can refuse a request without one.
 - **Status 503.**
   It means that the server limits you or is busy, and not that a record is missing.
   Wait and send the request again, because the 503 results can continue for some minutes (checked 2026-12).
@@ -294,6 +301,15 @@ Players of rhythm games make maps for songs, and a map package often holds the s
 - **StepMania.**
   A pack of simfiles usually holds each song with its step data.
   `https://zenius-i-vanisher.com/` lists many packs.
+- **Beat Saber.**
+  Search `https://beatsaver.com/?q=<words>` in a browser, or use the line below.
+  The line gives the name, the length in seconds and the address of the package.
+  A package is a ZIP archive with the song as an Ogg file that ends in `.egg` (checked 2026-12).
+  The download needs no account.
+
+```bash
+curl -sG -A "lost-media-toolkit" https://api.beatsaver.com/search/text/0 --data-urlencode "q=radiohead" | jq -r '.docs[] | [.name, .metadata.duration, .versions[0].downloadURL] | @tsv'
+```
 
 Trap: a map can use a short cut of the song, or a version with a changed speed or pitch.
 Compare the length and the pitch with the facts about the original.
@@ -312,7 +328,8 @@ Compare the length and the pitch with the facts about the original.
 | RadioTapes, `radiotapes.com` | Minneapolis and Saint Paul. Other cities have their own collections |
 
 - **Logs of the songs that a station played.**
-  Use them to find a song when you know the station and the time, or to prove that a song aired.
+  Use them to find a song when you know the station and the time.
+  They also prove that a song aired.
 
 | Log | What it holds | How to search |
 | --- | --- | --- |
@@ -333,7 +350,7 @@ curl -sG -A "lost-media-toolkit" https://api.kexp.org/v2/plays/ --data-urlencode
   For shortwave pirates, search the Internet Archive for "shortwave pirate" with the name of the station.
   The item `ShortwavePirateRadio` has 53 GB, so list its files first.
   For the ships and forts off the coast of Europe, read `https://www.offshoreradio.co.uk/`.
-  `https://www.thepiratearchive.net/` refuses a script (HTTP 403, checked 2026-12).
+  `https://www.thepiratearchive.net/` refuses a script (HTTP 403, checked 2026-12), so give the link to the user.
 - **Jingles.**
   `https://www.jinglesamplers.com/` has free montages of jingles by PAMS and other companies.
   So a station jingle can lead to the company that made it.
@@ -366,7 +383,8 @@ lmt wayback "feeds.gimletmedia.com/hearreplyall" --collapse digest
 
 4. Take the address of the sound from the `url` of each `enclosure`.
    Test it on the live site, because the host can still have the file, and then list its captures.
-   Trap: a tracker can stand in front of the address, so use also the part that starts with the last host name.
+   Trap: a tracker can stand in front of the address.
+   Then use also the part that starts with the last host name.
 
 ## Concerts, mixes, old records and sound effects
 
@@ -381,6 +399,12 @@ lmt wayback "feeds.gimletmedia.com/hearreplyall" --collapse digest
   `https://78discography.com/` lists the records of each label by catalogue number, so a gap shows a record that nobody described.
   The Discography of American Historical Recordings, `https://adp.library.ucsb.edu/`, gives the sessions and the matrix numbers.
   It gives a script a human check (checked 2026-12), so give the user the link.
+  The National Jukebox of the Library of Congress, `https://www.loc.gov/collections/national-jukebox/`, plays early records.
+  It refuses a script (HTTP 403, checked 2026-12), so give the user the link.
+- **Popular music in a library.**
+  The ARChive of Contemporary Music in New York has more than three million recordings.
+  Its catalogue is at `https://arcmusic.org/catalogs/recordings/` (checked 2026-12).
+  Trap: the catalogue lists only a part of them, so ask the archive when a title is absent.
 - **A sound effect in a clip.**
   The same library effect can be in many works, so it does not prove that two clips have one source.
   Compare it with `https://sound-effects.bbcrewind.co.uk/`, which needs a browser, and `https://freesound.org/search/?q=<words>`.

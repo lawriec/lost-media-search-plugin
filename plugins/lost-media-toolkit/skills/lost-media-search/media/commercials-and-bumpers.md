@@ -11,7 +11,6 @@ This file tells where commercials, promos, bumpers and idents survive, how witne
 - Regulators, national archives and public information films
 
 The addresses answered a script in 2026-12, if the entry does not say something else.
-The help of each program, such as `curl` and `ia`, gives its options.
 
 ## What witnesses mix up
 
@@ -33,26 +32,31 @@ The help of each program, such as `curl` and `ia`, gives its options.
 
 - **Home recordings that kept the breaks.**
   A release on tape, disc or streaming cuts the breaks, so most commercials and promos survive only there.
-  Search for recordings of a full broadcast by channel, date and programme, and for compilations of the breaks of a year.
+  Search for recordings of a full broadcast by channel, date and programme.
+  Search also for compilations of the breaks of a year.
   Record the programme around the break with each find, because it gives the date.
 - **Broadcasts that an archive recorded from the air.**
   In some countries, the national archive recorded full days of TV, with the breaks.
   Ask it for the channel, the date and the time.
+  The file for the region can name the archive.
 - **Regional official channels.**
   Studios and broadcasters have a separate channel on a video site for each country or region.
   A promo that is gone from the main channel can still be on a small regional channel.
   Search there in the language of the region.
 - **Posts on X.**
   People post a memory of a commercial there.
+  Search for the brand and one detail, as the file about forums and social posts tells.
   The commercial aired before the date of the post.
 - **The trade press of advertising.**
   An article about a campaign gives the agency, the director and the date.
+  Search for the brand in the trade papers of the file about libraries and records.
 
 ## The people and companies that made it
 
 - **The personal reel of an animator, an editor or a director.**
   It can hold a clip, or a version that never aired.
-  Find the studio and the crew, then search the video sites and their own sites for each name with the word "reel".
+  Find the studio and the crew.
+  Then search for the show reel of each person, as the file about contacts tells.
   Trap: the title is often only the name of the person, so a search for the brand does not find it.
 - **The creative team.**
   The art director and the copywriter can have better copies than an archive, also of a public information film.
@@ -61,10 +65,12 @@ The help of each program, such as `curl` and `ia`, gives its options.
   Some companies have an open video library on their own site.
   Search for the name of the company with "video library", "film archive" or "heritage".
   For example, `https://www.bpvideolibrary.com/` holds films and commercials of BP and its old brands.
-  It has a guest entry and needs JavaScript, so use the browser of the harness, or give the link to the user.
+  It has a guest entry and needs JavaScript.
+  So use the browser of the harness, or give the link to the user.
 - **The papers of the sponsor in a museum or a library.**
   An advertiser often gave its films and tapes with its company records.
-  Search the finding aids for the name of the advertiser and of its agency, and not for the title of the commercial.
+  Search the finding aids for the name of the advertiser and of its agency.
+  Do not search them for the title of the commercial.
   For the Smithsonian, search the web with `site:sova.si.edu` and the name, because `https://sova.si.edu/` refuses a script (HTTP 403, checked 2026-12).
 
 ## Codes on a slate or a label
@@ -75,6 +81,7 @@ The help of each program, such as `curl` and `ia`, gives its options.
   Use the code to group tapes and to find the other versions.
   Trap: no public list of the letters is known (checked 2026-12), so the code alone does not name the brand.
 - **An Ad-ID code** replaced it in 2003, so it shows a later tape.
+  It has 11 characters, or 12 when the last one marks HD or 3D.
 
 ## Archives of commercials
 
@@ -114,20 +121,28 @@ uvx --from internetarchive ia search 'collection:adviews AND title:cereal' -f ti
 ## Regulators, national archives and public information films
 
 - **The complaint reports of an advertising regulator.**
-  Use them for a disturbing or banned commercial, because a report describes what it showed, with the brand and the decision.
+  Use them for a disturbing or banned commercial.
+  A report describes what the commercial showed, with the brand and the decision.
 - **The reports of the Independent Television Commission (UK)**, from October 1997 to December 2003.
   The first command at the end of this section gives a list of all the complaints, with the brand and the date of each report.
   In the saved HTML file, the link of the brand has a number, and the second command reads the complaint with that number.
   The page often names the agency too.
   Trap: the text file has no links, so take the number from the HTML file.
   For the numbers 951 to 955, remove `.html` from the address.
+- **The later rulings of the Advertising Standards Authority (UK).**
+  The address of a ruling starts with the name of the advertiser, with hyphens, so list the archived rulings by that name: `lmt wayback "asa.org.uk/rulings/<name>" --match prefix --collapse urlkey --status 200`.
+  Trap: the search of the live site gave no ruling from before 2022 (checked 2026-12).
 - **National film and sound archives.**
   They also log commercials, and some hold copies.
   An entry gives the title, the date and often the agency, also when the film is not online.
   The user can ask for access.
 - **Public information films of the UK.**
   The National Archives list the films of the Central Office of Information in the series `INF 32`, and the BFI keeps the films.
-  The online exhibition of these films is gone (HTTP 410, checked 2026-12), so read an archived copy of `nationalarchives.gov.uk/films/`.
+  The online exhibition of these films is gone (HTTP 410, checked 2026-12), so read the archived list of its films: `lmt wayback "nationalarchives.gov.uk/films/view_all_films.htm" --get latest --text`.
+- **Public service announcements of the United States.**
+  The Advertising Council Archives of the University of Illinois hold the print, radio and TV campaigns of the council from 1942 on.
+  The page `https://archives.library.illinois.edu/about-us/program-areas/association-archives/advertising-council-archives/` links the finding aids (checked 2026-12).
+  Trap: the user can see the material only in the reading room, and must request recordings long before the visit.
 
 ```bash
 lmt wayback "http://www.ofcom.org.uk/static/archive/itc/itc_publications/complaints_reports/advertising_complaints/complaints_report.asp-type=complete.html" --get latest --text

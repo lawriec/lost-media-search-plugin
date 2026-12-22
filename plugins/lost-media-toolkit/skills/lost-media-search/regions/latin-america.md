@@ -19,13 +19,15 @@ Each address below answered a script in 2026-12, if its entry does not say somet
 ## Titles and terms
 
 - **Two Spanish titles.**
-  A dub or a release for Latin America often has a different title from the one for Spain, so search both.
+  A dub or a release for Latin America often has a different title from the one for Spain.
+  So search both.
   The words for one thing also differ from country to country, so use the words of the country.
 - **A telenovela** often has a different title in each country where it aired, so search the title of each country.
 - **The language of the search.**
   Search Brazilian media in Portuguese, because Brazilian pages seldom give a Spanish or an English title.
   Use `lmt search` with `--region br`, `mx`, `ar`, `cl` or `co`.
-- **The English words "lost media"** are common in Spanish and Portuguese text, so search forms such as "lost media brasil" too.
+- **The English words "lost media"** are common in Spanish and Portuguese text.
+  So search forms such as "lost media brasil" too.
 
 | Spanish (Latin America) | Portuguese (Brazil) | Meaning |
 | --- | --- | --- |
@@ -55,14 +57,15 @@ Each address below answered a script in 2026-12, if its entry does not say somet
   2. Search the title with the name of each country and channel, and with "VHS", "Betamax" or "grabación".
   3. Ask the collectors and the fan communities of those countries.
 
-  Trap: a programme can have several versions of one script, so compare the recording with the date, the cast and the plot of the lost episode.
+  Trap: a programme can have several versions of one script.
+  So compare the recording with the date, the cast and the plot of the lost episode.
 
 ## Communities
 
 - **The Spanish Lost Media wiki** (Wikia Lost Media).
-  Read the found articles of the same country first, because they name the archive, the collector or the paper that had the copy.
-  The pages at `lostmedia.fandom.com/es` give a Cloudflare challenge, but the API works.
-  `curl --help all` gives each option.
+  Read the found articles of the same country first.
+  They name the archive, the collector or the paper that had the copy.
+  The pages at `lostmedia.fandom.com/es` give a Cloudflare challenge, but the API works:
 
   ```bash
   curl -sG -A "lost-media-toolkit" https://lostmedia.fandom.com/es/api.php --data-urlencode action=query --data-urlencode list=search --data-urlencode "srsearch=chileno encontrado" --data-urlencode srwhat=text --data-urlencode srlimit=50 --data-urlencode format=json | jq -r '.query.search[].title'
@@ -112,11 +115,13 @@ Each address below answered a script in 2026-12, if its entry does not say somet
   The result gives a file number such as `A-02278`, the director, the country and the year.
   Then ask the Centro de Documentación for that file: `documentacion@cinetecanacional.net`.
   A file can hold press articles, the exhibition permit, the producer, the voice cast and the number of reels.
-  Trap: the form gives no result, or an error, for some films that have a file, so ask by the title too.
+  Trap: the form gives no result, or an error, for some films that have a file.
+  So ask by the title too.
 - **Unpublished scripts and dialogue lists of films**: the catalogue of the same centre, `https://cd.cinetecanacional.net/Catalogo/`.
 - **Does a negative or a print survive?**
   Ask the Cineteca Nacional by the title.
-  Trap: the archive can hold a film and still need the consent of the owner of the rights for a copy, so ask who that is.
+  Trap: the archive can hold a film and still need the consent of the owner of the rights for a copy.
+  So ask who that is.
 - **Fan scans of the magazine Tele Guía**, for the plots and dates of episodes.
   Search "teleguía" with the title and the year, as web pages and as images.
   The forum `recordaresvivir` on Tapatalk has threads by year.
@@ -151,7 +156,8 @@ Each address below answered a script in 2026-12, if its entry does not say somet
 - **TVArchivoUY**, recordings of Uruguayan news and entertainment programmes: `https://www.youtube.com/@tvarchivouy`.
   Trap: the channel "Archivo Canal 2" is a horror fiction about an invented Uruguayan channel, and not an archive.
 - **Anáforas** (Uruguay), free scans of magazines and other publications: `https://anaforas.fic.edu.uy/jspui/`.
-  Trap: its search and its lists refuse a script (HTTP 403), so search with `site:anaforas.fic.edu.uy`, and open the items that you find.
+  Trap: its search and its lists refuse a script (HTTP 403).
+  So search with `site:anaforas.fic.edu.uy`, and open the items that you find.
 - **El Nacional** (Venezuela), front pages of old issues with a summary: `https://www.elnacional.com/hemeroteca/`.
   Trap: some of its pages are for subscribers.
 
@@ -177,6 +183,7 @@ The TV listings give the channel, the date and often the title of the episode.
   Trap: the full pages can need a subscription.
 
 - **O Estado de São Paulo** (Estadão): `https://www.estadao.com.br/acervo/`.
+  Its form searches all the pages or only the front pages for a word, and it also opens a date.
 
 - **Hemeroteca Nacional Digital de México**, Mexican and some foreign periodicals with full-text search.
   The form is at `https://hndm.iib.unam.mx/`, and a script can send it:
@@ -192,7 +199,7 @@ The TV listings give the channel, the date and often the title of the episode.
 
 - **Papers in the Google News Archive.**
   Open a paper with `https://news.google.com/newspapers?nid=<code>`.
-  The guide on newspapers tells how to open an issue by its date.
+  The file about libraries and records tells how to open an issue by its date.
 
 | Paper | Years | Code |
 | --- | --- | --- |

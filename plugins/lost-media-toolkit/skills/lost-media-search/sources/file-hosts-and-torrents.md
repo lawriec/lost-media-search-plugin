@@ -1,6 +1,6 @@
 # File hosts and torrents
 
-This file tells how to find media on a file host, in an open web folder, on an FTP server, on Usenet or on a peer-to-peer network.
+This file tells how to find media on file hosts, in open web folders, on FTP servers, on Usenet and on peer-to-peer networks.
 It also tells how to examine and get a torrent safely.
 
 - The words of a file name
@@ -23,12 +23,13 @@ It also tells how to examine and get a torrent safely.
 A file in these places has a file name and often no title.
 
 - **The form of a file name.**
-  Search with short words, underscores, dots, the year, a channel code, "rip", "VHS" or "TVrip", and with a part of the title.
+  Search with short words, underscores, dots, the year and a part of the title.
+  Add a channel code, "rip", "VHS" or "TVrip".
 - **The language of the country of origin.**
   Search the hosts and the trackers of that country, with the local title.
   Write the title also with no accents, as in `vecernicek` for "Večerníček".
 - **A known file name.**
-  Search the exact name on the other hosts, on the FTP servers and on the torrent sites, because people put one file in many places.
+  People put one file in many places, so search the exact name on hosts, FTP servers and torrent sites.
 - **A known size.**
   Two files with the same size in bytes are probably one file with two names.
 
@@ -59,7 +60,7 @@ Put the title or the file name with the host name: `"mega.nz" "<title>"` or `sit
   Its site documents it at `https://webshare.cz/apidoc/`, and the search needs no account:
 
   ```bash
-  curl -s -A "lost-media-toolkit" https://webshare.cz/api/search/ --data-urlencode "what=vecernicek" --data limit=50 | grep -o '<ident>[^<]*\|<name>[^<]*\|<size>[^<]*'
+  curl -s -A "lost-media-toolkit" https://webshare.cz/api/search/ --data-urlencode "what=vecernicek" --data limit=50 | grep -oE '<ident>[^<]*|<name>[^<]*|<size>[^<]*'
   ```
 
   Add `--data category=video` (or `audio`, `images`, `docs`, `archives`) for one kind of file, and `--data offset=50` for the next results.
@@ -70,7 +71,8 @@ Put the title or the file name with the host name: `"mega.nz" "<title>"` or `sit
   Give the user this fact with the link, and the user decides.
 
 - **A file that was on Uloz.to.**
-  Ask for it by its exact file name in the communities of the country, because a person who downloaded it before the search closed can still have it.
+  Ask for it by its exact file name in the communities of the country.
+  A person who downloaded it before the search closed can still have it.
 
 - **A found file.**
   Tell the user at once, because these hosts delete files.
@@ -92,7 +94,8 @@ Put the title or the file name with the host name: `"mega.nz" "<title>"` or `sit
   A link that ends with `/file.html` gives no name.
 
 - **Another dead host.**
-  Search forums and blogs for its old links, take the file name from the link or the post, and search that name on the live hosts.
+  Search forums and blogs for its old links.
+  Take the file name from the link or the post, and search that name on the live hosts.
   The person who posted the link is a contact.
 
 ## Open web folders
@@ -100,8 +103,16 @@ Put the title or the file name with the host name: `"mega.nz" "<title>"` or `sit
 - **ODCrawler.**
   `https://odcrawler.xyz/search/<words>` searches the file names in open web folders.
   The page needs scripts (checked 2026-12), so use the browser of the harness, or give the link to the user.
+
 - **The folder above a found file.**
   Remove the file name from the address and open the folder, because a server often lists the other files.
+
+- **Folders in the index of Google.**
+  They have the words "index of" in their title, so add a file name or a file type that you expect:
+
+  ```bash
+  lmt search 'intitle:"index of" "nickelodeon" mp4' --engines 'google cse'
+  ```
 
 ## FTP servers
 
@@ -124,7 +135,6 @@ Universities, companies and people put files on FTP servers with an anonymous lo
   curl -s -m 30 --list-only "ftp://ftp.gnu.org/gnu/emacs/"
   ```
 
-  `curl --help all` gives each option.
   Trap: many servers in the results are offline, so a server that does not answer is a dead end for that date only.
   A server that asks for a password is not open to the public, so do not try to log in.
 
@@ -151,9 +161,11 @@ You can read their file names with no download of the copy.
    uvx --from internetarchive ia list ftp.sunet.se-games
    ```
 
-3. When the list has a `.tar.txt` file, it holds all the names, so get it from `https://archive.org/download/<item>/<file>` and search in it.
+3. When the list has a `.tar.txt` file, that file holds all the names.
+   Get it from `https://archive.org/download/<item>/<file>`, and search in it.
 
-4. When the item has only a `.tar` or `.zip` file, put `/` after its address, and the Internet Archive lists the names inside it:
+4. When the item has only a `.tar` or `.zip` file, put `/` after its address.
+   The Internet Archive then lists the names inside it:
 
    ```bash
    curl -sL -A "lost-media-toolkit" "https://archive.org/download/ftp-198.61.129.235/198.61.129.235.tar/" -o files/ftp-198.61.129.235.html
@@ -161,8 +173,8 @@ You can read their file names with no download of the copy.
 
 5. Get one file with its link in that list, and not the full copy, which can have many GB.
 
-- `uvx --from internetarchive ia <command> --help` gives the options of each `ia` command.
-- To search many copies at one time, search the file name in the disc images of the Internet Archive, because that search also reads FTP images.
+To look for a file name in many copies at one time, search the files inside disc images.
+The file about the Internet Archive tells how, and that search also reads FTP images.
 
 ## Find a torrent
 
@@ -188,11 +200,13 @@ Then use `lmt search '<title>' --category files`, which asks torrent indexes.
   Each result gives the seeds, the info hash and, in its `link`, the address of the `.torrent` file.
 
 - **The form of the torrent.**
-  Use the `.torrent` file when its site gives it to a plain request, because the file list then does not wait for other peers.
+  Use the `.torrent` file when its site gives it to a plain request.
+  The file list then does not wait for other peers.
 
 - **A site that does not answer.**
   Record a dead end for that date.
-  A site can be blocked in the country of the user, so do not look for another address of it, and give the user the facts.
+  A site can be blocked in the country of the user.
+  Do not look for another address of it, and give the user the facts.
   Do not use a mirror of unknown origin.
 
 ## Large data sets as torrents
@@ -209,7 +223,7 @@ grep -i -A2 '<title>.*subreddit' files/academictorrents.xml
   Use it when the Reddit archive does not answer, or when you must read all of one subreddit.
   Take the newest item with "Subreddit comments/submissions" in its title.
   It has two files for each of about 40,000 subreddits: `<subreddit>_comments.zst` and `<subreddit>_submissions.zst`.
-  Read a file with `zstd -dc --long=31 <file> | grep -i "<words>"`, which gives one JSON line for each post.
+  Read a file with `zstd -dc --long=31 "<file>" | grep -i "<words>"`, which gives one JSON line for each post.
   Trap: the full item has about 4 TB, so select only the files of one subreddit, and never the full torrent.
 - **Lists of old torrents.**
   "RARBG torrent database" (394 MB) and "MagnetDB" (28 GB) hold names of torrents whose sites can be dead.
@@ -250,25 +264,30 @@ lmt torrent info "magnet:?xt=urn:btih:08ada5a7a6183aae1e09d831df6748d566095a10&d
 
 1. Select only the files that you need.
 
-2. Give the user their names, their size and the folder, and tell the user that the internet provider can see which files the computer downloads.
+2. With the file list, give the user the size and the folder.
+   Say that the internet provider can see which files the computer downloads.
 
-3. When the user agrees, get the files into a new folder in `files/`, with the date and the source in its name:
+3. When the user agrees, get the files into a new folder in `files/`.
+   Put the date and the source in the name of the folder:
 
    ```bash
-   lmt torrent get "magnet:?xt=urn:btih:08ada5a7a6183aae1e09d831df6748d566095a10&dn=Sintel" --files 1 --dest files/<date>-torrent-sintel --json
+   lmt torrent get "magnet:?xt=urn:btih:08ada5a7a6183aae1e09d831df6748d566095a10&dn=Sintel" --files 1 --dest "files/<date>-torrent-sintel" --json
    ```
 
 - Give a higher `--max-size` only after the user approves the size.
 
 ## When a torrent has no seeds
 
-A torrent of obscure media often has one or two seeds, who are online only at some hours, so a download can stop for days and then complete.
+A torrent of obscure media often has one or two seeds, who are online only at some hours.
+So a download can stop for days and then complete.
 
 1. After `no_metadata`, run `lmt torrent info` again on different days and at different hours.
 2. After `no_peers`, run `lmt torrent get` again with the same `--dest`, on different days and at different hours.
 3. Call the torrent a dead end only after attempts over at least 7 days.
-   Write the info hash, the dates of the attempts and the best progress in the dead end, so that another person can try again later.
-4. Use the torrent as evidence: its name, its file list and its date show that a copy existed and what it was.
+   Write the info hash, the dates of the attempts and the best progress in the dead end.
+   Another person can then try again later.
+4. Use the torrent as evidence.
+   Its name, its file list and its date show that a copy existed and what it was.
    Search the same file names on the other routes of this file.
 
 ## Usenet binaries
@@ -289,14 +308,16 @@ Do not install or run such a program, because it shares files from the computer,
 Give the user each route that matches the media, with the facts below.
 
 - **SoulSeek** (`slsknet.org`), a network of music collectors with a desktop client.
-  Use it for rare and deleted songs, albums, film music and music videos, also to get a full song after its title is known.
-  Tell the user to search the artist, the title and the file name, and then to open the full shared folder of each person who has one track.
+  Use it for obscure and deleted songs, albums, film music and music videos.
+  Use it also to get a full song after its title is known.
+  Tell the user to search the artist, the title and the file name.
+  Then the user opens the full shared folder of each person who has one track.
   That folder can hold all the tracks of the same source.
   Trap: a person shows only while online, so search again at other hours.
 - **eD2K** (the eMule client, `emule-project.com`) and **Gnutella** (the Shareaza client, `shareaza.sourceforge.net`), older networks with a search in the client.
   Files on eD2K can stay available for a long time.
   Trap: a search finds only the files of peers that are online, so search again at other times.
-- **Private trackers**, such as MySpleen, TV Vault and Cinemageddon, for rare transfers of film, TV and VHS.
+- **Private trackers**, such as MySpleen, TV Vault and Cinemageddon, for obscure transfers of film, TV and VHS.
   Membership needs an invitation and usually a share ratio, so ask if the user or a contact is a member.
 - **An old ZIP file with a lost password.**
   The program bkcrack (`https://github.com/kimci86/bkcrack`) can open it when the ZIP has the old encryption ZipCrypto.
@@ -313,5 +334,6 @@ Give the user each route that matches the media, with the facts below.
 - **Adult advertisements** are common on torrent sites and file hosts, so tell the user before you give such a link.
 - **A host that asks you to install a program** before a download usually gives malware.
 - **A correct name with other content.**
-  Examine the file with a media tool before you call it a find, and do not open it with another program.
+  Examine the file with a media tool before you call it a find.
+  Do not open it with another program.
   Look for a second copy with the same size.

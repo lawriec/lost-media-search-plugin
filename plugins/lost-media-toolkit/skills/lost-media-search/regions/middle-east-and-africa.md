@@ -19,18 +19,14 @@ Each address below answered a script in 2026-12, if its entry does not say somet
 ## Web search
 
 - **`lmt search` with a region**: `--region tr` is for Turkey, and `--region za` is for South Africa.
-  There is no region for an Arabic country, Iran, Israel or another African country, so write the query in the language of the country.
+  There is no region for an Arabic country, Iran, Israel or another African country.
+  So write the query in the language of the country.
   Trap: `--region ar` is Argentina, and not Arabic.
 
 ## Lost media wikis
 
-A page of a Fandom wiki refuses a script, but its API answers.
-To search the text of the articles, put a wiki of the table in place of `<wiki>`.
-`curl --help all` gives each option.
-
-```bash
-curl -sGL -A "lost-media-toolkit" "https://<wiki>/api.php" -d action=query -d list=search -d srwhat=text -d srlimit=50 -d format=json --data-urlencode "srsearch=<words>" | jq -r '.query.search[].title'
-```
+The file about wikis gives the search line for a Fandom wiki.
+Put one of these addresses in the place of `<wiki>`:
 
 | Wiki | `<wiki>` | It gives |
 | --- | --- | --- |
@@ -40,16 +36,33 @@ curl -sGL -A "lost-media-toolkit" "https://<wiki>/api.php" -d action=query -d li
 
 - **All articles for one channel, format or distributor.**
   Use the categories of the Turkish wiki: `Kategori:Cine5`, `Kategori:Show TV`, `Kategori:TRT 1`, `Kategori:VCD`, `Kategori:DVD` or `Kategori:FİLMA LTD.`.
-  In the line above, replace `list=search`, `srwhat`, `srlimit` and `srsearch` with `list=categorymembers`, `cmlimit=500` and `cmtitle=<category>`, and read `.query.categorymembers[].title`.
+  In that line, replace `list=search`, `srwhat`, `srlimit` and `srsearch` with `list=categorymembers`, `cmlimit=500` and `cmtitle=<category>`, and read `.query.categorymembers[].title`.
 - **All lost dubs on the Arabic wiki**: the category `تصنيف:دبلجات مفقودة`.
-- **No wiki for the country**: no lost media wiki is known for Iran, Israel or an African country, so use the English wikis and the local terms.
+- **No wiki for the country**: no lost media wiki is known for Iran, Israel or an African country.
+  Use the English wikis and the local terms.
 
 ## Turkey
 
 - **The archive channel of the state broadcaster TRT**: `https://www.youtube.com/@trtarsiv/search?query=<words>` searches in the channel, and yt-dlp reads it.
+
+- **İzlesene, an old Turkish video site with uploads of users.**
+  It had recordings of Turkish TV, such as episodes of *Susam Sokağı*, the Turkish *Sesame Street*.
+  The live site gives a script no page (TLS error, checked 2026-12), so give `https://www.izlesene.com/` to the user.
+  The address of a video has the form `izlesene.com/video/<title>/<number>`.
+  List the archived pages by the start of the title, with hyphens and with no Turkish letters:
+
+  ```bash
+  lmt wayback "izlesene.com/video/susam-sokagi" --match prefix --collapse urlkey
+  ```
+
+  Trap: an archived page can give only the player and the number of the video, and not the address of the file.
+  Then search the other video sites for the title.
+
 - **Discs of small distributors.**
   A Turkish dub that is lost on TV can be on a VCD or a DVD of the 2000s.
-  Search the Turkish title and the name of the distributor with "VCD" or "DVD", for example Palermo, Cinemedya, Spotek or FİLMA LTD.
+  Search the Turkish title and the name of the distributor with "VCD" or "DVD".
+  Examples of distributors are Palermo, Cinemedya, Spotek and FİLMA LTD.
+
 - **Turkish films, people and film magazines**: TSA, with a search by title and by years.
   - Films: `https://www.tsa.org.tr/tr/arama/detaylifilm/1?Name=<words>&OrderType=ASC&SearchType=1&startDate=1849&finishDate=2025`
   - Magazines: `https://www.tsa.org.tr/tr/arama/detaylidergi/1?Name=<words>&pageIndex=1&OrderType=ASC&SearchType=1&StartDate=1849&FinishDate=2025&MovieLanguageId=1`, with `MovieLanguageId=15` for magazines in Ottoman script
@@ -58,9 +71,9 @@ curl -sGL -A "lost-media-toolkit" "https://<wiki>/api.php" -d action=query -d li
 
 - **More than one Arabic dub.**
   One series can have a Lebanese, a Jordanian and a Venus Centre (مركز الزهرة) dub, and a later dub for another channel.
-  Record the studio, the channel and the year of each copy, because a copy of one dub does not prove that another dub survives.
-- **The archive channel of Egyptian state TV**: Maspero Zaman, `https://www.youtube.com/@MasperoZaman`.
-  Search in the channel in the same way.
+  Record the studio, the channel and the year of each copy.
+  A copy of one dub does not prove that another dub survives.
+- **The archive channel of Egyptian state TV**, Maspero Zaman: `https://www.youtube.com/@MasperoZaman/search?query=<words>` searches in the channel.
 - **Christian satellite channels.**
   They bought or dubbed children's series, dramas and films, and SAT-7 PLUS shows many of them in Arabic and Persian.
   Search with `lmt search 'site:sat7plus.org <title>'`, or read the lists `https://sat7plus.org/ar/series` and `https://sat7plus.org/fa/series` in the browser of the harness.
@@ -76,7 +89,7 @@ curl -sGL -A "lost-media-toolkit" "https://<wiki>/api.php" -d action=query -d li
   Its search gives JSON with no key: the title, the date and the `uid` of each video, whose page is `https://www.aparat.com/v/<uid>`.
   Write `%20` for each space in the words.
   It gives at most 10 videos, so change the words to see more.
-  Trap: the page with the terms of this interface does not answer (HTTP 503, checked 2026-12).
+  Trap: the page with the terms of this API does not answer (HTTP 503, checked 2026-12).
   If the search refuses a request, stop its use, and give the user the link `https://www.aparat.com/search/<words>`.
   Trap: `yt-dlp` cannot read a video page of Aparat (checked 2026-12), so give the user the link to the video.
 
@@ -85,7 +98,7 @@ curl -sGL -A "lost-media-toolkit" "https://<wiki>/api.php" -d action=query -d li
   ```
 
 - **Letters and years.**
-  The guide on foreign languages gives the two forms of some Persian letters and the Iranian calendar.
+  The file about foreign languages gives the two forms of some Persian letters and the Iranian calendar.
   The search of Aparat treats the two forms as the same.
   In its JSON, `create_date` has the usual calendar, and `sdate` has the Iranian one.
 
@@ -94,7 +107,8 @@ curl -sGL -A "lost-media-toolkit" "https://<wiki>/api.php" -d action=query -d li
 - **Films, newsreels, films of the Israel Film Service and home movies**: the Israel Film Archive, `https://jfc.org.il/en/search/?search=<words>`.
   Open the tab "Archive" of the results, because it can hold many more items than the tab "Movies".
   The catalogue `https://catalogue.jfc.org.il/en/` searches by title and by director.
-  Trap: the results of both load with scripts, so use the browser of the harness, or give the link to the user.
+  Trap: the results of both load with scripts.
+  So use the browser of the harness, or give the link to the user.
 - **Programmes of the public broadcaster**: `https://www.kan.org.il/` refuses a script (HTTP 403, checked 2026-12), so give the link to the user.
 
 ## Africa
@@ -105,14 +119,10 @@ curl -sGL -A "lost-media-toolkit" "https://<wiki>/api.php" -d action=query -d li
 
 - **Nollywood films of deleted channels.**
   The Internet Archive has more than 1,300 copies of YouTube uploads with "nollywood" in the title.
-  When you have the ID of a deleted video, open `https://archive.org/details/youtube-<ID>`.
-  When you have only a title, search the identifiers that start with `youtube-`:
-
-  ```bash
-  curl -sG -A "lost-media-toolkit" https://archive.org/advancedsearch.php --data-urlencode 'q=identifier:youtube-* AND mediatype:movies AND title:(<words>)' -d 'fl[]=identifier' -d 'fl[]=title' -d rows=100 -d output=json | jq -r '.response.docs[] | "\(.identifier) \(.title)"'
-  ```
+  The file about video sites gives the search by ID and by title.
 
 - **Somali films, and other African films that a Bombay laboratory processed**: ask the National Film Archive of India in Pune.
+  The file for South Asia gives its contact page.
 
 - **South African programmes on official discs.**
   SABC put some old series on DVD, and a set can hold only a part of the series.
@@ -121,13 +131,16 @@ curl -sGL -A "lost-media-toolkit" "https://<wiki>/api.php" -d action=query -d li
 - **South African radio and records**: the SABC Media Libraries, `http://web.sabc.co.za/sabc/home/bf/medialibraries`, name the departments to ask.
 
 - **Afrikaans dubs of foreign cartoons.**
-  Search the Internet Archive and the video sites for "Afrikaans dubbed", "SABC" and "SAUK" with the English title of the cartoon.
+  Search the Internet Archive and the video sites for the English title of the cartoon.
+  Add "Afrikaans dubbed", "SABC" or "SAUK".
 
 - **Names of South African actors, crew and companies**: ESAT, the encyclopaedia of the University of Stellenbosch, `https://esat.sun.ac.za/index.php?search=<words>&fulltext=1`.
-  Trap: a programme with no article is still in the articles of its people, so use this search and not the address of a title.
+  Trap: a programme with no article is still in the articles of its people.
+  So use this search and not the address of a title.
   Trap: its API gives an error (HTTP 500, checked 2026-12).
 
-- **Seasons and dates of South African and pan-African TV**: `https://www.tvsa.co.za/` refuses a script (HTTP 403, checked 2026-12), so give the link to the user.
+- **Seasons and dates of South African and pan-African TV**: `https://www.tvsa.co.za/`.
+  It refuses a script (HTTP 403, checked 2026-12), so give the link to the user.
 
 - **State broadcasters**: ask the broadcaster, because its site shows the current programmes and no old ones.
   NTA (Nigeria), `https://www.nta.ng/`, still airs a programme "From the Archives", so it holds old recordings.
@@ -141,13 +154,13 @@ curl -sGL -A "lost-media-toolkit" "https://<wiki>/api.php" -d action=query -d li
   Trap: the word search gave an error (HTTP 504, checked 2026-12), so go by the date.
   Trap: worn pages are missing, and the site does not let a person save a page.
 - ***Cumhuriyet* (Turkey)**: `https://www.cumhuriyetarsivi.com/` has a certificate that is not correct (checked 2026-12), so give the link to the user.
-- **Newspapers of Israel and of the Jewish communities**: `https://www.nli.org.il/en/newspapers/` refuses a script with a captcha (checked 2026-12), so give the link to the user.
+- **Newspapers of Israel and of the Jewish communities**: `https://www.nli.org.il/en/newspapers/`.
+  It refuses a script with a captcha (checked 2026-12), so give the link to the user.
 - ***Daily Graphic* (Ghana) on Google Books.**
   Each issue is one entry with a preview, and its title has the date: "Daily Graphic: Issue 7516 December 10 1974".
   Find an issue with `lmt search 'site:books.google.com "Daily Graphic" "December 10 1974"'`, with the date in this form.
   Then give the user `https://books.google.com/books?id=<ID>&q=<word>`, which searches in that issue.
   The same publisher, Graphic Communications Group, also has *The Mirror* and the entertainment paper *Graphic Showbiz* there.
-  Trap: the search of Google Books sends a script to a captcha (checked 2026-12).
 
 ## Shops
 

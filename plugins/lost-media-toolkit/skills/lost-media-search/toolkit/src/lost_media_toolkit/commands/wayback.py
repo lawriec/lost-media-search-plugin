@@ -88,7 +88,8 @@ def wayback(**options: Unpack[WaybackOptions]) -> Result:
     A timestamp has 4 to 14 digits, from YYYY to YYYYMMDDhhmmss.
 
     The list has the fields timestamp, original, mimetype, statuscode, digest
-    and length of each capture.
+    and length of each capture, and --json adds the playback_url of each
+    capture.
     The mimetype warc/revisit means that the content did not change.
     When there are more captures than --limit, the result gives resume_key.
 

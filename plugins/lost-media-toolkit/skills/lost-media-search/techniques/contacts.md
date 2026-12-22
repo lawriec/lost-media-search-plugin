@@ -36,12 +36,13 @@ Start with the people who made it, then go to the people around it.
 - **Researchers of the subject.**
   Historians, professors, authors and makers of documentaries collect copies, and they know the crew.
 - **Fans of the media, and independent archivists.**
+  Ask the editors of its fan wiki and the owners of its fan sites which copies they know.
 - **Fans of one performer.**
   They recorded each programme with their performer, and not the series.
   So ask the fan clubs of each guest, singer and actor in the cast.
 - **Tape traders.**
   Many traders keep to one genre.
-  Facebook needs a login, so ask the user to search it for "<genre> tape trading".
+  Facebook needs a log-in, so ask the user to search it for "<genre> tape trading".
   Then the user posts a list of the exact missing episodes there.
 - **Uploaders.**
   - A video channel with broadcasts or commercials of the same era often has more material than it shows.
@@ -52,6 +53,9 @@ Start with the people who made it, then go to the people around it.
   A seller on eBay or another auction site who specialises in the niche often has stock that is not listed.
   Ask through the message system of the site.
   Trap: many requests from one community annoy the seller, so only one person asks.
+- **Venues.**
+  The bar, the club or the theatre of an early performance can have recordings, flyers and photos.
+  Read also the oldest posts of its social media accounts, because they can hold clips.
 
 ## The family, the estate and the collector
 
@@ -75,8 +79,9 @@ Use these routes in this order:
 1. The built-in web search, with the name and the occupation of the person.
    Artists often have a personal site with a résumé and a contact page.
 2. LinkedIn: the profile, and its "Contact info" section, which can link a personal site.
-   It needs a login, so the user searches it.
+   It needs a log-in, so the user searches it.
    You can also use the browser of the harness, when the user is signed in there.
+   Ask the user first, because a site can close an account that a program uses.
 3. An archived copy of an old personal site in the Wayback Machine.
    A résumé from the 2000s often gives a phone number or an address.
 4. A reporter who interviewed the person, who can pass on a message.
@@ -91,8 +96,9 @@ Other routes:
   Search `"<name>" showreel OR "show reel" OR "demo reel"` on the video sites.
 - **Portfolio clips on Instagram Reels and TikTok.**
   They can hold deleted scenes or unreleased animation.
-  Both sites need a login for a search, so give the user the names of the crew.
+  Both sites need a log-in for a search, so give the user the names of the crew.
   You can also use the browser of the harness, when the user is signed in there.
+  Ask the user first, because a site can close an account that a program uses.
 - **Interviews with the crew.**
   Oral history projects record long interviews with technicians and producers, who name colleagues, companies and tapes.
   Search for "oral history" with the studio, the broadcaster or the occupation.
@@ -113,7 +119,7 @@ Other routes:
   Search the old name in quotes with "formerly" or "now", because other users mention the change.
   The person can still use the old name on a site that they visit less often.
 - **One user name on many sites.**
-  Maigret (`https://github.com/soxoj/maigret`, `uvx maigret <user name>`) and Sherlock (`https://github.com/sherlock-project/sherlock`) look for a name on hundreds of sites.
+  Maigret (`https://github.com/soxoj/maigret`, `uvx maigret "<user name>"`) and Sherlock (`https://github.com/sherlock-project/sherlock`) look for a name on hundreds of sites.
   Trap: they collect data on a private person and send a request to each site.
   Use them only for one uploader, after the other routes fail and the user agrees.
   The same name on two sites can be two people, so compare the content of the accounts.
@@ -194,9 +200,11 @@ Send the owner these steps:
 5. Write the recovered files to a different disk.
 
 - Trap: PhotoRec gives files with no names, so sort them by type and size.
-- Trap: an SSD often clears deleted data by itself, so tell the owner before the work that the chance is small.
+- Trap: an SSD often clears deleted data by itself.
+  So tell the owner before the work that the chance is small.
 - When the disk makes a noise or does not start, stop, and tell the owner about a data recovery company.
-- The image holds all the private files of the owner, so the owner does the work and selects what to share.
+- The image holds all the private files of the owner.
+  So the owner does the work and selects what to share.
 
 ## Follow-ups and when to stop
 
@@ -224,8 +232,7 @@ A late answer is normal: a person can take a month, and an institution can take 
   Public TV stations, public libraries and cable access centres still put old local tapes online.
   Search "digitizing" or "digitization" with the station or the town, and ask for the item before its turn.
   For example, the Monroe County Public Library in Indiana digitises its tapes of cable access, from the 1970s on, until 2030.
-  For public TV in the United States, look at `https://americanarchive.org/`.
-  Its inner pages give a script a challenge (checked 2026-12-21), so give the link to the user.
+  For public TV in the United States, use the archive of public broadcasting in the file about film and TV.
   Trap: the result can be more recent than the last search, so search again in a resumed investigation.
 - **Foreign broadcasters.**
   A broadcaster that bought the programme can have tapes, and it can confirm the broadcast dates.
@@ -242,11 +249,11 @@ A late answer is normal: a person can take a month, and an institution can take 
   A label such as Arrow Video or the Criterion Collection has contacts in the studios, and it can want the research of the user.
 - **Stock-footage and school-film libraries.**
   They bought old collections, and their catalogues are not complete, so search the site and then ask.
-  `https://www.avgeeks.com/` has more than 37,000 films on 16 mm, and it answers a script (checked 2026-12-22).
-  The results of `https://www.historicfilms.com/search/?q=<words>` load with scripts (checked 2026-12-22), so give the link to the user.
+  The files about film and TV and about small media name such libraries.
 - **Libraries, historical societies and university archives.**
   They have media that is not in their online catalogues.
   A local library often has the local newspapers and the recordings of community cable.
+  Ask also the politics or media department of a university, because it can have recordings from the air.
 - **A copy from a national archive.**
   Find the item in the catalogue, and ask the archive who owns the rights.
   Get the written permission of the owner, send it with the order, and ask for the price of the transfer.

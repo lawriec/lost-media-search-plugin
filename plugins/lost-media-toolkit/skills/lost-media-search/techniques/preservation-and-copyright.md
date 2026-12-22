@@ -1,9 +1,10 @@
 # Preservation and copyright
 
-This file tells what to do after a find, and how to save media before a deletion.
+This file tells what to do after a find, how to copy a physical item, and how to save media before a deletion.
 It also tells how copyright changes where copies survive and what the user can share.
 
 - After a find
+- Copy a physical item
 - Upload a copy
 - Archive at once
 - A holder who sets conditions
@@ -27,6 +28,39 @@ For a legal decision, give the user the facts and the source, and the user decid
    The user posts it, or edits the wiki article.
 5. **Update the status word** in `INVESTIGATION.md`, and count the distinct parts that are now found.
 
+## Copy a physical item
+
+Use this section when the user or a holder has the only copy.
+The first play can be the last one, so look at the item before you play it.
+
+- **A tape.**
+  Look for dust, dirt, white crystals and mould.
+  If you see them, do not play the tape, and ask a specialist in audio and video preservation.
+  Use a clean player of the correct format, and play the tape as few times as possible.
+  Record the full tape, with its commercials, as interlaced video with lossless compression, such as FFV1.
+  Capture the lines above the picture too: the file about media forensics tells what they hold.
+  Trap: do not open a cassette with mould and do not join a broken tape, because this work needs training.
+- **A film.**
+  Do not project it, because a projector can tear an old film.
+  Ask a transfer company for a scan of each frame.
+  Trap: a smell of vinegar shows that the film decays, so ask for a copy at once.
+- **A record.**
+  Do not play a record that is dirty or warped, or that has a white, oily layer.
+  Ask a specialist for the transfer.
+- **A CD or a DVD.**
+  Make a disc image, and do not copy only its files.
+  On Linux, GNU ddrescue does this: `ddrescue -b 2048 /dev/<drive> disc.iso disc.map`.
+  Trap: it cannot read an audio CD.
+  Use a program for audio CDs, such as Exact Audio Copy or cdparanoia.
+- **Print, packaging and small items.**
+  Scan each page and both sides on a flatbed scanner, and save the scans as TIFF or PNG.
+  Trap: a flatbed scanner can break the spine of a book, so ask a library for a book scanner.
+- **A transfer company.**
+  Tell it about mould before you send the item.
+  Ask what it does when a tape breaks, and ask for the raw file with no noise removal.
+- **After the copy.**
+  Keep the item, because a later method can get more from it.
+
 ## Upload a copy
 
 The user uploads, because an upload needs an account of the user.
@@ -39,6 +73,11 @@ Give the user the files, the target site and a draft of the description.
 
 Upload the unmodified original.
 Put a restored or a cut version next to it, and not in its place.
+
+- **A copy for viewing.**
+  Remove the interlacing in a second file only, and keep the interlaced original.
+  The file about audio and video gives the ffmpeg line.
+  Trap: noise removal also removes high sounds and fine detail, so use little of it or none.
 
 The description of an upload gives:
 
@@ -69,7 +108,6 @@ Use them also for each live page or file that a finding uses.
 A collector, an heir or a company can have a copy and give it only on conditions.
 
 1. Ask for the conditions, and give them to the user, who decides.
-   A payment is the user's decision too.
 2. Write a draft of the agreement.
    It tells which version, who publishes it, where, from which date, which credit, and what stays private.
    Send it as a message, so that the two sides have the terms in writing.
@@ -99,15 +137,14 @@ Trap: a post about the copy before the agreement can end the talk.
 
 ## Copyright and where copies survive
 
-Sharing media without the rights is infringement, and some uploads survive only days, so save a copy when you find one.
+Sharing media without the rights is infringement, and some uploads survive only days.
+So save a copy when you find one.
 
 | Place of origin | Where to look |
 | --- | --- |
 | A country with strict enforcement, such as Japan | Few unofficial copies are online: search the official channels, the archives and the physical copies. Expect facts about the media more often than the media. |
 | A country with lax enforcement, such as Russia | The public video sites, the trackers and the file hosts of the region, in its language, also for media of other countries. |
-| A former socialist country | The state owned the studios. Ask the national film institute, the successor of the studio and the heirs of the maker, because they can share the rights. For example, the National Film Institute of Hungary holds the animation of the Pannónia studio. |
-| Russia, the studio Soyuzmultfilm | The owners moved its films between a free YouTube channel and paid services, so look again when an official copy is gone. |
-| North Korea | The state owns all media, and most copies outside the country came from defectors, so look for contacts among them. |
+| A former socialist country | The state owned the studios. Ask the national film institute, the successor of the studio and the heirs of the maker. They can share the rights. For example, the National Film Institute of Hungary holds the animation of the Pannónia studio. |
 
 ## Takedowns and fair use
 
@@ -117,7 +154,8 @@ Sharing media without the rights is infringement, and some uploads survive only 
 - **A wrong takedown.**
   A TV station that has only the broadcast rights sometimes takes down uploads of a film as if it owned the film.
   In the United States, the uploader can send a counter-notification.
-  The site puts the video back after 10 to 14 business days, if the claimant does not sue (United States Code, title 17, section 512(g), checked 2026-12).
+  The site puts the video back after 10 to 14 business days, if the claimant does not sue.
+  The rule is in the United States Code, title 17, section 512(g) (checked 2026-12).
   This appeal does not cause a copyright strike.
   Trap: it is a statement under penalty of perjury, and it gives the name and the address of the uploader to the claimant.
   So prove who holds the rights first.

@@ -19,6 +19,7 @@ def help_of(command: str) -> str:
         ("wayback", "with no http:// and no www."),
         ("wayback", "4 to 14 digits, from YYYY to YYYYMMDDhhmmss"),
         ("wayback", "timestamp, original, mimetype, statuscode, digest and length"),
+        ("wayback", "adds the playback_url of each capture"),
         ("wayback", "gives resume_key"),
         ("wayback", "warc/revisit means that the content did not change"),
         ("wayback", "domain adds its subdomains"),

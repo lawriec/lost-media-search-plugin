@@ -19,7 +19,8 @@ Each state of a site is from a check in 2026-12.
 ## Web search
 
 - **The Japanese setting.**
-  Put the Japanese title and one word of the table below in the query, and make one query for each word:
+  Put the Japanese title and one word of the table below in the query.
+  Make one query for each word:
 
   ```bash
   lmt search 'オバケのQ太郎 未放送' --region jp
@@ -48,7 +49,7 @@ Sellers, uploaders and forum users write these words.
 | 再放送 | rerun | A later broadcast, often on a local station. |
 | 初回放送版 | version of the first broadcast | A first TV dub or a first cut. |
 | 吹き替え | dub | The Japanese voices of a foreign film or series. |
-| 録画, エアチェック | recording, off-air recording | A copy that a person recorded at home. |
+| 録画, エアチェック | recording, recording from the air | A copy that a person recorded at home. |
 | CM, 番宣, 予告 | commercial, programme promo, trailer or next-episode preview | Short broadcast material. |
 | アイキャッチ, OP, ED | eyecatch, opening, ending | The parts of an anime episode that people often upload alone. |
 | ローカルCM, ローカル番組 | local commercial, local programme | Material of one regional station. |
@@ -58,7 +59,8 @@ Sellers, uploaders and forum users write these words.
 
 - **A year in the Japanese era.**
   Listings, sellers and old posts often give it.
-  Add 1925 to a year of Shōwa (昭和), and add 1988 to a year of Heisei (平成): 昭和60年 is 1985, and 平成5年 is 1993.
+  Add 1925 to a year of Shōwa (昭和): 昭和60年 is 1985.
+  Add 1988 to a year of Heisei (平成): 平成5年 is 1993.
 
 ## Lost media wikis and communities
 
@@ -93,7 +95,6 @@ Sellers, uploaders and forum users write these words.
   curl -sG -A "lost-media-toolkit" "https://snapshot.search.nicovideo.jp/api/v2/snapshot/video/contents/search" --data-urlencode "q=CM 1989" --data-urlencode "targets=title,description,tags" --data-urlencode "fields=contentId,title,startTime" --data-urlencode "_sort=+startTime" --data-urlencode "_limit=20" --data-urlencode "_context=lost-media-search"
   ```
 
-  `curl --help all` gives each option.
   The page of each video is `https://www.nicovideo.jp/watch/<contentId>`, and yt-dlp downloads from it.
 
 - **A deleted Niconico video.**
@@ -125,7 +126,8 @@ Sellers, uploaders and forum users write these words.
 - **Yahoo!オークション, live and closed auctions.**
   Its search of closed auctions is `https://auctions.yahoo.co.jp/closedsearch/closedsearch?p=<words>`.
   It shows about the last 180 days.
-  Trap: it shows only a notice to a reader in the EEA or the UK, so test it with a common word first.
+  Trap: it shows only a notice to a reader in the EEA or the UK.
+  So test it with a common word first.
   Until 2023-11-01 the name was ヤフオク!, and many people still write it, so search both names on the web.
 - **Older closed auctions of Yahoo.**
   Two sites keep items with the price and the photos.
@@ -152,7 +154,8 @@ Sellers, uploaders and forum users write these words.
   It covers General TV from 1953, Educational TV from 1959, satellite TV from 1984, and radio from 1992-04-01.
   By title or person: `https://www.nhk.or.jp/archives/chronicle/search/?keyword=<words>`.
   By date: `https://www.nhk.or.jp/archives/chronicle/timetable/?date=<YYYY-MM-DD>&channel=0`, where 0 is General TV and 1 is Educational TV.
-  Trap: the results load with scripts, and a browser with no window gets no page, so give the link to the user.
+  Trap: the results load with scripts, and a browser with no window gets no page.
+  So give the link to the user.
   Trap: it has only the schedules of Tokyo.
 
 - **The data set of the Media Arts Database (メディア芸術データベース).**
@@ -164,7 +167,12 @@ Sellers, uploaders and forum users write these words.
   unzip -p files/madb-207.zip | jq -c '."@graph"[] | select(tostring | test("ひみつのアッコちゃん"))'
   ```
 
-  Change the number for another part: 207 TV anime series, 208 TV anime specials, 201 TV anime programmes, 202 anime video releases, 205 anime films, 301 game packages, 102 issues of manga magazines.
+  Change the number in the address for another part:
+
+  - Anime: 201 TV programmes, 202 video releases, 205 films, 207 TV series, 208 TV specials.
+  - Games: 301 packages.
+  - Manga: 102 issues of magazines.
+
   `https://mediaarts-db.artmuseums.go.jp/` has the same data, but it shows nothing without scripts.
 
 - **TV Drama Database (テレビドラマデータベース)**, for the station, the dates and the staff of Japanese TV dramas: `https://www.tvdrama-db.com/`.
@@ -219,8 +227,10 @@ The National Diet Library (NDL) receives a copy of each publication of Japan, wi
   Open `https://members.bpcj.or.jp/iframe/program/search?word=<words>` in the browser of the harness, or give the link to the user.
 - **The NHK project for lost programmes (番組発掘プロジェクト).**
   It collects home recordings of NHK programmes that the NHK archive does not hold.
-  Read its list of finds, with filters for the genre and the year, before you call an NHK programme lost: `https://www.nhk.or.jp/archives/hakkutsu/news/`.
-  Trap: the list loads with scripts, and a browser with no window gets no page, so give the link to the user.
+  Read its list of finds before you call an NHK programme lost: `https://www.nhk.or.jp/archives/hakkutsu/news/`.
+  The list has filters for the genre and the year.
+  Trap: the list loads with scripts, and a browser with no window gets no page.
+  So give the link to the user.
   A user with an old recording of an NHK programme can offer it to the project.
 - **Japanese Animated Film Classics, early animation of the national film archive.**
   `https://animation.filmarchives.jp/works` lists the films by year and by title, free to watch.
@@ -239,4 +249,4 @@ The National Diet Library (NDL) receives a copy of each publication of Japan, wi
 ## Peer-to-peer networks
 
 People shared some Japanese recordings only on the networks of Japan: Winny, Share and Perfect Dark.
-The toolkit has no client for them, and you do not run such a program, so give the user this fact as information only.
+Do not run such a program, and give the user this fact as information only.

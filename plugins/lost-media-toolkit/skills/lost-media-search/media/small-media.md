@@ -37,7 +37,7 @@ Search in it with `collection:filmstrip_archive AND title:(<words>)`.
 A school film is usually a 16 mm film that a company sold or lent to schools.
 
 - **The printed catalogues, for the title, the maker and a summary.**
-  The scans are on the Internet Archive, so search for these titles there, and then search the text of the volume for the subject:
+  Search the Internet Archive for the scans of these titles, then search the text of the volume for the subject:
   - *Educational Film Catalog*, 1936 to 1944, and its successor *Educational Film Guide*, 1945 to 1962.
   - *Index to 16mm Educational Films*, 1967 to 1984, but not every year.
 - **The catalogues with no scan on the Internet Archive.**
@@ -60,6 +60,7 @@ A school film is usually a 16 mm film that a company sold or lent to schools.
 - **The online copies.**
   Search `educationalfilms`, `academic_films`, `avgeeks` and `prelinger`.
   Look also at the channel of AV Geeks, `https://www.youtube.com/@avgeeks/videos`.
+  Its site, `https://www.avgeeks.com/`, has more than 37,000 films on 16 mm, and it answers a script (checked 2026-12).
 - **The owner now.**
   A school film company often sold its films to another company.
   Follow the name of the maker through the sales to the present owner, and ask there for a master.
@@ -69,7 +70,8 @@ A school film is usually a 16 mm film that a company sold or lent to schools.
 A filmstrip is a roll of still pictures, often with its sound on a separate record or cassette.
 
 1. Find the title and the maker.
-   Search the Internet Archive for "Motion Pictures and Filmstrips", which gives the lists of the Copyright Office and of the Library of Congress.
+   Search the Internet Archive for "Motion Pictures and Filmstrips".
+   This gives the lists of the Copyright Office and of the Library of Congress.
 2. Search `filmstrip_archive`, which is large.
    It holds films of the pictures with their sound, and also separate sound items.
    So do the search with no limit on the kind of file.
@@ -99,7 +101,6 @@ curl -sG -A "lost-media-toolkit" https://api.wellcomecollection.org/catalogue/v2
 - In this request, `workType=g` is for videos.
   Remove `availabilities=online` to see also the films in the store.
 - The page of a film is `https://wellcomecollection.org/works/<id>`.
-- The help of `curl` and of `jq` gives each option.
 
 Warning: these films can show surgery, wounds and death.
 
@@ -124,18 +125,18 @@ Do these steps in this order.
    | Theatre on Film and Tape Archive, New York Public Library | Broadway, off-Broadway and some regional shows from 1970 | `nypl.org` refuses a script (checked 2026-12). Search with `site:nypl.org "Theatre on Film and Tape Archive" "<title>"`, or give the link to the user. |
    | Washington Area Performing Arts Video Archive | Shows in Washington, D.C. | The list at `https://www.wapava.org/index.php/search-data-base/` |
    | National Video Archive of Performance, V&A, London | Shows in the UK from 1992 | `https://www.vam.ac.uk/info/theatre-performance-archives` links the search and the appointments. |
-   | Museum of Performance + Design, San Francisco | Records of the performing arts | `https://www.mpdsf.org/`. It is closed for a move (checked 2026-12), so write to it. |
+   | Museum of Performance + Design, San Francisco | Records of the performing arts | `https://www.mpdsf.org/`. It is closed for a move (checked 2026-12), so ask it by letter or e-mail. |
 
    Trap: such an archive usually shows the recording on site and gives no copy.
    The Theatre on Film and Tape Archive lets in only people with a professional or a research interest.
-   Thus tell the user where the recording is, and call it obscure media.
+   Thus tell the user where the recording is.
 
 3. Ask the theatre, the company, the director and the designers.
    A theatre can have a tape with one camera for its own files.
 
 4. For sound, search `theatreaudioarchive`.
    It has stage recordings, cast albums and radio plays.
-  The title of an item gives the author, the play, the year and the actors.
+   The title of an item gives the author, the play, the year and the actors.
    Trap: a radio play with the same cast is not a recording of the stage show.
 
 5. For a television version of the show, search as for a TV programme.
@@ -152,7 +153,8 @@ This kind has the music of a ride or an area, the announcements, the films befor
   "Source" is for a copy from the files of the park, and "live" is for a recording by a visitor.
 - **The online copies.**
   Search `themeparkfootage` for video.
-  For sound, search all audio items of the Internet Archive for the name of the area with "area music" or "loop".
+  For sound, search all audio items of the Internet Archive.
+  Use the name of the area with "area music" or "loop".
   Trap: a file with the name of a loop can be a recreation from commercial records.
   So compare its length and its changes with a recording by a visitor of that time.
 - **The forums.**
@@ -163,7 +165,8 @@ This kind has the music of a ride or an area, the announcements, the films befor
   Trap: its old torrent tracker at `https://www.mousebits.com/` is read-only, and a member from after 2023-12-28 cannot use it.
   An older member can look there for the user.
 - **The makers.**
-  Ask the composer, the voice actor and the company that made the show, because a park often gives no public credits.
+  A park often gives no public credits.
+  So ask the composer, the voice actor and the company that made the show.
 
 ## Ride films
 
@@ -196,7 +199,8 @@ A ride film is a short film for a motion simulator or a special cinema.
 Search for the company and the word "training", because few people know the title.
 
 - **The online copies.**
-  Search the videos of the Internet Archive for the company with each of these words: "training video", "training tape", "orientation", "sales training" and "employee".
+  Search the videos of the Internet Archive for the name of the company.
+  Add each of these words in turn: "training video", "training tape", "orientation", "sales training" and "employee".
   Search `prelinger` and `avgeeks` for older films of companies.
 - **The library of a company.**
   A museum or a university can have the records of the company, with a list of its tapes.
@@ -207,13 +211,16 @@ Search for the company and the word "training", because few people know the titl
     Its catalogue, `https://www.computerhistory.org/collections/catalog`, needs JavaScript, so search with `site:computerhistory.org`.
   - For another company, search the library of the city or the state of its head office.
 - **The maker.**
-  A production company often made the video, so look for its name at the end of the tape and in *Business Screen*.
+  A production company often made the video.
+  Look for its name at the end of the tape and in *Business Screen*.
 - **The workers.**
   Ask former workers, in the groups of the staff of that company, because they kept tapes that the shop discarded.
 - **Shop music.**
   Search `attentionkmartshoppers` for Kmart.
-  For another shop, search the audio items of the Internet Archive for "in-store music", "Muzak" and the name of the chain.
-  Search also for the month and the programme number, because the title of an upload often comes from the label of the tape.
+  For another shop, search the audio items of the Internet Archive.
+  Use "in-store music", "Muzak" and the name of the chain.
+  Use also the month and the programme number.
+  The title of an upload often comes from the label of the tape, which has them.
 
 ## Telephone recordings
 
@@ -226,7 +233,8 @@ These are the sounds of the old telephone networks, recorded announcements, and 
 - **Facts and people.**
   Telephone World, `https://telephoneworld.org/`, has sounds and the history of the telephone companies.
 - **A line with a message, a story or a joke.**
-  Search for the telephone number and the name of the line in newspaper advertisements, because these give the sponsor and the years.
+  Search newspaper advertisements for the telephone number and the name of the line.
+  They give the sponsor and the years.
   Then ask the sponsor or the company that made the message.
   Trap: the number had another owner later, so do not take the owner of today as a contact.
 
@@ -245,7 +253,8 @@ These are the sounds of the old telephone networks, recorded announcements, and 
 
 ## A kind with no list
 
-Use these steps for a kind that has no good catalogue, such as in-flight audio, greeting cards with sound, talking toys, View-Master reels or church films.
+Use these steps for a kind that has no good catalogue.
+Examples are in-flight audio, greeting cards with sound, talking toys, View-Master reels and church films.
 
 1. **A collection of the kind.**
    Search the Internet Archive with `mediatype:collection AND title:(<name of the kind>)`, for each name of the kind.
@@ -257,7 +266,8 @@ Use these steps for a kind that has no good catalogue, such as in-flight audio, 
    Find the company that made the thing for the brand, because one supplier often worked for many brands.
    A trade magazine, a patent or the small text on the object names it.
 4. **The museum of the industry.**
-   Search the finding aids of university, company and computer museums by the name of the company, and not by the title.
+   Search the finding aids of university, company and computer museums.
+   Use the name of the company, and not the title.
    For in-flight audio, search the SFO Museum, `https://collection.sfomuseum.org/search/?q=<words>`, and the Museum of Flight, `https://archives.museumofflight.org/`.
    For church films, search the archive of the church and of its film office.
 5. **The listings for sale.**

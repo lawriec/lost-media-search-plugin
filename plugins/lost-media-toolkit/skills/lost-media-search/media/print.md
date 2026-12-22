@@ -19,9 +19,12 @@ The addresses answered a script in 2026-12, if the entry does not say something 
 ## Who can have a copy
 
 - **A print from a small press, a fan or a local group** is often not in a national library.
-  Ask the people who made it, its readers and collectors, and the special collections of university libraries, which take gifts of such print.
+  Ask the people who made it, its readers and its collectors.
+  Ask also the special collections of university libraries, which take gifts of such print.
 - **A tie-in book, a promotional booklet or an insert** is often in no catalogue.
   Search the sales of collectors, and the archive of the company that gave it away.
+- **The publisher, and a bookseller of the genre.**
+  Ask the publisher for its archive copy, and ask the bookseller to look for the title.
 
 ## A book or a story from a memory
 
@@ -29,7 +32,8 @@ The addresses answered a script in 2026-12, if the entry does not say something 
   Use it for a children's book: readers described books from memory, and the pages give the answers.
   The live pages are gone (HTTP 404, checked 2026-12), so read the archived copies with `lmt wayback "http://www.loganberrybooks.com/solved-a.html" --get latest --text`.
   Then search the text for the details of the plot.
-  There is one page for each first letter of the title, but these letters share a page: `ef`, `ij`, `qr`, `uv` and `xyz`, for example `solved-ef.html`.
+  There is one page for each first letter of the title.
+  These letters share a page: `ef`, `ij`, `qr`, `uv` and `xyz`, for example `solved-ef.html`.
   Trap: the user does not know the title, so search all 20 pages.
 - **The guide "Lost Titles, Forgotten Rhymes" of the Library of Congress**, `https://guides.loc.gov/lost-titles-forgotten-rhymes/finding-novels`.
   It lists search tools and communities for a novel, a story or a poem that a person remembers.
@@ -69,6 +73,8 @@ The addresses answered a script in 2026-12, if the entry does not say something 
 - **Galactic Central**, `http://www.philsp.com/`, lists more than 11,000 fiction magazines with their covers.
   It links the other indexes: crime, western, adventure, science fiction, and the British story papers for children.
 - **Scans on the Internet Archive**: search inside `collection:magazine_rack` for all kinds of magazines, and inside `collection:pulpmagazinearchive` for pulp magazines.
+- **The archive of the publisher.**
+  Some large magazines sell access to their own full archive, so look there before the user buys an issue.
 - **The yearly index of a magazine.**
   Many magazines printed one, and it gives the issue and the page of an article, so find it first.
 - **Scans by fans.**
@@ -84,14 +90,16 @@ The addresses answered a script in 2026-12, if the entry does not say something 
   Use it to find each issue and each reprint of a story.
   It refuses a script (checked 2026-12), so read an archived copy, or give the link to the user.
 - **Reprints and foreign editions.**
-  A later collection or an edition in another country can hold a story whose first printing is lost, so look up the reprints first.
+  A later collection or an edition in another country can hold a story whose first printing is lost.
+  So look up the reprints first.
 - **The Comiclopedia of Lambiek**, `https://www.lambiek.net/comiclopedia.html`, has biographies of comic artists, with their early and local work.
   Its search and its lists by letter load with scripts, so search the web with `site:lambiek.net` and the name.
 - **I.N.D.U.C.K.S.**, `https://inducks.org/`, indexes Disney comics with their reprints and foreign editions.
   It gives a script a bot check (checked 2026-12), so give the link to the user.
 - **The early work of a comic artist.**
   Many artists printed their first strips in a student newspaper or in the newspaper of their home town.
-  Get the school and the town from a biography, then ask the library of that place for scans or microfilm of the paper.
+  Get the school and the town from a biography.
+  Then ask the library of that place for scans or microfilm of the paper.
 - **A comic strip in a newspaper** is in the scans of each newspaper that printed it, with the date of each strip.
 - **The Digital Comic Museum**, `digitalcomicmuseum.com`, holds scans of US comics in the public domain, from about 1938 to 1956.
   It refuses a script, and a download needs a free account (checked 2026-12), so the user downloads.
@@ -99,7 +107,8 @@ The addresses answered a script in 2026-12, if the entry does not say something 
 ## Webcomics
 
 - **Oh No Robot**, for a webcomic that the user cannot name: `https://www.ohnorobot.com/index.php?s=<words>` searches the words in the panels.
-  Trap: it has only the comics that a person transcribed, and it needs all your words in one comic, so start with one word.
+  Trap: it has only the comics that a person transcribed.
+  Trap: it needs all your words in one comic, so start with one word.
 - **The Belfry WebComics Index**, for the address and the state of a webcomic: `https://www.belfrycomics.net/?searchpat=<word of the title>`.
   It puts the titles in groups, such as "Completed", "Inactive" and "Lost", so it can prove that a lost comic existed.
   It also lists comics for adults.
@@ -117,8 +126,8 @@ The addresses answered a script in 2026-12, if the entry does not say something 
 
 - **Independent Voices**: a free collection on JSTOR of alternative newspapers, magazines and journals from the 1960s to the 1980s.
   It covers feminist, GI, campus, Native American, anti-war, Black Power, Hispanic, LGBT and right-wing press, and literary magazines.
-  Trap: the old address `independentvoices.org` is dead (HTTP 404, checked 2026-12), and JSTOR gives a script a challenge page.
-  Give the user `https://www.jstor.org/site/reveal-digital/independent-voices/`.
+  JSTOR gives a script a challenge page (checked 2026-12), so give the user `https://www.jstor.org/site/reveal-digital/independent-voices/`.
+  The archived pages of its first site list the issues of many titles: `lmt wayback "voices.revealdigital.org" --match host --collapse urlkey --status 200`.
 
 ## Catalogues, cards and game books
 

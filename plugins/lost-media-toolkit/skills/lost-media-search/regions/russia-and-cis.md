@@ -16,7 +16,8 @@ This file gives the search routes, schedules, archives, databases, communities, 
 - Shops
 
 Each address below answered a script on 2026-12-22, if its entry does not say something else.
-Some hosts in the region close a connection from time to time, so try again later before you write that a site is gone.
+Some hosts in the region close a connection from time to time.
+So try again later before you write that a site is gone.
 
 ## Terms
 
@@ -30,7 +31,7 @@ Russian was the common language of TV and press there for many years.
 | серия, мультфильм, мультсериал | серія, мультфільм, мультсеріал | episode, cartoon, animated series |
 | реклама, рекламный блок | реклама, рекламний блок | commercial, commercial break |
 | заставка, анонс | заставка, анонс | ident or opening, promo |
-| эфир, запись с эфира | ефір, запис з ефіру | broadcast, off-air recording |
+| эфир, запись с эфира | ефір, запис з ефіру | broadcast, recording from the air |
 | оцифровка, VHS-рип | оцифрування | digitisation, copy from a tape |
 | программа передач, телепрограмма | програма телепередач | TV schedule |
 | дубляж, закадровый перевод, озвучка | дубляж, озвучення | dub, voice-over |
@@ -57,10 +58,11 @@ Russian was the common language of TV and press there for many years.
   `lmt search` with `--category videos` does not ask it, so read its page:
 
   ```bash
-  curl -sG -A "lost-media-toolkit" https://yandex.ru/video/search --data-urlencode "text=утренняя почта 1985" | grep -oE '(ok\.ru/video/|rutube\.ru/video/|vkvideo\.ru/video|youtube\.com/watch\?v=)[-_0-9A-Za-z]+' | sort -u
+  curl -sG -A "lost-media-toolkit" https://yandex.ru/video/search --data-urlencode "text=утренняя почта 1985" | sed -E 's/video_ext\.php\?[^" ]*[&;]id=([0-9]+)[^" ]*oid=(-?[0-9]+)/video\2_\1/g' | grep -oE '(ok\.ru/video/|rutube\.ru/video/|vkvideo\.ru/video|youtube\.com/watch\?v=)[-_0-9A-Za-z]+' | sort -u
   ```
 
-  `curl --help all` gives each option.
+  Trap: no output can be a captcha and not an empty result.
+  Then give the user the link `https://yandex.ru/video/search?text=<words>`.
 
 | Video site | What it holds | Access (checked 2026-12) |
 | --- | --- | --- |
@@ -81,7 +83,8 @@ Russian was the common language of TV and press there for many years.
   Its pages with the prefix `Список` list lost cartoons, lost books, unidentified songs and cancelled Ukrainian programmes.
 - **The separate Russian wiki, `lostmediawiki.ru`.**
   It has the same name, but other and later pages, so search both.
-  The site answers only some requests of a script (checked 2026-12-22): if it closes the connection, search with `site:lostmediawiki.ru`, and read its pages with `lmt wayback`.
+  The site answers only some requests of a script (checked 2026-12-22).
+  If it closes the connection, search with `site:lostmediawiki.ru`, and read its pages with `lmt wayback`.
 - **The channel of that wiki on Telegram.**
   `https://t.me/s/lmwru` gives recent finds, searches with no article, and the link of its Discord server.
 - **The Ukrainian lost media wiki (Вікі втрачених медіа).**
@@ -109,7 +112,7 @@ Russian was the common language of TV and press there for many years.
   Search its API, `https://telepedia.fandom.com/ru/api.php`, for the channel with the word `Оформление` (graphics) or `Архив программ` (old programmes).
 
 - **The Ukrainian site on broadcasts, `https://ukrtvr.org/`.**
-  Its forum has a long topic of off-air recordings (Записи з ефіру), at `https://forum.ukrtvr.org/index.php?topic=1902.0`.
+  Its forum has a long topic of recordings from the air (Записи з ефіру), at `https://forum.ukrtvr.org/index.php?topic=1902.0`.
   Its members are contacts for a local Ukrainian channel.
 
 - **Старое радио, `https://staroeradio.ru/`.**
@@ -134,7 +137,8 @@ Russian was the common language of TV and press there for many years.
   Schedules of TV and radio from 1924 to now, by day, channel, region and newspaper, also for Ukraine, Belarus, Kazakhstan and the Baltic states.
   Use it to prove a broadcast and to find its channel.
   The address of a day is `https://tvp.netcollect.ru/prog_day.php?y=1985&m=12&d=15`.
-  Trap: a day page shows a script a browser check, so give the link to the user, or try `lmt wayback "tvp.netcollect.ru/prog_day.php?y=1985&m=12&d=15"`, which has only some days.
+  Trap: a day page shows a script a browser check, so give the link to the user.
+  You can also try `lmt wayback "tvp.netcollect.ru/prog_day.php?y=1985&m=12&d=15"`, because the archive has some days.
   Trap: users add the schedules, and the search of the site misses titles, so an empty result proves nothing.
 - **The link catalogue of the same site, `https://tvp.netcollect.ru/links.php`.**
   About 500 links to scans of local newspapers, and to the national libraries of Belarus, Moldova, Ukraine, Armenia, Azerbaijan, Georgia, Kazakhstan, Kyrgyzstan and Uzbekistan.
@@ -144,7 +148,8 @@ Russian was the common language of TV and press there for many years.
   `https://www.1tv.ru/schedule/<YYYY-MM-DD>` gives the times and the titles from 1998-12-31.
 - **Ukrainian radio and TV guides, 1957 to 2004.**
   `https://ukrtvr.org/gk/<year>` has scans of "Говорить Київ" and the papers that followed it.
-  Trap: the page loads its scans with scripts, so use the browser of the harness, or give the link to the user.
+  Trap: the page loads its scans with scripts.
+  So use the browser of the harness, or give the link to the user.
 - **ICTV of Ukraine, 1992 to 2000.**
   `https://vintagemoviesclub.github.io/ictv-program/` has scans of its schedules by day and city.
 - **Georgian newspapers and magazines.**
@@ -158,11 +163,13 @@ Russian was the common language of TV and press there for many years.
 
 - **Гостелерадиофонд, the state fund of TV and radio of the USSR and Russia.**
   It gets the legal deposit copies of Russian broadcasts.
-  Write a letter in Russian to the address at `https://gtrf.ru/contacts/index`.
+  Write a draft of a letter in Russian, which the user sends to the address at `https://gtrf.ru/contacts/index`.
   Give the title, the years and the editorial office.
   Ask which editions the fund holds, with their broadcast dates, and which ones are digitised.
   Such a list can be free, and it can come in some days.
-  To order a copy, use the form at `https://gtrf.ru/sales/index`, which is a paid service.
+  To order a copy, the user fills in the form at `https://gtrf.ru/sales/index`, which is a paid service.
+  Trap: the site often gives a script no answer (checked 2026-12).
+  Try it again later, or give the links to the user.
 - **Госфильмофонд, the state film archive.**
   `https://gosfilmofond.ru/films/` has a page for each film.
   A page there is evidence that a copy of a "lost" film exists.
@@ -180,7 +187,7 @@ Russian was the common language of TV and press there for many years.
 | ЦДАЕА, once ЦДКФФА (Ukraine) | The state archive of films, photos and sound | `https://tsdaea.archives.gov.ua/`: refuses a script with a challenge |
 
 - **The Presidential Library of Russia**, with digitised papers and newsreels: `https://www.prlib.ru/`.
-  It gives a script a security check or no answer (checked 2026-12), so give the link to the user.
+  It often gives a script a security check or no answer (checked 2026-12), so give the link to the user.
 
 ## Films and animation
 
@@ -193,7 +200,8 @@ Russian was the common language of TV and press there for many years.
   ```
 
 - **The Ukrainian version of a Soviet work.**
-  Search for it as a separate item, because it can differ from the Russian version, and only one of the two can be lost.
+  Search for it as a separate item, because it can differ from the Russian version.
+  It is possible that only one of the two is lost.
   Ask the Dovzhenko Centre, private collectors and foreign archives.
 
 - **Kino-teatr.ru.**
@@ -210,6 +218,10 @@ Russian was the common language of TV and press there for many years.
   ```bash
   curl -s -A "lost-media-toolkit" "https://www.animator.ru/db/?p=search&text=%D1%E5%F0%E4%F6%E5" | iconv -f cp1251 -t utf8
   ```
+
+- **Союзмультфильм (Soyuzmultfilm), the studio.**
+  Its owners moved its films between a free YouTube channel and paid services.
+  So look again when an official copy is gone.
 
 - **Mults.info.**
   `https://mults.info/mults/?s=<words>` searches a large catalogue of cartoons, also of the Soviet republics.
