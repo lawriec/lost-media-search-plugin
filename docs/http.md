@@ -13,6 +13,8 @@ Only a video at a URL does not use it: PyAV reads the parts of the file itself, 
 - A request to 127.0.0.1 never uses a proxy variable of the environment, such as `HTTP_PROXY`, because a proxy cannot reach a process on this computer.
 - Before each request to a host with an interval, `state.pace` waits for the rest of the interval.
   The time of the last request is in a file of the state folder, under a lock, so the pacing works across processes.
+- `HostPolicy` can also name one passing error of a host: a status and a part of its body.
+  The index of Common Crawl gives a closed connection of its own storage as a 400 with the text "Connection reset by peer", so the client sends that request again.
 - The client sends a request again after 429, 500, 502, 503, 504, a network error, a protocol error of the server, or a time-out, also while the body arrives.
   Another transport error, for example a proxy error, stops the command at once with exit code 4.
   The wait starts at 2 s, doubles, has up to 25% jitter, and stops at 60 s.

@@ -30,18 +30,35 @@ RETRY_ERRORS = (httpx.TimeoutException, httpx.NetworkError, httpx.RemoteProtocol
 
 @dataclass(frozen=True)
 class HostPolicy:
-    """The time limits of one host, and the minimum interval between its requests."""
+    """The time limits of one host, and the minimum interval between its requests.
+
+    `passing` is the status and a part of the body of an error that passes, for a
+    host that gives such an error with a status that is not a retry status.
+    """
 
     connect: float = 10.0
     read: float = 30.0
     interval: float = 0.0
+    passing: tuple[int, bytes] | None = None
+
+    def is_passing(self, response: httpx.Response) -> bool:
+        """Tell if the same request can get an answer later."""
+        if response.status_code in RETRY_STATUSES:
+            return True
+        if self.passing is None:
+            return False
+        status, text = self.passing
+        return response.status_code == status and text in response.read()
 
 
 ARCHIVE_ORG = HostPolicy(connect=10, read=70, interval=2.5)
 POLICIES: Mapping[str, HostPolicy] = {
     "web.archive.org": ARCHIVE_ORG,
     "archive.org": ARCHIVE_ORG,
-    "index.commoncrawl.org": HostPolicy(connect=10, read=30, interval=1),
+    # The index gives a closed connection of its own storage as a 400.
+    "index.commoncrawl.org": HostPolicy(
+        connect=10, read=30, interval=1, passing=(400, b"Connection reset by peer")
+    ),
     "data.commoncrawl.org": HostPolicy(connect=10, read=60, interval=0.5),
 }
 DEFAULT_POLICY = HostPolicy()
@@ -281,7 +298,7 @@ class Client:
                 )
                 try:
                     response.extensions["attempts"] = attempt + 1
-                    if response.status_code not in RETRY_STATUSES:
+                    if not rules.is_passing(response):
                         return use(response)
                     refused(response)
                 finally:

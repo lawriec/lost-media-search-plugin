@@ -18,6 +18,7 @@ from lost_media_toolkit.models.errors import (
 from tests.toolkit.fake_web import FakeWeb, html_answer, rows_of
 from tests.toolkit.recorded import answer
 from tests.toolkit.recorders.common_crawl import (
+    BORDER,
     FIRST_PAGE_CAPTURES,
     GNU,
     LATER,
@@ -61,9 +62,14 @@ def index(crawl: str) -> str:
 
 
 def add_gnu(web: FakeWeb, *crawls: str) -> None:
-    """Add the recorded captures of the French GNU home page in each crawl."""
+    """Add the number of pages and the captures of the GNU home page in each crawl."""
     for crawl in crawls:
-        web.add(index(crawl), common_crawl(GNU_CRAWLS[crawl]))
+        web.add(index(crawl), one_page(), common_crawl(GNU_CRAWLS[crawl]))
+
+
+def one_page() -> httpx.Response:
+    """Give the recorded number of pages of an address with captures on one page."""
+    return common_crawl("index-gnu-pages")
 
 
 def add_prefix(web: FakeWeb) -> None:
@@ -77,8 +83,8 @@ def add_prefix(web: FakeWeb) -> None:
 
 
 def no_captures() -> httpx.Response:
-    """Give the recorded 404 of the index for a page with no captures."""
-    return common_crawl("index-none")
+    """Give the recorded answer of the index for an address with no captures."""
+    return common_crawl("index-none-pages")
 
 
 def run(*args: str) -> tuple[int, dict[str, object]]:
@@ -131,7 +137,7 @@ def test_the_loop_stops_at_the_limit(web: FakeWeb) -> None:
 
     assert result_of(envelope)["crawls_searched"] == [OLD]
     assert web.to(index(MIDDLE)) == []
-    assert web.to(index(OLD))[0].url.params["limit"] == limit
+    assert web.to(index(OLD))[1].url.params["limit"] == limit
 
 
 def test_the_range_of_years_selects_the_crawls(web: FakeWeb) -> None:
@@ -161,10 +167,30 @@ def test_each_index_query_is_a_paged_query(web: FakeWeb) -> None:
 
     run(GNU, "--to", "2012")
 
-    assert [request.url.params["page"] for request in web.to(INDEX + "CC")] == [
-        "0",
-        "0",
-        "0",
+    sent = [request.url.params for request in web.to(INDEX + "CC")]
+    assert [params.get("page") for params in sent] == [None, "0"] * 3
+    assert [params.get("showNumPages") for params in sent] == ["true", None] * 3
+
+
+def test_an_exact_query_reads_each_page_of_the_index(web: FakeWeb) -> None:
+    """Trap: the captures of one address can start on the second page.
+
+    The address is the first line of a block of the index, and the index counts
+    the block before it also.
+    """
+    web.add(
+        index(OLD),
+        common_crawl("index-border-pages"),
+        common_crawl("index-border-page-0"),
+        common_crawl("index-border-page-1"),
+    )
+
+    code, envelope = run(BORDER, "--crawl", OLD)
+
+    assert code == 0
+    assert common_crawl("index-border-page-0").status_code == httpx.codes.NOT_FOUND
+    assert [row["timestamp"] for row in rows_of(envelope, "captures")] == [
+        line["timestamp"] for line in lines_of("index-border-page-1")
     ]
 
 
@@ -225,8 +251,9 @@ def test_a_filtered_query_continues_after_a_page_with_no_match(web: FakeWeb) -> 
 
 
 def test_a_404_means_no_captures_and_not_an_error(web: FakeWeb) -> None:
-    """Trap: the index gives 404 for a page that it does not have."""
-    web.add(INDEX + "CC", *[no_captures()] * 3)
+    """Trap: the index gives 404 for a page with no capture that agrees."""
+    for crawl in (OLD, MIDDLE, LATER):
+        web.add(index(crawl), one_page(), common_crawl("index-none"))
 
     code, envelope = run(NO_PAGE, "--to", "2012")
 
@@ -241,13 +268,53 @@ def test_a_504_at_10_seconds_often_passes_on_retry(web: FakeWeb) -> None:
 
     The test makes the 504 answer by hand, because the service gives it at random.
     """
-    web.add(index(OLD), html_answer(504), common_crawl("index-gnu-2008"))
+    web.add(index(OLD), html_answer(504))
+    add_gnu(web, OLD)
 
     code, envelope = run(GNU, "--crawl", OLD)
 
     assert code == 0
     assert len(rows_of(envelope, "captures")) == len(lines_of("index-gnu-2008"))
     assert web.waits == [2.0]
+
+
+def reset() -> httpx.Response:
+    """Give the 400 of the index when its own storage closes the connection.
+
+    The text is the one of the service, which gives it at random.
+    """
+    text = (
+        "Error: ('Connection aborted.', "
+        "ConnectionResetError(104, 'Connection reset by peer'))"
+    )
+    return httpx.Response(400, text=text)
+
+
+def test_a_400_for_a_closed_connection_passes_on_retry(web: FakeWeb) -> None:
+    """Trap: the index gives a passing error of its storage as a 400.
+
+    It can come for the number of pages and for a page.
+    """
+    web.add(index(OLD), reset(), one_page(), reset(), common_crawl("index-gnu-2008"))
+
+    code, envelope = run(GNU, "--crawl", OLD)
+
+    assert code == 0
+    assert len(rows_of(envelope, "captures")) == len(lines_of("index-gnu-2008"))
+    assert web.waits == [2.0, 2.0]
+
+
+def test_another_400_is_not_sent_again(web: FakeWeb) -> None:
+    """A query that the index refuses gets the same answer again.
+
+    The test makes the answer by hand, because the command sends no such query.
+    """
+    web.add(index(OLD), httpx.Response(400, text="Error: Page 7 invalid"))
+
+    code, _envelope = run(GNU, "--crawl", OLD)
+
+    assert code == ServiceFailedError.exit_code
+    assert web.waits == []
 
 
 def test_the_filters_use_the_common_crawl_names(web: FakeWeb) -> None:

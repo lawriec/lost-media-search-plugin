@@ -76,7 +76,7 @@ When a check fails, the exit code is 3, the code is `checks_failed`, and the res
 | SearXNG | Start the local SearXNG, and send one query | `searxng.py` |
 | `LMT_PROXY_<REGION>`, one check for each variable | A TCP check of the proxy, and one query through it | `searxng.py` |
 | Wayback | The availability API and one CDX line for `example.com` | `wayback_machine.py` |
-| Common Crawl | The list of crawls, and one index query on the newest crawl | `common_crawl.py` |
+| Common Crawl | The list of crawls, and one search in the newest crawl | `common_crawl.py` |
 | Gemini key | `GEMINI_API_KEY` is set, and a warning when `GOOGLE_API_KEY` is also set | `gemini.py` |
 | Gemini model | A lookup of the selected model, and the list of models while the default is in use. With no key, the state is `skip` | `gemini.py` |
 | torrent | Load `libtorrent`. With no extra, the state is `skip` | `torrent.py` |
