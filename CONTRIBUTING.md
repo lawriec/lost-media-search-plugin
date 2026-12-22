@@ -89,7 +89,7 @@ A review checks the diff against them.
 
 | When | What runs |
 | --- | --- |
-| Each commit | The checks in `prek.toml`: lint, format, types, import layers, file length, the word count of `SKILL.md`, Markdown, YAML, workflows, TOML, secrets, plugin contents, plugin manifests, the copy of the licence, suppression comments, line-end comments, the skill structure, the design history in a live file, the package limits of the toolkit, and the versions |
+| Each commit | The checks in `prek.toml`: lint, format, types, unused code, import layers, file length, the word count of `SKILL.md`, Markdown, YAML, workflows, TOML, secrets, plugin contents, plugin manifests, the copy of the licence, suppression comments, line-end comments, the skill structure, the design history in a live file, the package limits of the toolkit, and the versions |
 | Each commit message | Conventional Commits, with commitizen |
 | Each push | The branch name, the tests, and a reminder to review your diff |
 | Each pull request | CI runs all checks on all files and the tests, and the tests and a start of the toolkit on Windows. It also checks the title and the sections of the body, and the branch name for a branch of this repo |
@@ -98,6 +98,12 @@ The limits:
 
 - **ruff** has all rules on.
   `pyproject.toml` gives each rule that is off, and the reason.
+- **ty** runs with its default rules, and a warning fails as an error does.
+- **vulture** finds unused code in `harness/` and in the toolkit, at a confidence of 60.
+  It does not read the tests, so it also fails for code that only a test uses.
+  It does not see a use by a library, or the use of a field through a string key or `asdict`.
+  `pyproject.toml` gives the decorators and the names of these uses, and the reasons.
+  An exception for a name applies to all code with that name, so the hook does not find a new unused function with one of these names.
 - **Coverage** of `harness/` and of the toolkit is 100% for lines and branches.
 - **File length** is 400 lines for Python, 600 lines for tests and 300 lines for Markdown.
   In the skill, `SKILL.md` has fewer than 300 lines and at most 3,500 words, and each other Markdown file has at most 500 lines.
