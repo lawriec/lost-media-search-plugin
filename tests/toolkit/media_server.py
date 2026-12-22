@@ -12,13 +12,17 @@ from pathlib import Path
 from cryptography import x509
 from cryptography.hazmat.primitives import hashes, serialization
 from cryptography.hazmat.primitives.asymmetric import ec
+from cryptography.x509.oid import ExtendedKeyUsageOID
 
 HOST = "127.0.0.1"
 DAY = timedelta(days=1)
 
 
-def write_certificate(path: Path) -> None:
-    """Write a new key and its certificate for 127.0.0.1 to one PEM file."""
+def write_certificate(path: Path, key_path: Path) -> None:
+    """Write a new certificate for 127.0.0.1, and its key.
+
+    macOS accepts a server only with the purpose `serverAuth` in its certificate.
+    """
     key = ec.generate_private_key(ec.SECP256R1())
     name = x509.Name([x509.NameAttribute(x509.NameOID.COMMON_NAME, HOST)])
     address = x509.IPAddress(ipaddress.ip_address(HOST))
@@ -32,11 +36,14 @@ def write_certificate(path: Path) -> None:
         .not_valid_after(datetime.now(UTC) + DAY)
         .add_extension(x509.BasicConstraints(ca=True, path_length=0), critical=True)
         .add_extension(x509.SubjectAlternativeName([address]), critical=False)
+        .add_extension(
+            x509.ExtendedKeyUsage([ExtendedKeyUsageOID.SERVER_AUTH]), critical=False
+        )
         .sign(key, hashes.SHA256())
     )
-    path.write_bytes(
-        certificate.public_bytes(serialization.Encoding.PEM)
-        + key.private_bytes(
+    path.write_bytes(certificate.public_bytes(serialization.Encoding.PEM))
+    key_path.write_bytes(
+        key.private_bytes(
             serialization.Encoding.PEM,
             serialization.PrivateFormat.PKCS8,
             serialization.NoEncryption(),
@@ -86,9 +93,10 @@ class MediaServer:
         address = f"{HOST}:{self._http.server_port}/The%20Film.mkv?key=1"
         self.url = f"http://{address}"
         if certificate is not None:
-            write_certificate(certificate)
+            key = certificate.with_suffix(".key")
+            write_certificate(certificate, key)
             context = ssl.create_default_context(ssl.Purpose.CLIENT_AUTH)
-            context.load_cert_chain(certificate)
+            context.load_cert_chain(certificate, key)
             self._http.socket = context.wrap_socket(self._http.socket, server_side=True)
             self.url = f"https://{address}"
         threading.Thread(target=self._http.serve_forever, daemon=True).start()

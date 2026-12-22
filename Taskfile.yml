@@ -36,7 +36,7 @@ tasks:
   live:
     desc: Run the tests of the toolkit that call real services. CI does not run them.
     cmds:
-      - uv run --locked pytest -m live --no-cov
+      - uv run --locked pytest -m "live or start" --no-cov
 
   record:
     desc: Record the answers of the real services into tests/toolkit/recordings/. CI does not run it.

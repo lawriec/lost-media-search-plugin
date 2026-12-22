@@ -59,7 +59,8 @@ def _load_remedy() -> str:
     if sys.platform == "win32":
         return (
             "install the Microsoft Visual C++ Redistributable from "
-            "https://aka.ms/vc14/vc_redist.x64.exe, then run the command again."
+            "https://aka.ms/vc14/vc_redist.x64.exe, then run the command again. "
+            "If the message stays, tell the maintainer the platform and this message."
         )
     return "tell the maintainer the platform and this message."
 
@@ -165,8 +166,9 @@ def finish(dest: Path, files: list[FileRow], chosen: tuple[int, ...]) -> None:
     """Leave each downloaded file as data, and remove what only a resume needs.
 
     A torrent can mark a file as executable, and libtorrent then sets the bit.
+    Windows has no such bit, and Python there can refuse the long path of a file.
     """
-    for index in chosen:
+    for index in () if sys.platform == "win32" else chosen:
         path = dest / files[index]["path"]
         path.chmod(path.stat().st_mode & ~EXECUTE_BITS)
     for part in dest.glob(".*.parts"):

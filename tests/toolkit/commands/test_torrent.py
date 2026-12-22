@@ -321,7 +321,7 @@ def import_again(monkeypatch: pytest.MonkeyPatch) -> Iterator[None]:
 @pytest.mark.usefixtures("import_again")
 @pytest.mark.parametrize(
     ("system", "remedy"),
-    [("win32", "vc_redist.x64.exe"), ("linux", "ell the maintainer")],
+    [("win32", "vc_redist.x64.exe"), ("linux", "the maintainer")],
 )
 def test_a_libtorrent_that_does_not_load_gives_the_remedy_of_the_system(
     monkeypatch: pytest.MonkeyPatch, system: str, remedy: str
@@ -333,6 +333,7 @@ def test_a_libtorrent_that_does_not_load_gives_the_remedy_of_the_system(
     error = json.loads(invoke("info", "x.torrent", "--json").stdout)["error"]
 
     assert remedy in error["next"]
+    assert "the maintainer" in error["next"]
     assert remedy in torrent.check_torrent().remedy
 
 

@@ -44,4 +44,5 @@ for each in (
 def start() -> None:
     """Start `lmt` from the command line of the system."""
     terminal.use_utf_8()
-    main(prog_name="lmt")
+    # On Windows, click changes `*` and `$NAME` in each argument, also in quotes.
+    main(prog_name="lmt", windows_expand_args=False)

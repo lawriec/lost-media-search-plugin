@@ -19,6 +19,7 @@ This file tells how the two torrent commands work.
 - `load_torrent_file` reads a `.torrent` file, and `parse_magnet_uri` reads a magnet.
   Another source gives `invalid_source` with exit code 2.
 - The libtorrent wheels need macOS 15 or later, so uv cannot install the extra on an older macOS.
+  There is no wheel for Windows on an ARM processor.
 - The session listens on port 0, so the system gives a free port and two runs do not collide.
   The DHT has fixed bootstrap nodes, because an empty DHT gives no metadata for a magnet with no tracker.
   The settings `enable_lsd`, `enable_upnp` and `enable_natpmp` are off, so the session does not announce itself on the local network or open a port on the router.
@@ -60,6 +61,7 @@ This file tells how the two torrent commands work.
 - When no byte arrives for `--idle-timeout` seconds, the command saves the resume data in `.lmt-torrent.resume` and stops with `no_peers` and exit code 4.
   It counts bytes and not pieces, because one large piece can take longer than the idle time.
   A magnet with no metadata stops with `no_metadata`, and Ctrl-C and SIGTERM also save the resume data.
+  On Windows, a harness ends a process with no signal, so only Ctrl-C saves the resume data there.
   The next attempt with the same `DIR` uses the resume data, and it ignores a damaged file.
 - At completion, the command writes the disk cache to the files, then removes the torrent with no resume data, so it does not seed.
   Then it removes the executable bits of each downloaded file, because libtorrent sets them for a file that the torrent marks as executable.
