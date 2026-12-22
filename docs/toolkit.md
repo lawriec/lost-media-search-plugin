@@ -100,11 +100,11 @@ class WaybackOptions(TypedDict):
     url: str
     ...
 
-
 @output.command("wayback")
 @click.argument("url")
 @click.option(...)
-def wayback(**options: Unpack[WaybackOptions]) -> Result: ...
+def wayback(**options: Unpack[WaybackOptions]) -> Result:
+    ...
 ```
 
 - `output.command` adds `--json`, runs the body, and changes each error into its output and its exit code.
@@ -228,9 +228,7 @@ At a rate limit or a daily limit, a command keeps what it saved: it catches the 
 try:
     part = client.get(url)
 except RateLimitedError as error:
-    error.partial = Partial(
-        result={"parts_done": done}, files=[path], text=f"{done} parts are done."
-    )
+    error.partial = Partial(result={"parts_done": done}, files=[path], text=f"{done} parts are done.")
     raise
 ```
 

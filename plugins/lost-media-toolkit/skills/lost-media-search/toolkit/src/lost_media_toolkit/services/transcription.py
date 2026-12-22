@@ -199,18 +199,21 @@ def _check_complete(answer: Answer, number: int) -> None:
 
 
 def _after_recitation(job: Job, ranges: list[tuple[float, float]], number: int) -> str:
-    """Give the command for the refused part alone, so that no part is paid again."""
+    """Give the range of the refused part alone, so that no part is paid again."""
+    start, end = ranges[number - 1]
+    span = f"--start {clock(start)} --end {clock(math.ceil(end))}"
     if job.part_minutes == 1:
         return (
             "run the same command again, because a short part can pass at a second "
-            "try. If it does not, ask for a summary of this part with lmt ask."
+            f"try. If it does not, ask for a summary with lmt ask and {span}."
         )
-    start, end = ranges[number - 1]
-    last = number == len(ranges)
-    end = end if last else ranges[number][0]
     step = "transcribe this part alone, because short parts often pass: "
-    step += f"--start {clock(start)} --end {clock(math.ceil(end))} --part-minutes 1."
-    return step if last else f"{step} Then use --start {clock(end)} for the rest."
+    step += f"{span} --part-minutes 1."
+    if number < len(ranges):
+        step += f" Then use --start {clock(ranges[number][0])} for the rest."
+    if job.out is not None:
+        step += " Give another --out each time, to keep the finished parts."
+    return step
 
 
 def _add(made: Transcript, answer: Answer, start: float) -> None:
