@@ -124,11 +124,15 @@ def doctor(*, local: bool) -> Result:
         terminal.warn(f"{services}.")
     if failed:
         message = f"{len(failed)} of {len(results)} checks failed: {', '.join(failed)}."
+        not_done = "the toolkit is not ready for each command."
+        if local:
+            not_done = f"{not_done.removesuffix('.')}, and {services}."
+        command = "lmt doctor --local" if local else "lmt doctor"
         raise SetupMissingError(
             message,
-            not_done="the toolkit is not ready for each command.",
+            not_done=not_done,
             next_step="do the remedy of each failed check, "
-            "then run 'lmt doctor' again.",
+            f"then run '{command}' again.",
             code="checks_failed",
             partial=Partial(result=data, text=text),
         )

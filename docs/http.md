@@ -67,11 +67,13 @@ SearXNG, yt-dlp, ia and uv are other programs: they get the same environment and
 | `proxy_not_supported` | 3 | The proxy for the request is a SOCKS proxy |
 | `bad_certificate_file` | 3 | The file of `SSL_CERT_FILE` does not exist, or has no certificate |
 | `dead_proxy` | 4 | The proxy accepts no connection |
+| `proxy_password` | 4 | The proxy answers with the status 407, so it does not accept the user name and the password |
 | `certificate_not_trusted` | 4 | The client does not trust the certificate of the host. The next step names `SSL_CERT_FILE` |
 
 - Each message names the variable, but `certificate_not_trusted` names the host.
-- The last two codes are a `NetworkBlockedError` and not a `ServiceFailedError`.
+- The last three codes are a `NetworkBlockedError` and not a `ServiceFailedError`.
   So a service that continues after a failed request stops here, because the cause is usually the same for its next request.
 - For a check of `lmt doctor`, `certificate_not_trusted` is the state `down`, because the site or the network can be the cause.
+  Only the install of SearXNG gives `fail` for it.
   Each other code is the state `fail`, with the next step as the remedy.
 - The tests in `tests/toolkit/client/test_http_local.py` use the real proxy of `tests/toolkit/local_proxy.py` on 127.0.0.1, and a server with a certificate that nobody knows.

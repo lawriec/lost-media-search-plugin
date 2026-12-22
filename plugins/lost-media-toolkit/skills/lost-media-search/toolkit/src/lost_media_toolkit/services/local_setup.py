@@ -1,13 +1,14 @@
 """The checks of the local set-up for `lmt doctor`: the state folder and the programs.
 
-The programs are uv, ffmpeg, and the tools yt-dlp and ia that the skill starts.
+The programs are uv, ffmpeg, and the tools yt-dlp and ia that the skill starts. The
+last check reads the variables for the proxy and the certificates.
 """
 
 from collections.abc import Callable
 
 import imageio_ffmpeg
 
-from lost_media_toolkit.client import process, state
+from lost_media_toolkit.client import network, process, state
 from lost_media_toolkit.models.config import YT_DLP
 from lost_media_toolkit.models.errors import SetupMissingError, ToolkitError
 from lost_media_toolkit.models.results import Check, sentence
@@ -82,6 +83,16 @@ def check_ia() -> Check:
     return _uvx_tool("ia", IA)
 
 
+def check_network_variables() -> Check:
+    """Read the variables for the proxy and the certificates, with no request."""
+    name = "proxy and certificates"
+    try:
+        network.check()
+    except SetupMissingError as error:
+        return Check(name, "fail", error.message, sentence(error.next_step))
+    return Check(name, "ok", "their variables are correct or not set.")
+
+
 def doctor_checks() -> list[Callable[[], Check]]:
     """Give the checks of the state folder and of each program for `lmt doctor`."""
     return [
@@ -90,4 +101,5 @@ def doctor_checks() -> list[Callable[[], Check]]:
         check_ffmpeg,
         check_yt_dlp,
         check_ia,
+        check_network_variables,
     ]

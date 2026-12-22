@@ -80,6 +80,12 @@ SET_UP_REMEDY = (
     "cookies file, the user exports it again in the Netscape format. "
     "Do not read or print the cookies file."
 )
+# With this option, yt-dlp uses the certificates of the system and of SSL_CERT_FILE.
+CERTIFICATE_REMEDY = (
+    "When a proxy decrypts the https connections, set SSL_CERT_FILE to a PEM file "
+    "with its certificate and the public certificates, and put the line "
+    "'--compat-options no-certifi' in the configuration file of yt-dlp."
+)
 CONFIGURATION_REMEDY = "The user corrects the configuration file of yt-dlp."
 
 
@@ -119,7 +125,10 @@ OTHER_SITES = (
 )
 
 
-def _down(site: Site, detail: str) -> Check:
+def _down(site: Site, detail: str, *, certificate: bool = False) -> Check:
+    if certificate:
+        remedy = f"{site.instead} {CERTIFICATE_REMEDY}"
+        return Check(site.name, "down", detail, remedy)
     hosts = str(urlsplit(site.url).hostname)
     return Check(site.name, "down", detail, f"{site.instead} {closed_network(hosts)}")
 
@@ -151,7 +160,7 @@ def _problem(site: Site, stderr: str) -> Check:
         answer = f"{site.name} answers yt-dlp with {refusal[0]}." if refusal else shown
         return Check(site.name, "refused", answer, site.instead)
     if NO_ANSWER.search(error):
-        return _down(site, shown)
+        return _down(site, shown, certificate="CertificateVerifyError" in error)
     return Check(site.name, "fail", shown, OLD_VERSION_REMEDY)
 
 

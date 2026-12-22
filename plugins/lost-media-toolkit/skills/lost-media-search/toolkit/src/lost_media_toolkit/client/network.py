@@ -148,6 +148,19 @@ def _dead_proxy(proxy: Proxy) -> NetworkBlockedError | None:
     )
 
 
+def _wrong_password(proxy: Proxy) -> NetworkBlockedError:
+    message = (
+        f"the proxy of {proxy.variable} ({config.mask(str(proxy.url))}) "
+        "does not accept the user name and the password."
+    )
+    return NetworkBlockedError(
+        message,
+        not_done=NO_DATA,
+        next_step=f"correct the user name and the password in {proxy.variable}.",
+        code="proxy_password",
+    )
+
+
 def _certificate_reason(error: BaseException) -> str | None:
     cause: BaseException | None = error
     while cause is not None:
@@ -196,6 +209,10 @@ class Network(httpx.BaseTransport):
             self._ways[address] = self._way(address)
         try:
             return self._ways[address].handle_request(request)
+        except httpx.ProxyError as error:
+            if proxy is None or not str(error).startswith("407"):
+                raise
+            raise _wrong_password(proxy) from error
         except (httpx.ConnectError, httpx.ConnectTimeout) as error:
             blocked = _blocked(error, request.url.host, proxy)
             if blocked is None:

@@ -4,7 +4,7 @@
 This file tells what `lmt doctor` checks, what each state means, and what a check proves.
 
 `lmt doctor` runs all checks, because a command can fail because of the set-up or because of a service, and one run shows the two.
-`lmt doctor --local` runs only the checks that send no request to a service: the state folder, uv, ffmpeg, yt-dlp, ia, the contact address, the Gemini key and torrent.
+`lmt doctor --local` runs only the checks that send no request to a service: the checks of the set-up, the contact address, the Gemini key and torrent.
 It is for a closed network and for CI, and there is no option for another group.
 yt-dlp and ia still come from PyPI at their first run.
 
@@ -25,9 +25,11 @@ Each check gives `name`, `state`, `detail` and `remedy`, in plain text and in th
 - One warning names each service with the state `refused` or `down`.
 - A closed network looks the same as a service that is down.
   So the check `network` fails when no video site, web service or archive answers or refuses, because the cause is then the network of this computer.
-- A dead proxy, or a wrong variable for the proxy or the certificates, gives the state `fail` to each HTTP check.
-  yt-dlp reads the variables itself, so its checks are then `down`.
+- A dead proxy, a wrong password of the proxy, or a wrong variable gives the state `fail` to each HTTP check.
+  yt-dlp and SearXNG read the variables themselves, so the checks of the video sites and of an installed SearXNG are then `down`.
 - A certificate that is not trusted gives `down`: the cause can be the site, or a proxy that decrypts the connections, and the remedy tells about the two.
+  yt-dlp does not read `SSL_CERT_FILE`, so the remedy of a video site gives its option `--compat-options no-certifi`, which makes it do so.
+  Only the install of SearXNG gives `fail` for it, because the toolkit gets no part of SearXNG then.
 - A state is true for the moment of the run.
   YouTube and the index of Common Crawl can change their state within minutes.
 
@@ -43,6 +45,7 @@ The first run gets yt-dlp and ia from PyPI, and the checks of the video sites ha
 | ffmpeg | `ffmpeg -version`, with the program of `imageio_ffmpeg.get_ffmpeg_exe()` | `local_setup.py` |
 | yt-dlp | `uvx --from "yt-dlp[default,deno,curl-cffi]" yt-dlp --version` | `local_setup.py` |
 | ia | `uvx --from internetarchive ia --version` | `local_setup.py` |
+| proxy and certificates | Read the variables of the network, such as `HTTPS_PROXY` and `SSL_CERT_FILE`, with no request | `local_setup.py` |
 
 The other checks run after them, all at the same time.
 Those from YouTube to Common Crawl give the state of `network`, which sends no request.
@@ -112,7 +115,8 @@ A service module gives its checks with its function `doctor_checks()`, which is 
 Each function gives one `Check` of `models/results.py`, or a list of them when one call proves two things.
 `commands/doctor.py` holds the order of the modules, and it tells which modules give the state of `network`.
 
-- `results.service_problem` makes the check from an error: `refused` for `ServiceRefusedError` and `RateLimitedError`, `down` for another `ServiceFailedError`, and `fail` for the other errors.
+- `results.service_problem` makes the check from an error: `refused` for `ServiceRefusedError` and `RateLimitedError`, `down` for another `ServiceFailedError` and for the code `certificate_not_trusted`, and `fail` for the other errors.
   `instead` is what to do in place of the service, and `later` is the advice that only a service that is down gets.
+- A check that sends no request also goes into `run_local_checks` of `commands/doctor.py`, which already has each check of `local_setup.py`.
 - A plain request that needs only a JSON answer is one more `Service` in `web_services.py`, and the recorder `web_services` then records its answer.
 - When a check function raises a toolkit error, the doctor changes it into a failure with the name of the function, so the other checks still run.

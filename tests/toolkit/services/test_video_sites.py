@@ -280,12 +280,23 @@ def test_a_refusal_with_no_status_is_not_a_defect(
     assert "uvx --refresh" not in check.remedy
 
 
+def test_a_certificate_that_is_not_trusted_has_its_own_remedy(yt_dlp: YtDlp) -> None:
+    """The host answers, so access to the host does not help."""
+    yt_dlp.ends["Dailymotion"] = (1, "", BAD_CERTIFICATE)
+
+    check = checks()["Dailymotion"]
+
+    assert check.state == "down"
+    assert "--compat-options no-certifi" in check.remedy
+    assert "SSL_CERT_FILE" in check.remedy
+    assert "allow access" not in check.remedy
+
+
 @pytest.mark.parametrize(
     "message",
     [
         NO_NETWORK.format("dailymotion"),
         BAD_GATEWAY,
-        BAD_CERTIFICATE,
         CUT_OFF,
         "ERROR: [dailymotion] x: Unable to download: Service temporarily unavailable\n",
     ],

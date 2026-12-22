@@ -46,6 +46,7 @@ CHECKS = [
     "ffmpeg",
     "yt-dlp",
     "ia",
+    "proxy and certificates",
     "network",
     "YouTube",
     "YouTube captions",
@@ -66,7 +67,7 @@ CHECKS = [
     "Gemini model",
     "torrent",
 ]
-LOCAL_CHECKS = [*CHECKS[:5], "contact address", "Gemini key", "torrent"]
+LOCAL_CHECKS = [*CHECKS[:6], "contact address", "Gemini key", "torrent"]
 MODELS = "generativelanguage.googleapis.com/v1/models"
 
 ANSWERS = {
@@ -207,6 +208,18 @@ def test_the_local_form_sends_no_request(tools: Calls) -> None:
     assert tools.programs.alive == set()
 
 
+def test_the_local_form_checks_the_variables_of_the_network(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """The toolkit reads them on this computer, also when the network is closed."""
+    monkeypatch.setenv("SSL_CERT_FILE", "/no/such.pem")
+
+    result = CliRunner().invoke(main, ["doctor", "--local"])
+
+    assert result.exit_code == SetupMissingError.exit_code
+    assert "fail    proxy and certificates: SSL_CERT_FILE names" in result.stdout
+
+
 def test_the_local_form_fails_with_no_key(monkeypatch: pytest.MonkeyPatch) -> None:
     """A defect of the set-up has the same exit code in the two forms."""
     monkeypatch.delenv("GEMINI_API_KEY")
@@ -215,6 +228,8 @@ def test_the_local_form_fails_with_no_key(monkeypatch: pytest.MonkeyPatch) -> No
 
     assert result.exit_code == SetupMissingError.exit_code
     assert "fail    Gemini key: GEMINI_API_KEY is not set." in result.stdout
+    assert "then run 'lmt doctor --local' again" in result.stderr
+    assert "did not check the services" in result.stderr
 
 
 def test_the_plain_text_gives_one_line_for_each_check() -> None:

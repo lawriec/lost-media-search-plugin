@@ -258,7 +258,7 @@ Thus a test writes nothing into the state folder of the user, and two test runs 
   They get packages from PyPI, and they send no request to another service: `lmt doctor` runs with `--local`.
 - CI runs the first command on Linux.
   The workflow `Systems` runs the tests of the toolkit with no coverage, then the start tests, on Windows and on macOS.
-- `uv run task live` runs the tests with the marks `live` and `start`, which call real services.
+- `uv run task live` runs the tests with the mark `live`, which call real services, and the start tests.
   CI does not run those with the mark `live`.
   The workflow `Live on each system` runs those of `lmt search`, `lmt frame` and `lmt doctor` on Windows and on macOS, when a person starts it.
 - A fake answer of a service is a recorded answer of the real service, and `docs/recordings.md` tells how the recorder works.

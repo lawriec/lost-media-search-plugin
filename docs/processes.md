@@ -90,4 +90,4 @@ The checks of uv, ffmpeg, yt-dlp, ia and each video site run one real call throu
   The first call gets the tool from PyPI, so the time limit is 300 s.
 - When `uv` or `uvx` is missing or does not start, the remedy is the install of uv.
   When `uvx` cannot get a tool, the remedy is "Allow access to pypi.org."
-- The start tests run these checks with the real programs, so `uvx` uses the uv cache of the user.
+- The start tests run the checks of uv, ffmpeg, yt-dlp and ia with the real programs, so `uvx` uses the uv cache of the user.
