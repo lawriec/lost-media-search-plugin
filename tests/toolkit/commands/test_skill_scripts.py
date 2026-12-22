@@ -29,6 +29,7 @@ RESULT = re.compile(r"score ([\d.]+) at ([\d.]+) s, clip speed ([\d.]+)")
 # The limits of the table under the script: a find, and no find.
 IN_THE_RECORDING = 0.25
 NOT_IN_THE_RECORDING = 0.12
+PLACES = 3
 
 
 def block(path: Path, mark: str) -> str:
@@ -94,11 +95,14 @@ def test_find_clip_finds_a_noisy_clip_at_another_speed(speed: float) -> None:
 
 
 def test_find_clip_gives_a_low_score_to_a_clip_of_another_recording() -> None:
-    """The three scores of chance are almost equal."""
+    """The script prints three places, and each score is low."""
     save("tape", notes(120, seed=1))
     save("clip", notes(15, seed=3))
 
-    assert all(score < NOT_IN_THE_RECORDING for score, _, _ in find_clip("clip"))
+    scores = [score for score, _, _ in find_clip("clip")]
+
+    assert len(scores) == PLACES
+    assert max(scores) < NOT_IN_THE_RECORDING
 
 
 def lzma_swf(body: bytes) -> bytes:
@@ -168,9 +172,12 @@ def picture_with_captions(pair: bytes) -> np.ndarray:
 
 
 def test_the_captions_line_gives_each_row_of_text_on_its_own_line() -> None:
-    """A control code starts a new row, and a zero byte fills a row."""
+    """The codes for an accent and for italic text stay in the row."""
     start, row, end = b"\x14\x20", b"\x14\x60", b"\x14\x2f"
-    pairs = [start, start, b"HE", b"Y\0", row, row, b"YO", b"U!", end, end, b"\0\0"]
+    accent, italic = b"\x12\x21", b"\x11\x2e"
+    first = [start, start, b"CA", b"FE", accent, accent, b"S\0"]
+    second = [row, row, b"SO", italic, b"ON", end, end, b"\0\0"]
+    pairs = first + second
     frames = np.stack([picture_with_captions(pair) for pair in pairs])
     Path("tape.gray").write_bytes(frames.tobytes())
     raw = ("-f", "rawvideo", "-pix_fmt", "gray", "-s", "720x486", "-i", "tape.gray")
@@ -183,4 +190,4 @@ def test_the_captions_line_gives_each_row_of_text_on_its_own_line() -> None:
     read = "import sys; sys.stdin = open('data.txt')\n"
     shown = run("-c", read + one_line(SOUND, "readeia608"))
 
-    assert shown == "HEY\nYOU!\n"
+    assert shown == "CAFES\nSO ON\n"

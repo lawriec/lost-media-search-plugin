@@ -182,11 +182,8 @@ The number in the column "Check" is the number of the list below.
 | Version 1.2.1 | `techniques/preservation-and-copyright.md` | How to copy a tape, a film, a disc and print safely |
 | Version 1.2.1 | `techniques/audio-and-video.md` | A copy for viewing with no interlacing |
 | Version 1.2.1 | `techniques/media-forensics.md` | DivX and Xvid, a pitch that rises and falls, reception with an aerial, the EXIF thumbnail, the data of PDF and Office files |
-| Version 1.2.1 | `techniques/contacts.md` | Venues |
-| Version 1.2.1 | `techniques/public-posts.md` | A source behind a log-in or a payment |
-| Version 1.2.1 | `media/film-and-tv.md` | The Disney Channel schedule wiki |
-| Version 1.2.1 | `media/commercials-and-bumpers.md` | The Advertising Council Archives |
-| Version 1.2.1 | `media/games-and-web.md` | r/tipofmyjoystick, for a game with no name |
+| Version 1.2.1 | `techniques/contacts.md`, `techniques/public-posts.md` | Venues, and a source behind a log-in or a payment |
+| Version 1.2.1 | `media/film-and-tv.md`, `media/commercials-and-bumpers.md`, `media/games-and-web.md` | The Disney Channel schedule wiki, the Advertising Council Archives, and r/tipofmyjoystick |
 | Version 1.2.1 | `media/music-and-audio.md` | The National Jukebox, and the ARChive of Contemporary Music |
 | Version 1.2.1 | `media/print.md` | The publisher, a bookseller of the genre, and the paid archive of a magazine |
 | Version 1.2.1 | `sources/libraries-and-records.md` | The copyright renewals of 1950 to 1977 as plain text |
@@ -194,16 +191,17 @@ The number in the column "Check" is the number of the list below.
 | Version 1.2.1 | `regions/dubbing.md` | Columbia TriStar often points to Madrid |
 | Closed pull request 44 | `media/music-and-audio.md` | Beat Saber maps |
 | Candidate GW20, a part | `media/games-and-web.md` | Kahvibreak, with its list of lost phone games. The record of `media/` says that it stayed out |
-| The record of `regions/`, "TLS error" | `regions/middle-east-and-africa.md` | İzlesene |
-| The record of `regions/`, "dead" | `regions/south-and-southeast-asia.md` | FINAS. Its server answers, with an incomplete certificate |
-| A candidate with "not checked" | `techniques/identifying-media.md` | AHA Music |
-| A candidate with no good reason | `techniques/identifying-media.md` | Musipedia |
+| The record of `regions/`, "TLS error" and "dead" | `regions/middle-east-and-africa.md`, `regions/south-and-southeast-asia.md` | İzlesene, and FINAS, whose server answers with an incomplete certificate |
+| Candidates with "not checked", or with no good reason | `techniques/identifying-media.md` | AHA Music and Musipedia |
 
 Two items of version 1.2.1 stay out, because Google refused the test: the operators `intext:`, `*` and `#..#`, and `site:x.com` with dates near a broadcast.
-The interface of Deezer stays out: its terms permit only approved developers, and MusicBrainz gives the same data.
+The API of Deezer stays out: its terms permit only approved developers, and MusicBrainz finds the same ISRC.
 WerZatSong is in the skill by a later decision of the maintainer, so the records that say "stays out" are out of date.
 
-New text that no candidate and no old version has: the archived rulings of the Advertising Standards Authority, the form of an Ad-ID code, two lines for a Usenet file, `site:weibo.com`, the search form of Estadão, and the Roman numerals of a copyright year.
+Some new text is in no candidate and in no old version.
+It is the archived rulings of the Advertising Standards Authority, the form of an Ad-ID code and two lines for a Usenet file.
+It is also `site:weibo.com`, the search form of Estadão and the Roman numerals of a copyright year.
+`spec-skill.md` lost two lines that are still true, for its length: the MIT licence, and the home of the start form.
 
 ## The addresses
 
@@ -218,15 +216,15 @@ The check of the full skill ran before the corrections, at 17:51 UTC.
 | answers | 681 | 2 had moved, and 3 entries said that the site did not answer |
 
 - The check finds an address with a scheme, and a code span that is only a host name, with or without a path.
-  It has no list of exceptions.
 - The two dead addresses were `independentvoices.org` and `nationalarchives.gov.uk/films/`.
   Each entry now gives a line of `lmt wayback` that reads the archived copy, which the check does not request.
   The gate did not change.
 - `independentvoices.org` was also wrong: its archived pages show a name for sale.
   The first site of the collection was `voices.revealdigital.org`.
 
-The check ran again on the corrected skill, at 19:10 UTC: gone 0, error 51, refused 166, not checked 299, answers 679, and the exit code 0.
-The five new errors are İzlesene and FINAS, whose entries tell it, and time-outs of `staroetv.su`, `tvp.netcollect.ru` and `multiki.arjlover.net`.
+The check ran again on the corrected skill, at 19:10 UTC: gone 0, error 51, refused 166, not checked 299, answers 679.
+Of the five new errors, two are İzlesene and FINAS, whose entries tell it.
+Three are time-outs of `staroetv.su`, `tvp.netcollect.ru` and `multiki.arjlover.net`.
 Of the 11 new refusals, five are addresses that came into the skill, and six are HTTP 429 of Wikipedia and Wikidata.
 
 ## The scripts in the skill
@@ -236,21 +234,21 @@ It ran `find_clip.py` 3,440 times, with made and real sound and ten seeds.
 
 | Place | Finding | Correction |
 | --- | --- | --- |
-| `find_clip.py`, the code | Correct: 160 of 160 copies and 720 of 720 clips at another speed were at the correct place, with an error of 0.56 s at most | None |
+| `find_clip.py`, the code | Correct: 160 of 160 copies and 720 of 720 clips at another speed were at the correct place. The largest error was 0.56 s | None |
 | Its table, "at least two times the next one" | 440 of 1,980 correct finds did not obey it, all of them music | The score of 0.25 alone is the limit. 600 clips of 10 s or more with no match gave 0.20 at most |
 | Its table, "a different part of the same song" for 0.12 to 0.25 | A different part gave 0.25 or more in 53 of 80 clips | The row for 0.25 names it too |
-| Its clip length, "10 seconds or more" | 38 of 40 clips of 120 s with a speed error of 0.5% gave less than 0.12 | 10 to 30 seconds, with a trap |
-| Its trap for a clip of 3 to 5 seconds | A clip with no match gave up to 0.30, and not 0.20 | Corrected |
-| Its result for a recording with no sound | The script stops, and the later recordings get no score | A trap |
-| The line for closed captions | It joined the rows and printed NUL characters | A new line, which gives each row on its own line |
+| Its clip length, "10 seconds or more" | 38 of 40 clips of 120 s with a speed error of 0.5% gave less than 0.12. A clip of 3 s with no match gave up to 0.30, and not 0.20 | 10 to 30 seconds, with two traps |
+| Its result for a file with no sound stream | The script stops, and the later recordings get no score | A trap |
+| The line for closed captions | It joined the rows and printed NUL characters | A new line gives each row on its own line, and it keeps a row with italic text or an accent together |
 | Constant tones, "10 dB or more is clear" | Noise alone gives 12 to 17 dB in 2 s | Use 20 seconds to 10 minutes |
 | The comparison of two frames | Black bars gave 8 to 30, and the text said 20 or more | New limits, with a trap for frames with no detail |
 | The names in a game file | A name with a space loses its first part | A trap |
 | The codes of the CRTC logs | `NRN` is "No recognized nationality" | Corrected |
 
-A gate can run these scripts, and it is small, so it is in the change: `tests/toolkit/commands/test_skill_scripts.py`, with 13 tests that take about 4 seconds and use no network.
-It needs `numpy` as a development package.
-On the text before the correction, the test of the captions line failed, and with five errors that the agent put into a copy, seven tests failed.
+A gate can run these scripts, and it is small, so it is in the change: `tests/toolkit/commands/test_skill_scripts.py`.
+Its 13 tests take about 4 seconds, use no network and need `numpy` as a development package.
+On the text before the correction, the test of the captions line failed.
+With five errors that the agent put into a copy, seven tests failed.
 It does not run the lines for frames, EXIF data and PDF files, because their packages are not in the test environment.
 
 ## The long sentences
@@ -278,16 +276,17 @@ The script does not see an instruction inside a sentence, so the agents divided 
 | The archive in Pune | Three uses, with the address only in the file for South Asia |
 | The trade-show recordings (GW22) | Complete in `sources/video-sites.md`, and `media/games-and-web.md` points to it |
 | `nick.com/tv/schedule`, and the line counts of `spec-skill.md` | One place only, and corrected |
-| Arctic Shift | One request gave HTTP 500 |
-| Captures of Twitter, Wikia, LiveLeak, Vidme, Plays.tv, the Disney guide and Spotify | Agree with the text |
+| Captures of Twitter, Wikia, LiveLeak, Vidme, Plays.tv, the Disney guide and Spotify | Agree with the text. Arctic Shift gave HTTP 500 to one request |
 | V Live | The Wayback Machine excludes it, so the entry moved. It is not known that Common Crawl has its pages |
 
 ## What was not verified
 
 - `lmt commoncrawl` (HTTP 504), `ia search --fts` and `google cse` did not answer, and the list of files of `candystand.com` gave HTTP 503.
 - The live pages of Musipedia, Marginalia, Phoneky, Unseen64 and the National Jukebox refuse a script.
-  Archived copies confirm the functions of Musipedia.
-- No source was opened for: TIFF or PNG for scans, the two programs for audio CDs, the rows on DivX and on reception with an aerial, and Columbia TriStar.
+  Archived copies confirm the functions of Musipedia, but not that its three search pages have no spam today.
+- No source was opened for six parts of the entry on copies (TIFF or PNG, the disc image, the programs for audio CDs, the projector, the spine of a book, and nitrate film by post).
+- No source was opened for DivX, reception with an aerial, Columbia TriStar, the publisher and the bookseller.
+- The lines for captions and VITC did not run on a real tape, and no script ran on macOS.
 - Each statement on `lmt ask` and `lmt transcribe` in `techniques/audio-and-video.md` and in `sources/video-sites.md` needs a check with the model service.
 
 ## Questions for the maintainer
@@ -298,3 +297,4 @@ The script does not see an instruction inside a sentence, so the agents divided 
    An archived copy of its start page had spam links.
    The entry gives only the three search pages, and tells the user to download nothing.
 3. Are the logs of the Australian regulator ACMA, an idea of closed pull request 31, worth research?
+4. Must the user approve a request to Save Page Now, which makes a public copy, and which the text now permits?

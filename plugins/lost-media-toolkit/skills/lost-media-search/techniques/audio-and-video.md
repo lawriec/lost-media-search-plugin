@@ -134,7 +134,7 @@ uv run --no-project --with imagehash python -c "import sys, imagehash; from PIL 
 
 - 0 to 8 is the same picture, and 20 or more is usually a different picture.
   Between them, look at the two pictures.
-- Trap: black bars, a crop or a mirrored picture also gives 10 or more, so remove the bars first.
+- Trap: black bars, a crop or a mirrored picture can also give 10 or more, so remove the bars first.
 - Trap: two frames with no detail, such as a black one and a white one, also give 0 to 8.
 
 ## ffmpeg
@@ -231,7 +231,7 @@ The picture then shows only 0 to 500 Hz, and 50 Hz and 52 Hz are two different l
 **The exact constant tones** of a recording, to half a hertz, with the strongest first:
 
 ```bash
-"$FFMPEG" -hide_banner -loglevel error -i "film.mp4" -ac 1 -ar 48000 -f s16le - | uv run --no-project --with numpy python -c "
+"$FFMPEG" -hide_banner -loglevel error -ss 40 -t 60 -i "film.mp4" -ac 1 -ar 48000 -f s16le - | uv run --no-project --with numpy python -c "
 import sys, numpy as np
 x = np.frombuffer(sys.stdin.buffer.read(), '<i2')
 x = x[:len(x) // 96000 * 96000].reshape(-1, 96000) * np.hanning(96000)
@@ -243,7 +243,7 @@ print(*(f'{i / 2} Hz: {height[i]:.0f} dB' for i in np.argsort(-height)[:20]), se
 ```
 
 - The level is the height of the tone above the sound near it, and a tone of 10 dB or more is clear.
-- Use 20 seconds to 10 minutes of the recording.
+- Use 20 seconds to 10 minutes of the recording: `-ss` is the start and `-t` is the length, in seconds.
   In a shorter part, noise also gives tones of 10 dB or more, and a full film can need some GB of memory.
 - Trap: the notes of music are in the list too.
   Use a part with speech or silence.
@@ -301,9 +301,10 @@ A new size, a crop or a deinterlaced copy removes what they look for.
 **Closed captions in line 21** of a US tape capture, as text:
 
 ```bash
-"$FFMPEG" -hide_banner -loglevel error -i "tape.mkv" -vf "readeia608,metadata=print:file=-" -an -f null - | uv run --no-project python -c "import sys, re; pairs = ([int(h, 16) & 127 for h in m.groups()] for m in re.finditer(r'\.0\.cc=0x(..)(..)', sys.stdin.read())); print(re.sub(r'\n+', '\n', ''.join('\n' if 15 < a < 32 else (chr(a) + chr(b)) * (a > 31) for a, b in pairs).replace('\0', '')).strip())"
+"$FFMPEG" -hide_banner -loglevel error -i "tape.mkv" -vf "readeia608,metadata=print:file=-" -an -f null - | uv run --no-project python -c "import sys, re; pairs = ([int(h, 16) & 127 for h in m.groups()] for m in re.finditer(r'\.0\.cc=0x(..)(..)', sys.stdin.read())); print(re.sub(r'\n+', '\n', ''.join('\n' if a & 112 == 16 and (b > 63 or a & 6 == 4) else ' ' if a & 119 == 17 and b < 48 else (chr(a) + chr(b)) * (a > 31) for a, b in pairs).replace('\0', '')).strip())"
 ```
 
+- Trap: the line leaves out or changes a special character, such as a music note or an accented letter.
 - For a caption file with times, use `sccyou` (`https://github.com/amiaopensource/sccyou`), which reads the same filter.
 
 **The studio timecode (VITC)** in the top lines of a tape capture:
@@ -369,7 +370,7 @@ uv run --no-project --with numpy --with imageio-ffmpeg python find_clip.py "clip
 - Trap: a clip of 3 to 5 seconds gives up to 0.30 with no match.
 - Trap: a clip of a minute or more can give less than 0.12 for a correct match, when its speed is between two steps.
   So cut 10 to 30 seconds from it.
-- Trap: a recording with no sound stops the script, and the recordings after it get no score.
+- Trap: a file with no sound stream stops the script, and the recordings after it get no score.
 - Trap: it finds the same recording, and not another performance of the same song, so compare another performance by ear.
 
 ## Traps
