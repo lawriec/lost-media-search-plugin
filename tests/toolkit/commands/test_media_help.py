@@ -37,7 +37,7 @@ def test_the_help_tells_the_agent_to_speak_to_the_user_before_the_upload(
     text = help_of(command)
 
     assert "The media goes to Google" in text
-    assert "Before your first upload, stop and tell the user" in text
+    assert "Before your first upload, tell the user in a message" in text
     assert "techniques/audio-and-video.md" in text
 
 

@@ -47,12 +47,16 @@ class Upload:
 
 @dataclass(frozen=True)
 class Answer:
-    """What the model answered, and what it used. `complete` is false for a cut text."""
+    """What the model answered, and what it used.
+
+    `complete` is false for a cut text. `media_tokens` is the input without the text.
+    """
 
     text: str
     model: str
     complete: bool
     usage: dict[str, int]
+    media_tokens: int
     seconds: float
     attempts: int
 
@@ -322,6 +326,11 @@ def _answer(
     # The service counts what the model loads from a long video as tool use,
     # at the price of input.
     loaded = used.get("total_input_tokens", 0) + used.get("total_tool_use_tokens", 0)
+    media = [
+        part.get("tokens", 0)
+        for part in used.get("input_tokens_by_modality", [])
+        if part.get("modality") != "text"
+    ]
     return Answer(
         text="".join(texts).strip(),
         model=data.get("model", model),
@@ -332,6 +341,7 @@ def _answer(
             "thought": used.get("total_thought_tokens", 0),
             "output": used.get("total_output_tokens", 0),
         },
+        media_tokens=sum(media),
         seconds=round(seconds, 1),
         attempts=http.attempts(response),
     )

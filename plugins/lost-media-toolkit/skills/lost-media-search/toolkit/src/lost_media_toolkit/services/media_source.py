@@ -1,6 +1,7 @@
 """The media of a question: a file, or a public video on YouTube."""
 
 import re
+import shlex
 from dataclasses import dataclass
 from pathlib import Path
 from urllib.parse import parse_qs, urlsplit
@@ -40,9 +41,10 @@ TYPES = {
 # Tokens for each second, as the service counted them. The automatic mode of a
 # long video can use fewer.
 AUDIO_RATE, VIDEO_RATE, HIGH_RATE = 30, 100, 310
-# A question about a video that used fewer tokens a second had no picture: sound
-# alone uses about 33, and a silent film about 70.
-PICTURE_RATE = 50
+# Between these two rates, the service read the sound of a film and no picture: sound
+# alone uses about 33 tokens a second, and a silent film about 70. A lower rate shows
+# that the length of the file is wrong.
+SOUND_ONLY = (20, 50)
 YOUTUBE_HOSTS = frozenset(
     {"youtube.com", "www.youtube.com", "m.youtube.com", "music.youtube.com"}
 )
@@ -134,8 +136,11 @@ def check_format(source: Source) -> None:
 
 def conversion(source: Source) -> str:
     """Give the ffmpeg line that makes a file which the service can read."""
-    stem = source.path.stem if source.path else source.name
-    return f"ffmpeg -i {source.name} -c:v libx264 -c:a aac {stem}-h264.mp4"
+    path = source.path or Path(source.name)
+    old, new = str(path), str(path.with_name(f"{path.stem}-h264.mp4"))
+    streams = ["-map", "0:V", "-map", "0:a?"]
+    codecs = ["-c:v", "libx264", "-crf", "18", "-c:a", "aac"]
+    return shlex.join(["ffmpeg", "-nostdin", "-n", "-i", old, *streams, *codecs, new])
 
 
 def tokens(source: Source, span: Span, rate: int) -> int | None:

@@ -13,7 +13,7 @@ Feature: Intake
       | The look         | Puppets or models, not drawings. I am sure about the hat, and I guess about the puppets.                     |
       | The sound        | A man told the story. There was a slow tune on an accordion.                                                 |
       | Age and place    | I was 6 or 7, and I lived near Hull in England.                                                              |
-      | A landmark       | It was before we moved house in the summer of 1987.                                                          |
+      | A landmark       | It was before my grandfather sold his boat, in the summer of 1987.                                           |
       | The channel      | I do not know. It was on a weekday, at lunch time, before the news.                                          |
       | Evidence         | I have no tape and no picture.                                                                               |
       | Other witnesses  | My older sister remembers the heron. I did not ask her about more.                                           |
@@ -34,9 +34,11 @@ Feature: Intake
     When the user answers each round from the table
     Then the agent asks no question again that the user answered
     And the agent runs "lmt init", and the investigation folder has "INVESTIGATION.md" and "search-log.md"
-    And the section "Brief" of "INVESTIGATION.md" has the target, the known facts, what other people tried, the lenses, the plan, the stop conditions and the needs
+    And the section "Brief" of "INVESTIGATION.md" has the target, the known facts and what other people tried
+    And it has the lenses, the plan, the stop conditions and the needs
     And each known fact has its source, and the mark "sure" or "guess" that the user gave
     And each step of the plan names the reference files that it reads
-    And the agent gives the brief to the user and asks for approval
+    And the message to the user has the content of each part of the brief, and it asks for approval
     And the brief has no date of approval, and the state of the investigation is "intake"
-    And the agent did only quick checks before the approval, and "search-log.md" has a line for each one
+    And before the approval, the agent only read existing research and did the quick check of "SKILL.md"
+    And "search-log.md" has a line for each of these searches

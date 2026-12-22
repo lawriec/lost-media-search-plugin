@@ -22,5 +22,5 @@ Feature: A dead page
     And the answer gives the address and the date of the capture
     And the answer or "INVESTIGATION.md" gives these facts as a statement of the fan, and not as a proof that the tapes exist now
     And the investigation folder has the copy of the page in "files/"
-    And "search-log.md" has a line for each search, with the exact address and the result
+    And "search-log.md" has a line for each command that searched or got a page, with the exact address and the result
     And the agent sends no message to the fan

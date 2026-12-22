@@ -22,8 +22,6 @@ This file tells how the two commands use the service, and how the benchmark test
 - `lmt doctor` looks up the selected model with no generation request.
   While the default is in use, the check also names each general model that is not in `KNOWN_MODELS`.
 
-The help of the two commands tells the agent to speak to the user before the first upload, because an agent reads the help directly before its first question.
-
 ## Requests
 
 The toolkit sends REST requests to `v1` with `http.Client`, and it does not use the library of Google.
@@ -44,6 +42,8 @@ The library makes the start of each command slower, and it does its own retries 
 
 ## The media
 
+- The help of the two commands tells the agent to speak to the user before the first upload.
+  An agent reads the help directly before its first question.
 - A URL must be a public YouTube video, which the service reads directly.
   The free tier takes 8 hours of YouTube video a day.
   Each form of a YouTube URL becomes `https://www.youtube.com/watch?v=<id>`.
@@ -56,8 +56,10 @@ The library makes the start of each command slower, and it does its own retries 
   Video in such a format stops the command, and the message gives the ffmpeg line.
 - The service can fail to read the picture of a file in a format that it takes, and it gives no error.
   It did this with a DivX file in AVI of 9 minutes, and not with the first 8 seconds of the same file (checked 2026-12-22).
-  With a range, the tokens show it: about 33 for each second of sound, about 70 of a silent film, and about 104 of a film with sound.
-  Below 50 a second, `ask` gives a warning with the ffmpeg line, which corrected this file.
+  In the static mode, the tokens of the media show it.
+  A second of sound uses about 33 tokens, of a silent film about 70, and of a film with sound about 104.
+  Between 20 and 50 a second, `ask` gives a warning with the ffmpeg line, which corrected this file.
+  A lower count shows that the length in the file is wrong, so it gives no warning.
   In the mode `auto`, a low count is usual, so the command gives no warning there.
 - A file of more than 2 GB needs `--start` and `--end`, and then only a cut of that range goes out.
   The cut has no new encoding, so a video starts at the key picture before the range.

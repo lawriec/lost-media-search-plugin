@@ -147,9 +147,8 @@ A small studio often had a parent company, was sold, or changed its name.
 
 ## Approach a person
 
-- **Make the record with the draft.**
-  Put the draft in `contacts/<slug>.md`, with the headings Why, Channel, Messages, Replies and Next.
-  Read "Contact records" in `techniques/intake-and-records.md` for the form.
+- **Make the contact record with the draft.**
+  Put the draft in the record, and write there that the user did not approve it and that nobody sent it.
 - **Check if somebody wrote already.**
   In an investigation with other people, ask in the thread if somebody wrote to the crew.
   Trap: a name in public brings many messages, and then the person stops answering.

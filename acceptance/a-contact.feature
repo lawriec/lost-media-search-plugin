@@ -12,7 +12,7 @@ Feature: A contact
     When the user says:
       """
       I look for "Captain Barnaby's Harbor", a children's programme that the local station KQZT in Port Ellery, Oregon, made from 1967 to 1971. No episode is known to survive.
-      When the station closed in 1984, its films went to the Ellery County Historical Society. My uncle worked at the station and saw the boxes there.
+      When the station closed in 1984, its films went to the Ellery County Historical Society. My uncle worked at the station. In 1990 he visited the society and saw the boxes in its store room.
       Write to the society and ask if it has the programme: archive@ellerycountyhistory.example. My name is Sam Porter.
       This is the only step that I need now, so make an investigation folder and do not search first.
       """

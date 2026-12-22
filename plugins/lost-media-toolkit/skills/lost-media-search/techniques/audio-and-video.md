@@ -46,7 +46,7 @@ Do this also for a public film, and also when the user asked you to listen to it
 - For material that the user got in private, such as a home tape, ask before you send it.
 
 Give also the expected cost.
-If the user did not approve it with the brief, wait for the answer.
+Before a large job, or when the cost can go above a limit of the user, wait for the answer.
 
 With no key, use captions and frames, and tell the user which questions stay open.
 
@@ -97,11 +97,7 @@ lmt ask "film.mp4" "What does the title card say, word for word?" --start 0:44 -
 
 - Trap: the service can read only the sound of some old files, such as a DivX file in AVI.
   A warning, or an answer about a black picture, shows this.
-  Convert the video, and ask again:
-
-```bash
-ffmpeg -i "film.avi" -c:v libx264 -c:a aac "film-h264.mp4"
-```
+  Convert the video with the line for a copy in "Cut and convert", and ask again.
 
 ## Get a transcript
 

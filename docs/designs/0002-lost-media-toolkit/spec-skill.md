@@ -211,7 +211,7 @@ The form of a contact record, one file `contacts/<slug>.md` for each contact:
 - `## Why`: what the contact can have or know.
 - `## Channel`: the service that the user connected, or "the user sends it".
   A connected service is a tool of the harness that sends a message from an account of the user, for example a mail connector.
-- `## Messages`: for each message, the date, the exact text, the date of the user's approval, and the route.
+- `## Messages`: for each message, the date, the exact text, the route, and the date of the user's approval, or "draft, not approved, not sent".
 - `## Replies`: the date and a summary of each reply.
 - `## Next`: the next follow-up date (1 week, then 2 weeks, then stop), or "closed" with the reason.
 

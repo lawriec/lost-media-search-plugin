@@ -141,23 +141,25 @@ def ask(
         terminal.warn("the answer is not complete. Ask for less in one question.")
     if _had_no_picture(question, answer):
         terminal.warn(
-            f"the service used only the sound of {source.name}, and saw no picture. "
-            "If the picture matters, convert the video and ask again: "
+            f"the service possibly read only the sound of {source.name}, and no "
+            "picture. If the picture matters, convert the video and ask again: "
             f"{media_source.conversion(source)}"
         )
     return answer
 
 
 def _had_no_picture(question: Question, answer: Answer) -> bool:
-    """Tell if the service read a video file, and used the tokens of its sound only.
+    """Tell if the service used only as many tokens as the sound of a video file needs.
 
     In the automatic mode, a low count is usual, so it shows nothing.
     """
     source = question.source
-    if source.path is None or source.kind == media_source.AUDIO or not question.static:
+    film = source.path and source.kind == media_source.VIDEO and source.has_audio
+    length = question.span.seconds(source.duration)
+    if not (film and question.static and length):
         return False
-    least = media_source.tokens(source, question.span, media_source.PICTURE_RATE)
-    return least is not None and answer.usage["input"] < least
+    low, high = media_source.SOUND_ONLY
+    return low < answer.media_tokens / length < high
 
 
 def _cut_start(source: Source, span: Span, cut: Upload) -> float:

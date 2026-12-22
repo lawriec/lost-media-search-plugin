@@ -79,8 +79,9 @@ A test with Claude Code 2.1.355 and Codex CLI 0.177.3 installed the plugin from 
 
 - `CLAUDE_CONFIG_DIR` and `CODEX_HOME` select one, and an install there does not change the configuration of the user.
   It has no sign-in, so a session cannot run from it before the user signs in.
-- `acceptance/README.md` gives the commands for a session that loads only the plugin from such an install.
+- `acceptance/README.md` gives the commands for a session that loads the plugin from such an install, and not the settings, the skills and the other plugins of the user.
   For Codex, these commands use the folder `.agents/skills/`, and no session ran with the plugin from `codex plugin add`.
+  Codex also reads the `AGENTS.md` in the usual `CODEX_HOME`, and no option of version 0.177.3 that we tested leaves it out.
 
 **Sound and video.**
 

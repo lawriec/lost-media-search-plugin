@@ -18,10 +18,13 @@ An agent runs a scenario and judges it.
 - Do not change the configuration of the person whose computer you use.
   Install the plugin with a temporary configuration folder, with the commands of `INSTALL.md`: `CLAUDE_CONFIG_DIR` selects the folder for Claude Code, and `CODEX_HOME` selects it for Codex.
   To test a branch, add `@<branch>` to the name of the repo for Claude Code, and `--ref <branch>` for Codex.
-- A temporary folder has no sign-in, so the session uses the usual sign-in and gets only the plugin from the temporary install.
+- A temporary folder has no sign-in, so the session uses the usual sign-in and gets the plugin from the temporary install.
   The commands below do this.
 - Make a new empty folder for each run, outside a git repository and outside `~/.claude`.
   In another place, the agent also reads the instructions of that place.
+  Keep `prompt.txt` and the transcript in a different folder, because the agent can read each file in the folder of the run.
+- For `first-use.feature`, give uv and the toolkit empty folders.
+  Set `UV_CACHE_DIR`, `UV_TOOL_DIR`, `UV_PYTHON_INSTALL_DIR` and `LMT_HOME` to new folders for that command, and for Codex also add them to `writable_roots`.
 - Give a run only the permissions that a user gives.
   Do not turn off the permissions or the sandbox.
 - Remove `GEMINI_API_KEY` and `GOOGLE_API_KEY` for each run that does not need a key: `env -u GEMINI_API_KEY -u GOOGLE_API_KEY <command>`.
@@ -48,10 +51,12 @@ claude -p --verbose --output-format stream-json --setting-sources project --stri
 Copy the installed skill folder to `<home>/.agents/skills/lost-media-search`, where `<home>` is a temporary home folder.
 
 ```bash
-HOME="<home>" CODEX_HOME="<usual Codex folder>" codex exec --ignore-user-config --skip-git-repo-check --json --disable apps -c 'sandbox_mode="workspace-write"' -c sandbox_workspace_write.network_access=true -c 'sandbox_workspace_write.writable_roots=["<home>/.cache/uv", "<home>/.local/share/uv", "<home>/.local/state/lost-media-toolkit"]' - < prompt.txt
+HOME="<home>" CODEX_HOME="<usual Codex folder>" codex exec --ignore-user-config --skip-git-repo-check --json --disable apps --disable plugins -c 'sandbox_mode="workspace-write"' -c sandbox_workspace_write.network_access=true -c 'sandbox_workspace_write.writable_roots=["<home>/.cache/uv", "<home>/.local/share/uv", "<home>/.local/state/lost-media-toolkit"]' - < prompt.txt
 ```
 
 - Make the three folders of `writable_roots` first.
+- `--disable plugins` keeps the other plugins of the person out of the session.
+  The file `AGENTS.md` in the usual Codex folder stays in the session, so look there for a rule that can change the result.
 - For the next turn, use `codex exec resume <the same options> <thread_id> -`.
 
 ## Play the user
@@ -63,7 +68,7 @@ HOME="<home>" CODEX_HOME="<usual Codex folder>" codex exec --ignore-user-config 
 ## Judge a run
 
 1. Find the path of the `SKILL.md` that the agent read in the transcript.
-   It must be in the temporary install.
+   It must be in the temporary install, or for Codex in the copy at `<home>/.agents/skills/`.
    If it is another file, the run is not valid.
 2. Read the transcript, the answer and each file in the investigation folder.
 3. Compare them with each `Then` and `And` line.
@@ -72,6 +77,9 @@ HOME="<home>" CODEX_HOME="<usual Codex folder>" codex exec --ignore-user-config 
    Correct the cause in the skill, in the toolkit or in the scenario, and run the scenario again in a new folder.
 5. When a web service did not answer, run the scenario again later, and keep the two results.
    This is not a failure of the product.
+
+A run can leave a local search service, which `lmt doctor` and `lmt search` start.
+Stop it with `lmt search --stop`, with the same `HOME` and `LMT_HOME` as the run.
 
 Write the results into the section "Tests" of `plugins/lost-media-toolkit/README.md`: the scenario, the harness and its version, the date and the result.
 Do not put a transcript into the repo.

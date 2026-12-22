@@ -33,6 +33,7 @@ The skill holds the method of an investigation and the guide to the toolkit.
   The method in `SKILL.md` sends the agent there when the named sources are used up.
 - `techniques/intake-and-records.md` holds the forms of the brief, the search log, the findings and the contact records.
   `lmt init` writes the headings of `INVESTIGATION.md`, and the file gives the content of each section.
+  It also writes the form of a line into the new `search-log.md`, and a test compares the two forms.
 
 ## The reference rule
 
