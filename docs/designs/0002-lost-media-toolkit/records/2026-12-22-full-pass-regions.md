@@ -14,8 +14,8 @@ Four sessions wrote the four folders at the same time, and they agreed one home 
 - The facts of one country went to `regions/`: the logs and the schedules, the censor files, the lost media wikis and the on-site services.
 - The methods for all countries went to `media/film-and-tv.md` and `techniques/contacts.md`.
 - These rows are not in `regions/`, because they belong to the session of the other folder:
-  - `media/`: RO2, RO6, RO9, RO17, RO33, RS2, RS3, RS4, RS19, RS22, RS25, RS33, RS37, RS40, RE1, RE26, the general form of RE34, GW11, GW17, RF16, RF17, PC2 and the method of RO8.
-  - `techniques/`: RE8, RE25, RO18, RO22, ML16 and the method of RF11.
+  - `media/`: RO2, RO6, RO9, RO17, RO33, RS2, RS3, RS4, RS19, RS22, RS25, RS33, RS37, RS40, RE1, RE26, GW11, GW17, RF16, RF17, PC2 and the method of RO8.
+  - `techniques/`: RE8, RE25, the general form of RE34, RO18, RO22, ML16 and the method of RF11.
   - `sources/`: SK20, SK21, SK24, RS6, RS7, RO13 and the markets of RE10.
 
 ## What left the files, or came in from another file
@@ -25,15 +25,15 @@ A shorter wording of the same fact is not in the table.
 
 | File | Section or text | Where it is now |
 | --- | --- | --- |
-| `japan.md` | Search engines: "Search the Japanese title, and not a translation of the English title", and the reason | `techniques/foreign-language.md`, "Find the original title first" and "Local titles" |
+| `japan.md` | Search engines: "Search the Japanese title, and not a translation of the English title", and the reason | `techniques/foreign-language.md`, "Find the original title and the names" and "Local titles" |
 | `japan.md` | Search engines: the effect of the Japanese language setting | `sources/web-search.md`, "Regions". The line on use of `lmt search --region jp` stays |
 | `japan.md` | Search the romaji form of a foreign name | `techniques/foreign-language.md`, "Romanization". The katakana form stays |
 | `japan.md` | Video sites: the Niconico search of yt-dlp gives no results; the ID of an upload starts with `sm` | `sources/video-sites.md`, the table "Other video sites", for the first. The second is removed, because the API gives the ID |
 | `japan.md` | The NDL: the old host `iss.ndl.go.jp` is gone | Removed: a dead address that helps no search |
 | `japan.md` | Shops: a purchase through a proxy buyer is the decision of the user | `SKILL.md`, "People, money and downloads" |
 | `japan.md` | Broadcast archives: the offer of a recording to NHK is the decision of the user | `SKILL.md`, "People, money and downloads" |
-| `china-and-korea.md` | "Mainland China writes simplified characters, and Taiwan and Hong Kong write traditional characters. Search in both" | `techniques/foreign-language.md`, "Scripts and character forms". The fact about mainland re-uploads stays |
-| `china-and-korea.md` | "Search in Hangul, because Korean pages seldom give a romanized title" | `techniques/foreign-language.md`, "Scripts and character forms" (search in the original script) |
+| `china-and-korea.md` | "Mainland China writes simplified characters, and Taiwan and Hong Kong write traditional characters. Search in both" | `techniques/foreign-language.md`, "The forms of a word in each script". The fact about mainland re-uploads stays |
+| `china-and-korea.md` | "Search in Hangul, because Korean pages seldom give a romanized title" | `techniques/foreign-language.md`, "The forms of a word in each script" (search in the original script) |
 | `china-and-korea.md` | "A web search with the Chinese language setting misses many forum posts", and "give the user the exact Baidu query" as the first route | Replaced: `lmt search --region cn` is the first route, and the Baidu link is the second one |
 | `china-and-korea.md` | Bilibili can refuse yt-dlp with HTTP 412 | `sources/video-sites.md`, "Other video sites" |
 | `china-and-korea.md` | The example of *Big and Little Wong Tin Bar* on Youku | Removed: the story of a find. The fact that users upload to Youku stays |
@@ -42,9 +42,9 @@ A shorter wording of the same fact is not in the table.
 | `russia-and-cis.md` | "a purchase is the user's decision" (two times) | `SKILL.md`, "People, money and downloads" |
 | `russia-and-cis.md` | The section "Ukraine and the other countries" | Each fact stays, but in the sections "Terms" and "Web and video search" |
 | `russia-and-cis.md` | "Many Ukrainian channels broadcast in both languages", the reason to search in Ukrainian and in Russian | Shorter: "Terms" gives the rule for all countries |
-| `europe.md` | The method: search in the language of the country, with the diacritics | `techniques/foreign-language.md`, "Diacritics" and "Find the original title first" |
+| `europe.md` | The method: search in the language of the country, with the diacritics | `techniques/foreign-language.md`, "The forms of a word in each script" and "Find the original title and the names" |
 | `europe.md` | The method: a TV listing gives the channel, the date and the episode title | `sources/libraries-and-records.md`, "Newspapers" |
-| `europe.md` | The method: media that the public can see only in a building is obscure media, so record this and tell the user | `SKILL.md`, "Classify the media", and `techniques/contacts.md`, "On-site viewing and listening services" |
+| `europe.md` | The method: media that the public can see only in a building is obscure media, so record this and tell the user | `SKILL.md`, "Classify the media", and `techniques/contacts.md`, "Institutions" |
 | `europe.md` | France: the `curl` line for the Dailymotion API, and the fact that the Dailymotion search of yt-dlp gives no results | `sources/video-sites.md`, "Other video sites". `sort=old` and the address of a result stay in this file |
 | `europe.md` | Germany: eBay Germany refuses a script | `sources/marketplaces.md`, which names `ebay.de` and the refusal of eBay |
 | `europe.md` | "The United Kingdom": the BFI Collections Search | `regions/uk-and-ireland.md`, "The BFI". The rule "a hit shows that the archive holds a film" is removed, because the site says that less than 50% of the titles are in the collection |
@@ -69,6 +69,7 @@ A shorter wording of the same fact is not in the table.
 | `contacts.md` | Moved in: the rows for Finland (RTVA of KAVI) and France (the INAthèque) of the table of on-site services | `europe.md`, "The Nordic countries" and "France" |
 | `latin-america.md`, `south-and-southeast-asia.md`, `canada-australia-new-zealand.md` | The method to open an issue in the Google News Archive | `sources/libraries-and-records.md`. The codes of the papers stay in the region files |
 | `south-and-southeast-asia.md`, `middle-east-and-africa.md` | The Buddhist year, the Iranian year and the letters of Persian | `techniques/foreign-language.md`. A short pointer stays |
+| `japan.md` | The date of the Yahoo! JAPAN block, 2022-04-06 | Removed: the date helps no search. The block stays |
 
 ## The candidates
 
@@ -227,7 +228,7 @@ A shorter wording of the same fact is not in the table.
 | `pakmag.net` (HTTP 503 in the record) | `south-and-southeast-asia.md`: Pakistan | In. HTTP 200, with a list of the films of each year. |
 | `pfa.fdcp.ph` (no DNS answer in the record) | `south-and-southeast-asia.md`: The Philippines | In, with its other address `philippinefilmarchive.ph`. It gave HTTP 500, so the entry also gives the route through a web archive. |
 | `filmnegara.gov.my`, `finas.gov.my`, `sinematek.id` | Out of `south-and-southeast-asia.md` | Dead in the record (no answer, or no DNS answer). Not tested again. |
-| `arkib.gov.my`, `bfa.gov.bd`, `khastara.perpusnas.go.id`, the South Asia Open Archives | Out of `south-and-southeast-asia.md` | Refusals or certificate errors in the record, with no tested use for this file. Not tested again. |
+| `arkib.gov.my`, `bfa.gov.bd`, `khastara.perpusnas.go.id`, the South Asia Open Archives, `nas.gov.sg`, `eap.bl.uk` | `south-and-southeast-asia.md`: Sources that refuse a script | No usable page: a refusal, or an error of the connection. What each one holds comes from general knowledge |
 | RS26, CP23 | `middle-east-and-africa.md`: Lost media wikis | The API answers: 391 articles. The text search and the category list work. The pages give 403. |
 | RS28 | `middle-east-and-africa.md`: Newspapers | The list of a date answers a script. The word search gave 504 to a script and 500 in a browser. The site says that a free account is necessary. |
 | RS29 | `middle-east-and-africa.md`: Arabic countries | A script gets an empty page. The series page opens in a browser. `lmt search` finds single pages. |
@@ -271,3 +272,11 @@ A shorter wording of the same fact is not in the table.
 | RO10 | `dubbing.md`: Compare the broadcast dates | A pointer in words. I did not request the CSV |
 | `dublaj.fandom.com/tr` | `dubbing.md`: Dub databases | The API answers: 153 articles. The entry says that it is small |
 | Six cities | `dubbing.md`: From a voice to a studio | Studio pages of the Dubbing Database support Amman, Beirut, Istanbul and Makati (Manila area), and also Damascus. Its page of Omni Productions supports Hong Kong. The record supports Singapore (Odex, Voiceovers Unlimited) |
+| `cnbksy.com`, `tnc.ncl.edu.tw`, `memory.culture.tw`, `maniadb.com`, `web.joongna.com` | `china-and-korea.md`: Chinese databases and files; Hong Kong and Taiwan; Korean archives, newspapers and video | No usable page. What each one holds comes from general knowledge |
+| `tvdrama-db.com`, `yomidas.yomiuri.co.jp` | `japan.md`: Schedules and databases; Libraries and magazines | 403. The same source of the facts |
+| `prlib.ru`, `vsetv.com`, `epg.by` | `russia-and-cis.md`: State archives; Schedules and newspapers | No answer. The same source of the facts |
+| `nfb.ca`, `isuma.tv`, `searcharchives.vancouver.ca` | `canada-australia-new-zealand.md`: Canada: archives | 200 (its results need scripts), 504 and 403 |
+| `zefys.staatsbibliothek-berlin.de`, `efimeris.nlg.gr` | `europe.md`: Sources that refuse a script | No answer |
+| `ricardo.ch`, `kupujemprodajem.com`, `osta.ee`, `vatera.hu` | `europe.md`: Shops that refuse a script | 403 |
+| `mmis.hkpl.gov.hk` | Out of `china-and-korea.md` | No answer. The newer address of the same library, `sls.hkpl.gov.hk`, is in the file |
+| `classification.gov.au` | Out of `canada-australia-new-zealand.md` | `media/games-and-web.md` has it |

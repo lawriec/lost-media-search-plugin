@@ -151,6 +151,8 @@ Russian was the common language of TV and press there for many years.
   Iverieli, the digital library of Georgia: `https://dspace.nplg.gov.ge/community-list` lists its collections, with the sound collection too.
   Trap: its search refuses a script (HTTP 410), so go through the lists.
   Trap: some collections open only in the library.
+- **Listings of other sites**: `https://www.vsetv.com/` for Ukraine and `https://epg.by/` for Belarus.
+  Both gave a script no answer (checked 2026-12-22), so look for an old date with `lmt wayback`.
 
 ## State archives
 
@@ -176,6 +178,9 @@ Russian was the common language of TV and press there for many years.
 | БГАКФФД (Belarus) | An online catalogue of films, video, photos and sound | `https://bgakffd.by/onlajn-katalog`: no answer to a script on 2026-12-22 |
 | ЦГА КФДЗ (Kazakhstan) | A film catalogue with fields for the title, year, studio and director | `http://www.kfdz.kz/Kino`: the search needs a browser |
 | ЦДАЕА, once ЦДКФФА (Ukraine) | The state archive of films, photos and sound | `https://tsdaea.archives.gov.ua/`: refuses a script with a challenge |
+
+- **The Presidential Library of Russia**, with digitised papers and newsreels: `https://www.prlib.ru/`.
+  It gives a script a security check or no answer (checked 2026-12), so give the link to the user.
 
 ## Films and animation
 

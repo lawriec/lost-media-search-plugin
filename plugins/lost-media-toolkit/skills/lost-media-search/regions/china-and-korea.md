@@ -90,6 +90,8 @@ Each address below answered a script in 2026-12, if its entry does not say somet
   Trap: the page of one film gives a script a security check, so read the search result, or give the link to the user.
 - **Baidu Baike**, `https://baike.baidu.com/item/<title>`, an encyclopedia with pages for many TV programmes.
   It refuses a script (HTTP 403), so use the web archive.
+- **The index of Chinese newspapers and periodicals (全国报刊索引)**, `https://www.cnbksy.com/`.
+  It refuses a script (HTTP 412), so give the link to the user.
 - **Baidu Tieba**, `https://tieba.baidu.com/f?kw=<subject>`, one forum (吧) for each subject.
   Some forums keep closed online games and services, also Japanese ones, and share asset packages and offline copies.
   It refuses a script (HTTP 403), so find posts with `site:tieba.baidu.com` in a web search, and give the links to the user.
@@ -119,6 +121,8 @@ Each address below answered a script in 2026-12, if its entry does not say somet
   The Taiwan Film and Audiovisual Institute (國家電影及視聽文化中心) has a catalogue of its collection at `https://collections-search.tfai.org.tw/guide`.
   It gives a script a challenge (HTTP 403), so give the link to the user.
   Trap: the catalogue shows only a part of the collection, so ask the institute too.
+- **Newspapers and memories of Taiwan**: `https://tnc.ncl.edu.tw/`, the newspaper index of the national library, and `https://memory.culture.tw/`, the national cultural memory bank.
+  Both gave a script no answer (checked 2026-12-22), so give the links to the user.
 
 ## Chinese shops
 
@@ -233,7 +237,8 @@ Each advertisement has a number, the `ukey`, and a higher number is usually a la
    - Old videos have the form `/ad/t/old/wmv300/<YYYYMM>/<name>.mp4`.
    - `lmt wayback "data.ad.co.kr/ad/t/" --match prefix --collapse urlkey` lists the archived videos, about 3,300.
    - Trap: most captures hold only a part of the video (status 206).
-     Get the capture with the status 200 or the largest `length`: a full video has some megabytes.
+     Get the capture with the largest `length`: a full video has some megabytes.
+     Do not select it by the status, because a capture with the status 200 can also hold only a part.
    - When the video is not there, search YouTube and Naver with the title, the year and the actor.
 
 The pages of the database from 2000 to 2002 are at an older domain.
@@ -259,4 +264,7 @@ List the pages about the actors with `lmt wayback "www.ad.co.kr/ad/adPerformer/"
   The Library of Congress holds about 1,800 Korean films and recordings, and some of them were lost in Korea.
   Search `https://catalog.loc.gov/` for the title in Hangul and in the McCune–Reischauer spelling.
   It refuses a script (HTTP 403), but the library also has a search interface that a script can use, which the guide on catalogues gives.
-- **Shop**: `https://www.gmarket.co.kr/n/search?keyword=<words>` refuses a script (HTTP 403), so give the link to the user.
+- **Korean songs and records**: maniadb, `http://www.maniadb.com/`, a music database.
+  It refuses a script (HTTP 403), so give the link to the user.
+- **Shops**: `https://www.gmarket.co.kr/n/search?keyword=<words>`, and the second-hand market `https://web.joongna.com/`.
+  Both refuse a script (HTTP 403), so give the link to the user.

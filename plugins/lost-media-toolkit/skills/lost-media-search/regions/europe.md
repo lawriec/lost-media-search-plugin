@@ -260,6 +260,8 @@ Read them in a web archive, search them with `site:`, or give the link to the us
 | Estonia | DIGAR, the digitised Estonian newspapers, `https://dea.digar.ee/` | Cloudflare challenge |
 | Estonia | The TV and radio archive of the broadcaster ERR, `https://arhiiv.err.ee/` | Cloudflare challenge |
 | Germany | Wunschliste, for broadcast dates and news of TV series, `https://www.wunschliste.de/` | Empty answer (HTTP 202) |
+| Germany | ZEFYS, the newspapers of the Berlin State Library, `https://zefys.staatsbibliothek-berlin.de/` | No answer |
+| Greece | The digitised newspapers of the national library, `https://efimeris.nlg.gr/` | No answer |
 | Hungary and its neighbours | Arcanum, scans of newspapers and magazines, `https://adt.arcanum.com/` | HTTP 403 |
 | Iceland | Timarit.is, newspapers and magazines, `https://timarit.is/` | Bot check |
 | Portugal | Hemeroteca Digital of Lisbon, newspapers and magazines, `https://hemerotecadigital.cm-lisboa.pt/` | Cloudflare challenge |
@@ -286,6 +288,10 @@ These shops refuse a script (HTTP 403), so give the search link to the user.
 | Country | Search address |
 | --- | --- |
 | France | `https://www.leboncoin.fr/recherche?text=<words>` |
+| Estonia | `https://www.osta.ee/` |
+| Hungary | `https://www.vatera.hu/` |
 | Italy | `https://www.subito.it/annunci-italia/vendita/usato/?q=<words>` |
 | Poland | `https://allegro.pl/listing?string=<words>` |
+| Serbia | `https://www.kupujemprodajem.com/` |
 | Spain | `https://es.wallapop.com/search?keywords=<words>` |
+| Switzerland | `https://www.ricardo.ch/de/s/<words>/` |

@@ -202,6 +202,13 @@ tr '\r' '\n' < files/logs-2016-01.csv | LC_ALL=C awk -F'|' '$2 == 3894 {print $3
   Its catalogue is `https://cq-ais.axiellhosting.com/search/simple`, which gave HTTP 502 in 2026-12.
   The Médiathèque Guy-L.-Coté answers questions at `mediatheque@cinematheque.qc.ca`.
 
+- **The National Film Board of Canada (NFB)**: `https://www.nfb.ca/search/?q=<words>` searches its films, and many of them are free to watch.
+  Trap: its results load with scripts, so use the browser of the harness, or give the link to the user.
+
+- **Inuit films and TV**: IsumaTV, `https://www.isuma.tv/`, which gave HTTP 504 in 2026-12, so read it in a web archive.
+
+- **Vancouver**: the City of Vancouver Archives, `https://searcharchives.vancouver.ca/`, refuse a script (HTTP 403), so give the link to the user.
+
 - **CBC**: `https://www.cbc.ca/archives` shows selected clips, and not a catalogue.
 
 ## Canada: listings, stations and communities
@@ -216,7 +223,8 @@ tr '\r' '\n' < files/logs-2016-01.csv | LC_ALL=C awk -F'|' '$2 == 3894 {print $3
 - **Old home pages of YTV**: `lmt wayback ytv.com --from 1996 --to 1999` lists captures from 1997-04 on, which show what the channel aired.
 - **The history and the owners of a station.**
   The History of Canadian Broadcasting has a page for each station and for many programmes.
-  York University holds it now, and its live addresses fail for a script.
+  York University holds it now, at `https://broadcasting-history.apps01.yorku.ca/`.
+  Its certificate is not complete, so a script fails: give the link to the user.
   List its pages with `lmt wayback broadcasting-history.ca --match domain --collapse urlkey`.
 - **Retrontario, a collector of Ontario TV.**
   It has station recordings, commercials and idents at `https://retrontario.com/` and `https://www.youtube.com/user/retrontario`.

@@ -20,6 +20,7 @@ Each address below answered a script in 2026-12, if its entry does not say somet
 
 - **Two Spanish titles.**
   A dub or a release for Latin America often has a different title from the one for Spain, so search both.
+  The words for one thing also differ from country to country, so use the words of the country.
 - **A telenovela** often has a different title in each country where it aired, so search the title of each country.
 - **The language of the search.**
   Search Brazilian media in Portuguese, because Brazilian pages seldom give a Spanish or an English title.
@@ -91,6 +92,7 @@ Each address below answered a script in 2026-12, if its entry does not say somet
 - **InfanTv**, children's TV: `https://infantv.com.br/infantv/?s=<words>`.
   It gives the channels that aired each series, episode lists and dub casts.
   The section `https://infantv.com.br/infantv/category/cade/` ("Cadê?") tells what became of performers, who can be contacts.
+  The section `https://infantv.com.br/infantv/category/lembra/` ("Lembra?") describes old commercials, characters and songs.
 - **TV-Pesquisa of PUC-Rio**, an index of about 240,000 press articles on Brazilian TV, from 1967 to July 2025.
   Its form has the year, the channel, the programme, a keyword and the title: `https://www.tv-pesquisa.com.puc-rio.br/listatemas.asp`.
   Trap: the form gave a script HTTP 500, so the user tries it in a browser.

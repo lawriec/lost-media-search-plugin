@@ -13,6 +13,7 @@ This file gives the archives, catalogues, newspapers, communities, shops and ter
 - Thailand
 - Cambodia
 - Newspapers
+- Sources that refuse a script
 - Shops
 - Terms
 
@@ -205,6 +206,20 @@ These papers are free scans in the Google News Archive, and the guide on newspap
 | *Manila Standard*, the Philippines | 1984 to 2003 | `https://news.google.com/newspapers?nid=8cBNEdFwSQkC` |
 | *Philippine Daily Inquirer* | 2000 to 2007 | `https://news.google.com/newspapers?nid=83UE6yvegO4C` |
 | *The Manila Times* | 2005 to 2008 | `https://news.google.com/newspapers?nid=z5I2ou_Dk_MC` |
+
+## Sources that refuse a script
+
+These sources gave a script no usable page (checked 2026-12-22).
+Read them in a web archive, or give the link to the user.
+
+| Country | Source | State |
+| --- | --- | --- |
+| Bangladesh | Bangladesh Film Archive, `https://bfa.gov.bd/` | The certificate is not correct |
+| Indonesia | Khastara, the digital collections of the national library, `https://khastara.perpusnas.go.id/` | HTTP 403 |
+| Malaysia | National Archives, `https://www.arkib.gov.my/` | The certificate is not correct |
+| Singapore | Archives Online of the National Archives, with TV, radio and interviews, `https://www.nas.gov.sg/archivesonline/` | Empty answer (HTTP 202) |
+| South Asia | South Asia Open Archives, with newspapers and magazines, `https://www.jstor.org/site/saoa/` | A challenge page |
+| Many countries | Endangered Archives Programme of the British Library, with newspapers, photographs and sound, `https://eap.bl.uk/` | Empty answer (HTTP 202) |
 
 ## Shops
 

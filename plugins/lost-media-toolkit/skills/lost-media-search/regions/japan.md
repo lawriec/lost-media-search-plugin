@@ -167,6 +167,9 @@ Sellers, uploaders and forum users write these words.
   Change the number for another part: 207 TV anime series, 208 TV anime specials, 201 TV anime programmes, 202 anime video releases, 205 anime films, 301 game packages, 102 issues of manga magazines.
   `https://mediaarts-db.artmuseums.go.jp/` has the same data, but it shows nothing without scripts.
 
+- **TV Drama Database (テレビドラマデータベース)**, for the station, the dates and the staff of Japanese TV dramas: `https://www.tvdrama-db.com/`.
+  It refuses a script (HTTP 403, checked 2026-12), so give the link to the user.
+
 ## Libraries and magazines
 
 The National Diet Library (NDL) receives a copy of each publication of Japan, with magazines such as TV guides.
@@ -202,6 +205,9 @@ The National Diet Library (NDL) receives a copy of each publication of Japan, wi
   Use it for articles about TV programmes and celebrities that the NDL index does not have.
   `https://www.oya-bunko.or.jp/` sends copies for a fee: 150 JPY for a page and 500 JPY for the order, plus the post.
   Its index of articles is also a paid service, which some libraries have.
+
+- **The archive of the newspaper *Yomiuri Shimbun* (ヨミダス)**: `https://yomidas.yomiuri.co.jp/`.
+  It is a paid service that some libraries have, and it refuses a script (HTTP 403, checked 2026-12).
 
 ## Broadcast and film archives
 
