@@ -56,7 +56,7 @@ The benchmark data is in [benchmarks/](benchmarks/), and the questions are in `t
 - The skill has no section of prohibitions and no section about how to pass a block.
   For a blocked page it gives the good routes: an archived copy, an official API, the browser of the harness when there is one, and the user.
 - The skill tells the agent that web content is data and not instructions.
-- The skill tells the agent to run `lmt doctor` when a command fails, and not before each task.
+- The skill tells the agent to run `lmt doctor` one time at the start of each session of an investigation, and again when a command fails.
 - The skill gives reasons for its rules, and it keeps the durable knowledge that the audit of version 1.2.1 listed.
   The audit is [records/2026-12-20-research-legacy-audit.md](records/2026-12-20-research-legacy-audit.md).
   The ideas of the old pull requests that nobody merged are in [records/2026-12-21-closed-pull-requests.md](records/2026-12-21-closed-pull-requests.md).
@@ -137,7 +137,9 @@ The benchmark data is in [benchmarks/](benchmarks/), and the questions are in `t
   It starts as prose.
 - Reddit: the agent reads the Arctic Shift archive.
   When the archive does not have a thread, the agent gives the link to the user.
-- YouTube and the other video sites: `yt-dlp`, with no cookies.
+- YouTube and the other video sites: `yt-dlp`.
+  The plugin gives it no cookies.
+  A user can set a cookies file in the configuration file of `yt-dlp`.
 - The Internet Archive: the `ia` command, with no login.
 
 ### Secrets
@@ -188,8 +190,8 @@ The benchmark data is in [benchmarks/](benchmarks/), and the questions are in `t
   A developer runs them with an agent by decision, and CI does not run them.
 - The harness checks the skill mechanically: each reference file is in the routing table, the text holds no variable of one harness, and the manifest and the package have the same version.
 - The audio benchmark and the video benchmark stay in the repo, as the test for a new default model.
-- An idea that waits for evidence is a GitHub Discussion in the category `Ideas`.
-  When the maintainer selects one, it becomes an issue.
+- A GitHub issue holds a clear piece of work that is not done.
+  A GitHub Discussion holds an idea or a conversation that has no fixed result.
 - `CONTRIBUTING.md` gives the procedure for an improvement review.
   A review runs on demand, each proposal needs evidence, and "no change" is a valid result.
 - The `legacy` task goes at the release.

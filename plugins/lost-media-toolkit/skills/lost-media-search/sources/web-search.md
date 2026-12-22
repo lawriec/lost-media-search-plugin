@@ -26,10 +26,11 @@ Then use `lmt search` as the main route, for these reasons:
 - It gives the suggestions of an engine, which are words that other people type.
 
 `lmt search` runs the program SearXNG on this computer.
-A plain search asks Google, Yahoo and DuckDuckGo.
+A plain search asks Google, Yahoo, DuckDuckGo, Qwant and Yandex, and smaller indexes, such as Wiby and Neocities for personal sites and BoardReader for forums.
 The first run downloads about 150 MB and takes about one minute.
 The engines `wikipedia`, `wikidata` and `openstreetmap` are off until the user sets `LMT_CONTACT` to an e-mail address or a web page.
-SearXNG then asks Wikipedia and Wikidata in each plain search and sends them the address, and it sends the address to some other engines when you name them, so let the user decide.
+SearXNG then asks Wikipedia and Wikidata in each plain search.
+It sends the address to them, to Keenable, Mwmbl and Reader Funded in each plain search, and to some other engines when you name them, so let the user decide.
 Wikipedia gives a result only when the query is the title of a page.
 `sources/wikis.md` reads the wikis without it.
 
@@ -47,6 +48,8 @@ lmt search '"About Dressy Sally" Pinwheel' --json
   Read all of the file that `files` names.
 - `unresponsive_engines` gives each engine that did not answer, with its reason.
   Read it for each search, because a search with no answer from Google is a weaker search.
+- `empty_engines` gives each engine that answered with no result.
+  Some sites refuse in this way, for example Bandcamp and BTDigg, so this does not show that they have no page.
 - `--page 2` gives the next page.
   For a rare title, read more pages until a page gives nothing new, because engines put popular pages first.
   Google gives at most 5 pages here, so change the query when you need more.
@@ -86,7 +89,19 @@ Another engine can ignore one, or refuse the query (checked 2026-12).
 | `filetype:` | One type of file, such as `pdf`, `doc` or `xls`. | `"Nickelodeon" filetype:pdf` |
 
 - For `intitle:`, `filetype:`, `before:` and `after:`, ask Google with `--engines 'google cse'`.
-  Yahoo gave an error for `filetype:pdf`, and it ignored `before:` (checked 2026-12).
+  Google ends the search that this engine uses on 2027-01-01, so it can stop, and `lmt search` then gives a warning.
+- The other engines obey fewer operators (checked 2026-12):
+
+| Engine | Obeys | Does not obey |
+| --- | --- | --- |
+| `yandex` | `"..."`, `site:`, and its own forms `date:<20120101`, `date:>20260101` and `mime:pdf` | `intitle:`, `filetype:`, `before:`, `after:` |
+| `yahoo` | `site:`, `-site:` | `"..."`, `intitle:`, `before:`; `filetype:` gives an error |
+| `keenable` | `site:`, `-site:` | `"..."`, `intitle:`, `filetype:`, `before:`, `after:` |
+
+- DuckDuckGo and Qwant refused the test, so it is not known which operators they obey.
+- Yandex gave only pages of YouTube for `-site:youtube.com`, so `lmt search` does not send it a query with `-site:`.
+- Yandex gave nothing for `site:lostmediawiki.com`, so its empty answer does not show that a site has no page.
+- Name the engine when you use its own form: `lmt search 'doctor who missing episodes date:<20120101' --engines yandex`.
 - Google removed the operators `cache:`, `link:`, `+word` and `~word`, but old guides give them.
   For an old copy of a page, use a web archive in place of `cache:`.
 
@@ -110,6 +125,7 @@ This is about the date when the page came online or into the index, and not the 
 - Use `after:` to look for news since the last entry in the search log.
 - The date can be wrong, because a changed page can get a new date.
   So also search without the filter.
+- Only `google cse` obeyed these operators in a test, and Yandex has its own form, as the section "Operators" tells.
 
 For the last day, week, month or year, use the option of the command:
 
@@ -130,14 +146,14 @@ lmt search 'ルパン三世 CM ペプシ' --region jp
   `jp` is Japanese, `cn` and `tw` are Chinese, `kr` is Korean, `ru` is Russian, `br` is Brazilian Portuguese and `mx` is Mexican Spanish.
   `lmt search --help` gives all codes.
 - It gives the language and the country to each engine that can use them, and it does not translate the query.
-- Some countries have their own engine, with a different index.
-  `seznam` is for Czechia and `naver` is for South Korea:
+- It adds the engines of the region, with a different index.
+  For example, `cz` adds Seznam, `kr` adds Naver, and `cn` adds Baidu and Sogou.
+  With `--category videos`, `cn` adds Chinese video sites, and `fr` adds the archive INA:
 
 ```bash
-lmt search 'O parádivé Sally' --region cz --engines seznam
+lmt search 'O parádivé Sally' --region cz
 ```
 
-- Also run the search with only `--region`, because `--engines` replaces the usual engines.
 - Naver gave some addresses that do not go with their titles (checked 2026-12), so open the page before you record it.
 - Do not use the engine `bing`.
   With a region it gives nothing, and with no region its results do not go with the query (checked 2026-12).
@@ -176,11 +192,11 @@ Open folders on servers have the words "index of" in their title.
 Add a file name or a file type that you expect:
 
 ```bash
-lmt search 'intitle:"index of" "nickelodeon" mp4'
+lmt search 'intitle:"index of" "nickelodeon" mp4' --engines 'google cse'
 ```
 
 - A common title: add a second fact in quotation marks, such as the creator, a character or the channel, and remove a remake with `-word`.
-- Company reports, school newspapers and press kits: the title with `filetype:pdf`.
+- Company reports, school newspapers and press kits: the title with `filetype:pdf` for Google, or with `mime:pdf` for Yandex.
 - People who worked on the media: the name in quotation marks with `resume`, `credits` or `"worked on"`.
 - Discussions outside the large sites: the title with `-site:reddit.com -site:youtube.com -site:fandom.com`.
 
@@ -188,6 +204,7 @@ lmt search 'intitle:"index of" "nickelodeon" mp4'
 
 1. Look at `unresponsive_engines`.
    When Google did not answer, write this in the search log, and search again later before you record a dead end.
+   When a warning says that `google cse` can stop for good, do not wait for it: use Yandex, Yahoo and the built-in web search, and write that `google cse` did not answer.
 2. Remove one operator at a time.
 3. Change the words: another title, the creator, a character, a line of the dialogue, or a description.
 4. Search in the language of the media, with its region.
@@ -204,7 +221,7 @@ Engines show few posts of social sites and closed forums, so no result there doe
   Do not start SearXNG again to go around this wait, because more requests can make the refusal longer.
 - DuckDuckGo, Google Videos and Vimeo often refuse `lmt search` (checked 2026-12).
   The other engines still answer.
-- When each engine failed, the command stops with exit code 4.
+- When each engine failed, or in a plain search each large index, the command stops with exit code 4.
   This is not a dead end: wait, or use the built-in web search.
 - SearXNG reads a word that starts with an exclamation mark or a colon, or a word such as `<3`, as a command, and `lmt search` then stops.
   Put quotation marks directly around that word.

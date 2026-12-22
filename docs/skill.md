@@ -8,8 +8,8 @@ The skill holds the method of an investigation and the guide to the toolkit.
 
 | Path in the skill folder | Content |
 | --- | --- |
-| `SKILL.md` | The frontmatter, the words, the start command of the toolkit, the method, the two lenses, the rules for people, money and downloads, the report, and the routing table |
-| `sources/` | One file for each kind of source, such as web archives or video sites |
+| `SKILL.md` | The frontmatter, the start command of the toolkit, the method, the routing table, the rules for blocked pages, people, money and downloads, the records, the report, the words, the classes of media, and the two lenses |
+| `sources/` | One file for each kind of source, such as web archives or video sites, and `directories.md`, which gives lists of more sources |
 | `techniques/` | One file for each technique, such as the intake and the records, or contacts |
 | `media/` | One file for each kind of media, such as film and TV |
 | `regions/` | One file for each region or language group |
@@ -19,10 +19,55 @@ The skill holds the method of an investigation and the guide to the toolkit.
 - The routing table is the table in the section `## Where to read` of `SKILL.md`.
   It has one row for each reference file, with the columns "When", "Read" and "It gives".
   The agent reads a reference file only when its row matches the next step of the plan.
+- `SKILL.md` has its parts in the order of their value to an agent that lost the end of the file, because Claude Code keeps only the first 5,000 tokens of a skill after compaction.
+  The start command, the method, the routing table and the rules for blocked pages, people, money and downloads are in that part.
+  The words, the classes and the lenses are last, because the brief and the state in `INVESTIGATION.md` hold their result.
 - A reference file is directly in one of the four reference folders, with no deeper folder.
 - A reference file does not name another reference file, so that no file sends the agent on to a third file.
+- `sources/directories.md` points to the living lists of other people.
+  It has a table of our own only for a topic that has no good list, and a table of single sites that no other file names.
+  Its table of markets does not repeat a market that a region file names.
+  Each entry of our own tells if the site refuses a script, and has the date of its check.
+  The method in `SKILL.md` sends the agent there when the named sources are used up.
 - `techniques/intake-and-records.md` holds the forms of the brief, the search log, the findings and the contact records.
   `lmt init` writes the headings of `INVESTIGATION.md`, and the file gives the content of each section.
+
+## The reference rule
+
+The skill is a complete reference guide to the search for lost media.
+It is a large collection of techniques, broad and deep.
+It makes an agent an expert in the common parts of that search and in the niche ones, and it lets the agent fit the search to the kind of media, the region and the source.
+
+1. It is complete.
+   It holds the common and obvious techniques, and it holds the very niche and varied ones.
+   A technique that helps a search for lost media has a place.
+2. Each entry is compact: what the technique is, when to use it, how to do it (the address, the command, the parameter), and the trap.
+   Text that does not help the agent do a search goes out: a general explanation, such as why recordings get lost, the story of a find, and the source of the idea.
+3. Each fact has one home.
+   A rule is in one file only.
+4. The help of `lmt` is the place that documents each command and its options.
+   The skill names `lmt` freely: it tells when to use a command in a search, and it gives the opinions and the ways of use that do not fit in the help.
+
+An entry has this form:
+
+```markdown
+- **<The technique, the source or the situation>.**
+  <When to use it, if its name does not tell it.>
+  <What to do, with the address, the command or the parameter.>
+  Trap: <what goes wrong, and what to do then>.
+```
+
+For example:
+
+```markdown
+- **The catalogue of the body.**
+  Look for a published list of its tapes or films, and for its register of records.
+  Trap: the first answer can be "no records", and a line of its own list proves that the body had the recording on that date.
+```
+
+An entry with no trap has no line for it.
+An entry of one sentence can be on one line, with a colon after its name, and a table can hold entries of one kind.
+`techniques/records-requests.md` is the model.
 
 ## Rules for the text
 
@@ -34,13 +79,15 @@ The skill holds the method of an investigation and the guide to the toolkit.
   The other files write only `lmt <command>`.
 - The frontmatter has only the fields of the Agent Skills standard, because a claude.ai upload refuses other fields.
   The description has at most 1,024 characters.
-- `SKILL.md` has fewer than 300 lines.
-  After compaction, Claude Code keeps only the first 5,000 tokens of a skill, so a short file loses less.
+- `SKILL.md` has fewer than 300 lines and at most 3,500 words, so that an agent loses little of it after compaction.
 - Each other Markdown file has at most 500 lines.
   A reference file with more than 100 lines starts with a list of its sections.
 - Each `curl` line to a web address sends the User-Agent `lost-media-toolkit`, which names the product and no person.
   It has no version, because no check keeps a number in the skill files current.
-- `SKILL.md` gives the rule for `robots.txt` and for refusals once, and a reference file does not repeat it.
+- `SKILL.md` gives the rules for blocked pages once, and a reference file does not repeat them.
+  The agent reads each page that it needs, also when `robots.txt` disallows it, and it takes care not to overload a site.
+  It does not circumvent a hard block, and it then reads the page in a web archive or in Common Crawl.
+  A web archive is a correct route also for a site that the Wayback Machine excludes.
   A reference file gives how a site answers a plain request, the pace that the site asks for, the best route and the date of the check.
 - No file of the plugin names the design history.
   The plugin tells what the system is now.
@@ -54,6 +101,7 @@ The skill holds the method of an investigation and the guide to the toolkit.
 | The hook `versions` (`harness versions`) | The plugin manifest, the marketplace file, the toolkit package and the root package have one version |
 | The hook `licence copy` (`harness copies`) | `LICENSE` in the skill folder is equal to `LICENSE` at the repo root |
 | The hook `SKILL.md file length` | `SKILL.md` has fewer than 300 lines |
+| The hook `SKILL.md word count` (`harness word-count`) | `SKILL.md` has at most 3,500 words, as `wc -w` counts them. The line limit does not see a long line |
 | The hook `skill reference file length` | Each other Markdown file of the skill has at most 500 lines |
 | The toolkit test `test_skill_commands.py` | Each `lmt <command>` in a Markdown file of the skill is a command of the toolkit, each option after it is an option of that command, the template of `INVESTIGATION.md` has the level 2 headings that `techniques/intake-and-records.md` describes, and each `curl` line to a web address sends the User-Agent of the product |
 
@@ -63,8 +111,39 @@ It reads the long options after the command up to the end of its code span or li
 So in prose about the toolkit, put `lmt` in a code span.
 The hook `skill structure` reads each `!` before a backtick as a shell injection of one harness, so write a name that ends with `!` outside a code span.
 
+## The web addresses
+
+`uv run task links` finds each web address in the Markdown files of the skill, and sends one request to each one that it can check.
+Run it before each release, and after you change an address: `uv run task links -- --only sources/wikis.md` checks one file.
+It calls real sites, so CI does not run it.
+
+- It reads an address with `http://`, `https://` or `ftp://`, and a code span that is only a host name, with or without a path.
+  Thus write the address of a site in a code span: a host name in plain text gets no check.
+  A name that ends as a file does, such as `.md` or `.zip`, or that starts as a newsgroup does, such as `comp.`, gets a check only with `https://`.
+- The group of a place is `program` for a `curl` line and for a code block, and `text` for each other place.
+- For a `curl` line with `-G`, the request has the query that the line makes.
+- The User-Agent is `lost-media-toolkit`.
+  The requests to one host go one after the other with a wait of 5 seconds, which `--wait` changes, and 32 hosts get their requests at the same time.
+  A redirect is one more request, with the same wait.
+- `--json FILE` also writes the report to a file.
+
+| State | Meaning |
+| --- | --- |
+| `gone` | No such host, or the status 404 or 410. The exit code is 1 |
+| `error` | Another status, such as 500, or no answer, for example after a time-out, a TLS failure or a redirect with no end |
+| `refused` | The status 401, 403 or 429, or a challenge page. The check tries no second route |
+| `not checked` | An address with a placeholder, a `curl` line with a placeholder in its header, its user or its cookie, a `curl` line that sends data or that the check cannot read, an FTP address, the target of `lmt wayback` or `lmt commoncrawl`, an address of `example.com`, or a name that is possibly not a host |
+| `answers` | A success status. The detail names the new host after a redirect to a different one, which can be a login page or the home page of a new owner |
+
+The skill can name an address because it is gone, for example as the target of a search in the archives, and then `gone` is the correct state.
+So read each line with `gone`, and correct the ones that the skill gives as a working address.
+
+The check does not read the content of an answer, apart from the marks of a challenge page.
+So an address that answers can still give a wrong page or an error text.
+
 ## Files that are not written yet
 
 The hook `skill structure` can have an argument `--not-written` in `prek.toml` for each reference file that the routing table names but that does not exist yet.
-Now each file exists, so the hook has no such argument.
-When you write such a file, remove its line, because the check fails when a file on the list exists.
+`prek.toml` holds the list.
+When you write such a file, remove its argument, because the check fails when a file on the list exists.
+When the last file is written, the hook has no such argument.

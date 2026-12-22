@@ -35,6 +35,8 @@ There are no secrets.
 2. Make the change by the rules of the section "Code", with tests for new code in `harness/` and in the toolkit.
 3. Run `uv run task check` and `uv run task test`.
    The git hooks run the same checks when you commit and push.
+   After you change a web address in the skill, also run `uv run task links`.
+   It calls real sites, so no hook and no CI job runs it, and `docs/skill.md` tells how to read its report.
 4. Review your diff, then open a pull request, and write text in each section of the template.
    The `Review` section gives each finding of your review and what you changed for it.
    The title is a Conventional Commit, for example `fix: read the archive date correctly`, because the squash merge uses it as the commit message.
@@ -87,7 +89,7 @@ A review checks the diff against them.
 
 | When | What runs |
 | --- | --- |
-| Each commit | The checks in `prek.toml`: lint, format, types, import layers, file length, Markdown, YAML, workflows, TOML, secrets, plugin contents, plugin manifests, the copy of the licence, suppression comments, line-end comments, the skill structure, the design history in a live file, the package limits of the toolkit, and the versions |
+| Each commit | The checks in `prek.toml`: lint, format, types, import layers, file length, the word count of `SKILL.md`, Markdown, YAML, workflows, TOML, secrets, plugin contents, plugin manifests, the copy of the licence, suppression comments, line-end comments, the skill structure, the design history in a live file, the package limits of the toolkit, and the versions |
 | Each commit message | Conventional Commits, with commitizen |
 | Each push | The branch name, the tests, and a reminder to review your diff |
 | Each pull request | CI runs all checks on all files and the tests, and the tests and a start of the toolkit on Windows and on macOS. It also checks the title and the sections of the body, and the branch name for a branch of this repo |
@@ -98,7 +100,7 @@ The limits:
   `pyproject.toml` gives each rule that is off, and the reason.
 - **Coverage** of `harness/` and of the toolkit is 100% for lines and branches.
 - **File length** is 400 lines for Python, 600 lines for tests and 300 lines for Markdown.
-  In the skill, `SKILL.md` has fewer than 300 lines, and each other Markdown file has at most 500 lines.
+  In the skill, `SKILL.md` has fewer than 300 lines and at most 3,500 words, and each other Markdown file has at most 500 lines.
 - **File size** is 1 MB.
 - **Suppression comments**: the hook reads a form only where its tool reads it, so most forms in a string, a code span or a code block do not fail.
 
@@ -196,6 +198,7 @@ Two limits can stop a part of the work:
 
 ## Releases and upgrades
 
+Before a release, run `uv run task links`, and correct each address that is gone and that the skill gives as a working one.
 `uv run task release` calculates the next version from the commit types since the last tag.
 It updates the version files and `CHANGELOG.md` on a branch `chore/release-<version>`.
 When its pull request is on `main`, the release workflow makes the tag and the GitHub release.

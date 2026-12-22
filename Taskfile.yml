@@ -38,10 +38,20 @@ tasks:
     cmds:
       - uv run --locked pytest -m "live or start" --no-cov
 
+  links:
+    desc: Request each web address of the skill, and fail when one is gone. CI does not run it.
+    cmds:
+      - uv run --locked harness links plugins/lost-media-toolkit/skills/lost-media-search {{.CLI_ARGS}}
+
   record:
     desc: Record the answers of the real services into tests/toolkit/recordings/. CI does not run it.
     cmds:
       - uv run --locked python -m tests.toolkit.record {{.CLI_ARGS}}
+
+  survey:
+    desc: Ask the search engines of SearXNG one time, and write what it did to a file. CI does not run it.
+    cmds:
+      - uv run --locked python -m tests.toolkit.survey {{.CLI_ARGS}}
 
   bench:
     desc: Run the audio and the video benchmark of a model. It costs money, and CI does not run it.
