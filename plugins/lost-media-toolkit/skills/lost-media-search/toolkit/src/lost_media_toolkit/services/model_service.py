@@ -16,6 +16,7 @@ from lost_media_toolkit.models.errors import (
     InvalidInputError,
     RateLimitedError,
     ServiceFailedError,
+    ServiceRefusedError,
     SetupMissingError,
     ToolkitError,
 )
@@ -299,7 +300,7 @@ def _refusal(
             next_step="give another model with --model or LMT_GEMINI_MODEL.",
             code="unknown_model",
         )
-    return lambda message: ServiceFailedError(
+    return lambda message: ServiceRefusedError(
         message,
         not_done=NO_ANSWER,
         next_step="check that the video is public, that --start is before its end, "

@@ -81,13 +81,13 @@ In the source column, "old X" is a file of the old `references/` folder or the o
 | File | What the file answers | Source | Lines |
 | --- | --- | --- | --- |
 | `intake-and-records.md` | What do I ask at intake, and how do I write the brief, `INVESTIGATION.md`, the search log and a resume? | Old intake-questions; old investigation-setup "Standard Files", "Notes on Format", "Resuming"; old SKILL "The Plan Should Cover", "Dispatching Subagents". | 200 |
-| `audio-and-video.md` | How do I ask questions about audio and video, get transcripts, captions and frames, and use ffmpeg, at a known cost? | PRD "Audio and video"; records `gemini-setup`, `gemini-video`, `media-tools`; record `prototype-gemini-benchmark`; record `yt-dlp` (ffmpeg); old tool-guide "Video Analysis". | 220 |
+| `audio-and-video.md` | How do I ask questions about audio and video, get transcripts, captions and frames, and use ffmpeg, at a known cost? How do I correct a wrong speed, and find a clip in a long recording? | PRD "Audio and video"; records `gemini-setup`, `gemini-video`, `media-tools`; record `prototype-gemini-benchmark`; record `yt-dlp` (ffmpeg); old tool-guide "Video Analysis". | 220 |
 | `media-forensics.md` | What do the technical traits of a clip, an image or a recording tell about its source, era and region? | Old video-image-techniques "Video Codec", "Image Metadata", "Identifying Video Source & Era"; old audio-techniques "Spectral Analysis", "Audio Metadata Forensics", "Detecting Speed/Pitch Shift". | 250 |
 | `identifying-media.md` | How do I name unidentified media from a memory, a frame, a sound or some words? | Record `image-search-reddit-sites` part 1; old SKILL "Step 1"; old video-image-techniques "Reverse Image Search", "Identifying Content from Fragments"; old audio-techniques "Music-Specific Identification". | 200 |
-| `foreign-language.md` | How do I search in the language of the media: terms, scripts, romanization, diacritics and title changes? | Old foreign-language-search steps 1, 3, 4, 5 and "Common Pitfalls"; PRD "Search" (`--region`). | 180 |
-| `contacts.md` | How do I find people and institutions that can have the media, approach them, and keep a contact record? | Old making-contact; old SKILL "Step 4"; PRD "The method". | 260 |
+| `foreign-language.md` | How do I search in the language of the media: terms, scripts, romanization, diacritics, old spelling, local years, old encodings and title changes? | Old foreign-language-search steps 1, 3, 4, 5 and "Common Pitfalls"; PRD "Search" (`--region`). | 180 |
+| `contacts.md` | How do I find people and institutions that can have the media, approach them, and keep a contact record? What can an owner do about a deleted disk? | Old making-contact; old SKILL "Step 4"; PRD "The method". | 260 |
 | `public-posts.md` | How do I write a community post or a pitch that the user posts? | Old forum-post-writing; old hoaxes-and-community "Getting Attention". | 200 |
-| `hoaxes.md` | How do I judge if a claim, a find or a clip is genuine? | Old hoaxes-and-community "Identifying Hoaxes"; old SKILL "Step 1". | 120 |
+| `hoaxes.md` | How do I judge if a claim, a find, a clip or a shared memory is genuine, and if AI made a work? | Old hoaxes-and-community "Identifying Hoaxes"; old SKILL "Step 1". | 120 |
 | `records-requests.md` | How do I ask a public body for a recording or a file under a freedom of information law, and read court files? It is the model of the entry form. | Record `techniques`, TQ03 and TQ13 to TQ17. | 140 |
 | `preservation-and-copyright.md` | What do I do after a find, and how does copyright change where media survives? | Old preservation; old copyright-and-legal. | 260 |
 
@@ -95,27 +95,27 @@ In the source column, "old X" is a file of the old `references/` folder or the o
 
 | File | What the file answers | Source | Lines |
 | --- | --- | --- | --- |
-| `film-and-tv.md` | Where do episodes, pilots, films, prints and workprints survive? | Old SKILL "Media-Type Quick Reference"; old platform-directory "TV & Film Archives"; old print-media "Archived Broadcaster Schedule Pages". | 160 |
-| `commercials-and-bumpers.md` | Where do commercials, promos, bumpers and idents survive, and how do witnesses mix them up? | Old SKILL "Media-Type Quick Reference" (commercials). | 120 |
-| `music-and-audio.md` | Where do songs, albums, radio and other recordings survive, and which music databases help? | Old SKILL "Media-Type Quick Reference"; old platform-directory "Music Identification & Databases"; audit section 4 (MusicBrainz). | 170 |
-| `games-and-web.md` | Where do games, apps, Flash works and other web works survive? An old website as a page is the topic of `web-archives.md`. | Old SKILL "Media-Type Quick Reference"; old platform-directory "Video Game Databases", "Flash & Web Content Emulation". | 200 |
-| `print.md` | Where do books, magazines and comics survive when the print itself is the target? | Old print-media "Magazines", "Alternative Press", "Buying Rare/Out-of-Print Books". | 150 |
-| `small-media.md` | Where do school films, filmstrips, stage recordings, theme park media, training videos and telephone recordings survive? | Record `print-commercials-small-media`. | 120 |
+| `film-and-tv.md` | Where do episodes, pilots, films, prints and workprints survive, also abroad, and which records prove a broadcast or a version? | Old SKILL "Media-Type Quick Reference"; old platform-directory "TV & Film Archives"; old print-media "Archived Broadcaster Schedule Pages"; records `film-and-tv`, `asia-middle-east-africa`, `source-kinds`. | 300 |
+| `commercials-and-bumpers.md` | Where do commercials, promos, bumpers and idents survive, and how do witnesses mix them up? | Old SKILL "Media-Type Quick Reference" (commercials); record `print-commercials-small-media`. | 130 |
+| `music-and-audio.md` | In which order do I work on an unidentified song, where do songs, albums, radio, podcasts and other recordings survive, and which music databases help? | Old SKILL "Media-Type Quick Reference"; old platform-directory "Music Identification & Databases"; audit section 4 (MusicBrainz); records `music-and-audio`, `community-practice`. | 370 |
+| `games-and-web.md` | Where do games, apps, Flash works and other web works survive? An old website as a page is the topic of `web-archives.md`. | Old SKILL "Media-Type Quick Reference"; old platform-directory "Video Game Databases", "Flash & Web Content Emulation"; records `games-and-web`, `tools`. | 370 |
+| `print.md` | Where do books, magazines, comics, webcomics, zines and shop catalogues survive when the print itself is the target? | Old print-media "Magazines", "Alternative Press", "Buying Rare/Out-of-Print Books"; record `print-commercials-small-media`. | 150 |
+| `small-media.md` | Where do school films, filmstrips, stage recordings, theme park media, training videos, telephone recordings and other small kinds survive? | Record `print-commercials-small-media`. | 270 |
 
 ### regions/
 
 | File | What the file answers | Source | Lines |
 | --- | --- | --- | --- |
-| `japan.md` | Which sites, search engines, auctions and library hold Japanese media, and which terms find it? | Old foreign-language-search "Japanese Content"; old platform-directory (regional sections); records `web-search`, `yt-dlp`; audit section 3 (NDL). | 160 |
-| `china-and-korea.md` | Which sites and search engines hold Chinese and Korean media, and which of them refuse automated readers? | Old foreign-language-search "Chinese", "Korean"; records `web-search` (Baidu, Naver), `yt-dlp` (Bilibili). | 150 |
-| `russia-and-cis.md` | Which sites, trackers and search engines hold media from Russia and the CIS? | Old foreign-language-search "Russian / CIS"; records `web-search` (Yandex), `yt-dlp` (VK, Rutube). | 130 |
-| `europe.md` | Which national archives, sites and search engines hold European media? | Old foreign-language-search "French", "German", "Dutch"; old platform-directory "National Digital Archives by Country"; audit section 3 (Gallica). | 160 |
-| `uk-and-ireland.md` | Which archives, listings and collectors hold media from the UK and Ireland? | Record `oceania-north-america-uk`. | 120 |
-| `canada-australia-new-zealand.md` | Which archives, broadcast logs and listings hold media from Canada, Australia and New Zealand? | Record `oceania-north-america-uk`. | 150 |
-| `south-and-southeast-asia.md` | Which archives, sites and collectors hold media from South and Southeast Asia? | Record `asia-middle-east-africa`. | 150 |
-| `middle-east-and-africa.md` | Which archives and sites hold media from the Middle East and Africa? | Record `asia-middle-east-africa`. | 150 |
-| `latin-america.md` | Which sites and communities hold Spanish and Portuguese media from Latin America? | Old foreign-language-search "Spanish Content"; old platform-directory (regional sections). | 120 |
-| `dubbing.md` | How do dubs and foreign releases help find an original, and who identifies dub voices? | Old foreign-language-search "Variant Hunting via Foreign Releases"; old platform-directory "Dubbing & Localization Databases". | 150 |
+| `japan.md` | Which wikis, sites, auctions, schedules and libraries hold Japanese media, and which terms find it? | Old foreign-language-search "Japanese Content"; old platform-directory (regional sections); records `web-search`, `yt-dlp`; audit section 3 (NDL); record `japan-china-korea-cis`. | 230 |
+| `china-and-korea.md` | Which wikis, sites, archives and newspapers hold media from China, Taiwan, Hong Kong and Korea, and which of them refuse automated readers? | Old foreign-language-search "Chinese", "Korean"; records `web-search` (Baidu, Naver), `yt-dlp` (Bilibili); record `japan-china-korea-cis`. | 260 |
+| `russia-and-cis.md` | Which wikis, schedules, archives, sites and trackers hold media from Russia, Ukraine, Belarus, Moldova, the Caucasus and Central Asia? | Old foreign-language-search "Russian / CIS"; records `web-search` (Yandex), `yt-dlp` (VK, Rutube); record `japan-china-korea-cis`. | 270 |
+| `europe.md` | Which archives, schedules, newspapers, sites and terms help with European media, with the Baltic states and without the UK, Ireland, Russia, Ukraine, Belarus and Moldova? | Old foreign-language-search "French", "German", "Dutch"; old platform-directory "National Digital Archives by Country"; audit section 3 (Gallica); record `europe-latin-america`. | 280 |
+| `uk-and-ireland.md` | Which archives, listings and collectors hold media from the UK and Ireland, and which ITV company and archive belong to a region? | Record `oceania-north-america-uk`. | 250 |
+| `canada-australia-new-zealand.md` | Which archives, broadcast logs and listings hold media from Canada, Australia, New Zealand and the Pacific? | Record `oceania-north-america-uk`. | 350 |
+| `south-and-southeast-asia.md` | Which archives, newspapers and collectors hold media from South and Southeast Asia? | Record `asia-middle-east-africa`. | 230 |
+| `middle-east-and-africa.md` | Which wikis, archives and sites hold media from the Middle East, Turkey, Iran and Africa? | Record `asia-middle-east-africa`. | 180 |
+| `latin-america.md` | Which archives, newspapers and communities hold Spanish and Portuguese media from Latin America and the Caribbean? | Old foreign-language-search "Spanish Content"; old platform-directory (regional sections); record `europe-latin-america`. | 240 |
+| `dubbing.md` | How do dubs and foreign releases help find an original, where are the dub databases, and who identifies dub voices? | Old foreign-language-search "Variant Hunting via Foreign Releases"; old platform-directory "Dubbing & Localization Databases"; records `europe-latin-america`, `asia-middle-east-africa`. | 190 |
 
 The total is 37 files: 11 in `sources/`, 10 in `techniques/`, 6 in `media/` and 10 in `regions/`.
 
@@ -126,8 +126,8 @@ Each piece has one home.
 
 | Home | Pieces |
 | --- | --- |
-| `SKILL.md` | Status and category words; the classification tree; unidentified media goes to identification and not to lost media sections; the 50% rule counts distinct parts; check streaming re-releases (Jerome Suson); early-stage against well-trodden, breadth and patience; the era-to-platform table; an archived copy in place of a stronger scraper; check existing research and read all source material; messages are drafts. |
-| `intake-and-records.md` | Intake questions, with the browser history of the old device; specific dead ends (the `ルパン三世 CM ペプシ` example); read the dead ends first at resume; method chain and confidence for each finding. |
+| `SKILL.md` | Status and category words; the classification tree; unidentified media goes to identification and not to lost media sections; the 50% rule counts distinct parts; check streaming re-releases (Jerome Suson); early-stage against well-trodden, breadth and patience; the era-to-platform table; an archived copy in place of a stronger scraper; check existing research and read all source material; read the dead ends first at resume; messages are drafts. |
+| `intake-and-records.md` | Intake questions, with the browser history of the old device; specific dead ends; the search log example `ルパン三世 CM ペプシ`; method chain and confidence for each finding. |
 | `web-search.md` | `before:` and `after:` filter by index date; silent query rewrites; deprecated operators; the suggestion-mining loop; region filters. |
 | `web-archives.md` | URL guessing; production-company sites in Wayback, then `player.vimeo.com/video/<id>`; exact URLs from Wayback CDX, then a check in Common Crawl; the other web archives, also for a site that the Wayback Machine excludes; the lists of Archive Team. |
 | `internet-archive.md` | Full-text search of OCR text; `<id>.asr.srt` transcripts; `.thumbs/` frames; HTTP and not the torrent for an IA item. |
@@ -139,14 +139,14 @@ Each piece has one home.
 | `libraries-and-records.md` | Newspaper TV listings; OCR misreadings (rn for m); a wider date range (1978 to 1992 for "the 80s"); snippet view, then identify, then interlibrary loan; USPTO TSDR specimens; patents use formal names ("Panic Pete"). |
 | `marketplaces.md` | Auction sites in the country of origin; expired listings stay in indexes, so follow them to Wayback; Heritage Auctions photo archives. |
 | `directories.md` | The living lists of other people; the second-hand markets by country that no region file names; the ways to find a Discord server or a Telegram channel. |
-| Region files | The auction sites, the shops and the proxy buyers of each region, with their traits. `marketplaces.md` gives the method that applies to each site: current and expired listings, alerts and archived listings. |
+| Region files | The lost media wikis, the schedules, the newspapers, the censor files and the on-site services (KAVI, INA, BFI) of each country; the auction sites, the shops and the proxy buyers of each region, with their traits. `marketplaces.md` gives the method that applies to each site: current and expired listings, alerts and archived listings. |
 | `audio-and-video.md` | Read transcripts and captions before a paid analysis. |
 | `media-forensics.md` | 25, 29.97 and 24 fps; 3:2 pulldown; the VHS checklist; station-bug dating; 50 or 60 Hz hum gives the region; a 16 kHz cut-off on a "320 kbps" file is a transcode; speed shift; keep the unmodified original. |
 | `identifying-media.md` | Reverse image search with mock-ups and crops; StackExchange identification; chatbots invent identifications. |
 | `foreign-language.md` | Diacritics and romanization variants. |
-| `contacts.md` | Accessible departments (art, VFX, music); approach as one fan and do not ask for a copy at once; follow up after 1 week, then 2 weeks, then stop; reach a person through a reporter; local affiliate stations (WEWS), foreign broadcasters, licensing labels; only one person asks a niche eBay seller about stock that is not listed; the archive inquiry; on-site listening services (KAVI, INA, BFI); trace a defunct studio through SEC, USPTO and trade press, then "past company"; show reels of cast and crew (Splatalot). |
-| `public-posts.md` | New findings first; no private contact details; archived links in line; check each link; no bold opening header; no "I analysed" or "I extracted"; the good and bad examples; the 8-point pitch with "why it matters". |
-| `hoaxes.md` | Red flags (dark web, "release at X subscribers"); the counter-case *Made in Point Richmond*. |
+| `contacts.md` | Accessible departments (art, VFX, music); approach as one fan and do not ask for a copy at once; follow up after 1 week, then 2 weeks, then stop; reach a person through a reporter; local affiliate stations, foreign broadcasters, licensing labels; only one person asks a niche eBay seller about stock that is not listed; the archive inquiry; what a visit to an on-site service gives; trace a defunct studio through SEC, USPTO and trade press, then "past company"; show reels of cast and crew. |
+| `public-posts.md` | New findings first; no private contact details; archived links in line; check each link; no bold opening header; no "I analysed" or "I extracted"; a good example; the 8-point pitch with "why it matters". |
+| `hoaxes.md` | Red flags (dark web, "release at X subscribers"); little evidence is not proof of a hoax. |
 | `preservation-and-copyright.md` | Strict or lax enforcement changes where to search; wrong takedowns; composition against sound-recording rights; the MMA table; watermark ethics; trading-circle blacklists; corporate leaks; never name your source; archive at once when a deletion is announced. |
 | `commercials-and-bumpers.md` | The three Saturday-morning promo formats, which witnesses mix up. |
 | `film-and-tv.md` | Archived broadcaster schedule pages (the `disney.go.com/DisneyChannel/ProgramGuide/` pattern). |
@@ -256,10 +256,10 @@ Commands:
   A reference file then writes only `lmt <command>`.
 - The help of `lmt` documents each command and its options.
   A file tells when to use a command in a search, and it gives the ways of use that do not fit in the help.
-- A tool of other people gets its full `uvx` line once in the one file that owns it: `yt-dlp` in `video-sites.md`, `ia` in `internet-archive.md` (and one search of court files in `records-requests.md`), ffmpeg from `imageio-ffmpeg` in `audio-and-video.md`.
+- A tool of other people gets its full `uvx` line once in the one file that owns it: `yt-dlp` in `video-sites.md`, `ia` in `internet-archive.md` (and a search in one named collection or item, in the file that names it), ffmpeg from `imageio-ffmpeg` in `audio-and-video.md`.
   The line of `yt-dlp` names `toolkit/yt-dlp.conf` with `--config-locations`: it holds the options for lost media, and the configuration file of the user still loads.
-- `audio-and-video.md` gives the ffmpeg line for each task that other files name only by task: the stream summary of a file, a spectrogram picture, a frame at an exact time, and a cut of the audio.
-  The other files do not use ffprobe, because `imageio-ffmpeg` has no ffprobe.
+- `audio-and-video.md` gives the ffmpeg line for each task that other files name only by task: the stream summary of a file, a spectrogram picture, a frame at an exact time, a cut of the audio, the constant tones, a correction of the speed, and the repeated fields and the hidden lines of a tape signal.
+  It gives one `ffprobe` line for a computer that has its own ffmpeg, because `imageio-ffmpeg` has no ffprobe, and the other files do not name ffprobe.
 - Each `curl` line to a web address sends the User-Agent `lost-media-toolkit`, with no version and no person.
   A toolkit test checks it.
 - Proposed: other files name such a tool only by its task, for example "download the video with yt-dlp", with no command line.
@@ -277,7 +277,7 @@ Commands:
 | Local audio models, contact sheets, and old `video-scanning-strategy` | PRD 0002: Gemini and `lmt frame` replace them. |
 | The workspace set-up with `git init`, `CLAUDE.md` and `.gitignore` | `lmt init` makes the folder, and the text must be neutral about the harness. |
 | The "superpowers" skills | PRD 0002: the plugin needs no other skill. |
-| "Always seed after downloading", "use a virtual machine" | PRD 0002: no seeding; the agent does not run a program from a download. |
+| "Always seed after downloading", "use a virtual machine" | PRD 0002: no seeding; the agent does not run a program that an investigation found. |
 | Stale facts: the VIAF, Gallica and Chronicling America calls, keyless Google Books, Memento, AnonFiles, the 32-word limit, 5 to 10 minute Gemini parts, user counts | Audit section 3: wrong or dead. |
 | "Do NOT use when" lists that conflict with the scope | `GLOSSARY.md` defines the scope; the description holds the negative triggers. |
 
@@ -289,11 +289,11 @@ Commands:
   `lmt` writes a large result to `files/` of the investigation folder.
 - Settled: the licence is MIT, by the decision of the maintainer.
 - Record `image-search-reddit-sites` proposes `imagehash` to compare frames.
-  The PRD does not name it, and a match by frame hash is an idea for later, so no file names it.
+  `audio-and-video.md` gives one line with it to compare two frames, because all candidates of the research go into the skill.
+  Its script `find_clip.py` finds a fragment by hand, and a command for a search by sound or by frame hash stays an idea for later.
 - The Filmot API and AcoustID need a key, so `video-sites.md` and `directories.md` give only links for the user.
 - The terms of Gemini ask for a paid key when an app serves people in the EEA, the UK or Switzerland (record `gemini-setup`).
-  Settled: this rule is not relevant here, because each user uses their own key and the project is not a provider.
-  Thus the skill does not name the rule.
+  Settled: this rule is not relevant here, because each user uses their own key and the project is not a provider, so the skill does not name it.
   `audio-and-video.md` keeps the privacy fact: where people at Google can read the content of the free tier.
 - The old skill excluded physical products, but old `preservation` keeps packaging and menus.
   Settled: a physical product is not media, but a picture of it, such as a scan of its packaging, is a picture, so it can be lost media.

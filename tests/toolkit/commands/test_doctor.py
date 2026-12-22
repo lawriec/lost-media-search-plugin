@@ -1,15 +1,21 @@
 """The command `lmt doctor`: one real call for each tool, with each remedy."""
 
 import json
-from collections.abc import Callable, Sequence
+import threading
+from collections.abc import Callable, Collection, Sequence
 from pathlib import Path
 
+import httpx
 import pytest
 from click.testing import CliRunner
-from lost_media_toolkit.client import process
-from lost_media_toolkit.commands import doctor
+from lost_media_toolkit.client import ports, process
+from lost_media_toolkit.commands import doctor, output
 from lost_media_toolkit.commands.cli import main
-from lost_media_toolkit.models.errors import ServiceFailedError, SetupMissingError
+from lost_media_toolkit.models.errors import (
+    NetworkBlockedError,
+    ServiceFailedError,
+    SetupMissingError,
+)
 from lost_media_toolkit.models.results import Check
 from lost_media_toolkit.services import local_setup
 
@@ -24,23 +30,44 @@ from tests.toolkit.services.test_archive_checks import (
     crawl_list,
     newest_crawl,
 )
+from tests.toolkit.services.test_searxng_checks import indexes
 from tests.toolkit.services.test_searxng_server import ARCHIVE, source_archive
+from tests.toolkit.services.test_video_sites import (
+    BAD_GATEWAY,
+    SIGN_IN,
+    SITES,
+    YtDlp,
+)
+from tests.toolkit.services.test_web_services import add_answers
 
 CHECKS = [
     "state folder",
     "uv",
     "ffmpeg",
     "yt-dlp",
-    "YouTube",
     "ia",
-    "SearXNG",
-    "contact address",
+    "proxy and certificates",
+    "network",
+    "YouTube",
+    "YouTube captions",
+    "Dailymotion",
+    "Vimeo",
+    "Niconico",
+    "Bilibili",
+    "Internet Archive search",
+    "Wikipedia",
+    "Lost Media Wiki",
+    "Lost Media Archive",
+    "Reddit archive",
     "Wayback",
     "Common Crawl",
+    "SearXNG",
+    "contact address",
     "Gemini key",
     "Gemini model",
     "torrent",
 ]
+LOCAL_CHECKS = [*CHECKS[:6], "contact address", "Gemini key", "torrent"]
 MODELS = "generativelanguage.googleapis.com/v1/models"
 
 ANSWERS = {
@@ -53,17 +80,6 @@ ANSWERS = {
         "yt-dlp",
         "--version",
     ): "2026.12.01\n",
-    (
-        "uvx",
-        "--from",
-        "yt-dlp[default,deno,curl-cffi]",
-        "yt-dlp",
-        "--no-update",
-        "--simulate",
-        "--print",
-        "id",
-        local_setup.YOUTUBE_VIDEO,
-    ): "jNQXAC9IVRw\n",
     ("uvx", "--from", "internetarchive", "ia", "--version"): "5.7.1\n",
 }
 
@@ -71,19 +87,24 @@ ANSWERS = {
 class Calls:
     """The commands of the programs that the doctor runs, with an answer for each one.
 
-    The fake programs of SearXNG answer each other command.
+    yt-dlp reads each video, and the fake programs of SearXNG answer each other
+    command.
     """
 
-    def __init__(self, programs: FakePrograms) -> None:
+    def __init__(self, programs: FakePrograms, web: FakeWeb) -> None:
         """Start with no calls."""
         self.calls: list[tuple[str, ...]] = []
         self.programs = programs
+        self.web = web
+        self.sites = YtDlp()
 
     def run(
         self, args: Sequence[str], *, timeout: float, **options: object
     ) -> process.Completed:
         """Give the answer of the program, with no real process."""
         command = tuple(args)
+        if command not in ANSWERS and str(command[-1]).startswith("https://"):
+            return self.sites.run(args, timeout=timeout, allow=range(256))
         if command not in ANSWERS:
             return self.programs.run(args, timeout=timeout, **options)
         self.calls.append(command)
@@ -101,12 +122,13 @@ def tools(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> Calls:
     web.add(MODELS, answer("model-service/model"), answer("model-service/models"))
     web.add(ARCHIVE, source_archive())
     web.add(CONFIG, answer("searxng/config"))
-    web.add(SEARCH, answer("searxng/general"))
+    web.add(SEARCH, indexes("google cse", "yahoo", "yandex"))
     web.add(AVAILABLE, wayback("available-latest"))
     web.add(CDX, wayback("cdx-one"))
     web.add(COLLINFO, crawl_list())
     web.add(index(newest_crawl()), *check_answers())
-    calls = Calls(FakePrograms.install(monkeypatch))
+    add_answers(web)
+    calls = Calls(FakePrograms.install(monkeypatch), web)
     monkeypatch.setattr(local_setup.process, "run", calls.run)
     monkeypatch.setattr(
         local_setup.imageio_ffmpeg, "get_ffmpeg_exe", lambda: "/bin/ffmpeg"
@@ -138,6 +160,7 @@ MISSING = SetupMissingError(
     next_step="install.",
     code="program_missing",
 )
+TIMEOUT = "program_timeout"
 FAILED = ServiceFailedError(
     "'uvx --from internetarchive ia --version' stopped with exit code 2: "
     "error: Failed to fetch: https://pypi.org/simple/internetarchive/",
@@ -168,7 +191,66 @@ def test_each_check_passes_when_each_tool_answers(tools: Calls) -> None:
     assert details["ffmpeg"] == "ffmpeg 9.0"
     assert details["yt-dlp"] == "yt-dlp 2026.12.01"
     assert details["ia"] == "ia 5.7.1"
-    assert tools.calls == list(ANSWERS)
+    assert set(tools.calls) == set(ANSWERS)
+
+
+def test_the_local_form_sends_no_request(tools: Calls) -> None:
+    """It checks only this computer, for a closed network and for CI."""
+    result = CliRunner().invoke(main, ["doctor", "--local", "--json"])
+
+    assert result.exit_code == 0, result.output
+    envelope = json.loads(result.stdout)
+    assert [check["name"] for check in envelope["result"]["checks"]] == LOCAL_CHECKS
+    assert "did not check the services" in envelope["summary"]
+    assert set(tools.calls) == set(ANSWERS)
+    assert tools.web.requests == []
+    assert tools.sites.commands == []
+    assert tools.programs.alive == set()
+
+
+def test_the_local_form_checks_the_variables_of_the_network(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """The toolkit reads them on this computer, also when the network is closed."""
+    monkeypatch.setenv("SSL_CERT_FILE", "/no/such.pem")
+
+    result = CliRunner().invoke(main, ["doctor", "--local"])
+
+    assert result.exit_code == SetupMissingError.exit_code
+    assert "fail    proxy and certificates: SSL_CERT_FILE names" in result.stdout
+
+
+@pytest.mark.parametrize("form", [[], ["--local"]])
+def test_with_no_key_the_doctor_passes_and_tells_how_to_get_one(
+    monkeypatch: pytest.MonkeyPatch, form: list[str]
+) -> None:
+    """The key is optional, because only ask and transcribe need it."""
+    monkeypatch.delenv("GEMINI_API_KEY")
+
+    result = CliRunner().invoke(main, ["doctor", *form])
+
+    assert result.exit_code == 0
+    assert "skip    Gemini key: GEMINI_API_KEY is not set." in result.stdout
+    assert "https://aistudio.google.com/apikey" in result.stdout
+    assert "Do not give the key in the conversation" in result.stdout
+    assert "On Windows" in result.stdout
+    assert "ok      ffmpeg: ffmpeg 9.0" in result.stdout
+
+
+def test_a_failure_names_the_form_to_run_again(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """The error of the local form also says what the command left out."""
+    monkeypatch.setenv("SSL_CERT_FILE", "/no/such.pem")
+
+    local = CliRunner().invoke(main, ["doctor", "--local"])
+    full = CliRunner().invoke(main, ["doctor"])
+
+    assert "then run 'lmt doctor --local' again" in local.stderr
+    assert "did not check the services" in local.stderr
+    assert "then run 'lmt doctor' again" in full.stderr
+    assert "did not check the services" not in full.stderr
+    assert f" of {len(CHECKS)} checks failed: proxy and certificates" in full.stderr
 
 
 def test_the_plain_text_gives_one_line_for_each_check() -> None:
@@ -176,38 +258,26 @@ def test_the_plain_text_gives_one_line_for_each_check() -> None:
     result = CliRunner().invoke(main, ["doctor"])
 
     lines = result.stdout.splitlines()
-    assert lines[0].startswith("ok    state folder: ")
-    assert lines[1] == "ok    uv: uv 0.14.1 (x86_64-unknown-linux-gnu)"
-
-
-def test_with_no_key_the_doctor_gives_the_remedy_and_exit_code_3(
-    monkeypatch: pytest.MonkeyPatch,
-) -> None:
-    """The other checks still run, and the key check tells how to get a key."""
-    monkeypatch.delenv("GEMINI_API_KEY")
-
-    result = CliRunner().invoke(main, ["doctor"])
-
-    assert result.exit_code == SetupMissingError.exit_code
-    assert "fail  Gemini key: GEMINI_API_KEY is not set." in result.stdout
-    assert "https://aistudio.google.com/apikey" in result.stdout
-    assert "ok    ffmpeg: ffmpeg 9.0" in result.stdout
-    assert "\nerror: 1 of 13 checks failed: Gemini key." in result.stderr
+    assert lines[0].startswith("ok      state folder: ")
+    assert lines[1] == "ok      uv: uv 0.14.1 (x86_64-unknown-linux-gnu)"
 
 
 def test_the_json_of_a_failure_holds_each_check(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     """With --json, the error envelope still has the list of checks."""
-    monkeypatch.delenv("GEMINI_API_KEY")
+    monkeypatch.setenv("SSL_CERT_FILE", "/no/such.pem")
 
-    envelope = json.loads(CliRunner().invoke(main, ["doctor", "--json"]).stdout)
+    envelope = json.loads(
+        CliRunner().invoke(main, ["doctor", "--local", "--json"]).stdout
+    )
 
     assert envelope["error"]["code"] == "checks_failed"
+    message = f"1 of {len(LOCAL_CHECKS)} checks failed: proxy and certificates."
+    assert envelope["error"]["message"] == message
     checks = [Check(**check) for check in envelope["result"]["checks"]]
-    key = by_name(checks)["Gemini key"]
-    assert key.state == "fail"
-    assert "Do not give the key in the conversation" in key.remedy
+    assert [check.name for check in checks] == LOCAL_CHECKS
+    assert by_name(checks)["proxy and certificates"].state == "fail"
 
 
 def test_a_google_api_key_gives_a_warning(monkeypatch: pytest.MonkeyPatch) -> None:
@@ -313,6 +383,139 @@ def test_a_check_that_raises_a_toolkit_error_is_a_failure() -> None:
         message = "web.archive.org did not answer."
         raise ServiceFailedError(message, not_done="x.", next_step="allow access.")
 
-    assert doctor.run_check(check_wayback) == Check(
-        "wayback", "fail", "web.archive.org did not answer.", "Allow access."
-    )
+    assert doctor.run_check(check_wayback) == [
+        Check("wayback", "fail", "web.archive.org did not answer.", "Allow access.")
+    ]
+
+
+def test_a_service_that_refuses_or_is_down_gives_a_warning_and_no_failure(
+    tools: Calls,
+) -> None:
+    """The set-up is good, so the exit code is 0, and each check has its state."""
+    tools.sites.ends["YouTube"] = (1, "", SIGN_IN)
+    tools.sites.ends["Dailymotion"] = (1, "", BAD_GATEWAY)
+
+    result = CliRunner().invoke(main, ["doctor", "--json"])
+
+    assert result.exit_code == 0, result.output
+    envelope = json.loads(result.stdout)
+    assert envelope["ok"]
+    names = "YouTube (refused), YouTube captions (refused), Dailymotion (down)"
+    trouble = f"these services refuse the check or are down: {names}"
+    assert envelope["summary"] == f"the set-up is good, and {trouble}"
+    assert envelope["warnings"] == [f"{trouble}."]
+    states = {check["name"]: check["state"] for check in envelope["result"]["checks"]}
+    assert states["YouTube"] == "refused"
+    assert states["Dailymotion"] == "down"
+    assert states["Vimeo"] == "ok"
+
+
+def test_a_long_report_is_on_stdout_and_in_no_file(
+    tools: Calls, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """The agent needs each check, and the current folder is no investigation."""
+    monkeypatch.delenv("GEMINI_API_KEY")
+    late = ServiceFailedError("x", not_done="x.", next_step="x.", code=TIMEOUT)
+    tools.sites.ends = {site.name: late for site in SITES}
+    for route in (AVAILABLE, COLLINFO):
+        tools.web.routes[route] = [httpx.ConnectError("refused")]
+
+    result = CliRunner().invoke(main, ["doctor"])
+
+    assert result.exit_code == 0
+    assert len(result.stdout) > output.MAX_CHARACTERS
+    for name in CHECKS:
+        assert f" {name}: " in result.stdout
+    assert not Path("files").exists()
+
+
+def test_a_closed_network_is_a_defect_of_the_set_up(tools: Calls) -> None:
+    """When no service on the web answers, the cause is the network.
+
+    The install of SearXNG sends its request five times.
+    """
+    closed = ServiceFailedError("x", not_done="x.", next_step="x.", code=TIMEOUT)
+    tools.sites.ends = {site.name: closed for site in SITES}
+    for route in tools.web.routes:
+        if not route.startswith(ports.LOCAL):
+            tools.web.routes[route] = [httpx.ConnectError("refused")] * 5
+
+    result = CliRunner().invoke(main, ["doctor", "--json"])
+
+    assert result.exit_code == SetupMissingError.exit_code
+    envelope = json.loads(result.stdout)
+    checks = by_name([Check(**check) for check in envelope["result"]["checks"]])
+    assert checks["network"].state == "fail"
+    assert checks["network"].detail == "no service on the web answers this computer."
+    assert "allow access" in checks["network"].remedy
+    assert checks["Wikipedia"].state == "down"
+
+
+def test_a_dead_proxy_is_no_answer_of_the_web(tools: Calls) -> None:
+    """Each web service then has the state `fail`, and none of them answered."""
+    closed = ServiceFailedError("x", not_done="x.", next_step="x.", code=TIMEOUT)
+    tools.sites.ends = {site.name: closed for site in SITES}
+    dead = NetworkBlockedError("x.", not_done="x.", next_step="start the proxy.")
+    for route in tools.web.routes:
+        if not route.startswith(ports.LOCAL):
+            tools.web.routes[route] = [dead]
+
+    checks = by_name(doctor.run_checks())
+
+    assert checks["Wikipedia"].state == "fail"
+    assert checks["Wikipedia"].remedy == "Start the proxy."
+    assert checks["network"].state == "fail"
+
+
+def test_the_plain_text_aligns_each_state(tools: Calls) -> None:
+    """The remedy of a service that refuses is on the next line."""
+    tools.sites.ends["YouTube"] = (1, "", SIGN_IN)
+
+    lines = CliRunner().invoke(main, ["doctor"]).stdout.splitlines()
+
+    assert "ok      uv: uv 0.14.1 (x86_64-unknown-linux-gnu)" in lines
+    [place] = [n for n, line in enumerate(lines) if line.startswith("refused YouTube:")]
+    assert lines[place + 1].startswith("        remedy: YouTube probably")
+
+
+def test_the_checks_of_the_services_run_at_the_same_time(
+    tools: Calls, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Each site waits until all sites have their process.
+
+    One after the other, the first site waits for ever, and the barrier breaks.
+    """
+    together = threading.Barrier(len(SITES), timeout=10)
+    run = tools.sites.run
+
+    def wait(
+        args: Sequence[str], *, timeout: float, allow: Collection[int] = ()
+    ) -> process.Completed:
+        together.wait()
+        return run(args, timeout=timeout, allow=allow)
+
+    monkeypatch.setattr(tools.sites, "run", wait)
+
+    result = CliRunner().invoke(main, ["doctor"])
+
+    assert result.exit_code == 0, result.output
+
+
+def test_the_set_up_ends_before_the_checks_of_the_services(
+    tools: Calls, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """The first run of yt-dlp gets it from PyPI, which can take a minute."""
+    ready: list[int] = []
+    run = tools.sites.run
+
+    def count(
+        args: Sequence[str], *, timeout: float, allow: Collection[int] = ()
+    ) -> process.Completed:
+        ready.append(len(tools.calls))
+        return run(args, timeout=timeout, allow=allow)
+
+    monkeypatch.setattr(tools.sites, "run", count)
+
+    CliRunner().invoke(main, ["doctor"])
+
+    assert set(ready) == {len(ANSWERS)}

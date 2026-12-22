@@ -9,7 +9,7 @@ import pytest
 
 from tests.toolkit import swarm
 from tests.toolkit.local_proxy import VARIABLES
-from tests.toolkit.swarm import LOCAL_SETTINGS, Clock, SilentTracker, Tracker
+from tests.toolkit.swarm import Clock, SilentTracker, Tracker, local_settings
 
 
 @pytest.fixture(autouse=True)
@@ -40,7 +40,7 @@ class LocalSession(lt.session):
 
     def __init__(self, settings: dict[str, object]) -> None:
         """Start the session, with the local settings over the toolkit settings."""
-        super().__init__({**settings, **LOCAL_SETTINGS})
+        super().__init__({**settings, **local_settings()})
 
 
 @pytest.fixture

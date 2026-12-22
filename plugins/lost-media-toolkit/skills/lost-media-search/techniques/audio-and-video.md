@@ -1,7 +1,7 @@
 # Audio and video
 
 This file tells how to ask questions about audio and video, and how to get transcripts, captions and frames.
-It gives the measured costs, and the ffmpeg lines for the usual tasks.
+It gives the costs, and it has each ffmpeg line for the examination of a file.
 
 - The order of work
 - Before the first upload
@@ -9,10 +9,15 @@ It gives the measured costs, and the ffmpeg lines for the usual tasks.
 - Ask a question
 - Get a transcript
 - Get frames
-- Tasks with ffmpeg
+- ffmpeg
+- Cut and convert
+- See and measure the sound
+- Correct the speed
+- Examine the picture signal
+- Find a short sound in a long recording
 - Traps
 
-The commands `lmt ask` and `lmt transcribe` send the media to Gemini, a model service of Google, and need `GEMINI_API_KEY`.
+`lmt ask` and `lmt transcribe` send the media to Gemini, a model service of Google, and need `GEMINI_API_KEY`.
 All other commands here work on this computer, with no key and no cost.
 
 ## The order of work
@@ -20,13 +25,11 @@ All other commands here work on this computer, with no key and no cost.
 1. Read the text that already exists: the captions, the description, the comments, or a transcript on the page.
    This text is free, and you can search it.
    Change a caption file to clean text with times: `lmt captions "files/film.en.vtt"`.
-   The command reads `json3`, `vtt` and `srt`.
-2. Look at frames yourself with `lmt frame`, when a picture answers the question.
-   For example, a title card, a logo or a date on the screen needs no model.
+2. Look at frames yourself with `lmt frame`, when a picture answers the question, such as a title card, a logo or a date.
 3. Ask a question with `lmt ask`, when you must hear or watch the media.
 4. Get a full transcript with `lmt transcribe`, when you must search all of the speech.
 5. Check each fact that matters with your own eyes: write the frame at the time that the model gave.
-   The model can be wrong about a time or a name, and it can write a wrong answer with confidence.
+   Trap: the model can give a wrong time or a wrong name with confidence.
 
 ## Before the first upload
 
@@ -36,11 +39,10 @@ Tell the user these facts one time, before you send the first file or address:
 - The free tier has a low limit for each day.
   It was 20 requests a day for the default model (checked 2026-12).
 - On the free tier, people at Google can read the content, and Google can use it to improve its products.
-  In the EU, the UK and Switzerland, Google treats the content of the free tier as it treats paid content (checked 2026-12).
+  In the EEA (the EU, Iceland, Liechtenstein and Norway), the UK and Switzerland, Google treats the content of the free tier as it treats paid content (checked 2026-12).
 - For material that the user got in private, such as a home tape, ask before you send it.
 
-When there is no key, the command tells how to get one.
-The work continues without it: use captions and frames, and tell the user which questions stay open.
+With no key, use captions and frames, and tell the user which questions stay open.
 
 ## Costs
 
@@ -53,19 +55,17 @@ On the free tier the same requests cost nothing, but they use the daily limit.
 | A question about a film of 9 minutes | 2 to 9 cents, usually 4 |
 | A question in high detail about 8 seconds of video | About 1 cent |
 | A transcript of 9 minutes of speech | About 7 cents |
+| A transcript of an hour of speech | About 45 cents, calculated from the 9 minutes |
 
-- An hour of speech costs about 45 cents as a transcript, calculated from the 9 minutes.
 - A question about something that is not in the film costs the most, because the model looks through more of it.
-- A key with billing is the approval of the user for the calls.
-  Before a large job, for example ten films or some hours of speech, give an estimate and ask.
-- `--dry-run` sends nothing and gives the most input tokens that a question can use.
-  1 million input tokens cost 1.50 USD, and the answer adds up to some cents.
-  For a transcript, use the price of an hour, because most of its cost is the output.
-  For a YouTube video, add `--end`, because the command does not know the length.
+- For the estimate before a large job, such as ten films or some hours of speech, get the input tokens with `--dry-run`:
 
 ```bash
 lmt ask "film.mp4" "Which company names are on the screen?" --dry-run
 ```
+
+- 1 million input tokens cost 1.50 USD, and the answer adds up to some cents.
+- For a transcript, use the price of an hour, because most of its cost is the output.
 
 ## Ask a question
 
@@ -73,27 +73,19 @@ lmt ask "film.mp4" "Which company names are on the screen?" --dry-run
 lmt ask "film.mp4" "Which company names are on the screen or in the speech, and at what time?" --json
 ```
 
-- The source is an audio file, a video file, or the address of a public YouTube video.
-  Download media from another site first.
-- A file has at most 2 GB, and the free tier reads at most 8 hours of YouTube a day (checked 2026-12).
-- Ask one clear thing in each question, and ask for the time and for the exact words.
-  You can then check the answer.
-- Do not put your guess into the question.
-  "Which year is on the card?" is better than "Does the card say 1987?", because a guess leads the model.
+- Ask one clear thing in each question.
+  Ask for the time and for the exact words, so that you can check the answer.
+- Do not put your guess into the question, because a guess leads the model.
+  Ask "Which year is on the card?" and not "Does the card say 1987?".
 - Ask also for the evidence: "What do you see or hear that shows it?"
-- To identify a recording, ask about its language, its accents, its era, its kind of programme, its music, and each name that somebody says.
-- More questions about one file use the same upload, so only the first one waits.
-
-For a small detail, give a short range and high detail:
+- To identify a recording, ask about its language, accents, era, kind of programme and music, and about each name in the speech.
+- For a small detail, such as small text, give a short range and high detail.
+  A range of up to 3 minutes makes the question cheaper and the answer more exact.
+  Trap: a long range can cost more than no range, because the model then reads all of it:
 
 ```bash
 lmt ask "film.mp4" "What does the title card say, word for word?" --start 0:44 --end 0:52 --high-detail
 ```
-
-- A range of up to 3 minutes makes the question cheaper and the answer more exact.
-  In a longer range the model loads all pictures, and without a range it selects parts itself.
-- `--high-detail` reads small text better, and costs about three times more for each second.
-- The times in the answer count from the start of the full file.
 
 ## Get a transcript
 
@@ -101,21 +93,14 @@ lmt ask "film.mp4" "What does the title card say, word for word?" --start 0:44 -
 lmt transcribe "film.mp4"
 ```
 
-- Each line has the form `[HH:MM:SS] Speaker: text`, in the language of the speaker.
-- For a YouTube video, give its length with `--end`, because the command does not know it.
-- A long file goes out in parts of 10 minutes.
-  When the daily limit stops the command, the finished parts are in the file.
-  Run the same line the next day, and it continues with the next part.
-- "Speaker 1" can be another person in the next part, so compare what they say before you give them a name.
-- When the answer for a part is not complete, make the parts shorter with `--part-minutes 5`.
-  The command then starts again from the first part, and you pay again.
-- The model can refuse to write a text that is near to a published text, such as a reading of a novel.
-  The error is `recitation`, and it does not mean that the file is bad.
-  Run the command again with the options from the message, because short parts often pass.
-  The new lines go to another file, so put the files together at the end.
-  With `lmt ask`, use a shorter range, or ask for a summary and not for the exact words.
+- "Speaker 1" can be another person in the next part of a long file.
+  Compare what they say before you give them a name.
 - A name in a transcript is a sound, and not a spelling.
   Search for its other spellings also.
+- The model can refuse to write a text that is near to a published text, such as a reading of a novel.
+  The error is `recitation`, and it does not mean that the file is bad.
+  Do the step that the message gives, and put the files together at the end.
+  With `lmt ask`, use a shorter range, or ask for a summary and not for the exact words.
 
 ## Get frames
 
@@ -133,14 +118,21 @@ lmt frame "film.mp4" --every 2 --start 0:40 --end 1:10 --format jpg
 
 - Find the part first with the captions or with `lmt ask`, because each picture uses much of your context.
 - With no key, look through the full video with `--every 10`, and then look closely at the parts that matter.
-  A title card can be on the screen for only 2 seconds, so a frame each 10 seconds can miss it.
-- The command stops at 200 frames, and a warning gives the first time that is left out.
-  Continue from there with `--start`.
+  Trap: a title card can be on the screen for only 2 seconds, so a frame each 10 seconds can miss it.
 - Use the frame, and not a photo of the screen, for a reverse image search.
 - If the harness can start parallel workers, give each worker one range of a long video.
   Tell each worker what to look for, and ask for the times.
 
-## Tasks with ffmpeg
+**Compare two frames** of two copies, also after a new encode or a change of size:
+
+```bash
+uv run --no-project --with imagehash python -c "import sys, imagehash; from PIL import Image; a, b = (imagehash.phash(Image.open(p)) for p in sys.argv[1:]); print(a - b)" "one.png" "two.png"
+```
+
+- 0 to 8 is the same picture, and 20 or more is a different picture.
+- Trap: black bars, a large crop or a mirrored picture also gives 20 or more, so remove the bars first.
+
+## ffmpeg
 
 ffmpeg comes from a Python package, so it needs no install.
 Set its path again in each shell command, because a variable does not stay for the next command:
@@ -150,10 +142,10 @@ FFMPEG="$(uvx --from imageio-ffmpeg --with imageio-ffmpeg python -c "import imag
 ```
 
 When ffmpeg is already on the computer, use `FFMPEG=ffmpeg`.
-The package has no other program of ffmpeg, so use only the lines below to examine a file.
-Put the date and the source at the start of each new name in `files/`.
 
-The stream summary of a file, with its length, codecs, picture size, frame rate and tags:
+- **Each option of ffmpeg**: `"$FFMPEG" -hide_banner -h full` gives all options, so search in its output.
+  `"$FFMPEG" -hide_banner -filters` lists the filters, and `"$FFMPEG" -hide_banner -h filter=idet` gives the options of one filter.
+- **The facts about a file**, with its length, codecs, picture size, frame rate and tags:
 
 ```bash
 "$FFMPEG" -hide_banner -i "film.mp4"
@@ -161,33 +153,195 @@ The stream summary of a file, with its length, codecs, picture size, frame rate 
 
 It ends with "At least one output file must be specified" and an exit code that is not 0, which is correct here.
 
-A spectrogram, which is a picture of the sound with the time from left to right and the pitch from bottom to top:
+- **The same facts as JSON**, with the field order and each tag, need `ffprobe`.
+  The package does not have it, but a computer with its own ffmpeg usually does.
+  With no `ffprobe`, use the line above.
 
 ```bash
-"$FFMPEG" -hide_banner -loglevel error -i "film.mp4" -lavfi "showspectrumpic=s=1600x800:legend=1" -frames:v 1 -update 1 "files/20261221-film-spectrogram.png"
+ffprobe -v error -print_format json -show_format -show_streams "film.mp4"
+```
+
+- **The settings of the encoder**, when these lines do not show them: the user drops the file on `https://mediaarea.net/MediaInfoOnline`.
+  It works in the browser and uploads nothing (checked 2026-12).
+
+## Cut and convert
+
+- Put `-ss` before `-i`, because ffmpeg then goes to the time directly and does not read the full file.
+- Put `-nostdin -n` in each line that writes a file.
+  Without them, ffmpeg reads the keyboard and asks before it replaces a file, so the command can wait for ever.
+- Trap: when the file exists, `-n` writes nothing, but the exit code can be 0.
+  Read the message "already exists", and use another name.
+- Trap: `-n` does not protect numbered pictures, such as `%02d.png`, so use a new name for each set.
+
+A cut of the audio, here 30 seconds from 0:44, with no loss:
+
+```bash
+"$FFMPEG" -hide_banner -loglevel error -nostdin -n -ss 44 -t 30 -i "film.mp4" -vn -c:a flac "files/20261221-film-cut.flac"
 ```
 
 One frame at an exact time, in seconds or as `HH:MM:SS`, when `lmt frame` cannot read the file:
 
 ```bash
-"$FFMPEG" -hide_banner -loglevel error -ss 48 -i "film.mp4" -frames:v 1 -update 1 "files/20261221-film-48s.png"
+"$FFMPEG" -hide_banner -loglevel error -nostdin -n -ss 48 -i "film.mp4" -frames:v 1 -update 1 "files/20261221-film-48s.png"
 ```
 
-A cut of the audio, here 30 seconds from 0:44, with no loss:
+A copy of a video that the model service or a player does not accept, for example RealMedia, with each sound stream:
 
 ```bash
-"$FFMPEG" -hide_banner -loglevel error -ss 44 -t 30 -i "film.mp4" -vn -c:a flac "files/20261221-film-cut.flac"
+"$FFMPEG" -hide_banner -loglevel error -nostdin -n -i "film.rm" -map 0:V -map "0:a?" -c:v libx264 -crf 18 -c:a aac "files/20261221-film.mp4"
 ```
 
-A copy of a video that the model service or a player does not accept, for example RealMedia:
+- With no `-map`, ffmpeg keeps only one sound stream, and a second language is lost.
+  `0:V` leaves out a cover picture, which can stop the command.
+- `-crf 18` keeps more detail than the default of 23.
+
+## See and measure the sound
+
+A spectrogram is a picture of the sound, with the time from left to right and the pitch from bottom to top:
 
 ```bash
-"$FFMPEG" -hide_banner -loglevel error -i "film.rm" -c:v libx264 -c:a aac "files/20261221-film.mp4"
+"$FFMPEG" -hide_banner -loglevel error -nostdin -n -i "film.mp4" -lavfi "showspectrumpic=s=1600x800:legend=1" -frames:v 1 -update 1 "files/20261221-film-spectrogram.png"
 ```
 
-- Keep the original file, and work on a copy.
-  A new encoding removes traces of the source.
-- Put `-ss` before `-i`, because ffmpeg then goes to the time directly and does not read the full file.
+For the mains hum, put `aresample=1000,` before `showspectrumpic`.
+The picture then shows only 0 to 500 Hz, and 50 Hz and 52 Hz are two different lines.
+
+**The exact constant tones** of a recording, to half a hertz, with the strongest first:
+
+```bash
+"$FFMPEG" -hide_banner -loglevel error -i "film.mp4" -ac 1 -ar 48000 -f s16le - | uv run --no-project --with numpy python -c "
+import sys, numpy as np
+x = np.frombuffer(sys.stdin.buffer.read(), '<i2')
+x = x[:len(x) // 96000 * 96000].reshape(-1, 96000) * np.hanning(96000)
+level = 20 * np.log10(np.median([abs(np.fft.rfft(row)) for row in x], axis=0) + 1)
+near = np.lib.stride_tricks.sliding_window_view(np.pad(level, 50, 'edge'), 101)
+height = np.where(level == near[:, 48:53].max(axis=1), level - np.median(near, axis=1), 0)
+print(*(f'{i / 2} Hz: {height[i]:.0f} dB' for i in np.argsort(-height)[:20]), sep='\n')
+"
+```
+
+- The level is the height of the tone above the sound near it, and a tone of 10 dB or more is clear.
+- Trap: the notes of music are in the list too.
+  Use a part with speech or silence, or keep only the tones that a different part of the recording also has.
+
+## Correct the speed
+
+Change the speed and the pitch together, as a tape player does.
+Here the copy plays 4% fast, so the factor is `1/1.04`:
+
+```bash
+"$FFMPEG" -hide_banner -loglevel error -nostdin -n -i "copy.wav" -af "aresample=48000,asetrate=48000/1.04,aresample=48000" "files/20261221-copy-speed.flac"
+```
+
+- A factor below 1 makes the copy slower and lower.
+- Trap: the number in `asetrate` must be the sample rate of the sound that goes into it.
+  The first `aresample=48000` makes this true for each file.
+  Without it, a wrong number changes the speed much more, with no error message.
+- To change the tempo and keep the pitch, use `-af "atempo=0.96"`.
+
+**Copies at several speeds**, for a new music recognition:
+
+```bash
+for speed in 0.90 0.92 0.94 0.96 0.98 1.02 1.04 1.06 1.08 1.10; do
+  "$FFMPEG" -hide_banner -loglevel error -nostdin -n -i "cut.flac" -af "aresample=48000,asetrate=48000*$speed,aresample=48000" "files/20261221-cut-$speed.flac"
+done
+```
+
+- When you know the error from the hum or from a run time, make only copies near that speed.
+  Use steps of 0.01.
+- Try the recording with no noise removal first.
+
+## Examine the picture signal
+
+Do these on the first file or on a raw capture.
+A new size, a crop or a deinterlaced copy removes what they look for.
+
+**Repeated fields**, which show film on NTSC video:
+
+```bash
+"$FFMPEG" -hide_banner -i "film.mpg" -vf idet -an -f null - 2>&1 | grep Repeated | tail -n 1
+```
+
+- Add the numbers after "Top" and "Bottom" for the count of the repeated fields.
+  The file about media forensics tells what the count means.
+- Trap: the count of progressive frames of this filter can be wrong, so do not use it.
+
+**Frames with the comb lines of an interlaced video**, here 10 in sequence.
+`lmt frame` removes these lines, so use ffmpeg:
+
+```bash
+"$FFMPEG" -hide_banner -loglevel error -nostdin -n -ss 48 -i "film.mpg" -frames:v 10 "files/20261221-film-comb-%02d.png"
+```
+
+**Closed captions in line 21** of a US tape capture, as text:
+
+```bash
+"$FFMPEG" -hide_banner -loglevel error -i "tape.mkv" -vf "readeia608,metadata=print:file=-" -an -f null - | uv run --no-project python -c "import sys, re; [print(''.join(chr(int(h, 16) & 127) for h in (m[1], m[2])) if int(m[1], 16) & 127 > 31 else '', end='') for m in re.finditer(r'\.0\.cc=0x(..)(..)', sys.stdin.read())]"
+```
+
+- For a caption file with times, use `sccyou` (`https://github.com/amiaopensource/sccyou`), which reads the same filter.
+
+**The studio timecode (VITC)** in the top lines of a tape capture:
+
+```bash
+"$FFMPEG" -hide_banner -loglevel error -i "tape.mkv" -vf "readvitc,metadata=print:file=-" -an -f null - | grep tc_str | head
+```
+
+- Trap: no result proves nothing, because a normal file has usually lost these lines.
+  The file about media forensics gives the capture that the holder must make.
+
+## Find a short sound in a long recording
+
+Use it to find a clip, a jingle or a part of a song in a full tape, a radio show or a film.
+It also finds a commercial that a tape has more than one time.
+Save this as `find_clip.py` in the investigation folder:
+
+```python
+import subprocess, sys
+import numpy as np
+from imageio_ffmpeg import get_ffmpeg_exe
+def read(path):
+    line = [get_ffmpeg_exe(), "-v", "error", "-i", path, "-ac", "1", "-ar", "8000", "-f", "s16le", "-"]
+    return np.frombuffer(subprocess.run(line, stdout=subprocess.PIPE, check=True).stdout, "<i2").astype("f4")
+def marks(sound):
+    frames = np.lib.stride_tricks.sliding_window_view(sound, 2048)[::256]
+    edges = (np.geomspace(300, 3000, 34) * 2048 / 8000).astype(int)
+    power = [np.add.reduceat(abs(np.fft.rfft(block * np.hanning(2048))) ** 2, edges, axis=1)[:, :-1] for block in np.array_split(frames, len(frames) // 4096 + 1)]
+    return np.sign(np.diff(np.diff(np.log(np.concatenate(power) + 1), axis=1), axis=0)).astype("f4")
+clip = read(sys.argv[1])
+for path in sys.argv[2:]:
+    long = marks(read(path))
+    size, score, speeds = 2 * 2 ** len(long).bit_length(), np.zeros(len(long)), np.ones(len(long))
+    spectrum = np.fft.rfft(long, size, axis=0)
+    for speed in np.arange(0.90, 1.105, 0.01):
+        part = marks(np.interp(np.arange(0, len(clip), 1 / speed), np.arange(len(clip)), clip))
+        match = np.fft.irfft((spectrum * np.fft.rfft(part, size, axis=0).conj()).sum(axis=1))[:len(long)] / part.size
+        better = match > score
+        score[better], speeds[better] = match[better], speed
+    for best in (score.argmax() for _ in range(3)):
+        print(f"{path}: score {score[best]:.2f} at {best * 0.032:.1f} s, clip speed {speeds[best]:.2f}")
+        score[max(0, best - 60):best + 60] = 0
+```
+
+Give the clip first, and then one or more recordings that are longer than the clip:
+
+```bash
+uv run --no-project --with numpy --with imageio-ffmpeg python find_clip.py "clip.wav" "tape.mp4" "show.mp3"
+```
+
+| Best score, for a clip of 10 seconds or more | Meaning |
+| --- | --- |
+| 0.25 or more, and at least two times the next one | The clip is in the recording. A good copy gives 0.6 or more. |
+| 0.12 to 0.25 | Weak: a noisy copy, or a different part of the same song. Listen to both. |
+| Below 0.12, with three scores that are almost equal | The clip is not in the recording. |
+
+- It tries each speed from 0.90 to 1.10, so it also finds a copy that plays too fast or too slow.
+  `clip speed 1.04` means that the clip plays 4% faster than the recording.
+  For a larger error, change the two numbers in `np.arange`.
+- Some equal high scores at different times show that the recording has the clip more than one time.
+- A recording of 3 hours takes about 30 seconds and 1 GB of memory.
+- Trap: a clip of 3 to 5 seconds gives up to 0.20 with no match, so use 10 seconds or more.
+- Trap: it finds the same recording, and not another performance of the same song, so compare another performance by ear.
 
 ## Traps
 

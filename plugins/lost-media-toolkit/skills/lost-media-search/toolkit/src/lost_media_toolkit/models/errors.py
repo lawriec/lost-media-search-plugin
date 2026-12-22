@@ -53,7 +53,7 @@ class InvalidInputError(ToolkitError):
 
 
 class SetupMissingError(ToolkitError):
-    """A missing part of the set-up: a key, an extra, uv, ffmpeg or the state folder."""
+    """A missing part of the set-up, such as a key, an extra, ffmpeg or a free port."""
 
     exit_code = 3
     code = "setup_missing"
@@ -64,6 +64,13 @@ class ServiceFailedError(ToolkitError):
 
     exit_code = 4
     code = "service_failed"
+
+
+class ServiceRefusedError(ServiceFailedError):
+    """A service that works, and that refuses this request.
+
+    The cause is the client, the network address or the content of the request.
+    """
 
 
 class NetworkBlockedError(ToolkitError):

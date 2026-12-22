@@ -13,6 +13,7 @@ from datetime import date
 from pathlib import Path
 
 import httpx
+from lost_media_toolkit.client import ports
 from lost_media_toolkit.models import config
 
 RECORDINGS = Path(__file__).resolve().parent / "recordings"
@@ -26,6 +27,8 @@ KEPT_HEADERS = (
     "x-goog-upload-url",
     "x-archive-wayback-runtime-error",
 )
+# Only the local SearXNG tells its engines there, and a site can put an ID in it.
+LOCAL_HEADERS = frozenset({"server-timing"})
 URL_HEADERS = frozenset({"location", "x-goog-upload-url"})
 SECRET_PARAMS = frozenset({"access_token", "api_key", "key", "token", "upload_id"})
 
@@ -87,12 +90,14 @@ def as_record(service: str, response: httpx.Response, today: date) -> dict:
     Only the headers that the toolkit reads stay, because another header, such
     as a cookie, can identify a person or a session.
     """
+    local = response.request.url.host == ports.LOCAL
+    kept = [name for name in KEPT_HEADERS if local or name not in LOCAL_HEADERS]
     answer: dict[str, object] = {
         "status": response.status_code,
         "headers": {
             name: _url(httpx.URL(value)) if name in URL_HEADERS else _hide(value)
             for name, value in response.headers.items()
-            if name in KEPT_HEADERS
+            if name in kept
         },
     }
     try:

@@ -19,6 +19,7 @@ from tests.toolkit.local_proxy import NAME, LocalProxy
 from tests.toolkit.media_server import MediaServer
 
 URL = f"http://{NAME}/"
+SECURE_URL = "https://film.test/"
 
 pytestmark = pytest.mark.usefixtures("no_network_variables")
 
@@ -160,6 +161,37 @@ def test_a_proxy_that_does_not_answer_stops_at_once(
     assert caught.value.message.startswith(
         f"the proxy of HTTP_PROXY (http://me:***@{address}) does not answer: "
     )
+
+
+def test_a_proxy_that_does_not_accept_the_password_is_named(
+    monkeypatch: pytest.MonkeyPatch, proxy: LocalProxy, get: Get
+) -> None:
+    """The proxy never asked the host, so the host is not the cause."""
+    proxy.answer = b"407 Proxy Authentication Required"
+    monkeypatch.setenv("HTTPS_PROXY", f"http://me:s3cret@{proxy.address}")
+
+    with pytest.raises(NetworkBlockedError) as caught:
+        get(SECURE_URL)
+
+    assert caught.value.code == "proxy_password"
+    assert caught.value.message == (
+        f"the proxy of HTTPS_PROXY (http://me:***@{proxy.address}) does not accept "
+        "the user name and the password."
+    )
+    assert "HTTPS_PROXY" in caught.value.next_step
+
+
+def test_another_refusal_of_the_proxy_names_the_host(
+    monkeypatch: pytest.MonkeyPatch, proxy: LocalProxy, get: Get
+) -> None:
+    """A closed sandbox permits only some hosts, and its proxy answers with 403."""
+    proxy.answer = b"403 Forbidden"
+    monkeypatch.setenv("HTTPS_PROXY", f"http://{proxy.address}")
+
+    with pytest.raises(ServiceFailedError) as caught:
+        get(SECURE_URL)
+
+    assert "403 Forbidden" in caught.value.message
 
 
 def test_a_connection_that_fails_behind_the_proxy_is_sent_again(

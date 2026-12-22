@@ -1,7 +1,7 @@
 """The start command of the toolkit, as an agent runs it outside the repo.
 
-These tests build the package with uvx, so they need pypi.org.
-`lmt doctor` also calls the archives and the search engines.
+These tests build the package with uvx, so they need pypi.org. CI runs them, so they
+send no request to another service.
 """
 
 import json
@@ -18,6 +18,7 @@ import pytest
 from lost_media_toolkit.models.errors import SetupMissingError
 
 from tests.toolkit.commands.test_cli import COMMANDS, listed_commands
+from tests.toolkit.commands.test_doctor import LOCAL_CHECKS
 from tests.toolkit.commands.test_investigation import SECTIONS
 
 SKILL = Path(__file__).parents[3] / (
@@ -123,26 +124,24 @@ def without_keys(state: Path) -> dict[str, str]:
 def test_init_and_doctor_write_nothing_in_the_skill_folder(
     skill: Path, tmp_path: Path
 ) -> None:
-    """Lmt init makes the folder, and lmt doctor with no key gives exit code 3.
+    """Lmt init makes the folder, and lmt doctor passes with no key.
 
-    The programs of the toolkit run on each system. A service of the web can refuse
-    a computer of CI, so the test does not read the state of these checks.
+    The programs of the toolkit run on each system.
     """
     before = files_in(skill)
     env = without_keys(tmp_path / "state")
 
     made = start(skill, "init", "test-case", cwd=tmp_path, env=env)
-    doctor = start(skill, "doctor", "--json", cwd=tmp_path, env=env)
-    stopped = start(skill, "search", "--stop", cwd=tmp_path, env=env)
+    doctor = start(skill, "doctor", "--local", "--json", cwd=tmp_path, env=env)
 
-    assert stopped.returncode == 0, stopped.stderr
     assert made.returncode == 0, made.stderr
     entry = (tmp_path / "test-case" / "INVESTIGATION.md").read_text(encoding="utf-8")
     assert [line for line in entry.splitlines() if line.startswith("##")] == SECTIONS
     envelope = json.loads(doctor.stdout)
-    assert doctor.returncode == envelope["error"]["exit"] == SetupMissingError.exit_code
+    assert doctor.returncode == 0, doctor.stderr
     checks = {check["name"]: check for check in envelope["result"]["checks"]}
-    assert checks["Gemini key"]["state"] == "fail"
+    assert list(checks) == LOCAL_CHECKS
+    assert checks["Gemini key"]["state"] == "skip"
     assert "https://aistudio.google.com/apikey" in checks["Gemini key"]["remedy"]
     assert checks["torrent"]["state"] == "skip"
     programs = [

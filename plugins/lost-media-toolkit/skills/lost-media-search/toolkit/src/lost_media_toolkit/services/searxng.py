@@ -66,7 +66,7 @@ class Found:
     suggestions: list[str]
 
 
-def _checked_proxy(region: str) -> str | None:
+def checked_proxy(region: str) -> str | None:
     """Give the proxy of the region when it answers, or None when there is none."""
     proxy = config.proxy(region)
     if proxy is None:
@@ -247,6 +247,20 @@ def _send(
     return http.json_body(response), sorted(ANSWERED.findall(timing))
 
 
+class EnginesFailedError(ServiceFailedError):
+    """Each engine that can show an empty result failed."""
+
+    code = "engines_failed"
+
+    def __init__(
+        self, message: str, failed: Mapping[str, str], *, next_step: str
+    ) -> None:
+        """Keep the reason of each engine."""
+        not_done = "there are no results from this search."
+        super().__init__(message, not_done=not_done, next_step=next_step)
+        self.failed = failed
+
+
 def reasons(failed: Mapping[str, str]) -> str:
     """Give the engines that gave no answer, with each reason one time."""
     names: dict[str, list[str]] = {}
@@ -304,30 +318,26 @@ def _stop_with_a_false_empty_result(
     next_step = "select other engines with --engines, or try again in some minutes."
     if set(failed) == set(searxng_google.ended(failed)):
         next_step = "select other engines, for example `--engines yandex,yahoo`."
-    raise ServiceFailedError(
-        message,
-        not_done="there are no results from this search.",
-        next_step=next_step,
-        code="engines_failed",
-    )
+    raise EnginesFailedError(message, failed, next_step=next_step)
 
 
-def search(query: Query) -> Found:
+def search(query: Query, *, probe: bool = False) -> Found:
     """Search the web through the local SearXNG.
 
     A region gives its language to each engine, and adds its own engines. A region
     with a proxy has its own process, and the command first checks that the proxy
-    answers.
+    answers. `probe` is for a check, which sends each request one time. Its text is
+    the control query, so an empty answer of Google needs no second query.
     """
     _refuse_commands(query.text)
     _refuse_engines_with_no_region(query)
     region = query.region
-    proxy = None if region is None else _checked_proxy(region)
+    proxy = None if region is None else checked_proxy(region)
     language = ALL_LANGUAGES if region is None else config.REGIONS[region].language
     name = region if region is not None and proxy is not None else None
     port = searxng_server.ensure(name or searxng_server.DEFAULT, proxy)
     url = f"http://{ports.LOCAL}:{port}"
-    with http.Client() as client:
+    with http.Client(probe=probe) as client:
         listed = _rows(http.json_body(client.get(f"{url}/config")), "engines")
         engines = {engine["name"]: engine for engine in listed}
         asked = _asked(engines, query)
@@ -346,6 +356,8 @@ def search(query: Query) -> Found:
         refused = dict(_rows(data, "unresponsive_engines"))
 
         def ask(engine: str) -> tuple[bool, dict[str, str]]:
+            if probe:
+                return False, {}
             control = Query(searxng_google.CONTROL_QUERY)
             try:
                 given, _ = _send(client, url, control, ALL_LANGUAGES, [engine])

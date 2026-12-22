@@ -27,11 +27,14 @@ CA_FILE_VARIABLE = "SSL_CERT_FILE"
 CA_FOLDER_VARIABLE = "SSL_CERT_DIR"
 HIDDEN = "***"
 DEFAULT_MODEL = "gemini-helium"
+YT_DLP = ("uvx", "--from", "yt-dlp[default,deno,curl-cffi]", "yt-dlp")
 KEY_REMEDY = (
     "get a key at https://aistudio.google.com/apikey. "
     "Do not give the key in the conversation. "
     "Add the line `export GEMINI_API_KEY=<key>` to ~/.bashrc or ~/.zshrc, "
     'or add `"env": {"GEMINI_API_KEY": "<key>"}` to ~/.claude/settings.json. '
+    "On Windows, you can also add GEMINI_API_KEY in "
+    "'Edit environment variables for your account'. "
     "Then start the session again."
 )
 

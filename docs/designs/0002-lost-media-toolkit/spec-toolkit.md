@@ -26,7 +26,7 @@ plugins/lost-media-toolkit/skills/lost-media-search/toolkit/
     │   ├── wayback_machine.py, common_crawl.py, crawls.py, pages.py, records.py   the CDX list and one capture; the crawl loop and one record; the list of crawls; the charset and the text of a page; one ARC or WARC record
     │   ├── frames.py, captions.py   the times and the files of lmt frame; the conversion of captions to clean text
     │   ├── torrent.py    the torrent jobs: the checks before a download, the attempts, the end of a download
-    │   └── investigation.py, local_setup.py   the folder of a new investigation; the checks of the state folder and of the programs
+    │   └── investigation.py, local_setup.py, video_sites.py, web_services.py   the folder of a new investigation; the doctor checks of the state folder and of the programs, of the sites that yt-dlp reads, and of the services that the skill reads with one plain request
     ├── client/           each boundary to the outside
     │   ├── http.py       one HTTP client: User-Agent, time limits, retries, Retry-After, pacing for each host
     │   ├── process.py    the one place that starts a process (ruff TID251 bans it elsewhere): a list of arguments, no shell, a time limit, errors 3 and 4, secrets masked; a program to its end, or a long process
@@ -103,7 +103,7 @@ next: start the proxy, remove LMT_PROXY_US, or search with no region.
 ```
 
 - The investigation folder is the nearest folder, from the current folder upward, that holds `INVESTIGATION.md`, or else the current folder, and a result file goes to `<investigation folder>/files/<YYYYMMDD-HHMMSS>-<command>-<slug>.<ext>`, or to `--out PATH`.
-- A result goes to a file when its plain text has more than 4,000 characters or more than 25 items, and stdout then gives the path, the count and the first 5 items; with `--json`, the file holds the full result and the list in `result` keeps the first 5 items; captures, binary bodies, transcripts, frames and downloads always go to files.
+- A result, but not the one of `lmt doctor`, goes to a file when its plain text has more than 4,000 characters or more than 25 items, and stdout then gives the path, the count and the first 5 items; with `--json`, the file holds the full result and the list in `result` keeps the first 5 items; captures, binary bodies, transcripts, frames and downloads always go to files.
 - The User-Agent is `lost-media-toolkit/<version>`, with no name, address or e-mail of a person.
 - Retries apply to 429, 500, 502, 503, 504, connection errors, time-outs, and the one temporary error that the policy of a host names: the wait doubles from 2 s with jitter, to 60 s, for at most 4 retries, and each retry is one line on stderr, but an untrusted certificate or a dead proxy stops the command at once.
 - The client obeys `Retry-After`, and when it is more than 120 s the command stops with exit code 5.
@@ -247,7 +247,7 @@ The file list and the health of a torrent with no download of content, and the d
 - Proposed: `--idle-timeout` is 600 s and `--max-size` is 10 GB.
 - `info` result: `name`, `infohash`, `metadata` (true only when it arrived), `private`, `total_size`, `files` (`index`, `path`, `size`, `flag`), `trackers`, `web_seeds`, `scrape`, `archive_item`, `downloaded` (bytes of content, 0).
 - `get` result: `dest`, `files` (`index`, `path`, `size`, `done`), `progress`, `complete`, `attempts` (the date of each attempt), `stopped_reason`.
-- Errors: size over the limit, an index that is not a file, a folder with other files, or an Internet Archive torrent (2, with the HTTP URLs); a folder that cannot be written, a disk error, or a second run for the same torrent (2); no extra (3); no metadata before the time limit or no peers before the idle limit (4, "no peers now, try again later"); no confirmation that the metadata torrent was removed (4).
+- Errors: size over the limit, an index that is not a file, a folder with other files, or an Internet Archive torrent (2, with the HTTP URLs); a folder that cannot be written, a disk error, or a second run for the same torrent (2); no extra, or no port that is free for TCP and for UDP (3); no metadata before the time limit or no peers before the idle limit (4, "no peers now, try again later"); no confirmation that the metadata torrent was removed (4).
 - Known traps (2026-12-21-research-torrents.md):
   - Without the `upload_mode` flag the info step downloads content (68 MB in about 9 s).
   - `unchoke_slots_limit=0` makes the metadata take 14 to 50 s and not 1.5 s, so `info` does not set it.
@@ -269,10 +269,9 @@ The file list and the health of a torrent with no download of content, and the d
 
 ## Doctor
 
-`lmt doctor` runs each check, and it continues after a failure; each service module gives its own checks with `doctor_checks()`.
-The result is a list of checks with `name`, `state` (`ok`, `fail` or `skip`), `detail` and `remedy`, and the exit code is 3 when a check fails.
-In a closed sandbox, each network check names the host that it cannot reach.
-
+`lmt doctor` runs the checks of the local set-up, then all the others at the same time, and it continues after a failure; `lmt doctor --local` runs only the checks that send no request to a service, for a closed network and for CI; each service module gives its own checks with `doctor_checks()`.
+The result is a list of checks with `name`, `state`, `detail` and `remedy`, and the state is `ok`, `fail` (a defect that the user can correct on this computer), `refused` (the service refuses this client or this address), `down` (an error or no answer) or `skip`; the exit code is 3 when a check has the state `fail`, and a service that refuses or is down gives only a warning, with what to do in its place.
+A check of a service sends each request one time, and a run takes less than 30 s on a normal connection; in a closed sandbox, each network check names the host that it cannot reach, and the check `network` fails when no service on the web answers.
 Proposed: the calls and the remedy texts.
 
 | Check | Real call | Remedy |
@@ -281,20 +280,21 @@ Proposed: the calls and the remedy texts.
 | uv | `uv --version` | "Install uv with the command on `https://docs.astral.sh/uv/`." |
 | ffmpeg | `ffmpeg -version`, with the program of `imageio_ffmpeg.get_ffmpeg_exe()` | "This platform has no imageio-ffmpeg wheel. Tell the maintainer the platform." |
 | Contact address | `LMT_CONTACT` is set, or else `skip` | "To turn them on, set `LMT_CONTACT` to an e-mail address or a web page of the user." |
-| SearXNG | start the default process, then one JSON query | the next step of the error, for example "Allow access to github.com and pypi.org, then run the command again." |
-| Each `LMT_PROXY_<R>` | a TCP check, then one search through that process | the next step of the error, for example "Start the proxy, remove `LMT_PROXY_<R>`, or search with no region." |
-| Wayback | the availability API and one CDX line for `example.com` | "Allow access to archive.org and web.archive.org." |
-| Common Crawl | `collinfo.json`, and one search in the newest crawl | "Allow access to index.commoncrawl.org and data.commoncrawl.org." |
-| Key | `GEMINI_API_KEY` is set; a warning when `GOOGLE_API_KEY` is also set | the key text below |
+| SearXNG | start the default process, then one JSON query to three large indexes: `google cse`, `yahoo` and `yandex` | the next step of the error, for example "Allow access to github.com and pypi.org, then run the command again." |
+| Each `LMT_PROXY_<R>` | a TCP check only: a search for each region would ask many engines at the start of each session | the next step of the error, for example "Start the proxy, remove `LMT_PROXY_<R>`, or search with no region." |
+| Wayback | the availability API and one CDX line for `example.com` | "Use `lmt commoncrawl`", and the hosts to allow when there is no answer |
+| Common Crawl | the number of pages for `example.com` in the newest crawl | "Use `lmt wayback`", and the hosts to allow when there is no answer |
+| Key | `GEMINI_API_KEY` is set, or else `skip`, because the key is optional; a warning when `GOOGLE_API_KEY` is also set | the key text below |
 | Model | a model lookup for the selected model, which uses no generation request | "Set `LMT_GEMINI_MODEL` to a model that your key can use." |
 | Torrent | import `libtorrent` | "Start the torrent commands with `toolkit[torrent]`." |
 | yt-dlp and ia | `uvx --from "yt-dlp[default,deno,curl-cffi]" yt-dlp --version` and `uvx --from internetarchive ia --version` | "Allow access to pypi.org.", or the uv remedy when `uvx` does not start |
-| YouTube | read one video with yt-dlp and `--simulate`, with the configuration file of the user | when YouTube asks for a sign-in: no VPN, then `lmt ask` or `lmt transcribe`, then a cookies file of a second account in the configuration file of yt-dlp; or else "Allow access to youtube.com." |
+| YouTube, YouTube captions | one run of yt-dlp reads one video and downloads its captions, with the configuration file of the user | when YouTube asks for a sign-in: no VPN, then `lmt ask` or `lmt transcribe`, then a cookies file of a second account in the configuration file of yt-dlp; or else `lmt ask` or `lmt transcribe`, and a later try |
+| Dailymotion, Vimeo, Niconico, Bilibili; Internet Archive search, Wikipedia, Lost Media Wiki, Lost Media Archive, Reddit archive | yt-dlp reads one video, with no cookies; one search with the interface of each service | `lmt search`, an archived copy, the browser of the harness, or the link for the user |
 
 The key text gives the page `https://aistudio.google.com/apikey`, and tells the user not to give the key in the conversation.
-It gives the line `export GEMINI_API_KEY=<key>` for `~/.bashrc` or `~/.zshrc`, and `"env": {"GEMINI_API_KEY": "<key>"}` for `~/.claude/settings.json`.
+It gives the line `export GEMINI_API_KEY=<key>` for `~/.bashrc` or `~/.zshrc`, and `"env": {"GEMINI_API_KEY": "<key>"}` for `~/.claude/settings.json`, and it names the settings of Windows for environment variables.
 The model check reports which model answers, and while the default is in use, it names each newer general model.
 
 ## Open points
 
-The build must verify the settings line for `GEMINI_API_KEY` in Codex CLI; the points about the model service are settled in 2026-12-21-probe-model-service.md.
+Codex CLI needs no settings line for `GEMINI_API_KEY`, because it gives a command the environment of the shell: version 0.177.3 did so in a test of 2026-12-22, unless the user sets `ignore_default_excludes = false`; the points about the model service are settled in 2026-12-21-probe-model-service.md.
