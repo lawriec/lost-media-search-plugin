@@ -8,7 +8,7 @@ The skill holds the method of an investigation and the guide to the toolkit.
 
 | Path in the skill folder | Content |
 | --- | --- |
-| `SKILL.md` | The frontmatter, the start command of the toolkit, the method, the routing table, the rules for blocked pages, people, money and downloads, the records, the report, the words, the classes of media, and the two lenses |
+| `SKILL.md` | The frontmatter, the advantage of the agent, the start command of the toolkit, the method, the routing table, the rules for blocked pages, people, money and downloads, the records, the report, the words, the classes of media, and the two lenses |
 | `sources/` | One file for each kind of source, such as web archives or video sites, and `directories.md`, which gives lists of more sources |
 | `techniques/` | One file for each technique, such as the intake and the records, or contacts |
 | `media/` | One file for each kind of media, such as film and TV |
@@ -20,7 +20,7 @@ The skill holds the method of an investigation and the guide to the toolkit.
   It has one row for each reference file, with the columns "When", "Read" and "It gives".
   The agent reads a reference file when its row matches the next step of the plan.
 - `SKILL.md` has its parts in the order of their value to an agent that lost the end of the file, because Claude Code keeps only the first 5,000 tokens of a skill after compaction.
-  The start command, the method, the routing table and the rules for blocked pages, people, money and downloads come first, so that they stay in that part.
+  The advantage of the agent, the start command, the method, the routing table and the rules for blocked pages, people, money and downloads come first, so that they stay in that part.
   The words, the classes and the lenses are last, because the brief and the state in `INVESTIGATION.md` hold their result.
 - A reference file is directly in one of the four reference folders, with no deeper folder.
 - A reference file does not name another reference file, so that no file sends the agent on to a third file.
@@ -110,7 +110,9 @@ Its text goes out of the skill when this test fails and the WerZatSong project d
   An agent knows this without the skill, and the makers of the agents improve it all the time.
   The skill also does not tell how to use a general tool, such as `curl` or `jq`.
   But `lmt`, `yt-dlp`, `ia` and `ffmpeg` are the tools of the search, and their many features help to find lost media.
-  So `SKILL.md` tells the agent one time to explore them and to use them fully.
+  So `SKILL.md` tells the agent one time, at its start, to explore them and to use them fully.
+  It also tells the agent there to use the advanced features of a search, which an agent can use more fully than most people.
+  This text is about the search for lost media, and not about how an agent works.
   Examples of text that stays out:
   - "Read this file again after a compaction."
   - "Open the picture with your file tool."
