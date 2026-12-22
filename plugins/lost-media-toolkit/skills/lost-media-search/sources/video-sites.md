@@ -138,6 +138,7 @@ So this message does not tell that the video is gone.
 
 5. Only for a download, comments or data that need yt-dlp itself, tell the user about the cookies file of yt-dlp, which only the user sets:
    - Use a second Google account and never the main one, because YouTube can close the Google account when a program uses it.
+     With no cookies, no account is in danger.
    - Export only the cookies of `youtube.com`, because an export can also hold the sign-ins of all sites.
      The steps are at `https://github.com/yt-dlp/yt-dlp/wiki/Extractors#exporting-youtube-cookies`.
    - Put the line `--cookies "<file>"` in `~/.config/yt-dlp/config` on Linux and macOS, or in `%APPDATA%\yt-dlp\config` on Windows.

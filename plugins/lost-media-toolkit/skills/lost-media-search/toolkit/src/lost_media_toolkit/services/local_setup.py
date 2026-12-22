@@ -38,7 +38,8 @@ SIGN_IN_REMEDY = (
     "YouTube probably does not trust the network address. "
     "First, try with no VPN. "
     "Second, give the address of a public video to 'lmt ask' or 'lmt transcribe', "
-    "which need no account and cost money. "
+    "which need no account and can cost money. "
+    "This check then continues to fail, but no 'lmt' command needs it. "
     f"{COOKIES_REMEDY}"
 )
 YOUTUBE_REMEDY = (

@@ -81,7 +81,8 @@ def test_a_question_for_a_sign_in_fails_with_the_remedies_in_order(
     assert "YouTube can close the account" in check.remedy
     assert "Do not give the cookies in the conversation" in check.remedy
     assert "'lmt ask' or 'lmt transcribe'" in check.remedy
-    assert "cost money" in check.remedy
+    assert "can cost money" in check.remedy
+    assert "This check then continues to fail" in check.remedy
     order = [check.remedy.index(word) for word in ("VPN", "'lmt ask'", "cookies file")]
     assert order == sorted(order)
 
