@@ -173,6 +173,11 @@ curl -sG -A "lost-media-toolkit" https://www.wikidata.org/w/api.php --data-urlen
 - Without `jq`, leave out the pipe and read `claims`, which is large: about 140 KB for a famous person.
 - For a search that these lines cannot do, the query service at `https://query.wikidata.org/sparql` answers a simple query (checked 2026-12).
   A large query can get no answer in 60 s, so make the query small.
+  This line finds the item with the IMDb ID `nm0001402`:
+
+```bash
+curl -sG -A "lost-media-toolkit" https://query.wikidata.org/sparql --data-urlencode format=json --data-urlencode 'query=SELECT ?item WHERE {?item wdt:P345 "nm0001402"}'
+```
 
 ## Traps
 

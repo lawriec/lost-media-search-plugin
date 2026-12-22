@@ -71,7 +71,8 @@ Auction houses sell production material that rarely goes to eBay: original art, 
 Their past lots keep the photos and the descriptions, so they are evidence after the sale.
 
 - **LiveAuctioneers** shows the past lots of many auction houses, mostly in the United States, and some in Europe and Asia (checked 2026-12).
-  Its search page answers a plain request, and a script in the page holds the title, the sale price and the date of each lot (checked 2026-12).
+  Its search page answers a plain request (checked 2026-12).
+  The JSON data in the page holds the title (`title`), the sale price (`salePrice`) and the date (`saleStartTs`, in seconds from 1970-01-01) of each lot.
   The address has this form: `https://www.liveauctioneers.com/search/?keyword=pee-wee%27s+playhouse&status=archive`.
   A lot page refuses a script with a bot check (checked 2026-12), so give the lot links to the user.
   A sale price of 0 usually means that the lot did not sell.

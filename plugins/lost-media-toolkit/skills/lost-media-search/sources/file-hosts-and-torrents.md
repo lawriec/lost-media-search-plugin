@@ -60,9 +60,9 @@ An FTP search engine reads the file names on these servers.
 
 Mamont is the largest FTP search (checked 2026-12).
 It matches the words in the path and in the file name, not in the content.
-Its search answers a plain request: `https://www.mmnt.ru/int/get?st=<words>`.
+Its search answers a plain request (checked 2026-12): `https://www.mmnt.ru/int/get?st=<words>`.
 One request of three got no answer in 40 s (checked 2026-12), so try again after a time-out.
-NAPALM FTP Indexer (`searchftps.net`) refuses automated readers with a Cloudflare challenge (HTTP 403, checked 2026-12), so give the user the link of its search too.
+NAPALM FTP Indexer (`searchftps.net`) refuses automated readers with a Cloudflare challenge (HTTP 403, checked 2026-12), so give the user the link of its search.
 
 When the user gives you the address of a found file, list its folder.
 The files around it are often related, such as other episodes of the same programme:
@@ -84,14 +84,15 @@ The default route is the built-in web search with the title or the file name and
 - BT4G (`bt4gprx.com`) collects the names and sizes of torrents from the DHT, so it shows torrents that no tracker site lists.
   It refuses automated readers with a Cloudflare challenge (checked 2026-12), so give the user the link of the search.
 - Nyaa (`nyaa.si`) is a public tracker for Japanese anime, music, games and live action.
-  Its RSS search works with a plain request, and it gives the seeds and the info hash of each torrent (checked 2026-12).
   Its `robots.txt` asks for 5 s between requests.
-  The `link` of each result gives the `.torrent` file to a plain request (checked 2026-12):
+  Its RSS search works with a plain request (checked 2026-12):
 
 ```bash
 curl -sG -A "lost-media-toolkit" "https://nyaa.si/" --data-urlencode "page=rss" --data-urlencode "q=sintel"
 ```
 
+- Each result of Nyaa gives the seeds, the info hash and, in its `link`, the address of the `.torrent` file.
+  A plain request gets this file (checked 2026-12).
 - Filemood (`filemood.com`) searches by the names of the files inside a torrent, and not only by the name of the torrent.
   This helps most for lost media, because a lost file often has a file name and no title.
   It refuses automated readers with a challenge page and HTTP 429 (checked 2026-12), so give the user the link.

@@ -180,7 +180,7 @@ Flashpoint, which preserves web games, found many games in the same way.
 2. Find the pattern: a number in sequence, a date, a code of the title, or a name in a fixed form.
 3. Make the address of the content that you want.
    Try the forms with other capitals, and with `_` or `-`.
-4. Test each address on the live site with `curl -sIL`, then in the Wayback Machine and in Common Crawl.
+4. Test each address on the live site with the `curl -sIL` line above, then in the Wayback Machine and in Common Crawl.
 
 - Send few requests, with a pause between them, because many fast requests to a small site look like an attack.
 - Record each address that you tried, also each 404, so that a later searcher does not try it again.

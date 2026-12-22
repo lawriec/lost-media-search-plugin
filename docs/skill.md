@@ -37,8 +37,8 @@ The skill holds the method of an investigation and the guide to the toolkit.
 - Each file has fewer than 300 lines, and a reference file with more than 100 lines starts with a list of its sections.
 - Each `curl` line to a web address sends the User-Agent `lost-media-toolkit`, which names the product and no person.
   It has no version, because no check keeps a number in the skill files current.
-- `SKILL.md` gives the rule for `robots.txt` and for refusals once.
-  A reference file gives only the facts of a site: how it answers a plain request, and the date of the check.
+- `SKILL.md` gives the rule for `robots.txt` and for refusals once, and a reference file does not repeat it.
+  A reference file gives how a site answers a plain request, the pace that the site asks for, the best route and the date of the check.
 - No file of the plugin names the design history.
   The plugin tells what the system is now.
 

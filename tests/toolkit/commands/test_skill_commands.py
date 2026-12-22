@@ -17,7 +17,7 @@ NAMED = re.compile(r"\blmt ([a-z][a-z-]*)(?: ([a-z][a-z-]*))?")
 CALL = re.compile(r"\blmt ([a-z][a-z-]*)((?: [^`\n|;&#]*)?)")
 OPTION = re.compile(r"(?<![\w-])--[a-z][a-z0-9-]*")
 QUOTED = re.compile(r"\"[^\"]*\"|'[^']*'")
-WEB_REQUEST = re.compile(r"^curl .*https?://.*$", re.MULTILINE)
+WEB_REQUEST = re.compile(r"\bcurl (?:\\\n|[^`\n])*https?://(?:\\\n|[^`\n])*")
 CLIENT = '-A "lost-media-toolkit"'
 
 
@@ -175,10 +175,17 @@ def test_a_curl_line_with_another_client_name_is_found() -> None:
         'curl -s -A "lost-media-toolkit" https://example.org/a\n'
         'curl -s -A "other-client/1.0" https://example.org/b\n'
         "curl -s --list-only ftp://example.org/c\n"
+        "1. A step:\n"
+        "   curl -s https://example.org/d\n"
+        "- Run `curl -s https://example.org/e` one time.\n"
+        "curl -s \\\n  https://example.org/f\n"
     )
 
     assert unnamed_requests(text) == [
-        'curl -s -A "other-client/1.0" https://example.org/b'
+        'curl -s -A "other-client/1.0" https://example.org/b',
+        "curl -s https://example.org/d",
+        "curl -s https://example.org/e",
+        "curl -s \\\n  https://example.org/f",
     ]
 
 

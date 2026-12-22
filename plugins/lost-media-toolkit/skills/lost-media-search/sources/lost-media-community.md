@@ -61,7 +61,8 @@ So find a thread with these routes:
 
 1. The built-in web search, with `site:forums.lostmediawiki.com` and the words of the media.
    It finds part of the threads only, so also search with other words.
-2. The list of threads of the board that fits the media, such as `forums.lostmediawiki.com/board/2/lost-media`.
+2. The list of threads of the board that fits the media, from the list of boards on the home page.
+   Read only the first pages of the list.
 3. For a deleted thread, an archived copy in the Wayback Machine.
    A long thread can have an archived copy of each page, so look for each `?page=` address.
 4. The user: give the words for the search page, and ask the user for the links of the results.

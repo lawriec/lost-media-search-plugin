@@ -74,7 +74,7 @@ Its API needs no key (checked 2026-12).
 curl -s -A "lost-media-toolkit" "https://musicbrainz.org/ws/2/recording?query=recording:%22Let%20Down%22%20AND%20artist:Radiohead&limit=3&fmt=json"
 ```
 
-- Send a User-Agent with a client name, because MusicBrainz can refuse a request without one.
+- Keep the User-Agent of this line, because MusicBrainz can refuse a request without one.
 - Send at most one request each second, because MusicBrainz throttles faster clients (checked 2026-12).
 - Status 503 means a throttle, not a missing record.
   Wait some seconds and send the request again, because several 503 results can come before a 200 (checked 2026-12).

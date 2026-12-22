@@ -252,6 +252,7 @@ Search the title in the original language with `lmt search "<title>" --category 
 | Odysee | Copies of YouTube channels | Works |
 
 - Vimeo, Bilibili and TikTok refuse many VPN and hosting addresses.
+  Tell a user with a VPN this fact when a site refuses them.
   A refusal of this kind tells nothing about the video, so open it in a browser, when the harness has one, or give the link to the user.
 - Dailymotion and Niconico have an official search API that needs no key, for example: `curl -sG -A "lost-media-toolkit" "https://api.dailymotion.com/videos" --data-urlencode "search=lost commercial" --data-urlencode "fields=id,title,created_time,url" --data-urlencode "limit=20"`
 - On another site that yt-dlp cannot search, use the built-in web search with `site:` and the title.
