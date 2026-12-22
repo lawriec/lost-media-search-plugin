@@ -90,6 +90,13 @@ The file gives the reason of each option.
   It is one of the tests of `uv run task start`, and the workflow `Systems` runs it on Windows.
   It does not test the short progress output, the retries of a server error and the picture.
 
+## The tool of a small project
+
+The rule of `AGENTS.md` asks for large tools of other people.
+WerZatSong, in `techniques/identifying-media.md`, is the one exception, by a decision of the maintainer.
+The live test `tests/toolkit/commands/test_live_fingerprints.py` runs its commands from the text of the skill.
+The text goes out of the skill when this test fails and the project does not correct the cause.
+
 ## Rules for the text
 
 - The text uses ASD-STE100 Simplified Technical English and the words of `GLOSSARY.md`.
