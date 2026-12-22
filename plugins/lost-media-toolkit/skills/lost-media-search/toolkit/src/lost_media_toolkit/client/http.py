@@ -13,11 +13,9 @@ from typing import Self
 
 import httpx
 
-from lost_media_toolkit.client import ports, state, terminal
-from lost_media_toolkit.models.config import VERSION
+from lost_media_toolkit.client import network, state, terminal
 from lost_media_toolkit.models.errors import RateLimitedError, ServiceFailedError
 
-USER_AGENT = f"lost-media-toolkit/{VERSION}"
 RETRY_STATUSES = frozenset({429, 500, 502, 503, 504})
 MAX_RETRIES = 4
 FIRST_WAIT = 2.0
@@ -159,14 +157,7 @@ class Client:
         pace: Callable[[str, float], None] = state.pace,
     ) -> None:
         """Make the client. The tests give a transport and a sleep that do no I/O."""
-        self._client = httpx.Client(
-            transport=transport,
-            headers={"User-Agent": USER_AGENT},
-            follow_redirects=True,
-            # A proxy variable of the environment is for the network, and a proxy
-            # cannot reach a process on this computer.
-            mounts={f"all://{ports.LOCAL}": None},
-        )
+        self._client = network.session(transport)
         self._sleep = sleep
         self._jitter = jitter
         self._pace = pace

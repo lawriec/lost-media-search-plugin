@@ -66,6 +66,17 @@ class ServiceFailedError(ToolkitError):
     code = "service_failed"
 
 
+class NetworkBlockedError(ToolkitError):
+    """A dead proxy, or a certificate that is not trusted.
+
+    It is not a `ServiceFailedError`, because the same request cannot get an answer
+    later.
+    """
+
+    exit_code = 4
+    code = "network_blocked"
+
+
 class RateLimitedError(ToolkitError):
     """A rate limit or a daily limit. The command saved its partial result."""
 

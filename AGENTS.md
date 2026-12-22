@@ -84,7 +84,7 @@ This is the maintainer's usual sequence for a new capability or a change of stru
   - `docs/torrent.md`: the torrent commands `lmt torrent info` and `lmt torrent get` of the toolkit.
   - `docs/media.md`: the commands `lmt frame` and `lmt captions` of the toolkit.
   - `docs/model-service.md`: the commands `lmt ask` and `lmt transcribe` of the toolkit, the calls of the model service, and the benchmark.
-  - `docs/http.md`: how the toolkit sends an HTTP request, with its time limits, its pacing and its retries.
+  - `docs/http.md`: how the toolkit sends an HTTP request, with its time limits, its pacing, its retries, the proxy and the certificates.
   - `docs/recordings.md`: the recorded answers of the real services for the toolkit tests, and the recorder.
   - `docs/processes.md`: how the toolkit starts a process, and the gate that keeps each process call in one module.
   - `docs/skill.md`: the skill `lost-media-search`, which is its files, the routing table, the rules for its text, and its checks.
