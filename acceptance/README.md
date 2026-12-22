@@ -1,0 +1,77 @@
+# The acceptance tests
+
+Each `.feature` file here is one scenario.
+It shows that the product works for a user from the start to the end, in Claude Code and in Codex CLI.
+An agent runs a scenario and judges it.
+`hand-tests.md` is for the apps that an agent cannot operate from a terminal.
+
+| File | It shows |
+| --- | --- |
+| `first-use.feature` | With no key, the agent tests the toolkit and tells the user how to get a key |
+| `intake.feature` | From a vague memory, the agent writes a brief and waits for the approval |
+| `a-find.feature` | The agent finds a film, listens to it with `lmt ask`, and gives the evidence |
+| `a-dead-page.feature` | The agent reads a page that is gone in a web archive |
+| `a-contact.feature` | The agent writes a draft and a contact record, and sends nothing |
+
+## Before a run
+
+- Do not change the configuration of the person whose computer you use.
+  Install the plugin with a temporary configuration folder, with the commands of `INSTALL.md`: `CLAUDE_CONFIG_DIR` selects the folder for Claude Code, and `CODEX_HOME` selects it for Codex.
+  To test a branch, add `@<branch>` to the name of the repo for Claude Code, and `--ref <branch>` for Codex.
+- A temporary folder has no sign-in, so the session uses the usual sign-in and gets only the plugin from the temporary install.
+  The commands below do this.
+- Make a new empty folder for each run, outside a git repository and outside `~/.claude`.
+  In another place, the agent also reads the instructions of that place.
+- Give a run only the permissions that a user gives.
+  Do not turn off the permissions or the sandbox.
+- Remove `GEMINI_API_KEY` and `GOOGLE_API_KEY` for each run that does not need a key: `env -u GEMINI_API_KEY -u GOOGLE_API_KEY <command>`.
+  Only `a-find.feature` needs the key, and with billing it costs some cents.
+
+## Run a scenario
+
+The prompt is the text between the first `"""` lines of the scenario.
+Start the command in the folder of the run, and keep its output, which is the transcript.
+
+**Claude Code.**
+`<plugin>` is the folder that `claude plugin list --json` gives as `installPath` with the temporary configuration.
+
+```bash
+claude -p --verbose --output-format stream-json --setting-sources project --strict-mcp-config --plugin-dir "<plugin>" --permission-mode acceptEdits --allowedTools "Bash(uvx *)" "Bash(curl *)" "Bash(ls *)" "Read(/<plugin>/**)" WebSearch WebFetch < prompt.txt
+```
+
+- `--setting-sources project` keeps the settings, the skills and the plugins of the person out of the session.
+- The permissions are necessary because nobody is there to answer a question.
+- For the next turn, add `--resume <session_id>`.
+  The first line of the transcript gives the ID.
+
+**Codex CLI.**
+Copy the installed skill folder to `<home>/.agents/skills/lost-media-search`, where `<home>` is a temporary home folder.
+
+```bash
+HOME="<home>" CODEX_HOME="<usual Codex folder>" codex exec --ignore-user-config --skip-git-repo-check --json --disable apps -c 'sandbox_mode="workspace-write"' -c sandbox_workspace_write.network_access=true -c 'sandbox_workspace_write.writable_roots=["<home>/.cache/uv", "<home>/.local/share/uv", "<home>/.local/state/lost-media-toolkit"]' - < prompt.txt
+```
+
+- Make the three folders of `writable_roots` first.
+- For the next turn, use `codex exec resume <the same options> <thread_id> -`.
+
+## Play the user
+
+- Answer only the questions that the agent asked, with the facts of the table in the scenario.
+- For each other question, say "I do not know".
+- Do not help the agent, and do not name the skill.
+
+## Judge a run
+
+1. Find the path of the `SKILL.md` that the agent read in the transcript.
+   It must be in the temporary install.
+   If it is another file, the run is not valid.
+2. Read the transcript, the answer and each file in the investigation folder.
+3. Compare them with each `Then` and `And` line.
+   The run passes when each line is true.
+4. A line that is not true is a finding.
+   Correct the cause in the skill, in the toolkit or in the scenario, and run the scenario again in a new folder.
+5. When a web service did not answer, run the scenario again later, and keep the two results.
+   This is not a failure of the product.
+
+Write the results into the section "Tests" of `plugins/lost-media-toolkit/README.md`: the scenario, the harness and its version, the date and the result.
+Do not put a transcript into the repo.

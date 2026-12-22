@@ -66,12 +66,29 @@ A test with Claude Code 2.1.355 and Codex CLI 0.177.3 installed the plugin from 
 - Codex gives the model only the name and the place of each skill at the start, and not the description.
   So the name `lost-media-search` must tell the task, and a user can also name the skill.
 - Codex loads a new plugin only in a new session, and Claude Code also loads it with `/reload-plugins`.
+- In the scenarios of `acceptance/`, the agent of each harness selected the skill from the words of the user, with no name of the skill.
+
+**Permissions.**
+
+- In Claude Code, a rule for `uvx` permits a start command that has the full path of the skill folder.
+  Claude Code asks the user again for a command that sets a variable, or that joins `lmt` with another command, such as `cd`.
+  It also asks before the agent reads a reference file of the skill, which is outside the folder of the user.
+- In a session with nobody to answer, such a command stops, and the agent then runs single commands.
+
+**A temporary configuration folder.**
+
+- `CLAUDE_CONFIG_DIR` and `CODEX_HOME` select one, and an install there does not change the configuration of the user.
+  It has no sign-in, so a session cannot run from it before the user signs in.
+- `acceptance/README.md` gives the commands for a session that loads only the plugin from such an install.
+  For Codex, these commands use the folder `.agents/skills/`, and no session ran with the plugin from `codex plugin add`.
 
 **Sound and video.**
 
 - The documentation of Claude names text and images as the input of [the models](https://platform.claude.com/docs/en/about-claude/models/overview).
 - GPT-6.3 Astra understands [video](https://help.openai.com/en/articles/20001708) in ChatGPT Work and in Codex, on a Plus, Pro, Business or Enterprise plan, and its [model page](https://developers.openai.com/api/docs/models/gpt-6.3-astra) names sound as an input.
   The documentation does not say that Codex CLI opens such a file.
+  In one test with Codex CLI 0.177.3, the agent gave short WAV parts of a film to the model and wrote correct words and times.
+  In a second test of the same task, it did not do this, and it said that it could not check the words by ear.
 - `lmt ask` and `lmt transcribe` do not depend on the model of the harness.
 
 No test of the toolkit ran in the Claude desktop app or in ChatGPT.

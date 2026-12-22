@@ -29,6 +29,18 @@ def test_the_help_tells_what_a_source_needs(command: str) -> None:
     assert "Download media from another site first" in text
 
 
+@pytest.mark.parametrize("command", ["ask", "transcribe"])
+def test_the_help_tells_the_agent_to_speak_to_the_user_before_the_upload(
+    command: str,
+) -> None:
+    """An agent reads this help directly before its first upload."""
+    text = help_of(command)
+
+    assert "The media goes to Google" in text
+    assert "Before your first upload, stop and tell the user" in text
+    assert "techniques/audio-and-video.md" in text
+
+
 @pytest.mark.parametrize(
     "fact",
     [

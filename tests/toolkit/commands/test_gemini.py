@@ -360,6 +360,29 @@ def test_an_answer_that_is_cut_gives_a_warning(web: FakeWeb) -> None:
     assert "not complete" in json.loads(result.stdout)["warnings"][0]
 
 
+@pytest.mark.parametrize(
+    ("tokens", "warned"), [(33 * 10, True), (70 * 10, False), (104 * 10, False)]
+)
+def test_an_answer_from_the_sound_alone_gives_a_warning(
+    web: FakeWeb, tmp_path: Path, tokens: int, *, warned: bool
+) -> None:
+    """The service can fail to read the picture of an old file, and it does not say so.
+
+    The tokens show it: 33 a second for sound, 70 for a silent film and 104 for a film
+    with sound (answer made by hand).
+    """
+    film = make(tmp_path / "film.avi", *PICTURE, *TONE, seconds=12)
+    add_upload(web)
+    web.add(ASK, answer_with("I hear music.", tokens=tokens))
+
+    result = run(str(film), "What?", "--start", "1", "--end", "11")
+
+    assert result_of(result)["answer"] == "I hear music."
+    warnings = " ".join(json.loads(result.stdout)["warnings"])
+    assert ("only the sound of film.avi" in warnings) is warned
+    assert ("ffmpeg -i film.avi" in warnings) is warned
+
+
 def test_a_dry_run_sends_nothing_and_needs_no_key(
     web: FakeWeb, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:

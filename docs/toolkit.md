@@ -56,6 +56,7 @@ The toolkit runs on Linux, macOS and Windows.
 ### lmt init
 
 `lmt init <name> [--in DIR]` makes `<DIR>/<slug>/` with `INVESTIGATION.md` from `templates/INVESTIGATION.md`, an empty `search-log.md`, and the folders `contacts/`, `posts/` and `files/`.
+The template and the message of the command tell the agent to keep the headings and the lines of the state, because an agent can otherwise write a shorter file, and a later session does not find its sections.
 The template gives the title, the date and the sections, with a note in each section.
 It is the one source of the section headings of the entry file.
 The command never writes over a file: a folder that exists gives the code `folder_exists`, a name with no letters or digits gives `invalid_name`, and a folder that cannot be made gives `folder_not_made`, each with exit code 2.

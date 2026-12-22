@@ -40,6 +40,9 @@ TYPES = {
 # Tokens for each second, as the service counted them. The automatic mode of a
 # long video can use fewer.
 AUDIO_RATE, VIDEO_RATE, HIGH_RATE = 30, 100, 310
+# A question about a video that used fewer tokens a second had no picture: sound
+# alone uses about 33, and a silent film about 70.
+PICTURE_RATE = 50
 YOUTUBE_HOSTS = frozenset(
     {"youtube.com", "www.youtube.com", "m.youtube.com", "music.youtube.com"}
 )
@@ -125,11 +128,14 @@ def check_format(source: Source) -> None:
     """Stop at a video format that the service does not take."""
     if source.path and source.kind == VIDEO and source.mime is None:
         message = f"the model service does not take a video such as {source.name}."
-        next_step = (
-            "convert the video, then give the new file: "
-            f"ffmpeg -i {source.name} -c:v libx264 -c:a aac {source.path.stem}.mp4"
-        )
+        next_step = f"convert the video, then give the new file: {conversion(source)}"
         raise _unusable(message, next_step, "unsupported_format")
+
+
+def conversion(source: Source) -> str:
+    """Give the ffmpeg line that makes a file which the service can read."""
+    stem = source.path.stem if source.path else source.name
+    return f"ffmpeg -i {source.name} -c:v libx264 -c:a aac {stem}-h264.mp4"
 
 
 def tokens(source: Source, span: Span, rate: int) -> int | None:

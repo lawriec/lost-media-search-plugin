@@ -65,6 +65,16 @@ def test_the_entry_file_has_the_title_the_date_and_each_section(
     assert headings == SECTIONS
 
 
+def test_the_entry_file_tells_the_agent_to_keep_its_form(tmp_path: Path) -> None:
+    """An agent that writes the file again must keep the headings and the state."""
+    CliRunner().invoke(main, ["init", "case", "--in", str(tmp_path)])
+
+    text = (tmp_path / "case" / "INVESTIGATION.md").read_text(encoding="utf-8")
+    before_the_state = text.partition("## State")[0]
+    assert "Keep each heading, also of an empty section" in before_the_state
+    assert "each line of the state" in before_the_state
+
+
 def test_init_uses_the_current_folder_by_default(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
@@ -84,6 +94,16 @@ def test_the_plain_text_gives_the_path_and_the_next_step(tmp_path: Path) -> None
 
     assert str(tmp_path / "case") in result.stdout
     assert "INVESTIGATION.md" in result.stdout
+
+
+def test_the_plain_text_tells_the_agent_to_read_the_entry_file_first(
+    tmp_path: Path,
+) -> None:
+    """An agent that does not read the file cannot see the form that it must keep."""
+    result = CliRunner().invoke(main, ["init", "case", "--in", str(tmp_path)])
+
+    assert "Read that file before you write in it" in result.stdout
+    assert "keep its headings and the lines of its state" in result.stdout
 
 
 @pytest.mark.parametrize(

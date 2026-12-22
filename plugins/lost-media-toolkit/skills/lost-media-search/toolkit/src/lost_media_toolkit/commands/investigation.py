@@ -36,7 +36,9 @@ def init(**options: Unpack[InitOptions]) -> Result:
     return Result(
         summary=f"made the investigation folder {folder}",
         text=f"Made the investigation folder {folder}.\n"
-        f"Next: write the brief in {entry} after the intake.",
+        f"Next: write the brief in {entry} after the intake.\n"
+        "Read that file before you write in it, and keep its headings and the lines "
+        "of its state.",
         data={"path": str(folder), "slug": slug},
         files=[entry],
     )

@@ -34,14 +34,19 @@ All other commands here work on this computer, with no key and no cost.
 
 ## Before the first upload
 
-Tell the user these facts one time, before you send the first file or address:
+Tell the user these facts one time, in a message, before you send the first file or address.
+Do this also for a public film, and also when the user asked you to listen to it:
 
 - The file goes to Google, which keeps an uploaded file for 48 hours.
 - The free tier has a low limit for each day.
   It was 20 requests a day for the default model (checked 2026-12).
+  The documentation gives no number, and the user can see the limit at `https://aistudio.google.com/rate-limit`.
 - On the free tier, people at Google can read the content, and Google can use it to improve its products.
   In the EEA (the EU, Iceland, Liechtenstein and Norway), the UK and Switzerland, Google treats the content of the free tier as it treats paid content (checked 2026-12).
 - For material that the user got in private, such as a home tape, ask before you send it.
+
+Give also the expected cost.
+If the user did not approve it with the brief, wait for the answer.
 
 With no key, use captions and frames, and tell the user which questions stay open.
 
@@ -90,6 +95,14 @@ lmt ask "film.mp4" "Which company names are on the screen or in the speech, and 
 lmt ask "film.mp4" "What does the title card say, word for word?" --start 0:44 --end 0:52 --high-detail
 ```
 
+- Trap: the service can read only the sound of some old files, such as a DivX file in AVI.
+  A warning, or an answer about a black picture, shows this.
+  Convert the video, and ask again:
+
+```bash
+ffmpeg -i "film.avi" -c:v libx264 -c:a aac "film-h264.mp4"
+```
+
 ## Get a transcript
 
 ```bash
@@ -98,6 +111,8 @@ lmt transcribe "film.mp4"
 
 - "Speaker 1" can be another person in the next part of a long file.
   Compare what they say before you give them a name.
+- A long speech of one person can be one line with one time, such as a reading of three minutes.
+  To find the time of a word in it, use a short range, or ask `lmt ask` for the time.
 - A name in a transcript is a sound, and not a spelling.
   Search for its other spellings also.
 - The model can refuse to write a text that is near to a published text, such as a reading of a novel.
