@@ -1,6 +1,6 @@
-name: Live search
+name: Live on each system
 
-# The search engines are real services, so a person starts this workflow.
+# These tests call real services, so a person starts this workflow.
 on:
   workflow_dispatch:
   push:
@@ -9,8 +9,8 @@ on:
 permissions: {}
 
 jobs:
-  search:
-    name: lmt search on ${{ matrix.system }}
+  live:
+    name: live on ${{ matrix.system }}
     strategy:
       fail-fast: false
       matrix:
@@ -33,5 +33,9 @@ jobs:
       - name: Install the locked tools
         run: uv sync --locked
 
-      - name: Install, start, search and stop
+      - name: The search, from the install to the stop
         run: uv run --locked pytest tests/toolkit/commands/test_live_search.py -m live --no-cov --durations=0
+
+      - name: A frame of a film at an https address
+        if: ${{ !cancelled() }}
+        run: uv run --locked pytest tests/toolkit/commands/test_live_frame.py -m live --no-cov --durations=0

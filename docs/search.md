@@ -75,7 +75,7 @@ One lock covers all of this, so two commands at the same time make one install a
 - SearXNG does not support Windows officially, but it runs there.
   It imports the module `pwd`, which Python on Windows does not have, for one message about Valkey.
   Thus on Windows the install writes an empty module `pwd.py` into the environment, and the source stays as it is.
-  When you change `COMMIT`, start the workflow `Live search` for the branch, which shows that SearXNG still runs on Windows and on macOS.
+  When you change `COMMIT`, start the workflow `Live on each system` for the branch, which shows that SearXNG still runs on Windows and on macOS.
 - An install that did not reach its end runs again at the next search, and a failure gives `searxng_not_installed` (3).
   A new commit stops each process, removes the old source, and installs again.
 - The settings start from the default settings of SearXNG.
@@ -132,7 +132,7 @@ The command sends at most one search each 2 s to the local SearXNG, across proce
 - The answers are recorded answers in `tests/toolkit/recordings/searxng/`.
   `uv run task record -- searxng` starts the SearXNG of the toolkit and records them again.
 - The live tests in `tests/toolkit/commands/test_live_search.py` install SearXNG in an empty state folder.
-  They also show that the process runs on after `uvx` ends, and that `--stop` leaves no process.
+  They also show that the process continues after `uvx` ends, and that `--stop` leaves no process.
   One of them sets `NO_PROXY=*` and a proxy that closes each connection, and shows that no engine gives a result.
-- The workflow `Live search` runs these tests on Windows and on macOS.
+- The workflow `Live on each system` runs these tests on Windows and on macOS.
   A person starts it with `gh workflow run live.yml --ref <branch>`, and GitHub accepts this only when `main` has the workflow.

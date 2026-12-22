@@ -278,7 +278,7 @@ Thus a test writes nothing into the state folder of the user, and two test runs 
   On Windows and on macOS, it runs the tests of the toolkit with no coverage, then the start tests.
 - `uv run task live` runs the tests with the mark `live`, which call real services.
   CI does not run them.
-  The workflow `Live search` runs those of `lmt search` on Windows and on macOS, when a person starts it.
+  The workflow `Live on each system` runs those of `lmt search` and `lmt frame` on Windows and on macOS, when a person starts it.
 - A fake answer of a service is a recorded answer of the real service, and `docs/recordings.md` tells how the recorder works.
 - `uv run task bench` runs the audio and the video benchmark of the model service, as `docs/model-service.md` tells.
 - ruff and ty check the harness, the toolkit and the tests with one set of rules.
