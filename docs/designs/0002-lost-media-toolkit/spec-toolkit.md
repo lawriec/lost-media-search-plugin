@@ -182,8 +182,8 @@ The captures of a page in the Common Crawl index, and the record of one capture.
 A question to the model service about one audio or video file, or a YouTube URL.
 
 - Synopsis: `lmt ask <file|youtube-url> "<question>" [--start T] [--end T] [--high-detail] [--model M] [--dry-run]`.
-- Proposed: `--dry-run` sends nothing and gives the estimated input tokens, for a cost estimate before a large job, and another URL is a usage error whose `next` line names `yt-dlp`, because the toolkit does not wrap it.
-- Result: `answer`, `model`, `source` (`path` or `url`, `kind`, `duration`), `range`, `detail`, `usage` (input, cached, thought and output tokens), `seconds`, `attempts`.
+- Proposed: `--dry-run` sends nothing and gives the estimated input tokens, for a cost estimate before a large job, and another URL is a usage error whose `next` line names `yt-dlp`, because the toolkit does not wrap it; the `next` of `--dry-run` tells the agent to give the user the privacy facts and the cost before the first upload.
+- Result: `answer`, `model`, `source` (`path` or `url`, `kind`, `duration`), `range`, `detail`, `usage` (input, cached, thought and output tokens), `seconds`, `attempts`, and a warning with the ffmpeg line for a new file when the tokens show that the service read only the sound of a video file.
 - Errors: no key (3, with the key text of "Doctor"), file too large (3), service failure (4), an answer near to a published text (`recitation`, 4), daily limit (5).
 - Known traps (2026-12-21-prototype-gemini-benchmark.md, 2026-12-21-research-gemini-video.md, 2026-12-21-research-gemini-setup.md):
   - A request with no time limit can wait for ever, and the library waits in silence after a refusal with a long wait, so each request has 120 s, and the toolkit does visible retries with its own HTTP client.
@@ -262,9 +262,9 @@ The file list and the health of a torrent with no download of content, and the d
 ### lmt init
 
 - Synopsis: `lmt init <name> [--in DIR]`.
-- The command makes the folder `<DIR>/<slug>/` with `INVESTIGATION.md` from the template, an empty `search-log.md`, and the folders `contacts/`, `posts/` and `files/`.
+- The command makes the folder `<DIR>/<slug>/` with `INVESTIGATION.md` from the template, a `search-log.md` that holds only the form of a line, and the folders `contacts/`, `posts/` and `files/`.
 - `DIR` is the current folder by default.
-- Result: `path` and `slug`; error: the folder exists (2), because the command never writes over a file.
+- Result: `path`, `slug` and `next`, which is the next step of the agent; error: the folder exists (2), because the command never writes over a file.
 - The skill specification gives the sections of the template.
 
 ## Doctor

@@ -147,6 +147,8 @@ A small studio often had a parent company, was sold, or changed its name.
 
 ## Approach a person
 
+- **Make the contact record with the draft.**
+  Put the draft in the record, with the words "draft, not approved, not sent".
 - **Check if somebody wrote already.**
   In an investigation with other people, ask in the thread if somebody wrote to the crew.
   Trap: a name in public brings many messages, and then the person stops answering.

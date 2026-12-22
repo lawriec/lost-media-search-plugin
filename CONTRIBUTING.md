@@ -208,6 +208,9 @@ Two limits can stop a part of the work:
 
 Before a release, run `uv run task links`, and correct each address that is gone and that the skill gives as a working one.
 A maintainer does the tests of `acceptance/hand-tests.md`.
+A maintainer runs the scenarios of `acceptance/` with an agent when they want an acceptance test, for example before a release that changes the skill or the toolkit.
+The results go into the README of the plugin.
+CI does not run the scenarios.
 `uv run task release` calculates the next version from the commit types since the last tag.
 It updates the version files and `CHANGELOG.md` on a branch `chore/release-<version>`.
 When its pull request is on `main`, the release workflow makes the tag and the GitHub release.

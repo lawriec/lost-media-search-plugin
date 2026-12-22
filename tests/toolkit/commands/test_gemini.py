@@ -388,7 +388,7 @@ def test_a_dry_run_sends_nothing_and_needs_no_key(
         (("tone.wav", "x", "--start", "9"), "bad_range", "--start"),
         (("tone.wav", "x", "--start", "2", "--end", "1"), "bad_range", "--start"),
         ((VIDEO, "x", "--start", "2", "--end", "1"), "bad_range", "--start"),
-        (("film.rm", "x"), "unsupported_format", "ffmpeg -i film.rm"),
+        (("film.rm", "x"), "unsupported_format", "film-h264.mp4"),
     ],
 )
 def test_an_input_that_the_command_cannot_use_sends_nothing(

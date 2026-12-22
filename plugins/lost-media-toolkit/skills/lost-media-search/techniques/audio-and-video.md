@@ -27,21 +27,28 @@ All other commands here work on this computer, with no key and no cost.
    Change a caption file to clean text with times: `lmt captions "files/film.en.vtt"`.
 2. Look at frames yourself with `lmt frame`, when a picture answers the question.
    Examples are a title card, a logo and a date.
-3. Ask a question with `lmt ask`, when you must hear or watch the media.
+3. When you must hear or watch the media, first write the message of "Before the first upload" to the user.
+   Then ask a question with `lmt ask`, and do not write a request to the Gemini API yourself.
 4. Get a full transcript with `lmt transcribe`, when you must search all of the speech.
 5. Check each fact that matters with your own eyes: write the frame at the time that the model gave.
    Trap: the model can give a wrong time or a wrong name with confidence.
 
 ## Before the first upload
 
-Tell the user these facts one time, before you send the first file or address:
+Write a message with these facts to the user before you send the first file or address.
+Do this one time, also for a public film, and also when the user asked you to listen to it:
 
 - The file goes to Google, which keeps an uploaded file for 48 hours.
 - The free tier has a low limit for each day.
   It was 20 requests a day for the default model (checked 2026-12).
+  The documentation gives no number, and the user can see the limit at `https://aistudio.google.com/rate-limit`.
 - On the free tier, people at Google can read the content, and Google can use it to improve its products.
   In the EEA (the EU, Iceland, Liechtenstein and Norway), the UK and Switzerland, Google treats the content of the free tier as it treats paid content (checked 2026-12).
 - For material that the user got in private, such as a home tape, ask before you send it.
+
+Give also the expected cost.
+Then go on.
+But wait for the answer before a large job, or when the cost can go above a limit of the user.
 
 With no key, use captions and frames, and tell the user which questions stay open.
 
@@ -52,7 +59,7 @@ On the free tier the same requests cost nothing, but they use the daily limit.
 
 | Work | Cost |
 | --- | --- |
-| A question about 30 to 45 seconds of audio | About half a cent |
+| A question about 30 to 45 seconds of audio | About half a cent, and up to 3 cents for a question with many parts |
 | A question about a film of 9 minutes | 2 to 9 cents, usually 4 |
 | A question in high detail about 8 seconds of video | About 1 cent |
 | A transcript of 9 minutes of speech | About 7 cents |
@@ -66,7 +73,8 @@ On the free tier the same requests cost nothing, but they use the daily limit.
 lmt ask "film.mp4" "Which company names are on the screen?" --dry-run
 ```
 
-- 1 million input tokens cost 1.50 USD, and the answer adds up to some cents.
+- 1 million input tokens cost 1.50 USD, and 1 million output tokens cost 7.50 USD.
+  The thinking of the model is output, and it can cost more than the media.
 - For a transcript, use the price of an hour, because most of its cost is the output.
 
 ## Ask a question
@@ -90,6 +98,10 @@ lmt ask "film.mp4" "Which company names are on the screen or in the speech, and 
 lmt ask "film.mp4" "What does the title card say, word for word?" --start 0:44 --end 0:52 --high-detail
 ```
 
+- Trap: the service can read only the sound of some old files, such as a DivX file in AVI.
+  A warning, or an answer about a black picture, shows this.
+  Convert the video with the line for a copy in "Cut and convert", and ask again.
+
 ## Get a transcript
 
 ```bash
@@ -98,6 +110,8 @@ lmt transcribe "film.mp4"
 
 - "Speaker 1" can be another person in the next part of a long file.
   Compare what they say before you give them a name.
+- A long speech of one person can be one line with one time, such as a reading of three minutes.
+  To find the time of a word in it, use a short range, or ask `lmt ask` for the time.
 - A name in a transcript is a sound, and not a spelling.
   Search for its other spellings also.
 - The model can refuse to write a text that is near to a published text, such as a reading of a novel.
