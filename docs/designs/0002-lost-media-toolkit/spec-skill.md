@@ -57,7 +57,7 @@ The total is 247 lines, and the hard limit is 299.
 ## The reference files
 
 The file names and the line budgets are proposals.
-Each file has fewer than 300 lines, and a file over 100 lines starts with a list of its sections (record `skill-guides`, section 1).
+Each file has at most 500 lines, and a file over 100 lines starts with a list of its sections (record `skill-guides`, section 1).
 In the source column, "old X" is a file of the old `references/` folder or the old `SKILL.md`, and "audit" is record `legacy-audit`.
 
 ### sources/

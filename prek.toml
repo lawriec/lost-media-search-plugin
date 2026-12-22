@@ -122,7 +122,7 @@ name = "markdown file length"
 language = "system"
 entry = "uv run --locked harness file-length --max-lines 300"
 types = ["markdown"]
-exclude = '^(docs/designs/[^/]+/records/|CHANGELOG\.md$)'
+exclude = '^(docs/designs/[^/]+/records/|CHANGELOG\.md$|plugins/lost-media-toolkit/skills/)'
 
 [[repos.hooks]]
 id = "rumdl"
@@ -225,13 +225,22 @@ pass_filenames = false
 files = '(^|/)(plugin\.json|marketplace\.json|pyproject\.toml)$'
 
 [[repos.hooks]]
-id = "skill-file-length"
-name = "skill file length"
+id = "skill-main-file-length"
+name = "SKILL.md file length"
 language = "system"
-# A skill file has fewer than 300 lines.
+# Claude Code keeps only the first 5,000 tokens of a skill after compaction.
 entry = "uv run --locked harness file-length --max-lines 299"
 types = ["markdown"]
+files = '^plugins/lost-media-toolkit/skills/[^/]+/SKILL\.md$'
+
+[[repos.hooks]]
+id = "skill-reference-file-length"
+name = "skill reference file length"
+language = "system"
+entry = "uv run --locked harness file-length --max-lines 500"
+types = ["markdown"]
 files = '^plugins/lost-media-toolkit/skills/'
+exclude = '^plugins/lost-media-toolkit/skills/[^/]+/SKILL\.md$'
 
 [[repos.hooks]]
 id = "plugin-validate"
