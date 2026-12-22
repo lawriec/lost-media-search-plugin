@@ -5,7 +5,7 @@ The maintainer decided on 2026-12-22: "we should have far more on by default", a
 This record gives what each engine did, and the decision for each one with its reason.
 
 - SearXNG is at the commit `7338ddb4683a620c534c4803b7c29dc091949131`, with 360 engines: 82 on, 181 off (`disabled`) and 97 that do not load (`inactive`).
-- `uv run task survey` sent one query to each engine: `Doctor Who missing episodes` for `general`, and `Doctor Who` for each other category.
+- `uv run task survey` sent one query to each engine in the table, apart from the ones with `Suspended:` and `tineye`: `Doctor Who missing episodes` for `general`, and `Doctor Who` for each other category.
 - An engine had 20 s.
 - The computer was on a VPN, with the address of a data center.
   Engines refuse such an address more often than the address of a home, so a refusal here does not prove that an engine fails for a user.
@@ -22,6 +22,8 @@ These reasons turn an engine off:
 - It gives the results of an index that is on.
 - The service does not run, or the site has a new form that the engine does not read.
 - It gives no answer in 20 s, because each search would wait for it.
+- The source file of the engine tells a reason: it likely has no own index, or it shares private data of its users.
+- Its code makes a signature that the site asks for to keep programs out.
 - It is about another subject, or it needs a key, or it is for a shadow library.
 
 An engine whose answers are good only in the language of one region is on only for that region.
@@ -31,9 +33,10 @@ An engine whose answers are good only in the language of one region is on only f
 | Engines | Reason |
 | --- | --- |
 | `mojeek`, `mojeek images`, `mojeek news`, `startpage`, `startpage images`, `startpage news`, `duckduckgo web`, `ayo`, `magnific`, `seekninja`, `tiger`, `tiger news` | The code of the engine solves the captcha or the challenge of the site. The settings do not load them |
-| `braveapi`, `marginalia`, `kagi`, `exaapi`, `jina`, `yandex_api`, `freesound` and others | The engine needs a key |
+| `braveapi`, `marginalia`, `exaapi`, `jina`, `yandex api`, `freesound` and others | The engine needs a key |
 | `wikipedia`, `wikidata`, `openstreetmap` | They load only with a contact address (`LMT_CONTACT`) |
 | `torznab eztv`, `elasticsearch` | They need a server of the user |
+| `piped.music` | It did not load, because the default settings of SearXNG have no address for it |
 | The engines for translation, currency, icons, maps, software and science | They do not search for media |
 
 ## The new pages of the uncertain indexes
@@ -85,16 +88,16 @@ More queries showed what an engine is good for:
 | boardreader | answers | 9 | 7 | 0.9 | on | Forums, which the large indexes show only in part |
 | bpb | answers | 0 | 0 | 1.0 | off | The German federal agency for civic education: too narrow |
 | cl0q | answers | 0 | 0 | 0.6 | off | It gave nothing; it searches for domains |
-| crowdview | answers | 0 | 0 | 0.6 | off | It gave nothing for any of 4 or more queries |
+| crowdview | answers | 0 | 0 | 0.6 | off | The service answers, with an empty list for each of 5 queries |
 | yep | error: HTTP error | 0 | 0 | 0.2 | off | The service or its engine does not work: an error at each request |
 | ddg definitions | answers | 1 | 1 | 0.2 | off | One definition, and no list of pages |
 | encyclosearch | answers | 15 | 15 | 0.5 | on | Encyclopedias; quick, and few new pages; low weight |
 | dogpile | refuses: access denied | 0 | 0 | 0.2 | off | Its results come from Google or Yahoo, which are on: no new page |
-| duckduckgo | refuses: access denied | 0 | 0 | 0.7 | on | A large index of the web; it refused only this address |
+| duckduckgo | refuses: access denied | 0 | 0 | 0.7 | on | A large index of the web; it refused this address |
 | tineye | not asked | 0 | 0 | 0.0 | off | It searches with an image, and not with words |
-| fastbot | refuses: access denied | 0 | 0 | 0.1 | `--region` at, ch, de | A German index; it refused only this address |
+| fastbot | refuses: access denied | 0 | 0 | 0.1 | `--region` at, ch, de | A German index; it refused this address |
 | findborg | refuses: access denied | 0 | 0 | 0.8 | off | Its results come from Brave; it answered no query |
-| fireball | refuses: access denied | 0 | 0 | 0.2 | off | No own index is known, so a new page is not likely |
+| fireball | refuses: access denied | 0 | 0 | 0.2 | off | The source file of the engine tells that it likely has no own index |
 | fynd | answers | 10 | 10 | 1.5 | on | Few new pages, but it found pages that the large indexes did not give; low weight |
 | gabanza | error: SSL error | 0 | 0 | 0.8 | off | The service or its engine does not work: an error at each request |
 | gmx | answers | 10 | 10 | 0.7 | off | Its results are the most similar to those of Google, which is on |
@@ -106,20 +109,20 @@ More queries showed what an engine is good for:
 | keenable | answers | 10 | 10 | 0.5 | on | Its own index; it gave 3 to 7 good pages for each query that Google and Yahoo did not give |
 | kozmonavt | error: HTTP error | 0 | 0 | 0.4 | off | The service or its engine does not work: an error at each request |
 | kukei | error: timeout | 0 | 0 | 20.0 | off | No answer in 20 s, so each search would wait for it |
-| littlelayer | answers | 0 | 0 | 0.8 | off | It gave nothing for any of 4 or more queries |
-| luxxle | refuses: access denied | 0 | 0 | 1.0 | off | No own index is known, so a new page is not likely |
+| littlelayer | answers | 0 | 0 | 0.8 | off | The service answers, with an empty list for each of 5 queries |
+| luxxle | refuses: access denied | 0 | 0 | 1.0 | on | An index with another order than Google; it refused this address |
 | mwmbl | answers | 14 | 14 | 3.5 | on | An index that volunteers make; up to 7 good new pages for a query |
 | neocities | answers | 80 | 14 | 1.6 | on | The sites of Neocities, with old programme lists; it also gives pages with one word of the query; low weight |
 | openlibrary | answers | 10 | 3 | 4.7 | on | Books and annuals about a title |
-| purili | answers | 10 | 10 | 7.4 | off | It needs 3 to 7 s for few good pages, so each search would wait for it |
+| purili | answers | 10 | 10 | 7.4 | on | 3 to 6 good new pages for a query, but it needs 3 to 7 s; low weight |
 | quark | error: unexpected crash | 0 | 0 | 2.6 | `--region` cn, hk, tw | A Chinese index; the engine stopped with an error at the page for this address |
-| qwant | refuses: access denied | 0 | 0 | 0.2 | on | A large index of the web; it refused only this address |
+| qwant | refuses: access denied | 0 | 0 | 0.2 | on | A large index of the web; it refused this address |
 | rawweb | answers | 9 | 8 | 0.8 | on | The small web: blogs and personal sites |
 | readerfunded | answers | 20 | 20 | 6.5 | on | Blogs and essays; 5 to 9 good new pages for a query; slow at times |
-| searchmysite | refuses: access denied | 0 | 0 | 0.1 | on | The small web; it refused only this address |
+| searchmysite | refuses: access denied | 0 | 0 | 0.1 | on | The small web; it refused this address |
 | searchrockit | answers | 0 | 0 | 6.5 | off | Its results come from Google or Yahoo, which are on: no new page |
 | sogou | error: unexpected crash | 0 | 0 | 1.6 | `--region` cn, hk, tw | A Chinese index; the engine stopped with an error at the page for this address |
-| privacywall | refuses: access denied | 0 | 0 | 0.3 | off | No own index is known, so a new page is not likely |
+| privacywall | refuses: access denied | 0 | 0 | 0.3 | off | The source file of the engine tells that the site shares private data of its users |
 | tonline | answers | 0 | 0 | 0.2 | off | Its results come from Google or Yahoo, which are on: no new page |
 | tusksearch | error: HTTP error | 0 | 0 | 0.7 | off | Its results come from Brave; it answered no query |
 | unobtanium | error: HTTP error | 0 | 0 | 0.3 | on | The small web; the status 418 is a refusal of this address |
@@ -137,17 +140,17 @@ More queries showed what an engine is good for:
 | naver | answers | 9 | 9 | 2.3 | `--region` kr | The largest index of South Korea; some addresses do not go with their titles |
 | neosearch | error: server API error | 0 | 0 | 0.7 | off | The service or its engine does not work: an error at each request |
 | yacy | error: timeout | 0 | 0 | 20.0 | off | No answer in 20 s, so each search would wait for it |
-| reloado | error: unexpected crash | 0 | 0 | 0.8 | off | No own index is known, so a new page is not likely |
+| reloado | error: unexpected crash | 0 | 0 | 0.8 | `--region` at, ch, de | A German index; the engine stopped with an error at the page for this address |
 | resulthunter | error: HTTP error | 0 | 0 | 0.4 | off | Its results come from Brave; it answered no query |
 | searchch | answers | 0 | 0 | 0.2 | off | It gave nothing, and the site answers with an empty page |
 | searchzee | error: parsing error | 0 | 0 | 0.3 | off | The service or its engine does not work: an error at each request |
 | startpagina | error: parsing error | 0 | 0 | 2.4 | off | Its results come from Google or Yahoo, which are on: no new page |
-| swisscows | refuses: access denied | 0 | 0 | 0.2 | off | No own index is known, so a new page is not likely |
+| swisscows | refuses: access denied | 0 | 0 | 0.2 | off | Its code makes the signature that the site asks for to keep programs out |
 | vuhuv | answers | 0 | 0 | 0.4 | off | It gave nothing, or no answer in 20 s |
 | wikimini | error: timeout | 0 | 0 | 20.0 | off | No answer in 20 s, so each search would wait for it |
 | xonaly | answers | 8 | 1 | 2.7 | off | Few answers go with the query |
 | xprivo | answers | 10 | 9 | 2.1 | on | It gave 4 to 7 good pages for each query that Google and Yahoo did not give; it refused after about 5 searches |
-| zapmeta | refuses: access denied | 0 | 0 | 0.2 | off | No own index is known, so a new page is not likely |
+| zapmeta | refuses: access denied | 0 | 0 | 0.2 | on | An index with another order than Google; it refused this address |
 | brave | answers | 26 | 25 | 0.9 | off | Its results have no address: Brave gives a redirect with no host |
 | metacrawler | error: parsing error | 0 | 0 | 0.5 | off | Its results come from Google or Yahoo, which are on: no new page |
 | zoo search | refuses: access denied | 0 | 0 | 0.2 | off | Its results come from Google or Yahoo, which are on: no new page |
@@ -164,35 +167,35 @@ More queries showed what an engine is good for:
 | bitchute | error: parsing error | 0 | 0 | 0.7 | on | A video site; this address got a page with no result |
 | media.ccc.de | answers | 25 | 1 | 2.0 | off | Talks about technology only |
 | dogpile videos | refuses: access denied | 0 | 0 | 0.1 | off | The same service as its engine for `general` |
-| duckduckgo videos | answers | 59 | 19 | 0.7 | on | A large index of videos; it refused only this address |
+| duckduckgo videos | answers | 59 | 19 | 0.7 | on | A large index of videos; it can refuse this address |
 | findborg videos | refuses: access denied | 0 | 0 | 0.2 | off | The same service as its engine for `general` |
-| findfiles videos | refuses: access denied | 0 | 0 | 0.1 | on | It refused only this address |
-| fireball videos | refuses: access denied | 0 | 0 | 0.1 | off | The same service as its engine for `general` |
-| google videos | refuses: CAPTCHA | 0 | 0 | 0.2 | on | A large index of videos; it refused only this address |
+| findfiles videos | refuses: access denied | 0 | 0 | 0.1 | on | It refused this address |
+| fireball videos | refuses: access denied | 0 | 0 | 0.1 | off | The source file of the engine tells that it likely has no own index |
+| google videos | refuses: CAPTCHA | 0 | 0 | 0.2 | on | A large index of videos; it can refuse this address |
 | google play movies | answers | 60 | 22 | 0.6 | off | A shop of films |
 | ina | answers | 0 | 0 | 0.3 | `--region` fr | The archive of French television and radio, with our own engine: the engine of SearXNG gives nothing |
 | iqiyi | answers | 22 | 4 | 1.3 | `--region` cn, hk, tw | Chinese video sites: good for a Chinese query |
-| luxxle videos | refuses: access denied | 0 | 0 | 0.7 | off | The same service as its engine for `general` |
+| luxxle videos | refuses: access denied | 0 | 0 | 0.7 | on | An index with another order than Google; it refused this address |
 | niconico | answers | 0 | 0 | 0.6 | off | The site has a new form, and the engine finds nothing in it |
 | odysee | answers | 20 | 20 | 0.8 | on | A video site next to YouTube |
 | piped | answers | 20 | 19 | 1.1 | off | It gives the videos of YouTube, which is on |
 | pixabay videos | answers | 0 | 0 | 0.2 | off | Free stock media: no lost media |
-| qwant videos | refuses: access denied | 0 | 0 | 0.0 | on | A large index of videos; it refused only this address |
+| qwant videos | refuses: Suspended: access denied | 0 | 0 | 0.0 | on | A large index of videos; it can refuse this address |
 | sepiasearch | answers | 10 | 10 | 0.2 | on | The search of all PeerTube sites |
 | sogou videos | answers | 25 | 25 | 2.4 | `--region` cn, hk, tw | Chinese video sites: good for a Chinese query |
-| privacywall videos | refuses: access denied | 0 | 0 | 0.1 | off | The same service as its engine for `general` |
+| privacywall videos | refuses: access denied | 0 | 0 | 0.1 | off | The source file of the engine tells that the site shares private data of its users |
 | tonline videos | answers | 19 | 12 | 1.4 | off | It gives the videos of YouTube, which is on |
 | tusksearch videos | error: HTTP error | 0 | 0 | 0.3 | off | The same service as its engine for `general` |
 | youtube | answers | 19 | 19 | 1.3 | on | The largest video site |
 | dailymotion | answers | 10 | 10 | 0.8 | on | A video site next to YouTube |
-| vimeo | refuses: access denied | 0 | 0 | 0.1 | on | A video site; it refused only this address |
+| vimeo | refuses: access denied | 0 | 0 | 0.1 | on | A video site; it refused this address |
 | wikicommons.videos | answers | 10 | 10 | 0.7 | on | Free media with their source |
 | naver videos | answers | 0 | 0 | 1.9 | off | The site has a new form, and the engine finds nothing in it |
 | peertube | error: HTTP error | 0 | 0 | 0.2 | off | One site only, and the engine has an error; `sepiasearch` has all sites |
 | mediathekviewweb | answers | 9 | 1 | 0.2 | `--region` at, ch, de | The programmes of the German, Austrian and Swiss public channels |
-| rumble | refuses: access denied | 0 | 0 | 0.1 | on | A video site; it refused only this address |
+| rumble | refuses: access denied | 0 | 0 | 0.1 | on | A video site; it refused this address |
 | startpagina videos | error: parsing error | 0 | 0 | 18.1 | off | The same service as its engine for `general` |
-| swisscows videos | refuses: access denied | 0 | 0 | 0.2 | off | The same service as its engine for `general` |
+| swisscows videos | refuses: access denied | 0 | 0 | 0.2 | off | Its code makes the signature that the site asks for to keep programs out |
 | vuhuv videos | answers | 0 | 0 | 0.3 | off | It gave nothing |
 | xprivo videos | answers | 10 | 10 | 1.2 | off | It gives the videos of YouTube, which is on |
 | brave.videos | answers | 50 | 50 | 0.6 | on | A large index of videos |
@@ -201,19 +204,19 @@ More queries showed what an engine is good for:
 
 | Engine | Answer | Results | With the title | Seconds | Decision | Reason |
 | --- | --- | --- | --- | --- | --- | --- |
-| annas archive | error: SSL error | 0 | 0 | 1.3 | off | A shadow library: a question for the maintainer |
+| annas archive | error: SSL error | 0 | 0 | 1.3 | off | A shadow library: a decision of the maintainer |
 | btdigg | answers | 0 | 0 | 6.6 | on | A torrent index; the site gave this address a captcha page, which SearXNG reads as an empty answer |
-| findfiles | refuses: access denied | 0 | 0 | 0.2 | on | It refused only this address |
-| kickass | error: SSL error | 0 | 0 | 0.2 | on | It refused only this address |
-| library genesis | error: timeout | 0 | 0 | 20.0 | off | A shadow library: a question for the maintainer |
-| z-library | error: unexpected crash | 0 | 0 | 0.6 | off | A shadow library: a question for the maintainer |
+| findfiles | refuses: access denied | 0 | 0 | 0.2 | on | It refused this address |
+| kickass | error: SSL error | 0 | 0 | 0.2 | on | A torrent index; it had a certificate error here, and gave 20 results in a later search |
+| library genesis | error: timeout | 0 | 0 | 20.0 | off | A shadow library: a decision of the maintainer |
+| z-library | error: unexpected crash | 0 | 0 | 0.6 | off | A shadow library: a decision of the maintainer |
 | nyaa | answers | 0 | 0 | 0.2 | on | Torrents of anime and Japanese television: 75 results for `Doraemon` |
 | openrepos | error: timeout | 0 | 0 | 20.0 | off | Programs for telephones; no answer in 20 s |
 | piratebay | answers | 100 | 100 | 1.1 | on | A torrent index |
-| tokyotoshokan | refuses: access denied | 0 | 0 | 0.1 | on | It refused only this address |
+| tokyotoshokan | refuses: access denied | 0 | 0 | 0.1 | on | It refused this address |
 | solidtorrents | answers | 0 | 0 | 0.4 | off | The site has a new form, and the engine finds nothing in it |
 | wikicommons.files | answers | 10 | 0 | 0.8 | on | Free media with their source |
-| 1337x | refuses: access denied | 0 | 0 | 0.2 | on | It refused only this address |
+| 1337x | refuses: access denied | 0 | 0 | 0.2 | on | It refused this address |
 | bt4g | answers | 15 | 12 | 0.3 | on | A torrent index |
 
 ### images
@@ -227,28 +230,28 @@ More queries showed what an engine is good for:
 | openverse | answers | 20 | 20 | 0.8 | on | Free images of many archives |
 | deviantart | answers | 24 | 17 | 2.2 | on | Art of fans and of people who worked on media |
 | dogpile images | refuses: access denied | 0 | 0 | 0.1 | off | The same service as its engine for `general` |
-| duckduckgo images | error: parsing error | 0 | 0 | 0.4 | on | It refused only this address |
+| duckduckgo images | error: parsing error | 0 | 0 | 0.4 | on | A large index of images; this address got a page with no result |
 | findborg images | refuses: access denied | 0 | 0 | 0.2 | off | The same service as its engine for `general` |
-| findfiles images | refuses: access denied | 0 | 0 | 0.1 | on | It refused only this address |
+| findfiles images | refuses: access denied | 0 | 0 | 0.1 | on | It refused this address |
 | findthatmeme | answers | 50 | 33 | 1.2 | off | Its subject is too narrow |
 | flickr | answers | 25 | 23 | 1.6 | on | Photos of people, also scans of old print |
 | frinkiac | answers | 36 | 0 | 0.4 | off | Its subject is too narrow |
 | giphy | answers | 15 | 15 | 0.9 | off | Its subject is too narrow |
 | google images | answers | 20 | 12 | 0.7 | off | The same index as `google cse images` |
 | google cse images | answers | 20 | 19 | 1.6 | on | A large index of images |
-| imgur | refuses: access denied | 0 | 0 | 0.1 | on | It refused only this address |
-| ipernity | refuses: access denied | 0 | 0 | 0.2 | on | It refused only this address |
-| luxxle images | refuses: access denied | 0 | 0 | 0.7 | off | The same service as its engine for `general` |
+| imgur | refuses: access denied | 0 | 0 | 0.1 | on | It refused this address |
+| ipernity | refuses: access denied | 0 | 0 | 0.2 | on | It refused this address |
+| luxxle images | refuses: access denied | 0 | 0 | 0.7 | on | An index with another order than Google; it refused this address |
 | openclipart | answers | 1 | 0 | 0.4 | off | Free stock media: no lost media |
 | pinterest | answers | 18 | 8 | 1.2 | on | Collections of old pictures |
 | pixiv | answers | 60 | 60 | 0.8 | `--region` jp | Japanese art; good for a Japanese title |
 | public domain image archive | error: unexpected crash | 0 | 0 | 0.3 | off | The engine stops with an error: the site has a new form |
 | purili images | answers | 0 | 0 | 0.8 | off | It gave nothing |
 | quark images | answers | 10 | 10 | 2.3 | `--region` cn, hk, tw | A Chinese index of images |
-| qwant images | refuses: access denied | 0 | 0 | 0.0 | on | It refused only this address |
+| qwant images | refuses: Suspended: access denied | 0 | 0 | 0.0 | on | A large index; SearXNG did not ask it after the refusal of `qwant` |
 | searchrockit images | answers | 0 | 0 | 0.7 | off | The same service as its engine for `general` |
 | sogou images | answers | 0 | 0 | 1.9 | off | The site has a new form, and the engine finds nothing in it |
-| privacywall images | refuses: access denied | 0 | 0 | 0.1 | off | The same service as its engine for `general` |
+| privacywall images | refuses: access denied | 0 | 0 | 0.1 | off | The source file of the engine tells that the site shares private data of its users |
 | tonline images | answers | 0 | 0 | 0.1 | off | The same service as its engine for `general` |
 | tusksearch images | error: HTTP error | 0 | 0 | 0.3 | off | The same service as its engine for `general` |
 | yandex images | answers | 30 | 26 | 0.9 | on | A large index of images |
@@ -257,7 +260,7 @@ More queries showed what an engine is good for:
 | yacy images | error: timeout | 0 | 0 | 20.0 | off | No answer in 20 s, so each search would wait for it |
 | resulthunter images | error: HTTP error | 0 | 0 | 0.4 | off | The same service as its engine for `general` |
 | startpagina images | error: parsing error | 0 | 0 | 6.0 | off | The same service as its engine for `general` |
-| swisscows images | refuses: access denied | 0 | 0 | 0.2 | off | The same service as its engine for `general` |
+| swisscows images | refuses: access denied | 0 | 0 | 0.2 | off | Its code makes the signature that the site asks for to keep programs out |
 | vuhuv images | answers | 0 | 0 | 0.4 | off | It gave nothing |
 | wallhaven | answers | 24 | 0 | 0.5 | off | Free stock media: no lost media |
 | brave.images | answers | 200 | 185 | 1.2 | on | A large index of images |
@@ -270,15 +273,15 @@ More queries showed what an engine is good for:
 | bing news | answers | 5 | 5 | 0.3 | on | A large index of news |
 | chinaso news | answers | 10 | 10 | 2.2 | `--region` cn, hk, tw | Chinese news |
 | dogpile news | refuses: access denied | 0 | 0 | 0.1 | off | The same service as its engine for `general` |
-| duckduckgo news | answers | 23 | 23 | 0.5 | on | It refused only this address |
+| duckduckgo news | answers | 23 | 23 | 0.5 | on | A large index of news; it answered in some searches, and refused in others |
 | findborg news | refuses: access denied | 0 | 0 | 0.2 | off | The same service as its engine for `general` |
-| fireball news | refuses: access denied | 0 | 0 | 0.1 | off | The same service as its engine for `general` |
-| google news | refuses: CAPTCHA | 0 | 0 | 0.1 | on | It refused only this address |
+| fireball news | refuses: access denied | 0 | 0 | 0.1 | off | The source file of the engine tells that it likely has no own index |
+| google news | refuses: CAPTCHA | 0 | 0 | 0.1 | on | It refused this address |
 | il post | answers | 10 | 1 | 0.2 | `--region` it | Italian news |
-| luxxle news | refuses: access denied | 0 | 0 | 0.4 | off | The same service as its engine for `general` |
+| luxxle news | refuses: access denied | 0 | 0 | 0.4 | on | An index with another order than Google; it refused this address |
 | purili news | answers | 98 | 0 | 0.4 | off | Its answers have no relation to the query |
-| qwant news | refuses: access denied | 0 | 0 | 0.0 | on | It refused only this address |
-| reuters | error: HTTP error | 0 | 0 | 0.2 | on | It refused only this address |
+| qwant news | refuses: Suspended: access denied | 0 | 0 | 0.0 | on | A large index; SearXNG did not ask it after the refusal of `qwant` |
+| reuters | error: HTTP error | 0 | 0 | 0.2 | on | It refused this address |
 | searchrockit news | answers | 8 | 1 | 3.8 | off | The same service as its engine for `general` |
 | sogou wechat | error: parsing error | 0 | 0 | 1.9 | `--region` cn, hk, tw | Chinese news; this address got an empty page |
 | tagesschau | answers | 0 | 0 | 0.3 | `--region` at, ch, de | German news of the public channels |
@@ -289,7 +292,7 @@ More queries showed what an engine is good for:
 | naver news | answers | 10 | 5 | 1.5 | `--region` kr | Korean news |
 | searchzee news | error: parsing error | 0 | 0 | 0.2 | off | The service does not run (an error at each request) |
 | startpagina news | error: parsing error | 0 | 0 | 2.1 | off | The same service as its engine for `general` |
-| swisscows news | refuses: access denied | 0 | 0 | 0.2 | off | The same service as its engine for `general` |
+| swisscows news | refuses: access denied | 0 | 0 | 0.2 | off | Its code makes the signature that the site asks for to keep programs out |
 | xprivo news | answers | 12 | 9 | 2.3 | off | It uses the service of `xprivo`, which refuses after a few searches |
 | brave.news | answers | 31 | 31 | 0.5 | on | A large index of news |
 | sina | answers | 6 | 6 | 1.8 | `--region` cn, hk, tw | Chinese news |
@@ -300,8 +303,8 @@ More queries showed what an engine is good for:
 | --- | --- | --- | --- | --- | --- | --- |
 | bandcamp | answers | 0 | 0 | 0.1 | on | A music site; its refusal looks like an empty answer |
 | deezer | answers | 0 | 0 | 0.3 | off | A decision of the maintainer |
-| findfiles music | refuses: access denied | 0 | 0 | 0.1 | on | It refused only this address |
-| genius | refuses: access denied | 0 | 0 | 0.1 | on | It refused only this address |
+| findfiles music | refuses: access denied | 0 | 0 | 0.1 | on | It refused this address |
+| genius | refuses: access denied | 0 | 0 | 0.1 | on | It refused this address |
 | mixcloud | answers | 10 | 10 | 0.3 | on | A music site with radio shows and tapes of listeners |
 | radio browser | answers | 0 | 0 | 0.3 | off | Radio stations; it looks up a host name around the proxy of a region |
 | soundcloud | answers | 10 | 10 | 1.0 | on | A music site with radio shows and tapes of listeners |
@@ -349,13 +352,16 @@ More queries showed what an engine is good for:
 
 ## Why an engine gave an empty answer
 
-One look at the page behind each empty answer showed three causes:
+One request with the browser form that SearXNG uses showed the page behind 11 of the empty answers:
 
 - The page is a refusal, and SearXNG reads it as an empty answer: `bandcamp` (a client challenge), `btdigg` (a captcha) and `goodreads` ("verify that you're not a robot").
-  Thus the text of `lmt search` names each engine that answered with no result.
+  Thus `empty_engines` of `lmt search` names each engine that answered with no result.
+  Nothing went around these pages.
 - The site has a new form that the engine does not read: `niconico`, `naver videos`, `sogou images` and `solidtorrents` (the site moved to `bitsearch.eu`, which gives 40 results for `Doraemon` in the new form).
 - `ina` asks for the second page of the site, and only the first page has the form that it reads.
   The settings have an engine for the first page, which gives good results for `Les Shadoks`.
+- `crowdview` gives an empty list, and `searchch` gives an empty page.
+  `littlelayer` gave the status 403 to this request, and an empty list to SearXNG.
 
 `brave` answered with 26 results in the survey.
 Each address was a redirect of Brave with no host (`/go/v1/...`), so the command leaves the result out.
@@ -371,7 +377,7 @@ Each address was a redirect of Brave with no host (`/go/v1/...`), so the command
 | Built-in answers | They have no setting. The command stops with an error | `sum 41` gives a sum, and SearXNG then asks no engine |
 | Autocomplete | No change | Only the web page of SearXNG uses it |
 | Pages | No limit in SearXNG | Some engines have their own last page, and the command names them |
-| `weight` | 2 for `google cse`, `yahoo` and `yandex`; 0.2 for `wiby`, `neocities`, `fynd`, `encyclosearch`, `bilibili` and `yahoo news` | With no weight, the first result of each index has the same score |
+| `weight` | No change in SearXNG. The command calculates its own score, with 2 for `google cse`, `yahoo` and `yandex`, and 0.2 for `wiby`, `neocities`, `fynd`, `purili`, `encyclosearch`, `bilibili` and `yahoo news` | With no weight, the first result of each index has the same score. SearXNG multiplies the weights of all engines of a page, so a low weight pulls down a page that Google also found |
 
 ## The time and the results of one search
 
@@ -380,23 +386,27 @@ Each search ran one time with the old settings and one time with the new ones, o
 
 | Category | Query | Seconds before | Seconds after | Engines that answered before | after | Pages before | after |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| general | `Cry Baby Lane Nickelodeon` | 1.1 | 1.0 | 2 | 13 | 22 | 113 |
-| general | `Clockman Dressy Sally animation` | 0.8 | 2.1 | 2 | 13 | 23 | 62 |
-| general | `Doctor Who missing episodes` | 0.8 | 3.9 | 2 | 13 | 23 | 208 |
-| videos | `Max Headroom broadcast signal intrusion` | 1.0 | 1.5 | 6 | 9 | 111 | 137 |
-| files | `Doraemon 1979` | 0.7 | 0.5 | 3 | 6 | 23 | 98 |
-| images | `Clockman animation` | 1.4 | 2.5 | 5 | 10 | 92 | 138 |
-| news | `lost film found` | 0.7 | 0.7 | 3 | 3 | 33 | 37 |
-| music | `Panchiko Deathmetal` | 0.9 | 0.9 | 5 | 5 | 27 | 27 |
+| general | `Cry Baby Lane Nickelodeon` | 1.1 | 1.2 | 2 | 13 | 22 | 115 |
+| general | `Clockman Dressy Sally animation` | 0.8 | 6.6 | 2 | 14 | 23 | 70 |
+| general | `Doctor Who missing episodes` | 0.8 | 3.9 | 2 | 14 | 23 | 220 |
+| videos | `Max Headroom broadcast signal intrusion` | 1.0 | 1.7 | 6 | 9 | 111 | 121 |
+| files | `Doraemon 1979` | 0.7 | 0.1 | 3 | 5 | 23 | 98 |
+| images | `Clockman animation` | 1.4 | 2.1 | 5 | 9 | 92 | 116 |
+| news | `lost film found` | 0.7 | 0.7 | 3 | 3 | 33 | 17 |
+| music | `Panchiko Deathmetal` | 0.9 | 0.8 | 5 | 5 | 27 | 27 |
 
-An agent waits about 1 s for a search with the old settings, and 1 to 6 s with the new ones.
+An agent waits about 1 s for a search with the old settings, and usually 1 to 7 s with the new ones.
+When an engine does not answer, the search takes about 8 s.
 With a refusal, an engine answers in less than 1 s, so refusals do not make a search slow.
-The searches ran before the list of engines was final, and again with the final list; the table has the final list.
-In the first of the two runs, the third query took 5.5 s.
+The table has the final list of engines.
+In two earlier runs with almost the same list, the longest search took 5.5 s and 3.9 s.
+The searches of this day gave many requests to Brave, so `brave.videos`, `brave.images` and `brave.news` refused in the run "after", and this makes the number of pages lower for videos, images and news.
 
-## Queries for a next look
+## For a next look
 
 - `authentic` (personal sites) gave the status 503 two times, and `kukei` (the small web) gave no answer in 20 s.
   A later survey can show that they run again.
+- `niconico` has an official search API with no key, but the engine of SearXNG reads the web page.
+  An own engine for the API can give Japanese videos.
 - `tineye` searches with the address of an image, and needs no key.
   SearXNG asks it only when the query is an address with `http://` or `https://`, so the word queries of this survey did not go to it.

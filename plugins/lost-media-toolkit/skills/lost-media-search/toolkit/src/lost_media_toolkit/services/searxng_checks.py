@@ -9,6 +9,8 @@ from lost_media_toolkit.models.results import Check, sentence
 from lost_media_toolkit.services import searxng
 
 CHECK_QUERY = "lost media"
+# These engines do not load with no contact address.
+CONTACT_ENGINES = ("wikipedia", "wikidata", "openstreetmap")
 
 
 def _check(name: str, query: searxng.Query) -> Check:
@@ -36,7 +38,7 @@ def check_proxy(region: str) -> Check:
 
 def check_contact() -> Check:
     """Tell if the engines that need a contact address are on."""
-    names = ", ".join(searxng.CONTACT_ENGINES)
+    names = ", ".join(CONTACT_ENGINES)
     if config.contact() is not None:
         detail = f"{config.CONTACT_VARIABLE} is set for the engines {names}."
         return Check("contact address", "ok", detail)

@@ -7,14 +7,14 @@ from dataclasses import dataclass
 from typing import Any
 from urllib.parse import urlsplit
 
-from lost_media_toolkit.client import http, ports, terminal
+from lost_media_toolkit.client import http, ports
 from lost_media_toolkit.models import config
 from lost_media_toolkit.models.errors import (
     InvalidInputError,
     ServiceFailedError,
     SetupMissingError,
 )
-from lost_media_toolkit.services import searxng_server
+from lost_media_toolkit.services import searxng_results, searxng_server
 from lost_media_toolkit.services.searxng_settings import LARGE_INDEXES, REGION_ENGINES
 
 ALL_LANGUAGES = "all"
@@ -28,8 +28,6 @@ PROXY_REASONS = ("connection error", "proxy error")
 SEARCH_POLICY = http.HostPolicy(connect=10, read=30, interval=2)
 NOT_DONE = searxng_server.NOT_DONE
 RESTART = "run `lmt search --stop`, then run the command again."
-# These engines do not load with no contact address.
-CONTACT_ENGINES = ("wikipedia", "wikidata", "openstreetmap")
 # SearXNG reads such a word as its own command: another site, other engines,
 # another language or another time limit.
 COMMAND_WORD = re.compile(r"(?<!\S)(?:!\S+|:[^\W\d]\S*|<\d+(?!\S))")
@@ -204,8 +202,10 @@ def _left_out(query: Query) -> str:
     return f"SearXNG did not ask it{page}"
 
 
-def _refuse_options(failed: Mapping[str, str], *, not_done: str) -> None:
-    message = f"no engine can do this search: {reasons(failed)}."
+def _refuse_options(
+    failed: Mapping[str, str], *, not_done: str, kind: str = "engine"
+) -> None:
+    message = f"no {kind} can do this search: {reasons(failed)}."
     raise InvalidInputError(
         message,
         not_done=not_done,
@@ -245,28 +245,36 @@ def reasons(failed: Mapping[str, str]) -> str:
     return "; ".join(f"{', '.join(each)} ({reason})" for reason, each in names.items())
 
 
-def _needs_a_large_index(query: Query) -> bool:
-    """Tell if only the answer of a large index can show that there is no page.
-
-    Wikipedia and Wikidata answer with nothing for a query that is no title, and a
-    small index has only a small part of the web.
-    """
-    return query.category == "general" and not query.engines
-
-
-def _stop_with_no_answer(
+def _stop_with_a_false_empty_result(
     query: Query,
+    answered: list[str],
     refused: Mapping[str, str],
     failed: Mapping[str, str],
     proxy: str | None,
 ) -> None:
-    """Stop when an empty result would be false.
+    """Stop when an empty result does not show that there is no page.
 
-    `refused` has only the engines that SearXNG asked, and `failed` has them all.
+    In a plain search, only a large index can show it: a small index has only a
+    small part of the web, and Wikipedia answers with nothing for a query that is no
+    title. `refused` has only the engines that SearXNG asked, and `failed` has all.
     """
+    kind = "engine"
+    if query.category == "general" and not query.engines:
+        kind = "large index of the web"
+        failed = {
+            name: failed[name] for name in sorted(LARGE_INDEXES) if name in failed
+        }
+        if not set(LARGE_INDEXES).isdisjoint(answered):
+            return
+    elif answered:
+        return
+    if query.page > 1 and set(failed).isdisjoint(refused):
+        not_done = "there are no results from this search."
+        _refuse_options(failed, not_done=not_done, kind=kind)
     if (
         proxy is not None
         and refused
+        and not answered
         and all(
             any(sign in reason for sign in PROXY_REASONS) for reason in refused.values()
         )
@@ -282,12 +290,6 @@ def _stop_with_no_answer(
             code="proxy_failed",
         )
     route = "" if proxy is None else f" through the proxy {config.mask(proxy)}"
-    kind = "engine"
-    if _needs_a_large_index(query):
-        kind = "large index of the web"
-        failed = {
-            name: failed[name] for name in sorted(LARGE_INDEXES) if name in failed
-        }
     message = f"each {kind} failed{route}: {reasons(failed)}."
     raise ServiceFailedError(
         message,
@@ -295,37 +297,6 @@ def _stop_with_no_answer(
         next_step="select other engines with --engines, or try again in some minutes.",
         code="engines_failed",
     )
-
-
-def _with_host(rows: list[Any]) -> list[dict[str, Any]]:
-    good = [row for row in rows if urlsplit(row["url"]).netloc]
-    broken = [row for row in rows if row not in good]
-    if broken:
-        names = sorted({name for row in broken for name in row["engines"]})
-        terminal.warn(
-            "The list leaves out each result that has no host in its address: "
-            f"{len(broken)} from {', '.join(names)}."
-        )
-    return good
-
-
-def _page(address: str) -> str:
-    """Give the part of an address that is the same in each of its usual forms."""
-    return address.partition("://")[2].removeprefix("www.").rstrip("/")
-
-
-def _ranked(rows: list[Any]) -> list[dict[str, Any]]:
-    """Give one row for each page, and the best score first.
-
-    SearXNG puts the results of one kind together, and it keeps two rows for a page
-    when one engine gives the address with `www.` or with a last `/`.
-    """
-    pages: dict[str, dict[str, Any]] = {}
-    for row in sorted(rows, key=lambda row: -row["score"]):
-        page = pages.setdefault(_page(row["url"]), {**row, "engines": [], "score": 0})
-        page["engines"] = sorted({*page["engines"], *row["engines"]})
-        page["score"] += row["score"]
-    return sorted(pages.values(), key=lambda page: -page["score"])
 
 
 def search(query: Query) -> Found:
@@ -368,25 +339,12 @@ def search(query: Query) -> Found:
         for engine in asked
         if engine not in failed and engine not in answered
     }
-    large = _needs_a_large_index(query)
-    if not rows and not (set(LARGE_INDEXES) & set(answered) if large else answered):
-        if not refused and query.page > 1:
-            _refuse_options(failed, not_done="no engine got the query.")
-        _stop_with_no_answer(query, refused, failed, proxy)
+    if not rows:
+        _stop_with_a_false_empty_result(query, answered, refused, failed, proxy)
     return Found(
         language=language,
         proxy=None if proxy is None else config.mask(proxy),
-        results=[
-            {
-                "title": row["title"],
-                "url": row["url"],
-                "content": row.get("content", ""),
-                "engines": row["engines"],
-                "published": row.get("publishedDate"),
-                "magnet": row.get("magnetlink") or None,
-            }
-            for row in _ranked(_with_host(rows))
-        ],
+        results=searxng_results.ordered(rows),
         answered=answered,
         failed=failed,
         suggestions=_rows(data, "suggestions"),

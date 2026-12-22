@@ -1,4 +1,4 @@
-"""The task `uv run task survey`: ask each search engine of SearXNG one time.
+"""The task `uv run task survey`: ask the search engines of SearXNG one time each.
 
     uv run task survey               write survey-search-engines-<date>.md
     uv run task survey -- <file>     write another file
@@ -24,6 +24,7 @@ import httpx
 import yaml
 from lost_media_toolkit.client import http, ports, state
 from lost_media_toolkit.commands.search import CATEGORIES
+from lost_media_toolkit.models.errors import ToolkitError
 from lost_media_toolkit.services import searxng_server
 from lost_media_toolkit.services.searxng_settings import (
     CHALLENGE_ENGINES,
@@ -139,7 +140,7 @@ def _category(engine: dict[str, Any]) -> str | None:
 
 def _on(engine: dict[str, Any]) -> str:
     """Tell when `lmt search` asks the engine: always, for some regions, or never."""
-    if engine["enabled"]:
+    if engine["enabled"] and not set(CATEGORIES).isdisjoint(engine["categories"]):
         return "yes"
     name = engine["name"]
     regions = [code for code, names in REGION_ENGINES.items() if name in names]
@@ -155,6 +156,11 @@ def _answer(name: str, body: dict[str, Any], timing: str) -> str:
     return "answers" if f"_{name};" in timing else "not asked"
 
 
+def _failed(name: str, category: str, on: str, error: ToolkitError) -> Row:
+    answer = f"error: {error.message}".replace("|", "/")
+    return Row(name, category, on, answer, 0, 0, 0.0, "")
+
+
 def _ask(client: http.Client, url: str, name: str, category: str, on: str) -> Row:
     params = {
         "q": QUERIES.get(category, SUBJECT),
@@ -163,9 +169,12 @@ def _ask(client: http.Client, url: str, name: str, category: str, on: str) -> Ro
         "engines": name,
     }
     start = time.monotonic()
-    response = client.get(f"{url}/search", params=params, policy=POLICY)
+    try:
+        response = client.get(f"{url}/search", params=params, policy=POLICY)
+        body = _body(response)
+    except ToolkitError as error:
+        return _failed(name, category, on, error)
     seconds = time.monotonic() - start
-    body = _body(response)
     rows = body["results"]
     texts = [f"{row['title']} {row.get('content')} {row['url']}" for row in rows]
     return Row(

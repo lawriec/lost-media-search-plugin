@@ -27,7 +27,6 @@ Then use `lmt search` as the main route, for these reasons:
 
 `lmt search` runs the program SearXNG on this computer.
 A plain search asks Google, Yahoo, DuckDuckGo, Qwant and Yandex, and smaller indexes, such as Wiby and Neocities for personal sites and BoardReader for forums.
-It takes 1 to 6 seconds.
 The first run downloads about 150 MB and takes about one minute.
 The engines `wikipedia`, `wikidata` and `openstreetmap` are off until the user sets `LMT_CONTACT` to an e-mail address or a web page.
 SearXNG then asks Wikipedia and Wikidata in each plain search.
@@ -49,6 +48,8 @@ lmt search '"About Dressy Sally" Pinwheel' --json
   Read all of the file that `files` names.
 - `unresponsive_engines` gives each engine that did not answer, with its reason.
   Read it for each search, because a search with no answer from Google is a weaker search.
+- `empty_engines` gives each engine that answered with no result.
+  Some sites refuse in this way, for example Bandcamp and BTDigg, so this does not show that they have no page.
 - `--page 2` gives the next page.
   For a rare title, read more pages until a page gives nothing new, because engines put popular pages first.
   Google gives at most 5 pages here, so change the query when you need more.
@@ -133,7 +134,8 @@ lmt search 'ルパン三世 CM ペプシ' --region jp
   `lmt search --help` gives all codes.
 - It gives the language and the country to each engine that can use them, and it does not translate the query.
 - It adds the engines of the region, with a different index.
-  For example, `cz` adds Seznam, `kr` adds Naver, `cn` adds Baidu, Sogou and Chinese video sites, and `fr` adds the archive INA with `--category videos`:
+  For example, `cz` adds Seznam, `kr` adds Naver, and `cn` adds Baidu and Sogou.
+  With `--category videos`, `cn` adds Chinese video sites, and `fr` adds the archive INA:
 
 ```bash
 lmt search 'O parádivé Sally' --region cz
@@ -155,7 +157,7 @@ When the user has a proxy there, they can set a variable such as `LMT_PROXY_JP` 
 Yahoo makes suggestions from the searches of other people.
 They can give a spelling, a nickname or a term of a community that you do not know, also in the language of the media.
 
-1. Run the search with no `--engines`, because most suggestions come from Yahoo (checked 2026-12).
+1. Run the search with no `--engines`, because the suggestions come only from Yahoo (checked 2026-12).
 2. Read `suggestions` as well as `results`.
 3. Select the two or three that hold a new name, a new term or a new spelling.
    Many are only the query with a general word, such as "game" or "for sale", and they find nothing.
@@ -205,7 +207,7 @@ Engines show few posts of social sites and closed forums, so no result there doe
   Do not start SearXNG again to go around this wait, because more requests can make the refusal longer.
 - DuckDuckGo, Google Videos and Vimeo often refuse `lmt search` (checked 2026-12).
   The other engines still answer.
-- When each engine failed, the command stops with exit code 4.
+- When each engine failed, or in a plain search each large index, the command stops with exit code 4.
   This is not a dead end: wait, or use the built-in web search.
 - SearXNG reads a word that starts with an exclamation mark or a colon, or a word such as `<3`, as a command, and `lmt search` then stops.
   Put quotation marks directly around that word.

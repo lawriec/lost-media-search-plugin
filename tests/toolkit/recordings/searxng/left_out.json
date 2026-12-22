@@ -3,13 +3,13 @@
   "recorded": "2026-12-22",
   "request": {
     "method": "GET",
-    "url": "http://127.0.0.1:42621/search?q=Doctor+Who+missing+episodes&format=json&language=all&pageno=6&engines=google+cse"
+    "url": "http://127.0.0.1:44951/search?q=Doctor+Who+missing+episodes&format=json&language=all&pageno=6&engines=google+cse"
   },
   "response": {
     "status": 200,
     "headers": {
       "content-type": "application/json",
-      "server-timing": "total;dur=6.224, render;dur=0"
+      "server-timing": "total;dur=0.767, render;dur=0"
     },
     "text": "{\"query\": \"Doctor Who missing episodes\", \"results\": [], \"answers\": [], \"corrections\": [], \"infoboxes\": [], \"suggestions\": [], \"unresponsive_engines\": []}"
   }

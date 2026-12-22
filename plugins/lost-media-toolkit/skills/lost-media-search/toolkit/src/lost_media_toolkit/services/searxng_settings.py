@@ -28,29 +28,36 @@ LARGE_INDEXES = ("google cse", "yahoo", "duckduckgo", "qwant", "yandex")
 # DuckDuckGo, Yahoo and Qwant share the index of Bing, so only one of them counts more.
 HEAVY = ("google cse", "yahoo", "yandex")
 # These engines also give pages that have only one word of the query.
-LIGHT = ("bilibili", "encyclosearch", "fynd", "neocities", "wiby", "yahoo news")
-# SearXNG has these engines, and does not ask them by default.
-MORE_ENGINES = (
-    # The web, with the small web, the old web, forums and books.
-    *("yahoo", "qwant", "yandex", "keenable", "xprivo", "mwmbl", "readerfunded"),
-    *("wiby", "neocities", "rawweb", "searchmysite", "unobtanium", "fynd"),
-    *("boardreader", "encyclosearch", "openlibrary"),
-    # Videos.
-    *("bilibili", "bitchute", "odysee", "rumble", "qwant videos", "findfiles videos"),
-    # Files.
-    *("1337x", "btdigg", "findfiles", "nyaa", "tokyotoshokan"),
-    # Images.
+LIGHT = (
+    *("bilibili", "encyclosearch", "fynd", "neocities", "purili", "wiby"),
+    "yahoo news",
+)
+WEIGHTS = {**dict.fromkeys(HEAVY, 2.0), **dict.fromkeys(LIGHT, 0.2)}
+# SearXNG has the engines of these lists, and does not ask them by default.
+LARGE_WEB = ("yahoo", "qwant", "yandex", "keenable", "xprivo", "mwmbl", "readerfunded")
+OTHER_WEB = ("fynd", "luxxle", "purili", "zapmeta")
+OLD_AND_SMALL_WEB = ("wiby", "neocities", "rawweb", "searchmysite", "unobtanium")
+FORUMS_AND_BOOKS = ("boardreader", "encyclosearch", "openlibrary")
+VIDEOS = (
+    *("bilibili", "bitchute", "odysee", "rumble"),
+    *("findfiles videos", "luxxle videos", "qwant videos"),
+)
+FILES = ("1337x", "btdigg", "findfiles", "nyaa", "tokyotoshokan")
+IMAGES = (
     *("artstation", "deviantart", "flickr", "imgur", "ipernity", "openverse"),
-    *("yandex images", "qwant images", "findfiles images"),
-    # News and music.
-    *("yahoo news", "qwant news", "findfiles music"),
+    *("findfiles images", "luxxle images", "qwant images", "yandex images"),
+)
+NEWS_AND_MUSIC = ("luxxle news", "qwant news", "yahoo news", "findfiles music")
+MORE_ENGINES = (
+    *(*LARGE_WEB, *OTHER_WEB, *OLD_AND_SMALL_WEB, *FORUMS_AND_BOOKS),
+    *(*VIDEOS, *FILES, *IMAGES, *NEWS_AND_MUSIC),
 )
 CHINESE = (
     *("360search", "baidu", "quark", "sogou"),
     *("360search videos", "acfun", "iqiyi", "sogou videos"),
     *("baidu images", "quark images", "chinaso news", "sina", "sogou wechat"),
 )
-GERMAN = ("fastbot", "mediathekviewweb", "tagesschau")
+GERMAN = ("fastbot", "mediathekviewweb", "reloado", "tagesschau")
 REGION_ENGINES = {
     "at": GERMAN,
     "ch": GERMAN,
@@ -103,9 +110,6 @@ def _engines() -> list[dict[str, Any]]:
     engines["ina"] |= INA
     # By default, these engines give a box for a web page, and nothing in the results.
     engines |= {name: {"display_type": ["list"]} for name in ("wikipedia", "wikidata")}
-    for weight, names in ((2, HEAVY), (0.2, LIGHT)):
-        for name in names:
-            engines[name] = {**engines.get(name, {}), "weight": weight}
     return [{"name": name, **values} for name, values in engines.items()]
 
 

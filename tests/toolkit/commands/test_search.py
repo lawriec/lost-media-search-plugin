@@ -146,6 +146,7 @@ def test_named_engines_go_out_with_no_category(web: FakeWeb) -> None:
     given = envelope_of(result)
     assert given["result"]["results"] == []
     assert given["result"]["answered_engines"] == ["wikicommons.files"]
+    assert given["result"]["empty_engines"] == ["wikicommons.files"]
     assert given["summary"] == "no results for 'lmt-no-result-9f3b1c7d2a'"
 
 
@@ -330,6 +331,33 @@ def test_an_empty_answer_of_the_small_indexes_is_not_an_empty_result(
     )
 
 
+def test_an_empty_answer_of_one_large_index_is_an_empty_result(web: FakeWeb) -> None:
+    """The result names the large indexes that refused."""
+    body = refused("duckduckgo", "yahoo", reason="access denied")
+    web.add(SEARCH, changed(body, "google cse", "wiby"))
+
+    given = envelope_of(lmt(QUERY, "--json"))["result"]
+
+    assert given["results"] == []
+    assert given["empty_engines"] == ["google cse", "wiby"]
+    assert {"name": "yahoo", "reason": "access denied"} in given["unresponsive_engines"]
+
+
+def test_a_page_after_the_last_page_of_the_large_indexes_is_an_error(
+    web: FakeWeb,
+) -> None:
+    """The refusal of a small index does not change this cause."""
+    body = refused("unobtanium", reason="HTTP error")
+    web.add(SEARCH, changed(body, "wiby", "neocities"))
+
+    error = error_of(QUERY, "--page", "6", exit_code=InvalidInputError.exit_code)
+
+    assert error["code"] == "option_without_engine"
+    assert error["message"].startswith("no large index of the web can do this search")
+    assert "unobtanium" not in error["message"]
+    assert error["not_done"] == "there are no results from this search."
+
+
 def test_a_query_that_searxng_computes_is_refused(web: FakeWeb) -> None:
     """SearXNG gives the sum of the numbers, and asks no engine."""
     web.add(SEARCH, answer("searxng/computed"))
@@ -369,40 +397,78 @@ def test_a_torrent_result_has_its_magnet_link(web: FakeWeb) -> None:
     assert row["magnetlink"].startswith("magnet:?")
 
 
-def scored(*pages: tuple[str, float, str]) -> httpx.Response:
-    """Give an answer with these addresses, scores and engines.
+def found(*pages: tuple[str, dict[str, int]], **fields: object) -> httpx.Response:
+    """Give an answer with these addresses, each with its engines and positions.
 
     The test makes the rows from one recorded row, because the order must be known.
+    `fields` go into the last row.
     """
     body = recorded("general")
     rows = [
-        {**body["results"][0], "url": url, "score": score, "engines": [engine]}
-        for url, score, engine in pages
+        {
+            **body["results"][0],
+            "url": url,
+            "engines": list(places),
+            "positions": list(places.values()),
+            "publishedDate": None,
+        }
+        for url, places in pages
     ]
+    rows[-1] |= fields
     return changed({**body, "results": rows}, "google cse", "wiby", "yahoo")
 
 
-def test_limit_gives_the_results_with_the_best_score(web: FakeWeb) -> None:
+def addresses(*args: str) -> list[str]:
+    """Give the address of each result, in its order."""
+    given = envelope_of(lmt(QUERY, *args, "--json"))["result"]["results"]
+    return [row["url"] for row in given]
+
+
+def test_limit_gives_the_best_results(web: FakeWeb) -> None:
     """SearXNG puts the results of one kind together, so the best is not the first."""
-    first, second, third = (f"https://{name}.example.org/" for name in "abc")
+    third, second, first = (f"https://{name}.example.org/" for name in "abc")
     web.add(
-        SEARCH, scored((first, 1, "wiby"), (second, 0.5, "wiby"), (third, 9, "yahoo"))
+        SEARCH,
+        found((third, {"yahoo": 9}), (second, {"yahoo": 2}), (first, {"yahoo": 1})),
     )
 
-    given = envelope_of(lmt(QUERY, "--limit", "2", "--json"))["result"]["results"]
+    assert addresses("--limit", "2") == [first, second]
 
-    assert [row["url"] for row in given] == [third, first]
+
+def test_a_page_of_a_large_index_comes_before_a_page_of_a_small_one(
+    web: FakeWeb,
+) -> None:
+    """A small index also gives pages that have only one word of the query."""
+    small, normal, large = (f"https://{name}.example.org/" for name in "abc")
+    web.add(
+        SEARCH,
+        found((small, {"wiby": 1}), (normal, {"keenable": 1}), (large, {"yahoo": 1})),
+    )
+
+    assert addresses() == [large, normal, small]
+
+
+def test_a_page_that_a_small_index_also_found_does_not_go_down(web: FakeWeb) -> None:
+    """The second engine confirms the page."""
+    alone, confirmed = "https://a.example.org/", "https://b.example.org/"
+    web.add(
+        SEARCH,
+        found((alone, {"yahoo": 1}), (confirmed, {"google cse": 1, "wiby": 30})),
+    )
+
+    assert addresses() == [confirmed, alone]
 
 
 def test_one_page_with_two_forms_of_its_address_is_one_result(web: FakeWeb) -> None:
-    """The two engines found the page, so its score is the sum."""
+    """The result has the engines of the two rows, and a date that only one has."""
     web.add(
         SEARCH,
-        scored(
-            ("https://b.example.org/show?id=1", 3, "wiby"),
-            ("https://www.a.example.org/show/", 2, "yahoo"),
-            ("http://a.example.org/show", 2, "google cse"),
-            ("https://b.example.org/show?id=2", 1, "wiby"),
+        found(
+            ("https://b.example.org/show?id=1", {"yahoo": 1}),
+            ("https://www.a.example.org/show/", {"yahoo": 2}),
+            ("https://b.example.org/show?id=2", {"yahoo": 5}),
+            ("http://a.example.org/show", {"google cse": 2}),
+            publishedDate="1980-01-02T00:00:00",
         ),
     )
 
@@ -410,9 +476,10 @@ def test_one_page_with_two_forms_of_its_address_is_one_result(web: FakeWeb) -> N
 
     assert [(row["url"], row["engines"]) for row in given] == [
         ("https://www.a.example.org/show/", ["google cse", "yahoo"]),
-        ("https://b.example.org/show?id=1", ["wiby"]),
-        ("https://b.example.org/show?id=2", ["wiby"]),
+        ("https://b.example.org/show?id=1", ["yahoo"]),
+        ("https://b.example.org/show?id=2", ["yahoo"]),
     ]
+    assert given[0]["published"] == "1980-01-02T00:00:00"
 
 
 def test_the_plain_text_gives_one_line_for_each_result(web: FakeWeb) -> None:

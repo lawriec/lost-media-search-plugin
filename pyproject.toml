@@ -153,7 +153,7 @@ layers = [
 # Two services share only the formats of an archived page and of a crawl record.
 # The list of crawls is a part of the Common Crawl service in its own module,
 # because the service is too long for one module.
-# The processes of SearXNG, its settings and its checks are parts of the search
+# The processes of SearXNG, its settings, its results and its checks are parts of the search
 # service in their own modules, for the same reason.
 # The two commands of the model service share the service and the source of the media.
 name = "The services do not import each other, apart from the shared modules and the parts of a service"
@@ -162,7 +162,7 @@ containers = ["lost_media_toolkit.services"]
 layers = [
   "captions | common_crawl | frames | gemini | investigation | local_setup | searxng_checks | torrent | transcription | wayback_machine",
   "crawls | media_source | model_service | pages | records | searxng",
-  "searxng_server",
+  "searxng_results | searxng_server",
   "searxng_settings",
 ]
 
@@ -177,6 +177,7 @@ source_modules = [
   "lost_media_toolkit.services.local_setup",
   "lost_media_toolkit.services.searxng",
   "lost_media_toolkit.services.searxng_checks",
+  "lost_media_toolkit.services.searxng_results",
   "lost_media_toolkit.services.searxng_server",
   "lost_media_toolkit.services.searxng_settings",
   "lost_media_toolkit.services.torrent",
@@ -199,6 +200,7 @@ source_modules = [
   "lost_media_toolkit.services.local_setup",
   "lost_media_toolkit.services.searxng",
   "lost_media_toolkit.services.searxng_checks",
+  "lost_media_toolkit.services.searxng_results",
   "lost_media_toolkit.services.searxng_server",
   "lost_media_toolkit.services.searxng_settings",
   "lost_media_toolkit.services.torrent",
@@ -225,6 +227,7 @@ source_modules = [
 ]
 forbidden_modules = [
   "lost_media_toolkit.services.searxng",
+  "lost_media_toolkit.services.searxng_results",
   "lost_media_toolkit.services.searxng_server",
   "lost_media_toolkit.services.searxng_settings",
 ]

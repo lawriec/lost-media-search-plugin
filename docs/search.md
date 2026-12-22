@@ -18,12 +18,14 @@ This file tells how the search works.
 - The result gives the results, the engines that answered, the engines that did not answer with the reason of each one, and the suggestions.
   In a result, `magnet` is the magnet link of a torrent, or null.
 - The text puts the engines with the same reason together.
-  It also names each engine that answered with no result, because some sites refuse with a page that SearXNG reads as an empty answer, for example Bandcamp and BTDigg.
-- The results have the best score of SearXNG first.
-  SearXNG itself puts the results of one kind together, so a good result can stand behind weak ones.
+- `empty_engines` names each engine that answered with no result, and the text gives them also.
+  Some sites refuse with a page that SearXNG reads as an empty answer, for example Bandcamp and BTDigg.
+- The best result comes first, and `services/searxng_results.py` calculates the score from the place of the page in each engine and from the weight of the best engine.
+  SearXNG itself puts the results of one kind together, so there a good result can stand behind weak ones.
+  Its score also multiplies the weights of all engines, so an engine with a low weight pulls down a page that a good engine also found.
 - One page is one result.
   SearXNG joins two results only when their addresses are the same, and the command also joins them when they differ in `http`, `www.` or a last `/`.
-  The result then has all engines, and the sum of the scores.
+  The result then has all engines and all places.
   In the category `images`, this joins the images of one page.
 - `--limit` keeps the first results of the page.
   With no limit, a plain search gives about 60 to 220 results, so the full list goes to a file, and the output has the first 5.
@@ -42,7 +44,7 @@ The command finds each of these cases:
 | `yahoo` with `--time-range year` | It gives results of any date, because the engine has no year | It does not ask the engine, and gives the reason |
 | A page after the last page of an engine, or an engine that did not load | It leaves the engine out | The engine is not in the header `Server-Timing` of the answer, so it goes into `unresponsive_engines` |
 | No engine has the page or the time range | It gives an empty list | It stops with `option_without_engine` (2) |
-| Each index of `LARGE_INDEXES` refused, and only small indexes, `wikipedia` or `wikidata` answered, with nothing | It gives an empty list | It stops with `engines_failed` (4) in the category `general`, unless `--engines` named the engines |
+| Each index of `LARGE_INDEXES` refused, and only small indexes, `wikipedia` or `wikidata` answered, with nothing | It gives an empty list | In the category `general` with no `--engines`, it stops with `engines_failed` (4), or with `option_without_engine` (2) when they only have no such page |
 | A query such as `sum 41` or `random color` | It computes an answer, and asks no engine | It stops with `query_is_a_command` (2) |
 | Each engine failed | It gives an empty list | It stops with `engines_failed` (4) and each reason |
 | Each engine failed to connect through a proxy | It gives an empty list, and its log does not name the proxy | It stops with `proxy_failed` (4) and the proxy with no password |
@@ -62,19 +64,19 @@ An engine that refuses the address of one user can answer another user, so a ref
 
 | Category | The engines that each search asks |
 | --- | --- |
-| `general` | Large indexes: `google cse`, `yahoo`, `duckduckgo`, `qwant`, `yandex`. Other indexes: `keenable`, `xprivo`, `mwmbl`, `readerfunded`, `fynd`. The small and the old web: `wiby`, `neocities`, `rawweb`, `searchmysite`, `unobtanium`. Forums, encyclopedias and books: `boardreader`, `encyclosearch`, `openlibrary` |
-| `videos` | `youtube`, `bing videos`, `brave.videos`, `google videos`, `duckduckgo videos`, `qwant videos`, `findfiles videos`, `dailymotion`, `vimeo`, `odysee`, `rumble`, `bitchute`, `bilibili`, `sepiasearch` (PeerTube) and `wikicommons.videos` |
+| `general` | Large indexes: `google cse`, `yahoo`, `duckduckgo`, `qwant`, `yandex`. Other indexes: `keenable`, `xprivo`, `mwmbl`, `readerfunded`, `fynd`, `luxxle`, `purili`, `zapmeta`. The small and the old web: `wiby`, `neocities`, `rawweb`, `searchmysite`, `unobtanium`. Forums, encyclopedias and books: `boardreader`, `encyclosearch`, `openlibrary` |
+| `videos` | `youtube`, `bing videos`, `brave.videos`, `google videos`, `duckduckgo videos`, `qwant videos`, `luxxle videos`, `findfiles videos`, `dailymotion`, `vimeo`, `odysee`, `rumble`, `bitchute`, `bilibili`, `sepiasearch` (PeerTube) and `wikicommons.videos` |
 | `files` | `piratebay`, `bt4g`, `kickass`, `1337x`, `btdigg`, `nyaa`, `tokyotoshokan`, `findfiles` and `wikicommons.files` |
-| `images` | `google cse images`, `bing images`, `yandex images`, `brave.images`, `duckduckgo images`, `qwant images`, `findfiles images`, `flickr`, `openverse`, `imgur`, `ipernity`, `pinterest`, `deviantart`, `artstation` and `wikicommons.images` |
-| `news` | `bing news`, `brave.news`, `google news`, `duckduckgo news`, `qwant news`, `yahoo news`, `reuters` and `wikinews` |
+| `images` | `google cse images`, `bing images`, `yandex images`, `brave.images`, `duckduckgo images`, `qwant images`, `luxxle images`, `findfiles images`, `flickr`, `openverse`, `imgur`, `ipernity`, `pinterest`, `deviantart`, `artstation` and `wikicommons.images` |
+| `news` | `bing news`, `brave.news`, `google news`, `duckduckgo news`, `qwant news`, `luxxle news`, `yahoo news`, `reuters` and `wikinews` |
 | `music` | `youtube`, `bandcamp`, `soundcloud`, `mixcloud`, `genius`, `findfiles music` and `wikicommons.audio` |
 
 A region adds the engines of `REGION_ENGINES`, because their answers are good only in the language of the region:
 
 | Region | Engines |
 | --- | --- |
-| `cn`, `hk`, `tw` | `360search`, `baidu`, `quark`, `sogou`, their engines for videos and images, `acfun`, `iqiyi`, `chinaso news`, `sina`, `sogou wechat` |
-| `at`, `ch`, `de` | `fastbot`, `mediathekviewweb` (videos), `tagesschau` (news) |
+| `cn`, `hk`, `tw` | `360search`, `baidu`, `quark`, `sogou`; for videos `360search videos`, `sogou videos`, `acfun`, `iqiyi`; for images `baidu images`, `quark images`; for news `chinaso news`, `sina`, `sogou wechat` |
+| `at`, `ch`, `de` | `fastbot`, `reloado`, `mediathekviewweb` (videos), `tagesschau` (news) |
 | `cz` | `seznam` |
 | `fr` | `ina` (videos) |
 | `it` | `ansa` and `il post` (news) |
@@ -91,6 +93,7 @@ A region adds the engines of `REGION_ENGINES`, because their answers are good on
   `brave.videos`, `brave.images` and `brave.news` give good addresses.
 - `solidtorrents` is off, because the site has a new form that the engine does not read.
 - The settings replace the engine `ina`, because the engine of SearXNG leaves out the first page of the site.
+- `swisscows` is off, because its code makes the signature that the site asks for to keep programs out.
 - `HEAVY` and `LIGHT` give a weight to some engines.
   With no weight, the first result of a small index has the same score as the first result of Google.
 
@@ -98,7 +101,9 @@ When you change `COMMIT`, run the survey, and look at each engine again.
 
 ### The survey
 
-`uv run task survey` sends one query to each engine that needs no key, in each category, and writes a table to a file.
+`uv run task survey` sends one query to each engine that needs no key, and writes a table to a file.
+It asks the engines of the categories of `lmt search`, and of films, shops, social media and podcasts, which `lmt search` does not have.
+It leaves out the engines of `CHALLENGE_ENGINES`, and the engines that need a server of the user.
 The table gives for each engine if `lmt search` asks it, if it answers, refuses or has an error, the number of results, and the time.
 It takes about 10 minutes, and it uses a temporary folder in place of the state folder.
 Run it from the address of a home, because engines refuse the address of a VPN or a data center more often.
@@ -114,8 +119,9 @@ The engines `bing videos`, `bing images` and `bing news` give good results with 
 ## The time of a search
 
 A search waits for its slowest engine, because SearXNG gives one time limit to all engines of a search.
-The limit is 8 s: some engines need 3 to 7 s, and SearXNG gives 3 s by default.
-A search of the category `general` takes 1 to 6 s, and each other category takes 1 to 3 s.
+The limit is at most 8 s: some engines need 3 to 7 s, and SearXNG gives 3 s by default.
+A search usually takes 1 to 7 s in the category `general`, and 1 to 3 s in each other category.
+When an engine does not answer, the search takes about 8 s.
 An engine that needs more than the limit stays out of the answer, with the reason `timeout`.
 The settings leave the wait after a refusal as SearXNG has it.
 
@@ -199,7 +205,8 @@ One lock covers all of this, so two commands at the same time make one install a
 | Module | Use |
 | --- | --- |
 | `commands/search.py` | The options, the checks of the option combinations, and the results |
-| `services/searxng.py` | The proxy check, the query, the checks of the answer, and the order of the results |
+| `services/searxng.py` | The proxy check, the query, and the checks of the answer |
+| `services/searxng_results.py` | The form of the results, the joined pages and the order |
 | `services/searxng_checks.py` | The checks for `lmt doctor` |
 | `services/searxng_server.py` | The install and the processes |
 | `services/searxng_settings.py` | The engines, the engines of each region, the weights and the time limit |

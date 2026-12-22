@@ -116,10 +116,6 @@ def test_the_settings_of_the_default_process() -> None:
     assert engines["radio browser"] == {"inactive": True}
 
 
-@pytest.mark.usefixtures("web", "programs")
-@pytest.mark.usefixtures("web", "programs")
-@pytest.mark.usefixtures("web", "programs")
-@pytest.mark.usefixtures("web", "programs")
 @pytest.mark.usefixtures("web")
 def test_a_region_process_has_the_proxy_for_each_engine(
     programs: FakePrograms, monkeypatch: pytest.MonkeyPatch

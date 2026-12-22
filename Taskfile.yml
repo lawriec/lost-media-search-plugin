@@ -49,7 +49,7 @@ tasks:
       - uv run --locked python -m tests.toolkit.record {{.CLI_ARGS}}
 
   survey:
-    desc: Ask each search engine of SearXNG one time, and write what it did to a file. CI does not run it.
+    desc: Ask the search engines of SearXNG one time, and write what it did to a file. CI does not run it.
     cmds:
       - uv run --locked python -m tests.toolkit.survey {{.CLI_ARGS}}
 

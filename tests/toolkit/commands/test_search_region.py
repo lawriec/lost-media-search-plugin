@@ -12,6 +12,7 @@ from tests.toolkit.commands.test_search import (
     DEAD_PROXY,
     QUERY,
     SEARCH,
+    changed,
     envelope_of,
     error_of,
     lmt,
@@ -150,6 +151,20 @@ def test_a_proxy_that_fails_in_the_search_is_named(
     assert error["code"] == "proxy_failed"
     assert "socks5h://me:***@127.0.0.1:1080" in error["message"]
     assert "no request went out directly" in error["not_done"]
+
+
+def test_a_proxy_that_gave_an_answer_is_not_the_cause(
+    web: FakeWeb, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """The small index answered through the proxy, so the proxy works."""
+    monkeypatch.setenv("LMT_PROXY_US", DEAD_PROXY)
+    names = ("duckduckgo", "google cse", "qwant", "yahoo", "yandex")
+    body = refused(*names, reason="HTTP connection error")
+    web.add(SEARCH, changed(body, "wiby"))
+
+    error = error_of(QUERY, "--region", "us", exit_code=ServiceFailedError.exit_code)
+
+    assert error["code"] == "engines_failed"
 
 
 def test_an_engine_with_no_second_page_does_not_hide_the_proxy_failure(

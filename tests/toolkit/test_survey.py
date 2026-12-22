@@ -160,6 +160,30 @@ def test_the_table_tells_what_each_engine_did(
     assert "survey.md" in capsys.readouterr().out
 
 
+def test_an_engine_of_no_category_of_the_search_is_not_on(web: FakeWeb) -> None:
+    """SearXNG asks the engine in a category that `lmt search` does not have."""
+    web.routes[CONFIG] = [engines(yahoo=["social media"])] * 2
+    web.add(SEARCH, answer("searxng/empty"))
+
+    survey.main(["survey.md"], today=DAY)
+
+    text = Path("survey.md").read_text(encoding="utf-8")
+    assert "| yahoo | social media | no |" in text
+
+
+def test_a_failure_does_not_lose_the_other_rows(web: FakeWeb) -> None:
+    """The survey takes minutes, so one bad answer must not end it."""
+    web.add(SEARCH, answer("searxng/general"), httpx.Response(404))
+    web.add(SEARCH, answer("searxng/empty"))
+
+    survey.main(["survey.md"], today=DAY)
+
+    text = Path("survey.md").read_text(encoding="utf-8")
+    assert "| yahoo | general | yes | answers |" in text
+    assert "| qwant | general | no | error: " in text
+    assert "| old web | videos | no |" in text
+
+
 def test_an_engine_that_searxng_did_not_ask_is_in_the_table(web: FakeWeb) -> None:
     """The engine tineye needs the address of a picture, so SearXNG leaves it out."""
     web.add(SEARCH, *(answer("searxng/left_out") for _ in range(3)))
