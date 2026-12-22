@@ -28,7 +28,9 @@ This file tells how the two torrent commands work.
   The DHT has fixed bootstrap nodes, because an empty DHT gives no metadata for a magnet with no tracker.
   The settings `enable_lsd`, `enable_upnp` and `enable_natpmp` are off, so the session does not announce itself on the local network or open a port on the router.
 - The session asks one tracker at a time, which is the default of libtorrent.
-  In a measurement with five torrents that have few seeds, `announce_to_all_trackers` and `announce_to_all_tiers` gave more known addresses for three of them, but not more connected peers and no earlier first peer.
+  The settings `announce_to_all_trackers` and `announce_to_all_tiers` ask all trackers, and they stay off.
+  In 74 runs with five torrents that have few seeds, they gave more known addresses.
+  They gave no clear gain in the connected peers, in the time to the first peer or in the metadata of a magnet with one seed.
 
 `lmt torrent info <FILE.torrent|MAGNET> [--timeout 90]`:
 
