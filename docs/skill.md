@@ -63,6 +63,32 @@ It reads the long options after the command up to the end of its code span or li
 So in prose about the toolkit, put `lmt` in a code span.
 The hook `skill structure` reads each `!` before a backtick as a shell injection of one harness, so write a name that ends with `!` outside a code span.
 
+## The web addresses
+
+`uv run task links` sends one request to each web address in the Markdown files of the skill.
+Run it before each release, and after you change an address: `uv run task links -- --only sources/wikis.md` checks one file.
+It calls real sites, so CI does not run it.
+
+- It reads an address with `http://`, `https://` or `ftp://`, and a code span that is only a host name, with or without a path.
+  Thus write the address of a site in a code span: a host name in plain text gets no check.
+- The group of a place is `program` for a `curl` line and for a code block, and `text` for each other place.
+- For a `curl` line with `-G`, the request has the query that the line makes.
+- The User-Agent is `lost-media-toolkit`.
+  The requests to one host go one after the other with a wait of 5 seconds, which `--wait` changes, and 16 hosts get their requests at the same time.
+  A redirect is one more request, with the same wait.
+- `--json FILE` also writes the report to a file.
+
+| State | Meaning |
+| --- | --- |
+| `gone` | No such host, or the status 404 or 410. The exit code is 1 |
+| `error` | Another status, such as 500, or no answer in time |
+| `refused` | The status 401, 403 or 429, or a challenge page. The check tries no second route |
+| `not checked` | An address with a placeholder, a `curl` line that sends data, an FTP address, the target of `lmt wayback` or `lmt commoncrawl`, an address of `example.com`, or a name that is possibly not a host |
+| `answers` | A success status. The detail names the new host after a redirect to a different one, which can be a login page or the home page of a new owner |
+
+The check does not read the content of an answer, apart from the marks of a challenge page.
+So an address that answers can still give a wrong page or an error text.
+
 ## Files that are not written yet
 
 The hook `skill structure` can have an argument `--not-written` in `prek.toml` for each reference file that the routing table names but that does not exist yet.
