@@ -278,15 +278,15 @@ Thus a test writes nothing into the state folder of the user, and two test runs 
 - `uv run task start` runs the tests with the mark `start`: they start `lmt` and yt-dlp with the start commands of the skill, from a copy of the skill folder.
   `lmt doctor` in these tests calls its real services, and the tests do not read the state of these checks.
 - CI runs the first command on Linux.
-  The workflow `Systems` runs the tests of the toolkit with no coverage, then the start tests, on Windows and on macOS.
+  The workflow `Systems` runs the tests of the toolkit with no coverage, then the start tests, on Windows, and no workflow runs them on macOS.
 - `uv run task live` runs the tests with the marks `live` and `start`, which call real services.
   CI does not run those with the mark `live`.
-  The workflow `Live on each system` runs those of `lmt search` and `lmt frame` on Windows and on macOS, when a person starts it.
+  The workflow `Live on Windows` runs those of `lmt search` and `lmt frame`, when a person starts it.
 - A fake answer of a service is a recorded answer of the real service, and `docs/recordings.md` tells how the recorder works.
 - `uv run task survey` asks the search engines of SearXNG one time each, as `docs/search.md` tells.
 - `uv run task bench` runs the audio and the video benchmark of the model service, as `docs/model-service.md` tells.
-- ruff and ty check the harness, the toolkit and the tests with one set of rules.
-  They read the Python version from `requires-python`.
+- ruff and ty check the harness, the toolkit and the tests with one set of rules, and they read the Python version from `requires-python`.
+- The hook `unused code` checks the harness and the toolkit, and `CONTRIBUTING.md` tells how it works.
 - The hook `import layers` checks the layers of "The layers", and that the harness and the toolkit do not import each other.
 - `tests/test_packages.py` checks that each package that the harness or the toolkit imports is in its `pyproject.toml`.
   The environment also holds the packages of the tools, so without this test, an import of one of them fails only for a user.

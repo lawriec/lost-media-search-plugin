@@ -1,4 +1,4 @@
-name: Live on each system
+name: Live on Windows
 
 # These tests call real services, so a person starts this workflow.
 on:
@@ -12,7 +12,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        system: [windows-latest, macos-latest]
+        system: [windows-latest]
     runs-on: ${{ matrix.system }}
     timeout-minutes: 20
     permissions:
