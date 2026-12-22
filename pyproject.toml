@@ -241,7 +241,7 @@ type = "layers"
 containers = ["lost_media_toolkit.client"]
 layers = [
   "bittorrent | ffmpeg | files | http | video",
-  "process",
+  "network | process | web_file",
   "ports | state | terminal",
 ]
 
