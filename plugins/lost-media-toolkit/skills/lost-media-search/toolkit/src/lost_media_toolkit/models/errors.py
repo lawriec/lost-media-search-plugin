@@ -53,7 +53,7 @@ class InvalidInputError(ToolkitError):
 
 
 class SetupMissingError(ToolkitError):
-    """A missing part of the set-up: a key, an extra, uv, ffmpeg or the state folder."""
+    """A missing part of the set-up, such as a key, an extra, ffmpeg or a free port."""
 
     exit_code = 3
     code = "setup_missing"
