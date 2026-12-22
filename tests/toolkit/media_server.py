@@ -14,9 +14,19 @@ from cryptography.hazmat.primitives import hashes, serialization
 from cryptography.hazmat.primitives.asymmetric import ec
 from cryptography.x509.oid import ExtendedKeyUsageOID
 
-HOST = "127.0.0.1"
+from tests.toolkit.local_proxy import HOST, NAME
+
 AUTHORITY = "Test authority"
 DAY = timedelta(days=1)
+OTHER_USES = (
+    "digital_signature",
+    "content_commitment",
+    "key_encipherment",
+    "data_encipherment",
+    "key_agreement",
+    "encipher_only",
+    "decipher_only",
+)
 
 
 def _name(text: str) -> x509.Name:
@@ -24,6 +34,7 @@ def _name(text: str) -> x509.Name:
 
 
 def _builder(subject: str, key: ec.EllipticCurvePrivateKey) -> x509.CertificateBuilder:
+    own = x509.SubjectKeyIdentifier.from_public_key(key.public_key())
     return (
         x509.CertificateBuilder()
         .subject_name(_name(subject))
@@ -32,6 +43,7 @@ def _builder(subject: str, key: ec.EllipticCurvePrivateKey) -> x509.CertificateB
         .serial_number(x509.random_serial_number())
         .not_valid_before(datetime.now(UTC) - DAY)
         .not_valid_after(datetime.now(UTC) + DAY)
+        .add_extension(own, critical=False)
     )
 
 
@@ -41,18 +53,29 @@ def write_certificates(authority_path: Path, server_path: Path) -> None:
     macOS does not trust a server whose certificate is its own authority.
     """
     authority_key = ec.generate_private_key(ec.SECP256R1())
+    signs = x509.KeyUsage(
+        key_cert_sign=True,
+        crl_sign=True,
+        **dict.fromkeys(OTHER_USES, False),
+    )
     authority = (
         _builder(AUTHORITY, authority_key)
-        .add_extension(x509.BasicConstraints(ca=True, path_length=0), critical=True)
+        .add_extension(x509.BasicConstraints(ca=True, path_length=None), critical=True)
+        .add_extension(signs, critical=True)
         .sign(authority_key, hashes.SHA256())
     )
     key = ec.generate_private_key(ec.SECP256R1())
-    address = x509.IPAddress(ipaddress.ip_address(HOST))
+    # Python refuses a certificate that does not name the key of its authority.
+    issuer = x509.AuthorityKeyIdentifier.from_issuer_public_key(
+        authority_key.public_key()
+    )
+    names = [x509.IPAddress(ipaddress.ip_address(HOST)), x509.DNSName(NAME)]
     purpose = x509.ExtendedKeyUsage([ExtendedKeyUsageOID.SERVER_AUTH])
     server = (
         _builder(HOST, key)
-        .add_extension(x509.SubjectAlternativeName([address]), critical=False)
+        .add_extension(x509.SubjectAlternativeName(names), critical=False)
         .add_extension(purpose, critical=False)
+        .add_extension(issuer, critical=False)
         .sign(authority_key, hashes.SHA256())
     )
     authority_path.write_bytes(authority.public_bytes(serialization.Encoding.PEM))
@@ -108,7 +131,8 @@ class MediaServer:
                 """Keep the test output clean. An error still shows."""
 
         self._http = ThreadingHTTPServer((HOST, 0), Handler)
-        address = f"{HOST}:{self._http.server_port}/The%20Film.mkv?key=1"
+        self.port = self._http.server_port
+        address = f"{HOST}:{self.port}/The%20Film.mkv?key=1"
         self.url = f"http://{address}"
         if certificate is not None:
             own = certificate.with_suffix(".server.pem")

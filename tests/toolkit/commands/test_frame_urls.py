@@ -10,13 +10,28 @@ import av.error
 import certifi
 import pytest
 from lost_media_toolkit.client.http import USER_AGENT
-from lost_media_toolkit.models.errors import RateLimitedError, ServiceFailedError
+from lost_media_toolkit.client.ports import free_port
+from lost_media_toolkit.models.errors import (
+    RateLimitedError,
+    ServiceFailedError,
+    SetupMissingError,
+)
 
 from tests.toolkit.count_film import count_film, envelope_of, error_of, run, shown
+from tests.toolkit.local_proxy import NAME, VARIABLES, LocalProxy
 from tests.toolkit.make_media import TONE, make
 from tests.toolkit.media_server import MediaServer
 
 FEW_REQUESTS = 6
+PROXY = "http://me:p%23w@example.net:80"
+FILM = f"{NAME}/The%20Film.mkv?key=1"
+
+
+@pytest.fixture(autouse=True)
+def no_variables(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Remove the proxy and the certificates of the computer that runs the tests."""
+    for name in VARIABLES:
+        monkeypatch.delenv(name, raising=False)
 
 
 @pytest.fixture(scope="module")
@@ -47,33 +62,50 @@ def secure_server(film: Path, certificate: Path) -> Iterator[MediaServer]:
     running.close()
 
 
-@pytest.mark.parametrize(
-    ("system", "names"),
-    [
-        ("linux", {"user_agent", "ca_file"}),
-        ("darwin", {"user_agent"}),
-        ("win32", {"user_agent"}),
-    ],
-)
-def test_only_linux_gets_the_ca_bundle(
-    monkeypatch: pytest.MonkeyPatch, system: str, names: set[str]
-) -> None:
-    """PyAV on macOS refuses https with a CA file, and on Windows it ignores the file.
+@pytest.fixture
+def proxy(server: MediaServer) -> Iterator[LocalProxy]:
+    """Give a proxy that sends each request to the server with http."""
+    running = LocalProxy(server.port)
+    yield running
+    running.close()
 
-    These systems have their own certificates.
-    """
+
+@pytest.fixture
+def options(monkeypatch: pytest.MonkeyPatch) -> list[dict[str, str]]:
+    """Give the options that PyAV gets for each URL. It opens none of them."""
     sent: list[dict[str, str]] = []
 
     def refuse(_url: str, *, options: dict[str, str], timeout: int) -> None:
         sent.append(options)
         raise av.error.FFmpegError(timeout, "no network in this test")
 
-    monkeypatch.setattr(sys, "platform", system)
     monkeypatch.setattr(av, "open", refuse)
+    return sent
+
+
+@pytest.mark.parametrize(
+    ("system", "names"),
+    [
+        ("linux", {"user_agent", "http_proxy", "ca_file"}),
+        ("darwin", {"user_agent", "http_proxy"}),
+        ("win32", {"user_agent", "http_proxy"}),
+    ],
+)
+def test_only_linux_gets_the_ca_bundle(
+    monkeypatch: pytest.MonkeyPatch,
+    options: list[dict[str, str]],
+    system: str,
+    names: set[str],
+) -> None:
+    """PyAV on macOS refuses https with a CA file, and on Windows it ignores the file.
+
+    These systems have their own certificates.
+    """
+    monkeypatch.setattr(sys, "platform", system)
 
     error_of(run("https://example.org/film.mp4", "--at", "1"), ServiceFailedError)
 
-    assert set(sent[0]) == names
+    assert set(options[0]) == names
 
 
 @pytest.mark.skipif(
@@ -190,3 +222,92 @@ def test_a_server_with_a_certificate_that_is_not_known_is_refused(
     error = error_of(run(secure_server.url, "--at", "1"), ServiceFailedError)
 
     assert error["code"] == "video_not_read"
+
+
+@pytest.mark.skipif(
+    sys.platform != "linux", reason="Only PyAV on Linux reads a CA bundle."
+)
+def test_the_certificate_file_of_the_user_makes_https_work_through_a_proxy(
+    secure_server: MediaServer, certificate: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """A company network can need the two variables together."""
+    proxy = LocalProxy(secure_server.port)
+    monkeypatch.setenv("SSL_CERT_FILE", str(certificate))
+    monkeypatch.setenv("HTTPS_PROXY", f"http://{proxy.address}")
+
+    result = run(f"https://{FILM}", "--at", "1")
+    proxy.close()
+
+    assert shown(result) == [(1.0, 25)]
+    assert set(proxy.targets) == {f"{NAME}:443"}
+
+
+@pytest.mark.parametrize("name", ["HTTP_PROXY", "http_proxy", "ALL_PROXY", "all_proxy"])
+@pytest.mark.parametrize("scheme", ["http://", "HTTP://", ""])
+def test_a_url_goes_through_the_proxy(
+    proxy: LocalProxy, monkeypatch: pytest.MonkeyPatch, name: str, scheme: str
+) -> None:
+    """PyAV itself reads only `http_proxy`, and only an address with `http://`."""
+    monkeypatch.setenv(name, f"{scheme}{proxy.address}")
+
+    result = run(f"http://{FILM}", "--at", "1")
+
+    assert shown(result) == [(1.0, 25)]
+    assert set(proxy.targets) == {f"http://{NAME}:80/The%20Film.mkv?key=1"}
+
+
+@pytest.mark.parametrize(
+    ("direct", "url", "used"),
+    [
+        ("example.org", "http://example.org/a", ""),
+        ("EXAMPLE.org", "http://www.example.org/a", ""),
+        (".example.org", "http://www.example.org/a", ""),
+        (".example.org", "http://example.org/a", PROXY),
+        ("example.org", "http://myexample.org/a", PROXY),
+        ("example.org:8080", "http://example.org:8080/a", ""),
+        ("example.org:8080", "http://example.org/a", PROXY),
+        ("other.org, *", "http://example.org/a", ""),
+        ("other.org,", "http://example.org/a", PROXY),
+        ("other.org", "http://127.0.0.1/a", ""),
+        ("other.org", "https://example.org/a", ""),
+    ],
+)
+def test_no_proxy_has_the_rules_of_the_http_client(
+    monkeypatch: pytest.MonkeyPatch,
+    options: list[dict[str, str]],
+    direct: str,
+    url: str,
+    used: str,
+) -> None:
+    """An empty option stops PyAV from its own use of `http_proxy`."""
+    monkeypatch.setenv("http_proxy", PROXY.removesuffix(":80"))
+    monkeypatch.setenv("NO_PROXY", direct)
+
+    error_of(run(url, "--at", "1"), ServiceFailedError)
+
+    assert options[0]["http_proxy"] == (used)
+
+
+@pytest.mark.parametrize("scheme", ["socks5h", "https"])
+def test_a_proxy_that_pyav_cannot_use_stops_the_command(
+    monkeypatch: pytest.MonkeyPatch, options: list[dict[str, str]], scheme: str
+) -> None:
+    """PyAV would ignore the proxy, and send the request directly."""
+    monkeypatch.setenv("ALL_PROXY", f"{scheme}://127.0.0.1:1")
+
+    error = error_of(run(f"http://{FILM}", "--at", "1"), SetupMissingError)
+
+    assert options == []
+    assert error["code"] == "proxy_not_supported"
+    assert "ALL_PROXY" in error["message"]
+    assert "download the file" in error["next"]
+
+
+def test_a_proxy_that_does_not_answer_is_named(monkeypatch: pytest.MonkeyPatch) -> None:
+    """The error of PyAV is only an input/output error."""
+    monkeypatch.setenv("HTTP_PROXY", f"http://127.0.0.1:{free_port()}")
+
+    error = error_of(run(f"http://{FILM}", "--at", "1"), ServiceFailedError)
+
+    assert error["code"] == "dead_proxy"
+    assert "HTTP_PROXY" in error["message"]

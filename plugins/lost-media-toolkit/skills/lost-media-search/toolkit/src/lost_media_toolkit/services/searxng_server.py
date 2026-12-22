@@ -18,7 +18,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
-from lost_media_toolkit.client import http, ports, process, state, terminal
+from lost_media_toolkit.client import http, network, ports, process, state, terminal
 from lost_media_toolkit.models import config
 from lost_media_toolkit.models.errors import (
     RateLimitedError,
@@ -47,6 +47,8 @@ STAND_IN = (
 )
 INSTALL_REMEDY = "allow access to github.com and pypi.org, then run the command again."
 CA_VARIABLES = ("SSL_CERT_FILE", "CURL_CA_BUNDLE", "REQUESTS_CA_BUNDLE")
+# A process reads these variables only at its start.
+NETWORK_VARIABLES = (*network.PROXY_VARIABLES, *CA_VARIABLES, "SSL_CERT_DIR")
 # A variable of Python can hide the source, or put other packages first.
 PYTHON_VARIABLES = ("PYTHONPATH", "PYTHONHOME", "PYTHONSAFEPATH", "PYTHONUTF8")
 # The first list has engines for words and money, which are no web search.
@@ -183,7 +185,8 @@ def _settings(port: int, proxy: str | None) -> dict[str, Any]:
 
 def _setup(proxy: str | None) -> str:
     """Give a hash of all that a process reads one time, at its start."""
-    text = json.dumps([COMMIT, ENGINES, config.contact(), proxy])
+    environment = [config.variable(name) for name in NETWORK_VARIABLES]
+    text = json.dumps([COMMIT, ENGINES, config.contact(), proxy, environment])
     return hashlib.sha256(text.encode()).hexdigest()
 
 
@@ -284,7 +287,8 @@ def _start(folder: Path, source: Path, name: str, proxy: str | None) -> Server:
 def ensure(name: str, proxy: str | None) -> int:
     """Give the port of the process, and install and start SearXNG if necessary.
 
-    A process with another commit, other settings or another proxy starts again.
+    A process with another commit, other settings, or another proxy or certificate
+    file starts again.
     """
     with state.held("searxng"):
         folder = _folder()

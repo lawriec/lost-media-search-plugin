@@ -55,8 +55,13 @@ They use no model and no key.
 - PyAV reads an `http` or `https` URL itself, and not through `http.Client`, so there is no retry and no pacing.
   A 429 gives `rate_limited` with exit code 5, and each other refusal gives `video_not_read`.
   The time limit is 60 s for each read.
-- PyAV on Linux has no CA bundle and refuses each https server, so its option `ca_file` names the CA bundle of the package `certifi`.
+- PyAV on Linux has no CA bundle and refuses each https server, so its option `ca_file` names the file of `SSL_CERT_FILE`, or else the CA bundle of the package `certifi`.
   On macOS and Windows, PyAV uses the certificates of the system, so it does not get this option: on macOS, it refuses each https address with it.
+  Thus `SSL_CERT_FILE` has no effect on this command there.
+- The command uses the same proxy variables as the HTTP client, with the same rules, as `docs/http.md` tells.
+  PyAV itself reads only `http_proxy`, so the command gives it the proxy in its option `http_proxy`.
+  With no proxy for the URL, the option is empty, and PyAV then does not read the variable.
+  PyAV ignores a SOCKS or `https://` proxy and sends the request directly, so the command stops with `proxy_not_supported`.
 - The command discards each other stream of the file.
   The files of the Internet Archive can have hint tracks at the end of the file, and a read of them between two pictures is a new request each time.
 - For more than 5 frames, a warning tells the agent to download the file first.
@@ -73,6 +78,9 @@ With `--out DIR`, its name is `<HH-MM-SS-mmm>-<name of the source>.<format>`, an
 | `no_file` | 2 | The file does not exist |
 | `not_writable` | 2 | A file cannot be written, for example on a full disk |
 | `no_video` | 3 | The file has no video stream, or only a cover picture |
+| `bad_proxy`, `bad_certificate_file` | 3 | A variable for the network is wrong, as `docs/http.md` tells |
+| `proxy_not_supported` | 3 | The proxy for a URL has an address that does not start with `http://` |
+| `dead_proxy` | 4 | The proxy for a URL accepts no connection |
 | `video_not_read` | 4 | PyAV cannot open or decode the file, or the pictures have no times |
 | `rate_limited` | 5 | The server of a URL limits the requests |
 
@@ -117,6 +125,7 @@ The data goes to a hidden `.part` file first, and the file gets its name when th
 - `tests/toolkit/make_media.py` makes small media files with the ffmpeg of `imageio-ffmpeg`.
   The grey level of the film in `tests/toolkit/count_film.py` counts its frames, so a test can tell which picture came out.
 - `tests/toolkit/media_server.py` is a web server on 127.0.0.1 for the tests with a URL, with http or with a new certificate for https.
+  `tests/toolkit/local_proxy.py` is the proxy for them.
 - The caption files in the form of YouTube are made by hand, because the licence of a real one is not certain.
   The SRT transcript in the form of the Internet Archive is the start of a real one.
 - The live tests in `tests/toolkit/commands/test_live_frame.py` get the film Duck and Cover from the Internet Archive, and compare the frame at 0:48 with a small thumbnail of the title card.

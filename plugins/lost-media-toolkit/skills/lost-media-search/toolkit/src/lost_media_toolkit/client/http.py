@@ -13,7 +13,7 @@ from typing import Self
 
 import httpx
 
-from lost_media_toolkit.client import ports, state, terminal
+from lost_media_toolkit.client import network, ports, state, terminal
 from lost_media_toolkit.models.config import VERSION
 from lost_media_toolkit.models.errors import RateLimitedError, ServiceFailedError
 
@@ -159,6 +159,7 @@ class Client:
         pace: Callable[[str, float], None] = state.pace,
     ) -> None:
         """Make the client. The tests give a transport and a sleep that do no I/O."""
+        network.check()
         self._client = httpx.Client(
             transport=transport,
             headers={"User-Agent": USER_AGENT},
@@ -305,13 +306,9 @@ class Client:
                     refused(response)
                 finally:
                     response.close()
-            except RETRY_ERRORS as error:
-                if attempt == MAX_RETRIES:
-                    raise _no_answer(host, error) from error
-                self._wait(attempt, host, f"{type(error).__name__}: {error}", None)
-                continue
             except httpx.TransportError as error:
-                raise _no_answer(host, error) from error
+                self._wait_after(error, attempt, host)
+                continue
             reason = f"{response.status_code} {response.reason_phrase}"
             asked = retry_after(response)
             if asked is not None and asked > MAX_RETRY_AFTER:
@@ -327,6 +324,17 @@ class Client:
                     code="http_status",
                 )
             self._wait(attempt, host, reason, asked)
+
+    def _wait_after(self, error: httpx.TransportError, attempt: int, host: str) -> None:
+        """Wait before the next attempt, or stop when there is none."""
+        final = network.final_failure(error)
+        if final is None and (
+            attempt == MAX_RETRIES or not isinstance(error, RETRY_ERRORS)
+        ):
+            final = _no_answer(host, error)
+        if final is not None:
+            raise final from error
+        self._wait(attempt, host, f"{type(error).__name__}: {error}", None)
 
     def _wait(self, attempt: int, host: str, reason: str, asked: float | None) -> None:
         if asked is None:

@@ -96,7 +96,8 @@ One lock covers all of this, so two commands at the same time make one install a
 - A process listens on its port only when it is ready, so the command waits for the port, up to 120 s.
   A process that stops or does not listen gives `searxng_not_started` (4), with the end of its log.
 - A process runs on after the command, and the next search uses it.
-  It starts again when the commit, the engines, the contact address or the proxy changed, or when its port does not answer.
+  It starts again when the commit, the engines, the contact address or the proxy of the region changed, or when its port does not answer.
+  It also starts again when a variable for a proxy or for certificates changed, because a process keeps the environment of its start.
 - On Windows, the variable `SSL_CERT_FILE` gives the process its CA file by a path with no user name, because the network library cannot open a path with a character that the code page of the system does not have.
   A CA file that the user set stays.
 - The process does not get the keys, the variables `LMT_PROXY_<REGION>`, the variables `SEARXNG_...`, and the variables of Python that change its modules.
@@ -107,7 +108,7 @@ One lock covers all of this, so two commands at the same time make one install a
 | `searxng/src/<commit>/` | The source |
 | `searxng/venv/` | The environment, with the file `searxng-commit` that shows a complete install |
 | `searxng/<name>.yml` | The settings of the process `default` or of a region, with mode 0600, because they can hold the password of a proxy and the contact address. JSON is also YAML, so the file is JSON |
-| `searxng/<name>.json` | The pid, the start time, the port, and a hash of the commit, the engines, the contact address and the proxy |
+| `searxng/<name>.json` | The pid, the start time, the port, and a hash of the commit, the engines, the contact address, the proxy, and the variables for a proxy and for certificates |
 | `searxng/<name>.log` | The output of the process since its last start |
 | `searxng/<name>.tmp/` | The temporary folder of the process, for the cache of SearXNG |
 

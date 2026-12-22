@@ -8,6 +8,7 @@ import tarfile
 from concurrent.futures import ThreadPoolExecutor, wait
 from pathlib import Path
 
+import certifi
 import httpx
 import pytest
 from lost_media_toolkit.client import state
@@ -90,6 +91,25 @@ def test_the_second_search_uses_the_process_that_runs(web: FakeWeb) -> None:
 
     assert searxng_server.ensure("default", None) == first
     assert len(web.requests) == 1
+
+
+@pytest.mark.usefixtures("web")
+@pytest.mark.parametrize(
+    "name", ["HTTPS_PROXY", "all_proxy", "NO_PROXY", "SSL_CERT_FILE", "SSL_CERT_DIR"]
+)
+def test_a_change_of_a_network_variable_starts_the_process_again(
+    programs: FakePrograms, monkeypatch: pytest.MonkeyPatch, name: str
+) -> None:
+    """A process keeps the environment of its start."""
+    monkeypatch.delenv(name, raising=False)
+    searxng_server.ensure("default", None)
+    monkeypatch.setenv(name, "127.0.0.1")
+
+    searxng_server.ensure("default", None)
+    searxng_server.ensure("default", None)
+
+    starts = ["the first start", "the start after the change"]
+    assert len(programs.started) == len(starts)
 
 
 @pytest.mark.usefixtures("web", "programs")
@@ -275,7 +295,7 @@ def test_the_ca_file_of_the_user_stays(
     monkeypatch.setattr(sys, "platform", "win32")
     for each in CA_VARIABLES:
         monkeypatch.delenv(each, raising=False)
-    monkeypatch.setenv(name, "company.pem")
+    monkeypatch.setenv(name, certifi.where())
 
     searxng_server.ensure("default", None)
 

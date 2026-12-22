@@ -16,6 +16,7 @@ from av.container import InputContainer
 from av.stream import Discard, Disposition
 from av.video.stream import VideoStream
 
+from lost_media_toolkit.client import network
 from lost_media_toolkit.models.errors import (
     RateLimitedError,
     ServiceFailedError,
@@ -75,16 +76,39 @@ def is_url(source: str) -> bool:
     return source.lower().startswith(("http://", "https://"))
 
 
+def _proxy(url: str) -> str:
+    """Give the proxy for the option of PyAV, or an empty text for no proxy.
+
+    PyAV itself reads only `http_proxy`, and an empty option turns this off.
+    It ignores a proxy with another scheme, and then sends the request directly.
+    """
+    proxy = network.proxy_for(url)
+    if proxy is None:
+        return ""
+    if proxy.url.scheme != "http":
+        message = (
+            f"this command cannot use the proxy of {proxy.variable}, because its "
+            f"address starts with {proxy.url.scheme}:// and not with http://."
+        )
+        raise SetupMissingError(
+            message,
+            code="proxy_not_supported",
+            not_done="the command sent no request.",
+            next_step="download the file, and run the command on the file.",
+        )
+    return proxy.address
+
+
 def _opened(source: str, user_agent: str) -> InputContainer:
     if not is_url(source):
         # A full path, because ffmpeg takes a name with a colon as a protocol.
         return av.open(str(Path(source).resolve()))
-    options = {"user_agent": user_agent}
+    options = {"user_agent": user_agent, "http_proxy": _proxy(source)}
     if sys.platform == "linux":
         # The ffmpeg of PyAV has no CA bundle there, so it refuses each https server.
         # On macOS and Windows, it uses the certificates of the system. On macOS, it
         # also refuses each https address with this option.
-        options["ca_file"] = certifi.where()
+        options["ca_file"] = network.ca_file() or certifi.where()
     return av.open(source, options=options, timeout=TIMEOUT)
 
 
@@ -138,7 +162,8 @@ class Video:
 
     def _failure(self, error: av.error.FFmpegError) -> ToolkitError:
         if not isinstance(error, av.error.HTTPTooManyRequestsError):
-            return self._unreadable(str(error.strerror))
+            dead = network.dead_proxy(self._source) if is_url(self._source) else None
+            return dead or self._unreadable(str(error.strerror))
         message = f"the server of {self._source} limits the requests (429)."
         return RateLimitedError(
             message,

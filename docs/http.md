@@ -10,13 +10,13 @@ Only a video at a URL does not use it: PyAV reads the parts of the file itself, 
 - The User-Agent is `lost-media-toolkit/<version>`.
 - `HostPolicy` gives the connect time limit, the read time limit and the minimum interval for one host.
   `POLICIES` holds the archive hosts, and a caller can give its own policy, for example for the local SearXNG.
-- A request to 127.0.0.1 never uses a proxy variable of the environment, such as `HTTP_PROXY`, because a proxy cannot reach a process on this computer.
 - Before each request to a host with an interval, `state.pace` waits for the rest of the interval.
   The time of the last request is in a file of the state folder, under a lock, so the pacing works across processes.
 - `HostPolicy` can also name one temporary error of a host: a status and a part of its body.
   The index of Common Crawl gives a closed connection of its own storage as a 400 with the text "Connection reset by peer", so the client sends that request again.
 - The client sends a request again after 429, 500, 502, 503, 504, a network error, a protocol error of the server, or a time-out, also while the body arrives.
-  Another transport error, for example a proxy error, stops the command at once with exit code 4.
+  Another transport error, for example a refusal of the proxy, stops the command at once with exit code 4.
+  A failure of the proxy or of the certificate also stops at once, as the next section tells.
   The wait starts at 2 s, doubles, has up to 25% jitter, and stops at 60 s.
   There are at most 4 retries, and each retry is one line on stderr.
 - `Retry-After`, in seconds or as a date, replaces the wait.
@@ -31,3 +31,36 @@ Only a video at a URL does not use it: PyAV reads the parts of the file itself, 
   A file goes out a part at a time, and each attempt reads it from the start.
   The function in `refused` sees each response that the client sends again before the wait, and raises an error when a retry cannot help, for example at a daily limit.
 - `attempts(response)` gives how many times the client sent the request.
+
+## The proxy and the certificates
+
+A company network or a closed sandbox can need a proxy, and its own certificate authority.
+`client/network.py` reads the variables for this, and `http.Client` and `client/video.py` use it.
+SearXNG, yt-dlp, ia and uv are other programs: they get the same environment and read it themselves.
+
+| Variable | Use |
+| --- | --- |
+| `HTTP_PROXY`, `HTTPS_PROXY` | The proxy for the addresses with `http` and with `https` |
+| `ALL_PROXY` | The proxy for each address whose scheme has no variable of its own |
+| `NO_PROXY` | The hosts that the client asks directly, with commas between them. `example.org` is also for its subdomains, `.example.org` is only for them, and `*` is for each host |
+| `SSL_CERT_FILE` | A PEM file with the certificates that the client trusts, in place of the ones of `certifi`. It must also hold the public certificates |
+| `SSL_CERT_DIR` | A folder with these certificates, when there is no `SSL_CERT_FILE` |
+
+- Each proxy variable can also have small letters, and then it comes before the one in capitals.
+  With no variable, the proxy setting of Windows or of macOS is in use.
+- The address of a proxy starts with `http://`, `https://`, `socks5://` or `socks5h://`, and an address with no scheme gets `http://`.
+  The extra `socks` of httpx installs the package `socksio` for the SOCKS addresses.
+  With both SOCKS schemes, the proxy finds the address of the host.
+- A request to 127.0.0.1 never uses a proxy, because a proxy cannot reach a process on this computer.
+- httpx gives a dead proxy the same error as a dead host.
+  So after a failed connection, a TCP check asks if the proxy accepts a connection.
+  When it does, the client sends the request again.
+
+| Code | Exit code | When |
+| --- | --- | --- |
+| `bad_proxy` | 3 | A proxy variable does not hold the address of a proxy. The message names the variable, and not its value, which can hold a password |
+| `bad_certificate_file` | 3 | The file of `SSL_CERT_FILE` does not exist, or has no certificate |
+| `dead_proxy` | 4 | The proxy accepts no connection. The message names the variable |
+| `certificate_not_trusted` | 4 | The client does not trust the certificate of the host. The next step names `SSL_CERT_FILE` |
+
+The tests in `tests/toolkit/client/test_http_local.py` use a real proxy on 127.0.0.1, from `tests/toolkit/local_proxy.py`, and a server with a certificate that nobody knows.
