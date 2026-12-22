@@ -1,17 +1,18 @@
 {
-  "name": "lost-media-search",
+  "name": "lost-media-toolkit",
   "owner": {
     "name": "lawriec"
   },
   "metadata": {
-    "description": "The lost-media-search plugin for Claude Code."
+    "description": "The Lost Media Toolkit plugin."
   },
   "plugins": [
     {
-      "name": "lost-media-search",
-      "source": "./plugins/lost-media-search",
+      "name": "lost-media-toolkit",
+      "source": "./plugins/lost-media-toolkit",
       "description": "Find lost, obscure and unidentified media.",
-      "version": "1.2.1"
+      "version": "1.2.1",
+      "license": "MIT"
     }
   ]
 }

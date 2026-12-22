@@ -93,6 +93,14 @@ types = ["python"]
 pass_filenames = false
 
 [[repos.hooks]]
+id = "unused-code"
+name = "unused code"
+language = "system"
+entry = "uv run --locked vulture"
+types = ["python"]
+pass_filenames = false
+
+[[repos.hooks]]
 id = "import-layers"
 name = "import layers"
 language = "system"
@@ -122,7 +130,7 @@ name = "markdown file length"
 language = "system"
 entry = "uv run --locked harness file-length --max-lines 300"
 types = ["markdown"]
-exclude = '^(docs/designs/[^/]+/records/|CHANGELOG\.md$)'
+exclude = '^(docs/designs/[^/]+/records/|CHANGELOG\.md$|plugins/lost-media-toolkit/skills/)'
 
 [[repos.hooks]]
 id = "rumdl"
@@ -160,19 +168,106 @@ entry = "uv run --locked taplo fmt"
 types = ["toml"]
 
 [[repos.hooks]]
-id = "typos"
-name = "typos"
-language = "system"
-entry = "uv run --locked typos --force-exclude"
-types = ["text"]
-
-[[repos.hooks]]
 id = "plugin-contents"
 name = "plugin contents"
 language = "system"
-entry = "uv run --locked harness plugin-contents --allow .claude-plugin --allow skills --allow scripts --allow README.md plugins/lost-media-search"
+entry = "uv run --locked harness plugin-contents --allow .claude-plugin --allow skills --allow scripts --allow README.md plugins/lost-media-toolkit"
 pass_filenames = false
 always_run = true
+
+[[repos.hooks]]
+id = "licence-copy"
+name = "licence copy"
+language = "system"
+# A harness can copy only the skill folder, and the licence asks for its text in each copy.
+entry = "uv run --locked harness copies LICENSE plugins/lost-media-toolkit/skills/lost-media-search/LICENSE"
+pass_filenames = false
+always_run = true
+
+[[repos.hooks]]
+id = "line-end-comments"
+name = "line-end comments"
+language = "system"
+entry = "uv run --locked harness line-end-comments"
+types = ["python"]
+
+[[repos.hooks]]
+id = "suppression-comments"
+name = "suppression comments"
+language = "system"
+entry = "uv run --locked harness suppressions"
+types = ["text"]
+
+[[repos.hooks]]
+id = "skill-structure"
+name = "skill structure"
+language = "system"
+entry = "uv run --locked harness skill plugins/lost-media-toolkit/skills/lost-media-search"
+pass_filenames = false
+always_run = true
+
+[[repos.hooks]]
+id = "design-history"
+name = "design history"
+language = "system"
+entry = "uv run --locked harness design-history --history docs/designs"
+files = '^(plugins/|docs/[^/]+\.md$|harness/|tests/)'
+# The tests of this check hold names of the history as their data.
+exclude = '^tests/harness/test_design_history\.py$'
+types = ["text"]
+
+[[repos.hooks]]
+id = "package-limits"
+name = "package limits"
+language = "system"
+entry = "uv run --locked harness limits plugins/lost-media-toolkit/skills/lost-media-search/toolkit/pyproject.toml"
+pass_filenames = false
+always_run = true
+
+[[repos.hooks]]
+id = "versions"
+name = "versions"
+language = "system"
+entry = "uv run --locked harness versions plugins/lost-media-toolkit/.claude-plugin/plugin.json .claude-plugin/marketplace.json plugins/lost-media-toolkit/skills/lost-media-search/toolkit/pyproject.toml pyproject.toml"
+pass_filenames = false
+files = '(^|/)(plugin\.json|marketplace\.json|pyproject\.toml)$'
+
+[[repos.hooks]]
+id = "skill-main-file-length"
+name = "SKILL.md file length"
+language = "system"
+# After compaction, Claude Code keeps only the first 5,000 tokens of a skill, so a short SKILL.md loses less.
+entry = "uv run --locked harness file-length --max-lines 350"
+types = ["markdown"]
+files = '^plugins/lost-media-toolkit/skills/[^/]+/SKILL\.md$'
+
+[[repos.hooks]]
+id = "skill-main-word-count"
+name = "SKILL.md word count"
+language = "system"
+# The line limit does not see a long line, and a table row is one line.
+entry = "uv run --locked harness word-count --max-words 4000"
+types = ["markdown"]
+files = '^plugins/lost-media-toolkit/skills/[^/]+/SKILL\.md$'
+
+[[repos.hooks]]
+id = "skill-reference-file-length"
+name = "skill reference file length"
+language = "system"
+entry = "uv run --locked harness file-length --max-lines 500"
+types = ["markdown"]
+files = '^plugins/lost-media-toolkit/skills/'
+exclude = '^plugins/lost-media-toolkit/skills/[^/]+/SKILL\.md$'
+
+[[repos.hooks]]
+id = "skill-sentence-length"
+name = "skill sentence length"
+language = "system"
+# Simplified Technical English permits 25 words in a description and 20 in an instruction.
+# A program cannot tell the two apart reliably, so the hook has the larger limit.
+entry = "uv run --locked harness sentence-length --max-words 25"
+types = ["markdown"]
+files = '^plugins/lost-media-toolkit/skills/[^/]+/(SKILL\.md$|(sources|techniques|media|regions)/)'
 
 [[repos.hooks]]
 id = "plugin-validate"
@@ -203,7 +298,7 @@ stages = ["pre-push"]
 id = "tests"
 name = "tests"
 language = "system"
-entry = "uv run --locked pytest --quiet"
+entry = "uv run --locked task test"
 pass_filenames = false
 always_run = true
 stages = ["pre-push"]

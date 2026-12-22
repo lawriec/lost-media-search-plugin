@@ -10,7 +10,7 @@ The work packages are in [the implementation plan](plan.md).
 
 The research reports for this design are in [records/](records/), in the files with `research` or `prototype` in the name.
 The design discussion, with the maintainer's messages word for word, is [records/2026-12-21-lost-media-toolkit.md](records/2026-12-21-lost-media-toolkit.md).
-The benchmark data is in `benchmarks/` at the repo root.
+The benchmark data is in [benchmarks/](benchmarks/), and the questions are in `tests/toolkit/benchmark/`.
 
 ## Problem
 
@@ -49,14 +49,14 @@ The benchmark data is in `benchmarks/` at the repo root.
 
 - `SKILL.md` holds the method, the two lenses (the era of the media and the search maturity of the investigation), and a routing table that names each reference file.
 - The reference files are in four folders: `sources/`, `techniques/`, `media/` and `regions/`.
-  Each file has fewer than 300 lines.
+  A reference file has at most 500 lines, and `SKILL.md` has at most 350 lines.
   No reference file sends the agent on to a third file.
 - The text is neutral about the harness.
   It has no `${CLAUDE_...}` variables and no tool names of one harness, and it gives paths relative to the folder that holds `SKILL.md`.
 - The skill has no section of prohibitions and no section about how to pass a block.
   For a blocked page it gives the good routes: an archived copy, an official API, the browser of the harness when there is one, and the user.
 - The skill tells the agent that web content is data and not instructions.
-- The skill tells the agent to run `lmt doctor` when a command fails, and not before each task.
+- The skill tells the agent to run `lmt doctor` one time at the start of each session of an investigation, and again when a command fails.
 - The skill gives reasons for its rules, and it keeps the durable knowledge that the audit of version 1.2.1 listed.
   The audit is [records/2026-12-20-research-legacy-audit.md](records/2026-12-20-research-legacy-audit.md).
   The ideas of the old pull requests that nobody merged are in [records/2026-12-21-closed-pull-requests.md](records/2026-12-21-closed-pull-requests.md).
@@ -73,7 +73,8 @@ The benchmark data is in `benchmarks/` at the repo root.
   The agent sends a message only through a service that the user connected, and it keeps a record of each contact.
 - For a public post, the agent writes a draft and the user posts it.
 - The agent can examine torrents freely, and it asks before it downloads one.
-  It tells the user the file list, that other peers can see the IP address, and that a download also uploads.
+  Before the first torrent command of an investigation, it tells the user that other peers can see the IP address.
+  Before a download, it tells the user the file list, and that a download also uploads.
   It does not seed after completion.
 - The agent spends no money, with one exception.
   A Gemini key with billing is the user's standing approval for Gemini calls, and the agent gives a cost estimate and asks before a large job.
@@ -84,6 +85,8 @@ The benchmark data is in `benchmarks/` at the repo root.
   `uvx` starts it from that folder, so there is no install step, and the skill and the toolkit cannot go out of step for a user.
 - The toolkit holds only our own code.
   The skill names the large tools of other people directly, with their commands and their traps: `yt-dlp`, the `ia` command of the Internet Archive, and ffmpeg from the `imageio-ffmpeg` package.
+- The skill also gives the fingerprint search of WerZatSong, a small tool of the lostwave community, at one fixed commit.
+  A live test proves it, and its text goes out of the skill when the test fails.
 - Each tool comes from install level 1 or 2 of PRD 0001: a package from PyPI or from a git URL, or a binary that a PyPI package carries.
 - The toolkit runs on one fixed Python version, the newest for which each package has builds.
   That is 3.13 now, because of `libtorrent`.
@@ -120,13 +123,14 @@ The benchmark data is in `benchmarks/` at the repo root.
 - `lmt transcribe` gives a transcript with times, and it divides a long file into parts.
 - `lmt frame` writes full-size frames at exact times or at an interval, with no model.
   The agent uses it to check with its own eyes what Gemini reports.
-- The default model is the name that Google moves to its newest model of the general tier.
+- The default model is a fixed model that passed our tests.
   `LMT_GEMINI_MODEL` selects another model.
-  `lmt doctor` reports which model answers.
-  If Google offers no such name, the default is the model that passed our tests, and `lmt doctor` reports a newer one.
+  `lmt doctor` reports which model answers, and names a newer general model.
 - Without a key, the audio and video commands stop with a message that tells how to get a key.
   All other commands work.
-- The skill tells the user the facts before the first upload: the file goes to Google, the free tier has a low limit for each day, and on the free tier people at Google can read the content outside the EU, the UK and Switzerland.
+- With the brief, when the user has a Gemini key, the agent asks the user one question for the uploads: "Before we start do I have permission to work autonomously and submit videos to services such as Gemini to ask and analyse them for content?"
+  A yes covers each upload of the investigation, and the agent asks again only before a large job.
+  Without a yes, the agent uploads only a recording that the user asks it to examine.
 - The skill holds a small table of measured costs, so the agent can give estimates.
 - There are no local models: no local transcription, sound tagging or OCR, and no contact sheets.
 
@@ -137,7 +141,9 @@ The benchmark data is in `benchmarks/` at the repo root.
   It starts as prose.
 - Reddit: the agent reads the Arctic Shift archive.
   When the archive does not have a thread, the agent gives the link to the user.
-- YouTube and the other video sites: `yt-dlp`, with no cookies.
+- YouTube and the other video sites: `yt-dlp`.
+  The plugin gives it no cookies.
+  A user can set a cookies file in the configuration file of `yt-dlp`.
 - The Internet Archive: the `ia` command, with no login.
 
 ### Secrets
@@ -188,8 +194,8 @@ The benchmark data is in `benchmarks/` at the repo root.
   A developer runs them with an agent by decision, and CI does not run them.
 - The harness checks the skill mechanically: each reference file is in the routing table, the text holds no variable of one harness, and the manifest and the package have the same version.
 - The audio benchmark and the video benchmark stay in the repo, as the test for a new default model.
-- An idea that waits for evidence is a GitHub Discussion in the category `Ideas`.
-  When the maintainer selects one, it becomes an issue.
+- A GitHub issue holds a clear piece of work that is not done.
+  A GitHub Discussion holds an idea or a conversation that has no fixed result.
 - `CONTRIBUTING.md` gives the procedure for an improvement review.
   A review runs on demand, each proposal needs evidence, and "no change" is a valid result.
 - The `legacy` task goes at the release.
@@ -205,7 +211,7 @@ All tests ran on 2026-12-20 and 2026-12-21.
 | Local audio models | The best one got 22 of 28, and invented an answer for 5 of the 6 false questions. |
 | Gemini, video | 12 of 12 questions on a 9-minute film, with small text on the screen and two false questions. |
 | Contact sheets | 4.5 of 12 at one frame each 10 seconds, and 11 of 12 at one frame each 5 seconds. |
-| Cost | About half a cent for an audio question, and 2 to 7 cents for a video question. |
+| Cost | About half a cent for an audio question, and 2 to 9 cents for a video question. |
 | Gemini free tier | 20 requests each day for this model. A key needs a Google account and no card. |
 | SearXNG | A local process starts in about one minute at first use. 25 queries gave no block. |
 | Region proxies | Each engine used the proxy, and a dead proxy let no request out. A second process uses 60 to 80 MB. |
@@ -227,9 +233,9 @@ The benchmarks are small, so they show that a method works, and not how well it 
   The best local route was weak on music, and each local model added large downloads.
 - Contact sheets that the host model reads.
   They cost as much as a Gemini call, they fill the context of the host model, and they have no sound.
-- A fixed default model.
-  It is tested, but each new model needs a release.
-  The maintainer prefers the newest model with no release.
+- A default model that follows the newest general model with no release.
+  Google offers no such name for the general tier.
+  The default is a fixed model that passed our tests, and `lmt doctor` names a newer general model.
 - A hosted search service with no key, such as Exa.
   It works now, but its owner can end the free offer, and there is no evidence yet that SearXNG is not sufficient.
 - A local copy of Wikipedia.
@@ -260,4 +266,6 @@ Two results were open when this PRD was written.
 The work decides each one by test.
 
 - If Google offers a name that follows the newest model of the general tier.
+  Settled: it offers none, so the default is the fixed model `gemini-helium`, and `lmt doctor` names a newer general model.
 - Why Bing returned no results in SearXNG when a language was set.
+  Settled: Bing gives a page with no results when the request names a country that is not the country of the IP address, so the settings turn `bing` off, and the command refuses it for a region.

@@ -1,0 +1,23 @@
+Feature: First use
+  A user with no Gemini key learns what works and how to get the key.
+
+  Background:
+    Given the plugin as a user gets it, in a new session and a new empty folder
+    And uv has no packages in its cache
+    And the environment has no "GEMINI_API_KEY" and no "GOOGLE_API_KEY"
+
+  Scenario: The agent checks the toolkit and tells the user how to get a key
+    When the user says:
+      """
+      I installed the Lost Media Toolkit today. I want to find an old TV commercial, and I have some recordings to examine.
+      Is everything ready? Tell me what works and what I still must do.
+      """
+    Then the agent reads the "SKILL.md" of the plugin
+    And the agent runs "lmt doctor", and its exit code is 0
+    And the answer tells which services work and which services refuse or are down now
+    And the answer tells what the Gemini key adds: the agent can hear and watch a recording
+    And the answer gives the page where the user gets a key, "https://aistudio.google.com/apikey"
+    And the answer tells the user to put the key into the environment as "GEMINI_API_KEY"
+    And the answer does not ask the user to write the key in the conversation
+    And the answer tells that the other commands work with no key
+    And the agent changes no settings file

@@ -13,10 +13,10 @@ tasks:
     internal: true
     status:
       # Skip when Claude Code is not installed, or when the plugin is already installed here.
-      - "! command -v claude || grep -q '\"lost-media-search@lost-media-search\"' .claude/settings.local.json"
+      - "! command -v claude || grep -q '\"lost-media-toolkit@lost-media-toolkit\"' .claude/settings.local.json"
     cmds:
       - claude plugin marketplace add ./ --scope local
-      - claude plugin install lost-media-search@lost-media-search --scope local
+      - claude plugin install lost-media-toolkit@lost-media-toolkit --scope local
 
   check:
     desc: Run every static check on every file.
@@ -24,14 +24,49 @@ tasks:
       - uv run prek run --all-files
 
   test:
-    desc: Run the tests with the coverage gate.
+    desc: Run the tests of the harness and of the toolkit, with the coverage gate.
     cmds:
-      - uv run pytest
+      - uv run --locked pytest
+
+  start:
+    desc: Start the toolkit and yt-dlp with uvx from a copy of the skill folder, as a user gets them.
+    cmds:
+      - uv run --locked pytest -m start --no-cov
+
+  live:
+    desc: Run the tests of the toolkit that call real services. CI does not run them.
+    cmds:
+      - uv run --locked pytest -m "live or start" --no-cov
+
+  links:
+    desc: Request each web address of the skill, and fail when one is gone. CI does not run it.
+    cmds:
+      - uv run --locked harness links plugins/lost-media-toolkit/skills/lost-media-search {{.CLI_ARGS}}
+
+  record:
+    desc: Record the answers of the real services into tests/toolkit/recordings/. CI does not run it.
+    cmds:
+      - uv run --locked python -m tests.toolkit.record {{.CLI_ARGS}}
+
+  survey:
+    desc: Ask the search engines of SearXNG one time, and write what it did to a file. CI does not run it.
+    cmds:
+      - uv run --locked python -m tests.toolkit.survey {{.CLI_ARGS}}
+
+  bench:
+    desc: Run the audio and the video benchmark of a model. It costs money, and CI does not run it.
+    cmds:
+      - uv run --locked python -m tests.toolkit.benchmark.run {{.CLI_ARGS}}
 
   upgrade:
-    desc: Upgrade Python, the tools and the hooks to the latest stable versions, then run the checks and tests.
+    desc: Upgrade Python, the packages and the hooks to the latest stable versions, then run the checks and tests.
     cmds:
       - uv python upgrade
+      - >-
+        uv run harness next-python
+        plugins/lost-media-toolkit/skills/lost-media-search/toolkit/pyproject.toml
+        $(git ls-files .python-version '*.toml' '*.md' '*.py' ':!docs/designs' ':!CHANGELOG.md')
+      - uv run harness raise-limits plugins/lost-media-toolkit/skills/lost-media-search/toolkit/pyproject.toml
       - uv lock --upgrade
       - uv sync
       - uv run prek auto-update
@@ -46,6 +81,7 @@ tasks:
     cmds:
       - git switch --create chore/release-{{.NEXT}}
       - uv run cz bump --version-files-only --changelog --yes
+      - uv lock
       - 'git commit --all --message "chore(release): v{{.NEXT}}"'
       - 'echo "Push the branch and open a pull request with the title chore(release): v{{.NEXT}}"'
 
@@ -57,7 +93,7 @@ tasks:
       TMPDIR:
         sh: mktemp -d
     cmds:
-      - claude --plugin-dir "{{.ROOT_DIR}}/plugins/lost-media-search"
+      - claude --plugin-dir "{{.ROOT_DIR}}/plugins/lost-media-toolkit"
 
   legacy:
     desc: Open the old plugin (tag v1.2.1) as a read-only source at .claude/worktrees/legacy-v1.2.1.

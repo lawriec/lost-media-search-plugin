@@ -1,0 +1,15 @@
+{
+  "service": "Common Crawl",
+  "recorded": "2026-12-22",
+  "request": {
+    "method": "GET",
+    "url": "https://index.commoncrawl.org/CC-MAIN-2008-2009-index?url=lost-media-toolkit.invalid%2Fnever-captured&output=json&showNumPages=true"
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "text/x-ndjson"
+    },
+    "text": "{\"pages\": 0, \"pageSize\": 1, \"blocks\": 0}"
+  }
+}

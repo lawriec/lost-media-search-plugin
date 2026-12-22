@@ -1,0 +1,15 @@
+{
+  "service": "Wayback Machine",
+  "recorded": "2026-12-21",
+  "request": {
+    "method": "GET",
+    "url": "https://archive.org/wayback/available?url=upload.wikimedia.org%2Fwikipedia%2Fcommons%2Fa%2Fa9%2FExample.jpg&timestamp=20051212093449"
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "text": "{\"url\": \"upload.wikimedia.org/wikipedia/commons/a/a9/Example.jpg\", \"archived_snapshots\": {\"closest\": {\"status\": \"200\", \"available\": true, \"url\": \"http://web.archive.org/web/20051212093449/http://upload.wikimedia.org:80/wikipedia/commons/a/a9/Example.jpg\", \"timestamp\": \"20051212093449\"}}, \"timestamp\": \"20051212093449\"}"
+  }
+}

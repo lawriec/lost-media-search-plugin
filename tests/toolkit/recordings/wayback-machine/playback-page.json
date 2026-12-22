@@ -1,0 +1,16 @@
+{
+  "service": "Wayback Machine",
+  "recorded": "2026-12-21",
+  "request": {
+    "method": "GET",
+    "url": "https://web.archive.org/web/20050601233318id_/http://example.com/"
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "text/html",
+      "memento-datetime": "Wed, 01 Jun 2005 23:33:18 GMT"
+    },
+    "text": "<HTML>\r\n<HEAD>\r\n  <TITLE>Example Web Page</TITLE>\r\n</HEAD> \r\n<body>  \r\n<p>You have reached this web page by typing &quot;example.com&quot;,\r\n&quot;example.net&quot;,\r\n  or &quot;example.org&quot; into your web browser.</p>\r\n<p>These domain names are reserved for use in documentation and are not available \r\n  for registration. See <a href=\"http://www.rfc-editor.org/rfc/rfc2606.txt\">RFC \r\n  2606</a>, Section 3.</p>\r\n</BODY>\r\n</HTML>\r\n\r\n"
+  }
+}

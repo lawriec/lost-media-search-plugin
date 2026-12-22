@@ -1,0 +1,26 @@
+# The recorded answers for the toolkit tests
+
+`docs/toolkit.md` tells how the tests of the toolkit `lmt` run.
+This file tells how the recorder gets the answers of the real services, and how a test uses one.
+The recorder is `tests/toolkit/record.py`, and `tests/toolkit/recorded.py` reads its files.
+
+- A fake answer of a service is a recorded answer of the real service.
+  The tests of the Wayback Machine, of Common Crawl, of SearXNG, of the model service and of the web services of `lmt doctor` use recorded answers.
+  The good answer of the Reddit archive is made by hand, because the service is often down.
+  The torrent tests use the local swarm of `tests/toolkit/swarm.py`, and the tests of `client/http.py` make their answers by hand.
+  `uv run task record -- <module>` sends the requests of one module of `tests/toolkit/recorders/`, and with no module it does each module.
+  It writes each answer to `tests/toolkit/recordings/<folder>/<name>.json`, with its service, its request and its date.
+  CI and `uv run task test` do not run it, and a service that costs money gets one module at a time.
+  The task does not follow a redirect of a GET, so a redirect and its target are two requests.
+  It keeps `Server-Timing` only for a service on this computer, because a site can put the ID of a request in it.
+  It keeps only the headers in `recorded.KEPT_HEADERS`, and writes `~` for the home folder and `***` for each secret that `config.redact` hides and each one of `recorded.SECRET_PARAMS`.
+  A new secret goes into one of these two lists, and you read each new file for personal details before you commit it.
+- A recorder module gives `RECORDER = Recorder(service, folder, requests)`, where the folder is the service name in lower case with hyphens.
+  Its requests use subjects that do not change, and its docstring names them.
+  For a service on this computer, `start` starts it and gives its address, and each request holds only the path.
+  A `Request` with a `body` is a POST, and another one is a GET.
+  A parameter with a list of values goes out one time for each value.
+  A step can also be a function that makes the request from the answers before it, for example for the address of an upload.
+- A test gets a recorded answer with `recorded.answer("<folder>/<name>")`, also for a request with other parameters when it does not check the parts that are different.
+  A test reads a value that a new recording can change, such as the newest capture, with `recorded.json_of`.
+  A test of a damaged or rare answer, for example a time-out, a 429, a 504 page, a cut body or a form that the service does not give, can make its answer by hand, and its docstring says so.

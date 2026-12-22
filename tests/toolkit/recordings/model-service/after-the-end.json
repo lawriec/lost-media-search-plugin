@@ -1,0 +1,33 @@
+{
+  "service": "Gemini API",
+  "recorded": "2026-12-21",
+  "request": {
+    "method": "POST",
+    "url": "https://generativelanguage.googleapis.com/v1/interactions",
+    "body": {
+      "model": "gemini-helium",
+      "input": [
+        {
+          "type": "video",
+          "uri": "https://www.youtube.com/watch?v=9hE5-98ZeCg",
+          "processing": {
+            "type": "static",
+            "start_offset": "99999s"
+          }
+        },
+        {
+          "type": "text",
+          "text": "What do you see?"
+        }
+      ],
+      "store": false
+    }
+  },
+  "response": {
+    "status": 400,
+    "headers": {
+      "content-type": "application/json; charset=UTF-8"
+    },
+    "text": "{\"error\":{\"message\":\"Unable to process input: the file or media data is empty, corrupted, or malformed.\",\"code\":\"invalid_request\"}}"
+  }
+}

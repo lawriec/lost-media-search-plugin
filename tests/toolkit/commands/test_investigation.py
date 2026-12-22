@@ -1,0 +1,181 @@
+"""The command `lmt init`: the folder of a new investigation."""
+
+import json
+import os
+from datetime import UTC, datetime
+from pathlib import Path
+
+import click
+import pytest
+from click.testing import CliRunner
+from lost_media_toolkit.client import files
+from lost_media_toolkit.commands.cli import main
+
+NOW = datetime(2026, 12, 21, 23, 59, 59, tzinfo=UTC)
+SKILL = (
+    Path(__file__)
+    .parents[3]
+    .joinpath("plugins", "lost-media-toolkit", "skills", "lost-media-search")
+)
+
+SECTIONS = [
+    "## State",
+    "## Brief",
+    "### Target",
+    "### Known facts",
+    "### What other people tried",
+    "### Lenses",
+    "### Plan",
+    "### Stop conditions",
+    "### Needs",
+    "## Dead ends",
+    "## Leads",
+    "## Findings",
+    "## Contacts",
+    "## Timeline",
+]
+
+
+def test_init_makes_the_folder_with_the_entry_file(tmp_path: Path) -> None:
+    """The folder holds INVESTIGATION.md, a search log and three folders."""
+    result = CliRunner().invoke(main, ["init", "test-case", "--in", str(tmp_path)])
+
+    folder = tmp_path / "test-case"
+    assert result.exit_code == 0, result.output
+    assert sorted(path.name for path in folder.iterdir()) == [
+        "INVESTIGATION.md",
+        "contacts",
+        "files",
+        "posts",
+        "search-log.md",
+    ]
+    assert all((folder / name).is_dir() for name in ("contacts", "posts", "files"))
+
+
+def test_the_entry_file_has_the_title_the_date_and_each_section(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """The template gives the sections of the entry file."""
+    monkeypatch.setattr(files, "now", lambda: NOW)
+    CliRunner().invoke(main, ["init", "The Lost Pilot", "--in", str(tmp_path)])
+
+    text = (tmp_path / "the-lost-pilot" / "INVESTIGATION.md").read_text(
+        encoding="utf-8"
+    )
+    lines = text.splitlines()
+    assert lines[0] == "# The Lost Pilot"
+    assert "- Last session: 2026-12-21" in lines
+    headings = [line for line in lines if line.startswith("##")]
+    assert headings == SECTIONS
+
+
+def test_the_entry_file_tells_the_agent_to_keep_its_form(tmp_path: Path) -> None:
+    """An agent that writes the file again must keep the headings and the state."""
+    CliRunner().invoke(main, ["init", "case", "--in", str(tmp_path)])
+
+    text = (tmp_path / "case" / "INVESTIGATION.md").read_text(encoding="utf-8")
+    before_the_state = text.partition("## State")[0]
+    assert "Keep each heading, also of an empty section" in before_the_state
+    assert "each line of the state" in before_the_state
+
+
+def test_init_uses_the_current_folder_by_default(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """With no --in, the folder goes into the current folder."""
+    monkeypatch.chdir(tmp_path)
+
+    result = CliRunner().invoke(main, ["init", "case", "--json"])
+
+    envelope = json.loads(result.stdout)
+    result_fields = envelope["result"]
+    assert result_fields["path"] == str(tmp_path / "case")
+    assert result_fields["slug"] == "case"
+    assert envelope["files"] == [str(tmp_path / "case" / "INVESTIGATION.md")]
+
+
+def test_the_plain_text_gives_the_path_and_the_next_step(tmp_path: Path) -> None:
+    """A person sees where the folder is and what to do next."""
+    result = CliRunner().invoke(main, ["init", "case", "--in", str(tmp_path)])
+
+    assert str(tmp_path / "case") in result.stdout
+    assert "INVESTIGATION.md" in result.stdout
+
+
+def test_the_search_log_shows_the_form_of_a_line(tmp_path: Path) -> None:
+    """The new log has no search, and a note gives the form that the skill gives."""
+    CliRunner().invoke(main, ["init", "case", "--in", str(tmp_path)])
+
+    log = (tmp_path / "case" / "search-log.md").read_text(encoding="utf-8")
+    records = (SKILL / "techniques" / "intake-and-records.md").read_text("utf-8")
+    form = next(line for line in records.splitlines() if line.startswith("- <date> |"))
+    assert log.startswith("<!-- Write one line for each search")
+    assert form in log
+    assert log.rstrip().endswith("-->")
+
+
+@pytest.mark.parametrize("options", [(), ("--json",)])
+def test_the_result_tells_the_agent_to_read_the_entry_file_first(
+    tmp_path: Path, options: tuple[str, ...]
+) -> None:
+    """An agent that does not read the file cannot see the form that it must keep."""
+    result = CliRunner().invoke(main, ["init", "case", "--in", str(tmp_path), *options])
+
+    assert "Read that file before you write in it" in result.stdout
+    assert "keep its headings and the lines of its state" in result.stdout
+
+
+@pytest.mark.parametrize(
+    ("name", "slug"),
+    [
+        ("Ninja Turtles (1987) pilot!", "ninja-turtles-1987-pilot"),
+        ("ルパン三世 CM", "ルパン三世-cm"),
+        ("  --a--b--  ", "a-b"),
+    ],
+)
+def test_the_folder_name_is_a_slug_of_the_name(
+    tmp_path: Path, name: str, slug: str
+) -> None:
+    """The slug keeps letters and digits of each script, in lower case."""
+    result = CliRunner().invoke(main, ["init", name, "--in", str(tmp_path), "--json"])
+
+    assert json.loads(result.stdout)["result"]["slug"] == slug
+
+
+def test_a_name_with_no_letters_or_digits_is_a_usage_error(tmp_path: Path) -> None:
+    """The folder needs a name."""
+    result = CliRunner().invoke(main, ["init", "?!", "--in", str(tmp_path), "--json"])
+
+    assert result.exit_code == click.UsageError.exit_code
+    assert json.loads(result.stdout)["error"]["code"] == "invalid_name"
+
+
+def test_a_folder_that_exists_is_not_written_over(tmp_path: Path) -> None:
+    """The command never writes over a file."""
+    (tmp_path / "case").mkdir()
+    (tmp_path / "case" / "notes.md").write_text("mine", encoding="utf-8")
+
+    result = CliRunner().invoke(main, ["init", "case", "--in", str(tmp_path), "--json"])
+
+    assert result.exit_code == click.UsageError.exit_code
+    assert json.loads(result.stdout)["error"]["code"] == "folder_exists"
+    assert (tmp_path / "case" / "notes.md").read_text(encoding="utf-8") == "mine"
+    assert sorted(p.name for p in (tmp_path / "case").iterdir()) == ["notes.md"]
+
+
+def test_a_folder_that_cannot_be_made_is_a_usage_error(tmp_path: Path) -> None:
+    """A parent that is read-only gives the error, and not a defect."""
+    if os.name != "posix" or os.geteuid() == 0:
+        pytest.skip("the test uses POSIX modes, and root can write each folder")
+    parent = tmp_path / "read-only"
+    parent.mkdir()
+    parent.chmod(0o500)
+    try:
+        result = CliRunner().invoke(
+            main, ["init", "case", "--in", str(parent), "--json"]
+        )
+    finally:
+        parent.chmod(0o700)
+
+    assert result.exit_code == click.UsageError.exit_code
+    assert json.loads(result.stdout)["error"]["code"] == "folder_not_made"

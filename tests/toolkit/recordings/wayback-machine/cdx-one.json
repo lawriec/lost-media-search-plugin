@@ -1,0 +1,15 @@
+{
+  "service": "Wayback Machine",
+  "recorded": "2026-12-21",
+  "request": {
+    "method": "GET",
+    "url": "https://web.archive.org/cdx/search/cdx?url=example.com&output=json&fl=timestamp%2Coriginal%2Cmimetype%2Cstatuscode%2Cdigest%2Clength&limit=1000&showResumeKey=true&from=20050601&to=20050601"
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "text": "[[\"timestamp\",\"original\",\"mimetype\",\"statuscode\",\"digest\",\"length\"],\n[\"20050601005450\",\"http://example.com:80/\",\"text/html\",\"200\",\"EF7YLJGKQUMLJFP3F7A7LBALC65T5W2O\",\"535\"],\n[\"20050601233318\",\"http://example.com:80/\",\"text/html\",\"200\",\"EF7YLJGKQUMLJFP3F7A7LBALC65T5W2O\",\"536\"]]\n"
+  }
+}

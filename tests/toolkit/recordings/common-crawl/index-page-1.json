@@ -1,0 +1,15 @@
+{
+  "service": "Common Crawl",
+  "recorded": "2026-12-21",
+  "request": {
+    "method": "GET",
+    "url": "https://index.commoncrawl.org/CC-MAIN-2008-2009-index?url=geocities.com%2FArea51%2F&output=json&matchType=prefix&filter=mime%3Atext%2Fhtml&filter=status%3A301&limit=986&page=1"
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "text/x-ndjson"
+    },
+    "text": "{\"urlkey\": \"com,geocities)/area51/vault/4144/disaladdin.html\", \"timestamp\": \"20080512150031\", \"status\": \"301\", \"url\": \"http://www.geocities.com/Area51/Vault/4144/disaladdin.html\", \"filename\": \"crawl-001/2008/06/19/14/1213889555745_14.arc.gz\", \"length\": \"559\", \"mime\": \"text/html\", \"offset\": \"27192828\", \"digest\": \"3I42H3S6NNFQ2MSVX7XZKYAYSCX5QBYJ\"}\n{\"urlkey\": \"com,geocities)/area51/vault/4144/dogcity.html\", \"timestamp\": \"20080512150111\", \"status\": \"301\", \"url\": \"http://www.geocities.com/Area51/Vault/4144/dogcity.html\", \"filename\": \"crawl-001/2008/06/19/14/1213889555745_14.arc.gz\", \"length\": \"570\", \"mime\": \"text/html\", \"offset\": \"35714433\", \"digest\": \"3I42H3S6NNFQ2MSVX7XZKYAYSCX5QBYJ\"}\n{\"urlkey\": \"com,geocities)/area51/vault/4144/indexwhatsnew.html\", \"timestamp\": \"20080509194825\", \"status\": \"301\", \"url\": \"http://www.geocities.com/Area51/Vault/4144/indexwhatsnew.html\", \"filename\": \"crawl-001/2008/06/19/4/1213888249028_4.arc.gz\", \"length\": \"637\", \"mime\": \"text/html\", \"offset\": \"21082292\", \"digest\": \"ZLPYIQHHEWJTQVDPD5VAICVE7EIDJCSM\"}\n{\"urlkey\": \"com,geocities)/area51/vault/9327/addwod.html\", \"timestamp\": \"20080509194941\", \"status\": \"301\", \"url\": \"http://www.geocities.com/Area51/Vault/9327/addwod.html\", \"filename\": \"crawl-001/2008/06/19/4/1213888249028_4.arc.gz\", \"length\": \"618\", \"mime\": \"text/html\", \"offset\": \"78745719\", \"digest\": \"YAZGZRY7CUPG4KWSHVAH4LND4Q3AW2AH\"}\n{\"urlkey\": \"com,geocities)/area51/zone/1671\", \"timestamp\": \"20080512001413\", \"status\": \"301\", \"url\": \"http://www.geocities.com/Area51/Zone/1671/\", \"filename\": \"crawl-001/2008/06/19/2/1213887446294_2.arc.gz\", \"length\": \"570\", \"mime\": \"text/html\", \"offset\": \"80462120\", \"digest\": \"OGAO6M6XJ2XWAWH23ZLPKKL5XWP5HJB4\"}\n"
+  }
+}

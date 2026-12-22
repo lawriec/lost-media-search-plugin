@@ -1,0 +1,114 @@
+# The model service
+
+The commands `lmt ask` and `lmt transcribe` send audio and video to the Gemini API of Google.
+`docs/toolkit.md` tells how the toolkit works: the start command, the output contract, the shared core and the tests.
+This file tells how the two commands use the service, and how the benchmark tests a model.
+
+| Module | Role |
+| --- | --- |
+| `commands/gemini.py` | The options and the results of the two commands |
+| `services/gemini.py` | One question, and the doctor checks of the key and the model |
+| `services/transcription.py` | The parts of a transcript, the resume and the file |
+| `services/media_source.py` | A file or a YouTube URL: its type, its length, its range and its tokens |
+| `services/model_service.py` | The calls of the service: upload, question, lookup and errors |
+| `client/ffmpeg.py` | The length and the streams of a file, the sound of a file, and a cut |
+| `models/transcript.py` | The lines of a transcript, and how two parts join |
+
+## The model
+
+- The default is `gemini-helium`, and `--model` or `LMT_GEMINI_MODEL` selects another one.
+  The default is a fixed name, because the service has no name that follows its newest general model.
+  The names that end in `latest` are only in `v1beta`, so they do not work here.
+- `lmt doctor` looks up the selected model with no generation request.
+  While the default is in use, the check also names each general model that is not in `KNOWN_MODELS`.
+
+## Requests
+
+The toolkit sends REST requests to `v1` with `http.Client`, and it does not use the library of Google.
+The library makes the start of each command slower, and it does its own retries with no message.
+
+- The key goes only in the header `x-goog-api-key`, so no URL and no error message holds it.
+- Each request has a time limit of 120 s, and `store: false`.
+- A daily limit stops the command at once with exit code 5 and the code `daily_limit`, because a retry cannot help.
+  The code of the error is `quota_exceeded`, or the body names a quota with `PerDay`.
+  Another 429 gets the usual retries.
+- A bad key gives `bad_key` (3), a model that does not exist gives `unknown_model` (2), and another refusal gives `request_refused` (4) with the message of the service.
+- When the answer is near to a published text, the service gives 400 with the code `recitation`, and the command gives `recitation` (4).
+  The refusal is not the same each time.
+  Of one reading of a novel, the service refused 176 s in 8 of 9 requests, 88 s in 1 of 6, and 44 s in 0 of 8.
+  It gave a summary and a translation of the 176 s.
+- An answer that stopped before its end gives a warning from `ask`.
+  An answer with no text gives `no_answer_text` (4).
+
+## The media
+
+- The help of the two commands tells that the media goes to Google, and that the user permits the uploads one time, with the brief.
+  `--dry-run` gives no next step, because that permission covers each upload.
+- A URL must be a public YouTube video, which the service reads directly.
+  The free tier takes 8 hours of YouTube video a day.
+  Each form of a YouTube URL becomes `https://www.youtube.com/watch?v=<id>`.
+- A second question about a file uses the same upload.
+  `transcribe` sends only the sound, so it has its own upload of the file.
+  `uploads.json` in the state folder keeps the name of the upload with the hash of the file for 47 hours, because the service deletes a file after 48.
+  Before each use, the command asks if the service still has the file.
+  A lock for each file makes a second command wait for the upload of the first.
+- Audio in a format that the service does not take goes out as FLAC.
+  Video in such a format stops the command, and the message gives the ffmpeg line, with the path of the ffmpeg that the toolkit uses.
+- The service can fail to read the picture of a file in a format that it takes, and it gives no error.
+  It did this with a DivX file in AVI of 9 minutes, and not with the first 8 seconds of the same file (checked 2026-12-22).
+  In the static mode, the tokens of the media show it.
+  A second of sound uses about 33 tokens, of a silent film about 70, and of a film with sound about 104.
+  Between 20 and 50 a second, `ask` gives a warning with the ffmpeg line, which corrected this file.
+  A lower count shows that the length in the file is wrong, so it gives no warning.
+  In the mode `auto`, a low count is usual, so the command gives no warning there.
+- A file of more than 2 GB needs `--start` and `--end`, and then only a cut of that range goes out.
+  The cut has no new encoding, so a video starts at the key picture before the range.
+- A video with no range uses the mode `auto`, where the model loads only the parts that it needs.
+  The request must name this mode: with no mode, the service loads the full video.
+- A range uses the static mode, because offsets work only there.
+  `--high-detail` also uses it, and then the model loads the full range or the full video.
+- The times in an answer count from the start of the full media, also with offsets.
+  For a cut, the instruction tells the model where the cut starts, and the length of the cut gives that time.
+- `--dry-run` sends nothing, and gives the tokens from the length: 30 for each second of audio, 100 of video, and 310 with `--high-detail`.
+  It is the upper limit for a video in the mode `auto`.
+
+## Transcripts
+
+- The command sends only the sound: a FLAC file with one channel, or the audio layer of a YouTube video.
+- A part has `--part-minutes`, with 10 as the default, and the next part starts 5 s before the end of the part.
+  A rest of up to half a part goes with the part before it.
+  `transcript.join` removes the lines that two parts share.
+- The length of a YouTube video is unknown to the command, so it needs `--end`.
+- The requests are 13 s apart, which stays below 5 in each minute.
+- After each part, the command writes the file again and keeps the part in `transcripts/` of the state folder.
+  When it stops at a limit or an error, the same command continues with the part that has no answer.
+  A command never skips a part, because a reader cannot see the gap.
+  The state folder gets each part before the file, so a file that cannot be written (`file_not_written`, 2) loses no paid part.
+- An answer that stopped before its end gives `part_not_complete` (4), and a smaller `--part-minutes` corrects it.
+- After a `recitation` refusal, the same command often gets the same refusal.
+  The message thus gives the range from the refused part to the end, with `--part-minutes 1`.
+  The finished parts are not in this range, so the user does not pay for them again.
+  When parts of 1 minute do not divide the refused part, the message says to try again, and then gives the ranges of two halves.
+- The numbers of the speakers can change from one part to the next.
+
+## The benchmark
+
+The benchmark is the test for a new default model.
+It is in `tests/toolkit/benchmark/`, and its `README.md` tells what each file holds.
+
+`uv run task bench` asks each question with the code of `lmt ask`.
+Then a fixed judge model marks each answer against the correct one.
+The task needs `GEMINI_API_KEY`, it costs about 0.80 USD with the marks of the judge, and CI does not run it.
+
+- `-- --model NAME` tests another model, and `-- --interval 0` is for a key with billing.
+- The first run downloads the sources from their public sites.
+  Wikimedia can refuse the file of the telephone clip with 429.
+  The message then gives the path where you put the file that you got with a browser.
+- `benchmark-results/<model>.json` holds each answer, its mark, its tokens and its cost.
+  Git does not keep this folder.
+- A run that stops continues with the same command, because it asks only the questions with no answer.
+  To start again, delete the result file.
+- The exit code is 1 when a score is below `required.json`.
+  The output then gives each answer that is not `CORRECT`.
+- The judge can be wrong, and the default judge also marks its own answers.
+  Before you select a new default model, read each answer in the result file, also those with the mark `CORRECT`.

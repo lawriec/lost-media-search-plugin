@@ -47,7 +47,7 @@ A package is done when all of these are true:
 | 6 | `lmt torrent` | 1 |
 | 7 | `SKILL.md`, the templates and the skill checks | 0 |
 | 8 | The reference files in `sources/` | 7, and the package of each command that a file names |
-| 9 | The reference files in `techniques/`, `media/` and `regions/` | 7 |
+| 9 | The reference files in `techniques/`, `media/` and `regions/` | 7, and 4 and 5 for `techniques/audio-and-video.md` |
 | 10 | The install guide, the README files and the docs | 2 to 9 |
 | 11 | Acceptance | 10 |
 | 12 | The release | 11, and the maintainer |
@@ -106,7 +106,7 @@ Done when:
 Done when:
 
 - Each known trap of the specification is a test case, with the service replaced in the unit tests.
-- `uv run task bench` runs the audio and the video benchmark from `benchmarks/`, gets the clips from their public sources, and writes a result file.
+- `uv run task bench` runs the audio and the video benchmark from `tests/toolkit/benchmark/`, gets the clips from their public sources, and writes a result file.
 - The result is not worse than the recorded result of 2026-12-21.
 - A refusal for the daily limit gives the message of the specification.
 - The cost table of the skill has numbers from a real run.
@@ -149,11 +149,13 @@ A conflict with a decision of the PRD goes to the maintainer before the writing 
 ### Package 7: `SKILL.md`, the templates and the skill checks
 
 It delivers `SKILL.md` with the method, the lenses and the full routing table, and the templates.
+The skill text of the templates is `techniques/intake-and-records.md`, so this package writes that file, and package 9 writes the other files of `techniques/`.
+The template of `INVESTIGATION.md` in the toolkit belongs to package 1, with `lmt init`.
 It delivers the checks of the harness for the skill.
 
 Done when:
 
-- The checks pass: each reference file of the routing table exists or is in a list of files that are not written yet, the text has no variable of one harness, and each file is below its limit.
+- The checks pass: each reference file of the routing table exists or is in a list of files that are not written yet, the text has no variable of one harness, no file of the plugin names the design history, and each file is below its limit.
 - A check finds each file path that a skill file names in a code span, and it fails when the file does not exist.
   The link check of Markdown does not see such a path.
 - The check of the versions passes: the manifest, the marketplace file and the package have one version.
@@ -168,6 +170,7 @@ A writer reads the source, keeps the durable knowledge, and tests each command t
 Done when:
 
 - Each file of the routing table exists, and the list of files that are not written yet is empty.
+  `techniques/audio-and-video.md` comes after packages 4 and 5, because it gives their commands, so this line passes only then.
 - Each command in a file ran one time during the work, and the pull request says so.
 - Each piece of knowledge that the audit lists as worth keeping is in exactly one file.
 - Each idea in the record of the closed pull requests is in a file, or the pull request says why it is not.
@@ -182,8 +185,15 @@ Done when:
 
 - A new agent in an empty folder installs the plugin from the guide alone, and `lmt doctor` passes.
 - The procedure for an improvement review says that a person starts it and no schedule does.
-  It names its sources: the handbook, the Lost Media Wiki and its forum, the Reddit communities of lost media, and the investigations that users did.
-  It says that each proposal gives its evidence, and that its result is a pull request, a Discussion or no change.
+  It says that each proposal gives its evidence, and that its result is a pull request, an issue, a Discussion or no change.
+  It names its sources:
+  - the handbook
+  - the Lost Media Wiki and its forum
+  - the lost media wikis of other languages
+  - the wiki of the lostwave community
+  - the Reddit communities
+  - the videos that explain an investigation
+  - the investigations that users did
 - The agent wrote the text of one GitHub Discussion for each idea of the PRD section "Not part of this PRD", and it created them after the maintainer approved the text.
 
 ### Package 11: acceptance
@@ -219,9 +229,10 @@ Done when:
 
 | Fact | Package |
 | --- | --- |
-| How the toolkit tests run on the Python version of a user, while the harness uses a newer version | 0 |
+| How the toolkit tests run on the Python version of a user. Settled: the harness and the toolkit are one uv workspace on that version | 0 |
 | If the start command works from a folder that the user cannot write to | 0 |
-| The name that follows the newest Gemini model | 4 |
-| The cause of the Bing defect | 2 |
+| The name that follows the newest Gemini model. Settled: no name follows the general tier, so the default is the fixed name `gemini-helium`, and `lmt doctor` names a newer model | 4 |
+| If the speech model of Google is an option of `lmt transcribe`. Settled: not in version 2.0, because each of its modes changed or lost speech with no warning in the test of 2026-12-21 | 4 |
+| The cause of the Bing defect. Settled: Bing gives a page with no results when the request names a country that is not the country of the IP address, so the settings turn `bing` off, and the command refuses it for a region | 2 |
 | How a user of Cowork and of ChatGPT sets `GEMINI_API_KEY` | 12 |
 | What works in a harness with a closed network | 12 |

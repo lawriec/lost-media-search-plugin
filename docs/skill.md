@@ -1,0 +1,223 @@
+# The skill
+
+The plugin has one skill, `lost-media-search`, in `plugins/lost-media-toolkit/skills/lost-media-search/`.
+The skill holds the method of an investigation and the guide to the toolkit.
+`docs/toolkit.md` tells how the toolkit works.
+
+## Files
+
+| Path in the skill folder | Content |
+| --- | --- |
+| `SKILL.md` | The frontmatter, the advantage of the agent, the start command of the toolkit, the method, the routing table, the rules for blocked pages, people, money and downloads, the records, the report, the words, the classes of media, and the two lenses |
+| `sources/` | One file for each kind of source, such as web archives or video sites, and `directories.md`, which gives lists of more sources |
+| `techniques/` | One file for each technique, such as the intake and the records, or contacts |
+| `media/` | One file for each kind of media, such as film and TV |
+| `regions/` | One file for each region or language group |
+| `toolkit/` | The toolkit `lmt`, and `yt-dlp.conf`, the options of yt-dlp for lost media |
+| `LICENSE` | A copy of the licence text. `docs/plugin.md` tells about the licence |
+
+- The routing table is the table in the section `## Where to read` of `SKILL.md`.
+  It has one row for each reference file, with the columns "When", "Read" and "It gives".
+  The agent reads a reference file when its row matches the next step of the plan.
+- `SKILL.md` has its parts in the order of their value to an agent that lost the end of the file, because Claude Code keeps only the first 5,000 tokens of a skill after compaction.
+  The advantage of the agent, the start command, the method, the routing table and the rules for blocked pages, people, money and downloads come first, so that they stay in that part.
+  The words, the classes and the lenses are last, because the brief and the state in `INVESTIGATION.md` hold their result.
+- A reference file is directly in one of the four reference folders, with no deeper folder.
+- A reference file does not name another reference file, so that no file sends the agent on to a third file.
+  An entry can point to a subject in the words of the routing table.
+  Each fact then keeps one home, and the agent finds the row.
+- `sources/directories.md` points to the living lists of other people.
+  It has a table of our own only for a topic that has no good list, and a table of single sites that no other file names.
+  Its table of markets does not repeat a market that a region file names.
+  Each entry of our own tells if the site refuses a script, and has the date of its check.
+  The method in `SKILL.md` sends the agent there when the named sources are used up.
+- `techniques/intake-and-records.md` holds the forms of the brief, the search log, the findings and the contact records.
+  `lmt init` writes the headings of `INVESTIGATION.md`, and the file gives the content of each section.
+  It also writes the form of a line into the new `search-log.md`, and a test compares the two forms.
+
+## The reference rule
+
+The skill is a complete reference guide to the search for lost media.
+It is a large collection of techniques, broad and deep.
+It makes an agent an expert in the common parts of that search and in the niche ones, and it lets the agent fit the search to the kind of media, the region and the source.
+
+1. It is complete.
+   It holds the common and obvious techniques, and it holds the very niche and varied ones.
+   A technique that helps a search for lost media has a place.
+2. Each entry is compact: what the technique is, when to use it, how to do it (the address, the command, the parameter), and the trap.
+   Text that does not help the agent do a search goes out: a general explanation, such as why recordings get lost, the story of a find, and the source of the idea.
+3. Each fact has one home.
+   A rule is in one file only.
+4. The help of `lmt` is the place that documents each command and its options.
+   The skill names `lmt` freely: it tells when to use a command in a search, and it gives the opinions and the ways of use that do not fit in the help.
+
+An entry has this form:
+
+```markdown
+- **<The technique, the source or the situation>.**
+  <When to use it, if its name does not tell it.>
+  <What to do, with the address, the command or the parameter.>
+  Trap: <what goes wrong, and what to do then>.
+```
+
+For example:
+
+```markdown
+- **The catalogue of the body.**
+  Look for a published list of its tapes or films, and for its register of records.
+  Trap: the first answer can be "no records", and a line of its own list proves that the body had the recording on that date.
+```
+
+An entry with no trap has no line for it.
+An entry of one sentence can be on one line, with a colon after its name, and a table can hold entries of one kind.
+`techniques/records-requests.md` is the model.
+
+## The options file of yt-dlp
+
+The agent calls yt-dlp directly, and not through `lmt`, so that it can use each option of yt-dlp.
+The start command in `sources/video-sites.md` names `toolkit/yt-dlp.conf` with `--config-locations`.
+The file gives the reason of each option.
+
+- A file keeps the start command short, and it gives each option and its reason one home.
+- yt-dlp loads the configuration file of the user first, then this file, then the command line.
+  For an option with one value, the last one wins.
+  So the cookies file of a user still works, and the agent can change such an option in one command.
+- The files go into the investigation, also when the user has a folder for all videos or a download archive.
+- The data file next to a download has no cookies of the user, because an investigation can become public.
+  yt-dlp would write the cookies for the address of the media into the fields `cookies` and `formats`, so the options make these fields empty.
+  The field `all_formats` keeps the list of formats.
+  The output of `-J`, `-j`, `--dump-json` and `--dump-single-json` can still hold cookies, so the skill tells the agent not to use these options.
+  `--load-info-json` cannot use a data file with no formats.
+- yt-dlp does not save a copy when its name is there, and its exit code is then 0.
+  So the name has the height, the format and the times of a cut.
+- `tests/toolkit/commands/test_yt_dlp_options.py` runs the start command of the skill with uvx, a web server on the computer, and a user who has an invented cookies file.
+  It is one of the tests of `uv run task start`, and the workflow `Systems` runs it on Windows.
+  It does not test the short progress output, the retries of a server error and the picture.
+
+## The tool of a small project
+
+The rule of `AGENTS.md` asks for large tools of other people.
+WerZatSong, in `techniques/identifying-media.md`, is the one exception, by a decision of the maintainer.
+The live test `tests/toolkit/commands/test_live_fingerprints.py` runs its commands from the text of the skill.
+The skill gives one fixed commit of WerZatSong.
+Its text goes out of the skill when this test fails and the WerZatSong project does not correct the cause.
+
+## Rules for the text
+
+- The skill holds only the knowledge that this project adds.
+  It is the knowledge of lost media, mass media and the search of the web, the method of an investigation, and our toolkit.
+  The skill also holds the rules of the product, such as those for blocked pages, people, money and downloads.
+  The skill does not tell how a skill works, or how an agent works or operates.
+  An agent knows this without the skill, and the makers of the agents improve it all the time.
+  The skill also does not tell how to use a general tool, such as `curl` or `jq`.
+  But `lmt`, `yt-dlp`, `ia` and `ffmpeg` are the tools of the search, and their many features help to find lost media.
+  So `SKILL.md` tells the agent one time, at its start, to explore them and to use them fully.
+  It also tells the agent there to use the advanced features of a search, which an agent can use more fully than most people.
+  This text is about the search for lost media, and not about how an agent works.
+  Examples of text that stays out:
+  - "Read this file again after a compaction."
+  - "Open the picture with your file tool."
+  - "Check your work before you give it to the user."
+- The text uses ASD-STE100 Simplified Technical English and the words of `GLOSSARY.md`.
+- A sentence has at most 25 words, and a sentence that gives an instruction has at most 20.
+  The hook `skill sentence length` checks only the limit of 25, because a program cannot reliably tell an instruction from a description.
+  The reviewer checks the limit of 20.
+- The text is neutral about the harness.
+  It has no variable of one harness, such as `${CLAUDE_SKILL_DIR}` or `$ARGUMENTS`, and no tool name of one harness.
+  It gives each path relative to the skill folder.
+- `SKILL.md` gives the full start command of the toolkit once.
+  The other files write only `lmt <command>`.
+- The frontmatter has only the fields of the Agent Skills standard, because a claude.ai upload refuses other fields.
+  The description has at most 1,024 characters.
+- `SKILL.md` has at most 350 lines and at most 4,000 words, so that the part that an agent loses after compaction stays small.
+- Each other Markdown file has at most 500 lines.
+  A reference file with more than 100 lines starts with a list of its sections.
+- Each `curl` line to a web address sends the User-Agent `lost-media-toolkit`, which names the product and no person.
+  It has no version, because no check keeps a number in the skill files current.
+- `SKILL.md` gives the rules for blocked pages once, and a reference file does not repeat them.
+  The agent reads each page that it needs, also when `robots.txt` disallows it, and it takes care not to overload a site.
+  It does not circumvent a hard block, and it then reads the page in a web archive or in Common Crawl.
+  A web archive is a correct route also for a site that the Wayback Machine excludes.
+  A reference file gives how a site answers a plain request, the pace that the site asks for, the best route and the date of the check.
+- No file of the plugin names the design history.
+  The plugin tells what the system is now.
+
+## Checks
+
+| Gate | What it checks |
+| --- | --- |
+| The hook `skill structure` (`harness skill`) | The frontmatter; each reference file is in exactly one row of the routing table, and each row names a file that exists or a file that is not written yet; each path in a code span that starts with a reference folder or `toolkit/` exists; no variable of one harness |
+| The hook `design history` (`harness design-history`) | No live file names the design history: its folder, its designs and their files, or a package number. `CONTRIBUTING.md` names the live files |
+| The hook `versions` (`harness versions`) | The plugin manifest, the marketplace file, the toolkit package and the root package have one version |
+| The hook `licence copy` (`harness copies`) | `LICENSE` in the skill folder is equal to `LICENSE` at the repo root |
+| The hook `SKILL.md file length` | `SKILL.md` has at most 350 lines |
+| The hook `SKILL.md word count` (`harness word-count`) | `SKILL.md` has at most 4,000 words, as `wc -w` counts them. The line limit does not see a long line |
+| The hook `skill reference file length` | Each other Markdown file of the skill has at most 500 lines |
+| The hook `skill sentence length` (`harness sentence-length`) | Each sentence of `SKILL.md` and of a reference file has at most 25 words. The section "How the hook counts a sentence" gives its rules |
+| The toolkit test `test_skill_commands.py` | Each `lmt <command>` in a Markdown file of the skill is a command of the toolkit, each option after it is an option of that command, the template of `INVESTIGATION.md` has the level 2 headings that `techniques/intake-and-records.md` describes, and each `curl` line to a web address sends the User-Agent of the product |
+| The toolkit test `test_help.py` | The help of a command holds each fact that the skill leaves to it |
+| The toolkit test `test_skill_scripts.py` | The script `find_clip.py`, the block that reads the names in a game file, the line for closed captions and the line for an old encoding give the correct result on made samples. Python knows each encoding of the table |
+
+The Markdown link check does not see a path in a code span, so the hook `skill structure` checks such paths.
+The toolkit test reads `lmt` and the next word as a command, also in prose.
+It reads the long options after the command up to the end of its code span or line, or to `|`, `;`, `&` or `#`, so give an option in the same code span as its command.
+So in prose about the toolkit, put `lmt` in a code span.
+The hook `skill structure` reads each `!` before a backtick as a shell injection of one harness, so write a name that ends with `!` outside a code span.
+
+### How the hook counts a sentence
+
+- The frontmatter, a fenced code block and a heading have no sentence.
+- A line ends a sentence, because the hook `rumdl` puts each full sentence on one line.
+  Each cell of a table counts alone.
+- A sentence ends at `.`, `!`, `?` or `:` when white space and then the start of a new sentence follow.
+  That start is a capital letter, a letter of a script with no capital letters, a quotation mark, a parenthesis or a code span.
+  Thus a small letter or a digit after the mark continues the sentence.
+- A word is a text between white space that has a letter or a digit, so a word with a hyphen is one word.
+  A list marker is not a word.
+- A code span is one word, and a text in parentheses is one word.
+- The text of a link counts, and its address does not.
+
+The hook does not see each long sentence:
+
+- A writer can hide words in parentheses or in a code span.
+- An abbreviation or a name with a mark, such as `e.g.`, `Dr.` or `Yahoo!`, ends a sentence for the hook when the start of a new sentence follows.
+- A line break that a writer makes with a backslash ends a sentence for the hook.
+
+The reviewer looks for these.
+
+## The web addresses
+
+`uv run task links` finds each web address in the Markdown files of the skill, and sends one request to each one that it can check.
+Run it before each release, and after you change an address: `uv run task links -- --only sources/wikis.md` checks one file.
+It calls real sites, so CI does not run it.
+
+- It reads an address with `http://`, `https://` or `ftp://`, and a code span that is only a host name, with or without a path.
+  Thus write the address of a site in a code span: a host name in plain text gets no check.
+  A name that ends as a file does, such as `.md` or `.zip`, or that starts as a newsgroup does, such as `comp.`, gets a check only with `https://`.
+- The group of a place is `program` for a `curl` line and for a code block, and `text` for each other place.
+- For a `curl` line with `-G`, the request has the query that the line makes.
+- The User-Agent is `lost-media-toolkit`.
+  The requests to one host go one after the other with a wait of 5 seconds, which `--wait` changes, and 32 hosts get their requests at the same time.
+  A redirect is one more request, with the same wait.
+- `--json FILE` also writes the report to a file.
+
+| State | Meaning |
+| --- | --- |
+| `gone` | No such host, or the status 404 or 410. The exit code is 1 |
+| `error` | Another status, such as 500, or no answer, for example after a time-out, a TLS failure or a redirect with no end |
+| `refused` | The status 401, 403 or 429, or a challenge page. The check tries no second route |
+| `not checked` | An address with a placeholder, a `curl` line with a placeholder in its header, its user or its cookie, a `curl` line that sends data or that the check cannot read, an FTP address, the target of `lmt wayback` or `lmt commoncrawl`, an address of `example.com`, or a name that is possibly not a host |
+| `answers` | A success status. The detail names the new host after a redirect to a different one, which can be a login page or the home page of a new owner |
+
+The skill can name an address because it is gone, for example as the target of a search in the archives, and then `gone` is the correct state.
+So read each line with `gone`, and correct the ones that the skill gives as a working address.
+
+The check does not read the content of an answer, apart from the marks of a challenge page.
+So an address that answers can still give a wrong page or an error text.
+
+## Files that are not written yet
+
+The hook `skill structure` can have an argument `--not-written` in `prek.toml` for each reference file that the routing table names but that does not exist yet.
+`prek.toml` holds the list.
+When you write such a file, remove its argument, because the check fails when a file on the list exists.
+When the last file is written, the hook has no such argument.

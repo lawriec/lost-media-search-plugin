@@ -4,11 +4,13 @@ Contributions are welcome: bug reports, ideas, research and code.
 You can use any editor and any workflow, with or without an AI tool.
 `AGENTS.md` holds instructions for coding agents, and you do not need an agent to contribute.
 
-## Issues and discussions
+## Issues, Discussions and pull requests
 
-- Open a GitHub issue for a bug, a feature, a piece of research or a maintenance task.
+- A GitHub issue is a clear piece of work that somebody wants done and that is not done yet.
+  It is a bug, a feature, a piece of research or a maintenance task.
   For research, give the question, the scope and the condition that makes it done.
-- Open a GitHub Discussion for an informal conversation about a design or an idea.
+- A GitHub Discussion has no fixed result: people form an idea there, or have a conversation.
+- A pull request is finished work that waits for approval.
 
 ## Set up
 
@@ -19,9 +21,10 @@ For the plugin commands, you also need Claude Code and Node.js.
 uv run task install
 ```
 
-The command installs the locked Python and tools, installs the git hooks, and loads the plugin from this checkout in Claude Code.
+The repo is one uv workspace: the harness at the root, and the toolkit as its member.
+The command installs the locked Python, packages and tools, installs the git hooks, and loads the plugin from this checkout in Claude Code.
 You can run it again with no damage.
-There are no secrets.
+The set-up needs no secret.
 `docs/plugin.md` tells how the plugin loads.
 
 ## Make a change
@@ -29,10 +32,13 @@ There are no secrets.
 1. Make a branch.
    A branch in this repo has the name `<type>/<slug>`, where `<type>` is a Conventional Commits type, for example `fix/archive-date`.
    A branch in a fork can have any name.
-2. Make the change, with tests for new code in `harness/`.
+2. Make the change by the rules of the section "Code", with tests for new code in `harness/` and in the toolkit.
 3. Run `uv run task check` and `uv run task test`.
    The git hooks run the same checks when you commit and push.
-4. Open a pull request, and write text in each section of the template.
+   After you change a web address in the skill, also run `uv run task links`.
+   It calls real sites, so no hook and no CI job runs it, and `docs/skill.md` tells how to read its report.
+4. Review your diff, then open a pull request, and write text in each section of the template.
+   The `Review` section gives each finding of your review and what you changed for it.
    The title is a Conventional Commit, for example `fix: read the archive date correctly`, because the squash merge uses it as the commit message.
 5. CI runs the checks and the tests.
    A maintainer reviews the pull request and merges it.
@@ -40,24 +46,71 @@ There are no secrets.
 `main` is the only long branch.
 The merge is a squash merge, and a ruleset on `main` stops a direct push and requires CI.
 
+## Code
+
+These rules are for each contributor, with or without an agent.
+A review checks the diff against them.
+
+### Layers
+
+- Each code base has one layered structure with named roles, and a layer imports only the layers below it.
+  Thus a reader knows where each piece of logic goes.
+- The harness: `commands`, then `checks`, then `models`.
+- The toolkit, from the top:
+  - `commands`: the options and the result of each command.
+  - `services`: the logic for one external service or one job.
+  - `client`: each boundary to the outside, such as HTTP, a process or the state folder.
+  - `models`: the data types, the errors and the configuration.
+- `docs/toolkit.md` gives the modules of each layer.
+- The hook `import layers` checks the layers, and that the harness and the toolkit do not import each other.
+
+### Tests
+
+- Write each test before its code, and see it fail one time for the correct reason.
+  The pull request says how each new test failed.
+- A test replaces a thing only at a boundary: HTTP, a TCP port, a process, the clock, the file system, libtorrent, the torrent swarm or the name of the platform.
+  The name of the platform is in the list because a test on one system has no other way to be on another system.
+  A test does not replace a function of our own code, because then the test checks the replacement and not the code.
+  The import system is not a boundary.
+  The one exception is the test of a `torrent` extra that is missing or does not load, because the import of libtorrent must fail there.
+- One task records the answers of each real service into files, and a fake answer is one of these recorded answers.
+  Thus a test and the code cannot agree on a form that the service never gives.
+
+### Comments
+
+- Public modules, classes and functions have a docstring.
+- Write a block comment only to give a reason that is not obvious.
+- Write no comment at the end of a line of code: the hook `line-end comments` fails for it in a Python file.
+  Write no commented-out code.
+- Write no suppression comment, such as `noqa` or `type: ignore`: the hook `suppression comments` fails for it.
+  An exception to a rule is a line in the settings of the tool, with its reason, and a maintainer approves it first.
+
 ## Gates
 
 | When | What runs |
 | --- | --- |
-| Each commit | The checks in `prek.toml`: lint, format, types, import layers, file length, Markdown, YAML, workflows, TOML, spelling, secrets, plugin contents and plugin manifests |
+| Each commit | The checks in `prek.toml`: lint, format, types, unused code, import layers, file length, the word count of `SKILL.md`, the sentence length of the skill, Markdown, YAML, workflows, TOML, secrets, plugin contents, plugin manifests, the copy of the licence, suppression comments, line-end comments, the skill structure, the design history in a live file, the package limits of the toolkit, and the versions |
 | Each commit message | Conventional Commits, with commitizen |
 | Each push | The branch name, the tests, and a reminder to review your diff |
-| Each pull request | CI runs all checks on all files and the tests, then checks the title and the sections of the body. For a branch of this repo, it also checks the branch name |
+| Each pull request | CI runs all checks on all files and the tests, and the tests and a start of the toolkit on Windows. It also checks the title and the sections of the body, and the branch name for a branch of this repo |
 
 The limits:
 
 - **ruff** has all rules on.
   `pyproject.toml` gives each rule that is off, and the reason.
-- **Coverage** of `harness/` is 100% for lines and branches.
+- **ty** runs with its default rules, and a warning fails as an error does.
+- **vulture** finds unused code in `harness/` and in the toolkit, at a confidence of 60.
+  It does not read the tests, so it also fails for code that only a test uses.
+  It does not see a use by a library, or the use of a field through a string key or `asdict`.
+  `pyproject.toml` gives the decorators and the names of these uses, and the reasons.
+  An exception for a name applies to all code with that name, so the hook does not find a new unused function with one of these names.
+- **Coverage** of `harness/` and of the toolkit is 100% for lines and branches.
 - **File length** is 400 lines for Python, 600 lines for tests and 300 lines for Markdown.
+  In the skill, `SKILL.md` has at most 350 lines and at most 4,000 words, and each other Markdown file has at most 500 lines.
+- **Sentence length** is 25 words in the skill.
+  `docs/skill.md` tells how the hook counts, and the limit of 20 words for an instruction is a task of the reviewer.
 - **File size** is 1 MB.
-- **Import layers** are `commands`, then `checks`, then `models`.
-  A layer imports only the layers below it.
+- **Suppression comments**: the hook reads a form only where its tool reads it, so most forms in a string, a code span or a code block do not fail.
 
 A gate is added only when there is evidence of a problem that the current gates did not stop.
 If you find such a problem, open an issue with the evidence.
@@ -78,7 +131,15 @@ Each file at the root of `docs/` is the one home for the current knowledge of on
 When you change a part, update its file in the same pull request.
 When new knowledge has no home, add a file for its part.
 Keep the files few.
-A file holds no plan and no idea for later: an idea is a GitHub Discussion, and selected work is a GitHub issue.
+A file holds no plan and no idea for later.
+An idea goes into a GitHub Discussion, and work that somebody wants done goes into a GitHub issue.
+
+Keep the present and the history apart.
+The code, its comments, the tests, the plugin and the files at the root of `docs/` tell what the system is now.
+They do not tell what it was before or which design made a decision, and they do not send the reader to `docs/designs/` for a reason.
+The history is in `docs/designs/`, the commit messages, the pull requests and `CHANGELOG.md`.
+The hook `design history` checks the live files: the plugin, the files at the root of `docs/`, the Python code and the tests.
+Other files can name the history, such as `AGENTS.md`, this file, the pull request template, `CHANGELOG.md`, the settings of a gate and the tests of that hook.
 
 ## Designs
 
@@ -87,18 +148,94 @@ It is the file `prd.md` in a folder of `docs/designs/`.
 Add or update a PRD in the same pull request as the change.
 For a large design, you can first open a pull request that holds only the PRD, so the review of the design comes before the code.
 `docs/designs/README.md` gives the convention.
-GitHub issues hold project-level work that a maintainer selected.
-The steps of one piece of work stay in the pull request, not in more issues.
+A GitHub issue holds one piece of work.
+The steps of that work stay in the pull request, not in more issues.
+
+## An improvement review
+
+An improvement review searches for sources, techniques and tools that the skill does not have, and for errors in the skill.
+A person starts it, and no schedule does.
+
+1. The main agent gives each dimension to one subagent, in one batch.
+   Each kind of media and each group of regions is a dimension of its own:
+   - the documented finds, and the route that led to each one
+   - the practice of the communities: what they advise, and what they warn against
+   - each kind of media
+   - each group of regions
+   - the kinds of source
+   - the techniques
+   - the lists and directories of other people
+   - the tools
+   - the sites that the skill does not name
+2. Each subagent reads the skill files for its dimension first, and it obeys the rules of `SKILL.md` for blocked pages.
+   Then it searches the web, and it reads the sources of this list that fit its dimension:
+   - the Lost Media and Research Handbook by Ziggy Cashmere, which the person supplies, because it is not in the repo
+   - the Lost Media Wiki and its forum
+   - the lost media wikis of other languages
+   - Lostwave's Finest, the wiki of the community that identifies unknown songs
+   - the Reddit communities, such as r/lostmedia, r/tipofmytongue and r/Lostwave
+   - the YouTube videos that explain an investigation, with `lmt ask` on the address of the video.
+     This costs money, so the person first sets one limit for the full review.
+   - the investigations that users did, which the person supplies.
+     Put no personal detail from them in a row.
+3. The subagent reports only what is not in the skill, or is there with too little detail.
+   An error in the skill is one row, with the file and the incorrect text.
+   Each candidate is one row:
+   - an ID
+   - what it is
+   - the evidence, with its address
+   - the result and the date of one live request
+   - the skill file where it fits, or "new file"
+   - its value: high, medium or low
+4. A second agent, which did not do the research, compares a sample of the rows of each subagent with their sources.
+5. The main agent joins the rows that say the same thing, and gives the person:
+   - the errors in the skill
+   - the candidates in order of value
+   - the kinds of search that the skill has no answer for
+6. The person decides on each proposal.
+   An accepted proposal becomes a pull request, an issue or a Discussion.
+   "No change" is a valid result.
+   A new entry in the skill follows the rules for the text in `docs/skill.md`.
+
+Two limits can stop a part of the work:
+
+- The web search of the agent can have a budget, and the budget can end.
+  Give each subagent a part of it, and record each search that did not run.
+- A service can be down, and its empty answer looks like "no results".
+  Record "not checked" with the reason, and do that part again on a later day.
 
 ## Releases and upgrades
 
+Before a release, run `uv run task links`, and correct each address that is gone and that the skill gives as a working one.
+A maintainer does the tests of `acceptance/hand-tests.md`.
+A maintainer runs the scenarios of `acceptance/` with an agent when they want an acceptance test, for example before a release that changes the skill or the toolkit.
+The results go into the README of the plugin.
+CI does not run the scenarios.
 `uv run task release` calculates the next version from the commit types since the last tag.
 It updates the version files and `CHANGELOG.md` on a branch `chore/release-<version>`.
 When its pull request is on `main`, the release workflow makes the tag and the GitHub release.
 `docs/plugin.md` names the version files.
 
 `uv run task upgrade` upgrades Python patch versions, the locked tools and the hook revisions, then runs all checks and tests.
-A new minor version of Python is a change to `.python-version` and `requires-python` in `pyproject.toml`.
+The harness and the toolkit run on one minor version of Python.
+The task tries the next minor version with `harness next-python`: Python must have a stable release of it, and each package of the toolkit and of its extra must have a build for it on Linux, macOS and Windows.
+
+- If a package has no build, the version stays, and the task names that package.
+  The message of uv above it gives the reason.
+- If each package has a build, the task raises the version in `requires-python` of the two `pyproject.toml` files, in `.python-version`, and in each start command of the skill, the code and the docs.
+  The checks and the tests then run on the new version.
+  If one fails, correct the code and run `uv run task check` and `uv run task test`, because `uv run task upgrade` tries one more version.
+  When the specification of a design has `Status: Active`, correct the version there by hand.
+
+CI reads the version from `.python-version`.
+The version of Python for the local SearXNG is not a part of this: `docs/search.md` tells about it.
+
+Then the task raises the limits of each package of the toolkit with `harness raise-limits`, because a user gets the newest version that the limits permit.
+The lower limit becomes the newest version, and the tests run on that version.
+The upper limit keeps its form: `<20` for a package whose first number shows a break, and `<0.30` for one whose second number does.
+A new package needs its two limits by hand, and the hook `package limits` fails without them.
+`certifi` has the year as its first number, so its limit is one full year later: an old list of certificates is a larger risk than a new one.
+
 New ruff rules can fail after an upgrade.
 Correct the code.
 

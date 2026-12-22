@@ -1,0 +1,93 @@
+"""The result of a command, and the result of one check of `lmt doctor`."""
+
+from dataclasses import asdict, dataclass, field
+from pathlib import Path
+from typing import Any, Literal
+
+from lost_media_toolkit.models.errors import (
+    NetworkBlockedError,
+    RateLimitedError,
+    ServiceFailedError,
+    ServiceRefusedError,
+    ToolkitError,
+)
+
+STOP = "Send this service no more requests for some hours."
+
+type State = Literal["ok", "fail", "refused", "down", "skip"]
+
+
+@dataclass
+class Result:
+    """What a command gives when it did its work, also when the result is empty.
+
+    `text` is the plain text for a person, or the heading above `items`.
+    `items` holds one line of plain text for each item of the list `items_field`
+    in `data`, so that a large list can go to a file.
+    `subject` is the query, the URL or the file, for the name of a result file.
+    With `whole`, the plain text stays on stdout, also when it is large.
+    """
+
+    summary: str
+    text: str = ""
+    data: dict[str, Any] | None = None
+    files: list[Path] = field(default_factory=list)
+    items: list[str] | None = None
+    items_field: str | None = None
+    subject: str = ""
+    whole: bool = False
+
+
+@dataclass(frozen=True)
+class Check:
+    """The result of one check of `lmt doctor`.
+
+    `fail` is a defect that the user can correct on this computer. `refused` and
+    `down` are states of a service, and then `remedy` gives what to do in its place.
+    """
+
+    name: str
+    state: State
+    detail: str
+    remedy: str = ""
+
+    def as_dict(self) -> dict[str, str]:
+        """Give the fields of the check for the JSON result."""
+        return asdict(self)
+
+
+def sentence(text: str) -> str:
+    """Give the text with a capital first letter, for example a remedy of a check."""
+    return text[:1].upper() + text[1:]
+
+
+def closed_network(hosts: str) -> str:
+    """Give the remedy for a network that can be the cause of no answer."""
+    return f"If this network permits only some hosts, allow access to {hosts}."
+
+
+def service_problem(
+    name: str, error: ToolkitError, *, hosts: str, instead: str, later: str = ""
+) -> Check:
+    """Give the check of a service that stopped with an error.
+
+    `instead` tells what to do when the service refuses or is down. `later` is the
+    advice for a service that is down, and `hosts` names the hosts that the network
+    must permit.
+    """
+    if isinstance(error, (ServiceRefusedError, RateLimitedError)):
+        return Check(name, "refused", error.message, f"{instead} {STOP}")
+    # The cause can be the site or a proxy that decrypts, so it is no sure defect of
+    # the set-up.
+    if (
+        isinstance(error, NetworkBlockedError)
+        and error.code == "certificate_not_trusted"
+    ):
+        remedy = f"{instead} {sentence(error.next_step)}"
+        return Check(name, "down", error.message, remedy)
+    if not isinstance(error, ServiceFailedError):
+        return Check(name, "fail", error.message, sentence(error.next_step))
+    remedy = f"{instead} {later}".strip()
+    if error.code == "no_answer":
+        remedy += f" {closed_network(hosts)}"
+    return Check(name, "down", error.message, remedy)
