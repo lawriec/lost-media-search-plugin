@@ -194,7 +194,7 @@ types = ["text"]
 id = "skill-structure"
 name = "skill structure"
 language = "system"
-entry = "uv run --locked harness skill plugins/lost-media-toolkit/skills/lost-media-search"
+entry = "uv run --locked harness skill --not-written media/small-media.md --not-written regions/uk-and-ireland.md --not-written regions/canada-australia-new-zealand.md --not-written regions/south-and-southeast-asia.md --not-written regions/middle-east-and-africa.md plugins/lost-media-toolkit/skills/lost-media-search"
 pass_filenames = false
 always_run = true
 
@@ -230,6 +230,15 @@ name = "SKILL.md file length"
 language = "system"
 # After compaction, Claude Code keeps only the first 5,000 tokens of a skill, so a short SKILL.md loses less.
 entry = "uv run --locked harness file-length --max-lines 299"
+types = ["markdown"]
+files = '^plugins/lost-media-toolkit/skills/[^/]+/SKILL\.md$'
+
+[[repos.hooks]]
+id = "skill-main-word-count"
+name = "SKILL.md word count"
+language = "system"
+# The line limit does not see a long line, and a table row is one line.
+entry = "uv run --locked harness word-count --max-words 3500"
 types = ["markdown"]
 files = '^plugins/lost-media-toolkit/skills/[^/]+/SKILL\.md$'
 
