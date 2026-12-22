@@ -8,6 +8,7 @@ from lost_media_toolkit.models.errors import (
 )
 
 from tests.toolkit.commands.test_search import (
+    CONFIG,
     DEAD_PROXY,
     QUERY,
     SEARCH,
@@ -37,6 +38,33 @@ def test_a_search_for_a_region_sends_its_language(web: FakeWeb) -> None:
     assert (given["region"], given["language"]) == ("jp", "ja-JP")
     assert given["proxy"] is None
     assert settings_of("default")
+
+
+def test_a_region_adds_its_own_engines(web: FakeWeb) -> None:
+    """They stand next to the engines that are on for each search."""
+    web.add(CONFIG, answer("searxng/config"), answer("searxng/config"))
+    web.add(SEARCH, *(answer("searxng/region") for _ in range(3)))
+
+    lmt("둘리", "--region", "kr")
+    lmt("둘리", "--region", "kr", "--category", "images")
+    lmt("둘리", "--region", "kr", "--engines", "yahoo")
+
+    general, images, named = (
+        request.url.params["engines"].split(",") for request in web.to(SEARCH)
+    )
+    assert {"google cse", "yandex", "naver"} <= set(general)
+    assert "naver images" not in general
+    assert {"flickr", "naver images"} <= set(images)
+    assert named == ["yahoo"]
+
+
+def test_a_region_with_no_engine_for_the_category_adds_nothing(web: FakeWeb) -> None:
+    """The region jp has an engine for images only."""
+    web.add(SEARCH, answer("searxng/region"))
+
+    lmt("大予言", "--region", "jp")
+
+    assert "engines" not in web.to(SEARCH)[0].url.params
 
 
 def test_a_region_with_a_proxy_uses_its_own_process(

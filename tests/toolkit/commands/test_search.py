@@ -103,7 +103,7 @@ def test_a_search_gives_each_result_with_its_engines(web: FakeWeb) -> None:
         "title": first["title"],
         "url": first["url"],
         "content": first["content"],
-        "engines": first["engines"],
+        "engines": sorted(first["engines"]),
         "published": first["publishedDate"],
         "magnet": None,
     }
@@ -118,19 +118,18 @@ def test_a_search_gives_each_result_with_its_engines(web: FakeWeb) -> None:
 
 def test_a_search_sends_the_query_the_category_and_the_page(web: FakeWeb) -> None:
     """Each option goes to SearXNG, and each search waits for its interval."""
-    web.add(SEARCH, answer("searxng/general"))
+    web.add(CONFIG, answer("searxng/config"))
+    web.add(SEARCH, answer("searxng/general"), answer("searxng/general"))
 
-    result = lmt(QUERY, "--category", "general", "--page", "2", "--time-range", "month")
+    result = lmt(QUERY, "--category", "general")
+    lmt(QUERY, "--engines", "yahoo", "--page", "2", "--time-range", "month")
 
     assert result.exit_code == 0, result.output
-    assert dict(web.to(SEARCH)[0].url.params) == {
-        "q": QUERY,
-        "format": "json",
-        "language": "all",
-        "pageno": "2",
-        "categories": "general",
-        "time_range": "month",
-    }
+    sent = {"q": QUERY, "format": "json", "language": "all"}
+    assert [dict(request.url.params) for request in web.to(SEARCH)] == [
+        {**sent, "pageno": "1", "categories": "general"},
+        {**sent, "pageno": "2", "engines": "yahoo", "time_range": "month"},
+    ]
     assert ("127.0.0.1", 2) in web.paced
 
 
@@ -167,7 +166,7 @@ def test_an_unknown_engine_with_no_near_name_gives_the_engines_that_are_on() -> 
     """The agent then selects one of the engines of the category."""
     error = error_of(QUERY, "--engines", "zzz", exit_code=InvalidInputError.exit_code)
 
-    assert "duckduckgo, google cse, yahoo" in error["next"]
+    assert "duckduckgo, encyclosearch, fynd, google cse, keenable" in error["next"]
 
 
 def test_an_engine_with_no_pages_is_named_with_its_reason(web: FakeWeb) -> None:
@@ -225,9 +224,11 @@ def test_an_engine_that_cannot_do_the_search_is_not_asked(web: FakeWeb) -> None:
     result = lmt(QUERY, "--time-range", "year", "--json")
 
     sent = web.to(SEARCH)[0].url.params
-    assert sent["engines"] == "duckduckgo,google cse"
+    assert {"duckduckgo", "google cse"} <= set(sent["engines"].split(","))
+    assert not {"yahoo", "wiby"} & set(sent["engines"].split(","))
     assert "categories" not in sent
     failed = envelope_of(result)["result"]["unresponsive_engines"]
+    assert {"name": "wiby", "reason": "it has no time range"} in failed
     assert {"name": "yahoo", "reason": "it has no filter for a year"} in failed
 
 
@@ -256,14 +257,14 @@ def test_a_page_after_the_last_page_of_an_engine_is_an_error(web: FakeWeb) -> No
 
 
 def test_an_engine_that_searxng_left_out_is_named(web: FakeWeb) -> None:
-    """An engine that does not load is still in the list of engines."""
+    """An engine that does not load can still be in the list of engines."""
     web.add(SEARCH, answer("searxng/empty"))
 
-    engines = "wikicommons.files,radio browser"
+    engines = "wikicommons.files,yahoo"
     given = envelope_of(lmt("x", "--engines", engines, "--json"))["result"]
 
     assert given["unresponsive_engines"] == [
-        {"name": "radio browser", "reason": "SearXNG did not ask it"}
+        {"name": "yahoo", "reason": "SearXNG did not ask it"}
     ]
 
 
@@ -294,18 +295,49 @@ def test_each_engine_that_fails_gives_exit_code_4(web: FakeWeb) -> None:
     assert f"qwant ({reason})" in error["message"]
 
 
-def test_an_empty_result_with_one_failed_engine_names_the_engine(web: FakeWeb) -> None:
-    """One engine answered, so the empty result is true for that engine only."""
+def test_an_empty_result_names_the_engines_behind_it(web: FakeWeb) -> None:
+    """One engine answered, so the empty result is true for that engine only.
+
+    The engines with one reason stand together.
+    """
     body = refused("duckduckgo", "yahoo", reason="CAPTCHA")
+    body["unresponsive_engines"].append(["qwant", "access denied"])
     web.add(SEARCH, changed(body, "google cse"))
 
-    result = lmt(QUERY)
+    result = lmt(QUERY, "--engines", "duckduckgo,yahoo,qwant,google cse")
 
     assert result.exit_code == 0
     assert result.stdout == (
         "no results for 'Doctor Who missing episodes'.\n"
-        "No answer from: duckduckgo (CAPTCHA), yahoo (CAPTCHA).\n"
+        "No answer from: duckduckgo, yahoo (CAPTCHA); qwant (access denied).\n"
+        "An answer with no result from: google cse.\n"
     )
+
+
+def test_an_empty_answer_of_the_small_indexes_is_not_an_empty_result(
+    web: FakeWeb,
+) -> None:
+    """A small index has few pages, so its empty answer tells nothing of the web."""
+    body = refused("duckduckgo", "google cse", "qwant", reason="access denied")
+    web.add(SEARCH, changed(body, "wiby", "neocities"))
+
+    error = error_of(QUERY, exit_code=ServiceFailedError.exit_code)
+
+    assert error["code"] == "engines_failed"
+    assert error["message"] == (
+        "each large index of the web failed: duckduckgo, google cse, qwant "
+        "(access denied); yahoo, yandex (SearXNG did not ask it)."
+    )
+
+
+def test_a_query_that_searxng_computes_is_refused(web: FakeWeb) -> None:
+    """SearXNG gives the sum of the numbers, and asks no engine."""
+    web.add(SEARCH, answer("searxng/computed"))
+
+    error = error_of("sum 41", exit_code=InvalidInputError.exit_code)
+
+    assert error["code"] == "query_is_a_command"
+    assert "quotation marks" in error["next"]
 
 
 def test_a_result_with_no_host_is_left_out_with_a_warning(web: FakeWeb) -> None:
@@ -337,30 +369,70 @@ def test_a_torrent_result_has_its_magnet_link(web: FakeWeb) -> None:
     assert row["magnetlink"].startswith("magnet:?")
 
 
-def test_limit_gives_the_first_results(web: FakeWeb) -> None:
-    """The first results have the best score of SearXNG."""
-    web.add(SEARCH, answer("searxng/general"))
+def scored(*pages: tuple[str, float, str]) -> httpx.Response:
+    """Give an answer with these addresses, scores and engines.
+
+    The test makes the rows from one recorded row, because the order must be known.
+    """
+    body = recorded("general")
+    rows = [
+        {**body["results"][0], "url": url, "score": score, "engines": [engine]}
+        for url, score, engine in pages
+    ]
+    return changed({**body, "results": rows}, "google cse", "wiby", "yahoo")
+
+
+def test_limit_gives_the_results_with_the_best_score(web: FakeWeb) -> None:
+    """SearXNG puts the results of one kind together, so the best is not the first."""
+    first, second, third = (f"https://{name}.example.org/" for name in "abc")
+    web.add(
+        SEARCH, scored((first, 1, "wiby"), (second, 0.5, "wiby"), (third, 9, "yahoo"))
+    )
 
     given = envelope_of(lmt(QUERY, "--limit", "2", "--json"))["result"]["results"]
 
-    rows = recorded("general")["results"][:2]
-    assert [row["url"] for row in given] == [row["url"] for row in rows]
+    assert [row["url"] for row in given] == [third, first]
+
+
+def test_one_page_with_two_forms_of_its_address_is_one_result(web: FakeWeb) -> None:
+    """The two engines found the page, so its score is the sum."""
+    web.add(
+        SEARCH,
+        scored(
+            ("https://b.example.org/show?id=1", 3, "wiby"),
+            ("https://www.a.example.org/show/", 2, "yahoo"),
+            ("http://a.example.org/show", 2, "google cse"),
+            ("https://b.example.org/show?id=2", 1, "wiby"),
+        ),
+    )
+
+    given = envelope_of(lmt(QUERY, "--json"))["result"]["results"]
+
+    assert [(row["url"], row["engines"]) for row in given] == [
+        ("https://www.a.example.org/show/", ["google cse", "yahoo"]),
+        ("https://b.example.org/show?id=1", ["wiby"]),
+        ("https://b.example.org/show?id=2", ["wiby"]),
+    ]
 
 
 def test_the_plain_text_gives_one_line_for_each_result(web: FakeWeb) -> None:
     """The text names the region, the failed engines and the suggestions."""
     body = recorded("region")
     body["unresponsive_engines"] = [["duckduckgo", "access denied"]]
-    web.add(SEARCH, changed(body, "google cse", "yahoo"))
-
-    lines = lmt("大予言", "--region", "jp", "--limit", "2").stdout.splitlines()
-
     first = body["results"][0]
-    assert lines[0] == "2 results for '大予言' in the region jp (ja-JP):"
-    assert lines[1] == "No answer from: duckduckgo (access denied)."
-    assert lines[2] == f"Suggestions: {' | '.join(body['suggestions'])}"
-    engines = ", ".join(first["engines"])
-    assert lines[3] == f"{first['title']} | {first['url']} | {engines}"
+    body["results"] = [first]
+    web.add(SEARCH, changed(body, *first["engines"]))
+
+    asked = ",".join([*first["engines"], "duckduckgo"])
+    lines = lmt("大予言", "--region", "jp", "--engines", asked).stdout.splitlines()
+
+    engines = ", ".join(sorted(first["engines"]))
+    assert lines == [
+        "1 result for '大予言' in the region jp (ja-JP):",
+        "No answer from: duckduckgo (access denied).",
+        f"Suggestions: {' | '.join(body['suggestions'])}",
+        f"{first['title']} | {first['url']} | {engines}",
+    ]
 
 
 def test_a_date_and_a_magnet_link_are_in_the_line_of_a_result(web: FakeWeb) -> None:

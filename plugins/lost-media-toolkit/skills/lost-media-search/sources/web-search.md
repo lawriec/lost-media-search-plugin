@@ -26,10 +26,12 @@ Then use `lmt search` as the main route, for these reasons:
 - It gives the suggestions of an engine, which are words that other people type.
 
 `lmt search` runs the program SearXNG on this computer.
-A plain search asks Google, Yahoo and DuckDuckGo.
+A plain search asks Google, Yahoo, DuckDuckGo, Qwant and Yandex, and smaller indexes, such as Wiby and Neocities for personal sites and BoardReader for forums.
+It takes 1 to 6 seconds.
 The first run downloads about 150 MB and takes about one minute.
 The engines `wikipedia`, `wikidata` and `openstreetmap` are off until the user sets `LMT_CONTACT` to an e-mail address or a web page.
-SearXNG then asks Wikipedia and Wikidata in each plain search and sends them the address, and it sends the address to some other engines when you name them, so let the user decide.
+SearXNG then asks Wikipedia and Wikidata in each plain search.
+It sends the address to them, to Keenable, Mwmbl and Reader Funded in each plain search, and to some other engines when you name them, so let the user decide.
 Wikipedia gives a result only when the query is the title of a page.
 `sources/wikis.md` reads the wikis without it.
 
@@ -130,14 +132,13 @@ lmt search 'ルパン三世 CM ペプシ' --region jp
   `jp` is Japanese, `cn` and `tw` are Chinese, `kr` is Korean, `ru` is Russian, `br` is Brazilian Portuguese and `mx` is Mexican Spanish.
   `lmt search --help` gives all codes.
 - It gives the language and the country to each engine that can use them, and it does not translate the query.
-- Some countries have their own engine, with a different index.
-  `seznam` is for Czechia and `naver` is for South Korea:
+- It adds the engines of the region, with a different index.
+  For example, `cz` adds Seznam, `kr` adds Naver, `cn` adds Baidu, Sogou and Chinese video sites, and `fr` adds the archive INA with `--category videos`:
 
 ```bash
-lmt search 'O parádivé Sally' --region cz --engines seznam
+lmt search 'O parádivé Sally' --region cz
 ```
 
-- Also run the search with only `--region`, because `--engines` replaces the usual engines.
 - Naver gave some addresses that do not go with their titles (checked 2026-12), so open the page before you record it.
 - Do not use the engine `bing`.
   With a region it gives nothing, and with no region its results do not go with the query (checked 2026-12).
@@ -154,7 +155,7 @@ When the user has a proxy there, they can set a variable such as `LMT_PROXY_JP` 
 Yahoo makes suggestions from the searches of other people.
 They can give a spelling, a nickname or a term of a community that you do not know, also in the language of the media.
 
-1. Run the search with no `--engines`, because the suggestions come only from Yahoo (checked 2026-12).
+1. Run the search with no `--engines`, because most suggestions come from Yahoo (checked 2026-12).
 2. Read `suggestions` as well as `results`.
 3. Select the two or three that hold a new name, a new term or a new spelling.
    Many are only the query with a general word, such as "game" or "for sale", and they find nothing.

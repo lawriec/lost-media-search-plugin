@@ -11,12 +11,22 @@ This file tells how the search works.
 - `--category` selects the engines of one category.
   `--engines` names the engines, so it does not go with `--category`.
 - `--region jp` sends `language=ja-JP`.
+  It also adds the engines of the region for the category, as the section "The engines" tells.
   An engine that has a language or a country changes it into its own parameters, for example `gl=JP` and `hl=ja` for Google.
   Yahoo has no site for some countries, such as Japan, and `seznam` and `naver` have no such parameter.
   `config.REGIONS` holds the language of each region code.
 - The result gives the results, the engines that answered, the engines that did not answer with the reason of each one, and the suggestions.
   In a result, `magnet` is the magnet link of a torrent, or null.
+- The text puts the engines with the same reason together.
+  It also names each engine that answered with no result, because some sites refuse with a page that SearXNG reads as an empty answer, for example Bandcamp and BTDigg.
+- The results have the best score of SearXNG first.
+  SearXNG itself puts the results of one kind together, so a good result can stand behind weak ones.
+- One page is one result.
+  SearXNG joins two results only when their addresses are the same, and the command also joins them when they differ in `http`, `www.` or a last `/`.
+  The result then has all engines, and the sum of the scores.
+  In the category `images`, this joins the images of one page.
 - `--limit` keeps the first results of the page.
+  With no limit, a plain search gives about 60 to 220 results, so the full list goes to a file, and the output has the first 5.
 - `--stop` ends each process that the toolkit started.
   It takes no query and no other option of a search.
 
@@ -32,7 +42,8 @@ The command finds each of these cases:
 | `yahoo` with `--time-range year` | It gives results of any date, because the engine has no year | It does not ask the engine, and gives the reason |
 | A page after the last page of an engine, or an engine that did not load | It leaves the engine out | The engine is not in the header `Server-Timing` of the answer, so it goes into `unresponsive_engines` |
 | No engine has the page or the time range | It gives an empty list | It stops with `option_without_engine` (2) |
-| Each index refused, and only `wikipedia` or `wikidata` answered, with nothing | It gives an empty list, because no page has the query as its title | It stops with `engines_failed` (4), unless `--engines` named the engine |
+| Each index of `LARGE_INDEXES` refused, and only small indexes, `wikipedia` or `wikidata` answered, with nothing | It gives an empty list | It stops with `engines_failed` (4) in the category `general`, unless `--engines` named the engines |
+| A query such as `sum 41` or `random color` | It computes an answer, and asks no engine | It stops with `query_is_a_command` (2) |
 | Each engine failed | It gives an empty list | It stops with `engines_failed` (4) and each reason |
 | Each engine failed to connect through a proxy | It gives an empty list, and its log does not name the proxy | It stops with `proxy_failed` (4) and the proxy with no password |
 | The engine `bing` with a region | It gives an empty list | It stops with `engine_without_region` (2) before the search |
@@ -42,6 +53,56 @@ The command finds each of these cases:
 When an engine refuses a request, SearXNG does not ask it again for some minutes or hours, and the reason then starts with `Suspended:`.
 The command does not go around this.
 
+## The engines
+
+`services/searxng_settings.py` holds the settings that make SearXNG fit the search for lost media.
+SearXNG has about 360 engines, and by default it asks few of them.
+An engine is on in the toolkit when it needs no key, it helps to find lost media, and its answers go with the query.
+An engine that refuses the address of one user can answer another user, so a refusal does not turn an engine off.
+
+| Category | The engines that each search asks |
+| --- | --- |
+| `general` | Large indexes: `google cse`, `yahoo`, `duckduckgo`, `qwant`, `yandex`. Other indexes: `keenable`, `xprivo`, `mwmbl`, `readerfunded`, `fynd`. The small and the old web: `wiby`, `neocities`, `rawweb`, `searchmysite`, `unobtanium`. Forums, encyclopedias and books: `boardreader`, `encyclosearch`, `openlibrary` |
+| `videos` | `youtube`, `bing videos`, `brave.videos`, `google videos`, `duckduckgo videos`, `qwant videos`, `findfiles videos`, `dailymotion`, `vimeo`, `odysee`, `rumble`, `bitchute`, `bilibili`, `sepiasearch` (PeerTube) and `wikicommons.videos` |
+| `files` | `piratebay`, `bt4g`, `kickass`, `1337x`, `btdigg`, `nyaa`, `tokyotoshokan`, `findfiles` and `wikicommons.files` |
+| `images` | `google cse images`, `bing images`, `yandex images`, `brave.images`, `duckduckgo images`, `qwant images`, `findfiles images`, `flickr`, `openverse`, `imgur`, `ipernity`, `pinterest`, `deviantart`, `artstation` and `wikicommons.images` |
+| `news` | `bing news`, `brave.news`, `google news`, `duckduckgo news`, `qwant news`, `yahoo news`, `reuters` and `wikinews` |
+| `music` | `youtube`, `bandcamp`, `soundcloud`, `mixcloud`, `genius`, `findfiles music` and `wikicommons.audio` |
+
+A region adds the engines of `REGION_ENGINES`, because their answers are good only in the language of the region:
+
+| Region | Engines |
+| --- | --- |
+| `cn`, `hk`, `tw` | `360search`, `baidu`, `quark`, `sogou`, their engines for videos and images, `acfun`, `iqiyi`, `chinaso news`, `sina`, `sogou wechat` |
+| `at`, `ch`, `de` | `fastbot`, `mediathekviewweb` (videos), `tagesschau` (news) |
+| `cz` | `seznam` |
+| `fr` | `ina` (videos) |
+| `it` | `ansa` and `il post` (news) |
+| `jp` | `pixiv` (images) |
+| `kr` | `naver`, `naver images`, `naver news` |
+| `no` | `abcnyheter` |
+| `ru` | `yandex music` |
+
+- These engines are off in SearXNG, so the command names each engine of the search when a region adds one.
+- The settings do not load the engines of `CHALLENGE_ENGINES`, such as `mojeek` and `startpage`.
+  Their code solves the captcha or the challenge of the site, and a captcha is a refusal.
+- An engine that needs a key and an engine for a shadow library stays off.
+- `brave` is off, because it gives a redirect with no host in place of each address.
+  `brave.videos`, `brave.images` and `brave.news` give good addresses.
+- `solidtorrents` is off, because the site has a new form that the engine does not read.
+- The settings replace the engine `ina`, because the engine of SearXNG leaves out the first page of the site.
+- `HEAVY` and `LIGHT` give a weight to some engines.
+  With no weight, the first result of a small index has the same score as the first result of Google.
+
+When you change `COMMIT`, run the survey, and look at each engine again.
+
+### The survey
+
+`uv run task survey` sends one query to each engine that needs no key, in each category, and writes a table to a file.
+The table gives for each engine if `lmt search` asks it, if it answers, refuses or has an error, the number of results, and the time.
+It takes about 10 minutes, and it uses a temporary folder in place of the state folder.
+Run it from the address of a home, because engines refuse the address of a VPN or a data center more often.
+
 ### Bing
 
 The web search of Bing gives a page that says "no results" when the request names a country (`cc` or `mkt`) that is not the country of the IP address.
@@ -49,6 +110,14 @@ With no country, or with the country of the address, it gives results that have 
 SearXNG cannot correct this, because the page comes from Bing.
 Thus the settings turn `bing` off, and the command refuses it for a region.
 The engines `bing videos`, `bing images` and `bing news` give good results with a language, so they are on.
+
+## The time of a search
+
+A search waits for its slowest engine, because SearXNG gives one time limit to all engines of a search.
+The limit is 8 s: some engines need 3 to 7 s, and SearXNG gives 3 s by default.
+A search of the category `general` takes 1 to 6 s, and each other category takes 1 to 3 s.
+An engine that needs more than the limit stays out of the answer, with the reason `timeout`.
+The settings leave the wait after a refusal as SearXNG has it.
 
 ## A region with a proxy
 
@@ -82,21 +151,24 @@ One lock covers all of this, so two commands at the same time make one install a
   A new commit stops each process, removes the old source, and installs again.
 - The settings start from the default settings of SearXNG.
   They add JSON as a format, a new secret key, the address 127.0.0.1 and a free port, and they turn off the limiter and Valkey.
-  They turn `yahoo` on, because it is a second index and it gives suggestions, and they turn off the engines that translate words or change money.
-  They do not load `radio browser`, because it looks up a host name at the start, around the proxy of a region.
+  They select the engines, and they turn off the engines that translate words or change money.
+- The settings load no plugin of SearXNG.
+  One plugin cleans the address of each result, and it removes the topic from the address of some old forums, such as `index.php?/topic/1234-name/&page=2`.
+  The other plugins give an answer that is no result, such as a time.
+- They do not load `radio browser`, because it looks up a host name at the start, around the proxy of a region.
 - The engines `wikipedia`, `wikidata` and `openstreetmap` load only with a contact address, which their services ask for.
   By default the settings have none, because the toolkit gives no address of a person or a project to a service.
   The user sets `LMT_CONTACT` to an e-mail address or a web page, and the settings give it as `contact_url`.
-  SearXNG puts the address in its User-Agent for Wikipedia and Wikidata, which are then in each plain search.
+  SearXNG puts the address in its User-Agent for `wikipedia`, `wikidata`, `keenable`, `mwmbl` and `readerfunded`, which are then in each plain search.
   The engine `openstreetmap` sends it only to Wikidata.
-  Some other engines, such as `mwmbl` and `photon`, also send it when `--engines` names them.
+  Some other engines, such as `photon`, also send it when `--engines` names them.
 - The settings change `wikipedia` and `wikidata` to give a result in the list.
   By default they give only a box for a web page, which the JSON has in another field.
   `wikipedia` finds only a page whose title is the query, and `openstreetmap` is in no category of `--category`, so `--engines` must name it.
 - A process listens on its port only when it is ready, so the command waits for the port, up to 120 s.
   A process that stops or does not listen gives `searxng_not_started` (4), with the end of its log.
 - A process runs on after the command, and the next search uses it.
-  It starts again when the commit, the engines, the contact address or the proxy changed, or when its port does not answer.
+  It starts again when the commit, the settings, the contact address or the proxy changed, or when its port does not answer.
 - On Windows, the variable `SSL_CERT_FILE` gives the process its CA file by a path with no user name, because the network library cannot open a path with a character that the code page of the system does not have.
   A CA file that the user set stays.
 - The process does not get the keys, the variables `LMT_PROXY_<REGION>`, the variables `SEARXNG_...`, and the variables of Python that change its modules.
@@ -107,7 +179,7 @@ One lock covers all of this, so two commands at the same time make one install a
 | `searxng/src/<commit>/` | The source |
 | `searxng/venv/` | The environment, with the file `searxng-commit` that shows a complete install |
 | `searxng/<name>.yml` | The settings of the process `default` or of a region, with mode 0600, because they can hold the password of a proxy and the contact address. JSON is also YAML, so the file is JSON |
-| `searxng/<name>.json` | The pid, the start time, the port, and a hash of the commit, the engines, the contact address and the proxy |
+| `searxng/<name>.json` | The pid, the start time, the port, and a hash of the commit, the settings, the contact address and the proxy |
 | `searxng/<name>.log` | The output of the process since its last start |
 | `searxng/<name>.tmp/` | The temporary folder of the process, for the cache of SearXNG |
 
@@ -127,8 +199,10 @@ One lock covers all of this, so two commands at the same time make one install a
 | Module | Use |
 | --- | --- |
 | `commands/search.py` | The options, the checks of the option combinations, and the results |
-| `services/searxng.py` | The proxy check, the query, the checks of the answer, and the doctor checks |
-| `services/searxng_server.py` | The install, the settings and the processes |
+| `services/searxng.py` | The proxy check, the query, the checks of the answer, and the order of the results |
+| `services/searxng_checks.py` | The checks for `lmt doctor` |
+| `services/searxng_server.py` | The install and the processes |
+| `services/searxng_settings.py` | The engines, the engines of each region, the weights and the time limit |
 | `client/ports.py` | The TCP check of a host and a port, and a free port |
 
 The command sends at most one search each 2 s to the local SearXNG, across processes.
