@@ -57,7 +57,7 @@ This file tells how the two torrent commands work.
   A seed closes the connection to a peer that wants no data, so `upload_mode` and `default_dont_download` cannot stay during the download.
 - A lock in the state folder lets one `get` run for each torrent, and a second run gives `torrent_busy` with exit code 2.
 - After the check, the command writes `.lmt-torrent.json` in `DIR` with the infohash, the indexes and the date of each attempt, so that the agent calls a torrent dead only after attempts over 7 days.
-  A `DIR` that cannot be written, or a disk error during the download, gives `dest_not_writable` with exit code 2.
+  A `DIR` that cannot be written, or a disk error during the download, gives `dest_not_writable` with exit code 2, also when the last piece is complete in memory and the write of it fails.
 - When no byte arrives for `--idle-timeout` seconds, the command saves the resume data in `.lmt-torrent.resume` and stops with `no_peers` and exit code 4.
   It counts bytes and not pieces, because one large piece can take longer than the idle time.
   A magnet with no metadata stops with `no_metadata`, and Ctrl-C and SIGTERM also save the resume data.

@@ -284,15 +284,15 @@ def _transfer(
 
 
 def _flush(session: lt.session, handle: lt.torrent_handle) -> None:
-    # A verified piece can still wait in the disk cache, and the command
-    # changes the files on disk at once after the download.
+    # A verified piece can still wait in the disk cache, and the system can refuse to
+    # write it. The command changes the files on disk at once after the download.
     handle.flush_cache()
     end = time.monotonic() + SAVE_WAIT
     flushed = False
     while not flushed and time.monotonic() < end:
-        flushed = any(
-            isinstance(alert, lt.cache_flushed_alert) for alert in _alerts(session)
-        )
+        alerts = _alerts(session)
+        _check_disk(alerts)
+        flushed = any(isinstance(alert, lt.cache_flushed_alert) for alert in alerts)
 
 
 def _keep_resume(session: lt.session, handle: lt.torrent_handle, resume: Path) -> None:

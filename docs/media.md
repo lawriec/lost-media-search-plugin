@@ -55,8 +55,8 @@ They use no model and no key.
 - PyAV reads an `http` or `https` URL itself, and not through `http.Client`, so there is no retry and no pacing.
   A 429 gives `rate_limited` with exit code 5, and each other refusal gives `video_not_read`.
   The time limit is 60 s for each read.
-- PyAV has no CA bundle and refuses each https server, so its option `ca_file` names the CA bundle of the package `certifi`.
-  On Windows, PyAV reads the certificates of the system and ignores this option.
+- PyAV on Linux has no CA bundle and refuses each https server, so its option `ca_file` names the CA bundle of the package `certifi`.
+  On macOS and Windows, PyAV uses the certificates of the system, so it does not get this option: on macOS, it refuses each https address with it.
 - The command discards each other stream of the file.
   The files of the Internet Archive can have hint tracks at the end of the file, and a read of them between two pictures is a new request each time.
 - For more than 5 frames, a warning tells the agent to download the file first.

@@ -29,6 +29,7 @@ from tests.toolkit.swarm import (
     late,
     make_torrent,
     stopped_by_sigterm,
+    with_disk_error,
 )
 
 if TYPE_CHECKING:
@@ -457,6 +458,19 @@ def test_a_file_that_cannot_be_written_stops_with_the_cause(
 
     assert envelope_of(result)["error"]["code"] == "dest_not_writable"
     assert result.exit_code == InvalidInputError.exit_code
+
+
+def test_a_disk_error_after_the_last_piece_is_not_a_success(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """A piece can be complete in memory before the system refuses to write it."""
+    seeder = Seeder(make_torrent(tmp_path, FILES))
+    monkeypatch.setattr(lt, "session", with_disk_error(seeder, tmp_path / "broken"))
+
+    result = run_get(seeder.magnet, "0", tmp_path / "dest")
+
+    assert result.exit_code == InvalidInputError.exit_code
+    assert envelope_of(result)["error"]["code"] == "dest_not_writable"
 
 
 @pytest.mark.usefixtures("no_swarm")
