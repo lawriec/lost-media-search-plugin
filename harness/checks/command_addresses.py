@@ -4,6 +4,7 @@ import argparse
 import re
 import shlex
 from collections.abc import Iterator
+from dataclasses import dataclass
 from itertools import groupby
 from urllib.parse import quote
 
@@ -25,19 +26,33 @@ SENDS_DATA = "the line sends data, and the check sends none"
 ARCHIVED = "a command reads it from an archive"
 
 
-def encoded(data: str) -> tuple[str, str]:
-    """Return the data of `--data-urlencode` as it is, and as curl sends it."""
+@dataclass(frozen=True)
+class Data:
+    """One part of the data of a line: as it is, and as curl sends it."""
+
+    shown: str
+    sent: str
+    from_file: bool = False
+
+
+def encoded(data: str) -> Data:
+    """Read the value of `--data-urlencode`."""
     name, equals, value = data.partition("=")
     if not equals:
-        return data, quote(data, safe="")
+        return Data(data, quote(data, safe=""), from_file="@" in data)
     if not name:
-        return value, quote(value, safe="")
-    return data, f"{name}={quote(value, safe='')}"
+        return Data(value, quote(value, safe=""))
+    return Data(data, f"{name}={quote(value, safe='')}")
 
 
-def unchanged(data: str) -> tuple[str, str]:
-    """Return the data of `--data`, which curl sends as it is."""
-    return data, data
+def unchanged(data: str) -> Data:
+    """Read the value of `--data`, which curl sends as it is."""
+    return Data(data, data, from_file=data.startswith("@"))
+
+
+def raw(data: str) -> Data:
+    """Read the value of `--data-raw`, which never names a file."""
+    return Data(data, data)
 
 
 def curl_options() -> argparse.ArgumentParser:
@@ -51,9 +66,8 @@ def curl_options() -> argparse.ArgumentParser:
     parser.add_argument(
         "--data-urlencode", dest="data", type=encoded, action="append", default=[]
     )
-    parser.add_argument(
-        "-d", "--data", "--data-raw", dest="data", type=unchanged, action="append"
-    )
+    parser.add_argument("-d", "--data", dest="data", type=unchanged, action="append")
+    parser.add_argument("--data-raw", dest="data", type=raw, action="append")
     for names in (
         ("-F", "--form"),
         ("-T", "--upload-file"),
@@ -83,11 +97,12 @@ def curl_addresses(args: list[str]) -> list[Address]:
         options, others = curl_options().parse_known_args(args)
     except argparse.ArgumentError:
         return addresses_in(" ".join(args), NOT_READ)
-    from_file = any(re.match(r"[^=]*@", raw) for raw, _sent in options.data)
+    if any(word.startswith("--url-query") for word in others):
+        return addresses_in(" ".join(args), NOT_READ)
     sends_data = (
         options.request not in {"GET", "HEAD"}
         or options.body is not None
-        or from_file
+        or any(part.from_file for part in options.data)
         or (options.data and not options.get)
     )
     if any(map(has_placeholder, options.account)):
@@ -100,11 +115,10 @@ def curl_addresses(args: list[str]) -> list[Address]:
             if skip or named.skip or not options.data:
                 found.append(address(named.url, named.skip or skip))
                 continue
-            mark = "&" if "?" in named.url else "?"
-            shown, sent = (
-                f"{named.url}{mark}{'&'.join(parts)}"
-                for parts in zip(*options.data, strict=True)
-            )
+            url = named.url.partition("#")[0]
+            start = f"{url}{'&' if '?' in url else '?'}"
+            shown = start + "&".join(part.shown for part in options.data)
+            sent = start + "&".join(part.sent for part in options.data)
             found.append(address(shown if has_placeholder(shown) else sent))
     return found
 
@@ -126,6 +140,8 @@ def command_addresses(line: str) -> list[Address]:
     try:
         parts = list(commands(line))
     except ValueError:
+        return addresses_in(line, NOT_READ)
+    if not any("curl" in words for words in parts):
         return addresses_in(line, NOT_READ)
     found: list[Address] = []
     for words in parts:

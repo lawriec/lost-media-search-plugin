@@ -5,19 +5,24 @@ import re
 from harness.models.address import Address
 
 ADDRESS = re.compile(
-    r"\b(?:https?|ftp)://(?:<[^<>]*>|\([^\s()]*\)|[^\s`\"'<>()\[\]|])+"
+    r"\b(?:https?|ftp)://"
+    r"(?:<[^<>]*>|\[[\w-]+\]|\([^\s()]*\)|[^\s`\"'<>()\[\]|“”。、])+",
+    re.IGNORECASE,
 )
 HOST_NAME = re.compile(
-    r"(?:(?:<[^<>]+>|[a-z0-9-]+)\.)*[a-z0-9-]+\.(?P<ending>[a-z]{2,})"
-    r"(?:[/?#](?:<[^<>]*>|\S)*)?"
+    r"(?:(?:<[^<>]+>|[a-z0-9-]+)\.)*[a-z0-9-]+\.(?P<ending>[a-z]{2,})(?::\d+)?"
+    r"(?:[/?#](?:<[^<>]*>|\S)*)?",
+    re.IGNORECASE,
 )
-PLACEHOLDER = re.compile(r"<[^<>]*>|\{\w+\}|\$[\w{(]|\.\.\.|…")
+PLACEHOLDER = re.compile(
+    r"<[^<>]*>|\[[\w-]+\]|\{[\w-]+\}|\$[\w{(]|%[s(]|\.\.\.|…|://[^/]*\*"
+)
 EXAMPLE = re.compile(r"\bexample\.(?:com|net|org)\b")
 NEWSGROUP = re.compile(r"(?:alt|comp|rec|sci|soc)\.")
-SENTENCE_MARK = re.compile(r"(?<!\.)[.,;:!?]$")
+FINAL_MARKS = re.compile(r"(?:[,;:!?*~]|(?<!\.)\.(?!\.))+$")
 
-# Two letters are the ending of a country. A name with an ending that is in no list
-# is in the report, so a list that is too short hides no address.
+# Two letters are the ending of a country. A name with an ending that is in none of
+# the two lists is in the report, so a short list of hosts hides no address.
 HOST_ENDING = re.compile(
     "[a-z]{2}|app|archive|art|biz|blog|cat|club|com|dev|digital|edu|film|foundation"
     "|gov|info|int|library|live|media|mil|mobi|moe|museum|music|name|net|online|org"
@@ -45,7 +50,7 @@ def address(url: str, skip: str = "") -> Address:
         return Address(url, NO_VALUE)
     if EXAMPLE.search(url):
         return Address(url, ONLY_EXAMPLE)
-    if url.startswith("ftp:"):
+    if url.lower().startswith("ftp:"):
         return Address(url, NOT_HTTP)
     return Address(url, skip)
 
@@ -53,8 +58,7 @@ def address(url: str, skip: str = "") -> Address:
 def addresses_in(text: str, skip: str = "") -> list[Address]:
     """Return each address with a scheme in `text`."""
     return [
-        address(SENTENCE_MARK.sub("", match[0]), skip)
-        for match in ADDRESS.finditer(text)
+        address(FINAL_MARKS.sub("", match[0]), skip) for match in ADDRESS.finditer(text)
     ]
 
 
@@ -63,7 +67,7 @@ def named_addresses(text: str) -> list[Address]:
     match = HOST_NAME.fullmatch(text)
     if not match:
         return addresses_in(text)
-    ending = match["ending"]
+    ending = match["ending"].lower()
     if FILE_ENDING.fullmatch(ending) or NEWSGROUP.match(text):
         return []
     unknown = f"`.{ending}` is not an ending of a host name that the check knows"

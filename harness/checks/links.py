@@ -8,7 +8,7 @@ from http import HTTPStatus
 from harness.models.address import Address, Place, Result, State
 from harness.models.web import Answer, NoAnswerError, NoHostError, Web
 
-HOSTS_AT_THE_SAME_TIME = 16
+HOSTS_AT_THE_SAME_TIME = 32
 REFUSED = frozenset(
     {HTTPStatus.UNAUTHORIZED, HTTPStatus.FORBIDDEN, HTTPStatus.TOO_MANY_REQUESTS}
 )
@@ -16,8 +16,8 @@ GONE = frozenset({HTTPStatus.NOT_FOUND, HTTPStatus.GONE})
 
 
 def host_of(url: str) -> str:
-    """Return the host in `url`, without `www.`."""
-    return url.split("/")[2].removeprefix("www.")
+    """Return the host in `url`, in lower case and without `www.`."""
+    return url.split("/")[2].lower().removeprefix("www.")
 
 
 def state_of(answer: Answer) -> State:
@@ -59,7 +59,7 @@ def check_links(
 ) -> list[Result]:
     """Return the state of each address, with the states in the order of `State`.
 
-    One thread sends all requests to one host, so a slow host stops no other host.
+    One thread sends all requests to one host, so a slow host uses only one thread.
     """
     hosts: dict[str, list[Address]] = defaultdict(list)
     for address in addresses:

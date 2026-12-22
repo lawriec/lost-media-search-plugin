@@ -92,9 +92,13 @@ def as_json(results: Sequence[Result]) -> str:
 def links(json_file: Path | None, wait: float, only: str, skill_dir: Path) -> None:
     """Fail when a web address in the Markdown files of SKILL_DIR is gone.
 
-    Each address gets one request.
+    Each address that the command can check gets one request.
     """
-    target = skill_dir / only
+    if json_file and not json_file.parent.is_dir():
+        message = f"There is no folder {json_file.parent}."
+        raise click.UsageError(message)
+    skill_dir = skill_dir.resolve()
+    target = (skill_dir / only).resolve()
     files = [target] if target.is_file() else markdown_files(target)
     if not files or not target.is_relative_to(skill_dir):
         message = f"The skill has no Markdown file at {target}."

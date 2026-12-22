@@ -65,26 +65,30 @@ The hook `skill structure` reads each `!` before a backtick as a shell injection
 
 ## The web addresses
 
-`uv run task links` sends one request to each web address in the Markdown files of the skill.
+`uv run task links` finds each web address in the Markdown files of the skill, and sends one request to each one that it can check.
 Run it before each release, and after you change an address: `uv run task links -- --only sources/wikis.md` checks one file.
 It calls real sites, so CI does not run it.
 
 - It reads an address with `http://`, `https://` or `ftp://`, and a code span that is only a host name, with or without a path.
   Thus write the address of a site in a code span: a host name in plain text gets no check.
+  A name that ends as a file does, such as `.md` or `.zip`, or that starts as a newsgroup does, such as `comp.`, gets a check only with `https://`.
 - The group of a place is `program` for a `curl` line and for a code block, and `text` for each other place.
 - For a `curl` line with `-G`, the request has the query that the line makes.
 - The User-Agent is `lost-media-toolkit`.
-  The requests to one host go one after the other with a wait of 5 seconds, which `--wait` changes, and 16 hosts get their requests at the same time.
+  The requests to one host go one after the other with a wait of 5 seconds, which `--wait` changes, and 32 hosts get their requests at the same time.
   A redirect is one more request, with the same wait.
 - `--json FILE` also writes the report to a file.
 
 | State | Meaning |
 | --- | --- |
 | `gone` | No such host, or the status 404 or 410. The exit code is 1 |
-| `error` | Another status, such as 500, or no answer in time |
+| `error` | Another status, such as 500, or no answer, for example after a time-out, a TLS failure or a redirect with no end |
 | `refused` | The status 401, 403 or 429, or a challenge page. The check tries no second route |
-| `not checked` | An address with a placeholder, a `curl` line that sends data, an FTP address, the target of `lmt wayback` or `lmt commoncrawl`, an address of `example.com`, or a name that is possibly not a host |
+| `not checked` | An address with a placeholder, a `curl` line with a placeholder in its header, its user or its cookie, a `curl` line that sends data or that the check cannot read, an FTP address, the target of `lmt wayback` or `lmt commoncrawl`, an address of `example.com`, or a name that is possibly not a host |
 | `answers` | A success status. The detail names the new host after a redirect to a different one, which can be a login page or the home page of a new owner |
+
+The skill can name an address because it is gone, for example as the target of a search in the archives, and then `gone` is the correct state.
+So read each line with `gone`, and correct the ones that the skill gives as a working address.
 
 The check does not read the content of an answer, apart from the marks of a challenge page.
 So an address that answers can still give a wrong page or an error text.

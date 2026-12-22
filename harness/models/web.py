@@ -84,7 +84,7 @@ def is_challenge(response: httpx.Response) -> bool:
     """Tell if a site asks for a browser or a person, in its headers or its page."""
     if any(response.headers.get(name) in values for name, values in CHALLENGE_HEADERS):
         return True
-    if not response.is_success:
+    if response.is_client_error:
         return False
     start = next(response.iter_bytes(CHALLENGE_PAGE), b"")
     return any(mark in start for mark in CHALLENGE_MARKS)
@@ -131,7 +131,7 @@ class Web:
                 return Answer(
                     response.status_code, str(response.url), is_challenge(response)
                 )
-        except (httpx.HTTPError, httpx.InvalidURL) as error:
+        except (httpx.HTTPError, httpx.InvalidURL, UnicodeError) as error:
             if has_no_host(error):
                 raise NoHostError from error
             raise NoAnswerError(str(error) or type(error).__name__) from error

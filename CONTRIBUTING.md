@@ -145,7 +145,7 @@ The steps of that work stay in the pull request, not in more issues.
 
 ## Releases and upgrades
 
-Before a release, run `uv run task links`, and correct each address of the skill that is gone.
+Before a release, run `uv run task links`, and correct each address that is gone and that the skill gives as a working one.
 `uv run task release` calculates the next version from the commit types since the last tag.
 It updates the version files and `CHANGELOG.md` on a branch `chore/release-<version>`.
 When its pull request is on `main`, the release workflow makes the tag and the GitHub release.

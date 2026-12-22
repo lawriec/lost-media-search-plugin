@@ -11,6 +11,9 @@ from harness.models.address import Address, Place
 
 def in_text(line: str) -> Iterator[tuple[Address, bool]]:
     """Yield each address in a line of text, and if a `curl` line calls it."""
+    if CURL.match(line.lstrip(" >")):
+        yield from ((address, True) for address in command_addresses(line))
+        return
     for span in code_spans(line):
         is_curl = CURL.match(span) is not None
         if is_curl or ARCHIVE_COMMAND.match(span):

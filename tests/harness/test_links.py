@@ -162,7 +162,7 @@ def test_the_answer_of_dns_tells_if_the_host_exists(
 def test_the_exit_code_is_1_only_when_an_address_is_gone(
     sites: FakeSites, tmp_path: Path
 ) -> None:
-    """A refusal and an error are facts of the day, and they do not stop a release."""
+    """A refusal and an error can be temporary, so they do not stop a release."""
     skill = tmp_path / "search"
     write_addresses(skill, "https://a.fake.net/x", "https://b.fake.net/x")
     sites.answers = {
@@ -226,7 +226,7 @@ def test_a_redirect_is_followed_at_the_same_pace(
 ) -> None:
     """The detail names the new host when it is a different one."""
     skill = tmp_path / "search"
-    write_addresses(skill, "http://a.fake.net/", "https://old.fake.net/")
+    write_addresses(skill, "http://A.fake.net/", "https://old.fake.net/")
     sites.answers = {
         "http://a.fake.net/": httpx.Response(
             301, headers={"Location": "https://a.fake.net/"}
@@ -242,7 +242,7 @@ def test_a_redirect_is_followed_at_the_same_pace(
     }
 
     assert states(skill) == {
-        "http://a.fake.net/": ("answers", "200"),
+        "http://A.fake.net/": ("answers", "200"),
         "https://old.fake.net/": ("gone", "404, at new.fake.net"),
     }
     assert sites.waits == [5.0]
@@ -275,13 +275,45 @@ ARCHIVE_PH = """<h1><span>One more step</span></h1><span>
 def test_a_challenge_page_with_a_success_status_is_a_refusal(
     sites: FakeSites, tmp_path: Path, page: str
 ) -> None:
-    """The pages hold parts of the real answers of Reddit, WIPO and archive.ph."""
+    """The pages are made by hand from answers of Reddit, WIPO and archive.ph."""
     write_addresses(tmp_path / "search", "https://a.fake.net/x")
     sites.answers = {"https://a.fake.net/x": httpx.Response(200, html=page)}
 
     assert states(tmp_path / "search") == {
         "https://a.fake.net/x": ("refused", "200, a challenge")
     }
+
+
+def test_a_challenge_page_with_a_server_error_is_a_refusal(
+    sites: FakeSites, tmp_path: Path
+) -> None:
+    """Some sites send their challenge with the status 503."""
+    write_addresses(tmp_path / "search", "https://a.fake.net/x")
+    sites.answers = {"https://a.fake.net/x": httpx.Response(503, html=WIPO)}
+
+    assert states(tmp_path / "search") == {
+        "https://a.fake.net/x": ("refused", "503, a challenge")
+    }
+
+
+def test_a_host_name_that_cannot_exist_does_not_stop_the_run(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    """The encoding of a host name fails before DNS, and the report has the others."""
+
+    def resolve(host: str, *_args: object, **_options: object) -> None:
+        host.encode("idna")
+        raise socket.gaierror(socket.EAI_NONAME, "the text of DNS")
+
+    monkeypatch.setattr(socket, "getaddrinfo", resolve)
+    long_name = f"https://{'a' * 64}.fake.net/"
+    names = ("https://a..fake.net/", long_name, "https://xn--.fake.net/")
+    write_addresses(tmp_path / "search", *names, "https://a.fake.net/")
+
+    found = states(tmp_path / "search")
+
+    assert {name: found[name][0] for name in names} == dict.fromkeys(names, "error")
+    assert found["https://a.fake.net/"] == ("gone", "no such host")
 
 
 def test_a_page_that_names_a_challenge_far_down_is_an_answer(
@@ -307,7 +339,7 @@ class BrokenBody(httpx.SyncByteStream):
 def test_the_status_of_a_missing_page_needs_no_body(
     sites: FakeSites, tmp_path: Path
 ) -> None:
-    """Only a success status can hide a challenge page."""
+    """The status 404 is sufficient, so a body that breaks changes nothing."""
     write_addresses(tmp_path / "search", "https://a.fake.net/x")
     sites.answers = {"https://a.fake.net/x": httpx.Response(404, stream=BrokenBody())}
 

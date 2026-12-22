@@ -40,6 +40,8 @@ def test_an_address_in_each_form_of_the_text_is_found(tmp_path: Path) -> None:
         "| Site | Address |\n| --- | --- |\n"
         "| A | `https://a.fake.net/cell` |\n"
         "| B | https://a.fake.net/bare|\n\n"
+        "Read **https://a.fake.net/strong** and “https://a.fake.net/quote”.\n"
+        "Read HTTPS://a.fake.net/capitals.\n"
         "Give the address without `http://` and `www.`.\n"
     )
 
@@ -54,10 +56,12 @@ def test_an_address_in_each_form_of_the_text_is_found(tmp_path: Path) -> None:
                 "wiki/It_(film)",
                 "cell",
                 "bare",
+                "strong",
+                "quote",
             )
         ),
         ANSWERS,
-    )
+    ) | {"HTTPS://a.fake.net/capitals": ANSWERS}
 
 
 def test_a_host_name_in_a_code_span_is_an_address(tmp_path: Path) -> None:
@@ -67,6 +71,7 @@ def test_a_host_name_in_a_code_span_is_an_address(tmp_path: Path) -> None:
     """
     text = (
         "Read `a.fake.net`, `b.fake.net/lost/` and `ruffle.rs`.\n"
+        "Read `Tapes.fake.net` and `c.fake.net:8080/x`.\n"
         "Not addresses: `robots.txt`, `search-log.md`, `forum.php?t=1`, `lmt doctor`,\n"
         "`site:a.fake.net`, `rec.arts.tv`, `alt.tv.simpsons`, `INVESTIGATION.md`.\n"
         "The folder `<identifier>.thumbs/`.\n"
@@ -77,6 +82,8 @@ def test_a_host_name_in_a_code_span_is_an_address(tmp_path: Path) -> None:
         "http://a.fake.net": ANSWERS,
         "http://b.fake.net/lost/": ANSWERS,
         "http://ruffle.rs": ANSWERS,
+        "http://Tapes.fake.net": ANSWERS,
+        "http://c.fake.net:8080/x": ANSWERS,
         "http://usenet-rec.arts": (
             "not checked",
             "`.arts` is not an ending of a host name that the check knows",
@@ -94,12 +101,16 @@ def test_a_host_name_in_a_code_span_is_an_address(tmp_path: Path) -> None:
         "https://a.fake.net/{id}",
         "https://a.fake.net/$ID",
         "https://a.fake.net/c/...",
+        "https://a.fake.net/{video-id}",
+        "https://a.fake.net/[id]",
+        "https://a.fake.net/%s",
+        "https://*.fake.net/",
     ],
 )
 def test_an_address_with_a_placeholder_is_not_checked(
     sites: FakeSites, tmp_path: Path, address: str
 ) -> None:
-    """The check invents no value, in the text and in a program line."""
+    """The check does not make a value, in the text and in a program line."""
     text = f"Read `{address}`.\n\n{block(f'yt-dlp "{address}"')}"
 
     assert requested(tmp_path / "search", text) == {address: NO_VALUE}
@@ -179,7 +190,8 @@ def test_the_group_comes_from_each_place(tmp_path: Path) -> None:
         "SKILL.md",
         "Read `https://a.fake.net/x`.\n"
         "Run `curl -s https://a.fake.net/x | jq .`.\n\n"
-        + block("yt-dlp https://a.fake.net/x"),
+        + block("yt-dlp https://a.fake.net/x")
+        + "1. A list:\n\n    ```bash\n    curl https://a.fake.net/x\n    ```\n",
     )
     output = tmp_path / "links.json"
 
@@ -190,6 +202,7 @@ def test_the_group_comes_from_each_place(tmp_path: Path) -> None:
         (1, "text"),
         (2, "program"),
         (5, "program"),
+        (10, "program"),
     ]
 
 
@@ -231,7 +244,19 @@ def test_a_limit_that_names_no_markdown_file_is_a_usage_error(tmp_path: Path) ->
 
     outside = write(tmp_path / "other", "notes.md", "# Notes\n")
 
-    for path in ("sources", "sources/gone.md", str(outside)):
+    for path in ("sources", "sources/gone.md", str(outside), "../other/notes.md"):
         result = links(tmp_path / "search", "--only", path)
         assert result.exit_code == click.UsageError.exit_code
         assert "no Markdown file" in result.output
+
+
+def test_a_report_file_in_a_folder_that_does_not_exist_is_a_usage_error(
+    sites: FakeSites, tmp_path: Path
+) -> None:
+    """The command stops before the requests, so no run is lost."""
+    write(tmp_path / "search", "SKILL.md", "Read `https://a.fake.net/x`.\n")
+
+    result = links(tmp_path / "search", "--json", tmp_path / "gone" / "links.json")
+
+    assert result.exit_code == click.UsageError.exit_code
+    assert sites.requests == []

@@ -42,6 +42,10 @@ def of_line(tmp_path: Path, *lines: str) -> dict[str, tuple[str, str]]:
         ),
         ("curl -s a.fake.net/x", "http://a.fake.net/x"),
         (
+            "curl -sG https://a.fake.net/x#t -d a@b --data-raw @c --data-urlencode =@",
+            "https://a.fake.net/x?a@b&@c&%40",
+        ),
+        (
             "curl -sG https://a.fake.net/api --data-urlencode =x/y",
             "https://a.fake.net/api?x%2Fy",
         ),
@@ -106,6 +110,21 @@ def test_a_line_can_continue_after_a_backslash(
             "curl -s 'https://a.fake.net/api",
             "https://a.fake.net/api",
             "the check cannot read the line",
+        ),
+        (
+            "ID=$(curl -sG https://a.fake.net/api -d a=b)",
+            "https://a.fake.net/api",
+            "the check cannot read the line",
+        ),
+        (
+            "curl -s https://a.fake.net/api --url-query a=b",
+            "https://a.fake.net/api",
+            "the check cannot read the line",
+        ),
+        (
+            "curl -sG https://a.fake.net/api -d @query.txt",
+            "https://a.fake.net/api",
+            "the line sends data, and the check sends none",
         ),
         (
             "curl -s https://a.fake.net/api --data",
