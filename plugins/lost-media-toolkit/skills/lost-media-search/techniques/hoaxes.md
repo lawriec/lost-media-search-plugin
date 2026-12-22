@@ -26,6 +26,9 @@ Several red flags together are strong evidence of a hoax.
 - **The account** is new, or it made false claims before.
 - **No trace.**
   No credit, listing, review, advertisement or record names the media.
+- **A fiction that looks like old TV.**
+  Some channels publish horror fiction as the archive of an invented station.
+  Read the description and the other uploads of the channel, and look for the station in a listing or a newspaper of the era.
 - **A photo that is online already.**
   A scammer can take the photo of the "copy" from a wiki article or an old listing, so search it with a reverse image search.
   Before the user pays a private seller, ask for a photo that is not online.
