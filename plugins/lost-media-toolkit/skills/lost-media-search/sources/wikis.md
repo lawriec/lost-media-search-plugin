@@ -41,6 +41,7 @@ curl -sG -A "generic-research-client/1.0" https://en.wikipedia.org/w/api.php --d
 
 - Wikipedia accepts `intitle:` and `insource:` in `srsearch`.
   The Lost Media Wiki and Fandom do not accept them.
+- On the Lost Media Wiki, this line searches only the titles, so add `srwhat=text` to search the text (checked 2026-12).
 - The results include redirects, so on the Lost Media Wiki use `generator=search` with `redirects=1`, as in its title search below.
 
 ## Page text
@@ -107,6 +108,14 @@ curl -sG -A "generic-research-client/1.0" https://lostmediawiki.com/w/api.php --
 
 - When the status changes, editors rename the article, and the old title becomes a redirect.
   So some results have a new status: read the current title of each result.
+- The default of this API is a search of the titles only (checked 2026-12).
+  So an empty result does not prove that the wiki has nothing on a name.
+  To search the text of the articles, set `gsrwhat` to `text`:
+
+```bash
+curl -sG -A "generic-research-client/1.0" https://lostmediawiki.com/w/api.php --data-urlencode action=query --data-urlencode generator=search --data-urlencode gsrsearch=obituary --data-urlencode gsrwhat=text --data-urlencode gsrlimit=50 --data-urlencode redirects=1 --data-urlencode format=json --data-urlencode formatversion=2
+```
+
 - The status categories give a full list: `Completely lost media`, `Partially found media`, `Partially lost media`, `Found media`, `Existence unconfirmed` and `Non-existence confirmed` (checked 2026-12).
 
 ```bash
@@ -162,8 +171,8 @@ curl -sG -A "generic-research-client/1.0" https://www.wikidata.org/w/api.php --d
 ```
 
 - Without `jq`, leave out the pipe and read `claims`, which is large: about 140 KB for a famous person.
-- The query service, `query.wikidata.org`, often gives HTTP 429 or 500 (checked 2026-12).
-  These lines do not use it.
+- The `robots.txt` of the query service, `query.wikidata.org`, disallows its address `/sparql` for automated readers (checked 2026-12).
+  So these lines do not use it.
 
 ## Traps
 
