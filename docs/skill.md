@@ -32,15 +32,18 @@ The file gives the reason of each option.
 
 - A file keeps the start command short, and it gives each option and its reason one home.
 - yt-dlp loads the configuration file of the user first, then this file, then the command line.
-  The last value of an option wins.
-  So the cookies file of a user still works, and the agent can change each option in one command.
+  For an option with one value, the last one wins.
+  So the cookies file of a user still works, and the agent can change such an option in one command.
+- The files go into the investigation, also when the user has a folder for all videos or a download archive.
 - The data file next to a download has no cookies of the user, because an investigation can become public.
-  yt-dlp would write the cookies for the address of the media into two fields, so the options make these fields empty.
-  This also removes the list of formats, which `yt-dlp -F` still shows.
-- The name of a file has the height of the video and the start of a cut.
-  `--no-overwrites` would else keep a small copy in the place of the best one.
+  yt-dlp would write the cookies for the address of the media into the fields `cookies` and `formats`, so the options make these fields empty.
+  The field `all_formats` keeps the list of formats.
+  The output of `-J` and `-j` can still hold cookies, and `--load-info-json` cannot use a data file with no formats.
+- yt-dlp does not save a copy when its name is there, and its exit code is then 0.
+  So the name has the height, the format and the times of a cut.
 - `tests/toolkit/commands/test_yt_dlp_options.py` runs the start command of the skill with uvx, a web server on the computer, and a user who has an invented cookies file.
   It is one of the tests of `uv run task start`, and the workflow `Systems` runs it on Windows and macOS.
+  It does not test the short progress output, the retries of a server error and the picture.
 
 ## Rules for the text
 

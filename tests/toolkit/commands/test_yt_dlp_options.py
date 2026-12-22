@@ -7,7 +7,7 @@ import json
 import re
 import shlex
 import shutil
-import sys
+import time
 from collections.abc import Iterator
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -25,6 +25,7 @@ COOKIES = f"""# Netscape HTTP Cookie File
 {ports.LOCAL}\tFALSE\t/\tFALSE\t0\tinvented\t{INVENTED}
 """
 NO_WAIT = ("--min-sleep-interval", "0", "--max-sleep-interval", "0")
+ONE_MINUTE = 60
 PLAYLIST = """#EXTM3U
 #EXT-X-VERSION:3
 #EXT-X-TARGETDURATION:1
@@ -96,19 +97,25 @@ def skill(tmp_path: Path) -> Path:
 
 @pytest.fixture(autouse=True)
 def investigation(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
-    """Work in an empty folder, with a user who has a cookies file for yt-dlp."""
+    """Work in an empty folder, with a user who has a configuration of yt-dlp.
+
+    It has a cookies file, a folder for all videos, and a list of the videos that
+    the user has, which holds the test video.
+    """
     settings = tmp_path / "settings"
     (settings / "yt-dlp").mkdir(parents=True)
     cookies = tmp_path / "cookies.txt"
     cookies.write_text(COOKIES, encoding="utf-8")
+    seen = tmp_path / "seen.txt"
+    seen.write_text("generic tape\n", encoding="utf-8")
     (settings / "yt-dlp" / "config").write_text(
-        f'--cookies "{cookies}"\n', encoding="utf-8"
+        f'--cookies "{cookies}"\n'
+        f'-P "{tmp_path / "videos"}"\n'
+        f'--download-archive "{seen}"\n',
+        encoding="utf-8",
     )
-    if sys.platform == "win32":
-        monkeypatch.delenv("XDG_CONFIG_HOME", raising=False)
-        monkeypatch.setenv("APPDATA", str(settings))
-    else:
-        monkeypatch.setenv("XDG_CONFIG_HOME", str(settings))
+    # yt-dlp looks there first on each system, so no file of the developer loads.
+    monkeypatch.setenv("XDG_CONFIG_HOME", str(settings))
     folder = tmp_path / "the investigation"
     folder.mkdir()
     monkeypatch.chdir(folder)
@@ -141,7 +148,10 @@ def test_a_download_uses_the_cookies_of_the_user_and_does_not_keep_them(
 
     assert done.code == 0, done.stderr
     assert set(site.cookies) == {f"invented={INVENTED}"}
-    assert names(investigation) == {"generic-tape.mp4", "generic-tape.info.json"}
+    assert names(investigation) == {
+        "generic-tape-mp4.mp4",
+        "generic-tape-mp4.info.json",
+    }
     for path in (investigation / "files").iterdir():
         assert INVENTED not in path.read_text(encoding="utf-8"), path
 
@@ -166,50 +176,94 @@ def test_a_second_download_does_not_replace_the_first(
 def test_a_stream_with_a_missing_part_is_an_error(
     skill: Path, site: Site, investigation: Path
 ) -> None:
-    """A copy with a hole must not look like a complete copy."""
-    done = yt_dlp(
-        skill, *NO_WAIT, "--fragment-retries", "0", f"{site.address}/stream.m3u8"
-    )
+    """A copy with a hole must not look like a complete copy.
+
+    The limit of an agent for one command is often two minutes.
+    """
+    start = time.monotonic()
+
+    done = yt_dlp(skill, *NO_WAIT, f"{site.address}/stream.m3u8")
 
     assert done.code != 0
+    assert time.monotonic() - start < ONE_MINUTE
     assert not list((investigation / "files").glob("*.mp4"))
 
 
-@pytest.mark.parametrize(
-    ("options", "name"),
-    [
-        ((), "site-x1-1080p.mp4"),
-        (("-S", "res:480"), "site-x1-480p.mp4"),
-        (("--download-sections", "*5-9"), "site-x1-1080p-from-5s.mp4"),
-        (("-o", "other/%(id)s.%(ext)s"), "x1.mp4"),
-    ],
-)
-def test_each_copy_of_a_video_has_its_own_name(
-    skill: Path, tmp_path: Path, options: tuple[str, ...], name: str
-) -> None:
-    """A small copy or a cut does not stop the download of the best copy.
-
-    The data of the video is made by hand, so yt-dlp sends no request.
-    """
+def saved_video(folder: Path) -> str:
+    """Write the data of a video, made by hand, so that yt-dlp sends no request."""
     formats = [
-        {"format_id": str(height), "height": height, "ext": "mp4", "url": "http://x"}
-        for height in (480, 1080)
+        {"format_id": name, "height": height, "ext": "mp4", "url": "http://x"}
+        for name, height in (("small", 480), ("sharp", 480), ("best", 1080))
     ]
+    captions = [{"ext": "json3", "data": '{"events": []}'}]
     data = {
-        "id": "x1",
+        "id": "x 1",
         "title": "The tape",
+        "description": "From a tape of 1998.",
         "extractor": "site",
         "extractor_key": "Site",
         "webpage_url": "http://x/x1",
         "duration": 60,
         "epoch": 1_700_000_000,
         "formats": formats,
+        "automatic_captions": {"en-orig": captions},
     }
-    saved = tmp_path / "data.json"
-    saved.write_text(json.dumps(data), encoding="utf-8")
+    path = folder / "data.json"
+    path.write_text(json.dumps(data), encoding="utf-8")
+    return str(path)
 
+
+@pytest.mark.parametrize(
+    ("options", "name"),
+    [
+        ((), "-site-x_1-1080p-best.mp4"),
+        (("-f", "small"), "-site-x_1-480p-small.mp4"),
+        (("-f", "sharp"), "-site-x_1-480p-sharp.mp4"),
+        (("--download-sections", "*5-9"), "-site-x_1-1080p-best-from-5s-to-9s.mp4"),
+        (("--download-sections", "*5-20"), "-site-x_1-1080p-best-from-5s-to-20s.mp4"),
+        (("-o", "other/%(id)s.%(ext)s"), "/x_1.mp4"),
+    ],
+)
+def test_each_copy_of_a_video_has_its_own_name(
+    skill: Path, tmp_path: Path, options: tuple[str, ...], name: str
+) -> None:
+    """With one name for two copies, yt-dlp does not download the second one."""
+    data = saved_video(tmp_path)
+
+    done = yt_dlp(skill, "--load-info-json", data, "--print", "filename", *options)
+
+    shown = done.stdout.strip().replace("\\", "/")
+    assert shown.endswith(name), done.stdout + done.stderr
+
+
+def test_the_captions_have_the_name_that_the_skill_gives_to_lmt_captions(
+    skill: Path, tmp_path: Path, investigation: Path
+) -> None:
+    """The page of a video goes away with it, so its text is also in a file."""
     done = yt_dlp(
-        skill, "--load-info-json", str(saved), "--print", "filename", *options
+        skill,
+        *("--load-info-json", saved_video(tmp_path), "--skip-download"),
+        *("--write-auto-subs", "--sub-langs", "en-orig", "--sub-format", "json3"),
+        *("--sleep-subtitles", "0"),
     )
 
-    assert done.stdout.strip().endswith(name), done.stdout + done.stderr
+    assert done.code == 0, done.stderr
+    assert names(investigation) == {
+        "site-x_1.en-orig.json3",
+        "site-x_1-1080p-best.description",
+        "site-x_1-1080p-best.info.json",
+    }
+    [data] = (investigation / "files").glob("*.info.json")
+    seen = json.loads(data.read_text(encoding="utf-8"))["all_formats"]
+    assert {each["format_id"] for each in json.loads(seen)} == {
+        "small",
+        "sharp",
+        "best",
+    }
+
+
+def test_each_download_waits_ten_seconds_or_more(skill: Path) -> None:
+    """yt-dlp refuses a longest wait that is less than the shortest wait."""
+    done = yt_dlp(skill, "--max-sleep-interval", "9", "http://x")
+
+    assert 'greater than or equal to min sleep interval "10.0"' in done.stderr

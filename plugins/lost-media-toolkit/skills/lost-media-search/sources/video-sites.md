@@ -28,8 +28,11 @@ uvx --from "yt-dlp[default,deno,curl-cffi]" yt-dlp --config-locations "<skill fo
 - Keep the three extras.
   Without `deno`, some YouTube formats are missing, and without `curl-cffi`, some sites refuse the request.
 - The lines below start with `yt-dlp`, which stands for the full start `uvx --from "yt-dlp[default,deno,curl-cffi]" yt-dlp --config-locations "<skill folder>/toolkit/yt-dlp.conf"`.
-- The file `toolkit/yt-dlp.conf` holds the options for lost media, each with its reason: the names in `files/`, the data file and the description next to each download, the waits, and no overwrite.
-  An option in the command line replaces the option of the file.
+- The file `toolkit/yt-dlp.conf` holds the options for lost media, each with its reason: the names in `files/`, the data file, the description and the picture next to each download, the waits, and no overwrite.
+  A value in the command line replaces the value of the file, but a new `-o` does not move the captions.
+- Do not save the output of `-J` or `-j`, because it can hold the cookies of the user.
+  Use the data file `.info.json`, or `--print` with the names of fields.
+  Before the user publishes a data file, remove its field `url`, which can hold the network address of the user.
 - yt-dlp has many more options than this file shows, so look for one before you write a script.
   `yt-dlp --help` lists them, for example with `| grep -i -A 3 "thumbnail"`.
 - When a site worked before and now fails, run the line one time with `uvx --refresh` in place of `uvx`.
@@ -74,7 +77,7 @@ Record the `channel_id` (`UC...`), because the name of a channel can change and 
 Comments hold names, dates and places that no page gives.
 
 ```bash
-yt-dlp --skip-download --write-comments --extractor-args "youtube:max_comments=200,all,50,10;comment_sort=top" --print-to-file "%(comments.:.{id,parent,author,text})+j" "files/%(epoch>%Y%m%d)s-youtube-%(id)s-comments.json" "https://www.youtube.com/watch?v=<id>"
+yt-dlp --skip-download --write-comments --extractor-args "youtube:max_comments=200,all,50,10;comment_sort=top" --print-to-file "%(comments.:.{id,parent,author,author_id,text})+j" "files/%(epoch>%Y%m%d)s-youtube-%(id)s-comments.json" "https://www.youtube.com/watch?v=<id>"
 ```
 
 - Read the comments on the media, on each re-upload, and on each video about it.
@@ -120,8 +123,13 @@ yt-dlp -S "res:480" -f "b[ext=mp4]/b" "https://www.dailymotion.com/video/x8vqf5a
   The Python package `imageio-ffmpeg` gives this path.
 - For a part of a long recording, add `--download-sections "*1:10:00-1:15:00"`, which also needs ffmpeg.
   The cut starts and ends at key pictures, so take some seconds more on each side.
-- yt-dlp waits 10 to 20 seconds before each download, because a wait prevents a block.
-- An error about a fragment means that a part of the video is missing on the server.
+- yt-dlp waits 10 to 20 seconds before each file, because a wait prevents a block.
+  The picture and the sound can be two files, so run a list of videos in the background.
+- "has already been downloaded" means that yt-dlp saved nothing new.
+  For the address of a media file, such as `video.mp4`, give your own name with `-o`, because two sites can use one name.
+- An address with `&list=` gives the full playlist, and `--no-playlist` gives only its one video.
+- An error about a fragment can mean that a part of the video is missing on the server.
+  Try again later first.
   To keep the other parts of a video that has no other copy, add `--skip-unavailable-fragments`, and record that the copy is not complete.
 
 ## When YouTube asks for a sign-in
