@@ -1,38 +1,51 @@
 # Japan
 
-This file gives the search engines, video sites, communities, shops, auctions and archives that hold Japanese media, and the Japanese terms that find it.
+This file gives the terms, sites, communities, shops, schedules, libraries and archives for a search for Japanese media.
 
-- Search engines
+- Web search
 - Terms
+- Lost media wikis and communities
 - Video sites
-- Communities and wikis
+- Web archives of Japan
 - Shops and auctions
-- The National Diet Library
-- Broadcast archives
+- Schedules and databases
+- Libraries and magazines
+- Broadcast and film archives
+- Versions, dubs and copies outside Japan
 - Peer-to-peer networks
 
-## Search engines
+Each state of a site is from a check in 2026-12.
 
-- Do the web search in Japanese, with the Japanese language setting.
-  With that setting, Japanese blogs, forum copies and film databases come to the top.
-- The services of Yahoo Japan are not available to users in the EEA and the UK since 2022-04-06.
-  A request from these regions gets this notice and HTTP 403 (checked 2026-12).
-  This also stops the auctions of Yahoo Japan for such a user, so tell the user this fact before you plan a step on these sites.
-- Search the Japanese title, and not a translation of the English title.
-  A Japanese release often has a title that has no relation to its English title.
+## Web search
+
+- **The Japanese setting.**
+  Put the Japanese title and one word of the table below in the query, and make one query for each word:
+
+```bash
+lmt search 'オバケのQ太郎 未放送' --region jp
+```
+
+- **Fan drawings of a scene, to confirm a memory**: add `--category images`, because the region `jp` then also searches Pixiv.
+- **A foreign name in a Japanese page**: search its katakana form too.
+- **Yahoo Japan from the EEA or the UK.**
+  All its services, also the auctions, refuse a user or a script there with a notice and HTTP 403.
+  Tell such a user before you plan a step on these sites.
 
 ## Terms
 
-Add these words to the title or to a short description.
-Sellers, uploaders and forum users write them.
+Sellers, uploaders and forum users write these words.
 
 | Term | Meaning | Use |
 | --- | --- | --- |
+| ロストメディア, 失われたメディア | lost media | The name of the subject and of its communities. |
+| 失われた映画 | lost film | Lists of films and articles about them. |
 | 幻の | "phantom" | Media that people remember but cannot see now. |
-| 未ソフト化 | never on home video | A programme or film with no VHS, LD or DVD release. |
+| 未ソフト化, 未DVD化 | never on home video, not released on DVD | A programme or film with no release. 未DVD化 can still have a VHS or LD release. |
 | 未放送, 欠番 | unaired, missing number | An episode that did not air, or that the owner took out of reruns and releases. |
 | 封印作品 | sealed work | A work that its owner withdrew. |
 | 再放送 | rerun | A later broadcast, often on a local station. |
+| 初回放送版 | version of the first broadcast | A first TV dub or a first cut. |
+| 吹き替え | dub | The Japanese voices of a foreign film or series. |
 | 録画, エアチェック | recording, off-air recording | A copy that a person recorded at home. |
 | CM, 番宣, 予告 | commercial, programme promo, trailer or next-episode preview | Short broadcast material. |
 | アイキャッチ, OP, ED | eyecatch, opening, ending | The parts of an anime episode that people often upload alone. |
@@ -41,90 +54,175 @@ Sellers, uploaders and forum users write them.
 | 未出, 迷宮入り | not surfaced, unsolved | Words of the communities that search for lost commercials. |
 | ラテ欄, 縮刷版 | the radio and TV listings of a newspaper, the reduced-size bound edition | Where to find a broadcast date in a library. |
 
-- Listings, sellers and old posts often give the year in the Japanese era.
+- **A year in the Japanese era.**
+  Listings, sellers and old posts often give it.
   Add 1925 to a year of Shōwa (昭和), and add 1988 to a year of Heisei (平成): 昭和60年 is 1985, and 平成5年 is 1993.
-- Search the katakana form and the romaji form of a foreign name, because a Japanese page writes it in katakana.
+
+## Lost media wikis and communities
+
+- **The Japanese lost media wiki (ロストメディア日本語非公式wiki).**
+  It has articles about Japanese media that the English wiki does not have, and a script can read it.
+  Search the titles in the page list `https://w.atwiki.jp/lostmediatranslation/list`.
+  The dated list of finds (発掘情報) is `https://w.atwiki.jp/lostmediatranslation/pages/285.html`.
+  Trap: it and the English wiki can tell one find in different ways, so read both.
+- **The wiki for lost commercials (未出・迷宮入りCM捜索@wiki).**
+  Read `https://w.atwiki.jp/commercial/` before you search for a Japanese commercial, because it records what the searchers found and tried.
+  It has lists by era (年代別捜索CM一覧) and a page for each commercial, and 捜索完了 means that the commercial is found.
+  Trap: it takes a new request only in its 5ch thread, so a request is a public post of the user.
+- **5ch, before 2017 2ch.**
+  This anonymous board has threads for each programme, era and kind of media.
+  `https://5ch.io/`, the present address of `5ch.net`, refuses a script with a Cloudflare challenge.
+  Find a thread with a web search, and read its archived copy: `lmt wayback "<server>.2ch.net/test/read.cgi/<board>/<thread>/" --match prefix`, and the same with `5ch.net`.
+  Old threads are 過去ログ, and summary blogs (まとめ) copy many threads.
+- **Japanese Wikipedia.**
+  It gives episode lists with dates, and the stations that carried a programme (ネット局).
+  A local station of the list can have aired an episode on a different date.
+- **The encyclopedias of Pixiv and Niconico.**
+  They have articles about commercials and programmes.
+  `dic.pixiv.net` and `dic.nicovideo.jp` refuse a script (HTTP 403), so search with `site:dic.pixiv.net` and `site:dic.nicovideo.jp`.
 
 ## Video sites
 
-- Niconico (`nicovideo.jp`) holds many uploads of old TV clips, commercials and anime openings from 2007 on.
-  The ID of an upload by a user starts with `sm`.
-- The Niconico search of yt-dlp gives no results (checked 2026-12).
-  Use the official search API of Niconico in its place.
-  It needs no key (checked 2026-12), and it sorts by the upload date, so the oldest uploads come first:
+- **Niconico.**
+  It holds many uploads of old TV clips, commercials and anime openings from 2007 on.
+  Its official search API needs no key, and this query gives the oldest uploads first:
 
 ```bash
 curl -sG -A "lost-media-toolkit" "https://snapshot.search.nicovideo.jp/api/v2/snapshot/video/contents/search" --data-urlencode "q=CM 1989" --data-urlencode "targets=title,description,tags" --data-urlencode "fields=contentId,title,startTime" --data-urlencode "_sort=+startTime" --data-urlencode "_limit=20" --data-urlencode "_context=lost-media-search"
 ```
 
-- The result is JSON, and the page of each video is `https://www.nicovideo.jp/watch/<contentId>`.
-  Download a video with yt-dlp from that page.
-- Many Japanese clips that YouTube and Niconico deleted survive as re-uploads on Bilibili, a Chinese video site.
-  Search there with the Japanese title, and also with the Chinese title.
-- Search YouTube in Japanese too.
-  Uploaders of old commercials often give the year and the station in the title, for example `懐かしいCM 1987年`.
+- `curl --help all` gives each option.
+  The page of each video is `https://www.nicovideo.jp/watch/<contentId>`, and yt-dlp downloads from it.
+- **A deleted Niconico video.**
+  Nicolog keeps a log page of a video: `https://www.nicolog.jp/watch/<contentId>`.
+  It refuses a script with a Cloudflare challenge, so give the link to the user.
+- **Deleted videos of Japanese YouTube channels**: `https://w.atwiki.jp/sakujohakkutsu/`, a wiki with a page for each channel.
+- **YouTube.**
+  Uploaders of old commercials often give the year and the station in the title, so search for example `懐かしいCM 1987年`.
+- **Bilibili.**
+  Many Japanese clips that YouTube and Niconico deleted survive there.
+  Search with the Japanese title, and also with the Chinese title.
 
-## Communities and wikis
+## Web archives of Japan
 
-- 5ch (before 2017, 2ch) is an anonymous board of Japan, with threads for each programme, era and kind of media.
-  The address `5ch.net` now goes to `5ch.io`, and it refuses automated readers with a Cloudflare challenge (checked 2026-12).
-  Find threads with a web search, and read archived copies of them.
-  Summary blogs (まとめ) copy many threads, and old threads are "過去ログ".
-- The wiki 未出・迷宮入りCM捜索@wiki (`https://w.atwiki.jp/commercial/`) supports a series of 5ch threads that search for Japanese commercials, since 2006.
-  It has lists of searched commercials by era (年代別捜索CM一覧), a page for each commercial, and the mark 捜索完了 when a commercial is found.
-  Read it before you search for a Japanese commercial, because it records what the searchers found and tried.
-  The wiki asks for new requests in the 5ch thread and not in its comments, so a request is a public post that the user makes.
-- Japanese Wikipedia gives episode lists with dates, and the list of stations that carried a programme (ネット局).
-  A local station in the list can have aired an episode at a different date.
-- Pixiv (`pixiv.net`) holds fan drawings, and its encyclopedia (`dic.pixiv.net`) has articles about commercials and programmes.
-  A drawing of a scene can confirm a memory when no video survives.
-- The encyclopedia of Niconico (`dic.nicovideo.jp`) refuses automated readers (HTTP 403, checked 2026-12).
-  Use an archived copy, or give the link to the user.
+- **Megalodon (ウェブ魚拓).**
+  Users save single pages there, often blogs, news and board threads.
+  `https://megalodon.jp/?url=<address>&all=1` lists the copies of one page, and it answers a script.
+- **WARP, the web archive of the National Diet Library.**
+  It holds sites of public bodies, universities and organisations, and electronic magazines, with captures from 2000 on.
+  Its full-text search answers a script: `https://warp.ndl.go.jp/search?keyword=<words>&target=internet`.
+  The words can also be a web address.
+  Trap: `target=inlibrary` gives pages that a person can read only inside the library.
 
 ## Shops and auctions
 
-- Yahoo!オークション is the auction site of Yahoo Japan.
-  Until 2023-11-01 its name was ヤフオク!, and many people still use that name, so search both names.
-- Mercari (`jp.mercari.com`) is a flea-market service.
-  A sold item usually stays visible with the mark "SOLD", until the seller deletes it.
-  Its photos and its description are evidence, so save the page when you find it.
-- Suruga-ya (`suruga-ya.jp`) is a second-hand shop for hobby goods: anime, games, VHS, LD, doujinshi and magazines.
-  It refuses automated readers with a Cloudflare challenge (checked 2026-12), so give the link to the user.
-- A Japanese shop often sends only inside Japan.
-  A proxy buyer, such as Buyee or FROM JAPAN, buys and sends for a user outside Japan.
-  Both refuse automated readers (HTTP 403, checked 2026-12).
-  A purchase through a proxy buyer costs money, so it is the user's decision.
+- **Yahoo!オークション, live and closed auctions.**
+  Its search of closed auctions is `https://auctions.yahoo.co.jp/closedsearch/closedsearch?p=<words>`.
+  It shows about the last 180 days.
+  Trap: the check of this address got only the notice for the EEA and the UK, so test it with a common word first.
+  Until 2023-11-01 the name was ヤフオク!, and many people still write it, so search both names on the web.
+- **Older closed auctions of Yahoo.**
+  Two sites keep items with the price and the photos.
+  Search the web for the auction ID or the title, and give the links to the user.
+  - Aucfan: `https://aucfan.com/search1/q-<words>/s-ya`, with the item pages `https://aucview.com/yahoo/<ID>/`.
+    It gives HTTP 503 with a notice of emergency maintenance, and old results need a paid account.
+    The Wayback Machine has some items: `lmt wayback "aucview.com/yahoo/<ID>/"`.
+  - Aucfree: `https://aucfree.com/items/<ID>`.
+    It refuses a script (HTTP 403).
+- **Mercari, a flea market.**
+  `https://jp.mercari.com/search?keyword=<words>&status=sold_out` gives the sold items, which stay until the seller deletes them.
+  The results load with scripts, so use the browser of the harness, or give the link to the user.
+  Save the page when you find an item, because its photos and its text are evidence.
+- **Suruga-ya, a second-hand shop.**
+  It sells anime, games, VHS, LD, doujinshi and magazines: `https://www.suruga-ya.jp/search?category=&search_word=<words>`.
+  It refuses a script with a Cloudflare challenge, so give the link to the user.
+- **A seller that sends only inside Japan.**
+  A proxy buyer buys and sends for a user outside Japan: `https://buyee.jp/` or `https://www.fromjapan.co.jp/`.
+  Both refuse a script (HTTP 403).
 
-## The National Diet Library
+## Schedules and databases
+
+- **NHK Chronicle (NHKクロニクル), the schedules of NHK from its official records.**
+  It covers General TV from 1953, Educational TV from 1959, satellite TV from 1984, and radio from 1992-04-01.
+  By title or person: `https://www.nhk.or.jp/archives/chronicle/search/?keyword=<words>`.
+  By date: `https://www.nhk.or.jp/archives/chronicle/timetable/?date=<YYYY-MM-DD>&channel=0`, where 0 is General TV and 1 is Educational TV.
+  Trap: the results load with scripts, and a browser with no window gets no page, so give the link to the user.
+  Trap: it has only the schedules of Tokyo.
+- **The data set of the Media Arts Database (メディア芸術データベース).**
+  It gives the dates, the count of episodes, the station, the staff and the cast of anime, and data of games and manga.
+  Download one part, and search in the file:
+
+```bash
+curl -sL -A "lost-media-toolkit" -o files/madb-207.zip "https://github.com/mediaarts-db/dataset/releases/latest/download/metadata207_json.zip"
+unzip -p files/madb-207.zip | jq -c '."@graph"[] | select(tostring | test("ひみつのアッコちゃん"))'
+```
+
+- Change the number for another part: 207 TV anime series, 208 TV anime specials, 201 TV anime programmes, 202 anime video releases, 205 anime films, 301 game packages, 102 issues of manga magazines.
+  `https://mediaarts-db.artmuseums.go.jp/` has the same data, but it shows nothing without scripts.
+
+## Libraries and magazines
 
 The National Diet Library (NDL) receives a copy of each publication of Japan, with magazines such as TV guides.
 
-- NDL Search (`ndlsearch.ndl.go.jp`) searches the NDL and many other Japanese libraries.
-  Its old host `iss.ndl.go.jp` is gone (checked 2026-12).
-  Its OpenSearch API needs no key, and it gives RSS 2.0 (checked 2026-12):
+- **NDL Search, for the NDL and many other Japanese libraries.**
+  Its API needs no key and gives RSS:
 
 ```bash
 curl -sG -A "lost-media-toolkit" "https://ndlsearch.ndl.go.jp/api/opensearch" --data-urlencode "title=ウルトラマン 番組" --data-urlencode "cnt=20"
 ```
 
 - Use `title=`, `creator=` or `any=` for the field, and `cnt=` for the count of results.
-  Each `<item>` has a `<link>` to the record, and the field `<openSearch:totalResults>` gives the count.
-- The NDL Digital Collections (`dl.ndl.go.jp`) hold scans of books and magazines, with a full-text search.
-  A scan has one of three levels of access: open on the internet, open through the individual delivery service, or open only inside the library (checked 2026-12).
-  The individual delivery service is only for registered users who live in Japan (checked 2026-12).
-  So when a scan is not open on the internet, give the user the record and the level of access.
+  Each `<item>` has a `<link>` to the record, and `<openSearch:totalResults>` gives the count.
+- **The NDL Digital Collections, scans with a full-text search.**
+  `https://dl.ndl.go.jp/search/searchResult?keyword=<words>` searches books, magazines and old sound recordings (歴史的音源).
+  The results load with scripts, so use the browser of the harness, or give the link to the user.
+  Trap: only a scan with ログインなしで閲覧可能 is open to all.
+  送信サービスで閲覧可能 needs a registered user who lives in Japan, and 国立国会図書館内限定 needs a visit.
+  For these, give the user the record and its level.
+- **The Collaborative Reference Database (レファレンス協同データベース).**
+  It holds questions to Japanese libraries with the answers and their sources, for example about an old programme, song or story.
+  Its API needs no key and gives XML:
 
-## Broadcast archives
+```bash
+curl -sG -A "lost-media-toolkit" "https://crd.ndl.go.jp/api/refsearch" --data-urlencode "type=reference" --data-urlencode 'query=anywhere all "アニメ タイトル"' --data-urlencode "results_num=20"
+```
 
-- The Broadcast Library (放送ライブラリー, `bpcj.or.jp`) in Yokohama keeps TV and radio programmes and commercials, and the public can watch them in the library.
-  Its online search (番組検索) tells if it holds a programme or a commercial (checked 2026-12).
-  Search it before you call a Japanese programme lost, because a hit means that a copy exists.
-- NHK runs the 番組発掘プロジェクト, which collects home recordings of NHK programmes that its archive does not hold (checked 2026-12).
+- Trap: a long everyday phrase gives nothing, so use two or three nouns.
+- **Oya Soichi Bunko (大宅壮一文庫), popular magazines.**
+  Use it for articles about TV programmes and celebrities that the NDL index does not have.
+  `https://www.oya-bunko.or.jp/` sends copies for a fee: 150 JPY for a page and 500 JPY for the order, plus the post.
+  Its index of articles is also a paid service, which some libraries have.
+
+## Broadcast and film archives
+
+- **The Broadcast Library (放送ライブラリー) in Yokohama.**
+  The public can watch its TV and radio programmes, commercials and newsreels on site, free of charge.
+  Search it before you call a Japanese programme lost: `https://www.bpcj.or.jp/program/search/`.
+  For a commercial, search the advertiser, the agency or the production company.
+  Trap: the results load with scripts, and a plain request always shows 0 件.
+  Open `https://members.bpcj.or.jp/iframe/program/search?word=<words>` in the browser of the harness, or give the link to the user.
+- **The NHK project for lost programmes (番組発掘プロジェクト).**
+  It collects home recordings of NHK programmes that the NHK archive does not hold.
+  Read its list of finds, with filters for the genre and the year, before you call an NHK programme lost: `https://www.nhk.or.jp/archives/hakkutsu/news/`.
+  Trap: the list loads with scripts, and a browser with no window gets no page, so give the link to the user.
   A user with an old recording of an NHK programme can offer it to the project.
-  The offer is the user's decision.
+- **Japanese Animated Film Classics, early animation of the national film archive.**
+  `https://animation.filmarchives.jp/works` lists the films by year and by title, free to watch.
+
+## Versions, dubs and copies outside Japan
+
+- **A withdrawn episode.**
+  Japanese-language stations in other countries can have aired an episode that the owner later withdrew.
+  Look for home recordings of KIKU in Hawaii, which aired Japanese programmes with English subtitles, with the name of the station and the title.
+  `List of Japanese-language television channels` on Wikipedia gives more stations under "Other countries".
+- **The first TV dub of a foreign film.**
+  The master is often gone, and fans can have a copy.
+  Search the title with 初回放送版 and 吹き替え, and ask collectors for sound recordings on open-reel tape too, and not only for video.
+- **More than one version of a withdrawn work.**
+  Copies can differ in the cuts, the commercials of the sponsor, the length and the language.
+  Search for `<title> バージョン違い`, list the names of the versions, and search each name before you call the work complete.
 
 ## Peer-to-peer networks
 
-Japan has its own peer-to-peer networks, such as Winny, Share and Perfect Dark, and some Japanese recordings went round only there.
-The toolkit has no client for them, and you do not run such a program.
-So give the user this fact as information only.
+Some Japanese recordings went round only on the networks of Japan: Winny, Share and Perfect Dark.
+The toolkit has no client for them, and you do not run such a program, so give the user this fact as information only.

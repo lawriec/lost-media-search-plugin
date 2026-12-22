@@ -194,7 +194,7 @@ types = ["text"]
 id = "skill-structure"
 name = "skill structure"
 language = "system"
-entry = "uv run --locked harness skill --not-written media/small-media.md --not-written regions/uk-and-ireland.md --not-written regions/canada-australia-new-zealand.md --not-written regions/south-and-southeast-asia.md --not-written regions/middle-east-and-africa.md plugins/lost-media-toolkit/skills/lost-media-search"
+entry = "uv run --locked harness skill --not-written media/small-media.md plugins/lost-media-toolkit/skills/lost-media-search"
 pass_filenames = false
 always_run = true
 

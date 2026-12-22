@@ -106,16 +106,16 @@ In the source column, "old X" is a file of the old `references/` folder or the o
 
 | File | What the file answers | Source | Lines |
 | --- | --- | --- | --- |
-| `japan.md` | Which sites, search engines, auctions and library hold Japanese media, and which terms find it? | Old foreign-language-search "Japanese Content"; old platform-directory (regional sections); records `web-search`, `yt-dlp`; audit section 3 (NDL). | 160 |
-| `china-and-korea.md` | Which sites and search engines hold Chinese and Korean media, and which of them refuse automated readers? | Old foreign-language-search "Chinese", "Korean"; records `web-search` (Baidu, Naver), `yt-dlp` (Bilibili). | 150 |
-| `russia-and-cis.md` | Which sites, trackers and search engines hold media from Russia and the CIS? | Old foreign-language-search "Russian / CIS"; records `web-search` (Yandex), `yt-dlp` (VK, Rutube). | 130 |
-| `europe.md` | Which national archives, sites and search engines hold European media? | Old foreign-language-search "French", "German", "Dutch"; old platform-directory "National Digital Archives by Country"; audit section 3 (Gallica). | 160 |
-| `uk-and-ireland.md` | Which archives, listings and collectors hold media from the UK and Ireland? | Record `oceania-north-america-uk`. | 120 |
-| `canada-australia-new-zealand.md` | Which archives, broadcast logs and listings hold media from Canada, Australia and New Zealand? | Record `oceania-north-america-uk`. | 150 |
-| `south-and-southeast-asia.md` | Which archives, sites and collectors hold media from South and Southeast Asia? | Record `asia-middle-east-africa`. | 150 |
-| `middle-east-and-africa.md` | Which archives and sites hold media from the Middle East and Africa? | Record `asia-middle-east-africa`. | 150 |
-| `latin-america.md` | Which sites and communities hold Spanish and Portuguese media from Latin America? | Old foreign-language-search "Spanish Content"; old platform-directory (regional sections). | 120 |
-| `dubbing.md` | How do dubs and foreign releases help find an original, and who identifies dub voices? | Old foreign-language-search "Variant Hunting via Foreign Releases"; old platform-directory "Dubbing & Localization Databases". | 150 |
+| `japan.md` | Which wikis, sites, auctions, schedules and libraries hold Japanese media, and which terms find it? | Old foreign-language-search "Japanese Content"; old platform-directory (regional sections); records `web-search`, `yt-dlp`; audit section 3 (NDL); record `japan-china-korea-cis`. | 230 |
+| `china-and-korea.md` | Which wikis, sites, archives and newspapers hold media from China, Taiwan, Hong Kong and Korea, and which of them refuse automated readers? | Old foreign-language-search "Chinese", "Korean"; records `web-search` (Baidu, Naver), `yt-dlp` (Bilibili); record `japan-china-korea-cis`. | 260 |
+| `russia-and-cis.md` | Which wikis, schedules, archives, sites and trackers hold media from Russia, Ukraine and the other countries of the former Soviet Union? | Old foreign-language-search "Russian / CIS"; records `web-search` (Yandex), `yt-dlp` (VK, Rutube); record `japan-china-korea-cis`. | 270 |
+| `europe.md` | Which archives, schedules, newspapers, sites and terms help with European media outside the UK, Ireland and the former Soviet Union? | Old foreign-language-search "French", "German", "Dutch"; old platform-directory "National Digital Archives by Country"; audit section 3 (Gallica); record `europe-latin-america`. | 280 |
+| `uk-and-ireland.md` | Which archives, listings and collectors hold media from the UK and Ireland, and which ITV company and archive belong to a region? | Record `oceania-north-america-uk`. | 250 |
+| `canada-australia-new-zealand.md` | Which archives, broadcast logs and listings hold media from Canada, Australia, New Zealand and the Pacific? | Record `oceania-north-america-uk`. | 350 |
+| `south-and-southeast-asia.md` | Which archives, newspapers and collectors hold media from South and Southeast Asia? | Record `asia-middle-east-africa`. | 230 |
+| `middle-east-and-africa.md` | Which wikis, archives and sites hold media from the Middle East, Turkey, Iran and Africa? | Record `asia-middle-east-africa`. | 180 |
+| `latin-america.md` | Which archives, newspapers and communities hold Spanish and Portuguese media from Latin America and the Caribbean? | Old foreign-language-search "Spanish Content"; old platform-directory (regional sections); record `europe-latin-america`. | 240 |
+| `dubbing.md` | How do dubs and foreign releases help find an original, where are the dub databases, and who identifies dub voices? | Old foreign-language-search "Variant Hunting via Foreign Releases"; old platform-directory "Dubbing & Localization Databases"; records `europe-latin-america`, `asia-middle-east-africa`. | 190 |
 
 The total is 37 files: 11 in `sources/`, 10 in `techniques/`, 6 in `media/` and 10 in `regions/`.
 
@@ -139,12 +139,12 @@ Each piece has one home.
 | `libraries-and-records.md` | Newspaper TV listings; OCR misreadings (rn for m); a wider date range (1978 to 1992 for "the 80s"); snippet view, then identify, then interlibrary loan; USPTO TSDR specimens; patents use formal names ("Panic Pete"). |
 | `marketplaces.md` | Auction sites in the country of origin; expired listings stay in indexes, so follow them to Wayback; Heritage Auctions photo archives. |
 | `directories.md` | The living lists of other people; the second-hand markets by country that no region file names; the ways to find a Discord server or a Telegram channel. |
-| Region files | The auction sites, the shops and the proxy buyers of each region, with their traits. `marketplaces.md` gives the method that applies to each site: current and expired listings, alerts and archived listings. |
+| Region files | The lost media wikis, the schedules, the newspapers, the censor files and the on-site services (KAVI, INA, BFI) of each country; the auction sites, the shops and the proxy buyers of each region, with their traits. `marketplaces.md` gives the method that applies to each site: current and expired listings, alerts and archived listings. |
 | `audio-and-video.md` | Read transcripts and captions before a paid analysis. |
 | `media-forensics.md` | 25, 29.97 and 24 fps; 3:2 pulldown; the VHS checklist; station-bug dating; 50 or 60 Hz hum gives the region; a 16 kHz cut-off on a "320 kbps" file is a transcode; speed shift; keep the unmodified original. |
 | `identifying-media.md` | Reverse image search with mock-ups and crops; StackExchange identification; chatbots invent identifications. |
 | `foreign-language.md` | Diacritics and romanization variants. |
-| `contacts.md` | Accessible departments (art, VFX, music); approach as one fan and do not ask for a copy at once; follow up after 1 week, then 2 weeks, then stop; reach a person through a reporter; local affiliate stations (WEWS), foreign broadcasters, licensing labels; only one person asks a niche eBay seller about stock that is not listed; the archive inquiry; on-site listening services (KAVI, INA, BFI); trace a defunct studio through SEC, USPTO and trade press, then "past company"; show reels of cast and crew (Splatalot). |
+| `contacts.md` | Accessible departments (art, VFX, music); approach as one fan and do not ask for a copy at once; follow up after 1 week, then 2 weeks, then stop; reach a person through a reporter; local affiliate stations (WEWS), foreign broadcasters, licensing labels; only one person asks a niche eBay seller about stock that is not listed; the archive inquiry; on-site services as a method; trace a defunct studio through SEC, USPTO and trade press, then "past company"; show reels of cast and crew (Splatalot). |
 | `public-posts.md` | New findings first; no private contact details; archived links in line; check each link; no bold opening header; no "I analysed" or "I extracted"; the good and bad examples; the 8-point pitch with "why it matters". |
 | `hoaxes.md` | Red flags (dark web, "release at X subscribers"); the counter-case *Made in Point Richmond*. |
 | `preservation-and-copyright.md` | Strict or lax enforcement changes where to search; wrong takedowns; composition against sound-recording rights; the MMA table; watermark ethics; trading-circle blacklists; corporate leaks; never name your source; archive at once when a deletion is announced. |
