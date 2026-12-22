@@ -68,7 +68,7 @@ Each address below answered a script in 2026-12, if its entry does not say somet
 - **The National Film Archive of India (NFAI) in Pune**, for Indian films.
   Its site has no catalogue of its films, so ask for a search of its database, by title, director and laboratory: `https://nfai.nfdcindia.com/contact.php`.
 
-- **Indian silent films in Paris**: ask the Fondation Jérôme Seydoux-Pathé, `https://www.fondation-jeromeseydoux-pathe.com/`, which held prints of them.
+- **Indian silent films in Paris**: the Fondation Jérôme Seydoux-Pathé held prints of them, so ask it.
 
 - ***Filmindia* magazine**, for reviews, advertisements and release dates from 1935 on, on the Internet Archive.
   `uvx --from internetarchive ia --help` gives each option.

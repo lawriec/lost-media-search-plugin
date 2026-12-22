@@ -112,7 +112,7 @@ curl -sGL -A "lost-media-toolkit" "https://<wiki>/api.php" -d action=query -d li
   curl -sG -A "lost-media-toolkit" https://archive.org/advancedsearch.php --data-urlencode 'q=identifier:youtube-* AND mediatype:movies AND title:(<words>)' -d 'fl[]=identifier' -d 'fl[]=title' -d rows=100 -d output=json | jq -r '.response.docs[] | "\(.identifier) \(.title)"'
   ```
 
-- **Somali films, and other African films that a Bombay laboratory processed**: ask the National Film Archive of India in Pune, `https://nfai.nfdcindia.com/`.
+- **Somali films, and other African films that a Bombay laboratory processed**: ask the National Film Archive of India in Pune.
 
 - **South African programmes on official discs.**
   SABC put some old series on DVD, and a set can hold only a part of the series.
