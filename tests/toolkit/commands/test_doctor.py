@@ -66,6 +66,7 @@ CHECKS = [
     "Gemini model",
     "torrent",
 ]
+LOCAL_CHECKS = [*CHECKS[:5], "contact address", "Gemini key", "torrent"]
 MODELS = "generativelanguage.googleapis.com/v1/models"
 
 ANSWERS = {
@@ -190,6 +191,30 @@ def test_each_check_passes_when_each_tool_answers(tools: Calls) -> None:
     assert details["yt-dlp"] == "yt-dlp 2026.12.01"
     assert details["ia"] == "ia 5.7.1"
     assert set(tools.calls) == set(ANSWERS)
+
+
+def test_the_local_form_sends_no_request(tools: Calls) -> None:
+    """It checks only this computer, for a closed network and for CI."""
+    result = CliRunner().invoke(main, ["doctor", "--local", "--json"])
+
+    assert result.exit_code == 0, result.output
+    envelope = json.loads(result.stdout)
+    assert [check["name"] for check in envelope["result"]["checks"]] == LOCAL_CHECKS
+    assert "did not check the services" in envelope["summary"]
+    assert set(tools.calls) == set(ANSWERS)
+    assert tools.web.requests == []
+    assert tools.sites.commands == []
+    assert tools.programs.alive == set()
+
+
+def test_the_local_form_fails_with_no_key(monkeypatch: pytest.MonkeyPatch) -> None:
+    """A defect of the set-up has the same exit code in the two forms."""
+    monkeypatch.delenv("GEMINI_API_KEY")
+
+    result = CliRunner().invoke(main, ["doctor", "--local"])
+
+    assert result.exit_code == SetupMissingError.exit_code
+    assert "fail    Gemini key: GEMINI_API_KEY is not set." in result.stdout
 
 
 def test_the_plain_text_gives_one_line_for_each_check() -> None:

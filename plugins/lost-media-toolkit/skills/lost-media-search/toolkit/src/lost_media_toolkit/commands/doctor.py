@@ -9,6 +9,8 @@ from collections.abc import Callable, Sequence
 from concurrent.futures import ThreadPoolExecutor
 from itertools import chain
 
+import click
+
 from lost_media_toolkit.client import terminal
 from lost_media_toolkit.commands import output
 from lost_media_toolkit.models.errors import Partial, SetupMissingError, ToolkitError
@@ -81,15 +83,31 @@ def run_checks() -> list[Check]:
     return [*chain(*set_up), _network(services), *services, *chain(*found[len(web) :])]
 
 
+def run_local_checks() -> list[Check]:
+    """Run only the checks that send no request to a service."""
+    checks = [
+        *local_setup.doctor_checks(),
+        searxng_checks.check_contact,
+        gemini.check_key,
+        torrent.check_torrent,
+    ]
+    return list(chain(*_run_together(checks)))
+
+
 def _line(check: Check) -> str:
     line = f"{check.state:<7} {check.name}: {check.detail}"
     return f"{line}\n        remedy: {check.remedy}" if check.remedy else line
 
 
 @output.command("doctor")
-def doctor() -> Result:
+@click.option(
+    "--local",
+    is_flag=True,
+    help="Check only this computer, and send no request to a service.",
+)
+def doctor(*, local: bool) -> Result:
     """Check each tool and service with one real call, and give each remedy."""
-    results = run_checks()
+    results = run_local_checks() if local else run_checks()
     data: dict[str, object] = {"checks": [check.as_dict() for check in results]}
     text = "\n".join(_line(check) for check in results)
     failed = [check.name for check in results if check.state == "fail"]
@@ -99,6 +117,8 @@ def doctor() -> Result:
         if check.state in {"refused", "down"}
     ]
     services = "no service refuses or is down"
+    if local:
+        services = "the command did not check the services"
     if without:
         services = f"these services refuse the check or are down: {', '.join(without)}"
         terminal.warn(f"{services}.")

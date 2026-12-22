@@ -3,9 +3,10 @@
 `docs/toolkit.md` tells how the toolkit `lmt` works: the start command, the output contract, the shared core and the tests.
 This file tells what `lmt doctor` checks, what each state means, and what a check proves.
 
-`lmt doctor` has one form: it runs all checks, and it has no option that selects a group.
-A command can fail because of the set-up or because of a service, and one run shows the two.
-The checks run at the same time, so a group of them is not much faster than all of them.
+`lmt doctor` runs all checks, because a command can fail because of the set-up or because of a service, and one run shows the two.
+`lmt doctor --local` runs only the checks that send no request to a service: the state folder, uv, ffmpeg, yt-dlp, ia, the contact address, the Gemini key and torrent.
+It is for a closed network and for CI, and there is no option for another group.
+yt-dlp and ia still come from PyPI at their first run.
 
 ## The states
 
@@ -78,6 +79,8 @@ Wikidata has none, because its interface runs on the same system as the one of W
   Such a run sends about 30 requests to the web: 15 of yt-dlp for the five video sites, 10 to the web services, the archives and Gemini, and one query to each of three search engines.
   Wayback, Common Crawl and Gemini send up to two requests, one after the other, so a run with a slow service can take one minute.
   The first run also installs SearXNG, yt-dlp and ia, which takes about one minute.
+- CI sends none of these requests: its tests use recorded answers, and its start tests use `--local`.
+  The live test `tests/toolkit/commands/test_live_doctor.py` runs all checks, and a person starts it.
 
 ## The video sites
 

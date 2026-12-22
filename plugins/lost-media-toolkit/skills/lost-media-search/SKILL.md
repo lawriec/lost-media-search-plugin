@@ -31,6 +31,8 @@ uvx --python 3.13 --from "<skill folder>/toolkit[torrent]" lmt torrent <info|get
 - After an error, do the `next:` step of its message before you try again.
 - Run `lmt doctor` one time at the start of each session of an investigation, and again when a command fails and its message does not tell you the cause.
   It tests each tool and service, so plan with the routes that work.
+  - `fail` is a defect of the set-up: do its remedy.
+  - `refused` and `down` are services that do not work from this computer now: use the route in the remedy, and send no more requests to a service that refuses.
 - If `uvx` is not available, tell the user to install uv from `https://docs.astral.sh/uv/`.
 - If uv cannot write its cache, set `UV_CACHE_DIR` and `UV_TOOL_DIR` to two temporary folders outside the investigation folder.
 - If uv cannot get packages, tell the user to let the harness reach pypi.org and github.com.

@@ -64,6 +64,7 @@ The command never writes over a file: a folder that exists gives the code `folde
 
 `lmt doctor` makes one real call for each tool, then one for each service, all services at the same time.
 A defect of the set-up gives the exit code 3, and a service that refuses or is down gives a warning.
+With `--local`, it checks only this computer.
 `docs/doctor.md` tells about each check and each state.
 
 ## How a command is made
@@ -254,12 +255,12 @@ Thus a test writes nothing into the state folder of the user, and two test runs 
   A test of a command goes through the command line, so it is in `commands/`.
 - `uv run task test` runs the tests of the harness and of the toolkit in one run, with 100% coverage of lines and branches for each code base.
 - `uv run task start` runs the tests with the mark `start`: they start `lmt` and yt-dlp with the start commands of the skill, from a copy of the skill folder.
-  `lmt doctor` in these tests calls its real services, and the tests do not read the state of these checks.
+  They get packages from PyPI, and they send no request to another service: `lmt doctor` runs with `--local`.
 - CI runs the first command on Linux.
   The workflow `Systems` runs the tests of the toolkit with no coverage, then the start tests, on Windows and on macOS.
 - `uv run task live` runs the tests with the marks `live` and `start`, which call real services.
   CI does not run those with the mark `live`.
-  The workflow `Live on each system` runs those of `lmt search` and `lmt frame` on Windows and on macOS, when a person starts it.
+  The workflow `Live on each system` runs those of `lmt search`, `lmt frame` and `lmt doctor` on Windows and on macOS, when a person starts it.
 - A fake answer of a service is a recorded answer of the real service, and `docs/recordings.md` tells how the recorder works.
 - `uv run task survey` asks the search engines of SearXNG one time each, as `docs/search.md` tells.
 - `uv run task bench` runs the audio and the video benchmark of the model service, as `docs/model-service.md` tells.
