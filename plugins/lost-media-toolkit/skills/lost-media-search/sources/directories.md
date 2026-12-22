@@ -22,9 +22,7 @@ Use it to find an archive, a newspaper, a database, a market or a community for 
 1. Select the list for the kind of source.
 2. Read only the part for the country or the medium, because some lists are very large.
 3. Open each source that fits, and add it to the plan.
-   A list does not tell which site refuses a script, so expect refusals.
-4. Search each source in its own language.
-5. Write each list and each source that you used in the search log.
+   Trap: a list does not tell which site refuses a script.
 
 To read a part of a list on Wikipedia, first get the numbers of its sections:
 
@@ -56,7 +54,7 @@ Each address below answered a script on 2026-12-22, if its entry does not say so
 - **Newspapers in English, by country and subject**: `Wikipedia:Free English newspaper sources` on Wikipedia.
 - **Foreign newspapers, a short list**: `https://guides.loc.gov/foreign-newspapers/digital-resources`, a guide of the Library of Congress.
 - **Newspapers of one US state or town, also on microfilm and on paper**: the form at `https://newspapers.ushmm.org/organization`, by state.
-- **Paid databases**: ProQuest and NewsBank hold newspapers and trade papers after 1963.
+- **Paid databases**: ProQuest and NewsBank hold newspapers and trade papers, also of the last decades.
   Ask the user to look for them on the site of a local or a university library, because many libraries give free access.
   `proquest.com` sends a script into a loop of redirects (checked 2026-12-22).
 
@@ -88,13 +86,15 @@ These pages are on Wikipedia, and each row has its sources.
 - **Which TV programmes are lost, by country**: `Lost television broadcast`, `List of lost television broadcasts in the United Kingdom` and `Category:Lost television shows`.
 - **Local films that the English list does not have**: the list of the Wikipedia in that language, such as `Liste de films perdus` (French), `Anexo:Películas perdidas` (Spanish) and `失われた映画` (Japanese).
   For another language, follow the language links of the English page.
+- **TV listings and TV history of a country**: there is no good list.
+  Use the newspapers of the country, the archive of the broadcaster, and `Category:Television websites` on Wikipedia.
 
 ## Music, games and commercials
 
 - **Music databases by country and genre**: the page `Other Databases Relationship Type/Whitelist` at `https://wiki.musicbrainz.org/api.php`, with the same request as for the Archive Team wiki.
 - **Scans of game magazines, by platform and language**: `Wikipedia:WikiProject Video games/Reference library` on Wikipedia.
   A sub-page has archived copies of dead game sites.
-- **Archives of commercials**: the post "Search resources + tools" of r/LostCommercials, at `reddit.com/comments/1anprhf`.
+- **Archives of commercials**: the post "Search resources + tools" of r/LostCommercials, at `reddit.com/comments/1anprhf`, from 2024-02.
   Read it through Arctic Shift, which gave HTTP 500 on 2026-12-22, or give the link to the user.
 
 ## Video sites
@@ -118,11 +118,14 @@ curl -s -A "lost-media-toolkit" https://raw.githubusercontent.com/yt-dlp/yt-dlp/
   Its sub-pages `/Partial exclusions`, `/Time exclusions` and `/Former exclusions` give hidden folders, hidden years and sites that came back.
 - **Web archives with a list of captures**: `https://raw.githubusercontent.com/oduwsdl/MemGator/master/docs/archives.json` gives the address `timemap` of each.
   Put the address of the lost page after it.
-  Two that answer a script (checked 2026-12-22):
+  Four that answer a script (checked 2026-12-22) are the UK Web Archive, Archive-It, Arquivo.pt and Library and Archives Canada.
+  Trap: the front page of a large site can give a list of 90 MB, so ask for the exact page.
 
 ```bash
 curl -sL -A "lost-media-toolkit" "https://www.webarchive.org.uk/wayback/archive/timemap/link/http://www.thetvroom.com/"
 curl -sL -A "lost-media-toolkit" "https://wayback.archive-it.org/all/timemap/link/http://tvseriesfinale.com/"
+curl -sL -A "lost-media-toolkit" "https://arquivo.pt/wayback/timemap/link/http://www.rtp.pt/"
+curl -sL -A "lost-media-toolkit" "https://webarchiveweb.wayback.bac-lac.canada.ca/web/timemap/link/<address of the page>"
 ```
 
 - **Web archives by country**: `List of web archiving initiatives` on Wikipedia.
@@ -195,9 +198,11 @@ There is no good list, so search by a word of the subject.
 
 ## Other sites by kind
 
+Each of these is a second choice for its kind.
+
 | Kind | Site | Access (checked 2026-12-22) |
 | --- | --- | --- |
-| Print, books and listings of Russia | The Russian State Library, `https://search.rsl.ru/` | No answer in two tries |
+| Print, books and listings of Russia | The Russian State Library, `https://search.rsl.ru/` | It answered on 2026-12-21, and gave no answer in two tries on 2026-12-22 |
 | Copies of pictures whose first page is gone | `https://www.pinterest.com/` | The front page answers; search with `site:pinterest.com` |
 | Drawn art and anime pictures, by image | `https://iqdb.org/` | A bot check: the user uploads the picture. Some of its boards hold adult pictures |
 | Lyrics, also of unreleased songs | `https://genius.com/` | Refuses a script (HTTP 403): search with `site:genius.com` |

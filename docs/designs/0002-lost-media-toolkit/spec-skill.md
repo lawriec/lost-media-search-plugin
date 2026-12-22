@@ -27,10 +27,10 @@ The skill uses only the fields of the Agent Skills standard, because a claude.ai
 | `license` | `MIT` | The maintainer selected MIT, and `LICENSE` at the repo root holds the text. The skill folder holds a copy, because a harness can copy only that folder. |
 | `metadata`, `allowed-tools` | Not used. | Proposed: the manifest and the package hold the version, and a third copy can go out of step. The values of `allowed-tools` name the tools of one harness. |
 
-Proposed description (835 characters, limit 1,024):
+Proposed description (843 characters, limit 1,024):
 
 ```text
-Find lost, obscure and unidentified media: TV episodes, films, commercials, bumpers, broadcasts, music, radio, video games, software, web content and print that people remember but cannot find. Use this skill when the user mentions lost media, a deleted or missing video, episode or song, "something I saw as a kid", "it used to be on YouTube", or media they cannot name; when the user gives a Lost Media Wiki page or an r/lostmedia or r/tipofmytongue thread; when the user asks to continue an investigation folder that holds INVESTIGATION.md; or when the user wants to check if a find is genuine, examine an old clip or recording for facts about its source, or contact a person who can have the media. Do not use it for media that a normal web search or a streaming service finds at once, or for a review or a recommendation of media.
+Find lost, obscure and unidentified media: TV episodes, films, commercials, bumpers, broadcasts, music, radio, video games, software, web content and print that people remember but cannot find. Use this skill when the user mentions lost media, a deleted or missing video, episode or song, "something I saw as a kid", "it used to be on YouTube", or media they cannot name; when the user gives a Lost Media Wiki page or an r/lostmedia or r/tipofmytongue thread; when the user asks to continue an investigation folder that holds INVESTIGATION.md; or when the user wants to check if a claimed find is genuine, examine an old clip or recording for facts about its source, or contact a person who can have the media. Do not use it for media that a normal web search or a streaming service finds at once, or for a review or a recommendation of media.
 ```
 
 ## The outline of SKILL.md
@@ -171,7 +171,7 @@ The skill gives its knowledge in our own words.
 The columns are "When", "Read" and "It gives".
 
 The rule for the agent: read a file when its row matches the next step of the plan, before the first search of that kind, and read all of the file.
-Proposed: the plan in the brief names the files for each step, and the agent reads no other file, because each file costs context.
+Proposed: the plan in the brief names the files for each step, and the agent reads a file only when a step of the plan names it, because each file costs context.
 
 ## Templates
 
@@ -256,7 +256,7 @@ Commands:
   A reference file then writes only `lmt <command>`.
 - The help of `lmt` documents each command and its options.
   A file tells when to use a command in a search, and it gives the ways of use that do not fit in the help.
-- A tool of other people gets its full `uvx` line once in the one file that owns it: `yt-dlp` in `video-sites.md`, `ia` in `internet-archive.md`, ffmpeg from `imageio-ffmpeg` in `audio-and-video.md`.
+- A tool of other people gets its full `uvx` line once in the one file that owns it: `yt-dlp` in `video-sites.md`, `ia` in `internet-archive.md` (and one search of court files in `records-requests.md`), ffmpeg from `imageio-ffmpeg` in `audio-and-video.md`.
 - `audio-and-video.md` gives the ffmpeg line for each task that other files name only by task: the stream summary of a file, a spectrogram picture, a frame at an exact time, and a cut of the audio.
   The other files do not use ffprobe, because `imageio-ffmpeg` has no ffprobe.
 - Each `curl` line to a web address sends the User-Agent `lost-media-toolkit`, with no version and no person.
@@ -289,7 +289,7 @@ Commands:
 - Settled: the licence is MIT, by the decision of the maintainer.
 - Record `image-search-reddit-sites` proposes `imagehash` to compare frames.
   The PRD does not name it, and a match by frame hash is an idea for later, so no file names it.
-- The Filmot API and AcoustID need a key, so `video-sites.md` and `identifying-media.md` give only links for the user.
+- The Filmot API and AcoustID need a key, so `video-sites.md` and `directories.md` give only links for the user.
 - The terms of Gemini ask for a paid key when an app serves people in the EEA, the UK or Switzerland (record `gemini-setup`).
   Settled: this rule is not relevant here, because each user uses their own key and the project is not a provider.
   Thus the skill does not name the rule.

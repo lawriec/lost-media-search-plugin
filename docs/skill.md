@@ -21,11 +21,12 @@ The skill holds the method of an investigation and the guide to the toolkit.
   The agent reads a reference file only when its row matches the next step of the plan.
 - `SKILL.md` has its parts in the order of their value to an agent that lost the end of the file, because Claude Code keeps only the first 5,000 tokens of a skill after compaction.
   The start command, the method, the routing table and the rules for blocked pages, people, money and downloads are in that part.
-  The words, the classes and the lenses are last, because the agent uses them before the approval of the brief, and the brief records the result.
+  The words, the classes and the lenses are last, because the brief and the state in `INVESTIGATION.md` hold their result.
 - A reference file is directly in one of the four reference folders, with no deeper folder.
 - A reference file does not name another reference file, so that no file sends the agent on to a third file.
 - `sources/directories.md` points to the living lists of other people.
-  It has a table of our own only for a topic that has no good list.
+  It has a table of our own only for a topic that has no good list, and a table of single sites that no other file names.
+  Its table of markets does not repeat a market that a region file names.
   Each entry of our own tells if the site refuses a script, and has the date of its check.
   The method in `SKILL.md` sends the agent there when the named sources are used up.
 - `techniques/intake-and-records.md` holds the forms of the brief, the search log, the findings and the contact records.
@@ -60,8 +61,8 @@ For example:
 
 ```markdown
 - **The catalogue of the body.**
-  Before a request, look for its published list of tapes, and ask for one item of the list.
-  Trap: the first answer can be "no records", so send the line of the list that names the recording.
+  Look for a published list of its tapes or films, and for its register of records.
+  Trap: the first answer can be "no records", and a line of its own list proves that the body had the recording on that date.
 ```
 
 An entry with no trap has no line for it.
@@ -85,7 +86,7 @@ An entry of one sentence can be on one line, with a colon after its name, and a 
   It has no version, because no check keeps a number in the skill files current.
 - `SKILL.md` gives the rules for blocked pages once, and a reference file does not repeat them.
   The agent reads each page that it needs, also when `robots.txt` disallows it, and it takes care not to overload a site.
-  It does not circumvent a hard block, and it reads the page in a web archive or in Common Crawl.
+  It does not circumvent a hard block, and it then reads the page in a web archive or in Common Crawl.
   A web archive is a correct route also for a site that the Wayback Machine excludes.
   A reference file gives how a site answers a plain request, the pace that the site asks for, the best route and the date of the check.
 - No file of the plugin names the design history.
