@@ -262,4 +262,4 @@ The work decides each one by test.
 - If Google offers a name that follows the newest model of the general tier.
   Settled: it offers none, so the default is the fixed model `gemini-helium`, and `lmt doctor` names a newer general model.
 - Why Bing returned no results in SearXNG when a language was set.
-  Settled: Bing gives a page with no results when the request names a country that is not the country of the IP address, so `bing` is off for a region search.
+  Settled: Bing gives a page with no results when the request names a country that is not the country of the IP address, so the settings turn `bing` off, and the command refuses it for a region.
