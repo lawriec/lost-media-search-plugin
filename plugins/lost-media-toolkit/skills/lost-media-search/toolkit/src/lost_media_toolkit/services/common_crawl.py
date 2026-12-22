@@ -127,8 +127,9 @@ def query(
 ) -> list[dict[str, object]]:
     """Give the captures of one crawl, a page of the index at a time.
 
-    Each query has a page number, because a query with no page can give 504
-    again and again where the same query with `page=0` passes.
+    The number of pages comes first. Then each query has a page number, because a
+    query with no page can give 504 again and again where the same query with
+    `page=0` passes.
     A 404 means that the page has no capture that agrees with the query. The
     index counts the pages before it uses the filters, and the captures of one
     address can start on the second page, so a later page can still have one.

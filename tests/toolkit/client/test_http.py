@@ -516,10 +516,10 @@ def test_a_response_tells_how_many_attempts_it_took() -> None:
     assert http.attempts(response) == 1 + 1
 
 
-def test_a_passing_error_of_a_host_is_sent_again() -> None:
-    """A host can give a passing error with a status such as 400.
+def test_a_temporary_error_of_a_host_is_sent_again() -> None:
+    """A host can give a temporary error with a status such as 400.
 
-    Only the text of the policy is a passing error, and the body of another
+    Only the text of the policy is a temporary error, and the body of another
     answer with the same status still comes to the caller.
     """
     recorder = Recorder()
@@ -529,7 +529,7 @@ def test_a_passing_error_of_a_host_is_sent_again() -> None:
 
     with client(handler, recorder) as session:
         response = session.get(
-            "https://example.com/", policy=http.HostPolicy(passing=(400, b"closed"))
+            "https://example.com/", policy=http.HostPolicy(temporary=(400, b"closed"))
         )
 
     assert response.text == "bad query"

@@ -251,7 +251,11 @@ def test_a_filtered_query_continues_after_a_page_with_no_match(web: FakeWeb) -> 
 
 
 def test_a_404_means_no_captures_and_not_an_error(web: FakeWeb) -> None:
-    """Trap: the index gives 404 for a page with no capture that agrees."""
+    """Trap: the index gives 404 for a page with no capture that agrees.
+
+    The test puts the recorded number of pages of another address before the
+    404, because this address has 0 pages, and then the command asks for none.
+    """
     for crawl in (OLD, MIDDLE, LATER):
         web.add(index(crawl), one_page(), common_crawl("index-none"))
 
@@ -279,10 +283,7 @@ def test_a_504_at_10_seconds_often_passes_on_retry(web: FakeWeb) -> None:
 
 
 def reset() -> httpx.Response:
-    """Give the 400 of the index when its own storage closes the connection.
-
-    The text is the one of the service, which gives it at random.
-    """
+    """Give the 400 of the index when its own storage closes the connection."""
     text = (
         "Error: ('Connection aborted.', "
         "ConnectionResetError(104, 'Connection reset by peer'))"
@@ -291,9 +292,11 @@ def reset() -> httpx.Response:
 
 
 def test_a_400_for_a_closed_connection_passes_on_retry(web: FakeWeb) -> None:
-    """Trap: the index gives a passing error of its storage as a 400.
+    """Trap: the index gives a temporary error of its storage as a 400.
 
-    It can come for the number of pages and for a page.
+    It can come for the number of pages and for a page. The test makes the 400
+    answers by hand, with the text of the service, because the service gives them
+    at random.
     """
     web.add(index(OLD), reset(), one_page(), reset(), common_crawl("index-gnu-2008"))
 

@@ -32,22 +32,22 @@ RETRY_ERRORS = (httpx.TimeoutException, httpx.NetworkError, httpx.RemoteProtocol
 class HostPolicy:
     """The time limits of one host, and the minimum interval between its requests.
 
-    `passing` is the status and a part of the body of an error that passes, for a
+    `temporary` is the status and a part of the body of a temporary error, for a
     host that gives such an error with a status that is not a retry status.
     """
 
     connect: float = 10.0
     read: float = 30.0
     interval: float = 0.0
-    passing: tuple[int, bytes] | None = None
+    temporary: tuple[int, bytes] | None = None
 
-    def is_passing(self, response: httpx.Response) -> bool:
+    def is_temporary(self, response: httpx.Response) -> bool:
         """Tell if the same request can get an answer later."""
         if response.status_code in RETRY_STATUSES:
             return True
-        if self.passing is None:
+        if self.temporary is None:
             return False
-        status, text = self.passing
+        status, text = self.temporary
         return response.status_code == status and text in response.read()
 
 
@@ -57,7 +57,7 @@ POLICIES: Mapping[str, HostPolicy] = {
     "archive.org": ARCHIVE_ORG,
     # The index gives a closed connection of its own storage as a 400.
     "index.commoncrawl.org": HostPolicy(
-        connect=10, read=30, interval=1, passing=(400, b"Connection reset by peer")
+        connect=10, read=30, interval=1, temporary=(400, b"Connection reset by peer")
     ),
     "data.commoncrawl.org": HostPolicy(connect=10, read=60, interval=0.5),
 }
@@ -190,7 +190,8 @@ class Client:
     ) -> httpx.Response:
         """Send a GET request with pacing and retries, and give the response.
 
-        A status that is not a retry status comes back as it is.
+        A status that is not a retry status, and not the temporary error of the
+        host, comes back as it is.
         `check_ok` and `json_body` check it.
         """
         request = self._request(url, params=params, headers=headers, policy=policy)
@@ -208,8 +209,9 @@ class Client:
         """Send a POST request with the bytes of a file, or with JSON data.
 
         A `Path` in `body` names the file, and other data goes out as JSON.
-        `refused` gets each response with a retry status before the wait. It
-        raises an error when a retry cannot help, for example at a daily limit.
+        `refused` gets each response with a retry status, or with the temporary
+        error of the host, before the wait. It raises an error when a retry cannot
+        help, for example at a daily limit.
         """
         sent = dict(headers or {})
         file = body if isinstance(body, Path) else None
@@ -298,7 +300,7 @@ class Client:
                 )
                 try:
                     response.extensions["attempts"] = attempt + 1
-                    if not rules.is_passing(response):
+                    if not rules.is_temporary(response):
                         return use(response)
                     refused(response)
                 finally:

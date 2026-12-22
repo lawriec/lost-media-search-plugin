@@ -6,10 +6,12 @@ hold it. The crawl CC-MAIN-2016-07 holds it in WARC records. The pages under
 geocities.com/Area51/ with status 301 are on two pages of the index of 2008,
 and the command asks the second page for the rest of the limit. The text files
 under geocities.com/Area51/Vault/ are only on the second of its two pages, so
-the first page is a 404. The domain lost-media-toolkit.invalid has no capture.
-Only the list of crawls in `collinfo.json` grows, so a test reads its newest
-crawl from the recording, and the doctor check asks the newest crawl of the
-same recording about example.com.
+the first page is a 404. The page backfuture.html under
+geocities.com/Area51/Vault/4144/ is also only on the second of its two pages.
+The domain lost-media-toolkit.invalid has no capture. Only the list of crawls
+in `collinfo.json` grows, so a test reads its newest crawl from the recording,
+and the doctor check asks the newest crawl of the same recording about
+example.com.
 """
 
 from collections.abc import Mapping
