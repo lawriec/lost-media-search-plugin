@@ -9,7 +9,13 @@ from lost_media_toolkit.models.errors import ServiceFailedError, SetupMissingErr
 from lost_media_toolkit.models.results import Check
 from lost_media_toolkit.services import searxng, searxng_checks
 
-from tests.toolkit.commands.test_search import CONFIG, DEAD_PROXY, SEARCH, answered
+from tests.toolkit.commands.test_search import (
+    CONFIG,
+    DEAD_PROXY,
+    SEARCH,
+    answered,
+    changed,
+)
 from tests.toolkit.fake_searxng import FakePrograms
 from tests.toolkit.fake_web import FakeWeb
 from tests.toolkit.recorded import answer, json_of
@@ -53,6 +59,19 @@ def test_with_no_proxy_there_is_one_check_with_a_search(web: FakeWeb) -> None:
     assert "duckduckgo" in silent
     assert [check.name for check in checks] == ["SearXNG", "contact address"]
     assert len(web.to(SEARCH)) == 1
+
+
+def test_when_each_engine_answers_the_check_names_no_other(web: FakeWeb) -> None:
+    """The test makes this answer by hand, because some engine always refuses."""
+    recorded = json_of("searxng/general")
+    assert isinstance(recorded, dict)
+    silent = [name for name, _reason in recorded["unresponsive_engines"]]
+    engines = sorted([*answered("general"), *silent])
+    web.routes[SEARCH] = [changed({**recorded, "unresponsive_engines": []}, *engines)]
+
+    check = searxng_checks.check_searxng()
+
+    assert check.detail == f"answers from {', '.join(engines)}."
 
 
 def test_with_no_contact_address_the_check_tells_how_to_turn_on_the_engines() -> None:
