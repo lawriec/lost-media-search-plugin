@@ -35,7 +35,7 @@ SIGN_IN_REMEDY = (
     "Do not give the cookies in the conversation. "
     "Route 2: give the address of a public video to 'lmt ask' or 'lmt transcribe', "
     "which need no cookies and cost money. "
-    "With route 2, this check continues to fail, and the other commands work."
+    "With route 2, this check continues to fail, but no 'lmt' command needs it."
 )
 YOUTUBE_REMEDY = (
     "Allow access to youtube.com. If the access is open, run a yt-dlp command one "

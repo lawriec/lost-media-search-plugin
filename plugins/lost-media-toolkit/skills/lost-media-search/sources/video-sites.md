@@ -138,8 +138,9 @@ So this message does not tell that the video is gone.
      Keep the quotation marks, because a Windows path loses its `\` without them.
    - When the message comes back, export the cookies again, because they become invalid.
    - Remove the line when YouTube works without it again.
+     With `--no-cookies`, a yt-dlp command tests one video without the file.
 4. Do not ask for the cookies in the conversation, and do not read or print the cookies file, because it is a sign-in of the user.
-   Do not use `--cookies-from-browser`, which the message of yt-dlp names, because it takes the sign-ins of the main browser.
+   Do not use `--cookies-from-browser`, which the message of yt-dlp names, because it reads all cookies of that browser.
    While the user has a cookies file, add `-t sleep` for more than a few videos, because many requests put the account in danger.
 5. With no cookies, try one video again after some hours, and send only one at a time from then on.
    If it fails, open the page in a browser, when the harness has one, or give the user the link, and ask for the date, the description or a download.
