@@ -7,7 +7,6 @@ from pathlib import Path
 from urllib.parse import unquote, urlsplit
 
 from lost_media_toolkit.client import files, terminal, video
-from lost_media_toolkit.client.http import USER_AGENT
 from lost_media_toolkit.models.errors import InvalidInputError, Partial, ToolkitError
 from lost_media_toolkit.models.timestamps import clock
 
@@ -164,7 +163,7 @@ def write(job: Job) -> Written:
             not_done="the command wrote no frame.",
             next_step="give the path of a video file, or an http or https URL.",
         )
-    source = video.Video(job.source, user_agent=USER_AGENT)
+    source = video.Video(job.source)
     with contextlib.closing(source) as opened:
         written = Written(job.source, opened.duration, [])
         times = _permitted(job, opened.duration)

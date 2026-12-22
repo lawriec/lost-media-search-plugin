@@ -8,6 +8,7 @@ import tarfile
 from concurrent.futures import ThreadPoolExecutor, wait
 from pathlib import Path
 
+import certifi
 import httpx
 import pytest
 from lost_media_toolkit.client import state
@@ -280,7 +281,7 @@ def test_the_ca_file_of_the_user_stays(
     monkeypatch.setattr(sys, "platform", "win32")
     for each in CA_VARIABLES:
         monkeypatch.delenv(each, raising=False)
-    monkeypatch.setenv(name, "company.pem")
+    monkeypatch.setenv(name, certifi.where())
 
     searxng_server.ensure("default", None)
 
