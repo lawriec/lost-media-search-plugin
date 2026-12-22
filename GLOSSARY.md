@@ -38,6 +38,8 @@ _Avoid_: Rare media
 **Unidentified media**: Media that a person remembers, but cannot name.
 _Avoid_: Unknown media
 
+**Lostwave**: Unidentified songs, and the community that searches for their titles and artists.
+
 **Hoax**: A false claim that media exists, or that someone found it.
 _Avoid_: Fake
 

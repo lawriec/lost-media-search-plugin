@@ -85,6 +85,8 @@ The benchmark data is in [benchmarks/](benchmarks/), and the questions are in `t
   `uvx` starts it from that folder, so there is no install step, and the skill and the toolkit cannot go out of step for a user.
 - The toolkit holds only our own code.
   The skill names the large tools of other people directly, with their commands and their traps: `yt-dlp`, the `ia` command of the Internet Archive, and ffmpeg from the `imageio-ffmpeg` package.
+- The skill also gives the fingerprint search of WerZatSong, a small tool of the lostwave community, at one fixed commit.
+  A live test proves it, and its text goes out of the skill when the test fails.
 - Each tool comes from install level 1 or 2 of PRD 0001: a package from PyPI or from a git URL, or a binary that a PyPI package carries.
 - The toolkit runs on one fixed Python version, the newest for which each package has builds.
   That is 3.13 now, because of `libtorrent`.
