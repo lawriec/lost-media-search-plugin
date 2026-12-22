@@ -28,7 +28,9 @@ Then use `lmt search` as the main route, for these reasons:
 `lmt search` runs the program SearXNG on this computer.
 A plain search asks Google, Yahoo and DuckDuckGo.
 The first run downloads about 150 MB and takes about one minute.
-SearXNG does not run on Windows, so use only the built-in web search there, or run `lmt` in WSL.
+The engines `wikipedia`, `wikidata` and `openstreetmap` are off until the user sets `LMT_CONTACT` to an e-mail address or a web page.
+SearXNG sends this address to these services, so let the user decide.
+`sources/wikis.md` reads the wikis without it.
 
 ## Search with lmt search
 

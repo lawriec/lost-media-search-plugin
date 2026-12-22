@@ -19,8 +19,6 @@ This file tells how the search works.
 - `--limit` keeps the first results of the page.
 - `--stop` ends each process that the toolkit started.
   It takes no query and no other option of a search.
-- SearXNG does not run on Windows, because it imports the module `pwd` of Python, which Windows does not have.
-  There the command stops with `searxng_not_on_windows` (3) before the download.
 
 ## Cases where an empty result would be false
 
@@ -70,22 +68,30 @@ One lock covers all of this, so two commands at the same time make one install a
 
 - The source comes from the archive file of one commit on GitHub, so git is not necessary.
   `COMMIT` names the commit.
+  Only the folder `searx` and `requirements.txt` come out of the archive, because another folder has names that Windows refuses.
 - `uv` makes the environment on Python 3.13 and installs `requirements.txt` of the commit.
   That file locks only the direct packages, so `--exclude-newer` with the date of the commit keeps the other packages at their versions of that day.
   When you change `COMMIT`, change `PACKAGES_UNTIL` also, and record the answers again.
+- SearXNG does not support Windows officially, but it runs there.
+  It imports the module `pwd`, which Python on Windows does not have, for one message about Valkey.
+  Thus on Windows the install writes an empty module `pwd.py` into the environment, and the source stays as it is.
+  When you change `COMMIT`, start the workflow `Live search` for the branch, which shows that SearXNG still runs on Windows and on macOS.
 - An install that did not reach its end runs again at the next search, and a failure gives `searxng_not_installed` (3).
   A new commit stops each process, removes the old source, and installs again.
 - The settings start from the default settings of SearXNG.
   They add JSON as a format, a new secret key, the address 127.0.0.1 and a free port, and they turn off the limiter and Valkey.
   They turn `yahoo` on, because it is a second index and it gives suggestions, and they turn off the engines that translate words or change money.
   They do not load `radio browser`, because it looks up a host name at the start, around the proxy of a region.
-- The settings have no `contact_url`, because the toolkit gives no address of a person or a project to a service.
-  Thus the engines `wikipedia`, `wikidata` and `openstreetmap` do not load.
-  The skill reads the wikis through their API.
+- The engines `wikipedia`, `wikidata` and `openstreetmap` load only with a contact address, which their services ask for.
+  By default the settings have none, because the toolkit gives no address of a person or a project to a service.
+  The user sets `LMT_CONTACT` to an e-mail address or a web page, and the settings give it as `contact_url`.
+  SearXNG puts the address in its User-Agent for these three services, and for each other engine that uses the name of SearXNG and not the name of a browser, such as `mwmbl` or `photon`.
+- The settings change `wikipedia` and `wikidata` to give a result in the list.
+  By default they give only a box for a web page, which the JSON has in another field.
 - A process listens on its port only when it is ready, so the command waits for the port, up to 120 s.
   A process that stops or does not listen gives `searxng_not_started` (4), with the end of its log.
 - A process runs on after the command, and the next search uses it.
-  It starts again when the commit, the engines or the proxy changed, or when its port does not answer.
+  It starts again when the commit, the engines, the contact address or the proxy changed, or when its port does not answer.
 - The process does not get the keys, the variables `LMT_PROXY_<REGION>` and the variables `SEARXNG_...` of the user.
   A variable `SEARXNG_...` would replace a value of the settings, such as the port.
 
@@ -94,7 +100,7 @@ One lock covers all of this, so two commands at the same time make one install a
 | `searxng/src/<commit>/` | The source |
 | `searxng/venv/` | The environment, with the file `searxng-commit` that shows a complete install |
 | `searxng/<name>.yml` | The settings of the process `default` or of a region, with mode 0600, because they can hold the password of a proxy. JSON is also YAML, so the file is JSON |
-| `searxng/<name>.json` | The pid, the start time, the port, and a hash of the commit, the engines and the proxy |
+| `searxng/<name>.json` | The pid, the start time, the port, and a hash of the commit, the engines, the contact address and the proxy |
 | `searxng/<name>.log` | The output of the process since its last start |
 | `searxng/<name>.tmp/` | The temporary folder of the process, for the cache of SearXNG |
 
@@ -105,7 +111,9 @@ One lock covers all of this, so two commands at the same time make one install a
 - `SearXNG` starts the process `default` and sends one query, so it also installs SearXNG when it is not there.
 - `LMT_PROXY_<REGION>` does the TCP check and sends one query through the process of the region.
   There is one check for each variable, and a code that is not in `config.REGIONS` fails.
-- The remedy of a check is the next step of its error.
+- The remedy of these checks is the next step of the error.
+- `contact address` tells that `wikipedia`, `wikidata` and `openstreetmap` are off, with the state `skip`, and how to turn them on.
+  With `LMT_CONTACT`, the state is `ok`, and the check does not show the address.
 
 ## The modules
 
@@ -124,4 +132,7 @@ The command sends at most one search each 2 s to the local SearXNG, across proce
 - The answers are recorded answers in `tests/toolkit/recordings/searxng/`.
   `uv run task record -- searxng` starts the SearXNG of the toolkit and records them again.
 - The live tests in `tests/toolkit/commands/test_live_search.py` install SearXNG in an empty state folder.
+  They also show that the process runs on after `uvx` ends, and that `--stop` leaves no process.
   One of them sets `NO_PROXY=*` and a proxy that closes each connection, and shows that no engine gives a result.
+- The workflow `Live search` runs these tests on Windows and on macOS.
+  A person starts it with `gh workflow run live.yml --ref <branch>`, and GitHub accepts this only when `main` has the workflow.

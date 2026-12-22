@@ -72,6 +72,7 @@ When a check fails, the exit code is 3, the code is `checks_failed`, and the res
 | ia | `uvx --from internetarchive ia --version` | `local_setup.py` |
 | SearXNG | Start the local SearXNG, and send one query | `searxng.py` |
 | `LMT_PROXY_<REGION>`, one check for each variable | A TCP check of the proxy, and one query through it | `searxng.py` |
+| contact address | `LMT_CONTACT` is set. If not, the state is `skip` | `searxng.py` |
 | Wayback | The availability API and one CDX line for `example.com` | `wayback_machine.py` |
 | Common Crawl | The list of crawls, and one index query on the newest crawl | `common_crawl.py` |
 | Gemini key | `GEMINI_API_KEY` is set, and a warning when `GOOGLE_API_KEY` is also set | `gemini.py` |
@@ -149,7 +150,7 @@ The commands and the services use these modules for each task that two of them s
 
 | Module | Use |
 | --- | --- |
-| `models/config.py` | `VERSION`, `REGIONS`, `gemini_key()`, `require_gemini_key()`, `model()`, `proxies()`, `proxy(region)`, `mask(url)`, `secrets()`, `secret_variables()`, `redact(text)`, `redact_data(data)` and `KEY_REMEDY` |
+| `models/config.py` | `VERSION`, `REGIONS`, `gemini_key()`, `require_gemini_key()`, `model()`, `contact()`, `proxies()`, `proxy(region)`, `mask(url)`, `secrets()`, `secret_variables()`, `redact(text)`, `redact_data(data)` and `KEY_REMEDY` |
 | `models/errors.py` | The error classes, and `Partial` for what a command saved before it stopped |
 | `models/results.py` | `Result`, `Check` and `sentence` |
 | `models/timestamps.py` | `moment`, the time of an archive timestamp of 4 to 14 digits, `valid_timestamp`, and `clock`, a time in media as `HH:MM:SS` |
@@ -170,6 +171,7 @@ The commands and the services use these modules for each task that two of them s
 | `GEMINI_API_KEY` | The key for `ask` and `transcribe` | None: these two commands stop with exit code 3 and `KEY_REMEDY` |
 | `LMT_GEMINI_MODEL` | The model for `ask` and `transcribe` | `gemini-helium` |
 | `LMT_PROXY_<REGION>` | The proxy for one region, for example `LMT_PROXY_JP` | None. `socks5://` becomes `socks5h://` |
+| `LMT_CONTACT` | The contact address of the user for the engines of `lmt search` that need one, as `docs/search.md` tells | None: these engines are off |
 | `LMT_HOME` | The state folder | The state folder of the platform, from `platformdirs` |
 | `GOOGLE_API_KEY` | Not used. `lmt doctor` gives a warning when it is set, because the Google library prefers it | None |
 
@@ -276,6 +278,7 @@ Thus a test writes nothing into the state folder of the user, and two test runs 
   On Windows and on macOS, it runs the tests of the toolkit with no coverage, then the start tests.
 - `uv run task live` runs the tests with the mark `live`, which call real services.
   CI does not run them.
+  The workflow `Live search` runs those of `lmt search` on Windows and on macOS, when a person starts it.
 - A fake answer of a service is a recorded answer of the real service, and `docs/recordings.md` tells how the recorder works.
 - `uv run task bench` runs the audio and the video benchmark of the model service, as `docs/model-service.md` tells.
 - ruff and ty check the harness, the toolkit and the tests with one set of rules.

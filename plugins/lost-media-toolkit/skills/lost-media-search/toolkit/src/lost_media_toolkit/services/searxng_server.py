@@ -37,6 +37,13 @@ INSTALL_WAIT = 600.0
 START_WAIT = 120.0
 POLL = 0.1
 NOT_DONE = "no search was sent."
+# A search needs only these parts of the archive. Windows refuses some names of others.
+PARTS = frozenset({"searx", "requirements.txt"})
+# Python on Windows has no module `pwd`. SearXNG imports it for one message about the
+# database Valkey, which the settings turn off.
+STAND_IN = (
+    '"""A stand-in with no content, because SearXNG only imports this module."""\n'
+)
 INSTALL_REMEDY = "allow access to github.com and pypi.org, then run the command again."
 # The first list has engines for words and money, which are no web search.
 # The answers of Bing have no relation to the query.
@@ -50,6 +57,8 @@ ENGINES = [
     {"name": "bing", "disabled": True},
     {"name": "radio browser", "inactive": True},
     {"name": "yahoo", "disabled": False},
+    # By default, these engines give a box for a web page, and nothing in the results.
+    *({"name": name, "display_type": ["list"]} for name in ("wikipedia", "wikidata")),
 ]
 
 
@@ -75,8 +84,25 @@ def _get_source(source: Path) -> None:
         with http.Client() as client:
             client.download(f"{ARCHIVE_URL}/{COMMIT}.tar.gz", packed)
         with tarfile.open(packed) as archive:
-            archive.extractall(temporary, filter="data")
+            wanted = [
+                member
+                for member in archive
+                if PARTS.intersection(member.name.split("/")[1:2])
+            ]
+            archive.extractall(temporary, wanted, filter="data")
         (temporary / f"searxng-{COMMIT}").rename(source)
+
+
+def _python(environment: Path) -> Path:
+    if sys.platform == "win32":
+        return environment / "Scripts" / "python.exe"
+    return environment / "bin" / "python"
+
+
+def _write_stand_in(environment: Path) -> None:
+    packages = environment / "Lib" / "site-packages"
+    packages.mkdir(parents=True, exist_ok=True)
+    (packages / "pwd.py").write_text(STAND_IN, encoding="utf-8")
 
 
 def _install(folder: Path) -> Path:
@@ -92,7 +118,6 @@ def _install(folder: Path) -> Path:
     )
     # A process cannot run while its environment changes.
     _stop_all(folder)
-    python = environment / "bin" / "python"
     try:
         if not source.is_dir():
             _get_source(source)
@@ -103,13 +128,15 @@ def _install(folder: Path) -> Path:
         )
         process.run(
             [
-                *("uv", "pip", "install", "--python", python),
+                *("uv", "pip", "install", "--python", _python(environment)),
                 *("--exclude-newer", PACKAGES_UNTIL),
                 *("--requirements", source / "requirements.txt"),
             ],
             timeout=INSTALL_WAIT,
             cwd=folder,
         )
+        if sys.platform == "win32":
+            _write_stand_in(environment)
     except (ServiceFailedError, RateLimitedError, tarfile.TarError, OSError) as error:
         detail = str(error).removesuffix(".")
         message = f"the install of SearXNG failed: {detail}."
@@ -136,6 +163,9 @@ def _settings(port: int, proxy: str | None) -> dict[str, Any]:
         "valkey": {"url": False},
         "engines": ENGINES,
     }
+    contact = config.contact()
+    if contact is not None:
+        settings["general"] = {"contact_url": contact}
     if proxy is not None:
         # A proxy for each engine lets a category search go out directly.
         settings["outgoing"] = {"proxies": {"all://": [proxy]}}
@@ -144,7 +174,7 @@ def _settings(port: int, proxy: str | None) -> dict[str, Any]:
 
 def _setup(proxy: str | None) -> str:
     """Give a hash of all that a process reads one time, at its start."""
-    text = json.dumps([COMMIT, ENGINES, proxy])
+    text = json.dumps([COMMIT, ENGINES, config.contact(), proxy])
     return hashlib.sha256(text.encode()).hexdigest()
 
 
@@ -162,6 +192,8 @@ def _environment(
         hidden |= dict.fromkeys(("NO_PROXY", "no_proxy"))
     return {
         **hidden,
+        # The log can hold a query in each script.
+        "PYTHONUTF8": "1",
         "SEARXNG_SETTINGS_PATH": str(folder / f"{name}.yml"),
         **dict.fromkeys(("TMPDIR", "TEMP", "TMP"), temporary),
     }
@@ -208,7 +240,7 @@ def _start(folder: Path, source: Path, name: str, proxy: str | None) -> Server:
     log = folder / f"{name}.log"
     log.unlink(missing_ok=True)
     running = process.start(
-        [folder / "venv" / "bin" / "python", "-m", "searx.webapp"],
+        [_python(folder / "venv"), "-m", "searx.webapp"],
         log=log,
         cwd=source,
         env=_environment(folder, name, proxy),
@@ -232,14 +264,6 @@ def ensure(name: str, proxy: str | None) -> int:
 
     A process with another commit, other settings or another proxy starts again.
     """
-    if sys.platform == "win32":
-        message = "SearXNG does not run on Windows."
-        raise SetupMissingError(
-            message,
-            not_done=NOT_DONE,
-            next_step="use the built-in web search, or run the command in WSL.",
-            code="searxng_not_on_windows",
-        )
     with state.held("searxng"):
         folder = _folder()
         source = _install(folder)

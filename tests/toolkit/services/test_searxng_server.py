@@ -1,6 +1,7 @@
 """The install, the settings and the processes of the local SearXNG."""
 
 import io
+import sys
 import tarfile
 from concurrent.futures import ThreadPoolExecutor, wait
 from pathlib import Path
@@ -37,15 +38,16 @@ def web(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> FakeWeb:
     return web
 
 
-def source_archive(name: str = "requirements.txt") -> httpx.Response:
+def source_archive(*names: str) -> httpx.Response:
     """Give a small archive in the form of GitHub: one folder with the commit.
 
     The test makes the archive by hand, because the real one has 7 MB.
     """
     body = io.BytesIO()
     with tarfile.open(fileobj=body, mode="w:gz") as archive:
-        info = tarfile.TarInfo(f"searxng-{searxng_server.COMMIT}/{name}")
-        archive.addfile(info, io.BytesIO())
+        for name in names or ("requirements.txt",):
+            info = tarfile.TarInfo(f"searxng-{searxng_server.COMMIT}/{name}")
+            archive.addfile(info, io.BytesIO())
     return httpx.Response(200, content=body.getvalue())
 
 
@@ -154,19 +156,88 @@ def test_a_searxng_variable_of_the_user_has_no_effect(
     assert programs.started[0]["SEARXNG_SETTINGS_PATH"] == str(folder() / "default.yml")
 
 
-def test_windows_gives_an_error_before_the_download(
-    web: FakeWeb, programs: FakePrograms, monkeypatch: pytest.MonkeyPatch
+@pytest.mark.usefixtures("web")
+@pytest.mark.parametrize(
+    ("system", "python", "stand_in"),
+    [
+        ("win32", "Scripts/python.exe", "Lib/site-packages/pwd.py"),
+        ("linux", "bin/python", None),
+        ("darwin", "bin/python", None),
+    ],
+)
+def test_the_environment_of_each_system(
+    programs: FakePrograms,
+    monkeypatch: pytest.MonkeyPatch,
+    system: str,
+    python: str,
+    stand_in: str | None,
 ) -> None:
-    """SearXNG imports the module `pwd`, which Python on Windows does not have."""
-    monkeypatch.setattr(searxng_server.sys, "platform", "win32")
+    """SearXNG imports the module pwd, which Python on Windows does not have."""
+    monkeypatch.setattr(sys, "platform", system)
 
-    with pytest.raises(SetupMissingError) as caught:
-        searxng_server.ensure("default", None)
+    searxng_server.ensure("default", None)
 
-    assert caught.value.code == "searxng_not_on_windows"
-    assert "WSL" in caught.value.next_step
-    assert web.requests == []
-    assert programs.commands == []
+    environment = folder() / "venv"
+    [_, install] = programs.commands
+    assert install[install.index("--python") + 1] == str(environment / python)
+    assert str(programs.started[0]["args"]).startswith(str(environment / python))
+    found = [path.relative_to(environment) for path in environment.rglob("pwd.py")]
+    assert found == ([] if stand_in is None else [Path(stand_in)])
+
+
+def test_only_the_program_comes_out_of_the_archive(
+    web: FakeWeb, programs: FakePrograms
+) -> None:
+    """The folder `utils` has a link, and names with a colon, which Windows refuses."""
+    web.routes.clear()
+    web.add(
+        ARCHIVE,
+        source_archive(
+            "requirements.txt", "searx/webapp.py", "utils/searxng.conf:socket"
+        ),
+    )
+
+    searxng_server.ensure("default", None)
+
+    source = Path(str(programs.started[0]["cwd"]))
+    assert {path.name for path in source.iterdir()} == {"requirements.txt", "searx"}
+    assert (source / "searx" / "webapp.py").is_file()
+
+
+@pytest.mark.usefixtures("web")
+def test_the_log_is_utf_8_on_each_system(programs: FakePrograms) -> None:
+    """The log can hold a query in each script, and the toolkit reads it as UTF-8."""
+    searxng_server.ensure("default", None)
+
+    assert programs.started[0]["PYTHONUTF8"] == "1"
+
+
+@pytest.mark.usefixtures("web")
+def test_with_no_contact_address_the_settings_have_none(
+    programs: FakePrograms,
+) -> None:
+    """The toolkit gives no address of a person or a project by itself."""
+    searxng_server.ensure("default", None)
+
+    assert "general" not in settings_of("default")
+    assert len(programs.started) == 1
+
+
+@pytest.mark.usefixtures("web")
+def test_the_contact_address_of_the_user_goes_into_the_settings(
+    programs: FakePrograms, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """A process that runs with no address starts again with it."""
+    searxng_server.ensure("default", None)
+    monkeypatch.setenv("LMT_CONTACT", "me@example.org")
+
+    searxng_server.ensure("default", None)
+
+    assert programs.alive == {2}
+    settings = settings_of("default")
+    assert settings["general"] == {"contact_url": "me@example.org"}
+    engines = {engine.pop("name"): engine for engine in settings["engines"]}
+    assert engines["wikipedia"] == engines["wikidata"] == {"display_type": ["list"]}
 
 
 @pytest.mark.usefixtures("web")

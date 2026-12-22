@@ -16,6 +16,7 @@ GEMINI_KEY_VARIABLE = "GEMINI_API_KEY"
 GOOGLE_KEY_VARIABLE = "GOOGLE_API_KEY"
 MODEL_VARIABLE = "LMT_GEMINI_MODEL"
 HOME_VARIABLE = "LMT_HOME"
+CONTACT_VARIABLE = "LMT_CONTACT"
 PROXY_PREFIX = "LMT_PROXY_"
 HIDDEN = "***"
 DEFAULT_MODEL = "gemini-helium"
@@ -60,6 +61,11 @@ def google_key_is_set() -> bool:
 def model() -> str:
     """Give the model for `ask` and `transcribe`: LMT_GEMINI_MODEL, or the default."""
     return variable(MODEL_VARIABLE) or DEFAULT_MODEL
+
+
+def contact() -> str | None:
+    """Give the contact address of the user for the services that ask for one."""
+    return variable(CONTACT_VARIABLE)
 
 
 def proxies() -> dict[str, str]:

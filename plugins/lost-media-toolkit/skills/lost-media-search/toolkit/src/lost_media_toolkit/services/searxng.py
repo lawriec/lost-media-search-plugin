@@ -31,6 +31,8 @@ SEARCH_POLICY = http.HostPolicy(connect=10, read=30, interval=2)
 NOT_DONE = searxng_server.NOT_DONE
 RESTART = "run `lmt search --stop`, then run the command again."
 CHECK_QUERY = "lost media"
+# These engines do not load with no contact address.
+CONTACT_ENGINES = ("wikipedia", "wikidata", "openstreetmap")
 # SearXNG reads such a word as its own command: another site, other engines,
 # another language or another time limit.
 COMMAND_WORD = re.compile(r"(?<!\S)(?:!\S+|:[^\W\d]\S*|<\d+(?!\S))")
@@ -358,9 +360,25 @@ def check_proxy(region: str) -> Check:
     return _check(variable, Query(CHECK_QUERY, region=region))
 
 
+def check_contact() -> Check:
+    """Tell if the engines that need a contact address are on."""
+    names = ", ".join(CONTACT_ENGINES)
+    if config.contact() is not None:
+        detail = f"{config.CONTACT_VARIABLE} is set, so these engines are on: {names}."
+        return Check("contact address", "ok", detail)
+    return Check(
+        "contact address",
+        "skip",
+        f"these engines of lmt search are off: {names}.",
+        f"To turn them on, set {config.CONTACT_VARIABLE} to an e-mail address or a "
+        "web page of the user. SearXNG sends it to these services.",
+    )
+
+
 def doctor_checks() -> list[Callable[[], Check]]:
-    """Give the checks of SearXNG and of each region proxy for `lmt doctor`."""
+    """Give the checks of SearXNG, of each region proxy and of the contact address."""
     return [
         check_searxng,
         *(functools.partial(check_proxy, region) for region in config.proxies()),
+        check_contact,
     ]
