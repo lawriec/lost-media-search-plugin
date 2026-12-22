@@ -87,7 +87,7 @@ The file gives the reason of each option.
 - yt-dlp does not save a copy when its name is there, and its exit code is then 0.
   So the name has the height, the format and the times of a cut.
 - `tests/toolkit/commands/test_yt_dlp_options.py` runs the start command of the skill with uvx, a web server on the computer, and a user who has an invented cookies file.
-  It is one of the tests of `uv run task start`, and the workflow `Systems` runs it on Windows and macOS.
+  It is one of the tests of `uv run task start`, and the workflow `Systems` runs it on Windows.
   It does not test the short progress output, the retries of a server error and the picture.
 
 ## Rules for the text

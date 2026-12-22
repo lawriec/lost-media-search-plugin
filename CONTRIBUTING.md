@@ -89,15 +89,21 @@ A review checks the diff against them.
 
 | When | What runs |
 | --- | --- |
-| Each commit | The checks in `prek.toml`: lint, format, types, import layers, file length, the word count of `SKILL.md`, Markdown, YAML, workflows, TOML, secrets, plugin contents, plugin manifests, the copy of the licence, suppression comments, line-end comments, the skill structure, the design history in a live file, the package limits of the toolkit, and the versions |
+| Each commit | The checks in `prek.toml`: lint, format, types, unused code, import layers, file length, the word count of `SKILL.md`, Markdown, YAML, workflows, TOML, secrets, plugin contents, plugin manifests, the copy of the licence, suppression comments, line-end comments, the skill structure, the design history in a live file, the package limits of the toolkit, and the versions |
 | Each commit message | Conventional Commits, with commitizen |
 | Each push | The branch name, the tests, and a reminder to review your diff |
-| Each pull request | CI runs all checks on all files and the tests, and the tests and a start of the toolkit on Windows and on macOS. It also checks the title and the sections of the body, and the branch name for a branch of this repo |
+| Each pull request | CI runs all checks on all files and the tests, and the tests and a start of the toolkit on Windows. It also checks the title and the sections of the body, and the branch name for a branch of this repo |
 
 The limits:
 
 - **ruff** has all rules on.
   `pyproject.toml` gives each rule that is off, and the reason.
+- **ty** runs with its default rules, and a warning fails as an error does.
+- **vulture** finds unused code in `harness/` and in the toolkit, at a confidence of 60.
+  It does not read the tests, so it also fails for code that only a test uses.
+  It does not see a use by a library, or the use of a field through a string key or `asdict`.
+  `pyproject.toml` gives the decorators and the names of these uses, and the reasons.
+  An exception for a name applies to all code with that name, so the hook does not find a new unused function with one of these names.
 - **Coverage** of `harness/` and of the toolkit is 100% for lines and branches.
 - **File length** is 400 lines for Python, 600 lines for tests and 300 lines for Markdown.
   In the skill, `SKILL.md` has fewer than 300 lines and at most 3,500 words, and each other Markdown file has at most 500 lines.
@@ -142,6 +148,59 @@ For a large design, you can first open a pull request that holds only the PRD, s
 `docs/designs/README.md` gives the convention.
 A GitHub issue holds one piece of work.
 The steps of that work stay in the pull request, not in more issues.
+
+## An improvement review
+
+An improvement review searches for sources, techniques and tools that the skill does not have, and for errors in the skill.
+A person starts it, and no schedule does.
+
+1. The main agent gives each dimension to one subagent, in one batch.
+   Each kind of media and each group of regions is a dimension of its own:
+   - the documented finds, and the route that led to each one
+   - the practice of the communities: what they advise, and what they warn against
+   - each kind of media
+   - each group of regions
+   - the kinds of source
+   - the techniques
+   - the lists and directories of other people
+   - the tools
+   - the sites that the skill does not name
+2. Each subagent reads the skill files for its dimension first, and it obeys the rules of `SKILL.md` for blocked pages.
+   Then it searches the web, and it reads the sources of this list that fit its dimension:
+   - the Lost Media and Research Handbook by Ziggy Cashmere, which the person supplies, because it is not in the repo
+   - the Lost Media Wiki and its forum
+   - the lost media wikis of other languages
+   - Lostwave's Finest, the wiki of the community that identifies unknown songs
+   - the Reddit communities, such as r/lostmedia, r/tipofmytongue and r/Lostwave
+   - the YouTube videos that explain an investigation, with `lmt ask` on the address of the video.
+     This costs money, so the person first sets one limit for the full review.
+   - the investigations that users did, which the person supplies.
+     Put no personal detail from them in a row.
+3. The subagent reports only what is not in the skill, or is there with too little detail.
+   An error in the skill is one row, with the file and the incorrect text.
+   Each candidate is one row:
+   - an ID
+   - what it is
+   - the evidence, with its address
+   - the result and the date of one live request
+   - the skill file where it fits, or "new file"
+   - its value: high, medium or low
+4. A second agent, which did not do the research, compares a sample of the rows of each subagent with their sources.
+5. The main agent joins the rows that say the same thing, and gives the person:
+   - the errors in the skill
+   - the candidates in order of value
+   - the kinds of search that the skill has no answer for
+6. The person decides on each proposal.
+   An accepted proposal becomes a pull request, an issue or a Discussion.
+   "No change" is a valid result.
+   A new entry in the skill follows the rules for the text in `docs/skill.md`.
+
+Two limits can stop a part of the work:
+
+- The web search of the agent can have a budget, and the budget can end.
+  Give each subagent a part of it, and record each search that did not run.
+- A service can be down, and its empty answer looks like "no results".
+  Record "not checked" with the reason, and do that part again on a later day.
 
 ## Releases and upgrades
 
