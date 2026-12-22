@@ -119,10 +119,12 @@ Look through one part of a video with a frame each 2 seconds:
 lmt frame "film.mp4" --every 2 --start 0:40 --end 1:10 --format jpg
 ```
 
-- Find the part first with the captions or with `lmt ask`.
+- Find the part first with the captions or with `lmt ask`, because a frame each 2 seconds gives 270 pictures for 9 minutes.
 - With no key, look through the full video with `--every 10`, and then look closely at the parts that matter.
   Trap: a title card can be on the screen for only 2 seconds, so a frame each 10 seconds can miss it.
 - Use the frame, and not a photo of the screen, for a reverse image search.
+- If the harness can start parallel workers, give each worker one range of a long video.
+  Tell each worker what to look for, and ask for the times.
 
 **Compare two frames** of two copies, also after a new encode or a change of size:
 
@@ -138,7 +140,7 @@ uv run --no-project --with imagehash python -c "import sys, imagehash; from PIL 
 ## ffmpeg
 
 ffmpeg comes from a Python package, so it needs no install.
-This line sets the path that the other lines use:
+The other lines need the variable `FFMPEG`, which this line sets:
 
 ```bash
 FFMPEG="$(uvx --from imageio-ffmpeg --with imageio-ffmpeg python -c "import imageio_ffmpeg as f; print(f.get_ffmpeg_exe())")"

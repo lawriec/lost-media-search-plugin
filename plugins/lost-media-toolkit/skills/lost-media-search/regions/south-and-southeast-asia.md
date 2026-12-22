@@ -172,7 +172,7 @@ Each address below answered a script in 2026-12, if its entry does not say somet
 
 - **The list of holdings of the Thai Film Archive**, about 24,700 films, most of them newsreels of the 1960s to the 1980s.
   It gives the title, the Buddhist year, the format, the maker and the donor.
-  The file has 59 MB, so save it one time and search in it with Thai words:
+  These lines get the file, which has 59 MB, and search it for Thai words:
 
   ```bash
   curl -sL -A "lost-media-toolkit" "https://docs.google.com/spreadsheets/d/1UQ1mtK1ZNefvu5PRw2CvkGde-TZKYMsbFfsb2qbeldQ/export?format=csv" > files/thai-film-archive.csv

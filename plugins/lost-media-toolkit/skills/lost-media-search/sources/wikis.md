@@ -151,7 +151,7 @@ curl -sG -A "lost-media-toolkit" https://lostmediawiki.com/w/api.php --data-urle
 
 - **How other people found media of the same kind.**
   Read the found articles in bulk, 50 full articles in each request, and look for the route of each find.
-  50 articles are about 700 KB:
+  These lines get 50 articles, about 700 KB, and write their text to a file:
 
   ```bash
   curl -sG -A "lost-media-toolkit" https://lostmediawiki.com/w/api.php --data-urlencode action=query --data-urlencode generator=categorymembers --data-urlencode "gcmtitle=Category:Found media" --data-urlencode gcmtype=page --data-urlencode gcmlimit=50 --data-urlencode prop=revisions --data-urlencode rvprop=content --data-urlencode rvslots=main --data-urlencode format=json --data-urlencode formatversion=2 > files/found-articles-1.json

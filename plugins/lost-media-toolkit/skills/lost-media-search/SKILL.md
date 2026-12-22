@@ -9,6 +9,7 @@ license: MIT
 
 This skill is a reference guide to the search for lost, obscure and unidentified media.
 This file gives the method and the rules, and the reference files hold the techniques: the common ones and the niche ones.
+Select the files that fit the kind of media, the region and the source.
 The toolkit `lmt`, in the folder `toolkit/`, does the searches that a plain web search cannot do.
 
 The skill folder is the folder that holds this file, and each path in this skill is relative to it.
