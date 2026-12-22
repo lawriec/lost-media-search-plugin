@@ -30,13 +30,13 @@ Use the API and not the HTML pages, because the API gives clean JSON, and some w
 For another wiki, try `/w/api.php` and then `/api.php`, and the correct address gives JSON:
 
 ```bash
-curl -sL -A "generic-research-client/1.0" "https://lostmediawiki.com/w/api.php?action=query&meta=siteinfo&format=json&formatversion=2"
+curl -sL -A "lost-media-toolkit" "https://lostmediawiki.com/w/api.php?action=query&meta=siteinfo&format=json&formatversion=2"
 ```
 
 ## Search
 
 ```bash
-curl -sG -A "generic-research-client/1.0" https://en.wikipedia.org/w/api.php --data-urlencode action=query --data-urlencode list=search --data-urlencode 'srsearch="unfinished film" "Jerry Lewis"' --data-urlencode srlimit=20 --data-urlencode format=json --data-urlencode formatversion=2
+curl -sG -A "lost-media-toolkit" https://en.wikipedia.org/w/api.php --data-urlencode action=query --data-urlencode list=search --data-urlencode 'srsearch="unfinished film" "Jerry Lewis"' --data-urlencode srlimit=20 --data-urlencode format=json --data-urlencode formatversion=2
 ```
 
 - Wikipedia accepts `intitle:` and `insource:` in `srsearch`.
@@ -47,7 +47,7 @@ curl -sG -A "generic-research-client/1.0" https://en.wikipedia.org/w/api.php --d
 ## Page text
 
 ```bash
-curl -sG -A "generic-research-client/1.0" https://en.wikipedia.org/w/api.php --data-urlencode action=parse --data-urlencode "page=The Day the Clown Cried" --data-urlencode redirects=1 --data-urlencode "prop=wikitext|externallinks" --data-urlencode format=json --data-urlencode formatversion=2
+curl -sG -A "lost-media-toolkit" https://en.wikipedia.org/w/api.php --data-urlencode action=parse --data-urlencode "page=The Day the Clown Cried" --data-urlencode redirects=1 --data-urlencode "prop=wikitext|externallinks" --data-urlencode format=json --data-urlencode formatversion=2
 ```
 
 - `externallinks` gives each source address of the page, and a dead address can have an archived copy.
@@ -62,14 +62,14 @@ For example, look at the first revision of the Wikipedia article on *The Day the
 It links to a fan page and a script file that the current article does not have (checked 2026-12).
 
 ```bash
-curl -sG -A "generic-research-client/1.0" https://en.wikipedia.org/w/api.php --data-urlencode action=query --data-urlencode prop=revisions --data-urlencode "titles=The Day the Clown Cried" --data-urlencode "rvprop=ids|timestamp|user|comment|size" --data-urlencode rvlimit=50 --data-urlencode rvdir=newer --data-urlencode format=json --data-urlencode formatversion=2
+curl -sG -A "lost-media-toolkit" https://en.wikipedia.org/w/api.php --data-urlencode action=query --data-urlencode prop=revisions --data-urlencode "titles=The Day the Clown Cried" --data-urlencode "rvprop=ids|timestamp|user|comment|size" --data-urlencode rvlimit=50 --data-urlencode rvdir=newer --data-urlencode format=json --data-urlencode formatversion=2
 ```
 
 - `rvdir=newer` starts with the first revision, and a large change of `size` shows where an edit removed or added much text.
 - Read one old revision with its `revid`:
 
 ```bash
-curl -sG -A "generic-research-client/1.0" https://en.wikipedia.org/w/api.php --data-urlencode action=parse --data-urlencode oldid=20954246 --data-urlencode "prop=wikitext|externallinks" --data-urlencode format=json --data-urlencode formatversion=2
+curl -sG -A "lost-media-toolkit" https://en.wikipedia.org/w/api.php --data-urlencode action=parse --data-urlencode oldid=20954246 --data-urlencode "prop=wikitext|externallinks" --data-urlencode format=json --data-urlencode formatversion=2
 ```
 
 ## Deleted Wikipedia articles
@@ -83,7 +83,7 @@ But much remains:
 2. The logs give the date of the deletion, the reason, the link to the deletion discussion, and the date and the user of the creation:
 
 ```bash
-curl -sG -A "generic-research-client/1.0" https://en.wikipedia.org/w/api.php --data-urlencode action=query --data-urlencode list=logevents --data-urlencode "letitle=Heat Melts Cube" --data-urlencode "leprop=type|title|timestamp|user|comment" --data-urlencode format=json --data-urlencode formatversion=2
+curl -sG -A "lost-media-toolkit" https://en.wikipedia.org/w/api.php --data-urlencode action=query --data-urlencode list=logevents --data-urlencode "letitle=Heat Melts Cube" --data-urlencode "leprop=type|title|timestamp|user|comment" --data-urlencode format=json --data-urlencode formatversion=2
 ```
 
 3. Read the deletion discussion with the page text line and the title `Wikipedia:Articles for deletion/<title>`.
@@ -103,7 +103,7 @@ The title of an article has the form "Title (status and short description; year)
 So a search of the titles for a status word and a kind of media finds articles of one kind:
 
 ```bash
-curl -sG -A "generic-research-client/1.0" https://lostmediawiki.com/w/api.php --data-urlencode action=query --data-urlencode generator=search --data-urlencode 'gsrsearch="existence unconfirmed" commercial' --data-urlencode gsrwhat=title --data-urlencode gsrlimit=50 --data-urlencode redirects=1 --data-urlencode format=json --data-urlencode formatversion=2
+curl -sG -A "lost-media-toolkit" https://lostmediawiki.com/w/api.php --data-urlencode action=query --data-urlencode generator=search --data-urlencode 'gsrsearch="existence unconfirmed" commercial' --data-urlencode gsrwhat=title --data-urlencode gsrlimit=50 --data-urlencode redirects=1 --data-urlencode format=json --data-urlencode formatversion=2
 ```
 
 - When the status changes, editors rename the article, and the old title becomes a redirect.
@@ -113,13 +113,13 @@ curl -sG -A "generic-research-client/1.0" https://lostmediawiki.com/w/api.php --
   To search the text of the articles, set `gsrwhat` to `text`:
 
 ```bash
-curl -sG -A "generic-research-client/1.0" https://lostmediawiki.com/w/api.php --data-urlencode action=query --data-urlencode generator=search --data-urlencode gsrsearch=obituary --data-urlencode gsrwhat=text --data-urlencode gsrlimit=50 --data-urlencode redirects=1 --data-urlencode format=json --data-urlencode formatversion=2
+curl -sG -A "lost-media-toolkit" https://lostmediawiki.com/w/api.php --data-urlencode action=query --data-urlencode generator=search --data-urlencode gsrsearch=obituary --data-urlencode gsrwhat=text --data-urlencode gsrlimit=50 --data-urlencode redirects=1 --data-urlencode format=json --data-urlencode formatversion=2
 ```
 
 - The status categories give a full list: `Completely lost media`, `Partially found media`, `Partially lost media`, `Found media`, `Existence unconfirmed` and `Non-existence confirmed` (checked 2026-12).
 
 ```bash
-curl -sG -A "generic-research-client/1.0" https://lostmediawiki.com/w/api.php --data-urlencode action=query --data-urlencode list=categorymembers --data-urlencode "cmtitle=Category:Existence unconfirmed" --data-urlencode cmlimit=500 --data-urlencode format=json --data-urlencode formatversion=2
+curl -sG -A "lost-media-toolkit" https://lostmediawiki.com/w/api.php --data-urlencode action=query --data-urlencode list=categorymembers --data-urlencode "cmtitle=Category:Existence unconfirmed" --data-urlencode cmlimit=500 --data-urlencode format=json --data-urlencode formatversion=2
 ```
 
 ## Fandom wikis
@@ -128,7 +128,7 @@ The Lost Media Archive and the other Fandom wikis refuse automated readers of th
 Use `curl -sL`, because an old address of a Fandom wiki redirects to the new one:
 
 ```bash
-curl -sGL -A "generic-research-client/1.0" https://lostmediaarchive.fandom.com/api.php --data-urlencode action=query --data-urlencode prop=revisions --data-urlencode "titles=Chuckles The Clown (Found 80's Premium Rate Telephone Service Ad)" --data-urlencode "rvprop=ids|timestamp|user|comment|size" --data-urlencode rvlimit=50 --data-urlencode format=json --data-urlencode formatversion=2
+curl -sGL -A "lost-media-toolkit" https://lostmediaarchive.fandom.com/api.php --data-urlencode action=query --data-urlencode prop=revisions --data-urlencode "titles=Chuckles The Clown (Found 80's Premium Rate Telephone Service Ad)" --data-urlencode "rvprop=ids|timestamp|user|comment|size" --data-urlencode rvlimit=50 --data-urlencode format=json --data-urlencode formatversion=2
 ```
 
 - The search of Fandom is a different engine: it gives no snippets, it refuses `srwhat=title`, and its results are often weak.
@@ -155,28 +155,33 @@ One line gets the item of a Wikipedia article and its main authority IDs.
 These are the IDs of VIAF, the Library of Congress (LCNAF), MusicBrainz, GND, the National Diet Library, the Bibliothèque nationale de France, IMDb and Discogs.
 
 ```bash
-curl -sG -A "generic-research-client/1.0" https://www.wikidata.org/w/api.php --data-urlencode action=wbgetentities --data-urlencode sites=enwiki --data-urlencode "titles=Jim Henson" --data-urlencode props=claims --data-urlencode format=json | jq -c '.entities[] | {id, ids: (.claims | {VIAF: .P214, LCNAF: .P244, MusicBrainz: .P434, GND: .P227, NDL: .P349, BnF: .P268, IMDb: .P345, Discogs: .P1953} | map_values([.[]?.mainsnak.datavalue.value]))}'
+curl -sG -A "lost-media-toolkit" https://www.wikidata.org/w/api.php --data-urlencode action=wbgetentities --data-urlencode sites=enwiki --data-urlencode "titles=Jim Henson" --data-urlencode props=claims --data-urlencode format=json | jq -c '.entities[] | {id, ids: (.claims | {VIAF: .P214, LCNAF: .P244, MusicBrainz: .P434, GND: .P227, NDL: .P349, BnF: .P268, IMDb: .P345, Discogs: .P1953} | map_values([.[]?.mainsnak.datavalue.value]))}'
 ```
 
 A work has other ID properties, so for a work, get all external IDs (the page `https://www.wikidata.org/wiki/Property:<number>` names each property):
 
 ```bash
-curl -sG -A "generic-research-client/1.0" https://www.wikidata.org/w/api.php --data-urlencode action=wbgetentities --data-urlencode sites=enwiki --data-urlencode "titles=The Day the Clown Cried" --data-urlencode props=claims --data-urlencode format=json | jq -r '.entities[] | .id as $q | .claims[][] | select(.mainsnak.datatype == "external-id") | "\($q) \(.mainsnak.property) \(.mainsnak.datavalue.value)"'
+curl -sG -A "lost-media-toolkit" https://www.wikidata.org/w/api.php --data-urlencode action=wbgetentities --data-urlencode sites=enwiki --data-urlencode "titles=The Day the Clown Cried" --data-urlencode props=claims --data-urlencode format=json | jq -r '.entities[] | .id as $q | .claims[][] | select(.mainsnak.datatype == "external-id") | "\($q) \(.mainsnak.property) \(.mainsnak.datavalue.value)"'
 ```
 
 - With no Wikipedia article, find the item with a search, then use `ids=<Q number>` in place of `sites` and `titles`:
 
 ```bash
-curl -sG -A "generic-research-client/1.0" https://www.wikidata.org/w/api.php --data-urlencode action=wbsearchentities --data-urlencode "search=Jim Henson" --data-urlencode language=en --data-urlencode limit=5 --data-urlencode format=json
+curl -sG -A "lost-media-toolkit" https://www.wikidata.org/w/api.php --data-urlencode action=wbsearchentities --data-urlencode "search=Jim Henson" --data-urlencode language=en --data-urlencode limit=5 --data-urlencode format=json
 ```
 
 - Without `jq`, leave out the pipe and read `claims`, which is large: about 140 KB for a famous person.
-- The `robots.txt` of the query service, `query.wikidata.org`, disallows its address `/sparql` for automated readers (checked 2026-12).
-  So these lines do not use it.
+- For a search that these lines cannot do, the query service at `https://query.wikidata.org/sparql` answers a simple query (checked 2026-12).
+  A large query can get no answer in 60 s, so make the query small.
+  This line finds the item with the IMDb ID `nm0001402`:
+
+```bash
+curl -sG -A "lost-media-toolkit" https://query.wikidata.org/sparql --data-urlencode format=json --data-urlencode 'query=SELECT ?item WHERE {?item wdt:P345 "nm0001402"}'
+```
 
 ## Traps
 
-- Send a User-Agent, because Wikipedia refuses a request without one with HTTP 403 (checked 2026-12).
+- Keep the User-Agent of these lines, because Wikipedia refuses a request without one with HTTP 403 (checked 2026-12).
 - Send one request at a time, with a pause, because the wikis limit automated readers.
   Follow a redirect with `curl -L`.
   On Wikipedia, add `maxlag=5` to a long series of requests, and when the error is `maxlag`, wait and send it again.

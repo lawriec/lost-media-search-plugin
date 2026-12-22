@@ -42,7 +42,7 @@ This file gives the national archives, broadcaster archives, search engines, vid
   The Dailymotion search of yt-dlp gives no results, but the public API of Dailymotion needs no key (checked 2026-12):
 
 ```bash
-curl -sG -A "generic-research-client/1.0" "https://api.dailymotion.com/videos" --data-urlencode "search=générique dessin animé 1985" --data-urlencode "fields=id,title,created_time,owner.screenname" --data-urlencode "sort=relevance" --data-urlencode "limit=50"
+curl -sG -A "lost-media-toolkit" "https://api.dailymotion.com/videos" --data-urlencode "search=générique dessin animé 1985" --data-urlencode "fields=id,title,created_time,owner.screenname" --data-urlencode "sort=relevance" --data-urlencode "limit=50"
 ```
 
 - The page of each result is `https://www.dailymotion.com/video/<id>`, and `sort=old` gives the oldest uploads first.

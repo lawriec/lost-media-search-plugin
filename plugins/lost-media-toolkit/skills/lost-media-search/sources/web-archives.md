@@ -91,7 +91,7 @@ A link on an archived page can have no capture of its own, often for a file such
 But the file can still be on the live site, so test the original address:
 
 ```bash
-curl -sIL -A "generic-research-client/1.0" "http://www.simonhilton.tv/Directing/Experimental/RHEAD_LD.mov"
+curl -sIL -A "lost-media-toolkit" "http://www.simonhilton.tv/Directing/Experimental/RHEAD_LD.mov"
 ```
 
 - Status 200 with a correct `content-type` and `content-length` means that the file is there.
@@ -180,7 +180,7 @@ Flashpoint, which preserves web games, found many games in the same way.
 2. Find the pattern: a number in sequence, a date, a code of the title, or a name in a fixed form.
 3. Make the address of the content that you want.
    Try the forms with other capitals, and with `_` or `-`.
-4. Test each address on the live site with `curl -sIL`, then in the Wayback Machine and in Common Crawl.
+4. Test each address on the live site with the `curl -sIL` line above, then in the Wayback Machine and in Common Crawl.
 
 - Send few requests, with a pause between them, because many fast requests to a small site look like an attack.
 - Record each address that you tried, also each 404, so that a later searcher does not try it again.
@@ -200,12 +200,12 @@ These archives hold captures that the Wayback Machine does not have.
 The Wayback Machine has no full-text search, but Arquivo.pt has one:
 
 ```bash
-curl -sG -A "generic-research-client/1.0" "https://arquivo.pt/textsearch" --data-urlencode 'q="homestar runner"' --data-urlencode "to=2005" --data-urlencode "maxItems=20"
+curl -sG -A "lost-media-toolkit" "https://arquivo.pt/textsearch" --data-urlencode 'q="homestar runner"' --data-urlencode "to=2005" --data-urlencode "maxItems=20"
 ```
 
 Each item in `response_items` gives the `tstamp` and the `originalURL` of a capture.
-Give its `linkToArchive` to the user, because the `robots.txt` of Arquivo.pt does not let a robot open it.
-To read the text of the page, open its `linkToExtractedText` one time (checked 2026-12).
+To read the archived page, open its `linkToNoFrame`, or open its `linkToExtractedText` for the text only (checked 2026-12).
+Give its `linkToArchive` to the user, because that page loads the capture with JavaScript.
 `from` and `to` take a timestamp, or a part of one such as a year.
 
 ## Traps

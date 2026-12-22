@@ -87,7 +87,7 @@ Open Library, at the Internet Archive, holds book records and scanned books.
 Its search API needs no key (checked 2026-12):
 
 ```bash
-curl -s -A "generic-research-client/1.0" "https://openlibrary.org/search.json?q=total+television&fields=key,title,first_publish_year,ebook_access,ia,oclc,lccn,isbn&limit=10"
+curl -s -A "lost-media-toolkit" "https://openlibrary.org/search.json?q=total+television&fields=key,title,first_publish_year,ebook_access,ia,oclc,lccn,isbn&limit=10"
 ```
 
 - The field `ebook_access` tells what a person can read (checked 2026-12):
@@ -106,7 +106,7 @@ Its bibliographic API needs no key, but it finds a book only by a number: `oclc`
 Get the number from Open Library first:
 
 ```bash
-curl -s -A "generic-research-client/1.0" "https://catalog.hathitrust.org/api/volumes/brief/oclc/7174938.json"
+curl -s -A "lost-media-toolkit" "https://catalog.hathitrust.org/api/volumes/brief/oclc/7174938.json"
 ```
 
 - Each item has a `usRightsString`.
@@ -191,7 +191,7 @@ So a search for the product name often fails.
    A Google Patents page of one patent works with a plain client (checked 2026-12):
 
 ```bash
-curl -s -A "generic-research-client/1.0" "https://patents.google.com/patent/US2668394A/en" | grep -oE '<title>[^<]*|<meta name="DC\.(date|contributor)"[^>]*>|<meta name="citation_pdf_url"[^>]*>'
+curl -s -A "lost-media-toolkit" "https://patents.google.com/patent/US2668394A/en" | grep -oE '<title>[^<]*|<meta name="DC\.(date|contributor)"[^>]*>|<meta name="citation_pdf_url"[^>]*>'
 ```
 
 - The result gives the title, the filing date, the issue date, the inventor, the assignee and the link of the PDF.
