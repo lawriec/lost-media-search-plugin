@@ -55,7 +55,7 @@ addopts = [
 ]
 markers = [
   "live: calls a real service. Run it with `uv run task live`.",
-  "start: starts the toolkit with uvx, as a user does. Run it with `uv run task start`.",
+  "start: starts the toolkit or yt-dlp with uvx, as a user does. Run it with `uv run task start`.",
 ]
 xfail_strict = true
 
@@ -241,7 +241,7 @@ type = "layers"
 containers = ["lost_media_toolkit.client"]
 layers = [
   "bittorrent | ffmpeg | files | http | video",
-  "process",
+  "network | process | web_file",
   "ports | state | terminal",
 ]
 

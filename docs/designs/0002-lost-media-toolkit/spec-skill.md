@@ -257,6 +257,7 @@ Commands:
 - The help of `lmt` documents each command and its options.
   A file tells when to use a command in a search, and it gives the ways of use that do not fit in the help.
 - A tool of other people gets its full `uvx` line once in the one file that owns it: `yt-dlp` in `video-sites.md`, `ia` in `internet-archive.md` (and one search of court files in `records-requests.md`), ffmpeg from `imageio-ffmpeg` in `audio-and-video.md`.
+  The line of `yt-dlp` names `toolkit/yt-dlp.conf` with `--config-locations`: it holds the options for lost media, and the configuration file of the user still loads.
 - `audio-and-video.md` gives the ffmpeg line for each task that other files name only by task: the stream summary of a file, a spectrogram picture, a frame at an exact time, a cut of the audio, the constant tones, a correction of the speed, and the repeated fields and the hidden lines of a tape signal.
   It gives one `ffprobe` line for a computer that has its own ffmpeg, because `imageio-ffmpeg` has no ffprobe, and the other files do not name ffprobe.
 - Each `curl` line to a web address sends the User-Agent `lost-media-toolkit`, with no version and no person.
@@ -292,8 +293,7 @@ Commands:
   Its script `find_clip.py` finds a fragment by hand, and a command for a search by sound or by frame hash stays an idea for later.
 - The Filmot API and AcoustID need a key, so `video-sites.md` and `directories.md` give only links for the user.
 - The terms of Gemini ask for a paid key when an app serves people in the EEA, the UK or Switzerland (record `gemini-setup`).
-  Settled: this rule is not relevant here, because each user uses their own key and the project is not a provider.
-  Thus the skill does not name the rule.
+  Settled: this rule is not relevant here, because each user uses their own key and the project is not a provider, so the skill does not name it.
   `audio-and-video.md` keeps the privacy fact: where people at Google can read the content of the free tier.
 - The old skill excluded physical products, but old `preservation` keeps packaging and menus.
   Settled: a physical product is not media, but a picture of it, such as a scan of its packaging, is a picture, so it can be lost media.
