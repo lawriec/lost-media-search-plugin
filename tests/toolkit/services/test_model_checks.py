@@ -99,16 +99,16 @@ def test_a_bad_key_fails_with_the_remedy_for_the_key(web: FakeWeb) -> None:
 @pytest.mark.parametrize(
     ("answers", "state"),
     [
-        ([json_answer({"error": {"message": "no"}}, 403)], "refused"),
-        ([json_answer({"error": {"message": "slow down"}}, 429)], "refused"),
-        ([json_answer({"error": {"message": "overloaded"}}, 503)], "down"),
         (
             [
-                answer("model-service/model"),
-                json_answer({"error": {"message": "overloaded"}}, 503),
+                json_answer(
+                    {"error": {"message": "User location is not supported"}}, 400
+                )
             ],
-            "down",
+            "refused",
         ),
+        ([json_answer({"error": {"message": "slow down"}}, 429)], "refused"),
+        ([json_answer({"error": {"message": "overloaded"}}, 503)], "down"),
     ],
 )
 def test_a_model_service_with_no_good_answer_gets_no_second_request(
@@ -125,6 +125,46 @@ def test_a_model_service_with_no_good_answer_gets_no_second_request(
     assert check.state == state
     assert "lmt frame" in check.remedy
     assert len(web.requests) == len(answers)
+
+
+@pytest.mark.parametrize(
+    ("status", "told"),
+    [
+        (401, "Request had invalid authentication credentials."),
+        (403, "Generative Language API has not been used in project 1. Enable it."),
+    ],
+)
+def test_a_key_that_the_service_does_not_accept_is_a_defect_of_the_set_up(
+    web: FakeWeb, status: int, told: str
+) -> None:
+    """A lookup has no video, so only the key can cause the refusal.
+
+    The test makes the errors by hand, because each one needs a broken project.
+    """
+    web.add(MODELS, json_answer({"error": {"message": told}}, status))
+
+    check = model_check()
+
+    assert check.state == "fail"
+    assert told in check.detail
+    assert "aistudio.google.com/apikey" in check.remedy
+
+
+def test_a_list_of_models_with_no_answer_does_not_stop_the_model(web: FakeWeb) -> None:
+    """The list is only for the name of a newer model.
+
+    The test makes the error by hand, because the service gives it rarely.
+    """
+    web.add(
+        MODELS,
+        answer("model-service/model"),
+        json_answer({"error": {"message": "overloaded"}}, 503),
+    )
+
+    check = model_check()
+
+    assert check.state == "ok"
+    assert "The list of newer models gave no answer." in check.detail
 
 
 def test_with_no_key_the_model_check_is_skipped(

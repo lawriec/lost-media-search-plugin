@@ -35,7 +35,7 @@ def add_answers(web: FakeWeb) -> None:
     """Give each service its answer.
 
     The answer of the Reddit archive is made by hand, in the form of its API
-    document, because the service was down on the day of the recording.
+    document, because the service is often down.
     """
     for service in web_services.SERVICES:
         name = service.name.lower().replace(" ", "-")
@@ -100,6 +100,7 @@ def test_a_reddit_archive_with_no_interface_is_down(web: FakeWeb) -> None:
     "bad",
     [
         json_answer({"error": {"code": "internal_api_error_DBQueryError"}}),
+        json_answer({"query": None}),
         json_answer([]),
         html_answer(200, "<html>Technical difficulties</html>"),
     ],

@@ -5,9 +5,10 @@ import threading
 from collections.abc import Callable, Collection, Sequence
 from pathlib import Path
 
+import httpx
 import pytest
 from click.testing import CliRunner
-from lost_media_toolkit.client import process
+from lost_media_toolkit.client import ports, process
 from lost_media_toolkit.commands import doctor
 from lost_media_toolkit.commands.cli import main
 from lost_media_toolkit.models.errors import ServiceFailedError, SetupMissingError
@@ -35,8 +36,7 @@ CHECKS = [
     "ffmpeg",
     "yt-dlp",
     "ia",
-    "SearXNG",
-    "contact address",
+    "network",
     "YouTube",
     "YouTube captions",
     "Dailymotion",
@@ -50,6 +50,8 @@ CHECKS = [
     "Reddit archive",
     "Wayback",
     "Common Crawl",
+    "SearXNG",
+    "contact address",
     "Gemini key",
     "Gemini model",
     "torrent",
@@ -77,10 +79,11 @@ class Calls:
     command.
     """
 
-    def __init__(self, programs: FakePrograms) -> None:
+    def __init__(self, programs: FakePrograms, web: FakeWeb) -> None:
         """Start with no calls."""
         self.calls: list[tuple[str, ...]] = []
         self.programs = programs
+        self.web = web
         self.sites = YtDlp()
 
     def run(
@@ -113,7 +116,7 @@ def tools(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> Calls:
     web.add(COLLINFO, crawl_list())
     web.add(index(newest_crawl()), *check_answers())
     add_answers(web)
-    calls = Calls(FakePrograms.install(monkeypatch))
+    calls = Calls(FakePrograms.install(monkeypatch), web)
     monkeypatch.setattr(local_setup.process, "run", calls.run)
     monkeypatch.setattr(
         local_setup.imageio_ffmpeg, "get_ffmpeg_exe", lambda: "/bin/ffmpeg"
@@ -145,6 +148,7 @@ MISSING = SetupMissingError(
     next_step="install.",
     code="program_missing",
 )
+TIMEOUT = "program_timeout"
 FAILED = ServiceFailedError(
     "'uvx --from internetarchive ia --version' stopped with exit code 2: "
     "error: Failed to fetch: https://pypi.org/simple/internetarchive/",
@@ -345,6 +349,28 @@ def test_a_service_that_refuses_or_is_down_gives_a_warning_and_no_failure(
     assert states["YouTube"] == "refused"
     assert states["Dailymotion"] == "down"
     assert states["Vimeo"] == "ok"
+
+
+def test_a_closed_network_is_a_defect_of_the_set_up(tools: Calls) -> None:
+    """When no service on the web answers, the cause is the network.
+
+    The install of SearXNG sends its request five times.
+    """
+    closed = ServiceFailedError("x", not_done="x.", next_step="x.", code=TIMEOUT)
+    tools.sites.ends = {site.name: closed for site in video_sites.SITES}
+    for route in tools.web.routes:
+        if not route.startswith(ports.LOCAL):
+            tools.web.routes[route] = [httpx.ConnectError("refused")] * 5
+
+    result = CliRunner().invoke(main, ["doctor", "--json"])
+
+    assert result.exit_code == SetupMissingError.exit_code
+    envelope = json.loads(result.stdout)
+    checks = by_name([Check(**check) for check in envelope["result"]["checks"]])
+    assert checks["network"].state == "fail"
+    assert checks["network"].detail == "no service on the web answers this computer."
+    assert "allow access" in checks["network"].remedy
+    assert checks["Wikipedia"].state == "down"
 
 
 def test_the_plain_text_aligns_each_state(tools: Calls) -> None:

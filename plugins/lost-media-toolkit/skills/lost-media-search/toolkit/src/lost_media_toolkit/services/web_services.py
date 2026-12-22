@@ -79,7 +79,7 @@ SERVICES = (
 def _ask(service: Service, host: str) -> None:
     with http.Client(probe=True) as client:
         data = http.json_body(client.get(service.url, params=service.params))
-    if not isinstance(data, dict) or service.result not in data:
+    if not isinstance(data, dict) or data.get(service.result) is None:
         message = f"{host} gave an answer with no result."
         raise ServiceFailedError(
             message, not_done="the check got no data.", next_step="try again later."
@@ -93,7 +93,7 @@ def check_service(service: Service) -> Check:
         _ask(service, host)
     except ToolkitError as error:
         return service_problem(service.name, error, hosts=host, instead=service.instead)
-    return Check(service.name, "ok", f"{host} answers a search.")
+    return Check(service.name, "ok", f"{host} gives a result.")
 
 
 def doctor_checks() -> list[Callable[[], Check]]:

@@ -91,6 +91,17 @@ def test_an_answer_with_nothing_from_a_wiki_is_not_an_answer(
     assert "access denied" in check.detail
 
 
+def test_a_local_process_that_does_not_answer_gets_one_request(web: FakeWeb) -> None:
+    """Each request goes on to all engines, and the network is not the cause."""
+    web.routes[SEARCH] = [httpx.ReadTimeout("slow")]
+
+    check = searxng.check_searxng()
+
+    assert check.state == "fail"
+    assert check.remedy.startswith("Run `lmt search --stop`")
+    assert len(web.to(SEARCH)) == 1
+
+
 def test_each_proxy_has_a_check_with_one_search_through_it(
     web: FakeWeb, programs: FakePrograms, monkeypatch: pytest.MonkeyPatch
 ) -> None:
@@ -200,7 +211,7 @@ def test_engines_that_give_nothing_do_not_blame_the_install(
 
     assert check.state == state
     assert reason in check.detail
-    assert check.remedy.startswith("Select other engines")
+    assert "Use the web search of the harness" in check.remedy
 
 
 def test_an_install_that_fails_is_not_the_fault_of_the_proxy(

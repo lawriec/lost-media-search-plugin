@@ -32,6 +32,7 @@ NOT_DONE = searxng_server.NOT_DONE
 RESTART = "run `lmt search --stop`, then run the command again."
 CHECK_QUERY = "lost media"
 NO_ENGINE = "engines_failed"
+INSTEAD = "Use the web search of the harness, and try `lmt search` again later."
 # The reasons that SearXNG gives for an engine that refuses it.
 REFUSED = re.compile(r"access denied|CAPTCHA|too many requests")
 # These engines do not load with no contact address.
@@ -280,11 +281,12 @@ def _with_host(rows: list[Any]) -> list[dict[str, Any]]:
     return good
 
 
-def search(query: Query) -> Found:
+def search(query: Query, *, probe: bool = False) -> Found:
     """Search the web through the local SearXNG.
 
     A region gives its language to each engine. A region with a proxy has its own
-    process, and the command first checks that the proxy answers.
+    process, and the command first checks that the proxy answers. `probe` is for a
+    check, which sends each request one time.
     """
     _refuse_commands(query.text)
     _refuse_engines_with_no_region(query)
@@ -294,7 +296,7 @@ def search(query: Query) -> Found:
     name = region if region is not None and proxy is not None else None
     port = searxng_server.ensure(name or searxng_server.DEFAULT, proxy)
     url = f"http://{ports.LOCAL}:{port}"
-    with http.Client() as client:
+    with http.Client(probe=probe) as client:
         listed = _rows(http.json_body(client.get(f"{url}/config")), "engines")
         engines = {engine["name"]: engine for engine in listed}
         asked = _asked(engines, query)
@@ -344,12 +346,14 @@ def search(query: Query) -> Found:
 
 def _check(name: str, query: Query) -> Check:
     try:
-        found = search(query)
+        found = search(query, probe=True)
     except ToolkitError as error:
-        state: State = "fail"
         if error.code == NO_ENGINE:
-            state = "refused" if REFUSED.search(error.message) else "down"
-        return Check(name, state, error.message, sentence(error.next_step))
+            state: State = "refused" if REFUSED.search(error.message) else "down"
+            return Check(name, state, error.message, INSTEAD)
+        local = error.code == "no_answer"
+        remedy = RESTART if local else error.next_step
+        return Check(name, "fail", error.message, sentence(remedy))
     silent = f" No answer from {reasons(found.failed)}." if found.failed else ""
     return Check(name, "ok", f"answers from {', '.join(found.answered)}.{silent}")
 

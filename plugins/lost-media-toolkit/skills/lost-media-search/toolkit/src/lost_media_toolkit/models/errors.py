@@ -67,7 +67,10 @@ class ServiceFailedError(ToolkitError):
 
 
 class ServiceRefusedError(ServiceFailedError):
-    """A service that works, and that refuses this client or this network address."""
+    """A service that works, and that refuses this request.
+
+    The cause is the client, the network address or the content of the request.
+    """
 
 
 class RateLimitedError(ToolkitError):

@@ -106,6 +106,50 @@ def test_a_refusal_is_not_a_failure_of_the_service(
     assert (caught.value.code, caught.value.exit_code) == ("http_status", 4)
 
 
+@pytest.mark.parametrize(
+    ("status", "headers"),
+    [
+        (503, {"cf-mitigated": "challenge"}),
+        (202, {"x-amzn-waf-action": "challenge"}),
+        (405, {"x-amzn-waf-action": "captcha"}),
+    ],
+)
+def test_a_challenge_is_a_refusal_with_each_status_and_gets_no_retry(
+    status: int, headers: dict[str, str]
+) -> None:
+    """A retry cannot do the work of a browser, also with the normal client.
+
+    The headers are those of Cloudflare and of the firewall of Amazon.
+    """
+    web = OneAnswer(httpx.Response(status, headers=headers))
+    transport = httpx.MockTransport(web.handle)
+
+    with (
+        http.Client(transport=transport, sleep=web.waits.append) as client,
+        pytest.raises(ServiceRefusedError, match="with a challenge for a browser"),
+    ):
+        http.json_body(client.get("https://example.org/"))
+
+    assert len(web.requests) == 1
+
+
+@pytest.mark.parametrize(
+    "error",
+    [httpx.TooManyRedirects("more than 20"), httpx.DecodingError("not gzip")],
+)
+def test_an_answer_that_httpx_cannot_read_is_an_error_of_the_service(
+    error: httpx.RequestError,
+) -> None:
+    """The same request gives the same answer, so there is no retry."""
+    web = OneAnswer(error)
+
+    with web.probe() as client, pytest.raises(ServiceFailedError) as caught:
+        client.get("https://example.org/")
+
+    assert caught.value.code == "bad_answer"
+    assert "example.org gave an answer that is not readable" in caught.value.message
+
+
 def test_a_page_that_does_not_exist_is_not_a_refusal() -> None:
     """The status 404 says nothing about the client."""
     answer = httpx.Response(404, request=httpx.Request("GET", "https://example.org/"))

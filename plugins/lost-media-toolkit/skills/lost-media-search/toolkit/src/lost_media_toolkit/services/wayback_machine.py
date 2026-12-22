@@ -30,10 +30,8 @@ BLOCKED_SITE = "Blocked Site Error"
 SITE_EXCLUDED = "site_excluded"
 CHECK_URL = "example.com"
 HOSTS = "archive.org and web.archive.org"
-INSTEAD = (
-    "Use `lmt commoncrawl`, which has other captures, and try `lmt wayback` again "
-    "after some minutes."
-)
+INSTEAD = "Use `lmt commoncrawl`, which has other captures."
+LATER = "Try `lmt wayback` again after some minutes."
 
 
 @dataclass(frozen=True)
@@ -357,7 +355,9 @@ def check_wayback() -> Check:
             http.json_body(client.get(AVAILABLE_URL, params={"url": CHECK_URL}))
             list_captures(client, Query(url=CHECK_URL, limit=1))
     except ToolkitError as error:
-        return service_problem("Wayback", error, hosts=HOSTS, instead=INSTEAD)
+        return service_problem(
+            "Wayback", error, hosts=HOSTS, instead=INSTEAD, later=LATER
+        )
     return Check("Wayback", "ok", "the availability API and the CDX server answer.")
 
 

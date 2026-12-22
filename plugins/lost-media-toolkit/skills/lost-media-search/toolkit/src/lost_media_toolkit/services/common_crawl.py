@@ -26,9 +26,10 @@ FAILURES_IN_A_ROW = 3
 TIMESTAMP_DIGITS = 14
 CHECK_URL = "example.com"
 HOSTS = "index.commoncrawl.org and data.commoncrawl.org"
-INSTEAD = (
-    "Use `lmt wayback`. The index often gives 504 for a short time, and "
-    "`lmt commoncrawl` sends a request again by itself, so it can still work."
+INSTEAD = "Use `lmt wayback`."
+LATER = (
+    "The index often gives 504 for a short time, and `lmt commoncrawl` sends a "
+    "request again by itself, so it can still work."
 )
 
 
@@ -324,8 +325,11 @@ def check_common_crawl() -> Check:
             newest = crawls(client)[-1]
             _pages(client, newest, {"url": CHECK_URL, "output": "json"})
     except ToolkitError as error:
-        return service_problem("Common Crawl", error, hosts=HOSTS, instead=INSTEAD)
-    return Check("Common Crawl", "ok", f"the index of {newest.id} answers.")
+        return service_problem(
+            "Common Crawl", error, hosts=HOSTS, instead=INSTEAD, later=LATER
+        )
+    detail = f"the index of {newest.id} answers. The check reads no saved page."
+    return Check("Common Crawl", "ok", detail)
 
 
 def doctor_checks() -> list[Callable[[], Check]]:

@@ -30,6 +30,8 @@ Only a video at a URL does not use it: PyAV reads the parts of the file itself, 
 - `post` sends JSON data, or the bytes of a file when `body` is a `Path`.
   A file goes out a part at a time, and each attempt reads it from the start.
   The function in `refused` sees each response that the client sends again before the wait, and raises an error when a retry cannot help, for example at a daily limit.
-- `Client(probe=True)` is the client of a check of `lmt doctor`: it sends each request one time, and it waits at most 20 s for an answer.
-- `check_ok` raises `ServiceRefusedError` for 401 and 403, and it names a challenge of Cloudflare in the message.
+- `Client(probe=True)` is the client of a check of `lmt doctor`: it sends each request one time, and it waits at most 20 s for data.
+- `check_ok` raises `ServiceRefusedError` for 401, for 403 and for a challenge of Cloudflare or of the firewall of Amazon.
+  A challenge gets no retry with each status, because only a browser can pass it.
+- An answer that httpx cannot read, for example with too many redirects, has the code `bad_answer`.
 - `attempts(response)` gives how many times the client sent the request.

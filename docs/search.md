@@ -119,6 +119,7 @@ One lock covers all of this, so two commands at the same time make one install a
 - `LMT_PROXY_<REGION>` does the TCP check and sends one query through the process of the region.
   There is one check for each variable, and a code that is not in `config.REGIONS` fails.
 - The remedy of these checks is the next step of the error.
+- When each engine fails, the state is `refused` or `down`, and the remedy is the web search of the harness.
 - `contact address` tells that `wikipedia`, `wikidata` and `openstreetmap` are off, with the state `skip`, and how to turn them on.
   With `LMT_CONTACT`, the state is `ok`, and the check does not show the address.
 

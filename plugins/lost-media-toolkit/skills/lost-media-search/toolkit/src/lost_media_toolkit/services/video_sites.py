@@ -6,15 +6,15 @@ video. YouTube also gives the captions of its video.
 
 import functools
 import re
-import tempfile
 from collections.abc import Callable
 from dataclasses import dataclass
 from pathlib import Path
+from urllib.parse import urlsplit
 
 from lost_media_toolkit.client import process
 from lost_media_toolkit.models.config import YT_DLP
 from lost_media_toolkit.models.errors import SetupMissingError, ToolkitError
-from lost_media_toolkit.models.results import Check, State
+from lost_media_toolkit.models.results import Check, State, closed_network
 
 WAIT = 30
 ONE_ATTEMPT = ("--retries", "0", "--extractor-retries", "0")
@@ -30,10 +30,23 @@ DATA_ONLY = ("--simulate", "--no-cookies", "--no-cookies-from-browser")
 # yt-dlp writes the message of YouTube with a typographic apostrophe.
 SIGN_IN_SIGN = "not a bot"
 REFUSAL = re.compile(r"HTTP Error (?:401|403|412|429)\b")
-NO_ANSWER = re.compile(r"HTTP Error 5\d\d\b|caused by (?:Transport|Proxy|SSL)Error")
+REFUSAL_WORDS = re.compile(
+    r"--cookies|sign in|logged[- ]in|registered users|rate[- ]limit|captcha"
+    r"|geo.restrict",
+    re.IGNORECASE,
+)
+NO_ANSWER = re.compile(
+    r"HTTP Error 5\d\d\b|temporarily unavailable"
+    r"|caused by <?(?:(?:Transport|Proxy|SSL|CertificateVerify)Error|IncompleteRead)"
+)
+# yt-dlp advises the cookies of the browser, which hold each sign-in of the user.
+NOT_SHOWN = re.compile(r" \(caused by |\. +Use --cookies")
+# uvx writes its errors in this form, and yt-dlp writes "ERROR:".
+UVX_ERROR = re.compile(r"^(?:error:|\s*\u00d7)", re.MULTILINE)
 CAPTIONS_ERROR = re.compile(r"Unable to download video subtitles .*")
 STATUS = re.compile(r"HTTP Error \d+")
 
+NOT_STARTED = "yt-dlp does not start. The check yt-dlp gives the remedy."
 MODEL_ROUTE = (
     "Give the address of a public video to 'lmt ask' or 'lmt transcribe', which "
     "read YouTube without yt-dlp, need no cookies and cost money. "
@@ -57,14 +70,15 @@ SITE_INSTEAD = (
 )
 OLD_VERSION_REMEDY = (
     "Run a yt-dlp command one time with 'uvx --refresh' in place of 'uvx', because "
-    "an old version stops working when a site changes."
+    "an old version stops working when a site changes. If the error stays, report "
+    "it to the maintainer of the toolkit."
 )
 SET_UP_REMEDY = (
-    "Do the remedy of the check yt-dlp, if that check failed. "
-    "If not, the user corrects the configuration file of yt-dlp, or exports the "
-    "cookies file again in the Netscape format. "
+    "The user corrects the configuration file of yt-dlp. If the file names a "
+    "cookies file, the user exports it again in the Netscape format. "
     "Do not read or print the cookies file."
 )
+CONFIGURATION_REMEDY = "The user corrects the configuration file of yt-dlp."
 
 
 @dataclass(frozen=True)
@@ -104,6 +118,18 @@ OTHER_SITES = (
 SITES = (YOUTUBE, *OTHER_SITES)
 
 
+def _down(site: Site, detail: str) -> Check:
+    hosts = str(urlsplit(site.url).hostname)
+    return Check(site.name, "down", detail, f"{site.instead} {closed_network(hosts)}")
+
+
+def _no_error(site: Site, stderr: str) -> Check:
+    if UVX_ERROR.search(stderr):
+        return Check(site.name, "skip", NOT_STARTED)
+    remedy = SET_UP_REMEDY if site is YOUTUBE else CONFIGURATION_REMEDY
+    return Check(site.name, "fail", "yt-dlp gave no video.", remedy)
+
+
 def _problem(site: Site, stderr: str) -> Check:
     """Give the state of a site that gave no video.
 
@@ -113,17 +139,18 @@ def _problem(site: Site, stderr: str) -> Check:
     start = f"ERROR: [{site.extractor}]"
     errors = [line for line in stderr.splitlines() if line.startswith(start)]
     if not errors:
-        return Check(site.name, "fail", "yt-dlp gave no video.", SET_UP_REMEDY)
+        return _no_error(site, stderr)
     error = errors[-1]
-    if SIGN_IN_SIGN in error:
+    if site is YOUTUBE and SIGN_IN_SIGN in error:
         detail = 'YouTube answers "Sign in to confirm you\'re not a bot".'
         return Check(site.name, "refused", detail, SIGN_IN_REMEDY)
-    if refusal := REFUSAL.search(error):
-        detail = f"{site.name} answers yt-dlp with {refusal[0]}."
-        return Check(site.name, "refused", detail, site.instead)
-    shown = error.split(" (caused by ")[0]
+    shown = NOT_SHOWN.split(error)[0]
+    refusal = REFUSAL.search(error)
+    if refusal or REFUSAL_WORDS.search(error):
+        answer = f"{site.name} answers yt-dlp with {refusal[0]}." if refusal else shown
+        return Check(site.name, "refused", answer, site.instead)
     if NO_ANSWER.search(error):
-        return Check(site.name, "down", shown, site.instead)
+        return _down(site, shown)
     return Check(site.name, "fail", shown, OLD_VERSION_REMEDY)
 
 
@@ -133,12 +160,14 @@ def _read(site: Site, *options: str) -> tuple[Check, str]:
     try:
         done = process.run(command, timeout=WAIT, allow=range(256))
     except SetupMissingError:
-        detail = "yt-dlp does not start. The check yt-dlp gives the remedy."
-        return Check(site.name, "skip", detail), ""
+        return Check(site.name, "skip", NOT_STARTED), ""
     except ToolkitError as error:
         if error.code == "program_timeout":
-            detail = f"{site.name} gave no answer in {WAIT} s."
-            return Check(site.name, "down", detail, site.instead), ""
+            detail = (
+                f"yt-dlp did not end in {WAIT} s, "
+                f"so the check does not tell if {site.name} works."
+            )
+            return _down(site, detail), ""
         # The message of this error repeats the last lines of yt-dlp.
         return _problem(site, ""), ""
     if site.video not in done.stdout.split():
@@ -153,17 +182,23 @@ def _read(site: Site, *options: str) -> tuple[Check, str]:
 def _captions(video: Check, messages: str, folder: Path) -> Check:
     name = f"{YOUTUBE.name} captions"
     if video.state in {"fail", "skip"}:
-        detail = "yt-dlp did not read the video. The check YouTube gives the remedy."
+        detail = "yt-dlp did not read the video, so it did not ask for the captions."
         return Check(name, "skip", detail)
     if video.state != "ok":
         detail = "With no data of the video, yt-dlp did not ask for the captions."
         return Check(name, video.state, detail, MODEL_ROUTE.strip())
     if any(folder.glob("*.json3")):
-        return Check(name, "ok", "yt-dlp downloads the captions of a video.")
+        detail = (
+            "yt-dlp downloads the captions that a person made. "
+            "The check does not read automatic captions."
+        )
+        return Check(name, "ok", detail)
     error = CAPTIONS_ERROR.search(messages)
-    text = error[0] if error else ""
-    status = STATUS.search(text)
-    state: State = "refused" if REFUSAL.search(text) else "down"
+    if error is None:
+        detail = "yt-dlp reads the video, and gives no captions file and no error."
+        return Check(name, "down", detail, MODEL_ROUTE.strip())
+    status = STATUS.search(error[0])
+    state: State = "refused" if REFUSAL.search(error[0]) else "down"
     answer = status[0] if status else "no answer"
     detail = f"yt-dlp reads the video, and its captions give {answer}."
     return Check(name, state, detail, MODEL_ROUTE.strip())
@@ -171,7 +206,7 @@ def _captions(video: Check, messages: str, folder: Path) -> Check:
 
 def check_youtube() -> list[Check]:
     """Read one video, and download its captions, in one run of yt-dlp."""
-    with tempfile.TemporaryDirectory() as folder:
+    with process.temporary_folder() as folder:
         target = str(Path(folder, "captions.%(ext)s"))
         video, messages = _read(YOUTUBE, *CAPTIONS, "-o", target)
         return [video, _captions(video, messages, Path(folder))]

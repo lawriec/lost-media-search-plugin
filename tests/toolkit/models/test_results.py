@@ -14,20 +14,28 @@ from lost_media_toolkit.models.results import Check, service_problem
 def problem(error: type[ToolkitError], code: str | None = None) -> Check:
     """Give the check of a service that stopped with this error."""
     raised = error("it stopped.", not_done="x.", next_step="set the key.", code=code)
-    return service_problem("Wiki", raised, hosts="wiki.org", instead="Use a mirror.")
+    return service_problem(
+        "Wiki",
+        raised,
+        hosts="wiki.org",
+        instead="Use a copy.",
+        later="Try again in a minute.",
+    )
 
 
 @pytest.mark.parametrize("error", [ServiceRefusedError, RateLimitedError])
 def test_a_service_that_refuses_has_its_own_state(error: type[ToolkitError]) -> None:
-    """The remedy is what to do in its place."""
-    assert problem(error) == Check("Wiki", "refused", "it stopped.", "Use a mirror.")
+    """The remedy is what to do in its place, and not to send the request again."""
+    remedy = "Use a copy. Send this service no more requests for some hours."
+    assert problem(error) == Check("Wiki", "refused", "it stopped.", remedy)
 
 
 def test_a_service_that_fails_is_down() -> None:
     """The service gave an error, so the access is open."""
     check = problem(ServiceFailedError, "http_status")
 
-    assert check == Check("Wiki", "down", "it stopped.", "Use a mirror.")
+    remedy = "Use a copy. Try again in a minute."
+    assert check == Check("Wiki", "down", "it stopped.", remedy)
 
 
 def test_a_host_with_no_answer_can_be_closed_by_the_network() -> None:
@@ -36,7 +44,7 @@ def test_a_host_with_no_answer_can_be_closed_by_the_network() -> None:
 
     assert check.state == "down"
     assert check.remedy == (
-        "Use a mirror. "
+        "Use a copy. Try again in a minute. "
         "If this network permits only some hosts, allow access to wiki.org."
     )
 

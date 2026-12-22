@@ -1,7 +1,7 @@
 """The checks of the video sites: one video of each, read with yt-dlp.
 
-The messages of yt-dlp are the real ones of the version 2026.12.12, apart from the
-captions with a refusal, which is made from the message for a dead proxy.
+The messages of yt-dlp are the words of the version 2026.12.12. A message with the
+ID `x` is made from its source, because the site gives it rarely.
 """
 
 from collections.abc import Collection, Sequence
@@ -45,6 +45,14 @@ NO_NETWORK = (
 BAD_GATEWAY = (
     "ERROR: [dailymotion] x: Unable to download webpage: HTTP Error 502: Bad Gateway "
     "(caused by <HTTPError 502: Bad Gateway>)\n"
+)
+BAD_CERTIFICATE = (
+    "ERROR: [dailymotion] x: Unable to download webpage: certificate verify failed "
+    "(caused by CertificateVerifyError('certificate verify failed'))\n"
+)
+CUT_OFF = (
+    "ERROR: [dailymotion] x: Unable to download webpage: 9 bytes read "
+    "(caused by <IncompleteRead: 9 bytes read, 90 more expected>)\n"
 )
 # The doctor must end in about 30 seconds.
 LONGEST = 30
@@ -120,9 +128,12 @@ def test_each_site_that_gives_its_video_works(yt_dlp: YtDlp) -> None:
 
 def test_the_detail_tells_what_the_check_does_not_prove(yt_dlp: YtDlp) -> None:
     """The check downloads no video, so a download can still fail."""
-    detail = checks()["YouTube"].detail
+    results = checks()
+
+    detail = results["YouTube"].detail
 
     assert "The check downloads no video" in detail
+    assert "does not read automatic captions" in results["YouTube captions"].detail
     youtube, *others = yt_dlp.commands
     assert "--skip-download" in youtube
     assert all("--simulate" in command for command in others)
@@ -180,19 +191,36 @@ def test_a_question_for_a_sign_in_is_a_refusal_with_two_routes(yt_dlp: YtDlp) ->
 
 
 @pytest.mark.parametrize(
-    ("reason", "state", "detail"),
+    ("messages", "state", "detail"),
     [
-        ("HTTP Error 429: Too Many Requests", "refused", "HTTP Error 429"),
-        ("HTTP Error 503: Service Unavailable", "down", "HTTP Error 503"),
-        ("('Unable to connect to proxy', x)", "down", "no answer"),
+        (
+            CAPTIONS_FAILED.format("HTTP Error 429: Too Many Requests"),
+            "refused",
+            "its captions give HTTP Error 429",
+        ),
+        (
+            CAPTIONS_FAILED.format("HTTP Error 503: Service Unavailable"),
+            "down",
+            "its captions give HTTP Error 503",
+        ),
+        (
+            CAPTIONS_FAILED.format("('Unable to connect to proxy', x)"),
+            "down",
+            "its captions give no answer",
+        ),
+        (
+            "WARNING: [youtube] There are no subtitles for the requested languages\n",
+            "down",
+            "gives no captions file and no error",
+        ),
     ],
 )
 def test_captions_can_fail_when_the_data_works(
-    yt_dlp: YtDlp, reason: str, state: str, detail: str
+    yt_dlp: YtDlp, messages: str, state: str, detail: str
 ) -> None:
     """YouTube gives the captions from another address than the data."""
     yt_dlp.captions = False
-    yt_dlp.ends["YouTube"] = (1, "\njNQXAC9IVRw\n", CAPTIONS_FAILED.format(reason))
+    yt_dlp.ends["YouTube"] = (1, "\njNQXAC9IVRw\n", messages)
 
     results = checks()
 
@@ -221,10 +249,40 @@ def test_a_site_that_refuses_shows_its_status(
 
 
 @pytest.mark.parametrize(
+    ("site", "words"),
+    [
+        ("YouTube", "The current session has been rate-limited by YouTube for an hour"),
+        ("YouTube", "YouTube is requiring a captcha challenge before playback"),
+        ("YouTube", "Please sign in"),
+        ("Bilibili", "You have exceeded the rate limit. Try again later"),
+        ("Vimeo", "The web client only works when logged-in"),
+        ("Niconico", "This video is only available for registered users"),
+        ("Dailymotion", "This video is not available from your location due to geo x"),
+    ],
+)
+def test_a_refusal_with_no_status_is_not_a_defect(
+    yt_dlp: YtDlp, site: str, words: str
+) -> None:
+    """The detail leaves out the advice of yt-dlp to use the cookies of a browser."""
+    name = {each.name: each.extractor for each in video_sites.SITES}[site]
+    error = f"ERROR: [{name}] x: {words}"
+    advice = ". Use --cookies-from-browser or --cookies for the authentication"
+    yt_dlp.ends[site] = (1, "", f"{error}{advice}\n")
+
+    check = checks()[site]
+
+    assert (check.state, check.detail) == ("refused", error)
+    assert "uvx --refresh" not in check.remedy
+
+
+@pytest.mark.parametrize(
     "message",
     [
         NO_NETWORK.format("dailymotion"),
         BAD_GATEWAY,
+        BAD_CERTIFICATE,
+        CUT_OFF,
+        "ERROR: [dailymotion] x: Unable to download: Service temporarily unavailable\n",
     ],
 )
 def test_a_site_with_no_answer_is_down(yt_dlp: YtDlp, message: str) -> None:
@@ -236,6 +294,7 @@ def test_a_site_with_no_answer_is_down(yt_dlp: YtDlp, message: str) -> None:
     assert check.state == "down"
     assert check.detail.startswith("ERROR: [dailymotion] x: Unable to download")
     assert "caused by" not in check.detail
+    assert "allow access to www.dailymotion.com" in check.remedy
 
 
 def test_another_error_can_come_from_an_old_yt_dlp(yt_dlp: YtDlp) -> None:
@@ -263,10 +322,12 @@ def test_no_line_of_a_cookies_file_is_in_the_result(yt_dlp: YtDlp, stderr: str) 
     """yt-dlp repeats a damaged line of the cookies file in its messages."""
     yt_dlp.ends["YouTube"] = (1, "", stderr)
 
-    check = checks()["YouTube"]
+    results = checks()
 
+    check = results["YouTube"]
     assert (check.state, check.detail) == ("fail", "yt-dlp gave no video.")
-    assert "exports the cookies file again" in check.remedy
+    assert "names a cookies file, the user exports it again" in check.remedy
+    assert results["Vimeo"].state == "ok"
     assert "k-1" not in str(check)
 
 
@@ -285,6 +346,17 @@ def test_a_yt_dlp_that_a_signal_stops_shows_no_line_of_its_output(
 
     assert (check.state, check.detail) == ("fail", "yt-dlp gave no video.")
     assert "k-1" not in str(check)
+
+
+def test_a_site_with_no_cookies_has_no_remedy_about_cookies(yt_dlp: YtDlp) -> None:
+    """Only YouTube reads the cookies file, and each site reads the configuration."""
+    yt_dlp.ends["Vimeo"] = (2, "", "Usage: yt-dlp [OPTIONS]\nyt-dlp: error: x\n")
+
+    check = checks()["Vimeo"]
+
+    assert (check.state, check.detail) == ("fail", "yt-dlp gave no video.")
+    assert "configuration file of yt-dlp" in check.remedy
+    assert "cookies" not in check.remedy
 
 
 def test_an_end_with_no_video_is_not_ok(yt_dlp: YtDlp) -> None:
@@ -307,7 +379,30 @@ def test_a_site_that_is_too_slow_is_down(yt_dlp: YtDlp) -> None:
 
     check = checks()["Vimeo"]
 
-    assert (check.state, check.detail) == ("down", "Vimeo gave no answer in 30 s.")
+    assert check.state == "down"
+    assert check.detail == (
+        "yt-dlp did not end in 30 s, so the check does not tell if Vimeo works."
+    )
+    assert "allow access to vimeo.com" in check.remedy
+
+
+@pytest.mark.parametrize(
+    "stderr",
+    [
+        "error: Failed to fetch: `https://pypi.org/simple/yt-dlp/`\n",
+        "  \u00d7 No solution found when resolving tool dependencies:\n",
+    ],
+)
+def test_with_no_yt_dlp_from_pypi_the_checks_of_the_sites_are_skipped(
+    yt_dlp: YtDlp, stderr: str
+) -> None:
+    """The messages of uvx tell nothing about a site."""
+    yt_dlp.ends = {site.name: (2, "", stderr) for site in video_sites.SITES}
+
+    results = checks()
+
+    assert {check.state for check in results.values()} == {"skip"}
+    assert "check yt-dlp" in results["Vimeo"].detail
 
 
 def test_with_no_uvx_the_checks_of_the_sites_are_skipped(yt_dlp: YtDlp) -> None:

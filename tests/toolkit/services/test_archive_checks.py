@@ -139,6 +139,21 @@ def test_an_index_that_gives_504_is_down_and_gets_no_second_request(
     assert "it can still work" in check.remedy
 
 
+def test_an_archive_that_refuses_gets_no_more_requests(web: FakeWeb) -> None:
+    """The advice to try again is for a short failure, and not for a refusal.
+
+    The test makes the 403 answer by hand, because the service gives it rarely.
+    """
+    web.add(COLLINFO, crawl_list())
+    web.add(index(newest_crawl()), html_answer(403))
+
+    check = common_crawl.check_common_crawl()
+
+    assert check.state == "refused"
+    assert "no more requests" in check.remedy
+    assert "still work" not in check.remedy
+
+
 def test_an_archive_that_the_network_closes_names_its_hosts(web: FakeWeb) -> None:
     """In a closed sandbox, the remedy names the hosts to allow."""
     web.add(AVAILABLE, httpx.ConnectError("refused"))

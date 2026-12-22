@@ -7,7 +7,11 @@ from pathlib import Path
 
 from lost_media_toolkit.client import ffmpeg, http, terminal
 from lost_media_toolkit.models import config
-from lost_media_toolkit.models.errors import InvalidInputError, ToolkitError
+from lost_media_toolkit.models.errors import (
+    InvalidInputError,
+    ServiceRefusedError,
+    ToolkitError,
+)
 from lost_media_toolkit.models.results import Check, sentence, service_problem
 from lost_media_toolkit.models.timestamps import clock
 from lost_media_toolkit.services import media_source, model_service
@@ -16,9 +20,12 @@ from lost_media_toolkit.services.model_service import Answer, ModelService, Uplo
 
 HOST = "generativelanguage.googleapis.com"
 INSTEAD = (
-    "Try `lmt ask` and `lmt transcribe` again later. Now read the captions of a "
-    "video with yt-dlp, and examine its pictures with `lmt frame`."
+    "Read the captions of a video with yt-dlp, and examine its pictures with "
+    "`lmt frame`."
 )
+LATER = "Try `lmt ask` and `lmt transcribe` again later."
+# The service refuses some countries, and there the key is not the cause.
+COUNTRY = "location is not supported"
 
 INSTRUCTION = (
     "You answer questions about one audio recording or one video. "
@@ -202,18 +209,31 @@ def check_model() -> Check:
         with http.Client(probe=True) as client:
             service = ModelService(client)
             service.check_model(model)
-            newer = _newer(service.models()) if model == config.DEFAULT_MODEL else []
+            more = _word_on_newer(service) if model == config.DEFAULT_MODEL else ""
     except InvalidInputError as error:
         return Check("Gemini model", "fail", error.message, MODEL_REMEDY)
     except ToolkitError as error:
-        return service_problem("Gemini model", error, hosts=HOST, instead=INSTEAD)
-    detail = f"{model} answers ask and transcribe."
-    if newer:
-        detail += (
-            f" The service also has models that are newer: {', '.join(newer)}. "
-            "To use one, set LMT_GEMINI_MODEL."
+        if isinstance(error, ServiceRefusedError) and COUNTRY not in error.message:
+            # A lookup has no video, so only the key can cause the refusal.
+            remedy = f"Do what this message says, or {config.KEY_REMEDY}"
+            return Check("Gemini model", "fail", error.message, remedy)
+        return service_problem(
+            "Gemini model", error, hosts=HOST, instead=INSTEAD, later=LATER
         )
-    return Check("Gemini model", "ok", detail)
+    return Check("Gemini model", "ok", f"{model} answers ask and transcribe.{more}")
+
+
+def _word_on_newer(service: ModelService) -> str:
+    try:
+        newer = _newer(service.models())
+    except ToolkitError:
+        return " The list of newer models gave no answer."
+    if not newer:
+        return ""
+    return (
+        f" The service also has models that are newer: {', '.join(newer)}. "
+        "To use one, set LMT_GEMINI_MODEL."
+    )
 
 
 def _newer(names: set[str]) -> list[str]:

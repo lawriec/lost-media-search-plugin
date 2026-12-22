@@ -7,6 +7,7 @@ warning and no failure.
 
 from collections.abc import Callable, Sequence
 from concurrent.futures import ThreadPoolExecutor
+from itertools import chain
 
 from lost_media_toolkit.client import terminal
 from lost_media_toolkit.commands import output
@@ -26,19 +27,6 @@ from lost_media_toolkit.services import (
 type Run = Callable[[], Check | list[Check]]
 
 
-def service_checks() -> list[Run]:
-    """Give each check after those of the local set-up, in the order of the report."""
-    return [
-        *searxng.doctor_checks(),
-        *video_sites.doctor_checks(),
-        *web_services.doctor_checks(),
-        *wayback_machine.doctor_checks(),
-        *common_crawl.doctor_checks(),
-        *gemini.doctor_checks(),
-        *torrent.doctor_checks(),
-    ]
-
-
 def run_check(check: Run) -> list[Check]:
     """Run one check, and give a check that raises an error as a failure.
 
@@ -53,9 +41,22 @@ def run_check(check: Run) -> list[Check]:
     return found if isinstance(found, list) else [found]
 
 
-def _run_together(checks: Sequence[Run]) -> list[Check]:
+def _run_together(checks: Sequence[Run]) -> list[list[Check]]:
     with ThreadPoolExecutor(max_workers=len(checks)) as pool:
-        return [check for found in pool.map(run_check, checks) for check in found]
+        return list(pool.map(run_check, checks))
+
+
+def _network(services: list[Check]) -> Check:
+    asked = [check for check in services if check.state != "skip"]
+    if any(check.state != "down" for check in asked):
+        return Check("network", "ok", "some services on the web answer.")
+    return Check(
+        "network",
+        "fail",
+        "no service on the web answers this computer.",
+        "Correct the network or the proxy variables of this computer, or allow "
+        "access to the hosts that the next checks name.",
+    )
 
 
 def run_checks() -> list[Check]:
@@ -64,10 +65,21 @@ def run_checks() -> list[Check]:
     The local set-up comes first, because its first run gets yt-dlp from PyPI, and
     the checks of the video sites have a short time limit.
     """
-    return [
-        *_run_together(local_setup.doctor_checks()),
-        *_run_together(service_checks()),
+    set_up = _run_together(local_setup.doctor_checks())
+    web = [
+        *video_sites.doctor_checks(),
+        *web_services.doctor_checks(),
+        *wayback_machine.doctor_checks(),
+        *common_crawl.doctor_checks(),
     ]
+    others = [
+        *searxng.doctor_checks(),
+        *gemini.doctor_checks(),
+        *torrent.doctor_checks(),
+    ]
+    found = _run_together([*web, *others])
+    services = list(chain(*found[: len(web)]))
+    return [*chain(*set_up), _network(services), *services, *chain(*found[len(web) :])]
 
 
 def _line(check: Check) -> str:

@@ -6,6 +6,7 @@ The recorder is `tests/toolkit/record.py`, and `tests/toolkit/recorded.py` reads
 
 - A fake answer of a service is a recorded answer of the real service.
   The tests of the Wayback Machine, of Common Crawl, of SearXNG, of the model service and of the web services of `lmt doctor` use recorded answers.
+The good answer of the Reddit archive is made by hand, because the service is often down.
   The torrent tests use the local swarm of `tests/toolkit/swarm.py`, and the tests of `client/http.py` make their answers by hand.
   `uv run task record -- <module>` sends the requests of one module of `tests/toolkit/recorders/`, and with no module it does each module.
   It writes each answer to `tests/toolkit/recordings/<folder>/<name>.json`, with its service, its request and its date.

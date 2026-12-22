@@ -271,7 +271,7 @@ The file list and the health of a torrent with no download of content, and the d
 
 `lmt doctor` has no option for a group of checks: it runs the checks of the local set-up, then all the others at the same time, and it continues after a failure; each service module gives its own checks with `doctor_checks()`.
 The result is a list of checks with `name`, `state`, `detail` and `remedy`, and the state is `ok`, `fail` (a defect that the user can correct on this computer), `refused` (the service refuses this client or this address), `down` (an error or no answer) or `skip`; the exit code is 3 when a check has the state `fail`, and a service that refuses or is down gives only a warning, with what to do in its place.
-A check of a service sends each request one time, and a run takes less than 30 s on a normal connection; in a closed sandbox, each network check names the host that it cannot reach.
+A check of a service sends each request one time, and a run takes less than 30 s on a normal connection; in a closed sandbox, each network check names the host that it cannot reach, and the check `network` fails when no service on the web answers.
 Proposed: the calls and the remedy texts.
 
 | Check | Real call | Remedy |

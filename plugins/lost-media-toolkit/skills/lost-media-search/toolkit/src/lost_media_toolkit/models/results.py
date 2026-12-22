@@ -11,6 +11,8 @@ from lost_media_toolkit.models.errors import (
     ToolkitError,
 )
 
+STOP = "Send this service no more requests for some hours."
+
 type State = Literal["ok", "fail", "refused", "down", "skip"]
 
 
@@ -56,18 +58,25 @@ def sentence(text: str) -> str:
     return text[:1].upper() + text[1:]
 
 
+def closed_network(hosts: str) -> str:
+    """Give the remedy for a network that can be the cause of no answer."""
+    return f"If this network permits only some hosts, allow access to {hosts}."
+
+
 def service_problem(
-    name: str, error: ToolkitError, *, hosts: str, instead: str
+    name: str, error: ToolkitError, *, hosts: str, instead: str, later: str = ""
 ) -> Check:
     """Give the check of a service that stopped with an error.
 
-    `instead` tells what to do when the service refuses or is down, and `hosts`
-    names the hosts that the network must permit.
+    `instead` tells what to do when the service refuses or is down. `later` is the
+    advice for a service that is down, and `hosts` names the hosts that the network
+    must permit.
     """
     if isinstance(error, (ServiceRefusedError, RateLimitedError)):
-        return Check(name, "refused", error.message, instead)
+        return Check(name, "refused", error.message, f"{instead} {STOP}")
     if not isinstance(error, ServiceFailedError):
         return Check(name, "fail", error.message, sentence(error.next_step))
+    remedy = f"{instead} {later}".strip()
     if error.code == "no_answer":
-        instead += f" If this network permits only some hosts, allow access to {hosts}."
-    return Check(name, "down", error.message, instead)
+        remedy += f" {closed_network(hosts)}"
+    return Check(name, "down", error.message, remedy)

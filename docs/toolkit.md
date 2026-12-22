@@ -62,7 +62,7 @@ The command never writes over a file: a folder that exists gives the code `folde
 
 ### lmt doctor
 
-`lmt doctor` makes one real call for each tool and service, all at the same time.
+`lmt doctor` makes one real call for each tool, then one for each service, all services at the same time.
 A defect of the set-up gives the exit code 3, and a service that refuses or is down gives a warning.
 `docs/doctor.md` tells about each check and each state.
 
@@ -229,7 +229,7 @@ next: <what to do now>
 | 1 | `ToolkitError` | A defect of the toolkit |
 | 2 | click usage error, `InvalidInputError` | A usage error |
 | 3 | `SetupMissingError` | A missing key, extra, `uv`, ffmpeg or state folder |
-| 4 | `ServiceFailedError` | A service that failed after the retries, a dead proxy, or a refusal that a retry does not change, such as `site_excluded`. `ServiceRefusedError` is its subclass for a refusal |
+| 4 | `ServiceFailedError` | A service that failed after the retries, a dead proxy, or a refusal that a retry does not change, such as `site_excluded`. `ServiceRefusedError` is its subclass for the status 401 or 403, a challenge for a browser, and `request_refused` of the model service |
 | 5 | `RateLimitedError` | A rate limit or a daily limit, with the partial result saved |
 
 An exception that the toolkit does not expect becomes the code `defect` with exit code 1.

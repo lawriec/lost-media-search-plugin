@@ -198,8 +198,8 @@ source_modules = [
   "lost_media_toolkit.services.searxng",
   "lost_media_toolkit.services.searxng_server",
   "lost_media_toolkit.services.torrent",
-  "lost_media_toolkit.services.wayback_machine",
   "lost_media_toolkit.services.video_sites",
+  "lost_media_toolkit.services.wayback_machine",
   "lost_media_toolkit.services.web_services",
 ]
 forbidden_modules = [
@@ -219,8 +219,8 @@ source_modules = [
   "lost_media_toolkit.services.local_setup",
   "lost_media_toolkit.services.torrent",
   "lost_media_toolkit.services.transcription",
-  "lost_media_toolkit.services.wayback_machine",
   "lost_media_toolkit.services.video_sites",
+  "lost_media_toolkit.services.wayback_machine",
   "lost_media_toolkit.services.web_services",
 ]
 forbidden_modules = ["lost_media_toolkit.services.searxng_server"]

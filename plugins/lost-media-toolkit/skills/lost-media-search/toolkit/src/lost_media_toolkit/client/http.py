@@ -25,6 +25,8 @@ from lost_media_toolkit.models.errors import (
 USER_AGENT = f"lost-media-toolkit/{VERSION}"
 RETRY_STATUSES = frozenset({429, 500, 502, 503, 504})
 REFUSALS = frozenset({401, 403})
+# The headers of Cloudflare and of the firewall of Amazon.
+CHALLENGES = ("cf-mitigated", "x-amzn-waf-action")
 MAX_RETRIES = 4
 PROBE_READ = 20.0
 FIRST_WAIT = 2.0
@@ -111,19 +113,24 @@ def retry_after(
     return max(0.0, (when - (now or datetime.now(UTC))).total_seconds())
 
 
+def is_challenge(response: httpx.Response) -> bool:
+    """Tell if the answer is a test that only a browser can pass."""
+    return any(name in response.headers for name in CHALLENGES)
+
+
 def check_ok(
     response: httpx.Response, *, allow: tuple[int, ...] = ()
 ) -> httpx.Response:
     """Give the response when its status is a success or in `allow`, or else stop."""
-    if response.is_success or response.status_code in allow:
+    challenge = is_challenge(response)
+    if not challenge and (response.is_success or response.status_code in allow):
         return response
-    challenge = response.headers.get("cf-mitigated") == "challenge"
     message = (
         f"{response.url.host} gave {response.status_code} {response.reason_phrase}"
         f"{', with a challenge for a browser,' if challenge else ''} "
         f"for {response.url}."
     )
-    refused = response.status_code in REFUSALS
+    refused = challenge or response.status_code in REFUSALS
     raise (ServiceRefusedError if refused else ServiceFailedError)(
         message,
         not_done="the command got no data from this request.",
@@ -323,7 +330,7 @@ class Client:
                 )
                 try:
                     response.extensions["attempts"] = attempt + 1
-                    if not rules.is_temporary(response):
+                    if is_challenge(response) or not rules.is_temporary(response):
                         return use(response)
                     refused(response)
                 finally:
@@ -333,7 +340,7 @@ class Client:
                     raise _no_answer(host, error) from error
                 self._wait(attempt, host, f"{type(error).__name__}: {error}", None)
                 continue
-            except httpx.TransportError as error:
+            except httpx.RequestError as error:
                 raise _no_answer(host, error) from error
             reason = f"{response.status_code} {response.reason_phrase}"
             asked = retry_after(response)
@@ -369,14 +376,16 @@ def _read(response: httpx.Response) -> httpx.Response:
     return response
 
 
-def _no_answer(host: str, error: httpx.TransportError) -> ServiceFailedError:
-    message = f"{host} did not answer: {type(error).__name__}: {error}."
+def _no_answer(host: str, error: httpx.RequestError) -> ServiceFailedError:
+    silent = isinstance(error, httpx.TransportError)
+    problem = "did not answer" if silent else "gave an answer that is not readable"
+    message = f"{host} {problem}: {type(error).__name__}: {error}."
     return ServiceFailedError(
         message,
         not_done="the command got no data from this request.",
         next_step="check the network access to this host and the proxy variables, "
         "or try again later.",
-        code="no_answer",
+        code="no_answer" if silent else "bad_answer",
     )
 
 
