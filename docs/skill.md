@@ -83,7 +83,8 @@ The file gives the reason of each option.
 - The data file next to a download has no cookies of the user, because an investigation can become public.
   yt-dlp would write the cookies for the address of the media into the fields `cookies` and `formats`, so the options make these fields empty.
   The field `all_formats` keeps the list of formats.
-  The output of `-J` and `-j` can still hold cookies, and `--load-info-json` cannot use a data file with no formats.
+  The output of `-J`, `-j`, `--dump-json` and `--dump-single-json` can still hold cookies, so the skill tells the agent not to use these options.
+  `--load-info-json` cannot use a data file with no formats.
 - yt-dlp does not save a copy when its name is there, and its exit code is then 0.
   So the name has the height, the format and the times of a cut.
 - `tests/toolkit/commands/test_yt_dlp_options.py` runs the start command of the skill with uvx, a web server on the computer, and a user who has an invented cookies file.
@@ -133,6 +134,7 @@ Its text goes out of the skill when this test fails and the WerZatSong project d
 | The hook `SKILL.md word count` (`harness word-count`) | `SKILL.md` has at most 3,500 words, as `wc -w` counts them. The line limit does not see a long line |
 | The hook `skill reference file length` | Each other Markdown file of the skill has at most 500 lines |
 | The toolkit test `test_skill_commands.py` | Each `lmt <command>` in a Markdown file of the skill is a command of the toolkit, each option after it is an option of that command, the template of `INVESTIGATION.md` has the level 2 headings that `techniques/intake-and-records.md` describes, and each `curl` line to a web address sends the User-Agent of the product |
+| The toolkit test `test_help.py` | The help of a command holds each fact that the skill leaves to it |
 
 The Markdown link check does not see a path in a code span, so the hook `skill structure` checks such paths.
 The toolkit test reads `lmt` and the next word as a command, also in prose.

@@ -51,7 +51,7 @@ The toolkit runs on Linux, macOS and Windows.
 
 "The layers" below gives the modules of the other layers.
 
-`lmt <command> --help` gives the options of each command, and the skill does not repeat them.
+`lmt <command> --help` gives the options of each command, and for `search`, `wayback`, `commoncrawl` and `torrent` also the result fields and the error codes that need a decision, and the skill does not repeat them.
 
 ### lmt init
 

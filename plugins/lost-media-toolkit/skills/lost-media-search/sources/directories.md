@@ -1,7 +1,7 @@
 # Directories
 
 This file gives lists that name more sources, for when the named sources are used up.
-Use it to find an archive, a newspaper, a database, a market or a community for a country or a medium.
+Use it to find an archive, a newspaper, a database, a search tool, a market or a community for a country or a medium.
 
 - How to use a directory
 - Newspapers
@@ -9,9 +9,7 @@ Use it to find an archive, a newspaper, a database, a market or a community for 
 - Lost films and lost TV
 - Music, games and commercials
 - Video sites
-- Dead sites and web archives
 - Search tools
-- Collections of the Internet Archive
 - Markets by country
 - Search over many markets
 - Discord servers, Telegram channels and subreddits
@@ -37,13 +35,6 @@ curl -sG -A "lost-media-toolkit" https://en.wikipedia.org/w/api.php --data-urlen
 ```
 
 - Get the numbers again for each search, because an edit of the page changes them.
-- Wikipedia limits fast requests, so wait some seconds between them.
-
-To read a full page of the Archive Team wiki, save it to a file and search in the file:
-
-```bash
-curl -sG -A "lost-media-toolkit" https://wiki.archiveteam.org/api.php --data-urlencode action=query --data-urlencode "titles=Warrior projects" --data-urlencode prop=revisions --data-urlencode rvprop=content --data-urlencode rvslots=main --data-urlencode format=json --data-urlencode formatversion=2 | jq -r '.query.pages[0].revisions[0].slots.main.content' > files/archiveteam-projects.txt
-```
 
 Each address below answered a script on 2026-12-22, if its entry does not say something else.
 
@@ -63,6 +54,7 @@ Each address below answered a script on 2026-12-22, if its entry does not say so
 - **Film archives by city**: the members of FIAF, at `https://www.fiafnet.org/pages/Community/Members.html`.
 - **TV archives and broadcasters**: the members of FIAT/IFTA, at `https://fiatifta.org/membership/members/`.
 - **Regional film archives of the UK**: `https://www.filmarchives.org.uk/join/members/` gives the counties that each archive covers.
+  Trap: some of its links are out of date, so search for the archive by its name.
 - **Film and sound archives, most of them in the United States**: `https://guides.library.ucla.edu/mas/institutions`, with a description of each.
 - **Film archives of the world with their sites**: this query on Wikidata.
   For sound archives, change `Q726929` to `Q2230431`.
@@ -91,48 +83,27 @@ These pages are on Wikipedia, and each row has its sources.
 
 ## Music, games and commercials
 
-- **Music databases by country and genre**: the page `Other Databases Relationship Type/Whitelist` at `https://wiki.musicbrainz.org/api.php`, with the same request as for the Archive Team wiki.
+- **Music databases by country and genre**: the page `Other Databases Relationship Type/Whitelist` of the MusicBrainz wiki.
+  Save it to a file, and search in the file for the country or the genre:
+
+```bash
+curl -sG -A "lost-media-toolkit" https://wiki.musicbrainz.org/api.php --data-urlencode action=query --data-urlencode "titles=Other Databases Relationship Type/Whitelist" --data-urlencode prop=revisions --data-urlencode rvprop=content --data-urlencode rvslots=main --data-urlencode format=json --data-urlencode formatversion=2 | jq -r '.query.pages[0].revisions[0].slots.main.content' > files/music-databases.txt
+```
+
 - **Scans of game magazines, by platform and language**: `Wikipedia:WikiProject Video games/Reference library` on Wikipedia.
   A sub-page has archived copies of dead game sites.
 - **Archives of commercials**: the post "Search resources + tools" of r/LostCommercials, at `reddit.com/comments/1anprhf`, from 2024-02.
-  Read it through Arctic Shift, which gave HTTP 500 on 2026-12-22, or give the link to the user.
+  Read it through the archive of Reddit, or give the link to the user.
 
 ## Video sites
 
 - **Video and audio sites of a country or a broadcaster**: search the list of `yt-dlp` for the name of the country, the channel or the word "tv":
 
-```bash
-curl -s -A "lost-media-toolkit" https://raw.githubusercontent.com/yt-dlp/yt-dlp/master/supportedsites.md | grep -i "rtve" | cut -c1-200
-```
+  ```bash
+  curl -s -A "lost-media-toolkit" https://raw.githubusercontent.com/yt-dlp/yt-dlp/master/supportedsites.md | grep -i "rtve" | cut -c1-200
+  ```
 
   Trap: "Currently broken" in a line means that `yt-dlp` cannot read the site now, and not that the site is gone.
-
-## Dead sites and web archives
-
-- **Did someone save a dead site?**
-  The page `Warrior projects` of the Archive Team wiki gives the dates, the result and the archive item of each project.
-  Trap: an item with the mark `private` is closed, but its captures can be in the Wayback Machine.
-- **A site that closes soon, or closed in a known month**: the page `Deathwatch` of the same wiki.
-  Save the pages that you need before the date.
-- **A site that the Wayback Machine hides**: the page `List of websites excluded from the Wayback Machine` of the same wiki.
-  Its sub-pages `/Partial exclusions`, `/Time exclusions` and `/Former exclusions` give hidden folders, hidden years and sites that came back.
-- **Web archives with a list of captures**: `https://raw.githubusercontent.com/oduwsdl/MemGator/master/docs/archives.json` gives the address `timemap` of each.
-  Put the address of the lost page after it.
-  Four that answer a script (checked 2026-12-22) are the UK Web Archive, Archive-It, Arquivo.pt and Library and Archives Canada.
-  Trap: the front page of a large site can give a list of 90 MB, so ask for the exact page.
-
-```bash
-curl -sL -A "lost-media-toolkit" "https://www.webarchive.org.uk/wayback/archive/timemap/link/http://www.thetvroom.com/"
-curl -sL -A "lost-media-toolkit" "https://wayback.archive-it.org/all/timemap/link/http://tvseriesfinale.com/"
-curl -sL -A "lost-media-toolkit" "https://arquivo.pt/wayback/timemap/link/http://www.rtp.pt/"
-curl -sL -A "lost-media-toolkit" "https://webarchiveweb.wayback.bac-lac.canada.ca/web/timemap/link/<address of the page>"
-```
-
-- **Web archives by country**: `List of web archiving initiatives` on Wikipedia.
-  Its last table tells which archives have a full-text search.
-  Trap: the page is partly out of date.
-- **Copies of single pages and of YouTube videos**: `https://ghostarchive.org/`.
-  It gave HTTP 522 on 2026-12-22, so try again later.
 
 ## Search tools
 
@@ -141,19 +112,11 @@ These lists hold many dead entries, so test each tool with a file or a word that
 - **Search engines by country, file search and video search**: the headings "Main National Search Engines", "File Search" and "Video Search and Other Video Tools" of `https://raw.githubusercontent.com/jivoi/awesome-osint/master/README.md`.
 - **Tools for deleted videos, open folders, Telegram and Discord**: the headings "Search deleted and unlisted videos", "Open directories search engines", "Telegram" and "Discord" of `https://raw.githubusercontent.com/cipher387/osint_stuff_tool_collection/main/README.md`.
   Do not use its tools that need a log-in token or that go around a block.
+- **Tools of all kinds, in one JSON file**: `https://raw.githubusercontent.com/lockfale/OSINT-Framework/master/public/arf.json`.
+  It has 1.1 MB, so filter it with `jq`.
+  Trap: a tool with the `status` "live" can be dead.
 - **A general search engine with its own index**: `https://www.mojeek.com/`.
   Its search gives a script a captcha (checked 2026-12-22), so give the user the link `https://www.mojeek.com/search?q=<words>`.
-
-## Collections of the Internet Archive
-
-To find a collection for a country, a channel or a format, search for collections and not for items:
-
-```bash
-curl -sG -A "lost-media-toolkit" https://archive.org/advancedsearch.php --data-urlencode 'q=mediatype:collection AND title:(television OR commercials)' --data-urlencode "fl[]=identifier" --data-urlencode "fl[]=title" --data-urlencode "sort[]=downloads desc" --data-urlencode rows=50 --data-urlencode output=json
-```
-
-- Change the words of the title to the country, the channel or the format.
-- Then search in one collection with `collection:<identifier>`.
 
 ## Markets by country
 

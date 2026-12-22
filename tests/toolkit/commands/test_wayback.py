@@ -228,6 +228,8 @@ def test_an_excluded_site_stops_with_the_code_site_excluded(web: FakeWeb) -> Non
     assert "excludes" in str(error["message"])
     assert "try again" not in str(error["next"])
     assert f"lmt commoncrawl {EXCLUDED}" in str(error["next"])
+    assert "such as the UK Web Archive, Archive-It, Arquivo.pt" in str(error["next"])
+    assert "archive.today for single pages" in str(error["next"])
     assert len(web.to(CDX)) == 1
 
 

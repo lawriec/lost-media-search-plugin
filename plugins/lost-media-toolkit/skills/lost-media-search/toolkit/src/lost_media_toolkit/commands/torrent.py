@@ -110,7 +110,24 @@ def group() -> None:
     help="Stop when the metadata does not arrive in this time.",
 )
 def info(**options: Unpack[InfoOptions]) -> Result:
-    """Give the file list and the health of a torrent, with no download of content."""
+    """Give the file list and the health of a torrent, with no download of content.
+
+    For an info hash alone, give the magnet link magnet:?xt=urn:btih:HASH.
+    The command joins the swarm to get the metadata, so other peers see the IP
+    address of this computer.
+
+    files gives the index (from 0), path, size and flag of each file.
+    The flags are executable, double extension, archive, unsafe path and pad (a
+    file with no content).
+
+    metadata is true for a magnet link when a peer gave the file list, and for a
+    .torrent file it is always true.
+    The code no_metadata means that no peer gave it in the time of --timeout.
+    scrape gives the counts of the trackers, which are advice only.
+    private is true when the peers come only from a private tracker.
+    archive_item names the Internet Archive item of the torrent: get its files
+    over HTTP.
+    """
     facts = torrent.examine(options["source"], options["timeout"])
     return Result(
         summary=f"{facts.name}: {count_text(len(facts.files), 'file')}, "
@@ -166,14 +183,17 @@ def get_text(done: Download, data: dict[str, object]) -> str:
 @output.command("torrent get")
 @click.argument("source", metavar="FILE.torrent|MAGNET")
 @click.option(
-    "--files", type=INDEXES, required=True, help="The indexes of the files to get."
+    "--files",
+    type=INDEXES,
+    required=True,
+    help="The indexes of the files to get, that lmt torrent info gives.",
 )
 @click.option(
     "--dest",
     type=click.Path(file_okay=False, path_type=Path),
     required=True,
     metavar="DIR",
-    help="A new folder, or the folder of an earlier attempt.",
+    help="A new folder, or the folder of an earlier attempt for this torrent.",
 )
 @click.option(
     "--idle-timeout",
@@ -192,7 +212,20 @@ def get_text(done: Download, data: dict[str, object]) -> str:
     help="Stop before the download when the files are larger.",
 )
 def get(**options: Unpack[GetOptions]) -> Result:
-    """Download the selected files of a torrent, and stop with no seeding."""
+    """Download the selected files of a torrent, and stop with no seeding.
+
+    During the download, the command also uploads to other peers.
+    The code too_large means that the files are larger than --max-size, and that
+    nothing was downloaded.
+    The code no_peers means that no data arrived in the time of --idle-timeout.
+    The code invalid_index means that a selected file does not exist, or has the
+    flag pad or unsafe path.
+    The code use_http means that the torrent comes from the Internet Archive, and
+    the message gives the address of each file.
+    The folder keeps the state, and the same line with the same --dest continues
+    the download.
+    The file .lmt-torrent.json in the folder keeps the date of each attempt.
+    """
     done = torrent.download(
         options["source"],
         options["dest"],

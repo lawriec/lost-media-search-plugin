@@ -1,205 +1,317 @@
 # File hosts and torrents
 
-This file tells where media can still be on a file host, an FTP server or a peer-to-peer network.
+This file tells how to find media on a file host, in an open web folder, on an FTP server, on Usenet or on a peer-to-peer network.
 It also tells how to examine and get a torrent safely.
 
-- Why these places
+- The words of a file name
 - File hosts
+- Dead file hosts
+- Open web folders
 - FTP servers
+- Dead FTP servers
 - Find a torrent
+- Large data sets as torrents
 - Examine a torrent
 - Get files from a torrent
 - When a torrent has no seeds
+- Usenet binaries
 - Routes for the user
 - Traps
 
-## Why these places
+## The words of a file name
 
-People who shared files from 2002 to about 2010 often used file hosts and peer-to-peer networks.
-A file in these places has a file name and often no title, and a web search does not show it.
-So a file can stay on a host for years while the community calls the media lost.
+A file in these places has a file name and often no title.
 
-- *O Parádivé Sally* (Clockman) was on the Czech file host Uloz.to from 2014, while many people searched for it.
-  The found episodes of *Slniečko* also came from Uloz.to.
-- Search the file hosts and the trackers of the country of origin, in its language.
-  The people who recorded the media usually shared it there.
-- Search with the words of a file name too: short words, underscores, dots, the year, a channel code, "rip", "VHS" or "TVrip".
-  A file name seldom has the full title.
+- **The form of a file name.**
+  Search with short words, underscores, dots, the year, a channel code, "rip", "VHS" or "TVrip", and with a part of the title.
+- **The language of the country of origin.**
+  Search the hosts and the trackers of that country, with the local title.
+  Write the title also with no accents, as in `vecernicek` for "Večerníček".
+- **A known file name.**
+  Search the exact name on the other hosts, on the FTP servers and on the torrent sites, because people put one file in many places.
+- **A known size.**
+  Two files with the same size in bytes are probably one file with two names.
 
 ## File hosts
 
-Most file hosts have no public search.
-The default route is the built-in web search.
-Find a link that a person shared on a forum, a blog or a social post.
-Search for the title or the file name together with the host name, for example `"mega.nz" "<title>"` or `site:drive.google.com "<title>"`.
+Most hosts have no search of their own, so the default route is a web search for a link that a person shared.
+Put the title or the file name with the host name: `"mega.nz" "<title>"` or `site:drive.google.com "<title>"`.
 
-| Host | What to know |
-| --- | --- |
-| MEGA (`mega.nz`) | No search, because the files are encrypted. Shared links often stay online for years. |
-| MediaFire (`mediafire.com`) | No search of its own. MediaFire can delete the files of a free account that its owner stopped using, so old links often fail (checked 2026-12). |
-| 4shared (`4shared.com`) | It has a search by file name. The search runs in a script of the page, so a plain read gives no results (checked 2026-12). Use the browser of the harness, when it has one, or give the link to the user. Most results are of low quality, and a good result is usually on the first page. |
-| Uloz.to (`uloz.to`) | It is a private backup service, with no public search and no public links (checked 2026-12). An old link shows only that the file is private. |
-| Chomikuj (`chomikuj.pl`) | A Polish host with a search by file name. The search needs a free account, which the user makes, and each download costs paid transfer credits (checked 2026-12). |
+| Host | Search | What to know |
+| --- | --- | --- |
+| MEGA (`mega.nz`) | None, because the files are encrypted | Shared links often stay online for years. |
+| Google Drive (`drive.google.com`) | A web search | A shared folder shows its other files too. |
+| Dropbox (`dropbox.com`) | A web search with `"dropbox.com/s/"` or `"dropbox.com/scl/"` | `dl=1` in the query of a shared link gives the file and not the page. Links of the form `dl.dropboxusercontent.com/u/<number>/` are dead, so look for them in the web archives. |
+| MediaFire (`mediafire.com`) | MediaFireTrend, below | It can delete the files of a free account that its owner stopped using, so old links often fail. |
+| 4shared (`4shared.com`) | `https://www.4shared.com/web/q?query=<words>` | It answers a plain request (checked 2026-12), and `&offset=12` gives the next page. Most results are of low quality. It deletes a free account and its files after 180 days with no log-in. |
+| Webshare (`webshare.cz`), Czech | Its API, below | It answers a plain request (checked 2026-12). |
+| Datoid (`datoid.cz`), Czech and Slovak | `https://datoid.cz/s/<words>` | It answers a plain request with names, sizes and run times (checked 2026-12). A download costs credits. |
+| Přehraj.to (`prehraj.to`), Czech and Slovak | `https://prehraj.to/hledej/<words>` | The page gives a script no results (checked 2026-12), so give the user the link. With no account, a video plays for 5 minutes only. |
+| Chomikuj (`chomikuj.pl`), Polish | By file name, with a free account that the user makes | Each download costs paid credits, and many files are scams, so tell the user both facts. |
+| Uloz.to (`uloz.to`), Czech | None: it is now a private backup service (checked 2026-12) | An old link still gives the file name. |
 
-- Tell the user about a found file at once, because these hosts delete files.
-  Before a large download, give its size.
-  4shared deletes a free account and all its files when the owner does not log in for 180 days (its terms, checked 2026-12).
-- An old Uloz.to link still gives the file name.
-  Search that name on the other hosts, on FTP servers and on the torrent sites.
-- MediaFireTrend collects MediaFire links from public pages.
-  Its search answers a plain request (checked 2026-12): `https://mediafiretrend.com/?q=<words>`.
+- **MediaFireTrend.**
+  `https://mediafiretrend.com/?q=<words>` lists MediaFire links from public pages, and answers a plain request (checked 2026-12).
   Each result gives the file name, the size and the page where a person shared the link.
   That page is a lead, because it can name the uploader and other files.
-- Chomikuj is a paid route, so the user decides.
-  Many files on Chomikuj are scams, so tell the user this before the user pays.
+
+- **The API of Webshare.**
+  Its site documents it at `https://webshare.cz/apidoc/`, and the search needs no account:
+
+  ```bash
+  curl -s -A "lost-media-toolkit" https://webshare.cz/api/search/ --data-urlencode "what=vecernicek" --data limit=50 | grep -o '<ident>[^<]*\|<name>[^<]*\|<size>[^<]*'
+  ```
+
+  Add `--data category=video` (or `audio`, `images`, `docs`, `archives`) for one kind of file, and `--data offset=50` for the next results.
+  Trap: a result can match only a part of your words, so read each name.
+
+- **The Czech hosts and the law.**
+  Many files there are copies with no permission of the owner, and a download can be illegal in the country of the user.
+  Give the user this fact with the link, and the user decides.
+
+- **A file that was on Uloz.to.**
+  Ask for it by its exact file name in the communities of the country, because a person who downloaded it before the search closed can still have it.
+
+- **A found file.**
+  Tell the user at once, because these hosts delete files.
+
+## Dead file hosts
+
+- **Zippyshare.**
+  The host is dead, and the Wayback Machine excludes it.
+  A list of about 3 million saved links on the Internet Archive still shows that a file existed, with its exact name.
+  Search it on the page `https://predatoriwd.github.io/ArchiveTeam-Data-Finder/`, which needs scripts and loads 28 MB.
+  Without a browser, get the list as text (422 MB) and search in it:
+
+  ```bash
+  curl -sL -A "lost-media-toolkit" -o files/zippyshare.txt "https://archive.org/download/ZippyShare-Compiled-Archived-Links-from-ArchiveTeam.org/zippyshare-archived-files-metadata-scraper/ZIPPYSHARE_LINKS_AND_IDs_MERGED.txt"
+  grep -i "teletubbies" files/zippyshare.txt | cut -d'|' -f2
+  ```
+
+  Trap: the saved content is in closed items, so a match is evidence and a file name to search elsewhere, and not a copy.
+  A link that ends with `/file.html` gives no name.
+
+- **Another dead host.**
+  Search forums and blogs for its old links, take the file name from the link or the post, and search that name on the live hosts.
+  The person who posted the link is a contact.
+
+## Open web folders
+
+- **ODCrawler.**
+  `https://odcrawler.xyz/search/<words>` searches the file names in open web folders.
+  The page needs scripts (checked 2026-12), so use the browser of the harness, or give the link to the user.
+- **The folder above a found file.**
+  Remove the file name from the address and open the folder, because a server often lists the other files.
 
 ## FTP servers
 
-Many universities, companies and people put files on FTP servers, and some servers allow an anonymous login.
-An FTP search engine reads the file names on these servers.
+Universities, companies and people put files on FTP servers with an anonymous log-in, and an FTP search reads the file names.
 
-Mamont is the largest FTP search (checked 2026-12).
-It matches the words in the path and in the file name, not in the content.
-Its search answers a plain request (checked 2026-12): `https://www.mmnt.ru/int/get?st=<words>`.
-One request of three got no answer in 40 s (checked 2026-12), so try again after a time-out.
-NAPALM FTP Indexer (`searchftps.net`) refuses automated readers with a Cloudflare challenge (HTTP 403, checked 2026-12), so give the user the link of its search.
+| Search | Address | State (checked 2026-12) |
+| --- | --- | --- |
+| Mamont | `https://www.mmnt.ru/int/get?st=<words>` | It answers a plain request. After some requests it can stop for minutes, so send few, and try again later. |
+| NAPALM FTP Indexer | `https://www.searchftps.net/` | It refuses a script with a Cloudflare challenge, so give the user the link. |
+| FileSearching | `http://www.filesearching.com/cgi-bin/s?q=<words>&t=f&w=a` | It refuses a script (HTTP 403), so give the user the link. |
 
-When the user gives you the address of a found file, list its folder.
-The files around it are often related, such as other episodes of the same programme:
+- **Mamont.**
+  It matches the words in the path and in the file name.
+  Each result has the links "Find same size files", which finds a copy with another name, and "Search this site only".
 
-```bash
-curl -s -m 30 --list-only "ftp://ftp.gnu.org/gnu/emacs/"
-```
+- **The folder of a found file.**
+  List it and the folders next to it, because they often hold other episodes or files of the same person:
 
-- List the folder of the file and the folders next to it, and not the full server.
-- Many servers in the results are offline.
-  The time limit `-m 30` stops the wait, and a server that does not answer is a dead end for that date only.
-- With no user name, curl logs in as the anonymous user.
+  ```bash
+  curl -s -m 30 --list-only "ftp://ftp.gnu.org/gnu/emacs/"
+  ```
+
+  `curl --help all` gives each option.
+  Trap: many servers in the results are offline, so a server that does not answer is a dead end for that date only.
   A server that asks for a password is not open to the public, so do not try to log in.
+
+- **The server of a company.**
+  Developers, studios and distributors put builds, trailers and press pictures on their own FTP servers.
+  Search forums, Usenet and old press pages for `"ftp://ftp.<company>"` or `"ftp.<company>.com"`, and keep each path and file name.
+  Try the address, then look for the server in the dead FTP servers below, and search each file name everywhere.
+  `lmt wayback "ftp.idsoftware.com" --match host` lists the web pages that such a host name also had.
+
+## Dead FTP servers
+
+The collection `ftpsites` of the Internet Archive holds copies of 974 dead FTP servers of companies, schools and universities (checked 2026-12).
+You can read their file names with no download of the copy.
+
+1. Find the server by a part of its name, and remember that some copies have only the IP address:
+
+   ```bash
+   uvx --from internetarchive ia search 'collection:ftpsites AND identifier:*sunet*'
+   ```
+
+2. List the files of the item:
+
+   ```bash
+   uvx --from internetarchive ia list ftp.sunet.se-games
+   ```
+
+3. When the list has a `.tar.txt` file, it holds all the names, so get it from `https://archive.org/download/<item>/<file>` and search in it.
+
+4. When the item has only a `.tar` or `.zip` file, put `/` after its address, and the Internet Archive lists the names inside it:
+
+   ```bash
+   curl -sL -A "lost-media-toolkit" "https://archive.org/download/ftp-198.61.129.235/198.61.129.235.tar/" -o files/ftp-198.61.129.235.html
+   ```
+
+5. Get one file with its link in that list, and not the full copy, which can have many GB.
+
+- `uvx --from internetarchive ia <command> --help` gives the options of each `ia` command.
+- To search many copies at one time, search the file name in the disc images of the Internet Archive, because that search also reads FTP images.
 
 ## Find a torrent
 
-The default route is the built-in web search with the title or the file name and the word "torrent" or "magnet".
+The default route is a web search with the title or the file name and the word "torrent" or "magnet".
+Then use `lmt search '<title>' --category files`, which asks torrent indexes.
 
-- BT4G (`bt4gprx.com`) collects the names and sizes of torrents from the DHT, so it shows torrents that no tracker site lists.
-  It refuses automated readers with a Cloudflare challenge (checked 2026-12), so give the user the link of the search.
-- Nyaa (`nyaa.si`) is a public tracker for Japanese anime, music, games and live action.
-  Its `robots.txt` asks for 5 s between requests.
-  Its RSS search works with a plain request (checked 2026-12):
+- **Filemood** (`filemood.com`) searches the names of the files inside a torrent.
+  This helps most for lost media, because the torrent can have the name of a collection.
+  `https://filemood.com/result?q=<words>` answers a plain request (checked 2026-12), and the address of each result ends with the info hash.
+  Trap: it can also answer with a challenge page or HTTP 429, and then give the user the link.
 
-```bash
-curl -sG -A "lost-media-toolkit" "https://nyaa.si/" --data-urlencode "page=rss" --data-urlencode "q=sintel"
-```
+- **BT4G** (`bt4gprx.com`) collects names and sizes from the DHT, so it shows torrents that no tracker site lists.
+  It refuses a script with a Cloudflare challenge (checked 2026-12), so give the user the link `https://bt4gprx.com/search?q=<words>`.
 
-- Each result of Nyaa gives the seeds, the info hash and, in its `link`, the address of the `.torrent` file.
-  A plain request gets this file (checked 2026-12).
-- Filemood (`filemood.com`) searches by the names of the files inside a torrent, and not only by the name of the torrent.
-  This helps most for lost media, because a lost file often has a file name and no title.
-  It refuses automated readers with a challenge page and HTTP 429 (checked 2026-12), so give the user the link.
-- When a site does not answer, record a dead end for that date.
+- **Nyaa** (`nyaa.si`) is a public tracker for Japanese anime, music, games and live action.
+  Wait 5 s between requests.
+  Its RSS search answers a plain request (checked 2026-12):
+
+  ```bash
+  curl -sG -A "lost-media-toolkit" "https://nyaa.si/" --data-urlencode "page=rss" --data-urlencode "q=sintel"
+  ```
+
+  Each result gives the seeds, the info hash and, in its `link`, the address of the `.torrent` file.
+
+- **The form of the torrent.**
+  Use the `.torrent` file when its site gives it to a plain request, because the file list then does not wait for other peers.
+
+- **A site that does not answer.**
+  Record a dead end for that date.
   A site can be blocked in the country of the user, so do not look for another address of it, and give the user the facts.
   Do not use a mirror of unknown origin.
-- A torrent comes in three forms: a `.torrent` file, a magnet link, or an info hash alone.
-  Give the toolkit a hash alone as a magnet link: `magnet:?xt=urn:btih:<info hash>`.
-  A `.torrent` file starts faster, because the client does not wait for the metadata from other peers.
-  Use a `.torrent` file only when its site gives it to a plain request.
+
+## Large data sets as torrents
+
+Academic Torrents (`academictorrents.com`) holds data sets that help a search.
+Its full list is one file, so search in that file and not on the site:
+
+```bash
+curl -s -A "lost-media-toolkit" https://academictorrents.com/database.xml -o files/academictorrents.xml
+grep -i -A2 '<title>.*subreddit' files/academictorrents.xml
+```
+
+- **Reddit by subreddit.**
+  Use it when the Reddit archive does not answer, or when you must read all of one subreddit.
+  Take the newest item with "Subreddit comments/submissions" in its title.
+  It has two files for each of about 40,000 subreddits: `<subreddit>_comments.zst` and `<subreddit>_submissions.zst`.
+  Read a file with `zstd -dc --long=31 <file> | grep -i "<words>"`, which gives one JSON line for each post.
+  Trap: the full item has about 4 TB, so select only the files of one subreddit, and never the full torrent.
+- **Lists of old torrents.**
+  "RARBG torrent database" (394 MB) and "MagnetDB" (28 GB) hold names of torrents whose sites can be dead.
+  A name with its info hash is evidence of a copy, and you can then examine the hash.
+- **GeoCities.**
+  "Geocities - The Torrent" (689 GB) is a full copy, so use the web archives and the mirrors first.
+- **The size trap.**
+  Read `<size>` of the item, in bytes, before you plan a download.
 
 ## Examine a torrent
 
-Before the first torrent command of an investigation, tell the user that other peers can see their IP address.
-Then examine each torrent that can hold the media with `lmt torrent info`.
-It gets the file list and asks the trackers for the count of seeds, and it downloads no content:
+Examine each torrent that can hold the media with `lmt torrent info`.
 
 ```bash
 lmt torrent info "magnet:?xt=urn:btih:08ada5a7a6183aae1e09d831df6748d566095a10&dn=Sintel" --json
 ```
 
-- Each file has an `index` (from 0), a `path`, a `size` and a `flag`.
-  Without `--json`, the command gives the same list as text, which you can give to the user.
-  A long list goes to a file in `files/`, and the output gives its path.
-- `metadata: true` is the only proof that peers share the torrent.
-  A dead magnet gives no error of its own: the command waits 90 s, then stops with `no_metadata` and exit code 4.
-- Peers on the DHT can be crawlers that hold no data, so a count of peers is not proof that the torrent has data.
-  The `scrape` counts of the trackers are advice only, because a tracker can be out of date, or not answer.
-- `private: true` means that the torrent comes from a private tracker.
-  Its peers come only through that tracker, which gives them only to its members.
-- When the result names an `archive_item`, the torrent comes from the Internet Archive.
-  Get its files over HTTP, as the result tells.
-- The command joins the swarm to get the metadata, so other peers see the IP address.
-  No content goes in or out.
-- Write each torrent that you examine in the search log, with its info hash, its name and the result.
+- **Is the torrent alive?**
+  Only `metadata: true` for a magnet link proves that a peer shares it.
+  Examine the info hash of a `.torrent` file as a magnet link too.
+  Trap: a count of peers is not proof, because peers on the DHT can be crawlers with no data.
+  The counts of a tracker can also be out of date.
+- **The torrent comes from the Internet Archive** (`archive_item`).
+  Get its files over HTTP from the item.
+- **The torrent comes from a private tracker** (`private: true`).
+  Only the members of the tracker get its peers, so tell the user its name and its file list.
+- **The log.**
+  Write each torrent in the search log, with its info hash, its name and the result.
+
+| Flag of a file | What to do |
+| --- | --- |
+| `executable` or `double extension` | Do not select it, and tell the user: a video torrent with a program, such as `episode.mp4.exe`, is often malware. |
+| `archive` | It can hide a program, so do not extract it, and tell the user its name and size. A `.zst` file of a data set is only compressed text. |
+| `unsafe path` | Do not select it, and tell the user. |
+| `pad` | Ignore it, because it holds no media. |
 
 ## Get files from a torrent
 
-Before a download, give the user the file list, the indexes that you selected, their size and the folder.
-Select only the files that you need, because a full torrent can be large and can hold harmful files.
-When the user agrees, get the files into a new folder in `files/`:
+1. Select only the files that you need.
 
-```bash
-lmt torrent get "magnet:?xt=urn:btih:08ada5a7a6183aae1e09d831df6748d566095a10&dn=Sintel" --files 1 --dest files/20261221-torrent-sintel --json
-```
+2. Give the user their names, their size and the folder, and tell the user that the internet provider can see which files the computer downloads.
 
-- `--dest` is a new folder, or the folder of an earlier attempt for the same torrent.
-  Give the folder a name with the date and the source, as the toolkit names its files.
-- The limit is 10 GB.
-  A larger selection stops with `too_large` before the download, and a higher `--max-size` needs the user's approval of the size.
-- In the question before the download, also tell the user that the internet provider can see which files the computer downloads.
-- When no data arrives for 600 s, the command saves its state, and stops with `no_peers` and exit code 4.
-  The same line with the same `--dest` continues the download later.
+3. When the user agrees, get the files into a new folder in `files/`, with the date and the source in its name:
+
+   ```bash
+   lmt torrent get "magnet:?xt=urn:btih:08ada5a7a6183aae1e09d831df6748d566095a10&dn=Sintel" --files 1 --dest files/<date>-torrent-sintel --json
+   ```
+
+- Give a higher `--max-size` only after the user approves the size.
 
 ## When a torrent has no seeds
 
-A torrent of rare media often has one or two seeds, who are online only at some hours.
-A download can stay at one percentage for days, and then complete.
-So wait at least 7 days before you call a torrent a dead end.
+A torrent of obscure media often has one or two seeds, who are online only at some hours, so a download can stop for days and then complete.
 
-1. When `lmt torrent info` gives `no_metadata`, run it again on different days and at different hours.
-   It downloads no content, so it needs no approval.
-   Write each attempt in the search log.
-2. When a download stops with `no_peers`, run `lmt torrent get` again with the same `--dest`, on different days and at different hours.
-   Seeds in other time zones come online at other times.
-   The file `.lmt-torrent.json` in the folder keeps the date of each attempt, and the search log gets each attempt too.
+1. After `no_metadata`, run `lmt torrent info` again on different days and at different hours.
+2. After `no_peers`, run `lmt torrent get` again with the same `--dest`, on different days and at different hours.
 3. Call the torrent a dead end only after attempts over at least 7 days.
-   Write the info hash, the dates of the attempts and the best progress in the dead end.
-   Then another person can try again later.
-4. A torrent with no seeds is still evidence: its name, its file list and its date show that a copy existed and what it was.
-   Look for the same file names with the other routes above.
+   Write the info hash, the dates of the attempts and the best progress in the dead end, so that another person can try again later.
+4. Use the torrent as evidence: its name, its file list and its date show that a copy existed and what it was.
+   Search the same file names on the other routes of this file.
+
+## Usenet binaries
+
+- **Binsearch.**
+  `https://www.binsearch.info/search?q=<words>` answers a plain request (checked 2026-12), and gives the file name, the size, the group, the poster and the age.
+  The links of a result list the other posts of the same group and of the same poster.
+- **NZBKing** (`nzbking.com`): its search is offline (HTTP 503, checked 2026-12).
+  Its notice says that it does not permit scripts, and that a return needs a subscription.
+- **The download.**
+  It needs a paid Usenet provider, and a full search needs a paid indexer, so the user decides.
+  Trap: many old binary posts are spam or malware, so tell the user this risk with the cost.
 
 ## Routes for the user
 
 The toolkit has no client for these networks.
 Do not install or run such a program, because it shares files from the computer, and the user decides that.
 Give the user each route that matches the media, with the facts below.
-Each one is the user's decision.
 
-- **SoulSeek** (`slsknet.org`) is a peer-to-peer network of music collectors, with a desktop client from its site (checked 2026-12).
-  It is useful for rare and deleted songs, albums and music videos.
-  Each user shares a personal collection and can have the only copy.
-  The user can browse the full shared folder of a peer, so one find can lead to other tracks of the same source.
-- **eD2K** (the eMule client, `emule-project.com`) and **Gnutella** (the Shareaza client) are older networks with a search in the client.
+- **SoulSeek** (`slsknet.org`), a network of music collectors with a desktop client.
+  Use it for rare and deleted songs, albums, film music and music videos, also to get a full song after its title is known.
+  Tell the user to search the artist, the title and the file name, and then to open the full shared folder of each person who has one track.
+  That folder can hold all the tracks of the same source.
+  Trap: a person shows only while online, so search again at other hours.
+- **eD2K** (the eMule client, `emule-project.com`) and **Gnutella** (the Shareaza client, `shareaza.sourceforge.net`), older networks with a search in the client.
   Files on eD2K can stay available for a long time.
-  A search finds only the files of peers that are online at that time, so tell the user to search again at other times.
-- **Usenet binaries** are files that people posted to Usenet groups.
-  The free search NZBKing gives HTTP 503 (checked 2026-12).
-  A full search and the download need a paid indexer and a paid Usenet provider.
-  Most old binary posts that a free search shows are spam or malware, so tell the user this risk with the cost.
-- **Private trackers**, such as MySpleen, TV Vault and Cinemageddon, hold rare transfers of film, TV and VHS.
-  Membership needs an invitation and usually a share ratio, so you cannot join (checked 2026-12).
-  Tell the user that such a tracker can hold the media.
+  Trap: a search finds only the files of peers that are online, so search again at other times.
+- **Private trackers**, such as MySpleen, TV Vault and Cinemageddon, for rare transfers of film, TV and VHS.
+  Membership needs an invitation and usually a share ratio, so ask if the user or a contact is a member.
+- **An old ZIP file with a lost password.**
+  The program bkcrack (`https://github.com/kimci86/bkcrack`) can open it when the ZIP has the old encryption ZipCrypto.
+  `bkcrack -L <file>.zip` lists the files in the ZIP and their encryption.
+  It needs at least 12 known bytes of one file inside, and 8 of them must be together.
+  They can be the start of a file that you have from another place.
+  The user runs it, and only for a file that the user can lawfully open.
+  Trap: it cannot open a ZIP with AES encryption.
 
 ## Traps
 
-- On a torrent site, a button such as "Direct Download" next to the torrent is usually an advertisement for a scam or for malware.
+- **"Direct Download" on a torrent site** is usually an advertisement for a scam or for malware.
   Use only the magnet link or the `.torrent` file.
-- The advertisements on torrent sites and file hosts can show adult content.
-  Tell the user before you give such a link.
-- A file host that asks you to install a program before a download usually gives malware.
-- A file on a host or a torrent can have the correct name and other content.
-  Examine it with a media tool before you call it a find, and do not open it with another program.
+- **Adult advertisements** are common on torrent sites and file hosts, so tell the user before you give such a link.
+- **A host that asks you to install a program** before a download usually gives malware.
+- **A correct name with other content.**
+  Examine the file with a media tool before you call it a find, and do not open it with another program.
   Look for a second copy with the same size.
-- In the result of `lmt torrent info`, the flag `executable` or `double extension` marks a program, for example `episode.mp4.exe`.
-  A torrent of a video that holds a program is often malware, so do not select the program, and tell the user.
-- The flag `archive` marks an archive, such as a `.zip`, `.rar` or `.7z` file.
-  An archive can hide a program, so do not extract it, and tell the user its name and size.
-- The flag `unsafe path` marks a path that points outside the folder, so do not select it, and tell the user.
-- A file with the flag `pad` holds no media, so do not select it.

@@ -29,6 +29,7 @@ def captions(**options: Unpack[CaptionsOptions]) -> Result:
     """Change a captions file (json3, vtt or srt) to clean text with times.
 
     Each line of the text has the form "[HH:MM:SS] text".
+    The text file is in files/.
     """
     source = options["file"]
     made = service.convert(source, out=options["out"])

@@ -127,16 +127,19 @@ def archive_options[F: Callable[..., Result]](func: F) -> F:
                 type=click.Choice(MATCH_TYPES),
                 default="exact",
                 show_default=True,
-                help="Match the exact URL, the URLs under it, its host or its domain.",
+                help="exact is this URL, prefix is each URL that starts with it, "
+                "host is the full host, and domain adds its subdomains.",
             ),
             click.option(
-                "--mime", metavar="M", help="Only captures with this MIME type."
+                "--mime",
+                metavar="M",
+                help="Only captures with this MIME type, such as video/mp4.",
             ),
             click.option(
                 "--status",
                 type=int,
                 metavar="N",
-                help="Only captures with this status.",
+                help="Only captures with this HTTP status, such as 200.",
             ),
             click.option(
                 "--limit",
@@ -157,13 +160,15 @@ def get_options[F: Callable[..., Result]](func: F) -> F:
     for option in reversed(
         [
             click.option(
-                "--text", is_flag=True, help="With --get, also write the page text."
+                "--text",
+                is_flag=True,
+                help="With --get, also write the text of the page to a file.",
             ),
             click.option(
                 "--out",
                 type=click.Path(dir_okay=False, path_type=Path),
                 metavar="PATH",
-                help="With --get, write the capture to this file.",
+                help="With --get, write the capture to this file and not to files/.",
             ),
         ]
     ):
