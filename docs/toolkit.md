@@ -152,7 +152,7 @@ The commands and the services use these modules for each task that two of them s
 
 | Module | Use |
 | --- | --- |
-| `models/config.py` | `VERSION`, `REGIONS`, `gemini_key()`, `require_gemini_key()`, `model()`, `contact()`, `proxies()`, `proxy(region)`, `mask(url)`, `secrets()`, `secret_variables()`, `redact(text)`, `redact_data(data)` and `KEY_REMEDY` |
+| `models/config.py` | `VERSION`, `REGIONS`, `gemini_key()`, `require_gemini_key()`, `model()`, `contact()`, `proxies()`, `proxy(region)`, `mask(url)`, `secret_variables()`, `redact(text)`, `redact_data(data)` and `KEY_REMEDY` |
 | `models/errors.py` | The error classes, and `Partial` for what a command saved before it stopped |
 | `models/results.py` | `Result`, `Check`, `remedy` and `sentence` |
 | `models/timestamps.py` | `moment`, the time of an archive timestamp of 4 to 14 digits, `valid_timestamp`, and `clock`, a time in media as `HH:MM:SS` |
@@ -179,7 +179,7 @@ The commands and the services use these modules for each task that two of them s
 
 An empty variable, or one with only spaces, is the same as no variable.
 No output shows the value of a key or the password of a proxy.
-`config.redact` changes each value of `config.secrets()` to `***` in plain text, in each text value of the JSON envelope before it encodes the JSON, and in each result file.
+`config.redact` changes each key and each proxy password of the environment to `***` in plain text, in each text value of the JSON envelope before it encodes the JSON, and in each result file.
 `config.mask` shows a proxy URL with `***` for the password.
 
 ### The HTTP client

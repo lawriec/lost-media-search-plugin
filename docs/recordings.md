@@ -11,7 +11,7 @@ The recorder is `tests/toolkit/record.py`, and `tests/toolkit/recorded.py` reads
   It writes each answer to `tests/toolkit/recordings/<folder>/<name>.json`, with its service, its request and its date.
   CI and `uv run task test` do not run it, and a service that costs money gets one module at a time.
   The task does not follow a redirect of a GET, so a redirect and its target are two requests.
-  It keeps only the headers in `recorded.KEPT_HEADERS`, and writes `~` for the home folder and `***` for each secret of `config.secrets()` and `recorded.SECRET_PARAMS`.
+  It keeps only the headers in `recorded.KEPT_HEADERS`, and writes `~` for the home folder and `***` for each secret that `config.redact` hides and each one of `recorded.SECRET_PARAMS`.
   A new secret goes into one of these two lists, and you read each new file for personal details before you commit it.
 - A recorder module gives `RECORDER = Recorder(service, folder, requests)`, where the folder is the service name in lower case with hyphens.
   Its requests use subjects that do not change, and its docstring names them.
