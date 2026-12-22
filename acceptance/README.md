@@ -20,8 +20,11 @@ An agent runs a scenario and judges it.
   To test a branch, add `@<branch>` to the name of the repo for Claude Code, and `--ref <branch>` for Codex.
 - A temporary folder has no sign-in, so the session uses the usual sign-in and gets the plugin from the temporary install.
   The commands below do this.
-- Make a new empty folder for each run, outside a git repository and outside `~/.claude`.
-  In another place, the agent also reads the instructions of that place.
+- Make a new empty folder for each run, outside a git repository and outside the home folder of the person, for example in `/var/tmp`.
+  Claude Code reads the `CLAUDE.md` and the `.claude/CLAUDE.md` of each folder above the run.
+  So a run below the home folder gets the rules of the person.
+- Look at the free space of the disk before you start.
+  A first use with empty uv folders needs about 700 MB, so remove these folders after the run.
   Keep `prompt.txt` and the transcript in a different folder, because the agent can read each file in the folder of the run.
 - For `first-use.feature`, give uv and the toolkit empty folders.
   Set `UV_CACHE_DIR`, `UV_TOOL_DIR`, `UV_PYTHON_INSTALL_DIR` and `LMT_HOME` to new folders for that command, and for Codex also add them to `writable_roots`.

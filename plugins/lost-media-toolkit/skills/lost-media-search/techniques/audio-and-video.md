@@ -28,7 +28,7 @@ All other commands here work on this computer, with no key and no cost.
 2. Look at frames yourself with `lmt frame`, when a picture answers the question.
    Examples are a title card, a logo and a date.
 3. When you must hear or watch the media, first write the message of "Before the first upload" to the user.
-   Then ask a question with `lmt ask`.
+   Then ask a question with `lmt ask`, and do not write a request to the Gemini API yourself.
 4. Get a full transcript with `lmt transcribe`, when you must search all of the speech.
 5. Check each fact that matters with your own eyes: write the frame at the time that the model gave.
    Trap: the model can give a wrong time or a wrong name with confidence.
