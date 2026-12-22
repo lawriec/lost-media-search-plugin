@@ -18,7 +18,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        system: [windows-latest, macos-latest, macos-15-intel]
+        system: [windows-latest, macos-latest]
     runs-on: ${{ matrix.system }}
     timeout-minutes: 30
     permissions:

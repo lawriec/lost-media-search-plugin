@@ -58,7 +58,7 @@ When the forum or the thread is dead, use these routes in this order:
    So record that the source is a copy, and find the original date and author in an archived copy when you can.
 5. Quotes in other places: a Reddit post, a blog post, or a video about the thread.
 
-A forum can refuse automated readers, or it can disallow them in its `robots.txt`.
+A forum can refuse automated readers.
 Then search it with the built-in web search and `site:<forum domain>`.
 
 ## Usenet
@@ -86,12 +86,12 @@ It stopped new Usenet posts on 2024-02-22, but the old posts stay readable with 
   The operators `before:` and `after:` take a date in the form `YYYY/MM/DD`, and they work in a group search (checked 2026-12):
 
 ```bash
-curl -sG -A "generic-research-client/1.0" "https://groups.google.com/g/rec.arts.tv/search" --data-urlencode "q=pilot before:1996/01/01"
+curl -sG -A "lost-media-toolkit" "https://groups.google.com/g/rec.arts.tv/search" --data-urlencode "q=pilot before:1996/01/01"
 ```
 
 - The result is an HTML page.
   Each thread has an address of the form `https://groups.google.com/g/<group>/c/<thread>`, and a message has `/m/<message>` after it.
-- The `robots.txt` of Google Groups allows the pages of a group, but it disallows the search of all groups.
+- The search of all groups sends a reader with no account to the login page (checked 2026-12).
   So search a named group, or use the built-in web search with `site:groups.google.com`, or give the user the query for the search of all groups.
 - Many groups are full of spam in their last years, so add `before:` to the query.
 
@@ -146,10 +146,10 @@ Most of them refuse automated readers.
 
 | Site | State for an automated reader (checked 2026-12) | Route |
 | --- | --- | --- |
-| Tumblr | Its `robots.txt` disallows the crawlers of AI companies. | The built-in web search with `site:tumblr.com`, an archived copy, or the user |
+| Tumblr | A blog refuses it with a browser check (HTTP 403). | The built-in web search with `site:tumblr.com`, an archived copy, or the user |
 | Facebook | It sends a reader to the login page. | The built-in web search with `site:facebook.com`; the user searches the groups |
 | X | Its search gives no results without a login. | The built-in web search with `site:x.com`, an archived copy, or the user with the exact queries |
-| Instagram | Its `robots.txt` disallows all readers. | The built-in web search with `site:instagram.com`, or the user |
+| Instagram | A profile page gives only its description and its counts, with no posts. | The built-in web search with `site:instagram.com`, or the user |
 | Discord | Each server needs a login. | The user joins and asks |
 | Telegram | A public channel has a web preview, with no login. | Read the preview; the user searches for channels in the app |
 
@@ -170,7 +170,7 @@ lmt wayback "twitter.com/lostmediawiki/status/" --match prefix --collapse urlkey
   The parameter `q` searches the posts of the channel, and `before=<post number>` gives older posts:
 
 ```bash
-curl -sG -A "generic-research-client/1.0" "https://t.me/s/telegram" --data-urlencode "q=stories"
+curl -sG -A "lost-media-toolkit" "https://t.me/s/telegram" --data-urlencode "q=stories"
 ```
 
 - In the Telegram result, each post has the attribute `data-post` with the channel and the post number, and its date is in the `time` element.

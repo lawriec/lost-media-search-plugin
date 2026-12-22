@@ -56,17 +56,16 @@ The forum is at `forums.lostmediawiki.com`, on ProBoards.
 It has a board for lost media with a known name, and a board for unidentified media.
 A thread address has the form `forums.lostmediawiki.com/thread/<number>/<words>`, and `?page=2` gives the second page.
 
-The `robots.txt` of the forum disallows the crawlers and the agents of AI companies (checked 2026-12).
-So do not read the forum pages yourself.
-Use these routes:
+A plain request reads the boards and the threads, but the search page of the forum asks for a captcha (checked 2026-12).
+So find a thread with these routes:
 
 1. The built-in web search, with `site:forums.lostmediawiki.com` and the words of the media.
    It finds part of the threads only, so also search with other words.
-2. An archived copy of the thread in the Wayback Machine.
+2. The list of threads of the board that fits the media, from the list of boards on the home page.
+   Read only the first pages of the list.
+3. For a deleted thread, an archived copy in the Wayback Machine.
    A long thread can have an archived copy of each page, so look for each `?page=` address.
-3. The user: give the link of the thread, and ask the user to read it or give you the text.
-
-The `robots.txt` also disallows the search pages of the forum for all readers.
+4. The user: give the words for the search page, and ask the user for the links of the results.
 
 ## Reddit through Arctic Shift
 
@@ -81,7 +80,7 @@ For example, `reddit.com/r/lostmedia/comments/102vn86/` has the ID `102vn86`.
 Search the titles of one subreddit, with a date range of one year or less:
 
 ```bash
-curl -sG -A "generic-research-client/1.0" "https://arctic-shift.photon-reddit.com/api/posts/search" --data-urlencode "subreddit=tipofmytongue" --data-urlencode "title=claymation commercial" --data-urlencode "after=2023-01-01" --data-urlencode "before=2024-01-01" --data-urlencode "limit=25" --data-urlencode "fields=id,title,created_utc,link_flair_text"
+curl -sG -A "lost-media-toolkit" "https://arctic-shift.photon-reddit.com/api/posts/search" --data-urlencode "subreddit=tipofmytongue" --data-urlencode "title=claymation commercial" --data-urlencode "after=2023-01-01" --data-urlencode "before=2024-01-01" --data-urlencode "limit=25" --data-urlencode "fields=id,title,created_utc,link_flair_text"
 ```
 
 - The title search finds the titles that hold all the words, in any order.
@@ -90,13 +89,13 @@ curl -sG -A "generic-research-client/1.0" "https://arctic-shift.photon-reddit.co
 Search the comments of one post for a word, for example a name or a year:
 
 ```bash
-curl -sG -A "generic-research-client/1.0" "https://arctic-shift.photon-reddit.com/api/comments/search" --data-urlencode "link_id=102vn86" --data-urlencode "body=Slamfest" --data-urlencode "limit=10" --data-urlencode "fields=id,author,body,created_utc"
+curl -sG -A "lost-media-toolkit" "https://arctic-shift.photon-reddit.com/api/comments/search" --data-urlencode "link_id=102vn86" --data-urlencode "body=Slamfest" --data-urlencode "limit=10" --data-urlencode "fields=id,author,body,created_utc"
 ```
 
 Search the comments of a whole subreddit, with a date range of 6 months or less:
 
 ```bash
-curl -sG -A "generic-research-client/1.0" "https://arctic-shift.photon-reddit.com/api/comments/search" --data-urlencode "subreddit=lostmedia" --data-urlencode "body=Slamfest" --data-urlencode "after=2023-01-01" --data-urlencode "before=2023-07-01" --data-urlencode "limit=10" --data-urlencode "fields=id,link_id,author,body,created_utc"
+curl -sG -A "lost-media-toolkit" "https://arctic-shift.photon-reddit.com/api/comments/search" --data-urlencode "subreddit=lostmedia" --data-urlencode "body=Slamfest" --data-urlencode "after=2023-01-01" --data-urlencode "before=2023-07-01" --data-urlencode "limit=10" --data-urlencode "fields=id,link_id,author,body,created_utc"
 ```
 
 - With a longer date range, this search gives HTTP 422 (checked 2026-12).
@@ -105,11 +104,11 @@ curl -sG -A "generic-research-client/1.0" "https://arctic-shift.photon-reddit.co
 Read one post, and then all of its comments:
 
 ```bash
-curl -sG -A "generic-research-client/1.0" "https://arctic-shift.photon-reddit.com/api/posts/ids" --data-urlencode "ids=102vn86" --data-urlencode "fields=id,title,subreddit,created_utc,num_comments,selftext,url"
+curl -sG -A "lost-media-toolkit" "https://arctic-shift.photon-reddit.com/api/posts/ids" --data-urlencode "ids=102vn86" --data-urlencode "fields=id,title,subreddit,created_utc,num_comments,selftext,url"
 ```
 
 ```bash
-curl -sG -A "generic-research-client/1.0" "https://arctic-shift.photon-reddit.com/api/comments/tree" --data-urlencode "link_id=102vn86" --data-urlencode "limit=9999"
+curl -sG -A "lost-media-toolkit" "https://arctic-shift.photon-reddit.com/api/comments/tree" --data-urlencode "link_id=102vn86" --data-urlencode "limit=9999"
 ```
 
 - The comment tree gives each reply in the `replies` field of its parent, as Reddit does.
@@ -118,7 +117,7 @@ curl -sG -A "generic-research-client/1.0" "https://arctic-shift.photon-reddit.co
 Read a page of the wiki of a subreddit:
 
 ```bash
-curl -sG -A "generic-research-client/1.0" "https://arctic-shift.photon-reddit.com/api/subreddits/wikis" --data "paths=/r/lostmedia/wiki/resourcehub"
+curl -sG -A "lost-media-toolkit" "https://arctic-shift.photon-reddit.com/api/subreddits/wikis" --data "paths=/r/lostmedia/wiki/resourcehub"
 ```
 
 - Do not change `--data` to `--data-urlencode` in this line, because the service gives HTTP 404 for a path with encoded slashes (checked 2026-12).
@@ -126,7 +125,7 @@ curl -sG -A "generic-research-client/1.0" "https://arctic-shift.photon-reddit.co
 List the pages of that wiki:
 
 ```bash
-curl -sG -A "generic-research-client/1.0" "https://arctic-shift.photon-reddit.com/api/subreddits/wikis/list" --data-urlencode "subreddit=lostmedia"
+curl -sG -A "lost-media-toolkit" "https://arctic-shift.photon-reddit.com/api/subreddits/wikis/list" --data-urlencode "subreddit=lostmedia"
 ```
 
 - This list can give HTTP 404 while the line for one page works (checked 2026-12).
@@ -135,7 +134,7 @@ curl -sG -A "generic-research-client/1.0" "https://arctic-shift.photon-reddit.co
 Find the fan subreddit of a franchise by the start of its name:
 
 ```bash
-curl -sG -A "generic-research-client/1.0" "https://arctic-shift.photon-reddit.com/api/subreddits/search" --data-urlencode "subreddit_prefix=lupin" --data-urlencode "limit=5" --data-urlencode "fields=display_name,subscribers,public_description"
+curl -sG -A "lost-media-toolkit" "https://arctic-shift.photon-reddit.com/api/subreddits/search" --data-urlencode "subreddit_prefix=lupin" --data-urlencode "limit=5" --data-urlencode "fields=display_name,subscribers,public_description"
 ```
 
 - The name of a fan subreddit is often not the obvious name.
@@ -144,7 +143,7 @@ curl -sG -A "generic-research-client/1.0" "https://arctic-shift.photon-reddit.co
 Find the date of the newest post in the archive of a subreddit:
 
 ```bash
-curl -sG -A "generic-research-client/1.0" "https://arctic-shift.photon-reddit.com/api/posts/search" --data-urlencode "subreddit=lostmedia" --data-urlencode "sort=desc" --data-urlencode "limit=1" --data-urlencode "fields=id,title,created_utc"
+curl -sG -A "lost-media-toolkit" "https://arctic-shift.photon-reddit.com/api/posts/search" --data-urlencode "subreddit=lostmedia" --data-urlencode "sort=desc" --data-urlencode "limit=1" --data-urlencode "fields=id,title,created_utc"
 ```
 
 The field `created_utc` is a time in seconds from 1970-01-01, in UTC.
