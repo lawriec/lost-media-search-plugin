@@ -89,7 +89,7 @@ A review checks the diff against them.
 
 | When | What runs |
 | --- | --- |
-| Each commit | The checks in `prek.toml`: lint, format, types, unused code, import layers, file length, the word count of `SKILL.md`, Markdown, YAML, workflows, TOML, secrets, plugin contents, plugin manifests, the copy of the licence, suppression comments, line-end comments, the skill structure, the design history in a live file, the package limits of the toolkit, and the versions |
+| Each commit | The checks in `prek.toml`: lint, format, types, unused code, import layers, file length, the word count of `SKILL.md`, the sentence length of the skill, Markdown, YAML, workflows, TOML, secrets, plugin contents, plugin manifests, the copy of the licence, suppression comments, line-end comments, the skill structure, the design history in a live file, the package limits of the toolkit, and the versions |
 | Each commit message | Conventional Commits, with commitizen |
 | Each push | The branch name, the tests, and a reminder to review your diff |
 | Each pull request | CI runs all checks on all files and the tests, and the tests and a start of the toolkit on Windows. It also checks the title and the sections of the body, and the branch name for a branch of this repo |
@@ -107,6 +107,8 @@ The limits:
 - **Coverage** of `harness/` and of the toolkit is 100% for lines and branches.
 - **File length** is 400 lines for Python, 600 lines for tests and 300 lines for Markdown.
   In the skill, `SKILL.md` has fewer than 300 lines and at most 3,500 words, and each other Markdown file has at most 500 lines.
+- **Sentence length** is 25 words in the skill.
+  `docs/skill.md` tells how the hook counts, and the limit of 20 words for an instruction is a task of the reviewer.
 - **File size** is 1 MB.
 - **Suppression comments**: the hook reads a form only where its tool reads it, so most forms in a string, a code span or a code block do not fail.
 

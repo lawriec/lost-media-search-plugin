@@ -260,6 +260,16 @@ files = '^plugins/lost-media-toolkit/skills/'
 exclude = '^plugins/lost-media-toolkit/skills/[^/]+/SKILL\.md$'
 
 [[repos.hooks]]
+id = "skill-sentence-length"
+name = "skill sentence length"
+language = "system"
+# Simplified Technical English permits 25 words in a description and 20 in an instruction.
+# A program cannot tell the two apart reliably, so the hook has the larger limit.
+entry = "uv run --locked harness sentence-length --max-words 25"
+types = ["markdown"]
+files = '^plugins/lost-media-toolkit/skills/[^/]+/(SKILL\.md$|(sources|techniques|media|regions)/)'
+
+[[repos.hooks]]
 id = "plugin-validate"
 name = "claude plugin validate"
 language = "node"
