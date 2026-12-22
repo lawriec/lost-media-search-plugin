@@ -166,8 +166,10 @@ def test_only_youtube_gets_the_cookies_file_of_the_user(yt_dlp: YtDlp) -> None:
         assert "--no-cookies-from-browser" in command
 
 
-def test_a_question_for_a_sign_in_is_a_refusal_with_two_routes(yt_dlp: YtDlp) -> None:
-    """The model service reads YouTube, and the user can set a cookies file.
+def test_a_question_for_a_sign_in_is_a_refusal_with_three_routes(
+    yt_dlp: YtDlp,
+) -> None:
+    """The routes with no account come first, and the cookies file is the last one.
 
     The captions need the data of the video, so there is no second request.
     """
@@ -179,7 +181,9 @@ def test_a_question_for_a_sign_in_is_a_refusal_with_two_routes(yt_dlp: YtDlp) ->
     assert (youtube.state, captions.state) == ("refused", "refused")
     assert "Sign in to confirm you're not a bot" in youtube.detail
     assert "'lmt ask' or 'lmt transcribe'" in youtube.remedy
-    assert "cost money" in youtube.remedy
+    assert "can cost money" in youtube.remedy
+    routes = [youtube.remedy.index(word) for word in ("VPN", "'lmt ask'", "cookies f")]
+    assert routes == sorted(routes)
     assert "'--cookies \"<file>\"', with the quotation marks" in youtube.remedy
     assert "~/.config/yt-dlp/config" in youtube.remedy
     assert "%APPDATA%\\yt-dlp\\config" in youtube.remedy

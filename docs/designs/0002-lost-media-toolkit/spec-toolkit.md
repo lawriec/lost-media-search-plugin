@@ -288,7 +288,7 @@ Proposed: the calls and the remedy texts.
 | Model | a model lookup for the selected model, which uses no generation request | "Set `LMT_GEMINI_MODEL` to a model that your key can use." |
 | Torrent | import `libtorrent` | "Start the torrent commands with `toolkit[torrent]`." |
 | yt-dlp and ia | `uvx --from "yt-dlp[default,deno,curl-cffi]" yt-dlp --version` and `uvx --from internetarchive ia --version` | "Allow access to pypi.org.", or the uv remedy when `uvx` does not start |
-| YouTube, YouTube captions | one run of yt-dlp reads one video and downloads its captions, with the configuration file of the user | "Give the address of a public video to 'lmt ask' or 'lmt transcribe'", or a cookies file of a second account in the configuration file of yt-dlp |
+| YouTube, YouTube captions | one run of yt-dlp reads one video and downloads its captions, with the configuration file of the user | when YouTube asks for a sign-in: no VPN, then `lmt ask` or `lmt transcribe`, then a cookies file of a second account in the configuration file of yt-dlp; or else `lmt ask` or `lmt transcribe`, and a later try |
 | Dailymotion, Vimeo, Niconico, Bilibili; Internet Archive search, Wikipedia, Lost Media Wiki, Lost Media Archive, Reddit archive | yt-dlp reads one video, with no cookies; one search with the interface of each service | `lmt search`, an archived copy, the browser of the harness, or the link for the user |
 
 The key text gives the page `https://aistudio.google.com/apikey`, and tells the user not to give the key in the conversation.

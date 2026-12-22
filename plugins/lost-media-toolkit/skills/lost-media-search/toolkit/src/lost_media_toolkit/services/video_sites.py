@@ -49,13 +49,15 @@ STATUS = re.compile(r"HTTP Error \d+")
 NOT_STARTED = "yt-dlp does not start. The check yt-dlp gives the remedy."
 MODEL_ROUTE = (
     "Give the address of a public video to 'lmt ask' or 'lmt transcribe', which "
-    "read YouTube without yt-dlp, need no cookies and cost money. "
+    "need no account and can cost money. "
 )
 SIGN_IN_REMEDY = (
-    f"{MODEL_ROUTE}"
-    "Or the user sets a cookies file, which is their choice: "
-    "export the cookies of a second Google account, never the main one, to a "
-    "file, because YouTube can close the account when a program uses it. "
+    "YouTube probably does not trust the network address. "
+    "First, try with no VPN. "
+    f"Second: {MODEL_ROUTE}"
+    "Third, only for what needs yt-dlp itself, the user can set a cookies file: "
+    "export the cookies of a second Google account, never the main one, because "
+    "YouTube can close the account when a program uses it. "
     "Put the line '--cookies \"<file>\"', with the quotation marks, in the "
     "configuration file of yt-dlp, which is ~/.config/yt-dlp/config, or "
     "%APPDATA%\\yt-dlp\\config on Windows. "

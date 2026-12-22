@@ -91,7 +91,7 @@ Wikidata has none, because its interface runs on the same system as the one of W
   When YouTube refuses the data, yt-dlp does not ask for the captions, and the two checks have the same state.
 - When uvx cannot get yt-dlp, each site has the state `skip`, and the check yt-dlp has the remedy.
 - When the error of yt-dlp has "not a bot", YouTube asks for a sign-in.
-  The remedy gives `lmt ask` and `lmt transcribe`, and the cookies file of a second account.
+  The remedy gives, in this order, a try with no VPN, `lmt ask` or `lmt transcribe`, and the cookies file of a second account.
 - `video_sites.py` knows a refusal and a failure of the network by the words of yt-dlp.
   Another error has the state `fail`, because an old yt-dlp gives such errors, and `uvx --refresh` corrects it.
 - yt-dlp can repeat a line of the cookies file in a warning and in an error.

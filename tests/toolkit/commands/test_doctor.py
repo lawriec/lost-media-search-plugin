@@ -381,7 +381,7 @@ def test_the_plain_text_aligns_each_state(tools: Calls) -> None:
 
     assert "ok      uv: uv 0.14.1 (x86_64-unknown-linux-gnu)" in lines
     [place] = [n for n, line in enumerate(lines) if line.startswith("refused YouTube:")]
-    assert lines[place + 1].startswith("        remedy: Give the address")
+    assert lines[place + 1].startswith("        remedy: YouTube probably")
 
 
 def test_the_checks_of_the_services_run_at_the_same_time(
