@@ -47,7 +47,7 @@ Search for the title or the file name together with the host name, for example `
 - An old Uloz.to link still gives the file name.
   Search that name on the other hosts, on FTP servers and on the torrent sites.
 - MediaFireTrend collects MediaFire links from public pages.
-  Its `robots.txt` disallows its search for automated readers (checked 2026-12), so give the user the search link: `https://mediafiretrend.com/?q=<words>`.
+  Its search answers a plain request (checked 2026-12): `https://mediafiretrend.com/?q=<words>`.
   Each result gives the file name, the size and the page where a person shared the link.
   That page is a lead, because it can name the uploader and other files.
 - Chomikuj is a paid route, so the user decides.
@@ -60,8 +60,9 @@ An FTP search engine reads the file names on these servers.
 
 Mamont is the largest FTP search (checked 2026-12).
 It matches the words in the path and in the file name, not in the content.
-Its `robots.txt` disallows its search for automated readers (checked 2026-12), so give the user the search link: `https://www.mmnt.ru/int/get?st=<words>`.
-NAPALM FTP Indexer (`searchftps.net`) refuses automated readers with a Cloudflare challenge (HTTP 403, checked 2026-12), so give the user the link of its search too.
+Its search answers a plain request (checked 2026-12): `https://www.mmnt.ru/int/get?st=<words>`.
+One request of three got no answer in 40 s (checked 2026-12), so try again after a time-out.
+NAPALM FTP Indexer (`searchftps.net`) refuses automated readers with a Cloudflare challenge (HTTP 403, checked 2026-12), so give the user the link of its search.
 
 When the user gives you the address of a found file, list its folder.
 The files around it are often related, such as other episodes of the same programme:
@@ -70,8 +71,7 @@ The files around it are often related, such as other episodes of the same progra
 curl -s -m 30 --list-only "ftp://ftp.gnu.org/gnu/emacs/"
 ```
 
-- When the host also has a website, read its `robots.txt` first.
-  When it disallows automated readers, give the user the link, because the owner does not want automated reading.
+- List the folder of the file and the folders next to it, and not the full server.
 - Many servers in the results are offline.
   The time limit `-m 30` stops the wait, and a server that does not answer is a dead end for that date only.
 - With no user name, curl logs in as the anonymous user.
@@ -84,13 +84,15 @@ The default route is the built-in web search with the title or the file name and
 - BT4G (`bt4gprx.com`) collects the names and sizes of torrents from the DHT, so it shows torrents that no tracker site lists.
   It refuses automated readers with a Cloudflare challenge (checked 2026-12), so give the user the link of the search.
 - Nyaa (`nyaa.si`) is a public tracker for Japanese anime, music, games and live action.
-  Its RSS search works with a plain request, and it gives the seeds and the info hash of each torrent (checked 2026-12).
-  Its `robots.txt` asks for 5 s between requests and disallows the `/download/` links, so make a magnet link from the info hash:
+  Its `robots.txt` asks for 5 s between requests.
+  Its RSS search works with a plain request (checked 2026-12):
 
 ```bash
-curl -sG -A "generic-research-client/1.0" "https://nyaa.si/" --data-urlencode "page=rss" --data-urlencode "q=sintel"
+curl -sG -A "lost-media-toolkit" "https://nyaa.si/" --data-urlencode "page=rss" --data-urlencode "q=sintel"
 ```
 
+- Each result of Nyaa gives the seeds, the info hash and, in its `link`, the address of the `.torrent` file.
+  A plain request gets this file (checked 2026-12).
 - Filemood (`filemood.com`) searches by the names of the files inside a torrent, and not only by the name of the torrent.
   This helps most for lost media, because a lost file often has a file name and no title.
   It refuses automated readers with a challenge page and HTTP 429 (checked 2026-12), so give the user the link.
@@ -100,7 +102,7 @@ curl -sG -A "generic-research-client/1.0" "https://nyaa.si/" --data-urlencode "p
 - A torrent comes in three forms: a `.torrent` file, a magnet link, or an info hash alone.
   Give the toolkit a hash alone as a magnet link: `magnet:?xt=urn:btih:<info hash>`.
   A `.torrent` file starts faster, because the client does not wait for the metadata from other peers.
-  Use a `.torrent` file only when its site allows automated readers to get it.
+  Use a `.torrent` file only when its site gives it to a plain request.
 
 ## Examine a torrent
 

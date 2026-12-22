@@ -87,7 +87,7 @@ It needs no key, and it accepts an upload, so you can search it yourself.
 Save the frame as a JPEG file, and replace the file name with its absolute path:
 
 ```bash
-curl -s -A "generic-research-client/1.0" -X POST -H "Content-Type: image/jpeg" --data-binary "@frame.jpg" "https://api.trace.moe/search?cutBorders&anilistInfo"
+curl -s -A "lost-media-toolkit" -X POST -H "Content-Type: image/jpeg" --data-binary "@frame.jpg" "https://api.trace.moe/search?cutBorders&anilistInfo"
 ```
 
 - Treat a similarity below 0.9 as no match.
@@ -141,7 +141,7 @@ Still check it with a source.
   Change `site`, `tagged` and the words in `q`:
 
 ```bash
-curl -s -A "generic-research-client/1.0" --compressed "https://api.stackexchange.com/2.3/search/advanced?site=scifi&tagged=story-identification&q=lighthouse&accepted=True&sort=relevance&pagesize=20"
+curl -s -A "lost-media-toolkit" --compressed "https://api.stackexchange.com/2.3/search/advanced?site=scifi&tagged=story-identification&q=lighthouse&accepted=True&sort=relevance&pagesize=20"
 ```
 
 - The result is JSON, and each item has a `title` and a `link`.
