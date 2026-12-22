@@ -13,7 +13,7 @@ from lost_media_toolkit.commands import doctor
 from lost_media_toolkit.commands.cli import main
 from lost_media_toolkit.models.errors import ServiceFailedError, SetupMissingError
 from lost_media_toolkit.models.results import Check
-from lost_media_toolkit.services import local_setup, video_sites
+from lost_media_toolkit.services import local_setup
 
 from tests.toolkit.commands.test_commoncrawl import COLLINFO, index
 from tests.toolkit.commands.test_search import CONFIG, SEARCH
@@ -28,7 +28,12 @@ from tests.toolkit.services.test_archive_checks import (
 )
 from tests.toolkit.services.test_searxng_checks import indexes
 from tests.toolkit.services.test_searxng_server import ARCHIVE, source_archive
-from tests.toolkit.services.test_video_sites import BAD_GATEWAY, SIGN_IN, YtDlp
+from tests.toolkit.services.test_video_sites import (
+    BAD_GATEWAY,
+    SIGN_IN,
+    SITES,
+    YtDlp,
+)
 from tests.toolkit.services.test_web_services import add_answers
 
 CHECKS = [
@@ -358,7 +363,7 @@ def test_a_closed_network_is_a_defect_of_the_set_up(tools: Calls) -> None:
     The install of SearXNG sends its request five times.
     """
     closed = ServiceFailedError("x", not_done="x.", next_step="x.", code=TIMEOUT)
-    tools.sites.ends = {site.name: closed for site in video_sites.SITES}
+    tools.sites.ends = {site.name: closed for site in SITES}
     for route in tools.web.routes:
         if not route.startswith(ports.LOCAL):
             tools.web.routes[route] = [httpx.ConnectError("refused")] * 5
@@ -392,7 +397,7 @@ def test_the_checks_of_the_services_run_at_the_same_time(
 
     One after the other, the first site waits for ever, and the barrier breaks.
     """
-    together = threading.Barrier(len(video_sites.SITES), timeout=10)
+    together = threading.Barrier(len(SITES), timeout=10)
     run = tools.sites.run
 
     def wait(

@@ -117,7 +117,6 @@ OTHER_SITES = (
         "BV1GJ411x7h7",
     ),
 )
-SITES = (YOUTUBE, *OTHER_SITES)
 
 
 def _down(site: Site, detail: str) -> Check:

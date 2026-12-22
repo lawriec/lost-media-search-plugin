@@ -54,6 +54,7 @@ CUT_OFF = (
     "ERROR: [dailymotion] x: Unable to download webpage: 9 bytes read "
     "(caused by <IncompleteRead: 9 bytes read, 90 more expected>)\n"
 )
+SITES = (video_sites.YOUTUBE, *video_sites.OTHER_SITES)
 # The doctor must end in about 30 seconds.
 LONGEST = 30
 CAPTIONS_FAILED = "ERROR: Unable to download video subtitles for 'en': {0}\n"
@@ -80,7 +81,7 @@ class YtDlp:
         command = list(args)
         self.commands.append(command)
         url = command[-1]
-        site = next(site for site in video_sites.SITES if site.url == url)
+        site = next(site for site in SITES if site.url == url)
         end = self.ends.get(site.name, (0, f"{site.video}\n", ""))
         if isinstance(end, ToolkitError):
             raise end
@@ -268,7 +269,7 @@ def test_a_refusal_with_no_status_is_not_a_defect(
     yt_dlp: YtDlp, site: str, words: str
 ) -> None:
     """The detail leaves out the advice of yt-dlp to use the cookies of a browser."""
-    name = {each.name: each.extractor for each in video_sites.SITES}[site]
+    name = {each.name: each.extractor for each in SITES}[site]
     error = f"ERROR: [{name}] x: {words}"
     advice = ". Use --cookies-from-browser or --cookies for the authentication"
     yt_dlp.ends[site] = (1, "", f"{error}{advice}\n")
@@ -401,7 +402,7 @@ def test_with_no_yt_dlp_from_pypi_the_checks_of_the_sites_are_skipped(
     yt_dlp: YtDlp, stderr: str
 ) -> None:
     """The messages of uvx tell nothing about a site."""
-    yt_dlp.ends = {site.name: (2, "", stderr) for site in video_sites.SITES}
+    yt_dlp.ends = {site.name: (2, "", stderr) for site in SITES}
 
     results = checks()
 
@@ -414,7 +415,7 @@ def test_with_no_uvx_the_checks_of_the_sites_are_skipped(yt_dlp: YtDlp) -> None:
     missing = SetupMissingError(
         "the program 'uvx' is not on PATH.", not_done="x.", next_step="y."
     )
-    yt_dlp.ends = {site.name: missing for site in video_sites.SITES}
+    yt_dlp.ends = {site.name: missing for site in SITES}
 
     results = checks()
 
