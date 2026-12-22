@@ -43,11 +43,11 @@ uvx --from internetarchive ia search '"Max Headroom" AND mediatype:movies AND ye
 - **The uploads of users.**
   Home recordings, tape captures and scans are in `opensource_movies` (Community Video), `opensource_audio` (Community Audio) and `opensource` (Community Texts).
   Many of these items are in no other collection, so do not search only the collections of the table below.
-- **More items of the same uploader.**
+- **The uploader of an item, and more items of the same person.**
   A person who uploaded one item of your subject often has more, such as other tapes from the same station.
-  This line reads the field `uploader` of one item, and searches all items of that uploader.
-  Trap: the field is an e-mail address, which is personal data, so write it in no file of the investigation.
-  In the search log, write "the items of the uploader of `<identifier>`".
+  The field `uploader` often gives the e-mail address of this person, who is a lead and a possible contact.
+  This line reads the field of one item, and searches all items of that uploader.
+  Trap: the field `curation` can also hold an address, but it is the address of a curator and not of the uploader.
 
 ```bash
 uvx --from internetarchive ia search "uploader:\"$(uvx --from internetarchive ia metadata 1985Commercials | grep -o '"uploader": "[^"]*"' | cut -d'"' -f4)\" AND title:(commercials)" -f title -f date -s 'date asc' -p rows:50 -p page:1
@@ -112,11 +112,9 @@ uvx --from internetarchive ia search --fts '"Max Headroom" AND "New Coke" AND ye
 
 - **The data and the file list.**
   The first line gives the data of the item, and the second line gives its files.
-  Trap: the data can hold the e-mail address of the uploader or of a curator, so keep `del(...)` in the line.
-  With no `jq`, do not run the first line, and read the page of the item.
 
 ```bash
-uvx --from internetarchive ia metadata DuckandC1951 | jq 'del(.metadata.uploader, .metadata.curation)'
+uvx --from internetarchive ia metadata DuckandC1951
 uvx --from internetarchive ia list -c name,size,format,source DuckandC1951
 ```
 
@@ -170,12 +168,9 @@ uvx --from internetarchive ia download DuckandC1951 DuckandC1951.ogv --destdir f
   The data has the dates, the description and the checksum of each file:
 
   ```bash
-  uvx --from internetarchive ia download DuckandC1951 --source original --glob='*' --exclude='*_meta.xml|*_meta.sqlite' --destdir files
-  uvx --from internetarchive ia metadata DuckandC1951 | jq 'del(.metadata.uploader, .metadata.curation)' > files/ia-DuckandC1951.json
+  uvx --from internetarchive ia download DuckandC1951 --source original --destdir files
+  uvx --from internetarchive ia metadata DuckandC1951 > files/ia-DuckandC1951.json
   ```
-
-  Trap: the two files that `--exclude` names can also hold the e-mail address of a person.
-  So keep `--exclude` and `del(...)` in these lines.
 
 - **A check of a complete folder.**
   Run the same download again with `--checksum`, which gets each file again that is different from the original.
