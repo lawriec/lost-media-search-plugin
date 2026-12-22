@@ -72,6 +72,24 @@ def test_a_record_keeps_only_the_headers_that_the_toolkit_reads() -> None:
     }
 
 
+@pytest.mark.parametrize(
+    ("url", "kept"),
+    [
+        ("http://127.0.0.1:8888/search", {"server-timing": "a;dur=1"}),
+        ("https://a.org/", {}),
+    ],
+)
+def test_only_the_local_searxng_keeps_its_timing(
+    url: str, kept: dict[str, str]
+) -> None:
+    """A site on the web can put the ID of a request in this header."""
+    sent = response(url, headers={"Server-Timing": "a;dur=1"})
+
+    made = recorded.as_record("S", sent, DAY)
+
+    assert made["response"]["headers"] == kept
+
+
 def test_a_record_hides_each_secret_and_the_home_folder(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:

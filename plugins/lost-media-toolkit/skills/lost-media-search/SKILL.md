@@ -31,6 +31,8 @@ uvx --python 3.13 --from "<skill folder>/toolkit[torrent]" lmt torrent <info|get
 - After an error, do the `next:` step of its message before you try again.
 - Run `lmt doctor` one time at the start of each session of an investigation, and again when a command fails and its message does not tell you the cause.
   It tests each tool and service, so plan with the routes that work.
+  - `fail` is a defect of the set-up: do its remedy.
+  - `refused` and `down` tell that a service does not work from this computer now: use the route in the remedy.
 - If `uvx` is not available, tell the user to install uv from `https://docs.astral.sh/uv/`.
 - If uv cannot write its cache, set `UV_CACHE_DIR` and `UV_TOOL_DIR` to two temporary folders outside the investigation folder.
 - If uv cannot get packages, tell the user to let the harness reach pypi.org and github.com.
@@ -112,16 +114,16 @@ Name the files for each step in the plan of the brief.
 | A game, an app, a Flash work or another web work. | `media/games-and-web.md` | Game databases, dumps, emulation. |
 | A book, a magazine or a comic. | `media/print.md` | Libraries, indexes, rare copies. |
 | A school film, a filmstrip, a stage recording, theme park media, a training video or a telephone recording. | `media/small-media.md` | Collections for each kind. |
-| Japan, or Japanese terms. | `regions/japan.md` | Sites, auctions, the national library, terms. |
-| China or Korea. | `regions/china-and-korea.md` | Sites, search engines, terms. |
-| Russia or another country of the CIS. | `regions/russia-and-cis.md` | Sites, trackers, search engines. |
-| The UK or Ireland. | `regions/uk-and-ireland.md` | Archives, listings, collectors. |
-| Another European country. | `regions/europe.md` | National archives, sites, search engines. |
-| Latin America. | `regions/latin-america.md` | Archives, sites, communities. |
-| Canada, Australia or New Zealand. | `regions/canada-australia-new-zealand.md` | Archives, broadcast logs, listings. |
-| South or Southeast Asia. | `regions/south-and-southeast-asia.md` | Archives, sites, collectors. |
-| The Middle East or Africa. | `regions/middle-east-and-africa.md` | Archives, sites, terms. |
-| A dub or a foreign release can lead to the original. | `regions/dubbing.md` | Dub databases, voices, studios. |
+| Japan, or Japanese terms. | `regions/japan.md` | Wikis, sites, auctions, schedules, libraries, terms. |
+| China, Taiwan, Hong Kong or Korea. | `regions/china-and-korea.md` | Wikis, sites, archives, newspapers, terms. |
+| Russia, Ukraine, Belarus, Moldova, the Caucasus or Central Asia. | `regions/russia-and-cis.md` | Wikis, schedules, archives, sites, terms. |
+| The UK or Ireland. | `regions/uk-and-ireland.md` | Missing programmes, listings, the BFI, ITV companies, collectors. |
+| Another European country, also the Baltic states. | `regions/europe.md` | Archives, schedules, newspapers, terms. |
+| Latin America or the Caribbean. | `regions/latin-america.md` | Archives, newspapers, communities, terms. |
+| Canada, Australia, New Zealand or the Pacific. | `regions/canada-australia-new-zealand.md` | Archives, broadcast logs, listings. |
+| South or Southeast Asia. | `regions/south-and-southeast-asia.md` | Archives, newspapers, collectors, terms. |
+| The Middle East, Turkey, Iran or Africa. | `regions/middle-east-and-africa.md` | Wikis, archives, sites, terms. |
+| A dub or a foreign release can lead to the original. | `regions/dubbing.md` | Dub databases, lost dubs, voices, studios. |
 
 ## Blocked pages and web content
 
