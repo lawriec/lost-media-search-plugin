@@ -131,14 +131,16 @@ ignore_decorators = [
   "@main.command", # click registers the function as a command of `harness`, and no code calls it by name.
 ]
 ignore_names = [
-  "discard",         # PyAV reads this attribute of a stream.
-  "dry_run",         # A field of a TypedDict: the code reads it as a key, which vulture does not see.
-  "file_priorities", # libtorrent reads this attribute of the parameters of a torrent.
-  "flags",           # libtorrent reads this attribute of the parameters of a torrent.
-  "metadata",        # A field of a dataclass: the result of `lmt torrent info` holds each field.
-  "pix_fmt",         # PyAV reads this attribute of an encoder.
-  "save_path",       # libtorrent reads this attribute of the parameters of a torrent.
-  "thread_type",     # PyAV reads this attribute of a decoder.
+  "commenters",       # shlex reads this attribute of its lexer.
+  "discard",          # PyAV reads this attribute of a stream.
+  "dry_run",          # A field of a TypedDict: the code reads it as a key, which vulture does not see.
+  "file_priorities",  # libtorrent reads this attribute of the parameters of a torrent.
+  "flags",            # libtorrent reads this attribute of the parameters of a torrent.
+  "metadata",         # A field of a dataclass: the result of `lmt torrent info` holds each field.
+  "pix_fmt",          # PyAV reads this attribute of an encoder.
+  "save_path",        # libtorrent reads this attribute of the parameters of a torrent.
+  "thread_type",      # PyAV reads this attribute of a decoder.
+  "whitespace_split", # shlex reads this attribute of its lexer.
 ]
 
 [tool.importlinter]
