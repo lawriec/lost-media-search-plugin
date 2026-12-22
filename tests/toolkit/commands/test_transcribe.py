@@ -226,23 +226,49 @@ def test_a_part_that_is_cut_stops_the_command(web: FakeWeb) -> None:
     assert "--part-minutes" in error["next"]
 
 
-def test_a_part_near_a_published_text_keeps_the_paid_parts_and_names_its_range(
+def test_a_part_near_a_published_text_keeps_the_paid_parts_and_gives_the_range(
     web: FakeWeb,
 ) -> None:
-    """The same long part is refused again and again, and short parts often pass."""
+    """One command does the rest in short parts, up to the end that the user gave."""
     web.add(ASK, answer_with("[00:05] A: One."), answer("model-service/recitation"))
 
-    stopped = run(VIDEO, "--end", "30:00")
+    stopped = run(VIDEO, "--end", "1800.5")
 
     error = error_of(stopped)
     assert (error["code"], error["exit"]) == ("recitation", SERVICE)
-    assert "--start 00:10:00 --end 00:20:05 --part-minutes 1" in error["next"]
-    assert "--start 00:20:00 for the rest" in error["next"]
+    assert "--start 00:10:00 --end 00:30:01 --part-minutes 1." in error["next"]
     assert "--out" not in error["next"]
     result = json.loads(stopped.stdout)["result"]
     assert (result["parts_done"], result["parts_total"]) == (1, 3)
     path = Path(result["path"])
     assert path.read_text(encoding="utf-8") == "[00:00:05] A: One.\n"
+
+
+def test_the_range_after_a_refused_part_goes_to_the_end_of_a_file(
+    web: FakeWeb, tmp_path: Path
+) -> None:
+    """With no --end of the user, the message gives none."""
+    sound = make(tmp_path / "sound.wav", *TONE, seconds=150)
+    add_upload(web)
+    web.add(ASK, answer("model-service/recitation"))
+
+    error = error_of(run(str(sound)))
+
+    assert "--start 00:00:00 --part-minutes 1." in error["next"]
+
+
+def test_after_a_refused_part_the_same_command_can_also_continue(web: FakeWeb) -> None:
+    """The service does not refuse each time, and a finished part is not paid again."""
+    web.add(ASK, answer_with("[00:05] A: One."), answer("model-service/recitation"))
+    run(VIDEO, *LONG)
+    web.add(ASK, answer_with("[10:30] A: Two."))
+
+    result = result_of(run(VIDEO, *LONG))
+
+    assert result["complete"] is True
+    assert len(web.to(ASK)) == 1 + 1 + 1
+    text = Path(result["path"]).read_text(encoding="utf-8")
+    assert text == "[00:00:05] A: One.\n[00:10:30] A: Two.\n"
 
 
 def test_a_part_near_a_published_text_does_not_promise_that_the_command_continues(
@@ -257,7 +283,7 @@ def test_a_part_near_a_published_text_does_not_promise_that_the_command_continue
     assert "continues with the next part" not in stopped.output
 
 
-def test_the_range_of_a_refused_part_needs_another_file(
+def test_the_range_after_a_refused_part_needs_another_file(
     web: FakeWeb, tmp_path: Path
 ) -> None:
     """The same --out would write over the finished parts."""
@@ -268,25 +294,32 @@ def test_the_range_of_a_refused_part_needs_another_file(
     assert "another --out" in error["next"]
 
 
-def test_the_last_part_near_a_published_text_has_no_rest(web: FakeWeb) -> None:
-    """The end of the range goes up to a full second, so that no word is lost."""
+@pytest.mark.parametrize(
+    ("args", "first", "second"),
+    [
+        (
+            ("--end", "80"),
+            "--start 00:00:00 --end 00:00:45",
+            "--start 00:00:40 --end 00:01:20 --part-minutes 1.",
+        ),
+        (
+            ("--start", "60", "--end", "10:00", "--part-minutes", "1"),
+            "--start 00:01:00 --end 00:01:38",
+            "--start 00:01:32 --end 00:10:00 --part-minutes 1.",
+        ),
+    ],
+    ids=["short-range", "short-parts"],
+)
+def test_a_short_part_near_a_published_text_gets_another_try_and_then_two_halves(
+    web: FakeWeb, args: tuple[str, ...], first: str, second: str
+) -> None:
+    """Parts of 1 minute do not divide it, so the message gives the two ranges."""
     web.add(ASK, answer("model-service/recitation"))
 
-    error = error_of(run(VIDEO, "--start", "10", "--end", "200.5"))
-
-    assert "--start 00:00:10 --end 00:03:21 --part-minutes 1" in error["next"]
-    assert "rest" not in error["next"]
-
-
-def test_a_short_part_near_a_published_text_gets_another_try(web: FakeWeb) -> None:
-    """A shorter part is not possible, and the service does not refuse each time."""
-    web.add(ASK, answer("model-service/recitation"))
-
-    error = error_of(run(VIDEO, "--end", "60", "--part-minutes", "1"))
+    error = error_of(run(VIDEO, *args))
 
     assert "same command again" in error["next"]
-    assert "lmt ask and --start 00:00:00 --end 00:01:00" in error["next"]
-    assert "--part-minutes" not in error["next"]
+    assert f"{first}, and then {second}" in error["next"]
 
 
 def test_a_new_out_gets_the_parts_that_are_done(web: FakeWeb, tmp_path: Path) -> None:

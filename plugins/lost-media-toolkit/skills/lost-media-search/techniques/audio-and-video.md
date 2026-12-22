@@ -111,7 +111,8 @@ lmt transcribe "film.mp4"
   The command then starts again from the first part, and you pay again.
 - The model can refuse to write a text that is near to a published text, such as a reading of a novel.
   The error is `recitation`, and it does not mean that the file is bad.
-  Use the range and `--part-minutes 1` from the message, because short parts often pass.
+  Run the command again with the options from the message, because short parts often pass.
+  The new lines go to another file, so put the files together at the end.
   With `lmt ask`, use a shorter range, or ask for a summary and not for the exact words.
 - A name in a transcript is a sound, and not a spelling.
   Search for its other spellings also.

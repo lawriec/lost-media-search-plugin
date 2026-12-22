@@ -200,9 +200,9 @@ A transcript with times, from one audio or video file, in parts.
 
 - Synopsis: `lmt transcribe <file|youtube-url> [--start T] [--end T] [--part-minutes N] [--model M] [--dry-run] [--out PATH]`.
 - The transcript always goes to a file, with one line for each utterance: `[HH:MM:SS] Speaker: text`.
-- Proposed: `--part-minutes` is 10; the command extracts the audio with ffmpeg, uploads it once, and sends one request for each part with offsets; a YouTube URL needs `--end`, because its length is unknown, and only its sound goes to the model.
+- Proposed: `--part-minutes` is 10; the command extracts the audio with ffmpeg, uploads it once, and sends one request for each part with offsets; a YouTube URL needs `--end`, because its length is unknown, and only its sound goes to the model; the speech model is not an option in version 2.0 (a decision of the maintainer, 2026-12-22).
 - Result: `path`, `parts_done`, `parts_total`, `model`, `usage`, `complete`.
-- Errors: as `ask`; at a daily limit the command keeps the finished parts, and the same command continues later (5); at `recitation` the message gives the range of the refused part with shorter parts.
+- Errors: as `ask`; at a daily limit the command keeps the finished parts, and the same command continues later (5); at `recitation` the message gives the range from the refused part on, with shorter parts (2026-12-22-probe-recitation.md).
 - Known traps: the traps of `ask`, and these.
   - The command saves each part when it arrives and continues from the saved parts, because of the daily limit (2026-12-21-prototype-gemini-benchmark.md).
   - When a part gets no answer after the retries, the command stops and does not skip the part, and the times in a part answer count from the start of the full media, also with offsets, so the command adds nothing.

@@ -2,12 +2,10 @@
 
 The question: must `lmt transcribe` use the speech model `gemini-transcribe-1` in place of the general model `gemini-helium`?
 All requests ran on 2026-12-21 with a paid key.
-The comparison cost at most 2.14 USD, and the limit was 3 USD.
+They cost at most 2.14 USD, and the limit was 3 USD.
 PRD 0002 holds the decisions that are in force.
 
 ## The recommendation
-
-The maintainer decided on 2026-12-22: the speech model is not an option of `lmt transcribe` in version 2.0.
 
 Keep `gemini-helium` as the default of `lmt transcribe`.
 The speech model is faster, costs about a third, and gives better times.
@@ -167,23 +165,7 @@ The general model refused the German clip in 4 of 5 requests: 400, `recitation`,
 The text is in the public domain.
 The general model wrote seven shorter German pieces of the same recording, in the time file below, in each of three runs.
 The speech model refused nothing.
-
-More requests to `v1/interactions` with the general model show what has an effect.
-Each audio request used a range of the German clip:
-
-| Request | Answered |
-| --- | --- |
-| Transcript of the full 176 s | 0 of 4, and 1 of 9 with the requests before |
-| Transcript of 88 s | 5 of 6 |
-| Transcript of 44 s | 8 of 8 |
-| "Write the exact words of the speaker", 176 s | 0 of 1 |
-| A summary in English, 176 s | 1 of 1 |
-| An English translation of all the words, 176 s | 1 of 1 |
-| The first paragraphs of the same novel, with no media | 0 of 2 |
-
-A refused answer has the status 400 and the body `{"error": {"message": ..., "code": "recitation"}}`, with no count of tokens.
-Thus the test does not tell if the service bills a refused request.
-These requests cost 0.49 USD, without the refused ones.
+`lmt transcribe` gives `request_refused` for this, and its next step talks about a public video and a correct range, which does not help.
 
 ## The times
 

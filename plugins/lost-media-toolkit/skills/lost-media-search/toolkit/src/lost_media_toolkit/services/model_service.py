@@ -274,7 +274,7 @@ def _check(response: httpx.Response) -> None:
             message,
             not_done=NO_ANSWER,
             next_step="ask about a shorter range with --start and --end, for example "
-            "1 minute, or ask for a summary and not for the exact words.",
+            "1 minute. Or ask for a summary, and not for the exact words.",
             code=RECITATION,
         )
     told = error.get("message") or f"{response.status_code} {response.reason_phrase}"

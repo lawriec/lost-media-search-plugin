@@ -35,6 +35,7 @@ INSTRUCTION = (
 REQUEST = "Write the transcript."
 FLAC = "audio/flac"
 FOLDER = "transcripts"
+MINUTE = 60
 CONTINUES = " The same command continues with the next part."
 
 
@@ -144,7 +145,7 @@ def _continue(
             )
         except ServiceFailedError as error:
             if error.code == model_service.RECITATION:
-                error.next_step = _after_recitation(job, ranges, number)
+                error.next_step = _after_recitation(job, start, end)
             raise
         _check_complete(answer, number)
         _add(made, answer, start)
@@ -156,7 +157,7 @@ def _continue(
 
 def _parts(job: Job, duration: float | None) -> list[tuple[float, float]]:
     ends = [end for end in (job.span.end, duration) if end is not None]
-    return parts(job.span.start or 0, min(ends), job.part_minutes * 60)
+    return parts(job.span.start or 0, min(ends), job.part_minutes * MINUTE)
 
 
 def _place(
@@ -198,22 +199,25 @@ def _check_complete(answer: Answer, number: int) -> None:
         )
 
 
-def _after_recitation(job: Job, ranges: list[tuple[float, float]], number: int) -> str:
-    """Give the range of the refused part alone, so that no part is paid again."""
-    start, end = ranges[number - 1]
-    span = f"--start {clock(start)} --end {clock(math.ceil(end))}"
-    if job.part_minutes == 1:
-        return (
-            "run the same command again, because a short part can pass at a second "
-            f"try. If it does not, ask for a summary with lmt ask and {span}."
-        )
-    step = "transcribe this part alone, because short parts often pass: "
-    step += f"{span} --part-minutes 1."
-    if number < len(ranges):
-        step += f" Then use --start {clock(ranges[number][0])} for the rest."
+def _after_recitation(job: Job, start: float, end: float) -> str:
+    """Give the next step after a refused part, with no gap up to the end of the job."""
+    if len(parts(start, end, MINUTE)) > 1:
+        step = "run the command from this part on with shorter parts, because these "
+        step += f"often pass: {_rest(job, start)}"
+    else:
+        middle = (start + end) / 2
+        step = "run the same command again, because a short part can pass at a second "
+        step += "try. If it does not, divide the part: "
+        step += f"--start {clock(start)} --end {clock(math.ceil(middle + OVERLAP))}, "
+        step += f"and then {_rest(job, middle)}"
     if job.out is not None:
         step += " Give another --out each time, to keep the finished parts."
     return step
+
+
+def _rest(job: Job, start: float) -> str:
+    end = f" --end {clock(math.ceil(job.span.end))}" if job.span.end else ""
+    return f"--start {clock(start)}{end} --part-minutes 1."
 
 
 def _add(made: Transcript, answer: Answer, start: float) -> None:
