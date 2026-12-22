@@ -35,7 +35,7 @@ Find lost, obscure and unidentified media: TV episodes, films, commercials, bump
 
 ## The outline of SKILL.md
 
-The file has at most 3,500 words and fewer than 300 lines.
+The file has at most 4,000 words and at most 350 lines.
 Claude Code keeps only the first 5,000 tokens of a skill after compaction, so the parts are in the order of their value to an agent that lost the end of the file.
 
 | Order | Section | Purpose |
