@@ -82,6 +82,7 @@ def test_a_question_for_a_sign_in_fails_with_the_two_remedies(
     assert "Do not give the cookies in the conversation" in check.remedy
     assert "'lmt ask' or 'lmt transcribe'" in check.remedy
     assert "cost money" in check.remedy
+    assert "this check continues to fail" in check.remedy
 
 
 def test_another_error_of_yt_dlp_is_not_a_question_for_a_sign_in(
@@ -98,16 +99,48 @@ def test_another_error_of_yt_dlp_is_not_a_question_for_a_sign_in(
     assert "cookies" not in check.remedy
 
 
+@pytest.mark.parametrize(
+    "stderr",
+    [
+        "WARNING: skipping cookie file entry due to invalid length 1: 'k-1'\n",
+        "ERROR: invalid Netscape format cookies file 'c.txt': '.a.com\\tSID\\tk-1'\n",
+    ],
+)
 def test_no_line_of_a_cookies_file_is_in_the_result(
+    monkeypatch: pytest.MonkeyPatch, stderr: str
+) -> None:
+    """yt-dlp repeats a damaged line of the cookies file in its messages."""
+    check, _ = check_with(monkeypatch, 1, stderr=stderr)
+
+    assert (check.state, check.detail) == ("fail", "yt-dlp gave no video")
+    assert "exports the cookies file again" in check.remedy
+    assert "k-1" not in str(check)
+
+
+def test_a_yt_dlp_that_a_signal_stops_shows_no_line_of_its_output(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    """yt-dlp repeats a damaged line of the cookies file in a warning."""
-    warning = "WARNING: skipping cookie file entry due to invalid length 1: 'k-1'\n"
+    """The error of the process repeats the last lines of yt-dlp."""
 
-    check, _ = check_with(monkeypatch, 2, stderr=warning)
+    def run(*_args: object, **_options: object) -> process.Completed:
+        message = "'uvx' stopped with exit code -9: k-1"
+        raise ServiceFailedError(
+            message, not_done="x.", next_step="y.", code="program_failed"
+        )
 
-    assert check.detail == "yt-dlp stopped with exit code 2"
+    monkeypatch.setattr(local_setup.process, "run", run)
+
+    check = local_setup.check_youtube()
+
+    assert (check.state, check.detail) == ("fail", "yt-dlp gave no video")
     assert "k-1" not in str(check)
+
+
+def test_an_end_with_no_video_is_not_ok(monkeypatch: pytest.MonkeyPatch) -> None:
+    """A download archive of the user can hold the video, and then yt-dlp skips it."""
+    check, _ = check_with(monkeypatch, 0)
+
+    assert (check.state, check.detail) == ("fail", "yt-dlp gave no video")
 
 
 @pytest.mark.parametrize(

@@ -31,6 +31,7 @@ uvx --from "yt-dlp[default,deno,curl-cffi]" yt-dlp --no-update --skip-download -
 - When a site worked before and now fails, run the line one time with `uvx --refresh` in place of `uvx`.
   An old version stops to work within weeks, because the sites change.
 - yt-dlp often also reads news sites, broadcasters and pages with an embedded player, so try it on such a page before you use a browser.
+- Use no cookies for another site than YouTube, because a site can ban the account of the user.
 
 ## Search YouTube
 
@@ -125,20 +126,22 @@ So this message does not tell that the video is gone.
 1. Stop the requests for single videos, and do not try another address.
    Continue with the search and the lists of channels, because they can still work.
 2. Give a public video directly to `lmt ask` or `lmt transcribe`, because the model service reads YouTube without yt-dlp and without cookies.
-   This costs some cents for each question, and more for a long transcript.
+   With billing on the key, a question about a video costs some cents.
    The list of a search gives the length, which a transcript needs.
 3. Tell the user about the cookies file, which is their choice, and give them these steps:
-   - Use a second Google account and never the main one, because YouTube can close the full Google account when a program uses it.
+   - Use a second Google account and never the main one, because YouTube can close the Google account when a program uses it.
      With no cookies, YouTube can only refuse the network address.
-   - Export only the cookies of `youtube.com`, as `https://github.com/yt-dlp/yt-dlp/wiki/Extractors#exporting-youtube-cookies` tells, because an export can also hold the sign-ins of all sites.
-   - Put the line `--cookies "<file>"` in the configuration file of yt-dlp, which each yt-dlp command then uses: `~/.config/yt-dlp/config` on Linux and macOS, or `%APPDATA%\yt-dlp\config` on Windows.
+   - Export only the cookies of `youtube.com`, because an export can also hold the sign-ins of all sites.
+     The steps are at `https://github.com/yt-dlp/yt-dlp/wiki/Extractors#exporting-youtube-cookies`.
+   - Put the line `--cookies "<file>"` in the configuration file of yt-dlp, and each yt-dlp command then uses it.
+     The file is `~/.config/yt-dlp/config` on Linux and macOS, and `%APPDATA%\yt-dlp\config` on Windows.
      Keep the quotation marks, because a Windows path loses its `\` without them.
-   - Remove the line when YouTube reads without it again.
-     While it is there, add `-t sleep` for more than a few videos, because many requests put the account in danger.
    - When the message comes back, export the cookies again, because they become invalid.
-   - Do not give the cookies in the conversation.
-     The agent does not ask for them, and it does not read or print the file, because the file is a sign-in of the user.
-4. With no cookies, try one video again after some hours.
+   - Remove the line when YouTube works without it again.
+4. Do not ask for the cookies in the conversation, and do not read or print the cookies file, because it is a sign-in of the user.
+   Do not use `--cookies-from-browser`, which the message of yt-dlp names, because it takes the sign-ins of the main browser.
+   While the user has a cookies file, add `-t sleep` for more than a few videos, because many requests put the account in danger.
+5. With no cookies, try one video again after some hours, and send only one at a time from then on.
    If it fails, open the page in a browser, when the harness has one, or give the user the link, and ask for the date, the description or a download.
 
 ## Deleted or private: find out first

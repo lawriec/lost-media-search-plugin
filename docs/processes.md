@@ -93,6 +93,7 @@ The checks of uv, ffmpeg, yt-dlp, YouTube and ia each run one real call through 
   yt-dlp reads its own configuration file, so the check uses the cookies file of a user who set one there.
   The toolkit itself reads no cookies and has no option for them.
   When the error of yt-dlp has "not a bot", YouTube asks for a sign-in: the remedy gives the cookies file of a second account, and `lmt ask` or `lmt transcribe`.
-  For another error, the remedy is the access to YouTube or a newer yt-dlp.
-  The check allows each exit code and shows only a line that starts with `ERROR:`, because a warning of yt-dlp can hold a line of the cookies file.
+  For another error of YouTube, the remedy is the access to YouTube or a newer yt-dlp.
+  yt-dlp can repeat a line of the cookies file in a warning and in an error, so the check shows only a line that starts with `ERROR: [youtube]`.
+  For each other end with no video, the detail is "yt-dlp gave no video", and the remedy is the configuration file and the cookies file.
 - The live test of these checks runs the real programs, so `uvx` uses the uv cache of the user.
