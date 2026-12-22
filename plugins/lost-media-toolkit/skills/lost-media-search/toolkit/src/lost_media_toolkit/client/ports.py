@@ -27,13 +27,13 @@ def free_port() -> int:
         with (
             socket.socket() as tcp,
             socket.socket(type=socket.SOCK_DGRAM) as udp,
+            contextlib.suppress(OSError),
         ):
             tcp.bind(("", 0))
             port = tcp.getsockname()[1]
             # The system gives a port that is free for TCP, and does not look at UDP.
-            with contextlib.suppress(OSError):
-                udp.bind(("", port))
-                return port
+            udp.bind(("", port))
+            return port
     message = "this computer has no port that is free for TCP and for UDP."
     raise SetupMissingError(
         message,

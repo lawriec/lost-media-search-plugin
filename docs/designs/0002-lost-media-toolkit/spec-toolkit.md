@@ -247,7 +247,7 @@ The file list and the health of a torrent with no download of content, and the d
 - Proposed: `--idle-timeout` is 600 s and `--max-size` is 10 GB.
 - `info` result: `name`, `infohash`, `metadata` (true only when it arrived), `private`, `total_size`, `files` (`index`, `path`, `size`, `flag`), `trackers`, `web_seeds`, `scrape`, `archive_item`, `downloaded` (bytes of content, 0).
 - `get` result: `dest`, `files` (`index`, `path`, `size`, `done`), `progress`, `complete`, `attempts` (the date of each attempt), `stopped_reason`.
-- Errors: size over the limit, an index that is not a file, a folder with other files, or an Internet Archive torrent (2, with the HTTP URLs); a folder that cannot be written, a disk error, or a second run for the same torrent (2); no extra (3); no metadata before the time limit or no peers before the idle limit (4, "no peers now, try again later"); no confirmation that the metadata torrent was removed (4).
+- Errors: size over the limit, an index that is not a file, a folder with other files, or an Internet Archive torrent (2, with the HTTP URLs); a folder that cannot be written, a disk error, or a second run for the same torrent (2); no extra, or no port that is free for TCP and for UDP (3); no metadata before the time limit or no peers before the idle limit (4, "no peers now, try again later"); no confirmation that the metadata torrent was removed (4).
 - Known traps (2026-12-21-research-torrents.md):
   - Without the `upload_mode` flag the info step downloads content (68 MB in about 9 s).
   - `unchoke_slots_limit=0` makes the metadata take 14 to 50 s and not 1.5 s, so `info` does not set it.

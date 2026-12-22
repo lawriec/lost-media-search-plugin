@@ -3,6 +3,7 @@
 import importlib
 import importlib.abc
 import json
+import socket
 import sys
 from collections.abc import Callable, Iterator
 from pathlib import Path
@@ -205,8 +206,16 @@ def test_an_archive_magnet_gets_no_scrape(tmp_path: Path, tracker: Tracker) -> N
     assert result["scrape"] == []
 
 
-def test_info_asks_no_web_seed(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    """A web seed gives only content, and this command downloads none."""
+@pytest.mark.parametrize(
+    "command",
+    [["info"], ["get", "--files", "0", "--dest", "dest"]],
+    ids=["info", "get"],
+)
+def test_the_metadata_step_asks_no_web_seed(
+    command: list[str], tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """A web seed gives only content, and this step downloads none."""
+    monkeypatch.chdir(tmp_path)
     asked: list[str] = []
     add_torrent = lt.session.add_torrent
 
@@ -217,10 +226,21 @@ def test_info_asks_no_web_seed(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) 
     seeder = Seeder(make_torrent(tmp_path, {"a.txt": b"a" * 10}))
     monkeypatch.setattr(lt.session, "add_torrent", keep)
 
-    result = run_info(f"{seeder.magnet}&ws={ARCHIVE_SEED}")["result"]
+    result = invoke(*command, f"{seeder.magnet}&ws={ARCHIVE_SEED}")
+
+    assert "https://archive.org/" in result.output
+    assert asked == []
+
+
+def test_a_web_seed_that_a_magnet_gives_two_times_is_in_the_result_one_time(
+    tmp_path: Path,
+) -> None:
+    """The result gives each web seed of the source."""
+    seeder = Seeder(make_torrent(tmp_path, {"a.txt": b"a" * 10}))
+
+    result = run_info(f"{seeder.magnet}&ws={ARCHIVE_SEED}&ws={ARCHIVE_SEED}")["result"]
 
     assert result["web_seeds"] == [ARCHIVE_SEED]
-    assert asked == []
 
 
 def test_the_plain_text_gives_one_line_for_each_file(tmp_path: Path) -> None:
@@ -314,12 +334,15 @@ def test_the_session_gets_a_port_that_is_free(
     monkeypatch.setattr(lt, "session", Kept)
 
     run_info(seeder.magnet)
+    first = int(str(kept[0]["listen_interfaces"]).rpartition(":")[2])
+    with socket.socket(type=socket.SOCK_DGRAM) as other:
+        other.bind(("", first))
+        run_info(seeder.magnet)
+    second = int(str(kept[1]["listen_interfaces"]).rpartition(":")[2])
 
-    [settings] = kept
-    interfaces = str(settings["listen_interfaces"])
-    port = int(interfaces.rpartition(":")[2])
-    assert port > 0
-    assert interfaces == f"0.0.0.0:{port},[::]:{port}"
+    assert kept[0]["listen_interfaces"] == f"0.0.0.0:{first},[::]:{first}"
+    assert 0 not in {first, second}
+    assert first != second
 
 
 BROKEN = "DLL load failed while importing libtorrent: MSVCP140.dll is missing"

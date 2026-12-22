@@ -22,7 +22,9 @@ This file tells how the two torrent commands work.
   There is no wheel for Windows on an ARM processor.
 - The session listens on a port that is free for TCP and for UDP, which `ports.free_port` finds, so two runs do not collide.
   With port 0, the system looks only at TCP.
-  When the number is not free for UDP, libtorrent listens on no port and asks no tracker, and the command would wait for its full time.
+  When the number is not free for UDP, libtorrent listens on no port and asks no tracker.
+  The command would then wait for its full time.
+  A computer with no free port gives `no_free_port` with exit code 3.
   The DHT has fixed bootstrap nodes, because an empty DHT gives no metadata for a magnet with no tracker.
   The settings `enable_lsd`, `enable_upnp` and `enable_natpmp` are off, so the session does not announce itself on the local network or open a port on the router.
 - The session asks one tracker at a time, which is the default of libtorrent.
@@ -57,6 +59,7 @@ This file tells how the two torrent commands work.
   Each of these has exit code 2.
   A `.torrent` file gets the check before the swarm, and a magnet after its metadata.
 - A magnet gets its metadata for up to `--idle-timeout` seconds, in a torrent with the flag `upload_mode` and a temporary folder, because libtorrent makes each empty file when the metadata arrives.
+  That torrent gets no web seed also.
   The command then removes that torrent, or stops with `session_stuck` and exit code 4 when libtorrent does not confirm the removal in 10 s.
   The download is a new torrent with the file priorities from the start.
   A seed closes the connection to a peer that wants no data, so `upload_mode` and `default_dont_download` cannot stay during the download.

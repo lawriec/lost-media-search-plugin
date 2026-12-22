@@ -1,4 +1,4 @@
-"""The TCP check of a host, and a free port, with real sockets on 127.0.0.1."""
+"""The TCP check of a host, and a free port, with real sockets."""
 
 import socket
 from collections.abc import Iterator
@@ -56,32 +56,32 @@ class GivesTakenPorts(socket.socket):
         super().bind((host, port))
 
 
-@pytest.fixture
-def taken_udp_port() -> Iterator[int]:
-    """Give a port that is free for TCP, and that a process uses for UDP."""
-    with socket.socket(type=socket.SOCK_DGRAM) as other:
+@pytest.fixture(params=[socket.SOCK_STREAM, socket.SOCK_DGRAM], ids=["tcp", "udp"])
+def taken_port(request: pytest.FixtureRequest) -> Iterator[int]:
+    """Give a port that a process uses, for TCP only or for UDP only."""
+    with socket.socket(type=request.param) as other:
         other.bind(("", ports.free_port()))
         yield other.getsockname()[1]
 
 
-def test_a_free_port_is_free_for_udp_also(
-    monkeypatch: pytest.MonkeyPatch, taken_udp_port: int
+def test_a_free_port_is_free_for_tcp_and_for_udp(
+    monkeypatch: pytest.MonkeyPatch, taken_port: int
 ) -> None:
     """The system gives a port that is free for TCP, and does not look at UDP."""
-    monkeypatch.setattr(GivesTakenPorts, "taken", [taken_udp_port])
+    monkeypatch.setattr(GivesTakenPorts, "taken", [taken_port])
     monkeypatch.setattr(socket, "socket", GivesTakenPorts)
 
     port = ports.free_port()
 
     assert GivesTakenPorts.taken == []
-    assert port != taken_udp_port
+    assert port != taken_port
 
 
 def test_with_no_free_port_the_error_tells_it(
-    monkeypatch: pytest.MonkeyPatch, taken_udp_port: int
+    monkeypatch: pytest.MonkeyPatch, taken_port: int
 ) -> None:
     """The search for a port ends."""
-    monkeypatch.setattr(GivesTakenPorts, "taken", [taken_udp_port] * 1000)
+    monkeypatch.setattr(GivesTakenPorts, "taken", [taken_port] * 1000)
     monkeypatch.setattr(socket, "socket", GivesTakenPorts)
 
     with pytest.raises(SetupMissingError) as caught:

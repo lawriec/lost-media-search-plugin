@@ -199,7 +199,7 @@ def examine(source: str, scratch: Path, timeout: int) -> Facts:
         name=params.name,
         infohash=infohash(params),
         trackers=list(params.trackers),
-        web_seeds=list(params.url_seeds),
+        web_seeds=list(dict.fromkeys(params.url_seeds)),
     )
     if params.ti is not None:
         _describe(facts, params.ti)
@@ -315,6 +315,7 @@ def _keep_resume(session: lt.session, handle: lt.torrent_handle, resume: Path) -
 def _fetch_metadata(
     session: lt.session, params: lt.add_torrent_params, limit: int
 ) -> lt.torrent_info | None:
+    web_seeds, params.url_seeds = params.url_seeds, []
     with tempfile.TemporaryDirectory() as scratch:
         params.save_path = scratch
         params.flags |= lt.torrent_flags.upload_mode
@@ -331,6 +332,7 @@ def _fetch_metadata(
                 isinstance(alert, lt.torrent_removed_alert) for alert in alerts
             )
     params.flags &= ~lt.torrent_flags.upload_mode
+    params.url_seeds = web_seeds
     if not removed:
         message = f"libtorrent did not end the metadata step in {SAVE_WAIT:g} s."
         raise ServiceFailedError(
