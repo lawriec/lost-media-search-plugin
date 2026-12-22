@@ -191,6 +191,7 @@ One lock covers all of this, so two commands at the same time make one install a
   By default they give only a box for a web page, which the JSON has in another field.
   `wikipedia` finds only a page whose title is the query, and `openstreetmap` is in no category of `--category`, so `--engines` must name it.
 - A process listens on its port only when it is ready, so the command waits for the port, up to 120 s.
+  A computer with no free port gives `no_free_port` (3).
   A process that stops or does not listen gives `searxng_not_started` (4), with the end of its log.
 - A process runs on after the command, and the next search uses it.
   It starts again when the commit, the settings, the contact address or the proxy changed, or when its port does not answer.
