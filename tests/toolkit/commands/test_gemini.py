@@ -272,6 +272,23 @@ def test_a_refusal_of_the_media_shows_the_message_of_the_service(web: FakeWeb) -
     assert "--start" in error["next"]
 
 
+def test_a_refusal_to_write_a_published_text_says_so_and_gives_what_helps(
+    web: FakeWeb,
+) -> None:
+    """The media is good, so a check of the file or of the range is no help."""
+    web.add(ASK, answer("model-service/recitation"))
+
+    error = error_of(run(VIDEO, "Write the exact words."))
+
+    assert (error["code"], error["exit"]) == ("recitation", SERVICE)
+    assert "published text" in error["message"]
+    assert "copyright/recitation content" in error["message"]
+    assert "shorter range" in error["next"]
+    assert "summary" in error["next"]
+    assert "public" not in error["next"]
+    assert web.waits == []
+
+
 @pytest.mark.parametrize(
     "body",
     [
