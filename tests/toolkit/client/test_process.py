@@ -1,7 +1,9 @@
 """The one place that starts a process: a list of arguments, a time limit, errors."""
 
+import errno
 import os
 import sys
+import tempfile
 import time
 from collections.abc import Callable, Iterator
 from pathlib import Path
@@ -87,7 +89,7 @@ def test_the_output_has_one_form_of_line_end_and_no_bad_byte() -> None:
     assert done.stdout == "one\ntwo \ufffd\n"
 
 
-def test_a_child_that_runs_on_does_not_hold_the_result(tmp_path: Path) -> None:
+def test_a_child_that_continues_does_not_hold_the_result(tmp_path: Path) -> None:
     """The child has the output of its parent, and the parent ended."""
     marker = tmp_path / "child"
     script = (
@@ -102,7 +104,44 @@ def test_a_child_that_runs_on_does_not_hold_the_result(tmp_path: Path) -> None:
 
     assert time.monotonic() - start < QUICK
     assert done.stdout == "done\n"
-    psutil.Process(int(marker.read_text(encoding="utf-8"))).kill()
+    kill_child(marker)
+
+
+def test_a_child_that_still_writes_does_not_damage_the_output(tmp_path: Path) -> None:
+    """The child and the reader do not share one position in the output."""
+    marker = tmp_path / "child"
+    child = "for _ in range(10**6): print('c' * 50, flush=True)"
+    script = (
+        "import subprocess, sys; print('HEAD' + 'x' * 300_000, flush=True); "
+        f"child = subprocess.Popen([sys.executable, '-c', {child!r}]); "
+        f"open({str(marker)!r}, 'w').write(str(child.pid)); sys.stdin.read()"
+    )
+
+    try:
+        outputs = [process.run([PYTHON, "-c", script], timeout=20).stdout]
+        kill_child(marker)
+        outputs += [process.run([PYTHON, "-c", script], timeout=20).stdout]
+    finally:
+        kill_child(marker)
+
+    assert all(output.startswith("HEAD" + "x" * 300_000) for output in outputs)
+
+
+def test_with_no_temporary_folder_the_error_tells_what_to_set(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """The output goes to a temporary file, and a sandbox can refuse each folder."""
+
+    def refuse() -> str:
+        raise FileNotFoundError(errno.ENOENT, "No usable temporary directory found")
+
+    monkeypatch.setattr(tempfile, "gettempdir", refuse)
+
+    with pytest.raises(SetupMissingError) as caught:
+        process.run([PYTHON, "-c", "pass"], timeout=30)
+
+    assert caught.value.code == "no_temporary_folder"
+    assert "TMPDIR" in caught.value.next_step
 
 
 def test_a_program_that_fails_gives_the_end_of_its_error_output() -> None:
@@ -137,6 +176,14 @@ def test_an_exit_code_that_the_caller_allows_is_not_an_error() -> None:
     done = process.run([PYTHON, "-c", "raise SystemExit(1)"], timeout=30, allow=(1,))
 
     assert done.code == 1
+
+
+def kill_child(marker: Path) -> None:
+    """Kill the process that a test left, with the pid in the marker."""
+    try:
+        psutil.Process(int(marker.read_text(encoding="utf-8"))).kill()
+    except psutil.NoSuchProcess:
+        return
 
 
 def wait_for(condition: Callable[[], bool]) -> bool:

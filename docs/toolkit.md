@@ -155,7 +155,7 @@ The commands and the services use these modules for each task that two of them s
 | `models/timestamps.py` | `moment`, the time of an archive timestamp of 4 to 14 digits, `valid_timestamp`, and `clock`, a time in media as `HH:MM:SS` |
 | `client/state.py` | `state_dir`, `ensure`, `held`, `lock`, `pace`, `write_private`, `write_json`, `read_json`, `write_cache` and `read_cache` |
 | `client/files.py` | `investigation_folder`, `result_path`, `write_result` (a file in one step), `slugify` and `now` |
-| `client/terminal.py` | `warn`, `progress` and `echo` |
+| `client/terminal.py` | `warn`, `progress`, `echo` and `use_utf_8` |
 | `client/http.py` | `Client` with `get`, `post` and `download`, `HostPolicy`, `check_ok`, `json_body` and `retry_after` |
 | `client/ports.py` | `refusal`, the reason why a host does not accept a connection, and `free_port` |
 | `client/process.py` | `run`, `start`, `is_running`, `stop` and `log_tail`: the one place that starts a process, as `docs/processes.md` tells |
@@ -272,10 +272,11 @@ Thus a test writes nothing into the state folder of the user, and two test runs 
   A test of a command goes through the command line, so it is in `commands/`.
 - `uv run task test` runs the tests of the harness and of the toolkit in one run, with 100% coverage of lines and branches for each code base.
 - `uv run task start` runs the tests with the mark `start`: they start `lmt` with the start command of the skill, from a read-only copy of the skill folder.
+  `lmt doctor` in these tests calls its real services, and the tests do not read the state of these checks.
 - CI runs the first command on Linux.
   On Windows and on macOS, it runs the tests of the toolkit with no coverage, then the start tests.
-- `uv run task live` runs the tests with the mark `live`, which call real services.
-  CI does not run them.
+- `uv run task live` runs the tests with the marks `live` and `start`, which call real services.
+  CI does not run those with the mark `live`.
 - A fake answer of a service is a recorded answer of the real service, and `docs/recordings.md` tells how the recorder works.
 - `uv run task bench` runs the audio and the video benchmark of the model service, as `docs/model-service.md` tells.
 - ruff and ty check the harness, the toolkit and the tests with one set of rules.
@@ -286,7 +287,7 @@ Thus a test writes nothing into the state folder of the user, and two test runs 
 - The environment holds the toolkit with the extra `torrent`.
   The torrent tests use the local swarm of `tests/toolkit/swarm.py`: a seeder and an HTTP tracker on 127.0.0.1, with no DHT, so they use no network.
   The fixture `local_network` gives the settings of `swarm.LOCAL_SETTINGS` to each `lt.session` of the toolkit.
-  A torrent test replaces only libtorrent, its import, or the clock, and not a function of the toolkit.
+  A torrent test replaces only libtorrent, its import, the clock, or the name of the platform, and not a function of the toolkit.
   For example, a subclass of `lt.session` gives an alert late and moves the clock past the wait, or sends SIGTERM during the download.
   The live tests use the free film Sintel of the Blender Foundation.
 - The stub file of libtorrent declares its classes with a metaclass that ty does not accept.

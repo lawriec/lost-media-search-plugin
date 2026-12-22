@@ -24,9 +24,11 @@ def use_utf_8() -> None:
     a file, shows as its escape sequence.
     """
     for stream in (sys.stdout, sys.stderr):
-        cast("io.TextIOWrapper", stream).reconfigure(
-            encoding="utf-8", errors="backslashreplace"
-        )
+        # Python gives None for a stream that the caller closed.
+        if stream is not None:
+            cast("io.TextIOWrapper", stream).reconfigure(
+                encoding="utf-8", errors="backslashreplace"
+            )
 
 
 def echo(text: str, *, err: bool = False) -> None:

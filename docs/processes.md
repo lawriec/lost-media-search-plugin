@@ -31,11 +31,12 @@ It is in the layer `client`, so each service can use it.
 `run` gives stdout and stderr as UTF-8 text.
 A byte that is not UTF-8 becomes a replacement character, and CR LF becomes one line end.
 The output goes to temporary files and not to pipes, because the read of a pipe ends only when each process that has it ends.
-Thus a process that runs on after the program does not hold the result.
+Thus a process that continues after the program does not hold the result, and what it writes later is not in the result.
 
 | Event | Error class | Code |
 | --- | --- | --- |
 | The program is not on PATH, or its path does not exist | `SetupMissingError` (3) | `program_missing` |
+| The system has no folder for temporary files | `SetupMissingError` (3) | `no_temporary_folder` |
 | The system does not start the program, for example with no permission to run | `SetupMissingError` (3) | `program_not_started` |
 | The exit code is not 0 and not in `allow` | `ServiceFailedError` (4) | `program_failed` |
 | The program does not end in `timeout` seconds | `ServiceFailedError` (4) | `program_timeout` |

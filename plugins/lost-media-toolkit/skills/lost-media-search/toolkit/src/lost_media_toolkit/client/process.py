@@ -14,7 +14,6 @@ import tempfile
 from collections.abc import Callable, Collection, Mapping, Sequence
 from dataclasses import dataclass
 from pathlib import Path
-from typing import IO
 
 import psutil
 
@@ -120,13 +119,25 @@ def _tree(pid: int) -> list[psutil.Process]:
         return []
 
 
-def _output_file() -> IO[str]:
-    return tempfile.TemporaryFile("w+", encoding="utf-8", errors="replace")
+def _output_folder() -> tempfile.TemporaryDirectory[str]:
+    # Windows does not delete a file that a child of the program still has open.
+    try:
+        return tempfile.TemporaryDirectory(ignore_cleanup_errors=True)
+    except OSError as error:
+        message = f"there is no folder for temporary files: {error.strerror}."
+        raise SetupMissingError(
+            message,
+            not_done="the program did not start.",
+            next_step="set TMPDIR to a folder that you can write.",
+            code="no_temporary_folder",
+        ) from error
 
 
-def _text(output: IO[str]) -> str:
-    output.seek(0)
-    return output.read()
+def _text(output: Path) -> str:
+    # A child can still write, so the read stops at the size of this moment.
+    with output.open("rb") as file:
+        data = file.read(output.stat().st_size)
+    return data.decode("utf-8", errors="replace").replace("\r\n", "\n")
 
 
 def _wait(
@@ -166,19 +177,21 @@ def run(
     command = _command(args, cwd)
     # A process that left the tree can keep a pipe open for a long time, and then
     # the read of the pipe does not end. A file has no such wait.
-    with _output_file() as out, _output_file() as err:
-        try:
-            child = subprocess.Popen(
-                command,
-                stdin=subprocess.DEVNULL,
-                stdout=out,
-                stderr=err,
-                cwd=cwd,
-                env=_environment(env),
-            )
-        except OSError as error:
-            raise _not_started(command, error) from error
-        _wait(child, command, timeout)
+    with _output_folder() as folder:
+        out, err = Path(folder, "stdout"), Path(folder, "stderr")
+        with out.open("wb") as out_sink, err.open("wb") as err_sink:
+            try:
+                child = subprocess.Popen(
+                    command,
+                    stdin=subprocess.DEVNULL,
+                    stdout=out_sink,
+                    stderr=err_sink,
+                    cwd=cwd,
+                    env=_environment(env),
+                )
+            except OSError as error:
+                raise _not_started(command, error) from error
+            _wait(child, command, timeout)
         stdout, stderr = _text(out), _text(err)
     if child.returncode != 0 and child.returncode not in allow:
         message = (

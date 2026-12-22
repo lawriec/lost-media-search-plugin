@@ -5,6 +5,7 @@ from __future__ import annotations
 import json
 import os
 import signal
+import stat
 from typing import TYPE_CHECKING
 
 import libtorrent as lt
@@ -36,6 +37,7 @@ if TYPE_CHECKING:
 
 pytestmark = pytest.mark.usefixtures("local_network")
 
+EXECUTE_BITS = stat.S_IXUSR | stat.S_IXGRP | stat.S_IXOTH
 FILES = {"a.txt": b"a" * 40000, "b.ogv": b"b" * 30000, "c.txt": b"c" * 20000}
 
 
@@ -138,7 +140,7 @@ def test_a_downloaded_file_is_never_executable_or_extracted(tmp_path: Path) -> N
         path = dest / "Item" / name
         assert path.read_bytes() == data
         if os.name == "posix":
-            assert not path.stat().st_mode & torrent.EXECUTE_BITS
+            assert not path.stat().st_mode & EXECUTE_BITS
 
 
 def test_with_no_peers_the_download_stops_and_a_new_attempt_resumes(
@@ -410,8 +412,8 @@ def test_an_archive_magnet_gives_the_http_url_after_the_metadata(
     assert seeder.blocks_sent() == 0
 
 
-def test_a_folder_that_cannot_be_written_is_refused(tmp_path: Path) -> None:
-    """A folder that cannot be written is a problem of the input."""
+def test_a_folder_that_cannot_be_made_is_refused(tmp_path: Path) -> None:
+    """A folder that cannot be made is a problem of the input."""
     seeder = Seeder(make_torrent(tmp_path, FILES))
     in_the_way = tmp_path / "file"
     in_the_way.touch()

@@ -59,7 +59,8 @@ def _load_remedy() -> str:
     if sys.platform == "win32":
         return (
             "install the Microsoft Visual C++ Redistributable from "
-            "https://aka.ms/vc14/vc_redist.x64.exe, then run the command again."
+            "https://aka.ms/vc14/vc_redist.x64.exe, then run the command again. "
+            "If the message stays, tell the maintainer the platform and this message."
         )
     return "tell the maintainer the platform and this message."
 

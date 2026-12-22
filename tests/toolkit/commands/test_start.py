@@ -1,6 +1,7 @@
 """The start command of the toolkit, as an agent runs it outside the repo.
 
 These tests build the package with uvx, so they need pypi.org.
+`lmt doctor` also calls the archives and the search engines.
 """
 
 import json

@@ -70,6 +70,20 @@ def test_a_bad_option_is_a_usage_error(args: tuple[str, ...]) -> None:
     assert result.exit_code == click.UsageError.exit_code
 
 
+def test_a_closed_stream_does_not_stop_the_command(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    """Python gives None for a stream that the caller closed."""
+    monkeypatch.setattr(sys, "stdout", None)
+    monkeypatch.setattr(sys, "argv", ["lmt", "init", "a"])
+
+    with pytest.raises(SystemExit) as ended:
+        cli.start()
+
+    assert ended.value.code == 0
+    assert (tmp_path / "a").is_dir()
+
+
 def test_the_output_is_utf_8_on_each_system(
     monkeypatch: pytest.MonkeyPatch, tmp_path: Path
 ) -> None:
