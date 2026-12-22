@@ -95,12 +95,12 @@ In the source column, "old X" is a file of the old `references/` folder or the o
 
 | File | What the file answers | Source | Lines |
 | --- | --- | --- | --- |
-| `film-and-tv.md` | Where do episodes, pilots, films, prints and workprints survive? | Old SKILL "Media-Type Quick Reference"; old platform-directory "TV & Film Archives"; old print-media "Archived Broadcaster Schedule Pages". | 160 |
-| `commercials-and-bumpers.md` | Where do commercials, promos, bumpers and idents survive, and how do witnesses mix them up? | Old SKILL "Media-Type Quick Reference" (commercials). | 120 |
-| `music-and-audio.md` | Where do songs, albums, radio and other recordings survive, and which music databases help? | Old SKILL "Media-Type Quick Reference"; old platform-directory "Music Identification & Databases"; audit section 4 (MusicBrainz). | 170 |
-| `games-and-web.md` | Where do games, apps, Flash works and other web works survive? An old website as a page is the topic of `web-archives.md`. | Old SKILL "Media-Type Quick Reference"; old platform-directory "Video Game Databases", "Flash & Web Content Emulation". | 200 |
-| `print.md` | Where do books, magazines and comics survive when the print itself is the target? | Old print-media "Magazines", "Alternative Press", "Buying Rare/Out-of-Print Books". | 150 |
-| `small-media.md` | Where do school films, filmstrips, stage recordings, theme park media, training videos and telephone recordings survive? | Record `print-commercials-small-media`. | 120 |
+| `film-and-tv.md` | Where do episodes, pilots, films, prints and workprints survive, also abroad, and which records prove a broadcast or a version? | Old SKILL "Media-Type Quick Reference"; old platform-directory "TV & Film Archives"; old print-media "Archived Broadcaster Schedule Pages"; records `film-and-tv`, `asia-middle-east-africa`, `source-kinds`. | 300 |
+| `commercials-and-bumpers.md` | Where do commercials, promos, bumpers and idents survive, and how do witnesses mix them up? | Old SKILL "Media-Type Quick Reference" (commercials); record `print-commercials-small-media`. | 130 |
+| `music-and-audio.md` | In which order do I work on an unidentified song, where do songs, albums, radio, podcasts and other recordings survive, and which music databases help? | Old SKILL "Media-Type Quick Reference"; old platform-directory "Music Identification & Databases"; audit section 4 (MusicBrainz); records `music-and-audio`, `community-practice`. | 370 |
+| `games-and-web.md` | Where do games, apps, Flash works and other web works survive? An old website as a page is the topic of `web-archives.md`. | Old SKILL "Media-Type Quick Reference"; old platform-directory "Video Game Databases", "Flash & Web Content Emulation"; records `games-and-web`, `tools`. | 370 |
+| `print.md` | Where do books, magazines, comics, webcomics, zines and shop catalogues survive when the print itself is the target? | Old print-media "Magazines", "Alternative Press", "Buying Rare/Out-of-Print Books"; record `print-commercials-small-media`. | 150 |
+| `small-media.md` | Where do school films, filmstrips, stage recordings, theme park media, training videos, telephone recordings and other small kinds survive? | Record `print-commercials-small-media`. | 270 |
 
 ### regions/
 
@@ -256,7 +256,7 @@ Commands:
   A reference file then writes only `lmt <command>`.
 - The help of `lmt` documents each command and its options.
   A file tells when to use a command in a search, and it gives the ways of use that do not fit in the help.
-- A tool of other people gets its full `uvx` line once in the one file that owns it: `yt-dlp` in `video-sites.md`, `ia` in `internet-archive.md` (and one search of court files in `records-requests.md`), ffmpeg from `imageio-ffmpeg` in `audio-and-video.md`.
+- A tool of other people gets its full `uvx` line once in the one file that owns it: `yt-dlp` in `video-sites.md`, `ia` in `internet-archive.md` (and a search in one named collection or item, in the file that names it), ffmpeg from `imageio-ffmpeg` in `audio-and-video.md`.
 - `audio-and-video.md` gives the ffmpeg line for each task that other files name only by task: the stream summary of a file, a spectrogram picture, a frame at an exact time, and a cut of the audio.
   The other files do not use ffprobe, because `imageio-ffmpeg` has no ffprobe.
 - Each `curl` line to a web address sends the User-Agent `lost-media-toolkit`, with no version and no person.
