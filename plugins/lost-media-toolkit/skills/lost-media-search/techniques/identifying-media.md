@@ -114,7 +114,7 @@ https://tineye.com/search?url=<image URL>
 
 trace.moe finds the series, the episode and the time of an anime frame.
 It needs no key, and it accepts an upload.
-Save the frame as a JPEG file, and replace `frame.jpg` with its absolute path:
+Save the frame as a JPEG file:
 
 ```bash
 curl -s -A "lost-media-toolkit" -X POST -H "Content-Type: image/jpeg" --data-binary "@frame.jpg" "https://api.trace.moe/search?cutBorders&anilistInfo"

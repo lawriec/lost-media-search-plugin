@@ -85,7 +85,7 @@ These pages are on Wikipedia, and each row has its sources.
 ## Music, games and commercials
 
 - **Music databases by country and genre**: the page `Other Databases Relationship Type/Whitelist` of the MusicBrainz wiki.
-  Save it to a file, and search in the file for the country or the genre:
+  This line gets the page:
 
 ```bash
 curl -sG -A "lost-media-toolkit" https://wiki.musicbrainz.org/api.php --data-urlencode action=query --data-urlencode "titles=Other Databases Relationship Type/Whitelist" --data-urlencode prop=revisions --data-urlencode rvprop=content --data-urlencode rvslots=main --data-urlencode format=json --data-urlencode formatversion=2 | jq -r '.query.pages[0].revisions[0].slots.main.content' > files/music-databases.txt
@@ -117,7 +117,7 @@ These lists hold many dead entries, so test each tool with a file or a word that
   Read its headings "Search deleted and unlisted videos", "Open directories search engines", "Telegram" and "Discord".
   Do not use its tools that need a log-in token or that go around a block.
 - **Tools of all kinds, in one JSON file**: `https://raw.githubusercontent.com/lockfale/OSINT-Framework/master/public/arf.json`.
-  It has 1.1 MB, so filter it with `jq`.
+  It has 1.1 MB.
   Trap: a tool with the `status` "live" can be dead.
 - **A general search engine with its own index**: `https://www.mojeek.com/`.
   Its search gives a script a captcha (checked 2026-12-22), so give the user the link `https://www.mojeek.com/search?q=<words>`.

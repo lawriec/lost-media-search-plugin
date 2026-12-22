@@ -151,7 +151,7 @@ A normal video file, a download and a cropped copy do not have them.
 
 ## Image metadata
 
-Read the EXIF data of a photo with Pillow, and give the absolute path of the photo:
+Read the EXIF data of a photo with Pillow:
 
 ```bash
 uv run --no-project --with pillow python -c "import sys; from PIL import Image, ExifTags; e = Image.open(sys.argv[1]).getexif(); d = {**e, **e.get_ifd(0x8769)}; [print(ExifTags.TAGS.get(k, k), v) for k, v in d.items() if not isinstance(v, bytes)]" photo.jpg

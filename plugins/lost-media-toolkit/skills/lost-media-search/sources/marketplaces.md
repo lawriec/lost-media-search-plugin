@@ -69,7 +69,6 @@ Use this route for a site that refuses a script, and for listings that ended:
 lmt search 'site:worthpoint.com/worthopedia "playhouse" vhs' --json
 ```
 
-- Replace the site and the words.
 - The built-in web search is a second route.
 - An empty answer does not show that the site has no listing.
 

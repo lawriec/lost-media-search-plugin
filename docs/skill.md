@@ -105,6 +105,14 @@ Its text goes out of the skill when this test fails and the WerZatSong project d
 
 ## Rules for the text
 
+- The skill holds only the knowledge that this project adds.
+  It is the knowledge of lost media, mass media and the search of the web, the method of an investigation, and our toolkit.
+  It does not tell how a skill works, or how an agent works or operates.
+  An agent knows this without the skill, and the makers of the agents improve it all the time.
+  Examples of text that stays out:
+  - "Read this file again after a compaction."
+  - "Open the picture with your file tool."
+  - "Check your work before you give it to the user."
 - The text uses ASD-STE100 Simplified Technical English and the words of `GLOSSARY.md`.
 - The text is neutral about the harness.
   It has no variable of one harness, such as `${CLAUDE_SKILL_DIR}` or `$ARGUMENTS`, and no tool name of one harness.

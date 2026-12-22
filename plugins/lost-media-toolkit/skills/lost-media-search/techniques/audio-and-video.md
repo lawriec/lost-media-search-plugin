@@ -119,12 +119,10 @@ Look through one part of a video with a frame each 2 seconds:
 lmt frame "film.mp4" --every 2 --start 0:40 --end 1:10 --format jpg
 ```
 
-- Find the part first with the captions or with `lmt ask`, because each picture uses much of your context.
+- Find the part first with the captions or with `lmt ask`.
 - With no key, look through the full video with `--every 10`, and then look closely at the parts that matter.
   Trap: a title card can be on the screen for only 2 seconds, so a frame each 10 seconds can miss it.
 - Use the frame, and not a photo of the screen, for a reverse image search.
-- If the harness can start parallel workers, give each worker one range of a long video.
-  Tell each worker what to look for, and ask for the times.
 
 **Compare two frames** of two copies, also after a new encode or a change of size:
 
@@ -140,7 +138,7 @@ uv run --no-project --with imagehash python -c "import sys, imagehash; from PIL 
 ## ffmpeg
 
 ffmpeg comes from a Python package, so it needs no install.
-Set its path again in each shell command, because a variable does not stay for the next command:
+This line sets the path that the other lines use:
 
 ```bash
 FFMPEG="$(uvx --from imageio-ffmpeg --with imageio-ffmpeg python -c "import imageio_ffmpeg as f; print(f.get_ffmpeg_exe())")"
@@ -148,8 +146,6 @@ FFMPEG="$(uvx --from imageio-ffmpeg --with imageio-ffmpeg python -c "import imag
 
 When ffmpeg is already on the computer, use `FFMPEG=ffmpeg`.
 
-- **Each option of ffmpeg**: `"$FFMPEG" -hide_banner -h full` gives all options, so search in its output.
-  `"$FFMPEG" -hide_banner -filters` lists the filters, and `"$FFMPEG" -hide_banner -h filter=idet` gives the options of one filter.
 - **The facts about a file**, with its length, codecs, picture size, frame rate and tags:
 
 ```bash
