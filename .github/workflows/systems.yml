@@ -4,7 +4,7 @@ name: Systems
 on:
   pull_request:
   push:
-    branches: [main, ci/toolkit-on-windows-and-macos]
+    branches: [main]
 
 permissions: {}
 

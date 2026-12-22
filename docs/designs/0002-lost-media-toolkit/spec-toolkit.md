@@ -182,7 +182,7 @@ A question to the model service about one audio or video file, or a YouTube URL.
 - Synopsis: `lmt ask <file|youtube-url> "<question>" [--start T] [--end T] [--high-detail] [--model M] [--dry-run]`.
 - Proposed: `--dry-run` sends nothing and gives the estimated input tokens, for a cost estimate before a large job, and another URL is a usage error whose `next` line names `yt-dlp`, because the toolkit does not wrap it.
 - Result: `answer`, `model`, `source` (`path` or `url`, `kind`, `duration`), `range`, `detail`, `usage` (input, cached, thought and output tokens), `seconds`, `attempts`.
-- Errors: no key (3, with the key text of "Doctor"), file too large (3), service failure (4), daily limit (5).
+- Errors: no key (3, with the key text of "Doctor"), file too large (3), service failure (4), an answer near to a published text (`recitation`, 4), daily limit (5).
 - Known traps (2026-12-21-prototype-gemini-benchmark.md, 2026-12-21-research-gemini-video.md, 2026-12-21-research-gemini-setup.md):
   - A request with no time limit can wait for ever, and the library waits in silence after a refusal with a long wait, so each request has 120 s, and the toolkit does visible retries with its own HTTP client.
   - The free tier allowed 20 requests a day for `gemini-helium`, and a retry cannot help, so at the daily limit the command stops and says so.
@@ -200,9 +200,9 @@ A transcript with times, from one audio or video file, in parts.
 
 - Synopsis: `lmt transcribe <file|youtube-url> [--start T] [--end T] [--part-minutes N] [--model M] [--dry-run] [--out PATH]`.
 - The transcript always goes to a file, with one line for each utterance: `[HH:MM:SS] Speaker: text`.
-- Proposed: `--part-minutes` is 10; the command extracts the audio with ffmpeg, uploads it once, and sends one request for each part with offsets; a YouTube URL needs `--end`, because its length is unknown, and only its sound goes to the model.
+- Proposed: `--part-minutes` is 10; the command extracts the audio with ffmpeg, uploads it once, and sends one request for each part with offsets; a YouTube URL needs `--end`, because its length is unknown, and only its sound goes to the model; the speech model is not an option in version 2.0 (a decision of the maintainer, 2026-12-22).
 - Result: `path`, `parts_done`, `parts_total`, `model`, `usage`, `complete`.
-- Errors: as `ask`; at a daily limit the command keeps the finished parts, and the same command continues later (5).
+- Errors: as `ask`; at a daily limit the command keeps the finished parts, and the same command continues later (5); at `recitation` the message gives the range from the refused part on, with shorter parts (2026-12-22-probe-recitation.md).
 - Known traps: the traps of `ask`, and these.
   - The command saves each part when it arrives and continues from the saved parts, because of the daily limit (2026-12-21-prototype-gemini-benchmark.md).
   - When a part gets no answer after the retries, the command stops and does not skip the part, and the times in a part answer count from the start of the full media, also with offsets, so the command adds nothing.
@@ -289,7 +289,7 @@ Proposed: the calls and the remedy texts.
 
 The key text gives the page `https://aistudio.google.com/apikey`, and tells the user not to give the key in the conversation.
 It gives the line `export GEMINI_API_KEY=<key>` for `~/.bashrc` or `~/.zshrc`, and `"env": {"GEMINI_API_KEY": "<key>"}` for `~/.claude/settings.json`.
-The model check reports which model answers, and a newer model when the default is the fixed fallback (PRD 0002).
+The model check reports which model answers, and while the default is in use, it names each newer general model.
 
 ## Open points
 
