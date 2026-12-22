@@ -1,6 +1,6 @@
 [project]
 name = "lost-media-toolkit-harness"
-version = "1.2.1"
+version = "2.0.0"
 description = "Development harness for the lost-media-toolkit plugin. It does not ship with the plugin."
 readme = "README.md"
 license = "MIT"

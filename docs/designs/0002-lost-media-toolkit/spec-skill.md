@@ -1,6 +1,6 @@
 # 0002: Lost Media Toolkit, technical specification of the skill
 
-Status: Active
+Status: Complete
 
 For [PRD 0002](prd.md).
 
