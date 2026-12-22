@@ -81,13 +81,13 @@ In the source column, "old X" is a file of the old `references/` folder or the o
 | File | What the file answers | Source | Lines |
 | --- | --- | --- | --- |
 | `intake-and-records.md` | What do I ask at intake, and how do I write the brief, `INVESTIGATION.md`, the search log and a resume? | Old intake-questions; old investigation-setup "Standard Files", "Notes on Format", "Resuming"; old SKILL "The Plan Should Cover", "Dispatching Subagents". | 200 |
-| `audio-and-video.md` | How do I ask questions about audio and video, get transcripts, captions and frames, and use ffmpeg, at a known cost? | PRD "Audio and video"; records `gemini-setup`, `gemini-video`, `media-tools`; record `prototype-gemini-benchmark`; record `yt-dlp` (ffmpeg); old tool-guide "Video Analysis". | 220 |
+| `audio-and-video.md` | How do I ask questions about audio and video, get transcripts, captions and frames, and use ffmpeg, at a known cost? How do I correct a wrong speed, and find a clip in a long recording? | PRD "Audio and video"; records `gemini-setup`, `gemini-video`, `media-tools`; record `prototype-gemini-benchmark`; record `yt-dlp` (ffmpeg); old tool-guide "Video Analysis". | 220 |
 | `media-forensics.md` | What do the technical traits of a clip, an image or a recording tell about its source, era and region? | Old video-image-techniques "Video Codec", "Image Metadata", "Identifying Video Source & Era"; old audio-techniques "Spectral Analysis", "Audio Metadata Forensics", "Detecting Speed/Pitch Shift". | 250 |
 | `identifying-media.md` | How do I name unidentified media from a memory, a frame, a sound or some words? | Record `image-search-reddit-sites` part 1; old SKILL "Step 1"; old video-image-techniques "Reverse Image Search", "Identifying Content from Fragments"; old audio-techniques "Music-Specific Identification". | 200 |
-| `foreign-language.md` | How do I search in the language of the media: terms, scripts, romanization, diacritics and title changes? | Old foreign-language-search steps 1, 3, 4, 5 and "Common Pitfalls"; PRD "Search" (`--region`). | 180 |
-| `contacts.md` | How do I find people and institutions that can have the media, approach them, and keep a contact record? | Old making-contact; old SKILL "Step 4"; PRD "The method". | 260 |
+| `foreign-language.md` | How do I search in the language of the media: terms, scripts, romanization, diacritics, old spelling, local years, old encodings and title changes? | Old foreign-language-search steps 1, 3, 4, 5 and "Common Pitfalls"; PRD "Search" (`--region`). | 180 |
+| `contacts.md` | How do I find people and institutions that can have the media, approach them, and keep a contact record? What can an owner do about a deleted disk? | Old making-contact; old SKILL "Step 4"; PRD "The method". | 260 |
 | `public-posts.md` | How do I write a community post or a pitch that the user posts? | Old forum-post-writing; old hoaxes-and-community "Getting Attention". | 200 |
-| `hoaxes.md` | How do I judge if a claim, a find or a clip is genuine? | Old hoaxes-and-community "Identifying Hoaxes"; old SKILL "Step 1". | 120 |
+| `hoaxes.md` | How do I judge if a claim, a find, a clip or a shared memory is genuine, and if AI made a work? | Old hoaxes-and-community "Identifying Hoaxes"; old SKILL "Step 1". | 120 |
 | `records-requests.md` | How do I ask a public body for a recording or a file under a freedom of information law, and read court files? It is the model of the entry form. | Record `techniques`, TQ03 and TQ13 to TQ17. | 140 |
 | `preservation-and-copyright.md` | What do I do after a find, and how does copyright change where media survives? | Old preservation; old copyright-and-legal. | 260 |
 
@@ -126,8 +126,8 @@ Each piece has one home.
 
 | Home | Pieces |
 | --- | --- |
-| `SKILL.md` | Status and category words; the classification tree; unidentified media goes to identification and not to lost media sections; the 50% rule counts distinct parts; check streaming re-releases (Jerome Suson); early-stage against well-trodden, breadth and patience; the era-to-platform table; an archived copy in place of a stronger scraper; check existing research and read all source material; messages are drafts. |
-| `intake-and-records.md` | Intake questions, with the browser history of the old device; specific dead ends (the `ルパン三世 CM ペプシ` example); read the dead ends first at resume; method chain and confidence for each finding. |
+| `SKILL.md` | Status and category words; the classification tree; unidentified media goes to identification and not to lost media sections; the 50% rule counts distinct parts; check streaming re-releases (Jerome Suson); early-stage against well-trodden, breadth and patience; the era-to-platform table; an archived copy in place of a stronger scraper; check existing research and read all source material; read the dead ends first at resume; messages are drafts. |
+| `intake-and-records.md` | Intake questions, with the browser history of the old device; specific dead ends; the search log example `ルパン三世 CM ペプシ`; method chain and confidence for each finding. |
 | `web-search.md` | `before:` and `after:` filter by index date; silent query rewrites; deprecated operators; the suggestion-mining loop; region filters. |
 | `web-archives.md` | URL guessing (Radiohead "Let Down"); production-company sites in Wayback, then `player.vimeo.com/video/<id>` (Higglytown Heroes); exact URLs from Wayback CDX, then a check in Common Crawl. |
 | `internet-archive.md` | Full-text search of OCR text; `<id>.asr.srt` transcripts; `.thumbs/` frames; HTTP and not the torrent for an IA item. |
@@ -144,9 +144,9 @@ Each piece has one home.
 | `media-forensics.md` | 25, 29.97 and 24 fps; 3:2 pulldown; the VHS checklist; station-bug dating; 50 or 60 Hz hum gives the region; a 16 kHz cut-off on a "320 kbps" file is a transcode; speed shift; keep the unmodified original. |
 | `identifying-media.md` | Reverse image search with mock-ups and crops; StackExchange identification; chatbots invent identifications. |
 | `foreign-language.md` | Diacritics and romanization variants. |
-| `contacts.md` | Accessible departments (art, VFX, music); approach as one fan and do not ask for a copy at once; follow up after 1 week, then 2 weeks, then stop; reach a person through a reporter; local affiliate stations (WEWS), foreign broadcasters, licensing labels; only one person asks a niche eBay seller about stock that is not listed; the archive inquiry; on-site services as a method; trace a defunct studio through SEC, USPTO and trade press, then "past company"; show reels of cast and crew (Splatalot). |
-| `public-posts.md` | New findings first; no private contact details; archived links in line; check each link; no bold opening header; no "I analysed" or "I extracted"; the good and bad examples; the 8-point pitch with "why it matters". |
-| `hoaxes.md` | Red flags (dark web, "release at X subscribers"); the counter-case *Made in Point Richmond*. |
+| `contacts.md` | Accessible departments (art, VFX, music); approach as one fan and do not ask for a copy at once; follow up after 1 week, then 2 weeks, then stop; reach a person through a reporter; local affiliate stations, foreign broadcasters, licensing labels; only one person asks a niche eBay seller about stock that is not listed; the archive inquiry; what a visit to an on-site service gives; trace a defunct studio through SEC, USPTO and trade press, then "past company"; show reels of cast and crew. |
+| `public-posts.md` | New findings first; no private contact details; archived links in line; check each link; no bold opening header; no "I analysed" or "I extracted"; a good example; the 8-point pitch with "why it matters". |
+| `hoaxes.md` | Red flags (dark web, "release at X subscribers"); little evidence is not proof of a hoax. |
 | `preservation-and-copyright.md` | Strict or lax enforcement changes where to search; wrong takedowns; composition against sound-recording rights; the MMA table; watermark ethics; trading-circle blacklists; corporate leaks; never name your source; archive at once when a deletion is announced. |
 | `commercials-and-bumpers.md` | The three Saturday-morning promo formats, which witnesses mix up. |
 | `film-and-tv.md` | Archived broadcaster schedule pages (the `disney.go.com/DisneyChannel/ProgramGuide/` pattern). |
@@ -258,8 +258,8 @@ Commands:
   A file tells when to use a command in a search, and it gives the ways of use that do not fit in the help.
 - A tool of other people gets its full `uvx` line once in the one file that owns it: `yt-dlp` in `video-sites.md`, `ia` in `internet-archive.md` (and one search of court files in `records-requests.md`), ffmpeg from `imageio-ffmpeg` in `audio-and-video.md`.
   The line of `yt-dlp` names `toolkit/yt-dlp.conf` with `--config-locations`: it holds the options for lost media, and the configuration file of the user still loads.
-- `audio-and-video.md` gives the ffmpeg line for each task that other files name only by task: the stream summary of a file, a spectrogram picture, a frame at an exact time, and a cut of the audio.
-  The other files do not use ffprobe, because `imageio-ffmpeg` has no ffprobe.
+- `audio-and-video.md` gives the ffmpeg line for each task that other files name only by task: the stream summary of a file, a spectrogram picture, a frame at an exact time, a cut of the audio, the constant tones, a correction of the speed, and the repeated fields and the hidden lines of a tape signal.
+  It gives one `ffprobe` line for a computer that has its own ffmpeg, because `imageio-ffmpeg` has no ffprobe, and the other files do not name ffprobe.
 - Each `curl` line to a web address sends the User-Agent `lost-media-toolkit`, with no version and no person.
   A toolkit test checks it.
 - Proposed: other files name such a tool only by its task, for example "download the video with yt-dlp", with no command line.
@@ -289,11 +289,11 @@ Commands:
   `lmt` writes a large result to `files/` of the investigation folder.
 - Settled: the licence is MIT, by the decision of the maintainer.
 - Record `image-search-reddit-sites` proposes `imagehash` to compare frames.
-  The PRD does not name it, and a match by frame hash is an idea for later, so no file names it.
+  `audio-and-video.md` gives one line with it to compare two frames, because all candidates of the research go into the skill.
+  Its script `find_clip.py` finds a fragment by hand, and a command for a search by sound or by frame hash stays an idea for later.
 - The Filmot API and AcoustID need a key, so `video-sites.md` and `directories.md` give only links for the user.
 - The terms of Gemini ask for a paid key when an app serves people in the EEA, the UK or Switzerland (record `gemini-setup`).
-  Settled: this rule is not relevant here, because each user uses their own key and the project is not a provider.
-  Thus the skill does not name the rule.
+  Settled: this rule is not relevant here, because each user uses their own key and the project is not a provider, so the skill does not name it.
   `audio-and-video.md` keeps the privacy fact: where people at Google can read the content of the free tier.
 - The old skill excluded physical products, but old `preservation` keeps packaging and menus.
   Settled: a physical product is not media, but a picture of it, such as a scan of its packaging, is a picture, so it can be lost media.

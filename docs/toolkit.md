@@ -51,7 +51,7 @@ The toolkit runs on Linux, macOS and Windows.
 
 "The layers" below gives the modules of the other layers.
 
-`lmt <command> --help` gives the options of each command.
+`lmt <command> --help` gives the options of each command, and the skill does not repeat them.
 
 ### lmt init
 
