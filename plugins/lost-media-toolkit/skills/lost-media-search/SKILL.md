@@ -86,7 +86,7 @@ Name the files for each step in the plan of the brief.
 | When | Read | It gives |
 | --- | --- | --- |
 | You search the web. | `sources/web-search.md` | Operators, dates, regions, `lmt search`. |
-| A page or a site is gone, blocks you, or has pages that no link shows. | `sources/web-archives.md` | `lmt wayback`, `lmt commoncrawl`, URL guessing. |
+| A page or a site is gone, blocks you, is hidden from the Wayback Machine, or has pages that no link shows. | `sources/web-archives.md` | `lmt wayback`, `lmt commoncrawl`, more web archives, dead sites, URL guessing. |
 | The media can be on the Internet Archive. | `sources/internet-archive.md` | The `ia` command, full-text search, transcripts. |
 | The media was on a video site, or a video is deleted or private. | `sources/video-sites.md` | `yt-dlp`, deleted videos, comments, captions. |
 | You read a wiki, its history or its deleted pages. | `sources/wikis.md` | The MediaWiki API, dead wikis, Wikidata. |
@@ -95,7 +95,7 @@ Name the files for each step in the plan of the brief.
 | A file can be on a file host, an FTP server, SoulSeek or a torrent. | `sources/file-hosts-and-torrents.md` | File searches, `lmt torrent`, safety. |
 | You need catalogues, newspapers, books, or trademark, patent and copyright records. | `sources/libraries-and-records.md` | Catalogues, listings, registers. |
 | A copy can be for sale, now or in the past. | `sources/marketplaces.md` | Current, sold and expired listings, alerts. |
-| The named sources are used up, no file covers the country or the kind of source, or the Wayback Machine excludes a site. | `sources/directories.md` | Lists of archives, newspapers, databases, markets, dead sites and more web archives. |
+| The named sources are used up, or no file covers the country or the kind of source. | `sources/directories.md` | Lists of archives, newspapers, databases, search tools and markets. |
 | You start an intake, write the brief, or resume. | `techniques/intake-and-records.md` | Questions, the brief, the file forms. |
 | You must hear or watch a clip or a recording. | `techniques/audio-and-video.md` | `lmt ask`, `lmt transcribe`, `lmt frame`, ffmpeg, costs. |
 | Technical traits can tell the source, the era or the region of a copy. | `techniques/media-forensics.md` | Frame rates, tape traits, logos, hum. |
@@ -133,7 +133,7 @@ Do not send a refused request again with another client name or a proxy.
 
 When a site blocks you, read its pages in the web archives and in Common Crawl.
 These also list the pages of a site that a search does not show.
-When the Wayback Machine excludes a site, Common Crawl and the other web archives of `sources/directories.md` are still correct routes.
+When the Wayback Machine excludes a site, Common Crawl and the other web archives of `sources/web-archives.md` are still correct routes.
 When no archive has the page, use these routes in this order:
 
 1. The official interface of the site, which the reference file of the source gives.

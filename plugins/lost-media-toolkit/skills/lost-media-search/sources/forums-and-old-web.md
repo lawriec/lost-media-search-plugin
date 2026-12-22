@@ -1,16 +1,19 @@
 # Forums and the old web
 
-This file tells how to find niche forums, Usenet posts, mailing lists and social posts about the media, and how to recover them when the site is dead.
+This file tells how to find niche forums, Usenet posts, bulletin boards, mailing lists and social posts about the media.
+It also tells how to recover them when the site is dead.
 
 - Find a forum by its software
 - Read and recover a forum
 - Usenet
-- Mailing lists and Yahoo Groups
+- Bulletin board systems
+- Mailing lists
+- Yahoo Groups
+- Picture sites, blogs and imageboards
 - Social sites
 
-People talked about media in places that a general search ranks low: small forums, newsgroups and mailing lists.
-A post there can give a broadcast date, a name of a person who has a copy, or a link to a file.
-Search the places of the era of the media first, because the people who discussed it then used those places.
+A post can give a broadcast date, the name of a person who has a copy, or a link to a file.
+Search the places of the era of the media first.
 
 ## Find a forum by its software
 
@@ -29,74 +32,84 @@ Add one of these marks to the words of the media in the built-in web search, to 
 | ProBoards | `site:proboards.com`, or the name of the forum | `<forum>.proboards.com/thread/<n>/<words>`, `?page=2` for the second page | `/board/<n>/<words>` |
 | Discourse | `"Discourse"` | `/t/<words>/<n>` | `/c/<words>` |
 
-- Combine the marks of several programs in one query, for example `"<words>" (inurl:viewtopic OR inurl:showthread OR inurl:showtopic)`.
-  The built-in web search does not obey each operator, so check that the results are forum threads.
-- A forum on a hosted service, such as ProBoards, often has its own sub-domain or its own domain.
-  A `site:` search with the domain of the service can miss these forums, so also search with the name of the service as a word.
-- When a forum changes its software, it often keeps the numbers of its threads.
-  So an old address with a thread number can lead to the new address of the same thread.
-- BoardReader (`boardreader.com`) searches the posts of many forums, but it shows its results only in a browser with scripts (checked 2026-12).
-  Use it with the browser of the harness, when it has one, or give the user the query.
+- **Many programs in one query.**
+  Combine the marks, for example `"<words>" (inurl:viewtopic OR inurl:showthread OR inurl:showtopic)`.
+  Trap: the search does not obey each operator, so check that the results are forum threads.
+- **A forum on a hosted service, such as ProBoards.**
+  Search with the name of the service as a word, and also with `site:` and its domain.
+  Trap: a hosted forum can have its own domain, and then `site:` misses it.
+- **A forum that changed its software.**
+  It often keeps the numbers of its threads, so put the old thread number in the new form of the address.
+- **BoardReader (`boardreader.com`).**
+  It searches the posts of many forums.
+  Trap: it shows its results only in a browser with scripts (checked 2026-12).
+  So use the browser of the harness, or give the user the query.
 
 ## Read and recover a forum
 
 When the forum or the thread is dead, use these routes in this order:
 
-1. The archived copy of the thread in the Wayback Machine.
-   If you do not know the address, start from the archived home page of the forum, and go to the board and then to the thread.
-   Different pages have captures from different dates, so expect gaps.
-2. The light version of a vBulletin forum, `archive/index.php/t-<n>.html`.
-   It has the full text of a thread on few pages, so the archive often captured it when it did not capture the normal pages.
-3. A static mirror.
-   A mirror that a copy program made often changes the `?` of an address to `@`, for example `viewtopic.php@p=597709.html`.
+1. **The archived copy of the thread in the Wayback Machine.**
+   If you do not know the address, start from the archived home page, and go to the board and then to the thread.
+   Trap: different pages have captures from different dates, so expect gaps.
+2. **The light version of a vBulletin forum**, `archive/index.php/t-<n>.html`.
+   It has the full text of a thread on few pages, and an archive often has it when it does not have the normal pages.
+3. **A static mirror.**
+   A copy program often changes the `?` of an address to `@`, for example `viewtopic.php@p=597709.html`.
    So search the old address with `@` in place of `?`.
-4. A scraper copy.
-   Some sites copied forum threads to show advertisements next to them.
-   They are ugly, but they often keep the full text after the forum is dead.
-   Search a distinctive sentence of the thread in quotes, to find such a copy.
-   A scraper copy can change the title and the names of the users, and it often drops the images.
+4. **A scraper copy**: a site that copied threads to show advertisements next to them.
+   Search a distinctive sentence of the thread in quotes.
+   Trap: a scraper copy can change the title and the names of the users, and it often drops the images.
    So record that the source is a copy, and find the original date and author in an archived copy when you can.
-5. Quotes in other places: a Reddit post, a blog post, or a video about the thread.
+5. **Quotes in other places**: a Reddit post, a blog post, or a video about the thread.
 
-A forum can refuse automated readers.
-Then search it with the built-in web search and `site:<forum domain>`.
+When a live forum refuses a script, also search it with `site:<forum domain>`.
 
 ## Usenet
 
-Usenet was the main discussion system of the internet from the early 1980s to the early 2000s.
-For media of that era, the discussion of collectors and fans is often only there.
-
-These groups hold most discussion of media:
+Usenet has posts from 1981, and most of its discussion of media is from before about 2003.
+These groups hold most of that discussion:
 
 | Group | Subject |
 | --- | --- |
+| `alt.video.tape-trading`, `alt.video.tape-trading.pal` | Traders of home recordings of TV, with "wanted" posts and trade lists |
+| `rec.video.marketplace` | Video tapes and video equipment for sale and "wanted" |
 | `rec.arts.tv`, `alt.tv.<show>` | Television, with a group for many shows |
+| `alt.tv.commercials` | Commercials |
 | `rec.arts.movies.*` | Film |
-| `rec.arts.animation` | Animation |
+| `rec.arts.animation`, `alt.animation.*` | Animation |
 | `rec.music.*` | Music |
 | `rec.games.*`, `comp.sys.*` | Games, computers and their software |
 | `alt.binaries.*` | Files; the files are gone, but the posts name them |
 
+- **The posts of tape traders.**
+  Search `alt.video.tape-trading` for the title, and for `wanted`, `WTD`, `"for trade"` and `"trade list"`.
+  A trade list proves that a home recording existed, and it often gives the generation and the format of the tape.
+  The trader is a contact, so look for the current address of the person.
+  Many posts give only a link to a trade list on a personal page, so read that page in a web archive.
+
 ### Google Groups
 
-Google Groups holds the old Usenet archive, with posts from 1981.
-It stopped new Usenet posts on 2024-02-22, but the old posts stay readable with no account (checked 2026-12).
+Google Groups holds the old Usenet posts, and it stopped new ones on 2024-02-22.
+You can read them with no account (checked 2026-12).
 
-- Search one group with its search page.
+- **Search one group.**
   The operators `before:` and `after:` take a date in the form `YYYY/MM/DD`, and they work in a group search (checked 2026-12):
 
 ```bash
-curl -sG -A "lost-media-toolkit" "https://groups.google.com/g/rec.arts.tv/search" --data-urlencode "q=pilot before:1996/01/01"
+curl -sG -A "lost-media-toolkit" "https://groups.google.com/g/alt.video.tape-trading/search" --data-urlencode 'q="trade list" before:2002/01/01'
 ```
 
-- The result is an HTML page.
-  Each thread has an address of the form `https://groups.google.com/g/<group>/c/<thread>`, and a message has `/m/<message>` after it.
-- The search of all groups sends a reader with no account to the login page (checked 2026-12).
-  So search a named group, or use the built-in web search with `site:groups.google.com`, or give the user the query for the search of all groups.
-- Many groups are full of spam in their last years, so add `before:` to the query.
-
-Old links to Google Groups often break, because the form of the address changed.
-Repair them by hand:
+- **Read the result.**
+  It is an HTML page of about 1 MB with 30 threads, so save it to a file.
+  A thread has the address `https://groups.google.com/g/<group>/c/<thread>`, and a message has `/m/<message>` after it.
+- **Search all groups.**
+  This search sends a reader with no account to the login page (checked 2026-12).
+  So search a named group, search with `site:groups.google.com`, or give the user the query.
+- **Spam.**
+  Many groups are full of spam in their last years, so add `before:` to the query.
+- **An old link that does not open.**
+  Change it to the new form:
 
 | Old form | New form |
 | --- | --- |
@@ -104,73 +117,130 @@ Repair them by hand:
 | `groups.google.com/forum/#!msg/<group>/<thread>/<message>` | `groups.google.com/g/<group>/c/<thread>/m/<message>` |
 | `groups.google.com/forum/#!forum/<group>` | `groups.google.com/g/<group>` |
 
-An older link, such as `groups.google.com/group/<group>/browse_thread/thread/<id>` or a Deja News link, has a different kind of ID.
-For such a link, search an exact sentence of the post in the group.
+- **An older link**, such as `groups.google.com/group/<group>/browse_thread/thread/<id>` or a Deja News link.
+  It has a different kind of ID, so search an exact sentence of the post in the group.
 
 ### Usenet on the Internet Archive
 
-The Internet Archive holds copies of many groups as mbox files, which are plain text.
-Use them when Google Groups does not have a group, or for a full pass with a text search.
+Use these copies when Google Groups does not have a group, or for a full pass with a text search.
+They are mbox files, which are plain text.
 
-- The collection `usenethistorical` has one item for each top-level name, with one file for each group.
-  For example, the item `usenet-rec` holds `rec.arts.tv.mbox.zip`, which is 157 MiB (checked 2026-12).
-- The collection `giganews` has items such as `usenet-rec.arts`, with dated `.mbox.gz` files for each group (checked 2026-12).
-- A file of a large group is large, so tell the user its size before you download it.
-  Then search the text of the file for the words of the media.
+- **The collection `usenethistorical`.**
+  It has one item for each top-level name, with one file for each group.
 
-## Mailing lists and Yahoo Groups
+| Item | File | Size (checked 2026-12) |
+| --- | --- | --- |
+| `usenet-alt` | `alt.video.tape-trading.mbox.zip` | 113 MiB |
+| `usenet-alt` | `alt.tv.commercials.mbox.zip` | 25 MiB |
+| `usenet-rec` | `rec.video.marketplace.mbox.zip` | 32 MiB |
+| `usenet-rec` | `rec.arts.tv.mbox.zip` | 157 MiB |
 
-- A list on Mailman keeps its archive at `/pipermail/<list>/` (Mailman 2) or at `/archives/list/<list>@<domain>/` (Mailman 3).
-  Guess these addresses on the site of the project or the fan club.
-- Each message of a list has a `List-Archive` header, which gives the address of its archive.
-- Groups.io sends automated readers to a check page (checked 2026-12).
-  So find its posts with the built-in web search, `site:groups.io`, or give the link to the user.
+- **The collection `giganews`.**
+  It has items such as `usenet-rec.arts`, with dated `.mbox.gz` files for each group (checked 2026-12).
+
+## Bulletin board systems
+
+Some bulletin board systems still run, and some hold file areas from the 1990s.
+Use them for old software, shareware, demos and text files.
+
+- **The Telnet BBS Guide.**
+  `https://www.telnetbbsguide.com/bbs/list/brief/` gives the name and the telnet address of each system that runs (checked 2026-12).
+  Give the user the addresses of the systems that fit the computer and the era of the media.
+  The user connects with a telnet program, makes an account, and looks in the file areas.
+  Trap: a file area can hold illegal copies and malware, so tell the user this risk before the user connects.
+
+## Mailing lists
+
+- **The Mail Archive (`https://www.mail-archive.com/`).**
+  It searches the posts of many lists, with some Google Groups, for example lists about TV and experimental film (checked 2026-12).
+  `l=all` searches all lists, and `l=<list>@<domain>` searches one list.
+  The query also takes `subject:`, `from:` and a range of dates:
+
+```bash
+curl -sG -A "lost-media-toolkit" https://www.mail-archive.com/search --data-urlencode l=all --data-urlencode 'q="unaired pilot" date:[20060101 TO 20081231]'
+```
+
+  Trap: another form of the range, such as `20060101..20081231`, gives 0 matches and no error.
+
+- **The archive of one list on Mailman.**
+  Guess its address on the site of the project or the fan club: `/pipermail/<list>/` (Mailman 2) or `/archives/list/<list>@<domain>/` (Mailman 3).
+- **The archive of a list from one of its messages.**
+  Read the `List-Archive` header of the message, which gives the address.
+- **Groups.io.**
+  It sends a script to a check page (checked 2026-12), so search with `site:groups.io`, or give the link to the user.
+
+## Yahoo Groups
 
 Yahoo Groups was the main host of fan mailing lists from about 1998 to 2010.
-Yahoo removed all messages on 2019-12-14 and closed the service on 2020-12-16.
-Archive Team saved part of it (checked 2026-12):
+Yahoo removed all messages on 2019-12-14.
 
-- The capture of the web pages from 2019 plays back in the Wayback Machine.
+- **The web pages of a group in the Wayback Machine.**
   Look for archived addresses under `groups.yahoo.com/neo/groups/<group>/` and under the older form `groups.yahoo.com/group/<group>/`.
   A message has the address `groups.yahoo.com/neo/groups/<group>/conversations/messages/<n>`.
-  For many groups, the archive holds only the page `info`, so a group name is not always a lead to its messages.
-- The collection `archiveteam_yahoogroups` on the Internet Archive holds the raw files of these captures, for archive tools.
-- The files of the item `Yahoo_Groups_Metadata` on the Internet Archive are private, so you cannot search the group names there (checked 2026-12).
-- The exports that members got from Yahoo before the end are not public.
-  A former member of the group can still have the messages, so a member is a possible contact.
+  Trap: for many groups, the archive holds only the page `info`.
+- **The raw captures.**
+  The collection `archiveteam_yahoogroups` on the Internet Archive holds them, for archive tools.
+  Trap: the files of the item `Yahoo_Groups_Metadata` are private, so you cannot search the group names there (checked 2026-12).
+- **A former member.**
+  Members got exports of their groups before the end, and these are not public.
+  So a former member of the group is a possible contact.
+
+## Picture sites, blogs and imageboards
+
+- **gallery-dl, for the pictures of a public page.**
+  Use it for a blog, a photo album or a thread with many scans or frames, when `yt-dlp` does not read the site.
+  It read a blog of Blogger, an account of Flickr, a gallery of Listal and a thread of `desuarchive.org` (checked 2026-12).
+  List the addresses of the first pictures before you download, here of a blog:
+
+```bash
+uvx gallery-dl --config-ignore --no-input -a "lost-media-toolkit" -g --range 1-20 "blogger:https://fourcolorshadows.blogspot.com/"
+```
+
+Its `--help` gives each option, and `--list-extractors` gives the sites with an example of each address.
+Put `blogger:` only before the address of a blog of Blogger.
+Use it with no log-in and no cookies, and only on a site that answers a plain request.
+Trap: with no `-a`, it sends the name of a browser.
+
+- **Old threads of 4chan.**
+  Read a thread or the first page of a board at `https://desuarchive.org/`, for example `/co/` for cartoons and comics.
+  Trap: its search gives a challenge page, and gallery-dl gave no result for a full board in 60 s (checked 2026-12).
+  So search with `site:desuarchive.org`, and give gallery-dl the address of one thread.
 
 ## Social sites
 
-Social sites often keep copies of media that the first host deleted, because users shared it again.
-Most of them refuse automated readers.
+A copy of deleted media can survive here, because users shared it again.
 
-| Site | State for an automated reader (checked 2026-12) | Route |
+| Site | State for a script (checked 2026-12) | Route |
 | --- | --- | --- |
-| Tumblr | A blog refuses it with a browser check (HTTP 403). | The built-in web search with `site:tumblr.com`, an archived copy, or the user |
-| Facebook | It sends a reader to the login page. | The built-in web search with `site:facebook.com`; the user searches the groups |
-| X | Its search gives no results without a login. | The built-in web search with `site:x.com`, an archived copy, or the user with the exact queries |
-| Instagram | A profile page gives only its description and its counts, with no posts. | The built-in web search with `site:instagram.com`, or the user |
-| Discord | Each server needs a login. | The user joins and asks |
-| Telegram | A public channel has a web preview, with no login. | Read the preview; the user searches for channels in the app |
+| Tumblr | A blog refuses it with a browser check (HTTP 403). | `site:tumblr.com`, an archived copy, or the user |
+| Facebook | It sends a reader to the login page. | `site:facebook.com`; the user searches the groups |
+| X | Its search gives no results without a login. | `site:x.com`, an archived copy, or the user with the exact queries |
+| Instagram | A profile page gives only its description and its counts, with no posts. | `site:instagram.com`, or the user |
+| Discord | Each server needs a login. | Find a server in a public list of servers; the user joins and asks |
+| Telegram | A public channel has a web preview, with no login. | Find a channel in a public catalogue of channels, and read its preview |
 
-- Tumblr: a reblog copies the post, with its text and its media, to the blog of the person who reblogs it.
-  So a post often survives in reblogs after its author deleted it or closed the blog.
-  Search a distinctive sentence of the post, or the name of the first blog, to find a reblog.
-  Nostalgia and collector blogs on Tumblr also link to photo albums and personal sites that a general search does not show.
-- Facebook: many groups for old local TV and for the nostalgia of an era are only on Facebook.
-  A closed group needs the user to join, and the user writes the reason in the join request.
-- X: the Wayback Machine has old posts under the old name of the site, `twitter.com`.
-  List the captured posts of an account, here `lostmediawiki` (checked 2026-12):
+- **A deleted post of Tumblr.**
+  A reblog copies the post, with its text and its media, to another blog, and it survives when the first blog closes.
+  Search a distinctive sentence of the post, or the name of the first blog.
+- **Collector blogs on Tumblr.**
+  Follow their links to photo albums and personal sites that a search does not show.
+- **Groups on Facebook for old local TV or the nostalgia of an era.**
+  Many are only there.
+  For a closed group, the user joins, and gives the reason in the join request.
+- **Old posts of X.**
+  The web archives have them under the old name of the site, with addresses such as `twitter.com/<account>/status/<number>`.
+  List the captured posts of an account, here `lostmediawiki`:
 
 ```bash
 lmt wayback "twitter.com/lostmediawiki/status/" --match prefix --collapse urlkey
 ```
 
-- Telegram: read the preview of a public channel at `https://t.me/s/<channel>`.
+- **The posts of a public channel of Telegram.**
+  Read the preview at `https://t.me/s/<channel>`.
   The parameter `q` searches the posts of the channel, and `before=<post number>` gives older posts:
 
 ```bash
 curl -sG -A "lost-media-toolkit" "https://t.me/s/telegram" --data-urlencode "q=stories"
 ```
 
-- In the Telegram result, each post has the attribute `data-post` with the channel and the post number, and its date is in the `time` element.
+  Each post has the attribute `data-post` with the channel and the post number, and its date is in the `time` element.

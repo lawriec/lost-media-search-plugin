@@ -1,216 +1,342 @@
 # Libraries and records
 
-This file tells how to use newspapers, books, library catalogues, and trademark, patent and copyright records as evidence about media.
+This file tells how to use newspapers, trade papers, books, library catalogues, and trademark, patent, copyright and film licence records.
 
-- What these records prove
-- Newspapers
+- Which record gives which fact
 - Search old newspapers
+- Newspaper archives
+- Programme guides and trade papers
 - Books
 - Library catalogues and archives
+- The catalogue of the Library of Congress
 - Microfilm and interlibrary loan
 - Trademark records
 - Patents
 - Copyright records
+- Copyright deposits
+- Film licence files
 
-## What these records prove
+`curl --help all`, `ia --help` and `ia search --help` give each option of those programs.
+Start `ia` as `uvx --from internetarchive ia`.
 
-When you cannot find a copy, these records can prove that the media existed, and they can give its exact title, date, maker and owner.
-Each of these facts is a new search term, and it can lead to a contact or a copy.
+## Which record gives which fact
 
-- A newspaper TV listing proves that a station planned a broadcast at a date and time.
-- A review or an advertisement proves that the media was public, and it often names the distributor.
-- A catalogue record proves that a library holds a copy or a document, such as a script.
-- A trademark or a patent gives the owner of a name or a product, with dates.
-- Write each record as a finding, with its source and the page or record number, so that another person can find it again.
-
-## Newspapers
-
-The TV and radio listings of a newspaper are often the only record of what a station aired on a day.
-A listing can give the channel, the time, the episode title and a short description.
-Local papers covered local programmes, events and stations that national papers did not.
-
-- **Chronicling America** (`loc.gov/collections/chronicling-america`) holds free scans of United States newspapers from 1756 to 1963 (checked 2026-12).
-  So it ends before most of the TV era.
-  `loc.gov` gives a script a Cloudflare challenge (HTTP 403, checked 2026-12).
-  Find its pages with the built-in web search and `site:loc.gov`, or give the link to the user.
-- **Newspapers.com** is a paid service with United States and other English-language papers.
-  - It refuses a script with a captcha (HTTP 403, checked 2026-12).
-  - Search engines index many of its page records with their OCR text.
-    So a web search with `site:newspapers.com` and the title can find the paper, the date and the page number with no subscription.
-  - A person with no subscription can open up to five clippings that other users made (checked 2026-12).
-  - An Ancestry All Access membership includes Newspapers.com Basic (checked 2026-12).
-    Basic has fewer recent papers than Publisher Extra.
-  - The Wikipedia Library gives Newspapers.com Publisher Extra free to an active editor.
-    The editor has an account of at least 6 months, more than 500 edits, at least 10 edits in the last 30 days, and no block (checked 2026-12).
-  - A subscription is the user's decision, so give the user these routes as facts.
-- **The Google News Archive** (`news.google.com/newspapers`) holds free scans of about 2,400 newspapers from many countries (checked 2026-12).
-  Find the paper in the list on that page, and then open the issue by its date.
-- **Fulton History** (`fultonhistory.com`) holds free scans of more than 1,000 New York State newspapers, and some papers of other states and Canada (checked 2026-12).
-- **The California Digital Newspaper Collection** (`cdnc.ucr.edu`) holds free scans of California papers.
-  It gives a script a Cloudflare challenge (HTTP 403, checked 2026-12), so give the link to the user.
-- Many states of the United States have their own free newspaper project.
-  Search for "<state> digital newspaper project" for the state where the media was made or aired.
-
-Search the papers of the region where the media was made, and of the regions where it was popular.
-A regional programme or a local commercial is in the papers of its market, and not in the national papers.
+| Fact that you need | Record |
+| --- | --- |
+| The date, the time and the station of a broadcast | A newspaper listing, or a regional programme guide |
+| The distributor, and proof that the media was public | A review or an advertisement in a newspaper or a trade paper |
+| A production that never came out | A trade paper, a copyright registration, or a copyright deposit |
+| The titles of the episodes, also of ones that never aired | Copyright registrations |
+| The owner and the staff of a station in one year | A broadcasting yearbook |
+| The legal name of a writer or a composer | A copyright registration |
+| The next owner of the rights | A copyright transfer |
+| The owner of a name, and its first use | A trademark record |
+| The maker and the look of a toy, a game or a device | A patent |
+| The text of a lost film | A copyright description, or a film licence file |
+| The place of a copy, a script or a tape | A library catalogue, or a finding aid |
 
 ## Search old newspapers
 
-Old newspaper scans have OCR text, and OCR makes errors.
-A good search allows for these errors and for the errors of memory.
+Old scans have OCR text with errors, so allow for these errors and for the errors of memory.
 
-1. Use a wide date range.
-   For "the 80s", search 1978 to 1992, because memory often moves a date by some years.
-2. Search the papers of the place first, and then the wider region.
-3. Search each name that the media had: the title, the characters, the people, the company, the station and the venue.
-   A paper of that time often used words that are different from the words of fans today.
-4. Search the events near the media: the premiere, the studio, the channel, or a local event that it was part of.
-5. Search the variants that OCR makes:
-   - `rn` read as `m`, so "Barney" can be "Bamey";
-   - `l` read as `I` or `1`, and `O` read as `0`;
-   - a word cut at the end of a line, so search each part of a long title;
-   - a heavy or light scan that loses letters, so use the wildcard `*` when the site has it, for example `educat*`.
-6. For a broadcast, read the full listing page of each likely date, and not only the search hits.
-   The OCR of a listing grid is often too poor for a search to find the title.
+- **The dates.**
+  Use a wide range: for "the 80s", search 1978 to 1992.
+- **The place.**
+  Search the papers of the place where the media was made or aired first, then the region, then the places where it was popular.
+  A regional programme or a local commercial is in the papers of its market, and not in the national papers.
+- **The names.**
+  Search the title, the characters, the people, the company, the station and the venue, each in its own search.
+  Trap: a paper of that time often used words that are different from the words of fans today.
+- **Events near the media.**
+  Search the premiere, the studio, the channel, or a local event that it was part of.
+- **OCR variants.**
+  - `rn` read as `m`, so "Barney" can be "Bamey".
+  - `l` read as `I` or `1`, and `O` read as `0`.
+  - A word cut at the end of a line, so search each part of a long title.
+  - Letters lost in a heavy or light scan, so use the wildcard `*` when the site has it, for example `educat*`.
+- **A broadcast.**
+  Read the full listing page of each likely date, because the OCR of a listing grid is often too poor for a search.
+  Trap: a listing shows only a plan, so confirm it with the listing of the next day or a review.
 
-- A listing shows a plan, and a station could change its programmes on the day.
-  So when you can, confirm a listing with a second source, such as the listing of the next day or a review.
+## Newspaper archives
+
+For a country that this table does not have, use the lists of newspapers by country in the directories.
+
+| Archive | What it holds | Access (checked 2026-12) |
+| --- | --- | --- |
+| Chronicling America, `loc.gov/collections/chronicling-america` | Free papers of the United States, 1756 to 1963 | Refuses a script (HTTP 403): search with `site:loc.gov`, or give the link to the user |
+| The Google News Archive, `news.google.com/newspapers` | Free scans of about 2,400 papers of many countries | The list answers a script. Find the paper in the list, then open the issue by its date. See below |
+| Fulton History, `fultonhistory.com` | Free scans of more than 1,000 papers of New York State, and some of other states and Canada | The front page answers. Search in a browser |
+| The California Digital Newspaper Collection, `cdnc.ucr.edu` | Free papers of California | Refuses a script (HTTP 403): give the link to the user |
+| Elephind, `elephind.com` | One search over many free collections, most of them of the United States | Refuses a script (HTTP 403): give the link to the user |
+| Newspapers.com | Paid papers of the United States and other English-language countries | Refuses a script (HTTP 403). See below |
+| The British Newspaper Archive, `britishnewspaperarchive.com` | Paid papers of the UK, 1700s to 2000s | Refuses a script (HTTP 403): give the link to the user |
+| The Global Press Archive, `https://gpa.eastview.com/crl/sean/` | Free papers of Southeast Asia, 1839 to 1976 | The page answers. Search in a browser, with limits for title, date and language |
+| The Global Press Archive, `https://gpa.eastview.com/crl/mena/` | Free papers of the Middle East and North Africa, 1870 to 2021, most of them in Arabic | The same |
+
+- **An issue in the Google News Archive.**
+  The link of a paper in the list holds its code, and `https://news.google.com/newspapers?nid=<code>` opens the paper.
+  This line lists the dates near a date that have an issue, and `b_mode=2` in place of `b_mode=1` shows a year (checked 2026-12):
+
+```bash
+curl -sL -A "lost-media-toolkit" "https://news.google.com/newspapers?nid=8cBNEdFwSQkC&dat=19880801&b_mode=1&hl=en" | grep -oE 'dat=[0-9]{8}' | sort -u
+```
+
+Then open `https://news.google.com/newspapers?nid=<code>&dat=<YYYYMMDD>&printsec=frontpage&hl=en`.
+Read the TV page in a browser, or give the link to the user, because the pages are pictures with no text search.
+Trap: a date with no issue gives HTTP 404, and some papers have no issues for full years.
+
+- **The Google News Archive for other regions.**
+  It also has papers of Asia, but its list did not show the large Arab and African papers.
+- **Newspapers.com with no subscription.**
+  Search engines index many of its page records with their OCR text.
+  Search with `site:newspapers.com` and the title to get the paper, the date and the page number.
+  A person with no subscription can open up to five clippings that other users made (checked 2026-12).
+- **Newspapers.com through another service.**
+  An Ancestry All Access membership includes the Basic level, which has fewer recent papers than Publisher Extra (checked 2026-12).
+  The Wikipedia Library gives Publisher Extra free to an active editor (checked 2026-12).
+  The editor has an account of at least 6 months, more than 500 edits, at least 10 edits in the last 30 days, and no block.
+- **The newspaper project of a US state.**
+  Search for "<state> digital newspaper project" for the state where the media was made or aired.
+- **The student newspaper of a university.**
+  Use it for a student film, a campus broadcast, or the early work of a maker who studied there.
+  Search the site of the university for its student newspaper archive and for its research repository, which can hold the work itself.
+
+## Programme guides and trade papers
+
+- **Regional issues of TV Guide.**
+  The Internet Archive has scans with the listings of one region and week.
+  The edition is usually in the title, so add the city or the region to the query:
+
+```bash
+uvx --from internetarchive ia search 'title:"tv guide" AND title:"new england" AND mediatype:texts' -f title
+```
+
+  Trap: there are only about 520 items for all regions and years, so look for the region and the week first.
+
+- **Film and broadcast trade papers in Lantern.**
+  `https://lantern.mediahist.org/` searches the text of *Variety*, *Sponsor*, *Television Digest*, *Motion Picture Herald*, fan magazines, yearbooks and pressbooks.
+  Use it for productions that never came out, sales of pilots, distributors and advertisements.
+  It answers a script (checked 2026-12), and this line gives the volume, the scanned page and the text near the words:
+
+```bash
+curl -sG -A "lost-media-toolkit" https://lantern.mediahist.org/catalog --data-urlencode 'q="unsold pilot"' --data-urlencode "range[year][begin]=1955" --data-urlencode "range[year][end]=1965" --data-urlencode per_page=50 | sed 's#</*em>##g' | grep -oE 'itemprop="name" href="[^"]*">[^<]*|http://[^"]*/stream/[^"]*#page/n[0-9]+/"|blacklight-body">[^<]*'
+```
+
+- **The same scans at the Internet Archive.**
+  Use its full-text search with `collection:mediahistory` and an exact phrase.
+  A search of the titles with `collection:mediahistory` finds the volumes of one paper.
+
+- **World Radio History**, `https://www.worldradiohistory.com/`.
+  It holds scans of the papers of radio, TV, music and advertising, as PDF files with OCR text:
+  - *Billboard*, *Radio & Records* and *Record World*: charts, playlists, releases and advertisements;
+  - *Broadcasting Yearbook*, at `https://www.worldradiohistory.com/Broadcasting-Yearbook.htm`: the owner, the address and the staff of each station, by year;
+  - the *Television Index* from 1948, at `https://www.worldradiohistory.com/TV_Index.htm`: network schedules, sponsors and film packages;
+  - *Sponsor*, *Media Decisions*, *Mediaweek* and *Television Digest*: commercials, agencies, and pilots for sale;
+  - *Scan Lines*, at `https://www.worldradiohistory.com/Scan-Lines.htm`: the journal of the Broadcast Designers Association, which can name the maker of an ident;
+  - ratings books, station papers and station albums.
+
+  The pages and the PDF files answer a script (checked 2026-12), so open the page of the paper, get the issue, and read it with `pdftotext`.
+  To search in the text of all issues, use `site:worldradiohistory.com` with the words.
+  Trap: its own text search gave a script no answer in 60 s (checked 2026-12), so give the user `https://www.worldradiohistory.com/IDX2/search.cgi`.
+  Its other search form reads only the web pages, and not the issues.
 
 ## Books
 
-A book can mention the media in one line: a guide to programmes, a memoir of a crew member, or a trade directory.
-Use full-text search to find that line, then identify the book, then get the page.
+A guide to programmes, a memoir of a crew member or a trade directory can name the media in one line.
+Find that line with a full-text search, then identify the book, then get the page.
 
-### Open Library
-
-Open Library, at the Internet Archive, holds book records and scanned books.
-Its search API needs no key (checked 2026-12):
+- **Open Library.**
+  Use it to find a book, its scans and its numbers.
+  Its search API needs no key (checked 2026-12):
 
 ```bash
 curl -s -A "lost-media-toolkit" "https://openlibrary.org/search.json?q=total+television&fields=key,title,first_publish_year,ebook_access,ia,oclc,lccn,isbn&limit=10"
 ```
 
-- The field `ebook_access` tells what a person can read (checked 2026-12):
-  - `public`: free to read and download;
-  - `borrowable`: a loan, which needs a free account of the user;
-  - `printdisabled`: only for users with a print disability;
-  - `no_ebook`: only the record.
-- The field `ia` gives the Internet Archive identifiers of the scans.
-- The fields `oclc`, `lccn` and `isbn` give the numbers that other catalogues use.
-- The full-text search of the Internet Archive also reads the scanned books of Open Library.
-
-### HathiTrust
-
-HathiTrust holds the scans of many research libraries.
-Its bibliographic API needs no key, but it finds a book only by a number: `oclc`, `lccn`, `isbn` or `htid` (checked 2026-12).
-Get the number from Open Library first:
+- `ebook_access` is `public` (free to read), `borrowable` (a loan with a free account of the user), `printdisabled` (only for users with a print disability) or `no_ebook` (only the record).
+- `ia` gives the identifiers of the scans at the Internet Archive, and its full-text search reads them.
+- `oclc`, `lccn` and `isbn` are the numbers for the other catalogues.
+- **HathiTrust.**
+  It holds the scans of many research libraries.
+  Its API needs no key, but it finds a book only by `oclc`, `lccn`, `isbn` or `htid` (checked 2026-12), so get the number from Open Library first:
 
 ```bash
 curl -s -A "lost-media-toolkit" "https://catalog.hathitrust.org/api/volumes/brief/oclc/7174938.json"
 ```
 
-- Each item has a `usRightsString`.
-  "Full view" means that anyone can read the scan.
-  "Limited (search-only)" means that the book is in copyright, so nobody can read it online.
-- A search-only book is still useful.
-  The user can search inside it in a browser.
-  The result gives the page numbers where a term occurs, and how many times, with no text (checked 2026-12).
-  Then ask for those pages through interlibrary loan.
-- The full-text search of HathiTrust (`babel.hathitrust.org`) gives a script a Cloudflare challenge (HTTP 403, checked 2026-12).
-  Give the link of the search to the user.
-
-### Google Books
-
-Google Books shows a snippet view for many books in copyright.
-A search inside such a book gives up to three short passages with the search term (checked 2026-12).
-
-- Google Books refuses a script, and sends it to a captcha page (checked 2026-12).
-  Use the built-in web search with `site:books.google.com` and an exact phrase, or give the link to the user.
-- Use the snippet only to identify the book: the title, the edition and the page.
-  Then find a full copy through a library, because a snippet is too short to be a source by itself.
+- In `usRightsString`, "Full view" means that anyone can read the scan, and "Limited (search-only)" means that nobody can read it online.
+- A search inside a search-only book gives the page numbers of a term, with no text.
+  The user does it in a browser, and then asks for those pages through interlibrary loan.
+- Trap: the full-text search at `babel.hathitrust.org` refuses a script (HTTP 403, checked 2026-12), so give the link to the user.
+- **Google Books.**
+  A search inside a book in copyright gives up to three short passages.
+  Search with `site:books.google.com` and an exact phrase, or give the link to the user, because the site sends a script to a captcha (checked 2026-12).
+  Trap: a passage is too short to be a source.
+  Use it to identify the title, the edition and the page, and then get the page from a library.
 
 ## Library catalogues and archives
 
-- **WorldCat** (`search.worldcat.org`) gives the libraries that hold a record.
-  - Its records include scripts, production papers, tapes and films, and not only books.
-    So use the advanced search with each known fact: the title, the year, the company, the people, and the format "Archival material" or "Video".
-  - WorldCat sends a script to a login page (HTTP 302, checked 2026-12).
-    A person needs a free account after some searches, and to see more of the holding libraries (checked 2026-12).
-    So the user does this search.
-- **ArchiveGrid** (`researchworks.oclc.org/archivegrid`) searches more than seven million descriptions of archival collections, most of them in the United States (checked 2026-12).
-  A finding aid can list a script or a tape inside the papers of a person or a company.
-  It gives a script a Cloudflare challenge (HTTP 403, checked 2026-12), so give the link to the user.
-- A catalogue record is the easy part.
-  The item is often for use only in the reading room of the library, so the hard part is the visit.
-  Before the user plans a visit, ask the library if it has a scan, or if it can make a copy of the pages.
-  Write that request as a draft for the user.
+| Catalogue | What it finds | Access (checked 2026-12) |
+| --- | --- | --- |
+| WorldCat, `search.worldcat.org` | The libraries of the world that hold an item, also scripts, production papers, tapes and films | Sends a script to a log-in page, and asks a person for a free account after some searches |
+| ArchiveGrid, `researchworks.oclc.org/archivegrid` | Descriptions of archival collections, most of them in the United States. A finding aid can list a script or a tape in the papers of a person or a company | Refuses a script (HTTP 403) |
+| KVK, `https://kvk.bibliothek.kit.edu/` | One search over many library catalogues, most of them in Europe | Gives a script only a challenge page |
+| Library Hub Discover, `https://discover.libraryhub.jisc.ac.uk/` | The research libraries of the UK | Refuses a script (HTTP 403) |
+
+- **The search.**
+  The user does the search in all four, so give the link and the exact fields.
+  Use the advanced search with each known fact: the title, the year, the company, the people, and the format, such as "Archival material" or "Video" in WorldCat.
+- **After a hit.**
+  Many items are for use only in the reading room.
+  Before the user plans a visit, ask the library if it has a scan, or if it can copy the pages.
+
+## The catalogue of the Library of Congress
+
+Use it for a film, a pilot, an episode or a commercial that a maker registered in the United States.
+The catalogue at `catalog.loc.gov` and the collections of `www.loc.gov` refuse a script (HTTP 403, checked 2026-12).
+But the search service for programs (SRU) answers with no key.
+Its guide is `https://www.loc.gov/standards/z3950/lcserver.html`.
+
+This line gives only the moving images, with the title, the year, the carrier, the notes and the shelf number:
+
+```bash
+curl -sG -A "lost-media-toolkit" "https://lx2.loc.gov/sru/lcdb" --data-urlencode "version=1.1" --data-urlencode "operation=searchRetrieve" --data-urlencode 'query=dc.title="sailor moon"' --data-urlencode "maximumRecords=50" --data-urlencode "recordSchema=mods" | tr '\n' ' ' | sed 's#</mods>#\n#g' | grep '>moving image<' | grep -oE '<(title|partName|dateIssued|extent|note[^>]*|classification[^>]*)>[^<]*'
+```
+
+- **What a record gives.**
+  - `extent` is the carrier, for example "1/2 in. viewing copy".
+  - `classification` is the shelf number, for example "VAD 6708".
+  - A `note` gives the claimant, the registration number and the date.
+  - "copyright deposit" in a `note` means that the maker sent this copy.
+- **Only the copyright deposits.**
+  Use the query `dc.creator="copyright collection" and dc.title="pilot" and dc.date="1988"`.
+  Change the word of the title and the year, for example to read all the pilots of one year.
+- **The indexes.**
+  `dc.title`, `dc.creator` and `dc.date` work, and `and` joins them (checked 2026-12).
+  Trap: `dc.type` gives an error, and `cql.anywhere` gives 0 results.
+- **Many results.**
+  Put `| grep -oE 'numberOfRecords>[0-9]+'` in place of the filters to see the count.
+  Get the next 50 with `--data-urlencode "startRecord=51"`.
+- **No results.**
+  Trap: 0 results is not proof, because the Library has items that this search does not show.
+  Search for the working title and for the title of the episode, then ask the Moving Image Research Center at `https://ask.loc.gov/film-tv-video/`.
 
 ## Microfilm and interlibrary loan
 
-Much of the old print is not online, but a library has it on paper or on microfilm.
-
-- Interlibrary loan lets a person borrow an item from another library through their own library.
-  It is a step of the user, because it needs a library card.
-- Books, microfilm and copies of articles can usually come by loan.
-  Original newspapers, items of high value and special collections usually cannot, but a microfilm copy of them often can.
-- A university library or a state historical society often keeps the local newspapers of its region on microfilm.
-- Some libraries scan pages of microfilm for a fee.
-  A fee is the user's decision.
+- **Interlibrary loan.**
+  The user borrows an item of another library through their own library, with a library card.
+  Books, microfilm and copies of articles can usually come by loan.
+  Trap: original newspapers, items of high value and special collections usually cannot, so ask for a microfilm copy.
+- **Local newspapers on microfilm.**
+  Ask a university library or the state historical society of the region.
+  Some libraries scan pages for a fee.
+- **Tapes and films of a library.**
+  A school tape or a training tape can also come by loan, so ask for it with the record number of the catalogue.
 
 ## Trademark records
 
-A trademark record gives the owner of a name, the date of the application, and often the date of the first use of the name.
-Its specimens show how the owner used the name, and they can be the only copy of an early logo, a package or an advertisement.
+A record gives the owner of a name, the filing date, and often the date of the first use.
+Its specimens can be the only copy of an early logo, a package or an advertisement.
 
-1. Search the name in the trademark search of the USPTO (`tmsearch.uspto.gov`).
-2. Find the earliest application for the name.
-   Compare the filing dates, and not only the serial numbers.
-   In one series, a lower number is older.
-   But the series are not in date order: series 78 is from 2000 to 2006, and series 77 starts in 2006 (checked 2026-12).
-3. Open the application in TSDR (`tsdr.uspto.gov`) by its serial number, and open the documents.
+1. Search the name at `https://tmsearch.uspto.gov/`.
+2. Find the earliest application by its filing date.
+   Trap: a lower serial number is older only in one series, because series 78 is from 2000 to 2006 and series 77 starts in 2006.
+3. Open the serial number at `https://tsdr.uspto.gov/`, and then its documents.
 4. Look at each document with the label "specimen", and at the drawing of the mark.
+   Trap: the date of a document can be the date of its scan, so use the filing date and the dates of first use.
 
-- Both sites are web applications, so a script gets the page but not the results (checked 2026-12).
-  The TSDR API needs a key of the USPTO (HTTP 401, checked 2026-12), so do not use it.
-  Use the browser of the harness, or give the steps and the serial number to the user.
-- The date of a document in TSDR can be the date when the office scanned an old paper file.
-  For the age of the media, use the filing date and the dates of first use in the application.
-- Other countries have their own trademark databases, which work in the same way.
-  The Global Brand Database of WIPO (`branddb.wipo.int`) searches the records of more than 80 national and regional offices at the same time (checked 2026-12).
+- Both sites give a script no results, and the API of TSDR needs a key (checked 2026-12).
+  Use the browser of the harness, or give the steps to the user.
+- **Other countries.**
+  The Global Brand Database, `https://branddb.wipo.int/`, searches more than 80 national and regional offices in a browser (checked 2026-12).
 
 ## Patents
 
-A patent uses a formal description, and not the name on the box.
-For example, the patent of the toy Panic Pete is US 2,668,394, "Squeezable pop-out action toy", filed in 1947 (checked 2026-12).
-So a search for the product name often fails.
+A patent uses a formal description, such as "Squeezable pop-out action toy", and not the name on the box.
+Its drawings can show the screens, the parts or the packaging.
 
-1. Search by the company, the inventor and the years, and not by the product name.
-   Open all the patents of the company in the years of the media, and read their drawings.
-   Give the user a Google Patents link in this form: `https://patents.google.com/?assignee=Kenner&before=priority:19900101&after=priority:19800101`.
-2. When you know the number, read the patent page.
-   A Google Patents page of one patent works with a plain client (checked 2026-12):
+- **You do not know the number.**
+  Search by the company, the inventor and the years, and look at the drawings of each patent.
+  Give the user a link in this form: `https://patents.google.com/?assignee=Kenner&before=priority:19900101&after=priority:19800101`.
+  Trap: the search page gives a script no results, so use `site:patents.google.com` and the company name for your own search.
+- **You know the number.**
+  This line gives the title, the filing date, the issue date, the inventor, the assignee and the PDF (checked 2026-12):
 
 ```bash
 curl -s -A "lost-media-toolkit" "https://patents.google.com/patent/US2668394A/en" | grep -oE '<title>[^<]*|<meta name="DC\.(date|contributor)"[^>]*>|<meta name="citation_pdf_url"[^>]*>'
 ```
 
-- The result gives the title, the filing date, the issue date, the inventor, the assignee and the link of the PDF.
-- The search page of Google Patents needs JavaScript, so a script gets no results from it.
-  Use the built-in web search with `site:patents.google.com` and the company name.
-- A patent of a game, a toy or a device can show its screens, parts or packaging in the drawings.
-
 ## Copyright records
 
-United States copyright records are incomplete.
-Since 1978, a work has copyright from the time someone fixes it, and registration is voluntary.
-Since 1 March 1989, a work also needs no copyright notice (checked 2026-12).
-So the absence of a registration proves nothing.
+These are the records of the United States.
+A registration gives the title, the claimant, the date and often the authors.
+Trap: registration is voluntary, so no record proves nothing.
 
-- **The Copyright Public Records System** (`publicrecords.copyright.gov`) covers records from 1978 to now, and some records from 1898 to 1945 (checked 2026-12).
-  It is a web application, so use the browser of the harness, or give the link to the user.
-  Its service behind the page has no public documentation, so do not call it.
-- **The Catalog of Copyright Entries** covers the years 1891 to 1978.
-  The Internet Archive holds its scanned volumes in the collection `copyrightrecords` (669 items, checked 2026-12), and its full-text search reads them.
-- The Virtual Card Catalog of the Copyright Office is offline (checked 2026-12).
-- A registration gives the title, the claimant, the date and often the authors.
-  A record of a transfer gives the next owner, who can still hold the media.
+- **From 1978 to now.**
+  `https://publicrecords.copyright.gov/` also has some records from 1898 to 1945 (checked 2026-12).
+  Use the browser of the harness, or give the link to the user, because the page gives a script no records.
+- **Films and TV films, 1912 to 1978, as plain text.**
+  Project Gutenberg has the film volumes of the Catalog of Copyright Entries, with the claimant, the length, the date and the registration number.
+  Get the volume of the years one time, and search in the file:
+
+```bash
+curl -sL -A "lost-media-toolkit" "https://www.gutenberg.org/ebooks/59656.txt.utf-8" -o files/copyright-films-1950-1959.txt
+grep -i -B2 -A6 "pilot film" files/copyright-films-1950-1959.txt
+```
+
+  The volumes are 51836 (1912 to 1939), 58237 (1940 to 1949), 59656 (1950 to 1959), 44621 (1960 to 1969), 63357 (1970), 63066 (1971), 65190 (1972), 66625 (1973), 72054 (1974), 74885 (1975), 76915 (1976), 77697 (1977) and 78638 (1978).
+
+- **Music, books, drama, art and all other works, 1891 to 1978.**
+  The Internet Archive has the scanned volumes in `collection:copyrightrecords`.
+  Use its full-text search, or find the volume by its part and year:
+
+```bash
+uvx --from internetarchive ia search 'collection:copyrightrecords AND title:music AND title:1968' -f title
+```
+
+- **Episodes that never aired.**
+  A company can register each episode before the broadcast.
+  Search for the title of the series and for the claimant, and list all the titles and dates.
+- **The writer of a song.**
+  A registration gives the legal name of the writer, who is a contact and can have the recording.
+  Search for the title and for the name of the performer.
+- **The next owner.**
+  A record of a transfer names the company that got the rights, and that company can hold the media.
+
+## Copyright deposits
+
+A maker often registers a pilot before a sale, so a copy of a pilot that never aired can be at the Library of Congress.
+
+- **Find a deposit.**
+  Search the copyright records for the claimant and the working title.
+  Then search the catalogue of the Library for the same words.
+- **See the copy.**
+  Anyone can see an item of the Library on site, in the Moving Image Research Center in Washington.
+  Send the title and the shelf number, and ask for an appointment before the visit.
+- **Get a copy of a deposit.**
+  For an item in the Library, ask the Moving Image Research Center, and not the Copyright Office.
+  For a deposit that the Office still has, only these can get a copy: the claimant or an agent, a lawyer in a lawsuit about it, or a person with a court order.
+  `https://www.copyright.gov/rrc/litigation.html` gives the rules.
+  Another person can only inspect it in Washington.
+  So first ask the owner for a written permission.
+- **A search by the staff of the Office.**
+  It costs 200 USD for each hour, with a minimum of 2 hours (`https://www.copyright.gov/about/fees.html`, checked 2026-12).
+- **The text of a silent or an early sound film.**
+  From 1912, the applicant sent a synopsis, a pressbook or a cutting continuity with the film.
+  The Library returned many of the films, but it kept the paper, which describes the released version.
+  Thousands of these descriptions are online, most of them for 1917 to 1925.
+  Search with `site:loc.gov "copyright descriptions"` and the title, or give the user the title to search on `loc.gov`.
+  For another film or year, ask the Moving Image Research Center.
+
+## Film licence files
+
+- **New York, 1921 to 1965.**
+  The State Archives hold about 73,000 files, one for each film that a distributor wanted to show in the state (series A1418).
+  A file can have the script, the report of the examiner, the cuts, letters and advertisements, also for foreign and exploitation films.
+  The finding aid is `https://iarchives.nysed.gov/xtf/pdf/A1418.pdf`.
+  The index of titles tells if a script exists: search with `site:archives.nysed.gov "motion picture division index"` and the title.
+  The user can also open `https://www.archives.nysed.gov/research/motion-picture-division-index`.
+  The user asks for a copy with the button of the index, or at <archref@nysed.gov>, and pays for the copy before it comes.
+  Most silent films have no script in the file.
+  Trap: the index fails for a script, because the site sends an incomplete TLS certificate chain (checked 2026-12).

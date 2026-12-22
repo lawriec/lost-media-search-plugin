@@ -1,12 +1,15 @@
 # The lost media community
 
-This file tells how to find what other people found and tried, and how to read the Lost Media Wiki forum and Reddit.
+This file tells how to find what other people found and tried, on the wikis, the forum, Reddit and the servers of the community.
 
 - Where to check first
-- The Lost Media Wiki and the Lost Media Archive
+- What to record
+- The leads inside an article
+- What the communities do not call lost
 - The forum of the Lost Media Wiki
 - Reddit through Arctic Shift
 - Traps of Arctic Shift
+- When Arctic Shift is down
 - Other communities
 
 ## Where to check first
@@ -14,24 +17,25 @@ This file tells how to find what other people found and tried, and how to read t
 Do these searches before the plan, in this order.
 Search with the title, and also with two or three words of the description, because many threads have no title of the media.
 
-1. The Lost Media Wiki (`lostmediawiki.com`).
-   The Lost Media Wiki asks each user to search the wiki before a new article, so an article often exists already.
-   Find the article with the built-in web search, `site:lostmediawiki.com "<title>"`, and read it through the wiki API.
-2. The Lost Media Archive (`lostmediaarchive.fandom.com`).
-   It is a different community, so it can have an article that the Lost Media Wiki does not have.
-   Read it through its wiki API too.
-3. The forum of the Lost Media Wiki, with the routes in the section about the forum.
-4. r/lostmedia, with a title search in Arctic Shift.
-5. For unidentified media, r/tipofmytongue.
-   Search it for a solved thread first, with two words of the memory in a title search.
-   A person can have asked the same question already.
+1. **The Lost Media Wiki** (`lostmediawiki.com`).
+   Search its titles and its text through the wiki API, or search `site:lostmediawiki.com "<title>"`.
+2. **The Lost Media Archive** (`lostmediaarchive.fandom.com`).
+   It is a different community with separate articles, so check it also when the first wiki has an article.
+   Read it through its wiki API.
+3. **The wiki of the country of origin.**
+   The community of a country can have its own lost media wiki, with local cases that the English wikis do not have.
+   The file of the region gives its address.
+4. **The forum of the Lost Media Wiki**, with the routes in the section about the forum.
+5. **r/lostmedia**, with a title search in Arctic Shift, or with a web search when that service is down.
+6. **r/tipofmytongue, for unidentified media.**
+   Search it for a solved thread, with two words of the memory in a title search.
    The answer is in the comments, so look for the reply that the person who asked confirmed.
-6. The fan subreddit of the franchise or the genre, such as the subreddit of the series.
+7. **The fan communities of the franchise or the genre**, such as the subreddit, the wiki and the forum of the series.
    Long-time fans often know more about one franchise than r/lostmedia does.
-7. The references of each article that you found.
-   They point to forum threads, videos and Discord discussions that a search does not show.
 
-From each find, record these facts in the brief:
+## What to record
+
+From each article or thread, write these facts in the brief:
 
 - the status, and the date of the last update;
 - the leads, with their sources;
@@ -39,69 +43,82 @@ From each find, record these facts in the brief:
 - related media that someone found, such as other work of the same studio;
 - the people who search now, because they are possible contacts.
 
-If you find nothing, tell the user that the investigation starts at the beginning.
+## The leads inside an article
 
-## The Lost Media Wiki and the Lost Media Archive
+- **The server or the subreddit of the investigation.**
+  An active investigation often has its own Discord server or subreddit, and the newest facts are there.
+  Search the wikitext of the article for "discord" and "reddit.com/r/", also in the references.
+  Read the subreddit through Arctic Shift, and give the link of the server to the user.
+  Trap: the invitation link of an old article can be dead.
+  Then look for a newer one in the forum thread.
+- **The references.**
+  Open each one, because they point to threads, videos and scans that a search does not show.
 
-- The Lost Media Wiki started on Wikia (now Fandom) in 2012, and moved to its own site in late 2014.
-- Fandom kept the old wiki, and it became the Lost Media Archive, with other administrators.
-  The two wikis are separate communities with separate articles, so check both.
-- The Lost Media Wiki has a wiki, a forum and a Discord server.
-- The HTML pages of both wikis give a Cloudflare challenge to automated readers (checked 2026-12).
-  So use the wiki API, or an archived copy of the page.
+## What the communities do not call lost
+
+The Lost Media Archive refuses some subjects, and its list is the page `Lost Media Archive:Blacklisted Subjects` (revision 2026-12, checked 2026-12).
+Use these as a test before the plan:
+
+- **Media that is only closed in some countries** is not lost, so look for it in the other countries.
+- **Media made with AI, or by a fan, that someone shows as real** is a hoax, and this includes a false pilot of a real programme.
 
 ## The forum of the Lost Media Wiki
 
-The forum is at `forums.lostmediawiki.com`, on ProBoards.
-It has a board for lost media with a known name, and a board for unidentified media.
+The forum is at `https://forums.lostmediawiki.com/`, and a plain request reads its boards and its threads (checked 2026-12).
 A thread address has the form `forums.lostmediawiki.com/thread/<number>/<words>`, and `?page=2` gives the second page.
 
-A plain request reads the boards and the threads, but the search page of the forum asks for a captcha (checked 2026-12).
-So find a thread with these routes:
+| Board | Address |
+| --- | --- |
+| Lost media | `https://forums.lostmediawiki.com/board/2/lost-media` |
+| Found media | `https://forums.lostmediawiki.com/board/7/media` |
+| Lesser known media, for subjects with no article | `https://forums.lostmediawiki.com/board/10/lesser-media` |
+| Unidentified media | `https://forums.lostmediawiki.com/board/6/unidentified-media` |
 
-1. The built-in web search, with `site:forums.lostmediawiki.com` and the words of the media.
-   It finds part of the threads only, so also search with other words.
-2. The list of threads of the board that fits the media, from the list of boards on the home page.
-   Read only the first pages of the list.
-3. For a deleted thread, an archived copy in the Wayback Machine.
-   A long thread can have an archived copy of each page, so look for each `?page=` address.
-4. The user: give the words for the search page, and ask the user for the links of the results.
+The search page of the forum asks for a captcha (checked 2026-12), so find a thread with these routes:
+
+1. A search engine: `lmt search 'site:forums.lostmediawiki.com claymation commercial'`.
+   It finds only a part of the threads, so also search with other words.
+2. The list of threads of the board that fits the media.
+   Read only its first pages.
+3. For a deleted thread, an archived copy in the web archives.
+   Look for each `?page=` address, because each page of a long thread has its own copy.
+4. The user: give the words for the search page, and ask for the links of the results.
 
 ## Reddit through Arctic Shift
 
-Reddit refuses automated readers (HTTP 403, checked 2026-12).
+Reddit refuses a script (HTTP 403, checked 2026-12).
 Arctic Shift (`arctic-shift.photon-reddit.com`) is a free archive of Reddit with a public API, and it needs no key.
-Read Reddit through Arctic Shift.
-When Arctic Shift does not have a thread, give the link to the user.
+**It is down (checked 2026-12-22, HTTP 500).**
+Its owner wrote on 2026-12-21 that it will probably return, with no date, and that it gets no posts after 2026-12-17.
+Send one of the lines below one time, and when it fails, use the routes of the section "When Arctic Shift is down".
+The ID of a post is the part after `/comments/` in its address: `reddit.com/r/lostmedia/comments/102vn86/` has the ID `102vn86`.
+The help of `curl` gives each of its options.
 
-The ID of a post is the part after `/comments/` in its address.
-For example, `reddit.com/r/lostmedia/comments/102vn86/` has the ID `102vn86`.
-
-Search the titles of one subreddit, with a date range of one year or less:
+**Search the titles of one subreddit**, with a date range of one year or less, and do the search again for each year:
 
 ```bash
 curl -sG -A "lost-media-toolkit" "https://arctic-shift.photon-reddit.com/api/posts/search" --data-urlencode "subreddit=tipofmytongue" --data-urlencode "title=claymation commercial" --data-urlencode "after=2023-01-01" --data-urlencode "before=2024-01-01" --data-urlencode "limit=25" --data-urlencode "fields=id,title,created_utc,link_flair_text"
 ```
 
-- The title search finds the titles that hold all the words, in any order.
-- Do the search again for each year of the range that you need.
+- It finds the titles that hold all the words, in any order.
+- `link_flair_text` tells if a thread is solved or found.
 
-Search the comments of one post for a word, for example a name or a year:
+**Search the comments of one post** for a name or a year:
 
 ```bash
 curl -sG -A "lost-media-toolkit" "https://arctic-shift.photon-reddit.com/api/comments/search" --data-urlencode "link_id=102vn86" --data-urlencode "body=Slamfest" --data-urlencode "limit=10" --data-urlencode "fields=id,author,body,created_utc"
 ```
 
-Search the comments of a whole subreddit, with a date range of 6 months or less:
+**Search the comments of a subreddit**, with a date range of 6 months or less:
 
 ```bash
 curl -sG -A "lost-media-toolkit" "https://arctic-shift.photon-reddit.com/api/comments/search" --data-urlencode "subreddit=lostmedia" --data-urlencode "body=Slamfest" --data-urlencode "after=2023-01-01" --data-urlencode "before=2023-07-01" --data-urlencode "limit=10" --data-urlencode "fields=id,link_id,author,body,created_utc"
 ```
 
-- With a longer date range, this search gives HTTP 422 (checked 2026-12).
-  So do it again for each part of the range.
+- Use it for a title that no post has in its own title.
+  `link_id` gives the post of each comment.
 
-Read one post, and then all of its comments:
+**Read one post**, and then all of its comments, which are often more useful than the post:
 
 ```bash
 curl -sG -A "lost-media-toolkit" "https://arctic-shift.photon-reddit.com/api/posts/ids" --data-urlencode "ids=102vn86" --data-urlencode "fields=id,title,subreddit,created_utc,num_comments,selftext,url"
@@ -111,74 +128,92 @@ curl -sG -A "lost-media-toolkit" "https://arctic-shift.photon-reddit.com/api/pos
 curl -sG -A "lost-media-toolkit" "https://arctic-shift.photon-reddit.com/api/comments/tree" --data-urlencode "link_id=102vn86" --data-urlencode "limit=9999"
 ```
 
-- The comment tree gives each reply in the `replies` field of its parent, as Reddit does.
-  The comments are often more useful than the post, so read all of them.
+- The tree gives each reply in the `replies` field of its parent.
 
-Read a page of the wiki of a subreddit:
+**Read a page of the wiki of a subreddit**:
 
 ```bash
 curl -sG -A "lost-media-toolkit" "https://arctic-shift.photon-reddit.com/api/subreddits/wikis" --data "paths=/r/lostmedia/wiki/resourcehub"
 ```
 
-- Do not change `--data` to `--data-urlencode` in this line, because the service gives HTTP 404 for a path with encoded slashes (checked 2026-12).
+- Keep `--data` in this line, because the service gives HTTP 404 for a path with encoded slashes (checked 2026-12).
+- `/api/subreddits/wikis/list` with `subreddit=lostmedia` lists the pages of a wiki.
+  Trap: it gave HTTP 404 in each test, also when the line above worked (checked 2026-12).
+  Then try the usual names of a page: `index`, `faq`, `rules` and `resourcehub`.
 
-List the pages of that wiki:
-
-```bash
-curl -sG -A "lost-media-toolkit" "https://arctic-shift.photon-reddit.com/api/subreddits/wikis/list" --data-urlencode "subreddit=lostmedia"
-```
-
-- This list can give HTTP 404 while the line for one page works (checked 2026-12).
-  Then read a page that you know, such as `resourcehub`.
-
-Find the fan subreddit of a franchise by the start of its name:
+**Find the subreddit of a franchise** by the start of its name:
 
 ```bash
 curl -sG -A "lost-media-toolkit" "https://arctic-shift.photon-reddit.com/api/subreddits/search" --data-urlencode "subreddit_prefix=lupin" --data-urlencode "limit=5" --data-urlencode "fields=display_name,subscribers,public_description"
 ```
 
-- The name of a fan subreddit is often not the obvious name.
-  For example, the subreddit of *Lupin III* is r/lupinthe3rd (checked 2026-12).
+- Try more than one start, because the name is often not the obvious one: the subreddit of *Lupin III* is r/lupinthe3rd.
 
-Find the date of the newest post in the archive of a subreddit:
+**Find the date of the newest post in the archive**:
 
 ```bash
 curl -sG -A "lost-media-toolkit" "https://arctic-shift.photon-reddit.com/api/posts/search" --data-urlencode "subreddit=lostmedia" --data-urlencode "sort=desc" --data-urlencode "limit=1" --data-urlencode "fields=id,title,created_utc"
 ```
 
+- The archive can be some days behind Reddit: its newest post was from 2026-12-17 on 2026-12-20.
+  So do this check before you call a recent thread missing, and give the link of a newer thread to the user.
+
 The field `created_utc` is a time in seconds from 1970-01-01, in UTC.
 
 ## Traps of Arctic Shift
 
-- A title search in a large subreddit often gives HTTP 422 with a time-out message that asks you to slow down.
-  Make the date range shorter, wait one minute, and try again.
-  The same request can work on a later try, because the database can need time to warm up.
-- A request with several post IDs can give HTTP 422 too.
-  Then ask for one ID in each request.
-- On HTTP 429, wait for the count of seconds in the header `X-RateLimit-Reset`.
-  The service is free, so send few requests and keep a pause between them.
-- The newest post in the archive is from 2026-12-17 (checked 2026-12).
-  So check the date of the newest post before you call a recent thread missing.
-  Give the link of a newer thread to the user.
-- The service is sometimes down, in full or in part (checked 2026-12).
-  Then it gives HTTP 530, HTTP 404 for a correct address, or HTTP 500 with `"data": null` and the error "Technical difficulties".
-  Such an answer does not mean that the archive has no results.
-  Wait, and try again later.
-- The archive keeps each post and comment as it was at the time of capture.
-  A post that the author deleted after the capture is often still in the archive.
+- **HTTP 422 with a time-out message.**
+  A title search in a large subreddit, a range that is too long, and a request with several post IDs give it.
+  Make the date range shorter, ask for one ID in each request, wait one minute, and try again.
+- **HTTP 429.**
+  Wait for the count of seconds in the header `X-RateLimit-Reset`, and keep a pause between requests.
+- **The text of a post.**
+  A search with `selftext` or `query` gives HTTP 422 (checked 2026-12), so search the titles and the comments.
+- **`permalink`.**
+  The field list does not accept it, so make the link yourself: `https://www.reddit.com/r/<subreddit>/comments/<id>/`.
+- **Deleted text.**
+  The archive keeps each post and comment as it was at the capture, so a post that the author deleted later is often still there.
   A comment that was removed before the capture shows only `[removed]` or `[deleted]`.
-- For the first 36 hours after a post, the score and the count of comments are 0 or 1 (checked 2026-12).
-  Do not use them to judge a new post.
-- The search of the text of a post (`selftext` and `query`) gives HTTP 422 (checked 2026-12).
-  So search the titles.
-- The field list does not accept `permalink`.
-  Make the link yourself: `https://www.reddit.com/r/<subreddit>/comments/<id>/`.
+- **The score and the count of comments.**
+  They are 0 or 1 for the first 36 hours after a post (checked 2026-12), so do not judge a new post by them.
+
+## When Arctic Shift is down
+
+Its owner writes the state of the service at `https://github.com/ArthurHeitmann/arctic_shift/issues`.
+When it is down, it gives HTTP 530, HTTP 404 for a correct address, or HTTP 500 with `"data": null` and the error "Technical difficulties".
+
+- **Do not record a dead end**, because such an answer does not mean that the archive has no results.
+- **A line that works does not show that the service is up.**
+  It can give a stored answer to a request that somebody sent before, while a new query fails.
+  Send `-D -` with the request: `cf-cache-status: STALE` and a large `age` show a stored answer.
+- **The routes that stay:**
+  1. Search the web with a limit to the site, which gives the title and the link of threads: `lmt search 'site:reddit.com lostmedia claymation commercial'`.
+  2. Look for a capture of the thread in the web archives, also at its `old.reddit.com` address.
+     Trap: some threads have no capture.
+  3. Give the link to the user, and ask for the text.
+  4. For a large search of one subreddit, use the public data set of Reddit by subreddit, which is a torrent.
+     The guide to torrents in this skill gives its site.
+- **Later**, do the search again, and write in the search log that it waits.
 
 ## Other communities
 
-- r/lostmedia keeps a resource hub on its wiki, at `/r/lostmedia/wiki/resourcehub`.
-  It lists other subreddits, YouTube channels and Discord servers for each kind of media: music, film and TV, commercials, literature, games, photographs and internet media.
-  Read it with the wiki command above, and select the communities of the medium of the target.
+- **The communities for one kind of media.**
+  Read the resource hub of r/lostmedia with the wiki line above, because it lists subreddits, sites and channels for each kind of media.
   Its newest revision in the archive is from 2024-05 (checked 2026-12).
-- For a Discord server, give the user its name and the question.
-  The user joins and asks, because a server needs a login.
+  These are its subreddits for lost media:
+
+| Kind of media | Subreddits |
+| --- | --- |
+| Music | r/lostmusic, r/Lostwave, r/LostSongsTeam |
+| Film and TV | r/Lost_Films, r/lost_film, r/LostTVshows |
+| Commercials | r/LostCommercials |
+| Books and comics | r/lostbooks, r/lostcomics |
+| Games | r/lostgames, r/lostgame |
+| Web video and websites | r/lostyoutubevideos, r/lostyoutube, r/deletedvideos, r/forgottenwebsites, r/oldinternet |
+| Preservation, where collectors answer | r/Archivists, r/datahoarder, r/FilmPreservation, r/GamePreservationists |
+
+- **A Discord server.**
+  The Lost Media Wiki has one, and many subjects have their own.
+  Give the user the name of the server and the exact question, because a server needs a login.
+- **A server or a subreddit that you do not know.**
+  The directories of this skill have a search for public servers and a map of related subreddits.

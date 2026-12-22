@@ -81,7 +81,8 @@ def _excluded(url: str) -> ServiceFailedError:
         "capture of an excluded site.",
         next_step=f"a retry does not help. Search Common Crawl with "
         f"'lmt commoncrawl {url}', then the other web archives that list captures: "
-        "the UK Web Archive, Archive-It, Arquivo.pt, and Library and Archives Canada.",
+        "the UK Web Archive, Archive-It, Arquivo.pt, and Library and Archives Canada, "
+        "and then archive.today for single pages.",
         code=SITE_EXCLUDED,
     )
 

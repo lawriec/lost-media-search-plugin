@@ -93,10 +93,12 @@ def wayback(**options: Unpack[WaybackOptions]) -> Result:
     When there are more captures than --limit, the result gives resume_key.
 
     --get writes the original bytes of one capture to files/, with no toolbar
-    of the archive.
+    of the archive, also of a warc/revisit capture.
     It follows a redirect capture to its target, and warnings name the two.
     A warning gives the distance when the capture is not from the time that
     you asked for.
+
+    The command waits between its requests, also when several copies run.
 
     The error code site_excluded means that the archive shows no capture of
     this site, and that a retry does not help.

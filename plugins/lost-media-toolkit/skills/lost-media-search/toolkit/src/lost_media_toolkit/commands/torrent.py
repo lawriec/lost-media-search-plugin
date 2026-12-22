@@ -120,7 +120,8 @@ def info(**options: Unpack[InfoOptions]) -> Result:
     The flags are executable, double extension, archive, unsafe path and pad (a
     file with no content).
 
-    metadata is true when a peer gave the file list.
+    metadata is true for a magnet link when a peer gave the file list, and for a
+    .torrent file it is always true.
     The code no_metadata means that no peer gave it in the time of --timeout.
     scrape gives the counts of the trackers, which are advice only.
     private is true when the peers come only from a private tracker.
@@ -217,6 +218,10 @@ def get(**options: Unpack[GetOptions]) -> Result:
     The code too_large means that the files are larger than --max-size, and that
     nothing was downloaded.
     The code no_peers means that no data arrived in the time of --idle-timeout.
+    The code invalid_index means that a selected file does not exist, or has the
+    flag pad or unsafe path.
+    The code use_http means that the torrent comes from the Internet Archive, and
+    the message gives the address of each file.
     The folder keeps the state, and the same line with the same --dest continues
     the download.
     The file .lmt-torrent.json in the folder keeps the date of each attempt.
