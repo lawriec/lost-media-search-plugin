@@ -93,21 +93,21 @@ For `lmt ask` and `lmt transcribe`, you also need a Gemini key.
 **Claude Code**, in a session:
 
 ```text
-/plugin marketplace add lawriec/lost-media-search-plugin
+/plugin marketplace add lawriec/lost-media-toolkit
 /plugin install lost-media-toolkit@lost-media-toolkit
 ```
 
 **Codex CLI**, in a terminal:
 
 ```bash
-codex plugin marketplace add lawriec/lost-media-search-plugin
+codex plugin marketplace add lawriec/lost-media-toolkit
 codex plugin add lost-media-toolkit@lost-media-toolkit
 ```
 
 **Each other agent with a shell**: give it this sentence.
 
 ```text
-Read https://raw.githubusercontent.com/lawriec/lost-media-search-plugin/main/INSTALL.md and follow it to install the Lost Media Toolkit.
+Read https://raw.githubusercontent.com/lawriec/lost-media-toolkit/main/INSTALL.md and follow it to install the Lost Media Toolkit.
 ```
 
 Then start a new session, and ask: "Run lmt doctor, and tell me what works."
