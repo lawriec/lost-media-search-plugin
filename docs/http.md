@@ -1,22 +1,22 @@
 # The HTTP client of the toolkit
 
 `docs/toolkit.md` tells how the toolkit `lmt` works: the start command, the output contract, the shared core and the tests.
-This file tells how the toolkit sends a request: the time limits, the pacing, the retries and the download of a file.
+This file tells how the toolkit sends a request: the time limits, the pacing, the retries, the downloads, the proxy and the certificates.
 The client is `client/http.py`, in the layer `client`, so each service can use it.
 
 `http.Client` is the one client for the services of the web.
-Only a video at a URL does not use it: PyAV reads the parts of the file itself, as `docs/media.md` tells.
+Only a video at a URL does not use it, but it uses the same httpx client from `network.session()`, as `docs/media.md` tells.
 
 - The User-Agent is `lost-media-toolkit/<version>`.
 - `HostPolicy` gives the connect time limit, the read time limit and the minimum interval for one host.
   `POLICIES` holds the archive hosts, and a caller can give its own policy, for example for the local SearXNG.
-- A request to 127.0.0.1 never uses a proxy variable of the environment, such as `HTTP_PROXY`, because a proxy cannot reach a process on this computer.
 - Before each request to a host with an interval, `state.pace` waits for the rest of the interval.
   The time of the last request is in a file of the state folder, under a lock, so the pacing works across processes.
 - `HostPolicy` can also name one temporary error of a host: a status and a part of its body.
   The index of Common Crawl gives a closed connection of its own storage as a 400 with the text "Connection reset by peer", so the client sends that request again.
 - The client sends a request again after 429, 500, 502, 503, 504, a network error, a protocol error of the server, or a time-out, also while the body arrives.
-  Another transport error, for example a proxy error, stops the command at once with exit code 4.
+  Another transport error, for example a refusal of the proxy, stops the command at once with exit code 4.
+  A failure of the proxy or of the certificate also stops at once, as the next section tells.
   The wait starts at 2 s, doubles, has up to 25% jitter, and stops at 60 s.
   There are at most 4 retries, and each retry is one line on stderr.
 - `Retry-After`, in seconds or as a date, replaces the wait.
@@ -35,3 +35,43 @@ Only a video at a URL does not use it: PyAV reads the parts of the file itself, 
   A challenge gets no retry with each status, because only a browser can pass it.
 - An answer that httpx cannot read, for example with too many redirects, has the code `bad_answer`.
 - `attempts(response)` gives how many times the client sent the request.
+
+## The proxy and the certificates
+
+A company network or a closed sandbox can need a proxy, and its own certificates.
+`client/network.py` holds the transport `Network` below the client, which finds the way of each request, also after a redirect.
+SearXNG, yt-dlp, ia and uv are other programs: they get the same environment and read it themselves.
+
+| Variable | Use |
+| --- | --- |
+| `HTTP_PROXY`, `HTTPS_PROXY` | The proxy for the addresses with `http` and with `https` |
+| `ALL_PROXY` | The proxy for each address whose scheme has no variable of its own |
+| `NO_PROXY` | The hosts with no proxy, with commas between them. `example.org` is also for its subdomains, `.example.org` is only for them, `example.org:8080` is for one port, and `*` is for each host. A scheme in an entry has no effect |
+| `SSL_CERT_FILE` | A PEM file with the certificates that the client trusts, in place of the ones of `certifi`. It must also hold the public certificates |
+| `SSL_CERT_DIR` | A folder with these certificates, when there is no `SSL_CERT_FILE`. The toolkit does not check the folder |
+
+- The name of a proxy variable can also be in small letters, and that variable comes first.
+  With no variable, the client uses the proxy setting of Windows or of macOS.
+- The address of a proxy starts with `http://` or `https://`, and an address with no scheme gets `http://`.
+- A SOCKS proxy stops the command, but only when the request needs it.
+  httpx needs one more package for SOCKS, and it has no time limit for the first messages to such a proxy.
+  Thus the command would wait with no end for a proxy that accepts the connection and does not answer.
+- A request to 127.0.0.1 never uses a proxy, because a proxy cannot reach a process on this computer.
+- httpx gives a dead proxy the same error as a dead host.
+  So after a failed connection, a TCP check asks if the proxy accepts a connection.
+  When it does, the client sends the request again.
+
+| Code | Exit code | When |
+| --- | --- | --- |
+| `bad_proxy` | 3 | A proxy variable does not hold the address of a proxy. The message does not show the value, which can hold a password |
+| `proxy_not_supported` | 3 | The proxy for the request is a SOCKS proxy |
+| `bad_certificate_file` | 3 | The file of `SSL_CERT_FILE` does not exist, or has no certificate |
+| `dead_proxy` | 4 | The proxy accepts no connection |
+| `certificate_not_trusted` | 4 | The client does not trust the certificate of the host. The next step names `SSL_CERT_FILE` |
+
+- Each message names the variable, but `certificate_not_trusted` names the host.
+- The last two codes are a `NetworkBlockedError` and not a `ServiceFailedError`.
+  So a service that continues after a failed request stops here, because the cause is usually the same for its next request.
+- For a check of `lmt doctor`, `certificate_not_trusted` is the state `down`, because the site or the network can be the cause.
+  Each other code is the state `fail`, with the next step as the remedy.
+- The tests in `tests/toolkit/client/test_http_local.py` use the real proxy of `tests/toolkit/local_proxy.py` on 127.0.0.1, and a server with a certificate that nobody knows.

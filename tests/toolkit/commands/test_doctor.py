@@ -11,7 +11,11 @@ from click.testing import CliRunner
 from lost_media_toolkit.client import ports, process
 from lost_media_toolkit.commands import doctor
 from lost_media_toolkit.commands.cli import main
-from lost_media_toolkit.models.errors import ServiceFailedError, SetupMissingError
+from lost_media_toolkit.models.errors import (
+    NetworkBlockedError,
+    ServiceFailedError,
+    SetupMissingError,
+)
 from lost_media_toolkit.models.results import Check
 from lost_media_toolkit.services import local_setup
 
@@ -377,6 +381,22 @@ def test_a_closed_network_is_a_defect_of_the_set_up(tools: Calls) -> None:
     assert checks["network"].detail == "no service on the web answers this computer."
     assert "allow access" in checks["network"].remedy
     assert checks["Wikipedia"].state == "down"
+
+
+def test_a_dead_proxy_is_no_answer_of_the_web(tools: Calls) -> None:
+    """Each web service then has the state `fail`, and none of them answered."""
+    closed = ServiceFailedError("x", not_done="x.", next_step="x.", code=TIMEOUT)
+    tools.sites.ends = {site.name: closed for site in SITES}
+    dead = NetworkBlockedError("x.", not_done="x.", next_step="start the proxy.")
+    for route in tools.web.routes:
+        if not route.startswith(ports.LOCAL):
+            tools.web.routes[route] = [dead]
+
+    checks = by_name(doctor.run_checks())
+
+    assert checks["Wikipedia"].state == "fail"
+    assert checks["Wikipedia"].remedy == "Start the proxy."
+    assert checks["network"].state == "fail"
 
 
 def test_the_plain_text_aligns_each_state(tools: Calls) -> None:

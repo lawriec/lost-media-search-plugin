@@ -18,7 +18,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
-from lost_media_toolkit.client import http, ports, process, state, terminal
+from lost_media_toolkit.client import http, network, ports, process, state, terminal
 from lost_media_toolkit.models import config
 from lost_media_toolkit.models.errors import (
     RateLimitedError,
@@ -47,7 +47,8 @@ STAND_IN = (
     '"""A stand-in with no content, because SearXNG only imports this module."""\n'
 )
 INSTALL_REMEDY = "allow access to github.com and pypi.org, then run the command again."
-CA_VARIABLES = ("SSL_CERT_FILE", "CURL_CA_BUNDLE", "REQUESTS_CA_BUNDLE")
+CA_VARIABLES = (config.CA_FILE_VARIABLE, "CURL_CA_BUNDLE", "REQUESTS_CA_BUNDLE")
+DIRECT_VARIABLES = ("NO_PROXY", "no_proxy")
 # A variable of Python can hide the source, or put other packages first.
 PYTHON_VARIABLES = ("PYTHONPATH", "PYTHONHOME", "PYTHONSAFEPATH", "PYTHONUTF8")
 
@@ -173,7 +174,11 @@ def _settings(
 
 def _setup(chosen: Mapping[str, Any], proxy: str | None) -> str:
     """Give a hash of all that a process reads one time, at its start."""
-    text = json.dumps([COMMIT, chosen, config.contact(), proxy])
+    names = (*config.PROXY_VARIABLES, *CA_VARIABLES, config.CA_FOLDER_VARIABLE)
+    # The process of a region does not get NO_PROXY.
+    names += DIRECT_VARIABLES if proxy is None else ()
+    environment = [config.variable(name) for name in names]
+    text = json.dumps([COMMIT, chosen, config.contact(), proxy, environment])
     return hashlib.sha256(text.encode()).hexdigest()
 
 
@@ -200,7 +205,7 @@ def _environment(
     if proxy is not None:
         # The network library obeys NO_PROXY, and then sends a request around the
         # proxy of the settings.
-        hidden |= dict.fromkeys(("NO_PROXY", "no_proxy"))
+        hidden |= dict.fromkeys(DIRECT_VARIABLES)
     return {
         **hidden,
         **_ca_file(folder),
@@ -283,8 +288,9 @@ def ensure(
     """Give the port of the process, and install and start SearXNG if necessary.
 
     `chosen` replaces values of the default settings of SearXNG. A process with
-    another commit, other settings or another proxy starts again.
+    another commit, other settings, or another proxy or certificate file starts again.
     """
+    network.check()
     with state.held("searxng"):
         folder = _folder()
         source = _install(folder)

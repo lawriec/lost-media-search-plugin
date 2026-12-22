@@ -23,7 +23,10 @@ Each check gives `name`, `state`, `detail` and `remedy`, in plain text and in th
   A service that refuses or is down is not a defect of the set-up, so the exit code is then 0.
 - One warning names each service with the state `refused` or `down`.
 - A closed network looks the same as a service that is down.
-  So the check `network` fails when each video site, web service and archive is `down`, because the cause is then the network of this computer.
+  So the check `network` fails when no video site, web service or archive answers or refuses, because the cause is then the network of this computer.
+- A dead proxy, or a wrong variable for the proxy or the certificates, gives the state `fail` to each HTTP check.
+  yt-dlp reads the variables itself, so its checks are then `down`.
+- A certificate that is not trusted gives `down`: the cause can be the site, or a proxy that decrypts the connections, and the remedy tells about the two.
 - A state is true for the moment of the run.
   YouTube and the index of Common Crawl can change their state within minutes.
 

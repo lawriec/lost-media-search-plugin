@@ -11,6 +11,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import time
 from collections.abc import Callable, Collection, Mapping, Sequence
 from dataclasses import dataclass
 from pathlib import Path
@@ -25,6 +26,7 @@ Args = Sequence[str | os.PathLike[str]]
 TAIL_LINES = 3
 TAIL_CHARACTERS = 600
 STOP_WAIT = 10.0
+ZOMBIE_POLL = 0.2
 SAME_START = 1.0
 LOG_READ = 64 * 1024
 # CREATE_NEW_PROCESS_GROUP and CREATE_NO_WINDOW. The subprocess module defines them
@@ -270,6 +272,23 @@ def is_running(running: Running) -> bool:
     return _found(running) is not None
 
 
+def _still_alive(tree: list[psutil.Process], wait: float) -> list[psutil.Process]:
+    """Wait for the end of each process, and give the ones that still run.
+
+    A process that ended stays a zombie while the command that started it runs.
+    """
+    end = time.monotonic() + wait
+    while True:
+        _, tree = psutil.wait_procs(tree, timeout=min(wait, ZOMBIE_POLL))
+        tree = [
+            member
+            for member in tree
+            if is_running(Running(member.pid, member.create_time()))
+        ]
+        if not tree or time.monotonic() > end:
+            return tree
+
+
 def stop(running: Running, *, wait: float = STOP_WAIT) -> bool:
     """Stop the process and each process that it started.
 
@@ -281,10 +300,10 @@ def stop(running: Running, *, wait: float = STOP_WAIT) -> bool:
     tree = _tree(found.pid)
     for member in tree:
         _signal(member, psutil.Process.terminate)
-    _, alive = psutil.wait_procs(tree, timeout=wait)
+    alive = _still_alive(tree, wait)
     for member in alive:
         _signal(member, psutil.Process.kill)
-    _, alive = psutil.wait_procs(alive, timeout=wait)
+    alive = _still_alive(alive, wait)
     if alive:
         message = f"the process {running.pid} did not stop in {2 * wait:g} s."
         raise ServiceFailedError(

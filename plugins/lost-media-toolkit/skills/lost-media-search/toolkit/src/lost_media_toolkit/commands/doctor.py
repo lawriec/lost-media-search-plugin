@@ -47,15 +47,14 @@ def _run_together(checks: Sequence[Run]) -> list[list[Check]]:
 
 
 def _network(services: list[Check]) -> Check:
-    asked = [check for check in services if check.state != "skip"]
-    if any(check.state != "down" for check in asked):
+    if any(check.state in {"ok", "refused"} for check in services):
         return Check("network", "ok", "some services on the web answer.")
     return Check(
         "network",
         "fail",
         "no service on the web answers this computer.",
-        "Correct the network or the proxy variables of this computer, or allow "
-        "access to the hosts that the next checks name.",
+        "Correct the network, the proxy variables or the certificates of this "
+        "computer, or allow access to the hosts that the next checks name.",
     )
 
 

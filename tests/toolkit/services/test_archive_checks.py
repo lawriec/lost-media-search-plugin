@@ -4,6 +4,7 @@ from pathlib import Path
 
 import httpx
 import pytest
+from lost_media_toolkit.models.errors import NetworkBlockedError
 from lost_media_toolkit.models.results import Check
 from lost_media_toolkit.services import common_crawl, wayback_machine
 
@@ -88,6 +89,35 @@ def test_a_wayback_machine_that_is_down_gets_no_second_request(web: FakeWeb) -> 
     assert check.detail.endswith(ONE_REQUEST)
     assert "lmt commoncrawl" in check.remedy
     assert "allow access" not in check.remedy
+
+
+def test_a_dead_proxy_gives_its_own_remedy(web: FakeWeb) -> None:
+    """Access to the hosts of the archives does not help here."""
+    dead = NetworkBlockedError("x.", not_done="x.", next_step="start the proxy.")
+    web.add(AVAILABLE, dead)
+    web.add(COLLINFO, dead)
+
+    checks = run_checks()
+
+    assert {check.state for check in checks.values()} == {"fail"}
+    assert {check.remedy for check in checks.values()} == {"Start the proxy."}
+
+
+def test_a_certificate_that_is_not_trusted_is_not_a_defect_of_the_set_up(
+    web: FakeWeb,
+) -> None:
+    """The cause can be the site or the network, so the remedy gives both ways."""
+    error = NetworkBlockedError(
+        "x.", not_done="x.", next_step="set it.", code="certificate_not_trusted"
+    )
+    web.add(AVAILABLE, error)
+    web.add(COLLINFO, error)
+
+    checks = run_checks()
+
+    assert {check.state for check in checks.values()} == {"down"}
+    assert "Set it." in checks["Wayback"].remedy
+    assert "Use `lmt commoncrawl`" in checks["Wayback"].remedy
 
 
 def test_the_common_crawl_check_asks_the_index_of_the_newest_crawl(

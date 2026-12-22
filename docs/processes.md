@@ -17,7 +17,7 @@ It is in the layer `client`, so each service can use it.
   A relative path starts from `cwd`, or from the current folder when there is no `cwd`.
 - The program reads no input: stdin is empty.
 - `cwd` gives the folder of the process, and `env` adds variables to the environment of this process, or removes a variable whose value is None.
-- Each message of an error shows each secret of `config.secrets()` as `***`, also in the arguments and in the output of the program.
+- Each message of an error goes through `config.redact`, which shows each secret as `***`, also in the arguments and in the output of the program.
 
 | Function | Use |
 | --- | --- |
@@ -60,7 +60,7 @@ Thus a process that continues after the program does not hold the result, and wh
   A command keeps the two values in its state file, and a later command makes a `Running` from them.
 - `is_running` and `stop` find the process by its pid, and accept it only when the two start times differ by less than 1 s.
   Thus a new program that gets the same pid, for example after a restart of the computer, is never stopped.
-  A zombie process does not run.
+  A zombie process does not run, also when another command started it.
 - `stop` sends a terminate signal to the process and to each process that it started, waits up to `wait` seconds, then kills each one that still runs.
   A process that does not stop after a second wait gives `process_not_stopped` (4), with the pid in the `next` text.
 - The library `psutil` gives the start time, the child processes and the signals on each platform.

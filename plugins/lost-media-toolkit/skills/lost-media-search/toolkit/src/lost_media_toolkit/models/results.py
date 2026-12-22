@@ -5,6 +5,7 @@ from pathlib import Path
 from typing import Any, Literal
 
 from lost_media_toolkit.models.errors import (
+    NetworkBlockedError,
     RateLimitedError,
     ServiceFailedError,
     ServiceRefusedError,
@@ -74,6 +75,14 @@ def service_problem(
     """
     if isinstance(error, (ServiceRefusedError, RateLimitedError)):
         return Check(name, "refused", error.message, f"{instead} {STOP}")
+    # The cause can be the site or a proxy that decrypts, so it is no sure defect of
+    # the set-up.
+    if (
+        isinstance(error, NetworkBlockedError)
+        and error.code == "certificate_not_trusted"
+    ):
+        remedy = f"{instead} {sentence(error.next_step)}"
+        return Check(name, "down", error.message, remedy)
     if not isinstance(error, ServiceFailedError):
         return Check(name, "fail", error.message, sentence(error.next_step))
     remedy = f"{instead} {later}".strip()
