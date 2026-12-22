@@ -17,7 +17,7 @@ from lost_media_toolkit.services import (
     common_crawl,
     gemini,
     local_setup,
-    searxng,
+    searxng_checks,
     torrent,
     video_sites,
     wayback_machine,
@@ -73,7 +73,7 @@ def run_checks() -> list[Check]:
         *common_crawl.doctor_checks(),
     ]
     others = [
-        *searxng.doctor_checks(),
+        *searxng_checks.doctor_checks(),
         *gemini.doctor_checks(),
         *torrent.doctor_checks(),
     ]

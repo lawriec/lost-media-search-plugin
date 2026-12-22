@@ -97,7 +97,7 @@ A layer imports only the layers below it.
 | Layer | Role | Modules |
 | --- | --- | --- |
 | `commands` | The options and the result of each command | `cli.py`, a module for each command in the table above, `output.py` and `params.py` |
-| `services` | The logic for one external service or one job | `wayback_machine.py`, `common_crawl.py`, `crawls.py`, `pages.py`, `records.py`, `frames.py`, `captions.py`, `torrent.py`, `investigation.py`, `local_setup.py`, `video_sites.py`, `web_services.py`, `gemini.py`, `transcription.py`, `media_source.py`, `model_service.py`, `searxng.py` and `searxng_server.py` |
+| `services` | The logic for one external service or one job | `wayback_machine.py`, `common_crawl.py`, `crawls.py`, `pages.py`, `records.py`, `frames.py`, `captions.py`, `torrent.py`, `investigation.py`, `local_setup.py`, `video_sites.py`, `web_services.py`, `gemini.py`, `transcription.py`, `media_source.py`, `model_service.py`, `searxng.py`, `searxng_checks.py`, `searxng_results.py`, `searxng_server.py` and `searxng_settings.py` |
 | `client` | Each boundary to the outside | `http.py`, `ports.py` (a TCP check, and a free port), `process.py`, `ffmpeg.py`, `state.py`, `bittorrent.py` (libtorrent and the swarm), `video.py` (PyAV), `files.py` (the investigation folder) and `terminal.py` (stdout and stderr) |
 | `models` | The data types, the errors and the configuration | `results.py`, `timestamps.py`, `errors.py`, `config.py`, `torrent_files.py`, `media.py` and `transcript.py` |
 
@@ -120,8 +120,7 @@ The contracts of `[tool.importlinter]` in the `pyproject.toml` at the repo root 
   `crawls.py` is the list of crawls: a part of the Common Crawl service in its own module, because of the file length.
   Only the two archive services use these three modules.
   `model_service.py` and `media_source.py` are the calls of the model service and the media of a question, and only `gemini.py` and `transcription.py` use them.
-  `searxng_server.py` holds the processes of SearXNG: a part of the search service in its own module, because of the file length.
-  In the services, only `searxng.py` uses it.
+  The search service has five modules, because of the file length, and no other service uses them: `searxng_checks.py` uses `searxng.py`, `searxng_results.py` holds the order of the results, `searxng_server.py` holds the processes of SearXNG, and `searxng_settings.py` holds its settings.
 - In `client`, `ports.py`, `state.py` and `terminal.py` are below the other modules, and `process.py` is between them and the rest, because `ffmpeg.py` starts a process.
 - In `models`, `transcript.py` is above the other data types, and those are above `config.py`, and `config.py` is above `errors.py`.
 
@@ -249,7 +248,7 @@ Each test runs in a temporary folder with its own `LMT_HOME`.
 Thus a test writes nothing into the state folder of the user, and two test runs at the same time do not share a lock.
 
 - The tests are in four folders of `tests/toolkit/`, one for each layer.
-  The shared helpers are at the top: `conftest.py`, `fake_web.py`, `fake_searxng.py`, `make_media.py`, `count_film.py`, `media_server.py`, `model_web.py`, `recorded.py`, `record.py` and `swarm.py`, with their tests in `test_recorded.py`.
+  The shared helpers are at the top: `conftest.py`, `fake_web.py`, `fake_searxng.py`, `make_media.py`, `count_film.py`, `media_server.py`, `model_web.py`, `recorded.py`, `record.py`, `survey.py` and `swarm.py`, with their tests in `test_recorded.py` and `test_survey.py`.
   The folder `recorders/` holds one recorder module for each service.
   The folder `benchmark/` holds the benchmark of the model service, with its tests in `test_benchmark.py`.
   A test of a command goes through the command line, so it is in `commands/`.
@@ -262,6 +261,7 @@ Thus a test writes nothing into the state folder of the user, and two test runs 
   CI does not run those with the mark `live`.
   The workflow `Live on each system` runs those of `lmt search` and `lmt frame` on Windows and on macOS, when a person starts it.
 - A fake answer of a service is a recorded answer of the real service, and `docs/recordings.md` tells how the recorder works.
+- `uv run task survey` asks the search engines of SearXNG one time each, as `docs/search.md` tells.
 - `uv run task bench` runs the audio and the video benchmark of the model service, as `docs/model-service.md` tells.
 - ruff and ty check the harness, the toolkit and the tests with one set of rules.
   They read the Python version from `requires-python`.
