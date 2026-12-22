@@ -285,7 +285,7 @@ Commands:
 
 ## Settled points and open points
 
-- `lmt init` writes `INVESTIGATION.md` with the section headings above, an empty `search-log.md`, and the three folders.
+- `lmt init` writes `INVESTIGATION.md` with the section headings above, a `search-log.md` that holds only the form of a line, and the three folders.
   The toolkit package holds the template, so the headings have one source.
   `lmt` writes a large result to `files/` of the investigation folder.
 - Record `image-search-reddit-sites` proposes `imagehash` to compare frames.
