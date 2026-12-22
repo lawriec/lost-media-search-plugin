@@ -37,6 +37,18 @@ def test_run_finds_a_program_on_path_and_gives_its_full_path() -> None:
     assert Path(done.args[0]).is_absolute()
 
 
+def test_a_program_in_the_current_folder_does_not_start(tmp_path: Path) -> None:
+    """Windows looks there first, and an investigation folder can hold downloads."""
+    program = tmp_path / "lmt-downloaded.bat"
+    program.write_text("echo bad\n", encoding="utf-8")
+    program.chmod(0o755)
+
+    with pytest.raises(SetupMissingError) as caught:
+        process.run(["lmt-downloaded.bat"], timeout=30)
+
+    assert caught.value.code == "program_missing"
+
+
 def test_a_program_that_is_not_on_path_gives_a_set_up_error() -> None:
     """The error names the program, and the exit code is the one for set-up."""
     with pytest.raises(SetupMissingError) as caught:

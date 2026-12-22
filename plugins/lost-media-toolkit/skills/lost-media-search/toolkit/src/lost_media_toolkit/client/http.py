@@ -235,7 +235,7 @@ class Client:
                 with os.fdopen(handle, "wb") as file:
                     for chunk in response.iter_bytes(CHUNK):
                         file.write(chunk)
-                temporary.replace(path)
+                state.replace_file(temporary, path)
             except BaseException:
                 temporary.unlink()
                 raise

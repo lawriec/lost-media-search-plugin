@@ -6,6 +6,7 @@ import json
 import os
 import signal
 import stat
+import sys
 from typing import TYPE_CHECKING
 
 import libtorrent as lt
@@ -14,6 +15,7 @@ from click.testing import CliRunner, Result
 from lost_media_toolkit.client import bittorrent, state
 from lost_media_toolkit.commands.cli import main
 from lost_media_toolkit.models.errors import InvalidInputError, ServiceFailedError
+from lost_media_toolkit.models.torrent_files import FileRow
 from lost_media_toolkit.services import torrent
 
 from tests.toolkit import swarm
@@ -141,6 +143,20 @@ def test_a_downloaded_file_is_never_executable_or_extracted(tmp_path: Path) -> N
         assert path.read_bytes() == data
         if os.name == "posix":
             assert not path.stat().st_mode & EXECUTE_BITS
+
+
+def test_on_windows_the_end_of_a_download_changes_no_mode(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Windows has no execute bit, and Python can refuse the long path of a file."""
+    monkeypatch.setattr(sys, "platform", "win32")
+    row = FileRow(index=0, path="Item/too-long.ogv", size=1, flag=None)
+    part = tmp_path / ".x.parts"
+    part.touch()
+
+    torrent.finish(tmp_path, [row], (0,))
+
+    assert not part.exists()
 
 
 def test_with_no_peers_the_download_stops_and_a_new_attempt_resumes(

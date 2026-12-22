@@ -29,6 +29,7 @@ The toolkit runs on Linux, macOS and Windows.
 - On a Mac with an Apple processor, the package `av` needs macOS 14 or later, so the toolkit does not install on an older macOS.
 - `cli.start` is the start function of `lmt`, and it writes stdout and stderr as UTF-8 on each system.
   A pipe on Windows has the code page of the system, which does not have the characters of each script.
+  It also stops the change of `*`, `?`, `~` and `$NAME` that click does in each argument on Windows.
 - Windows has no file mode 0600: the default state folder there is in the user's own folder, which other users cannot read.
 
 ## Commands
@@ -153,7 +154,7 @@ The commands and the services use these modules for each task that two of them s
 | `models/errors.py` | The error classes, and `Partial` for what a command saved before it stopped |
 | `models/results.py` | `Result`, `Check` and `sentence` |
 | `models/timestamps.py` | `moment`, the time of an archive timestamp of 4 to 14 digits, `valid_timestamp`, and `clock`, a time in media as `HH:MM:SS` |
-| `client/state.py` | `state_dir`, `ensure`, `held`, `lock`, `pace`, `write_private`, `write_json`, `read_json`, `write_cache` and `read_cache` |
+| `client/state.py` | `state_dir`, `ensure`, `held`, `lock`, `pace`, `write_private`, `write_json`, `read_json`, `write_cache`, `read_cache`, and `replace_file`, which waits up to 1 s while another process has the file open |
 | `client/files.py` | `investigation_folder`, `result_path`, `write_result` (a file in one step), `slugify` and `now` |
 | `client/terminal.py` | `warn`, `progress`, `echo` and `use_utf_8` |
 | `client/http.py` | `Client` with `get`, `post` and `download`, `HostPolicy`, `check_ok`, `json_body` and `retry_after` |
@@ -274,7 +275,7 @@ Thus a test writes nothing into the state folder of the user, and two test runs 
 - `uv run task start` runs the tests with the mark `start`: they start `lmt` with the start command of the skill, from a read-only copy of the skill folder.
   `lmt doctor` in these tests calls its real services, and the tests do not read the state of these checks.
 - CI runs the first command on Linux.
-  On Windows and on macOS, it runs the tests of the toolkit with no coverage, then the start tests.
+  The workflow `Systems` runs the tests of the toolkit with no coverage, then the start tests, on Windows and on macOS.
 - `uv run task live` runs the tests with the marks `live` and `start`, which call real services.
   CI does not run those with the mark `live`.
 - A fake answer of a service is a recorded answer of the real service, and `docs/recordings.md` tells how the recorder works.

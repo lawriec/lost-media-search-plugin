@@ -2,6 +2,7 @@
 
 import io
 import json
+import os
 import sys
 from pathlib import Path
 
@@ -68,6 +69,20 @@ def test_a_bad_option_is_a_usage_error(args: tuple[str, ...]) -> None:
     result = CliRunner().invoke(main, list(args))
 
     assert result.exit_code == click.UsageError.exit_code
+
+
+def test_an_argument_goes_to_the_command_as_the_user_wrote_it(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """Click changes `*` and `$NAME` in each argument on Windows, also in quotes."""
+    (tmp_path / "film.mp4").touch()
+    monkeypatch.setattr(sys, "argv", ["lmt", "f*4"])
+    monkeypatch.setattr(os, "name", "nt")
+
+    with pytest.raises(SystemExit):
+        cli.start()
+
+    assert "No such command 'f*4'" in capsys.readouterr().err
 
 
 def test_a_closed_stream_does_not_stop_the_command(

@@ -250,6 +250,42 @@ def test_a_lock_that_another_process_keeps_stops_the_command(
     assert caught.value.code == "state_locked"
 
 
+def test_a_file_that_another_process_reads_is_replaced_a_moment_later(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Windows refuses to replace a file that another process has open."""
+    replace = Path.replace
+    refusals = [PermissionError("in use"), PermissionError("in use")]
+
+    def busy(source: Path, target: Path) -> Path:
+        if refusals:
+            raise refusals.pop()
+        return replace(source, target)
+
+    monkeypatch.setattr(Path, "replace", busy)
+
+    state.write_private(tmp_path / "record.json", "x")
+
+    assert (tmp_path / "record.json").read_text(encoding="utf-8") == "x"
+
+
+def test_a_file_that_stays_open_stops_the_replace(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """The wait has an end, and the error of the system goes to the caller."""
+
+    def refuse(_source: Path, _target: Path) -> Path:
+        message = "in use"
+        raise PermissionError(message)
+
+    monkeypatch.setattr(Path, "replace", refuse)
+
+    with pytest.raises(PermissionError):
+        state.write_private(tmp_path / "record.json", "x")
+
+    assert list(tmp_path.iterdir()) == []
+
+
 def test_a_failed_private_write_leaves_no_temporary_file(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
