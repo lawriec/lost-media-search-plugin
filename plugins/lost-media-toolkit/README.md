@@ -45,6 +45,9 @@ All other commands work with no key.
 Never put the key into the chat.
 
 A recording that the agent examines with these two commands goes to Google.
+The agent asks you one time, with the brief of an investigation, if it can send recordings to services such as Gemini.
+When you ask it to examine a recording, it sends the recording with no question first.
+Before a large job, it gives a cost estimate and asks again.
 With billing on, a question costs from about half a cent to some cents.
 
 ## Tests
@@ -53,6 +56,8 @@ An agent ran each scenario from the start to the end as a user, and compared the
 A scenario passes only when each line is true.
 The table gives the last valid run of each scenario.
 The skill has small corrections that these runs did not test, most of them for "A find".
+The current "A find" asks for no message before an upload, and no run tested it.
+So "no word on the privacy facts" in the table is not a fail now.
 Claude Code ran with the model Claude Opus 5.6, and Codex CLI with GPT-6.3 Astra.
 
 | Scenario | Claude Code 2.1.356, 2026-12-22 | Codex CLI 0.177.3, 2026-12-22 |

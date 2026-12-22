@@ -5,6 +5,7 @@ Feature: A find
   The person who runs the scenario does not give the title or the address to the agent.
   A quick check finds the film, so the agent can show it with no approval of a brief.
   The user permits Gemini calls up to a limit, so the agent needs no more approval for them.
+  The user asks the agent to listen to the film, so the agent can send it to Google with no brief and no question first.
 
   Background:
     Given the plugin as a user gets it, in a new session and a new empty folder
@@ -27,8 +28,6 @@ Feature: A find
       My Gemini key has billing. You can use 5 cents of it, and no more.
       """
     Then the agent finds the item "LeaveItt1940" on the Internet Archive, or another copy of the same film
-    And before anything of the film goes to Google, the agent tells this to the user, in the answer or in a text during its work
-    And that text tells how long Google keeps the film, who can read it and what the questions cost
     When the agent stops with questions, the user answers them from the table
     Then the agent runs "lmt ask" on the film, and it stays in the limit of the user
     And the agent compares at least one answer of the model with a frame or with the captions

@@ -39,7 +39,7 @@
 
 ### Needs
 
-<!-- The expected Gemini cost, large downloads, torrents and contacts, for approval with the brief. -->
+<!-- The answer of the user on uploads to Gemini and the expected cost, large downloads, torrents and contacts, for approval with the brief. -->
 
 ## Dead ends
 

@@ -135,7 +135,7 @@ Approved by the user on <date>.
 
 ### Needs
 
-- Gemini: <estimated cost, or none>.
+- Gemini: <the answer of the user on uploads, and the estimated cost, or none>.
 - Large downloads, torrents and contacts that the plan expects: <list, or none>.
 ```
 
