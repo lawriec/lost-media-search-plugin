@@ -24,6 +24,9 @@ This file tells how the two torrent commands work.
   With port 0, the system looks only at TCP.
   When the number is not free for UDP, libtorrent listens on no port and asks no tracker.
   The command would then wait for its full time.
+  Windows gives the TCP ports one after the other, and it can reserve adjacent blocks of ports for UDP.
+  So `ports.free_port` tries up to 16,384 ports, which is the number of ports that Windows gives by default.
+  It stops at once when the system has no TCP port to give.
   A computer with no free port gives `no_free_port` with exit code 3.
   The DHT has fixed bootstrap nodes, because an empty DHT gives no metadata for a magnet with no tracker.
   The settings `enable_lsd`, `enable_upnp` and `enable_natpmp` are off, so the session does not announce itself on the local network or open a port on the router.

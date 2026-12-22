@@ -1,5 +1,8 @@
 """The TCP check of a host, and a free port, with real sockets."""
 
+import contextlib
+import errno
+import itertools
 import socket
 from collections.abc import Iterator
 from typing import ClassVar
@@ -42,52 +45,96 @@ def test_a_host_name_that_cannot_exist_gives_a_reason() -> None:
     assert ports.refusal("a..b", 1080) == "the host name is not correct"
 
 
-class GivesTakenPorts(socket.socket):
-    """A socket that asks the system for a port, and gets a port from a list first."""
+class GivesPorts(socket.socket):
+    """A socket that gets its port from the test, and cannot use a reserved UDP port."""
 
-    taken: ClassVar[list[int]] = []
+    given: ClassVar[Iterator[int]] = iter(())
+    reserved_for_udp: ClassVar[range] = range(0)
 
     def bind(self, address: object, /) -> None:
-        """Bind to a port of the list in place of the port 0."""
+        """For the port 0, use the next port of the test that is free for TCP."""
         assert isinstance(address, tuple)
         host, port = address
-        if port == 0 and self.type == socket.SOCK_STREAM and self.taken:
-            port = self.taken.pop()
+        if self.type == socket.SOCK_DGRAM and port in self.reserved_for_udp:
+            raise PermissionError(errno.EACCES, "the system reserves this port")
+        for number in self.given if port == 0 else ():
+            with contextlib.suppress(OSError):
+                super().bind((host, number))
+                return
         super().bind((host, port))
 
 
-@pytest.fixture(params=[socket.SOCK_STREAM, socket.SOCK_DGRAM], ids=["tcp", "udp"])
-def taken_port(request: pytest.FixtureRequest) -> Iterator[int]:
-    """Give a port that a process uses, for TCP only or for UDP only."""
-    with socket.socket(type=request.param) as other:
+class HasNoPort(socket.socket):
+    """A socket of a system where each port is in use."""
+
+    tries: ClassVar[list[object]] = []
+
+    def bind(self, address: object, /) -> None:
+        """Keep the address, and refuse it."""
+        self.tries.append(address)
+        raise OSError(errno.EADDRINUSE, "each port is in use")
+
+
+@pytest.fixture
+def taken_udp_port() -> Iterator[int]:
+    """Give a port that a process uses for UDP only."""
+    with socket.socket(type=socket.SOCK_DGRAM) as other:
         other.bind(("", ports.free_port()))
         yield other.getsockname()[1]
 
 
-def test_a_free_port_is_free_for_tcp_and_for_udp(
-    monkeypatch: pytest.MonkeyPatch, taken_port: int
+def test_a_free_port_is_also_free_for_udp(
+    monkeypatch: pytest.MonkeyPatch, taken_udp_port: int
 ) -> None:
     """The system gives a port that is free for TCP, and does not look at UDP."""
-    monkeypatch.setattr(GivesTakenPorts, "taken", [taken_port])
-    monkeypatch.setattr(socket, "socket", GivesTakenPorts)
+    given = iter([taken_udp_port])
+    monkeypatch.setattr(GivesPorts, "given", given)
+    monkeypatch.setattr(socket, "socket", GivesPorts)
 
     port = ports.free_port()
 
-    assert GivesTakenPorts.taken == []
-    assert port != taken_port
+    assert next(given, None) is None
+    assert port != taken_udp_port
 
 
-def test_with_no_free_port_the_error_tells_it(
-    monkeypatch: pytest.MonkeyPatch, taken_port: int
+def test_a_reserved_block_of_ports_does_not_stop_the_search(
+    monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    """The search for a port ends."""
-    monkeypatch.setattr(GivesTakenPorts, "taken", [taken_port] * 1000)
-    monkeypatch.setattr(socket, "socket", GivesTakenPorts)
+    """Windows gives the ports one after the other, and can reserve blocks for UDP."""
+    block = range(58850, 59050)
+    monkeypatch.setattr(GivesPorts, "given", itertools.count(block.start))
+    monkeypatch.setattr(GivesPorts, "reserved_for_udp", block)
+    monkeypatch.setattr(socket, "socket", GivesPorts)
+
+    assert ports.free_port() >= block.stop
+
+
+def test_with_no_free_udp_port_the_search_ends(
+    monkeypatch: pytest.MonkeyPatch, taken_udp_port: int
+) -> None:
+    """Each port of the system can be in use for UDP."""
+    given = iter([taken_udp_port] * (ports.PORT_TRIES + 1))
+    monkeypatch.setattr(GivesPorts, "given", given)
+    monkeypatch.setattr(socket, "socket", GivesPorts)
 
     with pytest.raises(SetupMissingError) as caught:
         ports.free_port()
 
     assert caught.value.code == "no_free_port"
+
+
+def test_with_no_free_tcp_port_the_search_stops_at_once(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """The system looked at each port, so a second try does not help."""
+    monkeypatch.setattr(HasNoPort, "tries", [])
+    monkeypatch.setattr(socket, "socket", HasNoPort)
+
+    with pytest.raises(SetupMissingError) as caught:
+        ports.free_port()
+
+    assert caught.value.code == "no_free_port"
+    assert HasNoPort.tries == [("", 0)]
 
 
 def test_a_free_port_can_listen() -> None:
