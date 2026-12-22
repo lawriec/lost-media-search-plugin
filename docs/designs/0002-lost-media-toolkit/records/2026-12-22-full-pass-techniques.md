@@ -277,6 +277,7 @@ An address check is one plain request on 2026-12-22 with the User-Agent of the p
 | Error E5, RO1 | The public logs of the CRTC: the region file for Canada (regions session) and `media/film-and-tv.md` | Not checked here |
 | Remarks on the uncleaned sound and on a "restored" sample (record on music and audio) | `techniques/public-posts.md`, "A new upload of the clip", and `techniques/hoaxes.md`, "A work that only the poster knows" | No address |
 | Facts with no candidate row | `techniques/media-forensics.md`: the warning about nitrate film, the edge symbols of a negative on a print, the area codes with a middle digit of 2 to 8, the groups of songs by tone. `techniques/contacts.md`: the `ddrescue` line, the lists of company registers, The Gazette. `techniques/hoaxes.md`: the comparison of the dates and the details of witnesses, and the signs of AI that a person can see | From general knowledge. The review judged them correct or plausible |
+| The default options of ffmpeg (examined after the review) | `techniques/audio-and-video.md`, "Cut and convert": `-nostdin -n`, each sound stream, `-crf 18` | Tested with ffmpeg 9.0.2: `-map 0:v` fails on an MP4 with a cover picture, so the line has `0:V`. `-n` on a file that exists gave exit code 0, and it did not protect numbered pictures |
 
 ## The tests of `find_clip.py`
 

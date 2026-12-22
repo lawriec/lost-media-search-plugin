@@ -167,32 +167,40 @@ ffprobe -v error -print_format json -show_format -show_streams "film.mp4"
 ## Cut and convert
 
 - Put `-ss` before `-i`, because ffmpeg then goes to the time directly and does not read the full file.
-- When the output file exists, ffmpeg asks a question and waits, so use another name, or `-y` to replace the file.
+- Put `-nostdin -n` in each line that writes a file.
+  Without them, ffmpeg reads the keyboard and asks before it replaces a file, so the command can wait for ever.
+- Trap: when the file exists, `-n` writes nothing, but the exit code can be 0.
+  Read the message "already exists", and use another name.
+- Trap: `-n` does not protect numbered pictures, such as `%02d.png`, so use a new name for each set.
 
 A cut of the audio, here 30 seconds from 0:44, with no loss:
 
 ```bash
-"$FFMPEG" -hide_banner -loglevel error -ss 44 -t 30 -i "film.mp4" -vn -c:a flac "files/20261221-film-cut.flac"
+"$FFMPEG" -hide_banner -loglevel error -nostdin -n -ss 44 -t 30 -i "film.mp4" -vn -c:a flac "files/20261221-film-cut.flac"
 ```
 
 One frame at an exact time, in seconds or as `HH:MM:SS`, when `lmt frame` cannot read the file:
 
 ```bash
-"$FFMPEG" -hide_banner -loglevel error -ss 48 -i "film.mp4" -frames:v 1 -update 1 "files/20261221-film-48s.png"
+"$FFMPEG" -hide_banner -loglevel error -nostdin -n -ss 48 -i "film.mp4" -frames:v 1 -update 1 "files/20261221-film-48s.png"
 ```
 
-A copy of a video that the model service or a player does not accept, for example RealMedia:
+A copy of a video that the model service or a player does not accept, for example RealMedia, with each sound stream:
 
 ```bash
-"$FFMPEG" -hide_banner -loglevel error -i "film.rm" -c:v libx264 -c:a aac "files/20261221-film.mp4"
+"$FFMPEG" -hide_banner -loglevel error -nostdin -n -i "film.rm" -map 0:V -map "0:a?" -c:v libx264 -crf 18 -c:a aac "files/20261221-film.mp4"
 ```
+
+- With no `-map`, ffmpeg keeps only one sound stream, and a second language is lost.
+  `0:V` leaves out a cover picture, which can stop the command.
+- `-crf 18` keeps more detail than the default of 23.
 
 ## See and measure the sound
 
 A spectrogram is a picture of the sound, with the time from left to right and the pitch from bottom to top:
 
 ```bash
-"$FFMPEG" -hide_banner -loglevel error -i "film.mp4" -lavfi "showspectrumpic=s=1600x800:legend=1" -frames:v 1 -update 1 "files/20261221-film-spectrogram.png"
+"$FFMPEG" -hide_banner -loglevel error -nostdin -n -i "film.mp4" -lavfi "showspectrumpic=s=1600x800:legend=1" -frames:v 1 -update 1 "files/20261221-film-spectrogram.png"
 ```
 
 For the mains hum, put `aresample=1000,` before `showspectrumpic`.
@@ -222,7 +230,7 @@ Change the speed and the pitch together, as a tape player does.
 Here the copy plays 4% fast, so the factor is `1/1.04`:
 
 ```bash
-"$FFMPEG" -hide_banner -loglevel error -i "copy.wav" -af "aresample=48000,asetrate=48000/1.04,aresample=48000" "files/20261221-copy-speed.flac"
+"$FFMPEG" -hide_banner -loglevel error -nostdin -n -i "copy.wav" -af "aresample=48000,asetrate=48000/1.04,aresample=48000" "files/20261221-copy-speed.flac"
 ```
 
 - A factor below 1 makes the copy slower and lower.
@@ -235,7 +243,7 @@ Here the copy plays 4% fast, so the factor is `1/1.04`:
 
 ```bash
 for speed in 0.90 0.92 0.94 0.96 0.98 1.02 1.04 1.06 1.08 1.10; do
-  "$FFMPEG" -hide_banner -loglevel error -i "cut.flac" -af "aresample=48000,asetrate=48000*$speed,aresample=48000" "files/20261221-cut-$speed.flac"
+  "$FFMPEG" -hide_banner -loglevel error -nostdin -n -i "cut.flac" -af "aresample=48000,asetrate=48000*$speed,aresample=48000" "files/20261221-cut-$speed.flac"
 done
 ```
 
@@ -262,7 +270,7 @@ A new size, a crop or a deinterlaced copy removes what they look for.
 `lmt frame` removes these lines, so use ffmpeg:
 
 ```bash
-"$FFMPEG" -hide_banner -loglevel error -ss 48 -i "film.mpg" -frames:v 10 "files/20261221-film-comb-%02d.png"
+"$FFMPEG" -hide_banner -loglevel error -nostdin -n -ss 48 -i "film.mpg" -frames:v 10 "files/20261221-film-comb-%02d.png"
 ```
 
 **Closed captions in line 21** of a US tape capture, as text:
