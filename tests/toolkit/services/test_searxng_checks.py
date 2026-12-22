@@ -7,19 +7,34 @@ import httpx
 import pytest
 from lost_media_toolkit.models.errors import ServiceFailedError, SetupMissingError
 from lost_media_toolkit.models.results import Check
-from lost_media_toolkit.services import searxng, searxng_checks
+from lost_media_toolkit.services import searxng_checks
+from lost_media_toolkit.services.searxng_checks import OTHERS
 
 from tests.toolkit.commands.test_search import (
     CONFIG,
     DEAD_PROXY,
     SEARCH,
-    answered,
     changed,
+    recorded,
 )
 from tests.toolkit.fake_searxng import FakePrograms
 from tests.toolkit.fake_web import FakeWeb
-from tests.toolkit.recorded import answer, json_of
+from tests.toolkit.recorded import answer
 from tests.toolkit.services.test_searxng_server import ARCHIVE, source_archive
+
+
+def indexes(
+    *names: str, with_results: tuple[str, ...] | None = None, **failed: str
+) -> httpx.Response:
+    """Give the recorded answer of a search with only these engines.
+
+    `failed` gives the reason of each engine that did not answer.
+    """
+    body = recorded("general")
+    found = names if with_results is None else with_results
+    rows = [{**body["results"][0], "engines": list(found)}]
+    silent = [[name, reason] for name, reason in failed.items()]
+    return changed({**body, "results": rows, "unresponsive_engines": silent}, *names)
 
 
 @pytest.fixture(autouse=True)
@@ -33,8 +48,8 @@ def web(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> FakeWeb:
     """Give a fake web with one answer for the check of SearXNG."""
     web = FakeWeb.install(monkeypatch, tmp_path / "state")
     web.add(ARCHIVE, source_archive())
-    web.add(CONFIG, answer("searxng/config"), answer("searxng/config"))
-    web.add(SEARCH, answer("searxng/general"), answer("searxng/region"))
+    web.add(CONFIG, answer("searxng/config"))
+    web.add(SEARCH, indexes("google cse", "yahoo", "yandex"))
     return web
 
 
@@ -43,35 +58,47 @@ def run_checks() -> list[Check]:
     return [check() for check in searxng_checks.doctor_checks()]
 
 
-def test_with_no_proxy_there_is_one_check_with_a_search(web: FakeWeb) -> None:
-    """The check starts the process, and sends one query.
-
-    The detail also names each engine that refuses this network address.
-    """
+def test_the_check_sends_one_query_to_three_large_indexes(web: FakeWeb) -> None:
+    """The check starts the process. Each session of an agent runs it."""
     checks = run_checks()
 
-    names = ", ".join(answered("general"))
-    recorded = json_of("searxng/general")
-    assert isinstance(recorded, dict)
-    silent = searxng.reasons(dict(recorded["unresponsive_engines"]))
-    detail = f"answers from {names}. No answer from {silent}."
-    assert checks[0] == Check("SearXNG", "ok", detail)
-    assert "duckduckgo" in silent
     assert [check.name for check in checks] == ["SearXNG", "contact address"]
-    assert len(web.to(SEARCH)) == 1
+    assert checks[0] == Check(
+        "SearXNG", "ok", f"answers from google cse, yahoo, yandex. {OTHERS}"
+    )
+    [sent] = web.to(SEARCH)
+    assert sent.url.params["engines"] == "google cse,yahoo,yandex"
 
 
-def test_when_each_engine_answers_the_check_names_no_other(web: FakeWeb) -> None:
-    """The test makes this answer by hand, because some engine always refuses."""
-    recorded = json_of("searxng/general")
-    assert isinstance(recorded, dict)
-    silent = [name for name, _reason in recorded["unresponsive_engines"]]
-    engines = sorted([*answered("general"), *silent])
-    web.routes[SEARCH] = [changed({**recorded, "unresponsive_engines": []}, *engines)]
+def test_the_check_names_each_index_that_gave_no_answer(web: FakeWeb) -> None:
+    """Some engines refuse some network addresses, and the search still works."""
+    web.routes[SEARCH] = [indexes("yandex", yahoo="access denied")]
 
     check = searxng_checks.check_searxng()
 
-    assert check.detail == f"answers from {', '.join(engines)}."
+    assert check.state == "ok"
+    assert check.detail.startswith("answers from yandex; no answer from ")
+    assert "yahoo (access denied)" in check.detail
+
+
+@pytest.mark.parametrize(
+    "answer_of_google", ["server API error", "with an empty answer"]
+)
+def test_the_check_names_the_last_day_of_google_when_it_stopped(
+    web: FakeWeb, answer_of_google: str
+) -> None:
+    """The query has many pages, so an empty answer needs no second query."""
+    web.routes[SEARCH] = [
+        indexes("yahoo", "yandex", **{"google cse": answer_of_google})
+        if "error" in answer_of_google
+        else indexes("google cse", "yandex", with_results=("yandex",))
+    ]
+
+    check = searxng_checks.check_searxng()
+
+    assert check.state == "ok"
+    assert "2027-01-01, so google cse can stop for good" in check.detail
+    assert len(web.to(SEARCH)) == 1
 
 
 def test_with_no_contact_address_the_check_tells_how_to_turn_on_the_engines() -> None:
@@ -97,23 +124,8 @@ def test_the_check_of_the_contact_address_does_not_show_the_address(
     assert "example.org" not in check.detail + check.remedy
 
 
-def test_an_answer_with_nothing_from_a_wiki_is_not_an_answer(
-    web: FakeWeb, monkeypatch: pytest.MonkeyPatch
-) -> None:
-    """Wikipedia looks only for a title, so it answers when each index refuses."""
-    monkeypatch.setenv("LMT_CONTACT", "me@example.org")
-    refused = answer("searxng/refused")
-    refused.headers["server-timing"] = "total_0_wikipedia;dur=1, total_1_wikidata;dur=1"
-    web.routes[SEARCH] = [refused]
-
-    check = searxng_checks.check_searxng()
-
-    assert check.state == "refused"
-    assert "access denied" in check.detail
-
-
 def test_a_local_process_that_does_not_answer_gets_one_request(web: FakeWeb) -> None:
-    """Each request goes on to all engines, and the network is not the cause."""
+    """Each request goes on to the engines, and the network is not the cause."""
     web.routes[SEARCH] = [httpx.ReadTimeout("slow")]
 
     check = searxng_checks.check_searxng()
@@ -123,10 +135,10 @@ def test_a_local_process_that_does_not_answer_gets_one_request(web: FakeWeb) -> 
     assert len(web.to(SEARCH)) == 1
 
 
-def test_each_proxy_has_a_check_with_one_search_through_it(
+def test_each_proxy_has_a_check_of_its_connection(
     web: FakeWeb, programs: FakePrograms, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    """The name of the check is the variable."""
+    """The name of the check is the variable. The check starts no other process."""
     monkeypatch.setenv("LMT_PROXY_JP", DEAD_PROXY)
 
     checks = run_checks()
@@ -137,8 +149,9 @@ def test_each_proxy_has_a_check_with_one_search_through_it(
         "contact address",
     ]
     assert [check.state for check in checks] == ["ok", "ok", "skip"]
-    assert web.to(SEARCH)[1].url.params["language"] == "ja-JP"
-    assert programs.alive == {1, 2}
+    assert "sends no search through it" in checks[1].detail
+    assert len(web.to(SEARCH)) == 1
+    assert programs.alive == {1}
 
 
 def test_a_dead_proxy_fails_with_its_remedy(
@@ -233,16 +246,3 @@ def test_engines_that_give_nothing_do_not_blame_the_install(
     assert check.state == state
     assert reason in check.detail
     assert "Use the web search of the harness" in check.remedy
-
-
-def test_an_install_that_fails_is_not_the_fault_of_the_proxy(
-    programs: FakePrograms, monkeypatch: pytest.MonkeyPatch
-) -> None:
-    """The remedy comes from the error, and not from the name of the check."""
-    monkeypatch.setenv("LMT_PROXY_JP", DEAD_PROXY)
-    programs.fail = ServiceFailedError("no route.", not_done="x.", next_step="x.")
-
-    proxy = run_checks()[1]
-
-    assert proxy.state == "fail"
-    assert "llow access to github.com and pypi.org" in proxy.remedy

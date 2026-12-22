@@ -26,6 +26,7 @@ from tests.toolkit.services.test_archive_checks import (
     crawl_list,
     newest_crawl,
 )
+from tests.toolkit.services.test_searxng_checks import indexes
 from tests.toolkit.services.test_searxng_server import ARCHIVE, source_archive
 from tests.toolkit.services.test_video_sites import BAD_GATEWAY, SIGN_IN, YtDlp
 from tests.toolkit.services.test_web_services import add_answers
@@ -110,7 +111,7 @@ def tools(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> Calls:
     web.add(MODELS, answer("model-service/model"), answer("model-service/models"))
     web.add(ARCHIVE, source_archive())
     web.add(CONFIG, answer("searxng/config"))
-    web.add(SEARCH, answer("searxng/general"))
+    web.add(SEARCH, indexes("google cse", "yahoo", "yandex"))
     web.add(AVAILABLE, wayback("available-latest"))
     web.add(CDX, wayback("cdx-one"))
     web.add(COLLINFO, crawl_list())

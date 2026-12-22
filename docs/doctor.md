@@ -53,8 +53,8 @@ Those from YouTube to Common Crawl give the state of `network`, which sends no r
 | Reddit archive | The newest post of one subreddit in Arctic Shift | `web_services.py` |
 | Wayback | The availability API and one CDX line for `example.com` | `wayback_machine.py` |
 | Common Crawl | The number of index pages for `example.com` in the newest crawl. The list of crawls is one more request when its cache is too old | `common_crawl.py` |
-| SearXNG | Start the local SearXNG, and send one query. `detail` names the search engines that answered, and those that did not | `searxng_checks.py` |
-| `LMT_PROXY_<REGION>`, one check for each variable | A TCP check of the proxy, and one query through it | `searxng_checks.py` |
+| SearXNG | Start the local SearXNG, and send one query to three large indexes. `detail` names the search engines that answered, and those that did not | `searxng_checks.py` |
+| `LMT_PROXY_<REGION>`, one check for each variable | A TCP check of the proxy, with no search through it | `searxng_checks.py` |
 | contact address | `LMT_CONTACT` is set. If not, the state is `skip` | `searxng_checks.py` |
 | Gemini key | `GEMINI_API_KEY` is set, and a warning when `GOOGLE_API_KEY` is also set | `gemini.py` |
 | Gemini model | A lookup of the selected model, and the list of models while the default is in use. With no key, the state is `skip` | `gemini.py` |
@@ -72,6 +72,7 @@ Wikidata has none, because its interface runs on the same system as the one of W
   One run of yt-dlp can send more than one request, as each command of the skill does.
 - An HTTP check waits up to 10 s for a connection and up to 20 s for data, and yt-dlp gets 30 s for one site.
   A run takes about 10 s when the services answer.
+  Such a run sends about 30 requests to the web: 15 of yt-dlp for the five video sites, 10 to the web services, the archives and Gemini, and one query to each of three search engines.
   Wayback, Common Crawl and Gemini send up to two requests, one after the other, so a run with a slow service can take one minute.
   The first run also installs SearXNG, yt-dlp and ia, which takes about one minute.
 

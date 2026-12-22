@@ -7,45 +7,55 @@ from collections.abc import Callable
 from lost_media_toolkit.models import config
 from lost_media_toolkit.models.errors import ToolkitError
 from lost_media_toolkit.models.results import Check, State, sentence
-from lost_media_toolkit.services import searxng
+from lost_media_toolkit.services import searxng, searxng_google
 
-CHECK_QUERY = "lost media"
-INSTEAD = "Use the web search of the harness, and try `lmt search` again later."
+# Each one has its own index of the full web. A search asks many more engines, and the
+# agent runs the checks at the start of each session.
+INDEXES = ("google cse", "yahoo", "yandex")
+OTHERS = "A search also asks other engines, which the check does not."
+INSTEAD = (
+    "Use the web search of the harness also, because `lmt search` then has only its "
+    "other engines, which the check does not ask."
+)
 # The reasons that SearXNG gives for an engine that refuses it.
 REFUSED = re.compile(r"access denied|CAPTCHA|too many requests")
 # These engines do not load with no contact address.
 CONTACT_ENGINES = ("wikipedia", "wikidata", "openstreetmap")
 
 
-def _check(name: str, query: searxng.Query) -> Check:
+def check_searxng() -> Check:
+    """Start the default process, and send one query to a few large indexes."""
+    query = searxng.Query(searxng_google.CONTROL_QUERY, engines=INDEXES)
     try:
         found = searxng.search(query, probe=True)
     except ToolkitError as error:
         if error.code == searxng.NO_ENGINE:
             state: State = "refused" if REFUSED.search(error.message) else "down"
-            return Check(name, state, error.message, INSTEAD)
+            return Check("SearXNG", state, error.message, INSTEAD)
         local = error.code == "no_answer"
         remedy = searxng.RESTART if local else error.next_step
-        return Check(name, "fail", error.message, sentence(remedy))
-    silent = ""
+        return Check("SearXNG", "fail", error.message, sentence(remedy))
+    detail = f"answers from {', '.join(found.answered)}"
     if found.failed:
-        silent = f" No answer from {searxng.reasons(found.failed)}."
-    return Check(name, "ok", f"answers from {', '.join(found.answered)}.{silent}")
-
-
-def check_searxng() -> Check:
-    """Start the default process, and send one query."""
-    return _check("SearXNG", searxng.Query(CHECK_QUERY))
+        detail += f"; no answer from {searxng.reasons(found.failed)}"
+    for engine in searxng_google.ended(found.failed):
+        detail += f". {searxng_google.CAUSE}, so {engine} can stop for good"
+    return Check("SearXNG", "ok", f"{detail}. {OTHERS}")
 
 
 def check_proxy(region: str) -> Check:
-    """Check the proxy of one region with TCP, then send one query through it."""
+    """Check that the proxy of one region accepts a connection."""
     variable = f"{config.PROXY_PREFIX}{region.upper()}"
     if region not in config.REGIONS:
         detail = f"'{region}' is not a region code."
         remedy = f"Remove {variable}, or give it a code of `lmt search --help`."
         return Check(variable, "fail", detail, remedy)
-    return _check(variable, searxng.Query(CHECK_QUERY, region=region))
+    try:
+        searxng.checked_proxy(region)
+    except ToolkitError as error:
+        return Check(variable, "fail", error.message, sentence(error.next_step))
+    detail = "the proxy accepts a connection. The check sends no search through it."
+    return Check(variable, "ok", detail)
 
 
 def check_contact() -> Check:

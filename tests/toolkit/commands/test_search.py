@@ -303,15 +303,15 @@ def test_an_empty_result_names_the_engines_behind_it(web: FakeWeb) -> None:
     """
     body = refused("duckduckgo", "yahoo", reason="CAPTCHA")
     body["unresponsive_engines"].append(["qwant", "access denied"])
-    web.add(SEARCH, changed(body, "google cse"))
+    web.add(SEARCH, changed(body, "yandex"))
 
-    result = lmt(QUERY, "--engines", "duckduckgo,yahoo,qwant,google cse")
+    result = lmt(QUERY, "--engines", "duckduckgo,yahoo,qwant,yandex")
 
     assert result.exit_code == 0
     assert result.stdout == (
         "no results for 'Doctor Who missing episodes'.\n"
         "No answer from: duckduckgo, yahoo (CAPTCHA); qwant (access denied).\n"
-        "An answer with no result from: google cse.\n"
+        "An answer with no result from: yandex.\n"
     )
 
 
@@ -334,12 +334,12 @@ def test_an_empty_answer_of_the_small_indexes_is_not_an_empty_result(
 def test_an_empty_answer_of_one_large_index_is_an_empty_result(web: FakeWeb) -> None:
     """The result names the large indexes that refused."""
     body = refused("duckduckgo", "yahoo", reason="access denied")
-    web.add(SEARCH, changed(body, "google cse", "wiby"))
+    web.add(SEARCH, changed(body, "wiby", "yandex"))
 
     given = envelope_of(lmt(QUERY, "--json"))["result"]
 
     assert given["results"] == []
-    assert given["empty_engines"] == ["google cse", "wiby"]
+    assert given["empty_engines"] == ["wiby", "yandex"]
     assert {"name": "yahoo", "reason": "access denied"} in given["unresponsive_engines"]
 
 
@@ -415,7 +415,8 @@ def found(*pages: tuple[str, dict[str, int]], **fields: object) -> httpx.Respons
         for url, places in pages
     ]
     rows[-1] |= fields
-    return changed({**body, "results": rows}, "google cse", "wiby", "yahoo")
+    names = {name for _, places in pages for name in places}
+    return changed({**body, "results": rows}, *names)
 
 
 def addresses(*args: str) -> list[str]:
