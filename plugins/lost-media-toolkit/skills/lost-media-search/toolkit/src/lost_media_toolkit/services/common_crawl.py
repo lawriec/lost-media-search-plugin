@@ -14,7 +14,7 @@ from lost_media_toolkit.models.errors import (
     ServiceFailedError,
     ToolkitError,
 )
-from lost_media_toolkit.models.results import Check
+from lost_media_toolkit.models.results import Check, service_problem
 from lost_media_toolkit.models.timestamps import moment
 from lost_media_toolkit.services import pages, records
 from lost_media_toolkit.services.crawls import Crawl, crawls, select
@@ -25,7 +25,11 @@ GET_LIMIT = 1000
 FAILURES_IN_A_ROW = 3
 TIMESTAMP_DIGITS = 14
 CHECK_URL = "example.com"
-REMEDY = "Allow access to index.commoncrawl.org and data.commoncrawl.org."
+HOSTS = "index.commoncrawl.org and data.commoncrawl.org"
+INSTEAD = (
+    "Use `lmt wayback`. The index often gives 504 for a short time, and "
+    "`lmt commoncrawl` sends a request again by itself, so it can still work."
+)
 
 
 @dataclass(frozen=True)
@@ -311,13 +315,16 @@ def save(
 
 
 def check_common_crawl() -> Check:
-    """Read the list of crawls, and ask the index of the newest crawl."""
+    """Ask the index of the newest crawl for the number of pages of one address.
+
+    The list of crawls is one more request, when its cache is too old.
+    """
     try:
-        with http.Client() as client:
+        with http.Client(probe=True) as client:
             newest = crawls(client)[-1]
-            query(client, newest, CHECK_URL, Filters(), 1)
+            _pages(client, newest, {"url": CHECK_URL, "output": "json"})
     except ToolkitError as error:
-        return Check("Common Crawl", "fail", error.message, REMEDY)
+        return service_problem("Common Crawl", error, hosts=HOSTS, instead=INSTEAD)
     return Check("Common Crawl", "ok", f"the index of {newest.id} answers.")
 
 

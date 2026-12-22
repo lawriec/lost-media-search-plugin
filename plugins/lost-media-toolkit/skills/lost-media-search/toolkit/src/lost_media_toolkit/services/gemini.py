@@ -8,11 +8,17 @@ from pathlib import Path
 from lost_media_toolkit.client import ffmpeg, http, terminal
 from lost_media_toolkit.models import config
 from lost_media_toolkit.models.errors import InvalidInputError, ToolkitError
-from lost_media_toolkit.models.results import Check, sentence
+from lost_media_toolkit.models.results import Check, sentence, service_problem
 from lost_media_toolkit.models.timestamps import clock
 from lost_media_toolkit.services import media_source, model_service
 from lost_media_toolkit.services.media_source import Source, Span
 from lost_media_toolkit.services.model_service import Answer, ModelService, Upload
+
+HOST = "generativelanguage.googleapis.com"
+INSTEAD = (
+    "Try `lmt ask` and `lmt transcribe` again later. Now read the captions of a "
+    "video with yt-dlp, and examine its pictures with `lmt frame`."
+)
 
 INSTRUCTION = (
     "You answer questions about one audio recording or one video. "
@@ -192,16 +198,15 @@ def check_model() -> Check:
     if config.gemini_key() is None:
         return Check("Gemini model", "skip", "There is no key for a lookup.")
     model = config.model()
-    with http.Client() as client:
-        service = ModelService(client)
-        try:
+    try:
+        with http.Client(probe=True) as client:
+            service = ModelService(client)
             service.check_model(model)
-        except InvalidInputError as error:
-            return Check("Gemini model", "fail", error.message, MODEL_REMEDY)
-        except ToolkitError as error:
-            remedy = sentence(error.next_step)
-            return Check("Gemini model", "fail", error.message, remedy)
-        newer = _newer(service.models()) if model == config.DEFAULT_MODEL else []
+            newer = _newer(service.models()) if model == config.DEFAULT_MODEL else []
+    except InvalidInputError as error:
+        return Check("Gemini model", "fail", error.message, MODEL_REMEDY)
+    except ToolkitError as error:
+        return service_problem("Gemini model", error, hosts=HOST, instead=INSTEAD)
     detail = f"{model} answers ask and transcribe."
     if newer:
         detail += (

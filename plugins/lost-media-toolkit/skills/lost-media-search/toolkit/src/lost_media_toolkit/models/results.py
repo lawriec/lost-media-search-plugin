@@ -4,6 +4,15 @@ from dataclasses import asdict, dataclass, field
 from pathlib import Path
 from typing import Any, Literal
 
+from lost_media_toolkit.models.errors import (
+    RateLimitedError,
+    ServiceFailedError,
+    ServiceRefusedError,
+    ToolkitError,
+)
+
+type State = Literal["ok", "fail", "refused", "down", "skip"]
+
 
 @dataclass
 class Result:
@@ -26,10 +35,14 @@ class Result:
 
 @dataclass(frozen=True)
 class Check:
-    """The result of one check of `lmt doctor`."""
+    """The result of one check of `lmt doctor`.
+
+    `fail` is a defect that the user can correct on this computer. `refused` and
+    `down` are states of a service, and then `remedy` gives what to do in its place.
+    """
 
     name: str
-    state: Literal["ok", "fail", "skip"]
+    state: State
     detail: str
     remedy: str = ""
 
@@ -41,3 +54,20 @@ class Check:
 def sentence(text: str) -> str:
     """Give the text with a capital first letter, for example a remedy of a check."""
     return text[:1].upper() + text[1:]
+
+
+def service_problem(
+    name: str, error: ToolkitError, *, hosts: str, instead: str
+) -> Check:
+    """Give the check of a service that stopped with an error.
+
+    `instead` tells what to do when the service refuses or is down, and `hosts`
+    names the hosts that the network must permit.
+    """
+    if isinstance(error, (ServiceRefusedError, RateLimitedError)):
+        return Check(name, "refused", error.message, instead)
+    if not isinstance(error, ServiceFailedError):
+        return Check(name, "fail", error.message, sentence(error.next_step))
+    if error.code == "no_answer":
+        instead += f" If this network permits only some hosts, allow access to {hosts}."
+    return Check(name, "down", error.message, instead)

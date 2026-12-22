@@ -1,10 +1,14 @@
 """The command `lmt doctor`: one real call for each tool and service.
 
 Each service module gives its own checks through its function `doctor_checks`.
+A service that refuses or is down is not a defect of the set-up, so it gives a
+warning and no failure.
 """
 
-from collections.abc import Callable
+from collections.abc import Callable, Sequence
+from concurrent.futures import ThreadPoolExecutor
 
+from lost_media_toolkit.client import terminal
 from lost_media_toolkit.commands import output
 from lost_media_toolkit.models.errors import Partial, SetupMissingError, ToolkitError
 from lost_media_toolkit.models.results import Check, Result, sentence
@@ -14,15 +18,20 @@ from lost_media_toolkit.services import (
     local_setup,
     searxng,
     torrent,
+    video_sites,
     wayback_machine,
+    web_services,
 )
 
+type Run = Callable[[], Check | list[Check]]
 
-def checks() -> list[Callable[[], Check]]:
-    """Give each check in the order of the report."""
+
+def service_checks() -> list[Run]:
+    """Give each check after those of the local set-up, in the order of the report."""
     return [
-        *local_setup.doctor_checks(),
         *searxng.doctor_checks(),
+        *video_sites.doctor_checks(),
+        *web_services.doctor_checks(),
         *wayback_machine.doctor_checks(),
         *common_crawl.doctor_checks(),
         *gemini.doctor_checks(),
@@ -30,27 +39,40 @@ def checks() -> list[Callable[[], Check]]:
     ]
 
 
-def run_check(check: Callable[[], Check]) -> Check:
+def run_check(check: Run) -> list[Check]:
     """Run one check, and give a check that raises an error as a failure.
 
     The name of the failure is the name of the function, with no `check_`.
     """
     try:
-        return check()
+        found = check()
     except ToolkitError as error:
         name = getattr(check, "__name__", "check").removeprefix("check_")
         name = name.replace("_", " ")
-        return Check(name, "fail", error.message, sentence(error.next_step))
+        return [Check(name, "fail", error.message, sentence(error.next_step))]
+    return found if isinstance(found, list) else [found]
+
+
+def _run_together(checks: Sequence[Run]) -> list[Check]:
+    with ThreadPoolExecutor(max_workers=len(checks)) as pool:
+        return [check for found in pool.map(run_check, checks) for check in found]
 
 
 def run_checks() -> list[Check]:
-    """Run each check. A failure does not stop the next check."""
-    return [run_check(check) for check in checks()]
+    """Run the checks at the same time. A failure does not stop another check.
+
+    The local set-up comes first, because its first run gets yt-dlp from PyPI, and
+    the checks of the video sites have a short time limit.
+    """
+    return [
+        *_run_together(local_setup.doctor_checks()),
+        *_run_together(service_checks()),
+    ]
 
 
 def _line(check: Check) -> str:
-    line = f"{check.state:<5} {check.name}: {check.detail}"
-    return f"{line}\n      remedy: {check.remedy}" if check.remedy else line
+    line = f"{check.state:<7} {check.name}: {check.detail}"
+    return f"{line}\n        remedy: {check.remedy}" if check.remedy else line
 
 
 @output.command("doctor")
@@ -60,6 +82,17 @@ def doctor() -> Result:
     data: dict[str, object] = {"checks": [check.as_dict() for check in results]}
     text = "\n".join(_line(check) for check in results)
     failed = [check.name for check in results if check.state == "fail"]
+    without = [
+        f"{check.name} ({check.state})"
+        for check in results
+        if check.state in {"refused", "down"}
+    ]
+    services = "no service refuses or is down"
+    if without:
+        services = (
+            f"these services do not work from this computer now: {', '.join(without)}"
+        )
+        terminal.warn(f"{services}.")
     if failed:
         message = f"{len(failed)} of {len(results)} checks failed: {', '.join(failed)}."
         raise SetupMissingError(
@@ -71,7 +104,7 @@ def doctor() -> Result:
             partial=Partial(result=data, text=text),
         )
     return Result(
-        summary=f"no check of the {len(results)} checks failed",
+        summary=f"the set-up is good, and {services}",
         text=text,
         data=data,
     )

@@ -16,7 +16,7 @@ from lost_media_toolkit.models.errors import (
     SetupMissingError,
     ToolkitError,
 )
-from lost_media_toolkit.models.results import Check, sentence
+from lost_media_toolkit.models.results import Check, State, sentence
 from lost_media_toolkit.services import searxng_server
 
 ALL_LANGUAGES = "all"
@@ -31,6 +31,9 @@ SEARCH_POLICY = http.HostPolicy(connect=10, read=30, interval=2)
 NOT_DONE = searxng_server.NOT_DONE
 RESTART = "run `lmt search --stop`, then run the command again."
 CHECK_QUERY = "lost media"
+NO_ENGINE = "engines_failed"
+# The reasons that SearXNG gives for an engine that refuses it.
+REFUSED = re.compile(r"access denied|CAPTCHA|too many requests")
 # These engines do not load with no contact address.
 CONTACT_ENGINES = ("wikipedia", "wikidata", "openstreetmap")
 # SearXNG reads such a word as its own command: another site, other engines,
@@ -261,7 +264,7 @@ def _stop_with_no_answer(
         message,
         not_done="there are no results from this search.",
         next_step="select other engines with --engines, or try again in some minutes.",
-        code="engines_failed",
+        code=NO_ENGINE,
     )
 
 
@@ -343,8 +346,12 @@ def _check(name: str, query: Query) -> Check:
     try:
         found = search(query)
     except ToolkitError as error:
-        return Check(name, "fail", error.message, sentence(error.next_step))
-    return Check(name, "ok", f"answers from {', '.join(found.answered)}.")
+        state: State = "fail"
+        if error.code == NO_ENGINE:
+            state = "refused" if REFUSED.search(error.message) else "down"
+        return Check(name, state, error.message, sentence(error.next_step))
+    silent = f" No answer from {reasons(found.failed)}." if found.failed else ""
+    return Check(name, "ok", f"answers from {', '.join(found.answered)}.{silent}")
 
 
 def check_searxng() -> Check:

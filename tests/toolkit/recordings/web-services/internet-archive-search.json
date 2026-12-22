@@ -1,0 +1,15 @@
+{
+  "service": "Web services",
+  "recorded": "2026-12-22",
+  "request": {
+    "method": "GET",
+    "url": "https://archive.org/advancedsearch.php?q=identifier%3ADuckandC1951&fl%5B%5D=identifier&rows=1&output=json"
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "text": "{\"responseHeader\":{\"status\":0,\"QTime\":266,\"params\":{\"query\":\"identifier:DuckandC1951\",\"qin\":\"identifier:DuckandC1951\",\"fields\":\"identifier\",\"wt\":\"json\",\"rows\":1,\"start\":0}},\"response\":{\"numFound\":1,\"start\":0,\"docs\":[{\"identifier\":\"DuckandC1951\"}]}}"
+  }
+}

@@ -1,7 +1,9 @@
 """The checks of SearXNG and of each region proxy for `lmt doctor`."""
 
+import json
 from pathlib import Path
 
+import httpx
 import pytest
 from lost_media_toolkit.models.errors import ServiceFailedError, SetupMissingError
 from lost_media_toolkit.models.results import Check
@@ -10,7 +12,7 @@ from lost_media_toolkit.services import searxng
 from tests.toolkit.commands.test_search import CONFIG, DEAD_PROXY, SEARCH, answered
 from tests.toolkit.fake_searxng import FakePrograms
 from tests.toolkit.fake_web import FakeWeb
-from tests.toolkit.recorded import answer
+from tests.toolkit.recorded import answer, json_of
 from tests.toolkit.services.test_searxng_server import ARCHIVE, source_archive
 
 
@@ -36,11 +38,19 @@ def run_checks() -> list[Check]:
 
 
 def test_with_no_proxy_there_is_one_check_with_a_search(web: FakeWeb) -> None:
-    """The check starts the process, and sends one query."""
+    """The check starts the process, and sends one query.
+
+    The detail also names each engine that refuses this network address.
+    """
     checks = run_checks()
 
     names = ", ".join(answered("general"))
-    assert checks[0] == Check("SearXNG", "ok", f"answers from {names}.")
+    recorded = json_of("searxng/general")
+    assert isinstance(recorded, dict)
+    silent = searxng.reasons(dict(recorded["unresponsive_engines"]))
+    detail = f"answers from {names}. No answer from {silent}."
+    assert checks[0] == Check("SearXNG", "ok", detail)
+    assert "duckduckgo" in silent
     assert [check.name for check in checks] == ["SearXNG", "contact address"]
     assert len(web.to(SEARCH)) == 1
 
@@ -77,7 +87,7 @@ def test_an_answer_with_nothing_from_a_wiki_is_not_an_answer(
 
     check = searxng.check_searxng()
 
-    assert check.state == "fail"
+    assert check.state == "refused"
     assert "access denied" in check.detail
 
 
@@ -164,14 +174,32 @@ def test_a_process_that_does_not_start_gives_the_remedy(
     assert check.remedy.startswith("Read the log ")
 
 
-def test_engines_that_refuse_do_not_blame_the_install(web: FakeWeb) -> None:
-    """The install is good, so access to its hosts does not help."""
-    web.routes[SEARCH] = [answer("searxng/refused")]
+@pytest.mark.parametrize(
+    ("reason", "state"),
+    [
+        ("access denied", "refused"),
+        ("Suspended: CAPTCHA", "refused"),
+        ("HTTP connection error", "down"),
+    ],
+)
+def test_engines_that_give_nothing_do_not_blame_the_install(
+    web: FakeWeb, reason: str, state: str
+) -> None:
+    """The install is good, so access to its hosts does not help.
+
+    The test puts other reasons of SearXNG in the recorded answer.
+    """
+    recorded = answer("searxng/refused")
+    data = json.loads(recorded.content)
+    data["unresponsive_engines"] = [["qwant", reason]]
+    web.routes[SEARCH] = [
+        httpx.Response(200, headers=recorded.headers, content=json.dumps(data))
+    ]
 
     check = run_checks()[0]
 
-    assert check.state == "fail"
-    assert "access denied" in check.detail
+    assert check.state == state
+    assert reason in check.detail
     assert check.remedy.startswith("Select other engines")
 
 

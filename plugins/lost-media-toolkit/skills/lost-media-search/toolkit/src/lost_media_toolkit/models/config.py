@@ -20,6 +20,7 @@ CONTACT_VARIABLE = "LMT_CONTACT"
 PROXY_PREFIX = "LMT_PROXY_"
 HIDDEN = "***"
 DEFAULT_MODEL = "gemini-helium"
+YT_DLP = ("uvx", "--from", "yt-dlp[default,deno,curl-cffi]", "yt-dlp")
 KEY_REMEDY = (
     "get a key at https://aistudio.google.com/apikey. "
     "Do not give the key in the conversation. "

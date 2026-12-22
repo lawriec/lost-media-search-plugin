@@ -1,7 +1,8 @@
 """The command `lmt doctor`: one real call for each tool, with each remedy."""
 
 import json
-from collections.abc import Callable, Sequence
+import threading
+from collections.abc import Callable, Collection, Sequence
 from pathlib import Path
 
 import pytest
@@ -11,7 +12,7 @@ from lost_media_toolkit.commands import doctor
 from lost_media_toolkit.commands.cli import main
 from lost_media_toolkit.models.errors import ServiceFailedError, SetupMissingError
 from lost_media_toolkit.models.results import Check
-from lost_media_toolkit.services import local_setup
+from lost_media_toolkit.services import local_setup, video_sites
 
 from tests.toolkit.commands.test_commoncrawl import COLLINFO, index
 from tests.toolkit.commands.test_search import CONFIG, SEARCH
@@ -25,16 +26,28 @@ from tests.toolkit.services.test_archive_checks import (
     newest_crawl,
 )
 from tests.toolkit.services.test_searxng_server import ARCHIVE, source_archive
+from tests.toolkit.services.test_video_sites import BAD_GATEWAY, SIGN_IN, YtDlp
+from tests.toolkit.services.test_web_services import add_answers
 
 CHECKS = [
     "state folder",
     "uv",
     "ffmpeg",
     "yt-dlp",
-    "YouTube",
     "ia",
     "SearXNG",
     "contact address",
+    "YouTube",
+    "YouTube captions",
+    "Dailymotion",
+    "Vimeo",
+    "Niconico",
+    "Bilibili",
+    "Internet Archive search",
+    "Wikipedia",
+    "Lost Media Wiki",
+    "Lost Media Archive",
+    "Reddit archive",
     "Wayback",
     "Common Crawl",
     "Gemini key",
@@ -53,17 +66,6 @@ ANSWERS = {
         "yt-dlp",
         "--version",
     ): "2026.12.01\n",
-    (
-        "uvx",
-        "--from",
-        "yt-dlp[default,deno,curl-cffi]",
-        "yt-dlp",
-        "--no-update",
-        "--simulate",
-        "--print",
-        "id",
-        local_setup.YOUTUBE_VIDEO,
-    ): "jNQXAC9IVRw\n",
     ("uvx", "--from", "internetarchive", "ia", "--version"): "5.7.1\n",
 }
 
@@ -71,19 +73,23 @@ ANSWERS = {
 class Calls:
     """The commands of the programs that the doctor runs, with an answer for each one.
 
-    The fake programs of SearXNG answer each other command.
+    yt-dlp reads each video, and the fake programs of SearXNG answer each other
+    command.
     """
 
     def __init__(self, programs: FakePrograms) -> None:
         """Start with no calls."""
         self.calls: list[tuple[str, ...]] = []
         self.programs = programs
+        self.sites = YtDlp()
 
     def run(
         self, args: Sequence[str], *, timeout: float, **options: object
     ) -> process.Completed:
         """Give the answer of the program, with no real process."""
         command = tuple(args)
+        if command not in ANSWERS and str(command[-1]).startswith("https://"):
+            return self.sites.run(args, timeout=timeout, allow=range(256))
         if command not in ANSWERS:
             return self.programs.run(args, timeout=timeout, **options)
         self.calls.append(command)
@@ -106,6 +112,7 @@ def tools(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> Calls:
     web.add(CDX, wayback("cdx-one"))
     web.add(COLLINFO, crawl_list())
     web.add(index(newest_crawl()), *check_answers())
+    add_answers(web)
     calls = Calls(FakePrograms.install(monkeypatch))
     monkeypatch.setattr(local_setup.process, "run", calls.run)
     monkeypatch.setattr(
@@ -168,7 +175,7 @@ def test_each_check_passes_when_each_tool_answers(tools: Calls) -> None:
     assert details["ffmpeg"] == "ffmpeg 9.0"
     assert details["yt-dlp"] == "yt-dlp 2026.12.01"
     assert details["ia"] == "ia 5.7.1"
-    assert tools.calls == list(ANSWERS)
+    assert set(tools.calls) == set(ANSWERS)
 
 
 def test_the_plain_text_gives_one_line_for_each_check() -> None:
@@ -176,8 +183,8 @@ def test_the_plain_text_gives_one_line_for_each_check() -> None:
     result = CliRunner().invoke(main, ["doctor"])
 
     lines = result.stdout.splitlines()
-    assert lines[0].startswith("ok    state folder: ")
-    assert lines[1] == "ok    uv: uv 0.14.1 (x86_64-unknown-linux-gnu)"
+    assert lines[0].startswith("ok      state folder: ")
+    assert lines[1] == "ok      uv: uv 0.14.1 (x86_64-unknown-linux-gnu)"
 
 
 def test_with_no_key_the_doctor_gives_the_remedy_and_exit_code_3(
@@ -189,10 +196,10 @@ def test_with_no_key_the_doctor_gives_the_remedy_and_exit_code_3(
     result = CliRunner().invoke(main, ["doctor"])
 
     assert result.exit_code == SetupMissingError.exit_code
-    assert "fail  Gemini key: GEMINI_API_KEY is not set." in result.stdout
+    assert "fail    Gemini key: GEMINI_API_KEY is not set." in result.stdout
     assert "https://aistudio.google.com/apikey" in result.stdout
-    assert "ok    ffmpeg: ffmpeg 9.0" in result.stdout
-    assert "\nerror: 1 of 13 checks failed: Gemini key." in result.stderr
+    assert "ok      ffmpeg: ffmpeg 9.0" in result.stdout
+    assert f"\nerror: 1 of {len(CHECKS)} checks failed: Gemini key." in result.stderr
 
 
 def test_the_json_of_a_failure_holds_each_check(
@@ -313,6 +320,82 @@ def test_a_check_that_raises_a_toolkit_error_is_a_failure() -> None:
         message = "web.archive.org did not answer."
         raise ServiceFailedError(message, not_done="x.", next_step="allow access.")
 
-    assert doctor.run_check(check_wayback) == Check(
-        "wayback", "fail", "web.archive.org did not answer.", "Allow access."
-    )
+    assert doctor.run_check(check_wayback) == [
+        Check("wayback", "fail", "web.archive.org did not answer.", "Allow access.")
+    ]
+
+
+def test_a_service_that_refuses_or_is_down_gives_a_warning_and_no_failure(
+    tools: Calls,
+) -> None:
+    """The set-up is good, so the exit code is 0, and each check has its state."""
+    tools.sites.ends["YouTube"] = (1, "", SIGN_IN)
+    tools.sites.ends["Dailymotion"] = (1, "", BAD_GATEWAY)
+
+    result = CliRunner().invoke(main, ["doctor", "--json"])
+
+    assert result.exit_code == 0, result.output
+    envelope = json.loads(result.stdout)
+    assert envelope["ok"]
+    names = "YouTube (refused), YouTube captions (refused), Dailymotion (down)"
+    trouble = f"these services do not work from this computer now: {names}"
+    assert envelope["summary"] == f"the set-up is good, and {trouble}"
+    assert envelope["warnings"] == [f"{trouble}."]
+    states = {check["name"]: check["state"] for check in envelope["result"]["checks"]}
+    assert states["YouTube"] == "refused"
+    assert states["Dailymotion"] == "down"
+    assert states["Vimeo"] == "ok"
+
+
+def test_the_plain_text_aligns_each_state(tools: Calls) -> None:
+    """The remedy of a service that refuses is on the next line."""
+    tools.sites.ends["YouTube"] = (1, "", SIGN_IN)
+
+    lines = CliRunner().invoke(main, ["doctor"]).stdout.splitlines()
+
+    assert "ok      uv: uv 0.14.1 (x86_64-unknown-linux-gnu)" in lines
+    [place] = [n for n, line in enumerate(lines) if line.startswith("refused YouTube:")]
+    assert lines[place + 1].startswith("        remedy: Give the address")
+
+
+def test_the_checks_of_the_services_run_at_the_same_time(
+    tools: Calls, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Each site waits until all sites have their process.
+
+    One after the other, the first site waits for ever, and the barrier breaks.
+    """
+    together = threading.Barrier(len(video_sites.SITES), timeout=10)
+    run = tools.sites.run
+
+    def wait(
+        args: Sequence[str], *, timeout: float, allow: Collection[int] = ()
+    ) -> process.Completed:
+        together.wait()
+        return run(args, timeout=timeout, allow=allow)
+
+    monkeypatch.setattr(tools.sites, "run", wait)
+
+    result = CliRunner().invoke(main, ["doctor"])
+
+    assert result.exit_code == 0, result.output
+
+
+def test_the_set_up_ends_before_the_checks_of_the_services(
+    tools: Calls, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """The first run of yt-dlp gets it from PyPI, which can take a minute."""
+    ready: list[int] = []
+    run = tools.sites.run
+
+    def count(
+        args: Sequence[str], *, timeout: float, allow: Collection[int] = ()
+    ) -> process.Completed:
+        ready.append(len(tools.calls))
+        return run(args, timeout=timeout, allow=allow)
+
+    monkeypatch.setattr(tools.sites, "run", count)
+
+    CliRunner().invoke(main, ["doctor"])
+
+    assert set(ready) == {len(ANSWERS)}

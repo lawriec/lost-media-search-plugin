@@ -2,6 +2,7 @@
 
 from pathlib import Path
 
+import httpx
 import pytest
 from lost_media_toolkit.client import terminal
 from lost_media_toolkit.models.results import Check
@@ -93,6 +94,37 @@ def test_a_bad_key_fails_with_the_remedy_for_the_key(web: FakeWeb) -> None:
 
     assert check.state == "fail"
     assert "aistudio.google.com/apikey" in check.remedy
+
+
+@pytest.mark.parametrize(
+    ("answers", "state"),
+    [
+        ([json_answer({"error": {"message": "no"}}, 403)], "refused"),
+        ([json_answer({"error": {"message": "slow down"}}, 429)], "refused"),
+        ([json_answer({"error": {"message": "overloaded"}}, 503)], "down"),
+        (
+            [
+                answer("model-service/model"),
+                json_answer({"error": {"message": "overloaded"}}, 503),
+            ],
+            "down",
+        ),
+    ],
+)
+def test_a_model_service_with_no_good_answer_gets_no_second_request(
+    web: FakeWeb, answers: list[httpx.Response], state: str
+) -> None:
+    """The remedy is another way to examine a video.
+
+    The test makes the errors by hand, because the service gives them rarely.
+    """
+    web.add(MODELS, *answers)
+
+    check = model_check()
+
+    assert check.state == state
+    assert "lmt frame" in check.remedy
+    assert len(web.requests) == len(answers)
 
 
 def test_with_no_key_the_model_check_is_skipped(

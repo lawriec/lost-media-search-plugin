@@ -66,6 +66,10 @@ class ServiceFailedError(ToolkitError):
     code = "service_failed"
 
 
+class ServiceRefusedError(ServiceFailedError):
+    """A service that works, and that refuses this client or this network address."""
+
+
 class RateLimitedError(ToolkitError):
     """A rate limit or a daily limit. The command saved its partial result."""
 

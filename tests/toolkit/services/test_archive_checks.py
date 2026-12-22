@@ -12,6 +12,8 @@ from tests.toolkit.commands.test_wayback import AVAILABLE, CDX, wayback
 from tests.toolkit.fake_web import FakeWeb, html_answer
 from tests.toolkit.recorded import answer, json_of
 
+ONE_REQUEST = "to one request."
+
 
 def crawl_list() -> httpx.Response:
     """Give the recorded list of crawls."""
@@ -19,10 +21,8 @@ def crawl_list() -> httpx.Response:
 
 
 def check_answers() -> list[httpx.Response]:
-    """Give the recorded answers of the newest crawl to the check."""
-    return [
-        answer(f"common-crawl/{name}") for name in ("index-check-pages", "index-check")
-    ]
+    """Give the recorded answer of the newest crawl to the check."""
+    return [answer("common-crawl/index-check-pages")]
 
 
 def newest_crawl() -> str:
@@ -71,27 +71,29 @@ def test_the_wayback_check_asks_the_availability_api_and_the_cdx(
     assert web.to(CDX)[0].url.params["limit"] == "1"
 
 
-def test_the_wayback_check_names_the_host_that_failed(web: FakeWeb) -> None:
-    """In a closed sandbox, the detail names the host, and the remedy allows it.
+def test_a_wayback_machine_that_is_down_gets_no_second_request(web: FakeWeb) -> None:
+    """The remedy is the other archive.
 
-    The test makes the 503 answers by hand, because the service gives them rarely.
+    The test makes the 503 answer by hand, because the service gives it rarely.
     """
     web.add(AVAILABLE, wayback("available-latest"))
-    web.add(CDX, *[html_answer(503)] * 5)
+    web.add(CDX, html_answer(503))
     web.add(COLLINFO, crawl_list())
     web.add(index(newest_crawl()), *check_answers())
 
     check = run_checks()["Wayback"]
 
-    assert check.state == "fail"
-    assert "web.archive.org" in check.detail
-    assert check.remedy == "Allow access to archive.org and web.archive.org."
+    assert check.state == "down"
+    assert "web.archive.org gave 503" in check.detail
+    assert check.detail.endswith(ONE_REQUEST)
+    assert "lmt commoncrawl" in check.remedy
+    assert "allow access" not in check.remedy
 
 
 def test_the_common_crawl_check_asks_the_index_of_the_newest_crawl(
     web: FakeWeb,
 ) -> None:
-    """The check asks the newest crawl about example.com, and one capture is enough."""
+    """The number of pages is one request, and the index often fails at it."""
     web.add(AVAILABLE, wayback("available-latest"))
     web.add(CDX, wayback("cdx-one"))
     web.add(COLLINFO, crawl_list())
@@ -101,7 +103,9 @@ def test_the_common_crawl_check_asks_the_index_of_the_newest_crawl(
 
     assert check.state == "ok"
     assert newest_crawl() in check.detail
-    assert web.to(index(newest_crawl()))[0].url.params["url"] == "example.com"
+    [sent] = web.to(index(newest_crawl()))
+    assert sent.url.params["url"] == "example.com"
+    assert sent.url.params["showNumPages"] == "true"
 
 
 def test_no_captures_is_an_answer_and_the_check_passes(
@@ -116,19 +120,36 @@ def test_no_captures_is_an_answer_and_the_check_passes(
     assert check.state == "ok"
 
 
-def test_the_common_crawl_check_names_the_host_that_failed(web: FakeWeb) -> None:
-    """The remedy names both hosts of Common Crawl.
+def test_an_index_that_gives_504_is_down_and_gets_no_second_request(
+    web: FakeWeb,
+) -> None:
+    """The command sends the request again by itself, so it can still work.
 
-    The test makes the 504 answers by hand, because the service gives them at random.
+    The test makes the 504 answer by hand, because the service gives it at random.
     """
-    web.add(AVAILABLE, wayback("available-latest"))
-    web.add(CDX, wayback("cdx-one"))
-    web.add(COLLINFO, *[html_answer(504)] * 5)
+    web.add(COLLINFO, crawl_list())
+    web.add(index(newest_crawl()), html_answer(504))
 
-    check = run_checks()["Common Crawl"]
+    check = common_crawl.check_common_crawl()
 
-    assert check.state == "fail"
-    assert "index.commoncrawl.org" in check.detail
-    assert check.remedy == (
-        "Allow access to index.commoncrawl.org and data.commoncrawl.org."
+    assert check.state == "down"
+    assert "index.commoncrawl.org gave 504" in check.detail
+    assert check.detail.endswith(ONE_REQUEST)
+    assert "Use `lmt wayback`" in check.remedy
+    assert "it can still work" in check.remedy
+
+
+def test_an_archive_that_the_network_closes_names_its_hosts(web: FakeWeb) -> None:
+    """In a closed sandbox, the remedy names the hosts to allow."""
+    web.add(AVAILABLE, httpx.ConnectError("refused"))
+    web.add(COLLINFO, httpx.ConnectError("refused"))
+
+    checks = run_checks()
+
+    assert {check.state for check in checks.values()} == {"down"}
+    assert "allow access to archive.org and web.archive.org." in (
+        checks["Wayback"].remedy
+    )
+    assert "allow access to index.commoncrawl.org and data.commoncrawl.org." in (
+        checks["Common Crawl"].remedy
     )

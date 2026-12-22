@@ -160,7 +160,7 @@ name = "The services do not import each other, apart from the shared modules and
 type = "layers"
 containers = ["lost_media_toolkit.services"]
 layers = [
-  "captions | common_crawl | frames | gemini | investigation | local_setup | searxng | torrent | transcription | wayback_machine",
+  "captions | common_crawl | frames | gemini | investigation | local_setup | searxng | torrent | transcription | video_sites | wayback_machine | web_services",
   "crawls | media_source | model_service | pages | records | searxng_server",
 ]
 
@@ -177,6 +177,8 @@ source_modules = [
   "lost_media_toolkit.services.searxng_server",
   "lost_media_toolkit.services.torrent",
   "lost_media_toolkit.services.transcription",
+  "lost_media_toolkit.services.video_sites",
+  "lost_media_toolkit.services.web_services",
 ]
 forbidden_modules = [
   "lost_media_toolkit.services.crawls",
@@ -197,6 +199,8 @@ source_modules = [
   "lost_media_toolkit.services.searxng_server",
   "lost_media_toolkit.services.torrent",
   "lost_media_toolkit.services.wayback_machine",
+  "lost_media_toolkit.services.video_sites",
+  "lost_media_toolkit.services.web_services",
 ]
 forbidden_modules = [
   "lost_media_toolkit.services.media_source",
@@ -216,6 +220,8 @@ source_modules = [
   "lost_media_toolkit.services.torrent",
   "lost_media_toolkit.services.transcription",
   "lost_media_toolkit.services.wayback_machine",
+  "lost_media_toolkit.services.video_sites",
+  "lost_media_toolkit.services.web_services",
 ]
 forbidden_modules = ["lost_media_toolkit.services.searxng_server"]
 
