@@ -5,7 +5,7 @@ description = "Development harness for the lost-media-toolkit plugin. It does no
 readme = "README.md"
 license = "MIT"
 requires-python = ">=3.13,<3.14"
-dependencies = ["click>=8.5.1", "pyyaml>=6.0.5"]
+dependencies = ["click>=8.5.1", "httpx>=0.29.0", "pyyaml>=6.0.5"]
 
 [project.scripts]
 harness = "harness.commands.cli:main"
