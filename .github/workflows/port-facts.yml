@@ -1,0 +1,87 @@
+name: Port facts
+
+# Temporary: it prints how Windows gives ports, and it goes away before the merge.
+on:
+  push:
+    branches: [fix/free-port-windows]
+
+permissions: {}
+
+concurrency:
+  group: port-facts-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  facts:
+    name: ports of runner ${{ matrix.runner }}
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [1, 2, 3, 4, 5, 6]
+    runs-on: windows-latest
+    timeout-minutes: 10
+    permissions: {}
+    steps:
+      - name: Walk through the ports
+        shell: python
+        run: |
+          import collections
+          import itertools
+          import platform
+          import socket
+          import subprocess
+
+          TCP, UDP = socket.SOCK_STREAM, socket.SOCK_DGRAM
+          NAMES = {TCP: "TCP", UDP: "UDP"}
+
+          def show(*args):
+              done = subprocess.run(args, capture_output=True, text=True)
+              print("$", *args, "\n", done.stdout, done.stderr, flush=True)
+
+          def attempt(first, second):
+              """Give the port of the system for one protocol, and the error of the other."""
+              with socket.socket(type=first) as one, socket.socket(type=second) as two:
+                  one.bind(("", 0))
+                  port = one.getsockname()[1]
+                  try:
+                      two.bind(("", port))
+                  except OSError as error:
+                      return port, error.winerror
+                  return port, None
+
+          def walk(first, second, count=20000):
+              tries = [attempt(first, second) for _ in range(count)]
+              ports = [port for port, _ in tries]
+              steps = collections.Counter(b - a for a, b in itertools.pairwise(ports))
+              print(f"== {NAMES[first]} from the system, then {NAMES[second]}: {count} tries")
+              print("first ports:", ports[:12])
+              print("different ports:", len(set(ports)), min(ports), max(ports))
+              print("most frequent steps:", steps.most_common(5))
+              print("errors:", collections.Counter(error for _, error in tries))
+              runs = []
+              for failed, group in itertools.groupby(tries, lambda one: one[1] is not None):
+                  group = list(group)
+                  if failed:
+                      errors = {error for _, error in group}
+                      runs.append((len(group), group[0][0], group[-1][0], errors))
+              runs.sort(key=lambda run: -run[0])
+              print("longest runs of failures (tries, first port, last port, errors):")
+              for run in runs[:12]:
+                  print("  ", run)
+
+          def shipped():
+              """Do the same as free_port: 100 tries with TCP first."""
+              for _ in range(100):
+                  port, error = attempt(TCP, UDP)
+                  if error is None:
+                      return port
+              return None
+
+          print(platform.platform())
+          for protocol in ("tcp", "udp"):
+              for table in ("dynamicport", "excludedportrange"):
+                  show("netsh", "int", "ipv4", "show", table, f"protocol={protocol}")
+          walk(TCP, UDP)
+          walk(UDP, TCP)
+          calls = [shipped() for _ in range(20000)]
+          print("== calls of the shipped free_port that fail, of 20000:", calls.count(None))
