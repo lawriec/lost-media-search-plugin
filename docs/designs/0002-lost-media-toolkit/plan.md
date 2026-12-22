@@ -185,8 +185,15 @@ Done when:
 
 - A new agent in an empty folder installs the plugin from the guide alone, and `lmt doctor` passes.
 - The procedure for an improvement review says that a person starts it and no schedule does.
-  It names its sources: the handbook, the Lost Media Wiki and its forum, the lost media wikis of other languages, the wiki of the lostwave community, the Reddit communities, the videos that explain a search, and the investigations that users did.
   It says that each proposal gives its evidence, and that its result is a pull request, an issue, a Discussion or no change.
+  It names its sources:
+  - the handbook
+  - the Lost Media Wiki and its forum
+  - the lost media wikis of other languages
+  - the wiki of the lostwave community
+  - the Reddit communities
+  - the videos that explain an investigation
+  - the investigations that users did
 - The agent wrote the text of one GitHub Discussion for each idea of the PRD section "Not part of this PRD", and it created them after the maintainer approved the text.
 
 ### Package 11: acceptance

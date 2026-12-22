@@ -146,7 +146,8 @@ The steps of that work stay in the pull request, not in more issues.
 An improvement review searches for sources, techniques and tools that the skill does not have, and for errors in the skill.
 A person starts it, and no schedule does.
 
-1. The agent gives each dimension to one subagent, in one batch:
+1. The main agent gives each dimension to one subagent, in one batch.
+   Each kind of media and each group of regions is a dimension of its own:
    - the documented finds, and the route that led to each one
    - the practice of the communities: what they advise, and what they warn against
    - each kind of media
@@ -157,16 +158,19 @@ A person starts it, and no schedule does.
    - the tools
    - the sites that the skill does not name
 2. Each subagent reads the skill files for its dimension first, and it obeys the rules of `SKILL.md` for blocked pages.
-   Then it reads these sources, and reports only what the skill does not have or has wrong:
+   Then it searches the web, and it reads the sources of this list that fit its dimension:
    - the Lost Media and Research Handbook by Ziggy Cashmere, which the person supplies, because it is not in the repo
    - the Lost Media Wiki and its forum
    - the lost media wikis of other languages
    - Lostwave's Finest, the wiki of the community that identifies unknown songs
    - the Reddit communities, such as r/lostmedia, r/tipofmytongue and r/Lostwave
-   - the videos that explain a search, with `lmt ask` on the address of the video.
-     This costs money, so the person sets a limit first.
-   - the investigations that users did
-3. Each candidate is one row:
+   - the YouTube videos that explain an investigation, with `lmt ask` on the address of the video.
+     This costs money, so the person first sets one limit for the full review.
+   - the investigations that users did, which the person supplies.
+     Put no personal detail from them in a row.
+3. The subagent reports only what is not in the skill, or is there with too little detail.
+   An error in the skill is one row, with the file and the incorrect text.
+   Each candidate is one row:
    - an ID
    - what it is
    - the evidence, with its address
@@ -174,7 +178,7 @@ A person starts it, and no schedule does.
    - the skill file where it fits, or "new file"
    - its value: high, medium or low
 4. A second agent, which did not do the research, compares a sample of the rows of each subagent with their sources.
-5. The agent joins the rows that say the same thing, and gives the person:
+5. The main agent joins the rows that say the same thing, and gives the person:
    - the errors in the skill
    - the candidates in order of value
    - the kinds of search that the skill has no answer for
