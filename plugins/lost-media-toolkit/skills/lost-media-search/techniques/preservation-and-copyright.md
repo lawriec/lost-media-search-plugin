@@ -99,7 +99,8 @@ Use them also for each live page or file that a finding uses.
 1. Download the videos with `yt-dlp`, with their metadata.
    Tell the user the size first.
 2. Save each important page with Save Page Now, at `https://web.archive.org/save/`.
-   It often gives a script no answer (checked 2026-12), and then the user saves the page in a browser.
+   Ask the user first when the address is not public, such as an unlisted link, because the capture is public.
+   Save Page Now often gives a script no answer (checked 2026-12), and then the user saves the page in a browser.
    Trap: a capture can hold the page without its video or its download.
    So open the capture, and keep the file too.
 3. Record the title, the ID, the date and the description of each video or file.

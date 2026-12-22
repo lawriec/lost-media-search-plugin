@@ -80,8 +80,6 @@ Use these routes in this order:
    Artists often have a personal site with a résumé and a contact page.
 2. LinkedIn: the profile, and its "Contact info" section, which can link a personal site.
    It needs a log-in, so the user searches it.
-   You can also use the browser of the harness, when the user is signed in there.
-   Ask the user first, because a site can close an account that a program uses.
 3. An archived copy of an old personal site in the Wayback Machine.
    A résumé from the 2000s often gives a phone number or an address.
 4. A reporter who interviewed the person, who can pass on a message.
@@ -98,8 +96,6 @@ Other routes:
 - **Portfolio clips on Instagram Reels and TikTok.**
   They can hold deleted scenes or unreleased animation.
   Both sites need a log-in for a search, so give the user the names of the crew.
-  You can also use the browser of the harness, when the user is signed in there.
-  Ask the user first, because a site can close an account that a program uses.
 - **Interviews with the crew.**
   Oral history projects record long interviews with technicians and producers, who name colleagues, companies and tapes.
   Search for "oral history" with the studio, the broadcaster or the occupation.

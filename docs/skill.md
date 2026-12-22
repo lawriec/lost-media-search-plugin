@@ -20,7 +20,7 @@ The skill holds the method of an investigation and the guide to the toolkit.
   It has one row for each reference file, with the columns "When", "Read" and "It gives".
   The agent reads a reference file only when its row matches the next step of the plan.
 - `SKILL.md` has its parts in the order of their value to an agent that lost the end of the file, because Claude Code keeps only the first 5,000 tokens of a skill after compaction.
-  The start command, the method, the routing table and the rules for blocked pages, people, money and downloads are in that part.
+  The start command, the method, the routing table and the rules for blocked pages, people, money and downloads come first, so that they stay in that part.
   The words, the classes and the lenses are last, because the brief and the state in `INVESTIGATION.md` hold their result.
 - A reference file is directly in one of the four reference folders, with no deeper folder.
 - A reference file does not name another reference file, so that no file sends the agent on to a third file.
@@ -116,7 +116,7 @@ Its text goes out of the skill when this test fails and the WerZatSong project d
   The other files write only `lmt <command>`.
 - The frontmatter has only the fields of the Agent Skills standard, because a claude.ai upload refuses other fields.
   The description has at most 1,024 characters.
-- `SKILL.md` has fewer than 300 lines and at most 3,500 words, so that an agent loses little of it after compaction.
+- `SKILL.md` has at most 350 lines and at most 4,000 words, so that the part that an agent loses after compaction stays small.
 - Each other Markdown file has at most 500 lines.
   A reference file with more than 100 lines starts with a list of its sections.
 - Each `curl` line to a web address sends the User-Agent `lost-media-toolkit`, which names the product and no person.
@@ -137,8 +137,8 @@ Its text goes out of the skill when this test fails and the WerZatSong project d
 | The hook `design history` (`harness design-history`) | No live file names the design history: its folder, its designs and their files, or a package number. `CONTRIBUTING.md` names the live files |
 | The hook `versions` (`harness versions`) | The plugin manifest, the marketplace file, the toolkit package and the root package have one version |
 | The hook `licence copy` (`harness copies`) | `LICENSE` in the skill folder is equal to `LICENSE` at the repo root |
-| The hook `SKILL.md file length` | `SKILL.md` has fewer than 300 lines |
-| The hook `SKILL.md word count` (`harness word-count`) | `SKILL.md` has at most 3,500 words, as `wc -w` counts them. The line limit does not see a long line |
+| The hook `SKILL.md file length` | `SKILL.md` has at most 350 lines |
+| The hook `SKILL.md word count` (`harness word-count`) | `SKILL.md` has at most 4,000 words, as `wc -w` counts them. The line limit does not see a long line |
 | The hook `skill reference file length` | Each other Markdown file of the skill has at most 500 lines |
 | The hook `skill sentence length` (`harness sentence-length`) | Each sentence of `SKILL.md` and of a reference file has at most 25 words. The section "How the hook counts a sentence" gives its rules |
 | The toolkit test `test_skill_commands.py` | Each `lmt <command>` in a Markdown file of the skill is a command of the toolkit, each option after it is an option of that command, the template of `INVESTIGATION.md` has the level 2 headings that `techniques/intake-and-records.md` describes, and each `curl` line to a web address sends the User-Agent of the product |

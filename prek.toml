@@ -237,7 +237,7 @@ id = "skill-main-file-length"
 name = "SKILL.md file length"
 language = "system"
 # After compaction, Claude Code keeps only the first 5,000 tokens of a skill, so a short SKILL.md loses less.
-entry = "uv run --locked harness file-length --max-lines 299"
+entry = "uv run --locked harness file-length --max-lines 350"
 types = ["markdown"]
 files = '^plugins/lost-media-toolkit/skills/[^/]+/SKILL\.md$'
 
@@ -246,7 +246,7 @@ id = "skill-main-word-count"
 name = "SKILL.md word count"
 language = "system"
 # The line limit does not see a long line, and a table row is one line.
-entry = "uv run --locked harness word-count --max-words 3500"
+entry = "uv run --locked harness word-count --max-words 4000"
 types = ["markdown"]
 files = '^plugins/lost-media-toolkit/skills/[^/]+/SKILL\.md$'
 

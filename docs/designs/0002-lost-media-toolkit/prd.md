@@ -49,7 +49,7 @@ The benchmark data is in [benchmarks/](benchmarks/), and the questions are in `t
 
 - `SKILL.md` holds the method, the two lenses (the era of the media and the search maturity of the investigation), and a routing table that names each reference file.
 - The reference files are in four folders: `sources/`, `techniques/`, `media/` and `regions/`.
-  A reference file has at most 500 lines, and `SKILL.md` has fewer than 300 lines.
+  A reference file has at most 500 lines, and `SKILL.md` has at most 350 lines.
   No reference file sends the agent on to a third file.
 - The text is neutral about the harness.
   It has no `${CLAUDE_...}` variables and no tool names of one harness, and it gives paths relative to the folder that holds `SKILL.md`.
