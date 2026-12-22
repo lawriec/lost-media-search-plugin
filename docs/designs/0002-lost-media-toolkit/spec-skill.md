@@ -35,7 +35,7 @@ Find lost, obscure and unidentified media: TV episodes, films, commercials, bump
 
 ## The outline of SKILL.md
 
-The file has at most 3,500 words and fewer than 300 lines.
+The file has at most 4,000 words and at most 350 lines.
 Claude Code keeps only the first 5,000 tokens of a skill after compaction, so the parts are in the order of their value to an agent that lost the end of the file.
 
 | Order | Section | Purpose |
@@ -257,7 +257,6 @@ Commands:
 - The help of `lmt` documents each command and its options.
   A file tells when to use a command in a search, and it gives the ways of use that do not fit in the help.
 - `SKILL.md` tells one time that the own help of `curl`, `ffmpeg`, `yt-dlp` and `ia` gives their options, and no reference file repeats it.
-- A line that reads or gets an item of the Internet Archive leaves out the e-mail address of the uploader.
 - A tool of other people gets its full `uvx` line once in the one file that owns it: `yt-dlp` in `video-sites.md`, `ia` in `internet-archive.md` (and a search in one named collection or item, in the file that names it), ffmpeg from `imageio-ffmpeg` in `audio-and-video.md`.
   The line of `yt-dlp` names `toolkit/yt-dlp.conf` with `--config-locations`: it holds the options for lost media, and the configuration file of the user still loads.
 - `audio-and-video.md` gives the ffmpeg line for each task that other files name only by task: the stream summary of a file, a spectrogram picture, a frame at an exact time, a cut of the audio, the constant tones, a correction of the speed, one channel of a sound track, a copy for viewing with no interlacing, and the repeated fields and the hidden lines of a tape signal.
