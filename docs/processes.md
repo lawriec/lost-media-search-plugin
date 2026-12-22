@@ -13,6 +13,7 @@ It is in the layer `client`, so each service can use it.
   A string in place of a list, or an empty list, gives a `TypeError`.
 - The first argument is a program on PATH or a path to a program.
   The module finds the full path with `shutil.which`, so each platform starts the same file.
+  It does not start a program that only the current folder holds, also on Windows, because an investigation folder can hold downloaded files.
   A relative path starts from `cwd`, or from the current folder when there is no `cwd`.
 - The program reads no input: stdin is empty.
 - `cwd` gives the folder of the process, and `env` adds variables to the environment of this process, or removes a variable whose value is None.

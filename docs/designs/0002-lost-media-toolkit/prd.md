@@ -10,7 +10,7 @@ The work packages are in [the implementation plan](plan.md).
 
 The research reports for this design are in [records/](records/), in the files with `research` or `prototype` in the name.
 The design discussion, with the maintainer's messages word for word, is [records/2026-12-21-lost-media-toolkit.md](records/2026-12-21-lost-media-toolkit.md).
-The benchmark data is in [benchmarks/](benchmarks/), and the questions are in `toolkit-tests/tests/benchmark/`.
+The benchmark data is in [benchmarks/](benchmarks/), and the questions are in `tests/toolkit/benchmark/`.
 
 ## Problem
 
@@ -73,7 +73,8 @@ The benchmark data is in [benchmarks/](benchmarks/), and the questions are in `t
   The agent sends a message only through a service that the user connected, and it keeps a record of each contact.
 - For a public post, the agent writes a draft and the user posts it.
 - The agent can examine torrents freely, and it asks before it downloads one.
-  It tells the user the file list, that other peers can see the IP address, and that a download also uploads.
+  Before the first torrent command of an investigation, it tells the user that other peers can see the IP address.
+  Before a download, it tells the user the file list, and that a download also uploads.
   It does not seed after completion.
 - The agent spends no money, with one exception.
   A Gemini key with billing is the user's standing approval for Gemini calls, and the agent gives a cost estimate and asks before a large job.
@@ -227,9 +228,9 @@ The benchmarks are small, so they show that a method works, and not how well it 
   The best local route was weak on music, and each local model added large downloads.
 - Contact sheets that the host model reads.
   They cost as much as a Gemini call, they fill the context of the host model, and they have no sound.
-- A fixed default model.
-  It is tested, but each new model needs a release.
-  The maintainer prefers the newest model with no release.
+- A default model that follows the newest general model with no release.
+  Google offers no such name for the general tier.
+  The default is a fixed model that passed our tests, and `lmt doctor` names a newer general model.
 - A hosted search service with no key, such as Exa.
   It works now, but its owner can end the free offer, and there is no evidence yet that SearXNG is not sufficient.
 - A local copy of Wikipedia.
@@ -260,4 +261,5 @@ Two results were open when this PRD was written.
 The work decides each one by test.
 
 - If Google offers a name that follows the newest model of the general tier.
+  Settled: it offers none, so the default is the fixed model `gemini-helium`, and `lmt doctor` names a newer general model.
 - Why Bing returned no results in SearXNG when a language was set.
