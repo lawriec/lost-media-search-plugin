@@ -46,6 +46,7 @@ The command finds each of these cases:
 | No engine has the page or the time range | It gives an empty list | It stops with `option_without_engine` (2) |
 | Each index of `LARGE_INDEXES` refused, and only small indexes, `wikipedia` or `wikidata` answered, with nothing | It gives an empty list | In the category `general` with no `--engines`, it stops with `engines_failed` (4), or with `option_without_engine` (2) when they only have no such page |
 | A query such as `sum 41` or `random color` | It computes an answer, and asks no engine | It stops with `query_is_a_command` (2) |
+| `google cse` or `google cse images` answers with nothing, because the engine stopped | It gives an empty list | It sends one more query, which has many pages. When this also gives nothing, the engine goes into `unresponsive_engines`, with a warning |
 | Each engine failed | It gives an empty list | It stops with `engines_failed` (4) and each reason |
 | Each engine failed to connect through a proxy | It gives an empty list, and its log does not name the proxy | It stops with `proxy_failed` (4) and the proxy with no password |
 | The engine `bing` with a region | It gives an empty list | It stops with `engine_without_region` (2) before the search |
@@ -98,6 +99,20 @@ A region adds the engines of `REGION_ENGINES`, because their answers are good on
   With no weight, the first result of a small index has the same score as the first result of Google.
 
 When you change `COMMIT`, run the survey, and look at each engine again.
+
+### The last day of google cse
+
+The engines `google cse` and `google cse images` use the search engine ID of another site, which can search the full web.
+Google ends this kind of search [on 2027-01-01](https://support.google.com/programmable-search/answer/12397162), and does not tell what a search gives after that day.
+`services/searxng_google.py` finds the end in two ways: an empty answer to a query that has many pages, and an error such as `server API error`.
+The command then gives a warning with the date.
+A refusal such as `too many requests` gives no such warning, because the engine answers again later.
+
+- No category needs these engines: `yahoo`, `yandex` and `keenable` each give results for a plain search with no other engine.
+- Only `google cse` obeys `intitle:`, `filetype:`, `before:` and `after:`.
+  `yandex` has its own forms for a date and a type of file: `date:<20120101` and `mime:pdf`.
+- `google` is off.
+  It asks the same index by another address, so with the two engines on, a search would go around a refusal of `google cse`.
 
 ### The survey
 
@@ -194,6 +209,7 @@ One lock covers all of this, so two commands at the same time make one install a
 ## The checks in lmt doctor
 
 - `SearXNG` starts the process `default` and sends one query, so it also installs SearXNG when it is not there.
+  It names the engines that answered, and the engines that did not answer with the reason.
 - `LMT_PROXY_<REGION>` does the TCP check and sends one query through the process of the region.
   There is one check for each variable, and a code that is not in `config.REGIONS` fails.
 - The remedy of these checks is the next step of the error.
@@ -207,6 +223,7 @@ One lock covers all of this, so two commands at the same time make one install a
 | `commands/search.py` | The options, the checks of the option combinations, and the results |
 | `services/searxng.py` | The proxy check, the query, and the checks of the answer |
 | `services/searxng_results.py` | The form of the results, the joined pages and the order |
+| `services/searxng_google.py` | The check that shows if the engines of Google stopped |
 | `services/searxng_checks.py` | The checks for `lmt doctor` |
 | `services/searxng_server.py` | The install and the processes |
 | `services/searxng_settings.py` | The engines, the engines of each region, the weights and the time limit |

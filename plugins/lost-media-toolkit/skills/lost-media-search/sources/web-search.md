@@ -89,7 +89,17 @@ Another engine can ignore one, or refuse the query (checked 2026-12).
 | `filetype:` | One type of file, such as `pdf`, `doc` or `xls`. | `"Nickelodeon" filetype:pdf` |
 
 - For `intitle:`, `filetype:`, `before:` and `after:`, ask Google with `--engines 'google cse'`.
-  Yahoo gave an error for `filetype:pdf`, and it ignored `before:` (checked 2026-12).
+  Google ends the search that this engine uses on 2027-01-01, so it can stop, and `lmt search` then gives a warning.
+- The other engines obey fewer operators (checked 2026-12):
+
+| Engine | Obeys | Does not obey |
+| --- | --- | --- |
+| `yandex` | `"..."`, `site:`, and its own forms `date:<20120101`, `date:>20260101` and `mime:pdf` | `intitle:`, `filetype:`, `before:`, `after:` |
+| `yahoo` | `site:`, `-site:` | `"..."`, `intitle:`, `before:`; `filetype:` gives an error |
+| `keenable` | `site:`, `-site:` | `"..."`, `intitle:`, `filetype:`, `before:`, `after:` |
+
+- For Yandex, `-site:youtube.com` does the opposite: it gave only pages of YouTube.
+- Name the engine when you use its own form: `lmt search 'doctor who missing episodes date:<20120101' --engines yandex`.
 - Google removed the operators `cache:`, `link:`, `+word` and `~word`, but old guides give them.
   For an old copy of a page, use a web archive in place of `cache:`.
 

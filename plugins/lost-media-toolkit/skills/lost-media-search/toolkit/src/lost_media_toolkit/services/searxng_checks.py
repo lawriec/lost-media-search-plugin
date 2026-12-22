@@ -18,7 +18,10 @@ def _check(name: str, query: searxng.Query) -> Check:
         found = searxng.search(query)
     except ToolkitError as error:
         return Check(name, "fail", error.message, sentence(error.next_step))
-    return Check(name, "ok", f"answers from {', '.join(found.answered)}.")
+    detail = f"answers from {', '.join(found.answered)}"
+    if found.failed:
+        detail += f"; no answer from {searxng.reasons(found.failed)}"
+    return Check(name, "ok", f"{detail}.")
 
 
 def check_searxng() -> Check:

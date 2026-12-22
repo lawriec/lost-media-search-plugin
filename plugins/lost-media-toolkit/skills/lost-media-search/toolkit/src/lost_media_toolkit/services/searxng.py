@@ -14,7 +14,11 @@ from lost_media_toolkit.models.errors import (
     ServiceFailedError,
     SetupMissingError,
 )
-from lost_media_toolkit.services import searxng_results, searxng_server
+from lost_media_toolkit.services import (
+    searxng_google,
+    searxng_results,
+    searxng_server,
+)
 from lost_media_toolkit.services.searxng_settings import LARGE_INDEXES, REGION_ENGINES
 
 ALL_LANGUAGES = "all"
@@ -329,8 +333,21 @@ def search(query: Query) -> Found:
         by_category = all(engines[name]["enabled"] for name in asked)
         named = able if query.engines or failed or not by_category else []
         data, answered = _send(client, url, query, language, named)
-    rows = _rows(data, "results")
-    refused = dict(_rows(data, "unresponsive_engines"))
+        rows = _rows(data, "results")
+        refused = dict(_rows(data, "unresponsive_engines"))
+
+        def ask(engine: str) -> tuple[bool, dict[str, str]]:
+            control = Query(searxng_google.CONTROL_QUERY)
+            given, _ = _send(client, url, control, ALL_LANGUAGES, [engine])
+            return bool(_rows(given, "results")), dict(
+                _rows(given, "unresponsive_engines")
+            )
+
+        # An empty page after the first one is only the end of the list.
+        if query.page == 1:
+            refused |= searxng_google.false_answers(answered, rows, ask)
+    answered = [name for name in answered if name not in refused]
+    searxng_google.warn(refused)
     if not answered and not refused:
         _refuse_computed(data)
     failed |= refused

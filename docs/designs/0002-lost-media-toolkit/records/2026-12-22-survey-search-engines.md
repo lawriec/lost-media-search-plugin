@@ -402,6 +402,51 @@ The table has the final list of engines.
 In two earlier runs with almost the same list, the longest search took 5.5 s and 3.9 s.
 The searches of this day gave many requests to Brave, so `brave.videos`, `brave.images` and `brave.news` refused in the run "after", and this makes the number of pages lower for videos, images and news.
 
+## The last day of google cse
+
+The engine `google cse` can stop on 2027-01-01.
+
+- `searx/engines/google_cse.py` of the pinned commit, line 44: `CX = "partner-pub-8993703457585266:4862972284"  # blackle.com`.
+  So the engine uses the search engine ID of another site, which searches the entire web.
+- [Update sites in your search engine](https://support.google.com/programmable-search/answer/12397162), Programmable Search Engine Help, read 2026-12-22: "If you have an existing engine already set to "Search the entire web," it will remain unaffected and can continue to use this option until January 1, 2027."
+  A new engine can search at most 50 domains.
+  The page does not tell what an existing engine gives after that day.
+
+### The operators that each engine obeys
+
+Each engine got the same queries on 2026-12-22, one after the other, until it refused.
+The queries had known answers, for example a phrase that no page has, and a base query with no operator.
+Then `yandex`, `yahoo`, `keenable` and `mwmbl` got more queries, for the cases that were not clear.
+
+| Engine | Answers | Phrase | `site:` | `-site:` | `intitle:` | `filetype:pdf` | `before:`, `after:` |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| `google cse` | yes | yes | yes | yes | yes: 19 of 20 titles, 9 of 20 in the base query | yes: 9 of 20 addresses end in `.pdf`, 1 of 20 in the base query | yes: other pages, with dates of 2006 to 2011 and of 2026 |
+| `yandex` | yes | yes | yes | no: it gives only pages of that site | no | no, but `mime:pdf` works | no, but `date:<20120101` and `date:>20260101` work |
+| `yahoo` | yes | no: a phrase that no page has gave 7 pages | yes | yes | no | an error | `before:` no; `after:` has no test |
+| `keenable` | yes | no | yes | yes | no | no | no: pages of 2026 stay with `before:2012-01-01` |
+| `mwmbl` | yes | not clear | no result | no result | no result | no result | no |
+| `fynd` | yes | no | no result | not clear | no result | no | no |
+| `bing` | yes, with no relation to the query | no | no | not clear | no | no | no |
+| `brave` | yes, then `too many requests` | no test | no | no test | no test | no test | no test |
+| `purili` | yes, then `HTTP error` | no test | an error | no test | no test | no test | no test |
+| `readerfunded` | yes, then `access denied` | no test | refused | no test | no test | no test | no test |
+| `rawweb` | yes, but nothing for the base query | no result | no result | no result | no result | no result | no result |
+| `google`, `duckduckgo`, `qwant` | no: `access denied` | | | | | | |
+| `xprivo` | no: `too many requests` | | | | | | |
+| `mojeek`, `startpage` | no query, because their code solves the captcha or the challenge of the site | | | | | | |
+
+`google` answered in the survey some hours before, with 9 results, and refused in this test.
+
+### The result
+
+- What the search loses: a large index, `intitle:`, and the usual forms `filetype:`, `before:` and `after:`.
+- What replaces it: `yahoo`, `yandex` and `keenable` each give results with no other engine.
+  `yandex` obeys the phrase, `date:` and `mime:`.
+  Nothing replaces `intitle:`.
+- `google` stays off.
+  It asks the same index by another address, so with the two engines on, a refusal of `google cse` would send the next searches through another route.
+  It is a candidate when `google cse` has stopped, and its operators then need a test.
+
 ## For a next look
 
 - `authentic` (personal sites) gave the status 503 two times, and `kukei` (the small web) gave no answer in 20 s.
