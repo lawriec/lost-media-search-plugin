@@ -14,6 +14,7 @@ The skill holds the method of an investigation and the guide to the toolkit.
 | `media/` | One file for each kind of media, such as film and TV |
 | `regions/` | One file for each region or language group |
 | `toolkit/` | The toolkit `lmt` |
+| `LICENSE` | A copy of the licence text. `docs/plugin.md` tells about the licence |
 
 - The routing table is the table in the section `## Where to read` of `SKILL.md`.
   It has one row for each reference file, with the columns "When", "Read" and "It gives".

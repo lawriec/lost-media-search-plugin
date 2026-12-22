@@ -168,6 +168,15 @@ pass_filenames = false
 always_run = true
 
 [[repos.hooks]]
+id = "licence-copy"
+name = "licence copy"
+language = "system"
+# A harness can copy only the skill folder, and the licence asks for its text in each copy.
+entry = "uv run --locked harness copies LICENSE plugins/lost-media-toolkit/skills/lost-media-search/LICENSE"
+pass_filenames = false
+always_run = true
+
+[[repos.hooks]]
 id = "line-end-comments"
 name = "line-end comments"
 language = "system"
