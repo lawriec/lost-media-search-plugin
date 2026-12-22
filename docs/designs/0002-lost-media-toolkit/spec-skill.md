@@ -12,7 +12,7 @@ A detail with the mark "Proposed:" is as binding for the build as each other lin
 The mark shows that the detail comes from this file, so the build can change it and give the reason.
 
 The skill folder is `plugins/lost-media-toolkit/skills/lost-media-search/`.
-It holds `SKILL.md`, the four reference folders and the toolkit package.
+It holds `SKILL.md`, the four reference folders, the toolkit package and a copy of the licence text.
 In this file, "old" means the skill of version 1.2.1, and a record name drops its date and the word `research`.
 
 ## Frontmatter
@@ -24,7 +24,7 @@ The skill uses only the fields of the Agent Skills standard, because a claude.ai
 | `name` | `lost-media-search` | PRD 0002: the name tells the agent when to use the skill, and Codex shows only the names. |
 | `description` | The text below. | Proposed: imperative "Use this skill when", with the triggers first and two negative triggers (record `skill-guides`, section 4). |
 | `compatibility` | Proposed: `Needs uv and open network access. The audio and video commands need GEMINI_API_KEY.` | The standard field for the needs of the environment (record `skill-guides`, section 6). |
-| `license` | `MIT` | The maintainer selected MIT, and `LICENSE` at the repo root holds the text. A harness that copies only the skill folder still gets the name of the licence. |
+| `license` | `MIT` | The maintainer selected MIT, and `LICENSE` at the repo root holds the text. The skill folder holds a copy, because a harness can copy only that folder. |
 | `metadata`, `allowed-tools` | Not used. | Proposed: the manifest and the package hold the version, and a third copy can go out of step. The values of `allowed-tools` name the tools of one harness. |
 
 Proposed description (835 characters, limit 1,024):

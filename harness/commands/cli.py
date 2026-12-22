@@ -6,6 +6,7 @@ from typing import TextIO
 import click
 
 from harness.checks.branch_name import check_branch_name
+from harness.checks.copies import check_copies
 from harness.checks.design_history import check_design_history
 from harness.checks.file_length import check_file_length
 from harness.checks.limits import check_limits, raise_limits
@@ -82,6 +83,19 @@ def pr_body(body: TextIO) -> None:
     Use - as BODY to read stdin.
     """
     report(check_pr_body(body.read()))
+
+
+@main.command("copies")
+@click.argument("source", type=click.Path(exists=True, dir_okay=False, path_type=Path))
+@click.argument(
+    "copies",
+    nargs=-1,
+    required=True,
+    type=click.Path(exists=True, dir_okay=False, path_type=Path),
+)
+def copies(source: Path, copies: tuple[Path, ...]) -> None:
+    """Fail when one of COPIES is not equal to SOURCE."""
+    report(check_copies(source, copies))
 
 
 @main.command("versions")
