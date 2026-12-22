@@ -289,7 +289,7 @@ Proposed: the calls and the remedy texts.
 
 The key text gives the page `https://aistudio.google.com/apikey`, and tells the user not to give the key in the conversation.
 It gives the line `export GEMINI_API_KEY=<key>` for `~/.bashrc` or `~/.zshrc`, and `"env": {"GEMINI_API_KEY": "<key>"}` for `~/.claude/settings.json`.
-The model check reports which model answers, and a newer model when the default is the fixed fallback (PRD 0002).
+The model check reports which model answers, and while the default is in use, it names each newer general model.
 
 ## Open points
 

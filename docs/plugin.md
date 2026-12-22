@@ -33,9 +33,10 @@ The plugin folder holds only `.claude-plugin/`, `skills/`, `scripts/` and `READM
 ## The licence
 
 The licence is MIT.
-Its text is in `LICENSE` at the repo root.
+Its text is in `LICENSE` at the repo root, and that file is the source.
 `plugin.json`, `marketplace.json`, the `pyproject.toml` of the toolkit, the `pyproject.toml` at the repo root and the frontmatter of `SKILL.md` name it in the field `license`.
-A harness that copies only the skill folder gets the name of the licence from `SKILL.md`.
+The licence asks that its text goes with each copy, and a harness can copy only the skill folder.
+Thus the skill folder holds a copy, `LICENSE`, and the hook `licence copy` (`harness copies`) fails when it is not equal to the source.
 
 ## Versions
 
