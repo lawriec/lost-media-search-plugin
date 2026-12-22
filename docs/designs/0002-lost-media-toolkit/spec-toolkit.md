@@ -105,7 +105,7 @@ next: start the proxy, remove LMT_PROXY_US, or search with no region.
 - The investigation folder is the nearest folder, from the current folder upward, that holds `INVESTIGATION.md`, or else the current folder, and a result file goes to `<investigation folder>/files/<YYYYMMDD-HHMMSS>-<command>-<slug>.<ext>`, or to `--out PATH`.
 - A result goes to a file when its plain text has more than 4,000 characters or more than 25 items, and stdout then gives the path, the count and the first 5 items; with `--json`, the file holds the full result and the list in `result` keeps the first 5 items; captures, binary bodies, transcripts, frames and downloads always go to files.
 - The User-Agent is `lost-media-toolkit/<version>`, with no name, address or e-mail of a person.
-- Retries apply to 429, 500, 502, 503, 504, connection errors and time-outs: the wait doubles from 2 s with jitter, to 60 s, for at most 4 retries, and each retry is one line on stderr.
+- Retries apply to 429, 500, 502, 503, 504, connection errors, time-outs, and the one temporary error that the policy of a host names: the wait doubles from 2 s with jitter, to 60 s, for at most 4 retries, and each retry is one line on stderr.
 - The client obeys `Retry-After`, and when it is more than 120 s the command stops with exit code 5.
 - An error body can be HTML, so `http.py` checks the status and the content type before it parses a body (2026-12-20-research-web-archives.md).
 - Pacing works across processes, because each `lmt` call is a new process.
@@ -171,7 +171,7 @@ The captures of a page in the Common Crawl index, and the record of one capture.
 - Proposed: when some crawls fail, the command gives the other results and names the failed crawls in `warnings`; after 3 crawls that fail one after the other, the loop stops and names the crawls that it did not search, because each failed crawl takes about 80 s; `--crawl` does not go with `--from` or `--to`; `--get` takes the capture of the exact URL nearest to `TS` in the crawls of its year, or of `--crawl`, and a year with no crawl gives no capture (0) with a warning.
 - Known traps (2026-12-20-research-web-archives.md):
   - A dead site is only in old crawls, so the command loops over each crawl in the range, oldest first, and stops at `--limit`.
-  - A query can give 504 again and again while the same query with `page=0` passes, so always use paged queries; a match that is not exact first asks for `showNumPages`, which has no page number.
+  - A query can give 504 again and again while the same query with `page=0` passes, so always use paged queries; each search of a crawl first asks for `showNumPages`, which has no page number, because also the captures of one address can start on the second page.
   - 404 is one page with no capture that agrees with the query, not an error, and a later page can have one, and a 504 at about 10 s often passes on retry; the index also gives 404 for a crawl ID that does not exist, so each `--crawl` is checked against `collinfo.json` (2026-12-21-probe-web-archives.md).
   - The filter names are `status:` and `mime:`, not the Wayback names, and the data comes from `data.commoncrawl.org` with a Range GET, because anonymous S3 gives 403.
   - Records of 2008 to 2012 are ARC, not WARC, the charset can be windows-1252, so do not decode each body as UTF-8, a binary body goes to a file, and a truncated record is reported.
@@ -284,7 +284,7 @@ Proposed: the calls and the remedy texts.
 | SearXNG | start the default process, then one JSON query | the next step of the error, for example "Allow access to github.com and pypi.org, then run the command again." |
 | Each `LMT_PROXY_<R>` | a TCP check, then one search through that process | the next step of the error, for example "Start the proxy, remove `LMT_PROXY_<R>`, or search with no region." |
 | Wayback | the availability API and one CDX line for `example.com` | "Allow access to archive.org and web.archive.org." |
-| Common Crawl | `collinfo.json`, and one index query on the newest crawl | "Allow access to index.commoncrawl.org and data.commoncrawl.org." |
+| Common Crawl | `collinfo.json`, and one search in the newest crawl | "Allow access to index.commoncrawl.org and data.commoncrawl.org." |
 | Key | `GEMINI_API_KEY` is set; a warning when `GOOGLE_API_KEY` is also set | the key text below |
 | Model | a model lookup for the selected model, which uses no generation request | "Set `LMT_GEMINI_MODEL` to a model that your key can use." |
 | Torrent | import `libtorrent` | "Start the torrent commands with `toolkit[torrent]`." |

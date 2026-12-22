@@ -19,6 +19,7 @@ from tests.toolkit.commands.test_commoncrawl import (
     common_crawl,
     index,
     no_captures,
+    one_page,
     result_of,
     run,
 )
@@ -144,7 +145,7 @@ def test_the_record_comes_with_a_range_request_to_the_https_host(
 
 def test_get_reads_a_warc_record(web: FakeWeb) -> None:
     """A record of a later crawl is WARC."""
-    web.add(index(WARC_CRAWL), common_crawl("index-gnu-2016"))
+    web.add(index(WARC_CRAWL), one_page(), common_crawl("index-gnu-2016"))
     web.add(DATA, common_crawl("record-gnu-2016"))
 
     _code, envelope = run(GNU, "--get", "2016", "--crawl", WARC_CRAWL)
@@ -186,7 +187,7 @@ def test_the_charset_of_the_header_decodes_the_text(web: FakeWeb) -> None:
     its header.
     """
     page = b"<html><body><p>r\xe9sum\xe9 \x93quoted\x94</p></body></html>"
-    web.add(index(WARC_CRAWL), common_crawl("index-gnu-2016"))
+    web.add(index(WARC_CRAWL), one_page(), common_crawl("index-gnu-2016"))
     web.add(DATA, ranged(warc_record(page, "text/html; charset=windows-1252")))
 
     _code, envelope = run(GNU, "--get", "2016", "--crawl", WARC_CRAWL, "--text")
@@ -203,7 +204,7 @@ def test_a_binary_body_goes_to_a_file_with_no_text(web: FakeWeb) -> None:
     The test makes the image record by hand, because the crawls hold few images.
     """
     image = b"\xff\xd8\xff\xe0QXJPEGBODY"
-    web.add(index(WARC_CRAWL), common_crawl("index-gnu-2016"))
+    web.add(index(WARC_CRAWL), one_page(), common_crawl("index-gnu-2016"))
     web.add(DATA, ranged(warc_record(image, "image/jpeg")))
 
     result = CliRunner().invoke(
@@ -223,7 +224,7 @@ def test_a_truncated_record_is_reported(web: FakeWeb) -> None:
 
     The test makes the truncated record by hand, because a real one is large.
     """
-    web.add(index(WARC_CRAWL), common_crawl("index-gnu-2016"))
+    web.add(index(WARC_CRAWL), one_page(), common_crawl("index-gnu-2016"))
     web.add(DATA, ranged(warc_record(b"<p>start", truncated=True)))
 
     _code, envelope = run(GNU, "--get", "2016", "--crawl", WARC_CRAWL)

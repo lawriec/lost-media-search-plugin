@@ -64,8 +64,9 @@ A review checks the diff against them.
 
 - Write each test before its code, and see it fail one time for the correct reason.
   The pull request says how each new test failed.
-- A test replaces a thing only at a boundary: HTTP, a TCP port, a process, the clock, the file system, libtorrent or the torrent swarm.
-  It does not replace a function of our own code, because then the test checks the replacement and not the code.
+- A test replaces a thing only at a boundary: HTTP, a TCP port, a process, the clock, the file system, libtorrent, the torrent swarm or the name of the platform.
+  The name of the platform is in the list because a test on one system has no other way to be on another system.
+  A test does not replace a function of our own code, because then the test checks the replacement and not the code.
   The import system is not a boundary.
   The one exception is the test of a `torrent` extra that is missing or does not load, because the import of libtorrent must fail there.
 - One task records the answers of each real service into files, and a fake answer is one of these recorded answers.
@@ -84,7 +85,7 @@ A review checks the diff against them.
 
 | When | What runs |
 | --- | --- |
-| Each commit | The checks in `prek.toml`: lint, format, types, import layers, file length, Markdown, YAML, workflows, TOML, secrets, plugin contents, plugin manifests, the copy of the licence, suppression comments, line-end comments, the skill structure, the design history in a live file, and the versions |
+| Each commit | The checks in `prek.toml`: lint, format, types, import layers, file length, Markdown, YAML, workflows, TOML, secrets, plugin contents, plugin manifests, the copy of the licence, suppression comments, line-end comments, the skill structure, the design history in a live file, the package limits of the toolkit, and the versions |
 | Each commit message | Conventional Commits, with commitizen |
 | Each push | The branch name, the tests, and a reminder to review your diff |
 | Each pull request | CI runs all checks on all files and the tests, and the tests and a start of the toolkit on Windows and on macOS. It also checks the title and the sections of the body, and the branch name for a branch of this repo |
@@ -157,6 +158,13 @@ The task tries the next minor version with `harness next-python`: Python must ha
 
 CI reads the version from `.python-version`.
 The version of Python for the local SearXNG is not a part of this: `docs/search.md` tells about it.
+
+Then the task raises the limits of each package of the toolkit with `harness raise-limits`, because a user gets the newest version that the limits permit.
+The lower limit becomes the newest version, and the tests run on that version.
+The upper limit keeps its form: `<20` for a package whose first number shows a break, and `<0.30` for one whose second number does.
+A new package needs its two limits by hand, and the hook `package limits` fails without them.
+`certifi` has the year as its first number, so its limit is one full year later: an old list of certificates is a larger risk than a new one.
+
 New ruff rules can fail after an upgrade.
 Correct the code.
 
