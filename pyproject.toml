@@ -118,7 +118,7 @@ ignore = [
 ]
 
 [tool.ty.terminal]
-# This is also the default of ty, but a line here wins over the settings file of a developer.
+# This is also the default of ty. With this line, ty ignores another value in the settings file of a developer.
 error-on-warning = true
 
 [tool.vulture]

@@ -101,6 +101,7 @@ The limits:
   It does not read the tests, so it also fails for code that only a test uses.
   It does not see a use by a library, or the use of a field through a string key or `asdict`.
   `pyproject.toml` gives the decorators and the names of these uses, and the reasons.
+  An exception for a name applies to each use of that name, so do not give a new function or variable one of these names.
 - **Coverage** of `harness/` and of the toolkit is 100% for lines and branches.
 - **File length** is 400 lines for Python, 600 lines for tests and 300 lines for Markdown.
   In the skill, `SKILL.md` has fewer than 300 lines, and each other Markdown file has at most 500 lines.
