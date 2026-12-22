@@ -103,7 +103,7 @@ next: start the proxy, remove LMT_PROXY_US, or search with no region.
 ```
 
 - The investigation folder is the nearest folder, from the current folder upward, that holds `INVESTIGATION.md`, or else the current folder, and a result file goes to `<investigation folder>/files/<YYYYMMDD-HHMMSS>-<command>-<slug>.<ext>`, or to `--out PATH`.
-- A result goes to a file when its plain text has more than 4,000 characters or more than 25 items, and stdout then gives the path, the count and the first 5 items; with `--json`, the file holds the full result and the list in `result` keeps the first 5 items; captures, binary bodies, transcripts, frames and downloads always go to files.
+- A result, but not the one of `lmt doctor`, goes to a file when its plain text has more than 4,000 characters or more than 25 items, and stdout then gives the path, the count and the first 5 items; with `--json`, the file holds the full result and the list in `result` keeps the first 5 items; captures, binary bodies, transcripts, frames and downloads always go to files.
 - The User-Agent is `lost-media-toolkit/<version>`, with no name, address or e-mail of a person.
 - Retries apply to 429, 500, 502, 503, 504, connection errors, time-outs, and the one temporary error that the policy of a host names: the wait doubles from 2 s with jitter, to 60 s, for at most 4 retries, and each retry is one line on stderr, but an untrusted certificate or a dead proxy stops the command at once.
 - The client obeys `Retry-After`, and when it is more than 120 s the command stops with exit code 5.

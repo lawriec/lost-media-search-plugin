@@ -54,7 +54,7 @@ The skill also uses `yt-dlp` for video sites and the `ia` command for the Intern
 
 ## Install
 
-You need [uv](https://docs.astral.sh/uv/getting-started/installation/), which gets all other programs.
+You need [uv](https://docs.astral.sh/uv/getting-started/installation/), which gets all other programs, and about 700 MB of disk space.
 For `lmt ask` and `lmt transcribe`, you also need a Gemini key.
 
 **Claude Code**, in a session:
@@ -78,7 +78,7 @@ Read https://raw.githubusercontent.com/lawriec/lost-media-search-plugin/main/INS
 ```
 
 Then start a new session, and ask: "Run lmt doctor, and tell me what works."
-`INSTALL.md` also has the settings of the Codex sandbox, of a proxy and of a company certificate.
+`INSTALL.md` also has the settings of the Codex sandbox, of a proxy and of a company certificate, and the commands for an update and a removal.
 
 ## Which app to use
 

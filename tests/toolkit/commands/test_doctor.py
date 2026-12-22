@@ -9,7 +9,7 @@ import httpx
 import pytest
 from click.testing import CliRunner
 from lost_media_toolkit.client import ports, process
-from lost_media_toolkit.commands import doctor
+from lost_media_toolkit.commands import doctor, output
 from lost_media_toolkit.commands.cli import main
 from lost_media_toolkit.models.errors import (
     NetworkBlockedError,
@@ -403,6 +403,25 @@ def test_a_service_that_refuses_or_is_down_gives_a_warning_and_no_failure(
     assert states["YouTube"] == "refused"
     assert states["Dailymotion"] == "down"
     assert states["Vimeo"] == "ok"
+
+
+def test_a_long_report_is_on_stdout_and_in_no_file(
+    tools: Calls, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """The agent needs each check, and the current folder is no investigation."""
+    monkeypatch.delenv("GEMINI_API_KEY")
+    late = ServiceFailedError("x", not_done="x.", next_step="x.", code=TIMEOUT)
+    tools.sites.ends = {site.name: late for site in SITES}
+    for route in (AVAILABLE, COLLINFO):
+        tools.web.routes[route] = [httpx.ConnectError("refused")]
+
+    result = CliRunner().invoke(main, ["doctor"])
+
+    assert result.exit_code == 0
+    assert len(result.stdout) > output.MAX_CHARACTERS
+    for name in CHECKS:
+        assert f" {name}: " in result.stdout
+    assert not Path("files").exists()
 
 
 def test_a_closed_network_is_a_defect_of_the_set_up(tools: Calls) -> None:

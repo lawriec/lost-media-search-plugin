@@ -94,6 +94,8 @@ def _item_count(result: Result) -> int:
 
 
 def _is_large(result: Result) -> bool:
+    if result.whole:
+        return False
     heading, body = _plain_lines(result)
     characters = len("\n".join([*heading, *body]))
     return characters > MAX_CHARACTERS or _item_count(result) > MAX_ITEMS
