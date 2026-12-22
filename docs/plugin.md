@@ -3,10 +3,7 @@
 The plugin and the marketplace have the name `lost-media-toolkit`.
 The plugin is in `plugins/lost-media-toolkit/`, and its skill `lost-media-search` holds the toolkit in `skills/lost-media-search/toolkit/`.
 `docs/toolkit.md` tells how the toolkit works.
-Version 2.0.0 is in development.
-
-The manifest keeps version `1.2.1` until the first release of the new plugin.
-Because of this, a user who installed version 1.2.1 keeps the full old plugin.
+Version 2.0.0 is the first version of this plugin.
 
 Version 1.2.1 is at the git tag `v1.2.1`, where the plugin and the marketplace have the name `lost-media-search`.
 The `README.md` of that tag tells how to install it.
