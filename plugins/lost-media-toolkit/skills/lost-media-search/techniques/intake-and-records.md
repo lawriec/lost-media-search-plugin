@@ -1,7 +1,9 @@
 # Intake and records
 
-This file gives the questions of the intake, the brief, the files of an investigation folder and the resume order.
+This file gives the questions of the intake, the brief, and the form of each file in an investigation folder.
 
+- How to ask a witness
+- How to date a memory
 - The intake questions
 - The brief
 - The investigation folder
@@ -12,20 +14,59 @@ This file gives the questions of the intake, the brief, the files of an investig
 - Parallel workers
 - Resume
 
+## How to ask a witness
+
+Use these steps for the user, and for each other person who remembers the media.
+
+1. **The free story.**
+   Ask the person to go back in mind to the place, the people who were there, and the feelings.
+   Then ask for all that they remember, in their own order.
+   Ask for no detail before the story ends.
+2. **Each detail.**
+   Ask for each picture, word, voice, sound and colour.
+   Ask also for partial ones, such as the first letter of a name or half of a sentence.
+3. **Open questions** about each part of the story: "What did the room look like?"
+4. **Another question for the same fact**, when the answer is "I do not know".
+   For example, ask for the clothes of a character when the person does not remember the hat.
+5. **The mark of each fact.**
+   Ask the person to mark each fact as "sure", "probably" or "a guess".
+   Write the mark in the known facts.
+
+- **No leading question.**
+  Ask "Which colours do you remember?", and not "Was it red?".
+  Trap: a title, a picture or a thread that you show can change the memory, so get the full story first.
+- **Two details that do not agree.**
+  Ask about them, and do not select one yourself.
+
+## How to date a memory
+
+- **A personal landmark.**
+  Ask if the memory is from before or after an event with a known date.
+  For example, use a move, a school year, a birth, a holiday, or a new TV or computer.
+  Two landmarks give the earliest and the latest year.
+- **The years before.**
+  People place old events too late, so also search some years earlier than the date that they give.
+- **Other media of the same time.**
+  Ask what else was on the same channel, in the shops or on the same tape, and date that.
+- **The date of the media.**
+  Trap: the person can have seen a rerun, an old tape or a late foreign broadcast.
+  So the media can be many years older than the memory.
+
 ## The intake questions
 
-Ask the questions in rounds of three to five.
-Ask first the questions whose answers change the plan most, and skip a question that the material of the user already answers.
-A small detail can be worth hours of searches, for example "my aunt recorded it on the same tape as my birthday party".
-When two details do not agree, ask about them, and do not select one yourself.
+Ask first the questions whose answers change the plan most.
+Skip a question that the material of the user already answers.
 
 ### The user remembers the media
 
 Round 1, the memory:
 
-- What do you see and hear in your memory: images, words, voices, music, colours and the order of events?
+- What do you remember, from the start to the end?
+  Use the steps in "How to ask a witness".
 - How old were you, and in which country and region did you live?
   "As a kid" gives no date without an age and a country.
+- Which landmark was near it?
+  Use "How to date a memory".
 - Where did you see or hear it: which channel, station, site, game, shop or cinema, at what time of day, and what came before and after it?
 - Was the broadcast local or national, and which cable or satellite service did the home have?
 
@@ -35,6 +76,7 @@ Round 2, the evidence and the people:
 - Does the old device or the old browser still exist?
   Its history, its bookmarks or its downloads folder can hold the exact name or address.
 - Who else can remember it: family, friends or classmates?
+  Ask each person alone, before they hear the story of the user.
 - Did you contact a person about it already, and what was the answer?
 
 Round 3, the scope:
@@ -49,15 +91,14 @@ Round 3, the scope:
 - What makes the investigation important to you: a personal connection or interest?
 - Do you know the person who started it, or the other searchers?
 - Do you have knowledge of the medium, the region or the language?
-- Do you have special access: a library subscription, an archive in the right region, or a contact in the industry?
 - What do you think that the existing research missed?
-- How much time do you want to give, and is there a limit: legal, sensitive or a date?
+- The questions of round 3 above.
 
 ## The brief
 
 The brief is a section of `INVESTIGATION.md`.
-Give it to the user, and write the date of the approval at the top of the section.
-Each part is short: the brief is for a fast decision, and the records hold the details.
+Each part is short, because the brief is for a fast decision.
+Write the date of the approval at the top.
 
 ```markdown
 ## Brief
@@ -70,7 +111,7 @@ Approved by the user on <date>.
 
 ### Known facts
 
-- <fact> (source: <link, document, or "the user's memory">)
+- <fact> (source: <link, document, or "the user's memory: sure, probably or a guess">)
 
 ### What other people tried
 
@@ -96,19 +137,17 @@ Approved by the user on <date>.
 - Large downloads, torrents and contacts that the plan expects: <list, or none>.
 ```
 
-- Give each known fact its source.
-  A memory is a source only for the person who has it, so mark it "the user's memory".
-- A wiki or an open database such as IMDb or Discogs is not a primary source.
+- **The source of a fact.**
+  A memory is a source only for the person who has it.
+  A wiki or an open database such as IMDb or Discogs is not a primary source.
   Find the source that it used, and give that source.
-- Name in each step of the plan the reference files that it needs.
-  A resumed session then reads only those files.
-- The approval covers the plan and the needs.
+- **The approval** covers the plan and the needs.
   A new need, such as a torrent download that the brief does not name, needs a new approval.
 
 ## The investigation folder
 
 `lmt init "<title>"` makes the folder, with a name made from the title.
-Use at most one more folder level in it, so that each file is easy to find.
+Make no folder in the folders below.
 
 ```text
 <name>/
@@ -119,9 +158,8 @@ Use at most one more folder level in it, so that each file is easy to find.
   files/             downloads, frames, transcripts and large toolkit results
 ```
 
-- Give a file in `files/` a name in the form `<YYYYMMDD-HHMMSS>-<source>-<slug>.<ext>`, for example `20260412-093000-wayback-studio-home.html`, because there are no deeper folders.
-- `lmt` writes its large results to `files/` in the same form, with the command as the source.
-- Keep each download, each frame and each archived page that a finding uses, because a link can die.
+Give a file in `files/` a name in the form `<YYYYMMDD-HHMMSS>-<source>-<slug>.<ext>`, for example `20260412-093000-wayback-studio-home.html`.
+`lmt` uses the same form, with the command as the source.
 
 ## `INVESTIGATION.md`
 
@@ -147,13 +185,11 @@ The state of the investigation is one of these:
 - waiting for the user: a return point, with the step that the user must do;
 - stopped: the work ends, with the reason.
 
-Update the state at each return point and at the end of each session.
-The timeline often shows a gap, such as a year with no broadcast, that is a new lead.
+A gap in the timeline, such as a year with no broadcast, is often a lead.
 
 ## The search log
 
 `search-log.md` has one line for each search, in the order of the work.
-Write the line when you do the search, also when it finds nothing.
 
 ```text
 - <date> | <tool or site> | <exact query or input> | <result, with counts> | <lead L<n>, dead end, or nothing new> | <path of the raw result, if any>
@@ -167,15 +203,15 @@ For example:
 
 - Write the exact query, with its quotes, its operators and its language.
 - Give the count of results, and what they were.
-- A search that a tool rewrote, or that gave results for another query, is not the search that you wanted, so write what the tool did.
+- Trap: a tool can rewrite the search or give results for another query, so write what the tool did.
 
 ## Dead ends, leads and findings
 
 A dead end in `INVESTIGATION.md` is the short form of one or more log lines.
-Make it specific, so that nobody repeats it:
 
-- Not specific: "Searched YouTube."
-- Specific: "YouTube, `ルパン三世 CM ペプシ`, 2026-03-02: 20 results, all modern Pepsi NEX ads, none older."
+```text
+- <tool or site>, `<exact query or input>`, <date>: <count of results, and what they were>
+```
 
 Give each lead a number, `L1`, `L2`, and so on, so that the log can name it.
 
@@ -183,7 +219,7 @@ Give each lead a number, `L1`, `L2`, and so on, so that the log can name it.
 - L<n> | <high, medium or low> | <what the lead is> | <source> | <next action>
 ```
 
-Give each finding its method chain, so that you, the user or another searcher can check it.
+Give each finding its method chain.
 
 ```markdown
 ### F<n>: <what you found>
@@ -211,7 +247,7 @@ Keep one file `contacts/<slug>.md` for each contact, and one line for it in `## 
 
 ## Channel
 
-<The service that the user connected, or "the user sends it".>
+<The service that the user connected, such as a mail connector, or "the user sends it".>
 
 ## Messages
 
@@ -228,14 +264,11 @@ Keep one file `contacts/<slug>.md` for each contact, and one line for it in `## 
 <The next follow-up date, or "closed" with the reason.>
 ```
 
-- A connected service is a tool of the harness that sends a message from an account of the user, for example a mail connector.
-- Write the exact text that went out, because a follow-up must agree with it.
-- The follow-up dates are one week after the first message, then two weeks after that.
-  After that, stop, and close the record with the reason.
+Write the exact text that went out, because a follow-up must agree with it.
 
 ## Parallel workers
 
-If the harness can start parallel workers, give each worker independent searches, and add this text to its task:
+Add this text to the task of each worker:
 
 ```text
 For each finding and each dead end, give the method chain: the tool, the exact query or input, the address or record where the result appeared, and your reasoning when the connection is not obvious.
@@ -243,16 +276,7 @@ Give a confidence for each finding: high, medium or low.
 Do not write to the investigation folder; return your results to me.
 ```
 
-You write the log and `INVESTIGATION.md` yourself, so that the records have one form.
-
 ## Resume
 
-When you resume an investigation, read in this order:
-
-1. `## Dead ends`, so that you do not repeat a dead end.
-2. `## State`, for the next step.
-3. `## Brief`, for the plan and the reference files of the next step.
-4. `## Leads` and `## Contacts`, for open actions and follow-up dates that are due.
-5. The end of `search-log.md`, for the last searches.
-
-Then give the user the state in a few lines, with the next step and each follow-up that is due.
+After the sections of `INVESTIGATION.md`, read the end of `search-log.md` for the last searches.
+Tell the user also each follow-up date that is due.

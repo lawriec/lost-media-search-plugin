@@ -1,115 +1,272 @@
-# China and Korea
+# China, Taiwan, Hong Kong and Korea
 
-This file gives the search engines, video sites, forums, databases and shops that hold Chinese and Korean media, the terms that find it, and the sites that refuse automated readers.
+This file gives the search routes, wikis, video sites, databases, newspapers, shops and terms for media of mainland China, Taiwan, Hong Kong and Korea.
 
-- Chinese: scripts and terms
-- Chinese search engines
+- Chinese terms
+- Search the Chinese web
+- Chinese lost media communities
 - Chinese video sites
-- Chinese forums and databases
-- Baidu Wangpan
-- Korean: terms
-- Korean search engines and communities
-- Korean archives and video
-- Korean shops
+- Chinese databases and files
+- Hong Kong and Taiwan
+- Chinese shops
+- Korean terms
+- Search the Korean web
+- Korean lost media communities
+- Korean commercials: the closed database ADIC
+- Korean archives, newspapers and video
 
-## Chinese: scripts and terms
+Each address below answered a script in 2026-12, if its entry does not say something else.
 
-- Mainland China writes simplified characters, and Taiwan and Hong Kong write traditional characters.
-  Search in both, because a programme of Taiwan or Hong Kong often has a mainland re-upload with a simplified title.
-- Hong Kong media is often in Cantonese (粤语), and a Mandarin dub (国语配音) can have a different title.
-  A dub made in Taiwan is 台配.
+## Chinese terms
+
+- **Two titles.**
+  A programme of Taiwan or Hong Kong often has a mainland re-upload with a simplified title, so search that title too.
+- **Cantonese and Mandarin.**
+  Hong Kong media is often in Cantonese (粤语), and its Mandarin dub (国语配音) can have a different title.
 
 | Term | Meaning |
 | --- | --- |
+| 失传媒体, 失传, 绝版 | lost media, lost (of a work), out of print |
+| 失源媒体 | media with an unknown source |
+| 部分发现, 寻回 | partially found, recovered |
+| 片源 | the source copy of a video |
 | 怀旧, 童年回忆 | nostalgia, childhood memory |
 | 广告, 片头, 片尾 | commercial, opening, ending |
 | 录像带, 录像 | videotape, recording |
 | 电视台, 动画片 | TV station, cartoon |
-| 失传, 绝版 | lost (of a work), out of print |
-| 失传媒体 | lost media |
 | 搬运 | a re-upload from another site |
 | 生肉, 熟肉 | raw (no subtitles), with Chinese subtitles |
 | 求资源, 寻找 | asking for files, looking for |
+| 陆配, 台配 | a dub from the mainland, a dub from Taiwan |
+| 上译, 长译, 京译, 广译, 辽艺 | a dub from Shanghai, Changchun, Beijing, Guangdong or Liaoning |
+| 客语配音 | a dub in Hakka |
 
-## Chinese search engines
+## Search the Chinese web
 
-- Baidu (`baidu.com`) is a Chinese search engine, and it finds Chinese forum posts that other engines miss.
-  It refuses automated readers with a captcha (checked 2026-12).
-- A web search with the Chinese language setting finds part of the Chinese web, but it misses many forum posts.
-- When you need a deeper search, give the user the exact Baidu query, and ask the user to open it and give you the results.
+- **All engines in one search.**
+  `lmt search "<words>" --region cn` also asks Baidu, Sogou, Quark and 360search, and so do `--region hk` and `--region tw`.
+  Add `--category videos` with `cn` for Chinese video sites, such as Bilibili, AcFun and iQIYI.
+  Trap: Baidu and Sogou gave an error in each search, while 360search and Quark gave results (checked 2026-12).
+  So read `unresponsive_engines` in the `--json` result before you record a dead end.
+- **Baidu, when it is in that list.**
+  Give the user the link `https://www.baidu.com/s?wd=<words>`, because Baidu finds forum posts that other engines miss.
+  It gives a script a captcha.
+
+## Chinese lost media communities
+
+- **The Chinese lost media wiki (失传媒体中文维基)**, `https://lostmedia.wikidot.com/`.
+  - `https://lostmedia.wikidot.com/list:found` is a dated list of finds.
+  - `https://lostmedia.wikidot.com/all:all/tag/<status>` lists the articles of one status, such as 丢失 (lost), 部分发现 or 发现 (found).
+  - The section 寻回履历 of an article tells who found the media and who holds a copy.
+  - `https://lostmedia.wikidot.com/for-search` lists search sites for Chinese video, music, software, books and newspapers.
+  - `https://lostmedia.wikidot.com/forum/start` has the boards for requests (求助 · 搜寻), progress (进展 · 发现) and methods (方法 · 心得).
+- **The forum 失传媒体 of Baidu Tieba**: `https://tieba.baidu.com/f?kw=失传媒体`, with the trap of Tieba below.
+- **Chinese lost media with its status**: the article `https://zh.moegirl.org.cn/失传媒体` of Moegirl (萌娘百科), with many Chinese dubs of anime.
 
 ## Chinese video sites
 
-- Bilibili (`bilibili.com`) keeps many re-uploads of media that YouTube and Niconico deleted, often Japanese anime, commercials and music videos.
-  Search it when other video sites give nothing for Japanese or international media.
-- Search Bilibili with the Chinese title, the original title and the term 搬运.
+- **Bilibili.**
+  Search it for Chinese media, and for Japanese and international media that YouTube or Niconico deleted.
+  `https://search.bilibili.com/all?keyword=<words>` gives the video IDs (`BV...`) with no login.
+  Search the Chinese title, the original title and each of them with 搬运 or 录像带.
   The description of a re-upload often names its source (来源), which can lead to an older copy.
-- The search page `https://search.bilibili.com/all?keyword=<term>` gives video IDs (`BV...`) with no login (checked 2026-12).
-- Bilibili can refuse yt-dlp with HTTP 412, because of the risk control of the site (checked 2026-12).
-  If a download fails in this way, tell the user, and give the link.
-- Youku, iQIYI and Sohu Video (`tv.sohu.com`) are licensed streaming services.
-  Their programme pages list the episodes of a Chinese series, so they can confirm that a series and an episode existed.
-- Users also upload videos to Youku.
-  For example, a user uploaded 9 minutes of the film *Big and Little Wong Tin Bar* there in 2012, before the full film was found (Lost Media Wiki).
+  Trap: a video page answers a script, but an article page (`/opus/` or `/read/`) gives it a captcha.
+- **Youku, iQIYI and Sohu Video.**
+  Their programme pages list the episodes of a series, so they can prove that an episode existed.
+  Youku also has uploads of users, with parts of old films and TV programmes.
+  Search them with `lmt search "<title>" --region cn --category videos`.
+  Trap: the search pages of Youku and iQIYI show a script no results.
+- **AcFun**: `https://www.acfun.cn/search?keyword=<words>` needs a browser, and `lmt search` with `--category videos` and `--region cn` asks it for you.
 
-## Chinese forums and databases
+## Chinese databases and files
 
-- Baidu Tieba (`tieba.baidu.com`) has one forum (吧) for each subject.
-  Some of its groups preserve closed online games and services, also Japanese ones, and they share asset packages and offline copies.
-  Tieba refuses automated readers with a security check (HTTP 403, checked 2026-12).
-  Find posts with a web search with `site:tieba.baidu.com`, then give the links to the user.
-- Douban (`douban.com`) is a Chinese database of films, TV series, books and music, with episode lists and comments.
-  It has entries for Chinese media that no English database lists.
-  It refuses automated readers with a security check (checked 2026-12), so find entries with a web search with `site:douban.com`.
-- Baidu Baike (`baike.baidu.com`) is a Chinese encyclopedia with pages for many TV programmes.
-- Weibo refuses automated readers with a visitor check (checked 2026-12).
-  Find posts with a web search, or give the link to the user.
+- **Foreign programmes on Chinese TV.**
+  When a person remembers only a Chinese title, find the original title in the catalogue of the programmes that CCTV dubbed from 1979 to 2001: `https://www.williamlong.info/archives/6343.html`.
+  It is by year of broadcast, with the Chinese title, the country and usually the original title.
+- **Foreign films with a dub of the Shanghai studio**: `https://www.douban.com/doulist/43968262/` has the years 1950 to 1999, with a text list of the films of later years.
+- **Douban**, a database of films, TV series, books and music.
+  It has Chinese media that no English database lists.
+  `https://www.douban.com/search?cat=1002&q=<words>` gives films and series with the year and the names of the crew.
+  Trap: the page of one film gives a script a security check, so read the search result, or give the link to the user.
+- **Baidu Baike**, `https://baike.baidu.com/item/<title>`, an encyclopedia with pages for many TV programmes.
+  It refuses a script (HTTP 403), so use the web archive.
+- **The index of Chinese newspapers and periodicals (全国报刊索引)**, `https://www.cnbksy.com/`.
+  It refuses a script (HTTP 412), so give the link to the user.
+- **Baidu Tieba**, `https://tieba.baidu.com/f?kw=<subject>`, one forum (吧) for each subject.
+  Some forums keep closed online games and services, also Japanese ones, and share asset packages and offline copies.
+  It refuses a script (HTTP 403), so find posts with `site:tieba.baidu.com` in a web search, and give the links to the user.
+- **Weibo**: a visitor check stops a script, so find posts with a web search, or give the link to the user.
+- **Baidu Wangpan (百度网盘)**, `pan.baidu.com`, a file host.
+  Links to it in forum posts often hold files that are nowhere else.
+  A download needs a Baidu account with a Chinese phone number, so give the user the link, its code (提取码) and this fact.
 
-## Baidu Wangpan
+## Hong Kong and Taiwan
 
-Baidu Wangpan (百度网盘, `pan.baidu.com`) is a Chinese file host.
-Links to it in forum posts often hold files that are nowhere else.
-A download needs a Baidu account with a Chinese phone number (checked 2026-12).
-Give the user the link and this fact.
+- **VCRBase (香港民間電視片段資料庫)**, collectors of home recordings of Hong Kong TV since 2004: commercials, news, cartoons and openings.
+  - Their page is `https://www.facebook.com/VCRBase/`, and it is the place to ask for a recording.
+  - Their YouTube channels VCRCommercial, VCRClassic and VCRBase are gone.
+    List what they had with `lmt wayback "https://www.youtube.com/user/VCRCommercial"`, and change the name for the other two.
+  - Search the title of the clip and the word `VCRBase` on Bilibili and YouTube, because other people uploaded the clips again.
+- **Commercials of Hong Kong**:
+  - `https://www.youtube.com/@TPBHKCM` has old commercials, with the year and the brand in each title.
+  - `https://www.tvcmbase.com/search/` is one page with about 1,000 commercials.
+    Save it, and search in it for the brand, the actor or the year.
+- **TV listings and credits of Hong Kong.**
+  The database of TV and film periodicals (中港電視電影刊物資料庫) of the Hong Kong Baptist University holds *TVB Weekly* from 1967 to 1997 (1,542 issues) and TV brochures.
+  `https://www.lib.polyu.edu.hk/node/21211` describes it.
+  Trap: the database refuses a script (HTTP 403), and a reader possibly needs a university account, so the user asks the library.
+- **Old newspapers of Hong Kong**: `https://sls.hkpl.gov.hk/digital-collection/tc/collection_old-hk-newspapers.html` of the public libraries.
+  A script gets only a waiting page, so give the link to the user.
+- **Films, TV and radio of Taiwan.**
+  The Taiwan Film and Audiovisual Institute (國家電影及視聽文化中心) has a catalogue of its collection at `https://collections-search.tfai.org.tw/guide`.
+  It gives a script a challenge (HTTP 403), so give the link to the user.
+  Trap: the catalogue shows only a part of the collection, so ask the institute too.
+- **Newspapers of Taiwan**: the database 台灣新聞智慧網, an index of more than ten papers, with *China Times* from 1950 and *United Daily News* from 1951.
+  Libraries of Taiwan give access to it, so the user asks a library.
+- **Photographs, objects and memories of Taiwan**: the national cultural memory bank (國家文化記憶庫), `https://tcmb.culture.tw/zh-tw/datasearch?keyword=<words>`.
+  Its results load with scripts, so use the browser of the harness, or give the link to the user.
 
-## Korean: terms
+## Chinese shops
 
-Search in Hangul, because Korean pages seldom give a romanized title.
+Search these for old discs and tapes (VCD, 录像带), and for unlicensed dubs.
+First find the look of the box in a forum post or a video, because a seller often gives no exact title.
+
+- **Kongfz (孔夫子旧书网)**: `https://search.kongfz.com/product/?keyword=<words>`, old books, magazines, discs and tapes.
+- **Xianyu (闲鱼)**: `https://www.goofish.com/search?q=<words>`, the second-hand market, where people also sell files.
+
+Trap: both pages show a script no list, so give the link to the user.
+
+## Korean terms
 
 | Term | Meaning |
 | --- | --- |
+| 로스트 미디어, 로미 | lost media, and its short form |
+| 로스트웨이브 | a song that nobody can identify |
+| 수배, 발굴, 해결 | wanted, found, solved |
+| 유실 | lost (of a tape or an episode) |
 | 옛날 광고, 추억의 광고 | old commercial, nostalgic commercial |
 | 추억의 만화 | nostalgic cartoon |
 | 방영, 재방송 | broadcast, rerun |
 | 녹화, 비디오 | recording, videotape |
 | 미방영, 결방 | unaired, a broadcast that did not happen |
-| 유실 | lost (of a tape or an episode) |
-| 더빙, 한국판 | dub, Korean version |
+| 더빙, 더빙판, 한국판 | dub, dubbed version, Korean version |
 | 오프닝, 엔딩 | opening, ending |
+| 편성표 | a broadcast schedule |
 | 찾습니다, 아시는 분 | I am looking for, does anyone know |
 
-Many Japanese cartoons aired in Korea with a Korean title and no credit to Japan.
-So a Korean viewer can remember a Japanese cartoon as Korean.
+Trap: many Japanese cartoons aired in Korea with a Korean title and no credit to Japan, so a viewer can remember a Japanese cartoon as Korean.
 
-## Korean search engines and communities
+## Search the Korean web
 
-- Naver (`naver.com`) is a Korean search engine and portal.
-  Its search page works with no login, and it links Naver Blog posts (checked 2026-12).
-- Naver Blog, Naver Cafe and Naver Knowledge iN (지식iN) hold most Korean discussion of old media.
-- A Naver Cafe or a Daum Cafe is a forum, and a cafe can open a post only to its members.
-  When a result needs a membership, give the link to the user.
-- Daum (`daum.net`) is another Korean portal, with its own cafes.
-- Namu Wiki (`namu.wiki`) is a large Korean wiki with detailed pages about programmes, and it lists lost episodes as 유실.
-  It refuses automated readers with a challenge (HTTP 403, checked 2026-12), so use an archived copy or give the link to the user.
+- **All engines in one search.**
+  `lmt search "<words>" --region kr` also asks Naver, which gave results (checked 2026-12).
+- **Naver Blog, Naver Cafe and Naver Knowledge iN (지식iN)** hold most Korean discussion of old media.
+  `https://search.naver.com/search.naver?where=blog&query=<words>` searches the blogs.
+- **Daum**, `https://search.daum.net/search?w=cafe&q=<words>`, for the cafes of Daum.
+  Its search needs a browser.
+- **A cafe of Naver or Daum** is a forum, and it can show a post only to its members, so give the link to the user.
 
-## Korean archives and video
+## Korean lost media communities
 
-- The Korean Film Archive (`koreafilm.or.kr`) keeps the Korean Movie Database KMDb (`kmdb.or.kr`), with credits and release data of Korean films.
-  Its YouTube channel "Korean Classic Film" shows classic Korean films for free.
-- KBS shows old programmes on its YouTube channel "옛날티비 : KBS Archive" (checked 2026-12).
-  Search that channel before you call a KBS programme lost.
+- **The Korean lost media wiki (로미위키)**, `https://lomi.wiki/`.
+  `https://lomi.wiki/Search?q=<words>` searches the full text.
+  An article gives the history of a search, with the posts, the dates and the wrong leads.
+- **The Lost Media Gallery of DCInside**, the main Korean community, strong for Korean dubs: `https://gall.dcinside.com/mgallery/board/lists/?id=lostmedia`.
+  - Add `&s_type=search_subject_memo&s_keyword=<words>` to search the titles and the texts.
+  - Add `&search_head=10` for the wanted media (수배), `50` for finds (발굴), `70` for solved posts (해결) and `100` for backups (백업).
+- **Namu Wiki**, `https://namu.wiki/w/<title>`, a large wiki with detailed pages about programmes.
+  Its pages `로스트 미디어/목록` and `분류:로스트 미디어/한국어 더빙판` list lost media and lost Korean dubs.
+  It refuses a script (HTTP 403), so use the web archive.
 
-## Korean shops
+## Korean commercials: the closed database ADIC
 
-- Gmarket (`gmarket.co.kr`) refuses automated readers (HTTP 403, checked 2026-12), so give the link to the user.
-- A purchase is the user's decision.
+ADIC (광고정보센터, `adic.or.kr`) had about 717,000 Korean advertisements: 130,000 for TV, 40,000 for radio and 433,000 for print.
+Its end date is 2026-12-31, and the Wayback Machine has many of its pages and pictures, and some of its videos and sound files.
+Each advertisement has a number, the `ukey`, and a higher number is usually a later registration.
+
+1. **Find the number.**
+   Read an archived search page for the brand, the product or the actor in Korean:
+
+   ```bash
+   lmt wayback "https://www.adic.or.kr/search/search.cjsp?keyword=현대자동차" --get latest --text
+   ```
+
+   - The numbers are in the links of the HTML file (`ukey=`), and an archived page shows only the first results.
+   - `lmt wayback "www.adic.or.kr/search/search.cjsp" --match prefix --collapse urlkey` lists the archived searches, about 940.
+     Read the list for other names of the brand.
+   - A web search with `site:adic.or.kr` can still give the title and the number.
+
+2. **Read the page of the advertisement.**
+   It gives the title, the brand, the advertiser, the agency, the producer, the date of registration, the actor, the music and the name of the video file.
+
+   ```bash
+   lmt wayback "https://www.adic.or.kr/ad/tv/show.cjsp?ukey=2531720&oid=" --get latest --text
+   ```
+
+   - For the other kinds, change `tv` to `cinema`, `radio`, `print`, `outdoor` or `newtype`.
+   - Trap: the archive keeps each form of the address apart, and a page can have a capture in only one form.
+     So try the address with `&oid=` and without it, and with `show.cjsp?` and `show.do?`.
+   - `lmt wayback "www.adic.or.kr/ad/tv/show" --match prefix --collapse urlkey` lists the archived pages, more than 5,000 for TV.
+     Search the list for the number.
+
+3. **Get the pictures.**
+   The number gives the folder of the files, also when no page survives:
+
+   ```bash
+   printf '%08x\n' $((0x540BE400 + 2531720))
+   ```
+
+   The result `54328588` is the folder `54/32/85/88`.
+   For TV, the picture is a small frame, and for print, it is the advertisement:
+
+   ```bash
+   lmt wayback "https://thumb.ad.co.kr/ad/t/54/32/85/88/t/l/2531720.jpg" --get latest
+   lmt wayback "https://thumb.ad.co.kr/ad/p/54/0b/ea/26/i/l/1574.jpg" --get latest
+   ```
+
+   When there is no capture, try `.png`.
+
+4. **Get the video or the sound.**
+   The page names the file after `MEDIA_URL_PREFIX` in its HTML.
+   The number at the end is the length in seconds, such as 15, 20 or 30:
+
+   ```bash
+   lmt wayback "https://data.ad.co.kr/ad/t/54/0b/ec/53/v/2131-30.mp4" --json
+   lmt wayback "https://data.ad.co.kr/ad/t/54/0b/ec/53/v/2131-30.mp4" --get 20180225130458
+   ```
+
+   - A radio file has the form `/ad/r/<folder>/o/<number>-20.mp3` on the same host.
+   - Old videos have the form `/ad/t/old/wmv300/<YYYYMM>/<name>.mp4`.
+   - `lmt wayback "data.ad.co.kr/ad/t/" --match prefix --collapse urlkey` lists the archived videos, about 3,300.
+   - Trap: most captures hold only a part of the video (status 206).
+     Get the capture with the largest `length`: a full video has some megabytes.
+     Do not select it by the status, because a capture with the status 200 can also hold only a part.
+   - When the video is not there, search YouTube and Naver with the title, the year and the actor.
+
+The pages of the database from 2000 to 2002 are at an older domain.
+List them with `lmt wayback "www.adic.co.kr/ads/" --match prefix --collapse urlkey`.
+List the pages about the actors with `lmt wayback "www.ad.co.kr/ad/adPerformer/" --match prefix --collapse urlkey`.
+
+## Korean archives, newspapers and video
+
+- **Newspapers from 1920 to 1999**: the Naver News Library, with scans of full pages.
+  A daily paper can print the TV and radio listings of the day.
+  Give the user the page of the date: `https://newslibrary.naver.com/viewer/index.naver?publishDate=1985-05-04&officeId=00032&pageNo=1`.
+  The `officeId` is `00032` for Kyunghyang (경향신문), `00020` for Dong-A (동아일보), `00023` for Chosun (조선일보), `00009` for Maeil Business (매일경제) and `00028` for Hankyoreh (한겨레).
+  Trap: the pages load with scripts, so use the browser of the harness, or give the link to the user.
+- **Newspapers from 1883 to the 1960s**: the newspaper archive of the National Library, `https://nl.go.kr/newspaper/keyword_search.do?search_keyword=<words>`.
+  It has 108 papers and a filter for advertisements (광고).
+  Its list of results needs a browser.
+- **Korean films**: the Korean Film Archive (`koreafilm.or.kr`) has the database KMDb, `https://www.kmdb.or.kr/db/search/movieSearch?query=<title>`, with credits and release data.
+  Its search shows a script no results, so give the link to the user.
+  Its YouTube channel `https://www.youtube.com/@KoreanFilm` shows classic films for free.
+- **KBS programmes**: the channel `https://www.youtube.com/@KBSArchive` (옛날티비) shows old programmes.
+  Search it before you call a KBS programme lost.
+- **Korean media in the United States.**
+  The Library of Congress holds about 1,800 Korean films and recordings, and some of them were lost in Korea.
+  Search `https://catalog.loc.gov/` for the title in Hangul and in the McCune–Reischauer spelling.
+  It refuses a script (HTTP 403), but the library also has a search interface that a script can use, which the guide on catalogues gives.
+- **Korean songs and records**: maniadb, `http://www.maniadb.com/`, a music database.
+  It refuses a script (HTTP 403), so give the link to the user.
+- **Shops**: `https://www.gmarket.co.kr/n/search?keyword=<words>`, and the second-hand market `https://web.joongna.com/`.
+  Both refuse a script (HTTP 403), so give the link to the user.
