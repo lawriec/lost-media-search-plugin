@@ -14,7 +14,7 @@ I read the parts of the code that start programs, load the fingerprint sets and 
   The engine is a Python program in the same repo, and it gave the same hash counts as the full program.
 - **The Shazam mode: it works in part, and its status is not reliable.**
   In 8 runs it gave the status `found` 6 times, and 3 of these named a different recording.
-  A limit on the skew of each part removed each of these wrong answers.
+  A limit on the skew of each part removed these 3 answers, but it kept one other name that I could not verify.
 - **The AudioTag and MusicBrainz modes: they did not run.**
   Each one needs its own free key.
 
@@ -127,6 +127,7 @@ A different program that loads a set can be without this protection.
 The maintainer decided on 2026-12-22 that the program can use its own client: "Let the maintainers of that handle the integration with Shazam but we can use that as well".
 There were 8 runs, one for each sample, with 18 parts of 12 s in total.
 The service refused no request, and no run showed a dialog.
+The program sends at most 3 parts in 60 s, so most of each long time is a wait after the run before it.
 The songs are by Kevin MacLeod (CC BY 4.0), and Apple's catalogue has each one.
 A cut of 30 s is from the middle of the song, and a cut of 15 s starts at 60 s.
 
@@ -142,23 +143,23 @@ A cut of 30 s is from the middle of the song, and a cut of 15 s starts at 60 s.
 | Pink noise, 30 s | `not_found` | None | Yes | None | 54 s |
 
 To judge the answers, I compared Apple's previews of the named songs with the four songs, in the engine of section 3.
-The preview of "Happy Snitch" holds the recording of "Sneaky Snitch".
 The previews of the wrong songs gave no match, but a preview is only 90 s of a song.
+"Happy Snitch" is the recording of "Sneaky Snitch": Shazam gave the positions 53.3 s and 62.3 s, which are those of the parts in the original.
 
 - **The four clean samples of 30 s.**
   Two got the correct title and artist, and only one of the two had the status `found`.
   One got the correct recording under a different name, and one got a wrong song.
 - **Two parts that agree do not separate the answers.**
   The program asks for this from 24 s, and "Fluffing a Duck" passed it with a wrong song.
-- **The skew separates them in this test.**
+- **A limit on the skew helps, but it is not a proof.**
   With a limit of 0.001 to each side for each part, 8 of the 15 parts with an answer stay.
-  Seven of them are the correct recording.
-  The other one is a piece of 651 s by The Pocket Gods, and its preview does not reach the position of the match.
-  The 7 parts above the limit are all wrong.
+  Seven of them are the correct recording, and the 7 parts above the limit are all wrong.
+  The other one is a piece of 651 s by The Pocket Gods for "Fluffing a Duck", and I could not verify it.
   The program gives only the mean, which hides this: 0.0023 for "Fluffing a Duck".
 - **The limit has a cost.**
   A comment in the code of `shazamio` says that a limit of 0.001 refused 23 of 28 wrong answers and 15 of 611 correct ones.
-  It also says that a recording at the wrong speed has that speed as its skew, so the limit refuses a tape that runs fast or slow.
+  That test used the larger of the time skew and the frequency skew, and `windows` gives only the time skew.
+  The limit also refuses a correct answer for a tape that runs fast or slow.
 - **The length and the noise.**
   The clean cut of 15 s got the same wrong song as the first run, so the noise was not the cause.
   Below 24 s one part is sufficient for `found`, so a short sample has no check.
@@ -238,7 +239,7 @@ A test in `uv run task live` can have these steps, with the route that the skill
    A second sample that the set does not hold must give no match.
    The test must read the output, because the exit code is 0 in the two cases.
 4. For the Shazam mode, if it is selected: send the clean 30 s of "Monkeys Spinning Monkeys", and read `_shazam_activity.jsonl`.
-   The title must be correct, and each part in `windows` must have a skew below 0.001.
+   The title must be correct, and each part in `windows` must have a skew below 0.001 to each side.
    `rate_limited`, `no_answer` and `error` show a problem of the service.
 
 A live test runs only when a person starts it, so it does not tell us on the day when the program stops.
@@ -270,7 +271,7 @@ The point for it is its use: of the 546 pages of songs that were solved in 2026,
    Use one fixed commit that passed the live test, because the project has no releases and no tests.
 2. **Give the Shazam mode only as a source of leads, if the maintainer accepts the exception in the PRD.**
    The agent uses a clean sample of 30 s or more, and it ignores the status.
-   It reads the skew of each part, and it keeps a part below 0.001 to each side.
+   It reads the skew of each part, and it keeps a part below 0.001 to each side, which loses a tape at the wrong speed.
    It compares the named song with the sample, and the name can be that of a copy.
    The test is small: four songs of one composer.
    `scripts/shazam.py` is Python and prints each part, so this mode can possibly run without Node.js, but I did not test that.
@@ -293,7 +294,7 @@ The skill must also tell the agent three things:
 - **"Each tool comes from install level 1 or 2 of PRD 0001."**
   The engine is a Python tool from a git address with packages from PyPI, which is near to level 1.
   The full program needs npm packages, which is level 4, and PRD 0001 asks for evidence that no easier tool does the same work.
-  For the fingerprint search, the engine alone is that easier tool.
+  The engine alone is easier for the fingerprint search, but the one tested Shazam route needs an exception for level 4.
 - **"The one key is `GEMINI_API_KEY`"** excludes the AudioTag and MusicBrainz modes.
 - **"A match of a fragment against a known file, by audio fingerprint"** is in "Not part of this PRD".
   The engine does almost the same work, so the PRD must name it as an exception.
