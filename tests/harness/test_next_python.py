@@ -12,7 +12,7 @@ RELEASED = '[{"version": "3.21.4"}, {"version": "3.20.9"}]'
 PACKAGE = """[project]
 name = "kit"
 requires-python = ">=3.20,<3.21"
-dependencies = ["new-package>=1.0"]
+dependencies = ["new-package>=1.0,<2"]
 
 [project.optional-dependencies]
 extra = ["{extra}>=2.0"]
@@ -36,6 +36,7 @@ if [ "$1" = python ]; then cat "{folder}/releases.json"; exit; fi
 cat pyproject.toml >> "{folder}/trials"
 if grep -q old-package pyproject.toml; then echo "no wheels" >&2; exit 1; fi
 if grep -q lost-package pyproject.toml; then echo "no network" >&2; exit 2; fi
+printf '[[package]]\\nname = "trial"\\nversion = "0"\\n' > uv.lock
 """,
         encoding="utf-8",
     )
@@ -109,12 +110,16 @@ def test_when_each_package_has_a_build_each_place_gets_the_new_version(
 def test_each_trial_asks_for_a_build_on_each_platform_of_a_user(
     uv: Path, tmp_path: Path
 ) -> None:
-    """A trial takes no source package, because a user may have no compiler."""
+    """A trial takes no source package, because a user may have no compiler.
+
+    It has no upper limit, because only a newer version may have the build.
+    """
     next_python(write_repo(tmp_path, "good-package"))
 
     trials = (uv / "trials").read_text(encoding="utf-8")
     assert trials.count("no-build = true") == len(["new-package", "good-package"])
     assert 'requires-python = ">=3.21,<3.22"' in trials
+    assert '"new-package>=1.0"' in trials
     for platform in ("linux", "darwin", "win32"):
         assert f"sys_platform == '{platform}'" in trials
 

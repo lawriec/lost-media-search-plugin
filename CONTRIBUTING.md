@@ -84,7 +84,7 @@ A review checks the diff against them.
 
 | When | What runs |
 | --- | --- |
-| Each commit | The checks in `prek.toml`: lint, format, types, import layers, file length, Markdown, YAML, workflows, TOML, secrets, plugin contents, plugin manifests, suppression comments, line-end comments, the skill structure, the design history in a live file, and the versions |
+| Each commit | The checks in `prek.toml`: lint, format, types, import layers, file length, Markdown, YAML, workflows, TOML, secrets, plugin contents, plugin manifests, the copy of the licence, suppression comments, line-end comments, the skill structure, the design history in a live file, the package limits of the toolkit, and the versions |
 | Each commit message | Conventional Commits, with commitizen |
 | Each push | The branch name, the tests, and a reminder to review your diff |
 | Each pull request | CI runs all checks on all files and the tests, then checks the title and the sections of the body. For a branch of this repo, it also checks the branch name |
@@ -157,6 +157,13 @@ The task tries the next minor version with `harness next-python`: Python must ha
 
 CI reads the version from `.python-version`.
 The version of Python for the local SearXNG is not a part of this: `docs/search.md` tells about it.
+
+Then the task raises the limits of each package of the toolkit with `harness raise-limits`, because a user gets the newest version that the limits permit.
+The lower limit becomes the newest version, and the tests run on that version.
+The upper limit keeps its form: `<20` for a package whose first number shows a break, and `<0.30` for one whose second number does.
+A new package needs its two limits by hand, and the hook `package limits` fails without them.
+`certifi` has the year as its first number, so its limit is one full year later: an old list of certificates is a larger risk than a new one.
+
 New ruff rules can fail after an upgrade.
 Correct the code.
 

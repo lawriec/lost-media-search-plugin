@@ -168,6 +168,15 @@ pass_filenames = false
 always_run = true
 
 [[repos.hooks]]
+id = "licence-copy"
+name = "licence copy"
+language = "system"
+# A harness can copy only the skill folder, and the licence asks for its text in each copy.
+entry = "uv run --locked harness copies LICENSE plugins/lost-media-toolkit/skills/lost-media-search/LICENSE"
+pass_filenames = false
+always_run = true
+
+[[repos.hooks]]
 id = "line-end-comments"
 name = "line-end comments"
 language = "system"
@@ -198,6 +207,14 @@ files = '^(plugins/|docs/[^/]+\.md$|harness/|tests/)'
 # The tests of this check hold names of the history as their data.
 exclude = '^tests/harness/test_design_history\.py$'
 types = ["text"]
+
+[[repos.hooks]]
+id = "package-limits"
+name = "package limits"
+language = "system"
+entry = "uv run --locked harness limits plugins/lost-media-toolkit/skills/lost-media-search/toolkit/pyproject.toml"
+pass_filenames = false
+always_run = true
 
 [[repos.hooks]]
 id = "versions"

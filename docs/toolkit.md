@@ -20,6 +20,8 @@ uvx --python 3.13 --from "<skill folder>/toolkit[torrent]" lmt torrent <info|get
   `CONTRIBUTING.md` tells how the upgrade task raises the version.
 - `uvx` reads the `pyproject.toml` of the toolkit and no lock file.
   So a user gets the newest version of each package that agrees with its limits.
+- Each package has an upper limit: the next version that can break the toolkit, by the version scheme of the package.
+  The hook `package limits` checks that each package has its two limits, and `CONTRIBUTING.md` tells how the upgrade task raises them.
 - `[tool.uv] cache-keys` names `pyproject.toml` and each file under `src/`, so that `uvx` builds again when the code or a template changes with no new version.
 
 ## Commands
