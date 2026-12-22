@@ -34,7 +34,7 @@ def server(film: Path) -> Iterator[MediaServer]:
 
 @pytest.fixture
 def certificate(tmp_path: Path) -> Path:
-    """Give the path of the certificate of the server with https."""
+    """Give the path of the authority for the server with https."""
     return tmp_path / "server.pem"
 
 
@@ -53,7 +53,7 @@ def secure_server(film: Path, certificate: Path) -> Iterator[MediaServer]:
 def test_the_ca_bundle_makes_https_work(
     secure_server: MediaServer, certificate: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    """The certificate of the server is in the place of the CA bundle."""
+    """The authority of the server is in the place of the CA bundle."""
     monkeypatch.setattr(certifi, "where", lambda: str(certificate))
 
     result = run(secure_server.url, "--at", "1")

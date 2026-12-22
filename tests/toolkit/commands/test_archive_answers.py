@@ -13,6 +13,7 @@ from tests.toolkit.commands.test_commoncrawl import (
     index,
     lines_of,
     no_captures,
+    one_page,
 )
 from tests.toolkit.commands.test_commoncrawl import run as commoncrawl
 from tests.toolkit.commands.test_wayback import AVAILABLE, CDX, PLAYBACK
@@ -95,7 +96,7 @@ def test_an_index_line_that_is_not_an_object_fails_the_crawl(web: FakeWeb) -> No
     The test makes the line by hand, because the service does not give it.
     """
     web.add(COLLINFO, common_crawl("collinfo"))
-    web.add(index(OLD), ndjson(["a"]))
+    web.add(index(OLD), one_page(), ndjson(["a"]))
 
     assert_bad_answer(*commoncrawl(GNU, "--crawl", OLD))
 
@@ -109,6 +110,7 @@ def test_empty_lines_of_the_index_are_not_captures(web: FakeWeb) -> None:
     recorded_lines = common_crawl("index-gnu-2008")
     web.add(
         index(OLD),
+        one_page(),
         httpx.Response(
             200,
             content=recorded_lines.content + b"\n\n",
@@ -145,7 +147,7 @@ def test_a_404_for_the_number_of_pages_gives_no_captures(web: FakeWeb) -> None:
     0 pages and not a 404 for a domain with no captures.
     """
     web.add(COLLINFO, common_crawl("collinfo"))
-    web.add(index(OLD), no_captures())
+    web.add(index(OLD), common_crawl("index-none"))
 
     code, envelope = commoncrawl(NO_DOMAIN, "--crawl", OLD, "--match", "domain")
 
@@ -298,6 +300,6 @@ def test_an_index_line_with_bad_values_fails_the_crawl(
     these values.
     """
     web.add(COLLINFO, common_crawl("collinfo"))
-    web.add(index(OLD), ndjson({**lines_of("index-gnu-2008")[0], **fields}))
+    web.add(index(OLD), one_page(), ndjson({**lines_of("index-gnu-2008")[0], **fields}))
 
     assert_bad_answer(*commoncrawl(GNU, "--crawl", OLD))

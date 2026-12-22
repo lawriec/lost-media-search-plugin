@@ -20,6 +20,8 @@ uvx --python 3.13 --from "<skill folder>/toolkit[torrent]" lmt torrent <info|get
   `CONTRIBUTING.md` tells how the upgrade task raises the version.
 - `uvx` reads the `pyproject.toml` of the toolkit and no lock file.
   So a user gets the newest version of each package that agrees with its limits.
+- Each package has an upper limit: the next version that can break the toolkit, by the version scheme of the package.
+  The hook `package limits` checks that each package has its two limits, and `CONTRIBUTING.md` tells how the upgrade task raises them.
 - `[tool.uv] cache-keys` names `pyproject.toml` and each file under `src/`, so that `uvx` builds again when the code or a template changes with no new version.
 
 ## Systems
@@ -74,7 +76,7 @@ When a check fails, the exit code is 3, the code is `checks_failed`, and the res
 | SearXNG | Start the local SearXNG, and send one query | `searxng.py` |
 | `LMT_PROXY_<REGION>`, one check for each variable | A TCP check of the proxy, and one query through it | `searxng.py` |
 | Wayback | The availability API and one CDX line for `example.com` | `wayback_machine.py` |
-| Common Crawl | The list of crawls, and one index query on the newest crawl | `common_crawl.py` |
+| Common Crawl | The list of crawls, and one search in the newest crawl | `common_crawl.py` |
 | Gemini key | `GEMINI_API_KEY` is set, and a warning when `GOOGLE_API_KEY` is also set | `gemini.py` |
 | Gemini model | A lookup of the selected model, and the list of models while the default is in use. With no key, the state is `skip` | `gemini.py` |
 | torrent | Load `libtorrent`. With no extra, the state is `skip` | `torrent.py` |
