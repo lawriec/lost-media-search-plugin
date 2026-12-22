@@ -10,6 +10,7 @@ import shlex
 import shutil
 import subprocess
 import sys
+import tempfile
 from collections.abc import Callable, Collection, Mapping, Sequence
 from dataclasses import dataclass
 from pathlib import Path
@@ -26,9 +27,10 @@ TAIL_CHARACTERS = 600
 STOP_WAIT = 10.0
 SAME_START = 1.0
 LOG_READ = 64 * 1024
-# CREATE_NEW_PROCESS_GROUP and DETACHED_PROCESS. The subprocess module defines them
+# CREATE_NEW_PROCESS_GROUP and CREATE_NO_WINDOW. The subprocess module defines them
 # only on Windows, so the values are here.
-WINDOWS_DETACHED = 0x00000200 | 0x00000008
+# With DETACHED_PROCESS, a child of the process gets a new console with a window.
+WINDOWS_OWN_CONSOLE = 0x00000200 | 0x08000000
 
 # Python warns when it deletes the object of a child that still runs, and a long
 # process runs on after the command ends.
@@ -57,6 +59,9 @@ def _find(program: str, cwd: Path | None) -> str | None:
     if _has_folder(program):
         path = (cwd or Path.cwd()) / program
         return str(path.absolute()) if path.is_file() else None
+    # Windows looks in the current folder before PATH, unless this variable is set.
+    # The current folder can hold downloaded files.
+    os.environ.setdefault("NoDefaultCurrentDirectoryInExePath", "1")
     return shutil.which(program)
 
 
@@ -117,6 +122,47 @@ def _tree(pid: int) -> list[psutil.Process]:
         return []
 
 
+def _output_folder() -> tempfile.TemporaryDirectory[str]:
+    # Windows does not delete a file that a child of the program still has open.
+    try:
+        return tempfile.TemporaryDirectory(ignore_cleanup_errors=True)
+    except OSError as error:
+        message = f"there is no folder for temporary files: {error.strerror}."
+        raise SetupMissingError(
+            message,
+            not_done="the program did not start.",
+            next_step="set TMPDIR to a folder that you can write.",
+            code="no_temporary_folder",
+        ) from error
+
+
+def _text(output: Path) -> str:
+    # A child can still write, so the read stops at the size of this moment.
+    with output.open("rb") as file:
+        data = file.read(output.stat().st_size)
+    return data.decode("utf-8", errors="replace").replace("\r\n", "\n")
+
+
+def _wait(
+    child: subprocess.Popen[bytes], command: Sequence[str], timeout: float
+) -> None:
+    with child:
+        try:
+            child.wait(timeout)
+        except subprocess.TimeoutExpired as error:
+            for member in _tree(child.pid):
+                _signal(member, psutil.Process.kill)
+            child.kill()
+            message = f"'{_shown(command)}' did not end in {timeout:g} s."
+            raise ServiceFailedError(
+                message,
+                not_done="the program was stopped before its end.",
+                next_step="run the command again later. "
+                "A slow network or a large file can need more time.",
+                code="program_timeout",
+            ) from error
+
+
 def run(
     args: Args,
     *,
@@ -132,38 +178,24 @@ def run(
     An exit code that is not 0 and not in `allow` is a failure.
     """
     command = _command(args, cwd)
-    try:
-        child = subprocess.Popen(
-            command,
-            stdin=subprocess.DEVNULL,
-            stdout=subprocess.PIPE,
-            stderr=subprocess.PIPE,
-            cwd=cwd,
-            env=_environment(env),
-            text=True,
-            encoding="utf-8",
-            errors="replace",
-        )
-    except OSError as error:
-        raise _not_started(command, error) from error
-    with child:
-        try:
-            stdout, stderr = child.communicate(timeout=timeout)
-        except subprocess.TimeoutExpired as error:
-            for member in _tree(child.pid):
-                _signal(member, psutil.Process.kill)
+    # A process that left the tree can keep a pipe open for a long time, and then
+    # the read of the pipe does not end. A file has no such wait.
+    with _output_folder() as folder:
+        out, err = Path(folder, "stdout"), Path(folder, "stderr")
+        with out.open("wb") as out_sink, err.open("wb") as err_sink:
             try:
-                child.communicate(timeout=STOP_WAIT)
-            except subprocess.TimeoutExpired:
-                child.kill()
-            message = f"'{_shown(command)}' did not end in {timeout:g} s."
-            raise ServiceFailedError(
-                message,
-                not_done="the program was stopped before its end.",
-                next_step="run the command again later. "
-                "A slow network or a large file can need more time.",
-                code="program_timeout",
-            ) from error
+                child = subprocess.Popen(
+                    command,
+                    stdin=subprocess.DEVNULL,
+                    stdout=out_sink,
+                    stderr=err_sink,
+                    cwd=cwd,
+                    env=_environment(env),
+                )
+            except OSError as error:
+                raise _not_started(command, error) from error
+            _wait(child, command, timeout)
+        stdout, stderr = _text(out), _text(err)
     if child.returncode != 0 and child.returncode not in allow:
         message = (
             f"'{_shown(command)}' stopped with exit code {child.returncode}: "
@@ -214,7 +246,7 @@ def start(
                 cwd=cwd,
                 env=_environment(env),
                 start_new_session=True,
-                creationflags=WINDOWS_DETACHED if sys.platform == "win32" else 0,
+                creationflags=WINDOWS_OWN_CONSOLE if sys.platform == "win32" else 0,
             )
         except OSError as error:
             raise _not_started(command, error) from error

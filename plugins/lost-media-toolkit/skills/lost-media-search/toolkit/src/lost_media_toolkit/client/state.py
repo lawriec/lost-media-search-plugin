@@ -21,6 +21,8 @@ from lost_media_toolkit.models.errors import SetupMissingError
 
 APP_NAME = "lost-media-toolkit"
 LOCK_TIMEOUT = 600
+REPLACE_TRIES = 11
+REPLACE_WAIT = 0.1
 STATE_REMEDY = (
     "set LMT_HOME to a folder that you can write, "
     'for example `export LMT_HOME="$PWD/.lmt"`.'
@@ -124,6 +126,22 @@ def pace(
         path.write_text(repr(clock()), encoding="utf-8")
 
 
+def replace_file(temporary: Path, path: Path) -> None:
+    """Put a finished file in the place of another one in one step.
+
+    Windows refuses this while another process has the file open, so the function
+    tries again for a short time.
+    """
+    for _ in range(REPLACE_TRIES - 1):
+        try:
+            temporary.replace(path)
+        except PermissionError:
+            time.sleep(REPLACE_WAIT)
+        else:
+            return
+    temporary.replace(path)
+
+
 def _replace(path: Path, data: bytes) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     handle, name = tempfile.mkstemp(dir=path.parent, prefix=f".{path.name}.")
@@ -131,7 +149,7 @@ def _replace(path: Path, data: bytes) -> None:
     try:
         with os.fdopen(handle, "wb") as file:
             file.write(data)
-        temporary.replace(path)
+        replace_file(temporary, path)
     except BaseException:
         temporary.unlink()
         raise

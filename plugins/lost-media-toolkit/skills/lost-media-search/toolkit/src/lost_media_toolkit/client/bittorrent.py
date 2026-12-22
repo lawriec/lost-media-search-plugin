@@ -9,6 +9,7 @@ import signal
 import tempfile
 import time
 from dataclasses import asdict, dataclass, field
+from pathlib import PurePath
 from typing import TYPE_CHECKING
 
 from lost_media_toolkit.client import terminal
@@ -102,7 +103,8 @@ def files_of(info: lt.torrent_info) -> list[FileRow]:
     layout = info.layout()
     rows: list[FileRow] = []
     for index in range(layout.num_files()):
-        path = layout.file_path(index)
+        # libtorrent gives the separator of the system.
+        path = PurePath(layout.file_path(index)).as_posix()
         pad = bool(layout.file_flags(index) & lt.file_storage.flag_pad_file)
         size = layout.file_size(index)
         rows.append(
@@ -282,15 +284,15 @@ def _transfer(
 
 
 def _flush(session: lt.session, handle: lt.torrent_handle) -> None:
-    # A verified piece can still wait in the disk cache, and the command
-    # changes the files on disk at once after the download.
+    # A verified piece can still wait in the disk cache, and the system can refuse to
+    # write it. The command changes the files on disk at once after the download.
     handle.flush_cache()
     end = time.monotonic() + SAVE_WAIT
     flushed = False
     while not flushed and time.monotonic() < end:
-        flushed = any(
-            isinstance(alert, lt.cache_flushed_alert) for alert in _alerts(session)
-        )
+        alerts = _alerts(session)
+        _check_disk(alerts)
+        flushed = any(isinstance(alert, lt.cache_flushed_alert) for alert in alerts)
 
 
 def _keep_resume(session: lt.session, handle: lt.torrent_handle, resume: Path) -> None:

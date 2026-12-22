@@ -1,7 +1,9 @@
 """The one place that starts a process: a list of arguments, a time limit, errors."""
 
+import errno
 import os
 import sys
+import tempfile
 import time
 from collections.abc import Callable, Iterator
 from pathlib import Path
@@ -35,6 +37,18 @@ def test_run_finds_a_program_on_path_and_gives_its_full_path() -> None:
     assert Path(done.args[0]).is_absolute()
 
 
+def test_a_program_in_the_current_folder_does_not_start(tmp_path: Path) -> None:
+    """Windows looks there first, and an investigation folder can hold downloads."""
+    program = tmp_path / "lmt-downloaded.bat"
+    program.write_text("echo bad\n", encoding="utf-8")
+    program.chmod(0o755)
+
+    with pytest.raises(SetupMissingError) as caught:
+        process.run(["lmt-downloaded.bat"], timeout=30)
+
+    assert caught.value.code == "program_missing"
+
+
 def test_a_program_that_is_not_on_path_gives_a_set_up_error() -> None:
     """The error names the program, and the exit code is the one for set-up."""
     with pytest.raises(SetupMissingError) as caught:
@@ -65,6 +79,81 @@ def test_a_program_that_cannot_start_gives_a_set_up_error(tmp_path: Path) -> Non
         process.run([program], timeout=30)
 
     assert caught.value.code == "program_not_started"
+
+
+def test_a_large_output_on_stdout_and_stderr_is_complete() -> None:
+    """A program does not wait for the reader of its output."""
+    size = 1_000_000
+    script = f"import sys; print('o' * {size}); print('e' * {size}, file=sys.stderr)"
+
+    done = process.run([PYTHON, "-c", script], timeout=30)
+
+    assert done.stdout == "o" * size + "\n"
+    assert done.stderr == "e" * size + "\n"
+
+
+def test_the_output_has_one_form_of_line_end_and_no_bad_byte() -> None:
+    """A program on Windows writes CR LF, and a program can write another charset."""
+    script = r"import sys; sys.stdout.buffer.write(b'one\r\ntwo \xe9\n')"
+
+    done = process.run([PYTHON, "-c", script], timeout=30)
+
+    assert done.stdout == "one\ntwo \ufffd\n"
+
+
+def test_a_child_that_continues_does_not_hold_the_result(tmp_path: Path) -> None:
+    """The child has the output of its parent, and the parent ended."""
+    marker = tmp_path / "child"
+    script = (
+        "import subprocess, sys; "
+        "child = subprocess.Popen("
+        "[sys.executable, '-c', 'import time; time.sleep(30)']); "
+        f"open({str(marker)!r}, 'w').write(str(child.pid)); print('done')"
+    )
+
+    start = time.monotonic()
+    done = process.run([PYTHON, "-c", script], timeout=20)
+
+    assert time.monotonic() - start < QUICK
+    assert done.stdout == "done\n"
+    kill_child(marker)
+
+
+def test_a_child_that_still_writes_does_not_damage_the_output(tmp_path: Path) -> None:
+    """The child and the reader do not share one position in the output."""
+    marker = tmp_path / "child"
+    child = "for _ in range(10**6): print('c' * 50, flush=True)"
+    script = (
+        "import subprocess, sys; print('HEAD' + 'x' * 300_000, flush=True); "
+        f"child = subprocess.Popen([sys.executable, '-c', {child!r}]); "
+        f"open({str(marker)!r}, 'w').write(str(child.pid)); sys.stdin.read()"
+    )
+
+    try:
+        outputs = [process.run([PYTHON, "-c", script], timeout=20).stdout]
+        kill_child(marker)
+        outputs += [process.run([PYTHON, "-c", script], timeout=20).stdout]
+    finally:
+        kill_child(marker)
+
+    assert all(output.startswith("HEAD" + "x" * 300_000) for output in outputs)
+
+
+def test_with_no_temporary_folder_the_error_tells_what_to_set(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """The output goes to a temporary file, and a sandbox can refuse each folder."""
+
+    def refuse() -> str:
+        raise FileNotFoundError(errno.ENOENT, "No usable temporary directory found")
+
+    monkeypatch.setattr(tempfile, "gettempdir", refuse)
+
+    with pytest.raises(SetupMissingError) as caught:
+        process.run([PYTHON, "-c", "pass"], timeout=30)
+
+    assert caught.value.code == "no_temporary_folder"
+    assert "TMPDIR" in caught.value.next_step
 
 
 def test_a_program_that_fails_gives_the_end_of_its_error_output() -> None:
@@ -101,6 +190,32 @@ def test_an_exit_code_that_the_caller_allows_is_not_an_error() -> None:
     assert done.code == 1
 
 
+def kill_child(marker: Path) -> None:
+    """Kill the process that a test left, with the pid in the marker."""
+    try:
+        psutil.Process(int(marker.read_text(encoding="utf-8"))).kill()
+    except psutil.NoSuchProcess:
+        return
+
+
+def wait_for(condition: Callable[[], bool]) -> bool:
+    """Wait up to 10 s for a condition."""
+    end = time.monotonic() + 10
+    while time.monotonic() < end:
+        if condition():
+            return True
+        time.sleep(0.05)
+    return condition()
+
+
+def ended(pid: int) -> bool:
+    """Tell if no process has this pid, or if only its record stays."""
+    try:
+        return psutil.Process(pid).status() == psutil.STATUS_ZOMBIE
+    except psutil.NoSuchProcess:
+        return True
+
+
 def test_a_program_that_runs_too_long_is_stopped(tmp_path: Path) -> None:
     """The time limit stops the program and each process that it started."""
     marker = tmp_path / "grandchild"
@@ -117,9 +232,7 @@ def test_a_program_that_runs_too_long_is_stopped(tmp_path: Path) -> None:
     assert caught.value.code == "program_timeout"
     assert "2 s" in caught.value.message
     grandchild = int(marker.read_text(encoding="utf-8"))
-    assert not psutil.pid_exists(grandchild) or (
-        psutil.Process(grandchild).status() == psutil.STATUS_ZOMBIE
-    )
+    assert wait_for(lambda: ended(grandchild))
 
 
 def test_each_secret_is_masked_in_each_message(
@@ -187,16 +300,6 @@ def server(tmp_path: Path) -> Iterator[process.Running]:
     process.stop(running)
 
 
-def wait_for(condition: Callable[[], bool]) -> bool:
-    """Wait up to 10 s for a condition."""
-    end = time.monotonic() + 10
-    while time.monotonic() < end:
-        if condition():
-            return True
-        time.sleep(0.05)
-    return condition()
-
-
 def test_start_gives_the_pid_and_the_start_time_of_a_long_process(
     server: process.Running, tmp_path: Path
 ) -> None:
@@ -204,6 +307,24 @@ def test_start_gives_the_pid_and_the_start_time_of_a_long_process(
     assert process.is_running(server)
     assert server.started == pytest.approx(psutil.Process(server.pid).create_time())
     assert wait_for(lambda: process.log_tail(tmp_path / "server.log") == "ready")
+
+
+@pytest.mark.skipif(sys.platform != "win32", reason="Only Windows opens a window.")
+def test_a_long_process_opens_no_window(tmp_path: Path) -> None:
+    """The program of an environment on Windows starts the real Python as its child.
+
+    A child of a process with no console gets a new console with a window.
+    """
+    window = "import ctypes; print(ctypes.windll.kernel32.GetConsoleWindow())"
+    script = (
+        f"import subprocess, sys; subprocess.run([sys.executable, '-c', {window!r}])"
+    )
+    log = tmp_path / "window.log"
+
+    running = process.start([PYTHON, "-c", script], log=log)
+
+    assert wait_for(lambda: not process.is_running(running))
+    assert process.log_tail(log) == "0"
 
 
 @pytest.mark.skipif(sys.platform == "win32", reason="A session is a POSIX idea.")
@@ -350,25 +471,27 @@ def test_a_relative_path_to_a_program_is_found_from_the_folder_of_the_process(
 ) -> None:
     """The process gets the full path, from its own folder."""
     (tmp_path / "bin").mkdir()
-    program = tmp_path / "bin" / "tool"
-    program.write_text(f"#!{PYTHON}\nprint('tool')\n", encoding="utf-8")
+    # Windows starts a file only with the extension of a program.
+    tool = Path("bin/tool.bat")
+    program = tmp_path / tool
+    first = "@echo off" if sys.platform == "win32" else "#!/bin/sh"
+    program.write_text(f"{first}\necho tool\n", encoding="utf-8")
     program.chmod(0o755)
     elsewhere = tmp_path / "elsewhere"
     elsewhere.mkdir()
 
-    done = process.run([Path("bin/tool")], timeout=30, cwd=tmp_path)
+    done = process.run([tool], timeout=30, cwd=tmp_path)
 
     assert done.args[0] == str(program)
     assert done.stdout == "tool\n"
     with pytest.raises(SetupMissingError):
-        process.run([Path("bin/tool")], timeout=30, cwd=elsewhere)
+        process.run([tool], timeout=30, cwd=elsewhere)
 
 
 def test_a_time_out_does_not_wait_for_a_process_outside_the_tree(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+    tmp_path: Path,
 ) -> None:
     """A process that left the tree can keep the output open after the kill."""
-    monkeypatch.setattr(process, "STOP_WAIT", 0.5)
     marker = tmp_path / "orphan"
     orphan = (
         "import subprocess, sys; "

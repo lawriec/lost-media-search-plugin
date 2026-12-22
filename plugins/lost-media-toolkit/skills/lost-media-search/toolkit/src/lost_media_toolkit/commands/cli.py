@@ -2,6 +2,7 @@
 
 import click
 
+from lost_media_toolkit.client import terminal
 from lost_media_toolkit.commands import (
     captions,
     commoncrawl,
@@ -38,3 +39,10 @@ for each in (
     doctor.doctor,
 ):
     main.add_command(each)
+
+
+def start() -> None:
+    """Start `lmt` from the command line of the system."""
+    terminal.use_utf_8()
+    # On Windows, click changes `*` and `$NAME` in each argument, also in quotes.
+    main(prog_name="lmt", windows_expand_args=False)

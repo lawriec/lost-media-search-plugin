@@ -1,4 +1,8 @@
-"""The start command of the toolkit, as an agent runs it outside the repo."""
+"""The start command of the toolkit, as an agent runs it outside the repo.
+
+These tests build the package with uvx, so they need pypi.org.
+`lmt doctor` also calls the archives and the search engines.
+"""
 
 import json
 import os
@@ -21,7 +25,7 @@ SKILL = Path(__file__).parents[3] / (
 )
 START = re.compile(r"^uvx .*lmt(?= )", re.MULTILINE)
 
-pytestmark = pytest.mark.live
+pytestmark = pytest.mark.start
 
 
 def start(
@@ -46,7 +50,7 @@ def start(
         cwd=cwd,
         env=env,
         capture_output=True,
-        text=True,
+        encoding="utf-8",
         check=False,
         timeout=600,
     )
@@ -119,7 +123,11 @@ def without_keys(state: Path) -> dict[str, str]:
 def test_init_and_doctor_write_nothing_in_the_skill_folder(
     skill: Path, tmp_path: Path
 ) -> None:
-    """Lmt init makes the folder, and lmt doctor with no key gives exit code 3."""
+    """Lmt init makes the folder, and lmt doctor with no key gives exit code 3.
+
+    The programs of the toolkit run on each system. A service of the web can refuse
+    a computer of CI, so the test does not read the state of these checks.
+    """
     before = files_in(skill)
     env = without_keys(tmp_path / "state")
 
@@ -127,6 +135,7 @@ def test_init_and_doctor_write_nothing_in_the_skill_folder(
     doctor = start(skill, "doctor", "--json", cwd=tmp_path, env=env)
     stopped = start(skill, "search", "--stop", cwd=tmp_path, env=env)
 
+    assert stopped.returncode == 0, stopped.stderr
     assert made.returncode == 0, made.stderr
     entry = (tmp_path / "test-case" / "INVESTIGATION.md").read_text(encoding="utf-8")
     assert [line for line in entry.splitlines() if line.startswith("##")] == SECTIONS
@@ -136,8 +145,10 @@ def test_init_and_doctor_write_nothing_in_the_skill_folder(
     assert checks["Gemini key"]["state"] == "fail"
     assert "https://aistudio.google.com/apikey" in checks["Gemini key"]["remedy"]
     assert checks["torrent"]["state"] == "skip"
-    assert checks["SearXNG"]["state"] == "ok", checks["SearXNG"]
-    assert stopped.stdout == "Stopped each SearXNG process: default.\n"
+    programs = [
+        checks[name] for name in ("state folder", "uv", "ffmpeg", "yt-dlp", "ia")
+    ]
+    assert [check["state"] for check in programs] == ["ok"] * len(programs), programs
     assert files_in(skill) == before
 
 

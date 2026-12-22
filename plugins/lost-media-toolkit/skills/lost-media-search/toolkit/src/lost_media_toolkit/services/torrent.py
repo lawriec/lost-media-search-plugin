@@ -8,6 +8,7 @@ A download gets the selected files, then leaves the swarm, so that it does not s
 from __future__ import annotations
 
 import stat
+import sys
 import tempfile
 from dataclasses import dataclass
 from datetime import UTC, datetime
@@ -19,7 +20,7 @@ from filelock import Timeout
 from lost_media_toolkit.client import bittorrent, state
 from lost_media_toolkit.client.bittorrent import RESUME_FILE, Attempt
 from lost_media_toolkit.models.errors import InvalidInputError, SetupMissingError
-from lost_media_toolkit.models.results import Check
+from lost_media_toolkit.models.results import Check, sentence
 from lost_media_toolkit.models.torrent_files import (
     Facts,
     FileRow,
@@ -52,6 +53,18 @@ class Download:
     attempts: list[str]
 
 
+def _load_remedy() -> str:
+    # The wheel for Windows does not hold MSVCP140.dll, and a new Windows does not
+    # have it.
+    if sys.platform == "win32":
+        return (
+            "install the Microsoft Visual C++ Redistributable from "
+            "https://aka.ms/vc14/vc_redist.x64.exe, then run the command again. "
+            "If the message stays, tell the maintainer the platform and this message."
+        )
+    return "tell the maintainer the platform and this message."
+
+
 def require() -> None:
     """Stop with exit code 3 when libtorrent is not installed or does not load."""
     error = bittorrent.LOAD_ERROR
@@ -63,7 +76,7 @@ def require() -> None:
         code = "extra_missing"
     else:
         message = f"libtorrent does not load on this platform: {error}"
-        next_step = "tell the maintainer the platform and this message."
+        next_step = _load_remedy()
         code = "libtorrent_not_loaded"
     raise SetupMissingError(
         message,
@@ -153,8 +166,9 @@ def finish(dest: Path, files: list[FileRow], chosen: tuple[int, ...]) -> None:
     """Leave each downloaded file as data, and remove what only a resume needs.
 
     A torrent can mark a file as executable, and libtorrent then sets the bit.
+    Windows has no such bit, and Python there can refuse the long path of a file.
     """
-    for index in chosen:
+    for index in () if sys.platform == "win32" else chosen:
         path = dest / files[index]["path"]
         path.chmod(path.stat().st_mode & ~EXECUTE_BITS)
     for part in dest.glob(".*.parts"):
@@ -250,8 +264,8 @@ def check_torrent() -> Check:
         detail = "the extra torrent is not installed: libtorrent is missing."
         return Check("torrent", "skip", detail, TORRENT_REMEDY)
     if error is not None:
-        remedy = "Tell the maintainer the platform and this message."
-        return Check("torrent", "fail", f"libtorrent does not load: {error}", remedy)
+        detail = f"libtorrent does not load: {error}"
+        return Check("torrent", "fail", detail, sentence(_load_remedy()))
     return Check("torrent", "ok", f"libtorrent {bittorrent.version()}")
 
 

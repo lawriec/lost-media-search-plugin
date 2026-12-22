@@ -56,7 +56,7 @@ uvx --python 3.13 --from "<skill folder>/toolkit[torrent]" lmt torrent <info|get
 
 - The Python version is 3.13, because `libtorrent` has no wheel for 3.14 or later (2026-12-21-research-torrents.md).
 - `uvx` writes nothing into the skill folder, so a read-only plugin cache works; `uv run --project` writes `.venv` and `uv.lock` there (2026-12-21-research-other-harnesses.md).
-  A live test shows that the start command works from a read-only current folder and from a read-only skill folder.
+  A test shows that the start command works from a read-only current folder and from a read-only skill folder.
 - The repo is one uv workspace on Python 3.13, with the harness at the root and the toolkit as its member, one lock file, and the settings of each gate in the root `pyproject.toml`; the toolkit tests are in `tests/toolkit/`, and `uv run task upgrade` tries the next Python version.
 - `uvx` keeps a stale build when the code changes and the version does not, and `[tool.uv] cache-keys = [{file = "pyproject.toml"}, {file = "src/**/*.py"}]` corrects this (tested in the same record).
 - Proposed: `requires-python = ">=3.13,<3.14"`, the build backend is `uv_build` as in the repo, and the second cache key is `src/**/*`, so that a change to a template also causes a new build.
@@ -221,7 +221,7 @@ Full-size frames from a video file at exact times or at an interval, with no mod
   - Use the pts for each time and never a frame count, because archive.org MP4 files give an average frame rate that is not the base rate, and use the largest video stream of a file that is not a cover picture (`attached_pic`).
   - Non-square pixels (NTSC SAR 40/33) distort a frame, so scale by the sample aspect ratio, and interlaced material needs `yadif` with the next picture, because one picture alone keeps some comb lines (found in the build).
   - A seek in MPEG-PS, MPEG-TS and AVI usually gives a picture after the time, and near the end it hits the end of the file, so try again from an earlier time and decode forward (found in the build: also in a file that was not cut), and PyAV could not demux a RealMedia SureStream file that the ffmpeg CLI read.
-  - PyAV fails on https until its `ca_file` option names a CA bundle, and a 1.7 GB file at a URL took 215 s for 16 seeks, so download first for more than a few frames (PyAV reads the URL itself, with no retry and no pacing), and discard the other streams: with the hint tracks of an archive.org MP4, two frames were not complete after 180 s, and took 27 s without them (found in the build).
+  - PyAV fails on https until its `ca_file` option names a CA bundle (only on Linux: on macOS it refuses each https address with this option, and macOS and Windows use the certificates of the system), and a 1.7 GB file at a URL took 215 s for 16 seeks, so download first for more than a few frames (PyAV reads the URL itself, with no retry and no pacing), and discard the other streams: with the hint tracks of an archive.org MP4, two frames were not complete after 180 s, and took 27 s without them (found in the build).
   - An interval always adds a frame near the end of the file, because the sample tool missed the last seconds (2026-12-21-research-gemini-video.md).
   - The picture can end before the sound or before the end of a download that is not complete, so a warning tells it, and the later times get no frame (found in the build).
 
@@ -295,6 +295,6 @@ The model check reports which model answers, and while the default is in use, it
 
 The build must verify these points; the points about the model service are settled in 2026-12-21-probe-model-service.md.
 
-- libtorrent on Windows (`MSVCP140.dll` from the uv Python) and on macOS older than 15.
+- libtorrent on Windows, settled: the wheel needs `MSVCP140.dll` and does not hold it, so the remedy names the Microsoft Visual C++ Redistributable; on macOS older than 15, there is no wheel of libtorrent, and on a Mac with an Apple processor, `av` needs macOS 14 or later.
 - The settings line for `GEMINI_API_KEY` in Codex CLI.
 - The exit code for a dead proxy: the record proposed 2, which click uses for a usage error, so this file uses 4.

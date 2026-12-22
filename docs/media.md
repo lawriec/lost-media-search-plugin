@@ -55,7 +55,8 @@ They use no model and no key.
 - PyAV reads an `http` or `https` URL itself, and not through `http.Client`, so there is no retry and no pacing.
   A 429 gives `rate_limited` with exit code 5, and each other refusal gives `video_not_read`.
   The time limit is 60 s for each read.
-- PyAV has no CA bundle and refuses each https server, so its option `ca_file` names the CA bundle of the package `certifi`.
+- PyAV on Linux has no CA bundle and refuses each https server, so its option `ca_file` names the CA bundle of the package `certifi`.
+  On macOS and Windows, PyAV uses the certificates of the system, so it does not get this option: on macOS, it refuses each https address with it.
 - The command discards each other stream of the file.
   The files of the Internet Archive can have hint tracks at the end of the file, and a read of them between two pictures is a new request each time.
 - For more than 5 frames, a warning tells the agent to download the file first.
@@ -115,7 +116,7 @@ The data goes to a hidden `.part` file first, and the file gets its name when th
 
 - `tests/toolkit/make_media.py` makes small media files with the ffmpeg of `imageio-ffmpeg`.
   The grey level of the film in `tests/toolkit/count_film.py` counts its frames, so a test can tell which picture came out.
-- `tests/toolkit/media_server.py` is a web server on 127.0.0.1 with TLS and a new certificate, for the tests with a URL.
+- `tests/toolkit/media_server.py` is a web server on 127.0.0.1 for the tests with a URL, with http or with a new certificate for https.
 - The caption files in the form of YouTube are made by hand, because the licence of a real one is not certain.
   The SRT transcript in the form of the Internet Archive is the start of a real one.
 - The live tests in `tests/toolkit/commands/test_live_frame.py` get the film Duck and Cover from the Internet Archive, and compare the frame at 0:48 with a small thumbnail of the title card.

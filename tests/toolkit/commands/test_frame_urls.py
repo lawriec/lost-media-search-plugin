@@ -1,10 +1,12 @@
-"""The command `lmt frame` with a URL, on a local web server with TLS."""
+"""The command `lmt frame` with a URL, on a local web server."""
 
+import sys
 from collections.abc import Iterator
 from http import HTTPStatus
 from pathlib import Path
 
 import av
+import av.error
 import certifi
 import pytest
 from lost_media_toolkit.client.http import USER_AGENT
@@ -18,33 +20,80 @@ FEW_REQUESTS = 6
 
 
 @pytest.fixture(scope="module")
-def certificate(tmp_path_factory: pytest.TempPathFactory) -> Path:
-    """Give the path of the certificate of the server."""
-    return tmp_path_factory.mktemp("tls") / "server.pem"
+def film(tmp_path_factory: pytest.TempPathFactory) -> Path:
+    """Give a count film of 4 s."""
+    return count_film(tmp_path_factory.mktemp("film") / "film.mkv")
 
 
 @pytest.fixture(scope="module")
-def server(
-    tmp_path_factory: pytest.TempPathFactory, certificate: Path
-) -> Iterator[MediaServer]:
-    """Give a server with a count film of 4 s."""
-    film = count_film(tmp_path_factory.mktemp("film") / "film.mkv")
-    running = MediaServer(film, certificate)
+def server(film: Path) -> Iterator[MediaServer]:
+    """Give a server with the film."""
+    running = MediaServer(film)
     yield running
     running.close()
 
 
 @pytest.fixture
-def trusted(certificate: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    """Put the certificate of the server in the place of the CA bundle."""
+def certificate(tmp_path: Path) -> Path:
+    """Give the path of the authority for the server with https."""
+    return tmp_path / "server.pem"
+
+
+@pytest.fixture
+def secure_server(film: Path, certificate: Path) -> Iterator[MediaServer]:
+    """Give a server with the film, and with a certificate that nobody knows."""
+    running = MediaServer(film, certificate)
+    yield running
+    running.close()
+
+
+@pytest.mark.parametrize(
+    ("system", "names"),
+    [
+        ("linux", {"user_agent", "ca_file"}),
+        ("darwin", {"user_agent"}),
+        ("win32", {"user_agent"}),
+    ],
+)
+def test_only_linux_gets_the_ca_bundle(
+    monkeypatch: pytest.MonkeyPatch, system: str, names: set[str]
+) -> None:
+    """PyAV on macOS refuses https with a CA file, and on Windows it ignores the file.
+
+    These systems have their own certificates.
+    """
+    sent: list[dict[str, str]] = []
+
+    def refuse(_url: str, *, options: dict[str, str], timeout: int) -> None:
+        sent.append(options)
+        raise av.error.FFmpegError(timeout, "no network in this test")
+
+    monkeypatch.setattr(sys, "platform", system)
+    monkeypatch.setattr(av, "open", refuse)
+
+    error_of(run("https://example.org/film.mp4", "--at", "1"), ServiceFailedError)
+
+    assert set(sent[0]) == names
+
+
+@pytest.mark.skipif(
+    sys.platform != "linux", reason="Only PyAV on Linux reads a CA bundle."
+)
+def test_the_ca_bundle_makes_https_work(
+    secure_server: MediaServer, certificate: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """The authority of the server is in the place of the CA bundle."""
     monkeypatch.setattr(certifi, "where", lambda: str(certificate))
 
+    result = run(secure_server.url, "--at", "1")
 
-@pytest.mark.usefixtures("trusted")
+    assert shown(result) == [(1.0, 25)]
+
+
 def test_a_url_gives_frames_with_no_download(
     server: MediaServer, tmp_path: Path
 ) -> None:
-    """The CA bundle makes https work, and the server sees the name of the toolkit."""
+    """The server sees the name of the toolkit."""
     result = run(server.url, "--at", "1,3")
 
     assert shown(result) == [(1.0, 25), (3.0, 75)]
@@ -75,7 +124,6 @@ def separated(source: Path, target: Path) -> Path:
     return target
 
 
-@pytest.mark.usefixtures("trusted")
 def test_a_url_with_the_sound_far_from_the_picture_needs_few_requests(
     server: MediaServer, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
@@ -91,7 +139,6 @@ def test_a_url_with_the_sound_far_from_the_picture_needs_few_requests(
     assert len(server.agents) <= FEW_REQUESTS
 
 
-@pytest.mark.usefixtures("trusted")
 def test_many_frames_from_a_url_give_a_warning(server: MediaServer) -> None:
     """Each time in a large file at a URL can take many seconds."""
     envelope = envelope_of(run(server.url, "--every", "0.5"))
@@ -100,7 +147,6 @@ def test_many_frames_from_a_url_give_a_warning(server: MediaServer) -> None:
     assert warning.startswith("9 frames from a URL can take many minutes: download")
 
 
-@pytest.mark.usefixtures("trusted")
 def test_the_list_of_many_frames_has_the_name_of_the_film(
     server: MediaServer,
 ) -> None:
@@ -111,7 +157,6 @@ def test_the_list_of_many_frames_has_the_name_of_the_film(
     assert listing.endswith("-frame-the-film.json")
 
 
-@pytest.mark.usefixtures("trusted")
 def test_a_url_that_does_not_exist_tells_the_agent_to_download_the_file(
     server: MediaServer,
 ) -> None:
@@ -125,7 +170,6 @@ def test_a_url_that_does_not_exist_tells_the_agent_to_download_the_file(
     assert error["next"].startswith("check the URL")
 
 
-@pytest.mark.usefixtures("trusted")
 def test_a_server_that_limits_the_requests_gives_exit_code_5(
     server: MediaServer, monkeypatch: pytest.MonkeyPatch
 ) -> None:
@@ -140,9 +184,9 @@ def test_a_server_that_limits_the_requests_gives_exit_code_5(
 
 
 def test_a_server_with_a_certificate_that_is_not_known_is_refused(
-    server: MediaServer,
+    secure_server: MediaServer,
 ) -> None:
     """The bundle of certifi does not have the certificate of the test server."""
-    error = error_of(run(server.url, "--at", "1"), ServiceFailedError)
+    error = error_of(run(secure_server.url, "--at", "1"), ServiceFailedError)
 
     assert error["code"] == "video_not_read"

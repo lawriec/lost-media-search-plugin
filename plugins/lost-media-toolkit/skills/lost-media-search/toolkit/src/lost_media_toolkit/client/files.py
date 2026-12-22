@@ -5,6 +5,7 @@ import uuid
 from datetime import datetime
 from pathlib import Path
 
+from lost_media_toolkit.client import state
 from lost_media_toolkit.models.errors import InvalidInputError
 
 ENTRY_FILE = "INVESTIGATION.md"
@@ -97,7 +98,7 @@ def write_result(
         try:
             temporary.write_bytes(data)
             path = result_path(command, subject, extension, out=out)
-            temporary.replace(path)
+            state.replace_file(temporary, path)
         finally:
             temporary.unlink(missing_ok=True)
     except OSError as error:

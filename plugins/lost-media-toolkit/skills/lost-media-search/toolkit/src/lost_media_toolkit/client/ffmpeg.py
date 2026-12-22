@@ -19,7 +19,8 @@ from lost_media_toolkit.models.media import Media
 
 PROBE_WAIT = 60.0
 # With no output file, ffmpeg always ends with an error, and the code depends on it.
-EACH_CODE = tuple(range(1, 256))
+# A code on Windows has 32 bits.
+EACH_CODE = range(1, 2**32)
 WORK_WAIT = 3600.0
 # The model service hears one channel with 16,000 samples a second.
 ONE_CHANNEL = ("-ac", "1", "-ar", "16000")

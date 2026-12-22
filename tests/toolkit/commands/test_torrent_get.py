@@ -3,8 +3,10 @@
 from __future__ import annotations
 
 import json
+import os
 import signal
 import stat
+import sys
 from typing import TYPE_CHECKING
 
 import libtorrent as lt
@@ -13,6 +15,7 @@ from click.testing import CliRunner, Result
 from lost_media_toolkit.client import bittorrent, state
 from lost_media_toolkit.commands.cli import main
 from lost_media_toolkit.models.errors import InvalidInputError, ServiceFailedError
+from lost_media_toolkit.models.torrent_files import FileRow
 from lost_media_toolkit.services import torrent
 
 from tests.toolkit import swarm
@@ -26,6 +29,7 @@ from tests.toolkit.swarm import (
     late,
     make_torrent,
     stopped_by_sigterm,
+    with_disk_error,
 )
 
 if TYPE_CHECKING:
@@ -36,6 +40,7 @@ if TYPE_CHECKING:
 
 pytestmark = pytest.mark.usefixtures("local_network")
 
+EXECUTE_BITS = stat.S_IXUSR | stat.S_IXGRP | stat.S_IXOTH
 FILES = {"a.txt": b"a" * 40000, "b.ogv": b"b" * 30000, "c.txt": b"c" * 20000}
 
 
@@ -137,7 +142,22 @@ def test_a_downloaded_file_is_never_executable_or_extracted(tmp_path: Path) -> N
     for name, data in files.items():
         path = dest / "Item" / name
         assert path.read_bytes() == data
-        assert not path.stat().st_mode & (stat.S_IXUSR | stat.S_IXGRP | stat.S_IXOTH)
+        if os.name == "posix":
+            assert not path.stat().st_mode & EXECUTE_BITS
+
+
+def test_on_windows_the_end_of_a_download_changes_no_mode(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Windows has no execute bit, and Python can refuse the long path of a file."""
+    monkeypatch.setattr(sys, "platform", "win32")
+    row = FileRow(index=0, path="Item/too-long.ogv", size=1, flag=None)
+    part = tmp_path / ".x.parts"
+    part.touch()
+
+    torrent.finish(tmp_path, [row], (0,))
+
+    assert not part.exists()
 
 
 def test_with_no_peers_the_download_stops_and_a_new_attempt_resumes(
@@ -409,13 +429,13 @@ def test_an_archive_magnet_gives_the_http_url_after_the_metadata(
     assert seeder.blocks_sent() == 0
 
 
-def test_a_folder_that_cannot_be_written_is_refused(tmp_path: Path) -> None:
-    """A folder that cannot be written is a problem of the input."""
+def test_a_folder_that_cannot_be_made_is_refused(tmp_path: Path) -> None:
+    """A folder that cannot be made is a problem of the input."""
     seeder = Seeder(make_torrent(tmp_path, FILES))
-    dest = tmp_path / "dest"
-    dest.mkdir(mode=0o500)
+    in_the_way = tmp_path / "file"
+    in_the_way.touch()
 
-    result = run_get(seeder.magnet, "0", dest)
+    result = run_get(seeder.magnet, "0", in_the_way / "dest")
 
     assert envelope_of(result)["error"]["code"] == "dest_not_writable"
     assert result.exit_code == InvalidInputError.exit_code
@@ -438,6 +458,19 @@ def test_a_file_that_cannot_be_written_stops_with_the_cause(
 
     assert envelope_of(result)["error"]["code"] == "dest_not_writable"
     assert result.exit_code == InvalidInputError.exit_code
+
+
+def test_a_disk_error_after_the_last_piece_is_not_a_success(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """A piece can be complete in memory before the system refuses to write it."""
+    seeder = Seeder(make_torrent(tmp_path, FILES))
+    monkeypatch.setattr(lt, "session", with_disk_error(seeder, tmp_path / "broken"))
+
+    result = run_get(seeder.magnet, "0", tmp_path / "dest")
+
+    assert result.exit_code == InvalidInputError.exit_code
+    assert envelope_of(result)["error"]["code"] == "dest_not_writable"
 
 
 @pytest.mark.usefixtures("no_swarm")

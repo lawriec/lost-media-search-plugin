@@ -64,8 +64,9 @@ A review checks the diff against them.
 
 - Write each test before its code, and see it fail one time for the correct reason.
   The pull request says how each new test failed.
-- A test replaces a thing only at a boundary: HTTP, a TCP port, a process, the clock, the file system, libtorrent or the torrent swarm.
-  It does not replace a function of our own code, because then the test checks the replacement and not the code.
+- A test replaces a thing only at a boundary: HTTP, a TCP port, a process, the clock, the file system, libtorrent, the torrent swarm or the name of the platform.
+  The name of the platform is in the list because a test on one system has no other way to be on another system.
+  A test does not replace a function of our own code, because then the test checks the replacement and not the code.
   The import system is not a boundary.
   The one exception is the test of a `torrent` extra that is missing or does not load, because the import of libtorrent must fail there.
 - One task records the answers of each real service into files, and a fake answer is one of these recorded answers.
@@ -87,7 +88,7 @@ A review checks the diff against them.
 | Each commit | The checks in `prek.toml`: lint, format, types, import layers, file length, Markdown, YAML, workflows, TOML, secrets, plugin contents, plugin manifests, the copy of the licence, suppression comments, line-end comments, the skill structure, the design history in a live file, the package limits of the toolkit, and the versions |
 | Each commit message | Conventional Commits, with commitizen |
 | Each push | The branch name, the tests, and a reminder to review your diff |
-| Each pull request | CI runs all checks on all files and the tests, then checks the title and the sections of the body. For a branch of this repo, it also checks the branch name |
+| Each pull request | CI runs all checks on all files and the tests, and the tests and a start of the toolkit on Windows and on macOS. It also checks the title and the sections of the body, and the branch name for a branch of this repo |
 
 The limits:
 

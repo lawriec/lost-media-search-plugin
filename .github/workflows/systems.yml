@@ -1,0 +1,45 @@
+name: Systems
+
+# An edit of the text of a pull request does not start these long jobs, as it does in CI.
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions: {}
+
+concurrency:
+  group: systems-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  toolkit:
+    name: toolkit on ${{ matrix.system }}
+    strategy:
+      fail-fast: false
+      matrix:
+        system: [windows-latest, macos-latest]
+    runs-on: ${{ matrix.system }}
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    steps:
+      - name: Check out
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Install uv and Python
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951  # v10.4.2
+        with:
+          enable-cache: false
+
+      - name: Install the locked tools
+        run: uv sync --locked
+
+      - name: Tests of the toolkit
+        run: uv run --locked pytest tests/toolkit --no-cov --durations=15
+
+      - name: Start of the toolkit as a user gets it
+        if: ${{ !cancelled() }}
+        run: uv run task start

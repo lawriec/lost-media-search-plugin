@@ -24,20 +24,30 @@ uvx --python 3.13 --from "<skill folder>/toolkit[torrent]" lmt torrent <info|get
   The hook `package limits` checks that each package has its two limits, and `CONTRIBUTING.md` tells how the upgrade task raises them.
 - `[tool.uv] cache-keys` names `pyproject.toml` and each file under `src/`, so that `uvx` builds again when the code or a template changes with no new version.
 
+## Systems
+
+The toolkit runs on Linux, macOS and Windows.
+
+- On a Mac with an Apple processor, the package `av` needs macOS 14 or later, so the toolkit does not install on an older macOS.
+- `cli.start` is the start function of `lmt`, and it writes stdout and stderr as UTF-8 on each system.
+  A pipe on Windows has the code page of the system, which does not have the characters of each script.
+  It also stops the change of `*`, `?`, `~` and `$NAME` that click does in each argument on Windows.
+- Windows has no file mode 0600: the default state folder there is in the user's own folder, which other users cannot read.
+
 ## Commands
 
-| Command | Command module | What it does |
-| --- | --- | --- |
-| `lmt search` | `search.py` | A web search through a local SearXNG process |
-| `lmt wayback` | `wayback.py` | The captures of a page in the Wayback Machine |
-| `lmt commoncrawl` | `commoncrawl.py` | The captures of a page in the Common Crawl index |
-| `lmt ask` | `gemini.py` | A question to the model service about audio or video |
-| `lmt transcribe` | `gemini.py` | A transcript with times, in parts |
-| `lmt frame` | `media.py` | Full-size frames at exact times or at an interval |
-| `lmt captions` | `captions.py` | Downloaded captions as clean text with times |
-| `lmt torrent info`, `lmt torrent get` | `torrent.py` | The file list of a torrent, and a download with no seeding |
-| `lmt init` | `investigation.py` | The folder of a new investigation |
-| `lmt doctor` | `doctor.py` | One real call for each tool and service |
+| Command | Command module | What it does | How it works |
+| --- | --- | --- | --- |
+| `lmt search` | `search.py` | A web search through a local SearXNG process | `docs/search.md` |
+| `lmt wayback` | `wayback.py` | The captures of a page in the Wayback Machine | `docs/archives.md` |
+| `lmt commoncrawl` | `commoncrawl.py` | The captures of a page in the Common Crawl index | `docs/archives.md` |
+| `lmt ask` | `gemini.py` | A question to the model service about audio or video | `docs/model-service.md` |
+| `lmt transcribe` | `gemini.py` | A transcript with times, in parts | `docs/model-service.md` |
+| `lmt frame` | `media.py` | Full-size frames at exact times or at an interval | `docs/media.md` |
+| `lmt captions` | `captions.py` | Downloaded captions as clean text with times | `docs/media.md` |
+| `lmt torrent info`, `lmt torrent get` | `torrent.py` | The file list of a torrent, and a download with no seeding | `docs/torrent.md` |
+| `lmt init` | `investigation.py` | The folder of a new investigation | Below |
+| `lmt doctor` | `doctor.py` | One real call for each tool and service | Below |
 
 "The layers" below gives the modules of the other layers.
 
@@ -49,18 +59,6 @@ uvx --python 3.13 --from "<skill folder>/toolkit[torrent]" lmt torrent <info|get
 The template gives the title, the date and the sections, with a note in each section.
 It is the one source of the section headings of the entry file.
 The command never writes over a file: a folder that exists gives the code `folder_exists`, a name with no letters or digits gives `invalid_name`, and a folder that cannot be made gives `folder_not_made`, each with exit code 2.
-
-### lmt search
-
-`docs/search.md` tells how the search command and its local SearXNG work.
-
-### lmt wayback, lmt commoncrawl, lmt frame and lmt captions
-
-`docs/archives.md` tells how the two archive commands work, and `docs/media.md` tells how `lmt frame` and `lmt captions` work.
-
-### lmt ask and lmt transcribe
-
-`docs/model-service.md` tells how the two commands use the model service, and how the benchmark tests a model.
 
 ### lmt doctor
 
@@ -88,10 +86,6 @@ A service module adds its own checks with its function `doctor_checks()`, which 
 A check gives a failure as a `Check` with the state `fail`.
 When a check raises a toolkit error, the doctor changes it into a failure with the name of the check function, so the next check still runs.
 The checks of uv, ffmpeg, yt-dlp and ia run each program through `process.run`, as `docs/processes.md` tells.
-
-### lmt torrent info and lmt torrent get
-
-`docs/torrent.md` tells how the two torrent commands work.
 
 ## How a command is made
 
@@ -162,9 +156,9 @@ The commands and the services use these modules for each task that two of them s
 | `models/errors.py` | The error classes, and `Partial` for what a command saved before it stopped |
 | `models/results.py` | `Result`, `Check` and `sentence` |
 | `models/timestamps.py` | `moment`, the time of an archive timestamp of 4 to 14 digits, `valid_timestamp`, and `clock`, a time in media as `HH:MM:SS` |
-| `client/state.py` | `state_dir`, `ensure`, `held`, `lock`, `pace`, `write_private`, `write_json`, `read_json`, `write_cache` and `read_cache` |
+| `client/state.py` | `state_dir`, `ensure`, `held`, `lock`, `pace`, `write_private`, `write_json`, `read_json`, `write_cache`, `read_cache`, and `replace_file`, which waits up to 1 s while another process has the file open |
 | `client/files.py` | `investigation_folder`, `result_path`, `write_result` (a file in one step), `slugify` and `now` |
-| `client/terminal.py` | `warn`, `progress` and `echo` |
+| `client/terminal.py` | `warn`, `progress`, `echo` and `use_utf_8` |
 | `client/http.py` | `Client` with `get`, `post` and `download`, `HostPolicy`, `check_ok`, `json_body` and `retry_after` |
 | `client/ports.py` | `refusal`, the reason why a host does not accept a connection, and `free_port` |
 | `client/process.py` | `run`, `start`, `is_running`, `stop` and `log_tail`: the one place that starts a process, as `docs/processes.md` tells |
@@ -280,8 +274,12 @@ Thus a test writes nothing into the state folder of the user, and two test runs 
   The folder `benchmark/` holds the benchmark of the model service, with its tests in `test_benchmark.py`.
   A test of a command goes through the command line, so it is in `commands/`.
 - `uv run task test` runs the tests of the harness and of the toolkit in one run, with 100% coverage of lines and branches for each code base.
-- `uv run task live` runs the tests with the mark `live`, which call real services.
-  CI does not run them.
+- `uv run task start` runs the tests with the mark `start`: they start `lmt` with the start command of the skill, from a read-only copy of the skill folder.
+  `lmt doctor` in these tests calls its real services, and the tests do not read the state of these checks.
+- CI runs the first command on Linux.
+  The workflow `Systems` runs the tests of the toolkit with no coverage, then the start tests, on Windows and on macOS.
+- `uv run task live` runs the tests with the marks `live` and `start`, which call real services.
+  CI does not run those with the mark `live`.
 - A fake answer of a service is a recorded answer of the real service, and `docs/recordings.md` tells how the recorder works.
 - `uv run task bench` runs the audio and the video benchmark of the model service, as `docs/model-service.md` tells.
 - ruff and ty check the harness, the toolkit and the tests with one set of rules.
@@ -292,7 +290,7 @@ Thus a test writes nothing into the state folder of the user, and two test runs 
 - The environment holds the toolkit with the extra `torrent`.
   The torrent tests use the local swarm of `tests/toolkit/swarm.py`: a seeder and an HTTP tracker on 127.0.0.1, with no DHT, so they use no network.
   The fixture `local_network` gives the settings of `swarm.LOCAL_SETTINGS` to each `lt.session` of the toolkit.
-  A torrent test replaces only libtorrent, its import, or the clock, and not a function of the toolkit.
+  A torrent test replaces only libtorrent, its import, the clock, or the name of the platform, and not a function of the toolkit.
   For example, a subclass of `lt.session` gives an alert late and moves the clock past the wait, or sends SIGTERM during the download.
   The live tests use the free film Sintel of the Blender Foundation.
 - The stub file of libtorrent declares its classes with a metaclass that ty does not accept.

@@ -4,6 +4,7 @@ import json
 import socketserver
 import threading
 from collections.abc import Iterator
+from pathlib import Path
 
 import pytest
 from click.testing import CliRunner
@@ -11,6 +12,8 @@ from lost_media_toolkit.client import ports, process, state
 from lost_media_toolkit.commands.cli import main
 from lost_media_toolkit.models.errors import ServiceFailedError
 from lost_media_toolkit.services import searxng_server
+
+from tests.toolkit.commands.test_start import SKILL, start, without_keys
 
 pytestmark = pytest.mark.live
 
@@ -63,6 +66,24 @@ def test_a_search_installs_searxng_and_gives_results() -> None:
     assert process.is_running(running)
     assert lmt("--stop")["result"] == {"stopped": ["default"]}
     assert not process.is_running(running)
+
+
+def test_the_process_continues_after_the_start_command(tmp_path: Path) -> None:
+    """The process does not end with `uvx`, and the next command uses it."""
+    env = without_keys(tmp_path / "state")
+    record = tmp_path / "state" / "searxng" / "default.json"
+
+    first = start(SKILL, "search", QUERY, cwd=tmp_path, env=env)
+    text = record.read_text(encoding="utf-8")
+    second = start(SKILL, "search", QUERY, cwd=tmp_path, env=env)
+    kept = record.read_text(encoding="utf-8")
+    stopped = start(SKILL, "search", "--stop", cwd=tmp_path, env=env)
+
+    assert first.returncode == second.returncode == 0, first.stderr + second.stderr
+    assert kept == text
+    assert stopped.stdout == "Stopped each SearXNG process: default.\n"
+    data = json.loads(text)
+    assert not process.is_running(process.Running(data["pid"], data["started"]))
 
 
 def test_a_dead_proxy_sends_no_search(monkeypatch: pytest.MonkeyPatch) -> None:

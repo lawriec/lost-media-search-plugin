@@ -16,7 +16,10 @@ def test_a_port_that_listens_answers() -> None:
 
 def test_a_dead_port_gives_the_reason() -> None:
     """The reason of the system goes into the error message of a dead proxy."""
-    assert ports.refusal("127.0.0.1", ports.free_port()) == "Connection refused"
+    reason = ports.refusal("127.0.0.1", ports.free_port())
+
+    assert reason is not None
+    assert "refused" in reason
 
 
 def test_a_time_out_gives_a_reason(monkeypatch: pytest.MonkeyPatch) -> None:

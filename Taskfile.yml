@@ -28,10 +28,15 @@ tasks:
     cmds:
       - uv run --locked pytest
 
+  start:
+    desc: Start the toolkit with uvx from a copy of the skill folder, as a user gets it.
+    cmds:
+      - uv run --locked pytest -m start --no-cov
+
   live:
     desc: Run the tests of the toolkit that call real services. CI does not run them.
     cmds:
-      - uv run --locked pytest -m live --no-cov
+      - uv run --locked pytest -m "live or start" --no-cov
 
   record:
     desc: Record the answers of the real services into tests/toolkit/recordings/. CI does not run it.

@@ -1,6 +1,7 @@
 """The pictures of a video, with the decode and the image encoders of PyAV."""
 
 import contextlib
+import sys
 from collections.abc import Iterator
 from dataclasses import dataclass
 from fractions import Fraction
@@ -78,8 +79,12 @@ def _opened(source: str, user_agent: str) -> InputContainer:
     if not is_url(source):
         # A full path, because ffmpeg takes a name with a colon as a protocol.
         return av.open(str(Path(source).resolve()))
-    # The ffmpeg of PyAV has no CA bundle, so it refuses each https server.
-    options = {"ca_file": certifi.where(), "user_agent": user_agent}
+    options = {"user_agent": user_agent}
+    if sys.platform == "linux":
+        # The ffmpeg of PyAV has no CA bundle there, so it refuses each https server.
+        # On macOS and Windows, it uses the certificates of the system. On macOS, it
+        # also refuses each https address with this option.
+        options["ca_file"] = certifi.where()
     return av.open(source, options=options, timeout=TIMEOUT)
 
 

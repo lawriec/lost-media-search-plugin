@@ -3,11 +3,32 @@
 Each warning also stays in a list, for the `warnings` field of the JSON envelope.
 """
 
+import sys
+from typing import TYPE_CHECKING, cast
+
 import click
 
 from lost_media_toolkit.models.config import redact
 
+if TYPE_CHECKING:
+    import io
+
 _warnings: list[str] = []
+
+
+def use_utf_8() -> None:
+    """Write stdout and stderr as UTF-8 on each system.
+
+    A pipe on Windows has the code page of the system, which does not have the
+    characters of each script. A character that UTF-8 cannot hold, from a name of
+    a file, shows as its escape sequence.
+    """
+    for stream in (sys.stdout, sys.stderr):
+        # Python gives None for a stream that the caller closed.
+        if stream is not None:
+            cast("io.TextIOWrapper", stream).reconfigure(
+                encoding="utf-8", errors="backslashreplace"
+            )
 
 
 def echo(text: str, *, err: bool = False) -> None:
