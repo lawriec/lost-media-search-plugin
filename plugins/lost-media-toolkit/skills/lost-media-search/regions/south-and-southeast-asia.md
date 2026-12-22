@@ -26,7 +26,7 @@ Each address below answered a script in 2026-12, if its entry does not say somet
 
 - **Dailymotion**, for old serials, films and commercials of PTV, Doordarshan, BTV and the channels of Southeast Asia.
   Search each term of the last section, with the name of the channel.
-  The guide on video sites gives the line for its search API.
+  The file about video sites gives the line for its search API.
   Trap: news clips fill the results, so add a decade, a channel or a programme to the query.
 
 - **Lost media wikis**: only the Philippines have a known wiki of their own.
@@ -36,13 +36,13 @@ Each address below answered a script in 2026-12, if its entry does not say somet
   Uploaders often write Hindi in Latin letters or use English, so search "purani yadein" and "old Doordarshan ads" before Devanagari.
 
 - **Thai titles**: they give the Buddhist year, so add it to the query.
-  The guide on foreign languages tells how to calculate it.
+  The file about foreign languages tells how to calculate it.
 
 ## India: films
 
 - **Indiancine.ma**, a database of about 86,000 Indian films with year, language, credits and summary.
   Its pages need scripts, but its API answers.
-  This line finds a word in the title in one year (`curl --help all` gives each option):
+  This line finds a word in the title in one year:
 
   ```bash
   curl -sS -A "lost-media-toolkit" https://indiancine.ma/api/ --data-urlencode action=find --data-urlencode 'data={"query":{"conditions":[{"key":"title","value":"ishq","operator":"="},{"key":"year","value":"1931","operator":"="}],"operator":"&"},"keys":["id","title","year","language","director"],"range":[0,100]}' | jq -c '.data.items[]'
@@ -63,15 +63,17 @@ Each address below answered a script in 2026-12, if its entry does not say somet
 - **Censor records, 1920 to 1950**, as evidence that a film existed.
   `https://nfai.nfdcindia.com/censorerecord.php` lists the scanned registers of the Bengal and Bombay boards.
   Each row gives the title, the applicant, the producer, the date and the decision, also for foreign films.
-  Trap: the files are pictures with no text, and one has 439 pages, so go to the date of the release and read the page images.
+  Trap: the files are pictures with no text, and one has 439 pages.
+  So go to the date of the release and read the page images.
 
 - **The National Film Archive of India (NFAI) in Pune**, for Indian films.
-  Its site has no catalogue of its films, so ask for a search of its database, by title, director and laboratory: `https://nfai.nfdcindia.com/contact.php`.
+  Its site has no catalogue of its films.
+  So ask for a search of its database, by title, director and laboratory: `https://nfai.nfdcindia.com/contact.php`.
 
-- **Indian silent films in Paris**: the Fondation Jérôme Seydoux-Pathé held prints of them, so ask it.
+- **Indian silent films in Paris**: the Pathé foundation held prints of them, so ask it.
+  The file about film and TV gives its address.
 
 - ***Filmindia* magazine**, for reviews, advertisements and release dates from 1935 on, on the Internet Archive.
-  `uvx --from internetarchive ia --help` gives each option.
 
   ```bash
   uvx --from internetarchive ia search 'title:(filmindia) AND mediatype:texts' -f title -f date -s 'date asc' -p rows:300 -p page:1
@@ -110,7 +112,8 @@ Each address below answered a script in 2026-12, if its entry does not say somet
 
 - **Collectors and uploaders.**
   Most finds of Filipino TV and commercials are home tapes on YouTube and Facebook.
-  Read the found articles on Filipino media of the Lost Media Wiki, and take the names of the uploaders from their links.
+  Read the articles of the Lost Media Wiki on found Filipino media.
+  Take the names of the uploaders from their links.
   Then search all the uploads of each one, for example Jojo Bailon and Philippine Television Archives.
 
 - **Facebook groups and pages.**
@@ -137,7 +140,8 @@ Each address below answered a script in 2026-12, if its entry does not say somet
 
 - **Video CDs.**
   English dubs from Singapore, cartoons and local films came out on VCD, and not only on VHS and DVD.
-  Search the title with "VCD" and the distributor, such as Odex or Poh Kim Video, or the dub studio Voiceovers Unlimited.
+  Search the title with "VCD" and the distributor, such as Odex or Poh Kim Video.
+  Search it also with the dub studio Voiceovers Unlimited.
   Many VCDs are on the Internet Archive:
 
   ```bash
@@ -149,7 +153,8 @@ Each address below answered a script in 2026-12, if its entry does not say somet
   The field "Availability" tells where a person can watch the film.
 
 - **NewspaperSG**, Singapore papers from 1827 on, with listings and advertisements.
-  It gives a script an empty page (HTTP 202), so give the user this link with the title and the dates: `https://eresources.nlb.gov.sg/newspapers/search?q=<title>&df=2003-01-01&dt=2004-12-31`.
+  It gives a script an empty page (HTTP 202).
+  Give the user this link, with the title and the dates: `https://eresources.nlb.gov.sg/newspapers/search?q=<title>&df=2003-01-01&dt=2004-12-31`.
   Trap: a person can read many issues after 1989 only in the library.
 
 ## Indonesia
@@ -190,7 +195,8 @@ Each address below answered a script in 2026-12, if its entry does not say somet
 
 ## Newspapers
 
-These papers are free scans in the Google News Archive, and the guide on newspapers tells how to open an issue by its date.
+These papers are free scans in the Google News Archive.
+The file about libraries and records tells how to open an issue by its date.
 
 | Paper | Years | Address |
 | --- | --- | --- |
@@ -212,6 +218,7 @@ Read them in a web archive, or give the link to the user.
 | Bangladesh | Bangladesh Film Archive, `https://bfa.gov.bd/` | The certificate is not correct |
 | Indonesia | Khastara, the digital collections of the national library, `https://khastara.perpusnas.go.id/` | HTTP 403 |
 | Malaysia | National Archives, `https://www.arkib.gov.my/` | The certificate is not correct |
+| Malaysia | FINAS, the national film agency, with the documentaries of the old state film unit Filem Negara Malaysia, `https://www.finas.gov.my/` | The certificate is not correct |
 | Singapore | Archives Online of the National Archives, with TV, radio and interviews, `https://www.nas.gov.sg/archivesonline/` | Empty answer (HTTP 202) |
 | South Asia | South Asia Open Archives, with newspapers and magazines, `https://www.jstor.org/site/saoa/` | A challenge page |
 | Many countries | Endangered Archives Programme of the British Library, with newspapers, photographs and sound, `https://eap.bl.uk/` | Empty answer (HTTP 202) |

@@ -12,13 +12,13 @@ It covers also the edit history, deleted articles and dead wikis.
 - Fandom wikis
 - Dead wikis
 - Wikidata: authority IDs
-- VIAF: the forms of a name
 - Pace, limits and traps
 
 ## The API of each wiki
 
 These wikis use one API, so each line below works on each wiki: change only the address of `api.php`.
-Use the API and not the HTML pages, because some wikis refuse a script on their pages and answer it on the API.
+Use the API and not the HTML pages.
+Some wikis refuse a script on their pages and answer it on the API.
 
 | Wiki | API address |
 | --- | --- |
@@ -178,6 +178,12 @@ curl -sGL -A "lost-media-toolkit" https://lostmediaarchive.fandom.com/api.php --
 - **The search of Fandom.**
   It is a different engine: it gives no snippets, it refuses `srwhat=title`, and its results are often weak.
   Trap: it sometimes gives the error `FailedToCallUnifiedSearch`, so wait some seconds and send it again (checked 2026-12).
+- **A search in the text of one Fandom wiki.**
+  Put the host in the place of `<wiki>`, with its language part when it has one, such as `doblaje.fandom.com/es`:
+
+```bash
+curl -sGL -A "lost-media-toolkit" "https://<wiki>/api.php" -d action=query -d list=search -d srwhat=text -d srlimit=50 -d format=json --data-urlencode "srsearch=<words>" | jq -r '.query.search[].title'
+```
 
 ## Dead wikis
 
@@ -190,7 +196,8 @@ When a wiki is gone, find what it held:
    Trap: on a large wiki, the page is an index of ranges.
    Each range is a different address with `from=`, with its own captures or none.
 2. **The archived pages.**
-   List all archived addresses under `/wiki/` of the dead wiki in the Wayback Machine, and read the captures of the titles that you need.
+   List all archived addresses under `/wiki/` of the dead wiki in the Wayback Machine.
+   Read the captures of the titles that you need.
 3. **The feeds of the changes.**
    A feed can hold the full text of a page that has no capture, also of a deleted page.
    It gives the full text of each new page, and the changed lines of each edit.
@@ -213,7 +220,8 @@ A Wikidata item links a person or a work to the records of libraries and databas
 
 - **The main IDs of a person.**
   This line gets them from the title of the Wikipedia article.
-  They are the IDs of VIAF, the Library of Congress (LCNAF), MusicBrainz, GND, the National Diet Library (NDL), the Bibliothèque nationale de France (BnF), IMDb and Discogs:
+  They are the IDs of VIAF, MusicBrainz, GND, IMDb and Discogs.
+  They are also the IDs of the Library of Congress (LCNAF), the National Diet Library (NDL) and the Bibliothèque nationale de France (BnF):
 
 ```bash
 curl -sG -A "lost-media-toolkit" https://www.wikidata.org/w/api.php --data-urlencode action=wbgetentities --data-urlencode sites=enwiki --data-urlencode "titles=Jim Henson" --data-urlencode props=claims --data-urlencode format=json | jq -c '.entities[] | {id, ids: (.claims | {VIAF: .P214, LCNAF: .P244, MusicBrainz: .P434, GND: .P227, NDL: .P349, BnF: .P268, IMDb: .P345, Discogs: .P1953} | map_values([.[]?.mainsnak.datavalue.value]))}'
@@ -244,20 +252,6 @@ curl -sG -A "lost-media-toolkit" https://www.wikidata.org/w/api.php --data-urlen
   Trap: a large query can get no answer in 60 s, so make the query small.
 
 Without `jq`, leave out the pipe and read `claims`, which is large: about 140 KB for a famous person.
-
-## VIAF: the forms of a name
-
-VIAF joins the name records of many national libraries, so it gives the forms of a name in other languages and scripts, and pen names.
-Use it before you search in the catalogue or the language of another country, also for a person with no Wikidata item.
-
-Find the number of the person, then list the forms of the name (checked 2026-12):
-
-```bash
-curl -sGL -A "lost-media-toolkit" -H "Accept: application/json" https://viaf.org/viaf/AutoSuggest --data-urlencode "query=Jim Henson" | jq -r '.result[] | "\(.viafid) \(.nametype) \(.displayForm)"'
-curl -sL -A "lost-media-toolkit" -H "Accept: application/json" https://viaf.org/viaf/46762408 | jq -r '[.[] | to_entries[] | select(.key | test("mainHeadings|x400s")) | .value | .. | objects | select(.code? == "a") | .content] | unique[]'
-```
-
-Trap: without the `Accept` header, the two addresses give an HTML page.
 
 ## Pace, limits and traps
 

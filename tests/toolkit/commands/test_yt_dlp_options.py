@@ -189,7 +189,7 @@ def test_a_stream_with_a_missing_part_is_an_error(
     assert not list((investigation / "files").glob("*.mp4"))
 
 
-def saved_video(folder: Path) -> str:
+def saved_video(folder: Path, **fields: str) -> str:
     """Write the data of a video, made by hand, so that yt-dlp sends no request."""
     formats = [
         {"format_id": name, "height": height, "ext": "mp4", "url": "http://x"}
@@ -207,6 +207,7 @@ def saved_video(folder: Path) -> str:
         "epoch": 1_700_000_000,
         "formats": formats,
         "automatic_captions": {"en-orig": captions},
+        **fields,
     }
     path = folder / "data.json"
     path.write_text(json.dumps(data), encoding="utf-8")
@@ -260,6 +261,50 @@ def test_the_captions_have_the_name_that_the_skill_gives_to_lmt_captions(
         "sharp",
         "best",
     }
+
+
+@pytest.mark.parametrize(
+    ("uploader", "kept"), [("person@example.com", ""), ("A Person", "A Person")]
+)
+def test_the_data_file_keeps_no_email_address_of_an_uploader(
+    skill: Path, tmp_path: Path, investigation: Path, uploader: str, kept: str
+) -> None:
+    """The Internet Archive gives the address of the person as the uploader."""
+    data = saved_video(tmp_path, uploader=uploader)
+
+    done = yt_dlp(skill, "--load-info-json", data, "--skip-download")
+
+    assert done.code == 0, done.stderr
+    [written] = (investigation / "files").glob("*.info.json")
+    assert json.loads(written.read_text(encoding="utf-8"))["uploader"] == kept
+
+
+def test_an_item_with_many_videos_keeps_no_email_address(
+    skill: Path, tmp_path: Path, investigation: Path
+) -> None:
+    """yt-dlp copies the uploader of the item into the data file of each video."""
+    video = json.loads(Path(saved_video(tmp_path)).read_text(encoding="utf-8"))
+    item = {
+        "_type": "playlist",
+        "id": "tapes",
+        "extractor": "site",
+        "extractor_key": "Site",
+        "uploader": "person@example.com",
+        "entries": [video | {"id": "a"}, video | {"id": "b"}],
+    }
+    path = tmp_path / "item.json"
+    path.write_text(json.dumps(item), encoding="utf-8")
+
+    done = yt_dlp(
+        skill,
+        *("--no-clean-infojson", "--load-info-json", str(path), "--skip-download"),
+    )
+
+    assert done.code == 0, done.stderr
+    written = list((investigation / "files").glob("*.info.json"))
+    assert len(written) == len(item["entries"])
+    for each in written:
+        assert "person@example.com" not in each.read_text(encoding="utf-8")
 
 
 def test_each_download_waits_ten_seconds_or_more(skill: Path) -> None:

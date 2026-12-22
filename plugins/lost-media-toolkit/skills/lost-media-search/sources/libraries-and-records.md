@@ -16,7 +16,6 @@ This file tells how to use newspapers, trade papers, books, library catalogues, 
 - Copyright deposits
 - Film licence files
 
-`curl --help all`, `ia --help` and `ia search --help` give each option of those programs.
 Start `ia` as `uvx --from internetarchive ia`.
 
 ## Which record gives which fact
@@ -42,7 +41,8 @@ Old scans have OCR text with errors, so allow for these errors and for the error
 - **The dates.**
   Use a wide range: for "the 80s", search 1978 to 1992.
 - **The place.**
-  Search the papers of the place where the media was made or aired first, then the region, then the places where it was popular.
+  Search first the papers of the place where the media was made or aired.
+  Then search the region, and then the places where it was popular.
   A regional programme or a local commercial is in the papers of its market, and not in the national papers.
 - **The names.**
   Search the title, the characters, the people, the company, the station and the venue, each in its own search.
@@ -55,7 +55,8 @@ Old scans have OCR text with errors, so allow for these errors and for the error
   - A word cut at the end of a line, so search each part of a long title.
   - Letters lost in a heavy or light scan, so use the wildcard `*` when the site has it, for example `educat*`.
 - **A broadcast.**
-  Read the full listing page of each likely date, because the OCR of a listing grid is often too poor for a search.
+  Read the full listing page of each likely date.
+  The OCR of a listing grid is often too poor for a search.
   Trap: a listing shows only a plan, so confirm it with the listing of the next day or a review.
 
 ## Newspaper archives
@@ -83,7 +84,8 @@ For a country that this table does not have, use the lists of newspapers by coun
   ```
 
   Then open `https://news.google.com/newspapers?nid=<code>&dat=<YYYYMMDD>&printsec=frontpage&hl=en`.
-  Read the TV page in a browser, or give the link to the user, because the pages are pictures with no text search.
+  The pages are pictures with no text search.
+  So read the TV page in a browser, or give the link to the user.
   Trap: a date with no issue gives HTTP 404, and some papers have no issues for full years.
 
 - **The Google News Archive for other regions.**
@@ -97,14 +99,16 @@ For a country that this table does not have, use the lists of newspapers by coun
 - **Newspapers.com through another service.**
   An Ancestry All Access membership includes the Basic level, which has fewer recent papers than Publisher Extra (checked 2026-12).
   The Wikipedia Library gives Publisher Extra free to an active editor (checked 2026-12).
-  The editor has an account of at least 6 months, more than 500 edits, at least 10 edits in the last 30 days, and no block.
+  The editor needs an account of at least 6 months, more than 500 edits, and no block.
+  At least 10 of the edits must be from the last 30 days.
 
 - **The newspaper project of a US state.**
   Search for "<state> digital newspaper project" for the state where the media was made or aired.
 
 - **The student newspaper of a university.**
   Use it for a student film, a campus broadcast, or the early work of a maker who studied there.
-  Search the site of the university for its student newspaper archive and for its research repository, which can hold the work itself.
+  Search the site of the university for its student newspaper archive.
+  Search also its research repository, which can hold the work itself.
 
 ## Programme guides and trade papers
 
@@ -122,7 +126,8 @@ For a country that this table does not have, use the lists of newspapers by coun
   `https://lantern.mediahist.org/` searches the text of *Variety*, *Sponsor*, *Television Digest*, *Motion Picture Herald*, fan magazines, yearbooks and pressbooks.
   Use it for productions that never came out, sales of pilots, distributors and advertisements.
   This line gives the volume, the scanned page and the text near the words.
-  Trap: the site answers some requests of a script, and then gives HTTP 403 (checked 2026-12), so send few, and then give the link to the user.
+  Trap: the site answers some requests of a script, and then gives HTTP 403 (checked 2026-12).
+  So send few, and then give the link to the user.
 
 ```bash
 curl -sG -A "lost-media-toolkit" https://lantern.mediahist.org/catalog --data-urlencode 'q="unsold pilot"' --data-urlencode "range[year][begin]=1955" --data-urlencode "range[year][end]=1965" --data-urlencode per_page=50 | sed 's#</*em>##g' | grep -oE 'itemprop="name" href="[^"]*">[^<]*|http://[^"]*/stream/[^"]*#page/n[0-9]+/"|blacklight-body">[^<]*'
@@ -141,7 +146,8 @@ curl -sG -A "lost-media-toolkit" https://lantern.mediahist.org/catalog --data-ur
   - *Scan Lines*, at `https://www.worldradiohistory.com/Scan-Lines.htm`: the journal of the Broadcast Designers Association, which can name the maker of an ident;
   - ratings books, station papers and station albums.
 
-  The pages and the PDF files answer a script (checked 2026-12), so open the page of the paper, get the issue, and read it with `pdftotext`.
+  The pages and the PDF files answer a script (checked 2026-12).
+  So open the page of the paper, get the issue, and read it with `pdftotext`.
   To search in the text of all issues, use `site:worldradiohistory.com` with the words.
   Trap: its own text search gave a script no answer in 60 s (checked 2026-12), so give the user `https://www.worldradiohistory.com/IDX2/search.cgi`.
   Its other search form reads only the web pages, and not the issues.
@@ -165,7 +171,8 @@ Find that line with a full-text search, then identify the book, then get the pag
 
 - **HathiTrust.**
   It holds the scans of many research libraries.
-  Its API needs no key, but it finds a book only by `oclc`, `lccn`, `isbn` or `htid` (checked 2026-12), so get the number from Open Library first:
+  Its API needs no key, but it finds a book only by `oclc`, `lccn`, `isbn` or `htid` (checked 2026-12).
+  So get the number from Open Library first:
 
   ```bash
   curl -s -A "lost-media-toolkit" "https://catalog.hathitrust.org/api/volumes/brief/oclc/7174938.json"
@@ -173,12 +180,13 @@ Find that line with a full-text search, then identify the book, then get the pag
 
   - In `usRightsString`, "Full view" means that anyone can read the scan, and "Limited (search-only)" means that nobody can read it online.
   - A search inside a search-only book gives the page numbers of a term, with no text.
-  The user does it in a browser, and then asks for those pages through interlibrary loan.
+    The user does it in a browser, and then asks for those pages through interlibrary loan.
   - Trap: the full-text search at `babel.hathitrust.org` refuses a script (HTTP 403, checked 2026-12), so give the link to the user.
 
 - **Google Books.**
   A search inside a book in copyright gives up to three short passages.
-  Search with `site:books.google.com` and an exact phrase, or give the link to the user, because the site sends a script to a captcha (checked 2026-12).
+  The site sends a script to a captcha (checked 2026-12).
+  So search with `site:books.google.com` and an exact phrase, or give the link to the user.
   Trap: a passage is too short to be a source.
   Use it to identify the title, the edition and the page, and then get the page from a library.
 
@@ -193,10 +201,11 @@ Find that line with a full-text search, then identify the book, then get the pag
 
 - **The search.**
   The user does the search in all four, so give the link and the exact fields.
-  Use the advanced search with each known fact: the title, the year, the company, the people, and the format, such as "Archival material" or "Video" in WorldCat.
+  Use the advanced search with each known fact: the title, the year, the company and the people.
+  Add the format, such as "Archival material" or "Video" in WorldCat.
 - **After a hit.**
   Many items are for use only in the reading room.
-  Before the user plans a visit, ask the library if it has a scan, or if it can copy the pages.
+  Before a visit, the user asks the library if it has a scan, or if it can copy the pages.
 
 ## The catalogue of the Library of Congress
 
@@ -227,7 +236,8 @@ curl -sG -A "lost-media-toolkit" "https://lx2.loc.gov/sru/lcdb" --data-urlencode
   Get the next 50 with `--data-urlencode "startRecord=51"`.
 - **No results.**
   Trap: 0 results is not proof, because the Library has items that this search does not show.
-  Search for the working title and for the title of the episode, then ask the Moving Image Research Center at `https://ask.loc.gov/film-tv-video/`.
+  Search for the working title and for the title of the episode.
+  Then the user asks the Moving Image Research Center at `https://ask.loc.gov/film-tv-video/`.
 
 ## Microfilm and interlibrary loan
 
@@ -256,7 +266,8 @@ Its specimens can be the only copy of an early logo, a package or an advertiseme
 - Both sites give a script no results, and the API of TSDR needs a key (checked 2026-12).
   Use the browser of the harness, or give the steps to the user.
 - **Other countries.**
-  The Global Brand Database, `https://branddb.wipo.int/`, searches more than 80 national and regional offices in a browser (checked 2026-12).
+  The Global Brand Database, `https://branddb.wipo.int/`, searches more than 80 national and regional offices (checked 2026-12).
+  It gives a script a challenge, so use the browser of the harness, or give the link to the user.
 
 ## Patents
 
@@ -282,7 +293,7 @@ Trap: registration is voluntary, so no record proves nothing.
 
 - **From 1978 to now.**
   `https://publicrecords.copyright.gov/` also has some records from 1898 to 1945 (checked 2026-12).
-  Use the browser of the harness, or give the link to the user, because the page gives a script no records.
+  The page gives a script no records, so use the browser of the harness, or give the link to the user.
 
 - **Films and TV films, 1912 to 1978, as plain text.**
   Project Gutenberg has the film volumes of the Catalog of Copyright Entries, with the claimant, the length, the date and the registration number.
@@ -293,7 +304,27 @@ Trap: registration is voluntary, so no record proves nothing.
   grep -i -B2 -A6 "pilot film" files/copyright-films-1950-1959.txt
   ```
 
-  The volumes are 51836 (1912 to 1939), 58237 (1940 to 1949), 59656 (1950 to 1959), 44621 (1960 to 1969), 63357 (1970), 63066 (1971), 65190 (1972), 66625 (1973), 72054 (1974), 74885 (1975), 76915 (1976), 77697 (1977) and 78638 (1978).
+  The volumes of many years are 51836 (1912 to 1939), 58237 (1940 to 1949), 59656 (1950 to 1959) and 44621 (1960 to 1969).
+  The volumes of one year are 63357 (1970), 63066 (1971), 65190 (1972), 66625 (1973), 72054 (1974), 74885 (1975), 76915 (1976), 77697 (1977) and 78638 (1978).
+
+- **Renewals, 1950 to 1977, as plain text.**
+  Use them to find if somebody renewed the copyright of a work from about 1922 to 1949.
+  They have books, magazines, plays and pictures.
+  An entry gives the title, the author, the first date and number, the renewal date and number, and the claimant.
+  The file has 33 MB (checked 2026-12):
+
+  ```bash
+  curl -sL -A "lost-media-toolkit" "https://www.gutenberg.org/ebooks/11800.txt.utf-8" -o files/copyright-renewals-1950-1977.txt
+  grep -i -A5 "gone with the wind" files/copyright-renewals-1950-1977.txt
+  ```
+
+  For a renewal from 1978 on, use the public records above.
+  Trap: the accented letters of the file are damaged, and a long title goes over two lines.
+  So search for a few words of the title that have no accent.
+  Trap: the file has very few films and almost no music.
+  The film volumes of 1970 to 1977 have a part with the renewals of films, and the older ones do not.
+  For music and for older film renewals, use the scanned volume of the year of the renewal.
+  The line below finds it, with `title:music` or `title:motion`.
 
 - **Music, books, drama, art and all other works, 1891 to 1978.**
   The Internet Archive has the scanned volumes in `collection:copyrightrecords`.
@@ -319,17 +350,25 @@ A maker often registers a pilot before a sale, so a copy of a pilot that never a
 - **Find a deposit.**
   Search the copyright records for the claimant and the working title.
   Then search the catalogue of the Library for the same words.
+
 - **See the copy.**
   Anyone can see an item of the Library on site, in the Moving Image Research Center in Washington.
-  Send the title and the shelf number, and ask for an appointment before the visit.
+  The user sends the title and the shelf number, and asks for an appointment before the visit.
+
 - **Get a copy of a deposit.**
-  For an item in the Library, ask the Moving Image Research Center, and not the Copyright Office.
-  For a deposit that the Office still has, only these can get a copy: the claimant or an agent, a lawyer in a lawsuit about it, or a person with a court order.
+  For an item in the Library, the user asks the Moving Image Research Center, and not the Copyright Office.
+  For a deposit that the Office still has, only these persons can get a copy:
+  - the claimant or an agent;
+  - a lawyer in a lawsuit about it;
+  - a person with a court order.
+
   `https://www.copyright.gov/rrc/litigation.html` gives the rules.
   Another person can only inspect it in Washington.
-  So first ask the owner for a written permission.
+  So the user first asks the owner for a written permission.
+
 - **A search by the staff of the Office.**
   It costs 200 USD for each hour, with a minimum of 2 hours (`https://www.copyright.gov/about/fees.html`, checked 2026-12).
+
 - **The text of a silent or an early sound film.**
   From 1912, the applicant sent a synopsis, a pressbook or a cutting continuity with the film.
   The Library returned many of the films, but it kept the paper, which describes the released version.

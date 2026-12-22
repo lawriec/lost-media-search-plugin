@@ -35,17 +35,20 @@ curl -sG -A "lost-media-toolkit" https://www.wikidata.org/w/api.php --data-urlen
 ```
 
 - **No article at all.**
-  Look in the credits, on the box, in a TV listing of the country and in the databases of the country.
+  Look in the credits, on the box and in a TV listing of the country.
+  Look also in the databases of the country.
 - **The other forms of the name of a person.**
-  VIAF joins the records of the national libraries, and it also has people with no Wikipedia article.
+  VIAF joins the records of many national libraries, with other scripts and pen names.
+  Use it before you search in the catalogue or the language of another country.
+  It also has people with no Wikipedia article and no Wikidata item.
   Get the number with the first line, then the forms of the name with the second (checked 2026-12):
 
 ```bash
-curl -sL -A "lost-media-toolkit" -H "Accept: application/json" "https://viaf.org/viaf/AutoSuggest?query=lotte+reiniger" | jq -r '.result[]? | "\(.viafid) \(.nametype) \(.term)"'
-curl -sL -A "lost-media-toolkit" -H "Accept: application/json" "https://viaf.org/viaf/22177280" | jq -r '.["ns1:VIAFCluster"]["ns1:x400s"]["ns1:x400"] | if type == "array" then .[] else . end | .["ns1:datafield"]["ns1:normalized"]' | sort -u
+curl -sGL -A "lost-media-toolkit" -H "Accept: application/json" https://viaf.org/viaf/AutoSuggest --data-urlencode "query=Lotte Reiniger" | jq -r '.result[]? | "\(.viafid) \(.nametype) \(.displayForm)"'
+curl -sL -A "lost-media-toolkit" -H "Accept: application/json" https://viaf.org/viaf/22177280 | jq -r '[.[] | to_entries[] | select(.key | test("mainHeadings|x400s")) | .value | .. | objects | select(.code? == "a") | .content] | unique[]'
 ```
 
-  Trap: the forms have no capital letters and no accents, and some hold a description after the name.
+  Trap: without the `Accept` header, the two addresses give an HTML page.
 
 Record each form of the title in the known facts, with its source.
 Write each query in the search log in its exact script.
@@ -70,16 +73,16 @@ Then search each other form of the word, because many sites and file lists find 
 
 | Language | Forms to search |
 | --- | --- |
-| Arabic | With and without the hamza (أ, إ, آ and ا); ة and ه, or ى and ي, at the end of a word. Loan words change: كرتون and كارتون. A foreign p is ب or پ, a foreign v is ف or ڤ, and a foreign g is ج, غ, ق or ك, by country. |
+| Arabic | With and without the hamza (أ, إ, آ and ا); ة and ه, or ى and ي, at the end of a word. Loan words change: كرتون and كارتون. A foreign p is ب or پ, and a foreign v is ف or ڤ. A foreign g is ج, غ, ق or ك, by country. |
 | Persian | The Persian letters ی and ک, and the Arabic letters ي and ك that many uploaders type: کارتون and كارتون. Parts of a word with a space, with no space, or with the invisible sign U+200C between them. |
 | Urdu | The letters ی, ک and ہ, and the Arabic ي, ك and ه. Search the word also in Devanagari and in Latin letters. |
 | Hebrew | The full spelling, with more ו and י, and the short spelling. A sign after a letter for a foreign sound (ג׳, ז׳, צ׳), as ׳, as an apostrophe, or absent. Trap: the mark " in an abbreviation ends a search in quotes, so leave the quotes out. |
 | Hindi | With and without the dot below (ज़ and ज, फ़ and फ), and two forms of the nasal sound (हिन्दी and हिंदी). Search also in Latin letters, because many uploaders write Hindi titles that way. |
 | Thai | Short words, because Thai puts no space between words, and a long phrase finds little. Loan words have more than one spelling. |
-| Chinese | Simplified characters (mainland China, Singapore) and traditional ones (Taiwan, Hong Kong, Macau). Trap: one simplified character can have two traditional ones, such as 发 for 發 and 髮, so check a conversion against a native page. Traditional text also has variants, such as 台 and 臺. |
-| Japanese | Kanji, hiragana, katakana and Latin letters; ヴァ and バ for a foreign v; with and without the mark ・ or a space between the parts of a name; old characters, such as 國 for 国; half-width katakana (ｶﾀｶﾅ) and full-width letters and numbers (ＴＶ２) on old pages. |
+| Chinese | Simplified characters (mainland China, Singapore) and traditional ones (Taiwan, Hong Kong, Macau). Trap: one simplified character can have two traditional ones, such as 发 for 發 and 髮. So check a conversion against a native page. Traditional text also has variants, such as 台 and 臺. |
+| Japanese | Kanji, hiragana, katakana and Latin letters. ヴァ and バ for a foreign v. With and without the mark ・ or a space between the parts of a name. Old characters, such as 國 for 国. On old pages, half-width katakana (ｶﾀｶﾅ) and full-width letters and numbers (ＴＶ２). |
 | Korean | With and without the spaces between words, and each spelling of a loan word, such as 텔레비전 and 텔레비젼. |
-| Russian | ё and е: most people type е. Trap: some sellers and uploaders put a similar Latin letter into a Cyrillic word, so also search a different word of the title. |
+| Russian | ё and е: most people type е. Trap: some sellers and uploaders put a similar Latin letter into a Cyrillic word. So also search a different word of the title. |
 | Ukrainian | і, ї, є and ґ, which a Russian page changes, and the apostrophe as ' or ’ or absent. |
 | Serbian | Cyrillic and Latin letters. |
 | Greek | With and without the accents, and in capitals, which have no accents. Old forums also write Greek in Latin letters. |
@@ -104,7 +107,7 @@ Search each usual form, and use the forms of the language in which the media cou
 | Hebrew | ch, h or kh for ח, tz, ts or z for צ, and v or b for ב. |
 | Scripts of India | aa or a, ee or i, oo or u, v or w, ph or f; the last a, which Hindi drops (Ramayana, Ramayan). |
 | Thai | The official form has no vowel lengths, and people and companies keep their own spelling. |
-| Japanese | Tōkyō (Hepburn), Tôkyô (Kunrei), Tokyo, Toukyou, Tookyoo and Tohkyoh; si or shi, tu or tsu; the particles は and を as wa or ha, and as o or wo. |
+| Japanese | Tōkyō (Hepburn), Tôkyô (Kunrei), Tokyo, Toukyou, Tookyoo and Tohkyoh. The syllables si or shi, and tu or tsu. The particles は and を as wa or ha, and as o or wo. |
 | Korean | Busan (the system of 2000) and Pusan (McCune–Reischauer). A family name keeps older forms: 이 is Lee, Yi or Rhee. |
 | Chinese | Pinyin in mainland China, Wade–Giles in older texts and in Taiwan (Taibei and Taipei), and Cantonese forms in Hong Kong. |
 | Cyrillic | The form follows the language of the text: Чехов is Chekhov in English, Tchekhov in French, Tschechow in German and Čechov in Czech. |
@@ -127,7 +130,8 @@ Old credits, listings and catalogues use the spelling of their time, so search t
 ## Digits and years
 
 - **Local digits.**
-  A title with a year or an episode number can have the digits of its script, so search both: Arabic ٠١٢٣٤٥٦٧٨٩, Persian and Urdu ۰۱۲۳۴۵۶۷۸۹, Hindi ०१२३४५६७८९, Bengali ০১২৩৪৫৬৭৮৯, Thai ๐๑๒๓๔๕๖๗๘๙.
+  A title with a year or an episode number can have the digits of its script, so search both forms.
+  The digits from 0 to 9 are: Arabic ٠١٢٣٤٥٦٧٨٩, Persian and Urdu ۰۱۲۳۴۵۶۷۸۹, Hindi ०१२३४५६७८९, Bengali ০১২৩৪৫৬৭৮৯, Thai ๐๑๒๓๔๕๖๗๘๙.
 - **Local years.**
   Uploads, listings and credits can give the year of the local calendar.
 
@@ -184,6 +188,9 @@ The names in this table are for Python:
 | Thai | `cp874`, `tis-620` | `tis-620` |
 | Vietnamese | `windows-1258` | |
 
+Trap: `cp866` does not have the Ukrainian letters і and ґ, so a term with one of them gives an error.
+Then try `cp1125`, which has them.
+
 This line gives the term for the address of the site, and then the unreadable form of the term:
 
 ```bash
@@ -196,13 +203,16 @@ For this example, the first part is `%96%82%8F%97%82%CC%91%EE%8B%7D%95%D6`.
   Trap: `cp864` holds the shaped forms of the letters, so you cannot write a normal term in it.
   Use it only to read a text, and change the result with `NFKC`.
 - **Persian.**
-  Trap: `windows-1256` has no Persian ی, so old pages have the Arabic ي, and you must write the term with it.
+  Trap: `windows-1256` has no Persian ی, so old pages have the Arabic ي.
+  Write the term with it.
 - **Romanian.**
   Trap: `windows-1250` has only ş and ţ with a cedilla.
 - **Hebrew.**
-  Trap: a page in `iso-8859-8` can hold each line in reverse order, so also search the word with its letters reversed: סרט and טרס.
+  Trap: a page in `iso-8859-8` can hold each line in reverse order.
+  So also search the word with its letters reversed: סרט and טרס.
 - **Vietnamese.**
-  Trap: `windows-1258` has ê but not ế, so write such a letter as ê and then the tone mark as a separate character.
+  Trap: `windows-1258` has ê but not ế.
+  Write such a letter as ê and then the tone mark as a separate character.
   Older pages use VISCII, TCVN or VNI, and Python has no name for them, but `iconv` on Linux knows `VISCII` and `TCVN`.
 - **Languages of India.**
   Many old pages and PDF files use a font that shows Latin codes as local letters, such as Kruti Dev for Hindi.
@@ -217,7 +227,8 @@ For this example, the first part is `%96%82%8F%97%82%CC%91%EE%8B%7D%95%D6`.
   Read the page with the encoding of its meta tag or its HTTP header.
   If that fails, try each encoding of the language.
 - **A line of unreadable text**, for example in a file list or a tag of a music file.
-  This line gives `мультфильм`; if it gives an error, change `latin-1` to `cp1252`, and for a DOS or a ZIP name to `cp437`:
+  This line gives `мультфильм`.
+  If it gives an error, change `latin-1` to `cp1252`, and for a DOS or a ZIP name to `cp437`:
 
 ```bash
 uv run --no-project python -c "import sys; print(sys.argv[1].encode('latin-1').decode(sys.argv[2]))" 'ìóëüòôèëüì' windows-1251
@@ -231,7 +242,7 @@ uv run --no-project python -c "import sys; print(sys.argv[1].encode('latin-1').d
   This line lists them with the correct letters:
 
 ```bash
-uv run --no-project --python 3.13 python -m zipfile --metadata-encoding cp932 -l <file.zip>
+uv run --no-project --python 3.13 python -m zipfile --metadata-encoding cp932 -l "<file.zip>"
 ```
 
 ## Local titles
@@ -246,7 +257,8 @@ uv run --no-project --python 3.13 python -m zipfile --metadata-encoding cp932 -l
 
 ## Pitfalls
 
-- A machine translation of a title gives a literal title that nobody used, so find the local title in a source.
+- A machine translation of a title gives a literal title that nobody used.
+  So find the local title in a source.
 - Some pages in another language keep the English title.
   So also search the English title on the search engines of the region.
 - Translate each result page before you reject it.

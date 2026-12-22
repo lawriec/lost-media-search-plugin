@@ -37,7 +37,8 @@ For a web search from the country, use `lmt search` with `--region gb` or `--reg
   Trap: it has little on sport, documentaries, religion, quiz shows, reality shows and children's magazine and music shows.
   So an empty result does not prove that the programme survives.
 - **An old link to `lostshows.com`.**
-  That site is now a general site about old TV, with no database, so search for the title on TV Brain.
+  That site is now a general site about old TV, with no database.
+  So search for the title on TV Brain.
 - **Why the BBC does not have a programme.**
   `https://www.bbc.co.uk/archiveservices/wiped-missing-and-lost` gives each cause, and the cause tells which copies can exist.
 - **A British play or drama of the 1950s and 1960s.**
@@ -56,7 +57,7 @@ For a web search from the country, use `lmt search` with `--region gb` or `--reg
 | Scans of *TV Times* and *Radio Times* | Single issues, some with the name of the region | The Internet Archive, with the command below |
 | *Radio Times*, 1923 to 1926 | Full issues as PDF | `https://www.worldradiohistory.com/UK/BBC-Radio-Times.htm` |
 
-This line finds the scans of *TV Times*, and `uvx --from internetarchive ia --help` gives each option:
+This line finds the scans of *TV Times*:
 
 ```bash
 uvx --from internetarchive ia search 'title:"TV Times" AND mediatype:texts' -f title
@@ -90,7 +91,8 @@ uvx --from internetarchive ia search 'title:"TV Times" AND mediatype:texts' -f t
   One symbol means "held", one means "no film or video materials are held", and one means "viewable at the Mediatheque".
   Trap: the site reports faults, so ask `archive.access@bfi.org.uk` when a search fails.
 - **Recordings from the air.**
-  The BFI recorded selected ITV and Channel 4 programmes from 1985-01-01, all of BBC1 and BBC2 from 1990-09, and Channel 5 from its start in the 1990s.
+  The BFI recorded selected ITV and Channel 4 programmes from 1985-01-01.
+  It recorded all of BBC1 and BBC2 from 1990-09, and Channel 5 from its start in the 1990s.
   The recordings also hold the commercials, trailers, announcements, idents and faults around a programme.
   So ask for a British commercial or promo after 1985 by its channel, date and time.
 - **The Mediatheque, at BFI Southbank in London.**
@@ -110,16 +112,19 @@ uvx --from internetarchive ia search 'title:"TV Times" AND mediatype:texts' -f t
   It answers commissioned writers, accredited academic researchers and commercial projects, by appointment.
   Trap: it does not answer a personal enquiry and sends no copies, so look for a researcher who has access.
 - **A copy for a person in the programme.**
-  A named or featured contributor can sometimes buy a copy for personal use from the BBC, so a cast or crew member is a good contact.
+  A named or featured contributor can sometimes buy a copy for personal use from the BBC.
+  So a cast or crew member is a good contact.
   The rules are at `https://www.bbc.co.uk/archiveservices/archive-access-for-non-commercial-use`.
 - **The sound collection of the British Library.**
   It has radio recorded from the air since 1963, and BBC recordings.
   The catalogue is at `http://sami.bl.uk/`, and it needs cookies, so use a browser.
   A person listens in the reading room, by appointment.
-  Trap: since the cyber-attack of 2023, some items are not available, for example video, and national radio with a shelfmark that starts with BNR, BNT or NRA.
+  Trap: since the cyber-attack of 2023, some items are not available.
+  Examples are video, and national radio with a shelfmark that starts with BNR, BNT or NRA.
   The list is at `https://bl.libguides.com/reference-services/sound-and-vision/what-material-is-unavailable`.
 - **RadioCircle**, `https://radiocircle.org.uk/`, collectors who look for missing BBC radio.
-  Ask them to identify a recording or to find a date, and tell them about reels and cassettes, because they copy most formats.
+  Ask them to identify a recording or to find a date.
+  Tell them about reels and cassettes, because they copy most formats.
   They give finds to the BBC, and TV finds to partners.
   Trap: they give copies only to the owner of the rights.
 - **British radio in other countries**: many programmes were sold abroad, so ask foreign stations and collectors.
@@ -159,7 +164,8 @@ Look in the catalogue of the BFI first, and then ask ITV.
   The address for clips is `clipsales@itv.com`, so ask there if ITV has the programme.
 - **Search for each company of the period.**
   A network programme can have the name of the company that showed it in a home recording, and not of the company that made it.
-- **Search the magazine with the name of the region**: "TV World" and "The Viewer" are also the names of other magazines.
+- **Search the magazine with the name of the region.**
+  "TV World" and "The Viewer" are also the names of other magazines.
 
 ## Regional archives
 
@@ -190,7 +196,8 @@ The regional archives also hold local BBC news, amateur films and the films of l
 ## Commercials, continuity and idents
 
 These sites hold home recordings, with a channel and a date.
-Use them to date a clip by its ident, and to find a person who has more of the same tape.
+Use them to date a clip by its ident.
+Use them also to find a person who has more of the same tape.
 
 | Site | Search address | What it has |
 | --- | --- | --- |
@@ -210,9 +217,10 @@ Use them to date a clip by its ident, and to find a person who has more of the s
   The clips are a small part of the archive, so ask RTÉ Archives for a programme that is not online.
 - **The IFI Archive Player**, `https://ifiarchiveplayer.ie/?s=<words>`, free films of the Irish Film Institute: newsreels, amateur films, tourist films and commercials.
 - **The UTV archive**, 1959 to 1993, is at the Public Record Office of Northern Ireland (PRONI) in Belfast.
-  Look first in the Digital Film Archive, then send the request form that `https://www.proni.gov.uk/accessing-utv-archive` links.
+  Look first in the Digital Film Archive.
+  Then the user sends the request form that `https://www.proni.gov.uk/accessing-utv-archive` links.
   Trap: most of it is not digitised, and UTV gives the cost of a transfer.
-- **A programme that RTÉ does not have**: ask for it in Belfast too, because the UTV archive can hold a copy.
+- **A programme that RTÉ does not have**: ask PRONI for it too, because the UTV archive can hold a copy.
 - **Irish newspapers**: `https://www.irishnewsarchive.com/`, paid.
   It gives a script a block page, so give the link to the user.
 - **Search in Irish too**: "clár" (programme), "fógra" (commercial), "cartlann" (archive), and the titles of TG4 and Raidió na Gaeltachta.
@@ -223,7 +231,7 @@ Use them to date a clip by its ident, and to find a person who has more of the s
   Ask it about a British TV programme or film that can survive on 16 mm or 35 mm film.
   Trap: it has no public list, and it gives each find to the owner of the rights, so it lends nothing.
 - **Kaleidoscope**, the owner of TV Brain, `https://www.tvbrain.info/`, takes reports of a found programme.
-  Report a recording of a missing programme there, also when it is only sound.
+  The user reports a recording of a missing programme there, also when it is only sound.
 - **The Missing Episodes forum**, `https://missingepisodes.proboards.com/`.
   It has boards for general TV, *Top of the Pops* and music shows, radio, and *Doctor Who*.
   Search it with `site:missingepisodes.proboards.com` before you call a programme lost.
@@ -235,7 +243,6 @@ Use them to date a clip by its ident, and to find a person who has more of the s
 | Site | Access |
 | --- | --- |
 | Gumtree, `https://www.gumtree.com/search?q=<words>` | It answers a script. |
-| eBay UK, `https://www.ebay.co.uk/sch/i.html?_nkw=<words>` | It refuses a script (HTTP 403), so give the link to the user. |
 | Adverts.ie, `https://www.adverts.ie/for-sale/q_<words>/` | It refuses a script (HTTP 403), so give the link to the user. |
 | DoneDeal, Ireland, `https://www.donedeal.ie/all?words=<words>` | It gives a script a security check (HTTP 403), so give the link to the user. |
 

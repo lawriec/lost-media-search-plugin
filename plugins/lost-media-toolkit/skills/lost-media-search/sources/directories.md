@@ -1,7 +1,7 @@
 # Directories
 
 This file gives lists that name more sources, for when the named sources are used up.
-Use it to find an archive, a newspaper, a database, a search tool, a market or a community for a country or a medium.
+The lists give archives, newspapers, databases, search tools, markets and communities, by country or by medium.
 
 - How to use a directory
 - Newspapers
@@ -46,7 +46,7 @@ Each address below answered a script on 2026-12-22, if its entry does not say so
 - **Foreign newspapers, a short list**: `https://guides.loc.gov/foreign-newspapers/digital-resources`, a guide of the Library of Congress.
 - **Newspapers of one US state or town, also on microfilm and on paper**: the form at `https://newspapers.ushmm.org/organization`, by state.
 - **Paid databases**: ProQuest and NewsBank hold newspapers and trade papers, also of the last decades.
-  Ask the user to look for them on the site of a local or a university library, because many libraries give free access.
+  Many local and university libraries give free access, so ask the user to look on their sites.
   `proquest.com` sends a script into a loop of redirects (checked 2026-12-22).
 
 ## Film, TV and sound archives
@@ -76,7 +76,8 @@ These pages are on Wikipedia, and each row has its sources.
 - **Where lost films came back**: `List of rediscovered films` tells which archive, country or collector had each print.
   Use it to select the places to ask for a film of the same studio or era.
 - **Which TV programmes are lost, by country**: `Lost television broadcast`, `List of lost television broadcasts in the United Kingdom` and `Category:Lost television shows`.
-- **Local films that the English list does not have**: the list of the Wikipedia in that language, such as `Liste de films perdus` (French), `Anexo:Películas perdidas` (Spanish) and `失われた映画` (Japanese).
+- **Local films that the English list does not have**: the list of the Wikipedia in that language.
+  Examples are `Liste de films perdus` (French), `Anexo:Películas perdidas` (Spanish) and `失われた映画` (Japanese).
   For another language, follow the language links of the English page.
 - **TV listings and TV history of a country**: there is no good list.
   Use the newspapers of the country, the archive of the broadcaster, and `Category:Television websites` on Wikipedia.
@@ -93,11 +94,12 @@ curl -sG -A "lost-media-toolkit" https://wiki.musicbrainz.org/api.php --data-url
 - **Scans of game magazines, by platform and language**: `Wikipedia:WikiProject Video games/Reference library` on Wikipedia.
   A sub-page has archived copies of dead game sites.
 - **Archives of commercials**: the post "Search resources + tools" of r/LostCommercials, at `reddit.com/comments/1anprhf`, from 2024-02.
-  Read it through the archive of Reddit, or give the link to the user.
+  Reddit refuses a script, so read it through the Reddit archive, or give the link to the user.
 
 ## Video sites
 
-- **Video and audio sites of a country or a broadcaster**: search the list of `yt-dlp` for the name of the country, the channel or the word "tv":
+- **Video and audio sites of a country or a broadcaster**: search the list of `yt-dlp`.
+  Use the name of the country, the channel or the word "tv":
 
   ```bash
   curl -s -A "lost-media-toolkit" https://raw.githubusercontent.com/yt-dlp/yt-dlp/master/supportedsites.md | grep -i "rtve" | cut -c1-200
@@ -109,8 +111,10 @@ curl -sG -A "lost-media-toolkit" https://wiki.musicbrainz.org/api.php --data-url
 
 These lists hold many dead entries, so test each tool with a file or a word that you know.
 
-- **Search engines by country, file search and video search**: the headings "Main National Search Engines", "File Search" and "Video Search and Other Video Tools" of `https://raw.githubusercontent.com/jivoi/awesome-osint/master/README.md`.
-- **Tools for deleted videos, open folders, Telegram and Discord**: the headings "Search deleted and unlisted videos", "Open directories search engines", "Telegram" and "Discord" of `https://raw.githubusercontent.com/cipher387/osint_stuff_tool_collection/main/README.md`.
+- **Search engines by country, file search and video search**: `https://raw.githubusercontent.com/jivoi/awesome-osint/master/README.md`.
+  Read its headings "Main National Search Engines", "File Search" and "Video Search and Other Video Tools".
+- **Tools for deleted videos, open folders, Telegram and Discord**: `https://raw.githubusercontent.com/cipher387/osint_stuff_tool_collection/main/README.md`.
+  Read its headings "Search deleted and unlisted videos", "Open directories search engines", "Telegram" and "Discord".
   Do not use its tools that need a log-in token or that go around a block.
 - **Tools of all kinds, in one JSON file**: `https://raw.githubusercontent.com/lockfale/OSINT-Framework/master/public/arf.json`.
   It has 1.1 MB, so filter it with `jq`.

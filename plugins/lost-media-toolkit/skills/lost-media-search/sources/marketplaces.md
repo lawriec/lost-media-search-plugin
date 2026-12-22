@@ -19,7 +19,8 @@ This file tells how to search current, sold and expired listings, and how to get
 - **Evidence**: the photos and the description give a title, a date and a label.
 - **A contact**: a seller often has more items of the same source.
 
-Save the page and its photos when you find them, because the seller can end or change a listing at any time.
+Save the page and its photos when you find them.
+The seller can end or change a listing at any time.
 Give the user the listing, its price, its end date and the reason that it matters.
 
 ## The words of the search
@@ -27,7 +28,8 @@ Give the user the listing, its price, its end date and the reason that it matter
 - **The title.**
   Search the title of the time, the title of the release, the local title and a misspelling.
 - **The names on the label.**
-  Search the production company, the studio, the station and the sponsor, because a seller who does not know the media describes only the label.
+  Search the production company, the studio, the station and the sponsor.
+  A seller who does not know the media describes only the label.
 - **The format.**
   Add "VHS", "Betamax", "U-matic", "16mm", "reel", "script", "press kit" or "promo", in the language of the seller.
 - **A recording from the air.**
@@ -37,7 +39,8 @@ Give the user the listing, its price, its end date and the reason that it matter
   Trap: a seller can accept a private offer before the auction ends.
   So tell the user about such a print immediately, and the user decides on an offer.
 - **The origin and not the title.**
-  Search "worked in the game industry", "former employee", "studio archive" or "DVD-R", because the best lots have no title in the listing.
+  Search "worked in the game industry", "former employee", "studio archive" or "DVD-R".
+  The best lots have no title in the listing.
   A lot from former staff can hold more than one tape with the correct title.
 - **A copy for a distributor or the press.**
   Search "screener", "promo", "sample", "not for resale" and the local words for them, in each country that bought the media.
@@ -55,8 +58,8 @@ Give the user the listing, its price, its end date and the reason that it matter
 - **eBay by country.**
   Search the eBay site of the country, such as `ebay.de`, because local sellers list their items there.
 - **The other markets of a country.**
-  The file of the region gives its auction sites, shops and proxy buyers.
-  The directories of this skill have a table of markets by country, and the sites that search many markets at one time.
+  The file for the region gives its auction sites, shops and proxy buyers.
+  The directories have a table of markets by country, and the sites that search many markets at one time.
 
 ## Search one site through a search engine
 
@@ -75,20 +78,17 @@ lmt search 'site:worthpoint.com/worthopedia "playhouse" vhs' --json
 - **eBay.**
   It refuses a script (HTTP 403, checked 2026-12), so search `site:ebay.com` or the site of the country through a search engine.
   For the full list, give the user a link in this form: `https://www.ebay.com/sch/i.html?_nkw=pee-wee+playhouse+vhs`.
-- **Classified sites.**
-  They hold the items of private people, and these three answer a script (checked 2026-12):
-
-| Site | Search address | Area |
-| --- | --- | --- |
-| Craigslist | `https://newyork.craigslist.org/search/sss?query=vhs` | One city of the United States or Canada: change the first word of the address |
-| Kijiji | `https://www.kijiji.ca/b-canada/vhs/k0l0` | All of Canada |
-| Gumtree | `https://www.gumtree.com/search?q=vhs` | The United Kingdom |
+- **Craigslist.**
+  It holds the items of private people in one city of the United States or Canada.
+  It answers a script (checked 2026-12): `https://newyork.craigslist.org/search/sss?query=vhs`.
+  Change the first word of the address to the city.
 
 ## Charity shops, estate sales and local lots
 
 - **EstateSales.NET** (`https://www.estatesales.net/`).
   It shows many photos of each house clearance in the United States.
-  Search `site:estatesales.net` with the format, the city and the origin, for example "tapes", "reels" or "worked at" with the name of the station.
+  Search `site:estatesales.net` with the city and the format, for example "tapes" or "reels".
+  Search also with the origin, for example "worked at" with the name of the station.
   Its sale pages stay in the index after the sale, so they also give the company that sold the items, which is a contact.
   Trap: a box of tapes often has no text, so look at the photos, or give the link to the user.
 - **ShopGoodwill** (`https://shopgoodwill.com/`).
@@ -102,7 +102,8 @@ lmt search 'site:worthpoint.com/worthopedia "playhouse" vhs' --json
 ## A "wanted" advertisement
 
 - **When.**
-  Use it when a local owner is possible, for example for a tape of one station or a prototype of one company.
+  Use it when a local owner is possible.
+  Examples are a tape of one station and a prototype of one company.
 - **Where.**
   Use the "wanted" section of the classified site of the country, such as `https://newyork.craigslist.org/search/wan?query=vhs`.
   Read the advertisements of other people there first, because one of them can want the same media.
@@ -110,7 +111,8 @@ lmt search 'site:worthpoint.com/worthopedia "playhouse" vhs' --json
   Write a draft with the exact title, the format, the years and the station, and the user posts it.
 - **The test for a scam.**
   Trap: such a post also draws people who do not have the item.
-  Before the user pays, ask for a new photo that is not online, for example the item next to a paper with the date.
+  Before a payment, the user asks for a new photo that is not online.
+  A good one shows the item next to a paper with the date.
   Search each photo by image, because a false seller can send a picture from a wiki article.
   Look at the age and the sales of the account.
 
@@ -125,7 +127,8 @@ lmt search 'site:worthpoint.com/worthopedia "playhouse" vhs' --json
   Trap: the site refuses a script (HTTP 403, checked 2026-12), and it shows its full data only to subscribers.
 - **Popsike: sold records of eBay from 2004.**
   Use it to prove that a pressing, a test pressing or an acetate exists.
-  Search `site:popsike.com` with the artist, the title or the label number, because the site closed the connection of a script (checked 2026-12).
+  The site closed the connection of a script (checked 2026-12).
+  So search `site:popsike.com` with the artist, the title or the label number.
   Give the user the link `https://www.popsike.com/php/quicksearch.php?searchtext=<words>`.
   Trap: it has only sales of about 20 USD or more, and no lots and no tapes.
   A guest has a daily limit, and a reader waits 10 to 60 s between requests.
@@ -158,7 +161,7 @@ Search the production company, the studio and the artist, and not only the title
 - **eMoviePoster**: sold posters, stills, lobby cards and promotional items, with the date of the sale.
   Search `site:emovieposter.com` with the title, and read the item page, which answers a script (checked 2026-12).
   Use its photos to prove a release title, a date or a distributor of a film.
-- **Small houses**: the directories of this skill have a search over many of them.
+- **Small houses**: the directories have a search over many of them.
 
 ## Alerts
 

@@ -33,6 +33,7 @@ dev = [
   "go-task-bin>=3.55.0",
   "import-linter>=2.18",
   "lost-media-toolkit[torrent]",
+  "numpy>=2.5.5",
   "prek>=0.6.1",
   "pytest>=9.2.0",
   "pytest-cov>=7.1.0",

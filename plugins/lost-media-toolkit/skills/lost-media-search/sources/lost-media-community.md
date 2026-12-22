@@ -15,7 +15,8 @@ This file tells how to find what other people found and tried, on the wikis, the
 ## Where to check first
 
 Do these searches before the plan, in this order.
-Search with the title, and also with two or three words of the description, because many threads have no title of the media.
+Search with the title, and also with two or three words of the description.
+Many threads do not have the title of the media.
 
 1. **The Lost Media Wiki** (`lostmediawiki.com`).
    Search its titles and its text through the wiki API, or search `site:lostmediawiki.com "<title>"`.
@@ -24,7 +25,7 @@ Search with the title, and also with two or three words of the description, beca
    Read it through its wiki API.
 3. **The wiki of the country of origin.**
    The community of a country can have its own lost media wiki, with local media that the English wikis do not have.
-   The file of the region gives its address.
+   The file for the region gives its address.
 4. **The forum of the Lost Media Wiki**, with the routes in the section about the forum.
 5. **r/lostmedia**, with a title search in Arctic Shift, or with a web search when that service is down.
 6. **r/tipofmytongue, for unidentified media.**
@@ -60,7 +61,8 @@ The Lost Media Archive refuses some subjects, and its list is the page `Lost Med
 Use these as a test before the plan:
 
 - **Media that is only closed in some countries** is not lost, so look for it in the other countries.
-- **Media made with AI, or by a fan, that someone shows as real** is a hoax, and this includes a false pilot of a real programme.
+- **Media made with AI, or by a fan, that someone shows as real** is a hoax.
+  This includes a false pilot of a real programme.
 
 ## The forum of the Lost Media Wiki
 
@@ -89,11 +91,12 @@ The search page of the forum asks for a captcha (checked 2026-12), so find a thr
 Reddit refuses a script (HTTP 403, checked 2026-12).
 Arctic Shift (`arctic-shift.photon-reddit.com`) is a free archive of Reddit with a public API, and it needs no key.
 **It is down (HTTP 500, checked 2026-12-22), and it has no posts after 2026-12-17.**
-Send one of the lines below one time, and when it fails, use the routes of the section "When Arctic Shift is down".
+Send one of the lines below one time.
+When it fails, use the routes of the section "When Arctic Shift is down".
 The ID of a post is the part after `/comments/` in its address: `reddit.com/r/lostmedia/comments/102vn86/` has the ID `102vn86`.
-The help of `curl` gives each of its options.
 
-**Search the titles of one subreddit**, with a date range of one year or less, and do the search again for each year:
+**Search the titles of one subreddit**, with a date range of one year or less.
+Do the search again for each year:
 
 ```bash
 curl -sG -A "lost-media-toolkit" "https://arctic-shift.photon-reddit.com/api/posts/search" --data-urlencode "subreddit=tipofmytongue" --data-urlencode "title=claymation commercial" --data-urlencode "after=2023-01-01" --data-urlencode "before=2024-01-01" --data-urlencode "limit=25" --data-urlencode "fields=id,title,created_utc,link_flair_text"
@@ -146,7 +149,8 @@ curl -sG -A "lost-media-toolkit" "https://arctic-shift.photon-reddit.com/api/sub
 curl -sG -A "lost-media-toolkit" "https://arctic-shift.photon-reddit.com/api/subreddits/search" --data-urlencode "subreddit_prefix=lupin" --data-urlencode "limit=5" --data-urlencode "fields=display_name,subscribers,public_description"
 ```
 
-- Try more than one start, because the name is often not the obvious one: the subreddit of *Lupin III* is r/lupinthe3rd.
+- Try more than one start, because the name is often not the obvious one.
+  For example, the subreddit of *Lupin III* is r/lupinthe3rd.
 
 **Find the date of the newest post in the archive**:
 
@@ -154,8 +158,9 @@ curl -sG -A "lost-media-toolkit" "https://arctic-shift.photon-reddit.com/api/sub
 curl -sG -A "lost-media-toolkit" "https://arctic-shift.photon-reddit.com/api/posts/search" --data-urlencode "subreddit=lostmedia" --data-urlencode "sort=desc" --data-urlencode "limit=1" --data-urlencode "fields=id,title,created_utc"
 ```
 
-- The archive can be some days behind Reddit: its newest post was from 2026-12-17 on 2026-12-20.
-  So do this check before you call a recent thread missing, and give the link of a newer thread to the user.
+- The archive can be some days behind Reddit (3 days on 2026-12-20).
+  So do this check before you call a recent thread missing.
+  Give the link of a newer thread to the user.
 
 The field `created_utc` is a time in seconds from 1970-01-01, in UTC.
 
@@ -190,13 +195,15 @@ When it is down, it gives HTTP 530, HTTP 404 for a correct address, or HTTP 500 
   2. Look for a capture of the thread in the web archives, also at its `old.reddit.com` address.
      Trap: some threads have no capture.
   3. Give the link to the user, and ask for the text.
-  4. For a large search of one subreddit, use the data set "Subreddit comments/submissions" of `academictorrents.com`, which is a torrent.
+  4. For a large search of one subreddit, use the Reddit data set by subreddit, which is a torrent.
+     The file about file hosts and torrents tells how.
 - **Later**, do the search again, and write in the search log that it waits.
 
 ## Other communities
 
 - **The communities for one kind of media.**
-  Read the resource hub of r/lostmedia with the wiki line above, because it lists subreddits, sites and channels for each kind of media.
+  Read the resource hub of r/lostmedia with the wiki line above.
+  It lists subreddits, sites and channels for each kind of media.
   Its newest revision in the archive is from 2024-05 (checked 2026-12).
   These are its subreddits for lost media:
 
@@ -214,4 +221,4 @@ When it is down, it gives HTTP 530, HTTP 404 for a correct address, or HTTP 500 
   The Lost Media Wiki has one, and many subjects have their own.
   Give the user the name of the server and the exact question, because a server needs a log-in.
 - **A server or a subreddit that you do not know.**
-  The directories of this skill have a search for public servers and a map of related subreddits.
+  The directories have a search for public servers and a map of related subreddits.

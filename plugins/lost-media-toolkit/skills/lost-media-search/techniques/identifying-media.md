@@ -41,8 +41,8 @@ This file tells how to name unidentified media from a memory, a frame, a sound o
 - **The frequent answers.**
   Read the FAQ of r/tipofmytongue before a post, because many requests have the same few answers.
   For example, a woman who sings "do do-do do" with no instruments is often "Tom's Diner".
-- **A horror scene from childhood that no film has**: search the anthology films and TV series of the era and the country.
-- **The old posts of a community**: search them before a new post, because somebody can have solved a similar request.
+- **A horror scene from childhood that no film has.**
+  Search the anthology films and TV series of the era and the country.
 
 ## Words
 
@@ -60,7 +60,8 @@ This file tells how to name unidentified media from a memory, a frame, a sound o
 ## A frame or a picture
 
 1. Select the clearest frame.
-2. Make several crops: the full frame, and each distinct part, such as a logo, a title, a character or the face of a performer.
+2. Make several crops: the full frame, and each distinct part.
+   A part can be a logo, a title, a character or the face of a performer.
    Remove black borders and subtitles.
    An engine matches the full composition, so each crop can find a different match.
 3. Search each crop in Google Lens, Yandex Images and TinEye, because each engine has a different index.
@@ -71,6 +72,7 @@ These engines need an upload or a public address of the image.
 
 - When the harness has a browser, upload the image there.
   If not, give the user the image and the engines.
+  Ask the user first when the image is private, because the engine gets a copy.
 - When the image has a public address already, give the user these links, with that address in place of `<image URL>`:
 
 ```text
@@ -82,7 +84,8 @@ https://tineye.com/search?url=<image URL>
 - Do not open the Google Lens address yourself: give it to the user.
 - TinEye refuses a script (HTTP 403, checked 2026-12), so give its link to the user.
 - **An address for the image.**
-  Use one that exists already, such as a frame of an Internet Archive item or the image address of the source page.
+  Use one that exists already.
+  It can be a frame of an Internet Archive item or the image address of the source page.
   Trap: an upload to an image host makes the image public, and it can stay online.
   So ask the user before you upload their material.
 - **Drawn art and illustrations**: the user can also upload the image to SauceNAO (`saucenao.com`).
@@ -91,7 +94,8 @@ https://tineye.com/search?url=<image URL>
   Search with it.
   Change it with the corrections of the user, and search again.
 - **Printed or drawn art that an engine does not match.**
-  The art can be a copy of a photo, so make a version that looks more like a photo, and search with it.
+  The art can be a copy of a photo.
+  So make a version that looks more like a photo, and search with it.
   Trap: do not send the face of a private person to a face search engine.
 
 ## Photos and unidentified films
@@ -117,7 +121,8 @@ curl -s -A "lost-media-toolkit" -X POST -H "Content-Type: image/jpeg" --data-bin
 ```
 
 - Treat a similarity below 0.9 as no match.
-  Trap: a title card with text on black can give almost 0.9 for a wrong series, so use a scene frame (checked 2026-12).
+  Trap: a title card with text on black can give almost 0.9 for a wrong series (checked 2026-12).
+  So use a scene frame.
 - `cutBorders` removes black borders before the search, and `anilistInfo` adds the titles of the series.
 - The free quota is 100 searches in 24 hours for each IP address, one search at a time (checked 2026-12).
 - The frame goes to trace.moe, so ask the user first when the frame is private.
@@ -126,7 +131,7 @@ curl -s -A "lost-media-toolkit" -X POST -H "Content-Type: image/jpeg" --data-bin
 
 ## A recording of a song
 
-The file about music gives the order of work for an unidentified song.
+The file about music and audio gives the order of work for an unidentified song.
 This section gives the techniques.
 
 - **The recognisers.**
@@ -137,19 +142,22 @@ This section gives the techniques.
 | Shazam, `https://www.shazam.com/` | The sound that a phone hears |
 | SoundHound, `https://music.soundhound.com/soundhound` | The sound that a phone hears, or a hummed tune |
 | AudioTag, `https://audiotag.info/` | A file, or the address of a video. A part of 15 to 45 s is best, and it reads the first 5 minutes at most. Its upload page refuses a script (HTTP 403, checked 2026-12) |
+| AHA Music, `https://aha-music.com/` | A file, the address of a video, the sound that a microphone hears, or a hummed tune. It also finds covers. In a file, the user moves a window of 15 s to the clearest music. With no account, it is free for 200 searches and 10 minutes of linked video in a day (checked 2026-12) |
 
 - **The result of a recogniser is only a candidate.**
-  Accept it when two parts of the recording give the same song, at places that agree, and then compare by ear.
+  Accept it when two parts of the recording give the same song, at places that agree.
+  Then compare by ear.
   Trap: people register unidentified songs as their own, so the name of the artist can be false.
 - **Copies at other speeds.**
-  Use this when the recognisers find nothing, because a tape, a radio recording or an upload often runs too fast or too slow.
+  Use this when the recognisers find nothing.
+  A tape, a radio recording or an upload often runs too fast or too slow.
   Make copies at other speeds in small steps with ffmpeg, and recognise each one.
   The file about audio and video gives the line.
 - **The words under the music.**
   The user uploads the recording to MVSEP (`https://mvsep.com/en`), which separates the voice from the music.
   Then listen for words, and search them as a lyric.
-- **The communities that name a song from a sample.**
-  The user first searches WatZatSong for the lyrics, because the song can be there already, and then posts the sample.
+- **The communities that name a song from a snippet.**
+  The user first searches WatZatSong for the lyrics, because the song can be there already, and then posts the snippet.
   The file about public posts gives the sites and their rules, also for club music.
 - **The film credits of the writers.**
   An unidentified song can be background music of a cheap film.
@@ -186,10 +194,11 @@ ln -sf "$(uv run -q --no-project --python 3.13 --with imageio-ffmpeg python -c '
 2. Select one set that fits the style, the place and the probable use of the song.
    `https://wzs.cosine.club/` lists the sets in folders, and the name of a set gives its source, for example `librarymusic/` for production music.
    To find the set of a YouTube channel or a library, search its name in `WerZatSong/resources/credits/pklz-credits.tsv`.
-   Trap: a row there is only a lead, so use one with `<UPLOADED>`, and then find its file in the lists.
+   Trap: a row there is only a lead.
+   So use one with `<UPLOADED>`, and then find its file in the lists.
 3. Tell the user the size of the set before the download: the list gives it.
    Many sets have 1 to 60 MB, and some archives have more than 10 GB.
-   A `.zip` file holds many sets: extract it with `uv run --no-project python -m zipfile -e <file> sets/`, and search each `.pklz` file in turn.
+   A `.zip` file holds many sets: extract it with `uv run --no-project python -m zipfile -e "<file>" sets/`, and search each `.pklz` file in turn.
 4. Get the set, then search it for `song.wav`, a cut of 15 s or more with the clearest music.
    An MP3 or a FLAC file also works.
    The address here is an example, so put the address of your set in its place.
@@ -215,20 +224,30 @@ PATH="$PWD/bin:$PATH" uv run -q --no-project --python 3.13 --with docopt --with 
 - **Listen before it is a find**: compare the recording with the named song at that position.
 - **Load a set only with this engine.**
   Trap: a set is a Python pickle, which can run code in a different program, and this engine refuses such code.
-- **A recording at a wrong speed** can hide a match, so also search copies at other speeds, in steps of 1%.
+- **A recording at a wrong speed** can hide a match.
+  So also search copies at other speeds, in steps of 1%.
   Trap: in a test, a clean cut that was 2% too fast or too slow gave no match.
 
 ## A hummed tune
 
-- The user hums the tune in the Google app or in SoundHound.
-- For a post, the user records the tune on Vocaroo (`vocaroo.com`), or enters the notes in Online Sequencer (`onlinesequencer.net`), and puts the link in the post.
+- The user hums the tune in the Google app, in SoundHound or on `https://aha-music.com/`.
+- **Musipedia**, for a tune that the user can play or describe.
+  The user plays the notes at `https://www.musipedia.org/js_piano.html`, or taps the rhythm at `https://www.musipedia.org/query_by_tapping.html`.
+  When the exact notes are not known, the user enters the contour at `https://www.musipedia.org/melodic_contour.html`.
+  The contour has one letter for each next note: `U` for up, `D` for down and `R` for the same note.
+  Trap: the site refuses a script (HTTP 403, checked 2026-12), so give the link to the user.
+  Trap: its start page had spam links to casinos and program downloads (checked in a copy of 2025-09).
+  So tell the user to use only these three pages, and to download nothing.
+- For a post, the user records the tune on Vocaroo (`vocaroo.com`), or enters the notes in Online Sequencer (`onlinesequencer.net`).
+  Then the user puts the link in the post.
 - Describe the sound in the post too: the kind of voice, the speed, the instruments and the style.
   Also give where and when the user heard it.
 
 ## What aired on a date
 
 - **The programmes of one day in one country**: the TVmaze API, which needs no key.
-  Use it when a witness knows only the date, or to date a recording from the programmes next to the target.
+  Use it when a witness knows only the date.
+  Use it also to date a recording from the programmes next to the target.
   This line gives the channel, the local time, the programme and the episode:
 
 ```bash
@@ -238,7 +257,8 @@ curl -s -A "lost-media-toolkit" "https://api.tvmaze.com/schedule?country=US&date
 - `country` takes the two-letter ISO code, so the United Kingdom is `GB` and not `UK`.
 - Send at most 20 requests in 10 s.
 - Trap: old lists are not complete, so an absence proves nothing.
-- Trap: a channel can have its name of today, for example "Sky Showcase" in a list of 1998, so check the name of the channel in that year.
+- Trap: a channel can have its name of today, for example "Sky Showcase" in a list of 1998.
+  So check the name of the channel in that year.
 - **The series of a channel or of a year**: `https://epguides.com/common/allshows.txt` is one file with all its series.
   Each line gives the title, the first and last month, the count of episodes, the network and the country.
   Search it for the channel and for the year in which the series started or ended:
@@ -270,6 +290,7 @@ curl -s -A "lost-media-toolkit" --compressed "https://api.stackexchange.com/2.3/
 ```
 
 - The API needs no key for 300 requests in a day from one IP address (checked 2026-12).
-- Each item of the JSON has a `title` and a `link`: read the question and the accepted answer of each likely item.
+- Each item of the JSON has a `title` and a `link`.
+  Read the question and the accepted answer of each likely item.
 - Anime & Manga StackExchange closes identification requests (checked 2026-12).
 - A new question on these sites is a public post, so the user posts it.

@@ -18,7 +18,8 @@ Search the places of the era of the media first.
 ## Find a forum by its software
 
 Each forum software makes addresses of a fixed form, and most forums show the name of the software at the bottom of each page.
-Add one of these marks to the words of the media in the built-in web search, to find forums that you do not know.
+To find forums that you do not know, use the built-in web search.
+Add one of these marks to the words of the media.
 
 | Software | Words at the bottom of a page | Address of a thread | Address of a board |
 | --- | --- | --- | --- |
@@ -50,7 +51,8 @@ Add one of these marks to the words of the media in the built-in web search, to 
 When the forum or the thread is dead, use these routes in this order:
 
 1. **The archived copy of the thread in the Wayback Machine.**
-   If you do not know the address, start from the archived home page, and go to the board and then to the thread.
+   If you do not know the address, start from the archived home page.
+   Go to the board, and then to the thread.
    Trap: different pages have captures from different dates, so expect gaps.
 2. **The light version of a vBulletin forum**, `archive/index.php/t-<n>.html`.
    It has the full text of a thread on few pages, and an archive often has it when it does not have the normal pages.
@@ -60,7 +62,8 @@ When the forum or the thread is dead, use these routes in this order:
 4. **A scraper copy**: a site that copied threads to show advertisements next to them.
    Search a distinctive sentence of the thread in quotes.
    Trap: a scraper copy can change the title and the names of the users, and it often drops the images.
-   So record that the source is a copy, and find the original date and author in an archived copy when you can.
+   So record that the source is a copy.
+   Find the original date and author in an archived copy when you can.
 5. **Quotes in other places**: a Reddit post, a blog post, or a video about the thread.
 
 When a live forum refuses a script, also search it with `site:<forum domain>`.
@@ -135,6 +138,14 @@ They are mbox files, which are plain text.
 | `usenet-rec` | `rec.video.marketplace.mbox.zip` | 32 MiB |
 | `usenet-rec` | `rec.arts.tv.mbox.zip` | 157 MiB |
 
+- **Get and search a file.**
+  These lines search the posts of the group on commercials (checked 2026-12):
+
+  ```bash
+  uvx --from internetarchive ia download usenet-alt alt.tv.commercials.mbox.zip --destdir files
+  unzip -p files/usenet-alt/alt.tv.commercials.mbox.zip | grep -a -i -B2 -A8 "<words>"
+  ```
+
 - **The collection `giganews`.**
   It has items such as `usenet-rec.arts`, with dated `.mbox.gz` files for each group (checked 2026-12).
 
@@ -182,6 +193,7 @@ Yahoo removed all messages on 2019-12-14.
   Trap: for many groups, the archive holds only the page `info`.
 - **The raw captures.**
   The collection `archiveteam_yahoogroups` on the Internet Archive holds them, for archive tools.
+  The title of an item is a date and not a group, so use the archived web pages first.
   Trap: the files of the item `Yahoo_Groups_Metadata` are private, so you cannot search the group names there (checked 2026-12).
 - **A former member.**
   Members got exports of their groups before the end, and these are not public.
@@ -190,7 +202,8 @@ Yahoo removed all messages on 2019-12-14.
 ## Picture sites, blogs and imageboards
 
 - **gallery-dl, for the pictures of a public page.**
-  Use it for a blog, a photo album or a thread with many scans or frames, when `yt-dlp` does not read the site.
+  Use it when `yt-dlp` does not read the site.
+  It is for a blog, a photo album or a thread with many scans or frames.
   It read a blog of Blogger, an account of Flickr, a gallery of Listal and a thread of `desuarchive.org` (checked 2026-12).
   List the addresses of the first pictures before you download, here of a blog:
 
@@ -218,8 +231,8 @@ A copy of deleted media can survive here, because users shared it again.
 | Facebook | It sends a reader to the log-in page. | `site:facebook.com`; the user searches the groups |
 | X | Its search gives no results without a log-in. | `site:x.com`, an archived copy, or the user with the exact queries |
 | Instagram | A profile page gives only its description and its counts, with no posts. | `site:instagram.com`, or the user |
-| Discord | Each server needs a log-in. | Find a server in a public list of servers; the user joins and asks |
-| Telegram | A public channel has a web preview, with no log-in. | Find a channel in a public catalogue of channels, and read its preview |
+| Discord | Each server needs a log-in. | Find a server with the lists in the directories; the user joins and asks |
+| Telegram | A public channel has a web preview, with no log-in. | Find a channel with the lists in the directories, and read its preview |
 
 - **A deleted post of Tumblr.**
   A reblog copies the post, with its text and its media, to another blog, and it survives when the first blog closes.

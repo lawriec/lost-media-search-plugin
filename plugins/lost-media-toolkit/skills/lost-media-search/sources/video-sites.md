@@ -29,13 +29,16 @@ uvx --from "yt-dlp[default,deno,curl-cffi]" yt-dlp --config-locations "<skill fo
 - Keep the three extras.
   Without `deno`, some YouTube formats are missing, and without `curl-cffi`, some sites refuse the request.
 - The lines below start with `yt-dlp`, which stands for the full start `uvx --from "yt-dlp[default,deno,curl-cffi]" yt-dlp --config-locations "<skill folder>/toolkit/yt-dlp.conf"`.
-- The file `toolkit/yt-dlp.conf` holds the options for lost media, each with its reason: the names in `files/`, the data file, the description and the picture next to each download, the waits, and no overwrite.
+- The file `toolkit/yt-dlp.conf` holds the options for lost media, each with its reason.
+  They set the names in `files/` and the waits, and they prevent an overwrite.
+  They also save the data file, the description and the picture next to each download.
   A value in the command line replaces the value of the file, but a new `-o` does not move the captions.
 - Do not run yt-dlp with `-J`, `-j`, `--dump-json` or `--dump-single-json`.
   The user can have a cookies file in the configuration of yt-dlp, and these options then print the cookies into the conversation.
-  Read the data of a video with `--print` and the names of fields, or from the data file `.info.json` that the options file writes, which holds no cookies.
+  Read the data of a video with `--print` and the names of fields.
+  You can also read the data file `.info.json` that the options file writes, which holds no cookies.
   Before the user publishes a data file, remove its field `url`, which can hold the network address of the user.
-- `yt-dlp --help` lists many more options than this file shows, for example with `| grep -i -A 3 "thumbnail"`, so look there before you write a script.
+- Before you write a script, search the help of yt-dlp for an option, for example with `| grep -i -A 3 "thumbnail"`.
 - When a site worked before and now fails, run the line one time with `uvx --refresh` in place of `uvx`.
   An old version stops to work within weeks, because the sites change.
 - yt-dlp often also reads news sites, broadcasters and pages with an embedded player, so try it on such a page before you use a browser.
@@ -50,7 +53,8 @@ yt-dlp --flat-playlist --print "%(id)s | %(title)s | %(channel)s | %(duration_st
 ```
 
 - **The words.**
-  Search the title, then the names of the creators, the characters and an exact line of speech, each in the original language.
+  Search the title, then the names of the creators, the characters and an exact line of speech.
+  Write each one in the original language.
 - **The date.**
   Add `before:2010` or `after:2008` to the search words, which YouTube reads.
   yt-dlp has no search by date of its own (checked 2026-12).
@@ -87,7 +91,8 @@ yt-dlp --skip-download --write-comments --extractor-args "youtube:max_comments=2
 ```
 
 - **People who had a part.**
-  Look for "I worked on this", "I have this on tape" and "my father made this", and record the name of the account.
+  Look for "I worked on this", "I have this on tape" and "my father made this".
+  Record the name of the account.
 - **Comments that agree.**
   Several people who name the same city, channel or year, and who do not answer each other, are strong evidence.
   Trap: the word of one person is only a lead, and a reply (its `parent` is not `root`) can repeat the error of the comment before it.
@@ -95,7 +100,8 @@ yt-dlp --skip-download --write-comments --extractor-args "youtube:max_comments=2
 
 ## Captions
 
-Read the captions of a video before you pay for an analysis, because they are free and you can search them.
+Read the captions of a video before you pay for an analysis.
+They are free, and you can search them.
 
 ```bash
 yt-dlp --skip-download --write-auto-subs --sub-langs "en-orig" --sub-format json3 "https://www.youtube.com/watch?v=<id>"
@@ -134,11 +140,13 @@ yt-dlp -S "res:480" -f "b[ext=mp4]/b" "https://www.dailymotion.com/video/x8vqf5a
   Run it in the background, because yt-dlp waits 10 to 20 seconds before each file to prevent a block.
   The picture and the sound can be two files.
 - **"Has already been downloaded"** means that yt-dlp saved nothing new.
-  For the address of a media file, such as `video.mp4`, give your own name with `-o`, because two sites can use one name.
+  Trap: two sites can use one name for a media file, such as `video.mp4`.
+  So give your own name with `-o` for the address of a media file.
 - **An address with `&list=`** gives the full playlist, and `--no-playlist` gives only its one video.
 - **An error about a fragment** can mean that a part of the video is missing on the server.
   Try again later first.
-  To keep the other parts of a video that has no other copy, add `--skip-unavailable-fragments`, and record that the copy is not complete.
+  When the video has no other copy, add `--skip-unavailable-fragments` to keep the other parts.
+  Record that the copy is not complete.
 
 ## When YouTube asks for a sign-in
 
@@ -146,9 +154,11 @@ YouTube can answer "Sign in to confirm you're not a bot" (checked 2026-12).
 The cause is the network address or many requests in a short time, and not the video.
 So this message does not tell that the video is gone.
 
-1. Stop the requests for single videos, and continue with the search and the lists of channels, because they can still work.
+1. Stop the requests for single videos.
+   Continue with the search and the lists of channels, because they can still work.
 
-2. Tell the user that YouTube probably does not trust the network address, which is typical for a VPN or a hosting address.
+2. Tell the user that YouTube probably does not trust the network address.
+   This is typical for a VPN or a hosting address.
    The user can try with no VPN.
 
 3. Give a public video directly to `lmt ask` or `lmt transcribe`, because the model service reads YouTube with no account.
@@ -159,8 +169,10 @@ So this message does not tell that the video is gone.
    If it fails, open the page in a browser, when the harness has one.
    Or give the user the link, and ask for the date, the description or a download.
 
-5. Only for a download, comments or data that need yt-dlp itself, tell the user about the cookies file of yt-dlp, which only the user sets:
-   - Use a second Google account and never the main one, because YouTube can close the Google account when a program uses it.
+5. Tell the user about the cookies file of yt-dlp only for a download, comments or data that need yt-dlp itself.
+   Only the user sets this file:
+   - Use a second Google account and never the main one.
+     YouTube can close the Google account when a program uses it.
      With no cookies, no account is in danger.
    - Export only the cookies of `youtube.com`, because an export can also hold the sign-ins of all sites.
      The steps are at `https://github.com/yt-dlp/yt-dlp/wiki/Extractors#exporting-youtube-cookies`.
@@ -169,13 +181,16 @@ So this message does not tell that the video is gone.
    - When the message comes back, export the cookies again, because they become invalid.
    - Remove the line when a yt-dlp command with `--no-cookies` reads a video again.
 
-   Do not ask for the cookies in the conversation, and do not read or print the cookies file, because it is a sign-in of the user.
-   While the file is set, read only the videos that you need, because many requests put the account in danger, also with the waits of the options file.
+   Do not ask for the cookies in the conversation.
+   Do not read or print the cookies file, because it is a sign-in of the user.
+   While the file is set, read only the videos that you need.
+   Many requests put the account in danger, also with the waits of the options file.
 
 ## Deleted or private: find out first
 
 The page of the video tells what happened (checked 2026-12).
-When you have the ID, look also in the archives in each case, because they can hold a private or removed video.
+When you have the ID, look also in the archives in each case.
+They can hold a private or removed video.
 
 | Message | What it means | Next step |
 | --- | --- | --- |
@@ -226,13 +241,21 @@ The ID is the 11 characters after `v=`.
    ```
 
    - The tar file has the first two characters of the ID as its name, and the folder has the first three.
-   - For an ID that starts with `-`, use the item `youtubeannotations_64`, and write `A` in place of that `-` in the three names.
+   - For an ID that starts with `-`, use the item `youtubeannotations_64`.
+     Write `A` in place of that `-` in the three names.
    - Trap: the answer has the status 503 also when it holds the notes (checked 2026-12), so read the text.
      An answer with "failed with exit status" and no `<annotation` means that the collection has no notes for the ID.
 
-6. **Re-uploads**: search the exact title on YouTube and on the sites in "Other video sites".
+6. **A copy on the Internet Archive**: open `https://archive.org/details/youtube-<id>`.
+   When you have only a title, search the identifiers that start with `youtube-`:
 
-The lists of tools for deleted videos, in the directory of lists, name more finders.
+   ```bash
+   curl -sG -A "lost-media-toolkit" https://archive.org/advancedsearch.php --data-urlencode 'q=identifier:youtube-* AND mediatype:movies AND title:(<words>)' -d 'fl[]=identifier' -d 'fl[]=title' -d rows=100 -d output=json | jq -r '.response.docs[] | "\(.identifier) \(.title)"'
+   ```
+
+7. **Re-uploads**: search the exact title on YouTube and on the sites in "Other video sites".
+
+The directories have lists of tools for deleted videos, which name more finders.
 
 ## Find the ID of a lost video
 
@@ -256,7 +279,8 @@ The lists of tools for deleted videos, in the directory of lists, name more find
 
 - **Archived search pages of YouTube.**
   The Wayback Machine holds some result pages, with the titles and IDs of that day.
-  Try one or two words, and write a space as `+` and also as `%20`, because the archive holds only the searches that somebody saved.
+  Try one or two words, and write a space as `+` and also as `%20`.
+  The archive holds only the searches that somebody saved.
 
   ```bash
   lmt wayback "youtube.com/results?search_query=commercial" --match prefix --status 200 --collapse urlkey
@@ -281,8 +305,10 @@ The lists of tools for deleted videos, in the directory of lists, name more find
   For a ride, a shop, a show or an exhibition, families filmed the place and did not know what they recorded.
   Their titles do not use the words of a collector, so search for the place and the year with "trip", "visit" or "vacation".
 - **Recordings of trade shows.**
-  Use them as evidence of a cancelled game or product, because a booth can show it for some seconds in a long recording of the show floor.
-  Search by show and year, for example "CES 1994", "E3 1996" or "ECTS", on YouTube and on the Internet Archive, and look at the frames.
+  Use them as evidence of a cancelled game or product.
+  A booth can show it for some seconds in a long recording of the show floor.
+  Search by show and year, for example "CES 1994", "E3 1996" or "ECTS".
+  Search on YouTube and on the Internet Archive, and look at the frames.
   Trap: the title of the recording does not name the game or the product.
 
 ```bash
@@ -304,20 +330,19 @@ Search the title in the original language with `lmt search "<title>" --category 
 | --- | --- | --- |
 | Internet Archive | Films, television recordings and copies of YouTube videos | Works |
 | Dailymotion | French and other television, and videos that YouTube removed | A video works, and its search does not |
-| VK Video, Rutube | Russian television and films, and dubbed copies | A public video works |
-| Niconico | Japanese videos, with comments on the picture | A video works, and its search does not |
 | Bilibili | Chinese and Japanese videos, and copies of deleted ones | Can refuse with 412 |
 | Vimeo | Reels, short films and music videos | Can refuse with 403 |
-| TikTok | Parts of old tapes | Some posts refuse the network address |
+| TikTok | Parts of old tapes: search `site:tiktok.com` with the title | Some posts refuse the network address |
 | Odysee | Copies of YouTube channels | Works |
 | PeerTube servers | Uploads of tapes on many small independent sites | A video works |
-| OK.ru, Aparat | Russian and Iranian videos | A video failed on each site |
+
+The file for the region has the video sites of one country, such as VK Video, Rutube, OK.ru, Niconico and Aparat.
 
 - **Vimeo, Bilibili and TikTok** refuse many VPN and hosting addresses, so tell this fact to a user with a VPN.
   Trap: a refusal of this kind tells nothing about the video.
 
-- **Dailymotion and Niconico** have an official search API that needs no key.
-  This line is for Dailymotion, and `sort=old` gives the oldest uploads first:
+- **Dailymotion** has an official search API that needs no key.
+  In this line, `sort=old` gives the oldest uploads first:
 
   ```bash
   curl -sG -A "lost-media-toolkit" "https://api.dailymotion.com/videos" --data-urlencode "search=lost commercial" --data-urlencode "fields=id,title,created_time,duration,owner.screenname,url" --data-urlencode "sort=old" --data-urlencode "limit=20"
@@ -358,7 +383,6 @@ A video of a closed site can still be in the Wayback Machine, because Archive Te
 | Plays.tv (game recordings) | `plays.tv/video/<id>` and `plays.tv/u/<user>` |
 | GameTrailers | `gametrailers.com/video/<name>/<number>` |
 | LiveLeak | `liveleak.com/view?i=<id>` and `liveleak.com/view?t=<id>` |
-| V Live (Korean music stars) | `vlive.tv/video/<number>` |
 | Yahoo Video | `video.yahoo.com/watch/<number>/<number>` |
 | Stage6 | `stage6.divx.com/user/<user>/videos/` |
 | Sina Video (Chinese, also the files of old AcFun and Bilibili videos) | `video.sina.com.cn/v/b/<number>-<number>.html` |
@@ -367,8 +391,9 @@ A video of a closed site can still be in the Wayback Machine, because Archive Te
   The Internet Archive has a collection for each of the two sites, and you can search its titles.
 - **A large host.**
   List the exact address, one user or one show, and not the full host.
-- **Justin.tv and Periscope.**
-  The Wayback Machine excludes both sites (checked 2026-12), so search for their pages in Common Crawl and for re-uploads.
+- **Justin.tv, Periscope and V Live (Korean music stars, `vlive.tv/video/<number>`).**
+  The Wayback Machine excludes these sites (checked 2026-12).
+  So search for their pages in Common Crawl and for re-uploads.
   For the address of a Justin.tv video, `https://archive.fart.website/archiveteam/justintv-index/html/` tells if Archive Team saved the file, which proves that the video existed.
 
 ### Blip.tv

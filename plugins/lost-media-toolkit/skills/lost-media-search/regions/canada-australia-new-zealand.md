@@ -25,7 +25,7 @@ Each address answered a script in 2026-12, if its entry does not say something e
 | An English or French dub made in Canada, or a Canadian series from 1960 on | The list of certified programmes |
 | Older Canadian TV | The newspaper listings, then Library and Archives Canada and the provincial archive |
 | Australian TV | The listings, then the two national archives and ACMI |
-| New Zealand TV and radio | Ngā Taonga, through the interface of DigitalNZ |
+| New Zealand TV and radio | Ngā Taonga, through the API of DigitalNZ |
 
 For a web search from the country, use `lmt search` with `--region ca`, `--region au` or `--region nz`.
 
@@ -45,8 +45,6 @@ It also gives the first and the last broadcast, and who paid for a commercial.
 
 The open data page is `https://open.canada.ca/data/en/dataset/800106c1-0b08-401e-8be2-ac45d62e662e`.
 Tell the user the size before you download a month from it.
-
-`curl --help all` gives each option.
 
 ### Read one month of one channel, 1999 to 2015
 
@@ -97,7 +95,8 @@ tr '\r' '\n' < files/logs-2016-01.csv | LC_ALL=C awk -F'|' '$2 == 3894 {print $3
 ```
 
 - The download can take 15 minutes, so run it in the background.
-- In the CSV, the line type is a number: 19 is `PGR`, 3 is `COM`, 20 is `PRC`, 21 is `PRO`, 7 is `ID` and 8 is `INT`.
+- In the CSV, the line type is a number.
+  19 is `PGR`, 3 is `COM`, 20 is `PRC`, 21 is `PRO`, 7 is `ID` and 8 is `INT`.
 - **Some files are UTF-16.**
   A `grep` on the raw file finds nothing, so keep the `tr -d '\000\r'`.
 - **A channel is not in the ZIP.**
@@ -117,7 +116,8 @@ tr '\r' '\n' < files/logs-2016-01.csv | LC_ALL=C awk -F'|' '$2 == 3894 {print $3
 | `PRO` | A promo for a programme that is not Canadian, and other promos of the channel |
 | `ID` | A station ident, a bumper or a disclaimer |
 | `INT` | An interstitial, such as a segment with the host. Later logs do not have it |
-| `PSA`, `NRN` | A public service announcement |
+| `PSA` | A public service announcement |
+| `NRN` | No recognised nationality: often a public service announcement or an interstitial |
 | `MVC` | A music video |
 | `OFF`, `OFT` | Off the air, planned or from a fault |
 
@@ -132,21 +132,24 @@ tr '\r' '\n' < files/logs-2016-01.csv | LC_ALL=C awk -F'|' '$2 == 3894 {print $3
   1 is Canada, 2 the United States, 3 the United Kingdom, 4 France, and 5 or 7 another country.
 - **A dub made in Canada, in column 163 of the logs to 2015.**
   1 is a dub of a programme in English, French or an indigenous language, and 2 is a dub from another language.
+  The codes 5, 6 and 7 also name a dub made in Canada.
 - **A log that is in no place.**
   The user can ask the CRTC or the broadcaster for the extract of the dates.
 
 ## Canada: certified programmes and dubs
 
 - **The list of the CRTC, 1960 to 2021.**
-  Use it for the exact title, the count of episodes, the run time and the date of a Canadian programme, and to date a dub.
+  It gives the exact title, the count of episodes, the run time and the date of a Canadian programme.
+  Use it also to date a dub.
   The file has 7 MB, in UTF-16, with a carriage return at the end of each line, so a plain `grep` finds nothing.
   This command finds a title:
 
   ```bash
-  curl -sS -A "lost-media-toolkit" "https://applications.crtc.gc.ca/opendata/canrec/canrec.CSV" | iconv -f UTF-16 -t UTF-8 | tr '\r' '\n' | grep -i "bush baby\|sailor moon"
+  curl -sS -A "lost-media-toolkit" "https://applications.crtc.gc.ca/opendata/canrec/canrec.CSV" | iconv -f UTF-16 -t UTF-8 | tr '\r' '\n' | grep -iE "bush baby|sailor moon"
   ```
 
-  The fields are the title with its episode numbers, the number, the points, the count of episodes, the category, the run time, the credit in percent, and the date.
+  The first fields are the title with its episode numbers, the number, the points, the count of episodes and the category.
+  Then come the run time, the credit in percent, and the date.
 
 - **A number that starts with `D`, with a credit of 25, 33 or 50.**
   It is a foreign programme with a dub made in Canada.
@@ -160,7 +163,8 @@ tr '\r' '\n' < files/logs-2016-01.csv | LC_ALL=C awk -F'|' '$2 == 3894 {print $3
 - **Who made it: the certified productions of the tax credit, 1995 on.**
   `https://open.canada.ca/data/en/dataset/43a63c4f-b08e-4c53-99bb-20b90b83c6c0` gives two CSV files with each title and its production companies.
   Use them to find a contact, a pilot, or a series that never aired.
-  Trap: the company is often a firm for one series, such as "Zoo Diaries II Inc.", so search for its parent.
+  Trap: the company is often a firm for one series, such as "Zoo Diaries II Inc.".
+  Then search for its parent.
 
 ## Canada: archives
 
@@ -178,11 +182,10 @@ tr '\r' '\n' < files/logs-2016-01.csv | LC_ALL=C awk -F'|' '$2 == 3894 {print $3
 - **Order a copy from LAC.**
   1. Find the title and the ISN.
   2. Find the owner of the rights, and get a written permission.
-  3. Send the order form, `https://reproduction.bac-lac.gc.ca/en/`, with the permission.
+  3. The user sends the order form, `https://reproduction.bac-lac.gc.ca/en/`, with the permission.
 
   LAC copies full items only, as MP4 or MOV, from 16 mm and 35 mm film, VHS and discs.
-  It gives a limit of 50 working days, but the permission can take more than a year.
-  A group can share the cost.
+  It gives a limit of 50 working days.
   `https://www.canada.ca/en/library-archives/services/public/copy/online.html` gives the rules and the prices.
   `canada.ca` often gives a script no answer, so read the page with `lmt wayback`.
 
@@ -195,11 +198,12 @@ tr '\r' '\n' < files/logs-2016-01.csv | LC_ALL=C awk -F'|' '$2 == 3894 {print $3
   `https://www.saskarchives.com/collection/other-types-records` tells what they hold.
   Their catalogue, `https://search.saskarchives.com/`, refuses a script (HTTP 403) and is not complete, so the user asks the reference service.
 
-- **British Columbia**: search the web for `"CHEK TV fonds"`, because MemoryBC and the catalogue of the BC Archives do not open for a script.
+- **British Columbia**: search the web for `"CHEK TV fonds"`.
+  MemoryBC and the catalogue of the BC Archives do not open for a script.
 
 - **La Cinémathèque québécoise, for Quebec.**
   It holds 40,000 films and videos, 30,000 TV programmes, and 23,000 scripts and production papers: `https://www.cinematheque.qc.ca/fr/collections/`.
-  Its catalogue is `https://cq-ais.axiellhosting.com/search/simple`, which gave HTTP 502 in 2026-12.
+  Its catalogue is `https://cq-ais.axiellhosting.com/search/simple`.
   The Médiathèque Guy-L.-Coté answers questions at `mediatheque@cinematheque.qc.ca`.
 
 - **The National Film Board of Canada (NFB)**: `https://www.nfb.ca/search/?q=<words>` searches its films, and many of them are free to watch.
@@ -210,6 +214,7 @@ tr '\r' '\n' < files/logs-2016-01.csv | LC_ALL=C awk -F'|' '$2 == 3894 {print $3
 - **Vancouver**: the City of Vancouver Archives, `https://searcharchives.vancouver.ca/`, refuse a script (HTTP 403), so give the link to the user.
 
 - **CBC**: `https://www.cbc.ca/archives` shows selected clips, and not a catalogue.
+  So an empty result there does not prove that a programme is lost.
 
 ## Canada: listings, stations and communities
 
@@ -252,7 +257,7 @@ So an empty result in one does not end the search.
   Search RecordSearch for the title, and for the censorship board with the year.
 
 - **ACMI, the museum of the screen in Melbourne.**
-  Its open interface needs no key, and gives films, TV, commercials and games:
+  Its open API needs no key, and gives films, TV, commercials and games:
 
   ```bash
   curl -sG -A "lost-media-toolkit" "https://api.acmi.net.au/search/" --data-urlencode "query=television commercial" | jq -r '.count, (.results[] | "\(.id) | \(.title) | \(.headline_credit)")'
@@ -268,7 +273,7 @@ So an empty result in one does not end the search.
   Trove gives a script a bot check.
   Search with `lmt search "site:trove.nla.gov.au <title> television" --region au`, and read a page with `lmt wayback`.
   For a full search, give the user the link `https://trove.nla.gov.au/search?keyword=<words>`.
-  Its interface, version 3, needs a free key of the user.
+  Its API, version 3, needs a free key of the user.
 
 - **The Sydney Morning Herald and The Age**: see the newspaper scans at Google below.
 
@@ -277,7 +282,6 @@ So an empty result in one does not end the search.
   Trap: the listings are the plan, and not the broadcast.
 
 - **Scans of the magazine *TV Week***: the Internet Archive has issues of the Brisbane edition from the late 1970s and early 1980s.
-  `uvx --from internetarchive ia --help` gives each option.
 
   ```bash
   uvx --from internetarchive ia search 'title:"TV Week" AND title:(Brisbane OR Melbourne OR Sydney)' -f title
@@ -286,7 +290,7 @@ So an empty result in one does not end the search.
 - **Repeats of British series.**
   Australia repeated many British series, so its listings can give the episode titles and the count of episodes that it bought.
 
-- **Lost Australian media, by category**: `Category:Lost Australia` and `Category:Lost Australia Media` on the Lost Media Archive, through its wiki interface.
+- **Lost Australian media, by category**: `Category:Lost Australia` and `Category:Lost Australia Media` on the Lost Media Archive, through its wiki API.
   The same wiki has `Category:Lost Canada`.
 
 ## New Zealand: archives
@@ -294,10 +298,11 @@ So an empty result in one does not end the search.
 - **Ngā Taonga Sound & Vision, the national archive of film, TV and radio.**
   It holds the TVNZ archive, Māori broadcasts, commercials, radio, and the TV3 news of 1989 to 2024.
   An item page gives the episode title, the broadcast date, the duration and the credits, also when the video is not online: `https://www.ngataonga.org.nz/search-use-collection/search/F52438/`.
-  Trap: its own search runs in a browser and gives a script no results, so search with DigitalNZ or with `site:ngataonga.org.nz`.
+  Trap: its own search runs in a browser and gives a script no results.
+  So search with DigitalNZ or with `site:ngataonga.org.nz`.
 
 - **DigitalNZ, one search over the archives of New Zealand.**
-  Its official interface gives the items of Ngā Taonga and NZ On Screen with their addresses:
+  Its official API gives the items of Ngā Taonga and NZ On Screen with their addresses:
 
   ```bash
   curl -sG -A "lost-media-toolkit" "https://api.digitalnz.org/records.json" --data-urlencode "text=tv commercial" --data-urlencode "and[content_partner][]=Ngā Taonga Sound & Vision" --data-urlencode "per_page=50" | jq -r '.search.result_count, (.search.results[] | "\(.title) | \(.landing_url)")'
@@ -318,7 +323,6 @@ So an empty result in one does not end the search.
   It holds full New Zealand TV and radio programmes that a professor recorded from the air, with election nights from 1966 on.
   Only its university has access online.
   Schools and universities of New Zealand with a Screenrights licence can ask for a programme: `https://collections.library.auckland.ac.nz/tv-radio/about`.
-  In other countries too, ask the politics or media department of a university for recordings from the air.
 
 ## New Zealand: listings and communities
 
@@ -346,13 +350,15 @@ Many Pacific recordings are in archives of other countries.
   Its page `https://americanarchive.org/participating-orgs/NCSG55132` answers a script.
   The collection page, `https://americanarchive.org/special_collections/kvzk-collection`, gives a browser check, so give the link to the user.
 - **Tuvalu**: the University of Auckland has the catalogue "Tuvalu Media Corporation recordings", at `https://archives.library.auckland.ac.nz/resources/tuvalu_media_corporation_recordings`.
-  It gave HTTP 502 in 2026-12.
+  It gave HTTP 502 in 2026-12, so give the link to the user.
+  The Archive of Māori and Pacific Sound of the same university is a contact for the recordings.
 - **Programmes about the Pacific made in New Zealand**: search for the series *Tagata Pasifika* and the island on Digital Pasifik.
 
 ## Newspaper scans at Google
 
 The Google News Archive has long runs of these papers from the TV era.
-Open a paper with `https://news.google.com/newspapers?nid=<nid>`, and the guide on newspapers tells how to open an issue by its date.
+Open a paper with `https://news.google.com/newspapers?nid=<nid>`.
+The file about libraries and records tells how to open an issue by its date.
 
 | Paper | `nid` | Last year |
 | --- | --- | --- |
@@ -370,6 +376,7 @@ Open a paper with `https://news.google.com/newspapers?nid=<nid>`, and the guide 
 
 ## Shops
 
+- **Canada**: Kijiji, `https://www.kijiji.ca/b-canada/vhs/k0l0`, which answers a script (checked 2026-12).
 - **New Zealand**: Trade Me, `https://www.trademe.co.nz/a/search?search_string=vhs`.
   The page needs scripts, so use the browser of the harness, or give the link to the user.
 - **Australia**: Gumtree, `https://www.gumtree.com.au/s-vhs/k0`.

@@ -16,7 +16,6 @@ This file tells where video games, apps, Flash works and other web works survive
 - Board games
 
 Each address below answered a script (checked 2026-12), if its entry does not say something else.
-The help of `curl`, `jq` and `ia` gives each option of the lines below.
 
 ## Is there a dump
 
@@ -81,7 +80,8 @@ curl -sL --compressed -A "lost-media-toolkit" "https://adb.arcadeitalia.net/serv
 | CERO, Japan, from April 2004 | `https://www.cero.biz/search/search.cgi?name=<title>`, in the character set EUC-JP |
 | Australia | `https://www.classification.gov.au/` gave a script no answer (checked 2026-12), so give the link to the user. |
 
-Trap: a site does not show each old rating, so ask the support of the board about a game that has no page.
+Trap: a site does not show each old rating.
+So ask the support of the board about a game that has no page.
 
 - **The credits and the releases by region.**
   MobyGames, `mobygames.com`, names the developers, who are contacts.
@@ -101,18 +101,24 @@ uvx --from internetarchive ia search 'collection:gamepresskits AND zelda' -f tit
 
 ## Released games
 
+- **A game that the user cannot name.**
+  Search the old posts of r/tipofmyjoystick for the machine, the year, the view and one unusual detail.
+  The file about the lost media community tells how to search a subreddit.
+  Then the user can post there.
 - **Software on the Internet Archive.**
   Search with `mediatype:software`, because many of these items play in the browser.
 - **Magazine discs.**
   A coverdisc or a covermount holds demos, shareware and early versions that are not available elsewhere.
-  Search the Internet Archive for "coverdisc" or "covermount" with the name of the magazine, and search the files inside its disc images.
+  Search the Internet Archive for "coverdisc" or "covermount" with the name of the magazine.
+  Search also the files inside its disc images, as the file about the Internet Archive tells.
 - **Promotional discs.**
   A brand put its web game or its trailers on a DVD, a disc in a cereal box or a magazine disc.
   Such a disc has the full game when the site has only a part of it.
   Search the markets and Redump for the brand, and not for the game.
 - **Trial versions.**
   An archived download site often holds the installer of a timed trial, which can contain the full game.
-  Trap: an online installer gets its data from a server that is gone, so look for the offline installer, which is a much larger file.
+  Trap: an online installer gets its data from a server that is gone.
+  So look for the offline installer, which is a much larger file.
   A change from a trial to a full game has a legal risk, so the user decides.
 - **A game of a clone console.**
   The Bootleg Games Wiki, `bootleggames.fandom.com`, records bootleg games, "N-in-1" cartridges and cheap handhelds.
@@ -146,7 +152,7 @@ curl -sL -A "lost-media-toolkit" --data-urlencode "fnombre=gaelco" "https://www.
 | --- | --- |
 | Hidden Palace, `hiddenpalace.org` | Prototypes, source code, development hardware and artwork, with one page for each prototype. Its wiki API is at `https://hiddenpalace.org/w/api.php`. |
 | Redump | Discs with the tag for prototypes: `https://redump.info/discs?tag=Preproduction&q=<title>` |
-| Unseen64, `unseen64.net` | Cancelled games, beta versions and removed content, with pictures and videos, mainly for consoles up to the seventh generation: `https://www.unseen64.net/?s=<title>` |
+| Unseen64, `unseen64.net` | Cancelled games, beta versions and removed content, with pictures and videos, mainly for consoles up to the seventh generation: `https://www.unseen64.net/?s=<title>`. The search refuses a script (HTTP 403, checked 2026-12): search the web with `site:unseen64.net`, or give the link to the user. |
 | Games That Weren't, `gamesthatwerent.com` | Cancelled games for home computers such as the Commodore 64, the Amiga and the Atari ST. Each entry tells if a download exists: `https://www.gamesthatwerent.com/?s=<title>` |
 | Lost Levels, `lostlevels.org` | Articles and a forum about games that were never sold, with no news after 2015 (checked 2026-12) |
 | The Cutting Room Floor, `tcrf.net` | Unused content, debug menus, and the differences between prototypes and releases. It refuses a script (HTTP 403, checked 2026-12): read an archived copy, or give the link to the user. |
@@ -157,6 +163,9 @@ curl -sL -A "lost-media-toolkit" --data-urlencode "fnombre=gaelco" "https://www.
 - **Traces in a released game.**
   Unused files, menus or levels can come from a cancelled game of the same studio.
   Search for the title with the words "unused content", "beta" or "prototype".
+- **Recordings of trade shows.**
+  A recording of a show floor can show a cancelled game for some seconds.
+  The file about video sites tells how to search for them.
 - **Development kits and test consoles.**
   A studio sells its kits when it closes, and the hard disk of a kit can hold a cancelled game.
   Find who sold the equipment of the studio, and who bought the kits.
@@ -165,7 +174,8 @@ curl -sL -A "lost-media-toolkit" --data-urlencode "fnombre=gaelco" "https://www.
 ## Delisted games and mobile apps
 
 1. Look up the game at `https://delistedgames.com/?s=<title>`, which gives the date and the stores.
-2. Ask the user for the purchase history of each account in the family: Apple, Google Play, Steam and the console stores.
+2. Ask the user for the purchase history of each account in the family.
+   These are the accounts at Apple, Google Play, Steam and the console stores.
    A store often lets a buyer download a delisted game or app again.
 3. Ask for old phones, tablets and consoles, because a device that nobody updated can still have the app.
    Tell the owner not to update, reset or delete anything before a copy exists.
@@ -207,14 +217,31 @@ curl -sL --compressed -A "lost-media-toolkit" "https://stuffed18.github.io/ipa-a
   Trap: the archive with the games has 63 GB.
   So take the number of the game from the list, and give the user its page `https://phoneky.com/games/?id=j1j<number>`.
   That page gives a script a browser check (checked 2026-12).
+  Its archived copy has the description: `lmt wayback "https://phoneky.com/games/?id=j1j<number>" --get latest --text`.
 
 ```bash
 uvx --from internetarchive ia download phoneky_dump Phoneky-J2ME-Games-list.txt --stdout | grep -i "rayman"
 ```
 
+- **Kahvibreak, a package of about 5,600 Java phone games, with two lists.**
+  The list of its games gives the maker and the publisher.
+  The list of wanted games is also for Symbian, BREW, ExEn and Japanese phones.
+  Use it to prove that a lost phone game existed, because it links screenshots and archived pages.
+  To play a game, the user downloads the package of 1.9 GB from `https://bluemaxima.org/kahvibreak/`.
+  Trap: the project stopped, so the lists are from 2023.
+  Trap: the live lists refuse a script (HTTP 403, checked 2026-12), so read the archived copies, as below.
+  Trap: the colour of a row gives the state of a wanted game, and the text has no colours.
+  So read the colours in the HTML file, which the command also writes: a key at its top explains them.
+
+```bash
+lmt wayback "https://bluemaxima.org/flashpoint/datahub/Kahvibreak_Game_List" --get latest --text
+lmt wayback "https://bluemaxima.org/flashpoint/datahub/Kahvibreak_Wanted_Games" --get latest --text
+```
+
 - **More `.jar` files.**
   `dedomil.net` is still online, with a list of games by maker, phone and screen size.
-  For a game that it removed, list its archived files by extension, as in the section "Flash works and web games".
+  When it removed a game, list its archived files by extension.
+  The section "Flash works and web games" gives the line.
 - **Games of Japanese phones, such as i-mode, EZweb and S!-Appli.**
   Keitai Archive has the names of the games that people saved, with the carrier, in one file, which the line below searches.
   To play one, the user runs its launcher for Windows, from `https://keitaiarchive.org/downloads.html`.
@@ -233,8 +260,8 @@ Use this order:
 1. Search Flashpoint Archive, `https://flashpointarchive.org/search?query=<title>`.
    It has Flash, Shockwave, Unity, Java, HTML5 and many other formats.
    It hides adult entries until the option "Show NSFW Entries" is on.
-   For a game that it does not have, give the user its wiki, `https://flashpointarchive.org/datahub/Main_Page`, for the request form and the list of wanted games.
-   The wiki refuses a script (HTTP 403, checked 2026-12).
+   For a game that it does not have, give the user its wiki, `https://flashpointarchive.org/datahub/Main_Page`.
+   The wiki has the request form and the list of wanted games, and it refuses a script (HTTP 403, checked 2026-12).
 2. Search Newgrounds, `newgrounds.com`.
    It still hosts its Flash games and movies, and plays most of them in the browser.
    It refuses a script (checked 2026-12), so give the link to the user.
@@ -245,15 +272,18 @@ Use this order:
 - **List the files by type.**
   An archived page often shows an empty box, but the archive can have the file.
   For Flash, use `application/x-shockwave-flash`.
-  Trap: the archive gives many game files a wrong type, such as `text/plain` for a `.cct` file, so list them by extension too.
+  Trap: the archive gives many game files a wrong type, such as `text/plain` for a `.cct` file.
+  So list them by extension too.
 
 ```bash
 lmt wayback "candystand.com" --match domain --mime application/x-director --status 200 --collapse urlkey
 ```
 
 - **List the files by extension.**
-  Give one folder of the site, because a list of a full domain can give no answer in two minutes (checked 2026-12).
+  Give one folder of the site.
+  A list of a full domain can give no answer in two minutes (checked 2026-12).
   Trap: a game file with the type `text/html` and a size of some KB is usually an error page.
+  Trap: this line does not share the wait time of `lmt wayback`, so do not run the two at the same time.
 
 ```bash
 curl -sG -m 120 -A "lost-media-toolkit" https://web.archive.org/cdx/search/cdx --data-urlencode "url=candystand.com/games/" --data-urlencode "matchType=prefix" --data-urlencode 'filter=original:.*\.(dcr|dxr|cct|cxt|cst|unity3d|class|jar).*' --data-urlencode "filter=statuscode:200" --data-urlencode "collapse=urlkey" --data-urlencode "limit=400"
@@ -306,9 +336,9 @@ data = open(sys.argv[1], "rb").read()
 parts, left = [data], 200_000_000
 try:
     if data[:3] == b"ZWS":
-        size = struct.pack("<Q", struct.unpack("<I", data[4:8])[0] - 8)
-        stream = data[12:17] + size + data[17:]
-        parts.append(lzma.LZMADecompressor(lzma.FORMAT_ALONE).decompress(stream, left))
+        size = max(struct.unpack("<I", data[4:8])[0] - 8, 0)
+        stream = data[12:17] + b"\xff" * 8 + data[17:]
+        parts.append(lzma.LZMADecompressor(lzma.FORMAT_ALONE).decompress(stream, min(left, size)))
         left -= len(parts[-1])
 except (lzma.LZMAError, struct.error) as error:
     print("LZMA data not read:", error, file=sys.stderr)
@@ -335,6 +365,7 @@ EOF
 Trap: a game can make a name from parts, such as `CNCFMain11` and `.dcr`, or `level` and a number.
 The block does not show such a name.
 Trap: a name can have one wrong character at its start or its end.
+Trap: for a name with a space, such as `my song.mp3`, the block shows only `song.mp3`.
 
 ## Levels, mods and demos
 

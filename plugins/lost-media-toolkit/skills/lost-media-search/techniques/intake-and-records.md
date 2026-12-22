@@ -34,7 +34,8 @@ Use these steps for the user, and for each other person who remembers the media.
 
 - **No leading question.**
   Ask "Which colours do you remember?", and not "Was it red?".
-  Trap: a title, a picture or a thread that you show can change the memory, so get the full story first.
+  Trap: a title, a picture or a thread that you show can change the memory.
+  So get the full story first.
 - **Two details that do not agree.**
   Ask about them, and do not select one yourself.
 
@@ -67,7 +68,8 @@ Round 1, the memory:
   "As a kid" gives no date without an age and a country.
 - Which landmark was near it?
   Use "How to date a memory".
-- Where did you see or hear it: which channel, station, site, game, shop or cinema, at what time of day, and what came before and after it?
+- Where did you see or hear it: which channel, station, site, game, shop or cinema?
+  At what time of day was it, and what came before and after it?
 - Was the broadcast local or national, and which cable or satellite service did the home have?
 
 Round 2, the evidence and the people:
@@ -76,13 +78,14 @@ Round 2, the evidence and the people:
 - Does the old device or the old browser still exist?
   Its history, its bookmarks or its downloads folder can hold the exact name or address.
 - Who else can remember it: family, friends or classmates?
-  Ask each person alone, before they hear the story of the user.
+  Ask each person alone, before they read a thread or hear the story of the user or of another witness.
 - Did you contact a person about it already, and what was the answer?
 
 Round 3, the scope:
 
 - Do you know of a wiki article, a forum thread or a Reddit post about it?
-- Do you have special access: a library subscription, an archive in the right region, a language, or a contact in the industry?
+- Do you have special access?
+  It can be a library subscription, an archive in the right region, a language, or a contact in the industry.
 - How much time do you want to give, and do you accept a cost for Gemini calls?
 - Is there a limit: a legal concern, a sensitive subject or a date?
 
@@ -107,7 +110,7 @@ Approved by the user on <date>.
 
 ### Target
 
-<What the media is, its class (lost, obscure, unidentified, existence unconfirmed, non-existence confirmed) and its status word.>
+<What the media is, its class (unidentified, obscure, lost or existence unconfirmed) and its status word.>
 
 ### Known facts
 
@@ -160,6 +163,7 @@ Make no folder in the folders below.
 
 Give a file in `files/` a name in the form `<YYYYMMDD-HHMMSS>-<source>-<slug>.<ext>`, for example `20260412-093000-wayback-studio-home.html`.
 `lmt` uses the same form, with the command as the source.
+A download of yt-dlp and a file that you make with ffmpeg have only the date, with no time.
 
 ## `INVESTIGATION.md`
 
@@ -201,8 +205,7 @@ For example:
 - 2026-03-02 | YouTube | "ルパン三世 CM ペプシ" | 20 results, all modern Pepsi NEX ads | dead end | none
 ```
 
-- Write the exact query, with its quotes, its operators and its language.
-- Give the count of results, and what they were.
+- Write the query with its quotes, its operators and its language, and tell what the results were.
 - Trap: a tool can rewrite the search or give results for another query, so write what the tool did.
 
 ## Dead ends, leads and findings
@@ -219,7 +222,7 @@ Give each lead a number, `L1`, `L2`, and so on, so that the log can name it.
 - L<n> | <high, medium or low> | <what the lead is> | <source> | <next action>
 ```
 
-Give each finding its method chain.
+This is the form of a finding:
 
 ```markdown
 ### F<n>: <what you found>
@@ -271,7 +274,9 @@ Write the exact text that went out, because a follow-up must agree with it.
 Add this text to the task of each worker:
 
 ```text
-For each finding and each dead end, give the method chain: the tool, the exact query or input, the address or record where the result appeared, and your reasoning when the connection is not obvious.
+For each finding and each dead end, give the method chain.
+It has the tool, the exact query or input, and the address or record where the result appeared.
+Add your reasoning when the connection is not obvious.
 Give a confidence for each finding: high, medium or low.
 Do not write to the investigation folder; return your results to me.
 ```

@@ -40,8 +40,8 @@ In the records and in the report, use the status words of the skill.
 | --- | --- | --- | --- |
 | r/lostmedia | Lost media with a name. It does not identify media, and it refuses requests for pirated copies. | The title starts with one tag in brackets, or a bot removes the post: `[Fully Lost]`, `[Partially Lost]`, `[Unreleased Media]`, `[Found]` or `[Talk]`. The text has more than 100 words. | The post guidelines of its wiki, revision 2024-06 (checked 2026-12) |
 | r/tipofmytongue | Unidentified media of each kind | The title starts with `[TOMT]`. | The FAQ of its wiki, revision 2024-06 (checked 2026-12) |
-| r/Lostwave | Unidentified songs | A post can hold the sound clip. The flair for a song is "Lostwave Song". | An archived copy of the subreddit from 2025-09, (checked 2026-12) |
-| WatZatSong, `https://www.watzatsong.com/` | Unidentified songs | It needs an account, and a sample has at most 30 seconds. Put the full recording on `https://vocaroo.com/`, and link it. | From other sources (checked 2026-12), because the site refuses a script |
+| r/Lostwave | Unidentified songs | A post can hold the sound clip. The flair for a song is "Lostwave Song". | An archived copy of the subreddit from 2025-09 (checked 2026-12) |
+| WatZatSong, `https://www.watzatsong.com/` | Unidentified songs | It needs an account, and a snippet has at most 30 seconds. Put the full recording on `https://vocaroo.com/`, and link it. | From other sources (checked 2026-12), because the site refuses a script |
 | TuneID, `https://www.tuneid.com/` | Unidentified dance and club music | It needs an account. Select the board of the genre. | It answers a script (checked 2026-12). |
 | The forum of the Lost Media Wiki | Lost media, and a board for unidentified media | The forum runs on ProBoards, so write the draft in BBCode. | The page source of a thread (checked 2026-12) |
 
@@ -69,6 +69,8 @@ In the records and in the report, use the status words of the skill.
   Read each page before the user posts, and make sure that it shows what the post says.
 - **A time for each video.**
   Link a video at the time of the evidence, such as `&t=54s` on YouTube.
+- **A source behind a log-in or a payment.**
+  Tell the readers this fact, and describe what the source shows.
 - **An unchecked claim.**
   If you cannot give a source for a claim, say that it is not confirmed.
   A false lead costs other searchers hours.

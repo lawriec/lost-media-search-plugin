@@ -34,7 +34,8 @@ The file about audio and video has the command for each measurement here.
 ## Facts about the stream
 
 Read the facts about the file with ffmpeg.
-Look at the codec, the frame size, the frame rate, the field order, the sample rate, the tags and the encoder.
+Look at the codec, the frame size, the frame rate and the field order.
+Look also at the sample rate, the tags and the encoder.
 
 - **The creation date** of a container is the date of the encode, and a re-upload gets a new date.
 - **The encoder tag** names the program that made the file, for example `Lavf` (the library of ffmpeg) with its version.
@@ -49,6 +50,7 @@ Look at the codec, the frame size, the frame rate, the field order, the sample r
 | MPEG-2 at 720×480 or 720×576 | DVD or digital broadcast |
 | Flash video (FLV) with Sorenson Spark or VP6 | Web video, about 2002 to 2010 |
 | 320×240 on a video site | Early web video; YouTube served this size until about 2008 |
+| DivX or Xvid in an AVI file | File sharing of the early 2000s |
 | AV1 | An encode after about 2018 |
 | A 4:3 frame | Most TV before the late 2000s |
 
@@ -97,17 +99,19 @@ Film traits:
 Broadcast and signal traits:
 
 - dot crawl and rainbow colours on fine patterns show a composite signal, from a broadcast or a tape;
+- snow, a second faint image or a moving pattern of slanted lines shows a recording from the air, with an aerial;
 - a station logo, a rating icon, the commercials and the announcements tie a recording to one channel and a period.
 
 ## Hidden data in a tape signal
 
-The lines above the picture of an off-air tape can hold data of the broadcast.
+The lines above the picture of a tape that a person recorded from the air can hold data of the broadcast.
 Ask the holder for a capture with these lines, and ask them to keep the tape after the transfer.
 A normal video file, a download and a cropped copy do not have them.
 
 - **Line 21 of a US tape** holds the closed captions, and sometimes data about the programme.
   Ask for a capture of 486 lines or more, and read it with ffmpeg.
-- **The studio timecode (VITC)** of a professional tape: ask for a capture with the lines above the picture, such as 512 lines for NTSC or 608 for PAL.
+- **The studio timecode (VITC)** can be on a professional tape.
+  Ask for a capture with the lines above the picture, such as 512 lines for NTSC or 608 for PAL.
   ffmpeg reads it.
 - **Teletext of a PAL tape** holds pages of that day, with news, weather and TV listings, which date the recording.
   `https://github.com/ali1234/vhs-teletext` reads them from a raw capture of the tape on Linux.
@@ -118,8 +122,10 @@ A normal video file, a download and a cropped copy do not have them.
 
 - **The station logo**: each graphics package of a channel lasts a few years, so the logo gives a range of years.
   Logopedia (`https://logos.fandom.com/api.php`) holds dated logo histories of many channels.
-  Its pages refuse a script with a challenge, and its MediaWiki API answers (checked 2026-12), so search and read its articles through the API.
-  For channels of Russia and its neighbours, use Telepedia in the same way: the file for the region gives its address.
+  Its pages refuse a script with a challenge, and its MediaWiki API answers (checked 2026-12).
+  So search and read its articles through the API.
+  For channels of Russia and its neighbours, use Telepedia in the same way.
+  The file for Russia gives its address.
 - **The TV rating icon of the United States** in the top corner started in 1997.
   The letters V, S, L and D came in late 1997.
 - **The commercials in a break**: the products, the prices, the phone numbers, the web addresses and the release dates of advertised films.
@@ -127,8 +133,10 @@ A normal video file, a download and a cropped copy do not have them.
   An old code with a place that later got a different code gives a latest date.
   `https://www.lincmad.com/npa-dates-2.html` lists the codes by date (checked 2026-12).
   A code with a middle digit of 2 to 8 is from 1995 or later.
-- **The copyright year** in the credits.
+- **The copyright year** in the credits, which is often in Roman numerals.
+  Trap: a new version of the credits can have a later year than the work.
 - **The background**: cars, clothes, phones and computers.
+  The newest item gives the earliest year of the recording.
 
 ## Places
 
@@ -158,6 +166,21 @@ uv run --no-project --with pillow python -c "import sys; from PIL import Image, 
 - Most social sites remove EXIF data at upload, so a file with full EXIF data is often nearer to the first file.
 - Trap: anyone can change EXIF data, so use it as a lead and not as proof.
 
+**The thumbnail in the EXIF data** can show the picture before a crop.
+This line saves it as a new file, or prints `no thumbnail`:
+
+```bash
+uv run --no-project --with pillow python -c "import sys; from PIL import Image; d = Image.open(sys.argv[1]).info.get('exif', b''); i = d.find(b'\xff\xd8'); open(sys.argv[2], 'xb').write(d[i:]) if i > 0 else print('no thumbnail')" photo.jpg files/thumbnail.jpg
+```
+
+**A PDF or an Office file** can name its author, its program and its dates.
+The first line reads a PDF, and the second one reads a `.docx`, `.xlsx` or `.pptx` file:
+
+```bash
+uv run --no-project --with pypdf python -c "import sys, pypdf; print(pypdf.PdfReader(sys.argv[1]).metadata)" paper.pdf
+uv run --no-project python -c "import sys, zipfile; print(zipfile.ZipFile(sys.argv[1]).read('docProps/core.xml').decode())" paper.docx
+```
+
 ## Audio traits
 
 Make a spectrogram with ffmpeg, and look at it.
@@ -171,6 +194,7 @@ Make a spectrogram with ffmpeg, and look at it.
 | Nothing above about 5 kHz | AM radio or a telephone line |
 | Broadband hiss at the top, and little above 15 kHz | Cassette or other analogue tape |
 | Short vertical lines | Clicks of a vinyl record |
+| A constant tone, such as the hum, whose pitch slowly rises and falls | Analogue tape with an unstable speed |
 | A sharp cut at about 16 kHz | MP3 at 128 kbps or lower, or another lossy encode |
 
 - **Japan** has two grids: 50 Hz in the east, with Tokyo, and 60 Hz in the west, with Osaka.
@@ -277,12 +301,14 @@ The format in a photo gives an earliest date and a probable kind of holder.
 - `https://www.arts.texas.gov/wp-content/uploads/2012/04/video.pdf` has photos, labels and sizes of 15 formats (12 MB, checked 2026-12).
 - Trap: a small Betacam cassette has the shape of a Betamax cassette, so read the label.
 - A professional format shows a copy from a station, a studio or a distributor, which is nearer to the master than a home tape.
-- A holder of an old format often cannot play it, so ask for the tape and not only for a file.
+- A holder of an old format often cannot play it.
+  So ask for the tape and not only for a file.
 
 ## Labels, boxes and discs
 
 Read each part of a tape, a disc or a box.
-Look at the end credits, the title cards, the disc menus, the inserts, the liner notes, the labels and the catalogue numbers.
+Look at the end credits, the title cards, the disc menus and the inserts.
+Look also at the liner notes, the labels and the catalogue numbers.
 
 - **Other names on the item**: other titles of a series, companion releases, the distributor and the production company.
   Search each new name.

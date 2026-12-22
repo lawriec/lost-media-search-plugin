@@ -1,6 +1,7 @@
 # Records requests
 
-This file tells how to ask a public body for a recording or a file under a freedom of information law, and how to read court files.
+This file tells how to ask a public body for a recording or a file under a freedom of information law.
+It also tells how to read court files.
 
 - Which body can hold a recording
 - Find the law and the address
@@ -11,7 +12,8 @@ This file tells how to ask a public body for a recording or a file under a freed
 - Court files
 
 A request is a message to a contact, so the user approves its text, and it has a contact record.
-Before the request, tell the user that a request site shows the request and the name of its sender to the public.
+Before the request, tell the user that a request site is public.
+It shows the request and the name of its sender.
 
 ## Which body can hold a recording
 
@@ -21,7 +23,8 @@ Before the request, tell the user that a request site shows the request and the 
 - **Public museums, film boards, public censorship boards and broadcasting regulators**: the files about a film or a programme, with scripts, cuts, complaints and letters.
 - **National and state archives**: the old records of all of these bodies.
 - **Courts**: exhibits and case files.
-  Trap: the federal law of the United States does not cover the courts or Congress, so ask the clerk of the court.
+  Trap: the federal law of the United States does not cover the courts or Congress.
+  So ask the clerk of the court.
 
 ## Find the law and the address
 
@@ -37,7 +40,8 @@ Before the request, tell the user that a request site shows the request and the 
 These pages answered a script on 2026-12-22.
 
 - **The BBC, Channel 4, S4C and the Gaelic Media Service**: the UK law covers only what they do not hold for journalism, art or literature.
-  So do not use it to ask for a programme or a programme file: write to their archives as a normal contact.
+  So do not use it to ask for a programme or a programme file.
+  Write to their archives as a normal contact.
 - **A private company** is not covered in most countries, but the public body that paid it, licensed it or examined it can have a copy.
 
 ## Before the request
@@ -59,13 +63,18 @@ Give the draft these parts:
 3. The words "recording in any format, with any transcript, log, label and catalogue entry".
 4. The form of the copy: a digital file, or a copy of the tape.
 5. A limit for the cost, for example "tell me before the cost is more than 25 USD".
-6. A line for the case that they do not have it: ask for the record that shows its transfer or its destruction.
+6. A line for the case that they do not have it.
+   Ask for the record that shows its transfer or its destruction.
 
-- **Ask for the list first** when you do not know the exact recording: "the list or index of audio and video recordings about <subject>, <years>".
+- **The list first.**
+  When you do not know the exact recording, ask for a list.
+  For example, write "the list or index of audio and video recordings about <subject>, <years>".
   Then ask for one item of the list.
 - **The file of a film or a programme.**
-  Ask a film board, a censorship board, a regulator or a public museum for the complete file of the title, with its year.
-  Name the parts: the application, the script, the run time, the list of cuts, the letters, and any recording or still.
+  Ask for the complete file of the title, with its year.
+  The body can be a film board, a censorship board, a regulator or a public museum.
+  Name the parts: the application, the script, the run time, the list of cuts and the letters.
+  Ask also for any recording or still.
   The file can give the makers, the cast, the number of reels and the title of the version, also when no copy survives.
 - **Ask for a record that exists.**
   Trap: a body does not have to make a new record, and in the United States it does not have to answer a question.
@@ -83,14 +92,17 @@ Give the draft these parts:
   Ask which files they searched, and send the line of the list that names the recording.
 - **"We cannot play it."**
   Do not stop there.
-  Ask if the national archive can make the copy, or if a transfer company can do it at the cost of the user.
+  Ask if the national archive can make the copy.
+  Ask also if a transfer company can do it at the cost of the user.
 - **A refusal.**
   Ask for the exact section of the law.
   Ask how to appeal and by which date, and put that date in the contact record.
 - **A high cost.**
   Ask for one part, for a lower quality, or to see the recording on site.
 - **No answer.**
-  The time limit of the law is the follow-up date: 20 working days for a federal body of the United States and for a body of the UK, and 15 working days for a body of the EU (checked 2026-12-22).
+  The time limit of the law is the follow-up date (checked 2026-12-22).
+  It is 20 working days for a federal body of the United States and for a body of the UK.
+  It is 15 working days for a body of the EU.
   For another place, take the limit from its law.
   After that date, send one reminder, then use the appeal, or the complaint to the information commissioner in the UK.
 - **A released recording.**
@@ -111,10 +123,11 @@ Find a release that somebody else got, and ask the body for the same release by 
 | Canada, federal | The list below | It answers a script (checked 2026-12-22). |
 
 Canada publishes summaries of the completed federal requests.
-Search them for a word, in English and in French, and then ask the body for that release by its request number:
+Search them for a word, in English and in French.
+Then ask the body for that release by its request number:
 
 ```bash
-curl -sL -A "lost-media-toolkit" "https://open.canada.ca/data/dataset/0797e893-751e-4695-8229-a5066e4fe43c/resource/19383ca2-b01a-487d-88f7-e1ffbc7d39c2/download/ati-all.csv" | grep -i "videotape\|vidéocassette"
+curl -sL -A "lost-media-toolkit" "https://open.canada.ca/data/dataset/0797e893-751e-4695-8229-a5066e4fe43c/resource/19383ca2-b01a-487d-88f7-e1ffbc7d39c2/download/ati-all.csv" | grep -iE "videotape|vidéocassette"
 ```
 
 - The file has 119 MB, so give the command some minutes, and search for all your words in one run.
@@ -139,6 +152,7 @@ uvx --from internetarchive ia list gov.uscourts.cacd.952945
   It costs 0.10 USD for each page and at most 3 USD for each document, and nothing below 30 USD in a quarter (checked 2026-12-22).
   An audio file of a hearing costs 2.40 USD.
   Trap: each search costs money, also with no result, so give the user the court and the case number.
-- **State courts and courts of other countries**: search for the site of the court, or ask the clerk by the case number.
+- **State courts and courts of other countries**: search for the site of the court.
+  You can also ask the clerk by the case number.
 - **Exhibits**: ask the clerk, then the lawyers of the two sides.
   Trap: a court often returns or destroys the exhibits after the case.
