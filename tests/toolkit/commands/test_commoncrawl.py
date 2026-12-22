@@ -374,7 +374,7 @@ def test_an_html_page_in_place_of_the_lines_is_a_failed_crawl(web: FakeWeb) -> N
 
     The test makes the HTML page by hand, because the service gives it rarely.
     """
-    web.add(index(OLD), html_answer(200))
+    web.add(index(OLD), one_page(), html_answer(200))
 
     code, _envelope = run(GNU, "--crawl", OLD)
 
