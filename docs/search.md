@@ -213,15 +213,18 @@ One lock covers all of this, so two commands at the same time make one install a
 
 - `SearXNG` starts the process `default`, so it also installs SearXNG when it is not there.
   Then it sends one query to `google cse`, `yahoo` and `yandex` only.
-  Each of them has its own index of the full web, and a plain search asks many more engines.
-  The agent runs the doctor at the start of each session, so the check keeps the load low.
-  It names the engines that answered, and the engines that did not answer with the reason.
+  They use three different indexes of the full web: Google, Bing and Yandex.
+  A plain search asks many more engines, so the check keeps the load low.
+  It names the engines that gave a result, and the engines that gave none with the reason.
 - The query of the check is also the query that shows if the engines of Google stopped, so an empty answer needs no second query.
 - `LMT_PROXY_<REGION>` does only the TCP check: it starts no process and sends no search.
   Thus it does not show a wrong password, which the first search for the region shows.
   There is one check for each variable, and a code that is not in `config.REGIONS` fails.
-- The remedy of these checks is the next step of the error.
-- When each of the three engines fails, the state is `refused` or `down`, and the remedy is the web search of the harness.
+- When one of the three engines gives a result, the state is `ok`.
+  When none does, the state is `refused` if each one refuses, and `down` in each other case.
+  The remedy is then the web search of the harness, and it names the hosts of the engines when no engine got a connection.
+- A bad answer of the local process has the state `fail`, and the remedy is a restart.
+  For each other failure, the remedy is the next step of the error.
 - `contact address` tells that `wikipedia`, `wikidata` and `openstreetmap` are off, with the state `skip`, and how to turn them on.
   With `LMT_CONTACT`, the state is `ok`, and the check does not show the address.
 

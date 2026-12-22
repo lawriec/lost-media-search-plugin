@@ -343,7 +343,7 @@ def test_a_service_that_refuses_or_is_down_gives_a_warning_and_no_failure(
     envelope = json.loads(result.stdout)
     assert envelope["ok"]
     names = "YouTube (refused), YouTube captions (refused), Dailymotion (down)"
-    trouble = f"these services do not work from this computer now: {names}"
+    trouble = f"these services refuse the check or are down: {names}"
     assert envelope["summary"] == f"the set-up is good, and {trouble}"
     assert envelope["warnings"] == [f"{trouble}."]
     states = {check["name"]: check["state"] for check in envelope["result"]["checks"]}

@@ -101,9 +101,7 @@ def doctor() -> Result:
     ]
     services = "no service refuses or is down"
     if without:
-        services = (
-            f"these services do not work from this computer now: {', '.join(without)}"
-        )
+        services = f"these services refuse the check or are down: {', '.join(without)}"
         terminal.warn(f"{services}.")
     if failed:
         message = f"{len(failed)} of {len(results)} checks failed: {', '.join(failed)}."

@@ -35,7 +35,6 @@ REMOVED_SITE = re.compile(r"(?<!\S)-site:")
 PROXY_REASONS = ("connection error", "proxy error")
 SEARCH_POLICY = http.HostPolicy(connect=10, read=30, interval=2)
 NOT_DONE = searxng_server.NOT_DONE
-NO_ENGINE = "engines_failed"
 RESTART = "run `lmt search --stop`, then run the command again."
 # SearXNG reads such a word as its own command: another site, other engines,
 # another language or another time limit.
@@ -248,6 +247,20 @@ def _send(
     return http.json_body(response), sorted(ANSWERED.findall(timing))
 
 
+class EnginesFailedError(ServiceFailedError):
+    """Each engine that can show an empty result failed."""
+
+    code = "engines_failed"
+
+    def __init__(
+        self, message: str, failed: Mapping[str, str], *, next_step: str
+    ) -> None:
+        """Keep the reason of each engine."""
+        not_done = "there are no results from this search."
+        super().__init__(message, not_done=not_done, next_step=next_step)
+        self.failed = failed
+
+
 def reasons(failed: Mapping[str, str]) -> str:
     """Give the engines that gave no answer, with each reason one time."""
     names: dict[str, list[str]] = {}
@@ -305,12 +318,7 @@ def _stop_with_a_false_empty_result(
     next_step = "select other engines with --engines, or try again in some minutes."
     if set(failed) == set(searxng_google.ended(failed)):
         next_step = "select other engines, for example `--engines yandex,yahoo`."
-    raise ServiceFailedError(
-        message,
-        not_done="there are no results from this search.",
-        next_step=next_step,
-        code=NO_ENGINE,
-    )
+    raise EnginesFailedError(message, failed, next_step=next_step)
 
 
 def search(query: Query, *, probe: bool = False) -> Found:
@@ -318,8 +326,8 @@ def search(query: Query, *, probe: bool = False) -> Found:
 
     A region gives its language to each engine, and adds its own engines. A region
     with a proxy has its own process, and the command first checks that the proxy
-    answers. `probe` is for a check, which sends each request one time and has the
-    control query as its text.
+    answers. `probe` is for a check, which sends each request one time. Its text is
+    the control query, so an empty answer of Google needs no second query.
     """
     _refuse_commands(query.text)
     _refuse_engines_with_no_region(query)
