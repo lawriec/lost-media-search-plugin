@@ -153,7 +153,7 @@ The hook `skill structure` reads each `!` before a backtick as a shell injection
 
 ### How the hook counts a sentence
 
-- The frontmatter, a code block and a heading have no sentence.
+- The frontmatter, a fenced code block and a heading have no sentence.
 - A line ends a sentence, because the hook `rumdl` puts each full sentence on one line.
   Each cell of a table counts alone.
 - A sentence ends at `.`, `!`, `?` or `:` when white space and then the start of a new sentence follow.
@@ -167,7 +167,8 @@ The hook `skill structure` reads each `!` before a backtick as a shell injection
 The hook does not see each long sentence:
 
 - A writer can hide words in parentheses or in a code span.
-- An abbreviation before a capital letter, such as `Dr.` before a name, ends a sentence for the hook.
+- An abbreviation or a name with a mark, such as `e.g.`, `Dr.` or `Yahoo!`, ends a sentence for the hook when the start of a new sentence follows.
+- A line break that a writer makes with a backslash ends a sentence for the hook.
 
 The reviewer looks for these.
 

@@ -71,6 +71,25 @@ def test_a_code_block_has_no_sentence(tmp_path: Path, indent: str) -> None:
     assert counts(tmp_path, text) == [(1, 2), (7, 1)]
 
 
+@pytest.mark.parametrize("marker", ["-", "1."])
+def test_a_code_block_can_start_on_the_line_of_a_list_marker(
+    tmp_path: Path, marker: str
+) -> None:
+    """The text after such a block counts, and the code does not."""
+    text = f"{marker} ```bash\n   lmt search\n   ```\n\nTwo words.\n"
+
+    assert counts(tmp_path, text) == [(5, 2)]
+
+
+def test_a_code_span_at_the_start_of_a_line_starts_no_code_block(
+    tmp_path: Path,
+) -> None:
+    """A code span can have three backticks, and the text after it counts."""
+    text = "```lmt``` is a command.\n\nTwo words.\n"
+
+    assert counts(tmp_path, text) == [(1, 4), (3, 2)]
+
+
 def test_a_heading_has_no_sentence(tmp_path: Path) -> None:
     """A heading of each level does not count."""
     assert counts(tmp_path, "# The web\n\n### Two words\n\nOne.\n") == [(5, 1)]
@@ -81,6 +100,11 @@ def test_each_cell_of_a_table_counts_alone(tmp_path: Path) -> None:
     text = "| Name | It gives |\n| --- | :-: |\n| One two three | One two |\n"
 
     assert counts(tmp_path, text) == [(1, 1), (1, 2), (3, 3), (3, 2)]
+
+
+def test_a_pipe_in_a_line_that_is_not_a_table_ends_nothing(tmp_path: Path) -> None:
+    """Only a line that starts with a pipe has cells."""
+    assert counts(tmp_path, "Run one | two now.\n") == [(1, 4)]
 
 
 def test_an_escaped_pipe_does_not_end_a_cell(tmp_path: Path) -> None:
@@ -133,13 +157,20 @@ def test_how_the_command_counts_the_words(
         "It ends: The next one starts.",
         'It ends. "The next" one starts.',
         "It ends. “The next” one starts.",
+        "It ends. 'The next' one starts.",
+        "It ends. \u2018The next\u2019 one starts.",
         "It ends. (The next) one starts here.",
         "It ends. `lmt` one starts here.",
         "It ends. **The next** one starts.",
         "It ends. État one starts here.",
         "It ends. 未DVD化 one starts here.",
         "**It ends.** The next one starts.",
+        "_It ends._ The next one starts.",
         'It "ends." The next one starts.',
+        "It 'ends.' The next one starts.",
+        "It “ends.” The next one starts.",
+        "It \u2018ends.\u2019 The next one starts.",
+        "[It ends.](https://example.org) The next one starts.",
     ],
 )
 def test_where_a_sentence_ends(tmp_path: Path, text: str) -> None:
@@ -154,6 +185,7 @@ def test_where_a_sentence_ends(tmp_path: Path, text: str) -> None:
         "The formats, e.g. a tape, differ.",
         "Use No. 25 of 1990.",
         "He asked “why?” and left again.",
+        "It ends. [the next](https://example.org) one starts.",
     ],
 )
 def test_a_mark_before_a_small_letter_or_a_digit_does_not_end_a_sentence(

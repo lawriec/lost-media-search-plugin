@@ -12,8 +12,8 @@ LIST_MARKER = re.compile(r"^(?:[-*+]|\d+[.)])\s+")
 CELL_END = re.compile(r"(?<!\\)\|")
 LINK = re.compile(r"\[([^\]]*)\]\((?:[^()]|\([^()]*\))*\)")
 PARENTHESES = re.compile(r"\([^()]*\)")
-MARK = re.compile(r"[.!?:][*_\"'\u201d\u2019)\]]*\s+(?=[*_]*([^\s*_]))")
-OPENING = "\"'\u201c\u2018(["
+MARK = re.compile(r"[.!?:][*_\"'\u201d\u2019]*\s+(?=[*_]*([^\s*_]))")
+OPENING = "\"'\u201c\u2018"
 
 # The capital letter lets a sentence start with a code span or a parenthesis.
 ONE_WORD = "X"
@@ -23,8 +23,8 @@ def text_lines(text: str) -> Iterator[tuple[int, str]]:
     """Yield the number and the text of each line that can hold a sentence."""
     frontmatter = frontmatter_text(text)
     start = 0 if frontmatter is None else len(frontmatter.splitlines()) + 2
-    # A code block in a list can have a deeper indent than `prose_lines` accepts.
-    flat = "\n".join(line.strip() for line in text.splitlines())
+    # A code block in a list can have a deep indent, or start after the marker.
+    flat = "\n".join(LIST_MARKER.sub("", line.strip()) for line in text.splitlines())
     for number, line in prose_lines(flat):
         if number > start and not line.startswith("#"):
             yield number, line
@@ -35,7 +35,7 @@ def plain_text(cell: str) -> str:
 
     A link becomes its text.
     """
-    plain = LINK.sub(r"\1", CODE_SPAN.sub(ONE_WORD, LIST_MARKER.sub("", cell)))
+    plain = LINK.sub(r"\1", CODE_SPAN.sub(ONE_WORD, cell))
     while PARENTHESES.search(plain):
         plain = PARENTHESES.sub(ONE_WORD, plain)
     return plain
