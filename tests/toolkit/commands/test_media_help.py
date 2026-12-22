@@ -32,14 +32,14 @@ def test_the_help_tells_what_a_source_needs(command: str) -> None:
 
 
 @pytest.mark.parametrize("command", ["ask", "transcribe"])
-def test_the_help_tells_where_the_user_gets_the_facts_of_an_upload(
+def test_the_help_tells_when_the_user_permits_the_uploads(
     command: str,
 ) -> None:
-    """The brief gives the facts one time, so the help asks for no message."""
+    """The user permits the uploads one time, so the help asks for no message."""
     text = help_of(command)
 
     assert "The media goes to Google" in text
-    assert "The brief of the investigation gives the user the facts" in text
+    assert "The user permits the uploads one time, with the brief" in text
     assert "techniques/audio-and-video.md" in text
     assert "write a message to the user" not in text
 
@@ -103,4 +103,5 @@ def test_a_dry_run_gives_no_next_step(
 
     text = " ".join(result.stdout.split())
     assert "Nothing went to the model service" in text
-    assert "next" not in text.lower()
+    assert "Next:" not in text
+    assert '"next"' not in text

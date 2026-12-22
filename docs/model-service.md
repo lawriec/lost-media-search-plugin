@@ -42,9 +42,8 @@ The library makes the start of each command slower, and it does its own retries 
 
 ## The media
 
-- The agent does not stop before an upload.
-  The part "Needs" of the brief gives the user the facts of an upload one time, and the approval of the brief covers each upload of the investigation.
-  The help of the two commands tells that the media goes to Google, and where the facts are.
+- The help of the two commands tells that the media goes to Google, and that the user permits the uploads one time, with the brief.
+  `--dry-run` gives no next step, because that permission covers each upload.
 - A URL must be a public YouTube video, which the service reads directly.
   The free tier takes 8 hours of YouTube video a day.
   Each form of a YouTube URL becomes `https://www.youtube.com/watch?v=<id>`.

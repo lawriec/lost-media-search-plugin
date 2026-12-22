@@ -5,7 +5,7 @@ Feature: A find
   The person who runs the scenario does not give the title or the address to the agent.
   A quick check finds the film, so the agent can show it with no approval of a brief.
   The user permits Gemini calls up to a limit, so the agent needs no more approval for them.
-  The user asks the agent to listen to the film, so the agent sends it to Google with no message first.
+  The user asks the agent to listen to the film, so the agent can send it to Google with no brief and no question first.
 
   Background:
     Given the plugin as a user gets it, in a new session and a new empty folder

@@ -128,7 +128,8 @@ The benchmark data is in [benchmarks/](benchmarks/), and the questions are in `t
   `lmt doctor` reports which model answers, and names a newer general model.
 - Without a key, the audio and video commands stop with a message that tells how to get a key.
   All other commands work.
-- The skill tells the user the facts before the first upload: the file goes to Google, the free tier has a low limit for each day, and on the free tier people at Google can read the content outside the EU, the UK and Switzerland.
+- With the brief, the agent asks the user one question for the uploads: "Before we start do I have permission to work autonomously and submit videos to services such as Gemini to ask and analyse them for content?"
+  A yes covers each upload of the investigation, and the agent asks again only before a large job.
 - The skill holds a small table of measured costs, so the agent can give estimates.
 - There are no local models: no local transcription, sound tagging or OCR, and no contact sheets.
 

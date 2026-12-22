@@ -60,8 +60,8 @@ class TranscribeOptions(TypedDict):
 def ask(**options: Unpack[AskOptions]) -> Result:
     """Ask the model service a question about one audio or video file, or a YouTube URL.
 
-    The media goes to Google. The brief of the investigation gives the user the
-    facts of an upload, and techniques/audio-and-video.md lists them.
+    The media goes to Google. The user permits the uploads one time, with the
+    brief, and techniques/audio-and-video.md gives the facts of an upload.
 
     SOURCE is an audio or video file, or the URL of a public YouTube video.
     Download media from another site first.
@@ -152,8 +152,8 @@ def _estimated(tokens: int | None, facts: dict[str, object]) -> Result:
 def transcribe(**options: Unpack[TranscribeOptions]) -> Result:
     """Write a transcript with times from one audio or video file, in parts.
 
-    The media goes to Google. The brief of the investigation gives the user the
-    facts of an upload, and techniques/audio-and-video.md lists them.
+    The media goes to Google. The user permits the uploads one time, with the
+    brief, and techniques/audio-and-video.md gives the facts of an upload.
 
     SOURCE is an audio or video file, or the URL of a public YouTube video.
     Download media from another site first.
