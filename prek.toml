@@ -228,7 +228,7 @@ files = '(^|/)(plugin\.json|marketplace\.json|pyproject\.toml)$'
 id = "skill-main-file-length"
 name = "SKILL.md file length"
 language = "system"
-# Claude Code keeps only the first 5,000 tokens of a skill after compaction.
+# After compaction, Claude Code keeps only the first 5,000 tokens of a skill, so a short SKILL.md loses less.
 entry = "uv run --locked harness file-length --max-lines 299"
 types = ["markdown"]
 files = '^plugins/lost-media-toolkit/skills/[^/]+/SKILL\.md$'

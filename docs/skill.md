@@ -34,8 +34,10 @@ The skill holds the method of an investigation and the guide to the toolkit.
   The other files write only `lmt <command>`.
 - The frontmatter has only the fields of the Agent Skills standard, because a claude.ai upload refuses other fields.
   The description has at most 1,024 characters.
-- `SKILL.md` has fewer than 300 lines, because Claude Code keeps only the first 5,000 tokens of a skill after compaction.
-- A reference file has at most 500 lines, and one with more than 100 lines starts with a list of its sections.
+- `SKILL.md` has fewer than 300 lines.
+  After compaction, Claude Code keeps only the first 5,000 tokens of a skill, so a short file loses less.
+- Each other Markdown file has at most 500 lines.
+  A reference file with more than 100 lines starts with a list of its sections.
 - Each `curl` line to a web address sends the User-Agent `lost-media-toolkit`, which names the product and no person.
   It has no version, because no check keeps a number in the skill files current.
 - `SKILL.md` gives the rule for `robots.txt` and for refusals once, and a reference file does not repeat it.
