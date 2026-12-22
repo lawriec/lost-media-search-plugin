@@ -6,10 +6,11 @@ You can use any editor and any workflow, with or without an AI tool.
 
 ## Issues, Discussions and pull requests
 
-- A GitHub issue is tangible work that somebody wants done and that is not done yet: a bug, a feature, a piece of research or a maintenance task.
+- A GitHub issue is a clear piece of work that somebody wants done and that is not done yet.
+  It is a bug, a feature, a piece of research or a maintenance task.
   For research, give the question, the scope and the condition that makes it done.
-- A GitHub Discussion is open-ended: the forming of an idea, or a conversation.
-- A pull request is finished work that wants approval.
+- A GitHub Discussion has no fixed result: people form an idea there, or have a conversation.
+- A pull request is finished work that waits for approval.
 
 ## Set up
 
@@ -120,7 +121,8 @@ Each file at the root of `docs/` is the one home for the current knowledge of on
 When you change a part, update its file in the same pull request.
 When new knowledge has no home, add a file for its part.
 Keep the files few.
-A file holds no plan and no idea for later: an idea goes into a GitHub Discussion, and work that is not done yet goes into a GitHub issue.
+A file holds no plan and no idea for later.
+An idea goes into a GitHub Discussion, and work that somebody wants done goes into a GitHub issue.
 
 Keep the present and the history apart.
 The code, its comments, the tests, the plugin and the files at the root of `docs/` tell what the system is now.
