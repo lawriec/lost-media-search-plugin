@@ -24,6 +24,7 @@ from harness.checks.skill import check_skill
 from harness.checks.suppressions import check_suppressions
 from harness.checks.versions import check_versions
 from harness.checks.word_count import check_word_count
+from harness.commands.links import links
 from harness.models.finding import Finding
 from harness.models.process import current_branch, python_releases
 
@@ -39,6 +40,9 @@ def report(findings: list[Finding]) -> None:
 @click.group()
 def main() -> None:
     """Run the checks of this repo that no linter has."""
+
+
+main.add_command(links)
 
 
 @main.command("file-length")
