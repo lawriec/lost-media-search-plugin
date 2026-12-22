@@ -162,7 +162,7 @@ containers = ["lost_media_toolkit.services"]
 layers = [
   "captions | common_crawl | frames | gemini | investigation | local_setup | searxng_checks | torrent | transcription | wayback_machine",
   "crawls | media_source | model_service | pages | records | searxng",
-  "searxng_results | searxng_server",
+  "searxng_google | searxng_results | searxng_server",
   "searxng_settings",
 ]
 
@@ -177,6 +177,7 @@ source_modules = [
   "lost_media_toolkit.services.local_setup",
   "lost_media_toolkit.services.searxng",
   "lost_media_toolkit.services.searxng_checks",
+  "lost_media_toolkit.services.searxng_google",
   "lost_media_toolkit.services.searxng_results",
   "lost_media_toolkit.services.searxng_server",
   "lost_media_toolkit.services.searxng_settings",
@@ -200,6 +201,7 @@ source_modules = [
   "lost_media_toolkit.services.local_setup",
   "lost_media_toolkit.services.searxng",
   "lost_media_toolkit.services.searxng_checks",
+  "lost_media_toolkit.services.searxng_google",
   "lost_media_toolkit.services.searxng_results",
   "lost_media_toolkit.services.searxng_server",
   "lost_media_toolkit.services.searxng_settings",
@@ -227,6 +229,7 @@ source_modules = [
 ]
 forbidden_modules = [
   "lost_media_toolkit.services.searxng",
+  "lost_media_toolkit.services.searxng_google",
   "lost_media_toolkit.services.searxng_results",
   "lost_media_toolkit.services.searxng_server",
   "lost_media_toolkit.services.searxng_settings",

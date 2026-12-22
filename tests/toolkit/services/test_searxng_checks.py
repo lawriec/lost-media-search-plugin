@@ -7,7 +7,14 @@ from lost_media_toolkit.models.errors import ServiceFailedError, SetupMissingErr
 from lost_media_toolkit.models.results import Check
 from lost_media_toolkit.services import searxng_checks
 
-from tests.toolkit.commands.test_search import CONFIG, DEAD_PROXY, SEARCH, answered
+from tests.toolkit.commands.test_search import (
+    CONFIG,
+    DEAD_PROXY,
+    SEARCH,
+    answered,
+    changed,
+    recorded,
+)
 from tests.toolkit.fake_searxng import FakePrograms
 from tests.toolkit.fake_web import FakeWeb
 from tests.toolkit.recorded import answer
@@ -40,9 +47,43 @@ def test_with_no_proxy_there_is_one_check_with_a_search(web: FakeWeb) -> None:
     checks = run_checks()
 
     names = ", ".join(answered("general"))
-    assert checks[0] == Check("SearXNG", "ok", f"answers from {names}.")
+    assert checks[0].state == "ok"
+    assert checks[0].detail.startswith(f"answers from {names}; no answer from ")
+    assert "qwant" in checks[0].detail.partition("no answer from")[2]
     assert [check.name for check in checks] == ["SearXNG", "contact address"]
     assert len(web.to(SEARCH)) == 1
+
+
+def test_the_check_names_no_failed_engine_when_each_one_answered(
+    web: FakeWeb,
+) -> None:
+    """The detail then has only the engines that answered."""
+    names = sorted(
+        engine["name"]
+        for engine in answer("searxng/config").json()["engines"]
+        if engine["enabled"] and "general" in engine["categories"]
+    )
+    row = {**recorded("general")["results"][0], "engines": ["google cse"]}
+    body = {"results": [row], "unresponsive_engines": [], "suggestions": []}
+    web.routes[SEARCH] = [changed(body, *names)]
+
+    detail = searxng_checks.check_searxng().detail
+
+    assert detail == f"answers from {', '.join(names)}."
+
+
+def test_the_check_names_the_last_day_of_google_when_it_stopped(web: FakeWeb) -> None:
+    """The other engines answer, so the search still works."""
+    body = recorded("general")
+    failed = [["google cse", "server API error"]]
+    row = {**body["results"][0], "engines": ["yandex"]}
+    body = {**body, "results": [row], "unresponsive_engines": failed}
+    web.routes[SEARCH] = [changed(body, "yandex")]
+
+    check = searxng_checks.check_searxng()
+
+    assert check.state == "ok"
+    assert "2027-01-01, so google cse can stop for good" in check.detail
 
 
 def test_with_no_contact_address_the_check_tells_how_to_turn_on_the_engines() -> None:
