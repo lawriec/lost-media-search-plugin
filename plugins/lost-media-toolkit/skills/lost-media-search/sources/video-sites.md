@@ -22,12 +22,16 @@ yt-dlp reads the data of a video, its comments and its captions, and downloads i
 It needs no install, no account and no cookies.
 
 ```bash
-uvx --from "yt-dlp[default,deno,curl-cffi]" yt-dlp --no-update --skip-download --print "%(id)s | %(title)s | %(channel)s | %(channel_id)s | %(upload_date)s | %(duration_string)s" "https://www.youtube.com/watch?v=<id>"
+uvx --from "yt-dlp[default,deno,curl-cffi]" yt-dlp --config-locations "<skill folder>/toolkit/yt-dlp.conf" --skip-download --print "%(id)s | %(title)s | %(channel)s | %(channel_id)s | %(upload_date)s | %(duration_string)s" "https://www.youtube.com/watch?v=<id>"
 ```
 
 - Keep the three extras.
   Without `deno`, some YouTube formats are missing, and without `curl-cffi`, some sites refuse the request.
-- The lines below start with `yt-dlp`, which stands for the full start `uvx --from "yt-dlp[default,deno,curl-cffi]" yt-dlp --no-update`.
+- The lines below start with `yt-dlp`, which stands for the full start `uvx --from "yt-dlp[default,deno,curl-cffi]" yt-dlp --config-locations "<skill folder>/toolkit/yt-dlp.conf"`.
+- The file `toolkit/yt-dlp.conf` holds the options for lost media, each with its reason: the names in `files/`, the data file and the description next to each download, the waits, and no overwrite.
+  An option in the command line replaces the option of the file.
+- yt-dlp has many more options than this file shows, so look for one before you write a script.
+  `yt-dlp --help` lists them, for example with `| grep -i -A 3 "thumbnail"`.
 - When a site worked before and now fails, run the line one time with `uvx --refresh` in place of `uvx`.
   An old version stops to work within weeks, because the sites change.
 - yt-dlp often also reads news sites, broadcasters and pages with an embedded player, so try it on such a page before you use a browser.
@@ -70,7 +74,7 @@ Record the `channel_id` (`UC...`), because the name of a channel can change and 
 Comments hold names, dates and places that no page gives.
 
 ```bash
-yt-dlp --skip-download --write-comments --extractor-args "youtube:max_comments=200,all,50,10;comment_sort=top" --print-to-file "%(comments.:.{id,parent,author,text})+j" "files/%(epoch>%Y%m%d)s-youtube-%(id)s-comments.json" -o "files/%(epoch>%Y%m%d)s-youtube-%(id)s.%(ext)s" "https://www.youtube.com/watch?v=<id>"
+yt-dlp --skip-download --write-comments --extractor-args "youtube:max_comments=200,all,50,10;comment_sort=top" --print-to-file "%(comments.:.{id,parent,author,text})+j" "files/%(epoch>%Y%m%d)s-youtube-%(id)s-comments.json" "https://www.youtube.com/watch?v=<id>"
 ```
 
 - Read the comments on the media, on each re-upload, and on each video about it.
@@ -85,7 +89,7 @@ yt-dlp --skip-download --write-comments --extractor-args "youtube:max_comments=2
 Read the captions of a video before you pay for an analysis, because they are free and you can search them.
 
 ```bash
-yt-dlp --skip-download --write-auto-subs --sub-langs "en-orig" --sub-format json3 -o "files/%(epoch>%Y%m%d)s-youtube-%(id)s.%(ext)s" "https://www.youtube.com/watch?v=<id>"
+yt-dlp --skip-download --write-auto-subs --sub-langs "en-orig" --sub-format json3 "https://www.youtube.com/watch?v=<id>"
 ```
 
 Then change the file to clean text with times:
@@ -108,7 +112,7 @@ Download a video that matters on the day that you find it, because it can go awa
 To examine a video, a copy with 480 lines is sufficient:
 
 ```bash
-yt-dlp -S "res:480" -f "b[ext=mp4]/b" --restrict-filenames --write-info-json -o "files/%(epoch>%Y%m%d)s-%(extractor)s-%(id)s.%(ext)s" "https://www.dailymotion.com/video/x8vqf5a"
+yt-dlp -S "res:480" -f "b[ext=mp4]/b" "https://www.dailymotion.com/video/x8vqf5a"
 ```
 
 - Keep the best copy of a video that can be the lost media, because this copy can become the only one.
@@ -116,7 +120,9 @@ yt-dlp -S "res:480" -f "b[ext=mp4]/b" --restrict-filenames --write-info-json -o 
   The Python package `imageio-ffmpeg` gives this path.
 - For a part of a long recording, add `--download-sections "*1:10:00-1:15:00"`, which also needs ffmpeg.
   The cut starts and ends at key pictures, so take some seconds more on each side.
-- In a list of many videos, add `-t sleep`, because a wait between the videos prevents a block.
+- yt-dlp waits 10 to 20 seconds before each download, because a wait prevents a block.
+- An error about a fragment means that a part of the video is missing on the server.
+  To keep the other parts of a video that has no other copy, add `--skip-unavailable-fragments`, and record that the copy is not complete.
 
 ## When YouTube asks for a sign-in
 

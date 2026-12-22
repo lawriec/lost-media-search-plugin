@@ -13,7 +13,7 @@ The skill holds the method of an investigation and the guide to the toolkit.
 | `techniques/` | One file for each technique, such as the intake and the records, or contacts |
 | `media/` | One file for each kind of media, such as film and TV |
 | `regions/` | One file for each region or language group |
-| `toolkit/` | The toolkit `lmt` |
+| `toolkit/` | The toolkit `lmt`, and `yt-dlp.conf`, the options of yt-dlp for lost media |
 | `LICENSE` | A copy of the licence text. `docs/plugin.md` tells about the licence |
 
 - The routing table is the table in the section `## Where to read` of `SKILL.md`.
@@ -23,6 +23,24 @@ The skill holds the method of an investigation and the guide to the toolkit.
 - A reference file does not name another reference file, so that no file sends the agent on to a third file.
 - `techniques/intake-and-records.md` holds the forms of the brief, the search log, the findings and the contact records.
   `lmt init` writes the headings of `INVESTIGATION.md`, and the file gives the content of each section.
+
+## The options file of yt-dlp
+
+The agent calls yt-dlp directly, and not through `lmt`, so that it can use each option of yt-dlp.
+The start command in `sources/video-sites.md` names `toolkit/yt-dlp.conf` with `--config-locations`.
+The file gives the reason of each option.
+
+- A file keeps the start command short, and it gives each option and its reason one home.
+- yt-dlp loads the configuration file of the user first, then this file, then the command line.
+  The last value of an option wins.
+  So the cookies file of a user still works, and the agent can change each option in one command.
+- The data file next to a download has no cookies of the user, because an investigation can become public.
+  yt-dlp would write the cookies for the address of the media into two fields, so the options make these fields empty.
+  This also removes the list of formats, which `yt-dlp -F` still shows.
+- The name of a file has the height of the video and the start of a cut.
+  `--no-overwrites` would else keep a small copy in the place of the best one.
+- `tests/toolkit/commands/test_yt_dlp_options.py` runs the start command of the skill with uvx, a web server on the computer, and a user who has an invented cookies file.
+  It is one of the tests of `uv run task start`, and the workflow `Systems` runs it on Windows and macOS.
 
 ## Rules for the text
 

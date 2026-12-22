@@ -254,6 +254,7 @@ Commands:
   A reference file then writes only `lmt <command>`.
 - A file shows only the options that its task needs, with the names in the specification of the toolkit, and `--json` when the agent reads the result.
 - A tool of other people gets its full `uvx` line once in the one file that owns it: `yt-dlp` in `video-sites.md`, `ia` in `internet-archive.md`, ffmpeg from `imageio-ffmpeg` in `audio-and-video.md`.
+  The line of `yt-dlp` names `toolkit/yt-dlp.conf` with `--config-locations`: it holds the options for lost media, and the configuration file of the user still loads.
 - `audio-and-video.md` gives the ffmpeg line for each task that other files name only by task: the stream summary of a file, a spectrogram picture, a frame at an exact time, and a cut of the audio.
   The other files do not use ffprobe, because `imageio-ffmpeg` has no ffprobe.
 - Each `curl` line to a web address sends the User-Agent `lost-media-toolkit`, with no version and no person.
