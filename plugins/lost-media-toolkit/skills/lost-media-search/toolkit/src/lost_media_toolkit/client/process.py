@@ -59,6 +59,9 @@ def _find(program: str, cwd: Path | None) -> str | None:
     if _has_folder(program):
         path = (cwd or Path.cwd()) / program
         return str(path.absolute()) if path.is_file() else None
+    # Windows looks in the current folder before PATH, unless this variable is set.
+    # The current folder can hold downloaded files.
+    os.environ.setdefault("NoDefaultCurrentDirectoryInExePath", "1")
     return shutil.which(program)
 
 
