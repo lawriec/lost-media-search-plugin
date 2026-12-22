@@ -18,7 +18,7 @@ The skill holds the method of an investigation and the guide to the toolkit.
 
 - The routing table is the table in the section `## Where to read` of `SKILL.md`.
   It has one row for each reference file, with the columns "When", "Read" and "It gives".
-  The agent reads a reference file only when its row matches the next step of the plan.
+  The agent reads a reference file when its row matches the next step of the plan.
 - `SKILL.md` has its parts in the order of their value to an agent that lost the end of the file, because Claude Code keeps only the first 5,000 tokens of a skill after compaction.
   The start command, the method, the routing table and the rules for blocked pages, people, money and downloads come first, so that they stay in that part.
   The words, the classes and the lenses are last, because the brief and the state in `INVESTIGATION.md` hold their result.
@@ -103,13 +103,25 @@ Its text goes out of the skill when this test fails and the WerZatSong project d
 
 ## Rules for the text
 
+- The skill holds only the knowledge that this project adds.
+  It is the knowledge of lost media, mass media and the search of the web, the method of an investigation, and our toolkit.
+  The skill also holds the rules of the product, such as those for blocked pages, people, money and downloads.
+  The skill does not tell how a skill works, or how an agent works or operates.
+  An agent knows this without the skill, and the makers of the agents improve it all the time.
+  The skill also does not tell how to use a general tool, such as `curl` or `jq`.
+  But `lmt`, `yt-dlp`, `ia` and `ffmpeg` are the tools of the search, and their many features help to find lost media.
+  So `SKILL.md` tells the agent one time to explore them and to use them fully.
+  Examples of text that stays out:
+  - "Read this file again after a compaction."
+  - "Open the picture with your file tool."
+  - "Check your work before you give it to the user."
 - The text uses ASD-STE100 Simplified Technical English and the words of `GLOSSARY.md`.
 - A sentence has at most 25 words, and a sentence that gives an instruction has at most 20.
   The hook `skill sentence length` checks only the limit of 25, because a program cannot reliably tell an instruction from a description.
   The reviewer checks the limit of 20.
 - The text is neutral about the harness.
   It has no variable of one harness, such as `${CLAUDE_SKILL_DIR}` or `$ARGUMENTS`, and no tool name of one harness.
-  It gives each path relative to the skill folder, and it tells the agent to give tools the absolute path.
+  It gives each path relative to the skill folder.
 - `SKILL.md` gives the full start command of the toolkit once.
   The other files write only `lmt <command>`.
 - The frontmatter has only the fields of the Agent Skills standard, because a claude.ai upload refuses other fields.

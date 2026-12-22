@@ -142,7 +142,7 @@ Russian was the common language of TV and press there for many years.
   Trap: users add the schedules, and the search of the site misses titles, so an empty result proves nothing.
 - **The link catalogue of the same site, `https://tvp.netcollect.ru/links.php`.**
   About 500 links to scans of local newspapers, and to the national libraries of Belarus, Moldova, Ukraine, Armenia, Azerbaijan, Georgia, Kazakhstan, Kyrgyzstan and Uzbekistan.
-  Save the page, and search it for the city or the country in Russian.
+  Search the page for the city or the country in Russian.
   Many links go to a web archive, because the paper removed its scans.
 - **Channel One, by day.**
   `https://www.1tv.ru/schedule/<YYYY-MM-DD>` gives the times and the titles from 1998-12-31.
