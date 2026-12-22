@@ -59,6 +59,10 @@ fail_under = 100
 show_missing = true
 skip_covered = true
 
+[tool.ruff.format]
+# The formatter also changes the Python code blocks of a Markdown file, and nobody changes a design record.
+exclude = ["*.md"]
+
 [tool.ruff.lint]
 select = ["ALL"]
 ignore = [
