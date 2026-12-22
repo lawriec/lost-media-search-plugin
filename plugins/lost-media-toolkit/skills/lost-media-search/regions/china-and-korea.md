@@ -49,6 +49,8 @@ This file gives the search engines, video sites, forums, databases and shops tha
   If a download fails in this way, tell the user, and give the link.
 - Youku, iQIYI and Sohu Video (`tv.sohu.com`) are licensed streaming services.
   Their programme pages list the episodes of a Chinese series, so they can confirm that a series and an episode existed.
+- Youku also has uploads of users.
+  For example, a user uploaded 9 minutes of the film *Big and Little Wong Tin Bar* in 2012, when the full film was lost.
 
 ## Chinese forums and databases
 

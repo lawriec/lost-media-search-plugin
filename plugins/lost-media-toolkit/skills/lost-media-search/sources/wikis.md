@@ -107,6 +107,14 @@ curl -sG -A "generic-research-client/1.0" https://lostmediawiki.com/w/api.php --
 
 - When the status changes, editors rename the article, and the old title becomes a redirect.
   So some results have a new status: read the current title of each result.
+- Without `gsrwhat`, or `srwhat` for `list=search`, this API also searches only the titles (checked 2026-12).
+  So an empty result does not prove that the wiki has nothing on a name.
+  For the text of the articles, use the value `text`:
+
+```bash
+curl -sG -A "generic-research-client/1.0" https://lostmediawiki.com/w/api.php --data-urlencode action=query --data-urlencode list=search --data-urlencode srsearch=obituary --data-urlencode srwhat=text --data-urlencode srlimit=50 --data-urlencode format=json --data-urlencode formatversion=2
+```
+
 - The status categories give a full list: `Completely lost media`, `Partially found media`, `Partially lost media`, `Found media`, `Existence unconfirmed` and `Non-existence confirmed` (checked 2026-12).
 
 ```bash
@@ -162,8 +170,8 @@ curl -sG -A "generic-research-client/1.0" https://www.wikidata.org/w/api.php --d
 ```
 
 - Without `jq`, leave out the pipe and read `claims`, which is large: about 140 KB for a famous person.
-- The query service, `query.wikidata.org`, often gives HTTP 429 or 500 (checked 2026-12).
-  These lines do not use it.
+- The `robots.txt` of the query service, `query.wikidata.org`, disallows its address `/sparql` for automated readers (checked 2026-12).
+  So these lines do not use it.
 
 ## Traps
 

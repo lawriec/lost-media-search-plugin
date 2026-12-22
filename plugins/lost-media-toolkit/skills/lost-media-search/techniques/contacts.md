@@ -159,7 +159,8 @@ Institutions have staff for requests, formal processes and slow answers.
 - **The compliance department of a broadcaster.**
   In some countries, a broadcaster must keep a programme log.
   For example, each TV licensee in Canada keeps a log and files it with the CRTC each month (checked 2026-12).
-  There, ask for the log of a programme for a range of dates, to confirm when it last aired.
+  The logs of Canada are public, and `media/film-and-tv.md` tells where they are.
+  In another such country, ask for the log of a programme for a range of dates, to confirm when it last aired.
 - **Licensing labels.**
   A label that re-releases old media, such as Arrow Video or the Criterion Collection, sometimes looks for the same material.
   It has contacts in the studios, and the research of the user can help its release.

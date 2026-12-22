@@ -135,8 +135,8 @@ Archive Team saved part of it (checked 2026-12):
   A message has the address `groups.yahoo.com/neo/groups/<group>/conversations/messages/<n>`.
   For many groups, the archive holds only the page `info`, so a group name is not always a lead to its messages.
 - The collection `archiveteam_yahoogroups` on the Internet Archive holds the raw files of these captures, for archive tools.
-- The item `Yahoo_Groups_Metadata` on the Internet Archive holds tables of group names and descriptions.
-  Use it to find the name of a group about the media.
+- The files of the item `Yahoo_Groups_Metadata` on the Internet Archive are private.
+  So they cannot give you the name of a group.
 - The exports that members got from Yahoo before the end are not public.
   A former member of the group can still have the messages, so a member is a possible contact.
 
@@ -149,7 +149,7 @@ Most of them refuse automated readers.
 | --- | --- | --- |
 | Tumblr | Its `robots.txt` disallows the crawlers of AI companies. | The built-in web search with `site:tumblr.com`, an archived copy, or the user |
 | Facebook | It sends a reader to the login page. | The built-in web search with `site:facebook.com`; the user searches the groups |
-| X | Its search gives no results without a login. | The built-in web search with `site:x.com`; give the user the exact queries |
+| X | Its search gives no results without a login. | The built-in web search with `site:x.com`, an archived copy, or the user with the exact queries |
 | Instagram | Its `robots.txt` disallows all readers. | The built-in web search with `site:instagram.com`, or the user |
 | Discord | Each server needs a login. | The user joins and asks |
 | Telegram | A public channel has a web preview, with no login. | Read the preview; the user searches for channels in the app |
@@ -160,6 +160,13 @@ Most of them refuse automated readers.
   Nostalgia and collector blogs on Tumblr also link to photo albums and personal sites that a general search does not show.
 - Facebook: many groups for old local TV and for the nostalgia of an era are only on Facebook.
   A closed group needs the user to join, and the user writes the reason in the join request.
+- X: the web archive has old posts under the old name of the site, `twitter.com`.
+  List the captured posts of an account (checked 2026-12):
+
+```bash
+lmt wayback "twitter.com/lostmediawiki/status/" --match prefix --collapse urlkey --limit 20
+```
+
 - Telegram: read the preview of a public channel at `https://t.me/s/<channel>`.
   The parameter `q` searches the posts of the channel, and `before=<post number>` gives older posts:
 
