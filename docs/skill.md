@@ -111,8 +111,8 @@ Its text goes out of the skill when this test fails and the WerZatSong project d
   The skill also does not tell how to use a general tool, such as `curl` or `jq`.
   But `lmt`, `yt-dlp`, `ia` and `ffmpeg` are the tools of the search, and their many features help to find lost media.
   So `SKILL.md` tells the agent one time, at its start, to explore them and to use them fully.
-  It tells the same there for the advanced features of a search, which an agent can use more fully than most people.
-  This is the advantage of an agent in the search for lost media, so it is not text on how an agent works.
+  It also tells the agent there to use the advanced features of a search, which an agent can use more fully than most people.
+  This text is about the search for lost media, and not about how an agent works.
   Examples of text that stays out:
   - "Read this file again after a compaction."
   - "Open the picture with your file tool."
