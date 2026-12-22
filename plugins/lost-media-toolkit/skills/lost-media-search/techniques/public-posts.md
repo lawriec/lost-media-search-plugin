@@ -27,7 +27,9 @@ Write each draft in `posts/` of the investigation folder, with the name of the c
   A listener or the maker can know it.
 - **A new upload of the clip**, for a song, a voice or a scene that text cannot describe.
   The user uploads the clip to a video site, or asks a channel that collects unidentified songs to upload it.
-  Put the words that you hear, the place and the date in the title and the description, and link the upload in each post.
+  Put the words that you hear, the place and the date in the title and the description.
+  Link the upload in each post.
+  Give the sound with no noise removal, because the hiss and the hum show the source.
 
 ## The tags and rules of each community
 
@@ -38,9 +40,9 @@ In the records and in the report, use the status words of the skill.
 | --- | --- | --- | --- |
 | r/lostmedia | Lost media with a name. It does not identify media, and it refuses requests for pirated copies. | The title starts with one tag in brackets, or a bot removes the post: `[Fully Lost]`, `[Partially Lost]`, `[Unreleased Media]`, `[Found]` or `[Talk]`. The text has more than 100 words. | The post guidelines of its wiki, revision 2024-06 (checked 2026-12) |
 | r/tipofmytongue | Unidentified media of each kind | The title starts with `[TOMT]`. | The FAQ of its wiki, revision 2024-06 (checked 2026-12) |
-| r/Lostwave | Unidentified songs | A post can hold the sound clip. The flair for a song is "Lostwave Song". | An archived copy of the subreddit from 2025-09, with new posts of that day (checked 2026-12) |
+| r/Lostwave | Unidentified songs | A post can hold the sound clip. The flair for a song is "Lostwave Song". | An archived copy of the subreddit from 2025-09, (checked 2026-12) |
 | WatZatSong, `https://www.watzatsong.com/` | Unidentified songs | It needs an account, and a sample has at most 30 seconds. Put the full recording on `https://vocaroo.com/`, and link it. | From other sources (checked 2026-12), because the site refuses a script |
-| TuneID, `https://www.tuneid.com/` | Unidentified dance and club music | It needs an account. Select the board of the genre. | It answers a script, with new posts on that day (checked 2026-12). |
+| TuneID, `https://www.tuneid.com/` | Unidentified dance and club music | It needs an account. Select the board of the genre. | It answers a script (checked 2026-12). |
 | The forum of the Lost Media Wiki | Lost media, and a board for unidentified media | The forum runs on ProBoards, so write the draft in BBCode. | The page source of a thread (checked 2026-12) |
 
 - `[Partially Lost]` of r/lostmedia covers media that is partially lost or partially found.
@@ -72,7 +74,6 @@ In the records and in the report, use the status words of the skill.
   A false lead costs other searchers hours.
 - **No private contact details of other people.**
   Say that the user has a contact, and offer to share the work by private message.
-  Trap: many messages from strangers make a person stop answering.
   When the contact point is public and for inquiries, such as an official site, give the link to it.
 - **Dead ends in one or two lines**, so that nobody repeats them.
   Do not give the full method.

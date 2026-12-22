@@ -97,7 +97,7 @@ Name the files for each step in the plan of the brief.
 | A copy can be for sale, now or in the past. | `sources/marketplaces.md` | Current, sold and expired listings, alerts. |
 | The named sources are used up, no file covers the country or the kind of source, or the Wayback Machine excludes a site. | `sources/directories.md` | Lists of archives, newspapers, databases, markets, dead sites and more web archives. |
 | You start an intake, write the brief, or resume. | `techniques/intake-and-records.md` | Questions, the date of a memory, the brief, the file forms. |
-| You must hear or watch a clip or a recording. | `techniques/audio-and-video.md` | `lmt ask`, `lmt transcribe`, `lmt frame`, ffmpeg, costs. |
+| You must hear or watch a clip or a recording. | `techniques/audio-and-video.md` | `lmt ask`, `lmt transcribe`, `lmt frame`, ffmpeg, a wrong speed, a clip in a long recording, costs. |
 | Technical traits can tell the source, the era or the region of a copy. | `techniques/media-forensics.md` | Frame rates, tape traits, film edge codes, logos, hum. |
 | You must name media from a memory, a frame, a sound or some words. | `techniques/identifying-media.md` | Image and music search, what aired on a date, communities. |
 | The media comes from another language, or the English searches are done. | `techniques/foreign-language.md` | Terms, scripts, romanization, old encodings, title changes. |

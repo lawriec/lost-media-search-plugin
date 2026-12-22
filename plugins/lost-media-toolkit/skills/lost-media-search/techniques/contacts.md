@@ -49,7 +49,7 @@ Start with the people who made it, then go to the people around it.
     Look at the other uploads of the account first, so that the message names them.
   - The makers of fan art, fan videos and covers often saved the source material.
 - **Niche sellers.**
-  A seller who specialises in the niche often has stock that is not listed.
+  A seller on eBay or another auction site who specialises in the niche often has stock that is not listed.
   Ask through the message system of the site.
   Trap: many requests from one community annoy the seller, so only one person asks.
 
@@ -75,7 +75,8 @@ Use these routes in this order:
 1. The built-in web search, with the name and the occupation of the person.
    Artists often have a personal site with a résumé and a contact page.
 2. LinkedIn: the profile, and its "Contact info" section, which can link a personal site.
-   It needs a login, so the user searches it, or you use the browser of the harness when the user is signed in there.
+   It needs a login, so the user searches it.
+   You can also use the browser of the harness, when the user is signed in there.
 3. An archived copy of an old personal site in the Wayback Machine.
    A résumé from the 2000s often gives a phone number or an address.
 4. A reporter who interviewed the person, who can pass on a message.
@@ -91,6 +92,7 @@ Other routes:
 - **Portfolio clips on Instagram Reels and TikTok.**
   They can hold deleted scenes or unreleased animation.
   Both sites need a login for a search, so give the user the names of the crew.
+  You can also use the browser of the harness, when the user is signed in there.
 - **Interviews with the crew.**
   Oral history projects record long interviews with technicians and producers, who name colleagues, companies and tapes.
   Search for "oral history" with the studio, the broadcaster or the occupation.
@@ -100,7 +102,9 @@ Other routes:
   It shows contact facts only when the member allows it.
   The actor locator of SAG-AFTRA refuses a script (HTTP 403, checked 2026-12-21), so the user opens it.
 - **A video channel with no address.**
-  Look at its About panel for an e-mail address, a site or other accounts, and at archived copies of the channel page.
+  Look at its About panel for an e-mail address, a site or other accounts.
+  Look also at archived copies of the channel page.
+  If the channel shows no address to you, give the link to the user.
   Search the same user name on other sites.
   A comment on the newest upload is the last route.
   It is a public post, and many owners do not read comments.
@@ -126,7 +130,7 @@ A small studio often had a parent company, was sold, or changed its name.
   Add `/officers` to the address of a company for its directors and their correspondence addresses.
   Add `/charges` for the lenders, who can hold rights.
 - **The liquidator, in the UK.**
-  The liquidator knows who bought the tapes, the computers and the rights.
+  The liquidator can know who bought the tapes, the computers and the rights.
   `https://www.thegazette.co.uk/insolvency/notice?text=<company>` gives the notices that name the liquidator (it answers a script, checked 2026-12-22).
 - **The owners, in another country.**
   `List of official business registers` on Wikipedia and `https://opencorporates.com/registers` name the company register of each country (checked 2026-12-22).
@@ -177,7 +181,8 @@ A contact who says "I wiped it" or "the disk is dead" can still have the media.
 This works for a hard disk, a memory card, a USB stick or a floppy disk.
 Send the owner these steps:
 
-1. Stop the use of the disk now, and write nothing to it, because each new file can destroy an old one.
+1. Stop the use of the disk now, and write nothing to it.
+   Each new file can destroy an old one.
    Do not install a program on it.
 2. Connect it to another computer as a second disk, and do not let the system format or repair it.
 3. Make an image of the full disk on a different, larger disk.
@@ -189,7 +194,7 @@ Send the owner these steps:
 5. Write the recovered files to a different disk.
 
 - Trap: PhotoRec gives files with no names, so sort them by type and size.
-- Trap: an SSD often clears deleted data by itself, so the chance is small.
+- Trap: an SSD often clears deleted data by itself, so tell the owner before the work that the chance is small.
 - When the disk makes a noise or does not start, stop, and tell the owner about a data recovery company.
 - The image holds all the private files of the owner, so the owner does the work and selects what to share.
 
@@ -197,7 +202,8 @@ Send the owner these steps:
 
 1. One week after the first message, send one follow-up.
 2. Two weeks after that, look for other channels: another address, another site, or a reporter who interviewed the person.
-3. If there is no answer on any channel, stop, and close the record as a dead end, with its channels and dates.
+3. If there is no answer on any channel, stop.
+   Close the record as a dead end, with its channels and dates.
 
 Do not send more messages after the stop, because they are harassment.
 A late answer is normal: a person can take a month, and an institution can take weeks.
@@ -217,7 +223,7 @@ A late answer is normal: a person can take a month, and an institution can take 
 - **Tapes that an archive digitises now.**
   Public TV stations, public libraries and cable access centres still put old local tapes online.
   Search "digitizing" or "digitization" with the station or the town, and ask for the item before its turn.
-  For example, the Monroe County Public Library in Indiana digitises about 30,000 tapes of cable access, from the 1970s on, until 2030.
+  For example, the Monroe County Public Library in Indiana digitises its tapes of cable access, from the 1970s on, until 2030.
   For public TV in the United States, look at `https://americanarchive.org/`.
   Its inner pages give a script a challenge (checked 2026-12-21), so give the link to the user.
   Trap: the result can be more recent than the last search, so search again in a resumed investigation.
@@ -225,9 +231,9 @@ A late answer is normal: a person can take a month, and an institution can take 
   A broadcaster that bought the programme can have tapes, and it can confirm the broadcast dates.
   Ask also the broadcaster of the neighbour country or region, because it can have shared or recorded the programme.
 - **A public appeal.**
-  A broadcaster or a union of broadcasters sometimes asks the public for lost programmes, and its staff want each clue.
+  A broadcaster or a union of broadcasters sometimes asks the public for lost programmes, and its staff want each lead.
   Search for the broadcaster with "missing episodes", "lost recordings" or "appeal".
-  For example, the EBU asks for the Eurovision Song Contests of 1956 and 1964: `https://www.eurovision.com/newsroom/release/ebu-launches-hunt-for-missing-eurovision-song-contests/` (checked 2026-12-22).
+  The EBU has an open appeal for the Eurovision Song Contests of 1956 and 1964: `https://www.eurovision.com/newsroom/release/ebu-launches-hunt-for-missing-eurovision-song-contests/` (checked 2026-12-22).
 - **The compliance department of a broadcaster.**
   In some countries, a broadcaster must keep a programme log.
   Look first for a public copy of the logs, with the file for the region.
@@ -240,7 +246,7 @@ A late answer is normal: a person can take a month, and an institution can take 
   The results of `https://www.historicfilms.com/search/?q=<words>` load with scripts (checked 2026-12-22), so give the link to the user.
 - **Libraries, historical societies and university archives.**
   They have media that is not in their online catalogues.
-  A local library often has the recordings of community cable.
+  A local library often has the local newspapers and the recordings of community cable.
 - **A copy from a national archive.**
   Find the item in the catalogue, and ask the archive who owns the rights.
   Get the written permission of the owner, send it with the order, and ask for the price of the transfer.

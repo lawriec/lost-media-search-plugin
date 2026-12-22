@@ -26,7 +26,7 @@ def test_the_help_tells_what_a_source_needs(command: str) -> None:
     assert "the URL of a public YouTube video" in text
     assert "A YouTube video needs --end for" in text
     assert "The free tier takes 8 hours of YouTube video a day" in text
-    assert "the most input tokens that the command can use" in text
+    assert "Download media from another site first" in text
 
 
 @pytest.mark.parametrize(
@@ -35,7 +35,7 @@ def test_the_help_tells_what_a_source_needs(command: str) -> None:
         "A file of more than 2 GB needs --start and --end",
         "With no range, the model selects the parts of a video itself",
         "count from the start of the full media",
-        "costs about three times more for each second",
+        "costs about three times as much for each second",
         "one upload for 47 hours",
     ],
 )
@@ -48,9 +48,10 @@ def test_the_help_of_ask_tells_how_a_range_and_the_detail_work(fact: str) -> Non
     "fact",
     [
         "[HH:MM:SS] Speaker: text",
-        "Run the same command again to continue",
+        "After a limit, run the same command again to continue with the next part",
+        "After an error, do the step that the message gives",
         "The number of a speaker can change from one part to the next",
-        "A new length starts the transcript again from the first part",
+        "A new length starts again from the first part, and you pay for it again",
     ],
 )
 def test_the_help_of_transcribe_tells_how_the_parts_work(fact: str) -> None:
@@ -62,7 +63,8 @@ def test_the_help_of_transcribe_tells_how_the_parts_work(fact: str) -> None:
     "fact",
     [
         "a warning gives the first time that is left out",
-        "Continue from there with --start",
+        "With --every, continue from there with --start",
+        "With --at, give the times that are left",
         "Download the file first when you need more than 5 frames of a URL",
     ],
 )

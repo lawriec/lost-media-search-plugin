@@ -64,7 +64,8 @@ Give the draft these parts:
 - **Ask for the list first** when you do not know the exact recording: "the list or index of audio and video recordings about <subject>, <years>".
   Then ask for one item of the list.
 - **The file of a film or a programme.**
-  Ask a film board, a censorship board, a regulator or a public museum for the complete file of the title, with its year: the application, the script, the run time, the list of cuts, the letters, and any recording or still.
+  Ask a film board, a censorship board, a regulator or a public museum for the complete file of the title, with its year.
+  Name the parts: the application, the script, the run time, the list of cuts, the letters, and any recording or still.
   The file can give the makers, the cast, the number of reels and the title of the version, also when no copy survives.
 - **Ask for a record that exists.**
   Trap: a body does not have to make a new record, and in the United States it does not have to answer a question.

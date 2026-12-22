@@ -64,7 +64,9 @@ def frame(**options: Unpack[FrameOptions]) -> Result:
     Give --at or --every. T is a time in seconds, MM:SS or HH:MM:SS.
 
     The command stops at --max frames, and a warning gives the first time that
-    is left out. Continue from there with --start.
+    is left out. With --every, continue from there with --start. With --at, give
+    the times that are left.
+
     Download the file first when you need more than 5 frames of a URL.
     """
     if (options["at"] is None) == (options["every"] is None):

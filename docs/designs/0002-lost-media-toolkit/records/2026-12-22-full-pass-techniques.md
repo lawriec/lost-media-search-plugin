@@ -42,7 +42,7 @@ An address check is one plain request on 2026-12-22 with the User-Agent of the p
 | `techniques/audio-and-video.md` | Ask a question: `--high-detail` reads small text better and costs three times more for each second | The help of `lmt ask`. The price of 8 seconds stays in the cost table |
 | `techniques/audio-and-video.md` | Ask a question: the times in the answer count from the start of the full file | The help of `lmt ask` |
 | `techniques/audio-and-video.md` | Get a transcript: the form `[HH:MM:SS] Speaker: text`, in the language of the speaker | The help of `lmt transcribe` |
-| `techniques/audio-and-video.md` | Get a transcript: `--end` for a YouTube video, the parts of 10 minutes, the resume on the next day, `--part-minutes 5` and its new cost | The help of `lmt transcribe` |
+| `techniques/audio-and-video.md` | Get a transcript: `--end` for a YouTube video, the parts of 10 minutes, the resume on the next day, `--part-minutes 5` and its new cost | The help of `lmt transcribe`. The error message for a part that is not complete tells to use a smaller `--part-minutes` |
 | `techniques/audio-and-video.md` | Get a transcript: after `recitation`, the options of the message, "short parts often pass", and the new file for the new lines | Shorter: "Do the step that the message gives, and put the files together at the end" |
 | `techniques/audio-and-video.md` | Get frames: the limit of 200 frames, its warning, and how to continue with `--start` | The help of `lmt frame` |
 | `techniques/audio-and-video.md` | Tasks with ffmpeg: "so use only the lines below to examine a file" | Removed: it stopped the use of good filters. The section "ffmpeg" tells how to list the options and the filters |
@@ -71,7 +71,7 @@ An address check is one plain request on 2026-12-22 with the User-Agent of the p
 | `techniques/identifying-media.md` | "A sound or a tune", the parts on a hummed tune and on the description in a post | Section "A hummed tune", shorter. |
 | `techniques/identifying-media.md` | "A memory with no material", at the end of the file | The same section, now after "Chatbots". The "Tom's Diner" example stays in a short form, because it is a frequent answer. |
 | `techniques/identifying-media.md` | StackExchange: "For an anime frame, use trace.moe" | Removed. The section "Anime frames" gives it. |
-| `techniques/foreign-language.md` | "Open the other language versions of the Wikipedia article, and read the labels of its Wikidata item" | A command that gives the title in each language. The Wikidata labels are removed, because the command and VIAF replace them |
+| `techniques/foreign-language.md` | "Open the other language versions of the Wikipedia article, and read the labels of its Wikidata item" | A command that gives the title in each language. The Wikidata labels have their own command, "No article in a language" |
 | `techniques/foreign-language.md` | The examples 未DVD化 ("not released on DVD") and 幻の | `regions/japan.md` has 幻の and 未ソフト化; 未DVD化 is in no other file |
 | `techniques/foreign-language.md` | The example мультфильм as a genre word | `regions/russia-and-cis.md`, table of terms |
 | `techniques/foreign-language.md` | The bullets of "Scripts and character forms" | The table "The forms of a word in each script" |
@@ -135,7 +135,7 @@ An address check is one plain request on 2026-12-22 with the User-Agent of the p
 | `techniques/preservation-and-copyright.md` | "The trading of copies kept much media alive", film prints of the 1970s and 1980s | Removed: explanation |
 | `techniques/preservation-and-copyright.md` | The example *Habfürdő* (1979), whose rights the National Film Institute of Hungary shares with an heir | The general fact "the heirs of the maker, who can share the rights"; the title is removed |
 | `techniques/preservation-and-copyright.md` | The bullets on enforcement by country | A table with the same places |
-| `techniques/preservation-and-copyright.md` | "It does not cause a copyright strike, but a false counter-notification can bring a lawsuit" | Removed: the entry gives the penalty of perjury and the possible suit of the claimant |
+| `techniques/preservation-and-copyright.md` | "A false counter-notification can bring a lawsuit" | Removed: the entry gives the penalty of perjury and the possible suit of the claimant |
 | `techniques/preservation-and-copyright.md` | The example *Night of the Living Dead* (1968) | Removed: a named case; the rule stays in the table |
 | `techniques/preservation-and-copyright.md` | The extension of 1998, and "no published work entered the public domain from 1999 to 2018"; the example of 1923 and 2019 | Removed: history. The rule Y − 96 and the state in 2026 stay |
 | `techniques/preservation-and-copyright.md` | "Under the 1909 law, publication with a notice gave the copyright", "a notice is optional now" | Removed: the table gives the result, and `sources/libraries-and-records.md` has the date 1 March 1989 |
@@ -164,7 +164,6 @@ An address check is one plain request on 2026-12-22 with the User-Agent of the p
 | "Too thin": only its own ffmpeg lines | The sentence is out. `-h full`, `-filters` and `-h filter=<name>` are in, tested | No address |
 | "Too thin": no facts on the physical carrier | Edge codes and tape formats are in. Disc codes are not in, because no record gives a source | No address |
 | "Checked": the 15,734 Hz tone | `media-forensics.md`, "Audio traits": the tone does not prove a broadcast | No address |
-| "Checked": noise removal before a recognition | `audio-and-video.md`, "Correct the speed" | No address |
 | "Checked": ENF, `signature`, PySceneDetect, audfprint, videohash | Out: no source, no result in a test, or an old project | No address |
 | Logopedia (existing entry) | The entry gives the API, because a page gives a challenge | `logos.fandom.com/wiki/Nickelodeon`: 403, challenge. `logos.fandom.com/api.php`: 200, search and text of an article |
 | MA1, CP5 | `media/music-and-audio.md`, written by the media session | Not checked here |
@@ -177,8 +176,8 @@ An address check is one plain request on 2026-12-22 with the User-Agent of the p
 | MA7, CP18, TL10 | "A recording of a song", table of the recognisers. The main page gives 15 to 45 s as the best length and a limit of 5 minutes. The FAQ page of the site gives 10 to 30 s. The skill has the numbers of the main page. The API stays out, because it needs a key. | `https://audiotag.info/` 200; its upload page 403 |
 | MA6 | "A recording of a song", entry "The copyright check of YouTube" | Not checked: it needs an account |
 | MA8 | Stays out of this file, by decision of the maintainer | Not checked |
-| MA9, CP11 | "A recording of a song", entry "WatZatSong". The limit of 30 s is in `techniques/public-posts.md`. It comes from the record, because the site refused the request. | `https://www.watzatsong.com/en` 403, a challenge page |
-| CP17 | "A recording of a song", entry "TuneID" | `https://www.tuneid.com/` 200, last posts of 2026-12-22 |
+| MA9, CP11 | The search: `techniques/identifying-media.md`, "The communities that name a song from a sample" | `https://www.watzatsong.com/en` 403, a challenge page |
+| CP17 | The same entry sends the reader to `techniques/public-posts.md` | `https://www.tuneid.com/` 200, last posts of 2026-12-22 |
 | TL9 | "A recording of a song", entry "The words under the music". Demucs stays out, because it is a large local model. | `https://mvsep.com/en` 200 |
 | MA26 | "A recording of a song", entry "Line-ups in local newspapers". It is near CP16 in the file about music. | No address |
 | RF20 | "A recording of a song", entry "The film credits of the writers", with the warning on adult titles | No address |
@@ -192,7 +191,7 @@ An address check is one plain request on 2026-12-22 with the User-Agent of the p
 | PC14 | Not in this file: the summary gives it to `media/print.md` | Not checked |
 | RA20 | Not in this file: the summary gives it to `regions/japan.md` | Not checked |
 | CP4 (remark on shared false memories) | Not in this file: the summary gives it to `techniques/hoaxes.md` | No address |
-| Remark "Do not remove noise before a fingerprint search" (record on music and audio) | Stays out: the record tested only generated sound, and asks for a test with a real tape first | No address |
+| Remark "Do not remove noise before a fingerprint search" (record on music and audio) | `techniques/audio-and-video.md`, "Correct the speed", as advice and not as a rule: try the recording with no noise removal first. The record tested only generated sound | No address |
 | Remark on ACRCloud, AudD, AHA Music, Gracenote and Musipedia (the same record) | Stay out: cost, no check, no access for a user, or a search for a tune by its notes | Not checked |
 | RF3 | `techniques/contacts.md`, "The family, the estate and the collector" | No address |
 | SK9 | The same section, step 3 (executor, trust, sale). The name of the UK trust goes to a region file | Not checked here |
@@ -232,13 +231,13 @@ An address check is one plain request on 2026-12-22 with the User-Agent of the p
 | TQ30 | `techniques/hoaxes.md`, "AI and edited pictures" | `fotoforensics.com` and its tutorial 200, read |
 | SK14 | The test for a scam: `techniques/hoaxes.md`, "Red flags". The "wanted" advertisement: not in these files; its first home is `sources/marketplaces.md` | No request |
 | Handbook 80, 112, 113, 114 | `techniques/hoaxes.md`, without the stories | - |
-| Categories of hoaxes in the wikis | `techniques/hoaxes.md`, "Lists of known hoaxes" | The Lost Media Wiki has no category "Hoax". It has `Non-existence confirmed` (80) and `Existence unconfirmed` (337). The Lost Media Archive has `Fake` (52), `Fake Media` (35), `Debunked Fake media` (12), `Hoax` (6) and `Existence Unconfirmed` (more than 500). Lostwave's Finest has `Hoaxes` (169). All 200, 2026-12-22 |
+| Categories of hoaxes in the wikis | `techniques/hoaxes.md`, "Lists of known hoaxes". The two status categories of the Lost Media Wiki and the command have their home in `sources/wikis.md` | The Lost Media Wiki has no category "Hoax". It has `Non-existence confirmed` (80) and `Existence unconfirmed` (337). The Lost Media Archive has `Fake` (52), `Fake Media` (35), `Debunked Fake media` (12), `Hoax` (6) and `Existence Unconfirmed` (more than 500). Lostwave's Finest has `Hoaxes` (169). All 200, 2026-12-22 |
 | Category `Hoaxes*` of Lostwave's Finest ("possibly hoaxes") | Stayed out: the API gave 0 pages | 200, empty |
 | RF7 | `techniques/public-posts.md`, "An exact list of the missing parts", and "A wiki article about the media" in "Where to post" | - |
 | GW10 | Moved to `media/games-and-web.md` (media session) | - |
 | CP19 | `techniques/public-posts.md`, "Where to post", "A radio station" | - |
 | CP20 | `techniques/public-posts.md`, "Where to post", "A new upload of the clip" | - |
-| MA9, CP11 | `techniques/public-posts.md`, one row in the table | `www.watzatsong.com` 403 with a challenge; `vocaroo.com` 200 |
+| MA9, CP11 | The place to post: `techniques/public-posts.md`, one row in the table | `www.watzatsong.com` 403 with a challenge; `vocaroo.com` 200 |
 | CP17 | `techniques/public-posts.md`, one row in the table | `www.tuneid.com` 200, with posts of 2026-12-22 |
 | SK25 | Stayed out here: its home is the file about contacts. The list of missing episodes is in "An exact list of the missing parts" | Not checked, Facebook needs a log-in |
 | r/Lostwave | `techniques/public-posts.md`, one row in the table | Arctic Shift 500. The Wayback Machine capture of 2025-09-15 shows 50,473 readers, posts of that day, and posts with sound clips. No page with its rules was read |
@@ -256,10 +255,10 @@ An address check is one plain request on 2026-12-22 with the User-Agent of the p
 | TQ09 | `intake-and-records.md`, "How to ask a witness" | `https://www.ojp.gov/pdffiles1/Digitization/111516NCJRS.pdf`: 200, the parts on context, open questions and interruptions read. The address is not in the skill |
 | TQ10 | `intake-and-records.md`, "How to date a memory" | Not requested again; the address is not in the skill |
 | Techniques, "too thin" point 7 | `intake-and-records.md`: the landmark, and the marks "sure", "probably" and "a guess", also in the template of the brief. The names of the sections of `INVESTIGATION.md` did not change | None |
-| ML16 | `foreign-language.md`, "Lost films of a country": a command that gives the page in each language. `sources/directories.md` already names the French, Spanish and Japanese pages | API of each language, 2026-12-22: the lists exist in fr, es, it, pt, vi, id, ja and ko (ko has only 551 bytes). de "Verschollener Film", ru "Утерянный фильм", tr "Kayıp film" and ja 失われた映画 are articles |
+| ML16 | Not in `techniques/foreign-language.md`: `sources/directories.md` already names the French, Spanish and Japanese pages, and says to follow the language links for another language | API of each language, 2026-12-22: the lists exist in fr, es, it, pt, vi, id, ja and ko (ko has only 551 bytes). de "Verschollener Film", ru "Утерянный фильм", tr "Kayıp film" and ja 失われた映画 are articles |
 | DS51 | `foreign-language.md`, "The other forms of the name of a person" | `https://viaf.org/viaf/AutoSuggest?query=lotte+reiniger` and `https://viaf.org/viaf/22177280`: 200 with `Accept: application/json` and `-L`. The first gives a web page without that header. The record gave 57 forms |
 | Asia, "too thin", lines 179 and 180 | `foreign-language.md`: the tables of forms, romanization, digits and years | Dailymotion API, 2026-12-22: كرتون قديم and كارتون قديم gave different first results, and so did two Latin spellings and the Devanagari form of a Hindi phrase; çizgi and cizgi gave the same kind of results |
-| Asia, "too thin", lines 181 and 182 | `foreign-language.md`, "Old encodings" | Each encoding name was read by Python 3.15. Python has no name for TSCII, VISCII or TCVN; `iconv` of glibc has the three |
+| Asia, "too thin", lines 181 and 182 | `foreign-language.md`, "Old encodings" | Each encoding name was read by Python 3.11, 3.13 and 3.14. `cp874` replaces `windows-874`, which Python knows only from 3.14 on. Python has no name for TSCII, VISCII or TCVN; `iconv` of glibc has the three |
 | RS30, the letters on Aparat | `foreign-language.md`, row Persian | None; the site itself is for the region file |
 | Europe, Japan and other records that name `foreign-language.md` | No open remark on this file in them | None |
 | RE1 | Not in `foreign-language.md`: a preview programme with clips is a route to film and TV, and the row also names `media/film-and-tv.md` | Not requested |
@@ -270,6 +269,14 @@ An address check is one plain request on 2026-12-22 with the User-Agent of the p
 | TL4 | Not in these files: its home is `techniques/contacts.md` | None |
 | Facts with no candidate row | `preservation-and-copyright.md`: a broadcast alone is not a publication (17 U.S.C. 101); 10 to 14 business days after a counter-notification (17 U.S.C. 512(g)); the notice of noncommercial use for a recording from before 1972; a takedown notice as a lead | 2026-12-22, all 200: `https://www.copyright.gov/title17/92chap1.html`, `92chap5.html`, `92chap14.html`, `https://www.copyright.gov/circs/circ15a.pdf`, `circ03.pdf`, and `https://www.copyright.gov/music-modernization/pre1972-soundrecordings/`. The takedown entry has no source |
 | Facts with no candidate row | `foreign-language.md`: old spelling rules, local calendars, characters with two codes, repair of unreadable text, names in ZIP files | The command lines ran on 2026-12-22. The spelling changes and the calendars were checked on the English Wikipedia, apart from the Cyrillic letters of Azerbaijani, Uzbek and Turkmen and the formula for the Islamic year |
+| ML5, ML6 | `sources/directories.md` has the member lists of FIAF and FIAT/IFTA already | Not checked here |
+| SK8 | `sources/internet-archive.md` (sources session) | Not checked here |
+| FT5 | `media/film-and-tv.md` (media session) | Not checked here |
+| RE9, RA29 | The region files (regions session) | Not checked here |
+| RS42 | The region file for Africa (regions session) | Not checked here |
+| Error E5, RO1 | The public logs of the CRTC: the region file for Canada (regions session) and `media/film-and-tv.md` | Not checked here |
+| Remarks on the uncleaned sound and on a "restored" sample (record on music and audio) | `techniques/public-posts.md`, "A new upload of the clip", and `techniques/hoaxes.md`, "A work that only the poster knows" | No address |
+| Facts with no candidate row | `techniques/media-forensics.md`: the warning about nitrate film, the edge symbols of a negative on a print, the area codes with a middle digit of 2 to 8, the groups of songs by tone. `techniques/contacts.md`: the `ddrescue` line, the lists of company registers, The Gazette. `techniques/hoaxes.md`: the comparison of the dates and the details of witnesses, and the signs of AI that a person can see | From general knowledge. The review judged them correct or plausible |
 
 ## The tests of `find_clip.py`
 

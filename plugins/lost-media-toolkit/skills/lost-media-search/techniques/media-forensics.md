@@ -33,7 +33,8 @@ The file about audio and video has the command for each measurement here.
 
 ## Facts about the stream
 
-Read the facts about the file with ffmpeg: the codec, the frame size, the frame rate, the field order, the sample rate, the tags and the encoder.
+Read the facts about the file with ffmpeg.
+Look at the codec, the frame size, the frame rate, the field order, the sample rate, the tags and the encoder.
 
 - **The creation date** of a container is the date of the encode, and a re-upload gets a new date.
 - **The encoder tag** names the program that made the file, for example `Lavf` (the library of ffmpeg) with its version.
@@ -105,8 +106,9 @@ Ask the holder for a capture with these lines, and ask them to keep the tape aft
 A normal video file, a download and a cropped copy do not have them.
 
 - **Line 21 of a US tape** holds the closed captions, and sometimes data about the programme.
-  Ask for a capture of 486 lines, and read it with ffmpeg.
-- **The studio timecode (VITC)** of a professional tape: ffmpeg reads it from a capture with the lines above the picture.
+  Ask for a capture of 486 lines or more, and read it with ffmpeg.
+- **The studio timecode (VITC)** of a professional tape: ask for a capture with the lines above the picture, such as 512 lines for NTSC or 608 for PAL.
+  ffmpeg reads it.
 - **Teletext of a PAL tape** holds pages of that day, with news, weather and TV listings, which date the recording.
   `https://github.com/ali1234/vhs-teletext` reads them from a raw capture of the tape on Linux.
   `https://teletextarchaeologist.org/` recovers pages from tapes, and its menu has "Tape donation and loans", so the holder can ask there.
@@ -172,7 +174,7 @@ Make a spectrogram with ffmpeg, and look at it.
 | A sharp cut at about 16 kHz | MP3 at 128 kbps or lower, or another lossy encode |
 
 - **Japan** has two grids: 50 Hz in the east, with Tokyo, and 60 Hz in the west, with Osaka.
-- **A false high quality**: a file of 320 kbps, a FLAC or a WAV that stops at 16 kHz is a transcode from a lower-quality file.
+- **A false high quality**: a FLAC, a WAV or a 320 kbps file that stops at 16 kHz is a transcode from a lower-quality file.
   Look for the better source.
 
 | Sample rate | Usual source |
@@ -244,7 +246,7 @@ For example, ●▲ is 1923, 1943 or 1963.
 
 - **The factory** is a dot between the letters of `SAFETY`: `S•AFETY` United States, `SA•FETY` Canada, `SAF•ETY` United Kingdom, `SAFE•TY` France, `SAFET•Y` Australia.
 - Trap: film from Canada and the United Kingdom has other symbols and other cycles before 1951.
-  Film of 8 mm has other symbols before 1965.
+  Film of 8 mm has other symbols before 1965, and 16 mm film from France and Germany from 1934 to 1939.
   Their tables, and the two-letter codes from 1989 on, are in the guide of Kodak: `https://www.kodak.com/content/products-brochures/Film/Guide-to-Identifying-Year-of-Manufacture-for-KODAK-Motion-Picture-Films.pdf`.
 - **Fuji**: the first two digits of the four-digit code are the year.
 - **DuPont**, 1956 to 1974, uses letters: `https://www.filmpreservation.org/userfiles/image/PDFs/fpg_10.pdf` has the table, together with the Kodak table.

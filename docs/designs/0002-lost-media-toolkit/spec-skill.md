@@ -81,13 +81,13 @@ In the source column, "old X" is a file of the old `references/` folder or the o
 | File | What the file answers | Source | Lines |
 | --- | --- | --- | --- |
 | `intake-and-records.md` | What do I ask at intake, and how do I write the brief, `INVESTIGATION.md`, the search log and a resume? | Old intake-questions; old investigation-setup "Standard Files", "Notes on Format", "Resuming"; old SKILL "The Plan Should Cover", "Dispatching Subagents". | 200 |
-| `audio-and-video.md` | How do I ask questions about audio and video, get transcripts, captions and frames, and use ffmpeg, at a known cost? | PRD "Audio and video"; records `gemini-setup`, `gemini-video`, `media-tools`; record `prototype-gemini-benchmark`; record `yt-dlp` (ffmpeg); old tool-guide "Video Analysis". | 220 |
+| `audio-and-video.md` | How do I ask questions about audio and video, get transcripts, captions and frames, and use ffmpeg, at a known cost? How do I correct a wrong speed, and find a clip in a long recording? | PRD "Audio and video"; records `gemini-setup`, `gemini-video`, `media-tools`; record `prototype-gemini-benchmark`; record `yt-dlp` (ffmpeg); old tool-guide "Video Analysis". | 220 |
 | `media-forensics.md` | What do the technical traits of a clip, an image or a recording tell about its source, era and region? | Old video-image-techniques "Video Codec", "Image Metadata", "Identifying Video Source & Era"; old audio-techniques "Spectral Analysis", "Audio Metadata Forensics", "Detecting Speed/Pitch Shift". | 250 |
 | `identifying-media.md` | How do I name unidentified media from a memory, a frame, a sound or some words? | Record `image-search-reddit-sites` part 1; old SKILL "Step 1"; old video-image-techniques "Reverse Image Search", "Identifying Content from Fragments"; old audio-techniques "Music-Specific Identification". | 200 |
-| `foreign-language.md` | How do I search in the language of the media: terms, scripts, romanization, diacritics and title changes? | Old foreign-language-search steps 1, 3, 4, 5 and "Common Pitfalls"; PRD "Search" (`--region`). | 180 |
-| `contacts.md` | How do I find people and institutions that can have the media, approach them, and keep a contact record? | Old making-contact; old SKILL "Step 4"; PRD "The method". | 260 |
+| `foreign-language.md` | How do I search in the language of the media: terms, scripts, romanization, diacritics, old spelling, local years, old encodings and title changes? | Old foreign-language-search steps 1, 3, 4, 5 and "Common Pitfalls"; PRD "Search" (`--region`). | 180 |
+| `contacts.md` | How do I find people and institutions that can have the media, approach them, and keep a contact record? What can an owner do about a deleted disk? | Old making-contact; old SKILL "Step 4"; PRD "The method". | 260 |
 | `public-posts.md` | How do I write a community post or a pitch that the user posts? | Old forum-post-writing; old hoaxes-and-community "Getting Attention". | 200 |
-| `hoaxes.md` | How do I judge if a claim, a find or a clip is genuine? | Old hoaxes-and-community "Identifying Hoaxes"; old SKILL "Step 1". | 120 |
+| `hoaxes.md` | How do I judge if a claim, a find, a clip or a shared memory is genuine, and if AI made a work? | Old hoaxes-and-community "Identifying Hoaxes"; old SKILL "Step 1". | 120 |
 | `records-requests.md` | How do I ask a public body for a recording or a file under a freedom of information law, and read court files? It is the model of the entry form. | Record `techniques`, TQ03 and TQ13 to TQ17. | 140 |
 | `preservation-and-copyright.md` | What do I do after a find, and how does copyright change where media survives? | Old preservation; old copyright-and-legal. | 260 |
 
@@ -126,7 +126,7 @@ Each piece has one home.
 
 | Home | Pieces |
 | --- | --- |
-| `SKILL.md` | Status and category words; the classification tree; unidentified media goes to identification and not to lost media sections; the 50% rule counts distinct parts; check streaming re-releases (Jerome Suson); early-stage against well-trodden, breadth and patience; the era-to-platform table; an archived copy in place of a stronger scraper; check existing research and read all source material; messages are drafts. |
+| `SKILL.md` | Status and category words; the classification tree; unidentified media goes to identification and not to lost media sections; the 50% rule counts distinct parts; check streaming re-releases (Jerome Suson); early-stage against well-trodden, breadth and patience; the era-to-platform table; an archived copy in place of a stronger scraper; check existing research and read all source material; read the dead ends first at resume; messages are drafts. |
 | `intake-and-records.md` | Intake questions, with the browser history of the old device; specific dead ends; the search log example `ルパン三世 CM ペプシ`; method chain and confidence for each finding. |
 | `web-search.md` | `before:` and `after:` filter by index date; silent query rewrites; deprecated operators; the suggestion-mining loop; region filters. |
 | `web-archives.md` | URL guessing (Radiohead "Let Down"); production-company sites in Wayback, then `player.vimeo.com/video/<id>` (Higglytown Heroes); exact URLs from Wayback CDX, then a check in Common Crawl. |
@@ -139,7 +139,7 @@ Each piece has one home.
 | `libraries-and-records.md` | Newspaper TV listings; OCR misreadings (rn for m); a wider date range (1978 to 1992 for "the 80s"); snippet view, then identify, then interlibrary loan; USPTO TSDR specimens; patents use formal names ("Panic Pete"). |
 | `marketplaces.md` | Auction sites in the country of origin; expired listings stay in indexes, so follow them to Wayback; Heritage Auctions photo archives. |
 | `directories.md` | The living lists of other people; the second-hand markets by country that no region file names; the ways to find a Discord server or a Telegram channel. |
-| Region files | The auction sites, the shops and the proxy buyers of each region, with their traits. `marketplaces.md` gives the method that applies to each site: current and expired listings, alerts and archived listings. |
+| Region files | The on-site services of the archives (KAVI, INA, BFI). The auction sites, the shops and the proxy buyers of each region, with their traits. `marketplaces.md` gives the method that applies to each site: current and expired listings, alerts and archived listings. |
 | `audio-and-video.md` | Read transcripts and captions before a paid analysis. |
 | `media-forensics.md` | 25, 29.97 and 24 fps; 3:2 pulldown; the VHS checklist; station-bug dating; 50 or 60 Hz hum gives the region; a 16 kHz cut-off on a "320 kbps" file is a transcode; speed shift; keep the unmodified original. |
 | `identifying-media.md` | Reverse image search with mock-ups and crops; StackExchange identification; chatbots invent identifications. |
@@ -289,7 +289,7 @@ Commands:
 - Settled: the licence is MIT, by the decision of the maintainer.
 - Record `image-search-reddit-sites` proposes `imagehash` to compare frames.
   `audio-and-video.md` gives one line with it to compare two frames, because all candidates of the research go into the skill.
-  A search by frame hash over many videos stays an idea for later.
+  Its script `find_clip.py` finds a fragment by hand, and a command for a search by sound or by frame hash stays an idea for later.
 - The Filmot API and AcoustID need a key, so `video-sites.md` and `directories.md` give only links for the user.
 - The terms of Gemini ask for a paid key when an app serves people in the EEA, the UK or Switzerland (record `gemini-setup`).
   Settled: this rule is not relevant here, because each user uses their own key and the project is not a provider.

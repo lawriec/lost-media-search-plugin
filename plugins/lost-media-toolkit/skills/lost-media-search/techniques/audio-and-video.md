@@ -39,7 +39,7 @@ Tell the user these facts one time, before you send the first file or address:
 - The free tier has a low limit for each day.
   It was 20 requests a day for the default model (checked 2026-12).
 - On the free tier, people at Google can read the content, and Google can use it to improve its products.
-  In the EU, the UK and Switzerland, Google treats the content of the free tier as it treats paid content (checked 2026-12).
+  In the EEA (the EU, Iceland, Liechtenstein and Norway), the UK and Switzerland, Google treats the content of the free tier as it treats paid content (checked 2026-12).
 - For material that the user got in private, such as a home tape, ask before you send it.
 
 With no key, use captions and frames, and tell the user which questions stay open.
@@ -73,13 +73,15 @@ lmt ask "film.mp4" "Which company names are on the screen?" --dry-run
 lmt ask "film.mp4" "Which company names are on the screen or in the speech, and at what time?" --json
 ```
 
-- Ask one clear thing in each question, and ask for the time and for the exact words, so that you can check the answer.
+- Ask one clear thing in each question.
+  Ask for the time and for the exact words, so that you can check the answer.
 - Do not put your guess into the question, because a guess leads the model.
   Ask "Which year is on the card?" and not "Does the card say 1987?".
 - Ask also for the evidence: "What do you see or hear that shows it?"
-- To identify a recording, ask about its language, its accents, its era, its kind of programme, its music, and each name that somebody says.
+- To identify a recording, ask about its language, accents, era, kind of programme and music, and about each name in the speech.
 - For a small detail, such as small text, give a short range and high detail.
-  A range of up to 3 minutes makes the question cheaper and the answer more exact:
+  A range of up to 3 minutes makes the question cheaper and the answer more exact.
+  Trap: a long range can cost more than no range, because the model then reads all of it:
 
 ```bash
 lmt ask "film.mp4" "What does the title card say, word for word?" --start 0:44 --end 0:52 --high-detail
@@ -91,7 +93,8 @@ lmt ask "film.mp4" "What does the title card say, word for word?" --start 0:44 -
 lmt transcribe "film.mp4"
 ```
 
-- "Speaker 1" can be another person in the next part of a long file, so compare what they say before you give them a name.
+- "Speaker 1" can be another person in the next part of a long file.
+  Compare what they say before you give them a name.
 - A name in a transcript is a sound, and not a spelling.
   Search for its other spellings also.
 - The model can refuse to write a text that is near to a published text, such as a reading of a novel.
@@ -236,8 +239,9 @@ for speed in 0.90 0.92 0.94 0.96 0.98 1.02 1.04 1.06 1.08 1.10; do
 done
 ```
 
-- When you know the error from the hum or from a run time, make only the copies near that speed, in steps of 0.01.
-- Do not remove noise first, because noise removal can change the sound more than the noise did.
+- When you know the error from the hum or from a run time, make only copies near that speed.
+  Use steps of 0.01.
+- Try the recording with no noise removal first.
 
 ## Examine the picture signal
 
@@ -250,9 +254,9 @@ A new size, a crop or a deinterlaced copy removes what they look for.
 "$FFMPEG" -hide_banner -i "film.mpg" -vf idet -an -f null - 2>&1 | grep Repeated | tail -n 1
 ```
 
-- Film with 3:2 pulldown gives a repeated field ("Top" and "Bottom" together) in about 4 of 10 frames, and a video source gives almost none.
-- Trap: zero repeated fields prove nothing for a copy with a new size.
-  Do not use the count of progressive frames of this filter, because it can be wrong.
+- Add the numbers after "Top" and "Bottom" for the count of the repeated fields.
+  The file about media forensics tells what the count means.
+- Trap: the count of progressive frames of this filter can be wrong, so do not use it.
 
 **Frames with the comb lines of an interlaced video**, here 10 in sequence.
 `lmt frame` removes these lines, so use ffmpeg:
@@ -275,9 +279,8 @@ A new size, a crop or a deinterlaced copy removes what they look for.
 "$FFMPEG" -hide_banner -loglevel error -i "tape.mkv" -vf "readvitc,metadata=print:file=-" -an -f null - | grep tc_str | head
 ```
 
-- Line 21 needs an NTSC capture of 486 lines or more.
-  VITC needs a capture with the lines above the picture, such as 512 lines for NTSC or 608 for PAL.
-  A file of 480 or 576 lines has usually lost them, so no result proves nothing.
+- Trap: no result proves nothing, because a normal file has usually lost these lines.
+  The file about media forensics gives the capture that the holder must make.
 
 ## Find a short sound in a long recording
 
@@ -330,7 +333,7 @@ uv run --no-project --with numpy --with imageio-ffmpeg python find_clip.py "clip
 - Some equal high scores at different times show that the recording has the clip more than one time.
 - A recording of 3 hours takes about 30 seconds and 1 GB of memory.
 - Trap: a clip of 3 to 5 seconds gives up to 0.20 with no match, so use 10 seconds or more.
-- Trap: it finds the same recording, and not another performance of the same song.
+- Trap: it finds the same recording, and not another performance of the same song, so compare another performance by ear.
 
 ## Traps
 

@@ -27,8 +27,9 @@ Several red flags together are strong evidence of a hoax.
 - **No trace.**
   No credit, listing, review, advertisement or record names the media.
 - **A photo that is online already.**
-  Search the photo of the "copy" with a reverse image search, because a scammer can take it from a wiki article or an old listing.
-  Before the user pays a private seller, ask for a photo that is not online, and look at the age and the sales of the account.
+  A scammer can take the photo of the "copy" from a wiki article or an old listing, so search it with a reverse image search.
+  Before the user pays a private seller, ask for a photo that is not online.
+  Look also at the age and the sales of the account.
 
 ## A work that only the poster knows
 
@@ -41,6 +42,8 @@ Before a long search for an unidentified song, clip or game, look for these sign
 - The dates, the places or the owners in the posts contradict each other.
 - The poster put the sample on one site only.
 - New accounts, or accounts with no posts for years, soon find "evidence", such as a disc, a file or the name of the artist.
+- A longer or a "restored" version of the sample comes later.
+  AI can make it, so compare it with the first post.
 - The account or the page of the "artist" is only some days older than the answer, and no earlier source names the artist.
 - The copy does not fit its carrier, for example a CD that the person played and recorded as if it were a cassette.
 
@@ -63,12 +66,12 @@ Then do these steps:
 - **No mark proves nothing.**
   Many AI models and editors add no mark, and the Gemini app finds only the watermark of the tools of Google.
 - **Signs that you can see**: text that is not real words, wrong hands or teeth, shadows that do not agree, and patterns that repeat.
-  Trap: bad compression and a bad scan give similar errors.
+  Trap: bad compression and a bad scan give similar errors, so look for a better copy before you decide.
 - **A genuine work that people call AI.**
   The look of a work alone does not prove that AI made it.
-  Look for a copy that is older than the AI tools, such as a web capture, a dated upload or a printed page.
+  Look for a copy from before the AI tools, such as a web capture, a dated upload or a printed page.
   If there is none, ask the maker for the original.
-- **Error level analysis**, such as `https://fotoforensics.com/`, is not proof of a fake.
+- **Error level analysis**, such as `https://fotoforensics.com/`, does not prove that somebody edited a picture.
   A new save, a smaller size, sharp edges and text all change its result, and it does not name the source of a picture.
   Use it only to select the part of a picture to examine.
 
@@ -78,10 +81,10 @@ Fans often recreate logos, bumpers, idents and commercials, and most of them do 
 Their work fills the search results, and some people show it as a find.
 
 - **The era.**
-  Look for a font, a logo version, a colour, a voice, music, an aspect ratio or a sound quality that does not agree with the era.
+  Look for a trait that does not agree with the era: the font, the logo, the colours, a voice, the music, the aspect ratio or the sound quality.
   Compare the clip with genuine material of the same channel and the same year.
 - **The file.**
-  Check its technical traits, such as the frame rate, the tape traits and the metadata, because they can show a modern source.
+  Check the frame rate, the tape traits and the metadata, because they can show a modern source.
 - **The account.**
   Look at its other uploads, because a channel with many recreations is a channel that makes them.
 - **The record.**
@@ -106,7 +109,8 @@ More witnesses do not prove that a work exists, because a public story makes oth
 - **Ask what the witness watched, read or heard at that time.**
   The source can be a video, a stream, a story on Reddit or a joke about an invented work.
   Ask also what played while the witness was asleep.
-- **Search for the plot in all media**, such as videos, streams and stories, and not only in the medium that the witness names.
+- **Search for the plot in all media.**
+  Look in videos, streams and stories, and not only in the medium that the witness names.
 - **Ask each witness before they read the thread.**
   Ask an open question, and do not give the details of other people.
 - **Compare the dates.**
@@ -121,29 +125,24 @@ Look for the media in these categories before a long search:
 
 | Wiki | API | Categories |
 | --- | --- | --- |
-| The Lost Media Wiki | `https://lostmediawiki.com/w/api.php` | `Non-existence confirmed` (80 pages), `Existence unconfirmed` (337 pages) |
 | The Lost Media Archive | `https://lostmediaarchive.fandom.com/api.php` | `Fake`, `Fake Media`, `Debunked Fake media`, `Hoax`, `Existence Unconfirmed` |
 | Lostwave's Finest, for songs | `https://lostwaves-finest.fandom.com/api.php` | `Hoaxes` (169 pages) |
 
 The APIs answered a script on 2026-12-22.
-Change the address and the category, and add `| grep -i <word>` for one title:
+The file about wikis gives the status categories of the Lost Media Wiki, and the command that lists a category.
+Change the address and the category in that command.
 
-```bash
-curl -sG -A "lost-media-toolkit" https://lostwaves-finest.fandom.com/api.php --data-urlencode action=query --data-urlencode list=categorymembers --data-urlencode "cmtitle=Category:Hoaxes" --data-urlencode cmlimit=500 --data-urlencode format=json --data-urlencode formatversion=2 | jq -r '.query.categorymembers[].title'
-```
-
-- One request gives at most 500 titles.
-  For the next part, add the parameter `cmcontinue` with the value of `.continue.cmcontinue` in the answer.
 - Read the article for the reason.
-  Trap: a page in `Non-existence confirmed` can be about genuine media with only one part that never existed, such as a deleted scene.
-- Trap: a song in `Hoaxes` often has its real title, and not the name that the searchers gave it.
+  Trap: a page in `Non-existence confirmed` can be about genuine media with only one part that never existed, so read which part the article means.
+- Trap: a song in `Hoaxes` often has its real title, and not the name that the searchers gave it, so read the article for the other names.
 
 ## Check a claimed find
 
 1. Ask for proof that only a holder can give.
-   For example, ask for a photo of the physical copy next to a paper with the date and the name of the account.
+   For example, ask for a photo of the copy next to a paper with the date and the name of the account.
    A short sample with no edits, the label, the box or the run time are also proof.
-2. Compare the find with the known facts: the run time, the credits, the cast, the listing, the broadcast date, the known stills and the descriptions of witnesses.
+2. Compare the find with the known facts: the run time, the credits, the cast, the listing and the broadcast date.
+   Compare it also with the known stills and with the descriptions of witnesses.
 3. Check the technical traits for the claimed source and era.
 4. Check who posted it: the age of the account, its earlier posts and claims, and any connection to the production.
 5. Find the first appearance of the clip or the image.

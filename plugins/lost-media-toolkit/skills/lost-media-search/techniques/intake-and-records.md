@@ -23,12 +23,14 @@ Use these steps for the user, and for each other person who remembers the media.
    Then ask for all that they remember, in their own order.
    Ask for no detail before the story ends.
 2. **Each detail.**
-   Ask for each picture, word, voice, sound and colour, also the partial ones: the first letter of a name, the rhythm of a title, half of a sentence.
+   Ask for each picture, word, voice, sound and colour.
+   Ask also for partial ones, such as the first letter of a name or half of a sentence.
 3. **Open questions** about each part of the story: "What did the room look like?"
 4. **Another question for the same fact**, when the answer is "I do not know".
    For example, ask for the clothes of a character when the person does not remember the hat.
 5. **The mark of each fact.**
-   Ask the person to mark each fact as "sure", "probably" or "a guess", and write the mark in the known facts.
+   Ask the person to mark each fact as "sure", "probably" or "a guess".
+   Write the mark in the known facts.
 
 - **No leading question.**
   Ask "Which colours do you remember?", and not "Was it red?".
@@ -39,7 +41,8 @@ Use these steps for the user, and for each other person who remembers the media.
 ## How to date a memory
 
 - **A personal landmark.**
-  Ask if the memory is from before or after an event with a known date: a move, a school year, a birth, a holiday, a new TV or computer.
+  Ask if the memory is from before or after an event with a known date.
+  For example, use a move, a school year, a birth, a holiday, or a new TV or computer.
   Two landmarks give the earliest and the latest year.
 - **The years before.**
   People place old events too late, so also search some years earlier than the date that they give.
@@ -51,7 +54,8 @@ Use these steps for the user, and for each other person who remembers the media.
 
 ## The intake questions
 
-Ask first the questions whose answers change the plan most, and skip a question that the material of the user already answers.
+Ask first the questions whose answers change the plan most.
+Skip a question that the material of the user already answers.
 
 ### The user remembers the media
 

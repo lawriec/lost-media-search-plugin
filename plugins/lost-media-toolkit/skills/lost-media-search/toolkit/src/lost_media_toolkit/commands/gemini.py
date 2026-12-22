@@ -49,26 +49,28 @@ class TranscribeOptions(TypedDict):
     "--high-detail",
     is_flag=True,
     help="Read small text in a video better. "
-    "It costs about three times more for each second.",
+    "It costs about three times as much for each second.",
 )
 @click.option("--model", metavar="M", help="The model to use, in place of the default.")
 @click.option(
     "--dry-run",
     is_flag=True,
-    help="Send nothing, and give the most input tokens that the command can use.",
+    help="Send nothing, and give the estimated input tokens.",
 )
 def ask(**options: Unpack[AskOptions]) -> Result:
     """Ask the model service a question about one audio or video file, or a YouTube URL.
 
     SOURCE is an audio or video file, or the URL of a public YouTube video.
+    Download media from another site first.
     A file of more than 2 GB needs --start and --end, and then only that part
     goes out. The questions about one file use one upload for 47 hours.
 
     T is a time in seconds, MM:SS or HH:MM:SS. The times in an answer count
     from the start of the full media, also with --start.
 
-    With no range, the model selects the parts of a video itself. With a range
-    or --high-detail, it reads the full range, or the full video.
+    With no range, the model selects the parts of a video itself, and can use
+    fewer tokens than the estimate. With a range or --high-detail, it reads the
+    full range, or the full video.
     A YouTube video needs --end for the estimate of --dry-run.
     The free tier takes 8 hours of YouTube video a day.
     """
@@ -130,13 +132,13 @@ def _estimated(tokens: int | None, facts: dict[str, object]) -> Result:
     show_default=True,
     metavar="N",
     help="The length of each part. "
-    "A new length starts the transcript again from the first part.",
+    "A new length starts again from the first part, and you pay for it again.",
 )
 @click.option("--model", metavar="M", help="The model to use, in place of the default.")
 @click.option(
     "--dry-run",
     is_flag=True,
-    help="Send nothing, and give the most input tokens that the command can use.",
+    help="Send nothing, and give the estimated input tokens.",
 )
 @click.option(
     "--out",
@@ -148,6 +150,7 @@ def transcribe(**options: Unpack[TranscribeOptions]) -> Result:
     """Write a transcript with times from one audio or video file, in parts.
 
     SOURCE is an audio or video file, or the URL of a public YouTube video.
+    Download media from another site first.
     A YouTube video needs --end for its length.
     The free tier takes 8 hours of YouTube video a day.
 
@@ -156,7 +159,8 @@ def transcribe(**options: Unpack[TranscribeOptions]) -> Result:
     The number of a speaker can change from one part to the next.
 
     When a limit or an error stops the command, the file has the finished
-    parts. Run the same command again to continue with the next part.
+    parts. After a limit, run the same command again to continue with the next
+    part. After an error, do the step that the message gives.
     """
     job = transcription.Job(
         source=resolve(options["source"]),

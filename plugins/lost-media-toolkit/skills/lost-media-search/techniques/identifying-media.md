@@ -7,7 +7,7 @@ This file tells how to name unidentified media from a memory, a frame, a sound o
 - A memory with no material
 - Words
 - A frame or a picture
-- Photos and unknown films
+- Photos and unidentified films
 - Anime frames
 - A recording of a song
 - A hummed tune
@@ -17,7 +17,7 @@ This file tells how to name unidentified media from a memory, a frame, a sound o
 ## Candidates and proof
 
 - A name is a candidate until a source confirms it: a frame, a credit, a listing or a clip.
-- Show the user the evidence, such as a frame, a clip or a cover, and ask if it matches the memory.
+- Show the user the evidence, such as a frame or a cover, and ask if it matches the memory.
   Only the person with the memory can confirm the match.
 - Compare each detail of the memory with the candidate, and record each detail that does not match.
   A memory often joins two works, so a detail that no candidate has can come from a second work.
@@ -40,7 +40,7 @@ This file tells how to name unidentified media from a memory, a frame, a sound o
 - **The frequent answers.**
   Read the FAQ of r/tipofmytongue before a post, because many requests have the same few answers.
   For example, a woman who sings "do do-do do" with no instruments is often "Tom's Diner".
-- **A horror scene from childhood that no film has**: search the anthology films and the anthology TV series of the era and the country.
+- **A horror scene from childhood that no film has**: search the anthology films and TV series of the era and the country.
 - **The old posts of a community**: search them before a new post, because somebody can have solved a similar request.
 
 ## Words
@@ -53,13 +53,13 @@ This file tells how to name unidentified media from a memory, a frame, a sound o
   Trap: people often hear a lyric wrongly, so also try words that sound the same.
 - **A line of a film**: QuoDB (`www.quodb.com`) searches the lines of films.
   Its results load with JavaScript, so use the browser of the harness, or give the link to the user (checked 2026-12).
-- **Text in a frame or a picture**: read a title, a credit, a sign or a phone number yourself, and search it.
+- **Text in a frame or a picture**: read each title, credit, sign or phone number, and search it.
   It is often more specific than the picture.
 
 ## A frame or a picture
 
 1. Select the clearest frame.
-2. Make several crops: the full frame, and each distinct part, such as a logo, a title or a character.
+2. Make several crops: the full frame, and each distinct part, such as a logo, a title, a character or the face of a performer.
    Remove black borders and subtitles.
    An engine matches the full composition, so each crop can find a different match.
 3. Search each crop in Google Lens, Yandex Images and TinEye, because each engine has a different index.
@@ -82,22 +82,24 @@ https://tineye.com/search?url=<image URL>
 - TinEye refuses a script (HTTP 403, checked 2026-12), so give its link to the user.
 - **An address for the image.**
   Use one that exists already, such as a frame of an Internet Archive item or the image address of the source page.
-  Trap: an upload to an image host makes the image public, and it can stay online, so ask the user before you upload their material.
+  Trap: an upload to an image host makes the image public, and it can stay online.
+  So ask the user before you upload their material.
 - **Drawn art and illustrations**: the user can also upload the image to SauceNAO (`saucenao.com`).
 - **An image that the user only remembers.**
-  Make a rough picture with the same layout, colours and shapes, for example of a cover, a title card or a logo, and search with it.
+  Make a rough picture of the cover, the title card or the logo, with the same layout, colours and shapes.
+  Search with it.
   Change it with the corrections of the user, and search again.
 - **Printed or drawn art that an engine does not match.**
-  Make a version that looks more like a photo, and search with it, because the art can be a copy of a photo.
+  The art can be a copy of a photo, so make a version that looks more like a photo, and search with it.
   Trap: do not send the face of a private person to a face search engine.
 
-## Photos and unknown films
+## Photos and unidentified films
 
 - **The first file name of a photo.**
   Find the oldest post of the photo, and take the file name from it, for example `Dsc00161.jpg`.
-  Search this exact name in the web search, in old posts, and in the archived addresses of the sites that can have it.
+  Search this exact name on the web, in old posts, and in the archived addresses of likely sites.
   Trap: many cameras give the same names, so compare the picture.
-- **Frames of unknown films.**
+- **Frames of unidentified films.**
   The Flickr account "Unidentified Films" of the Nitrate Film Interest Group has about 10,000 frames, at `https://www.flickr.com/photos/nfig/` (checked 2026-12).
   Search it for a subject of your target, with a word in place of `train`: `https://www.flickr.com/search/?user_id=30124077@N07&text=train`.
   A title that starts with "IDENTIFIED" has an answer.
@@ -145,17 +147,18 @@ This section gives the techniques.
 - **The words under the music.**
   The user uploads the recording to MVSEP (`https://mvsep.com/en`), which separates the voice from the music.
   Then listen for words, and search them as a lyric.
-- **WatZatSong** (`https://www.watzatsong.com/en`), where people name a song from a sample.
-  It refuses a script (HTTP 403, checked 2026-12), so the user searches it for the lyrics first, because the song can be there already.
-  If it is not there, the user posts the sample, and the file about public posts gives the rules.
-- **TuneID** (`https://www.tuneid.com/`), a forum for unknown dance and club music, with a board for each genre.
+- **The communities that name a song from a sample.**
+  The user first searches WatZatSong for the lyrics, because the song can be there already, and then posts the sample.
+  The file about public posts gives the sites and their rules, also for club music.
 - **The film credits of the writers.**
-  An unknown song can be background music of a cheap film.
-  When a similar song has a credit, read all the film credits of its writers, and check the music of these films.
+  An unidentified song can be background music of a cheap film.
+  When a similar song has a credit, read all the film credits of its writers.
+  Then check the music of these films.
   Trap: some are adult films, so warn the user before you give a title or a link.
 - **Line-ups in local newspapers.**
   Use this when you know the region and the years.
-  List the bands of its festivals, contests and radio events from the newspapers, and then search for recordings of each band.
+  List the bands of its festivals, contests and radio events from the newspapers.
+  Then search for recordings of each band.
 - **The copyright check of YouTube.**
   The user uploads the recording to their own channel, and a copyright claim names a recording.
   Trap: the upload can give the user a copyright strike, so tell them before.
@@ -165,7 +168,7 @@ This section gives the techniques.
 
 - The user hums the tune in the Google app or in SoundHound.
 - For a post, the user records the tune on Vocaroo (`vocaroo.com`), or enters the notes in Online Sequencer (`onlinesequencer.net`), and puts the link in the post.
-- Describe the sound in the post too: a man or a woman, a high or a low voice, the speed, the instruments and the style.
+- Describe the sound in the post too: the kind of voice, the speed, the instruments and the style.
   Also give where and when the user heard it.
 
 ## What aired on a date
@@ -181,15 +184,16 @@ curl -s -A "lost-media-toolkit" "https://api.tvmaze.com/schedule?country=US&date
 - `country` takes the two-letter ISO code, so the United Kingdom is `GB` and not `UK`.
 - Send at most 20 requests in 10 s.
 - Trap: old lists are not complete, so an absence proves nothing.
-- Trap: a channel can have its name of today, for example "Sky Showcase" in a list of 1998.
-- **The series of a channel or of a year**: `https://epguides.com/common/allshows.txt` is one file with the title, the first and last month, the count of episodes, the network and the country of each series.
+- Trap: a channel can have its name of today, for example "Sky Showcase" in a list of 1998, so check the name of the channel in that year.
+- **The series of a channel or of a year**: `https://epguides.com/common/allshows.txt` is one file with all its series.
+  Each line gives the title, the first and last month, the count of episodes, the network and the country.
   Search it for the channel and for the year in which the series started or ended:
 
 ```bash
 curl -s -A "lost-media-toolkit" https://epguides.com/common/allshows.txt | grep -ai '"FOX"' | grep -a "1998"
 ```
 
-- Trap: this file also has gaps for old and cancelled series.
+- Trap: this file also has gaps for old and cancelled series, so an absence proves nothing.
 
 ## StackExchange
 
