@@ -17,11 +17,10 @@ The lists give archives, newspapers, databases, search tools, markets and commun
 
 ## How to use a directory
 
-1. Select the list for the kind of source.
-2. Read only the part for the country or the medium, because some lists are very large.
-3. Open each source that fits, and add it to the plan.
-   Trap: a list does not tell which site refuses a script.
+Add each source that fits to the plan.
+Trap: a list does not tell which site refuses a script.
 
+Some lists are very large.
 To read a part of a list on Wikipedia, first get the numbers of its sections:
 
 ```bash

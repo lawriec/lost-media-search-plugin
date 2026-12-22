@@ -251,8 +251,6 @@ curl -sG -A "lost-media-toolkit" https://www.wikidata.org/w/api.php --data-urlen
 
   Trap: a large query can get no answer in 60 s, so make the query small.
 
-Without `jq`, leave out the pipe and read `claims`, which is large: about 140 KB for a famous person.
-
 ## Pace, limits and traps
 
 - **The pace.**

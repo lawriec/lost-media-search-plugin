@@ -123,8 +123,6 @@ lmt frame "film.mp4" --every 2 --start 0:40 --end 1:10 --format jpg
 - With no key, look through the full video with `--every 10`, and then look closely at the parts that matter.
   Trap: a title card can be on the screen for only 2 seconds, so a frame each 10 seconds can miss it.
 - Use the frame, and not a photo of the screen, for a reverse image search.
-- If the harness can start parallel workers, give each worker one range of a long video.
-  Tell each worker what to look for, and ask for the times.
 
 **Compare two frames** of two copies, also after a new encode or a change of size:
 

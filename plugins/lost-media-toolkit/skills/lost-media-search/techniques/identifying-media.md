@@ -27,8 +27,6 @@ This file tells how to name unidentified media from a memory, a frame, a sound o
 
 - A chatbot invents titles, dates, episode numbers and plot details that sound correct.
   Its answer is not a source.
-- This is also true for your own guesses.
-  Find a source for a title that comes from your memory before you give it to the user.
 - The identification communities reject information from chatbots.
   Do not put a chatbot answer in a post, and do not write that a chatbot suggested a title.
 

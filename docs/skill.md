@@ -117,7 +117,7 @@ Its text goes out of the skill when this test fails and the WerZatSong project d
 - The text uses ASD-STE100 Simplified Technical English and the words of `GLOSSARY.md`.
 - The text is neutral about the harness.
   It has no variable of one harness, such as `${CLAUDE_SKILL_DIR}` or `$ARGUMENTS`, and no tool name of one harness.
-  It gives each path relative to the skill folder, and it tells the agent to give tools the absolute path.
+  It gives each path relative to the skill folder.
 - `SKILL.md` gives the full start command of the toolkit once.
   The other files write only `lmt <command>`.
 - The frontmatter has only the fields of the Agent Skills standard, because a claude.ai upload refuses other fields.

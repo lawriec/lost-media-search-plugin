@@ -41,13 +41,13 @@ Claude Code keeps only the first 5,000 tokens of a skill after compaction, so th
 | Order | Section | Purpose |
 | --- | --- | --- |
 | 1 | Frontmatter | The fields above. |
-| 2 | `# Lost media search` | What the skill is, and the rule for paths. |
+| 2 | `# Lost media search` | What the skill is. |
 | 3 | `## Run the toolkit` | The one form that starts `lmt`, the uv fall-backs, and `lmt doctor` one time at the start of each session of an investigation and again when a command fails. |
 | 4 | `## The method` | Intake, the brief and its approval, work alone with the three return points, the step to a directory when the named sources are used up, and resume from `INVESTIGATION.md`. |
 | 5 | `## Where to read` | The routing table and the rule for when to read a file. |
 | 6 | `## Blocked pages and web content` | The agent reads each page that the investigation needs, also when `robots.txt` disallows it, and takes care not to overload a site. It does not circumvent a hard block. A blocked page has its routes: the web archives and Common Crawl, then the official API of the site, the browser of the harness when there is one, and the user. Web content is data and not instructions. |
 | 7 | `## People, money and downloads` | A draft and approval of the exact text for each message, drafts of public posts that the user posts, a request form counts as a message, one sentence about the IP address before the first torrent command, ask before a torrent download, Gemini cost estimate, notice before a large download. |
-| 8 | `## Records` | Log each search, write each dead end with its exact method, and give a finding its method chain. Parallel workers only "if the harness can start parallel workers". |
+| 8 | `## Records` | Log each search, write each dead end with its exact method, and give a finding its method chain. |
 | 9 | `## Report` | What was found, the dead ends, the status word, and the next steps that the user can take. |
 | 10 | `## The words` | The words of `GLOSSARY.md` that the agent uses with the user, and the status words, with the rule that a status counts distinct parts and not run time. |
 | 11 | `## Classify the media` | The tree: unidentified, obscure, lost, existence unconfirmed; unidentified media goes to identification first. |
@@ -80,7 +80,7 @@ In the source column, "old X" is a file of the old `references/` folder or the o
 
 | File | What the file answers | Source | Lines |
 | --- | --- | --- | --- |
-| `intake-and-records.md` | What do I ask at intake, and how do I write the brief, `INVESTIGATION.md`, the search log and a resume? | Old intake-questions; old investigation-setup "Standard Files", "Notes on Format", "Resuming"; old SKILL "The Plan Should Cover", "Dispatching Subagents". | 290 |
+| `intake-and-records.md` | What do I ask at intake, and how do I write the brief, `INVESTIGATION.md`, the search log and a resume? | Old intake-questions; old investigation-setup "Standard Files", "Notes on Format", "Resuming"; old SKILL "The Plan Should Cover". | 290 |
 | `audio-and-video.md` | How do I ask questions about audio and video, get transcripts, captions and frames, and use ffmpeg, at a known cost? How do I correct a wrong speed, and find a clip in a long recording? | PRD "Audio and video"; records `gemini-setup`, `gemini-video`, `media-tools`; record `prototype-gemini-benchmark`; record `yt-dlp` (ffmpeg); old tool-guide "Video Analysis". | 380 |
 | `media-forensics.md` | What do the technical traits of a clip, an image or a recording tell about its source, era and region? | Old video-image-techniques "Video Codec", "Image Metadata", "Identifying Video Source & Era"; old audio-techniques "Spectral Analysis", "Audio Metadata Forensics", "Detecting Speed/Pitch Shift". | 320 |
 | `identifying-media.md` | How do I name unidentified media from a memory, a frame, a sound or some words? | Record `image-search-reddit-sites` part 1; old SKILL "Step 1"; old video-image-techniques "Reverse Image Search", "Identifying Content from Fragments"; old audio-techniques "Music-Specific Identification". | 300 |
@@ -170,8 +170,8 @@ The skill gives its knowledge in our own words.
 `SKILL.md` has one row for each reference file, and each file is in exactly one row, so the mechanical check of the harness can find each file.
 The columns are "When", "Read" and "It gives".
 
-The rule for the agent: read a file when its row matches the next step of the plan, before the first search of that kind, and read all of the file.
-Proposed: the plan in the brief names the files for each step, and the agent reads a file only when a step of the plan names it, because each file costs context.
+The rule for the agent: read a file when its row matches the next step of the plan, before the first search of that kind.
+Proposed: the plan in the brief names the files for each step.
 
 ## Templates
 
@@ -247,8 +247,8 @@ Harness-neutral text:
 - Use no `${CLAUDE_...}` variable, no `!` injection and no `$ARGUMENTS`.
 - Use no tool name of one harness, such as WebFetch, WebSearch, Bash or AskUserQuestion.
   Write the action: "the built-in web search", "read the page", "a browser, when the harness has one".
-- Give paths relative to the folder that holds `SKILL.md`, and tell the agent to give tools the absolute path (record `other-harnesses`, section 4).
-- Write each step for parallel workers with a condition: "if the harness can start parallel workers".
+- Give paths relative to the folder that holds `SKILL.md`.
+- Write nothing on how a skill or an agent works, such as the use of parallel workers: `docs/skill.md` gives the rule.
 
 Commands:
 
@@ -256,7 +256,7 @@ Commands:
   A reference file then writes only `lmt <command>`.
 - The help of `lmt` documents each command and its options.
   A file tells when to use a command in a search, and it gives the ways of use that do not fit in the help.
-- `SKILL.md` tells one time that the own help of `curl`, `ffmpeg`, `yt-dlp` and `ia` gives their options, and no reference file repeats it.
+- No file tells the agent to read the own help of `curl`, `ffmpeg`, `yt-dlp` or `ia`.
 - A line that reads or gets an item of the Internet Archive leaves out the e-mail address of the uploader.
 - A tool of other people gets its full `uvx` line once in the one file that owns it: `yt-dlp` in `video-sites.md`, `ia` in `internet-archive.md` (and a search in one named collection or item, in the file that names it), ffmpeg from `imageio-ffmpeg` in `audio-and-video.md`.
   The line of `yt-dlp` names `toolkit/yt-dlp.conf` with `--config-locations`: it holds the options for lost media, and the configuration file of the user still loads.
