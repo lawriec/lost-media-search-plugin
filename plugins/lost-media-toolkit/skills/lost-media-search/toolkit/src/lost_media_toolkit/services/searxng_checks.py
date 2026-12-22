@@ -6,7 +6,7 @@ from collections.abc import Callable
 from lost_media_toolkit.models import config
 from lost_media_toolkit.models.errors import ToolkitError
 from lost_media_toolkit.models.results import Check, sentence
-from lost_media_toolkit.services import searxng
+from lost_media_toolkit.services import searxng, searxng_google
 
 CHECK_QUERY = "lost media"
 # These engines do not load with no contact address.
@@ -18,7 +18,12 @@ def _check(name: str, query: searxng.Query) -> Check:
         found = searxng.search(query)
     except ToolkitError as error:
         return Check(name, "fail", error.message, sentence(error.next_step))
-    return Check(name, "ok", f"answers from {', '.join(found.answered)}.")
+    detail = f"answers from {', '.join(found.answered)}"
+    if found.failed:
+        detail += f"; no answer from {searxng.reasons(found.failed)}"
+    for engine in searxng_google.ended(found.failed):
+        detail += f". {searxng_google.CAUSE}, so {engine} can stop for good"
+    return Check(name, "ok", f"{detail}.")
 
 
 def check_searxng() -> Check:
