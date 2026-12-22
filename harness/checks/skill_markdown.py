@@ -8,7 +8,7 @@ REFERENCE_FOLDERS = ("sources", "techniques", "media", "regions")
 
 REFERENCE_PATH = re.compile(rf"(?:{'|'.join(REFERENCE_FOLDERS)})/[^/\s]+\.md")
 CODE_SPAN = re.compile(r"(?<!`)(`+)(?!`)(.+?)(?<!`)\1(?!`)")
-FENCE = re.compile(r" {0,3}(`{3,}|~{3,})")
+FENCE = re.compile(r" {0,3}(`{3,}(?!.*`)|~{3,})")
 
 
 def code_spans(line: str) -> list[str]:

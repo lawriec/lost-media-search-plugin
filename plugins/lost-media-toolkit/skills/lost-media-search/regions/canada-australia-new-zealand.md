@@ -94,7 +94,7 @@ curl -L -C - -A "lost-media-toolkit" "https://applications.crtc.gc.ca/OpenData/T
 tr '\r' '\n' < files/logs-2016-01.csv | LC_ALL=C awk -F'|' '$2 == 3894 {print $3, $21, $16, $13, $20, $22, $19}'
 ```
 
-- The download can take 15 minutes, so run it in the background.
+- The download can take 15 minutes.
 - In the CSV, the line type is a number.
   19 is `PGR`, 3 is `COM`, 20 is `PRC`, 21 is `PRO`, 7 is `ID` and 8 is `INT`.
 - **Some files are UTF-16.**

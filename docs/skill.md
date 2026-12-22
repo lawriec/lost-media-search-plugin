@@ -8,7 +8,7 @@ The skill holds the method of an investigation and the guide to the toolkit.
 
 | Path in the skill folder | Content |
 | --- | --- |
-| `SKILL.md` | The frontmatter, the start command of the toolkit, the method, the routing table, the rules for blocked pages, people, money and downloads, the records, the report, the words, the classes of media, and the two lenses |
+| `SKILL.md` | The frontmatter, the advantage of the agent, the start command of the toolkit, the method, the routing table, the rules for blocked pages, people, money and downloads, the records, the report, the words, the classes of media, and the two lenses |
 | `sources/` | One file for each kind of source, such as web archives or video sites, and `directories.md`, which gives lists of more sources |
 | `techniques/` | One file for each technique, such as the intake and the records, or contacts |
 | `media/` | One file for each kind of media, such as film and TV |
@@ -18,9 +18,9 @@ The skill holds the method of an investigation and the guide to the toolkit.
 
 - The routing table is the table in the section `## Where to read` of `SKILL.md`.
   It has one row for each reference file, with the columns "When", "Read" and "It gives".
-  The agent reads a reference file only when its row matches the next step of the plan.
+  The agent reads a reference file when its row matches the next step of the plan.
 - `SKILL.md` has its parts in the order of their value to an agent that lost the end of the file, because Claude Code keeps only the first 5,000 tokens of a skill after compaction.
-  The start command, the method, the routing table and the rules for blocked pages, people, money and downloads are in that part.
+  The advantage of the agent, the start command, the method, the routing table and the rules for blocked pages, people, money and downloads come first, so that they stay in that part.
   The words, the classes and the lenses are last, because the brief and the state in `INVESTIGATION.md` hold their result.
 - A reference file is directly in one of the four reference folders, with no deeper folder.
 - A reference file does not name another reference file, so that no file sends the agent on to a third file.
@@ -87,8 +87,6 @@ The file gives the reason of each option.
   The field `all_formats` keeps the list of formats.
   The output of `-J`, `-j`, `--dump-json` and `--dump-single-json` can still hold cookies, so the skill tells the agent not to use these options.
   `--load-info-json` cannot use a data file with no formats.
-- The data file has no e-mail address as the uploader of a video or of its playlist.
-  The Internet Archive gives the address of a person there.
 - yt-dlp does not save a copy when its name is there, and its exit code is then 0.
   So the name has the height, the format and the times of a cut.
 - `tests/toolkit/commands/test_yt_dlp_options.py` runs the start command of the skill with uvx, a web server on the computer, and a user who has an invented cookies file.
@@ -105,15 +103,32 @@ Its text goes out of the skill when this test fails and the WerZatSong project d
 
 ## Rules for the text
 
+- The skill holds only the knowledge that this project adds.
+  It is the knowledge of lost media, mass media and the search of the web, the method of an investigation, and our toolkit.
+  The skill also holds the rules of the product, such as those for blocked pages, people, money and downloads.
+  The skill does not tell how a skill works, or how an agent works or operates.
+  An agent knows this without the skill, and the makers of the agents improve it all the time.
+  The skill also does not tell how to use a general tool, such as `curl` or `jq`.
+  But `lmt`, `yt-dlp`, `ia` and `ffmpeg` are the tools of the search, and their many features help to find lost media.
+  So `SKILL.md` tells the agent one time, at its start, to explore them and to use them fully.
+  It also tells the agent there to use the advanced features of a search, which an agent can use more fully than most people.
+  This text is about the search for lost media, and not about how an agent works.
+  Examples of text that stays out:
+  - "Read this file again after a compaction."
+  - "Open the picture with your file tool."
+  - "Check your work before you give it to the user."
 - The text uses ASD-STE100 Simplified Technical English and the words of `GLOSSARY.md`.
+- A sentence has at most 25 words, and a sentence that gives an instruction has at most 20.
+  The hook `skill sentence length` checks only the limit of 25, because a program cannot reliably tell an instruction from a description.
+  The reviewer checks the limit of 20.
 - The text is neutral about the harness.
   It has no variable of one harness, such as `${CLAUDE_SKILL_DIR}` or `$ARGUMENTS`, and no tool name of one harness.
-  It gives each path relative to the skill folder, and it tells the agent to give tools the absolute path.
+  It gives each path relative to the skill folder.
 - `SKILL.md` gives the full start command of the toolkit once.
   The other files write only `lmt <command>`.
 - The frontmatter has only the fields of the Agent Skills standard, because a claude.ai upload refuses other fields.
   The description has at most 1,024 characters.
-- `SKILL.md` has fewer than 300 lines and at most 3,500 words, so that an agent loses little of it after compaction.
+- `SKILL.md` has at most 350 lines and at most 4,000 words, so that the part that an agent loses after compaction stays small.
 - Each other Markdown file has at most 500 lines.
   A reference file with more than 100 lines starts with a list of its sections.
 - Each `curl` line to a web address sends the User-Agent `lost-media-toolkit`, which names the product and no person.
@@ -134,9 +149,10 @@ Its text goes out of the skill when this test fails and the WerZatSong project d
 | The hook `design history` (`harness design-history`) | No live file names the design history: its folder, its designs and their files, or a package number. `CONTRIBUTING.md` names the live files |
 | The hook `versions` (`harness versions`) | The plugin manifest, the marketplace file, the toolkit package and the root package have one version |
 | The hook `licence copy` (`harness copies`) | `LICENSE` in the skill folder is equal to `LICENSE` at the repo root |
-| The hook `SKILL.md file length` | `SKILL.md` has fewer than 300 lines |
-| The hook `SKILL.md word count` (`harness word-count`) | `SKILL.md` has at most 3,500 words, as `wc -w` counts them. The line limit does not see a long line |
+| The hook `SKILL.md file length` | `SKILL.md` has at most 350 lines |
+| The hook `SKILL.md word count` (`harness word-count`) | `SKILL.md` has at most 4,000 words, as `wc -w` counts them. The line limit does not see a long line |
 | The hook `skill reference file length` | Each other Markdown file of the skill has at most 500 lines |
+| The hook `skill sentence length` (`harness sentence-length`) | Each sentence of `SKILL.md` and of a reference file has at most 25 words. The section "How the hook counts a sentence" gives its rules |
 | The toolkit test `test_skill_commands.py` | Each `lmt <command>` in a Markdown file of the skill is a command of the toolkit, each option after it is an option of that command, the template of `INVESTIGATION.md` has the level 2 headings that `techniques/intake-and-records.md` describes, and each `curl` line to a web address sends the User-Agent of the product |
 | The toolkit test `test_help.py` | The help of a command holds each fact that the skill leaves to it |
 | The toolkit test `test_skill_scripts.py` | The script `find_clip.py`, the block that reads the names in a game file, the line for closed captions and the line for an old encoding give the correct result on made samples. Python knows each encoding of the table |
@@ -146,6 +162,27 @@ The toolkit test reads `lmt` and the next word as a command, also in prose.
 It reads the long options after the command up to the end of its code span or line, or to `|`, `;`, `&` or `#`, so give an option in the same code span as its command.
 So in prose about the toolkit, put `lmt` in a code span.
 The hook `skill structure` reads each `!` before a backtick as a shell injection of one harness, so write a name that ends with `!` outside a code span.
+
+### How the hook counts a sentence
+
+- The frontmatter, a fenced code block and a heading have no sentence.
+- A line ends a sentence, because the hook `rumdl` puts each full sentence on one line.
+  Each cell of a table counts alone.
+- A sentence ends at `.`, `!`, `?` or `:` when white space and then the start of a new sentence follow.
+  That start is a capital letter, a letter of a script with no capital letters, a quotation mark, a parenthesis or a code span.
+  Thus a small letter or a digit after the mark continues the sentence.
+- A word is a text between white space that has a letter or a digit, so a word with a hyphen is one word.
+  A list marker is not a word.
+- A code span is one word, and a text in parentheses is one word.
+- The text of a link counts, and its address does not.
+
+The hook does not see each long sentence:
+
+- A writer can hide words in parentheses or in a code span.
+- An abbreviation or a name with a mark, such as `e.g.`, `Dr.` or `Yahoo!`, ends a sentence for the hook when the start of a new sentence follows.
+- A line break that a writer makes with a backslash ends a sentence for the hook.
+
+The reviewer looks for these.
 
 ## The web addresses
 

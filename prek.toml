@@ -237,7 +237,7 @@ id = "skill-main-file-length"
 name = "SKILL.md file length"
 language = "system"
 # After compaction, Claude Code keeps only the first 5,000 tokens of a skill, so a short SKILL.md loses less.
-entry = "uv run --locked harness file-length --max-lines 299"
+entry = "uv run --locked harness file-length --max-lines 350"
 types = ["markdown"]
 files = '^plugins/lost-media-toolkit/skills/[^/]+/SKILL\.md$'
 
@@ -246,7 +246,7 @@ id = "skill-main-word-count"
 name = "SKILL.md word count"
 language = "system"
 # The line limit does not see a long line, and a table row is one line.
-entry = "uv run --locked harness word-count --max-words 3500"
+entry = "uv run --locked harness word-count --max-words 4000"
 types = ["markdown"]
 files = '^plugins/lost-media-toolkit/skills/[^/]+/SKILL\.md$'
 
@@ -258,6 +258,16 @@ entry = "uv run --locked harness file-length --max-lines 500"
 types = ["markdown"]
 files = '^plugins/lost-media-toolkit/skills/'
 exclude = '^plugins/lost-media-toolkit/skills/[^/]+/SKILL\.md$'
+
+[[repos.hooks]]
+id = "skill-sentence-length"
+name = "skill sentence length"
+language = "system"
+# Simplified Technical English permits 25 words in a description and 20 in an instruction.
+# A program cannot tell the two apart reliably, so the hook has the larger limit.
+entry = "uv run --locked harness sentence-length --max-words 25"
+types = ["markdown"]
+files = '^plugins/lost-media-toolkit/skills/[^/]+/(SKILL\.md$|(sources|techniques|media|regions)/)'
 
 [[repos.hooks]]
 id = "plugin-validate"

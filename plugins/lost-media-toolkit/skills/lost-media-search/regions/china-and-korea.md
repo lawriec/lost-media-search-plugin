@@ -117,7 +117,7 @@ Each address below answered a script in 2026-12, if its entry does not say somet
 - **Commercials of Hong Kong**:
   - `https://www.youtube.com/@TPBHKCM` has old commercials, with the year and the brand in each title.
   - `https://www.tvcmbase.com/search/` is one page with about 1,000 commercials.
-    Save it, and search in it for the brand, the actor or the year.
+    Search in it for the brand, the actor or the year.
 - **TV listings and credits of Hong Kong.**
   The database of TV and film periodicals (中港電視電影刊物資料庫) of the Hong Kong Baptist University holds *TVB Weekly* from 1967 to 1997 (1,542 issues) and TV brochures.
   `https://www.lib.polyu.edu.hk/node/21211` describes it.

@@ -104,7 +104,7 @@ curl -sG -A "lost-media-toolkit" "https://groups.google.com/g/alt.video.tape-tra
 ```
 
 - **Read the result.**
-  It is an HTML page of about 1 MB with 30 threads, so save it to a file.
+  It is an HTML page of about 1 MB with 30 threads.
   A thread has the address `https://groups.google.com/g/<group>/c/<thread>`, and a message has `/m/<message>` after it.
 - **Search all groups.**
   This search sends a reader with no account to the log-in page (checked 2026-12).
@@ -211,7 +211,7 @@ Yahoo removed all messages on 2019-12-14.
   uvx gallery-dl --config-ignore --no-input -a "lost-media-toolkit" -g --range 1-20 "blogger:https://fourcolorshadows.blogspot.com/"
   ```
 
-  `uvx gallery-dl --help` gives each option, and `--list-extractors` gives the sites with an example of each address.
+  `uvx gallery-dl --list-extractors` gives the sites with an example of each address.
   Put `blogger:` only before the address of a blog of Blogger.
   Use it with no log-in and no cookies, and only on a site that answers a plain request.
   Trap: with no `-a`, it sends the name of a browser.
