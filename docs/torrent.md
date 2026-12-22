@@ -15,6 +15,7 @@ This file tells how the two torrent commands work.
   `bittorrent.py` imports it at the top of the module in a `try` block and keeps the `ImportError` in `LOAD_ERROR`, so each other command works in the base install.
 - With no libtorrent, a torrent command stops with exit code 3, and the code `extra_missing` gives the start command with the extra.
   The code `libtorrent_not_loaded` is for a library that does not load on the platform, for example when `MSVCP140.dll` is missing on Windows.
+  The wheel does not hold this file, so the remedy on Windows is the install of the Microsoft Visual C++ Redistributable.
 - `load_torrent_file` reads a `.torrent` file, and `parse_magnet_uri` reads a magnet.
   Another source gives `invalid_source` with exit code 2.
 - The libtorrent wheels need macOS 15 or later, so uv cannot install the extra on an older macOS.
@@ -36,7 +37,7 @@ This file tells how the two torrent commands work.
   There is no scrape, because a scrape of such a torrent says "dead", and its direct web seeds are stale.
   A `.torrent` file of the Internet Archive needs no swarm.
 - The result has `name`, `infohash` (version 1, or the first 20 bytes of the version 2 hash), `metadata`, `private`, `total_size`, `files`, `trackers`, `web_seeds`, `scrape`, `archive_item` and `downloaded`.
-  Each file has `index` (from 0, as in libtorrent), `path` (where libtorrent changes each `..` to `_`), `size` and `flag`.
+  Each file has `index` (from 0, as in libtorrent), `path` (with `/` on each system, and where libtorrent changes each `..` to `_`), `size` and `flag`.
 - `flag` is `pad`, `unsafe path` (absolute, or with `..`), `double extension` (for example `x.mp4.exe`, but not `Setup 1.2.exe`), `executable` (`.exe`, `.scr`, `.bat`, `.lnk`, `.js`, `.cmd`, `.com`, `.msi`, `.ps1`, `.vbs`), `archive` (`.zip`, `.rar`, `.7z`, `.tar`, `.gz`, `.tgz`, `.bz2`, `.xz`, `.zst`, `.cab`) or null.
 
 `lmt torrent get <FILE.torrent|MAGNET> --files 0,2 --dest DIR [--idle-timeout 600] [--max-size 10]`:

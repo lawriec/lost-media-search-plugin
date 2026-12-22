@@ -10,9 +10,11 @@ import shlex
 import shutil
 import subprocess
 import sys
+import tempfile
 from collections.abc import Callable, Collection, Mapping, Sequence
 from dataclasses import dataclass
 from pathlib import Path
+from typing import IO
 
 import psutil
 
@@ -26,9 +28,10 @@ TAIL_CHARACTERS = 600
 STOP_WAIT = 10.0
 SAME_START = 1.0
 LOG_READ = 64 * 1024
-# CREATE_NEW_PROCESS_GROUP and DETACHED_PROCESS. The subprocess module defines them
+# CREATE_NEW_PROCESS_GROUP and CREATE_NO_WINDOW. The subprocess module defines them
 # only on Windows, so the values are here.
-WINDOWS_DETACHED = 0x00000200 | 0x00000008
+# With DETACHED_PROCESS, a child of the process gets a new console with a window.
+WINDOWS_OWN_CONSOLE = 0x00000200 | 0x08000000
 
 # Python warns when it deletes the object of a child that still runs, and a long
 # process runs on after the command ends.
@@ -117,6 +120,35 @@ def _tree(pid: int) -> list[psutil.Process]:
         return []
 
 
+def _output_file() -> IO[str]:
+    return tempfile.TemporaryFile("w+", encoding="utf-8", errors="replace")
+
+
+def _text(output: IO[str]) -> str:
+    output.seek(0)
+    return output.read()
+
+
+def _wait(
+    child: subprocess.Popen[bytes], command: Sequence[str], timeout: float
+) -> None:
+    with child:
+        try:
+            child.wait(timeout)
+        except subprocess.TimeoutExpired as error:
+            for member in _tree(child.pid):
+                _signal(member, psutil.Process.kill)
+            child.kill()
+            message = f"'{_shown(command)}' did not end in {timeout:g} s."
+            raise ServiceFailedError(
+                message,
+                not_done="the program was stopped before its end.",
+                next_step="run the command again later. "
+                "A slow network or a large file can need more time.",
+                code="program_timeout",
+            ) from error
+
+
 def run(
     args: Args,
     *,
@@ -132,38 +164,22 @@ def run(
     An exit code that is not 0 and not in `allow` is a failure.
     """
     command = _command(args, cwd)
-    try:
-        child = subprocess.Popen(
-            command,
-            stdin=subprocess.DEVNULL,
-            stdout=subprocess.PIPE,
-            stderr=subprocess.PIPE,
-            cwd=cwd,
-            env=_environment(env),
-            text=True,
-            encoding="utf-8",
-            errors="replace",
-        )
-    except OSError as error:
-        raise _not_started(command, error) from error
-    with child:
+    # A process that left the tree can keep a pipe open for a long time, and then
+    # the read of the pipe does not end. A file has no such wait.
+    with _output_file() as out, _output_file() as err:
         try:
-            stdout, stderr = child.communicate(timeout=timeout)
-        except subprocess.TimeoutExpired as error:
-            for member in _tree(child.pid):
-                _signal(member, psutil.Process.kill)
-            try:
-                child.communicate(timeout=STOP_WAIT)
-            except subprocess.TimeoutExpired:
-                child.kill()
-            message = f"'{_shown(command)}' did not end in {timeout:g} s."
-            raise ServiceFailedError(
-                message,
-                not_done="the program was stopped before its end.",
-                next_step="run the command again later. "
-                "A slow network or a large file can need more time.",
-                code="program_timeout",
-            ) from error
+            child = subprocess.Popen(
+                command,
+                stdin=subprocess.DEVNULL,
+                stdout=out,
+                stderr=err,
+                cwd=cwd,
+                env=_environment(env),
+            )
+        except OSError as error:
+            raise _not_started(command, error) from error
+        _wait(child, command, timeout)
+        stdout, stderr = _text(out), _text(err)
     if child.returncode != 0 and child.returncode not in allow:
         message = (
             f"'{_shown(command)}' stopped with exit code {child.returncode}: "
@@ -214,7 +230,7 @@ def start(
                 cwd=cwd,
                 env=_environment(env),
                 start_new_session=True,
-                creationflags=WINDOWS_DETACHED if sys.platform == "win32" else 0,
+                creationflags=WINDOWS_OWN_CONSOLE if sys.platform == "win32" else 0,
             )
         except OSError as error:
             raise _not_started(command, error) from error

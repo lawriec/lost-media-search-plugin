@@ -1,4 +1,4 @@
-"""A web server with TLS on 127.0.0.1, whose certificate no computer knows."""
+"""A web server on 127.0.0.1, with http or with a certificate that nobody knows."""
 
 import contextlib
 import ipaddress
@@ -51,8 +51,8 @@ class MediaServer:
     With a `refusal`, it gives only this status.
     """
 
-    def __init__(self, film: Path, certificate: Path) -> None:
-        """Start the server on a free port."""
+    def __init__(self, film: Path, certificate: Path | None = None) -> None:
+        """Start the server on a free port, with https when it gets a certificate."""
         self.film = film
         self.agents: list[str | None] = []
         self.refusal: HTTPStatus | None = None
@@ -82,12 +82,15 @@ class MediaServer:
             def log_request(self, code: int | str = "-", size: int | str = "-") -> None:
                 """Keep the test output clean. An error still shows."""
 
-        write_certificate(certificate)
-        context = ssl.create_default_context(ssl.Purpose.CLIENT_AUTH)
-        context.load_cert_chain(certificate)
         self._http = ThreadingHTTPServer((HOST, 0), Handler)
-        self._http.socket = context.wrap_socket(self._http.socket, server_side=True)
-        self.url = f"https://{HOST}:{self._http.server_port}/The%20Film.mkv?key=1"
+        address = f"{HOST}:{self._http.server_port}/The%20Film.mkv?key=1"
+        self.url = f"http://{address}"
+        if certificate is not None:
+            write_certificate(certificate)
+            context = ssl.create_default_context(ssl.Purpose.CLIENT_AUTH)
+            context.load_cert_chain(certificate)
+            self._http.socket = context.wrap_socket(self._http.socket, server_side=True)
+            self.url = f"https://{address}"
         threading.Thread(target=self._http.serve_forever, daemon=True).start()
 
     def close(self) -> None:

@@ -11,11 +11,15 @@ from lost_media_toolkit.client import state
 from lost_media_toolkit.models.errors import ServiceFailedError, SetupMissingError
 from lost_media_toolkit.services import searxng_server
 
-from tests.toolkit.fake_searxng import FIRST_PORT, FakePrograms, mode_of, settings_of
+from tests.toolkit.fake_searxng import (
+    FIRST_PORT,
+    FakePrograms,
+    only_the_user_reads,
+    settings_of,
+)
 from tests.toolkit.fake_web import FakeWeb
 
 ARCHIVE = "github.com/searxng/searxng/archive/"
-OWNER_ONLY = 0o600
 PROXY = "socks5h://me:s3cret@127.0.0.1:1080"
 
 
@@ -115,7 +119,8 @@ def test_a_region_process_has_the_proxy_for_each_engine(
 
     assert region != default
     assert settings_of("jp")["outgoing"] == {"proxies": {"all://": [PROXY]}}
-    assert mode_of("jp.yml") == mode_of("jp.json") == OWNER_ONLY
+    assert only_the_user_reads("jp.yml")
+    assert only_the_user_reads("jp.json")
     assert "NO_PROXY" not in programs.started[0]
     assert programs.started[1]["NO_PROXY"] is None
     assert programs.started[1]["no_proxy"] is None

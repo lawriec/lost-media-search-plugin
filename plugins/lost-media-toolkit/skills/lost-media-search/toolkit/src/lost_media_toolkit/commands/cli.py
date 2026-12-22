@@ -2,6 +2,7 @@
 
 import click
 
+from lost_media_toolkit.client import terminal
 from lost_media_toolkit.commands import (
     captions,
     commoncrawl,
@@ -38,3 +39,9 @@ for each in (
     doctor.doctor,
 ):
     main.add_command(each)
+
+
+def start() -> None:
+    """Start `lmt` from the command line of the system."""
+    terminal.use_utf_8()
+    main(prog_name="lmt")

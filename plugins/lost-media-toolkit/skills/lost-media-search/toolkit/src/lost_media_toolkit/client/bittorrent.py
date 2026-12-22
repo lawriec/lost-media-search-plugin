@@ -9,6 +9,7 @@ import signal
 import tempfile
 import time
 from dataclasses import asdict, dataclass, field
+from pathlib import PurePath
 from typing import TYPE_CHECKING
 
 from lost_media_toolkit.client import terminal
@@ -102,7 +103,8 @@ def files_of(info: lt.torrent_info) -> list[FileRow]:
     layout = info.layout()
     rows: list[FileRow] = []
     for index in range(layout.num_files()):
-        path = layout.file_path(index)
+        # libtorrent gives the separator of the system.
+        path = PurePath(layout.file_path(index)).as_posix()
         pad = bool(layout.file_flags(index) & lt.file_storage.flag_pad_file)
         size = layout.file_size(index)
         rows.append(

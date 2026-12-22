@@ -46,8 +46,17 @@ dev = [
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
-addopts = ["--cov", "--strict-markers", "--strict-config", "-m", "not live"]
-markers = ["live: calls a real service. Run it with `uv run task live`."]
+addopts = [
+  "--cov",
+  "--strict-markers",
+  "--strict-config",
+  "-m",
+  "not live and not start",
+]
+markers = [
+  "live: calls a real service. Run it with `uv run task live`.",
+  "start: starts the toolkit with uvx, as a user does. Run it with `uv run task start`.",
+]
 xfail_strict = true
 
 [tool.coverage.run]
@@ -96,7 +105,7 @@ ignore = [
 "tests/harness/test_branch_name.py" = [
   "TID251", # The test makes a real git repository, with git as a real boundary.
 ]
-"tests/toolkit/commands/test_live_start.py" = [
+"tests/toolkit/commands/test_start.py" = [
   "S603",   # The test calls uvx as a real boundary, with fixed arguments.
   "S607",   # The test calls uvx from PATH, as an agent does.
   "TID251", # The test starts the toolkit as an agent does, outside the toolkit.
