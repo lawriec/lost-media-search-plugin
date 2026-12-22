@@ -105,6 +105,9 @@ Its text goes out of the skill when this test fails and the WerZatSong project d
 ## Rules for the text
 
 - The text uses ASD-STE100 Simplified Technical English and the words of `GLOSSARY.md`.
+- A sentence has at most 25 words, and a sentence that gives an instruction has at most 20.
+  The hook `skill sentence length` checks only the limit of 25, because a program cannot reliably tell an instruction from a description.
+  The reviewer checks the limit of 20.
 - The text is neutral about the harness.
   It has no variable of one harness, such as `${CLAUDE_SKILL_DIR}` or `$ARGUMENTS`, and no tool name of one harness.
   It gives each path relative to the skill folder, and it tells the agent to give tools the absolute path.
@@ -136,6 +139,7 @@ Its text goes out of the skill when this test fails and the WerZatSong project d
 | The hook `SKILL.md file length` | `SKILL.md` has at most 350 lines |
 | The hook `SKILL.md word count` (`harness word-count`) | `SKILL.md` has at most 4,000 words, as `wc -w` counts them. The line limit does not see a long line |
 | The hook `skill reference file length` | Each other Markdown file of the skill has at most 500 lines |
+| The hook `skill sentence length` (`harness sentence-length`) | Each sentence of `SKILL.md` and of a reference file has at most 25 words. The section "How the hook counts a sentence" gives its rules |
 | The toolkit test `test_skill_commands.py` | Each `lmt <command>` in a Markdown file of the skill is a command of the toolkit, each option after it is an option of that command, the template of `INVESTIGATION.md` has the level 2 headings that `techniques/intake-and-records.md` describes, and each `curl` line to a web address sends the User-Agent of the product |
 | The toolkit test `test_help.py` | The help of a command holds each fact that the skill leaves to it |
 | The toolkit test `test_skill_scripts.py` | The script `find_clip.py`, the block that reads the names in a game file, the line for closed captions and the line for an old encoding give the correct result on made samples. Python knows each encoding of the table |
@@ -145,6 +149,27 @@ The toolkit test reads `lmt` and the next word as a command, also in prose.
 It reads the long options after the command up to the end of its code span or line, or to `|`, `;`, `&` or `#`, so give an option in the same code span as its command.
 So in prose about the toolkit, put `lmt` in a code span.
 The hook `skill structure` reads each `!` before a backtick as a shell injection of one harness, so write a name that ends with `!` outside a code span.
+
+### How the hook counts a sentence
+
+- The frontmatter, a fenced code block and a heading have no sentence.
+- A line ends a sentence, because the hook `rumdl` puts each full sentence on one line.
+  Each cell of a table counts alone.
+- A sentence ends at `.`, `!`, `?` or `:` when white space and then the start of a new sentence follow.
+  That start is a capital letter, a letter of a script with no capital letters, a quotation mark, a parenthesis or a code span.
+  Thus a small letter or a digit after the mark continues the sentence.
+- A word is a text between white space that has a letter or a digit, so a word with a hyphen is one word.
+  A list marker is not a word.
+- A code span is one word, and a text in parentheses is one word.
+- The text of a link counts, and its address does not.
+
+The hook does not see each long sentence:
+
+- A writer can hide words in parentheses or in a code span.
+- An abbreviation or a name with a mark, such as `e.g.`, `Dr.` or `Yahoo!`, ends a sentence for the hook when the start of a new sentence follows.
+- A line break that a writer makes with a backslash ends a sentence for the hook.
+
+The reviewer looks for these.
 
 ## The web addresses
 
