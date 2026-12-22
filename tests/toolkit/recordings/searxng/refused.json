@@ -1,15 +1,15 @@
 {
   "service": "SearXNG",
-  "recorded": "2026-12-21",
+  "recorded": "2026-12-22",
   "request": {
     "method": "GET",
-    "url": "http://127.0.0.1:46713/search?q=Doctor+Who+missing+episodes&format=json&language=all&pageno=1&engines=qwant"
+    "url": "http://127.0.0.1:44951/search?q=Doctor+Who+missing+episodes&format=json&language=all&pageno=1&engines=qwant"
   },
   "response": {
     "status": 200,
     "headers": {
       "content-type": "application/json",
-      "server-timing": "total;dur=171.282, render;dur=0"
+      "server-timing": "total;dur=206.672, render;dur=0"
     },
     "text": "{\"query\": \"Doctor Who missing episodes\", \"results\": [], \"answers\": [], \"corrections\": [], \"infoboxes\": [], \"suggestions\": [], \"unresponsive_engines\": [[\"qwant\", \"access denied\"]]}"
   }

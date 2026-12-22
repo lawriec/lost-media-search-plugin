@@ -26,10 +26,11 @@ Then use `lmt search` as the main route, for these reasons:
 - It gives the suggestions of an engine, which are words that other people type.
 
 `lmt search` runs the program SearXNG on this computer.
-A plain search asks Google, Yahoo and DuckDuckGo.
+A plain search asks Google, Yahoo, DuckDuckGo, Qwant and Yandex, and smaller indexes, such as Wiby and Neocities for personal sites and BoardReader for forums.
 The first run downloads about 150 MB and takes about one minute.
 The engines `wikipedia`, `wikidata` and `openstreetmap` are off until the user sets `LMT_CONTACT` to an e-mail address or a web page.
-SearXNG then asks Wikipedia and Wikidata in each plain search and sends them the address, and it sends the address to some other engines when you name them, so let the user decide.
+SearXNG then asks Wikipedia and Wikidata in each plain search.
+It sends the address to them, to Keenable, Mwmbl and Reader Funded in each plain search, and to some other engines when you name them, so let the user decide.
 Wikipedia gives a result only when the query is the title of a page.
 `sources/wikis.md` reads the wikis without it.
 
@@ -47,6 +48,8 @@ lmt search '"About Dressy Sally" Pinwheel' --json
   Read all of the file that `files` names.
 - `unresponsive_engines` gives each engine that did not answer, with its reason.
   Read it for each search, because a search with no answer from Google is a weaker search.
+- `empty_engines` gives each engine that answered with no result.
+  Some sites refuse in this way, for example Bandcamp and BTDigg, so this does not show that they have no page.
 - `--page 2` gives the next page.
   For a rare title, read more pages until a page gives nothing new, because engines put popular pages first.
   Google gives at most 5 pages here, so change the query when you need more.
@@ -130,14 +133,14 @@ lmt search 'ルパン三世 CM ペプシ' --region jp
   `jp` is Japanese, `cn` and `tw` are Chinese, `kr` is Korean, `ru` is Russian, `br` is Brazilian Portuguese and `mx` is Mexican Spanish.
   `lmt search --help` gives all codes.
 - It gives the language and the country to each engine that can use them, and it does not translate the query.
-- Some countries have their own engine, with a different index.
-  `seznam` is for Czechia and `naver` is for South Korea:
+- It adds the engines of the region, with a different index.
+  For example, `cz` adds Seznam, `kr` adds Naver, and `cn` adds Baidu and Sogou.
+  With `--category videos`, `cn` adds Chinese video sites, and `fr` adds the archive INA:
 
 ```bash
-lmt search 'O parádivé Sally' --region cz --engines seznam
+lmt search 'O parádivé Sally' --region cz
 ```
 
-- Also run the search with only `--region`, because `--engines` replaces the usual engines.
 - Naver gave some addresses that do not go with their titles (checked 2026-12), so open the page before you record it.
 - Do not use the engine `bing`.
   With a region it gives nothing, and with no region its results do not go with the query (checked 2026-12).
@@ -204,7 +207,7 @@ Engines show few posts of social sites and closed forums, so no result there doe
   Do not start SearXNG again to go around this wait, because more requests can make the refusal longer.
 - DuckDuckGo, Google Videos and Vimeo often refuse `lmt search` (checked 2026-12).
   The other engines still answer.
-- When each engine failed, the command stops with exit code 4.
+- When each engine failed, or in a plain search each large index, the command stops with exit code 4.
   This is not a dead end: wait, or use the built-in web search.
 - SearXNG reads a word that starts with an exclamation mark or a colon, or a word such as `<3`, as a command, and `lmt search` then stops.
   Put quotation marks directly around that word.

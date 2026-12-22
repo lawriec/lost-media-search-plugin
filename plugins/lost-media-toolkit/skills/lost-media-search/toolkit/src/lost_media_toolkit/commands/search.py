@@ -128,6 +128,11 @@ def search_result(
     heading = [f"{summary}{':' if rows else '.'}"]
     if failed:
         heading.append(f"No answer from: {searxng.reasons(found.failed)}.")
+    # Some sites refuse with a page that SearXNG reads as an empty answer.
+    with_results = {name for row in found.results for name in row["engines"]}
+    empty = [name for name in found.answered if name not in with_results]
+    if empty:
+        heading.append(f"An answer with no result from: {', '.join(empty)}.")
     if found.suggestions:
         heading.append(f"Suggestions: {' | '.join(found.suggestions)}")
     return Result(
@@ -140,6 +145,7 @@ def search_result(
             "proxy": found.proxy,
             "results": rows,
             "answered_engines": found.answered,
+            "empty_engines": empty,
             "unresponsive_engines": failed,
             "suggestions": found.suggestions,
         },

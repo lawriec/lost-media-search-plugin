@@ -25,6 +25,7 @@ from lost_media_toolkit.models.errors import (
     ServiceFailedError,
     SetupMissingError,
 )
+from lost_media_toolkit.services import searxng_settings
 
 DEFAULT = "default"
 COMMIT = "7338ddb4683a620c534c4803b7c29dc091949131"
@@ -49,21 +50,6 @@ INSTALL_REMEDY = "allow access to github.com and pypi.org, then run the command 
 CA_VARIABLES = ("SSL_CERT_FILE", "CURL_CA_BUNDLE", "REQUESTS_CA_BUNDLE")
 # A variable of Python can hide the source, or put other packages first.
 PYTHON_VARIABLES = ("PYTHONPATH", "PYTHONHOME", "PYTHONSAFEPATH", "PYTHONUTF8")
-# The first list has engines for words and money, which are no web search.
-# The answers of Bing have no relation to the query.
-# Radio Browser looks up a host name at the start, around the proxy of a region.
-# Yahoo is a second index next to Google, and it gives suggestions.
-ENGINES = [
-    *(
-        {"name": name, "disabled": True}
-        for name in ("currency", "dictzone", "lingva", "mymemory translated")
-    ),
-    {"name": "bing", "disabled": True},
-    {"name": "radio browser", "inactive": True},
-    {"name": "yahoo", "disabled": False},
-    # By default, these engines give a box for a web page, and nothing in the results.
-    *({"name": name, "display_type": ["list"]} for name in ("wikipedia", "wikidata")),
-]
 
 
 @dataclass(frozen=True)
@@ -159,31 +145,35 @@ def _install(folder: Path) -> Path:
     return source
 
 
-def _settings(port: int, proxy: str | None) -> dict[str, Any]:
+def _settings(
+    chosen: Mapping[str, Any], port: int, proxy: str | None
+) -> dict[str, Any]:
     settings: dict[str, Any] = {
         "use_default_settings": True,
+        **chosen,
         "server": {
             "bind_address": ports.LOCAL,
             "port": port,
             "secret_key": secrets.token_hex(),
             "limiter": False,
         },
-        "search": {"formats": ["html", "json"]},
         "valkey": {"url": False},
-        "engines": ENGINES,
     }
     contact = config.contact()
     if contact is not None:
         settings["general"] = {"contact_url": contact}
     if proxy is not None:
         # A proxy for each engine lets a category search go out directly.
-        settings["outgoing"] = {"proxies": {"all://": [proxy]}}
+        settings["outgoing"] = {
+            **settings.get("outgoing", {}),
+            "proxies": {"all://": [proxy]},
+        }
     return settings
 
 
-def _setup(proxy: str | None) -> str:
+def _setup(chosen: Mapping[str, Any], proxy: str | None) -> str:
     """Give a hash of all that a process reads one time, at its start."""
-    text = json.dumps([COMMIT, ENGINES, config.contact(), proxy])
+    text = json.dumps([COMMIT, chosen, config.contact(), proxy])
     return hashlib.sha256(text.encode()).hexdigest()
 
 
@@ -255,10 +245,16 @@ def _wait(running: process.Running, port: int, log: Path) -> None:
         )
 
 
-def _start(folder: Path, source: Path, name: str, proxy: str | None) -> Server:
+def _start(
+    folder: Path,
+    source: Path,
+    name: str,
+    proxy: str | None,
+    chosen: Mapping[str, Any],
+) -> Server:
     port = ports.free_port()
     # JSON is also YAML, so the toolkit needs no YAML package.
-    state.write_json(folder / f"{name}.yml", _settings(port, proxy))
+    state.write_json(folder / f"{name}.yml", _settings(chosen, port, proxy))
     log = folder / f"{name}.log"
     log.unlink(missing_ok=True)
     running = process.start(
@@ -267,7 +263,7 @@ def _start(folder: Path, source: Path, name: str, proxy: str | None) -> Server:
         cwd=source,
         env=_environment(folder, name, proxy),
     )
-    server = Server(running, port, _setup(proxy))
+    server = Server(running, port, _setup(chosen, proxy))
     state.write_json(
         folder / f"{name}.json",
         {
@@ -281,10 +277,13 @@ def _start(folder: Path, source: Path, name: str, proxy: str | None) -> Server:
     return server
 
 
-def ensure(name: str, proxy: str | None) -> int:
+def ensure(
+    name: str, proxy: str | None, chosen: Mapping[str, Any] = searxng_settings.SETTINGS
+) -> int:
     """Give the port of the process, and install and start SearXNG if necessary.
 
-    A process with another commit, other settings or another proxy starts again.
+    `chosen` replaces values of the default settings of SearXNG. A process with
+    another commit, other settings or another proxy starts again.
     """
     with state.held("searxng"):
         folder = _folder()
@@ -292,13 +291,13 @@ def ensure(name: str, proxy: str | None) -> int:
         server = _record(folder / f"{name}.json")
         if server is not None:
             if (
-                server.setup == _setup(proxy)
+                server.setup == _setup(chosen, proxy)
                 and process.is_running(server.running)
                 and ports.refusal(ports.LOCAL, server.port) is None
             ):
                 return server.port
             process.stop(server.running)
-        return _start(folder, source, name, proxy).port
+        return _start(folder, source, name, proxy, chosen).port
 
 
 def _stop_all(folder: Path) -> list[str]:
