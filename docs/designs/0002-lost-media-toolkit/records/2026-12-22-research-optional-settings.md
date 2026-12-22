@@ -220,23 +220,16 @@ It works now, and its new version has no public key.
 ## What is not verified
 
 - No key and no account was used, so each limit and each result with a key comes from the documentation.
-
 - The sign-up forms were not opened.
   "No card" stands only where a page says it.
-
 - The free credits of Filmot, and the daily limit of Google Books from Google itself.
-
 - The terms about AI of Tumblr, eBay and Trove.
-
 - The answer of the YouTube Data API when YouTube refuses `yt-dlp` from the same address.
-
 - The proxy tests on macOS and on Windows.
-
 - These services refused a page to a script:
   - With 403: Discogs, SauceNAO, MobyGames, Giant Bomb, Genius, a page of Trakt, TinEye, eBay, Reddit, DPLA, HathiTrust, SecurityTrails and the developer site of Yahoo Japan.
   - With a captcha or a check for bots: Yandex and Trove.
-
-  For Discogs, Genius, MobyGames and Giant Bomb, an archived copy was readable.
+- For Discogs, Genius, MobyGames and Giant Bomb, an archived copy was readable.
 
 ## Main addresses
 
