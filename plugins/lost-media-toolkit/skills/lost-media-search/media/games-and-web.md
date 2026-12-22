@@ -336,9 +336,9 @@ data = open(sys.argv[1], "rb").read()
 parts, left = [data], 200_000_000
 try:
     if data[:3] == b"ZWS":
-        size = struct.pack("<Q", struct.unpack("<I", data[4:8])[0] - 8)
-        stream = data[12:17] + size + data[17:]
-        parts.append(lzma.LZMADecompressor(lzma.FORMAT_ALONE).decompress(stream, left))
+        size = max(struct.unpack("<I", data[4:8])[0] - 8, 0)
+        stream = data[12:17] + b"\xff" * 8 + data[17:]
+        parts.append(lzma.LZMADecompressor(lzma.FORMAT_ALONE).decompress(stream, min(left, size)))
         left -= len(parts[-1])
 except (lzma.LZMAError, struct.error) as error:
     print("LZMA data not read:", error, file=sys.stderr)

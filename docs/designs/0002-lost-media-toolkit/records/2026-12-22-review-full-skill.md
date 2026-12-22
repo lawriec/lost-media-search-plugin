@@ -242,7 +242,7 @@ It ran `find_clip.py` 3,440 times, with made and real sound and ten seeds.
 | The line for closed captions | It joined the rows and printed NUL characters | A new line gives each row on its own line, and it keeps a row with italic text or an accent together |
 | Constant tones, "10 dB or more is clear" | Noise alone gives 12 to 17 dB in 2 s | Use 20 seconds to 10 minutes |
 | The comparison of two frames | Black bars gave 8 to 30, and the text said 20 or more | New limits, with a trap for frames with no detail |
-| The names in a game file | A name with a space loses its first part | A trap |
+| The names in a game file | On Windows, a complete file with LZMA gave no names. A name with a space loses its first part | The block gives the decoder no size, and it limits the output. A trap |
 | The codes of the CRTC logs | `NRN` is "No recognized nationality" | Corrected |
 
 A gate can run these scripts, and it is small, so it is in the change: `tests/toolkit/commands/test_skill_scripts.py`.
