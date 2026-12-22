@@ -21,12 +21,14 @@ Each state of a site is from a check in 2026-12.
 - **The Japanese setting.**
   Put the Japanese title and one word of the table below in the query, and make one query for each word:
 
-```bash
-lmt search 'オバケのQ太郎 未放送' --region jp
-```
+  ```bash
+  lmt search 'オバケのQ太郎 未放送' --region jp
+  ```
 
 - **Fan drawings of a scene, to confirm a memory**: add `--category images`, because the region `jp` then also searches Pixiv.
+
 - **A foreign name in a Japanese page**: search its katakana form too.
+
 - **Yahoo Japan from the EEA or the UK.**
   All its services, also the auctions, refuse a user or a script there with a notice and HTTP 403.
   Tell such a user before you plan a step on these sites.
@@ -87,18 +89,22 @@ Sellers, uploaders and forum users write these words.
   It holds many uploads of old TV clips, commercials and anime openings from 2007 on.
   Its official search API needs no key, and this query gives the oldest uploads first:
 
-```bash
-curl -sG -A "lost-media-toolkit" "https://snapshot.search.nicovideo.jp/api/v2/snapshot/video/contents/search" --data-urlencode "q=CM 1989" --data-urlencode "targets=title,description,tags" --data-urlencode "fields=contentId,title,startTime" --data-urlencode "_sort=+startTime" --data-urlencode "_limit=20" --data-urlencode "_context=lost-media-search"
-```
+  ```bash
+  curl -sG -A "lost-media-toolkit" "https://snapshot.search.nicovideo.jp/api/v2/snapshot/video/contents/search" --data-urlencode "q=CM 1989" --data-urlencode "targets=title,description,tags" --data-urlencode "fields=contentId,title,startTime" --data-urlencode "_sort=+startTime" --data-urlencode "_limit=20" --data-urlencode "_context=lost-media-search"
+  ```
 
-- `curl --help all` gives each option.
+  `curl --help all` gives each option.
   The page of each video is `https://www.nicovideo.jp/watch/<contentId>`, and yt-dlp downloads from it.
+
 - **A deleted Niconico video.**
   Nicolog keeps a log page of a video: `https://www.nicolog.jp/watch/<contentId>`.
   It refuses a script with a Cloudflare challenge, so give the link to the user.
+
 - **Deleted videos of Japanese YouTube channels**: `https://w.atwiki.jp/sakujohakkutsu/`, a wiki with a page for each channel.
+
 - **YouTube.**
   Uploaders of old commercials often give the year and the station in the title, so search for example `懐かしいCM 1987年`.
+
 - **Bilibili.**
   Many Japanese clips that YouTube and Niconico deleted survive there.
   Search with the Japanese title, and also with the Chinese title.
@@ -119,7 +125,7 @@ curl -sG -A "lost-media-toolkit" "https://snapshot.search.nicovideo.jp/api/v2/sn
 - **Yahoo!オークション, live and closed auctions.**
   Its search of closed auctions is `https://auctions.yahoo.co.jp/closedsearch/closedsearch?p=<words>`.
   It shows about the last 180 days.
-  Trap: the check of this address got only the notice for the EEA and the UK, so test it with a common word first.
+  Trap: it shows only a notice to a reader in the EEA or the UK, so test it with a common word first.
   Until 2023-11-01 the name was ヤフオク!, and many people still write it, so search both names on the web.
 - **Older closed auctions of Yahoo.**
   Two sites keep items with the price and the photos.
@@ -148,16 +154,17 @@ curl -sG -A "lost-media-toolkit" "https://snapshot.search.nicovideo.jp/api/v2/sn
   By date: `https://www.nhk.or.jp/archives/chronicle/timetable/?date=<YYYY-MM-DD>&channel=0`, where 0 is General TV and 1 is Educational TV.
   Trap: the results load with scripts, and a browser with no window gets no page, so give the link to the user.
   Trap: it has only the schedules of Tokyo.
+
 - **The data set of the Media Arts Database (メディア芸術データベース).**
   It gives the dates, the count of episodes, the station, the staff and the cast of anime, and data of games and manga.
   Download one part, and search in the file:
 
-```bash
-curl -sL -A "lost-media-toolkit" -o files/madb-207.zip "https://github.com/mediaarts-db/dataset/releases/latest/download/metadata207_json.zip"
-unzip -p files/madb-207.zip | jq -c '."@graph"[] | select(tostring | test("ひみつのアッコちゃん"))'
-```
+  ```bash
+  curl -sL -A "lost-media-toolkit" -o files/madb-207.zip "https://github.com/mediaarts-db/dataset/releases/latest/download/metadata207_json.zip"
+  unzip -p files/madb-207.zip | jq -c '."@graph"[] | select(tostring | test("ひみつのアッコちゃん"))'
+  ```
 
-- Change the number for another part: 207 TV anime series, 208 TV anime specials, 201 TV anime programmes, 202 anime video releases, 205 anime films, 301 game packages, 102 issues of manga magazines.
+  Change the number for another part: 207 TV anime series, 208 TV anime specials, 201 TV anime programmes, 202 anime video releases, 205 anime films, 301 game packages, 102 issues of manga magazines.
   `https://mediaarts-db.artmuseums.go.jp/` has the same data, but it shows nothing without scripts.
 
 ## Libraries and magazines
@@ -167,27 +174,30 @@ The National Diet Library (NDL) receives a copy of each publication of Japan, wi
 - **NDL Search, for the NDL and many other Japanese libraries.**
   Its API needs no key and gives RSS:
 
-```bash
-curl -sG -A "lost-media-toolkit" "https://ndlsearch.ndl.go.jp/api/opensearch" --data-urlencode "title=ウルトラマン 番組" --data-urlencode "cnt=20"
-```
+  ```bash
+  curl -sG -A "lost-media-toolkit" "https://ndlsearch.ndl.go.jp/api/opensearch" --data-urlencode "title=ウルトラマン 番組" --data-urlencode "cnt=20"
+  ```
 
-- Use `title=`, `creator=` or `any=` for the field, and `cnt=` for the count of results.
+  Use `title=`, `creator=` or `any=` for the field, and `cnt=` for the count of results.
   Each `<item>` has a `<link>` to the record, and `<openSearch:totalResults>` gives the count.
+
 - **The NDL Digital Collections, scans with a full-text search.**
   `https://dl.ndl.go.jp/search/searchResult?keyword=<words>` searches books, magazines and old sound recordings (歴史的音源).
   The results load with scripts, so use the browser of the harness, or give the link to the user.
   Trap: only a scan with ログインなしで閲覧可能 is open to all.
   送信サービスで閲覧可能 needs a registered user who lives in Japan, and 国立国会図書館内限定 needs a visit.
   For these, give the user the record and its level.
+
 - **The Collaborative Reference Database (レファレンス協同データベース).**
   It holds questions to Japanese libraries with the answers and their sources, for example about an old programme, song or story.
   Its API needs no key and gives XML:
 
-```bash
-curl -sG -A "lost-media-toolkit" "https://crd.ndl.go.jp/api/refsearch" --data-urlencode "type=reference" --data-urlencode 'query=anywhere all "アニメ タイトル"' --data-urlencode "results_num=20"
-```
+  ```bash
+  curl -sG -A "lost-media-toolkit" "https://crd.ndl.go.jp/api/refsearch" --data-urlencode "type=reference" --data-urlencode 'query=anywhere all "アニメ タイトル"' --data-urlencode "results_num=20"
+  ```
 
-- Trap: a long everyday phrase gives nothing, so use two or three nouns.
+  Trap: a long everyday phrase gives nothing, so use two or three nouns.
+
 - **Oya Soichi Bunko (大宅壮一文庫), popular magazines.**
   Use it for articles about TV programmes and celebrities that the NDL index does not have.
   `https://www.oya-bunko.or.jp/` sends copies for a fee: 150 JPY for a page and 500 JPY for the order, plus the post.
@@ -212,17 +222,15 @@ curl -sG -A "lost-media-toolkit" "https://crd.ndl.go.jp/api/refsearch" --data-ur
 ## Versions, dubs and copies outside Japan
 
 - **A withdrawn episode.**
-  Japanese-language stations in other countries can have aired an episode that the owner later withdrew.
-  Look for home recordings of KIKU in Hawaii, which aired Japanese programmes with English subtitles, with the name of the station and the title.
+  Look for home recordings of KIKU in Hawaii, which aired Japanese programmes with English subtitles.
   `List of Japanese-language television channels` on Wikipedia gives more stations under "Other countries".
 - **The first TV dub of a foreign film.**
-  The master is often gone, and fans can have a copy.
-  Search the title with 初回放送版 and 吹き替え, and ask collectors for sound recordings on open-reel tape too, and not only for video.
+  Search the title with 初回放送版 and 吹き替え, and ask collectors for open-reel tapes too.
 - **More than one version of a withdrawn work.**
   Copies can differ in the cuts, the commercials of the sponsor, the length and the language.
   Search for `<title> バージョン違い`, list the names of the versions, and search each name before you call the work complete.
 
 ## Peer-to-peer networks
 
-Some Japanese recordings went round only on the networks of Japan: Winny, Share and Perfect Dark.
+People shared some Japanese recordings only on the networks of Japan: Winny, Share and Perfect Dark.
 The toolkit has no client for them, and you do not run such a program, so give the user this fact as information only.

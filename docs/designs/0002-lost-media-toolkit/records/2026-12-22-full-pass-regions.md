@@ -87,7 +87,7 @@ A shorter wording of the same fact is not in the table.
 | RA25 | `japan.md`: Versions, dubs and copies outside Japan | A method, with no address |
 | RA26 | `japan.md`: Libraries and magazines | 200. The prices are from its price page. Its OPAC gave an empty 202, so the file does not name it |
 | RA27 | `japan.md`: Broadcast and film archives | 200, the list of films answers |
-| DS28 | `japan.md`: Shops and auctions | 403, the notice for the EEA and the UK. The address of the closed search was not tested, and the file says so. The 180 days are from Aucfan |
+| DS28 | `japan.md`: Shops and auctions | The address of the closed search gave 403 and only the notice for readers in the EEA and the UK, so its results were not seen. The file gives this trap. The 180 days are from Aucfan |
 | Aucview, from the dropped sites | `japan.md`: Shops and auctions | See RA16 |
 | Jauce, from the dropped sites | Out of `japan.md` | The file has two proxy buyers with the same use |
 | SK22 | `japan.md`: Web archives of Japan | 200, a list of copies |

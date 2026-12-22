@@ -1,6 +1,7 @@
 # The United Kingdom and Ireland
 
-This file gives the archives, the listings, the collectors and the shops for British and Irish media, and it tells which ITV company and which archive belong to a region.
+This file gives the archives, the listings, the collectors and the shops for British and Irish media.
+It also tells which ITV company and which archive belong to a region.
 
 - Start here
 - Missing programmes
@@ -33,13 +34,15 @@ For a web search from the country, use `lmt search` with `--region gb` or `--reg
   `https://www.tvbrain.info/tv-archive?showname=<title>&type=lostshow`, with `+` between the words, lists each missing or incomplete episode with its date.
   It also tells when only a home audio recording or some sequences survive.
   Below the list, it links the programmes that exist.
-  Trap: it has little on sport, documentaries, religion, quiz shows, reality shows and children's magazine and music shows, so no result does not prove that the programme survives.
+  Trap: it has little on sport, documentaries, religion, quiz shows, reality shows and children's magazine and music shows.
+  So an empty result does not prove that the programme survives.
 - **An old link to `lostshows.com`.**
   That site is now a general site about old TV, with no database, so search for the title on TV Brain.
 - **Why the BBC does not have a programme.**
   `https://www.bbc.co.uk/archiveservices/wiped-missing-and-lost` gives each cause, and the cause tells which copies can exist.
 - **A British play or drama of the 1950s and 1960s.**
-  The Library of Congress in the United States holds the NET collection, more than 20,000 reels of 16 mm film from an American educational network that bought British plays.
+  The Library of Congress in the United States holds the NET collection, more than 20,000 reels of 16 mm film.
+  They are from an American educational network that bought British plays.
   Ask its moving image reference librarians for the title, also when the BFI has nothing.
   The companies in it include the BBC, Rediffusion and Thames.
 
@@ -82,7 +85,8 @@ uvx --from internetarchive ia search 'title:"TV Times" AND mediatype:texts' -f t
   Start at `https://collections-search.bfi.org.uk/web`, and search in "Film and Television Works".
   The search is a form, so use the browser of the harness, or give the link to the user.
   Trap: the address without `/web` shows an empty server page.
-  Trap: less than half of the titles are in the collection, so a hit is not a copy: read the symbols of the record.
+  Trap: less than half of the titles are in the collection, so a result does not prove that the BFI has a copy.
+  Read the symbols of the record.
   One symbol means "held", one means "no film or video materials are held", and one means "viewable at the Mediatheque".
   Trap: the site reports faults, so ask `archive.access@bfi.org.uk` when a search fails.
 - **Recordings from the air.**
@@ -106,7 +110,7 @@ uvx --from internetarchive ia search 'title:"TV Times" AND mediatype:texts' -f t
   It answers commissioned writers, accredited academic researchers and commercial projects, by appointment.
   Trap: it does not answer a personal enquiry and sends no copies, so look for a researcher who has access.
 - **A copy for a person in the programme.**
-  A named or featured contributor can possibly buy a copy for personal use from the BBC, so a cast or crew member is a good contact.
+  A named or featured contributor can sometimes buy a copy for personal use from the BBC, so a cast or crew member is a good contact.
   The rules are at `https://www.bbc.co.uk/archiveservices/archive-access-for-non-commercial-use`.
 - **The sound collection of the British Library.**
   It has radio recorded from the air since 1963, and BBC recordings.
@@ -125,7 +129,8 @@ uvx --from internetarchive ia search 'title:"TV Times" AND mediatype:texts' -f t
 ITV was a network of regional companies, and each one made and kept its own programmes.
 The credits, the ident and the region tell the company, and the company tells the archive.
 Before 1968-09-21, some regions had their own listings magazine.
-"ITV" in the last column means that ITV plc owns the company now, so look in the catalogue of the BFI first, and then ask ITV.
+"ITV" in the last column means that ITV plc owns the company now.
+Look in the catalogue of the BFI first, and then ask ITV.
 
 | Region | Company and years | Where the programmes or the listings are |
 | --- | --- | --- |
@@ -179,7 +184,8 @@ The regional archives also hold local BBC news, amateur films and the films of l
 - **The Wales Broadcast Archive.**
   About 550,000 broadcasts of BBC Wales, ITV Wales and S4C, also TWW, Harlech and HTV, in one search.
   More than 13,000 play online, and the others play at the "Clip Corners" in Wales: `https://www.library.wales/wales-broadcast-archive/clip-corners`.
-  Trap: the search gives results that hold only one of the words, so read the first pages only, and use the title in Welsh and in English.
+  Trap: the search gives results that hold only one of the words.
+  Read the first pages only, and use the title in Welsh and in English.
 
 ## Commercials, continuity and idents
 

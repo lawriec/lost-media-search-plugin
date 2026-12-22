@@ -63,16 +63,17 @@ Each address below answered a script in 2026-12, if its entry does not say somet
   The pages at `lostmedia.fandom.com/es` give a Cloudflare challenge, but the API works.
   `curl --help all` gives each option.
 
-```bash
-curl -sG -A "lost-media-toolkit" https://lostmedia.fandom.com/es/api.php --data-urlencode action=query --data-urlencode list=search --data-urlencode "srsearch=chileno encontrado" --data-urlencode srwhat=text --data-urlencode srlimit=50 --data-urlencode format=json | jq -r '.query.search[].title'
-```
+  ```bash
+  curl -sG -A "lost-media-toolkit" https://lostmedia.fandom.com/es/api.php --data-urlencode action=query --data-urlencode list=search --data-urlencode "srsearch=chileno encontrado" --data-urlencode srwhat=text --data-urlencode srlimit=50 --data-urlencode format=json | jq -r '.query.search[].title'
+  ```
 
   For a full list, use `list=categorymembers` with `cmtitle=Categoría:Material encontrado` or `cmtitle=Categoría:Doblajes perdidos`.
 
 - **Fan forums for one programme**, such as the Fórum Chaves for *El Chavo del Ocho* and *El Chapulín Colorado*.
   `https://www.forumchaves.com.br/` gives a Cloudflare challenge, so read it in a web archive or give the link to the user.
+
 - **Taringa!**, a large Argentine forum that closed on 2024-03-24.
-  Its posts held many links to old media, so list them with `lmt wayback` and `--match prefix`.
+  Its posts held many links to old media, so list them with `lmt wayback "taringa.net/posts/" --match prefix --collapse urlkey`.
   Trap: `https://www.taringa.net/` still answers, but it shows only a title.
 
 ## Brazil
@@ -172,18 +173,21 @@ The TV listings give the channel, the date and often the title of the episode.
 
 - **Folha de S.Paulo**: `https://acervo.folha.uol.com.br/busca.do?keyword=<words>` gives the counts by section, such as "Ilustrada" for culture.
   Trap: the full pages can need a subscription.
+
 - **O Estado de São Paulo** (Estadão): `https://www.estadao.com.br/acervo/`.
+
 - **Hemeroteca Nacional Digital de México**, Mexican and some foreign periodicals with full-text search.
   The form is at `https://hndm.iib.unam.mx/`, and a script can send it:
 
-```bash
-curl -sL -A "lost-media-toolkit" https://hndm.iib.unam.mx/consulta/busqueda/buscarPalabras --data-urlencode "palabras=Topo Gigio"
-```
+  ```bash
+  curl -sL -A "lost-media-toolkit" https://hndm.iib.unam.mx/consulta/busqueda/buscarPalabras --data-urlencode "palabras=Topo Gigio"
+  ```
 
   Trap: it finds pages with only one of the words, so use the filters for the year and the paper.
 
 - **El Mundo** (Puerto Rico), 1919 to 1990, free with full-text search.
   Change the words and the years in this address: `https://gpa.eastview.com/crl/elmundo/?a=q&r=1&results=1&txq=telenovela&dafyq=1975&datyq=1975`.
+
 - **Papers in the Google News Archive.**
   Open a paper with `https://news.google.com/newspapers?nid=<code>`.
   The guide on newspapers tells how to open an issue by its date.

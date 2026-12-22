@@ -22,20 +22,23 @@ Each address below answered a script in 2026-12, if its entry does not say somet
 
 - **`lmt search` with a region**: `--region in`, `--region id`, `--region th` and `--region vn`.
   The other countries have no region, so write the query in the local language.
+
 - **Dailymotion**, for old serials, films and commercials of PTV, Doordarshan, BTV and the channels of Southeast Asia.
   Search each term of the last section, with the name of the channel.
   `curl --help all` gives each option.
 
-```bash
-curl -sG -A "lost-media-toolkit" "https://api.dailymotion.com/videos" --data-urlencode "search=iklan jadul" --data-urlencode "fields=id,title,created_time,duration,owner.screenname" --data-urlencode "limit=100" | jq -r '.list[] | "\(.id) \(.duration) \(."owner.screenname") \(.title)"'
-```
+  ```bash
+  curl -sG -A "lost-media-toolkit" "https://api.dailymotion.com/videos" --data-urlencode "search=iklan jadul" --data-urlencode "fields=id,title,created_time,duration,owner.screenname" --data-urlencode "limit=100" | jq -r '.list[] | "\(.id) \(.duration) \(."owner.screenname") \(.title)"'
+  ```
 
   Trap: news clips fill the results, so add a decade, a channel or a programme to the query.
 
 - **Lost media wikis**: only the Philippines have a known wiki of their own.
   For another country, search the English wikis with the local title and the name of the channel.
+
 - **Hindi titles in Latin letters.**
   Uploaders often write Hindi in Latin letters or use English, so search "purani yadein" and "old Doordarshan ads" before Devanagari.
+
 - **Thai titles**: they give the Buddhist year, so add it to the query.
   The guide on foreign languages tells how to calculate it.
 
@@ -66,7 +69,7 @@ curl -sG -A "lost-media-toolkit" "https://api.dailymotion.com/videos" --data-url
   Each row gives the title, the applicant, the producer, the date and the decision, also for foreign films.
   Trap: the files are pictures with no text, and one has 439 pages, so go to the date of the release and read the page images.
 
-- **The National Film Archive of India (NFAI) in Pune**, for Indian films, and for foreign films that a laboratory in Bombay processed.
+- **The National Film Archive of India (NFAI) in Pune**, for Indian films.
   Its site has no catalogue of its films, so ask for a search of its database, by title, director and laboratory: `https://nfai.nfdcindia.com/contact.php`.
 
 - **Indian silent films in Paris**: ask the Fondation Jérôme Seydoux-Pathé, `https://www.fondation-jeromeseydoux-pathe.com/`, which held prints of them.
@@ -74,21 +77,15 @@ curl -sG -A "lost-media-toolkit" "https://api.dailymotion.com/videos" --data-url
 - ***Filmindia* magazine**, for reviews, advertisements and release dates from 1935 on, on the Internet Archive.
   `uvx --from internetarchive ia --help` gives each option.
 
-```bash
-uvx --from internetarchive ia search 'title:(filmindia) AND mediatype:texts' -f title -f date -s 'date asc' -p rows:300 -p page:1
-```
+  ```bash
+  uvx --from internetarchive ia search 'title:(filmindia) AND mediatype:texts' -f title -f date -s 'date asc' -p rows:300 -p page:1
+  ```
 
   Trap: the date of an item can be wrong, so read the date on the cover.
 
 ## India: television and radio
 
-- **The archive channel of Doordarshan and All India Radio**: search in the channel, and not only on YouTube.
-  `yt-dlp --help` gives each option.
-
-```bash
-uvx yt-dlp --flat-playlist --print "%(title)s %(webpage_url)s" "https://www.youtube.com/@DDARCHIVES/search?query=<words>"
-```
-
+- **The archive channel of Doordarshan and All India Radio**: `https://www.youtube.com/@DDARCHIVES/search?query=<words>` searches in the channel, and yt-dlp reads it.
 - **The Prasar Bharati Archives**, the holder of the tapes of both broadcasters.
   `https://prasarbharati.gov.in/en/prasar-bharati-archives/dd-archives/` has the form and the prices for a copy.
   There is no public catalogue, so give the title, the date and the regional station (Kendra) in the request.
@@ -119,20 +116,23 @@ uvx yt-dlp --flat-playlist --print "%(title)s %(webpage_url)s" "https://www.yout
   Most finds of Filipino TV and commercials are home tapes on YouTube and Facebook.
   Read the found articles on Filipino media of the Lost Media Wiki, and take the names of the uploaders from their links.
   Then search all the uploads of each one, for example Jojo Bailon and Philippine Television Archives.
+
 - **Facebook groups and pages.**
   These need a log-in, so the user searches and asks there.
   - Obscure and Lost Media Philippines Archiving Community: `https://www.facebook.com/groups/olmph/`.
   - The Philippine Advertisement History Group, for commercials: `https://www.facebook.com/groups/pahg.ph/`.
   - Philippine Television Archives: `https://www.facebook.com/PhilippineTelevisionArchivesOFFICIAL/`.
+
 - **Lost Media Philippines Wiki**, with about 66 articles, most of them on TV programmes and commercials.
   Its API answers.
 
-```bash
-curl -sG -A "lost-media-toolkit" https://lostmediaphilippines.fandom.com/api.php --data-urlencode action=query --data-urlencode list=search --data-urlencode "srsearch=commercial" --data-urlencode srwhat=text --data-urlencode srlimit=50 --data-urlencode format=json | jq -r '.query.search[].title'
-```
+  ```bash
+  curl -sG -A "lost-media-toolkit" https://lostmediaphilippines.fandom.com/api.php --data-urlencode action=query --data-urlencode list=search --data-urlencode "srsearch=commercial" --data-urlencode srwhat=text --data-urlencode srlimit=50 --data-urlencode format=json | jq -r '.query.search[].title'
+  ```
 
 - **PinoyExchange**, a large forum on TV, films and music that gives an error (HTTP 530).
   List its threads with `lmt wayback "pinoyexchange.com" --match domain`, and the links in lost media articles give single threads.
+
 - **The Philippine Film Archive**, with a catalogue of its films at `https://philippinefilmarchive.ph/catalogue`.
   The site gave HTTP 500 in 2026-12.
   Then read the old address in a web archive: `lmt wayback "philippinefilmarchive.fdcp.ph/catalogue" --match prefix`.
@@ -144,13 +144,14 @@ curl -sG -A "lost-media-toolkit" https://lostmediaphilippines.fandom.com/api.php
   Search the title with "VCD" and the distributor, such as Odex or Poh Kim Video, or the dub studio Voiceovers Unlimited.
   Many VCDs are on the Internet Archive:
 
-```bash
-uvx --from internetarchive ia search 'vcd AND (singapore OR malaysia OR odex OR "poh kim") AND mediatype:movies' -f title -p rows:100 -p page:1
-```
+  ```bash
+  uvx --from internetarchive ia search 'vcd AND (singapore OR malaysia OR odex OR "poh kim") AND mediatype:movies' -f title -p rows:100 -p page:1
+  ```
 
 - **The Asian Film Archive in Singapore**, for films of all Southeast Asia and of Sri Lanka.
   `https://catalogue.asianfilmarchive.org/simple-search?q=<title>` searches its catalogue.
   The field "Availability" tells where a person can watch the film.
+
 - **NewspaperSG**, Singapore papers from 1827 on, with listings and advertisements.
   It gives a script an empty page (HTTP 202), so give the user this link with the title and the dates: `https://eresources.nlb.gov.sg/newspapers/search?q=<title>&df=2003-01-01&dt=2004-12-31`.
   Trap: a person can read many issues after 1989 only in the library.
@@ -172,17 +173,18 @@ uvx --from internetarchive ia search 'vcd AND (singapore OR malaysia OR odex OR 
   It gives the title, the Buddhist year, the format, the maker and the donor.
   The file has 59 MB, so save it one time and search in it with Thai words:
 
-```bash
-curl -sL -A "lost-media-toolkit" "https://docs.google.com/spreadsheets/d/1UQ1mtK1ZNefvu5PRw2CvkGde-TZKYMsbFfsb2qbeldQ/export?format=csv" > files/thai-film-archive.csv
-grep "แม่นาค" files/thai-film-archive.csv | cut -c1-300
-```
+  ```bash
+  curl -sL -A "lost-media-toolkit" "https://docs.google.com/spreadsheets/d/1UQ1mtK1ZNefvu5PRw2CvkGde-TZKYMsbFfsb2qbeldQ/export?format=csv" > files/thai-film-archive.csv
+  grep "แม่นาค" files/thai-film-archive.csv | cut -c1-300
+  ```
 
-Trap: the archive calls this list temporary.
-If the address is gone, take the link for films from `https://www.fapot.or.th/main/library/view2/4`.
+  Trap: the archive calls this list temporary.
+  If the address is gone, take the link for films from `https://www.fapot.or.th/main/library/view2/4`.
 
 - **A copy from the Thai Film Archive**: `https://www.fapot.or.th/main/library/view2/2` gives the form and the prices.
   The owner of the rights must first agree.
   The archive also shows films on its channel, `https://www.youtube.com/@FilmArchiveThailand`.
+
 - **Thai films and TV dramas by title or year, from 1923 on**: `https://thaimovie.org/search?q=<title>`.
 
 ## Cambodia

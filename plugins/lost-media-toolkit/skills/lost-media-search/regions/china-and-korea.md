@@ -61,7 +61,7 @@ Each address below answered a script in 2026-12, if its entry does not say somet
   - `https://lostmedia.wikidot.com/for-search` lists search sites for Chinese video, music, software, books and newspapers.
   - `https://lostmedia.wikidot.com/forum/start` has the boards for requests (求助 · 搜寻), progress (进展 · 发现) and methods (方法 · 心得).
 - **The forum 失传媒体 of Baidu Tieba**: `https://tieba.baidu.com/f?kw=失传媒体`, with the trap of Tieba below.
-- **Chinese cases with their status**: the article `https://zh.moegirl.org.cn/失传媒体` of Moegirl (萌娘百科), with many Chinese dubs of anime.
+- **Chinese lost media with its status**: the article `https://zh.moegirl.org.cn/失传媒体` of Moegirl (萌娘百科), with many Chinese dubs of anime.
 
 ## Chinese video sites
 
@@ -238,7 +238,7 @@ Each advertisement has a number, the `ukey`, and a higher number is usually a la
 
 The pages of the database from 2000 to 2002 are at an older domain.
 List them with `lmt wayback "www.adic.co.kr/ads/" --match prefix --collapse urlkey`.
-The pages about the actors are also at `lmt wayback "www.ad.co.kr/ad/adPerformer/" --match prefix --collapse urlkey`.
+List the pages about the actors with `lmt wayback "www.ad.co.kr/ad/adPerformer/" --match prefix --collapse urlkey`.
 
 ## Korean archives, newspapers and video
 
@@ -258,5 +258,5 @@ The pages about the actors are also at `lmt wayback "www.ad.co.kr/ad/adPerformer
 - **Korean media in the United States.**
   The Library of Congress holds about 1,800 Korean films and recordings, and some of them were lost in Korea.
   Search `https://catalog.loc.gov/` for the title in Hangul and in the McCune–Reischauer spelling.
-  It refuses a script (HTTP 403), but the library also has an open interface for programs, which the guide on catalogues gives.
+  It refuses a script (HTTP 403), but the library also has a search interface that a script can use, which the guide on catalogues gives.
 - **Shop**: `https://www.gmarket.co.kr/n/search?keyword=<words>` refuses a script (HTTP 403), so give the link to the user.

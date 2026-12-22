@@ -1,6 +1,7 @@
 # Europe
 
-This file gives the archives, schedules, newspapers, film registers, video sites, shops and terms for the countries of Europe, without the UK, Ireland, Russia and the CIS.
+This file gives the archives, schedules, newspapers, film registers, video sites, shops and terms for the countries of Europe, with the Baltic states.
+It does not have the UK, Ireland, Russia, Ukraine, Belarus and Moldova.
 
 - The method for Europe
 - Terms
@@ -95,7 +96,8 @@ Add these words to the title.
 - **Le Monde**, for the working title of a series that got a different name later.
   Search with `site:lemonde.fr` for the names of the makers and the channel.
 - **Dailymotion**, for uploads of old TV, cartoon openings and commercials.
-  Use its official search API with French words, and add `sort=old` to get the oldest uploads first.
+  `https://api.dailymotion.com/videos?search=<words>&sort=old` is its official search, and gives the oldest uploads first.
+  Use French words.
   The page of a result is `https://www.dailymotion.com/video/<id>`.
 
 ## Germany, Austria and Switzerland
@@ -133,26 +135,29 @@ Add these words to the title.
   Its results load with scripts, but the national library has an open search interface for the same newspapers.
   `curl --help all` gives each option.
 
-```bash
-curl -sG -m 40 -A "lost-media-toolkit" "https://jsru.kb.nl/sru/sru" --data-urlencode version=1.2 --data-urlencode operation=searchRetrieve --data-urlencode x-collection=DDD_artikel --data-urlencode recordSchema=dc --data-urlencode maximumRecords=20 --data-urlencode 'query="ja zuster nee zuster" AND (date within "01-01-1968 31-12-1968")'
-```
+  ```bash
+  curl -sG -m 40 -A "lost-media-toolkit" "https://jsru.kb.nl/sru/sru" --data-urlencode version=1.2 --data-urlencode operation=searchRetrieve --data-urlencode x-collection=DDD_artikel --data-urlencode recordSchema=dc --data-urlencode maximumRecords=20 --data-urlencode 'query="ja zuster nee zuster" AND (date within "01-01-1968 31-12-1968")'
+  ```
 
-Each record gives the date, the publisher, the title of the article and an address that ends with `:ocr`, which gives the text of the article.
-Trap: a date range without its parentheses can give 0 results.
+  Each record gives the date, the publisher, the title of the article and an address that ends with `:ocr`, which gives the text of the article.
+  Trap: a date range without its parentheses can give 0 results.
 
 - **Beeld & Geluid**, the archive of Dutch broadcasting: `https://www.beeldengeluid.nl/`.
   Its catalogue search gives a script no answer, so give the link to the user.
+
 - **The wiki of Beeld & Geluid**, with about 21,000 articles on Dutch programmes, makers and episodes: this wiki API needs no key.
 
-```bash
-curl -sG -m 40 -A "lost-media-toolkit" "https://wiki.beeldengeluid.nl/api.php" --data-urlencode action=query --data-urlencode list=search --data-urlencode "srsearch=hamelen" --data-urlencode format=json | jq -r '.query.search[].title'
-```
+  ```bash
+  curl -sG -m 40 -A "lost-media-toolkit" "https://wiki.beeldengeluid.nl/api.php" --data-urlencode action=query --data-urlencode list=search --data-urlencode "srsearch=hamelen" --data-urlencode format=json | jq -r '.query.search[].title'
+  ```
 
 - **hetarchief.be**, for tapes, films and newspapers of 160 organisations in Flanders, with the broadcaster VRT: `https://hetarchief.be/zoeken?zoekterm=<words>`.
   It describes 2.7 million items, and most of them are not online.
   Each entry names the organisation that holds the item, so ask that organisation.
   Its results load with scripts.
+
 - **Belgian media** is in Dutch or in French, so search in the language of the channel.
+
 - **Newspapers of Luxembourg**, for local media, and possibly for the listings of French, German and Belgian channels: `https://eluxemburgensia.lu/search?query=<words>`.
   Its results load with scripts.
   `https://data.bnl.lu/data/historical-newspapers/` gives the old issues as open data, and `https://data.bnl.lu/apis/eluxemburgensia-api/` describes an API that lists the issues of a paper by month.
@@ -163,30 +168,37 @@ curl -sG -m 40 -A "lost-media-toolkit" "https://wiki.beeldengeluid.nl/api.php" -
   It loads with scripts.
   The search reads the title, the channel, the time and the description, and it finds only the exact form of a word.
   So use `?` for one letter and `*` for more letters, also before a word.
+
 - **Mediestream, Denmark**, for broadcasts of all Danish channels from 2006, some older ones, newspapers and cinema commercials: `https://www2.statsbiblioteket.dk/mediestream/`.
   It loads with scripts, and a large part of it is not open online.
+
 - **Order a Danish TV programme from before 2006**: the library puts it in Mediestream for a registered user.
   The order needs the channel, the title, the date and the hour, and `https://www.kb.dk/en/find-materials/guides/how-find-danish-radio-and-tv-programmes` gives the steps.
   Trap: that page gave a script HTTP 503 on 2026-12-22, so read it with `lmt wayback`.
+
 - **Danish schedules**: DR has its old schedules at `https://www.dr.dk/alletidersprogramoversigter/`, which loads with scripts.
   The reading room of the library in Aarhus has printed schedules to 2005: DR1 from 1964, TV2 and TV3 from 1988, DR2 from 1996.
+
 - **Danskefilm, Denmark**, for the cast and the dates of Danish films, TV series, cartoons and Christmas calendars: `https://www.danskefilm.dk/tvserier_oversigt.php` lists the TV series.
+
 - **Svensk mediedatabas, Sweden**, for the TV, radio, film and records that the national library holds: `https://smdb.kb.se/catalog/search?q=<words>+datum:19761225`.
   Use it to confirm a broadcast date, and also to prove that a copy survives, because a record gives the format and the archive number.
   `datum:19761201-19761231` searches a range of dates.
   Trap: a record can have the name of the block and not of the episode, so also search with the date only.
+
 - **Norwegian newspapers**, for the listings of Norwegian and also Swedish TV: this API of the National Library needs no key.
 
-```bash
-curl -sG -m 40 -A "lost-media-toolkit" "https://api.nb.no/catalog/v1/items" --data-urlencode 'q="Trazan Apansson"' --data-urlencode 'filter=mediatype:aviser' --data-urlencode 'filter=date:[19761201 TO 19761231]' --data-urlencode size=20 | jq -c '._embedded.items[] | [.id, .metadata.title, .metadata.originInfo.issued, .accessInfo.accessAllowedFrom]'
-```
+  ```bash
+  curl -sG -m 40 -A "lost-media-toolkit" "https://api.nb.no/catalog/v1/items" --data-urlencode 'q="Trazan Apansson"' --data-urlencode 'filter=mediatype:aviser' --data-urlencode 'filter=date:[19761201 TO 19761231]' --data-urlencode size=20 | jq -c '._embedded.items[] | [.id, .metadata.title, .metadata.originInfo.issued, .accessInfo.accessAllowedFrom]'
+  ```
 
-`EVERYWHERE` means that all people can read the page.
-`https://api.nb.no/catalog/v1/items/<id>/contentfragments?q=<words>` gives the page and the text near the words.
+  `EVERYWHERE` means that all people can read the page.
+  `https://api.nb.no/catalog/v1/items/<id>/contentfragments?q=<words>` gives the page and the text near the words.
 
 - **The radio and TV archive RTVA of KAVI, Finland**, for Finnish broadcasts that are not online: `https://rtva.kavi.fi/`.
   A person watches them at workstations in university libraries and the national library.
   The catalogue gives a script no answer, so give the link to the user.
+
 - **Elonet, Finland**, for Finnish films: `https://elonet.finna.fi/`.
   It refuses a script with a Cloudflare challenge, so search with `site:elonet.finna.fi`.
 
@@ -196,15 +208,17 @@ curl -sG -m 40 -A "lost-media-toolkit" "https://api.nb.no/catalog/v1/items" --da
   Use it to date an Italian broadcast or the first broadcast of an Italian dub.
   The search is a form, but `http://www.radiocorriere.teche.rai.it/Fascicoli.aspx?data=1975` lists the issues of a year, with a PDF of each one.
   Trap: the site answers only with `http`, and one PDF can have 85 MB.
+
 - **La Stampa**, the archive of a daily newspaper of Turin, for reviews and TV pages: `http://www.archiviolastampa.it/component/option,com_lastampa/task,ricerche/Itemid,3/`.
   The search is a form with the date, the title and the words of the article.
+
 - **Italia Taglia**, for the film censorship of Italy: `https://www.italiataglia.it/search/1913_1943` and `https://www.italiataglia.it/search/1944_2000`.
   It covers foreign films, shorts, newsreels and commercials too.
   An entry gives the title, the year and the director, and the files from 1944 on also have the application, the permit and letters.
 
-```bash
-curl -s -m 60 -A "lost-media-toolkit" -d "SearchTitolo=pinocchio" "https://www.italiataglia.it/search/result"
-```
+  ```bash
+  curl -s -m 60 -A "lost-media-toolkit" -d "SearchTitolo=pinocchio" "https://www.italiataglia.it/search/result"
+  ```
 
 ## Spain and Portugal
 

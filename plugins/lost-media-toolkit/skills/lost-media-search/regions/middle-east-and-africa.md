@@ -1,6 +1,7 @@
 # The Middle East and Africa
 
-This file gives the wikis, video sites, archives, newspapers and shops for the media of the Middle East (with Turkey, Iran and Israel) and Africa, and the terms that find them.
+This file gives the wikis, video sites, archives, newspapers and shops for the media of the Middle East (with Turkey, Iran and Israel) and Africa.
+It also gives the terms that find them.
 
 - Web search
 - Lost media wikis
@@ -20,7 +21,6 @@ Each address below answered a script in 2026-12, if its entry does not say somet
 - **`lmt search` with a region**: `--region tr` is for Turkey, and `--region za` is for South Africa.
   There is no region for an Arabic country, Iran, Israel or another African country, so write the query in the language of the country.
   Trap: `--region ar` is Argentina, and not Arabic.
-- **Pages that need scripts or refuse you**: `lmt search 'site:<host> <title>'` finds single pages of SAT-7 PLUS and of Google Books, which the sections below name.
 
 ## Lost media wikis
 
@@ -46,13 +46,7 @@ curl -sGL -A "lost-media-toolkit" "https://<wiki>/api.php" -d action=query -d li
 
 ## Turkey
 
-- **The archive channel of the state broadcaster TRT**: search in the channel, and not only on YouTube.
-  `yt-dlp --help` gives each option.
-
-```bash
-uvx yt-dlp --flat-playlist --print "%(title)s %(webpage_url)s" "https://www.youtube.com/@trtarsiv/search?query=<words>"
-```
-
+- **The archive channel of the state broadcaster TRT**: `https://www.youtube.com/@trtarsiv/search?query=<words>` searches in the channel, and yt-dlp reads it.
 - **Discs of small distributors.**
   A Turkish dub that is lost on TV can be on a VCD or a DVD of the 2000s.
   Search the Turkish title and the name of the distributor with "VCD" or "DVD", for example Palermo, Cinemedya, Spotek or FİLMA LTD.
@@ -66,14 +60,14 @@ uvx yt-dlp --flat-playlist --print "%(title)s %(webpage_url)s" "https://www.yout
   One series can have a Lebanese, a Jordanian and a Venus Centre (مركز الزهرة) dub, and a later dub for another channel.
   Record the studio, the channel and the year of each copy, because a copy of one dub does not prove that another dub survives.
 - **The archive channel of Egyptian state TV**: Maspero Zaman, `https://www.youtube.com/@MasperoZaman`.
-  Search in the channel with the `yt-dlp` line of the section on Turkey.
+  Search in the channel in the same way.
 - **Christian satellite channels.**
   They bought or dubbed children's series, dramas and films, and SAT-7 PLUS shows many of them in Arabic and Persian.
   Search with `lmt search 'site:sat7plus.org <title>'`, or read the lists `https://sat7plus.org/ar/series` and `https://sat7plus.org/fa/series` in the browser of the harness.
   Trap: a script gets an empty page, because the site needs scripts.
   Trap: the same title can be a later dub, so compare the voices with an old recording.
 - **Credits and channels of Arabic works**: elCinema, `https://elcinema.com/en/search/?q=<title>`, with a title in Arabic or in Latin letters.
-  Its page `https://elcinema.com/en/tvguide/` gives the current listings of each channel, which show a re-run.
+  Its page `https://elcinema.com/en/tvguide/` gives the current listings of each channel, which show a rerun.
   Trap: it has no old listings there, so look for an archived copy of a past date with `lmt wayback`.
 
 ## Iran
@@ -86,9 +80,9 @@ uvx yt-dlp --flat-playlist --print "%(title)s %(webpage_url)s" "https://www.yout
   If the search refuses a request, stop its use, and give the user the link `https://www.aparat.com/search/<words>`.
   Trap: `yt-dlp` cannot read a video page of Aparat (checked 2026-12), so give the user the link to the video.
 
-```bash
-curl -sL -A "lost-media-toolkit" "https://www.aparat.com/etc/api/videoBySearch/text/<words>/perpage/10" | jq -r '.videobysearch[] | "\(.create_date) \(.uid) \(.title)"'
-```
+  ```bash
+  curl -sL -A "lost-media-toolkit" "https://www.aparat.com/etc/api/videoBySearch/text/<words>/perpage/10" | jq -r '.videobysearch[] | "\(.create_date) \(.uid) \(.title)"'
+  ```
 
 - **Letters and years.**
   The guide on foreign languages gives the two forms of some Persian letters and the Iranian calendar.
@@ -108,26 +102,33 @@ curl -sL -A "lost-media-toolkit" "https://www.aparat.com/etc/api/videoBySearch/t
 - **Nigerian films.**
   Ask the National Film, Video and Sound Archives in Jos, `https://www.nfc.gov.ng/nfvsa/`, which hold negatives and prints.
   Arsenal in Berlin restored a film from this archive, so it is a second contact: `https://www.arsenal-berlin.de/en/institute/contact/`.
+
 - **Nollywood films of deleted channels.**
   The Internet Archive has more than 1,300 copies of YouTube uploads with "nollywood" in the title.
   When you have the ID of a deleted video, open `https://archive.org/details/youtube-<ID>`.
   When you have only a title, search the identifiers that start with `youtube-`:
 
-```bash
-curl -sG -A "lost-media-toolkit" https://archive.org/advancedsearch.php --data-urlencode 'q=identifier:youtube-* AND mediatype:movies AND title:(<words>)' -d 'fl[]=identifier' -d 'fl[]=title' -d rows=100 -d output=json | jq -r '.response.docs[] | "\(.identifier) \(.title)"'
-```
+  ```bash
+  curl -sG -A "lost-media-toolkit" https://archive.org/advancedsearch.php --data-urlencode 'q=identifier:youtube-* AND mediatype:movies AND title:(<words>)' -d 'fl[]=identifier' -d 'fl[]=title' -d rows=100 -d output=json | jq -r '.response.docs[] | "\(.identifier) \(.title)"'
+  ```
 
 - **Somali films, and other African films that a Bombay laboratory processed**: ask the National Film Archive of India in Pune, `https://nfai.nfdcindia.com/`.
+
 - **South African programmes on official discs.**
   SABC put some old series on DVD, and a set can hold only a part of the series.
   Then ask SABC for the other episodes, because their masters can survive.
+
 - **South African radio and records**: the SABC Media Libraries, `http://web.sabc.co.za/sabc/home/bf/medialibraries`, name the departments to ask.
+
 - **Afrikaans dubs of foreign cartoons.**
   Search the Internet Archive and the video sites for "Afrikaans dubbed", "SABC" and "SAUK" with the English title of the cartoon.
+
 - **Names of South African actors, crew and companies**: ESAT, the encyclopaedia of the University of Stellenbosch, `https://esat.sun.ac.za/index.php?search=<words>&fulltext=1`.
   Trap: a programme with no article is still in the articles of its people, so use this search and not the address of a title.
   Trap: its API gives an error (HTTP 500, checked 2026-12).
+
 - **Seasons and dates of South African and pan-African TV**: `https://www.tvsa.co.za/` refuses a script (HTTP 403, checked 2026-12), so give the link to the user.
+
 - **State broadcasters**: ask the broadcaster, because its site shows the current programmes and no old ones.
   NTA (Nigeria), `https://www.nta.ng/`, still airs a programme "From the Archives", so it holds old recordings.
   KBC (Kenya) is at `https://www.kbc.co.ke/`.

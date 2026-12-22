@@ -1,6 +1,6 @@
-# Russia and the CIS
+# Russia, Ukraine, the Caucasus and Central Asia
 
-This file gives the search routes, schedules, archives, databases, communities, shops and terms for Russia, Ukraine, Belarus, the Caucasus and Central Asia.
+This file gives the search routes, schedules, archives, databases, communities, shops and terms for Russia, Ukraine, Belarus, Moldova, the Caucasus and Central Asia.
 
 - Terms
 - Web and video search
@@ -49,16 +49,16 @@ Russian was the common language of TV and press there for many years.
   `lmt search '<words>' --region ru` and `lmt search '<words>' --region ua` ask Yandex with the other engines, and set the language and the country.
   For Yandex alone, add `--engines yandex`.
   Trap: the search page of `yandex.ru` gives a script a captcha, so do not open it yourself.
-- **The operators of Yandex.**
-  `date:<20120101` gives old forum posts and blogs, from before the media became popular: `lmt search 'помогите вспомнить передачу date:<20120101' --engines yandex --region ru`.
-  `mime:pdf` gives scans and catalogues.
+
+- **Old forum posts and blogs**, from before the media became popular: `lmt search 'помогите вспомнить передачу date:<20120101' --engines yandex --region ru`.
+
 - **Yandex Video.**
   Use it as the first video search, because it shows videos of VK, OK, Rutube and YouTube in one list.
   `lmt search` with `--category videos` does not ask it, so read its page:
 
-```bash
-curl -sG -A "lost-media-toolkit" https://yandex.ru/video/search --data-urlencode "text=утренняя почта 1985" | grep -oE '(ok\.ru/video/|rutube\.ru/video/|vkvideo\.ru/video|youtube\.com/watch\?v=)[-_0-9A-Za-z]+' | sort -u
-```
+  ```bash
+  curl -sG -A "lost-media-toolkit" https://yandex.ru/video/search --data-urlencode "text=утренняя почта 1985" | grep -oE '(ok\.ru/video/|rutube\.ru/video/|vkvideo\.ru/video|youtube\.com/watch\?v=)[-_0-9A-Za-z]+' | sort -u
+  ```
 
   `curl --help all` gives each option.
 
@@ -103,26 +103,30 @@ curl -sG -A "lost-media-toolkit" https://yandex.ru/video/search --data-urlencode
   - `https://staroetv.su/video/other/unknown`: recordings that nobody identified.
   - `https://staroetv.su/forum/4`: the forum on old TV, where people ask for recordings.
     `https://staroetv.su/forum/37` is about old schedules.
+
 - **Telepedia (Телепедия).**
   Use it to date a clip by its logo or ident, and to find the old name of a channel.
   Search its API, `https://telepedia.fandom.com/ru/api.php`, for the channel with the word `Оформление` (graphics) or `Архив программ` (old programmes).
+
 - **The Ukrainian site on broadcasts, `https://ukrtvr.org/`.**
   Its forum has a long topic of off-air recordings (Записи з ефіру), at `https://forum.ukrtvr.org/index.php?topic=1902.0`.
   Its members are contacts for a local Ukrainian channel.
+
 - **Старое радио, `https://staroeradio.ru/`.**
   Radio plays, programmes and songs, most of them Soviet.
   It gave a script no answer on 2026-12-22, so search with `site:staroeradio.ru` or give the link to the user.
+
 - **The Soviet TV collection of the Library of Congress.**
   Several thousand videotapes, recorded from satellite from 1986: news, children's programmes, concerts, films, and local Russian and Ukrainian TV of the early 1990s.
   The guide of 1992 gives the date, the time and the shelf number of many programmes:
 
-```bash
-curl -sL -A "lost-media-toolkit" "https://webarchive.library.unt.edu/eot2008/20090109025958id_/http://www.loc.gov/rr/mopic/findaid/soviettv.html"
-```
+  ```bash
+  curl -sL -A "lost-media-toolkit" "https://webarchive.library.unt.edu/eot2008/20090109025958id_/http://www.loc.gov/rr/mopic/findaid/soviettv.html"
+  ```
 
-The titles are in Latin letters, such as `Vremia` and `Vzgliad`.
-Trap: the guide is old and has gaps.
-Ask the Moving Image Research Center of the library for the present list and the access rules.
+  The titles are in Latin letters, such as `Vremia` and `Vzgliad`.
+  Trap: the guide is old and has gaps.
+  Ask the Moving Image Research Center of the library for the present list and the access rules.
 
 ## Schedules and newspapers
 
@@ -179,29 +183,33 @@ Ask the Moving Image Research Center of the library for the present list and the
   Its list of films, with the year, the studio, the director and the language of each copy, is a PDF of 280 pages.
   The link is on `https://dovzhenkocentre.org/filmofond/`:
 
-```bash
-curl -s -A "lost-media-toolkit" -o files/dovzhenko.pdf https://dovzhenkocentre.org/wp-content/uploads/2025/03/2024_filmofond_baza-filmiv.xlsx-2025.pdf
-```
+  ```bash
+  curl -s -A "lost-media-toolkit" -o files/dovzhenko.pdf https://dovzhenkocentre.org/wp-content/uploads/2025/03/2024_filmofond_baza-filmiv.xlsx-2025.pdf
+  ```
 
 - **The Ukrainian version of a Soviet work.**
   Search for it as a separate item, because it can differ from the Russian version, and only one of the two can be lost.
   Ask the Dovzhenko Centre, private collectors and foreign archives.
+
 - **Kino-teatr.ru.**
   A database of Soviet and Russian films, TV films and actors: `https://www.kino-teatr.ru/search/?text=<words>`.
   `https://www.kino-teatr.ru/unident/` shows frames of films that nobody identified, and `https://www.kino-teatr.ru/kino/db/undone/movie/` lists unfinished films.
+
 - **Kinopoisk**: the site sends a script to a log-in page, so use Kino-teatr.ru, or search with `site:kinopoisk.ru`.
+
 - **Аниматор.ру, a database of Russian and Soviet animation.**
   It has a page for each film, also for lost ones, with the credits.
   Trap: its search takes Windows-1251 and finds nothing for UTF-8.
   This line searches for "Сердце":
 
-```bash
-curl -s -A "lost-media-toolkit" "https://www.animator.ru/db/?p=search&text=%D1%E5%F0%E4%F6%E5" | iconv -f cp1251 -t utf8
-```
+  ```bash
+  curl -s -A "lost-media-toolkit" "https://www.animator.ru/db/?p=search&text=%D1%E5%F0%E4%F6%E5" | iconv -f cp1251 -t utf8
+  ```
 
 - **Mults.info.**
   `https://mults.info/mults/?s=<words>` searches a large catalogue of cartoons, also of the Soviet republics.
   Its users post lost cartoons on the forum, `https://mults.info/forum/`.
+
 - **The forum of ArjLover, `http://forum.arjlover.net/`.**
   Its section for requests has thousands of topics on Soviet films, cartoons and audio tales.
   Another section holds works that the archive does not have.
@@ -211,8 +219,7 @@ curl -s -A "lost-media-toolkit" "https://www.animator.ru/db/?p=search&text=%D1%E
 
 - **The dub of one local channel.**
   In the 1990s, a local channel could make its own dub, and its partner channels showed it too.
-  Find the time of the broadcast in a schedule, or in a recording of the schedule screen of the channel.
-  Then search VK for the private pages of people of that city, with the channel and the title.
+  Search VK for the private pages of people of that city, with the channel and the title.
 - **A dub in a national language.**
   Search the title in that language, because it can be completely different: the Kyrgyz dub of "Лунтик" is "Айдан".
   Look for the state broadcaster and its dub studio, such as Дөөлөт (later Котормо) in Kyrgyzstan.

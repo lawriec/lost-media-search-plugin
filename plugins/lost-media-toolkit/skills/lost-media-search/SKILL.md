@@ -114,9 +114,9 @@ Name the files for each step in the plan of the brief.
 | A school film, a filmstrip, a stage recording, theme park media, a training video or a telephone recording. | `media/small-media.md` | Collections for each kind. |
 | Japan, or Japanese terms. | `regions/japan.md` | Wikis, sites, auctions, schedules, libraries, terms. |
 | China, Taiwan, Hong Kong or Korea. | `regions/china-and-korea.md` | Wikis, sites, archives, newspapers, terms. |
-| Russia, Ukraine or another country of the former Soviet Union. | `regions/russia-and-cis.md` | Wikis, schedules, archives, sites, terms. |
+| Russia, Ukraine, Belarus, Moldova, the Caucasus or Central Asia. | `regions/russia-and-cis.md` | Wikis, schedules, archives, sites, terms. |
 | The UK or Ireland. | `regions/uk-and-ireland.md` | Missing programmes, listings, the BFI, ITV companies, collectors. |
-| Another European country. | `regions/europe.md` | Archives, schedules, newspapers, terms. |
+| Another European country, also the Baltic states. | `regions/europe.md` | Archives, schedules, newspapers, terms. |
 | Latin America or the Caribbean. | `regions/latin-america.md` | Archives, newspapers, communities, terms. |
 | Canada, Australia, New Zealand or the Pacific. | `regions/canada-australia-new-zealand.md` | Archives, broadcast logs, listings. |
 | South or Southeast Asia. | `regions/south-and-southeast-asia.md` | Archives, newspapers, collectors, terms. |

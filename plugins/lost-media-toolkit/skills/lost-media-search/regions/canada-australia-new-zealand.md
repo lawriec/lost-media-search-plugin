@@ -1,4 +1,4 @@
-# Canada, Australia and New Zealand
+# Canada, Australia, New Zealand and the Pacific
 
 This file gives the broadcast logs, the archives, the listings and the collectors for media from Canada, Australia, New Zealand and the Pacific.
 
@@ -33,7 +33,8 @@ For a web search from the country, use `lmt search` with `--region ca`, `--regio
 
 Each TV station and channel of Canada files a log with the CRTC, the regulator, each month.
 A log gives each programme, commercial, promo and bumper, with its time to the second.
-Use it to prove a broadcast, to count the episodes that aired, to find the first and the last broadcast, or to find who paid for a commercial.
+Use it to prove a broadcast or to count the episodes that aired.
+It also gives the first and the last broadcast, and who paid for a commercial.
 
 | Years | Where | Form |
 | --- | --- | --- |
@@ -51,16 +52,16 @@ Tell the user the size before you download a month from it.
 
 1. Find the file in the list of the year, here YTV in 2006-03:
 
-```bash
-curl -sL -A "lost-media-toolkit" "https://archive.org/download/crtc-logs/2006.zip/" | grep -o '200603%2F[^"]*' | grep -i "ytv"
-```
+   ```bash
+   curl -sL -A "lost-media-toolkit" "https://archive.org/download/crtc-logs/2006.zip/" | grep -o '200603%2F[^"]*' | grep -i "ytv"
+   ```
 
 2. Download only that file, and write the useful columns to a text file:
 
-```bash
-curl -sL -A "lost-media-toolkit" "https://archive.org/download/crtc-logs/2006.zip/200603%2FYTV_0603_YTV_0603.zip" -o files/ytv-200603.zip
-unzip -p files/ytv-200603.zip | tr -d '\000\r' | LC_ALL=C awk '{print substr($0,10,6), substr($0,16,6), substr($0,28,6), substr($0,1,3), substr($0,34,100), substr($0,146,6)}' > files/ytv-200603.txt
-```
+   ```bash
+   curl -sL -A "lost-media-toolkit" "https://archive.org/download/crtc-logs/2006.zip/200603%2FYTV_0603_YTV_0603.zip" -o files/ytv-200603.zip
+   unzip -p files/ytv-200603.zip | tr -d '\000\r' | LC_ALL=C awk '{print substr($0,10,6), substr($0,16,6), substr($0,28,6), substr($0,1,3), substr($0,34,100), substr($0,146,6)}' > files/ytv-200603.txt
+   ```
 
 3. Search in the text file, for example `grep -i "mischief city" files/ytv-200603.txt`.
 
@@ -141,9 +142,9 @@ tr '\r' '\n' < files/logs-2016-01.csv | LC_ALL=C awk -F'|' '$2 == 3894 {print $3
   The file has 7 MB, in UTF-16, with a carriage return at the end of each line, so a plain `grep` finds nothing.
   This command finds a title:
 
-```bash
-curl -sS -A "lost-media-toolkit" "https://applications.crtc.gc.ca/opendata/canrec/canrec.CSV" | iconv -f UTF-16 -t UTF-8 | tr '\r' '\n' | grep -i "bush baby\|sailor moon"
-```
+  ```bash
+  curl -sS -A "lost-media-toolkit" "https://applications.crtc.gc.ca/opendata/canrec/canrec.CSV" | iconv -f UTF-16 -t UTF-8 | tr '\r' '\n' | grep -i "bush baby\|sailor moon"
+  ```
 
   The fields are the title with its episode numbers, the number, the points, the count of episodes, the category, the run time, the credit in percent, and the date.
 
@@ -151,8 +152,11 @@ curl -sS -A "lost-media-toolkit" "https://applications.crtc.gc.ca/opendata/canre
   It is a foreign programme with a dub made in Canada.
   The episode numbers in its title tell how many episodes the dub has, for example "(#66-82)".
   Trap: the date is the date of the certificate, and the first broadcast can be earlier or later.
+
 - **From a log to the list.**
-  Search the list for the `C` or `D` number of a log line, because the title in a log can be shorter than the certified title.
+  Search the list for the `C` or `D` number of a log line.
+  The title in a log can be shorter than the certified title.
+
 - **Who made it: the certified productions of the tax credit, 1995 on.**
   `https://open.canada.ca/data/en/dataset/43a63c4f-b08e-4c53-99bb-20b90b83c6c0` gives two CSV files with each title and its production companies.
   Use them to find a contact, a pilot, or a series that never aired.
@@ -229,22 +233,25 @@ So an empty result in one does not end the search.
   It holds films, TV, radio, commercials and records.
   Its site and its catalogue refuse a script (HTTP 403).
   Search the web with `site:nfsa.gov.au`, or give the user the link `https://www.collection.nfsa.gov.au/`.
+
 - **The National Archives of Australia.**
   It holds tapes and files of the ABC, of SBS and of government bodies.
   Its catalogue, RecordSearch, refuses a script (HTTP 403), so give the user the link `https://recordsearch.naa.gov.au/`.
+
 - **The files of the film censor, at the National Archives of Australia.**
   Use them for a foreign programme or film that Australia bought.
   The censor kept records and also some of the film pieces that it cut, so a cut scene can survive when the episode does not.
   Search RecordSearch for the title, and for the censorship board with the year.
+
 - **ACMI, the museum of the screen in Melbourne.**
   Its open interface needs no key, and gives films, TV, commercials and games:
 
-```bash
-curl -sG -A "lost-media-toolkit" "https://api.acmi.net.au/search/" --data-urlencode "query=television commercial" | jq -r '.count, (.results[] | "\(.id) | \(.title) | \(.headline_credit)")'
-```
+  ```bash
+  curl -sG -A "lost-media-toolkit" "https://api.acmi.net.au/search/" --data-urlencode "query=television commercial" | jq -r '.count, (.results[] | "\(.id) | \(.title) | \(.headline_credit)")'
+  ```
 
-`https://api.acmi.net.au/works/<id>/` gives the description, and `holdings` names the carrier, such as "VHS; Access Print".
-Trap: the search matches each word alone, so read the titles and not the count.
+  `https://api.acmi.net.au/works/<id>/` gives the description, and `holdings` names the carrier, such as "VHS; Access Print".
+  Trap: the search matches each word alone, so read the titles and not the count.
 
 ## Australia: listings and communities
 
@@ -254,19 +261,23 @@ Trap: the search matches each word alone, so read the titles and not the count.
   Search with `lmt search "site:trove.nla.gov.au <title> television" --region au`, and read a page with `lmt wayback`.
   For a full search, give the user the link `https://trove.nla.gov.au/search?keyword=<words>`.
   Its interface, version 3, needs a free key of the user.
+
 - **The Sydney Morning Herald and The Age**: see the newspaper scans at Google below.
+
 - **Television.AU**: `https://televisionau.com/classic-tv-guides` has typed listings of selected days from 1956 on, by state, with the first weeks of new stations.
   `https://televisionau.com/?s=<title>` searches the site, which also has articles on programmes that never aired.
   Trap: the listings are the plan, and not the broadcast.
+
 - **Scans of the magazine *TV Week***: the Internet Archive has issues of the Brisbane edition from the late 1970s and early 1980s.
   `uvx --from internetarchive ia --help` gives each option.
 
-```bash
-uvx --from internetarchive ia search 'title:"TV Week" AND title:(Brisbane OR Melbourne OR Sydney)' -f title
-```
+  ```bash
+  uvx --from internetarchive ia search 'title:"TV Week" AND title:(Brisbane OR Melbourne OR Sydney)' -f title
+  ```
 
 - **Repeats of British series.**
   Australia repeated many British series, so its listings can give the episode titles and the count of episodes that it bought.
+
 - **Lost Australian media, by category**: `Category:Lost Australia` and `Category:Lost Australia Media` on the Lost Media Archive, through its wiki interface.
   The same wiki has `Category:Lost Canada`.
 
@@ -276,22 +287,25 @@ uvx --from internetarchive ia search 'title:"TV Week" AND title:(Brisbane OR Mel
   It holds the TVNZ archive, Māori broadcasts, commercials, radio, and the TV3 news of 1989 to 2024.
   An item page gives the episode title, the broadcast date, the duration and the credits, also when the video is not online: `https://www.ngataonga.org.nz/search-use-collection/search/F52438/`.
   Trap: its own search runs in a browser and gives a script no results, so search with DigitalNZ or with `site:ngataonga.org.nz`.
+
 - **DigitalNZ, one search over the archives of New Zealand.**
   Its official interface gives the items of Ngā Taonga and NZ On Screen with their addresses:
 
-```bash
-curl -sG -A "lost-media-toolkit" "https://api.digitalnz.org/records.json" --data-urlencode "text=tv commercial" --data-urlencode "and[content_partner][]=Ngā Taonga Sound & Vision" --data-urlencode "per_page=50" | jq -r '.search.result_count, (.search.results[] | "\(.title) | \(.landing_url)")'
-```
+  ```bash
+  curl -sG -A "lost-media-toolkit" "https://api.digitalnz.org/records.json" --data-urlencode "text=tv commercial" --data-urlencode "and[content_partner][]=Ngā Taonga Sound & Vision" --data-urlencode "per_page=50" | jq -r '.search.result_count, (.search.results[] | "\(.title) | \(.landing_url)")'
+  ```
 
-Remove the line of the partner to search all of them.
-Trap: with no key, it can refuse requests after some calls (HTTP 403), so wait some seconds between them.
-Its newspapers stop in the 1940s, so do not use it for TV listings.
+  Remove the line of the partner to search all of them.
+  Trap: with no key, it can refuse requests after some calls (HTTP 403), so wait some seconds between them.
+  Its newspapers stop in the 1940s, so do not use it for TV listings.
 
 - **See or copy an item of Ngā Taonga.**
   The user sends the form `https://www.ngataonga.org.nz/search-use-collection/make-a-request/`, which can need the permission of the owner and a fee.
   The viewing service in Wellington is closed from 2026-12-21, and a temporary place is planned for early 2027: `https://www.ngataonga.org.nz/search-use-collection/visit-in-person/`.
+
 - **NZ On Screen**: `https://www.nzonscreen.com/` shows free titles, with credits and background.
   Trap: its search page gives a script the same page for each word, so search with DigitalNZ.
+
 - **The Chapman Archive, University of Auckland.**
   It holds full New Zealand TV and radio programmes that a professor recorded from the air, with election nights from 1966 on.
   Only its university has access online.
@@ -301,7 +315,8 @@ Its newspapers stop in the 1940s, so do not use it for TV listings.
 ## New Zealand: listings and communities
 
 - **Papers Past, the newspapers and magazines of the National Library.**
-  For the TV era, use *The Press* of Christchurch, to 1995, and the *New Zealand Listener*, from 1939 to at least 1965, which had the radio and TV schedules.
+  For the TV era, use *The Press* of Christchurch, to 1995.
+  The *New Zealand Listener*, from 1939 to at least 1965, had the radio and TV schedules.
   The site gives a script a challenge page with status 200.
   Search the web with `site:paperspast.natlib.govt.nz`, read a page with `lmt wayback`, or give the user the link.
   The address of a day is `https://paperspast.natlib.govt.nz/newspapers/press/1983/06/01`.
@@ -310,8 +325,7 @@ Its newspapers stop in the 1940s, so do not use it for TV listings.
   Listings of selected days from 1960 to 1997 are at `https://www.kiwitv.org.nz/history-mainmenu-50/listings-from-thought-the-years`.
   `https://www.kiwitv.org.nz/faqs-mainmenu-44/423-new-zealands-qlostq-tv-shows` names series that are mostly missing, such as *Pukemanu*, *Alpha Plan* and *Happen Inn*.
 - **Where the old programmes survive.**
-  Stations erased tapes, and few programmes went abroad before the 1990s.
-  So look for home recordings from 1975 on, also on Betamax, and for programmes that were made on film.
+  Look for home recordings from 1975 on, also on Betamax, and for programmes that were made on film.
 
 ## The Pacific
 
