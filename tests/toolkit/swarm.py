@@ -250,6 +250,40 @@ def is_removal(alert: lt.alert) -> bool:
     return isinstance(alert, lt.torrent_removed_alert)
 
 
+def with_disk_error(seeder: "Seeder", folder: Path) -> type[lt.session]:
+    """Give a session class that tells a disk error only after the flush starts.
+
+    The error is a real one: another session cannot write the files, because a file
+    is in the place of their folder. An alert is good until the next pop_alerts, so
+    that session stays as it is.
+    """
+    folder.mkdir()
+    (folder / NAME).write_text("a file where the folder must be", encoding="utf-8")
+    broken = SESSION({**LOCAL_SETTINGS, "alert_mask": lt.alert_category.all})
+    params = lt.parse_magnet_uri(seeder.magnet)
+    params.save_path = str(folder)
+    broken.add_torrent(params)
+    errors: list[lt.alert] = []
+    end = time.monotonic() + START_LIMIT
+    while not errors and time.monotonic() < end:
+        broken.wait_for_alert(500)
+        errors = [
+            alert
+            for alert in broken.pop_alerts()
+            if isinstance(alert, lt.file_error_alert)
+        ]
+
+    class Broken(lt.session):
+        other = broken
+
+        def pop_alerts(self) -> list[lt.alert]:
+            alerts = super().pop_alerts()
+            flushed = any(isinstance(alert, lt.cache_flushed_alert) for alert in alerts)
+            return [*(errors if flushed else []), *alerts]
+
+    return Broken
+
+
 def stopped_by_sigterm() -> type[lt.session]:
     """Give a session class that gets SIGTERM when the toolkit first waits for an alert.
 

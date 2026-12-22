@@ -115,15 +115,22 @@ curl -sG -A "generic-research-client/1.0" "https://arctic-shift.photon-reddit.co
 - The comment tree gives each reply in the `replies` field of its parent, as Reddit does.
   The comments are often more useful than the post, so read all of them.
 
-Read a page of the wiki of a subreddit, and list the pages of that wiki:
+Read a page of the wiki of a subreddit:
 
 ```bash
-curl -sG -A "generic-research-client/1.0" "https://arctic-shift.photon-reddit.com/api/subreddits/wikis" --data-urlencode "paths=/r/lostmedia/wiki/resourcehub"
+curl -sG -A "generic-research-client/1.0" "https://arctic-shift.photon-reddit.com/api/subreddits/wikis" --data "paths=/r/lostmedia/wiki/resourcehub"
 ```
+
+- Do not change `--data` to `--data-urlencode` in this line, because the service gives HTTP 404 for a path with encoded slashes (checked 2026-12).
+
+List the pages of that wiki:
 
 ```bash
 curl -sG -A "generic-research-client/1.0" "https://arctic-shift.photon-reddit.com/api/subreddits/wikis/list" --data-urlencode "subreddit=lostmedia"
 ```
+
+- This list can give HTTP 404 while the line for one page works (checked 2026-12).
+  Then read a page that you know, such as `resourcehub`.
 
 Find the fan subreddit of a franchise by the start of its name:
 
@@ -154,8 +161,10 @@ The field `created_utc` is a time in seconds from 1970-01-01, in UTC.
 - The newest post in the archive is from 2026-12-17 (checked 2026-12).
   So check the date of the newest post before you call a recent thread missing.
   Give the link of a newer thread to the user.
-- The service is sometimes down, with HTTP 530 (checked 2026-12).
-  Then wait, and try again later.
+- The service is sometimes down, in full or in part (checked 2026-12).
+  Then it gives HTTP 530, HTTP 404 for a correct address, or HTTP 500 with `"data": null` and the error "Technical difficulties".
+  Such an answer does not mean that the archive has no results.
+  Wait, and try again later.
 - The archive keeps each post and comment as it was at the time of capture.
   A post that the author deleted after the capture is often still in the archive.
   A comment that was removed before the capture shows only `[removed]` or `[deleted]`.

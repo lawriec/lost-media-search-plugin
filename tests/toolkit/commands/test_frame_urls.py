@@ -6,6 +6,7 @@ from http import HTTPStatus
 from pathlib import Path
 
 import av
+import av.error
 import certifi
 import pytest
 from lost_media_toolkit.client.http import USER_AGENT
@@ -46,9 +47,37 @@ def secure_server(film: Path, certificate: Path) -> Iterator[MediaServer]:
     running.close()
 
 
+@pytest.mark.parametrize(
+    ("system", "names"),
+    [
+        ("linux", {"user_agent", "ca_file"}),
+        ("darwin", {"user_agent"}),
+        ("win32", {"user_agent"}),
+    ],
+)
+def test_only_linux_gets_the_ca_bundle(
+    monkeypatch: pytest.MonkeyPatch, system: str, names: set[str]
+) -> None:
+    """PyAV on macOS refuses https with a CA file, and on Windows it ignores the file.
+
+    These systems have their own certificates.
+    """
+    sent: list[dict[str, str]] = []
+
+    def refuse(_url: str, *, options: dict[str, str], timeout: int) -> None:
+        sent.append(options)
+        raise av.error.FFmpegError(timeout, "no network in this test")
+
+    monkeypatch.setattr(sys, "platform", system)
+    monkeypatch.setattr(av, "open", refuse)
+
+    error_of(run("https://example.org/film.mp4", "--at", "1"), ServiceFailedError)
+
+    assert set(sent[0]) == names
+
+
 @pytest.mark.skipif(
-    sys.platform == "win32",
-    reason="PyAV on Windows reads the certificates of the system, and no file.",
+    sys.platform != "linux", reason="Only PyAV on Linux reads a CA bundle."
 )
 def test_the_ca_bundle_makes_https_work(
     secure_server: MediaServer, certificate: Path, monkeypatch: pytest.MonkeyPatch

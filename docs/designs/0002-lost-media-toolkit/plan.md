@@ -226,6 +226,6 @@ Done when:
 | If the start command works from a folder that the user cannot write to | 0 |
 | The name that follows the newest Gemini model. Settled: no name follows the general tier, so the default is the fixed name `gemini-helium`, and `lmt doctor` names a newer model | 4 |
 | If the speech model of Google is an option of `lmt transcribe`. Settled: not in version 2.0, because each of its modes changed or lost speech with no warning in the test of 2026-12-21 | 4 |
-| The cause of the Bing defect. Settled: Bing gives a page with no results when the request names a country that is not the country of the IP address, so `bing` is off for a region search | 2 |
+| The cause of the Bing defect. Settled: Bing gives a page with no results when the request names a country that is not the country of the IP address, so the settings turn `bing` off, and the command refuses it for a region | 2 |
 | How a user of Cowork and of ChatGPT sets `GEMINI_API_KEY` | 12 |
 | What works in a harness with a closed network | 12 |

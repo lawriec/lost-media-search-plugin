@@ -121,10 +121,9 @@ The benchmark data is in [benchmarks/](benchmarks/), and the questions are in `t
 - `lmt transcribe` gives a transcript with times, and it divides a long file into parts.
 - `lmt frame` writes full-size frames at exact times or at an interval, with no model.
   The agent uses it to check with its own eyes what Gemini reports.
-- The default model is the name that Google moves to its newest model of the general tier.
+- The default model is a fixed model that passed our tests.
   `LMT_GEMINI_MODEL` selects another model.
-  `lmt doctor` reports which model answers.
-  If Google offers no such name, the default is the model that passed our tests, and `lmt doctor` reports a newer one.
+  `lmt doctor` reports which model answers, and names a newer general model.
 - Without a key, the audio and video commands stop with a message that tells how to get a key.
   All other commands work.
 - The skill tells the user the facts before the first upload: the file goes to Google, the free tier has a low limit for each day, and on the free tier people at Google can read the content outside the EU, the UK and Switzerland.
@@ -263,3 +262,4 @@ The work decides each one by test.
 - If Google offers a name that follows the newest model of the general tier.
   Settled: it offers none, so the default is the fixed model `gemini-helium`, and `lmt doctor` names a newer general model.
 - Why Bing returned no results in SearXNG when a language was set.
+  Settled: Bing gives a page with no results when the request names a country that is not the country of the IP address, so the settings turn `bing` off, and the command refuses it for a region.
