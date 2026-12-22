@@ -106,7 +106,6 @@ Each address below answered a script (checked 2026-12), if its entry does not sa
 - **Recordings by a government.**
   The Nixon Library has about 3,900 hours of US network TV from 1968 to 1974, which the White House recorded from the air.
   The list at `https://www.nixonlibrary.gov/finding-aids/white-house-communications-agency-video-collection` is a PDF file of 12 MB with title, date, guests and run time.
-  Save it, and search its text for the programme and the guests.
   Trap: most items are news, or programmes with a politician as a guest.
   So look for the episode of a talk show that had such a guest.
 - **Sound recordings of TV.**

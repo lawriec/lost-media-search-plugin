@@ -27,8 +27,6 @@ This file tells how to name unidentified media from a memory, a frame, a sound o
 
 - A chatbot invents titles, dates, episode numbers and plot details that sound correct.
   Its answer is not a source.
-- This is also true for your own guesses.
-  Find a source for a title that comes from your memory before you give it to the user.
 - The identification communities reject information from chatbots.
   Do not put a chatbot answer in a post, and do not write that a chatbot suggested a title.
 
@@ -114,7 +112,7 @@ https://tineye.com/search?url=<image URL>
 
 trace.moe finds the series, the episode and the time of an anime frame.
 It needs no key, and it accepts an upload.
-Save the frame as a JPEG file, and replace `frame.jpg` with its absolute path:
+Save the frame as a JPEG file, and send it with this line:
 
 ```bash
 curl -s -A "lost-media-toolkit" -X POST -H "Content-Type: image/jpeg" --data-binary "@frame.jpg" "https://api.trace.moe/search?cutBorders&anilistInfo"
@@ -201,7 +199,6 @@ ln -sf "$(uv run -q --no-project --python 3.13 --with imageio-ffmpeg python -c '
    A `.zip` file holds many sets: extract it with `uv run --no-project python -m zipfile -e "<file>" sets/`, and search each `.pklz` file in turn.
 4. Get the set, then search it for `song.wav`, a cut of 15 s or more with the clearest music.
    An MP3 or a FLAC file also works.
-   The address here is an example, so put the address of your set in its place.
    Give each set its own file name, in the two commands.
    Trap: the site can send nothing for minutes.
    Then `curl` stops after 60 s with an error, so try again later.

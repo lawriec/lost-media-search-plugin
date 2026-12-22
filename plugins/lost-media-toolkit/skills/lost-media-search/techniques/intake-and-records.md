@@ -11,7 +11,6 @@ This file gives the questions of the intake, the brief, and the form of each fil
 - The search log
 - Dead ends, leads and findings
 - Contact records
-- Parallel workers
 - Resume
 
 ## How to ask a witness
@@ -272,18 +271,6 @@ Keep one file `contacts/<slug>.md` for each contact, and one line for it in `## 
 ```
 
 Write the exact text that went out, because a follow-up must agree with it.
-
-## Parallel workers
-
-Add this text to the task of each worker:
-
-```text
-For each finding and each dead end, give the method chain.
-It has the tool, the exact query or input, and the address or record where the result appeared.
-Add your reasoning when the connection is not obvious.
-Give a confidence for each finding: high, medium or low.
-Do not write to the investigation folder; return your results to me.
-```
 
 ## Resume
 

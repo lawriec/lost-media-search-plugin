@@ -151,7 +151,7 @@ curl -sG -A "lost-media-toolkit" https://lostmediawiki.com/w/api.php --data-urle
 
 - **How other people found media of the same kind.**
   Read the found articles in bulk, 50 full articles in each request, and look for the route of each find.
-  Save them to a file, because 50 articles are about 700 KB:
+  These lines get 50 articles, about 700 KB, and write their text to a file:
 
   ```bash
   curl -sG -A "lost-media-toolkit" https://lostmediawiki.com/w/api.php --data-urlencode action=query --data-urlencode generator=categorymembers --data-urlencode "gcmtitle=Category:Found media" --data-urlencode gcmtype=page --data-urlencode gcmlimit=50 --data-urlencode prop=revisions --data-urlencode rvprop=content --data-urlencode rvslots=main --data-urlencode format=json --data-urlencode formatversion=2 > files/found-articles-1.json
@@ -251,8 +251,6 @@ curl -sG -A "lost-media-toolkit" https://www.wikidata.org/w/api.php --data-urlen
 
   Trap: a large query can get no answer in 60 s, so make the query small.
 
-Without `jq`, leave out the pipe and read `claims`, which is large: about 140 KB for a famous person.
-
 ## Pace, limits and traps
 
 - **The pace.**
@@ -265,7 +263,5 @@ Without `jq`, leave out the pipe and read `claims`, which is large: about 140 KB
 - **The limits for a reader with no account.**
   One request gives 500 revisions without their text, 50 with their text, and 500 search results (checked 2026-12).
   The `continue` object gives the next part.
-- **A large page.**
-  Its wikitext can be tens of KB, so save the result in `files/` and read the parts that you need.
 - **A wrong path of `api.php`.**
   It gives HTTP 403 on the Lost Media Wiki, and a redirect to a page that refuses you on Fandom (checked 2026-12).

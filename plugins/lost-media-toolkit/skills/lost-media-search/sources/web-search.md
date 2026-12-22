@@ -48,8 +48,6 @@ It gives the operators that each engine obeys, the date filters, the region sear
 lmt search '"About Dressy Sally" Pinwheel' --json
 ```
 
-- **An apostrophe in the query.**
-  Write it as `'\''`, because a plain one ends the query.
 - **The engines of a result.**
   Two engines that give the same page are one source, and not two.
 - **The engines that did not answer.**
@@ -216,7 +214,7 @@ Engines show few posts of social sites and closed forums, so no result there doe
 
 - **Google refuses after many queries in a short time.**
   It gave `too many requests` after about 30 searches in some minutes, and again ten minutes later (checked 2026-12).
-  Think about each query first, and use `--engines yahoo` for the broad ones.
+  Use `--engines yahoo` for the broad queries.
 - **A reason that starts with `Suspended:`** means that `lmt search` did not ask the engine, because it waits after a refusal.
   Do not run `lmt search --stop` to go around this wait, because more requests can make the refusal longer.
 - **Engines that often refuse**: DuckDuckGo, Google Videos and Vimeo (checked 2026-12).
@@ -228,4 +226,4 @@ Engines show few posts of social sites and closed forums, so no result there doe
   Put quotation marks directly around that word.
 - **A result with the title "xPrivo"** and the address of its front page is not a page about your query.
 - **The search program runs on after each search.**
-  Run `lmt search --stop` at the end of the session, when no parallel worker searches.
+  Run `lmt search --stop` at the end of the session, when no other search runs.

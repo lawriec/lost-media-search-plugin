@@ -38,7 +38,6 @@ uvx --from "yt-dlp[default,deno,curl-cffi]" yt-dlp --config-locations "<skill fo
   Read the data of a video with `--print` and the names of fields.
   You can also read the data file `.info.json` that the options file writes, which holds no cookies.
   Before the user publishes a data file, remove its field `url`, which can hold the network address of the user.
-- Before you write a script, search the help of yt-dlp for an option, for example with `| grep -i -A 3 "thumbnail"`.
 - When a site worked before and now fails, run the line one time with `uvx --refresh` in place of `uvx`.
   An old version stops to work within weeks, because the sites change.
 - yt-dlp often also reads news sites, broadcasters and pages with an embedded player, so try it on such a page before you use a browser.
@@ -138,7 +137,7 @@ yt-dlp -S "res:480" -f "b[ext=mp4]/b" "https://www.dailymotion.com/video/x8vqf5a
   Add `--download-sections "*1:10:00-1:15:00"`, which also needs ffmpeg.
   Trap: the cut starts and ends at key pictures, so take some seconds more on each side.
 - **A list of videos.**
-  Run it in the background, because yt-dlp waits 10 to 20 seconds before each file to prevent a block.
+  yt-dlp waits 10 to 20 seconds before each file to prevent a block.
   The picture and the sound can be two files.
 - **"Has already been downloaded"** means that yt-dlp saved nothing new.
   Trap: two sites can use one name for a media file, such as `video.mp4`.
