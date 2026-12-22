@@ -64,7 +64,8 @@ A review checks the diff against them.
 
 - Write each test before its code, and see it fail one time for the correct reason.
   The pull request says how each new test failed.
-- A test replaces a thing only at a boundary: HTTP, a TCP port, a process, the clock, the file system, libtorrent or the torrent swarm.
+- A test replaces a thing only at a boundary: HTTP, a TCP port, a process, the clock, the file system, libtorrent, the torrent swarm or the name of the platform.
+  The name of the platform is in the list because a test on one system has no other way to be on another system.
   It does not replace a function of our own code, because then the test checks the replacement and not the code.
   The import system is not a boundary.
   The one exception is the test of a `torrent` extra that is missing or does not load, because the import of libtorrent must fail there.
