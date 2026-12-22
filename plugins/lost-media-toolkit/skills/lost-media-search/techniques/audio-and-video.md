@@ -35,7 +35,6 @@ All other commands here work on this computer, with no key and no cost.
 
 ## The facts of an upload
 
-The user permits the uploads one time, with the question of the intake in `SKILL.md`.
 Give these facts when the user asks what Google does with a recording:
 
 - A file that `lmt ask` or `lmt transcribe` examines goes to Google, which keeps an uploaded file for 48 hours.
@@ -45,7 +44,7 @@ Give these facts when the user asks what Google does with a recording:
 - On the free tier, people at Google can read the content, and Google can use it to improve its products.
   In the EEA (the EU, Iceland, Liechtenstein and Norway), the UK and Switzerland, Google treats the content of the free tier as it treats paid content (checked 2026-12).
 
-Ask again only before a large job, or when the cost can go above a limit of the user.
+Ask the user before a job whose cost can go above a limit of the user.
 
 With no key, use captions and frames, and tell the user which questions stay open.
 

@@ -46,6 +46,7 @@ Never put the key into the chat.
 
 A recording that the agent examines with these two commands goes to Google.
 The agent asks you one time, with the brief of an investigation, if it can send recordings to services such as Gemini.
+When you ask it to examine a recording, it sends the recording with no question first.
 Before a large job, it gives a cost estimate and asks again.
 With billing on, a question costs from about half a cent to some cents.
 
