@@ -136,6 +136,7 @@ The sample was the 15 s cut of "Carefree" with noise at 10 dB.
 | --- | --- |
 | Time | 2 s, one request, no dialog |
 | Answer | "人心伤了只有疼 (伴奏版)" by Yanyan Qiao, a Mandopop song of 2020 |
+| Second candidate in the answer | Only a number, `693737507`, with no title. The program ignores it |
 | Status in `_shazam_activity.jsonl` | `found` |
 
 The answer is almost certainly wrong.
@@ -188,15 +189,16 @@ ln -sf "$(uv run -q --no-project --python 3.13 --with imageio-ffmpeg python -c '
 Then search one set for one or more audio files:
 
 ```bash
-PATH="$PWD/bin:$PATH" uv run -q --no-project --python 3.13 --with docopt --with joblib --with numpy --with psutil --with scipy -- python WerZatSong/libs/audfprint/audfprint.py match --dbase sets/part-01.pklz --min-count 5 --max-matches 5 --shifts 4 song.wav
+PATH="$PWD/bin:$PATH" uv run -q --no-project --python 3.13 --with docopt --with joblib --with numpy --with psutil --with scipy -- python WerZatSong/libs/audfprint/audfprint.py match --dbase sets/part-01.pklz --min-count 5 --max-matches 75 --search-depth 10000 --shifts 4 song.wav
 ```
 
-- The output has one JSON line for each match, or a line `NOMATCH`.
-  `common_hashes` is the number of aligned hashes, and `match_time` is the position.
-  `second_hashes` is the count of the next best position in the same song.
-- On the six samples of section 3 it gave the same numbers of aligned hashes as the full program.
-- It gives no label such as VERY STRONG, and it does not name the person who made the set.
-  The README of WerZatSong gives the limits of each label.
+- The output has one JSON line for each position of a match, or a line `NOMATCH`, so one song can have many lines.
+  `common_hashes` is the number of aligned hashes, `total_hashes` is the raw number, and `match_time` is the position.
+- Judge a match by the two numbers, because aligned hashes alone mislead.
+  The telephone sample had 19 of 104 and was correct, and a different recording had 19 of 801 for a wrong song.
+  By the README, 13 aligned hashes with a share of 10%, or 25 with 5%, are PROBABLE, and 45 with 2% are STRONG.
+- On the six samples of section 3 it gave the same numbers as the full program.
+  It gives no label, and it does not name the person who made the set.
 - It reads one set in each run, so more sets need a loop.
 
 ### The full program
