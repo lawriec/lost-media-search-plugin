@@ -18,9 +18,11 @@ def crawl_list() -> httpx.Response:
     return answer("common-crawl/collinfo")
 
 
-def check_answer() -> httpx.Response:
-    """Give the recorded answer of the newest crawl to the request of the check."""
-    return answer("common-crawl/index-check")
+def check_answers() -> list[httpx.Response]:
+    """Give the recorded answers of the newest crawl to the check."""
+    return [
+        answer(f"common-crawl/{name}") for name in ("index-check-pages", "index-check")
+    ]
 
 
 def newest_crawl() -> str:
@@ -60,7 +62,7 @@ def test_the_wayback_check_asks_the_availability_api_and_the_cdx(
     web.add(AVAILABLE, wayback("available-latest"))
     web.add(CDX, wayback("cdx-one"))
     web.add(COLLINFO, crawl_list())
-    web.add(index(newest_crawl()), check_answer())
+    web.add(index(newest_crawl()), *check_answers())
 
     check = run_checks()["Wayback"]
 
@@ -77,7 +79,7 @@ def test_the_wayback_check_names_the_host_that_failed(web: FakeWeb) -> None:
     web.add(AVAILABLE, wayback("available-latest"))
     web.add(CDX, *[html_answer(503)] * 5)
     web.add(COLLINFO, crawl_list())
-    web.add(index(newest_crawl()), check_answer())
+    web.add(index(newest_crawl()), *check_answers())
 
     check = run_checks()["Wayback"]
 
@@ -93,7 +95,7 @@ def test_the_common_crawl_check_asks_the_index_of_the_newest_crawl(
     web.add(AVAILABLE, wayback("available-latest"))
     web.add(CDX, wayback("cdx-one"))
     web.add(COLLINFO, crawl_list())
-    web.add(index(newest_crawl()), check_answer())
+    web.add(index(newest_crawl()), *check_answers())
 
     check = run_checks()["Common Crawl"]
 
@@ -102,10 +104,10 @@ def test_the_common_crawl_check_asks_the_index_of_the_newest_crawl(
     assert web.to(index(newest_crawl()))[0].url.params["url"] == "example.com"
 
 
-def test_a_404_from_the_index_is_an_answer_and_the_check_passes(
+def test_no_captures_is_an_answer_and_the_check_passes(
     web: FakeWeb,
 ) -> None:
-    """The index gives 404 when the crawl has no capture of the page."""
+    """The index gives 0 pages when the crawl has no capture of the address."""
     web.add(COLLINFO, crawl_list())
     web.add(index(newest_crawl()), no_captures())
 

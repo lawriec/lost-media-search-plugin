@@ -6,10 +6,12 @@ hold it. The crawl CC-MAIN-2016-07 holds it in WARC records. The pages under
 geocities.com/Area51/ with status 301 are on two pages of the index of 2008,
 and the command asks the second page for the rest of the limit. The text files
 under geocities.com/Area51/Vault/ are only on the second of its two pages, so
-the first page is a 404. The domain lost-media-toolkit.invalid has no capture.
-Only the list of crawls in `collinfo.json` grows, so a test reads its newest
-crawl from the recording, and the doctor check asks the newest crawl of the
-same recording about example.com.
+the first page is a 404. The page backfuture.html under
+geocities.com/Area51/Vault/4144/ is also only on the second of its two pages.
+The domain lost-media-toolkit.invalid has no capture. Only the list of crawls
+in `collinfo.json` grows, so a test reads its newest crawl from the recording,
+and the doctor check asks the newest crawl of the same recording about
+example.com.
 """
 
 from collections.abc import Mapping
@@ -35,6 +37,7 @@ PREFIX = "geocities.com/Area51/"
 PREFIX_FILTERS = ["mime:text/html", "status:301"]
 LATER_PREFIX = "geocities.com/Area51/Vault/"
 LATER_MIME = "text/plain"
+BORDER = "www.geocities.com/Area51/Vault/4144/backfuture.html"
 LIMIT = 1000
 FIRST_PAGE_CAPTURES = 14
 NO_DOMAIN = "lost-media-toolkit.invalid"
@@ -49,6 +52,11 @@ def index(crawl: str) -> str:
 def exact(url: str) -> dict[str, str]:
     """Give the parameters of an exact query with the default limit."""
     return {"url": url, "output": "json", "limit": str(LIMIT), "page": "0"}
+
+
+def pages(url: str) -> dict[str, str]:
+    """Give the parameters that ask for the number of pages of an exact query."""
+    return {"url": url, "output": "json", "showNumPages": "true"}
 
 
 def prefix(**params: str) -> dict[str, str | list[str]]:
@@ -91,16 +99,27 @@ def check(got: Mapping[str, httpx.Response]) -> Request:
     return Request("index-check", newest["cdx-api"], params)
 
 
+def check_pages(got: Mapping[str, httpx.Response]) -> Request:
+    """Give the request for the number of pages before the request of the check."""
+    return Request("index-check-pages", check(got).url, pages("example.com"))
+
+
 RECORDER = Recorder(
     service="Common Crawl",
     folder="common-crawl",
     requests=(
         Request("collinfo", f"{INDEX}collinfo.json"),
+        check_pages,
         check,
         Request("index-gnu-2008", index(OLD), exact(GNU)),
         Request("index-gnu-2009", index(MIDDLE), exact(GNU)),
         Request("index-gnu-2012", index(LATER), exact(GNU)),
+        Request("index-gnu-pages", index(OLD), pages(GNU)),
         Request("index-none", index(OLD), exact(NO_PAGE)),
+        Request("index-none-pages", index(OLD), pages(NO_PAGE)),
+        Request("index-border-pages", index(OLD), pages(BORDER)),
+        Request("index-border-page-0", index(OLD), exact(BORDER)),
+        Request("index-border-page-1", index(OLD), {**exact(BORDER), "page": "1"}),
         Request("index-pages", index(OLD), prefix(showNumPages="true")),
         Request("index-page-0", index(OLD), prefix(limit=str(LIMIT), page="0")),
         Request(

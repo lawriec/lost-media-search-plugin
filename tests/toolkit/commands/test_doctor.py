@@ -19,7 +19,11 @@ from tests.toolkit.commands.test_wayback import AVAILABLE, CDX, wayback
 from tests.toolkit.fake_searxng import FakePrograms
 from tests.toolkit.fake_web import FakeWeb
 from tests.toolkit.recorded import answer
-from tests.toolkit.services.test_archive_checks import crawl_list, newest_crawl
+from tests.toolkit.services.test_archive_checks import (
+    check_answers,
+    crawl_list,
+    newest_crawl,
+)
 from tests.toolkit.services.test_searxng_server import ARCHIVE, source_archive
 
 CHECKS = [
@@ -88,7 +92,7 @@ def tools(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> Calls:
     web.add(AVAILABLE, wayback("available-latest"))
     web.add(CDX, wayback("cdx-one"))
     web.add(COLLINFO, crawl_list())
-    web.add(index(newest_crawl()), answer("common-crawl/index-check"))
+    web.add(index(newest_crawl()), *check_answers())
     calls = Calls(FakePrograms.install(monkeypatch))
     monkeypatch.setattr(local_setup.process, "run", calls.run)
     monkeypatch.setattr(
