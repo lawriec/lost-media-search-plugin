@@ -96,7 +96,7 @@ The limits:
   `pyproject.toml` gives each rule that is off, and the reason.
 - **Coverage** of `harness/` and of the toolkit is 100% for lines and branches.
 - **File length** is 400 lines for Python, 600 lines for tests and 300 lines for Markdown.
-  A Markdown file of the skill has fewer than 300 lines.
+  In the skill, `SKILL.md` has fewer than 300 lines, and each other Markdown file has at most 500 lines.
 - **File size** is 1 MB.
 - **Suppression comments**: the hook reads a form only where its tool reads it, so most forms in a string, a code span or a code block do not fail.
 
