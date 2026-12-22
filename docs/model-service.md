@@ -42,6 +42,8 @@ The library makes the start of each command slower, and it does its own retries 
 
 ## The media
 
+- The help of the two commands tells the agent to speak to the user before the first upload.
+  The result of `--dry-run` tells it again, because an agent makes this estimate directly before the upload.
 - A URL must be a public YouTube video, which the service reads directly.
   The free tier takes 8 hours of YouTube video a day.
   Each form of a YouTube URL becomes `https://www.youtube.com/watch?v=<id>`.
@@ -51,7 +53,14 @@ The library makes the start of each command slower, and it does its own retries 
   Before each use, the command asks if the service still has the file.
   A lock for each file makes a second command wait for the upload of the first.
 - Audio in a format that the service does not take goes out as FLAC.
-  Video in such a format stops the command, and the message gives the ffmpeg line.
+  Video in such a format stops the command, and the message gives the ffmpeg line, with the path of the ffmpeg that the toolkit uses.
+- The service can fail to read the picture of a file in a format that it takes, and it gives no error.
+  It did this with a DivX file in AVI of 9 minutes, and not with the first 8 seconds of the same file (checked 2026-12-22).
+  In the static mode, the tokens of the media show it.
+  A second of sound uses about 33 tokens, of a silent film about 70, and of a film with sound about 104.
+  Between 20 and 50 a second, `ask` gives a warning with the ffmpeg line, which corrected this file.
+  A lower count shows that the length in the file is wrong, so it gives no warning.
+  In the mode `auto`, a low count is usual, so the command gives no warning there.
 - A file of more than 2 GB needs `--start` and `--end`, and then only a cut of that range goes out.
   The cut has no new encoding, so a video starts at the key picture before the range.
 - A video with no range uses the mode `auto`, where the model loads only the parts that it needs.

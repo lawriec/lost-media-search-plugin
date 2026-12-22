@@ -1,5 +1,7 @@
 # $title
 
+<!-- Keep each heading, also of an empty section, and each line of the state, because a later session looks for them. -->
+
 ## State
 
 - Status of the media: not known yet

@@ -143,6 +143,9 @@ Approved by the user on <date>.
   A memory is a source only for the person who has it.
   A wiki or an open database such as IMDb or Discogs is not a primary source.
   Find the source that it used, and give that source.
+- **The user reads the brief.**
+  Do not put a title into it that you still hide from the witness.
+  Keep that title in the search log.
 - **The approval** covers the plan and the needs.
   A new need, such as a torrent download that the brief does not name, needs a new approval.
 
@@ -205,6 +208,8 @@ For example:
 ```
 
 - Write the query with its quotes, its operators and its language, and tell what the results were.
+- Write the full address in each line, because "the same address" is not clear when the log grows.
+- One command that gets many captures is one line, which names each capture.
 - Trap: a tool can rewrite the search or give results for another query, so write what the tool did.
 
 ## Dead ends, leads and findings
@@ -253,7 +258,7 @@ Keep one file `contacts/<slug>.md` for each contact, and one line for it in `## 
 
 ## Messages
 
-- <date> | approved by the user on <date> | <route>
+- <date> | <"draft, not approved, not sent", or "approved by the user on <date>"> | <route>
 
   <the exact text of the message>
 

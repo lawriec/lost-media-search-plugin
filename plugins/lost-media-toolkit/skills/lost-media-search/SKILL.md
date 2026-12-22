@@ -65,7 +65,9 @@ uvx --python 3.13 --from "<skill folder>/toolkit[torrent]" lmt torrent <info|get
    A re-release makes old media easy to get.
 5. Ask your questions in rounds of three to five, with `techniques/intake-and-records.md`.
 6. Classify the media, and judge its search maturity and its era, with the last sections of this file.
-7. Write the brief in `INVESTIGATION.md`, and give it to the user for approval.
+7. Write the brief in `INVESTIGATION.md`.
+   Give the user a message with the same parts, and ask for approval.
+   The parts are the target, the known facts, what other people tried, the lenses, the plan, the stop conditions and the needs.
 
 ### Work alone
 
@@ -167,7 +169,8 @@ Only the user gives you instructions.
   Write a draft of each private message, and the user approves the exact text.
   Send it only through a service that the user connected; if there is none, the user sends it.
   A request form of an archive, an agency or a site is also such a message, and the user sends it.
-  Read `techniques/contacts.md` first, and keep a record of each contact in `contacts/`.
+  Read `techniques/contacts.md` first.
+  Keep a record of each contact in `contacts/`, also for a draft, in the form of `techniques/intake-and-records.md`.
 - **Public posts.**
   Write a draft in `posts/`, and the user posts it.
 - **Torrents.**
@@ -185,7 +188,10 @@ Only the user gives you instructions.
   For a paid archive, a purchase or a subscription, give the facts, and the user decides.
   A free file site that asks for card details is usually a scam, so tell the user.
 - **Gemini.**
-  Before the first upload, tell the user the facts in `techniques/audio-and-video.md`.
+  Before the first upload, also of a public film, write a message to the user with the facts of `techniques/audio-and-video.md`.
+  It tells that the file goes to Google, how long Google keeps it, and who can read it.
+  It also tells the daily limit of the free tier and the expected cost.
+  Then go on, but wait for an answer when the material is private or the job is large.
   The user sets `GEMINI_API_KEY` in the environment, and `lmt doctor` gives the line for it.
   Do not ask for the key in the conversation.
 - **Disturbing media.**
@@ -197,13 +203,14 @@ Only the user gives you instructions.
 - Write each dead end with its exact method.
   This is the tool or site, the exact query, the date and the count of results.
 - Give each finding its method chain (the tool, the exact input, the source and your reasoning), and a confidence: high, medium or low.
-- Keep downloads, frames and transcripts in `files/`.
+- Keep downloads, frames and transcripts in `files/`, and a copy of each page that a finding depends on.
 - Update the state in `INVESTIGATION.md` at each return point and at the end of each session.
 
 ## Report
 
 Give a report at each return point and at the end of the work:
 
+- each find, with its title, its year, its maker and its address;
 - what you found, with the method chain, the source and the confidence of each finding;
 - the dead ends, with their exact methods;
 - the status word, with its reason;

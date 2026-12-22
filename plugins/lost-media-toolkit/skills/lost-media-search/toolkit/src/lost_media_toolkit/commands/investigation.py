@@ -33,10 +33,14 @@ def init(**options: Unpack[InitOptions]) -> Result:
     """Make the folder of a new investigation, with its entry file INVESTIGATION.md."""
     folder, slug = investigation.make(options["name"], options["parent"])
     entry = folder / ENTRY_FILE
+    next_step = (
+        f"write the brief in {entry} after the intake. "
+        "Read that file before you write in it, and keep its headings and the lines "
+        "of its state."
+    )
     return Result(
         summary=f"made the investigation folder {folder}",
-        text=f"Made the investigation folder {folder}.\n"
-        f"Next: write the brief in {entry} after the intake.",
-        data={"path": str(folder), "slug": slug},
+        text=f"Made the investigation folder {folder}.\nNext: {next_step}",
+        data={"path": str(folder), "slug": slug, "next": next_step},
         files=[entry],
     )

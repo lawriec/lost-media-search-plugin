@@ -117,7 +117,8 @@ lmt captions "files/<date>-youtube-<id>.en-orig.json3"
 - **The format.**
   Use `json3`, because the `vtt` file of automatic captions has each line two times.
 - **No captions.**
-  Get a transcript from `lmt transcribe`, which costs money.
+  Get a transcript from `lmt transcribe` with the address of the video and `--end`.
+  It needs no YouTube account, and with billing on the key it costs money.
 
 ## Download a video
 

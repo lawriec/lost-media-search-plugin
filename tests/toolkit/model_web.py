@@ -40,12 +40,18 @@ def add_upload(web: FakeWeb) -> None:
     web.add(FINISH, answer("model-service/upload-finish"))
 
 
-def answer_with(text: str, status: str = "completed") -> httpx.Response:
-    """Give the recorded answer with another text and status."""
+def answer_with(
+    text: str, status: str = "completed", media_tokens: int | None = None
+) -> httpx.Response:
+    """Give the recorded answer with another text, status and count of media tokens."""
     data = json_of("model-service/ask-video")
     assert isinstance(data, dict)
     data["steps"][-1]["content"][0]["text"] = text
     data["status"] = status
+    if media_tokens is not None:
+        words, media = data["usage"]["input_tokens_by_modality"]
+        media["tokens"] = media_tokens
+        data["usage"]["total_input_tokens"] = words["tokens"] + media_tokens
     return json_answer(data)
 
 
