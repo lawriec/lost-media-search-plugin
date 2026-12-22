@@ -33,6 +33,8 @@ uvx --python 3.13 --from "<skill folder>/toolkit[torrent]" lmt torrent <info|get
   It tests each tool and service, so plan with the routes that work.
   - `fail` is a defect of the set-up: do its remedy.
   - `refused` and `down` tell that a service does not work from this computer now: use the route in the remedy.
+  - `skip` is an optional part that is not set up.
+    For `Gemini key`, tell the user one time what the key adds and how to get it, then continue without it.
 - If `uvx` is not available, tell the user to install uv from `https://docs.astral.sh/uv/`.
 - If uv cannot write its cache, set `UV_CACHE_DIR` and `UV_TOOL_DIR` to two temporary folders outside the investigation folder.
 - If uv cannot get packages, tell the user to let the harness reach pypi.org and github.com.

@@ -103,7 +103,7 @@ next: start the proxy, remove LMT_PROXY_US, or search with no region.
 ```
 
 - The investigation folder is the nearest folder, from the current folder upward, that holds `INVESTIGATION.md`, or else the current folder, and a result file goes to `<investigation folder>/files/<YYYYMMDD-HHMMSS>-<command>-<slug>.<ext>`, or to `--out PATH`.
-- A result goes to a file when its plain text has more than 4,000 characters or more than 25 items, and stdout then gives the path, the count and the first 5 items; with `--json`, the file holds the full result and the list in `result` keeps the first 5 items; captures, binary bodies, transcripts, frames and downloads always go to files.
+- A result, but not the one of `lmt doctor`, goes to a file when its plain text has more than 4,000 characters or more than 25 items, and stdout then gives the path, the count and the first 5 items; with `--json`, the file holds the full result and the list in `result` keeps the first 5 items; captures, binary bodies, transcripts, frames and downloads always go to files.
 - The User-Agent is `lost-media-toolkit/<version>`, with no name, address or e-mail of a person.
 - Retries apply to 429, 500, 502, 503, 504, connection errors, time-outs, and the one temporary error that the policy of a host names: the wait doubles from 2 s with jitter, to 60 s, for at most 4 retries, and each retry is one line on stderr, but an untrusted certificate or a dead proxy stops the command at once.
 - The client obeys `Retry-After`, and when it is more than 120 s the command stops with exit code 5.
@@ -284,7 +284,7 @@ Proposed: the calls and the remedy texts.
 | Each `LMT_PROXY_<R>` | a TCP check only: a search for each region would ask many engines at the start of each session | the next step of the error, for example "Start the proxy, remove `LMT_PROXY_<R>`, or search with no region." |
 | Wayback | the availability API and one CDX line for `example.com` | "Use `lmt commoncrawl`", and the hosts to allow when there is no answer |
 | Common Crawl | the number of pages for `example.com` in the newest crawl | "Use `lmt wayback`", and the hosts to allow when there is no answer |
-| Key | `GEMINI_API_KEY` is set; a warning when `GOOGLE_API_KEY` is also set | the key text below |
+| Key | `GEMINI_API_KEY` is set, or else `skip`, because the key is optional; a warning when `GOOGLE_API_KEY` is also set | the key text below |
 | Model | a model lookup for the selected model, which uses no generation request | "Set `LMT_GEMINI_MODEL` to a model that your key can use." |
 | Torrent | import `libtorrent` | "Start the torrent commands with `toolkit[torrent]`." |
 | yt-dlp and ia | `uvx --from "yt-dlp[default,deno,curl-cffi]" yt-dlp --version` and `uvx --from internetarchive ia --version` | "Allow access to pypi.org.", or the uv remedy when `uvx` does not start |
@@ -292,9 +292,9 @@ Proposed: the calls and the remedy texts.
 | Dailymotion, Vimeo, Niconico, Bilibili; Internet Archive search, Wikipedia, Lost Media Wiki, Lost Media Archive, Reddit archive | yt-dlp reads one video, with no cookies; one search with the interface of each service | `lmt search`, an archived copy, the browser of the harness, or the link for the user |
 
 The key text gives the page `https://aistudio.google.com/apikey`, and tells the user not to give the key in the conversation.
-It gives the line `export GEMINI_API_KEY=<key>` for `~/.bashrc` or `~/.zshrc`, and `"env": {"GEMINI_API_KEY": "<key>"}` for `~/.claude/settings.json`.
+It gives the line `export GEMINI_API_KEY=<key>` for `~/.bashrc` or `~/.zshrc`, and `"env": {"GEMINI_API_KEY": "<key>"}` for `~/.claude/settings.json`, and it names the settings of Windows for environment variables.
 The model check reports which model answers, and while the default is in use, it names each newer general model.
 
 ## Open points
 
-The build must verify the settings line for `GEMINI_API_KEY` in Codex CLI; the points about the model service are settled in 2026-12-21-probe-model-service.md.
+Codex CLI needs no settings line for `GEMINI_API_KEY`, because it gives a command the environment of the shell: version 0.177.3 did so in a test of 2026-12-22, unless the user sets `ignore_default_excludes = false`; the points about the model service are settled in 2026-12-21-probe-model-service.md.

@@ -140,4 +140,5 @@ def doctor(*, local: bool) -> Result:
         summary=f"the set-up is good, and {services}",
         text=text,
         data=data,
+        whole=True,
     )
