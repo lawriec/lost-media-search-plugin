@@ -8,6 +8,7 @@ import libtorrent as lt
 import pytest
 
 from tests.toolkit import swarm
+from tests.toolkit.local_proxy import VARIABLES
 from tests.toolkit.swarm import LOCAL_SETTINGS, Clock, SilentTracker, Tracker
 
 
@@ -22,6 +23,16 @@ def in_a_temporary_folder(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> No
     monkeypatch.chdir(tmp_path)
     monkeypatch.setenv("LMT_HOME", str(tmp_path / "lmt-state"))
     monkeypatch.delenv("LMT_CONTACT", raising=False)
+
+
+@pytest.fixture
+def no_network_variables(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Remove the proxy and the certificates of the computer that runs the tests.
+
+    A live test does not use this, because it can need them.
+    """
+    for name in VARIABLES:
+        monkeypatch.delenv(name, raising=False)
 
 
 class LocalSession(lt.session):
