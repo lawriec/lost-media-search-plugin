@@ -18,6 +18,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
 import libtorrent as lt
+from lost_media_toolkit.client import ports
 
 NAME = "Item"
 PIECE_LENGTH = 16384
@@ -26,7 +27,6 @@ DEAD_PEER = "127.0.0.1:9"
 START_LIMIT = 10
 HOUR = 3600
 LOCAL_SETTINGS: dict[str, object] = {
-    "listen_interfaces": "127.0.0.1:0",
     "enable_dht": False,
     "dht_bootstrap_nodes": "",
     "enable_lsd": False,
@@ -39,6 +39,14 @@ LOCAL_SETTINGS: dict[str, object] = {
 # A test can put another class in place of lt.session for the toolkit,
 # and the seeder must keep the session of libtorrent.
 SESSION = lt.session
+
+
+def local_settings() -> dict[str, object]:
+    """Give the settings of a session on 127.0.0.1, with a port that is free."""
+    return {
+        **LOCAL_SETTINGS,
+        "listen_interfaces": f"{ports.LOCAL}:{ports.free_port()}",
+    }
 
 
 type Bencoded = bytes | int | list[Bencoded] | dict[bytes, Bencoded]
@@ -259,7 +267,7 @@ def with_disk_error(seeder: "Seeder", folder: Path) -> type[lt.session]:
     """
     folder.mkdir()
     (folder / NAME).write_text("a file where the folder must be", encoding="utf-8")
-    broken = SESSION({**LOCAL_SETTINGS, "alert_mask": lt.alert_category.all})
+    broken = SESSION({**local_settings(), "alert_mask": lt.alert_category.all})
     params = lt.parse_magnet_uri(seeder.magnet)
     params.save_path = str(folder)
     broken.add_torrent(params)
@@ -329,7 +337,7 @@ class Seeder:
         self.sent_blocks = 0
         self.session = SESSION(
             {
-                **LOCAL_SETTINGS,
+                **local_settings(),
                 "alert_mask": lt.alert_category.upload,
                 "upload_rate_limit": upload_rate,
                 "ignore_limits_on_local_network": False,
@@ -343,6 +351,7 @@ class Seeder:
         end = time.monotonic() + START_LIMIT
         while not self.session.listen_port() and time.monotonic() < end:
             time.sleep(0.05)
+        assert self.port, "the seeder has no port, so no peer can reach it"
 
     @property
     def port(self) -> int:

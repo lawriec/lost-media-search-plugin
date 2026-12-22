@@ -230,7 +230,7 @@ next: <what to do now>
 | 0 | none | Success, also for an empty result |
 | 1 | `ToolkitError` | A defect of the toolkit |
 | 2 | click usage error, `InvalidInputError` | A usage error |
-| 3 | `SetupMissingError` | A missing key, extra, `uv`, ffmpeg or state folder, or a wrong variable for the network |
+| 3 | `SetupMissingError` | A missing key, extra, `uv`, ffmpeg, free port or state folder, or a wrong variable for the network |
 | 4 | `ServiceFailedError`, `NetworkBlockedError` | A service that failed after the retries, a dead proxy, a certificate that is not trusted, or a refusal that a retry does not change, such as `site_excluded`. `ServiceRefusedError` is a subclass of `ServiceFailedError` for the status 401 or 403, a challenge for a browser, and `request_refused` of the model service |
 | 5 | `RateLimitedError` | A rate limit or a daily limit, with the partial result saved |
 
@@ -274,7 +274,7 @@ Thus a test writes nothing into the state folder of the user, and two test runs 
   The environment also holds the packages of the tools, so without this test, an import of one of them fails only for a user.
 - The environment holds the toolkit with the extra `torrent`.
   The torrent tests use the local swarm of `tests/toolkit/swarm.py`: a seeder and an HTTP tracker on 127.0.0.1, with no DHT, so they use no network.
-  The fixture `local_network` gives the settings of `swarm.LOCAL_SETTINGS` to each `lt.session` of the toolkit.
+  The fixture `local_network` gives the settings of `swarm.local_settings`, with a free port on 127.0.0.1, to each `lt.session` of the toolkit.
   A torrent test replaces only libtorrent, its import, the clock, or the name of the platform, and not a function of the toolkit.
   For example, a subclass of `lt.session` gives an alert late and moves the clock past the wait, or sends SIGTERM during the download.
   The live tests use the free film Sintel of the Blender Foundation.
