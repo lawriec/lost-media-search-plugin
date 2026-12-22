@@ -226,4 +226,4 @@ Engines show few posts of social sites and closed forums, so no result there doe
   Put quotation marks directly around that word.
 - **A result with the title "xPrivo"** and the address of its front page is not a page about your query.
 - **The search program runs on after each search.**
-  Run `lmt search --stop` at the end of the session, when no parallel worker searches.
+  Run `lmt search --stop` at the end of the session, when no other search runs.

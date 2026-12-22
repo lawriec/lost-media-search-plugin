@@ -17,7 +17,7 @@ The lists give archives, newspapers, databases, search tools, markets and commun
 
 ## How to use a directory
 
-Add each source that fits to the plan.
+Add to the plan each source that fits the media.
 Trap: a list does not tell which site refuses a script.
 
 Some lists are very large.
