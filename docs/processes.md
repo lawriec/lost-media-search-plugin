@@ -28,7 +28,10 @@ It is in the layer `client`, so each service can use it.
 
 ### A program that runs to its end
 
-`run` catches stdout and stderr as UTF-8 text, and a byte that is not UTF-8 becomes a replacement character.
+`run` gives stdout and stderr as UTF-8 text.
+A byte that is not UTF-8 becomes a replacement character, and CR LF becomes one line end.
+The output goes to temporary files and not to pipes, because the read of a pipe ends only when each process that has it ends.
+Thus a process that runs on after the program does not hold the result.
 
 | Event | Error class | Code |
 | --- | --- | --- |
@@ -40,7 +43,6 @@ It is in the layer `client`, so each service can use it.
 - The message of `program_failed` gives the command, the exit code, and the last 3 lines of stderr on one line, or of stdout when stderr is empty.
   The module masks each secret before it cuts these lines to 600 characters, so no part of a secret shows.
 - At the time limit, the module kills the program and each process that it started, so no child stays.
-  Then it waits up to 10 s for the end of the output, because a process that left the tree can keep the output open.
 - A command can catch an error and raise another error with its own `not_done` and `next` text.
   For example, the doctor gives its own remedy for each tool.
 
@@ -50,7 +52,7 @@ It is in the layer `client`, so each service can use it.
 
 - stdout and stderr go to the end of the log file, which the caller names.
 - The process has its own session, so Ctrl-C on the command does not stop it.
-  On Windows, it has the flags `CREATE_NEW_PROCESS_GROUP` and `DETACHED_PROCESS`.
+  On Windows, it has the flags `CREATE_NEW_PROCESS_GROUP` and `CREATE_NO_WINDOW`, so it has its own console with no window, and its child processes use this console.
   These flags do not move it out of a job object, so a harness that stops its job also stops the process.
 - `Running` holds the pid and the start time that the system gives for the process.
   A command keeps the two values in its state file, and a later command makes a `Running` from them.
@@ -72,7 +74,7 @@ It is in the layer `client`, so each service can use it.
   - `client/process.py` in the toolkit.
   - `harness/models/process.py` in the harness, which calls `git` and `uv`.
   - `tests/harness/test_branch_name.py`, which calls `git`.
-  - `tests/toolkit/commands/test_live_start.py`, the live test of the start command, which calls `uvx`.
+  - `tests/toolkit/commands/test_start.py`, the test of the start command, which calls `uvx`.
 - The tests of the module start real Python processes with `sys.executable`, so they use no network.
 
 ## The checks of the tools in lmt doctor

@@ -22,20 +22,29 @@ uvx --python 3.13 --from "<skill folder>/toolkit[torrent]" lmt torrent <info|get
   So a user gets the newest version of each package that agrees with its limits.
 - `[tool.uv] cache-keys` names `pyproject.toml` and each file under `src/`, so that `uvx` builds again when the code or a template changes with no new version.
 
+## Systems
+
+The toolkit runs on Linux, macOS and Windows.
+
+- On a Mac with an Apple processor, the package `av` needs macOS 14 or later, so the toolkit does not install on an older macOS.
+- `cli.start` is the start function of `lmt`, and it writes stdout and stderr as UTF-8 on each system.
+  A pipe on Windows has the code page of the system, which does not have the characters of each script.
+- Windows has no file mode 0600: the default state folder there is in the user's own folder, which other users cannot read.
+
 ## Commands
 
-| Command | Command module | What it does |
-| --- | --- | --- |
-| `lmt search` | `search.py` | A web search through a local SearXNG process |
-| `lmt wayback` | `wayback.py` | The captures of a page in the Wayback Machine |
-| `lmt commoncrawl` | `commoncrawl.py` | The captures of a page in the Common Crawl index |
-| `lmt ask` | `gemini.py` | A question to the model service about audio or video |
-| `lmt transcribe` | `gemini.py` | A transcript with times, in parts |
-| `lmt frame` | `media.py` | Full-size frames at exact times or at an interval |
-| `lmt captions` | `captions.py` | Downloaded captions as clean text with times |
-| `lmt torrent info`, `lmt torrent get` | `torrent.py` | The file list of a torrent, and a download with no seeding |
-| `lmt init` | `investigation.py` | The folder of a new investigation |
-| `lmt doctor` | `doctor.py` | One real call for each tool and service |
+| Command | Command module | What it does | How it works |
+| --- | --- | --- | --- |
+| `lmt search` | `search.py` | A web search through a local SearXNG process | `docs/search.md` |
+| `lmt wayback` | `wayback.py` | The captures of a page in the Wayback Machine | `docs/archives.md` |
+| `lmt commoncrawl` | `commoncrawl.py` | The captures of a page in the Common Crawl index | `docs/archives.md` |
+| `lmt ask` | `gemini.py` | A question to the model service about audio or video | `docs/model-service.md` |
+| `lmt transcribe` | `gemini.py` | A transcript with times, in parts | `docs/model-service.md` |
+| `lmt frame` | `media.py` | Full-size frames at exact times or at an interval | `docs/media.md` |
+| `lmt captions` | `captions.py` | Downloaded captions as clean text with times | `docs/media.md` |
+| `lmt torrent info`, `lmt torrent get` | `torrent.py` | The file list of a torrent, and a download with no seeding | `docs/torrent.md` |
+| `lmt init` | `investigation.py` | The folder of a new investigation | Below |
+| `lmt doctor` | `doctor.py` | One real call for each tool and service | Below |
 
 "The layers" below gives the modules of the other layers.
 
@@ -47,18 +56,6 @@ uvx --python 3.13 --from "<skill folder>/toolkit[torrent]" lmt torrent <info|get
 The template gives the title, the date and the sections, with a note in each section.
 It is the one source of the section headings of the entry file.
 The command never writes over a file: a folder that exists gives the code `folder_exists`, a name with no letters or digits gives `invalid_name`, and a folder that cannot be made gives `folder_not_made`, each with exit code 2.
-
-### lmt search
-
-`docs/search.md` tells how the search command and its local SearXNG work.
-
-### lmt wayback, lmt commoncrawl, lmt frame and lmt captions
-
-`docs/archives.md` tells how the two archive commands work, and `docs/media.md` tells how `lmt frame` and `lmt captions` work.
-
-### lmt ask and lmt transcribe
-
-`docs/model-service.md` tells how the two commands use the model service, and how the benchmark tests a model.
 
 ### lmt doctor
 
@@ -86,10 +83,6 @@ A service module adds its own checks with its function `doctor_checks()`, which 
 A check gives a failure as a `Check` with the state `fail`.
 When a check raises a toolkit error, the doctor changes it into a failure with the name of the check function, so the next check still runs.
 The checks of uv, ffmpeg, yt-dlp and ia run each program through `process.run`, as `docs/processes.md` tells.
-
-### lmt torrent info and lmt torrent get
-
-`docs/torrent.md` tells how the two torrent commands work.
 
 ## How a command is made
 
@@ -278,6 +271,9 @@ Thus a test writes nothing into the state folder of the user, and two test runs 
   The folder `benchmark/` holds the benchmark of the model service, with its tests in `test_benchmark.py`.
   A test of a command goes through the command line, so it is in `commands/`.
 - `uv run task test` runs the tests of the harness and of the toolkit in one run, with 100% coverage of lines and branches for each code base.
+- `uv run task start` runs the tests with the mark `start`: they start `lmt` with the start command of the skill, from a read-only copy of the skill folder.
+- CI runs the first command on Linux.
+  On Windows and on macOS, it runs the tests of the toolkit with no coverage, then the start tests.
 - `uv run task live` runs the tests with the mark `live`, which call real services.
   CI does not run them.
 - A fake answer of a service is a recorded answer of the real service, and `docs/recordings.md` tells how the recorder works.
