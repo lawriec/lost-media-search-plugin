@@ -45,9 +45,9 @@ uvx --from internetarchive ia search '"Max Headroom" AND mediatype:movies AND ye
   Many of these items are in no other collection, so do not search only the collections of the table below.
 - **The uploader of an item, and more items of the same person.**
   A person who uploaded one item of your subject often has more, such as other tapes from the same station.
-  The field `uploader` often gives the e-mail address of this person, who is a lead and a possible contact.
+  The field `uploader` often gives an e-mail address: the address is a lead, and the person is a contact.
   This line reads the field of one item, and searches all items of that uploader.
-  Trap: the field `curation` can also hold an address, but it is the address of a curator and not of the uploader.
+  Trap: an address in the field `curation` is of a curator, usually an automatic check of the Internet Archive, so do not write to it.
 
 ```bash
 uvx --from internetarchive ia search "uploader:\"$(uvx --from internetarchive ia metadata 1985Commercials | grep -o '"uploader": "[^"]*"' | cut -d'"' -f4)\" AND title:(commercials)" -f title -f date -s 'date asc' -p rows:50 -p page:1
