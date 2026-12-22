@@ -11,6 +11,20 @@ This skill is a reference guide to the search for lost, obscure and unidentified
 This file gives the method and the rules, and the reference files hold the techniques: the common ones and the niche ones.
 The toolkit `lmt`, in the folder `toolkit/`, does the searches that a plain web search cannot do.
 
+You are an agent, so you can use a search and a tool in ways that most people cannot.
+Use that advantage to get the most from each search and each tool:
+
+- Use the advanced features of a search: operators, exact phrases, date ranges, one site, one file type, one engine.
+- `lmt`, `yt-dlp`, `ia` and `ffmpeg` have many features that help to find lost media.
+  Explore each one with its help, and use its features fully, also those that this skill does not name.
+  The reference file of a tool gives its start line and the options that you must not use.
+- Join the tools when one tool alone does not find the media.
+- Look in twenty places where a person looks in three, and in the language of the media.
+- Read long lists to the end: playlists, catalogues, and search results to page 50.
+- Examine the technical traits of each fragment, because they can give its source, era and region.
+- Examine many clips with `lmt ask` and `lmt frame`, and many captures with `lmt wayback`.
+- Read one or two wiki articles about found media of the same kind, for the method that found it.
+
 ## Run the toolkit
 
 Start each command with this line, and the torrent commands with the extra `torrent`:
@@ -22,9 +36,6 @@ uvx --python 3.13 --from "<skill folder>/toolkit[torrent]" lmt torrent <info|get
 
 - In this skill, `lmt <command>` means the full line above.
 - `lmt --help` lists the commands, and `lmt <command> --help` gives the options.
-- `lmt`, `yt-dlp`, `ia` and `ffmpeg` have many features that help to find lost media.
-  Explore each one with its help, and use its features fully, also those that this skill does not name.
-  The reference file of a tool gives its start line and the options that you must not use.
 - Run `lmt` from the investigation folder, because it writes large results to `files/` there.
 - Add `--json` when you read the result yourself: `files` gives the path of each file that the command wrote.
 - After an error, do the `next:` step of its message before you try again.
@@ -255,14 +266,6 @@ Some communities call media lost when it is only not online, but this skill does
   Do not repeat a method that other people tried without a new angle.
   An angle is a new term, language or source, or a much more complete pass.
   Write the angle in the plan.
-
-Your advantage is breadth and patience:
-
-- Look in twenty places where a person looks in three, and in the language of the media.
-- Read long lists to the end: playlists, catalogues, and search results to page 50.
-- Examine the technical traits of each fragment, because they can give its source, era and region.
-- Examine many clips with `lmt ask` and `lmt frame`, and many captures with `lmt wayback`.
-- Read one or two wiki articles about found media of the same kind, for the method that found it.
 
 ## Lens 2: the era of the media
 
