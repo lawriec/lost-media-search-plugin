@@ -11,7 +11,7 @@ import httpx
 
 from lost_media_toolkit.client import files, http, terminal
 from lost_media_toolkit.models.errors import ServiceFailedError, ToolkitError
-from lost_media_toolkit.models.results import Check
+from lost_media_toolkit.models.results import Check, remedy
 from lost_media_toolkit.models.timestamps import moment
 from lost_media_toolkit.services import pages
 
@@ -355,7 +355,7 @@ def check_wayback() -> Check:
             http.json_body(client.get(AVAILABLE_URL, params={"url": CHECK_URL}))
             list_captures(client, Query(url=CHECK_URL, limit=1))
     except ToolkitError as error:
-        return Check("Wayback", "fail", error.message, REMEDY)
+        return Check("Wayback", "fail", error.message, remedy(error, REMEDY))
     return Check("Wayback", "ok", "the availability API and the CDX server answer.")
 
 

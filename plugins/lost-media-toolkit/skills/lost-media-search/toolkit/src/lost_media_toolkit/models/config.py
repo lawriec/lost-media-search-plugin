@@ -18,6 +18,13 @@ MODEL_VARIABLE = "LMT_GEMINI_MODEL"
 HOME_VARIABLE = "LMT_HOME"
 CONTACT_VARIABLE = "LMT_CONTACT"
 PROXY_PREFIX = "LMT_PROXY_"
+PROXY_VARIABLES = tuple(
+    name
+    for scheme in ("HTTP", "HTTPS", "ALL")
+    for name in (f"{scheme}_PROXY", f"{scheme.lower()}_proxy")
+)
+CA_FILE_VARIABLE = "SSL_CERT_FILE"
+CA_FOLDER_VARIABLE = "SSL_CERT_DIR"
 HIDDEN = "***"
 DEFAULT_MODEL = "gemini-helium"
 KEY_REMEDY = (
@@ -91,7 +98,7 @@ def proxy(region: str) -> str | None:
 def _password(url: str) -> str:
     # A password with a character such as `#` makes the address wrong. A URL parser
     # then finds no password, and the output would show it.
-    user = url.partition("://")[2].rpartition("@")[0]
+    user = (url.partition("://")[2] or url).rpartition("@")[0]
     return user.partition(":")[2]
 
 
@@ -101,14 +108,12 @@ def mask(url: str) -> str:
     return url.replace(f":{password}@", f":{HIDDEN}@") if password else url
 
 
-def secrets() -> list[str]:
-    """Give each secret value of the environment, so that no output shows one.
-
-    The longest value comes first, so that a value inside another goes last.
-    """
+def _secrets() -> list[str]:
+    # The longest value comes first, so that a value inside another goes last.
+    # It is private, so that no caller can print the values.
     values = {variable(GEMINI_KEY_VARIABLE), variable(GOOGLE_KEY_VARIABLE)}
-    for url in proxies().values():
-        password = _password(url)
+    for url in [*proxies().values(), *map(variable, PROXY_VARIABLES)]:
+        password = _password(url or "")
         if password:
             values |= {password, unquote(password)}
     return sorted((value for value in values if value), key=len, reverse=True)
@@ -122,7 +127,7 @@ def secret_variables() -> list[str]:
 
 def redact(text: str) -> str:
     """Give the text with each secret of the environment as ***."""
-    for secret in secrets():
+    for secret in _secrets():
         text = text.replace(secret, HIDDEN)
     return text
 
