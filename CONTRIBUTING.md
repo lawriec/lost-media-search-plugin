@@ -4,11 +4,13 @@ Contributions are welcome: bug reports, ideas, research and code.
 You can use any editor and any workflow, with or without an AI tool.
 `AGENTS.md` holds instructions for coding agents, and you do not need an agent to contribute.
 
-## Issues and discussions
+## Issues, Discussions and pull requests
 
-- Open a GitHub issue for a bug, a feature, a piece of research or a maintenance task.
+- A GitHub issue is a clear piece of work that somebody wants done and that is not done yet.
+  It is a bug, a feature, a piece of research or a maintenance task.
   For research, give the question, the scope and the condition that makes it done.
-- Open a GitHub Discussion for an informal conversation about a design or an idea.
+- A GitHub Discussion has no fixed result: people form an idea there, or have a conversation.
+- A pull request is finished work that waits for approval.
 
 ## Set up
 
@@ -119,7 +121,8 @@ Each file at the root of `docs/` is the one home for the current knowledge of on
 When you change a part, update its file in the same pull request.
 When new knowledge has no home, add a file for its part.
 Keep the files few.
-A file holds no plan and no idea for later: an idea is a GitHub Discussion, and selected work is a GitHub issue.
+A file holds no plan and no idea for later.
+An idea goes into a GitHub Discussion, and work that somebody wants done goes into a GitHub issue.
 
 Keep the present and the history apart.
 The code, its comments, the tests, the plugin and the files at the root of `docs/` tell what the system is now.
@@ -135,8 +138,8 @@ It is the file `prd.md` in a folder of `docs/designs/`.
 Add or update a PRD in the same pull request as the change.
 For a large design, you can first open a pull request that holds only the PRD, so the review of the design comes before the code.
 `docs/designs/README.md` gives the convention.
-GitHub issues hold project-level work that a maintainer selected.
-The steps of one piece of work stay in the pull request, not in more issues.
+A GitHub issue holds one piece of work.
+The steps of that work stay in the pull request, not in more issues.
 
 ## Releases and upgrades
 
