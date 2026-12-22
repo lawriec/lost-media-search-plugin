@@ -4,6 +4,12 @@ from dataclasses import asdict, dataclass, field
 from pathlib import Path
 from typing import Any, Literal
 
+from lost_media_toolkit.models.errors import (
+    NetworkBlockedError,
+    SetupMissingError,
+    ToolkitError,
+)
+
 
 @dataclass
 class Result:
@@ -36,6 +42,13 @@ class Check:
     def as_dict(self) -> dict[str, str]:
         """Give the fields of the check for the JSON result."""
         return asdict(self)
+
+
+def remedy(error: ToolkitError, other: str) -> str:
+    """Give the next step of an error in the set-up, or else another remedy."""
+    if isinstance(error, SetupMissingError | NetworkBlockedError):
+        return sentence(error.next_step)
+    return other
 
 
 def sentence(text: str) -> str:

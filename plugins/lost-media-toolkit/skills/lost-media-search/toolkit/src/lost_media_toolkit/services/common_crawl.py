@@ -14,7 +14,7 @@ from lost_media_toolkit.models.errors import (
     ServiceFailedError,
     ToolkitError,
 )
-from lost_media_toolkit.models.results import Check
+from lost_media_toolkit.models.results import Check, remedy
 from lost_media_toolkit.models.timestamps import moment
 from lost_media_toolkit.services import pages, records
 from lost_media_toolkit.services.crawls import Crawl, crawls, select
@@ -317,7 +317,7 @@ def check_common_crawl() -> Check:
             newest = crawls(client)[-1]
             query(client, newest, CHECK_URL, Filters(), 1)
     except ToolkitError as error:
-        return Check("Common Crawl", "fail", error.message, REMEDY)
+        return Check("Common Crawl", "fail", error.message, remedy(error, REMEDY))
     return Check("Common Crawl", "ok", f"the index of {newest.id} answers.")
 
 

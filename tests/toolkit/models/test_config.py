@@ -93,25 +93,36 @@ def test_mask_hides_the_password_of_a_proxy(url: str, masked: str) -> None:
     assert config.mask(url) == masked
 
 
-def test_secrets_holds_each_key_and_proxy_password(
+def test_redact_hides_each_key_and_proxy_password(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    """The output removes each of these values, also in its decoded form."""
+    """The text shows none of these values, also not in its decoded form."""
     monkeypatch.setenv("GEMINI_API_KEY", "k-123")
     monkeypatch.setenv("GOOGLE_API_KEY", "g-456")
     monkeypatch.setenv("LMT_PROXY_JP", "socks5://user:p%40ss@host:1080")
     monkeypatch.setenv("LMT_PROXY_US", "http://host:3128")
+    monkeypatch.setenv("https_proxy", "user:p-789@host:3128")
 
-    assert set(config.secrets()) == {"k-123", "g-456", "p%40ss", "p@ss"}
+    text = config.redact("k-123 g-456 p%40ss p@ss p-789 user host")
+
+    assert text == "*** *** *** *** *** user host"
+
+
+def test_redact_hides_the_longest_value_first(monkeypatch: pytest.MonkeyPatch) -> None:
+    """A value inside another one would leave the rest of the longer value."""
+    monkeypatch.setenv("GEMINI_API_KEY", "k-123")
+    monkeypatch.setenv("GOOGLE_API_KEY", "k-123-456")
+
+    assert config.redact("k-123-456 k-123") == "*** ***"
 
 
 @pytest.mark.parametrize(
     "url", ["socks5://user:12#pass@host:1080", "socks5://user:12#pass@[::1:1080"]
 )
-def test_secrets_holds_the_password_of_a_damaged_address(
+def test_redact_hides_the_password_of_a_damaged_address(
     monkeypatch: pytest.MonkeyPatch, url: str
 ) -> None:
     """A password can have a character that ends the host in a URL."""
     monkeypatch.setenv("LMT_PROXY_JP", url)
 
-    assert config.secrets() == ["12#pass"]
+    assert config.redact(f"{url} user") == f"{url.replace('12#pass', '***')} user"

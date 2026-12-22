@@ -11,6 +11,7 @@ from click.testing import CliRunner
 from lost_media_toolkit.commands.cli import main
 from lost_media_toolkit.models.errors import (
     InvalidInputError,
+    NetworkBlockedError,
     RateLimitedError,
     ServiceFailedError,
 )
@@ -370,6 +371,24 @@ def test_when_each_crawl_fails_the_exit_code_is_4(web: FakeWeb) -> None:
     error = envelope["error"]
     assert isinstance(error, dict)
     assert error["code"] == "each_crawl_failed"
+
+
+def test_a_dead_proxy_stops_at_the_first_crawl(web: FakeWeb) -> None:
+    """The proxy is on the way to each crawl, so the next one cannot help."""
+    message = "the proxy does not answer."
+    web.add(
+        index(OLD),
+        NetworkBlockedError(
+            message, not_done="x.", next_step="start the proxy.", code="dead_proxy"
+        ),
+    )
+
+    code, envelope = run(GNU, "--to", "2012")
+
+    assert code == NetworkBlockedError.exit_code
+    error = envelope["error"]
+    assert isinstance(error, dict)
+    assert error["code"] == "dead_proxy"
 
 
 def test_an_html_page_in_place_of_the_lines_is_a_failed_crawl(web: FakeWeb) -> None:
