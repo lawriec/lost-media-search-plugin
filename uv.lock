@@ -493,6 +493,7 @@ version = "1.2.1"
 source = { editable = "." }
 dependencies = [
     { name = "click" },
+    { name = "httpx" },
     { name = "pyyaml" },
 ]
 
@@ -518,6 +519,7 @@ dev = [
 [package.metadata]
 requires-dist = [
     { name = "click", specifier = ">=8.5.1" },
+    { name = "httpx", specifier = ">=0.29.0" },
     { name = "pyyaml", specifier = ">=6.0.5" },
 ]
 
