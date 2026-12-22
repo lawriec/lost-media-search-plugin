@@ -8,8 +8,10 @@ import click
 from harness.checks.branch_name import check_branch_name
 from harness.checks.design_history import check_design_history
 from harness.checks.file_length import check_file_length
+from harness.checks.limits import check_limits, raise_limits
 from harness.checks.line_end_comments import check_line_end_comments
 from harness.checks.next_python import (
+    only,
     packages_with_no_build,
     python_of,
     raise_python,
@@ -153,6 +155,40 @@ def line_end_comments(files: tuple[Path, ...]) -> None:
     report(check_line_end_comments(files))
 
 
+def one_python(package: Path) -> str:
+    """Return the minor version of Python that PACKAGE requires, or stop."""
+    version = python_of(package)
+    if version is None:
+        message = f"{package} does not require one minor version of Python."
+        raise click.UsageError(message)
+    return version
+
+
+@main.command("limits")
+@click.argument("package", type=click.Path(exists=True, dir_okay=False, path_type=Path))
+def limits(package: Path) -> None:
+    """Fail when a package that the project file PACKAGE needs has no upper limit.
+
+    Each package needs a lower and an upper limit, also in an extra.
+    """
+    report(check_limits(package))
+
+
+@main.command("raise-limits")
+@click.argument("package", type=click.Path(exists=True, dir_okay=False, path_type=Path))
+def raise_limits_command(package: Path) -> None:
+    """Raise the limits in the project file PACKAGE to the newest versions.
+
+    The newest versions are the ones that go together and have a build.
+    """
+    changed = raise_limits(package, only(one_python(package)))
+    if changed is None:
+        message = "uv finds no set of packages with no upper limits."
+        raise click.ClickException(message)
+    for line in changed:
+        click.echo(line)
+
+
 @main.command("next-python")
 @click.argument("package", type=click.Path(exists=True, dir_okay=False, path_type=Path))
 @click.argument(
@@ -164,10 +200,7 @@ def next_python(package: Path, files: tuple[Path, ...]) -> None:
     FILES change only when that version has a stable release and each package that
     the project file PACKAGE names, also in an extra, has a build for it.
     """
-    current = python_of(package)
-    if current is None:
-        message = f"{package} does not require one minor version of Python."
-        raise click.UsageError(message)
+    current = one_python(package)
     following = version_after(current)
     if any(release.startswith(f"{following}.") for release in python_releases()):
         reasons = [

@@ -36,6 +36,7 @@ if [ "$1" = python ]; then cat "{folder}/releases.json"; exit; fi
 cat pyproject.toml >> "{folder}/trials"
 if grep -q old-package pyproject.toml; then echo "no wheels" >&2; exit 1; fi
 if grep -q lost-package pyproject.toml; then echo "no network" >&2; exit 2; fi
+: > uv.lock
 """,
         encoding="utf-8",
     )

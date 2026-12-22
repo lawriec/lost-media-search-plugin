@@ -47,6 +47,7 @@ tasks:
     desc: Upgrade Python, the packages and the hooks to the latest stable versions, then run the checks and tests.
     cmds:
       - uv python upgrade
+      - uv run harness raise-limits plugins/lost-media-toolkit/skills/lost-media-search/toolkit/pyproject.toml
       - >-
         uv run harness next-python
         plugins/lost-media-toolkit/skills/lost-media-search/toolkit/pyproject.toml

@@ -200,6 +200,14 @@ exclude = '^tests/harness/test_design_history\.py$'
 types = ["text"]
 
 [[repos.hooks]]
+id = "package-limits"
+name = "package limits"
+language = "system"
+entry = "uv run --locked harness limits plugins/lost-media-toolkit/skills/lost-media-search/toolkit/pyproject.toml"
+pass_filenames = false
+always_run = true
+
+[[repos.hooks]]
 id = "versions"
 name = "versions"
 language = "system"
