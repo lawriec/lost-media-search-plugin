@@ -22,6 +22,7 @@ class FakePrograms:
         """Start with no process and no port."""
         self.commands: list[list[str]] = []
         self.started: list[dict[str, str | None]] = []
+        self.settings: list[dict] = []
         self.alive: set[int] = set()
         self.dead_ports: dict[int, str] = {}
         self.fail: Exception | None = None
@@ -67,7 +68,8 @@ class FakePrograms:
         )
         with log.open("a", encoding="utf-8") as sink:
             sink.write("the last line of the log")
-        port = json.loads(settings.read_text(encoding="utf-8"))["server"]["port"]
+        self.settings.append(json.loads(settings.read_text(encoding="utf-8")))
+        port = self.settings[-1]["server"]["port"]
         running = process.Running(pid=len(self.started), started=1.0)
         if not self.stops_at_once:
             self.alive.add(running.pid)

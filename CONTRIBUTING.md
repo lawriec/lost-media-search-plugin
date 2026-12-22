@@ -35,6 +35,8 @@ There are no secrets.
 2. Make the change by the rules of the section "Code", with tests for new code in `harness/` and in the toolkit.
 3. Run `uv run task check` and `uv run task test`.
    The git hooks run the same checks when you commit and push.
+   After you change a web address in the skill, also run `uv run task links`.
+   It calls real sites, so no hook and no CI job runs it, and `docs/skill.md` tells how to read its report.
 4. Review your diff, then open a pull request, and write text in each section of the template.
    The `Review` section gives each finding of your review and what you changed for it.
    The title is a Conventional Commit, for example `fix: read the archive date correctly`, because the squash merge uses it as the commit message.
@@ -149,6 +151,7 @@ The steps of that work stay in the pull request, not in more issues.
 
 ## Releases and upgrades
 
+Before a release, run `uv run task links`, and correct each address that is gone and that the skill gives as a working one.
 `uv run task release` calculates the next version from the commit types since the last tag.
 It updates the version files and `CHANGELOG.md` on a branch `chore/release-<version>`.
 When its pull request is on `main`, the release workflow makes the tag and the GitHub release.

@@ -1,0 +1,16 @@
+{
+  "service": "SearXNG",
+  "recorded": "2026-12-22",
+  "request": {
+    "method": "GET",
+    "url": "http://127.0.0.1:44951/search?q=sum+41&format=json&language=all&pageno=1&categories=general"
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json",
+      "server-timing": "total;dur=6.073, render;dur=0"
+    },
+    "text": "{\"query\": \"sum 41\", \"results\": [], \"answers\": [{\"url\": null, \"engine\": \"answerer: sum\", \"parsed_url\": null, \"template\": \"answer/legacy.html\", \"answer\": \"[en] sum(41) = 41 \"}], \"corrections\": [], \"infoboxes\": [], \"suggestions\": [], \"unresponsive_engines\": []}"
+  }
+}

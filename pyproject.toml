@@ -5,7 +5,7 @@ description = "Development harness for the lost-media-toolkit plugin. It does no
 readme = "README.md"
 license = "MIT"
 requires-python = ">=3.13,<3.14"
-dependencies = ["click>=8.5.1", "pyyaml>=6.0.5"]
+dependencies = ["click>=8.5.1", "httpx>=0.29.0", "pyyaml>=6.0.5"]
 
 [project.scripts]
 harness = "harness.commands.cli:main"
@@ -178,15 +178,17 @@ layers = [
 # Two services share only the formats of an archived page and of a crawl record.
 # The list of crawls is a part of the Common Crawl service in its own module,
 # because the service is too long for one module.
-# The processes of SearXNG are a part of the search service in their own module,
-# for the same reason.
+# The processes of SearXNG, its settings, its results and its checks are parts of the search
+# service in their own modules, for the same reason.
 # The two commands of the model service share the service and the source of the media.
 name = "The services do not import each other, apart from the shared modules and the parts of a service"
 type = "layers"
 containers = ["lost_media_toolkit.services"]
 layers = [
-  "captions | common_crawl | frames | gemini | investigation | local_setup | searxng | torrent | transcription | wayback_machine",
-  "crawls | media_source | model_service | pages | records | searxng_server",
+  "captions | common_crawl | frames | gemini | investigation | local_setup | searxng_checks | torrent | transcription | wayback_machine",
+  "crawls | media_source | model_service | pages | records | searxng",
+  "searxng_google | searxng_results | searxng_server",
+  "searxng_settings",
 ]
 
 [[tool.importlinter.contracts]]
@@ -199,7 +201,11 @@ source_modules = [
   "lost_media_toolkit.services.investigation",
   "lost_media_toolkit.services.local_setup",
   "lost_media_toolkit.services.searxng",
+  "lost_media_toolkit.services.searxng_checks",
+  "lost_media_toolkit.services.searxng_google",
+  "lost_media_toolkit.services.searxng_results",
   "lost_media_toolkit.services.searxng_server",
+  "lost_media_toolkit.services.searxng_settings",
   "lost_media_toolkit.services.torrent",
   "lost_media_toolkit.services.transcription",
 ]
@@ -219,7 +225,11 @@ source_modules = [
   "lost_media_toolkit.services.investigation",
   "lost_media_toolkit.services.local_setup",
   "lost_media_toolkit.services.searxng",
+  "lost_media_toolkit.services.searxng_checks",
+  "lost_media_toolkit.services.searxng_google",
+  "lost_media_toolkit.services.searxng_results",
   "lost_media_toolkit.services.searxng_server",
+  "lost_media_toolkit.services.searxng_settings",
   "lost_media_toolkit.services.torrent",
   "lost_media_toolkit.services.wayback_machine",
 ]
@@ -229,7 +239,7 @@ forbidden_modules = [
 ]
 
 [[tool.importlinter.contracts]]
-name = "Only the search service uses the processes of SearXNG"
+name = "Only the search service uses SearXNG, its processes and its settings"
 type = "forbidden"
 source_modules = [
   "lost_media_toolkit.services.captions",
@@ -242,7 +252,13 @@ source_modules = [
   "lost_media_toolkit.services.transcription",
   "lost_media_toolkit.services.wayback_machine",
 ]
-forbidden_modules = ["lost_media_toolkit.services.searxng_server"]
+forbidden_modules = [
+  "lost_media_toolkit.services.searxng",
+  "lost_media_toolkit.services.searxng_google",
+  "lost_media_toolkit.services.searxng_results",
+  "lost_media_toolkit.services.searxng_server",
+  "lost_media_toolkit.services.searxng_settings",
+]
 
 [[tool.importlinter.contracts]]
 name = "The boundaries keep their order: ffmpeg starts a process, and the state folder, the terminal and the ports are below the others"
