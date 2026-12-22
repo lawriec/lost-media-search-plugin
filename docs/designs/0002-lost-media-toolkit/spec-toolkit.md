@@ -182,7 +182,7 @@ The captures of a page in the Common Crawl index, and the record of one capture.
 A question to the model service about one audio or video file, or a YouTube URL.
 
 - Synopsis: `lmt ask <file|youtube-url> "<question>" [--start T] [--end T] [--high-detail] [--model M] [--dry-run]`.
-- Proposed: `--dry-run` sends nothing and gives the estimated input tokens, for a cost estimate before a large job, and another URL is a usage error whose `next` line names `yt-dlp`, because the toolkit does not wrap it; the `next` of `--dry-run` tells the agent to give the user the privacy facts and the cost before the first upload.
+- Proposed: `--dry-run` sends nothing and gives the estimated input tokens, for a cost estimate before a large job, and another URL is a usage error whose `next` line names `yt-dlp`, because the toolkit does not wrap it.
 - Result: `answer`, `model`, `source` (`path` or `url`, `kind`, `duration`), `range`, `detail`, `usage` (input, cached, thought and output tokens), `seconds`, `attempts`, and a warning with the ffmpeg line for a new file when the tokens show that the service read only the sound of a video file.
 - Errors: no key (3, with the key text of "Doctor"), file too large (3), service failure (4), an answer near to a published text (`recitation`, 4), daily limit (5).
 - Known traps (2026-12-21-prototype-gemini-benchmark.md, 2026-12-21-research-gemini-video.md, 2026-12-21-research-gemini-setup.md):

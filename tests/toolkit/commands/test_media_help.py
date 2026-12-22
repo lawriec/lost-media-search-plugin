@@ -32,16 +32,16 @@ def test_the_help_tells_what_a_source_needs(command: str) -> None:
 
 
 @pytest.mark.parametrize("command", ["ask", "transcribe"])
-def test_the_help_tells_the_agent_to_speak_to_the_user_before_the_upload(
+def test_the_help_tells_where_the_user_gets_the_facts_of_an_upload(
     command: str,
 ) -> None:
-    """An agent reads this help directly before its first upload."""
+    """The brief gives the facts one time, so the help asks for no message."""
     text = help_of(command)
 
     assert "The media goes to Google" in text
-    assert "Before your first upload, write a message to the user" in text
-    assert "the daily limit of the free tier" in text
+    assert "The brief of the investigation gives the user the facts" in text
     assert "techniques/audio-and-video.md" in text
+    assert "write a message to the user" not in text
 
 
 @pytest.mark.parametrize(
@@ -95,13 +95,12 @@ def test_the_help_of_captions_gives_the_form_of_a_line() -> None:
 
 @pytest.mark.parametrize("options", [(), ("--json",)])
 @pytest.mark.parametrize("command", [("ask", VIDEO, "What?"), ("transcribe", VIDEO)])
-def test_a_dry_run_gives_the_message_to_the_user_as_the_next_step(
+def test_a_dry_run_gives_no_next_step(
     command: tuple[str, ...], options: tuple[str, ...]
 ) -> None:
-    """An agent makes the estimate directly before it sends the media."""
+    """The brief covers each upload, so the estimate asks for nothing."""
     result = CliRunner().invoke(main, [*command, "--end", "9", "--dry-run", *options])
 
     text = " ".join(result.stdout.split())
-    assert "Before the first upload, write a message to the user" in text
-    assert "how long Google keeps it, who can read it" in text
-    assert "the daily limit of the free tier, and the expected cost" in text
+    assert "Nothing went to the model service" in text
+    assert "next" not in text.lower()

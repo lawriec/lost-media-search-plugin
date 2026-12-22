@@ -197,7 +197,7 @@ The sections of the brief, from the definition in `GLOSSARY.md`:
 - `### Lenses`: the era of the media and the search maturity, each with one reason.
 - `### Plan`: the steps in order, each with the sources and the reference files that it uses.
 - `### Stop conditions`: the three return points, and the limits of time and money.
-- `### Needs`: Proposed: the expected Gemini cost, large downloads, torrents and contacts, for approval with the brief.
+- `### Needs`: Proposed: the expected Gemini cost and the facts of an upload, large downloads, torrents and contacts, for approval with the brief.
 
 The form of a search log entry in `search-log.md`, one line for each search:
 

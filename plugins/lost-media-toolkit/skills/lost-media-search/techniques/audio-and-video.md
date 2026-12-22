@@ -4,7 +4,7 @@ This file tells how to ask questions about audio and video, and how to get trans
 It gives the costs, and it has each ffmpeg line for the examination of a file.
 
 - The order of work
-- Before the first upload
+- The facts of an upload
 - Costs
 - Ask a question
 - Get a transcript
@@ -27,28 +27,26 @@ All other commands here work on this computer, with no key and no cost.
    Change a caption file to clean text with times: `lmt captions "files/film.en.vtt"`.
 2. Look at frames yourself with `lmt frame`, when a picture answers the question.
    Examples are a title card, a logo and a date.
-3. When you must hear or watch the media, first write the message of "Before the first upload" to the user.
-   Then ask a question with `lmt ask`, and do not write a request to the Gemini API yourself.
+3. When you must hear or watch the media, ask a question with `lmt ask`.
+   Do not write a request to the Gemini API yourself.
 4. Get a full transcript with `lmt transcribe`, when you must search all of the speech.
 5. Check each fact that matters with your own eyes: write the frame at the time that the model gave.
    Trap: the model can give a wrong time or a wrong name with confidence.
 
-## Before the first upload
+## The facts of an upload
 
-Write a message with these facts to the user before you send the first file or address.
-Do this one time, also for a public film, and also when the user asked you to listen to it:
+The part "Needs" of the brief gives these facts to the user one time:
 
-- The file goes to Google, which keeps an uploaded file for 48 hours.
+- A file that `lmt ask` or `lmt transcribe` examines goes to Google, which keeps an uploaded file for 48 hours.
 - The free tier has a low limit for each day.
   It was 20 requests a day for the default model (checked 2026-12).
   The documentation gives no number, and the user can see the limit at `https://aistudio.google.com/rate-limit`.
 - On the free tier, people at Google can read the content, and Google can use it to improve its products.
   In the EEA (the EU, Iceland, Liechtenstein and Norway), the UK and Switzerland, Google treats the content of the free tier as it treats paid content (checked 2026-12).
-- For material that the user got in private, such as a home tape, ask before you send it.
+- Material that the user got in private, such as a home tape, goes to Google in the same way, so name it in the brief.
 
 Give also the expected cost.
-Then go on.
-But wait for the answer before a large job, or when the cost can go above a limit of the user.
+Ask again only before a large job, or when the cost can go above a limit of the user.
 
 With no key, use captions and frames, and tell the user which questions stay open.
 

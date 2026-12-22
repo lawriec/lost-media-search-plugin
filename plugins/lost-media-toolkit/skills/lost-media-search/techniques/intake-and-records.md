@@ -135,7 +135,7 @@ Approved by the user on <date>.
 
 ### Needs
 
-- Gemini: <estimated cost, or none>.
+- Gemini: <estimated cost and the facts of an upload, or none>.
 - Large downloads, torrents and contacts that the plan expects: <list, or none>.
 ```
 
@@ -146,7 +146,7 @@ Approved by the user on <date>.
 - **The user reads the brief.**
   Do not put a title into it that you still hide from the witness.
   Keep that title in the search log.
-- **The approval** covers the plan and the needs.
+- **The approval** covers the plan and the needs, also each upload to Gemini.
   A new need, such as a torrent download that the brief does not name, needs a new approval.
 
 ## The investigation folder
