@@ -68,7 +68,7 @@ def test_a_search_installs_searxng_and_gives_results() -> None:
     assert not process.is_running(running)
 
 
-def test_the_process_runs_on_after_the_start_command(tmp_path: Path) -> None:
+def test_the_process_continues_after_the_start_command(tmp_path: Path) -> None:
     """The process does not end with `uvx`, and the next command uses it."""
     env = without_keys(tmp_path / "state")
     record = tmp_path / "state" / "searxng" / "default.json"
