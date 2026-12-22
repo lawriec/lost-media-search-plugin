@@ -20,6 +20,7 @@ from harness.checks.next_python import (
 )
 from harness.checks.plugin_contents import check_plugin_contents
 from harness.checks.pr_body import check_pr_body
+from harness.checks.sentence_length import check_sentence_length
 from harness.checks.skill import check_skill
 from harness.checks.suppressions import check_suppressions
 from harness.checks.versions import check_versions
@@ -67,6 +68,25 @@ def file_length(max_lines: int, files: tuple[Path, ...]) -> None:
 def word_count(max_words: int, files: tuple[Path, ...]) -> None:
     """Fail when one of FILES has more words than the limit."""
     report(check_word_count(files, max_words))
+
+
+@main.command("sentence-length")
+@click.option(
+    "--max-words",
+    type=int,
+    required=True,
+    help="The most words that a sentence can have.",
+)
+@click.argument(
+    "files", nargs=-1, type=click.Path(exists=True, dir_okay=False, path_type=Path)
+)
+def sentence_length(max_words: int, files: tuple[Path, ...]) -> None:
+    """Fail when a sentence in one of the Markdown FILES has more words than the limit.
+
+    A code span counts as one word, and so does a text in parentheses.
+    The frontmatter, a code block and a heading have no sentence.
+    """
+    report(check_sentence_length(files, max_words))
 
 
 @main.command("plugin-contents")
