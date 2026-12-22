@@ -98,7 +98,9 @@ Another engine can ignore one, or refuse the query (checked 2026-12).
 | `yahoo` | `site:`, `-site:` | `"..."`, `intitle:`, `before:`; `filetype:` gives an error |
 | `keenable` | `site:`, `-site:` | `"..."`, `intitle:`, `filetype:`, `before:`, `after:` |
 
-- For Yandex, `-site:youtube.com` does the opposite: it gave only pages of YouTube.
+- DuckDuckGo and Qwant refused the test, so it is not known which operators they obey.
+- Yandex gave only pages of YouTube for `-site:youtube.com`, so `lmt search` does not send it a query with `-site:`.
+- Yandex gave nothing for `site:lostmediawiki.com`, so its empty answer does not show that a site has no page.
 - Name the engine when you use its own form: `lmt search 'doctor who missing episodes date:<20120101' --engines yandex`.
 - Google removed the operators `cache:`, `link:`, `+word` and `~word`, but old guides give them.
   For an old copy of a page, use a web archive in place of `cache:`.
@@ -123,6 +125,7 @@ This is about the date when the page came online or into the index, and not the 
 - Use `after:` to look for news since the last entry in the search log.
 - The date can be wrong, because a changed page can get a new date.
   So also search without the filter.
+- Only `google cse` obeyed these operators in a test, and Yandex has its own form, as the section "Operators" tells.
 
 For the last day, week, month or year, use the option of the command:
 
@@ -189,11 +192,11 @@ Open folders on servers have the words "index of" in their title.
 Add a file name or a file type that you expect:
 
 ```bash
-lmt search 'intitle:"index of" "nickelodeon" mp4'
+lmt search 'intitle:"index of" "nickelodeon" mp4' --engines 'google cse'
 ```
 
 - A common title: add a second fact in quotation marks, such as the creator, a character or the channel, and remove a remake with `-word`.
-- Company reports, school newspapers and press kits: the title with `filetype:pdf`.
+- Company reports, school newspapers and press kits: the title with `filetype:pdf` for Google, or with `mime:pdf` for Yandex.
 - People who worked on the media: the name in quotation marks with `resume`, `credits` or `"worked on"`.
 - Discussions outside the large sites: the title with `-site:reddit.com -site:youtube.com -site:fandom.com`.
 
@@ -201,6 +204,7 @@ lmt search 'intitle:"index of" "nickelodeon" mp4'
 
 1. Look at `unresponsive_engines`.
    When Google did not answer, write this in the search log, and search again later before you record a dead end.
+   When a warning says that `google cse` can stop for good, do not wait for it: use Yandex, Yahoo and the built-in web search, and write that `google cse` did not answer.
 2. Remove one operator at a time.
 3. Change the words: another title, the creator, a character, a line of the dialogue, or a description.
 4. Search in the language of the media, with its region.

@@ -420,14 +420,14 @@ Then `yandex`, `yahoo`, `keenable` and `mwmbl` got more queries, for the cases t
 
 | Engine | Answers | Phrase | `site:` | `-site:` | `intitle:` | `filetype:pdf` | `before:`, `after:` |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| `google cse` | yes | yes | yes | yes | yes: 19 of 20 titles, 9 of 20 in the base query | yes: 9 of 20 addresses end in `.pdf`, 1 of 20 in the base query | yes: other pages, with dates of 2006 to 2011 and of 2026 |
-| `yandex` | yes | yes | yes | no: it gives only pages of that site | no | no, but `mime:pdf` works | no, but `date:<20120101` and `date:>20260101` work |
+| `google cse` | yes | yes | yes | yes | yes: 19 of 20 titles, 9 of 20 in the base query | yes: 9 of 20 addresses end in `.pdf`, 1 of 20 in the base query | yes: other pages, with dates of 1998 to 2011 and of 2026 |
+| `yandex` | yes | yes | yes for `archive.org`, but nothing for `lostmediawiki.com` | no: it gives only pages of that site | no | no, but `mime:pdf` works | no, but `date:<20120101` and `date:>20260101` work |
 | `yahoo` | yes | no: a phrase that no page has gave 7 pages | yes | yes | no | an error | `before:` no; `after:` has no test |
 | `keenable` | yes | no | yes | yes | no | no | no: pages of 2026 stay with `before:2012-01-01` |
-| `mwmbl` | yes | not clear | no result | no result | no result | no result | no |
+| `mwmbl` | yes | not clear | no result | not clear | no result | no result | no |
 | `fynd` | yes | no | no result | not clear | no result | no | no |
 | `bing` | yes, with no relation to the query | no | no | not clear | no | no | no |
-| `brave` | yes, then `too many requests` | no test | no | no test | no test | no test | no test |
+| `brave` | yes, then `too many requests` | no test | yes, from the titles, because the addresses have no host | no test | no test | no test | no test |
 | `purili` | yes, then `HTTP error` | no test | an error | no test | no test | no test | no test |
 | `readerfunded` | yes, then `access denied` | no test | refused | no test | no test | no test | no test |
 | `rawweb` | yes, but nothing for the base query | no result | no result | no result | no result | no result | no result |
@@ -442,7 +442,9 @@ Then `yandex`, `yahoo`, `keenable` and `mwmbl` got more queries, for the cases t
 - What the search loses: a large index, `intitle:`, and the usual forms `filetype:`, `before:` and `after:`.
 - What replaces it: `yahoo`, `yandex` and `keenable` each give results with no other engine.
   `yandex` obeys the phrase, `date:` and `mime:`.
-  Nothing replaces `intitle:`.
+  No engine that answered the test replaces `intitle:`.
+  DuckDuckGo and Qwant refused, so their operators are not known.
+- `lmt search` does not send Yandex a query with `-site:`, because Yandex then gives only the pages of that site.
 - `google` stays off.
   It asks the same index by another address, so with the two engines on, a refusal of `google cse` would send the next searches through another route.
   It is a candidate when `google cse` has stopped, and its operators then need a test.

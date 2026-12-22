@@ -72,6 +72,20 @@ def test_the_check_names_no_failed_engine_when_each_one_answered(
     assert detail == f"answers from {', '.join(names)}."
 
 
+def test_the_check_names_the_last_day_of_google_when_it_stopped(web: FakeWeb) -> None:
+    """The other engines answer, so the search still works."""
+    body = recorded("general")
+    failed = [["google cse", "server API error"]]
+    row = {**body["results"][0], "engines": ["yandex"]}
+    body = {**body, "results": [row], "unresponsive_engines": failed}
+    web.routes[SEARCH] = [changed(body, "yandex")]
+
+    check = searxng_checks.check_searxng()
+
+    assert check.state == "ok"
+    assert "2027-01-01, so google cse can stop for good" in check.detail
+
+
 def test_with_no_contact_address_the_check_tells_how_to_turn_on_the_engines() -> None:
     """These engines do not load with no address, and the user decides about it."""
     check = searxng_checks.check_contact()

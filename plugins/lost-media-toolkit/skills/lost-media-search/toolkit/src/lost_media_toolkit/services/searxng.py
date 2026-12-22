@@ -13,6 +13,7 @@ from lost_media_toolkit.models.errors import (
     InvalidInputError,
     ServiceFailedError,
     SetupMissingError,
+    ToolkitError,
 )
 from lost_media_toolkit.services import (
     searxng_google,
@@ -28,6 +29,9 @@ PROXY_SCHEMES = ("socks5h", "http", "https")
 NO_REGION_ENGINES = ("bing",)
 # SearXNG tells that this engine has a time range, but it leaves out the year.
 NO_YEAR_ENGINES = ("yahoo",)
+# Yandex gives only the pages of the site that the query removes.
+REVERSED_SITE_ENGINES = ("yandex",)
+REMOVED_SITE = re.compile(r"(?<!\S)-site:")
 PROXY_REASONS = ("connection error", "proxy error")
 SEARCH_POLICY = http.HostPolicy(connect=10, read=30, interval=2)
 NOT_DONE = searxng_server.NOT_DONE
@@ -197,6 +201,8 @@ def _cannot(engine: dict[str, Any], query: Query) -> str | None:
         return "it has no time range"
     if query.time_range == "year" and engine["name"] in NO_YEAR_ENGINES:
         return "it has no filter for a year"
+    if engine["name"] in REVERSED_SITE_ENGINES and REMOVED_SITE.search(query.text):
+        return "it reads -site: as site:"
     return None
 
 
@@ -295,10 +301,13 @@ def _stop_with_a_false_empty_result(
         )
     route = "" if proxy is None else f" through the proxy {config.mask(proxy)}"
     message = f"each {kind} failed{route}: {reasons(failed)}."
+    next_step = "select other engines with --engines, or try again in some minutes."
+    if set(failed) == set(searxng_google.ended(failed)):
+        next_step = "select other engines, for example `--engines yandex,yahoo`."
     raise ServiceFailedError(
         message,
         not_done="there are no results from this search.",
-        next_step="select other engines with --engines, or try again in some minutes.",
+        next_step=next_step,
         code="engines_failed",
     )
 
@@ -338,13 +347,16 @@ def search(query: Query) -> Found:
 
         def ask(engine: str) -> tuple[bool, dict[str, str]]:
             control = Query(searxng_google.CONTROL_QUERY)
-            given, _ = _send(client, url, control, ALL_LANGUAGES, [engine])
+            try:
+                given, _ = _send(client, url, control, ALL_LANGUAGES, [engine])
+            except ToolkitError as error:
+                return False, {engine: error.message}
             return bool(_rows(given, "results")), dict(
                 _rows(given, "unresponsive_engines")
             )
 
-        # An empty page after the first one is only the end of the list.
-        if query.page == 1:
+        # An empty page after the first one is usually only the end of the list.
+        if query.page == 1 or not rows:
             refused |= searxng_google.false_answers(answered, rows, ask)
     answered = [name for name in answered if name not in refused]
     searxng_google.warn(refused)

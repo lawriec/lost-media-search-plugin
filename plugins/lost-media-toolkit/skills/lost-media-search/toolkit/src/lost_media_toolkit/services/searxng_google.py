@@ -7,20 +7,23 @@ stopped, and not that Google has no page.
 """
 
 from collections.abc import Callable, Iterable, Mapping
+from datetime import date
 from typing import Any
 
-from lost_media_toolkit.client import terminal
+from lost_media_toolkit.client import files, terminal
 
 ENGINES = ("google cse", "google cse images")
-LAST_DAY = "2027-01-01"
+LAST_DAY = date(2027, 1, 1)
+CAUSE = f"Google ends the search that this engine uses on {LAST_DAY}"
+OPERATORS = (
+    "The operators before:, after:, intitle: and filetype: need it, because no "
+    "other engine that answered a test obeys them."
+)
 # Google has very many pages and images for this query.
 CONTROL_QUERY = "lost media"
 NOTHING = "it gives no result for any query"
-# A refusal for some minutes, such as "too many requests", has another cause.
-SIGNS = (
-    *("HTTP error", "server API error", "parsing error"),
-    *("access denied", "unexpected crash", NOTHING),
-)
+# Before the last day, a refusal such as "too many requests" has another cause.
+SIGNS = ("HTTP error", "server API error", "parsing error", "unexpected crash", NOTHING)
 
 type Rows = Iterable[Mapping[str, Any]]
 
@@ -45,13 +48,21 @@ def false_answers(
     return false
 
 
+def ended(refused: Mapping[str, str]) -> list[str]:
+    """Give each of these engines that looks as if it stopped for good."""
+    after = files.now().date() >= LAST_DAY
+    return [
+        name
+        for name in ENGINES
+        if name in refused and (after or any(sign in refused[name] for sign in SIGNS))
+    ]
+
+
 def warn(refused: Mapping[str, str]) -> None:
-    """Tell the probable cause when one of these engines looks as if it stopped."""
-    for name in ENGINES:
-        reason = refused.get(name, "")
-        if any(sign in reason for sign in SIGNS):
-            terminal.warn(
-                f"{name} gave no answer ({reason}). Google ends the search that this "
-                f"engine uses on {LAST_DAY}, so the engine can stop for good. "
-                "The operators before:, after:, intitle: and filetype: need it."
-            )
+    """Tell the probable cause for each engine that looks as if it stopped."""
+    for name in ended(refused):
+        operators = f" {OPERATORS}" if name == "google cse" else ""
+        terminal.warn(
+            f"{name} gave no answer ({refused[name]}). {CAUSE}, so the engine can "
+            f"stop for good.{operators}"
+        )

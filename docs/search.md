@@ -41,12 +41,13 @@ The command finds each of these cases:
 | --- | --- | --- |
 | A name of an engine that SearXNG does not have | It uses its default engines | It reads the names from `/config` first, and stops with `unknown_engine` (2) and near names |
 | An engine with no second page or no time range, as `/config` tells | It leaves the engine out | The engine goes into `unresponsive_engines` with the reason |
+| `yandex` with `-site:` in the query | It gives only pages of the site that the query removes | It does not ask the engine, and gives the reason |
 | `yahoo` with `--time-range year` | It gives results of any date, because the engine has no year | It does not ask the engine, and gives the reason |
 | A page after the last page of an engine, or an engine that did not load | It leaves the engine out | The engine is not in the header `Server-Timing` of the answer, so it goes into `unresponsive_engines` |
 | No engine has the page or the time range | It gives an empty list | It stops with `option_without_engine` (2) |
 | Each index of `LARGE_INDEXES` refused, and only small indexes, `wikipedia` or `wikidata` answered, with nothing | It gives an empty list | In the category `general` with no `--engines`, it stops with `engines_failed` (4), or with `option_without_engine` (2) when they only have no such page |
 | A query such as `sum 41` or `random color` | It computes an answer, and asks no engine | It stops with `query_is_a_command` (2) |
-| `google cse` or `google cse images` answers with nothing, because the engine stopped | It gives an empty list | It sends one more query, which has many pages. When this also gives nothing, the engine goes into `unresponsive_engines`, with a warning |
+| `google cse` or `google cse images` answers with nothing, because the engine stopped | It gives an empty list | It sends one more query, which has many pages, when the page is the first one or no engine gave a result. When this also gives nothing, the engine goes into `unresponsive_engines`, with a warning. When Google refuses this query, the engine goes there with that reason |
 | Each engine failed | It gives an empty list | It stops with `engines_failed` (4) and each reason |
 | Each engine failed to connect through a proxy | It gives an empty list, and its log does not name the proxy | It stops with `proxy_failed` (4) and the proxy with no password |
 | The engine `bing` with a region | It gives an empty list | It stops with `engine_without_region` (2) before the search |
@@ -105,11 +106,12 @@ When you change `COMMIT`, run the survey, and look at each engine again.
 The engines `google cse` and `google cse images` use the search engine ID of another site, which can search the full web.
 Google ends this kind of search [on 2027-01-01](https://support.google.com/programmable-search/answer/12397162), and does not tell what a search gives after that day.
 `services/searxng_google.py` finds the end in two ways: an empty answer to a query that has many pages, and an error such as `server API error`.
-The command then gives a warning with the date.
-A refusal such as `too many requests` gives no such warning, because the engine answers again later.
+From the last day on, each reason is a sign, because it is not known which answer Google then gives.
+Before that day, a refusal such as `too many requests` is no sign, because the engine answers again later.
+The command then gives a warning with the date, and `lmt doctor` gives the date in the detail of its check.
 
 - No category needs these engines: `yahoo`, `yandex` and `keenable` each give results for a plain search with no other engine.
-- Only `google cse` obeys `intitle:`, `filetype:`, `before:` and `after:`.
+- Of the engines that answered a test, only `google cse` obeys `intitle:`, `filetype:`, `before:` and `after:`.
   `yandex` has its own forms for a date and a type of file: `date:<20120101` and `mime:pdf`.
 - `google` is off.
   It asks the same index by another address, so with the two engines on, a search would go around a refusal of `google cse`.
@@ -138,6 +140,7 @@ The limit is at most 8 s: some engines need 3 to 7 s, and SearXNG gives 3 s by d
 A search usually takes 1 to 7 s in the category `general`, and 1 to 3 s in each other category.
 When an engine does not answer, the search takes about 8 s.
 An engine that needs more than the limit stays out of the answer, with the reason `timeout`.
+An empty answer of `google cse` adds the time of one more query to one engine, after the wait of 2 s between two queries.
 The settings leave the wait after a refusal as SearXNG has it.
 
 ## A region with a proxy
