@@ -189,14 +189,14 @@ def _sound(path: Path, folder: Path) -> Path:
 
 
 def check_key() -> Check:
-    """Check that GEMINI_API_KEY is set, and warn when GOOGLE_API_KEY is also set."""
+    """Tell if GEMINI_API_KEY is set, and warn when GOOGLE_API_KEY is also set."""
     if config.google_key_is_set():
         terminal.warn(
             "GOOGLE_API_KEY is also set. The toolkit uses only GEMINI_API_KEY."
         )
     if config.gemini_key() is None:
-        detail = "GEMINI_API_KEY is not set. ask and transcribe need it."
-        return Check("Gemini key", "fail", detail, sentence(config.KEY_REMEDY))
+        detail = "GEMINI_API_KEY is not set. Only ask and transcribe need it."
+        return Check("Gemini key", "skip", detail, sentence(config.KEY_REMEDY))
     return Check("Gemini key", "ok", "GEMINI_API_KEY is set.")
 
 

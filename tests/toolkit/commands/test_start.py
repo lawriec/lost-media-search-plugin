@@ -124,7 +124,7 @@ def without_keys(state: Path) -> dict[str, str]:
 def test_init_and_doctor_write_nothing_in_the_skill_folder(
     skill: Path, tmp_path: Path
 ) -> None:
-    """Lmt init makes the folder, and lmt doctor with no key gives exit code 3.
+    """Lmt init makes the folder, and lmt doctor passes with no key.
 
     The programs of the toolkit run on each system.
     """
@@ -138,10 +138,10 @@ def test_init_and_doctor_write_nothing_in_the_skill_folder(
     entry = (tmp_path / "test-case" / "INVESTIGATION.md").read_text(encoding="utf-8")
     assert [line for line in entry.splitlines() if line.startswith("##")] == SECTIONS
     envelope = json.loads(doctor.stdout)
-    assert doctor.returncode == envelope["error"]["exit"] == SetupMissingError.exit_code
+    assert doctor.returncode == 0, doctor.stderr
     checks = {check["name"]: check for check in envelope["result"]["checks"]}
     assert list(checks) == LOCAL_CHECKS
-    assert checks["Gemini key"]["state"] == "fail"
+    assert checks["Gemini key"]["state"] == "skip"
     assert "https://aistudio.google.com/apikey" in checks["Gemini key"]["remedy"]
     assert checks["torrent"]["state"] == "skip"
     programs = [

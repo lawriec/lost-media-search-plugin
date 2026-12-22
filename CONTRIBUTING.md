@@ -24,7 +24,7 @@ uv run task install
 The repo is one uv workspace: the harness at the root, and the toolkit as its member.
 The command installs the locked Python, packages and tools, installs the git hooks, and loads the plugin from this checkout in Claude Code.
 You can run it again with no damage.
-There are no secrets.
+The set-up needs no secret.
 `docs/plugin.md` tells how the plugin loads.
 
 ## Make a change
@@ -205,6 +205,7 @@ Two limits can stop a part of the work:
 ## Releases and upgrades
 
 Before a release, run `uv run task links`, and correct each address that is gone and that the skill gives as a working one.
+A maintainer does the tests of `acceptance/hand-tests.md`.
 `uv run task release` calculates the next version from the commit types since the last tag.
 It updates the version files and `CHANGELOG.md` on a branch `chore/release-<version>`.
 When its pull request is on `main`, the release workflow makes the tag and the GitHub release.

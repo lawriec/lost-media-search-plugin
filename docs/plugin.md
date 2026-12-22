@@ -9,15 +9,72 @@ The manifest keeps version `1.2.1` until the first release of the new plugin.
 Because of this, a user who installed version 1.2.1 keeps the full old plugin.
 
 Version 1.2.1 is at the git tag `v1.2.1`, where the plugin and the marketplace have the name `lost-media-search`.
-To install it:
+The `README.md` of that tag tells how to install it.
 
-```text
-/plugin marketplace add lawriec/lost-media-search-plugin#v1.2.1
-/plugin install lost-media-search@lost-media-search
-```
-
-The plugin folder holds only `.claude-plugin/`, `skills/`, `scripts/` and `README.md`.
+The plugin folder holds `.claude-plugin/`, `skills/` and `README.md`.
+It can also hold `scripts/`, and no other entry.
 `harness plugin-contents` checks this, and it also stops an `AGENTS.md` or a `CLAUDE.md` at any depth.
+The plugin has no MCP server, no hooks and no folder `bin/`: Claude chat and Cowork refuse a plugin with a top-level `bin/`.
+
+## How a user gets the plugin
+
+- `README.md` is for a person: what the product is, what each app can do, and the choices of the user.
+- `INSTALL.md` is for an agent that installs the plugin: the steps for each harness, the check with `lmt doctor`, the key and the optional settings.
+- `plugins/lost-media-toolkit/README.md` ships with the plugin.
+  It is for a user who has the plugin, and it holds the results of the acceptance tests.
+- The address of the repository is in `README.md` and one time in `INSTALL.md`, and in no other live file.
+
+## The harnesses
+
+The skill folder is complete by itself, so a harness that copies only this folder also gets the toolkit.
+These facts are from the documentation of each product, or from a test where the text says so (checked 2026-12-22).
+
+| Harness | How it gets the skill | Where commands run |
+| --- | --- | --- |
+| Claude Code | `claude plugin marketplace add` and `claude plugin install` ([documentation](https://code.claude.com/docs/en/plugins/install)) | The computer of the user |
+| Claude desktop app, Code tab | The plugins that the user installed in Claude Code, for local sessions ([documentation](https://code.claude.com/docs/en/desktop)) | The computer of the user |
+| Claude chat and Cowork | At `https://claude.ai/customize/plugins`: a marketplace from GitHub, or an upload ([documentation](https://claude.com/docs/plugins/overview)) | A cloud computer |
+| Codex CLI | `codex plugin marketplace add` and `codex plugin add`, or a folder in `~/.agents/skills/` ([documentation](https://learn.chatgpt.com/docs/build-skills)) | The computer of the user, in a sandbox |
+| ChatGPT desktop app | A marketplace file of an open repo, or a folder in `~/.agents/skills/` ([documentation](https://developers.openai.com/plugins/build/plugins)) | The computer of the user for a local chat, in the same sandbox |
+| ChatGPT on the web | A ZIP file, or an import of the marketplace by an administrator of a workspace ([documentation](https://help.openai.com/en/articles/20001256)) | A cloud computer |
+
+Claude Code and Codex CLI read the same two files, `.claude-plugin/marketplace.json` and the manifest of the plugin.
+A test with Claude Code 2.1.355 and Codex CLI 0.177.3 installed the plugin from GitHub in each one.
+
+**The network.**
+
+- Claude Code gives a command the network of the user.
+- The sandbox of Codex stops the network by default, and the cache of uv is read-only there.
+  `INSTALL.md` gives the lines of the configuration.
+- Claude chat and Cowork have levels, and the level for package sites reaches pypi.org and github.com, and no other site.
+  A Team plan has this level by default, and an Enterprise plan has no network by default ([documentation](https://support.claude.com/en/articles/12111783)).
+- ChatGPT Work in the cloud has the setting "Work network access" ([documentation](https://learn.chatgpt.com/docs/sandboxing)).
+
+**The key.**
+
+- In Claude Code, `env` in `~/.claude/settings.json` reaches each command, also in the Code tab of the desktop app.
+  A line in the profile of the shell needs a new start of the harness.
+- Codex gives a command each variable of the shell, also one with `KEY` in its name.
+  A test of version 0.177.3 with an invented value showed this.
+  With `ignore_default_excludes = false` in its configuration, Codex removes such a variable.
+- The documentation of Claude chat, of Cowork and of ChatGPT Work gives no place for a variable of the user.
+
+**The skill in the context.**
+
+- Codex gives the model only the name and the place of each skill at the start, and not the description.
+  So the name `lost-media-search` must tell the task, and a user can also name the skill.
+- Codex loads a new plugin only in a new session, and Claude Code also loads it with `/reload-plugins`.
+
+**Sound and video.**
+
+- The documentation of Claude names text and images as the input of [the models](https://platform.claude.com/docs/en/about-claude/models/overview).
+- GPT-6.3 Astra takes sound, and video through a tool, in ChatGPT Work and in Codex on a paid plan ([documentation](https://help.openai.com/en/articles/20001708)).
+  The documentation does not say that Codex CLI opens such a file.
+- `lmt ask` and `lmt transcribe` do not depend on the model of the harness.
+
+No test of the toolkit ran in the Claude desktop app or in ChatGPT.
+The documentation of the two cloud computers does not say if uv is there.
+`acceptance/hand-tests.md` is the checklist for a test by hand in these apps.
 
 ## How the plugin loads in development
 

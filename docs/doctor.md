@@ -16,7 +16,7 @@ Each check gives `name`, `state`, `detail` and `remedy`, in plain text and in th
 | --- | --- | --- |
 | `ok` | The call worked | Empty |
 | `fail` | A defect that the user can correct on this computer | How to correct it |
-| `refused` | The service works, and it refuses this client or this network address: a question for a sign-in, a challenge for a browser, a rate limit, or the status 401, 403 or 429. For a video site, the status 412 and a block of the country are also refusals. `detail` has the answer of the service | What to do in place of the service |
+| `refused` | The service works, and it refuses this client or this network address: a question for a sign-in, a challenge for a browser, a rate limit, or the status 401, 403 or 429. For a video site, the status 412 and a block of the country are also refusals. For the Gemini model, 401 and 403 give `fail`, because the key is the cause, unless the service refuses the country. `detail` has the answer of the service | What to do in place of the service |
 | `down` | The service gives an error or no answer | What to do in place of the service. With no answer, it also names the hosts that the network must permit |
 | `skip` | An optional part is not set up, or the check needs another one that did not pass | How to set it up, or empty |
 
@@ -26,10 +26,12 @@ Each check gives `name`, `state`, `detail` and `remedy`, in plain text and in th
 - A closed network looks the same as a service that is down.
   So the check `network` fails when no video site, web service or archive answers or refuses, because the cause is then the network of this computer.
 - A dead proxy, a wrong password of the proxy, or a wrong variable gives the state `fail` to each HTTP check.
-  yt-dlp and SearXNG read the variables themselves, so the checks of the video sites and of an installed SearXNG are then `down`.
+  yt-dlp and SearXNG read the variables themselves, so with a dead proxy or a wrong password, the checks of the video sites and of an installed SearXNG are `down`.
+  A wrong variable also gives `fail` to the check of SearXNG, because the toolkit reads the variables before it starts SearXNG.
 - A certificate that is not trusted gives `down`: the cause can be the site, or a proxy that decrypts the connections, and the remedy tells about the two.
   yt-dlp does not read `SSL_CERT_FILE`, so the remedy of a video site gives its option `--compat-options no-certifi`, which makes it do so.
-  Only the install of SearXNG gives `fail` for it, because the toolkit gets no part of SearXNG then.
+  The install of SearXNG gives `fail` for it, because the toolkit gets no part of SearXNG then.
+  The checks yt-dlp and ia also give `fail` when `uvx` cannot get the tool.
 - A state is true for the moment of the run.
   YouTube and the index of Common Crawl can change their state within minutes.
 
@@ -63,7 +65,7 @@ Those from YouTube to Common Crawl give the state of `network`, which sends no r
 | SearXNG | Start the local SearXNG, and send one query to three large indexes. `detail` names the search engines that answered, and those that did not | `searxng_checks.py` |
 | `LMT_PROXY_<REGION>`, one check for each variable | A TCP check of the proxy, with no search through it | `searxng_checks.py` |
 | contact address | `LMT_CONTACT` is set. If not, the state is `skip` | `searxng_checks.py` |
-| Gemini key | `GEMINI_API_KEY` is set, and a warning when `GOOGLE_API_KEY` is also set | `gemini.py` |
+| Gemini key | `GEMINI_API_KEY` is set, and a warning when `GOOGLE_API_KEY` is also set. With no key, the state is `skip`, because only `ask` and `transcribe` need it, and `remedy` tells how to get one | `gemini.py` |
 | Gemini model | A lookup of the selected model, and the list of models while the default is in use. With no key, the state is `skip` | `gemini.py` |
 | torrent | Load `libtorrent`. With no extra, the state is `skip` | `torrent.py` |
 
@@ -82,7 +84,7 @@ Wikidata has none, because its interface runs on the same system as the one of W
   Such a run sends about 30 requests to the web: 15 of yt-dlp for the five video sites, 10 to the web services, the archives and Gemini, and one query to each of three search engines.
   Wayback, Common Crawl and Gemini send up to two requests, one after the other, so a run with a slow service can take one minute.
   The first run also installs SearXNG, yt-dlp and ia, which takes about one minute.
-- CI sends none of these requests: its tests use recorded answers, and its start tests use `--local`.
+- CI sends none of these requests: its tests replace the services, and its start tests use `--local`.
   The live test `tests/toolkit/commands/test_live_doctor.py` runs all checks, and a person starts it.
 
 ## The video sites
@@ -107,6 +109,7 @@ Wikidata has none, because its interface runs on the same system as the one of W
   Another error has the state `fail`, because an old yt-dlp gives such errors, and `uvx --refresh` corrects it.
 - yt-dlp can repeat a line of the cookies file in a warning and in an error.
   So `detail` shows only a line that starts with `ERROR:` and the name of the site.
+  A time-out gives `down`, and the detail gives the time limit.
   For each other end with no video, the detail is "yt-dlp gave no video", and the remedy is the configuration file, and for YouTube also the cookies file.
 
 ## How to add a check

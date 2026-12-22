@@ -220,14 +220,30 @@ def test_the_local_form_checks_the_variables_of_the_network(
     assert "fail    proxy and certificates: SSL_CERT_FILE names" in result.stdout
 
 
-def test_the_local_form_fails_with_no_key(monkeypatch: pytest.MonkeyPatch) -> None:
-    """A defect of the set-up has the same exit code in the two forms."""
+@pytest.mark.parametrize("form", [[], ["--local"]])
+def test_with_no_key_the_doctor_passes_and_tells_how_to_get_one(
+    monkeypatch: pytest.MonkeyPatch, form: list[str]
+) -> None:
+    """The key is optional, because only ask and transcribe need it."""
     monkeypatch.delenv("GEMINI_API_KEY")
+
+    result = CliRunner().invoke(main, ["doctor", *form])
+
+    assert result.exit_code == 0
+    assert "skip    Gemini key: GEMINI_API_KEY is not set." in result.stdout
+    assert "https://aistudio.google.com/apikey" in result.stdout
+    assert "Do not give the key in the conversation" in result.stdout
+    assert "ok      ffmpeg: ffmpeg 9.0" in result.stdout
+
+
+def test_a_failure_of_the_local_form_names_that_form(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """The error says what the command left out, and how to run it again."""
+    monkeypatch.setenv("SSL_CERT_FILE", "/no/such.pem")
 
     result = CliRunner().invoke(main, ["doctor", "--local"])
 
-    assert result.exit_code == SetupMissingError.exit_code
-    assert "fail    Gemini key: GEMINI_API_KEY is not set." in result.stdout
     assert "then run 'lmt doctor --local' again" in result.stderr
     assert "did not check the services" in result.stderr
 
@@ -241,34 +257,22 @@ def test_the_plain_text_gives_one_line_for_each_check() -> None:
     assert lines[1] == "ok      uv: uv 0.14.1 (x86_64-unknown-linux-gnu)"
 
 
-def test_with_no_key_the_doctor_gives_the_remedy_and_exit_code_3(
-    monkeypatch: pytest.MonkeyPatch,
-) -> None:
-    """The other checks still run, and the key check tells how to get a key."""
-    monkeypatch.delenv("GEMINI_API_KEY")
-
-    result = CliRunner().invoke(main, ["doctor"])
-
-    assert result.exit_code == SetupMissingError.exit_code
-    assert "fail    Gemini key: GEMINI_API_KEY is not set." in result.stdout
-    assert "https://aistudio.google.com/apikey" in result.stdout
-    assert "ok      ffmpeg: ffmpeg 9.0" in result.stdout
-    assert f"\nerror: 1 of {len(CHECKS)} checks failed: Gemini key." in result.stderr
-
-
 def test_the_json_of_a_failure_holds_each_check(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     """With --json, the error envelope still has the list of checks."""
-    monkeypatch.delenv("GEMINI_API_KEY")
+    monkeypatch.setenv("SSL_CERT_FILE", "/no/such.pem")
 
-    envelope = json.loads(CliRunner().invoke(main, ["doctor", "--json"]).stdout)
+    envelope = json.loads(
+        CliRunner().invoke(main, ["doctor", "--local", "--json"]).stdout
+    )
 
     assert envelope["error"]["code"] == "checks_failed"
+    message = f"1 of {len(LOCAL_CHECKS)} checks failed: proxy and certificates."
+    assert envelope["error"]["message"] == message
     checks = [Check(**check) for check in envelope["result"]["checks"]]
-    key = by_name(checks)["Gemini key"]
-    assert key.state == "fail"
-    assert "Do not give the key in the conversation" in key.remedy
+    assert [check.name for check in checks] == LOCAL_CHECKS
+    assert by_name(checks)["proxy and certificates"].state == "fail"
 
 
 def test_a_google_api_key_gives_a_warning(monkeypatch: pytest.MonkeyPatch) -> None:

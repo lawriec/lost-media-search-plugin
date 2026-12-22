@@ -284,7 +284,7 @@ Proposed: the calls and the remedy texts.
 | Each `LMT_PROXY_<R>` | a TCP check only: a search for each region would ask many engines at the start of each session | the next step of the error, for example "Start the proxy, remove `LMT_PROXY_<R>`, or search with no region." |
 | Wayback | the availability API and one CDX line for `example.com` | "Use `lmt commoncrawl`", and the hosts to allow when there is no answer |
 | Common Crawl | the number of pages for `example.com` in the newest crawl | "Use `lmt wayback`", and the hosts to allow when there is no answer |
-| Key | `GEMINI_API_KEY` is set; a warning when `GOOGLE_API_KEY` is also set | the key text below |
+| Key | `GEMINI_API_KEY` is set, or else `skip`, because the key is optional; a warning when `GOOGLE_API_KEY` is also set | the key text below |
 | Model | a model lookup for the selected model, which uses no generation request | "Set `LMT_GEMINI_MODEL` to a model that your key can use." |
 | Torrent | import `libtorrent` | "Start the torrent commands with `toolkit[torrent]`." |
 | yt-dlp and ia | `uvx --from "yt-dlp[default,deno,curl-cffi]" yt-dlp --version` and `uvx --from internetarchive ia --version` | "Allow access to pypi.org.", or the uv remedy when `uvx` does not start |
@@ -297,4 +297,4 @@ The model check reports which model answers, and while the default is in use, it
 
 ## Open points
 
-The build must verify the settings line for `GEMINI_API_KEY` in Codex CLI; the points about the model service are settled in 2026-12-21-probe-model-service.md.
+Codex CLI needs no settings line for `GEMINI_API_KEY`, because it gives a command the environment of the shell: version 0.177.3 did so in a test of 2026-12-22, unless the user sets `ignore_default_excludes = false`; the points about the model service are settled in 2026-12-21-probe-model-service.md.
