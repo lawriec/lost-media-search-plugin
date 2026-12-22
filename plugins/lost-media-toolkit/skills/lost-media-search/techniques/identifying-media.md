@@ -171,6 +171,7 @@ WerZatSong compares a recording with sets of audio fingerprints, which its commu
 Use it as an optional step for an unidentified song, after the usual searches and the recognisers.
 It needs `uv` and `git`, no key and no account, and the recording stays on the computer.
 The commands ran on Linux only (checked 2026-12).
+Run all steps in one folder, `files/fingerprints/` of the investigation.
 
 1. Get the engine at this commit, and give it ffmpeg:
 
@@ -185,27 +186,35 @@ ln -sf "$(uv run -q --no-project --python 3.13 --with imageio-ffmpeg python -c '
 2. Select one set that fits the style, the place and the probable use of the song.
    `https://wzs.cosine.club/` lists the sets in folders, and the name of a set gives its source, for example `librarymusic/` for production music.
    To find the set of a YouTube channel or a library, search its name in `WerZatSong/resources/credits/pklz-credits.tsv`.
-3. Tell the user the size of the set from that list before the download.
+   Trap: a row there is only a lead, so use one with `<UPLOADED>`, and then find its file in the lists.
+3. Tell the user the size of the set before the download: the list gives it.
    Many sets have 1 to 60 MB, and some archives have more than 10 GB.
-   An archive holds many sets, and one command searches one set, so repeat the search for each one.
-4. Get the set, then search it for a cut of 15 s or more with the clearest music, `song.wav`:
+   A `.zip` file holds many sets: extract it with `uv run --no-project python -m zipfile -e <file> sets/`, and search each `.pklz` file in turn.
+4. Get the set, then search it for `song.wav`, a cut of 15 s or more with the clearest music.
+   The address here is an example, so put the address of your set in its place.
+   Trap: the site can send nothing for minutes.
+   Then `curl` stops after 60 s with an error, so try again later.
+   An MP3 or a FLAC file also works:
 
 ```bash
-curl -sSfL -A "lost-media-toolkit" -o sets/set.pklz "https://wzs.cosine.club/librarymusic/YouTube%20Audio%20Library%20(Part%2001).pklz"
+curl -sSfL --speed-time 60 --speed-limit 1000 -A "lost-media-toolkit" -o sets/set.pklz "https://wzs.cosine.club/librarymusic/YouTube%20Audio%20Library%20(Part%2001).pklz"
 PATH="$PWD/bin:$PATH" uv run -q --no-project --python 3.13 --with docopt --with joblib --with numpy --with psutil --with scipy -- python WerZatSong/libs/audfprint/audfprint.py match --dbase sets/set.pklz --min-count 5 --max-matches 75 --search-depth 10000 --shifts 4 song.wav
 ```
 
 - **The answer** is one JSON line for each position of a match, or a line with `NOMATCH`.
   `matched_file` names the song, and `match_time` is the position in it, such as `20.02s`.
   Read these lines, because the exit code is 0 in the two cases.
-- **Judge a match by two numbers**: `common_hashes` is the count of hashes that agree in time, and `total_hashes` is the count of all equal hashes.
-  From 45 with a share of 2%, the match is strong.
-  From 25 with 5%, or 13 with 10%, it is probable.
+- **Judge a match by two numbers.**
+  `common_hashes` is the count of the hashes that agree in time, and `total_hashes` is the count of all equal hashes.
+  The share is the first number divided by the second one.
+  A match is strong from 45 common hashes with a share of 2%.
+  It is probable from 25 with 5%, or from 13 with 10%.
   Trap: a low share is chance, for example 19 of 801.
 - **Listen before it is a find**: compare the recording with the named song at that position.
 - **Load a set only with this engine.**
   Trap: a set is a Python pickle, which can run code in a different program, and this engine refuses such code.
-- Trap: a recording at a wrong speed can hide a match, so also search copies at other speeds.
+- **A recording at a wrong speed** can hide a match, so also search copies at other speeds, in steps of 1%.
+  Trap: in a test, a clean cut that was 2% too fast or too slow gave no match.
 
 ## A hummed tune
 

@@ -10,6 +10,7 @@ from pathlib import Path
 
 import pytest
 from lost_media_toolkit.client import http, process
+from lost_media_toolkit.models import config
 
 SKILL = Path(__file__).parents[3] / (
     "plugins/lost-media-toolkit/skills/lost-media-search"
@@ -25,9 +26,6 @@ START = 20
 LENGTH = 15
 STRONG_COUNT = 45
 STRONG_SHARE = 0.02
-# The engine is code of other people, so it does not get the key of the user.
-NO_KEY = {"GEMINI_API_KEY": None}
-
 pytestmark = pytest.mark.live
 
 
@@ -36,7 +34,9 @@ def test_the_search_finds_a_song_of_the_set_and_no_other(tmp_path: Path) -> None
     text = (SKILL / "techniques" / "identifying-media.md").read_text(encoding="utf-8")
     [section] = SECTION.findall(text)
     [install, search] = BLOCK.findall(section)
-    process.run(["bash", "-ec", install], timeout=600, cwd=tmp_path, env=NO_KEY)
+    # The engine is code of other people, so it gets no secret of the user.
+    hidden = dict.fromkeys(config.secret_variables())
+    process.run(["bash", "-ec", install], timeout=600, cwd=tmp_path, env=hidden)
     for name, song in (("held", HELD), ("other", OTHER)):
         with http.Client() as client:
             client.download(f"{MUSIC}{song}", tmp_path / f"{name}.mp3")
@@ -48,7 +48,7 @@ def test_the_search_finds_a_song_of_the_set_and_no_other(tmp_path: Path) -> None
         ["bash", "-ec", search.replace("song.wav", "held.wav other.wav")],
         timeout=900,
         cwd=tmp_path,
-        env=NO_KEY,
+        env=hidden,
     )
 
     lines = done.stdout.splitlines()

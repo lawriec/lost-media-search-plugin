@@ -95,7 +95,8 @@ The file gives the reason of each option.
 The rule of `AGENTS.md` asks for large tools of other people.
 WerZatSong, in `techniques/identifying-media.md`, is the one exception, by a decision of the maintainer.
 The live test `tests/toolkit/commands/test_live_fingerprints.py` runs its commands from the text of the skill.
-The text goes out of the skill when this test fails and the project does not correct the cause.
+The skill gives one fixed commit of WerZatSong.
+Its text goes out of the skill when this test fails and the WerZatSong project does not correct the cause.
 
 ## Rules for the text
 
