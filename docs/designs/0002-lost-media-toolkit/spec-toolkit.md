@@ -292,7 +292,7 @@ Proposed: the calls and the remedy texts.
 | Dailymotion, Vimeo, Niconico, Bilibili; Internet Archive search, Wikipedia, Lost Media Wiki, Lost Media Archive, Reddit archive | yt-dlp reads one video, with no cookies; one search with the interface of each service | `lmt search`, an archived copy, the browser of the harness, or the link for the user |
 
 The key text gives the page `https://aistudio.google.com/apikey`, and tells the user not to give the key in the conversation.
-It gives the line `export GEMINI_API_KEY=<key>` for `~/.bashrc` or `~/.zshrc`, and `"env": {"GEMINI_API_KEY": "<key>"}` for `~/.claude/settings.json`.
+It gives the line `export GEMINI_API_KEY=<key>` for `~/.bashrc` or `~/.zshrc`, and `"env": {"GEMINI_API_KEY": "<key>"}` for `~/.claude/settings.json`, and it names the settings of Windows for environment variables.
 The model check reports which model answers, and while the default is in use, it names each newer general model.
 
 ## Open points

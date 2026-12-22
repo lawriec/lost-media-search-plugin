@@ -52,9 +52,42 @@ The agent runs the commands of the toolkit for you:
 
 The skill also uses `yt-dlp` for video sites and the `ia` command for the Internet Archive.
 
+## Which app to use
+
+The toolkit needs a shell and open network access.
+Thus the best place is an app that runs commands on your own computer.
+These facts are from the documentation of each product and from our tests, on 2026-12-22.
+
+If you have no preference, use Claude Code or Codex CLI, because the toolkit runs there in our tests.
+
+| App | Where commands run | Browser | Install | Test of the toolkit |
+| --- | --- | --- | --- | --- |
+| Claude Code in a terminal | Your computer | The Claude in Chrome extension, on a paid plan | The commands below | Runs |
+| Codex CLI | Your computer, in a sandbox that stops the network by default | None, but it has a web search | The commands below | Runs, when you permit the network |
+| Claude desktop app, Code tab | Your computer, with the plugins and settings of Claude Code | Built in | The commands of Claude Code, in a terminal | No test |
+| ChatGPT desktop app | Your computer in a local chat, in the same sandbox as Codex CLI | Built in | The sentence for each other agent | No test |
+| Claude chat and Cowork | Usually a cloud computer of Anthropic | Built in with the desktop app, or Claude in Chrome | Add the marketplace at <https://claude.ai/customize/plugins> | No test |
+| ChatGPT on the web | A cloud computer of OpenAI | A cloud browser | In Plugins, add the plugin folder as a ZIP file | No test |
+
+- **A browser** helps with a page that needs JavaScript.
+  With no browser, the agent reads an archived copy of the page or gives you the link.
+- **In a cloud app**, a setting controls which sites a command can reach.
+  In Claude chat and Cowork, the level for package sites is not sufficient for a search.
+  The level that opens the web has the name "Any website", or "All domains" on a Team or Enterprise plan.
+  The documentation does not tell how to set a key there, or if uv is there.
+  When the toolkit does not start, the agent can still use the method of the skill with the tools of the app.
+
+**What the model reads itself.**
+
+- The documentation of the Claude models names text and images as their input, and no sound or video.
+- The model GPT-6.3 Astra also understands sound and video, in ChatGPT Work and in Codex on a paid plan.
+  The documentation does not say that Codex CLI can open such a file.
+- `lmt ask` and `lmt transcribe` send a recording to Gemini, so they give each agent the same ability, with each model.
+
 ## Install
 
-You need [uv](https://docs.astral.sh/uv/getting-started/installation/), which gets all other programs, and about 700 MB of disk space.
+You need git, [uv](https://docs.astral.sh/uv/getting-started/installation/) and about 700 MB of disk space.
+uv gets all other programs.
 For `lmt ask` and `lmt transcribe`, you also need a Gemini key.
 
 **Claude Code**, in a session:
@@ -78,36 +111,8 @@ Read https://raw.githubusercontent.com/lawriec/lost-media-search-plugin/main/INS
 ```
 
 Then start a new session, and ask: "Run lmt doctor, and tell me what works."
-`INSTALL.md` also has the settings of the Codex sandbox, of a proxy and of a company certificate, and the commands for an update and a removal.
-
-## Which app to use
-
-The toolkit needs a shell and open network access.
-Thus the best place is an app that runs commands on your own computer.
-These facts are from the documentation of each product and from our tests, on 2026-12-22.
-
-| App | Where commands run | Browser | Test of the toolkit |
-| --- | --- | --- | --- |
-| Claude Code in a terminal | Your computer | The Claude in Chrome extension, on a paid plan | Runs |
-| Claude desktop app, Code tab | Your computer, with the plugins and settings of Claude Code | Built in | No test |
-| Codex CLI | Your computer, in a sandbox that stops the network by default | None, but it has a web search | Runs, when you permit the network |
-| ChatGPT desktop app | Your computer in a local chat, in the same sandbox as Codex CLI | Built in | No test |
-| Claude chat and Cowork | A cloud computer of Anthropic | Built in with the desktop app, or Claude in Chrome | No test |
-| ChatGPT on the web | A cloud computer of OpenAI | A cloud browser | No test |
-
-- **A browser** helps with a page that needs JavaScript.
-  With no browser, the agent reads an archived copy of the page or gives you the link.
-- **In a cloud app**, a setting controls which sites a command can reach.
-  In Claude chat and Cowork, the level for package sites is not sufficient for a search, and "Any website" is the level that opens the web.
-  The documentation does not tell how to set a key there, or if uv is there.
-  When the toolkit does not start, the agent can still use the method of the skill with the tools of the app.
-
-**What the model reads itself.**
-
-- The documentation of the Claude models names text and images as their input, and no sound or video.
-- The model GPT-6.3 Astra also understands sound and video, in ChatGPT Work and in Codex on a paid plan.
-  The documentation does not say that Codex CLI can open such a file.
-- `lmt ask` and `lmt transcribe` send a recording to Gemini, so they give each agent the same ability, with each model.
+`INSTALL.md` also has the settings for the Codex sandbox, a proxy and a company certificate.
+It tells how to update and remove the toolkit.
 
 ## The Gemini key
 
@@ -122,9 +127,14 @@ With no key, the agent can read captions and look at frames, but it cannot hear.
 | Transcripts (`lmt transcribe`) | No | Yes |
 | A public YouTube video, when YouTube refuses `yt-dlp` | No | Yes |
 | Cost | None | None on the free tier, or some cents for each call |
-| Your files | Stay on your computer | Each file that the agent examines goes to Google |
+| Who gets a recording | Nobody gets it from the toolkit. Your app sends the frames and the text that the agent reads to its own model | Google gets each file that the agent examines with these two commands |
 
-**The cost**, measured in December 2026 with billing on: about half a cent for a question about a short sound, 2 to 9 cents for a question about a film of 9 minutes, and about 45 cents for the transcript of one hour of speech.
+**The cost** with billing on, from our tests in December 2026:
+
+- A question about a short sound: about half a cent.
+- A question about a film of 9 minutes: 2 to 9 cents.
+- A transcript of one hour of speech: about 45 cents, calculated from a transcript of 9 minutes.
+
 The agent gives you an estimate before a large job.
 
 **The free tier** needs a Google account.
@@ -156,12 +166,13 @@ You can start with no key, no cookies and no address, and change this later.
 | When a site refuses the address | The refusal is for the address of the VPN | The refusal is for your home address |
 | Refusals | More probable, because many people share the address | Less probable, but we did not measure it |
 
-What we measured: each of our tests ran on one computer, through a VPN with the address of a hosting company.
+What we measured: we tested the video sites from one computer only, through a VPN with the address of a hosting company.
 
-- On 2026-12-20, 30 of 30 calls to YouTube worked.
-- On 2026-12-22, YouTube asked for a sign-in, Vimeo gave 403, Bilibili gave 412, and DuckDuckGo refused the search.
+- YouTube: 30 of 30 calls worked on 2026-12-20, and on 2026-12-22 it asked for a sign-in.
+- Vimeo gave 403 and Bilibili gave 412 on the two days.
+- DuckDuckGo refused the search on 2026-12-22.
 
-No test ran with no VPN.
+Nobody compared the same requests with a VPN and with none, and no test ran from the address of a home.
 If sites refuse you and you use a VPN, a try with no VPN is a sensible first step, and `lmt doctor` shows the difference.
 The agent never changes your address to pass a block.
 
@@ -175,12 +186,12 @@ Start with none.
 | No cookies | No account is in danger, and there is nothing to set up | YouTube can refuse your address, and then `yt-dlp` gets no video. You see no video that needs an account |
 | A cookies file | It opens videos with an age limit, and it can help when YouTube asks for a sign-in. We did not test it | YouTube can close the account. The file is a sign-in on your disk, and you must export it again when it becomes invalid |
 
-- If you use cookies, make a second Google account only for this, a burner account.
+- If you use cookies, make a second Google account only for this (a "burner" account).
   Never use your main account, because you can lose it.
 - You set the file in the configuration of `yt-dlp`, and `INSTALL.md` gives the steps.
   The plugin has no code for cookies.
 - Never give the cookies to the agent.
-  The commands `yt-dlp -J` and `yt-dlp -j` can print them, so the skill forbids these commands.
+  The commands `yt-dlp -J` and `yt-dlp -j` can print them, so do not ask the agent to run these commands.
 
 ### With a contact address, or with none
 
@@ -190,7 +201,7 @@ Wikipedia and other services ask an automated client for one.
 | | For | Against |
 | --- | --- | --- |
 | No address | Your address goes to nobody | `lmt search` does not ask Wikipedia, Wikidata and OpenStreetMap |
-| An address | It opens these three search engines | Each plain search sends it to Wikipedia, Wikidata, Keenable, Mwmbl and Reader Funded |
+| An address | It opens these three search engines | Each plain search sends it to Wikipedia, Wikidata, Keenable, Mwmbl and Reader Funded. Some other engines also get it when a search names them |
 
 ## Good to know
 
@@ -201,7 +212,8 @@ Wikipedia and other services ask an automated client for one.
   Torrents do not work on Windows with an ARM processor.
 - **Search engines change.**
   An engine can refuse your address or stop, so we promise the results of no engine.
-  `lmt doctor` tells which services work from your computer now, and it gives the date on which the Google engine of the search can stop.
+  `lmt doctor` tells which services work from your computer now.
+  The Google engine of the search can stop after a date that Google gave, and `lmt doctor` names this date when the engine fails.
 - **Torrents.**
   Other peers can see your network address, and a download also uploads to them.
   The agent tells you this before the first torrent command, and it asks before each download.

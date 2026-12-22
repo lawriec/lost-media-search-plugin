@@ -26,7 +26,8 @@ Each check gives `name`, `state`, `detail` and `remedy`, in plain text and in th
 - A closed network looks the same as a service that is down.
   So the check `network` fails when no video site, web service or archive answers or refuses, because the cause is then the network of this computer.
 - A dead proxy, a wrong password of the proxy, or a wrong variable gives the state `fail` to each HTTP check.
-  yt-dlp and SearXNG read the variables themselves, so with a dead proxy or a wrong password, the checks of the video sites and of an installed SearXNG are `down`.
+  yt-dlp and SearXNG read the variables themselves.
+  So a dead proxy or a wrong password gives `down` to the checks of the video sites and of an installed SearXNG.
   A wrong variable also gives `fail` to the check of SearXNG, because the toolkit reads the variables before it starts SearXNG.
 - A certificate that is not trusted gives `down`: the cause can be the site, or a proxy that decrypts the connections, and the remedy tells about the two.
   yt-dlp does not read `SSL_CERT_FILE`, so the remedy of a video site gives its option `--compat-options no-certifi`, which makes it do so.

@@ -233,19 +233,24 @@ def test_with_no_key_the_doctor_passes_and_tells_how_to_get_one(
     assert "skip    Gemini key: GEMINI_API_KEY is not set." in result.stdout
     assert "https://aistudio.google.com/apikey" in result.stdout
     assert "Do not give the key in the conversation" in result.stdout
+    assert "On Windows" in result.stdout
     assert "ok      ffmpeg: ffmpeg 9.0" in result.stdout
 
 
-def test_a_failure_of_the_local_form_names_that_form(
+def test_a_failure_names_the_form_to_run_again(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    """The error says what the command left out, and how to run it again."""
+    """The error of the local form also says what the command left out."""
     monkeypatch.setenv("SSL_CERT_FILE", "/no/such.pem")
 
-    result = CliRunner().invoke(main, ["doctor", "--local"])
+    local = CliRunner().invoke(main, ["doctor", "--local"])
+    full = CliRunner().invoke(main, ["doctor"])
 
-    assert "then run 'lmt doctor --local' again" in result.stderr
-    assert "did not check the services" in result.stderr
+    assert "then run 'lmt doctor --local' again" in local.stderr
+    assert "did not check the services" in local.stderr
+    assert "then run 'lmt doctor' again" in full.stderr
+    assert "did not check the services" not in full.stderr
+    assert f" of {len(CHECKS)} checks failed: proxy and certificates" in full.stderr
 
 
 def test_the_plain_text_gives_one_line_for_each_check() -> None:

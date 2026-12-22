@@ -194,8 +194,8 @@ A record that does not exist or does not parse reads as `None`.
   A name that Windows reserves for a device, such as `con`, gets `-1`.
 - A command that gives a list sets `items` (one line of plain text for each item), `items_field` (the name of the list in `data`) and `subject`.
   When the plain text has more than 4,000 characters or more than 25 items, the full text goes to a `.txt` file, and stdout gives the heading, the first 5 items and the path.
-  A command that sets `whole` keeps its text on stdout: only `lmt doctor` does so, because the agent needs each check.
   With `--json`, the full result goes to a `.json` file, the list in `result` keeps the first 5 items, `files` names the file, and `summary` gives the count and the path.
+  A command that sets `whole` keeps its text on stdout: only `lmt doctor` does so, because the agent needs each check.
 - When the file cannot be written, for example in a read-only folder, stdout holds the full result, with a warning.
 
 ### A partial result

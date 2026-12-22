@@ -25,7 +25,9 @@ The toolkit needs these things:
 - **uv.**
   Check it with `uv --version`.
   If uv is missing, give the user the command for their system from <https://docs.astral.sh/uv/getting-started/installation/>, and run it only when the user agrees.
-- **git**, only for the part "Another agent".
+- **git.**
+  Each install gets the repository with it.
+  Check it with `git --version`, and if it is missing, ask the user to install it.
 
 You do not install Python, ffmpeg or `yt-dlp`, because uv gets them.
 
@@ -155,7 +157,8 @@ Do this step only when the user needs one of these.
 **The address for Wikipedia and other services.**
 Set `LMT_CONTACT` to an e-mail address or a web page of the user.
 It turns on the search engines `wikipedia`, `wikidata` and `openstreetmap`.
-Each plain search then sends the address to Wikipedia, Wikidata, Keenable, Mwmbl and Reader Funded, and some other engines also get it when a search names them.
+Each plain search then sends the address to Wikipedia, Wikidata, Keenable, Mwmbl and Reader Funded.
+Some other engines also get it when a search names them.
 
 **A proxy.**
 In a network that needs a proxy, set `HTTPS_PROXY` and `HTTP_PROXY` to an address that starts with `http://` or `https://`.
@@ -164,7 +167,8 @@ A password in the address is a secret, so the user sets it.
 
 **The certificate of a company.**
 Some networks decrypt each connection with their own certificate.
-Set `SSL_CERT_FILE` to a PEM file that holds the certificate of the proxy and also the public certificates, because the file replaces the default list.
+Set `SSL_CERT_FILE` to a PEM file with the certificate of the proxy and the public certificates.
+This file replaces the default list, so it must hold them all.
 `ia` reads `REQUESTS_CA_BUNDLE` in its place.
 `yt-dlp` reads `SSL_CERT_FILE` only with the line `--compat-options no-certifi` in its configuration file.
 
@@ -184,7 +188,7 @@ It does this for a network address that it does not trust, for example the addre
    - Put the line `--cookies "<file>"` in `~/.config/yt-dlp/config` on Linux and macOS, or in `%APPDATA%\yt-dlp\config` on Windows.
      Keep the quotation marks, because a Windows path loses its `\` without them.
    - Do not give the cookies or the file to the agent.
-     The output of `yt-dlp -J` and `yt-dlp -j` can show the cookies, so the agent does not run these commands.
+     The output of `yt-dlp -J` and `yt-dlp -j` can show the cookies, so do not run these commands.
    - When the message comes back, export the cookies again.
      Remove the line when you do not need it.
 
@@ -195,15 +199,27 @@ It does this for a network address that it does not trust, for example the addre
    In an open session of Claude Code, `/reload-plugins` also loads it.
 3. Tell the user that they can start with a sentence such as "Use the skill lost-media-search to find a cartoon that I saw in 1994".
 
-## Update and remove
+## Update
 
-| | Claude Code | Codex CLI |
-| --- | --- | --- |
-| Update | `claude plugin marketplace update lost-media-toolkit`, then `claude plugin update lost-media-toolkit@lost-media-toolkit` | `codex plugin marketplace upgrade lost-media-toolkit`, then `codex plugin add lost-media-toolkit@lost-media-toolkit` |
-| Remove | `claude plugin uninstall lost-media-toolkit@lost-media-toolkit` | `codex plugin remove lost-media-toolkit@lost-media-toolkit` |
+- Claude Code: `claude plugin marketplace update lost-media-toolkit`, then `claude plugin update lost-media-toolkit@lost-media-toolkit`.
+- Codex CLI: `codex plugin marketplace upgrade lost-media-toolkit`, then `codex plugin add lost-media-toolkit@lost-media-toolkit`.
+- Another agent: replace the skill folder.
 
-- For another agent, replace or delete the skill folder.
-- Before you remove the toolkit, run `lmt search --stop`.
-  Then delete the state folder, which `lmt doctor` names.
-- The folder of the skill can have the version in its path, so do not save the path for later.
-- An update or a removal does not touch the folders of the investigations.
+The path of the skill folder can change with the version, so do not save it for later.
+
+## Remove
+
+1. Use the start command of step 2 for two commands:
+   - `lmt doctor --local` gives the path of the state folder.
+   - `lmt search --stop` stops the search service, which otherwise continues without the plugin.
+2. Remove the plugin and its marketplace:
+   - Claude Code: `claude plugin uninstall lost-media-toolkit@lost-media-toolkit`, then `claude plugin marketplace remove lost-media-toolkit`.
+   - Codex CLI: `codex plugin remove lost-media-toolkit@lost-media-toolkit`, then `codex plugin marketplace remove lost-media-toolkit`.
+   - Another agent: delete the skill folder.
+3. Delete the state folder.
+4. Tell the user what stays:
+   - The folders of the investigations.
+   - The packages and Python in the folders of uv, about 550 MB.
+     Other programs can use them.
+     `uv cache clean` empties the cache for all programs, and uv then downloads again what they need.
+   - The key and the other settings that the user made.

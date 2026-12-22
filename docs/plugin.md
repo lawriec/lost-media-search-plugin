@@ -33,9 +33,9 @@ These facts are from the documentation of each product, or from a test where the
 | --- | --- | --- |
 | Claude Code | `claude plugin marketplace add` and `claude plugin install` ([documentation](https://code.claude.com/docs/en/plugins/install)) | The computer of the user |
 | Claude desktop app, Code tab | The plugins that the user installed in Claude Code, for local sessions ([documentation](https://code.claude.com/docs/en/desktop)) | The computer of the user |
-| Claude chat and Cowork | At `https://claude.ai/customize/plugins`: a marketplace from GitHub, or an upload ([documentation](https://claude.com/docs/plugins/overview)) | A cloud computer |
+| Claude chat and Cowork | At `https://claude.ai/customize/plugins`: a marketplace from GitHub, or an upload ([documentation](https://claude.com/docs/plugins/overview)) | A cloud computer. Older tasks, and some sessions on a Team or Enterprise plan, run in a virtual machine on the computer of the user ([documentation](https://claude.com/docs/cowork/surfaces)) |
 | Codex CLI | `codex plugin marketplace add` and `codex plugin add`, or a folder in `~/.agents/skills/` ([documentation](https://learn.chatgpt.com/docs/build-skills)) | The computer of the user, in a sandbox |
-| ChatGPT desktop app | A marketplace file of an open repo, or a folder in `~/.agents/skills/` ([documentation](https://developers.openai.com/plugins/build/plugins)) | The computer of the user for a local chat, in the same sandbox |
+| ChatGPT desktop app | A marketplace file of an open repo ([documentation](https://developers.openai.com/plugins/build/plugins)), or a folder in `~/.agents/skills/` ([documentation](https://learn.chatgpt.com/docs/build-skills)) | The computer of the user for a local chat, in the same sandbox |
 | ChatGPT on the web | A ZIP file, or an import of the marketplace by an administrator of a workspace ([documentation](https://help.openai.com/en/articles/20001256)) | A cloud computer |
 
 Claude Code and Codex CLI read the same two files, `.claude-plugin/marketplace.json` and the manifest of the plugin.
@@ -44,10 +44,12 @@ A test with Claude Code 2.1.355 and Codex CLI 0.177.3 installed the plugin from 
 **The network.**
 
 - Claude Code gives a command the network of the user.
-- The sandbox of Codex stops the network by default, and the cache of uv is read-only there.
+- The sandbox of Codex stops the network by default ([documentation](https://learn.chatgpt.com/docs/agent-approvals-security)), and the cache of uv was read-only there in a test.
   `INSTALL.md` gives the lines of the configuration.
-- Claude chat and Cowork have levels, and the level for package sites reaches pypi.org and github.com, and no other site.
-  A Team plan has this level by default, and an Enterprise plan has no network by default ([documentation](https://support.claude.com/en/articles/12111783)).
+- Claude chat and Cowork have levels ([documentation](https://claude.com/docs/cowork/guide/network-access)).
+  The level for package sites reaches package registries and github.com, and not the sites that a search needs.
+  The open level has the name "Any website", or "All domains" on a Team or Enterprise plan.
+  By default, the network is on for package sites on a Free, Pro, Max, Ultra or Team plan, and off on an Enterprise plan ([documentation](https://support.claude.com/en/articles/12111783)).
 - ChatGPT Work in the cloud has the setting "Work network access" ([documentation](https://learn.chatgpt.com/docs/sandboxing)).
 
 **The key.**
@@ -68,7 +70,7 @@ A test with Claude Code 2.1.355 and Codex CLI 0.177.3 installed the plugin from 
 **Sound and video.**
 
 - The documentation of Claude names text and images as the input of [the models](https://platform.claude.com/docs/en/about-claude/models/overview).
-- GPT-6.3 Astra takes sound, and video through a tool, in ChatGPT Work and in Codex on a paid plan ([documentation](https://help.openai.com/en/articles/20001708)).
+- GPT-6.3 Astra understands [video](https://help.openai.com/en/articles/20001708) in ChatGPT Work and in Codex, on a Plus, Pro, Business or Enterprise plan, and its [model page](https://developers.openai.com/api/docs/models/gpt-6.3-astra) names sound as an input.
   The documentation does not say that Codex CLI opens such a file.
 - `lmt ask` and `lmt transcribe` do not depend on the model of the harness.
 

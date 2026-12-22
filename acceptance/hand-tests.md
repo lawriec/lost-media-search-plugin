@@ -11,7 +11,8 @@ A defect becomes a correction before the release.
 
 - Select the commit to test, and write it down.
 - Do not use a key in a chat, a file or a screenshot.
-- For an app in the cloud, use a key that you can delete after the test, because the place of the key is a part of the test.
+- For an app in the cloud, use a key that you can delete after the test.
+  The place of the key is a part of the test.
 - Use a new chat for each app, with no other instructions about lost media.
 
 ## The apps

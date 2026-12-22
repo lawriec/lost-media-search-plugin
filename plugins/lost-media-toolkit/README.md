@@ -49,7 +49,5 @@ With billing on, a question costs from about half a cent to some cents.
 
 ## Tests
 
-The results of the acceptance tests of each harness go here.
-
-| Harness | Version | Date | Result |
-| --- | --- | --- | --- |
+This section holds the results of the acceptance tests: the harness, its version, the date and the result.
+There is no result now.

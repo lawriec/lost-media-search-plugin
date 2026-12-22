@@ -33,6 +33,8 @@ KEY_REMEDY = (
     "Do not give the key in the conversation. "
     "Add the line `export GEMINI_API_KEY=<key>` to ~/.bashrc or ~/.zshrc, "
     'or add `"env": {"GEMINI_API_KEY": "<key>"}` to ~/.claude/settings.json. '
+    "On Windows, you can also add GEMINI_API_KEY in "
+    "'Edit environment variables for your account'. "
     "Then start the session again."
 )
 
