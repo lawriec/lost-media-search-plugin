@@ -23,6 +23,7 @@ from harness.checks.pr_body import check_pr_body
 from harness.checks.skill import check_skill
 from harness.checks.suppressions import check_suppressions
 from harness.checks.versions import check_versions
+from harness.checks.word_count import check_word_count
 from harness.models.finding import Finding
 from harness.models.process import current_branch, python_releases
 
@@ -50,6 +51,18 @@ def main() -> None:
 def file_length(max_lines: int, files: tuple[Path, ...]) -> None:
     """Fail when one of FILES has more lines than the limit."""
     report(check_file_length(files, max_lines))
+
+
+@main.command("word-count")
+@click.option(
+    "--max-words", type=int, required=True, help="The most words that a file can have."
+)
+@click.argument(
+    "files", nargs=-1, type=click.Path(exists=True, dir_okay=False, path_type=Path)
+)
+def word_count(max_words: int, files: tuple[Path, ...]) -> None:
+    """Fail when one of FILES has more words than the limit."""
+    report(check_word_count(files, max_words))
 
 
 @main.command("plugin-contents")
