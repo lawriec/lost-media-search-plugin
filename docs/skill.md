@@ -24,6 +24,7 @@ The skill holds the method of an investigation and the guide to the toolkit.
   The words, the classes and the lenses are last, because the brief and the state in `INVESTIGATION.md` hold their result.
 - A reference file is directly in one of the four reference folders, with no deeper folder.
 - A reference file does not name another reference file, so that no file sends the agent on to a third file.
+  An entry can point to a subject in the words of the routing table, so that each fact keeps one home and the agent finds the row.
 - `sources/directories.md` points to the living lists of other people.
   It has a table of our own only for a topic that has no good list, and a table of single sites that no other file names.
   Its table of markets does not repeat a market that a region file names.
