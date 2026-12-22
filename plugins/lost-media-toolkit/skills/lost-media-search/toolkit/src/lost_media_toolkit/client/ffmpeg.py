@@ -29,7 +29,8 @@ STREAM = re.compile(r"^\s+Stream #\S+.*?: (Video|Audio): (.*)$", re.MULTILINE)
 COVER = "(attached pic)"
 
 
-def _program() -> str:
+def program() -> str:
+    """Give the path of ffmpeg, or stop when there is none for this computer."""
     try:
         return imageio_ffmpeg.get_ffmpeg_exe()
     except RuntimeError as error:
@@ -45,7 +46,7 @@ def _program() -> str:
 def probe(path: Path) -> Media:
     """Give the length of a media file, and tell if it has a picture and a sound."""
     done = process.run(
-        [_program(), "-hide_banner", "-i", str(path)],
+        [program(), "-hide_banner", "-i", str(path)],
         timeout=PROBE_WAIT,
         allow=EACH_CODE,
     )
@@ -87,7 +88,7 @@ def cut(source: Path, target: Path, *, start: float, end: float | None) -> None:
 def _write(target: Path, *args: str) -> None:
     try:
         process.run(
-            [_program(), "-v", "error", "-y", *args, str(target)], timeout=WORK_WAIT
+            [program(), "-v", "error", "-y", *args, str(target)], timeout=WORK_WAIT
         )
     except ToolkitError:
         target.unlink(missing_ok=True)

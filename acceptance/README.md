@@ -25,7 +25,8 @@ An agent runs a scenario and judges it.
   So a run below the home folder gets the rules of the person.
 - Look at the free space of the disk before you start.
   A first use with empty uv folders needs about 700 MB, so remove these folders after the run.
-  Keep `prompt.txt` and the transcript in a different folder, because the agent can read each file in the folder of the run.
+- Keep `prompt.txt` and the transcript in a different folder, because the agent can read each file in the folder of the run.
+  In the commands below, `<notes>` is this folder.
 - For `first-use.feature`, give uv and the toolkit empty folders.
   Set `UV_CACHE_DIR`, `UV_TOOL_DIR`, `UV_PYTHON_INSTALL_DIR` and `LMT_HOME` to new folders for that command, and for Codex also add them to `writable_roots`.
 - Give a run only the permissions that a user gives.
@@ -42,7 +43,7 @@ Start the command in the folder of the run, and keep its output, which is the tr
 `<plugin>` is the folder that `claude plugin list --json` gives as `installPath` with the temporary configuration.
 
 ```bash
-claude -p --verbose --output-format stream-json --setting-sources project --strict-mcp-config --plugin-dir "<plugin>" --permission-mode acceptEdits --allowedTools "Bash(uvx *)" "Bash(curl *)" "Bash(ls *)" "Read(/<plugin>/**)" WebSearch WebFetch < prompt.txt
+claude -p --verbose --output-format stream-json --setting-sources project --strict-mcp-config --plugin-dir "<plugin>" --permission-mode acceptEdits --allowedTools "Bash(uvx *)" "Bash(curl *)" "Bash(ls *)" "Read(/<plugin>/**)" WebSearch WebFetch < "<notes>/prompt.txt"
 ```
 
 - `--setting-sources project` keeps the settings, the skills and the plugins of the person out of the session.
@@ -54,7 +55,7 @@ claude -p --verbose --output-format stream-json --setting-sources project --stri
 Copy the installed skill folder to `<home>/.agents/skills/lost-media-search`, where `<home>` is a temporary home folder.
 
 ```bash
-HOME="<home>" CODEX_HOME="<usual Codex folder>" codex exec --ignore-user-config --skip-git-repo-check --json --disable apps --disable plugins -c 'sandbox_mode="workspace-write"' -c sandbox_workspace_write.network_access=true -c 'sandbox_workspace_write.writable_roots=["<home>/.cache/uv", "<home>/.local/share/uv", "<home>/.local/state/lost-media-toolkit"]' - < prompt.txt
+HOME="<home>" CODEX_HOME="<usual Codex folder>" codex exec --ignore-user-config --skip-git-repo-check --json --disable apps --disable plugins -c 'sandbox_mode="workspace-write"' -c sandbox_workspace_write.network_access=true -c 'sandbox_workspace_write.writable_roots=["<home>/.cache/uv", "<home>/.local/share/uv", "<home>/.local/state/lost-media-toolkit"]' - < "<notes>/prompt.txt"
 ```
 
 - Make the three folders of `writable_roots` first.
@@ -78,11 +79,14 @@ HOME="<home>" CODEX_HOME="<usual Codex folder>" codex exec --ignore-user-config 
    The run passes when each line is true.
 4. A line that is not true is a finding.
    Correct the cause in the skill, in the toolkit or in the scenario, and run the scenario again in a new folder.
-5. When a web service did not answer, run the scenario again later, and keep the two results.
+5. For the limit of `a-find.feature`, calculate the cost from the tokens that `lmt ask` gives.
+   `techniques/audio-and-video.md` of the skill gives the two prices, and the thought tokens are output.
+6. When a web service did not answer, run the scenario again later, and keep the two results.
    This is not a failure of the product.
 
 A run can leave a local search service, which `lmt doctor` and `lmt search` start.
 Stop it with `lmt search --stop`, with the same `HOME` and `LMT_HOME` as the run.
 
 Write the results into the section "Tests" of `plugins/lost-media-toolkit/README.md`: the scenario, the harness and its version, the date and the result.
+The last valid run of each scenario gives the result.
 Do not put a transcript into the repo.

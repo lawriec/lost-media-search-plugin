@@ -138,9 +138,10 @@ def conversion(source: Source) -> str:
     """Give the ffmpeg line that makes a file which the service can read."""
     path = source.path or Path(source.name)
     old, new = str(path), str(path.with_name(f"{path.stem}-h264.mp4"))
+    fixed = ["-nostdin", "-n", "-i"]
     streams = ["-map", "0:V", "-map", "0:a?"]
     codecs = ["-c:v", "libx264", "-crf", "18", "-c:a", "aac"]
-    return shlex.join(["ffmpeg", "-nostdin", "-n", "-i", old, *streams, *codecs, new])
+    return shlex.join([ffmpeg.program(), *fixed, old, *streams, *codecs, new])
 
 
 def tokens(source: Source, span: Span, rate: int) -> int | None:

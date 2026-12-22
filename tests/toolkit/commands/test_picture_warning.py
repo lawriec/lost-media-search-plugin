@@ -4,6 +4,7 @@ import json
 import shlex
 from pathlib import Path
 
+import imageio_ffmpeg
 import pytest
 from click.testing import CliRunner
 from lost_media_toolkit.commands.cli import main
@@ -77,14 +78,15 @@ def test_a_count_that_shows_nothing_gives_no_warning(
 def test_the_warning_gives_a_command_that_a_shell_can_run(
     web: FakeWeb, tmp_path: Path
 ) -> None:
-    """A downloaded file can have spaces and signs of the shell in its name."""
+    """The computer can have no ffmpeg of its own, and a name can have a space."""
     folder = tmp_path / "my files"
     folder.mkdir()
     film = make(folder / "old $(film).avi", *PICTURE, *TONE, seconds=12)
 
     text = warnings_of(web, 330, str(film), *RANGE)
 
-    words = shlex.split(text[text.index("ffmpeg ") :])
+    words = shlex.split(text.partition("ask again: ")[2])
+    assert words[0] == imageio_ffmpeg.get_ffmpeg_exe()
     assert words[words.index("-i") + 1] == str(film)
     assert words[-1] == str(folder / "old $(film)-h264.mp4")
     assert {"-nostdin", "-n", "0:a?"} <= set(words)

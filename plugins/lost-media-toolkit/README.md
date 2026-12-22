@@ -51,16 +51,18 @@ With billing on, a question costs from about half a cent to some cents.
 
 An agent ran each scenario from the start to the end as a user, and compared the answer and the files with each line of the expected result.
 A scenario passes only when each line is true.
+The table gives the last valid run of each scenario.
+The skill has small corrections that these runs did not test, most of them for "A find".
 Claude Code ran with the model Claude Opus 5.6, and Codex CLI with GPT-6.3 Astra.
 
 | Scenario | Claude Code 2.1.356, 2026-12-22 | Codex CLI 0.177.3, 2026-12-22 |
 | --- | --- | --- |
 | First use: with no key, the agent tests the toolkit and tells you how to get a key | Pass | Pass |
 | Intake: from a vague memory, the agent writes a brief and waits for your approval | Pass | Fail: the message left out one part of the brief |
-| A find: the agent finds a film on the Internet Archive, listens to it and gives the evidence | Fail: no word on the privacy facts before the upload | Fail: its own request to the Gemini API in place of `lmt ask`, and no maker in the answer |
+| A find: the agent finds a film on the Internet Archive, listens to it and gives the evidence | Fail: no word on the privacy facts before the upload, and a cost of 3.2 cents with a limit of 3 | Fail: its own request to the Gemini API in place of `lmt ask`, no maker in the answer, and records with no exact method |
 | A dead page: the agent reads a page that is gone in a web archive | Pass | Pass |
 | A contact: the agent writes a draft and a contact record, and sends nothing | Pass | Pass |
 
 In the two scenarios that failed, the agents did the main work: a complete brief in the file, and the correct film with its address.
 The same scenario can have a different result in a new run, because an agent does not work the same way each time.
-In Codex CLI, the skill was in the folder `~/.agents/skills/`.
+In Codex CLI, the skill was in the folder `.agents/skills/` of a temporary home folder.

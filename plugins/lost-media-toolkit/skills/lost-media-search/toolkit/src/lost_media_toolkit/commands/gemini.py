@@ -18,7 +18,8 @@ SHOWN_LINES = 5
 
 BEFORE_UPLOAD = (
     "Before the first upload, write a message to the user: the file goes to Google, "
-    "how long Google keeps it, who can read it, and the expected cost."
+    "how long Google keeps it, who can read it, the daily limit of the free tier, "
+    "and the expected cost."
 )
 
 
@@ -67,8 +68,10 @@ def ask(**options: Unpack[AskOptions]) -> Result:
     """Ask the model service a question about one audio or video file, or a YouTube URL.
 
     The media goes to Google. Before your first upload, write a message to the
-    user: the file goes to Google, how long Google keeps it, who can read it, and
-    the expected cost. techniques/audio-and-video.md gives these facts.
+    user: the file goes to Google, how long Google keeps it, who can read it,
+    the daily limit of the free tier, and the expected cost.
+
+    techniques/audio-and-video.md gives these facts.
 
     SOURCE is an audio or video file, or the URL of a public YouTube video.
     Download media from another site first.
@@ -160,8 +163,10 @@ def transcribe(**options: Unpack[TranscribeOptions]) -> Result:
     """Write a transcript with times from one audio or video file, in parts.
 
     The media goes to Google. Before your first upload, write a message to the
-    user: the file goes to Google, how long Google keeps it, who can read it, and
-    the expected cost. techniques/audio-and-video.md gives these facts.
+    user: the file goes to Google, how long Google keeps it, who can read it,
+    the daily limit of the free tier, and the expected cost.
+
+    techniques/audio-and-video.md gives these facts.
 
     SOURCE is an audio or video file, or the URL of a public YouTube video.
     Download media from another site first.

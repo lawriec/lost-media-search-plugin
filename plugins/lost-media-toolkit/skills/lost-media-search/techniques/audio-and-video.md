@@ -47,7 +47,8 @@ Do this one time, also for a public film, and also when the user asked you to li
 - For material that the user got in private, such as a home tape, ask before you send it.
 
 Give also the expected cost.
-Then go on, but wait for the answer before a large job, or when the cost can go above a limit of the user.
+Then go on.
+But wait for the answer before a large job, or when the cost can go above a limit of the user.
 
 With no key, use captions and frames, and tell the user which questions stay open.
 

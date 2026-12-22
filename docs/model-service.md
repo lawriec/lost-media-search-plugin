@@ -53,7 +53,7 @@ The library makes the start of each command slower, and it does its own retries 
   Before each use, the command asks if the service still has the file.
   A lock for each file makes a second command wait for the upload of the first.
 - Audio in a format that the service does not take goes out as FLAC.
-  Video in such a format stops the command, and the message gives the ffmpeg line.
+  Video in such a format stops the command, and the message gives the ffmpeg line, with the path of the ffmpeg that the toolkit uses.
 - The service can fail to read the picture of a file in a format that it takes, and it gives no error.
   It did this with a DivX file in AVI of 9 minutes, and not with the first 8 seconds of the same file (checked 2026-12-22).
   In the static mode, the tokens of the media show it.

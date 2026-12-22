@@ -40,6 +40,7 @@ def test_the_help_tells_the_agent_to_speak_to_the_user_before_the_upload(
 
     assert "The media goes to Google" in text
     assert "Before your first upload, write a message to the user" in text
+    assert "the daily limit of the free tier" in text
     assert "techniques/audio-and-video.md" in text
 
 
@@ -102,4 +103,5 @@ def test_a_dry_run_gives_the_message_to_the_user_as_the_next_step(
 
     text = " ".join(result.stdout.split())
     assert "Before the first upload, write a message to the user" in text
-    assert "how long Google keeps it, who can read it, and the expected cost" in text
+    assert "how long Google keeps it, who can read it" in text
+    assert "the daily limit of the free tier, and the expected cost" in text
