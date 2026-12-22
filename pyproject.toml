@@ -139,6 +139,8 @@ ignore_names = [
   "metadata",         # A field of a dataclass: the result of `lmt torrent info` holds each field.
   "pix_fmt",          # PyAV reads this attribute of an encoder.
   "save_path",        # libtorrent reads this attribute of the parameters of a torrent.
+  "seekable",         # PyAV calls this method of a file object.
+  "tell",             # PyAV calls this method of a file object.
   "thread_type",      # PyAV reads this attribute of a decoder.
   "whitespace_split", # shlex reads this attribute of its lexer.
 ]
