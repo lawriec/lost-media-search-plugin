@@ -26,6 +26,7 @@ class LocalProxy:
     def __init__(self, server_port: int) -> None:
         """Start the proxy on a free port."""
         self.targets: list[str] = []
+        self.answer = b"200 OK"
         proxy = self
 
         class Handler(socketserver.StreamRequestHandler):
@@ -47,7 +48,7 @@ class LocalProxy:
                 headers = b"".join(iter(self.rfile.readline, b"\r\n"))
                 proxy.targets.append(target.decode())
                 if method == b"CONNECT":
-                    self.wfile.write(b"HTTP/1.1 200 OK\r\n\r\n")
+                    self.wfile.write(b"HTTP/1.1 " + proxy.answer + b"\r\n\r\n")
                     return b""
                 parts = urlsplit(target.decode())
                 path = parts._replace(scheme="", netloc="").geturl().encode()

@@ -81,7 +81,8 @@ Thus a process that continues after the program does not hold the result, and wh
 
 ## The checks of the tools in lmt doctor
 
-The checks of uv, ffmpeg, yt-dlp, YouTube and ia each run one real call through `process.run`.
+The checks of uv, ffmpeg, yt-dlp, ia and each video site run one real call through `process.run`.
+`docs/doctor.md` tells about the video sites and about the states.
 
 - `uv --version` and `ffmpeg -version` have a time limit of 30 s.
   ffmpeg is the program of `imageio_ffmpeg.get_ffmpeg_exe()`.
@@ -89,11 +90,4 @@ The checks of uv, ffmpeg, yt-dlp, YouTube and ia each run one real call through 
   The first call gets the tool from PyPI, so the time limit is 300 s.
 - When `uv` or `uvx` is missing or does not start, the remedy is the install of uv.
   When `uvx` cannot get a tool, the remedy is "Allow access to pypi.org."
-- The check of YouTube reads one video with yt-dlp, with the start command of the skill and a time limit of 60 s.
-  yt-dlp reads its own configuration file, so the check uses the cookies file of a user who set one there.
-  The toolkit itself reads no cookies and has no option for them.
-  When the error of yt-dlp has "not a bot", YouTube asks for a sign-in: the remedy gives, in this order, a try with no VPN, `lmt ask` or `lmt transcribe`, and the cookies file of a second account.
-  For another error of YouTube, the remedy is the access to YouTube or a newer yt-dlp.
-  yt-dlp can repeat a line of the cookies file in a warning and in an error, so the check shows only a line that starts with `ERROR: [youtube]`.
-  For each other end with no video, the detail is "yt-dlp gave no video", and the remedy is the configuration file and the cookies file.
-- The live test of these checks runs the real programs, so `uvx` uses the uv cache of the user.
+- The start tests run the checks of uv, ffmpeg, yt-dlp and ia with the real programs, so `uvx` uses the uv cache of the user.

@@ -1,6 +1,7 @@
 """The one HTTP client of the toolkit: User-Agent, time limits, retries and pacing."""
 
 import email.utils
+import math
 import os
 import random
 import tempfile
@@ -14,10 +15,18 @@ from typing import Self
 import httpx
 
 from lost_media_toolkit.client import network, state, terminal
-from lost_media_toolkit.models.errors import RateLimitedError, ServiceFailedError
+from lost_media_toolkit.models.errors import (
+    RateLimitedError,
+    ServiceFailedError,
+    ServiceRefusedError,
+)
 
 RETRY_STATUSES = frozenset({429, 500, 502, 503, 504})
+REFUSALS = frozenset({401, 403})
+# The headers of Cloudflare and of the firewall of Amazon.
+CHALLENGES = ("cf-mitigated", "x-amzn-waf-action")
 MAX_RETRIES = 4
+PROBE_READ = 20.0
 FIRST_WAIT = 2.0
 MAX_WAIT = 60.0
 MAX_RETRY_AFTER = 120.0
@@ -102,17 +111,25 @@ def retry_after(
     return max(0.0, (when - (now or datetime.now(UTC))).total_seconds())
 
 
+def is_challenge(response: httpx.Response) -> bool:
+    """Tell if the answer is a test that only a browser can pass."""
+    return any(name in response.headers for name in CHALLENGES)
+
+
 def check_ok(
     response: httpx.Response, *, allow: tuple[int, ...] = ()
 ) -> httpx.Response:
     """Give the response when its status is a success or in `allow`, or else stop."""
-    if response.is_success or response.status_code in allow:
+    challenge = is_challenge(response)
+    if not challenge and (response.is_success or response.status_code in allow):
         return response
     message = (
-        f"{response.url.host} gave {response.status_code} "
-        f"{response.reason_phrase} for {response.url}."
+        f"{response.url.host} gave {response.status_code} {response.reason_phrase}"
+        f"{', with a challenge for a browser,' if challenge else ''} "
+        f"for {response.url}."
     )
-    raise ServiceFailedError(
+    refused = challenge or response.status_code in REFUSALS
+    raise (ServiceRefusedError if refused else ServiceFailedError)(
         message,
         not_done="the command got no data from this request.",
         next_step="check the URL, or try again later.",
@@ -151,12 +168,19 @@ class Client:
     def __init__(
         self,
         *,
+        probe: bool = False,
         transport: httpx.BaseTransport | None = None,
         sleep: Callable[[float], None] = time.sleep,
         jitter: Callable[[float, float], float] = random.uniform,
         pace: Callable[[str, float], None] = state.pace,
     ) -> None:
-        """Make the client. The tests give a transport and a sleep that do no I/O."""
+        """Make the client. The tests give a transport and a sleep that do no I/O.
+
+        `probe` is for a check of a service: the client sends each request one
+        time, and it waits a short time for the answer.
+        """
+        self._retries = 0 if probe else MAX_RETRIES
+        self._longest = PROBE_READ if probe else math.inf
         self._client = network.session(transport)
         self._sleep = sleep
         self._jitter = jitter
@@ -214,7 +238,7 @@ class Client:
             json=body if file is None else None,
             content=None if file is None else _FileBody(file),
             headers=sent,
-            timeout=_timeout(policy or _policy(url)),
+            timeout=self._timeout(policy or _policy(url)),
         )
         return self._send(
             request, policy, _read, refused=lambda response: refused(_read(response))
@@ -266,8 +290,14 @@ class Client:
             url,
             params=params,
             headers=headers,
-            timeout=_timeout(policy or _policy(url)),
+            timeout=self._timeout(policy or _policy(url)),
         )
+
+    def _timeout(self, rules: HostPolicy) -> httpx.Timeout:
+        return httpx.Timeout(min(rules.read, self._longest), connect=rules.connect)
+
+    def _tried(self) -> str:
+        return f"after {self._retries} retries" if self._retries else "to one request"
 
     def _send[T](
         self,
@@ -291,26 +321,26 @@ class Client:
                 )
                 try:
                     response.extensions["attempts"] = attempt + 1
-                    if not rules.is_temporary(response):
+                    if is_challenge(response) or not rules.is_temporary(response):
                         return use(response)
                     refused(response)
                 finally:
                     response.close()
             except RETRY_ERRORS as error:
-                if attempt == MAX_RETRIES:
+                if attempt == self._retries:
                     raise _no_answer(host, error) from error
                 self._wait(attempt, host, f"{type(error).__name__}: {error}", None)
                 continue
-            except httpx.TransportError as error:
+            except httpx.RequestError as error:
                 raise _no_answer(host, error) from error
             reason = f"{response.status_code} {response.reason_phrase}"
             asked = retry_after(response)
             if asked is not None and asked > MAX_RETRY_AFTER:
-                raise _limit(host, reason, f"it asked for a wait of {asked:.0f} s")
-            if attempt == MAX_RETRIES:
+                raise _limit(host, reason, f"and asked for a wait of {asked:.0f} s")
+            if attempt == self._retries:
                 if response.status_code == httpx.codes.TOO_MANY_REQUESTS:
-                    raise _limit(host, reason, f"after {MAX_RETRIES} retries")
-                message = f"{host} gave {reason} after {MAX_RETRIES} retries."
+                    raise _limit(host, reason, self._tried())
+                message = f"{host} gave {reason} {self._tried()}."
                 raise ServiceFailedError(
                     message,
                     not_done="the command got no data from this request.",
@@ -332,28 +362,26 @@ def _policy(url: str) -> HostPolicy:
     return POLICIES.get(httpx.URL(url).host, DEFAULT_POLICY)
 
 
-def _timeout(rules: HostPolicy) -> httpx.Timeout:
-    return httpx.Timeout(rules.read, connect=rules.connect)
-
-
 def _read(response: httpx.Response) -> httpx.Response:
     response.read()
     return response
 
 
-def _no_answer(host: str, error: httpx.TransportError) -> ServiceFailedError:
-    message = f"{host} did not answer: {type(error).__name__}: {error}."
+def _no_answer(host: str, error: httpx.RequestError) -> ServiceFailedError:
+    silent = isinstance(error, httpx.TransportError)
+    problem = "did not answer" if silent else "gave an answer that is not readable"
+    message = f"{host} {problem}: {type(error).__name__}: {error}."
     return ServiceFailedError(
         message,
         not_done="the command got no data from this request.",
         next_step="check the network access to this host and the proxy variables, "
         "or try again later.",
-        code="no_answer",
+        code="no_answer" if silent else "bad_answer",
     )
 
 
 def _limit(host: str, reason: str, detail: str) -> RateLimitedError:
-    message = f"{host} gave {reason}, {detail}."
+    message = f"{host} gave {reason} {detail}."
     return RateLimitedError(
         message,
         not_done="the command stopped at this request.",
