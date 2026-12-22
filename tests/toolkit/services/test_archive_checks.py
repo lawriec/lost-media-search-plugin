@@ -4,6 +4,7 @@ from pathlib import Path
 
 import httpx
 import pytest
+from lost_media_toolkit.models.errors import NetworkBlockedError
 from lost_media_toolkit.models.results import Check
 from lost_media_toolkit.services import common_crawl, wayback_machine
 
@@ -86,6 +87,18 @@ def test_the_wayback_check_names_the_host_that_failed(web: FakeWeb) -> None:
     assert check.state == "fail"
     assert "web.archive.org" in check.detail
     assert check.remedy == "Allow access to archive.org and web.archive.org."
+
+
+def test_a_dead_proxy_gives_its_own_remedy(web: FakeWeb) -> None:
+    """Access to the hosts of the archives does not help here."""
+    dead = NetworkBlockedError("x.", not_done="x.", next_step="start the proxy.")
+    web.add(AVAILABLE, dead)
+    web.add(COLLINFO, dead)
+
+    checks = run_checks()
+
+    assert {check.state for check in checks.values()} == {"fail"}
+    assert {check.remedy for check in checks.values()} == {"Start the proxy."}
 
 
 def test_the_common_crawl_check_asks_the_index_of_the_newest_crawl(
