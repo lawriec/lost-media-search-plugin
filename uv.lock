@@ -474,7 +474,7 @@ torrent = [
 [package.metadata]
 requires-dist = [
     { name = "av", specifier = ">=19.1.0,<20" },
-    { name = "beautifulsoup4", specifier = ">=4.15.0,<5" },
+    { name = "beautifulsoup4", specifier = ">=4.15.0,<4.16" },
     { name = "certifi", specifier = ">=2026.11.20,<2028" },
     { name = "click", specifier = ">=8.5.1,<8.6" },
     { name = "filelock", specifier = ">=4.7.0,<5" },

@@ -6,7 +6,7 @@ license = "MIT"
 requires-python = ">=3.13,<3.14"
 dependencies = [
   "av>=19.1.0,<20",
-  "beautifulsoup4>=4.15.0,<5",
+  "beautifulsoup4>=4.15.0,<4.16",
   "certifi>=2026.11.20,<2028",
   "click>=8.5.1,<8.6",
   "filelock>=4.7.0,<5",

@@ -145,14 +145,8 @@ When its pull request is on `main`, the release workflow makes the tag and the G
 `docs/plugin.md` names the version files.
 
 `uv run task upgrade` upgrades Python patch versions, the locked tools and the hook revisions, then runs all checks and tests.
-The task first raises the limits of each package of the toolkit with `harness raise-limits`, because a user gets the newest version that the limits permit.
-The lower limit becomes the newest version, and the tests run on that version.
-The upper limit keeps its form: `<20` for a package whose first number shows a break, and `<0.30` for one whose second number does.
-A new package needs its two limits by hand, and the hook `package limits` fails without them.
-`certifi` has the year as its first number, so its limit is one full year later: an old list of certificates is a larger risk than a new one.
-
 The harness and the toolkit run on one minor version of Python.
-The task then tries the next minor version with `harness next-python`: Python must have a stable release of it, and each package of the toolkit and of its extra must have a build for it on Linux, macOS and Windows.
+The task tries the next minor version with `harness next-python`: Python must have a stable release of it, and each package of the toolkit and of its extra must have a build for it on Linux, macOS and Windows.
 
 - If a package has no build, the version stays, and the task names that package.
   The message of uv above it gives the reason.
@@ -163,6 +157,13 @@ The task then tries the next minor version with `harness next-python`: Python mu
 
 CI reads the version from `.python-version`.
 The version of Python for the local SearXNG is not a part of this: `docs/search.md` tells about it.
+
+Then the task raises the limits of each package of the toolkit with `harness raise-limits`, because a user gets the newest version that the limits permit.
+The lower limit becomes the newest version, and the tests run on that version.
+The upper limit keeps its form: `<20` for a package whose first number shows a break, and `<0.30` for one whose second number does.
+A new package needs its two limits by hand, and the hook `package limits` fails without them.
+`certifi` has the year as its first number, so its limit is one full year later: an old list of certificates is a larger risk than a new one.
+
 New ruff rules can fail after an upgrade.
 Correct the code.
 

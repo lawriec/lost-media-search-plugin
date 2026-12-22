@@ -11,10 +11,10 @@ from harness.checks.file_length import check_file_length
 from harness.checks.limits import check_limits, raise_limits
 from harness.checks.line_end_comments import check_line_end_comments
 from harness.checks.next_python import (
-    only,
     packages_with_no_build,
     python_of,
     raise_python,
+    range_of,
     version_after,
 )
 from harness.checks.plugin_contents import check_plugin_contents
@@ -167,9 +167,9 @@ def one_python(package: Path) -> str:
 @main.command("limits")
 @click.argument("package", type=click.Path(exists=True, dir_okay=False, path_type=Path))
 def limits(package: Path) -> None:
-    """Fail when a package that the project file PACKAGE needs has no upper limit.
+    """Fail when a package that the project file PACKAGE needs has no two limits.
 
-    Each package needs a lower and an upper limit, also in an extra.
+    The rule also applies to the packages of an extra.
     """
     report(check_limits(package))
 
@@ -181,9 +181,10 @@ def raise_limits_command(package: Path) -> None:
 
     The newest versions are the ones that go together and have a build.
     """
-    changed = raise_limits(package, only(one_python(package)))
+    report(check_limits(package))
+    changed = raise_limits(package, range_of(one_python(package)))
     if changed is None:
-        message = "uv finds no set of packages with no upper limits."
+        message = "uv finds no versions that go together."
         raise click.ClickException(message)
     for line in changed:
         click.echo(line)

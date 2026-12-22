@@ -54,4 +54,4 @@ def resolve(packages: Sequence[str], python: str) -> dict[str, str] | None:
         if not can_lock(project):
             return None
         lock = tomllib.loads((project / "uv.lock").read_text(encoding="utf-8"))
-    return {entry["name"]: entry["version"] for entry in lock.get("package", [])}
+    return {entry["name"]: entry["version"] for entry in lock["package"]}
