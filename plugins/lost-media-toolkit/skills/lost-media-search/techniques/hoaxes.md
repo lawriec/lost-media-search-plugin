@@ -33,6 +33,7 @@ Several red flags together are strong evidence of a hoax.
 - **A photo that is online already.**
   A scammer can take the photo of the "copy" from a wiki article or an old listing.
   So search it with a reverse image search.
+  Before the user pays, use the test for a scam in the file about marketplaces.
 
 ## A work that only the poster knows
 

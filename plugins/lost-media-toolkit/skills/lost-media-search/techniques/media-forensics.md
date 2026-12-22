@@ -110,7 +110,7 @@ A normal video file, a download and a cropped copy do not have them.
 
 - **Line 21 of a US tape** holds the closed captions, and sometimes data about the programme.
   Ask for a capture of 486 lines or more, and read it with ffmpeg.
-- **The studio timecode (VITC)** is on many professional tapes.
+- **The studio timecode (VITC)** can be on a professional tape.
   Ask for a capture with the lines above the picture, such as 512 lines for NTSC or 608 for PAL.
   ffmpeg reads it.
 - **Teletext of a PAL tape** holds pages of that day, with news, weather and TV listings, which date the recording.

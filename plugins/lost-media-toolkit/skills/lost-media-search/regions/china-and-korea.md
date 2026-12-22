@@ -112,7 +112,8 @@ Each address below answered a script in 2026-12, if its entry does not say somet
   - Their page is `https://www.facebook.com/VCRBase/`, and it is the place to ask for a recording.
   - Their YouTube channels VCRCommercial, VCRClassic and VCRBase are gone.
     List what they had with `lmt wayback "https://www.youtube.com/user/VCRCommercial"`, and change the name for the other two.
-  - Search Bilibili and YouTube for the title of the clip and the word `VCRBase`, because other people uploaded them again.
+  - Search Bilibili and YouTube for the title of the clip and the word `VCRBase`.
+    Other people uploaded the clips again.
 - **Commercials of Hong Kong**:
   - `https://www.youtube.com/@TPBHKCM` has old commercials, with the year and the brand in each title.
   - `https://www.tvcmbase.com/search/` is one page with about 1,000 commercials.

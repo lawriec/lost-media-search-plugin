@@ -61,7 +61,7 @@ Russian was the common language of TV and press there for many years.
   curl -sG -A "lost-media-toolkit" https://yandex.ru/video/search --data-urlencode "text=утренняя почта 1985" | sed -E 's/video_ext\.php\?[^" ]*[&;]id=([0-9]+)[^" ]*oid=(-?[0-9]+)/video\2_\1/g' | grep -oE '(ok\.ru/video/|rutube\.ru/video/|vkvideo\.ru/video|youtube\.com/watch\?v=)[-_0-9A-Za-z]+' | sort -u
   ```
 
-  Trap: no output can be a captcha and not an empty result.
+  Trap: when the line prints nothing, the page can be a captcha, so this is not a dead end.
   Then give the user the link `https://yandex.ru/video/search?text=<words>`.
 
 | Video site | What it holds | Access (checked 2026-12) |
@@ -138,7 +138,7 @@ Russian was the common language of TV and press there for many years.
   Use it to prove a broadcast and to find its channel.
   The address of a day is `https://tvp.netcollect.ru/prog_day.php?y=1985&m=12&d=15`.
   Trap: a day page shows a script a browser check, so give the link to the user.
-  You can also try `lmt wayback "tvp.netcollect.ru/prog_day.php?y=1985&m=12&d=15"`, because the archive has some days.
+  You can also try `lmt wayback "tvp.netcollect.ru/prog_day.php?y=1985&m=12&d=15"`, but the archive has only some days.
   Trap: users add the schedules, and the search of the site misses titles, so an empty result proves nothing.
 - **The link catalogue of the same site, `https://tvp.netcollect.ru/links.php`.**
   About 500 links to scans of local newspapers, and to the national libraries of Belarus, Moldova, Ukraine, Armenia, Azerbaijan, Georgia, Kazakhstan, Kyrgyzstan and Uzbekistan.

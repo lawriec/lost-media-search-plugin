@@ -153,6 +153,6 @@ uvx --from internetarchive ia list gov.uscourts.cacd.952945
   An audio file of a hearing costs 2.40 USD.
   Trap: each search costs money, also with no result, so give the user the court and the case number.
 - **State courts and courts of other countries**: search for the site of the court.
-  If the site has no search, ask the clerk by the case number.
+  You can also ask the clerk by the case number.
 - **Exhibits**: ask the clerk, then the lawyers of the two sides.
   Trap: a court often returns or destroys the exhibits after the case.

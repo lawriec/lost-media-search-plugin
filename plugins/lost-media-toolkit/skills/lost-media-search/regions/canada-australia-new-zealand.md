@@ -116,7 +116,8 @@ tr '\r' '\n' < files/logs-2016-01.csv | LC_ALL=C awk -F'|' '$2 == 3894 {print $3
 | `PRO` | A promo for a programme that is not Canadian, and other promos of the channel |
 | `ID` | A station ident, a bumper or a disclaimer |
 | `INT` | An interstitial, such as a segment with the host. Later logs do not have it |
-| `PSA`, `NRN` | A public service announcement |
+| `PSA` | A public service announcement |
+| `NRN` | No recognised nationality: often a public service announcement or an interstitial |
 | `MVC` | A music video |
 | `OFF`, `OFT` | Off the air, planned or from a fault |
 
@@ -131,6 +132,7 @@ tr '\r' '\n' < files/logs-2016-01.csv | LC_ALL=C awk -F'|' '$2 == 3894 {print $3
   1 is Canada, 2 the United States, 3 the United Kingdom, 4 France, and 5 or 7 another country.
 - **A dub made in Canada, in column 163 of the logs to 2015.**
   1 is a dub of a programme in English, French or an indigenous language, and 2 is a dub from another language.
+  The codes 5, 6 and 7 also name a dub made in Canada.
 - **A log that is in no place.**
   The user can ask the CRTC or the broadcaster for the extract of the dates.
 

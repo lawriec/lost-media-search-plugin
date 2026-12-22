@@ -36,8 +36,8 @@ It gives the operators that each engine obeys, the date filters, the region sear
   It is an index of small sites with much text, most of them in English.
   It shows a script a waiting page (checked 2026-12), so give the user `https://marginalia-search.com/search?query=<words>`.
 - **Wikipedia and Wikidata in the search.**
-  They are off until the user sets `LMT_CONTACT`.
-  Trap: each plain search then sends its value to Wikipedia, Wikidata, Keenable, Mwmbl and Reader Funded.
+  They are off until the user sets `LMT_CONTACT` to an e-mail address or a web page.
+  Trap: each plain search then sends that address to Wikipedia, Wikidata, Keenable, Mwmbl and Reader Funded.
   So let the user decide.
   Trap: Wikipedia gives a result only when the query is the title of a page.
   You can read the wikis without this setting, with their own API.

@@ -38,7 +38,7 @@ uvx --from "yt-dlp[default,deno,curl-cffi]" yt-dlp --config-locations "<skill fo
   Read the data of a video with `--print` and the names of fields.
   You can also read the data file `.info.json` that the options file writes, which holds no cookies.
   Before the user publishes a data file, remove its field `url`, which can hold the network address of the user.
-- `yt-dlp --help` lists many more options than this file shows, for example with `| grep -i -A 3 "thumbnail"`, so look there before you write a script.
+- Before you write a script, search the help of yt-dlp for an option, for example with `| grep -i -A 3 "thumbnail"`.
 - When a site worked before and now fails, run the line one time with `uvx --refresh` in place of `uvx`.
   An old version stops to work within weeks, because the sites change.
 - yt-dlp often also reads news sites, broadcasters and pages with an embedded player, so try it on such a page before you use a browser.
@@ -246,7 +246,7 @@ The ID is the 11 characters after `v=`.
    - Trap: the answer has the status 503 also when it holds the notes (checked 2026-12), so read the text.
      An answer with "failed with exit status" and no `<annotation` means that the collection has no notes for the ID.
 
-6. **A copy on the Internet Archive**: open `https://archive.org/details/youtube-<ID>`.
+6. **A copy on the Internet Archive**: open `https://archive.org/details/youtube-<id>`.
    When you have only a title, search the identifiers that start with `youtube-`:
 
    ```bash

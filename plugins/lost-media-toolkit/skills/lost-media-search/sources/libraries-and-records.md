@@ -319,12 +319,12 @@ Trap: registration is voluntary, so no record proves nothing.
   ```
 
   For a renewal from 1978 on, use the public records above.
+  Trap: the accented letters of the file are damaged, and a long title goes over two lines.
+  So search for a few words of the title that have no accent.
   Trap: the file has very few films and almost no music.
   The film volumes of 1970 to 1977 have a part with the renewals of films, and the older ones do not.
   For music and for older film renewals, use the scanned volume of the year of the renewal.
   The line below finds it, with `title:music` or `title:motion`.
-  Trap: its accented letters are damaged, and a long title goes over two lines.
-  So search for a few words of the title that have no accent.
 
 - **Music, books, drama, art and all other works, 1891 to 1978.**
   The Internet Archive has the scanned volumes in `collection:copyrightrecords`.

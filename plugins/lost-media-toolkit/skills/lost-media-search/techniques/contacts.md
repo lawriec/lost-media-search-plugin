@@ -93,7 +93,8 @@ Other routes:
   Look also at the works with no title, because the full media can be there and no search shows it.
 - **Show reels.**
   A host, an actor, an editor or an animator puts clips of old work in a reel.
-  Search `"<name>" showreel OR "show reel" OR "demo reel"` on the video sites.
+  Search `"<name>" showreel OR "show reel" OR "demo reel" OR reel` on the video sites.
+  Look also on the site of the person and of the studio, live and archived.
 - **Portfolio clips on Instagram Reels and TikTok.**
   They can hold deleted scenes or unreleased animation.
   Both sites need a log-in for a search, so give the user the names of the crew.

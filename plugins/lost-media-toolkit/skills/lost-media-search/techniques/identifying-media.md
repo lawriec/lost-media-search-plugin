@@ -231,12 +231,13 @@ PATH="$PWD/bin:$PATH" uv run -q --no-project --python 3.13 --with docopt --with 
 ## A hummed tune
 
 - The user hums the tune in the Google app, in SoundHound or on `https://aha-music.com/`.
-- **Musipedia**, `https://www.musipedia.org/`, for a tune that the user can play or describe.
-  The user plays the notes on a keyboard on the page, or taps the rhythm.
-  When the exact notes are not known, the user enters the contour in "Contour Search".
+- **Musipedia**, for a tune that the user can play or describe.
+  The user plays the notes at `https://www.musipedia.org/js_piano.html`, or taps the rhythm at `https://www.musipedia.org/query_by_tapping.html`.
+  When the exact notes are not known, the user enters the contour at `https://www.musipedia.org/melodic_contour.html`.
   The contour has one letter for each next note: `U` for up, `D` for down and `R` for the same note.
   Trap: the site refuses a script (HTTP 403, checked 2026-12), so give the link to the user.
-  Trap: its page had spam links to casinos and program downloads (checked in a copy of 2025-09), so warn the user.
+  Trap: its start page had spam links to casinos and program downloads (checked in a copy of 2025-09).
+  So tell the user to use only these three pages, and to download nothing.
 - For a post, the user records the tune on Vocaroo (`vocaroo.com`), or enters the notes in Online Sequencer (`onlinesequencer.net`).
   Then the user puts the link in the post.
 - Describe the sound in the post too: the kind of voice, the speed, the instruments and the style.

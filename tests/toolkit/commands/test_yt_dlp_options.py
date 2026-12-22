@@ -279,6 +279,34 @@ def test_the_data_file_keeps_no_email_address_of_an_uploader(
     assert json.loads(written.read_text(encoding="utf-8"))["uploader"] == kept
 
 
+def test_an_item_with_many_videos_keeps_no_email_address(
+    skill: Path, tmp_path: Path, investigation: Path
+) -> None:
+    """yt-dlp copies the uploader of the item into the data file of each video."""
+    video = json.loads(Path(saved_video(tmp_path)).read_text(encoding="utf-8"))
+    item = {
+        "_type": "playlist",
+        "id": "tapes",
+        "extractor": "site",
+        "extractor_key": "Site",
+        "uploader": "person@example.com",
+        "entries": [video | {"id": "a"}, video | {"id": "b"}],
+    }
+    path = tmp_path / "item.json"
+    path.write_text(json.dumps(item), encoding="utf-8")
+
+    done = yt_dlp(
+        skill,
+        *("--no-clean-infojson", "--load-info-json", str(path), "--skip-download"),
+    )
+
+    assert done.code == 0, done.stderr
+    written = list((investigation / "files").glob("*.info.json"))
+    assert len(written) == len(item["entries"])
+    for each in written:
+        assert "person@example.com" not in each.read_text(encoding="utf-8")
+
+
 def test_each_download_waits_ten_seconds_or_more(skill: Path) -> None:
     """yt-dlp refuses a longest wait that is less than the shortest wait."""
     done = yt_dlp(skill, "--max-sleep-interval", "9", "http://x")

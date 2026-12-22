@@ -249,4 +249,4 @@ The National Diet Library (NDL) receives a copy of each publication of Japan, wi
 ## Peer-to-peer networks
 
 People shared some Japanese recordings only on the networks of Japan: Winny, Share and Perfect Dark.
-Do not run such a program, and give the user this fact as information only.
+Do not run a program for these networks, and give the user this fact as information only.

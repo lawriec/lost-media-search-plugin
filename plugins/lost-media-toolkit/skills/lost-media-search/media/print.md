@@ -127,7 +127,7 @@ The addresses answered a script in 2026-12, if the entry does not say something 
 - **Independent Voices**: a free collection on JSTOR of alternative newspapers, magazines and journals from the 1960s to the 1980s.
   It covers feminist, GI, campus, Native American, anti-war, Black Power, Hispanic, LGBT and right-wing press, and literary magazines.
   JSTOR gives a script a challenge page (checked 2026-12), so give the user `https://www.jstor.org/site/reveal-digital/independent-voices/`.
-  The archived pages of its first site list the issues of many titles: `lmt wayback "voices.revealdigital.org" --match host --collapse urlkey --status 200`.
+  The archived pages of the first site of the collection list the issues of many titles: `lmt wayback "voices.revealdigital.org" --match host --collapse urlkey --status 200`.
 
 ## Catalogues, cards and game books
 

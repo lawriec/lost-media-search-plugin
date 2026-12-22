@@ -98,6 +98,7 @@ Do these steps in this order.
 
 13. **A community post.**
     The user posts the snippet with the list of your steps, as the file about public posts tells.
+    Do not change the sound of the snippet.
 
 At each resume of the investigation, do step 3 again.
 Old songs come to the streaming services each month, and the recognisers then know them.

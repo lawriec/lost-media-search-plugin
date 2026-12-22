@@ -14,7 +14,6 @@ It also tells how to search inside disc images with Discmaster.
 
 Run `ia` with `uvx --from internetarchive ia`, as each line below shows.
 It needs no log-in to search, read or download public files.
-`ia --help` and `ia <command> --help` give each option.
 Run it in the investigation folder: `--destdir files` puts each item in `files/<identifier>/`, and the folder must exist.
 
 ## Search the metadata
@@ -93,7 +92,7 @@ uvx --from internetarchive ia search 'mediatype:collection AND title:(television
   Search `mediatype:collection AND collection:vhsvault`.
 - **The collections of one good item.**
   The item is often near others of its kind.
-  Read its collections with `uvx --from internetarchive ia metadata <identifier> | jq '.metadata.collection'`.
+  Read its collections with `uvx --from internetarchive ia metadata "<identifier>" | jq '.metadata.collection'`.
 
 ## Search the text of books and magazines
 

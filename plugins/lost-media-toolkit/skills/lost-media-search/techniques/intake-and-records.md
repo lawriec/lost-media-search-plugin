@@ -78,7 +78,7 @@ Round 2, the evidence and the people:
 - Does the old device or the old browser still exist?
   Its history, its bookmarks or its downloads folder can hold the exact name or address.
 - Who else can remember it: family, friends or classmates?
-  Ask each person alone, before they read a thread or hear the story of the user.
+  Ask each person alone, before they read a thread or hear the story of the user or of another witness.
 - Did you contact a person about it already, and what was the answer?
 
 Round 3, the scope:

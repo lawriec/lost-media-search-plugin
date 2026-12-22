@@ -188,6 +188,8 @@ The names in this table are for Python:
 | Thai | `cp874`, `tis-620` | `tis-620` |
 | Vietnamese | `windows-1258` | |
 
+Trap: `cp866` does not have the Ukrainian letter ґ.
+
 This line gives the term for the address of the site, and then the unreadable form of the term:
 
 ```bash

@@ -42,6 +42,9 @@ The first play can be the last one, so look at the item before you play it.
   Trap: do not open a cassette with mould and do not join a broken tape, because this work needs training.
 - **A film.**
   Do not project it, because a projector can tear an old film.
+  Trap: a 35 mm film from before the early 1950s can be nitrate, which burns very easily.
+  Do not send such a film by post, and ask a film archive first.
+  The file about media forensics tells how to know it.
   Ask a transfer company for a scan of each frame.
   Trap: a smell of vinegar shows that the film decays, so ask for a copy at once.
 - **A record.**
@@ -49,7 +52,7 @@ The first play can be the last one, so look at the item before you play it.
   Ask a specialist for the transfer.
 - **A CD or a DVD.**
   Make a disc image, and do not copy only its files.
-  On Linux, GNU ddrescue does this: `ddrescue -b 2048 /dev/<drive> disc.iso disc.map`.
+  On Linux, GNU ddrescue does this: `ddrescue -b 2048 "/dev/<drive>" disc.iso disc.map`.
   Trap: it cannot read an audio CD.
   Use a program for audio CDs, such as Exact Audio Copy or cdparanoia.
 - **Print, packaging and small items.**

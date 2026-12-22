@@ -231,7 +231,7 @@ uvx --from internetarchive ia download phoneky_dump Phoneky-J2ME-Games-list.txt 
   Trap: the project stopped, so the lists are from 2023.
   Trap: the live lists refuse a script (HTTP 403, checked 2026-12), so read the archived copies, as below.
   Trap: the colour of a row gives the state of a wanted game, and the text has no colours.
-  So get that page without `--text` too: a key at its top explains the colours.
+  So read the colours in the HTML file, which the command also writes: a key at its top explains them.
 
 ```bash
 lmt wayback "https://bluemaxima.org/flashpoint/datahub/Kahvibreak_Game_List" --get latest --text
@@ -365,6 +365,7 @@ EOF
 Trap: a game can make a name from parts, such as `CNCFMain11` and `.dcr`, or `level` and a number.
 The block does not show such a name.
 Trap: a name can have one wrong character at its start or its end.
+Trap: for a name with a space, such as `my song.mp3`, the block shows only `song.mp3`.
 
 ## Levels, mods and demos
 

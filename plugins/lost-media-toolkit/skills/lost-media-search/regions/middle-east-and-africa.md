@@ -36,7 +36,8 @@ Put one of these addresses in the place of `<wiki>`:
 
 - **All articles for one channel, format or distributor.**
   Use the categories of the Turkish wiki: `Kategori:Cine5`, `Kategori:Show TV`, `Kategori:TRT 1`, `Kategori:VCD`, `Kategori:DVD` or `Kategori:FİLMA LTD.`.
-  In that line, replace `list=search`, `srwhat`, `srlimit` and `srsearch` with `list=categorymembers`, `cmlimit=500` and `cmtitle=<category>`, and read `.query.categorymembers[].title`.
+  In the search line for a Fandom wiki, replace `list=search`, `srwhat`, `srlimit` and `srsearch` with `list=categorymembers`, `cmlimit=500` and `cmtitle=<category>`.
+  Then read `.query.categorymembers[].title`.
 - **All lost dubs on the Arabic wiki**: the category `تصنيف:دبلجات مفقودة`.
 - **No wiki for the country**: no lost media wiki is known for Iran, Israel or an African country.
   Use the English wikis and the local terms.
