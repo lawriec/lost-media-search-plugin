@@ -7,7 +7,9 @@ from lost_media_toolkit.models.errors import SetupMissingError
 
 LOCAL = "127.0.0.1"
 CONNECT_WAIT = 5.0
-PORT_TRIES = 100
+# Windows gives the ports one after the other, and it can reserve hundreds of adjacent
+# ports for UDP. So the search can go through all the 16384 ports that it gives.
+PORT_TRIES = 16384
 
 
 def refusal(host: str, port: int, *, timeout: float = CONNECT_WAIT) -> str | None:
