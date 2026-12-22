@@ -126,11 +126,11 @@ def pace(
         path.write_text(repr(clock()), encoding="utf-8")
 
 
-def replace_file(temporary: Path, path: Path) -> None:
-    """Put a finished file in the place of another one in one step.
+def replace(temporary: Path, path: Path) -> None:
+    """Put a finished file or folder in its place in one step.
 
-    Windows refuses this while another process has the file open, so the function
-    tries again for a short time.
+    Windows refuses this while another process has a file of the two open, so the
+    function tries again for a short time.
     """
     for _ in range(REPLACE_TRIES - 1):
         try:
@@ -149,7 +149,7 @@ def _replace(path: Path, data: bytes) -> None:
     try:
         with os.fdopen(handle, "wb") as file:
             file.write(data)
-        replace_file(temporary, path)
+        replace(temporary, path)
     except BaseException:
         temporary.unlink()
         raise

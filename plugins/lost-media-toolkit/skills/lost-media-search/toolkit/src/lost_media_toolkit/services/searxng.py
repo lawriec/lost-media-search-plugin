@@ -31,6 +31,8 @@ SEARCH_POLICY = http.HostPolicy(connect=10, read=30, interval=2)
 NOT_DONE = searxng_server.NOT_DONE
 RESTART = "run `lmt search --stop`, then run the command again."
 CHECK_QUERY = "lost media"
+# These engines do not load with no contact address.
+CONTACT_ENGINES = ("wikipedia", "wikidata", "openstreetmap")
 # SearXNG reads such a word as its own command: another site, other engines,
 # another language or another time limit.
 COMMAND_WORD = re.compile(r"(?<!\S)(?:!\S+|:[^\W\d]\S*|<\d+(?!\S))")
@@ -311,7 +313,9 @@ def search(query: Query) -> Found:
         for engine in asked
         if engine not in failed and engine not in answered
     }
-    if not rows and not answered:
+    # Wikipedia and Wikidata answer with nothing for a query that is no title.
+    indexes = set(answered) - set(() if query.engines else CONTACT_ENGINES)
+    if not rows and not indexes:
         if not refused and query.page > 1:
             _refuse_options(failed, not_done="no engine got the query.")
         _stop_with_no_answer(refused, failed, proxy)
@@ -358,9 +362,26 @@ def check_proxy(region: str) -> Check:
     return _check(variable, Query(CHECK_QUERY, region=region))
 
 
+def check_contact() -> Check:
+    """Tell if the engines that need a contact address are on."""
+    names = ", ".join(CONTACT_ENGINES)
+    if config.contact() is not None:
+        detail = f"{config.CONTACT_VARIABLE} is set for the engines {names}."
+        return Check("contact address", "ok", detail)
+    return Check(
+        "contact address",
+        "skip",
+        f"these engines of lmt search are off: {names}.",
+        f"To turn them on, set {config.CONTACT_VARIABLE} to an e-mail address or a "
+        "web page of the user. SearXNG then sends it to Wikipedia and Wikidata with "
+        "each plain search, and to some other engines when --engines names them.",
+    )
+
+
 def doctor_checks() -> list[Callable[[], Check]]:
-    """Give the checks of SearXNG and of each region proxy for `lmt doctor`."""
+    """Give the checks of SearXNG, of each region proxy and of the contact address."""
     return [
         check_searxng,
         *(functools.partial(check_proxy, region) for region in config.proxies()),
+        check_contact,
     ]

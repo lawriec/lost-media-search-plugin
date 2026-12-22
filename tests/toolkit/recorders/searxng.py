@@ -9,6 +9,8 @@ with no host. The engine google cse has 5 pages, so SearXNG sends it no request
 for page 6.
 """
 
+import os
+
 from lost_media_toolkit.client import ports
 from lost_media_toolkit.services import searxng_server
 
@@ -20,6 +22,8 @@ NO_RESULT = "lmt-no-result-9f3b1c7d2a"
 
 
 def _start() -> str:
+    # SearXNG gives the contact address of the user in `/config`.
+    os.environ.pop("LMT_CONTACT", None)
     port = searxng_server.ensure(searxng_server.DEFAULT, None)
     return f"http://{ports.LOCAL}:{port}"
 

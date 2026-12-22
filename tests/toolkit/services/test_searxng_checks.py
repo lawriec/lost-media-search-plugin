@@ -35,13 +35,50 @@ def run_checks() -> list[Check]:
     return [check() for check in searxng.doctor_checks()]
 
 
-def test_with_no_proxy_there_is_one_check(web: FakeWeb) -> None:
+def test_with_no_proxy_there_is_one_check_with_a_search(web: FakeWeb) -> None:
     """The check starts the process, and sends one query."""
     checks = run_checks()
 
     names = ", ".join(answered("general"))
-    assert checks == [Check("SearXNG", "ok", f"answers from {names}.")]
+    assert checks[0] == Check("SearXNG", "ok", f"answers from {names}.")
+    assert [check.name for check in checks] == ["SearXNG", "contact address"]
     assert len(web.to(SEARCH)) == 1
+
+
+def test_with_no_contact_address_the_check_tells_how_to_turn_on_the_engines() -> None:
+    """These engines do not load with no address, and the user decides about it."""
+    check = searxng.check_contact()
+
+    assert check.state == "skip"
+    assert "wikipedia, wikidata, openstreetmap" in check.detail
+    assert "LMT_CONTACT" in check.remedy
+
+
+def test_the_check_of_the_contact_address_does_not_show_the_address(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """The report of the doctor can go into a bug report."""
+    monkeypatch.setenv("LMT_CONTACT", "me@example.org")
+
+    check = searxng.check_contact()
+
+    assert check.state == "ok"
+    assert "example.org" not in check.detail + check.remedy
+
+
+def test_an_answer_with_nothing_from_a_wiki_is_not_an_answer(
+    web: FakeWeb, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Wikipedia looks only for a title, so it answers when each index refuses."""
+    monkeypatch.setenv("LMT_CONTACT", "me@example.org")
+    refused = answer("searxng/refused")
+    refused.headers["server-timing"] = "total_0_wikipedia;dur=1, total_1_wikidata;dur=1"
+    web.routes[SEARCH] = [refused]
+
+    check = searxng.check_searxng()
+
+    assert check.state == "fail"
+    assert "access denied" in check.detail
 
 
 def test_each_proxy_has_a_check_with_one_search_through_it(
@@ -52,8 +89,12 @@ def test_each_proxy_has_a_check_with_one_search_through_it(
 
     checks = run_checks()
 
-    assert [check.name for check in checks] == ["SearXNG", "LMT_PROXY_JP"]
-    assert [check.state for check in checks] == ["ok", "ok"]
+    assert [check.name for check in checks] == [
+        "SearXNG",
+        "LMT_PROXY_JP",
+        "contact address",
+    ]
+    assert [check.state for check in checks] == ["ok", "ok", "skip"]
     assert web.to(SEARCH)[1].url.params["language"] == "ja-JP"
     assert programs.alive == {1, 2}
 
@@ -65,7 +106,7 @@ def test_a_dead_proxy_fails_with_its_remedy(
     monkeypatch.setenv("LMT_PROXY_JP", DEAD_PROXY)
     programs.dead_ports[1080] = "Connection refused"
 
-    default, proxy = run_checks()
+    default, proxy, _ = run_checks()
 
     assert default.state == "ok"
     assert proxy.state == "fail"
@@ -91,7 +132,7 @@ def test_an_install_that_fails_gives_the_hosts(programs: FakePrograms) -> None:
     """In a closed sandbox, the remedy names the hosts to allow."""
     programs.fail = ServiceFailedError("no route.", not_done="x.", next_step="x.")
 
-    (check,) = run_checks()
+    check = run_checks()[0]
 
     assert check.state == "fail"
     assert "no route" in check.detail
@@ -104,7 +145,7 @@ def test_with_no_uv_the_remedy_is_its_install(programs: FakePrograms) -> None:
         "the program 'uv' is not on PATH.", not_done="x.", next_step="install uv."
     )
 
-    (check,) = run_checks()
+    check = run_checks()[0]
 
     assert check == Check(
         "SearXNG", "fail", "the program 'uv' is not on PATH.", "Install uv."
@@ -117,7 +158,7 @@ def test_a_process_that_does_not_start_gives_the_remedy(
     """The log tells more than the check."""
     programs.stops_at_once = True
 
-    (check,) = run_checks()
+    check = run_checks()[0]
 
     assert check.state == "fail"
     assert check.remedy.startswith("Read the log ")
@@ -127,7 +168,7 @@ def test_engines_that_refuse_do_not_blame_the_install(web: FakeWeb) -> None:
     """The install is good, so access to its hosts does not help."""
     web.routes[SEARCH] = [answer("searxng/refused")]
 
-    (check,) = run_checks()
+    check = run_checks()[0]
 
     assert check.state == "fail"
     assert "access denied" in check.detail

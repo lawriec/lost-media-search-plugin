@@ -70,7 +70,7 @@ Proposed: the state folder is `$LMT_HOME`, or else `platformdirs.user_state_dir(
 | --- | --- |
 | `searxng/src/<commit>/` | the SearXNG source at the pinned commit, from the GitHub archive file, so git is not necessary |
 | `searxng/venv/` | the environment of SearXNG, made with the `uv` on PATH |
-| `searxng/<name>.yml`, `.json`, `.log`, `.tmp/` | for one process (`default` or a region code): the settings with mode 0600, as JSON, which is also YAML, so the toolkit needs no YAML package; the pid, port, start time and a hash of the commit, the engines and the proxy; the log; its temporary folder, because another user can own the SearXNG cache in the shared one |
+| `searxng/<name>.yml`, `.json`, `.log`, `.tmp/` | for one process (`default` or a region code): the settings with mode 0600, as JSON, which is also YAML, so the toolkit needs no YAML package; the pid, port, start time and a hash of the commit, the engines, the contact address and the proxy; the log; its temporary folder, because another user can own the SearXNG cache in the shared one |
 | `cache/collinfo.json` | the list of Common Crawl crawls, read again after 7 days |
 | `pace/<host>`, `locks/` | the time of the last request to the host, under a lock file in `locks/`; a character that is not safe in a file name, such as `:`, becomes `_` |
 | `uploads.json`, `transcripts/` | the uploads to the model service: hash of the file, name at the service, expiry; the finished parts of each transcript that is not complete |
@@ -80,6 +80,7 @@ Proposed: the state folder is `$LMT_HOME`, or else `platformdirs.user_state_dir(
 | `GEMINI_API_KEY` | the key for `ask` and `transcribe` | none: these two commands stop |
 | `LMT_GEMINI_MODEL` | the model for `ask` and `transcribe` | `gemini-helium` |
 | `LMT_PROXY_<REGION>` | the proxy for one region, for example `LMT_PROXY_JP=socks5h://user:pass@host:port` | none: no proxy |
+| `LMT_CONTACT` | the contact address of the user, for the search engines that need one | none: these engines are off, and `doctor` says so |
 | `LMT_HOME` | Proposed: the state folder | the platformdirs folder |
 | `GOOGLE_API_KEY` | not read; the Google library prefers it to `GEMINI_API_KEY` (2026-12-21-research-gemini-setup.md) | none |
 
@@ -130,10 +131,11 @@ A web search through a local SearXNG process.
 - Proposed: `--region` takes a lower-case code from a table in `config.py` (for example `jp` gives `ja-JP`), and an unknown code is a usage error; `--engines` does not go with `--category`, because SearXNG adds the engines of the category to the named ones.
 - A region sets `language` for each engine, and `LMT_PROXY_<REGION>` adds a separate process for that region (2026-12-21-research-region-proxies.md).
 - Result: `query`, `region`, `language`, `proxy` (masked or null), `results` (`title`, `url`, `content`, `engines`, `published`, `magnet`), `answered_engines`, `unresponsive_engines` (name and reason), `suggestions`; `magnet` is the link that `lmt torrent info` reads, or null.
-- Errors: install failure, Windows, which SearXNG does not support (it imports `pwd`), or a proxy variable that is not an address (3); the process does not start, the proxy is dead, or each engine failed (4); an engine name that SearXNG does not have, `bing` with a region, an option that no engine has, or a word that SearXNG reads as its command, such as `!!w`, `!bing`, `:fr` and `<3` (2).
+- Errors: install failure, or a proxy variable that is not an address (3); the process does not start, the proxy is dead, or each engine failed (4); an engine name that SearXNG does not have, `bing` with a region, an option that no engine has, or a word that SearXNG reads as its command, such as `!!w`, `!bing`, `:fr` and `<3` (2).
 - Known traps (2026-12-20-research-web-search.md, 2026-12-21-research-region-proxies.md):
+  - On Windows, Python has no module `pwd`, which SearXNG imports, so the install writes an empty `pwd.py` into the environment and the source stays unchanged; only `searx/` and `requirements.txt` come out of the archive, because Windows refuses other names in it; the CA file has a relative path, because the network library cannot open each user name (found in the build).
   - The first start takes up to about one minute (a download of 7 MB, an install of 150 MB), so the command shows progress.
-  - The settings need a secret key, `formats: [html, json]`, `valkey.url: false` and `limiter: false`; Wikipedia and Wikidata need `contact_url`, and the settings give none, so these engines do not load.
+  - The settings need a secret key, `formats: [html, json]`, `valkey.url: false` and `limiter: false`; Wikipedia, Wikidata and OpenStreetMap need `contact_url`, and the settings give it only from `LMT_CONTACT`, so without it these engines do not load; Wikipedia and Wikidata also need `display_type: [list]` to be in the results (found in the build).
   - An `engines=` value with only unknown names gives the default engines with no error, so the command checks each name against `/config`; a suspended engine gives an empty list and the reason `Suspended: ...`; SearXNG leaves out an engine with no paging, no time range or no such page and says nothing, so the command reads the engines that answered from the header `Server-Timing`; Yahoo has no filter for a year and does not tell it, so the command does not ask Yahoo then (checked 2026-12-21).
   - Upstream disables google, bing and yahoo; "google cse" gives the Google results and passes `before:` and `after:`, but it is a scraper that can break, so the settings turn yahoo on as a second index, which also gives suggestions; brave gives addresses with no host.
   - Bing web gives a "no results" page when `cc` or `mkt` names a country that is not the country of the IP address, and junk results with no country, so it stays off and the command refuses it for a region; Bing videos, images and news work with a language (checked 2026-12-21).
@@ -255,7 +257,7 @@ The file list and the health of a torrent with no download of content, and the d
   - `flag` marks executables (`.exe`, `.scr`, `.bat`, `.lnk`, `.js`, `.cmd`, `.com`, `.msi`, `.ps1`, `.vbs`), archives, double extensions such as `x.mp4.exe`, and pad files; file indexes start at 0, as in libtorrent.
   - Save the resume data before the process exits, also on Ctrl-C and SIGTERM, keep the date of each attempt in a state file in `DEST` for the seven-day rule, remove the torrent at completion so that it does not seed, and use a free listen port, because two runs can collide on one port.
   - Reject a path with `..` or an absolute path, cap the total size, and never run or extract a downloaded file.
-  - libtorrent wheels need macOS 15 or later, and on Windows the module imports `MSVCP140.dll`.
+  - libtorrent wheels need macOS 15 or later, and on Windows the module imports `MSVCP140.dll`, which the wheel does not hold, so the remedy names the Microsoft Visual C++ Redistributable; on a Mac with an Apple processor, `av` needs macOS 14 or later.
 
 ### lmt init
 
@@ -278,6 +280,7 @@ Proposed: the calls and the remedy texts.
 | State folder | write and delete a file in it | "Set LMT_HOME to a folder that you can write, for example `export LMT_HOME=\"$PWD/.lmt\"`." |
 | uv | `uv --version` | "Install uv with the command on `https://docs.astral.sh/uv/`." |
 | ffmpeg | `ffmpeg -version`, with the program of `imageio_ffmpeg.get_ffmpeg_exe()` | "This platform has no imageio-ffmpeg wheel. Tell the maintainer the platform." |
+| Contact address | `LMT_CONTACT` is set, or else `skip` | "To turn them on, set `LMT_CONTACT` to an e-mail address or a web page of the user." |
 | SearXNG | start the default process, then one JSON query | the next step of the error, for example "Allow access to github.com and pypi.org, then run the command again." |
 | Each `LMT_PROXY_<R>` | a TCP check, then one search through that process | the next step of the error, for example "Start the proxy, remove `LMT_PROXY_<R>`, or search with no region." |
 | Wayback | the availability API and one CDX line for `example.com` | "Allow access to archive.org and web.archive.org." |
@@ -293,8 +296,4 @@ The model check reports which model answers, and while the default is in use, it
 
 ## Open points
 
-The build must verify these points; the points about the model service are settled in 2026-12-21-probe-model-service.md.
-
-- libtorrent on Windows, settled: the wheel needs `MSVCP140.dll` and does not hold it, so the remedy names the Microsoft Visual C++ Redistributable; on macOS older than 15, there is no wheel of libtorrent, and on a Mac with an Apple processor, `av` needs macOS 14 or later.
-- The settings line for `GEMINI_API_KEY` in Codex CLI.
-- The exit code for a dead proxy: the record proposed 2, which click uses for a usage error, so this file uses 4.
+The build must verify the settings line for `GEMINI_API_KEY` in Codex CLI; the points about the model service are settled in 2026-12-21-probe-model-service.md.

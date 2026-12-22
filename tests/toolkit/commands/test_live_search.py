@@ -6,12 +6,15 @@ import threading
 from collections.abc import Iterator
 from pathlib import Path
 
+import httpx
+import psutil
 import pytest
 from click.testing import CliRunner
 from lost_media_toolkit.client import ports, process, state
 from lost_media_toolkit.commands.cli import main
 from lost_media_toolkit.models.errors import ServiceFailedError
 from lost_media_toolkit.services import searxng_server
+from lost_media_toolkit.services.searxng import CONTACT_ENGINES
 
 from tests.toolkit.commands.test_start import SKILL, start, without_keys
 
@@ -48,8 +51,14 @@ def lmt(*args: str, exit_code: int = 0) -> dict:
     return json.loads(result.stdout)
 
 
-def test_a_search_installs_searxng_and_gives_results() -> None:
-    """The first search installs and starts SearXNG, and the next one uses it."""
+def test_a_search_installs_searxng_and_gives_results(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """The first search installs and starts SearXNG, and the next one uses it.
+
+    The state folder can hold a user name with spaces and in each script.
+    """
+    monkeypatch.setenv("LMT_HOME", str(tmp_path / "Jörg 日本" / "state"))
     assert not state.state_dir().exists()
 
     first = lmt(QUERY)["result"]
@@ -77,13 +86,29 @@ def test_the_process_continues_after_the_start_command(tmp_path: Path) -> None:
     text = record.read_text(encoding="utf-8")
     second = start(SKILL, "search", QUERY, cwd=tmp_path, env=env)
     kept = record.read_text(encoding="utf-8")
+    server = psutil.Process(json.loads(text)["pid"])
+    members = [server, *server.children(recursive=True)]
     stopped = start(SKILL, "search", "--stop", cwd=tmp_path, env=env)
 
     assert first.returncode == second.returncode == 0, first.stderr + second.stderr
     assert kept == text
     assert stopped.stdout == "Stopped each SearXNG process: default.\n"
-    data = json.loads(text)
-    assert not process.is_running(process.Running(data["pid"], data["started"]))
+    assert not any(member.is_running() for member in members)
+
+
+def test_a_contact_address_loads_the_engines_that_need_one(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """The test reads the list of the engines, and it sends no query to them.
+
+    The address is an example, so it must not go to a service.
+    """
+    monkeypatch.setenv("LMT_CONTACT", "contact@example.org")
+
+    port = searxng_server.ensure(searxng_server.DEFAULT, None)
+
+    config = httpx.get(f"http://{ports.LOCAL}:{port}/config", timeout=30).json()
+    assert set(CONTACT_ENGINES) <= {engine["name"] for engine in config["engines"]}
 
 
 def test_a_dead_proxy_sends_no_search(monkeypatch: pytest.MonkeyPatch) -> None:

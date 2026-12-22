@@ -33,6 +33,7 @@ CHECKS = [
     "yt-dlp",
     "ia",
     "SearXNG",
+    "contact address",
     "Wayback",
     "Common Crawl",
     "Gemini key",
@@ -179,7 +180,7 @@ def test_with_no_key_the_doctor_gives_the_remedy_and_exit_code_3(
     assert "fail  Gemini key: GEMINI_API_KEY is not set." in result.stdout
     assert "https://aistudio.google.com/apikey" in result.stdout
     assert "ok    ffmpeg: ffmpeg 9.0" in result.stdout
-    assert "\nerror: 1 of 11 checks failed: Gemini key." in result.stderr
+    assert "\nerror: 1 of 12 checks failed: Gemini key." in result.stderr
 
 
 def test_the_json_of_a_failure_holds_each_check(

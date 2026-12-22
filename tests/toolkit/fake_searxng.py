@@ -5,7 +5,6 @@
 
 import json
 import os
-import sys
 from collections.abc import Mapping, Sequence
 from pathlib import Path
 
@@ -34,8 +33,6 @@ class FakePrograms:
     def install(cls, monkeypatch: pytest.MonkeyPatch) -> "FakePrograms":
         """Put the fake at the boundaries: the processes and the ports."""
         fake = cls()
-        # The command refuses Windows before it starts a program.
-        monkeypatch.setattr(sys, "platform", "linux")
         monkeypatch.setattr(process, "run", fake.run)
         monkeypatch.setattr(process, "start", fake.start)
         monkeypatch.setattr(process, "is_running", fake.is_running)
@@ -51,7 +48,8 @@ class FakePrograms:
         if self.fail is not None:
             raise self.fail
         if "venv" in command:
-            Path(command[-1]).mkdir(parents=True, exist_ok=True)
+            packages = Path(command[-1]) / "Lib" / "site-packages"
+            packages.mkdir(parents=True, exist_ok=True)
         return process.Completed(tuple(command), 0, "", "")
 
     def start(
