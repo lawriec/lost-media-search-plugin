@@ -32,7 +32,8 @@ Set up with `uv run task install`.
   - The standards: does the change follow this file, the section "Code" of `CONTRIBUTING.md` and the docs at the root of `docs/`?
   - The intent: does the change do what the PRD, the specification, the plan or the issue asks, and no more?
   Write the `Review` section of the pull request: each finding, and what you changed for it.
-- Merge your own pull request with a squash merge when CI passes, then tell the user.
+- Work freely on a branch.
+  Merge nothing into `main` before the user approves it.
   A pull request that adds or changes a `prd.md` in `docs/designs/` waits for the user's approval.
 - Create a GitHub issue or a GitHub Discussion only after the user approves it.
   Propose it first, with its title and the reason.
@@ -74,11 +75,12 @@ This is the maintainer's usual sequence for a new capability or a change of stru
 
 ## Where to read
 
-- `CONTRIBUTING.md`: the rules for each contributor, with or without an agent.
+- `CONTRIBUTING.md`: the rules for each contributor, with or without an agent, and the procedure for an improvement review of the skill.
 - `docs/`: the current knowledge of the system.
   Each file at its root is the one home for one part: what the part is, how it is built and how it behaves now.
   - `docs/plugin.md`: the plugin layer, which is the manifest, the marketplace, the versions, and how each harness loads the plugin.
   - `docs/toolkit.md`: the toolkit `lmt`, which is its commands, its output contract, its start command, and how its tests run.
+  - `docs/doctor.md`: the command `lmt doctor` of the toolkit, which is its checks, their states, and what each check proves.
   - `docs/search.md`: the command `lmt search` of the toolkit, with its local SearXNG and the region proxies.
   - `docs/archives.md`: the archive commands `lmt wayback` and `lmt commoncrawl` of the toolkit.
   - `docs/torrent.md`: the torrent commands `lmt torrent info` and `lmt torrent get` of the toolkit.

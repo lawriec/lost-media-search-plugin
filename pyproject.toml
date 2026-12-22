@@ -40,6 +40,7 @@ dev = [
   "rumdl>=0.4.2",
   "taplo>=0.9.3",
   "ty>=1.5.0",
+  "vulture>=2.16",
   "yamllint>=1.38.0",
   "zizmor>=1.33.1",
 ]
@@ -116,6 +117,34 @@ ignore = [
   "TID251", # The test starts the toolkit as an agent does, outside the toolkit.
 ]
 
+[tool.ty.terminal]
+# This is also the default of ty. With this line, ty ignores another value in the settings file of a developer.
+error-on-warning = true
+
+[tool.vulture]
+paths = [
+  "harness",
+  "plugins/lost-media-toolkit/skills/lost-media-search/toolkit/src",
+]
+min_confidence = 60
+ignore_decorators = [
+  "@main.command", # click registers the function as a command of `harness`, and no code calls it by name.
+]
+ignore_names = [
+  "commenters",       # shlex reads this attribute of its lexer.
+  "discard",          # PyAV reads this attribute of a stream.
+  "dry_run",          # A field of a TypedDict: the code reads it as a key, which vulture does not see.
+  "file_priorities",  # libtorrent reads this attribute of the parameters of a torrent.
+  "flags",            # libtorrent reads this attribute of the parameters of a torrent.
+  "metadata",         # A field of a dataclass: the result of `lmt torrent info` holds each field.
+  "pix_fmt",          # PyAV reads this attribute of an encoder.
+  "save_path",        # libtorrent reads this attribute of the parameters of a torrent.
+  "seekable",         # PyAV calls this method of a file object.
+  "tell",             # PyAV calls this method of a file object.
+  "thread_type",      # PyAV reads this attribute of a decoder.
+  "whitespace_split", # shlex reads this attribute of its lexer.
+]
+
 [tool.importlinter]
 root_packages = ["harness", "lost_media_toolkit"]
 
@@ -160,7 +189,7 @@ name = "The services do not import each other, apart from the shared modules and
 type = "layers"
 containers = ["lost_media_toolkit.services"]
 layers = [
-  "captions | common_crawl | frames | gemini | investigation | local_setup | searxng_checks | torrent | transcription | wayback_machine",
+  "captions | common_crawl | frames | gemini | investigation | local_setup | searxng_checks | torrent | transcription | video_sites | wayback_machine | web_services",
   "crawls | media_source | model_service | pages | records | searxng",
   "searxng_google | searxng_results | searxng_server",
   "searxng_settings",
@@ -183,6 +212,8 @@ source_modules = [
   "lost_media_toolkit.services.searxng_settings",
   "lost_media_toolkit.services.torrent",
   "lost_media_toolkit.services.transcription",
+  "lost_media_toolkit.services.video_sites",
+  "lost_media_toolkit.services.web_services",
 ]
 forbidden_modules = [
   "lost_media_toolkit.services.crawls",
@@ -206,7 +237,9 @@ source_modules = [
   "lost_media_toolkit.services.searxng_server",
   "lost_media_toolkit.services.searxng_settings",
   "lost_media_toolkit.services.torrent",
+  "lost_media_toolkit.services.video_sites",
   "lost_media_toolkit.services.wayback_machine",
+  "lost_media_toolkit.services.web_services",
 ]
 forbidden_modules = [
   "lost_media_toolkit.services.media_source",
@@ -225,7 +258,9 @@ source_modules = [
   "lost_media_toolkit.services.local_setup",
   "lost_media_toolkit.services.torrent",
   "lost_media_toolkit.services.transcription",
+  "lost_media_toolkit.services.video_sites",
   "lost_media_toolkit.services.wayback_machine",
+  "lost_media_toolkit.services.web_services",
 ]
 forbidden_modules = [
   "lost_media_toolkit.services.searxng",

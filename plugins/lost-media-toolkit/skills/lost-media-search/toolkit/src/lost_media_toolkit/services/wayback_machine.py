@@ -11,7 +11,7 @@ import httpx
 
 from lost_media_toolkit.client import files, http, terminal
 from lost_media_toolkit.models.errors import ServiceFailedError, ToolkitError
-from lost_media_toolkit.models.results import Check, remedy
+from lost_media_toolkit.models.results import Check, service_problem
 from lost_media_toolkit.models.timestamps import moment
 from lost_media_toolkit.services import pages
 
@@ -29,7 +29,9 @@ RUNTIME_ERROR = "x-archive-wayback-runtime-error"
 BLOCKED_SITE = "Blocked Site Error"
 SITE_EXCLUDED = "site_excluded"
 CHECK_URL = "example.com"
-REMEDY = "Allow access to archive.org and web.archive.org."
+HOSTS = "archive.org and web.archive.org"
+INSTEAD = "Use `lmt commoncrawl`, which has other captures."
+LATER = "Try `lmt wayback` again after some minutes."
 
 
 @dataclass(frozen=True)
@@ -349,11 +351,13 @@ def save(
 def check_wayback() -> Check:
     """Ask the availability API and the CDX server about example.com."""
     try:
-        with http.Client() as client:
+        with http.Client(probe=True) as client:
             http.json_body(client.get(AVAILABLE_URL, params={"url": CHECK_URL}))
             list_captures(client, Query(url=CHECK_URL, limit=1))
     except ToolkitError as error:
-        return Check("Wayback", "fail", error.message, remedy(error, REMEDY))
+        return service_problem(
+            "Wayback", error, hosts=HOSTS, instead=INSTEAD, later=LATER
+        )
     return Check("Wayback", "ok", "the availability API and the CDX server answer.")
 
 

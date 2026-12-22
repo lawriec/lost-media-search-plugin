@@ -66,6 +66,13 @@ class ServiceFailedError(ToolkitError):
     code = "service_failed"
 
 
+class ServiceRefusedError(ServiceFailedError):
+    """A service that works, and that refuses this request.
+
+    The cause is the client, the network address or the content of the request.
+    """
+
+
 class NetworkBlockedError(ToolkitError):
     """A dead proxy, or a certificate that is not trusted.
 

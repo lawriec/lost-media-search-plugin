@@ -169,7 +169,7 @@ One lock covers all of this, so two commands at the same time make one install a
 - SearXNG does not support Windows officially, but it runs there.
   It imports the module `pwd`, which Python on Windows does not have, for one message about Valkey.
   Thus on Windows the install writes an empty module `pwd.py` into the environment, and the source stays as it is.
-  When you change `COMMIT`, start the workflow `Live on each system` for the branch, which shows that SearXNG still runs on Windows and on macOS.
+  When you change `COMMIT`, start the workflow `Live on Windows` for the branch, which shows that SearXNG still runs there.
 - An install that did not reach its end runs again at the next search, and a failure gives `searxng_not_installed` (3).
   A dead proxy and a certificate that is not trusted keep their own error, as `docs/http.md` tells.
   An error of the disk has its own next step, because on Windows another program can keep a file open.
@@ -215,11 +215,20 @@ One lock covers all of this, so two commands at the same time make one install a
 
 ## The checks in lmt doctor
 
-- `SearXNG` starts the process `default` and sends one query, so it also installs SearXNG when it is not there.
-  It names the engines that answered, and the engines that did not answer with the reason.
-- `LMT_PROXY_<REGION>` does the TCP check and sends one query through the process of the region.
+- `SearXNG` starts the process `default`, so it also installs SearXNG when it is not there.
+  Then it sends one query to `google cse`, `yahoo` and `yandex` only.
+  They use three different indexes of the full web: Google, Bing and Yandex.
+  A plain search asks many more engines, so the check keeps the load low.
+  It names the engines that gave a result, and the engines that gave none with the reason.
+- The query of the check is also the query that shows if the engines of Google stopped, so an empty answer needs no second query.
+- `LMT_PROXY_<REGION>` does only the TCP check: it starts no process and sends no search.
+  Thus it does not show a wrong password, which the first search for the region shows.
   There is one check for each variable, and a code that is not in `config.REGIONS` fails.
-- The remedy of these checks is the next step of the error.
+- When one of the three engines gives a result, the state is `ok`.
+  When none does, the state is `refused` if each one refuses, and `down` in each other case.
+  The remedy is then the web search of the harness, and it names the hosts of the engines when no engine got a connection.
+- A bad answer of the local process has the state `fail`, and the remedy is a restart.
+  For each other failure, the remedy is the next step of the error.
 - `contact address` tells that `wikipedia`, `wikidata` and `openstreetmap` are off, with the state `skip`, and how to turn them on.
   With `LMT_CONTACT`, the state is `ok`, and the check does not show the address.
 
@@ -246,5 +255,5 @@ The command sends at most one search each 2 s to the local SearXNG, across proce
 - The live tests in `tests/toolkit/commands/test_live_search.py` install SearXNG in an empty state folder.
   They also show that the process continues after `uvx` ends, and that `--stop` leaves no process.
   One of them sets `NO_PROXY=*` and a proxy that closes each connection, and shows that no engine gives a result.
-- The workflow `Live on each system` runs these tests on Windows and on macOS.
+- The workflow `Live on Windows` runs these tests.
   A person starts it with `gh workflow run live.yml --ref <branch>`, and GitHub accepts this only when `main` has the workflow.

@@ -26,7 +26,7 @@ plugins/lost-media-toolkit/skills/lost-media-search/toolkit/
     │   ├── wayback_machine.py, common_crawl.py, crawls.py, pages.py, records.py   the CDX list and one capture; the crawl loop and one record; the list of crawls; the charset and the text of a page; one ARC or WARC record
     │   ├── frames.py, captions.py   the times and the files of lmt frame; the conversion of captions to clean text
     │   ├── torrent.py    the torrent jobs: the checks before a download, the attempts, the end of a download
-    │   └── investigation.py, local_setup.py   the folder of a new investigation; the checks of the state folder and of the programs
+    │   └── investigation.py, local_setup.py, video_sites.py, web_services.py   the folder of a new investigation; the doctor checks of the state folder and of the programs, of the sites that yt-dlp reads, and of the services that the skill reads with one plain request
     ├── client/           each boundary to the outside
     │   ├── http.py       one HTTP client: User-Agent, time limits, retries, Retry-After, pacing for each host
     │   ├── process.py    the one place that starts a process (ruff TID251 bans it elsewhere): a list of arguments, no shell, a time limit, errors 3 and 4, secrets masked; a program to its end, or a long process
@@ -269,10 +269,9 @@ The file list and the health of a torrent with no download of content, and the d
 
 ## Doctor
 
-`lmt doctor` runs each check, and it continues after a failure; each service module gives its own checks with `doctor_checks()`.
-The result is a list of checks with `name`, `state` (`ok`, `fail` or `skip`), `detail` and `remedy`, and the exit code is 3 when a check fails.
-In a closed sandbox, each network check names the host that it cannot reach.
-
+`lmt doctor` runs the checks of the local set-up, then all the others at the same time, and it continues after a failure; `lmt doctor --local` runs only the checks that send no request to a service, for a closed network and for CI; each service module gives its own checks with `doctor_checks()`.
+The result is a list of checks with `name`, `state`, `detail` and `remedy`, and the state is `ok`, `fail` (a defect that the user can correct on this computer), `refused` (the service refuses this client or this address), `down` (an error or no answer) or `skip`; the exit code is 3 when a check has the state `fail`, and a service that refuses or is down gives only a warning, with what to do in its place.
+A check of a service sends each request one time, and a run takes less than 30 s on a normal connection; in a closed sandbox, each network check names the host that it cannot reach, and the check `network` fails when no service on the web answers.
 Proposed: the calls and the remedy texts.
 
 | Check | Real call | Remedy |
@@ -281,15 +280,16 @@ Proposed: the calls and the remedy texts.
 | uv | `uv --version` | "Install uv with the command on `https://docs.astral.sh/uv/`." |
 | ffmpeg | `ffmpeg -version`, with the program of `imageio_ffmpeg.get_ffmpeg_exe()` | "This platform has no imageio-ffmpeg wheel. Tell the maintainer the platform." |
 | Contact address | `LMT_CONTACT` is set, or else `skip` | "To turn them on, set `LMT_CONTACT` to an e-mail address or a web page of the user." |
-| SearXNG | start the default process, then one JSON query | the next step of the error, for example "Allow access to github.com and pypi.org, then run the command again." |
-| Each `LMT_PROXY_<R>` | a TCP check, then one search through that process | the next step of the error, for example "Start the proxy, remove `LMT_PROXY_<R>`, or search with no region." |
-| Wayback | the availability API and one CDX line for `example.com` | "Allow access to archive.org and web.archive.org." |
-| Common Crawl | `collinfo.json`, and one search in the newest crawl | "Allow access to index.commoncrawl.org and data.commoncrawl.org." |
+| SearXNG | start the default process, then one JSON query to three large indexes: `google cse`, `yahoo` and `yandex` | the next step of the error, for example "Allow access to github.com and pypi.org, then run the command again." |
+| Each `LMT_PROXY_<R>` | a TCP check only: a search for each region would ask many engines at the start of each session | the next step of the error, for example "Start the proxy, remove `LMT_PROXY_<R>`, or search with no region." |
+| Wayback | the availability API and one CDX line for `example.com` | "Use `lmt commoncrawl`", and the hosts to allow when there is no answer |
+| Common Crawl | the number of pages for `example.com` in the newest crawl | "Use `lmt wayback`", and the hosts to allow when there is no answer |
 | Key | `GEMINI_API_KEY` is set; a warning when `GOOGLE_API_KEY` is also set | the key text below |
 | Model | a model lookup for the selected model, which uses no generation request | "Set `LMT_GEMINI_MODEL` to a model that your key can use." |
 | Torrent | import `libtorrent` | "Start the torrent commands with `toolkit[torrent]`." |
 | yt-dlp and ia | `uvx --from "yt-dlp[default,deno,curl-cffi]" yt-dlp --version` and `uvx --from internetarchive ia --version` | "Allow access to pypi.org.", or the uv remedy when `uvx` does not start |
-| YouTube | read one video with yt-dlp and `--simulate`, with the configuration file of the user | when YouTube asks for a sign-in: no VPN, then `lmt ask` or `lmt transcribe`, then a cookies file of a second account in the configuration file of yt-dlp; or else "Allow access to youtube.com." |
+| YouTube, YouTube captions | one run of yt-dlp reads one video and downloads its captions, with the configuration file of the user | when YouTube asks for a sign-in: no VPN, then `lmt ask` or `lmt transcribe`, then a cookies file of a second account in the configuration file of yt-dlp; or else `lmt ask` or `lmt transcribe`, and a later try |
+| Dailymotion, Vimeo, Niconico, Bilibili; Internet Archive search, Wikipedia, Lost Media Wiki, Lost Media Archive, Reddit archive | yt-dlp reads one video, with no cookies; one search with the interface of each service | `lmt search`, an archived copy, the browser of the harness, or the link for the user |
 
 The key text gives the page `https://aistudio.google.com/apikey`, and tells the user not to give the key in the conversation.
 It gives the line `export GEMINI_API_KEY=<key>` for `~/.bashrc` or `~/.zshrc`, and `"env": {"GEMINI_API_KEY": "<key>"}` for `~/.claude/settings.json`.

@@ -1,0 +1,122 @@
+# The command lmt doctor
+
+`docs/toolkit.md` tells how the toolkit `lmt` works: the start command, the output contract, the shared core and the tests.
+This file tells what `lmt doctor` checks, what each state means, and what a check proves.
+
+`lmt doctor` runs all checks, because a command can fail because of the set-up or because of a service, and one run shows the two.
+`lmt doctor --local` runs only the checks that send no request to a service: the checks of the set-up, the contact address, the Gemini key and torrent.
+It is for a closed network and for CI, and there is no option for another group.
+yt-dlp and ia still come from PyPI at their first run.
+
+## The states
+
+Each check gives `name`, `state`, `detail` and `remedy`, in plain text and in the list `checks` of the JSON result.
+
+| State | Meaning | `remedy` |
+| --- | --- | --- |
+| `ok` | The call worked | Empty |
+| `fail` | A defect that the user can correct on this computer | How to correct it |
+| `refused` | The service works, and it refuses this client or this network address: a question for a sign-in, a challenge for a browser, a rate limit, or the status 401, 403 or 429. For a video site, the status 412 and a block of the country are also refusals. `detail` has the answer of the service | What to do in place of the service |
+| `down` | The service gives an error or no answer | What to do in place of the service. With no answer, it also names the hosts that the network must permit |
+| `skip` | An optional part is not set up, or the check needs another one that did not pass | How to set it up, or empty |
+
+- The exit code is 3, with the code `checks_failed`, only when a check has the state `fail`.
+  A service that refuses or is down is not a defect of the set-up, so the exit code is then 0.
+- One warning names each service with the state `refused` or `down`.
+- A closed network looks the same as a service that is down.
+  So the check `network` fails when no video site, web service or archive answers or refuses, because the cause is then the network of this computer.
+- A dead proxy, a wrong password of the proxy, or a wrong variable gives the state `fail` to each HTTP check.
+  yt-dlp and SearXNG read the variables themselves, so the checks of the video sites and of an installed SearXNG are then `down`.
+- A certificate that is not trusted gives `down`: the cause can be the site, or a proxy that decrypts the connections, and the remedy tells about the two.
+  yt-dlp does not read `SSL_CERT_FILE`, so the remedy of a video site gives its option `--compat-options no-certifi`, which makes it do so.
+  Only the install of SearXNG gives `fail` for it, because the toolkit gets no part of SearXNG then.
+- A state is true for the moment of the run.
+  YouTube and the index of Common Crawl can change their state within minutes.
+
+## The checks
+
+The checks of the local set-up run first.
+The first run gets yt-dlp and ia from PyPI, and the checks of the video sites have a short time limit.
+
+| Check | Call | Service module |
+| --- | --- | --- |
+| state folder | Write and delete a file in the state folder | `local_setup.py` |
+| uv | `uv --version` | `local_setup.py` |
+| ffmpeg | `ffmpeg -version`, with the program of `imageio_ffmpeg.get_ffmpeg_exe()` | `local_setup.py` |
+| yt-dlp | `uvx --from "yt-dlp[default,deno,curl-cffi]" yt-dlp --version` | `local_setup.py` |
+| ia | `uvx --from internetarchive ia --version` | `local_setup.py` |
+| proxy and certificates | Read the variables of the network, such as `HTTPS_PROXY` and `SSL_CERT_FILE`, with no request | `local_setup.py` |
+
+The other checks run after them, all at the same time.
+Those from YouTube to Common Crawl give the state of `network`, which sends no request.
+
+| Check | Call | Service module |
+| --- | --- | --- |
+| network | At least one service on the web answers or refuses | `commands/doctor.py` |
+| YouTube, YouTube captions | One run of yt-dlp reads one video, and downloads its captions | `video_sites.py` |
+| Dailymotion, Vimeo, Niconico, Bilibili | yt-dlp reads one video | `video_sites.py` |
+| Internet Archive search | One search for one item, with the interface that `ia search` uses with `-p rows` or `-p page` | `web_services.py` |
+| Wikipedia, Lost Media Wiki, Lost Media Archive | One search with the interface of the wiki | `web_services.py` |
+| Reddit archive | The newest post of one subreddit in Arctic Shift | `web_services.py` |
+| Wayback | The availability API and one CDX line for `example.com` | `wayback_machine.py` |
+| Common Crawl | The number of index pages for `example.com` in the newest crawl. The list of crawls is one more request when its cache is too old | `common_crawl.py` |
+| SearXNG | Start the local SearXNG, and send one query to three large indexes. `detail` names the search engines that answered, and those that did not | `searxng_checks.py` |
+| `LMT_PROXY_<REGION>`, one check for each variable | A TCP check of the proxy, with no search through it | `searxng_checks.py` |
+| contact address | `LMT_CONTACT` is set. If not, the state is `skip` | `searxng_checks.py` |
+| Gemini key | `GEMINI_API_KEY` is set, and a warning when `GOOGLE_API_KEY` is also set | `gemini.py` |
+| Gemini model | A lookup of the selected model, and the list of models while the default is in use. With no key, the state is `skip` | `gemini.py` |
+| torrent | Load `libtorrent`. With no extra, the state is `skip` | `torrent.py` |
+
+A service has a check when many parts of the skill use it.
+A video site has one when at least two files of the skill name it, on at least seven lines.
+Wikidata has none, because its interface runs on the same system as the one of Wikipedia.
+
+## The requests
+
+- A check sends each of its requests one time, with `http.Client(probe=True)` or with no retries in yt-dlp.
+  So a `down` can come from a short error that the command itself gets past with its retries.
+- After a refusal, the check sends nothing more to the service, and it tries no other route.
+  One run of yt-dlp can send more than one request, as each command of the skill does.
+- An HTTP check waits up to 10 s for a connection and up to 20 s for data, and yt-dlp gets 30 s for one site.
+  A run takes about 10 s when the services answer.
+  Such a run sends about 30 requests to the web: 15 of yt-dlp for the five video sites, 10 to the web services, the archives and Gemini, and one query to each of three search engines.
+  Wayback, Common Crawl and Gemini send up to two requests, one after the other, so a run with a slow service can take one minute.
+  The first run also installs SearXNG, yt-dlp and ia, which takes about one minute.
+- CI sends none of these requests: its tests use recorded answers, and its start tests use `--local`.
+  The live test `tests/toolkit/commands/test_live_doctor.py` runs all checks, and a person starts it.
+
+## The video sites
+
+- yt-dlp has the same extras as the start command of the skill, and it reads the configuration file of the user.
+  It does not get the options file `toolkit/yt-dlp.conf`, because that file is for downloads: it waits before each file, and it saves files into the investigation.
+  So the check of YouTube uses the cookies file of a user who set one there.
+  The toolkit itself reads no cookies and has no option for them.
+- The other sites get `--no-cookies`.
+  yt-dlp writes the cookies file at its end, so two processes at the same time can damage it.
+- The check downloads no video.
+  It proves that yt-dlp reads the data of a video, with the address of its file.
+  It does not prove a download, because the file comes from other servers, which can refuse the request.
+- The check of the captions downloads one captions file, which a person made, into a temporary folder.
+  It does not read automatic captions.
+  YouTube gives the captions from a different address than the data, with a different limit, so the one can work without the other.
+  When YouTube refuses the data, yt-dlp does not ask for the captions, and the two checks have the same state.
+- When uvx cannot get yt-dlp, each site has the state `skip`, and the check yt-dlp has the remedy.
+- When the error of yt-dlp has "not a bot", YouTube asks for a sign-in.
+  The remedy gives, in this order, a try with no VPN, `lmt ask` or `lmt transcribe`, and the cookies file of a second account.
+- `video_sites.py` knows a refusal and a failure of the network by the words of yt-dlp.
+  Another error has the state `fail`, because an old yt-dlp gives such errors, and `uvx --refresh` corrects it.
+- yt-dlp can repeat a line of the cookies file in a warning and in an error.
+  So `detail` shows only a line that starts with `ERROR:` and the name of the site.
+  For each other end with no video, the detail is "yt-dlp gave no video", and the remedy is the configuration file, and for YouTube also the cookies file.
+
+## How to add a check
+
+A service module gives its checks with its function `doctor_checks()`, which is a list of functions.
+Each function gives one `Check` of `models/results.py`, or a list of them when one call proves two things.
+`commands/doctor.py` holds the order of the modules, and it tells which modules give the state of `network`.
+
+- `results.service_problem` makes the check from an error: `refused` for `ServiceRefusedError` and `RateLimitedError`, `down` for another `ServiceFailedError` and for the code `certificate_not_trusted`, and `fail` for the other errors.
+  `instead` is what to do in place of the service, and `later` is the advice that only a service that is down gets.
+- A check that sends no request also goes into `run_local_checks` of `commands/doctor.py`, which already has each check of `local_setup.py`.
+- A plain request that needs only a JSON answer is one more `Service` in `web_services.py`, and the recorder `web_services` then records its answer.
+- When a check function raises a toolkit error, the doctor changes it into a failure with the name of the function, so the other checks still run.
