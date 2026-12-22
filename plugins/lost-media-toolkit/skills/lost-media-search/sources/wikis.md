@@ -41,6 +41,7 @@ curl -sG -A "generic-research-client/1.0" https://en.wikipedia.org/w/api.php --d
 
 - Wikipedia accepts `intitle:` and `insource:` in `srsearch`.
   The Lost Media Wiki and Fandom do not accept them.
+- On the Lost Media Wiki, this line searches only the titles, so add `srwhat=text` to search the text (checked 2026-12).
 - The results include redirects, so on the Lost Media Wiki use `generator=search` with `redirects=1`, as in its title search below.
 
 ## Page text
@@ -107,12 +108,12 @@ curl -sG -A "generic-research-client/1.0" https://lostmediawiki.com/w/api.php --
 
 - When the status changes, editors rename the article, and the old title becomes a redirect.
   So some results have a new status: read the current title of each result.
-- Without `gsrwhat`, or `srwhat` for `list=search`, this API also searches only the titles (checked 2026-12).
+- The default of this API is a search of the titles only (checked 2026-12).
   So an empty result does not prove that the wiki has nothing on a name.
-  For the text of the articles, use the value `text`:
+  To search the text of the articles, set `gsrwhat` to `text`:
 
 ```bash
-curl -sG -A "generic-research-client/1.0" https://lostmediawiki.com/w/api.php --data-urlencode action=query --data-urlencode list=search --data-urlencode srsearch=obituary --data-urlencode srwhat=text --data-urlencode srlimit=50 --data-urlencode format=json --data-urlencode formatversion=2
+curl -sG -A "generic-research-client/1.0" https://lostmediawiki.com/w/api.php --data-urlencode action=query --data-urlencode generator=search --data-urlencode gsrsearch=obituary --data-urlencode gsrwhat=text --data-urlencode gsrlimit=50 --data-urlencode redirects=1 --data-urlencode format=json --data-urlencode formatversion=2
 ```
 
 - The status categories give a full list: `Completely lost media`, `Partially found media`, `Partially lost media`, `Found media`, `Existence unconfirmed` and `Non-existence confirmed` (checked 2026-12).

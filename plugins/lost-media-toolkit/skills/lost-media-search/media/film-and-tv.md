@@ -90,9 +90,13 @@ These records can confirm that a programme aired, and when.
   The public file holds no full programme log, so it helps only for children's educational programmes and for the other documents of the station.
 - Canada: each TV licensee must keep a programme log and file it with the CRTC each month (checked 2026-12).
   The main site of the CRTC refuses automated readers, but the logs are public in two other places.
-  The Internet Archive item `crtc-logs` has them from August 1999 to December 2015, in folders by year and month.
+  The Internet Archive item `crtc-logs` has them from August 1999 to December 2015 (checked 2026-12).
+  Its folders for the months are not complete, so look in the ZIP file of the year, such as `2003.zip`.
+  The page `https://archive.org/download/crtc-logs/2003.zip/` lists the logs in that file by month and channel.
   The open data page of the CRTC lists the logs from September 2014: `https://open.canada.ca/data/en/dataset/800106c1-0b08-401e-8be2-ac45d62e662e`.
-  It links one CSV file for each month, and these files open for a script (checked 2026-12).
+  A script can download the CSV and ZIP files that it links (checked 2026-12).
+  One file for a month can have almost 1 GB, so tell the user the size before a download.
+  For a log that is in neither place, the user can ask the CRTC or the broadcaster for an extract of the dates.
 
 ## Sites for film and TV
 
