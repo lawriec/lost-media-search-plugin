@@ -137,7 +137,9 @@ The benchmark data is in [benchmarks/](benchmarks/), and the questions are in `t
   It starts as prose.
 - Reddit: the agent reads the Arctic Shift archive.
   When the archive does not have a thread, the agent gives the link to the user.
-- YouTube and the other video sites: `yt-dlp`, with no cookies.
+- YouTube and the other video sites: `yt-dlp`.
+  The plugin gives it no cookies.
+  A user can set a cookies file in the configuration file of `yt-dlp`.
 - The Internet Archive: the `ia` command, with no login.
 
 ### Secrets
