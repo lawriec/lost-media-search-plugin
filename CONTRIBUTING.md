@@ -141,6 +141,55 @@ For a large design, you can first open a pull request that holds only the PRD, s
 A GitHub issue holds one piece of work.
 The steps of that work stay in the pull request, not in more issues.
 
+## An improvement review
+
+An improvement review searches for sources, techniques and tools that the skill does not have, and for errors in the skill.
+A person starts it, and no schedule does.
+
+1. The agent gives each dimension to one subagent, in one batch:
+   - the documented finds, and the route that led to each one
+   - the practice of the communities: what they advise, and what they warn against
+   - each kind of media
+   - each group of regions
+   - the kinds of source
+   - the techniques
+   - the lists and directories of other people
+   - the tools
+   - the sites that the skill does not name
+2. Each subagent reads the skill files for its dimension first, and it obeys the rules of `SKILL.md` for blocked pages.
+   Then it reads these sources, and reports only what the skill does not have or has wrong:
+   - the Lost Media and Research Handbook by Ziggy Cashmere, which the person supplies, because it is not in the repo
+   - the Lost Media Wiki and its forum
+   - the lost media wikis of other languages
+   - Lostwave's Finest, the wiki of the community that identifies unknown songs
+   - the Reddit communities, such as r/lostmedia, r/tipofmytongue and r/Lostwave
+   - the videos that explain a search, with `lmt ask` on the address of the video.
+     This costs money, so the person sets a limit first.
+   - the investigations that users did
+3. Each candidate is one row:
+   - an ID
+   - what it is
+   - the evidence, with its address
+   - the result and the date of one live request
+   - the skill file where it fits, or "new file"
+   - its value: high, medium or low
+4. A second agent, which did not do the research, compares a sample of the rows of each subagent with their sources.
+5. The agent joins the rows that say the same thing, and gives the person:
+   - the errors in the skill
+   - the candidates in order of value
+   - the kinds of search that the skill has no answer for
+6. The person decides on each proposal.
+   An accepted proposal becomes a pull request, an issue or a Discussion.
+   "No change" is a valid result.
+   A new entry in the skill follows the rules for the text in `docs/skill.md`.
+
+Two limits can stop a part of the work:
+
+- The web search of the agent can have a budget, and the budget can end.
+  Give each subagent a part of it, and record each search that did not run.
+- A service can be down, and its empty answer looks like "no results".
+  Record "not checked" with the reason, and do that part again on a later day.
+
 ## Releases and upgrades
 
 `uv run task release` calculates the next version from the commit types since the last tag.
