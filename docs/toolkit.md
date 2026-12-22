@@ -72,6 +72,7 @@ When a check fails, the exit code is 3, the code is `checks_failed`, and the res
 | uv | `uv --version` | `local_setup.py` |
 | ffmpeg | `ffmpeg -version`, with the program of `imageio_ffmpeg.get_ffmpeg_exe()` | `local_setup.py` |
 | yt-dlp | `uvx --from "yt-dlp[default,deno,curl-cffi]" yt-dlp --version` | `local_setup.py` |
+| YouTube | Read one video with yt-dlp and `--simulate`, which downloads nothing | `local_setup.py` |
 | ia | `uvx --from internetarchive ia --version` | `local_setup.py` |
 | SearXNG | Start the local SearXNG, and send one query | `searxng.py` |
 | `LMT_PROXY_<REGION>`, one check for each variable | A TCP check of the proxy, and one query through it | `searxng.py` |
@@ -84,9 +85,8 @@ When a check fails, the exit code is 3, the code is `checks_failed`, and the res
 
 A service module adds its own checks with its function `doctor_checks()`, which gives a list of functions that each return a `Check` of `models/results.py`.
 `commands/doctor.py` puts them in this order: `local_setup`, `searxng`, `wayback_machine`, `common_crawl`, `gemini` and `torrent`.
-A check gives a failure as a `Check` with the state `fail`.
-When a check raises a toolkit error, the doctor changes it into a failure with the name of the check function, so the next check still runs.
-The checks of uv, ffmpeg, yt-dlp and ia run each program through `process.run`, as `docs/processes.md` tells.
+A check gives a failure as a `Check` with the state `fail`, and the doctor makes one, with the name of the check function, from a toolkit error that a check raises, so the next check still runs.
+The checks of uv, ffmpeg, yt-dlp, YouTube and ia run each program through `process.run`, as `docs/processes.md` tells.
 
 ## How a command is made
 
