@@ -92,7 +92,7 @@ The checks of uv, ffmpeg, yt-dlp, YouTube and ia each run one real call through 
 - The check of YouTube reads one video with yt-dlp, with the start command of the skill and a time limit of 60 s.
   yt-dlp reads its own configuration file, so the check uses the cookies file of a user who set one there.
   The toolkit itself reads no cookies and has no option for them.
-  When the error of yt-dlp has "not a bot", YouTube asks for a sign-in: the remedy gives the cookies file of a second account, and `lmt ask` or `lmt transcribe`.
+  When the error of yt-dlp has "not a bot", YouTube asks for a sign-in: the remedy gives, in this order, a try with no VPN, `lmt ask` or `lmt transcribe`, and the cookies file of a second account.
   For another error of YouTube, the remedy is the access to YouTube or a newer yt-dlp.
   yt-dlp can repeat a line of the cookies file in a warning and in an error, so the check shows only a line that starts with `ERROR: [youtube]`.
   For each other end with no video, the detail is "yt-dlp gave no video", and the remedy is the configuration file and the cookies file.

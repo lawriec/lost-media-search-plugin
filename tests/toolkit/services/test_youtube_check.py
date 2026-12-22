@@ -66,10 +66,10 @@ def test_a_video_that_yt_dlp_reads_is_ok(monkeypatch: pytest.MonkeyPatch) -> Non
     assert "--ignore-config" not in command
 
 
-def test_a_question_for_a_sign_in_fails_with_the_two_remedies(
+def test_a_question_for_a_sign_in_fails_with_the_remedies_in_order(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    """The user selects a cookies file of a second account, or the model service."""
+    """The routes with no account come first, and the cookies file is the last one."""
     check, _ = check_with(monkeypatch, 1, stderr=SIGN_IN)
 
     assert (check.name, check.state) == ("YouTube", "fail")
@@ -82,7 +82,8 @@ def test_a_question_for_a_sign_in_fails_with_the_two_remedies(
     assert "Do not give the cookies in the conversation" in check.remedy
     assert "'lmt ask' or 'lmt transcribe'" in check.remedy
     assert "cost money" in check.remedy
-    assert "this check continues to fail" in check.remedy
+    order = [check.remedy.index(word) for word in ("VPN", "'lmt ask'", "cookies file")]
+    assert order == sorted(order)
 
 
 def test_another_error_of_yt_dlp_is_not_a_question_for_a_sign_in(

@@ -289,7 +289,7 @@ Proposed: the calls and the remedy texts.
 | Model | a model lookup for the selected model, which uses no generation request | "Set `LMT_GEMINI_MODEL` to a model that your key can use." |
 | Torrent | import `libtorrent` | "Start the torrent commands with `toolkit[torrent]`." |
 | yt-dlp and ia | `uvx --from "yt-dlp[default,deno,curl-cffi]" yt-dlp --version` and `uvx --from internetarchive ia --version` | "Allow access to pypi.org.", or the uv remedy when `uvx` does not start |
-| YouTube | read one video with yt-dlp and `--simulate`, with the configuration file of the user | when YouTube asks for a sign-in: a cookies file of a second account in the configuration file of yt-dlp, or `lmt ask` and `lmt transcribe`; or else "Allow access to youtube.com." |
+| YouTube | read one video with yt-dlp and `--simulate`, with the configuration file of the user | when YouTube asks for a sign-in: no VPN, then `lmt ask` or `lmt transcribe`, then a cookies file of a second account in the configuration file of yt-dlp; or else "Allow access to youtube.com." |
 
 The key text gives the page `https://aistudio.google.com/apikey`, and tells the user not to give the key in the conversation.
 It gives the line `export GEMINI_API_KEY=<key>` for `~/.bashrc` or `~/.zshrc`, and `"env": {"GEMINI_API_KEY": "<key>"}` for `~/.claude/settings.json`.

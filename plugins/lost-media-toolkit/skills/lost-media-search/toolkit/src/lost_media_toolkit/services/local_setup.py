@@ -24,18 +24,22 @@ YOUTUBE_VIDEO = f"https://www.youtube.com/watch?v={VIDEO_ID}"
 # yt-dlp writes the message of YouTube with a typographic apostrophe.
 SIGN_IN_SIGN = "not a bot"
 YOUTUBE_ERROR = "ERROR: [youtube]"
-SIGN_IN_REMEDY = (
-    "The user selects one of two routes. "
-    "Route 1: export the cookies of a second Google account, never the main one, to a "
-    "file, because YouTube can close the account when a program uses it. "
+COOKIES_REMEDY = (
+    "Third, only for what needs yt-dlp itself, the user can set a cookies file: export "
+    "the cookies of a second Google account, never the main one, because YouTube can "
+    "close the account when a program uses it. "
     "Put the line '--cookies \"<file>\"', with the quotation marks, in the "
     "configuration file of yt-dlp, which is ~/.config/yt-dlp/config, or "
     "%APPDATA%\\yt-dlp\\config on Windows. "
     "If the line is there, export the cookies again, because they become invalid. "
-    "Do not give the cookies in the conversation. "
-    "Route 2: give the address of a public video to 'lmt ask' or 'lmt transcribe', "
-    "which need no cookies and cost money. "
-    "With route 2, this check continues to fail, but no 'lmt' command needs it."
+    "Do not give the cookies in the conversation."
+)
+SIGN_IN_REMEDY = (
+    "YouTube probably does not trust the network address. "
+    "First, try with no VPN. "
+    "Second, give the address of a public video to 'lmt ask' or 'lmt transcribe', "
+    "which need no account and cost money. "
+    f"{COOKIES_REMEDY}"
 )
 YOUTUBE_REMEDY = (
     "Allow access to youtube.com. If the access is open, run a yt-dlp command one "
