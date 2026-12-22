@@ -108,6 +108,8 @@ Its text goes out of the skill when this test fails and the WerZatSong project d
   The skill also holds the rules of the product, such as those for blocked pages, people, money and downloads.
   The skill does not tell how a skill works, or how an agent works or operates.
   An agent knows this without the skill, and the makers of the agents improve it all the time.
+  How to use a general tool is such text.
+  But `SKILL.md` tells the agent to explore the tools of this product, because their many features help to find lost media.
   Examples of text that stays out:
   - "Read this file again after a compaction."
   - "Open the picture with your file tool."

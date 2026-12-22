@@ -22,6 +22,8 @@ uvx --python 3.13 --from "<skill folder>/toolkit[torrent]" lmt torrent <info|get
 
 - In this skill, `lmt <command>` means the full line above.
 - `lmt --help` lists the commands, and `lmt <command> --help` gives the options.
+- `lmt`, `yt-dlp`, `ia` and `ffmpeg` have many features that help to find lost media.
+  Explore each one with its help, and use it fully, also the options that this skill does not name.
 - Run `lmt` from the investigation folder, because it writes large results to `files/` there.
 - Add `--json` when you read the result yourself: `files` gives the path of each file that the command wrote.
 - After an error, do the `next:` step of its message before you try again.
