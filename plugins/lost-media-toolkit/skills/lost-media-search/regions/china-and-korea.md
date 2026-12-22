@@ -121,8 +121,10 @@ Each address below answered a script in 2026-12, if its entry does not say somet
   The Taiwan Film and Audiovisual Institute (國家電影及視聽文化中心) has a catalogue of its collection at `https://collections-search.tfai.org.tw/guide`.
   It gives a script a challenge (HTTP 403), so give the link to the user.
   Trap: the catalogue shows only a part of the collection, so ask the institute too.
-- **Newspapers and memories of Taiwan**: `https://tnc.ncl.edu.tw/`, the newspaper index of the national library, and `https://memory.culture.tw/`, the national cultural memory bank.
-  Both gave a script no answer (checked 2026-12-22), so give the links to the user.
+- **Newspapers of Taiwan**: the database 台灣新聞智慧網, an index of more than ten papers, with *China Times* from 1950 and *United Daily News* from 1951.
+  Libraries of Taiwan give access to it, so the user asks a library.
+- **Photographs, objects and memories of Taiwan**: the national cultural memory bank (國家文化記憶庫), `https://tcmb.culture.tw/zh-tw/datasearch?keyword=<words>`.
+  Its results load with scripts, so use the browser of the harness, or give the link to the user.
 
 ## Chinese shops
 

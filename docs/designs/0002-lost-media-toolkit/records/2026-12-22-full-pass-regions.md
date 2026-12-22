@@ -272,7 +272,7 @@ A shorter wording of the same fact is not in the table.
 | RO10 | `dubbing.md`: Compare the broadcast dates | A pointer in words. I did not request the CSV |
 | `dublaj.fandom.com/tr` | `dubbing.md`: Dub databases | The API answers: 153 articles. The entry says that it is small |
 | Six cities | `dubbing.md`: From a voice to a studio | Studio pages of the Dubbing Database support Amman, Beirut, Istanbul and Makati (Manila area), and also Damascus. Its page of Omni Productions supports Hong Kong. The record supports Singapore (Odex, Voiceovers Unlimited) |
-| `cnbksy.com`, `tnc.ncl.edu.tw`, `memory.culture.tw`, `maniadb.com`, `web.joongna.com` | `china-and-korea.md`: Chinese databases and files; Hong Kong and Taiwan; Korean archives, newspapers and video | No usable page. What each one holds comes from general knowledge |
+| `cnbksy.com`, `maniadb.com`, `web.joongna.com` | `china-and-korea.md`: Chinese databases and files; Korean archives, newspapers and video | No usable page. What each one holds comes from general knowledge |
 | `tvdrama-db.com`, `yomidas.yomiuri.co.jp` | `japan.md`: Schedules and databases; Libraries and magazines | 403. The same source of the facts |
 | `prlib.ru`, `vsetv.com`, `epg.by` | `russia-and-cis.md`: State archives; Schedules and newspapers | No answer. The same source of the facts |
 | `nfb.ca`, `isuma.tv`, `searcharchives.vancouver.ca` | `canada-australia-new-zealand.md`: Canada: archives | 200 (its results need scripts), 504 and 403 |
@@ -280,3 +280,4 @@ A shorter wording of the same fact is not in the table.
 | `ricardo.ch`, `kupujemprodajem.com`, `osta.ee`, `vatera.hu` | `europe.md`: Shops that refuse a script | 403 |
 | `mmis.hkpl.gov.hk` | Out of `china-and-korea.md` | No answer. The newer address of the same library, `sls.hkpl.gov.hk`, is in the file |
 | `classification.gov.au` | Out of `canada-australia-new-zealand.md` | `media/games-and-web.md` has it |
+| `memory.culture.tw`, `tnc.ncl.edu.tw` | `china-and-korea.md`: Hong Kong and Taiwan | The two names have no DNS entry. The first site is now at `tcmb.culture.tw` (200). The file gives the second one as a database of libraries, from the guides of the library of the National Taiwan University |
