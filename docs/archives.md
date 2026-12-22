@@ -33,7 +33,9 @@ No capture is an empty result with exit code 0.
   When the target has no capture, the result is empty, and a warning names the redirect capture and the target address to search next.
 - `lmt commoncrawl` reads the list of crawls from `collinfo.json` in `crawls.py`, with a cache of 7 days, and searches each crawl of `--crawl` or of the years, the oldest first, until `--limit`.
   `--crawl` does not go with `--from` or `--to`.
-  Each index query has a page number, and a match that is not exact first asks for the number of pages.
+  For each crawl, the command first asks for the number of pages, and then it reads each page.
+  An address with no captures usually has 0 pages, and then it costs one request for each crawl.
+  The captures of one address can be on two pages, or only on the second one.
   The index counts the pages from the address only, before it uses the filters.
   Thus a 404 is a page with no capture that agrees with the query, and the command reads the next page.
   A crawl with a 404 for each page gives no captures.

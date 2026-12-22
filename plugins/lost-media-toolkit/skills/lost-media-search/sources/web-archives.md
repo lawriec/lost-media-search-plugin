@@ -150,7 +150,7 @@ An exact query is fast, but a prefix query over many crawls is slow and often fa
 lmt commoncrawl "www.simonhilton.tv/" --from 2016 --to 2016 --json
 ```
 
-- Give only the years when the site was online, because each crawl is one more query.
+- Give only the years when the site was online, because each crawl costs one or more requests.
   A year has up to 12 crawls, and one crawl can take a minute when the index is slow (checked 2026-12).
 - Limit a prefix, host or domain match to one crawl with `--crawl <id>`.
 - `crawls_failed` and `crawls_not_searched` name the crawls that gave no answer.

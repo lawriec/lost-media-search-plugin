@@ -514,3 +514,23 @@ def test_a_response_tells_how_many_attempts_it_took() -> None:
     response = sent.post("https://example.com/ask", body={})
 
     assert http.attempts(response) == 1 + 1
+
+
+def test_a_temporary_error_of_a_host_is_sent_again() -> None:
+    """A host can give a temporary error with a status such as 400.
+
+    Only the text of the policy is a temporary error, and the body of another
+    answer with the same status still comes to the caller.
+    """
+    recorder = Recorder()
+    handler = answers(
+        httpx.Response(400, text="Error: closed"), httpx.Response(400, text="bad query")
+    )
+
+    with client(handler, recorder) as session:
+        response = session.get(
+            "https://example.com/", policy=http.HostPolicy(temporary=(400, b"closed"))
+        )
+
+    assert response.text == "bad query"
+    assert recorder.waits == [2.0]

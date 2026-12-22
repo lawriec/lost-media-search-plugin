@@ -154,7 +154,7 @@ def test_commoncrawl_reads_an_arc_record_of_2008() -> None:
 
 
 def test_commoncrawl_gives_an_empty_result_for_a_page_with_no_capture() -> None:
-    """A 404 of the index is a result with exit code 0."""
+    """No capture is a result with exit code 0."""
     listed = lmt("commoncrawl", NEVER_CAPTURED, "--from", "2026")
 
     assert result_of(listed)["captures"] == []
