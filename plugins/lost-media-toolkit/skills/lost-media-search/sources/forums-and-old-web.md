@@ -104,7 +104,7 @@ curl -sG -A "lost-media-toolkit" "https://groups.google.com/g/alt.video.tape-tra
   It is an HTML page of about 1 MB with 30 threads, so save it to a file.
   A thread has the address `https://groups.google.com/g/<group>/c/<thread>`, and a message has `/m/<message>` after it.
 - **Search all groups.**
-  This search sends a reader with no account to the login page (checked 2026-12).
+  This search sends a reader with no account to the log-in page (checked 2026-12).
   So search a named group, search with `site:groups.google.com`, or give the user the query.
 - **Spam.**
   Many groups are full of spam in their last years, so add `before:` to the query.
@@ -156,22 +156,24 @@ Use them for old software, shareware, demos and text files.
   `l=all` searches all lists, and `l=<list>@<domain>` searches one list.
   The query also takes `subject:`, `from:` and a range of dates:
 
-```bash
-curl -sG -A "lost-media-toolkit" https://www.mail-archive.com/search --data-urlencode l=all --data-urlencode 'q="unaired pilot" date:[20060101 TO 20081231]'
-```
+  ```bash
+  curl -sG -A "lost-media-toolkit" https://www.mail-archive.com/search --data-urlencode l=all --data-urlencode 'q="unaired pilot" date:[20060101 TO 20081231]'
+  ```
 
   Trap: another form of the range, such as `20060101..20081231`, gives 0 matches and no error.
 
 - **The archive of one list on Mailman.**
   Guess its address on the site of the project or the fan club: `/pipermail/<list>/` (Mailman 2) or `/archives/list/<list>@<domain>/` (Mailman 3).
+
 - **The archive of a list from one of its messages.**
   Read the `List-Archive` header of the message, which gives the address.
+
 - **Groups.io.**
   It sends a script to a check page (checked 2026-12), so search with `site:groups.io`, or give the link to the user.
 
 ## Yahoo Groups
 
-Yahoo Groups was the main host of fan mailing lists from about 1998 to 2010.
+Use it for fan mailing lists from about 1998 to 2010.
 Yahoo removed all messages on 2019-12-14.
 
 - **The web pages of a group in the Wayback Machine.**
@@ -192,14 +194,14 @@ Yahoo removed all messages on 2019-12-14.
   It read a blog of Blogger, an account of Flickr, a gallery of Listal and a thread of `desuarchive.org` (checked 2026-12).
   List the addresses of the first pictures before you download, here of a blog:
 
-```bash
-uvx gallery-dl --config-ignore --no-input -a "lost-media-toolkit" -g --range 1-20 "blogger:https://fourcolorshadows.blogspot.com/"
-```
+  ```bash
+  uvx gallery-dl --config-ignore --no-input -a "lost-media-toolkit" -g --range 1-20 "blogger:https://fourcolorshadows.blogspot.com/"
+  ```
 
-Its `--help` gives each option, and `--list-extractors` gives the sites with an example of each address.
-Put `blogger:` only before the address of a blog of Blogger.
-Use it with no log-in and no cookies, and only on a site that answers a plain request.
-Trap: with no `-a`, it sends the name of a browser.
+  `uvx gallery-dl --help` gives each option, and `--list-extractors` gives the sites with an example of each address.
+  Put `blogger:` only before the address of a blog of Blogger.
+  Use it with no log-in and no cookies, and only on a site that answers a plain request.
+  Trap: with no `-a`, it sends the name of a browser.
 
 - **Old threads of 4chan.**
   Read a thread or the first page of a board at `https://desuarchive.org/`, for example `/co/` for cartoons and comics.
@@ -213,11 +215,11 @@ A copy of deleted media can survive here, because users shared it again.
 | Site | State for a script (checked 2026-12) | Route |
 | --- | --- | --- |
 | Tumblr | A blog refuses it with a browser check (HTTP 403). | `site:tumblr.com`, an archived copy, or the user |
-| Facebook | It sends a reader to the login page. | `site:facebook.com`; the user searches the groups |
-| X | Its search gives no results without a login. | `site:x.com`, an archived copy, or the user with the exact queries |
+| Facebook | It sends a reader to the log-in page. | `site:facebook.com`; the user searches the groups |
+| X | Its search gives no results without a log-in. | `site:x.com`, an archived copy, or the user with the exact queries |
 | Instagram | A profile page gives only its description and its counts, with no posts. | `site:instagram.com`, or the user |
-| Discord | Each server needs a login. | Find a server in a public list of servers; the user joins and asks |
-| Telegram | A public channel has a web preview, with no login. | Find a channel in a public catalogue of channels, and read its preview |
+| Discord | Each server needs a log-in. | Find a server in a public list of servers; the user joins and asks |
+| Telegram | A public channel has a web preview, with no log-in. | Find a channel in a public catalogue of channels, and read its preview |
 
 - **A deleted post of Tumblr.**
   A reblog copies the post, with its text and its media, to another blog, and it survives when the first blog closes.
@@ -239,8 +241,8 @@ lmt wayback "twitter.com/lostmediawiki/status/" --match prefix --collapse urlkey
   Read the preview at `https://t.me/s/<channel>`.
   The parameter `q` searches the posts of the channel, and `before=<post number>` gives older posts:
 
-```bash
-curl -sG -A "lost-media-toolkit" "https://t.me/s/telegram" --data-urlencode "q=stories"
-```
+  ```bash
+  curl -sG -A "lost-media-toolkit" "https://t.me/s/telegram" --data-urlencode "q=stories"
+  ```
 
   Each post has the attribute `data-post` with the channel and the post number, and its date is in the `time` element.

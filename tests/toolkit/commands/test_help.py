@@ -1,4 +1,4 @@
-"""The help of each command documents its options, its result and its limits."""
+"""The help of the commands holds the facts that the skill leaves to it."""
 
 import pytest
 from click.testing import CliRunner
@@ -31,12 +31,15 @@ def help_of(command: str) -> str:
         ("wayback", "waits between its requests, also when several copies run"),
         ("wayback", "site_excluded"),
         ("commoncrawl", "one or more requests for each crawl"),
+        ("commoncrawl", "a year has up to 12 crawls"),
         ("commoncrawl", "crawls_failed and crawls_not_searched"),
-        ("commoncrawl", "such as CC-MAIN-2016-50"),
         ("commoncrawl", "does not go with --from and --to"),
         ("commoncrawl", "truncated is true"),
         ("commoncrawl", "domain adds its subdomains"),
         ("search", "asks the search engines"),
+        ("search", "Put QUERY in single quotation marks"),
+        ("search", "the title, the url, the content and the engines of each result"),
+        ("search", "ar, at, au, br, ca, ch"),
         ("search", "adds the engines of the region"),
         ("search", "does not translate the query"),
         ("search", "does not go with --category"),
@@ -44,7 +47,8 @@ def help_of(command: str) -> str:
         ("search", "unresponsive_engines"),
         ("search", "empty_engines"),
         ("search", "suggestions"),
-        ("search", "LMT_CONTACT"),
+        ("search", "LMT_CONTACT can hold an e-mail address or a web page"),
+        ("search", "it goes to these and to some other engines"),
         ("search", "LMT_PROXY_JP"),
         ("search", "socks5h://user:password@host:port"),
         ("search", "magnet"),
@@ -71,3 +75,9 @@ def help_of(command: str) -> str:
 def test_the_help_gives_the_fact(command: str, fact: str) -> None:
     """The skill does not repeat the help, so the help holds each of these facts."""
     assert fact in help_of(command)
+
+
+def test_the_help_does_not_break_the_id_of_a_crawl() -> None:
+    """A reader copies the ID, and a line break at a hyphen puts a space in it."""
+    result = CliRunner().invoke(main, ["commoncrawl", "--help"], terminal_width=80)
+    assert "CC-MAIN-2016-50" in result.output

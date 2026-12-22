@@ -23,7 +23,7 @@ Search with the title, and also with two or three words of the description, beca
    It is a different community with separate articles, so check it also when the first wiki has an article.
    Read it through its wiki API.
 3. **The wiki of the country of origin.**
-   The community of a country can have its own lost media wiki, with local cases that the English wikis do not have.
+   The community of a country can have its own lost media wiki, with local media that the English wikis do not have.
    The file of the region gives its address.
 4. **The forum of the Lost Media Wiki**, with the routes in the section about the forum.
 5. **r/lostmedia**, with a title search in Arctic Shift, or with a web search when that service is down.
@@ -88,8 +88,7 @@ The search page of the forum asks for a captcha (checked 2026-12), so find a thr
 
 Reddit refuses a script (HTTP 403, checked 2026-12).
 Arctic Shift (`arctic-shift.photon-reddit.com`) is a free archive of Reddit with a public API, and it needs no key.
-**It is down (checked 2026-12-22, HTTP 500).**
-Its owner wrote on 2026-12-21 that it will probably return, with no date, and that it gets no posts after 2026-12-17.
+**It is down (HTTP 500, checked 2026-12-22), and it has no posts after 2026-12-17.**
 Send one of the lines below one time, and when it fails, use the routes of the section "When Arctic Shift is down".
 The ID of a post is the part after `/comments/` in its address: `reddit.com/r/lostmedia/comments/102vn86/` has the ID `102vn86`.
 The help of `curl` gives each of its options.
@@ -191,8 +190,7 @@ When it is down, it gives HTTP 530, HTTP 404 for a correct address, or HTTP 500 
   2. Look for a capture of the thread in the web archives, also at its `old.reddit.com` address.
      Trap: some threads have no capture.
   3. Give the link to the user, and ask for the text.
-  4. For a large search of one subreddit, use the public data set of Reddit by subreddit, which is a torrent.
-     The guide to torrents in this skill gives its site.
+  4. For a large search of one subreddit, use the data set "Subreddit comments/submissions" of `academictorrents.com`, which is a torrent.
 - **Later**, do the search again, and write in the search log that it waits.
 
 ## Other communities
@@ -214,6 +212,6 @@ When it is down, it gives HTTP 530, HTTP 404 for a correct address, or HTTP 500 
 
 - **A Discord server.**
   The Lost Media Wiki has one, and many subjects have their own.
-  Give the user the name of the server and the exact question, because a server needs a login.
+  Give the user the name of the server and the exact question, because a server needs a log-in.
 - **A server or a subreddit that you do not know.**
   The directories of this skill have a search for public servers and a map of related subreddits.

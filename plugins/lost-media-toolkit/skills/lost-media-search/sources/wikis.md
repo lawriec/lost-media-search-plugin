@@ -124,16 +124,17 @@ An example is "The Day the Clown Cried (partially found unreleased Jerry Lewis d
 - **Articles of one kind.**
   Search the titles for a status word and a kind of media:
 
-```bash
-curl -sG -A "lost-media-toolkit" https://lostmediawiki.com/w/api.php --data-urlencode action=query --data-urlencode generator=search --data-urlencode 'gsrsearch="existence unconfirmed" commercial' --data-urlencode gsrwhat=title --data-urlencode gsrlimit=50 --data-urlencode redirects=1 --data-urlencode format=json --data-urlencode formatversion=2
-```
+  ```bash
+  curl -sG -A "lost-media-toolkit" https://lostmediawiki.com/w/api.php --data-urlencode action=query --data-urlencode generator=search --data-urlencode 'gsrsearch="existence unconfirmed" commercial' --data-urlencode gsrwhat=title --data-urlencode gsrlimit=50 --data-urlencode redirects=1 --data-urlencode format=json --data-urlencode formatversion=2
+  ```
 
-Trap: when the status changes, editors rename the article and the old title becomes a redirect.
-So some results have a new status: read the current title of each result.
+  Trap: when the status changes, editors rename the article and the old title becomes a redirect.
+  So some results have a new status: read the current title of each result.
 
 - **Articles of one country.**
   Search the titles for the nationality word, such as "Filipino" and not "Philippines", because the short descriptions use it.
   Then search also for the name of the country, for its channels.
+
 - **A name or a word in the text.**
   Set `gsrwhat` to `text`:
 
@@ -152,16 +153,16 @@ curl -sG -A "lost-media-toolkit" https://lostmediawiki.com/w/api.php --data-urle
   Read the found articles in bulk, 50 full articles in each request, and look for the route of each find.
   Save them to a file, because 50 articles are about 700 KB:
 
-```bash
-curl -sG -A "lost-media-toolkit" https://lostmediawiki.com/w/api.php --data-urlencode action=query --data-urlencode generator=categorymembers --data-urlencode "gcmtitle=Category:Found media" --data-urlencode gcmtype=page --data-urlencode gcmlimit=50 --data-urlencode prop=revisions --data-urlencode rvprop=content --data-urlencode rvslots=main --data-urlencode format=json --data-urlencode formatversion=2 > files/found-articles-1.json
-jq -r '.query.pages[] | "== \(.title)\n\(.revisions[0].slots.main.content)"' files/found-articles-1.json > files/found-articles-1.txt
-jq -r .continue.gcmcontinue files/found-articles-1.json
-```
+  ```bash
+  curl -sG -A "lost-media-toolkit" https://lostmediawiki.com/w/api.php --data-urlencode action=query --data-urlencode generator=categorymembers --data-urlencode "gcmtitle=Category:Found media" --data-urlencode gcmtype=page --data-urlencode gcmlimit=50 --data-urlencode prop=revisions --data-urlencode rvprop=content --data-urlencode rvslots=main --data-urlencode format=json --data-urlencode formatversion=2 > files/found-articles-1.json
+  jq -r '.query.pages[] | "== \(.title)\n\(.revisions[0].slots.main.content)"' files/found-articles-1.json > files/found-articles-1.txt
+  jq -r .continue.gcmcontinue files/found-articles-1.json
+  ```
 
-For the next 50, add `gcmcontinue=<the value of the last line>`.
-For one kind of media, use the search of the titles as the generator.
-Put `generator=search`, `gsrsearch="found" commercial`, `gsrwhat=title`, `gsrlimit=50` and `redirects=1` in place of `generator=categorymembers` and the `gcm` parameters.
-Then the next part is `gsroffset`.
+  For the next 50, add `gcmcontinue=<the value of the last line>`.
+  For one kind of media, use the search of the titles as the generator.
+  Put `generator=search`, `gsrsearch="found" commercial`, `gsrwhat=title`, `gsrlimit=50` and `redirects=1` in place of `generator=categorymembers` and the `gcm` parameters.
+  Then the next part is `gsroffset`.
 
 ## Fandom wikis
 
@@ -236,9 +237,9 @@ curl -sG -A "lost-media-toolkit" https://www.wikidata.org/w/api.php --data-urlen
   The query service at `https://query.wikidata.org/sparql` answers a simple query (checked 2026-12).
   This line finds the item with the IMDb ID `nm0001402`:
 
-```bash
-curl -sG -A "lost-media-toolkit" https://query.wikidata.org/sparql --data-urlencode format=json --data-urlencode 'query=SELECT ?item WHERE {?item wdt:P345 "nm0001402"}'
-```
+  ```bash
+  curl -sG -A "lost-media-toolkit" https://query.wikidata.org/sparql --data-urlencode format=json --data-urlencode 'query=SELECT ?item WHERE {?item wdt:P345 "nm0001402"}'
+  ```
 
   Trap: a large query can get no answer in 60 s, so make the query small.
 

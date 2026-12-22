@@ -1,6 +1,7 @@
 # Internet Archive
 
-This file tells how to search, list, read and download Internet Archive items with the `ia` command, which collections to search, and how to search inside disc images with Discmaster.
+This file tells how to search, list, read and download Internet Archive items with the `ia` command, and which collections to search.
+It also tells how to search inside disc images with Discmaster.
 
 - Search the metadata
 - Collections by kind
@@ -12,7 +13,7 @@ This file tells how to search, list, read and download Internet Archive items wi
 - Traps
 
 Run `ia` with `uvx --from internetarchive ia`, as each line below shows.
-It needs no login to search, read or download public files.
+It needs no log-in to search, read or download public files.
 `ia --help` and `ia <command> --help` give each option.
 Run it in the investigation folder: `--destdir files` puts each item in `files/<identifier>/`, and the folder must exist.
 
@@ -157,17 +158,19 @@ uvx --from internetarchive ia download DuckandC1951 DuckandC1951.ogv --destdir f
 
 - **All original files of an item, as evidence.**
   Add `--source original`, because with no file name `ia` also gets each derivative.
-  Then save the data of the item next to it, with the dates, the description and the checksum of each file.
-  `jq` removes the e-mail address of the uploader:
+  Then save the data of the item next to it, with the dates, the description and the checksum of each file:
 
-```bash
-uvx --from internetarchive ia download DuckandC1951 --source original --destdir files
-uvx --from internetarchive ia metadata DuckandC1951 | jq 'del(.metadata.uploader)' > files/20261222-ia-DuckandC1951.json
-```
+  ```bash
+  uvx --from internetarchive ia download DuckandC1951 --source original --glob='*' --exclude='*_meta.xml|*_meta.sqlite' --destdir files
+  uvx --from internetarchive ia metadata DuckandC1951 | jq 'del(.metadata.uploader, .metadata.curation)' > files/ia-DuckandC1951.json
+  ```
+
+  Trap: the data of an item can hold the e-mail address of the uploader or of a curator, so keep `--exclude` and `del(...)` in these lines.
 
 - **A check of a complete folder.**
   Run the same download again with `--checksum`, which gets each file again that is different from the original.
   Trap: with this option, `ia` does not continue a partial file, so do not use it to complete a download that stopped.
+
 - **With no `ia`.**
   Plain HTTP also continues a partial file:
 
@@ -183,7 +186,8 @@ curl -L -C - -A "lost-media-toolkit" -o files/DuckandC1951.ogv https://archive.o
 - **Files inside discs.**
   Discmaster, at `discmaster.textfiles.com`, searches the files inside the CD-ROM, disk and FTP images of about 44,000 Internet Archive items, also inside archives such as `.zip` (checked 2026-12).
   The search of the Internet Archive does not see these files.
-  Use it for a game, a demo, a clip, a sound, a picture or a document that can be on a magazine disc or in a shareware collection, also when no web archive has its site.
+  Use it for a game, a demo, a clip, a sound, a picture or a document that can be on a magazine disc or in a shareware collection.
+  Use it also when no web archive has the site of the file.
 
 ```bash
 curl -sG -A "lost-media-toolkit" "https://discmaster.textfiles.com/search" --data-urlencode "q=teletubbies" --data-urlencode "qfields=name" --data-urlencode "outputAs=json" --data-urlencode "limit=50"
@@ -208,6 +212,6 @@ curl -sG -A "lost-media-toolkit" "https://discmaster.textfiles.com/search" --dat
 - An item with `access-restricted-item: true` shows its titles, but its files have `private` set to true, and a download gives 401 or 403 (checked 2026-12).
   Look at its file list, because a preview picture can be public.
   - For an item of the lending library (`inlibrary`), borrowing needs the user's account in a browser, so give the link to the user.
-  - For an item of an Archive Team collection, look for the original address in the Wayback Machine, which plays the captures.
+  - For an item of an Archive Team collection, look for the original address in the Wayback Machine, which can play the capture.
 - `ia` tries a request again after HTTP 429 or 5xx, and waits for the time in `Retry-After` (checked 2026-12).
   If it still fails, stop for some minutes, because the Internet Archive blocks heavy automated traffic.

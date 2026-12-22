@@ -1,6 +1,6 @@
 # Marketplaces
 
-This file tells how to search current, sold and expired listings, and how to keep watch for a new listing.
+This file tells how to search current, sold and expired listings, and how to get a message about a new listing.
 
 - What a listing gives
 - The words of the search
@@ -68,7 +68,6 @@ lmt search 'site:worthpoint.com/worthopedia "playhouse" vhs' --json
 
 - Replace the site and the words.
 - The built-in web search is a second route.
-  Trap: it can ignore `site:` and give pages of other sites (checked 2026-12), so limit it to the site with its own setting when it has one.
 - An empty answer does not show that the site has no listing.
 
 ## Current listings

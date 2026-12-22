@@ -93,7 +93,7 @@ Name the files for each step in the plan of the brief.
 | You check what other people found and tried. | `sources/lost-media-community.md` | The lost media wikis, their forum, Reddit. |
 | You look in forums, Usenet, mailing lists or social posts, live or dead. | `sources/forums-and-old-web.md` | Forum addresses, Usenet, mirrors. |
 | A file can be on a file host, an FTP server, SoulSeek or a torrent. | `sources/file-hosts-and-torrents.md` | File searches, `lmt torrent`, safety. |
-| You need catalogues, newspapers, books, or trademark, patent and copyright records. | `sources/libraries-and-records.md` | Catalogues, listings, registers. |
+| You need newspapers, TV listings, trade papers, books, library catalogues, or trademark, patent, copyright or film licence records. | `sources/libraries-and-records.md` | Newspaper archives, catalogues, registers. |
 | A copy can be for sale, now or in the past. | `sources/marketplaces.md` | Current, sold and expired listings, alerts. |
 | The named sources are used up, or no file covers the country or the kind of source. | `sources/directories.md` | Lists of archives, newspapers, databases, search tools and markets. |
 | You start an intake, write the brief, or resume. | `techniques/intake-and-records.md` | Questions, the brief, the file forms. |

@@ -102,12 +102,10 @@ Put the title or the file name with the host name: `"mega.nz" "<title>"` or `sit
   The page needs scripts (checked 2026-12), so use the browser of the harness, or give the link to the user.
 - **The folder above a found file.**
   Remove the file name from the address and open the folder, because a server often lists the other files.
-- **The web search.**
-  Open folders have the words "index of" in their title, so search these words with the file name.
 
 ## FTP servers
 
-Universities, companies and people put files on FTP servers with an anonymous login, and an FTP search reads the file names.
+Universities, companies and people put files on FTP servers with an anonymous log-in, and an FTP search reads the file names.
 
 | Search | Address | State (checked 2026-12) |
 | --- | --- | --- |
@@ -190,11 +188,11 @@ Then use `lmt search '<title>' --category files`, which asks torrent indexes.
   Each result gives the seeds, the info hash and, in its `link`, the address of the `.torrent` file.
 
 - **The form of the torrent.**
-  Give the toolkit a hash alone as a magnet link: `magnet:?xt=urn:btih:<info hash>`.
   Use the `.torrent` file when its site gives it to a plain request, because the file list then does not wait for other peers.
 
 - **A site that does not answer.**
-  Record a dead end for that date, because a site can be blocked in the country of the user.
+  Record a dead end for that date.
+  A site can be blocked in the country of the user, so do not look for another address of it, and give the user the facts.
   Do not use a mirror of unknown origin.
 
 ## Large data sets as torrents
@@ -219,12 +217,11 @@ grep -i -A2 '<title>.*subreddit' files/academictorrents.xml
 - **GeoCities.**
   "Geocities - The Torrent" (689 GB) is a full copy, so use the web archives and the mirrors first.
 - **The size trap.**
-  Read `<size>` of the item, in bytes, before you plan a download, and tell the user the size of the selected files.
+  Read `<size>` of the item, in bytes, before you plan a download.
 
 ## Examine a torrent
 
 Examine each torrent that can hold the media with `lmt torrent info`.
-It downloads no content, but it joins the swarm, so other peers see the IP address of the user.
 
 ```bash
 lmt torrent info "magnet:?xt=urn:btih:08ada5a7a6183aae1e09d831df6748d566095a10&dn=Sintel" --json
@@ -232,8 +229,9 @@ lmt torrent info "magnet:?xt=urn:btih:08ada5a7a6183aae1e09d831df6748d566095a10&d
 
 - **Is the torrent alive?**
   Only `metadata: true` for a magnet link proves that a peer shares it.
-  For a `.torrent` file it is always true, so examine the info hash as a magnet link too.
-  Trap: a count of peers is not proof, because peers on the DHT can be crawlers with no data, and the counts of a tracker can be out of date.
+  Examine the info hash of a `.torrent` file as a magnet link too.
+  Trap: a count of peers is not proof, because peers on the DHT can be crawlers with no data.
+  The counts of a tracker can also be out of date.
 - **The torrent comes from the Internet Archive** (`archive_item`).
   Get its files over HTTP from the item.
 - **The torrent comes from a private tracker** (`private: true`).
@@ -257,14 +255,14 @@ lmt torrent info "magnet:?xt=urn:btih:08ada5a7a6183aae1e09d831df6748d566095a10&d
 3. When the user agrees, get the files into a new folder in `files/`, with the date and the source in its name:
 
    ```bash
-   lmt torrent get "magnet:?xt=urn:btih:08ada5a7a6183aae1e09d831df6748d566095a10&dn=Sintel" --files 1 --dest files/20261221-torrent-sintel --json
+   lmt torrent get "magnet:?xt=urn:btih:08ada5a7a6183aae1e09d831df6748d566095a10&dn=Sintel" --files 1 --dest files/<date>-torrent-sintel --json
    ```
 
 - Give a higher `--max-size` only after the user approves the size.
 
 ## When a torrent has no seeds
 
-A torrent of rare media often has one or two seeds, who are online only at some hours, so a download can stop for days and then complete.
+A torrent of obscure media often has one or two seeds, who are online only at some hours, so a download can stop for days and then complete.
 
 1. After `no_metadata`, run `lmt torrent info` again on different days and at different hours.
 2. After `no_peers`, run `lmt torrent get` again with the same `--dest`, on different days and at different hours.
@@ -303,7 +301,8 @@ Give the user each route that matches the media, with the facts below.
 - **An old ZIP file with a lost password.**
   The program bkcrack (`https://github.com/kimci86/bkcrack`) can open it when the ZIP has the old encryption ZipCrypto.
   `bkcrack -L <file>.zip` lists the files in the ZIP and their encryption.
-  It needs at least 12 known bytes of one file inside, and 8 of them must be together, such as the start of a file that you have from another place.
+  It needs at least 12 known bytes of one file inside, and 8 of them must be together.
+  They can be the start of a file that you have from another place.
   The user runs it, and only for a file that the user can lawfully open.
   Trap: it cannot open a ZIP with AES encryption.
 

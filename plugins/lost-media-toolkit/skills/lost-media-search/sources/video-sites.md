@@ -131,7 +131,8 @@ yt-dlp -S "res:480" -f "b[ext=mp4]/b" "https://www.dailymotion.com/video/x8vqf5a
   Add `--download-sections "*1:10:00-1:15:00"`, which also needs ffmpeg.
   Trap: the cut starts and ends at key pictures, so take some seconds more on each side.
 - **A list of videos.**
-  Run it in the background, because yt-dlp waits 10 to 20 seconds before each file to prevent a block, and the picture and the sound can be two files.
+  Run it in the background, because yt-dlp waits 10 to 20 seconds before each file to prevent a block.
+  The picture and the sound can be two files.
 - **"Has already been downloaded"** means that yt-dlp saved nothing new.
   For the address of a media file, such as `video.mp4`, give your own name with `-o`, because two sites can use one name.
 - **An address with `&list=`** gives the full playlist, and `--no-playlist` gives only its one video.
@@ -155,7 +156,8 @@ So this message does not tell that the video is gone.
    The list of a search gives the length, which a transcript needs.
 
 4. Try one video again after some hours, and send only one at a time from then on.
-   If it fails, open the page in a browser, when the harness has one, or give the user the link, and ask for the date, the description or a download.
+   If it fails, open the page in a browser, when the harness has one.
+   Or give the user the link, and ask for the date, the description or a download.
 
 5. Only for a download, comments or data that need yt-dlp itself, tell the user about the cookies file of yt-dlp, which only the user sets:
    - Use a second Google account and never the main one, because YouTube can close the Google account when a program uses it.
@@ -309,10 +311,20 @@ Search the title in the original language with `lmt search "<title>" --category 
 | TikTok | Parts of old tapes | Some posts refuse the network address |
 | Odysee | Copies of YouTube channels | Works |
 | PeerTube servers | Uploads of tapes on many small independent sites | A video works |
+| OK.ru, Aparat | Russian and Iranian videos | A video failed on each site |
 
 - **Vimeo, Bilibili and TikTok** refuse many VPN and hosting addresses, so tell this fact to a user with a VPN.
   Trap: a refusal of this kind tells nothing about the video.
-- **Dailymotion and Niconico** have an official search API that needs no key, for example: `curl -sG -A "lost-media-toolkit" "https://api.dailymotion.com/videos" --data-urlencode "search=lost commercial" --data-urlencode "fields=id,title,created_time,url" --data-urlencode "limit=20"`
+
+- **Dailymotion and Niconico** have an official search API that needs no key.
+  This line is for Dailymotion, and `sort=old` gives the oldest uploads first:
+
+  ```bash
+  curl -sG -A "lost-media-toolkit" "https://api.dailymotion.com/videos" --data-urlencode "search=lost commercial" --data-urlencode "fields=id,title,created_time,duration,owner.screenname,url" --data-urlencode "sort=old" --data-urlencode "limit=20"
+  ```
+
+  Trap: a `created_time` from before 2005 is older than the site, so it is not the date of the upload.
+
 - **All PeerTube servers at once**: Sepia Search has an API that needs no key.
   Add `start=20` for the next results.
 
@@ -351,9 +363,8 @@ A video of a closed site can still be in the Wayback Machine, because Archive Te
 | Stage6 | `stage6.divx.com/user/<user>/videos/` |
 | Sina Video (Chinese, also the files of old AcFun and Bilibili videos) | `video.sina.com.cn/v/b/<number>-<number>.html` |
 
-- **The collections of Archive Team.**
-  Their files are closed (HTTP 401), so do not record a dead end from the item page: the captures can play in the Wayback Machine.
-  Stage6 and Yahoo Video also have a list of titles that you can search, with the collections of the Internet Archive.
+- **The titles of Stage6 and Yahoo Video.**
+  The Internet Archive has a collection for each of the two sites, and you can search its titles.
 - **A large host.**
   List the exact address, one user or one show, and not the full host.
 - **Justin.tv and Periscope.**

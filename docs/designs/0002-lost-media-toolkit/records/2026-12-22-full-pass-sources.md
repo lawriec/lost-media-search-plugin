@@ -20,6 +20,7 @@ A fact that went into the help of `lmt` has a test in `tests/toolkit/commands/te
 | `sources/web-search.md` | The name of the program SearXNG | Removed: the agent does not need it for a search |
 | `sources/web-search.md` | The name `sources/wikis.md` | Said by the subject |
 | `sources/web-search.md` | How the search for the title of Clockman gave the Czech databases | Removed: the story of a find. Step 4 of "Query suggestions" has the technique |
+| `sources/web-search.md` | The first run downloads about 150 MB; `--region` does not translate the query | The help of `lmt search` |
 | `sources/web-archives.md` | "List the captures": the fields of a capture (`timestamp`, `original`, `mimetype`, `statuscode`, `digest`) | The help of `lmt wayback` |
 | `sources/web-archives.md` | `--from` and `--to` take a part of a timestamp | The help of `lmt wayback` |
 | `sources/web-archives.md` | What `--collapse urlkey` and `--collapse digest` give | The options are in the help. The use stays in "List the captures" and "Read a capture" |
@@ -35,6 +36,8 @@ A fact that went into the help of `lmt` has a test in `tests/toolkit/commands/te
 | `sources/web-archives.md` | The number of crawls in a year | The help of `lmt commoncrawl` |
 | `sources/web-archives.md` | Arquivo.pt and its `robots.txt` | "Archives that list their captures": "Wait 5 s between requests" |
 | `sources/web-archives.md` | `lmt wayback` waits for the rate limit, also when several copies run | The help of `lmt wayback` |
+| `sources/web-archives.md` | Give the address with no `http://` and no `www.`; what each value of `--match` finds | The help of `lmt wayback` |
+| `sources/web-archives.md` | What Common Crawl is, and what `truncated`, `crawls_failed` and `crawls_not_searched` mean | The help of `lmt commoncrawl`. What to do for each one stays |
 | `sources/internet-archive.md` | "Search the metadata first, because the media can already be on the Internet Archive" | Removed: `SKILL.md`, Lens 1, tells it |
 | `sources/internet-archive.md` | The `robots.txt` of Discmaster | A plain fact in "Discmaster": send few searches, each for one target |
 | `sources/internet-archive.md` | The query syntax and the date trap, in "Traps" | "Search the metadata" in the same file |
@@ -76,6 +79,8 @@ A fact that went into the help of `lmt` has a test in `tests/toolkit/commands/te
 | `sources/file-hosts-and-torrents.md` | The `robots.txt` of Nyaa | Now "Wait 5 s between requests" |
 | `sources/file-hosts-and-torrents.md` | "With no user name, curl logs in as the anonymous user" | Removed: the help of `curl` gives it |
 | `sources/file-hosts-and-torrents.md` | The two time-outs of Mamont in numbers | One short trap in the table of FTP searches |
+| `sources/file-hosts-and-torrents.md` | A magnet link from a hash alone | The help of `lmt torrent info` |
+| `sources/file-hosts-and-torrents.md` | "Open web folders": the web search for "index of" | `sources/web-search.md`, "Searches that find lost media", "Open folders on servers" |
 | `sources/libraries-and-records.md` | "What these records prove", the general explanation | The table "Which record gives which fact" |
 | `sources/libraries-and-records.md` | "Write each record as a finding" | `SKILL.md`, Records |
 | `sources/libraries-and-records.md` | "Newspapers", the introduction (what a listing holds, local papers) | The table of facts, and "Search old newspapers" |
@@ -93,6 +98,7 @@ A fact that went into the help of `lmt` has a test in `tests/toolkit/commands/te
 | `sources/directories.md` | "Dead sites and web archives" | `sources/web-archives.md`: "A site that the Wayback Machine excludes", "Archives that list their captures", "National web archives", "Other web archives" and "Dead sites that somebody saved" |
 | `sources/directories.md` | The command that reads a page of the Archive Team wiki | `sources/web-archives.md`, "Dead sites that somebody saved" |
 | `sources/directories.md` | "Collections of the Internet Archive" (ML23) | `sources/internet-archive.md`, "Find a collection", with an `ia` line in place of the `curl` line |
+| `sources/directories.md` | Wikipedia limits fast requests | `sources/wikis.md`, "Pace, limits and traps" |
 
 ## The candidates
 
@@ -129,9 +135,9 @@ A fact that went into the help of `lmt` has a test in `tests/toolkit/commands/te
 | `sources/internet-archive.md` | ML23 | "Find a collection" |
 | `sources/internet-archive.md` | `mediahistory` | Its home is `sources/libraries-and-records.md` |
 | `sources/video-sites.md` | SK2 | "Dead video sites", "Blip.tv". The index has JSON files, so a `curl` line reads it with no browser |
-| `sources/video-sites.md` | SK3 | "Dead video sites", the table and the entries on the collections, a large host, and Justin.tv and Periscope |
+| `sources/video-sites.md` | SK3 | "Dead video sites": the table, "A large host", and "Justin.tv and Periscope". The closed files of Archive Team are in `sources/internet-archive.md`, "Traps". Viddy stayed out, because no check found a capture of one video |
 | `sources/video-sites.md` | SK4 | "Dead video sites", "Veoh" |
-| `sources/video-sites.md` | SK5 | A pointer in "Dead video sites" to the collections of the Internet Archive |
+| `sources/video-sites.md` | SK5 | "Dead video sites", "The titles of Stage6 and Yahoo Video": a pointer to the collections of the Internet Archive |
 | `sources/video-sites.md` | SK19 | "Other video sites", with the row "PeerTube servers" |
 | `sources/video-sites.md` | SK27 | "Recover a video when you have its ID", step 5, with a request that gets one video |
 | `sources/video-sites.md` | RF12 | "Other video sites", the last entry, with JustWatch for the search by country |
@@ -148,7 +154,7 @@ A fact that went into the help of `lmt` has a test in `tests/toolkit/commands/te
 | `sources/wikis.md` | E1, CP7 | "Search" and "The Lost Media Wiki". The earlier text was correct |
 | `sources/lost-media-community.md` | CP14 | "The leads inside an article" |
 | `sources/lost-media-community.md` | CP28 | "What the communities do not call lost" |
-| `sources/lost-media-community.md` | RF14, CP23, row 8 of the summary | "Where to check first", step 3, in words; the addresses belong to the region files |
+| `sources/lost-media-community.md` | RF14, CP23, and row 8 of the summary (RA2, RA3, RA4, RA15, RA31, RS1, RS26, RE29) | "Where to check first", step 3, in words; the addresses belong to the region files |
 | `sources/lost-media-community.md` | DS101, DS95 | Home in `sources/directories.md`; "Other communities" points to it by the subject |
 | `sources/lost-media-community.md` | DS83 | "When Arctic Shift is down", one line by the subject |
 | `sources/lost-media-community.md` | E2 | Read a page of the wiki of a subreddit: the line keeps the slashes, and the text gives the reason |
@@ -176,6 +182,7 @@ A fact that went into the help of `lmt` has a test in `tests/toolkit/commands/te
 | `sources/file-hosts-and-torrents.md` | Too thin: SoulSeek | "Routes for the user": open the full shared folder |
 | `sources/file-hosts-and-torrents.md` | Real find 43 | "File hosts", "A file that was on Uloz.to" |
 | `sources/file-hosts-and-torrents.md` | Handbook, row 64, Zálohuj.si | Stayed out: `zalohuj.si` now goes to a guide on backups, and not to a file host |
+| `sources/file-hosts-and-torrents.md` | GW13 | Not here: it belongs to `media/games-and-web.md` |
 | `sources/libraries-and-records.md` | E6, TQ01 | "The catalogue of the Library of Congress" |
 | `sources/libraries-and-records.md` | TQ02 | "Copyright deposits" |
 | `sources/libraries-and-records.md` | TQ07 | "Copyright deposits" |
@@ -197,6 +204,8 @@ A fact that went into the help of `lmt` has a test in `tests/toolkit/commands/te
 | `sources/libraries-and-records.md` | RS5 | One line in "Newspaper archives"; the titles belong to the region files |
 | `sources/libraries-and-records.md` | RS39 | Not here: it belongs to the region files |
 | `sources/libraries-and-records.md` | RO24, RO34, DS54 | Not here: they belong to the region files |
+| `sources/libraries-and-records.md` | DS49 | Not here: it belongs to `regions/uk-and-ireland.md` |
+| `sources/libraries-and-records.md` | RF1 | "Copyright deposits". The list of titles that the Library holds belongs to `media/film-and-tv.md` |
 | `sources/marketplaces.md` | SK14 | 'A "wanted" advertisement' |
 | `sources/marketplaces.md` | SK15 | "The words of the search" (the origin) and "Charity shops, estate sales and local lots" |
 | `sources/marketplaces.md` | SK16 | "Charity shops, estate sales and local lots", with the pace of 120 s |
@@ -207,6 +216,7 @@ A fact that went into the help of `lmt` has a test in `tests/toolkit/commands/te
 | `sources/marketplaces.md` | DS44 | "Auction houses" |
 | `sources/marketplaces.md` | WorthPoint route | "Search one site through a search engine" and "Sold and expired listings" |
 | `sources/marketplaces.md` | RE10, DS33, DS34 | Home in `sources/directories.md`; "Select the market" points to it by the subject |
+| `sources/marketplaces.md` | RA5, RA16, RS17 | Not here: they belong to the region files |
 | `sources/directories.md` | ML4, ML13, PC17, DS58, DS59 | "Newspapers" |
 | `sources/directories.md` | ML5, ML6, ML12, ML17, ML21, ML22 | "Film, TV and sound archives" |
 | `sources/directories.md` | ML14, ML15, ML16 | "Lost films and lost TV" |
@@ -221,7 +231,7 @@ A fact that went into the help of `lmt` has a test in `tests/toolkit/commands/te
 | `sources/directories.md` | DS34, DS42, DS45, DS46, DS73 | "Markets by country" and "Search over many markets" |
 | `sources/directories.md` | DS101 | "Discord servers, Telegram channels and subreddits" |
 | `sources/directories.md` | DS94 | `sources/forums-and-old-web.md` has it |
-| `sources/directories.md` | DS23 | "Other sites by kind" |
+| `sources/directories.md` | DS23 | Not here: it belongs to `media/film-and-tv.md` |
 
 ## Facts of the records that a check changed
 
@@ -241,7 +251,7 @@ A fact that went into the help of `lmt` has a test in `tests/toolkit/commands/te
   Another form gives 0 results and no error.
 - E7: one request for many titles works with `prop=revisions`, and not with the full text of `prop=extracts`.
 - Arctic Shift is down.
-  Its owner wrote on 2026-12-21, in issue 99 of the project on GitHub, that it will probably return, with no date.
+  Its owner wrote on 2026-12-21, in [issue 99](https://github.com/ArthurHeitmann/arctic_shift/issues/99) of the project, that it will probably return, with no date.
   On 2026-12-18 the owner wrote that Reddit blocks a part of the collection.
   So the archive has no posts after 2026-12-17.
 - The option `--uniques-only` of `waybackpack` stops with an error, so the skill gives `--collapse digest`.
@@ -252,6 +262,7 @@ The service did not answer, or its answer needs a person.
 Each of these needs a check before the release.
 
 - `ia search --fts`: "temporarily unavailable" in each try.
+- The table row of BAnQ in Québec: it gave a list one time, and a challenge page after some requests.
 - The lines for `lmt commoncrawl`: the index gave HTTP 504.
 - `lmt wayback` for `twitter.com/lostmediawiki/status/`, for the feed of `lostmedia.wikia.com`, and for a thread of Reddit: the archive closed the connection.
 - Each line for Arctic Shift.

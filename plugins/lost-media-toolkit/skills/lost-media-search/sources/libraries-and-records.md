@@ -33,7 +33,7 @@ Start `ia` as `uvx --from internetarchive ia`.
 | The owner of a name, and its first use | A trademark record |
 | The maker and the look of a toy, a game or a device | A patent |
 | The text of a lost film | A copyright description, or a film licence file |
-| The place of a copy, a script or a tape | A library catalogue, or a finding aid |
+| The place of a copy, a screenplay or a tape | A library catalogue, or a finding aid |
 
 ## Search old newspapers
 
@@ -78,26 +78,30 @@ For a country that this table does not have, use the lists of newspapers by coun
   The link of a paper in the list holds its code, and `https://news.google.com/newspapers?nid=<code>` opens the paper.
   This line lists the dates near a date that have an issue, and `b_mode=2` in place of `b_mode=1` shows a year (checked 2026-12):
 
-```bash
-curl -sL -A "lost-media-toolkit" "https://news.google.com/newspapers?nid=8cBNEdFwSQkC&dat=19880801&b_mode=1&hl=en" | grep -oE 'dat=[0-9]{8}' | sort -u
-```
+  ```bash
+  curl -sL -A "lost-media-toolkit" "https://news.google.com/newspapers?nid=8cBNEdFwSQkC&dat=19880801&b_mode=1&hl=en" | grep -oE 'dat=[0-9]{8}' | sort -u
+  ```
 
-Then open `https://news.google.com/newspapers?nid=<code>&dat=<YYYYMMDD>&printsec=frontpage&hl=en`.
-Read the TV page in a browser, or give the link to the user, because the pages are pictures with no text search.
-Trap: a date with no issue gives HTTP 404, and some papers have no issues for full years.
+  Then open `https://news.google.com/newspapers?nid=<code>&dat=<YYYYMMDD>&printsec=frontpage&hl=en`.
+  Read the TV page in a browser, or give the link to the user, because the pages are pictures with no text search.
+  Trap: a date with no issue gives HTTP 404, and some papers have no issues for full years.
 
 - **The Google News Archive for other regions.**
   It also has papers of Asia, but its list did not show the large Arab and African papers.
+
 - **Newspapers.com with no subscription.**
   Search engines index many of its page records with their OCR text.
   Search with `site:newspapers.com` and the title to get the paper, the date and the page number.
   A person with no subscription can open up to five clippings that other users made (checked 2026-12).
+
 - **Newspapers.com through another service.**
   An Ancestry All Access membership includes the Basic level, which has fewer recent papers than Publisher Extra (checked 2026-12).
   The Wikipedia Library gives Publisher Extra free to an active editor (checked 2026-12).
   The editor has an account of at least 6 months, more than 500 edits, at least 10 edits in the last 30 days, and no block.
+
 - **The newspaper project of a US state.**
   Search for "<state> digital newspaper project" for the state where the media was made or aired.
+
 - **The student newspaper of a university.**
   Use it for a student film, a campus broadcast, or the early work of a maker who studied there.
   Search the site of the university for its student newspaper archive and for its research repository, which can hold the work itself.
@@ -108,9 +112,9 @@ Trap: a date with no issue gives HTTP 404, and some papers have no issues for fu
   The Internet Archive has scans with the listings of one region and week.
   The edition is usually in the title, so add the city or the region to the query:
 
-```bash
-uvx --from internetarchive ia search 'title:"tv guide" AND title:"new england" AND mediatype:texts' -f title
-```
+  ```bash
+  uvx --from internetarchive ia search 'title:"tv guide" AND title:"new england" AND mediatype:texts' -f title
+  ```
 
   Trap: there are only about 520 items for all regions and years, so look for the region and the week first.
 
@@ -150,25 +154,27 @@ Find that line with a full-text search, then identify the book, then get the pag
   Use it to find a book, its scans and its numbers.
   Its search API needs no key (checked 2026-12):
 
-```bash
-curl -s -A "lost-media-toolkit" "https://openlibrary.org/search.json?q=total+television&fields=key,title,first_publish_year,ebook_access,ia,oclc,lccn,isbn&limit=10"
-```
+  ```bash
+  curl -s -A "lost-media-toolkit" "https://openlibrary.org/search.json?q=total+television&fields=key,title,first_publish_year,ebook_access,ia,oclc,lccn,isbn&limit=10"
+  ```
 
-- `ebook_access` is `public` (free to read), `borrowable` (a loan with a free account of the user), `printdisabled` (only for users with a print disability) or `no_ebook` (only the record).
-- `ia` gives the identifiers of the scans at the Internet Archive, and its full-text search reads them.
-- `oclc`, `lccn` and `isbn` are the numbers for the other catalogues.
+  - `ebook_access` is `public` (free to read), `borrowable` (a loan with a free account of the user), `printdisabled` (only for users with a print disability) or `no_ebook` (only the record).
+  - `ia` gives the identifiers of the scans at the Internet Archive, and its full-text search reads them.
+  - `oclc`, `lccn` and `isbn` are the numbers for the other catalogues.
+
 - **HathiTrust.**
   It holds the scans of many research libraries.
   Its API needs no key, but it finds a book only by `oclc`, `lccn`, `isbn` or `htid` (checked 2026-12), so get the number from Open Library first:
 
-```bash
-curl -s -A "lost-media-toolkit" "https://catalog.hathitrust.org/api/volumes/brief/oclc/7174938.json"
-```
+  ```bash
+  curl -s -A "lost-media-toolkit" "https://catalog.hathitrust.org/api/volumes/brief/oclc/7174938.json"
+  ```
 
-- In `usRightsString`, "Full view" means that anyone can read the scan, and "Limited (search-only)" means that nobody can read it online.
-- A search inside a search-only book gives the page numbers of a term, with no text.
+  - In `usRightsString`, "Full view" means that anyone can read the scan, and "Limited (search-only)" means that nobody can read it online.
+  - A search inside a search-only book gives the page numbers of a term, with no text.
   The user does it in a browser, and then asks for those pages through interlibrary loan.
-- Trap: the full-text search at `babel.hathitrust.org` refuses a script (HTTP 403, checked 2026-12), so give the link to the user.
+  - Trap: the full-text search at `babel.hathitrust.org` refuses a script (HTTP 403, checked 2026-12), so give the link to the user.
+
 - **Google Books.**
   A search inside a book in copyright gives up to three short passages.
   Search with `site:books.google.com` and an exact phrase, or give the link to the user, because the site sends a script to a captcha (checked 2026-12).
@@ -179,8 +185,8 @@ curl -s -A "lost-media-toolkit" "https://catalog.hathitrust.org/api/volumes/brie
 
 | Catalogue | What it finds | Access (checked 2026-12) |
 | --- | --- | --- |
-| WorldCat, `search.worldcat.org` | The libraries of the world that hold an item, also scripts, production papers, tapes and films | Sends a script to a log-in page, and asks a person for a free account after some searches |
-| ArchiveGrid, `researchworks.oclc.org/archivegrid` | Descriptions of archival collections, most of them in the United States. A finding aid can list a script or a tape in the papers of a person or a company | Refuses a script (HTTP 403) |
+| WorldCat, `search.worldcat.org` | The libraries of the world that hold an item, also screenplays, production papers, tapes and films | Sends a script to a log-in page, and asks a person for a free account after some searches |
+| ArchiveGrid, `researchworks.oclc.org/archivegrid` | Descriptions of archival collections, most of them in the United States. A finding aid can list a screenplay or a tape in the papers of a person or a company | Refuses a script (HTTP 403) |
 | KVK, `https://kvk.bibliothek.kit.edu/` | One search over many library catalogues, most of them in Europe | Gives a script only a challenge page |
 | Library Hub Discover, `https://discover.libraryhub.jisc.ac.uk/` | The research libraries of the UK | Refuses a script (HTTP 403) |
 
@@ -276,14 +282,15 @@ Trap: registration is voluntary, so no record proves nothing.
 - **From 1978 to now.**
   `https://publicrecords.copyright.gov/` also has some records from 1898 to 1945 (checked 2026-12).
   Use the browser of the harness, or give the link to the user, because the page gives a script no records.
+
 - **Films and TV films, 1912 to 1978, as plain text.**
   Project Gutenberg has the film volumes of the Catalog of Copyright Entries, with the claimant, the length, the date and the registration number.
   Get the volume of the years one time, and search in the file:
 
-```bash
-curl -sL -A "lost-media-toolkit" "https://www.gutenberg.org/ebooks/59656.txt.utf-8" -o files/copyright-films-1950-1959.txt
-grep -i -B2 -A6 "pilot film" files/copyright-films-1950-1959.txt
-```
+  ```bash
+  curl -sL -A "lost-media-toolkit" "https://www.gutenberg.org/ebooks/59656.txt.utf-8" -o files/copyright-films-1950-1959.txt
+  grep -i -B2 -A6 "pilot film" files/copyright-films-1950-1959.txt
+  ```
 
   The volumes are 51836 (1912 to 1939), 58237 (1940 to 1949), 59656 (1950 to 1959), 44621 (1960 to 1969), 63357 (1970), 63066 (1971), 65190 (1972), 66625 (1973), 72054 (1974), 74885 (1975), 76915 (1976), 77697 (1977) and 78638 (1978).
 
@@ -333,10 +340,10 @@ A maker often registers a pilot before a sale, so a copy of a pilot that never a
 
 - **New York, 1921 to 1965.**
   The State Archives hold about 73,000 files, one for each film that a distributor wanted to show in the state (series A1418).
-  A file can have the script, the report of the examiner, the cuts, letters and advertisements, also for foreign and exploitation films.
+  A file can have the screenplay, the report of the examiner, the cuts, letters and advertisements, also for foreign and exploitation films.
   The finding aid is `https://iarchives.nysed.gov/xtf/pdf/A1418.pdf`.
-  The index of titles tells if a script exists: search with `site:archives.nysed.gov "motion picture division index"` and the title.
+  The index of titles tells if a screenplay exists: search with `site:archives.nysed.gov "motion picture division index"` and the title.
   The user can also open `https://www.archives.nysed.gov/research/motion-picture-division-index`.
   The user asks for a copy with the button of the index, or at <archref@nysed.gov>, and pays for the copy before it comes.
-  Most silent films have no script in the file.
+  Most silent films have no screenplay in the file.
   Trap: the index fails for a script, because the site sends an incomplete TLS certificate chain (checked 2026-12).

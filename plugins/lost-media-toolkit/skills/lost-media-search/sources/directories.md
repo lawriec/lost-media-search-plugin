@@ -35,7 +35,6 @@ curl -sG -A "lost-media-toolkit" https://en.wikipedia.org/w/api.php --data-urlen
 ```
 
 - Get the numbers again for each search, because an edit of the page changes them.
-- Wikipedia limits fast requests, so wait some seconds between them.
 
 Each address below answered a script on 2026-12-22, if its entry does not say something else.
 
@@ -94,15 +93,15 @@ curl -sG -A "lost-media-toolkit" https://wiki.musicbrainz.org/api.php --data-url
 - **Scans of game magazines, by platform and language**: `Wikipedia:WikiProject Video games/Reference library` on Wikipedia.
   A sub-page has archived copies of dead game sites.
 - **Archives of commercials**: the post "Search resources + tools" of r/LostCommercials, at `reddit.com/comments/1anprhf`, from 2024-02.
-  Read it through Arctic Shift, which is down (checked 2026-12-22), or give the link to the user.
+  Read it through the archive of Reddit, or give the link to the user.
 
 ## Video sites
 
 - **Video and audio sites of a country or a broadcaster**: search the list of `yt-dlp` for the name of the country, the channel or the word "tv":
 
-```bash
-curl -s -A "lost-media-toolkit" https://raw.githubusercontent.com/yt-dlp/yt-dlp/master/supportedsites.md | grep -i "rtve" | cut -c1-200
-```
+  ```bash
+  curl -s -A "lost-media-toolkit" https://raw.githubusercontent.com/yt-dlp/yt-dlp/master/supportedsites.md | grep -i "rtve" | cut -c1-200
+  ```
 
   Trap: "Currently broken" in a line means that `yt-dlp` cannot read the site now, and not that the site is gone.
 
@@ -173,6 +172,5 @@ Each of these is a second choice for its kind.
 | The name of a full music file with no tags | `https://acoustid.org/` | The pages answer; the API needs a key, so it is a step of the user |
 | Torrents by name | `https://bitsearch.eu/search?q=<words>` | Answers. Warn the user before you give the link, because its advertisements can be harmful |
 | Small old forums, also those of Yuku | `https://www.tapatalk.com/groups/` | Refuses a script (HTTP 403): search with `site:tapatalk.com` |
-| Old game and schedule pages of Nickelodeon | `lmt wayback "nick.com/tv/schedule" --match prefix --collapse urlkey --status 200` | Most captures hold only the top frame, with a list of shows and no times |
 | *Pokémon* in all media | `https://bulbapedia.bulbagarden.net/w/api.php` | The wiki API answers |
 | *Mario* in all media | `https://www.mariowiki.com/api.php` | The wiki API answers |

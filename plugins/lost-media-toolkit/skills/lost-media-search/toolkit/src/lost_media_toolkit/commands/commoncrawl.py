@@ -58,8 +58,8 @@ class CommonCrawlOptions(TypedDict):
     "--crawl",
     multiple=True,
     metavar="ID",
-    help="Search only this crawl, such as CC-MAIN-2016-50. Repeat the option for "
-    "more crawls. It does not go with --from and --to.",
+    help="An ID such as CC-MAIN-2016-50. Search only this crawl. Repeat the option "
+    "for more crawls. It does not go with --from and --to.",
 )
 @archive_options
 @click.option(

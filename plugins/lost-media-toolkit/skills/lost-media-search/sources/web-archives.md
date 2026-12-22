@@ -26,10 +26,8 @@ Start with the list of captures, and not with one copy.
 
 - **One page.**
   `lmt wayback "<address>" --json` gives the dates and the status of each capture.
-  Give the address without `http://` and `www.`, because the archive then matches each form of it.
 - **All archived addresses of a folder or a site.**
-  Use `--match prefix` for a folder, `--match host` for a host, or `--match domain` for a host with its subdomains.
-  Add `--collapse urlkey`, because without it one busy page fills the list.
+  Use `--match`, and add `--collapse urlkey`, because without it one busy page fills the list.
   Read all of the file that the command writes, because the useful address is often far down the list.
   Trap: a list of a large folder takes a minute or more, so make the prefix as narrow as you can.
 
@@ -122,7 +120,6 @@ grep -iE '\.(mov|mp4|m4v|flv|f4v|wmv|asf|avi|mpg|rm|ram|mp3|wav|swf|dcr|dir)([?]
 
 ## Common Crawl
 
-Common Crawl is an independent crawl of the web from 2008, with one index for each crawl.
 Use it when the Wayback Machine has no good capture of the address, or excludes the site.
 It has captures only if the site let its crawler in.
 
@@ -139,27 +136,26 @@ lmt commoncrawl "www.simonhilton.tv/" --from 2016 --to 2016 --json
   Trap: the same query over many crawls is slow and often fails (checked 2026-12).
 - **One capture.**
   Take its `timestamp` and its `crawl` from the list.
-  Trap: `truncated` is true when the crawler kept only the first part of a large file, so record it as a part.
+  Trap: record a capture with `truncated` as a part of the file.
 
 ```bash
 lmt commoncrawl "www.simonhilton.tv/" --get 20161207200906 --crawl CC-MAIN-2016-50 --text --json
 ```
 
 - **Crawls with no answer.**
-  `crawls_failed` and `crawls_not_searched` name them.
-  Run the line again later with one `--crawl` for each of them, before you record a dead end.
+  Run the line again later with one `--crawl` for each crawl in `crawls_failed` and `crawls_not_searched`, before you record a dead end.
 
 ## A site that the Wayback Machine excludes
 
 A site owner can ask the Internet Archive to hide all captures.
-Then `lmt wayback` stops with the error code `site_excluded`, and a retry does not help.
+Then `lmt wayback` stops with the error code `site_excluded`.
 Use these routes in this order:
 
 1. Collect exact addresses of the site from search results, wikis, forum posts and pages that link to it.
 2. Search each address with `lmt commoncrawl`.
    To find more addresses, list the host in one crawl of a year when the site was online.
 3. Ask each archive of the next section for its captures of the address.
-4. For single pages, use archive.today and `https://ghostarchive.org/`.
+4. For single pages, look also in `https://ghostarchive.org/`.
 
 The page `List of websites excluded from the Wayback Machine` of the Archive Team wiki names the known sites.
 Its sub-pages `/Partial exclusions`, `/Time exclusions` and `/Former exclusions` give hidden folders, hidden years and sites that came back.
@@ -175,15 +171,16 @@ Put the full address of the lost page after the address of the list.
 | UK Government Web Archive | `https://webarchive.nationalarchives.gov.uk/ukgwa/timemap/link/<address>` | Open the address in the list. |
 | Arquivo.pt: Portugal, and pages from many countries | `https://arquivo.pt/wayback/timemap/link/<address>` | Open `https://arquivo.pt/noFrame/replay/<timestamp>id_/<address>`. |
 | Library and Archives Canada | `https://webarchiveweb.wayback.bac-lac.canada.ca/web/timemap/link/<address>` | Open the address in the list. |
-| BAnQ: Québec | `https://waext.banq.qc.ca/wayback/timemap/link/<address>` | Open the address in the list. |
-| archive.today: single pages that people saved, often social posts and news | `http://archive.today/timemap/<address>` | A captcha for a script: give the link to the user. |
+| BAnQ: Québec | `https://waext.banq.qc.ca/wayback/timemap/link/<address>` | It can give a script a challenge page with status 200: then give the link to the user. |
+| archive.today: single pages that people saved, often social posts and news | `http://archive.today/timemap/<address>` | A captcha for a script: give the user `https://archive.ph/newest/<address>`, which opens the newest copy. |
 
 ```bash
 curl -sL -m 120 -A "lost-media-toolkit" "https://wayback.archive-it.org/all/timemap/link/http://tvseriesfinale.com/" | grep 'rel="[a-z ]*memento"'
 ```
 
 - Each line gives the address and the date of one capture.
-- For the original HTML, put `id_` after the timestamp in the address of the capture.
+- For the original HTML, put `id_` after the timestamp in the address of the capture, in place of `mp_` when the address has it.
+- Trap: an answer that is an HTML page is a refusal, and not an empty list.
 - Trap: the front page of a large site can give a list of 50 MB or more, so ask for the exact page.
 - **More archives with such a list**: `https://raw.githubusercontent.com/oduwsdl/MemGator/master/docs/archives.json` gives the address `timemap` of each.
   Trap: many refuse a script, such as those of Iceland, Australia, Scotland, Israel and the Library of Congress (checked 2026-12).
@@ -268,7 +265,7 @@ curl -sG -A "lost-media-toolkit" https://wiki.archiveteam.org/api.php --data-url
 - **A site that closes soon, or closed in a known month**: the page `Deathwatch`.
   Save the pages that you need before the date.
 - **All collections of Archive Team**: search the Internet Archive for a word of the site, as below.
-  Then list the old address of the page with `lmt wayback`, because that is where you read the captures of a closed (`private`) collection.
+  Then list the old address of the page with `lmt wayback`.
 
 ```bash
 uvx --from internetarchive ia search 'collection:archiveteam AND mediatype:collection AND title:(mochimedia)' -f title

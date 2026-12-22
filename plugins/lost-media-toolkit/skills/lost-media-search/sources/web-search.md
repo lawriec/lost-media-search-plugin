@@ -24,7 +24,7 @@ It gives the operators that each engine obeys, the date filters, the region sear
   Use it as the main route, because it asks many indexes at the same time, and no index has all pages.
   It also sends your operators to the engines, searches in one country or language, and gives query suggestions.
   A plain search asks Google, Yahoo, DuckDuckGo, Qwant and Yandex, and smaller indexes, such as Wiby and Neocities for personal sites and BoardReader for forums.
-  Trap: the first run downloads about 150 MB and takes about one minute.
+  Trap: the first run takes about one minute.
 - **Wiby.**
   It has only small, hand-made pages in the style of the 1990s web, such as old programme lists and fan pages, which large engines put last.
   Use it with one or two words, with `lmt search 'Pinwheel Nickelodeon' --engines wiby`.
@@ -134,16 +134,16 @@ So also search without the filter.
 - **The country of origin.**
   Search in the language of the media, with its title in the original script, and give the region.
   An English search often does not show these pages.
-  Trap: `--region` does not translate the query.
 
 ```bash
 lmt search 'ルパン三世 CM ペプシ' --region jp
 ```
 
 - **The indexes of a country.**
-  `--region` also adds the engines of the region: `cz` adds Seznam, `kr` adds Naver, `no` adds ABC Nyheter, and `cn`, `hk` and `tw` add Baidu, Sogou and 360 Search.
+  `--region` also adds the engines of the region: `cz` adds Seznam, `kr` adds Naver, `no` adds ABC Nyheter, and `cn`, `hk` and `tw` add Baidu, Sogou, Quark and 360 Search.
   With `--category videos`, `cn` adds Chinese video sites, and `fr` adds the archive INA.
   Trap: Naver gave some addresses that do not go with their titles (checked 2026-12), so open the page before you record it.
+  Trap: Baidu and Sogou gave an error in each search (checked 2026-12).
 
 ```bash
 lmt search 'O parádivé Sally' --region cz
