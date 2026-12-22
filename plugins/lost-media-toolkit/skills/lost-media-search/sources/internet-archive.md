@@ -107,7 +107,7 @@ uvx --from internetarchive ia download DuckandC1951 DuckandC1951.ogv --destdir f
 - If `ia` is not available, use plain HTTP, which also continues a partial file:
 
 ```bash
-curl -L -C - -A "generic-research-client/1.0" -o files/DuckandC1951.ogv https://archive.org/download/DuckandC1951/DuckandC1951.ogv
+curl -L -C - -A "lost-media-toolkit" -o files/DuckandC1951.ogv https://archive.org/download/DuckandC1951/DuckandC1951.ogv
 ```
 
 ## Discmaster
@@ -117,7 +117,7 @@ The Internet Archive search does not see these files, because it reads only the 
 Use it for a game, a demo, a clip, a sound or a document that can be on an old magazine disc or a shareware collection.
 
 ```bash
-curl -sG -A "generic-research-client/1.0" "https://discmaster.textfiles.com/search" --data-urlencode "q=teletubbies" --data-urlencode "qfields=name" --data-urlencode "outputAs=json" --data-urlencode "limit=50"
+curl -sG -A "lost-media-toolkit" "https://discmaster.textfiles.com/search" --data-urlencode "q=teletubbies" --data-urlencode "qfields=name" --data-urlencode "outputAs=json" --data-urlencode "limit=50"
 ```
 
 - `qfields=name` searches file names, and `qfields=t` searches the text inside the files.

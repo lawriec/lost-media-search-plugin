@@ -54,7 +54,7 @@ Sellers, uploaders and forum users write them.
   It needs no key (checked 2026-12), and it sorts by the upload date, so the oldest uploads come first:
 
 ```bash
-curl -sG -A "generic-research-client/1.0" "https://snapshot.search.nicovideo.jp/api/v2/snapshot/video/contents/search" --data-urlencode "q=CM 1989" --data-urlencode "targets=title,description,tags" --data-urlencode "fields=contentId,title,startTime" --data-urlencode "_sort=+startTime" --data-urlencode "_limit=20" --data-urlencode "_context=lost-media-search"
+curl -sG -A "lost-media-toolkit" "https://snapshot.search.nicovideo.jp/api/v2/snapshot/video/contents/search" --data-urlencode "q=CM 1989" --data-urlencode "targets=title,description,tags" --data-urlencode "fields=contentId,title,startTime" --data-urlencode "_sort=+startTime" --data-urlencode "_limit=20" --data-urlencode "_context=lost-media-search"
 ```
 
 - The result is JSON, and the page of each video is `https://www.nicovideo.jp/watch/<contentId>`.
@@ -104,7 +104,7 @@ The National Diet Library (NDL) receives a copy of each publication of Japan, wi
   Its OpenSearch API needs no key, and it gives RSS 2.0 (checked 2026-12):
 
 ```bash
-curl -sG -A "generic-research-client/1.0" "https://ndlsearch.ndl.go.jp/api/opensearch" --data-urlencode "title=ウルトラマン 番組" --data-urlencode "cnt=20"
+curl -sG -A "lost-media-toolkit" "https://ndlsearch.ndl.go.jp/api/opensearch" --data-urlencode "title=ウルトラマン 番組" --data-urlencode "cnt=20"
 ```
 
 - Use `title=`, `creator=` or `any=` for the field, and `cnt=` for the count of results.

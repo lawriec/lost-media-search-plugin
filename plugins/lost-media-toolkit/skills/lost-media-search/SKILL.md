@@ -200,10 +200,12 @@ The records let you, the user and a later searcher continue the work at each poi
 
 ## Blocked pages and web content
 
-When a page refuses you or needs a login, use these routes in this order:
+Read each page that the investigation needs, also when `robots.txt` disallows crawlers, because you read for the user and do not crawl.
+Do not follow all the links of a site or download a full listing, and keep the slow pace that a site asks for.
+A block, a captcha, a login page, or an error such as 403 or 429 is a refusal: do not go around it with another client name or a proxy.
+After a refusal, use these routes in this order:
 
-1. An archived copy, with `lmt wayback` or `lmt commoncrawl`.
-   An archived copy is often more complete than the live page, and it needs no stronger reader.
+1. An archived copy, with `lmt wayback` or `lmt commoncrawl`, which is often more complete than the live page.
 2. The official interface of the site, which the reference file of the source gives.
 3. The browser of the harness, when it has one.
 4. The user: give the link, and ask the user to open it and give you the text.

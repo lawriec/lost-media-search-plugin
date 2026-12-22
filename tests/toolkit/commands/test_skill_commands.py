@@ -17,6 +17,8 @@ NAMED = re.compile(r"\blmt ([a-z][a-z-]*)(?: ([a-z][a-z-]*))?")
 CALL = re.compile(r"\blmt ([a-z][a-z-]*)((?: [^`\n|;&#]*)?)")
 OPTION = re.compile(r"(?<![\w-])--[a-z][a-z0-9-]*")
 QUOTED = re.compile(r"\"[^\"]*\"|'[^']*'")
+WEB_REQUEST = re.compile(r"^curl .*https?://.*$", re.MULTILINE)
+CLIENT = '-A "lost-media-toolkit"'
 
 
 def unknown_commands(text: str) -> list[str]:
@@ -73,6 +75,11 @@ def unknown_options(text: str) -> list[str]:
             if option not in options_of(command)
         )
     return unknown
+
+
+def unnamed_requests(text: str) -> list[str]:
+    """Give each `curl` line to a web address that does not name the product."""
+    return [line for line in WEB_REQUEST.findall(text) if CLIENT not in line]
 
 
 def test_a_command_that_the_toolkit_does_not_have_is_found() -> None:
@@ -160,3 +167,27 @@ def test_the_template_has_the_sections_that_the_skill_describes() -> None:
     written = re.findall(r"^## .+$", template, re.MULTILINE)
 
     assert written == described
+
+
+def test_a_curl_line_with_another_client_name_is_found() -> None:
+    """A web request names the product, and an FTP request has no such name."""
+    text = (
+        'curl -s -A "lost-media-toolkit" https://example.org/a\n'
+        'curl -s -A "other-client/1.0" https://example.org/b\n'
+        "curl -s --list-only ftp://example.org/c\n"
+    )
+
+    assert unnamed_requests(text) == [
+        'curl -s -A "other-client/1.0" https://example.org/b'
+    ]
+
+
+def test_each_curl_line_of_the_skill_names_the_product() -> None:
+    """Each `curl` line to a web address in a skill file names the product."""
+    unnamed = [
+        f"{path.relative_to(SKILL)}: {line}"
+        for path in sorted(SKILL.rglob("*.md"))
+        for line in unnamed_requests(path.read_text(encoding="utf-8"))
+    ]
+
+    assert unnamed == []

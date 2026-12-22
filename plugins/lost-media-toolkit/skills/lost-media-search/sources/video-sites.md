@@ -155,7 +155,7 @@ The ID is the 11 characters after `v=`.
 1. Ask the finder, which searches about ten archives with one request (checked 2026-12):
 
    ```bash
-   curl -s -A "generic-research-client/1.0" "https://findyoutubevideo.thetechrobo.ca/api/v5/<id>"
+   curl -s -A "lost-media-toolkit" "https://findyoutubevideo.thetechrobo.ca/api/v5/<id>"
    ```
 
    - In `keys`, each archive has `archived`, `metaonly` (only the title and the like), `available`, with the addresses, and `note`.
@@ -253,5 +253,5 @@ Search the title in the original language with `lmt search "<title>" --category 
 
 - Vimeo, Bilibili and TikTok refuse many VPN and hosting addresses.
   A refusal of this kind tells nothing about the video, so open it in a browser, when the harness has one, or give the link to the user.
-- Dailymotion and Niconico have an official search API that needs no key, for example: `curl -sG -A "generic-research-client/1.0" "https://api.dailymotion.com/videos" --data-urlencode "search=lost commercial" --data-urlencode "fields=id,title,created_time,url" --data-urlencode "limit=20"`
+- Dailymotion and Niconico have an official search API that needs no key, for example: `curl -sG -A "lost-media-toolkit" "https://api.dailymotion.com/videos" --data-urlencode "search=lost commercial" --data-urlencode "fields=id,title,created_time,url" --data-urlencode "limit=20"`
 - On another site that yt-dlp cannot search, use the built-in web search with `site:` and the title.

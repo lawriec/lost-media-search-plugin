@@ -71,7 +71,7 @@ It gives the label, the catalogue number, the barcode, the country and the date 
 Its API needs no key (checked 2026-12).
 
 ```bash
-curl -s -A "lost-media-toolkit/2.0 ( generic research client )" "https://musicbrainz.org/ws/2/recording?query=recording:%22Let%20Down%22%20AND%20artist:Radiohead&limit=3&fmt=json"
+curl -s -A "lost-media-toolkit" "https://musicbrainz.org/ws/2/recording?query=recording:%22Let%20Down%22%20AND%20artist:Radiohead&limit=3&fmt=json"
 ```
 
 - Send a User-Agent with a client name, because MusicBrainz can refuse a request without one.

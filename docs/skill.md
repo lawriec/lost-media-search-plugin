@@ -35,6 +35,10 @@ The skill holds the method of an investigation and the guide to the toolkit.
 - The frontmatter has only the fields of the Agent Skills standard, because a claude.ai upload refuses other fields.
   The description has at most 1,024 characters.
 - Each file has fewer than 300 lines, and a reference file with more than 100 lines starts with a list of its sections.
+- Each `curl` line to a web address sends the User-Agent `lost-media-toolkit`, which names the product and no person.
+  It has no version, because no check keeps a number in the skill files current.
+- `SKILL.md` gives the rule for `robots.txt` and for refusals once.
+  A reference file gives only the facts of a site: how it answers a plain request, and the date of the check.
 - No file of the plugin names the design history.
   The plugin tells what the system is now.
 
@@ -47,7 +51,7 @@ The skill holds the method of an investigation and the guide to the toolkit.
 | The hook `versions` (`harness versions`) | The plugin manifest, the marketplace file, the toolkit package and the root package have one version |
 | The hook `licence copy` (`harness copies`) | `LICENSE` in the skill folder is equal to `LICENSE` at the repo root |
 | The hook `skill file length` | Each Markdown file of the skill has fewer than 300 lines |
-| The toolkit test `test_skill_commands.py` | Each `lmt <command>` in a Markdown file of the skill is a command of the toolkit, each option after it is an option of that command, and the template of `INVESTIGATION.md` has the level 2 headings that `techniques/intake-and-records.md` describes |
+| The toolkit test `test_skill_commands.py` | Each `lmt <command>` in a Markdown file of the skill is a command of the toolkit, each option after it is an option of that command, the template of `INVESTIGATION.md` has the level 2 headings that `techniques/intake-and-records.md` describes, and each `curl` line to a web address sends the User-Agent of the product |
 
 The Markdown link check does not see a path in a code span, so the hook `skill structure` checks such paths.
 The toolkit test reads `lmt` and the next word as a command, also in prose.
