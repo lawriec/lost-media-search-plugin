@@ -51,16 +51,23 @@ class WaybackOptions(TypedDict):
 @output.command("wayback")
 @click.argument("url")
 @click.option(
-    "--from", "since", type=WAYBACK_TIMESTAMP, help="The first time, as a timestamp."
+    "--from",
+    "since",
+    type=WAYBACK_TIMESTAMP,
+    help="The first time, such as 1999 or 200306.",
 )
 @click.option(
-    "--to", "until", type=WAYBACK_TIMESTAMP, help="The last time, as a timestamp."
+    "--to",
+    "until",
+    type=WAYBACK_TIMESTAMP,
+    help="The last time, such as 1999 or 200306.",
 )
 @archive_options
 @click.option(
     "--collapse",
     type=click.Choice(("urlkey", "digest")),
-    help="Give one capture for each URL key, or for each content digest.",
+    help="urlkey gives the first capture of each URL. digest gives one capture "
+    "for each change of the content.",
 )
 @click.option(
     "--resume",
@@ -70,11 +77,30 @@ class WaybackOptions(TypedDict):
 @click.option(
     "--get",
     metavar="TS|latest",
-    help="Get the bytes of the capture nearest to this timestamp.",
+    help="Get the capture nearest to this timestamp, or the newest one.",
 )
 @get_options
 def wayback(**options: Unpack[WaybackOptions]) -> Result:
-    """List the captures of a page in the Wayback Machine, or get one capture."""
+    """List the captures of a page in the Wayback Machine, or get one capture.
+
+    Give URL with no http:// and no www., because the archive then finds each
+    form of the address.
+    A timestamp has 4 to 14 digits, from YYYY to YYYYMMDDhhmmss.
+
+    The list has the fields timestamp, original, mimetype, statuscode, digest
+    and length of each capture.
+    The mimetype warc/revisit means that the content did not change.
+    When there are more captures than --limit, the result gives resume_key.
+
+    --get writes the original bytes of one capture to files/, with no toolbar
+    of the archive.
+    It follows a redirect capture to its target, and warnings name the two.
+    A warning gives the distance when the capture is not from the time that
+    you asked for.
+
+    The error code site_excluded means that the archive shows no capture of
+    this site, and that a retry does not help.
+    """
     url, requested = options["url"], options["get"]
     if requested is not None:
         refuse(LIST_ONLY, "cannot go with --get")

@@ -55,17 +55,33 @@ class CommonCrawlOptions(TypedDict):
     help="The last year to search.",
 )
 @click.option(
-    "--crawl", multiple=True, metavar="ID", help="Search only this crawl. Repeat it."
+    "--crawl",
+    multiple=True,
+    metavar="ID",
+    help="Search only this crawl, such as CC-MAIN-2016-50. Repeat the option for "
+    "more crawls. It does not go with --from and --to.",
 )
 @archive_options
 @click.option(
     "--get",
     type=WAYBACK_TIMESTAMP,
-    help="Get the record of the capture at this timestamp.",
+    help="Get the record of the capture nearest to this timestamp.",
 )
 @get_options
 def commoncrawl(**options: Unpack[CommonCrawlOptions]) -> Result:
-    """List the captures of a page in the Common Crawl index, or get one record."""
+    """List the captures of a page in the Common Crawl index, or get one record.
+
+    Common Crawl has crawls of the web from 2008, with one index for each crawl.
+    A search costs one or more requests for each crawl, and a year has up to 12
+    crawls, so give the years or one crawl.
+
+    The list gives the timestamp and the crawl of each capture, and --get with
+    --crawl takes them.
+    crawls_failed and crawls_not_searched name the crawls that gave no answer.
+
+    --get writes the body of the record to files/.
+    truncated is true when the crawler kept only the first part of the file.
+    """
     url, requested, ids = options["url"], options["get"], options["crawl"]
     since, until = options["since"], options["until"]
     if requested is not None:

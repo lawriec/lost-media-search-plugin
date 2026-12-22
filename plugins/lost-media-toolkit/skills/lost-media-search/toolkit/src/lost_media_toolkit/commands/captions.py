@@ -26,7 +26,10 @@ class CaptionsOptions(TypedDict):
     help="Write the text to this file.",
 )
 def captions(**options: Unpack[CaptionsOptions]) -> Result:
-    """Change a captions file (json3, vtt or srt) to clean text with times."""
+    """Change a captions file (json3, vtt or srt) to clean text with times.
+
+    Each line has the form [HH:MM:SS] text, and the text file is in files/.
+    """
     source = options["file"]
     made = service.convert(source, out=options["out"])
     noun = "line" if len(made.lines) == 1 else "lines"

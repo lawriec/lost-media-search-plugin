@@ -16,7 +16,8 @@ No capture is an empty result with exit code 0.
   The mime and status filters go out as two `filter=` parameters, with the names `mimetype:` and `statuscode:`.
 - For a site that the Wayback Machine excludes, the CDX server gives 403 with the header `x-archive-wayback-runtime-error` that holds `Blocked Site Error`.
   Then the list and `--get` stop with the code `site_excluded` and exit code 4.
-  `next` names `lmt commoncrawl`, because a retry does not help.
+  `next` names `lmt commoncrawl` and the other web archives that list captures, because a retry does not help.
+  The skill gives the address of each of these archives, so the two must agree.
 - `lmt wayback --get TS|latest` takes only a real date and time.
   It finds the time of the nearest capture with the availability API on `archive.org`, then with a CDX query with `sort=closest`.
   An empty availability answer is not proof, because the API can time out inside a 200 answer.

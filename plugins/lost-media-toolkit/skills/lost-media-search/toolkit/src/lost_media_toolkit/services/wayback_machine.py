@@ -80,7 +80,8 @@ def _excluded(url: str) -> ServiceFailedError:
         not_done="the command got no captures, because the archive shows no "
         "capture of an excluded site.",
         next_step=f"a retry does not help. Search Common Crawl with "
-        f"'lmt commoncrawl {url}', and search other web archives.",
+        f"'lmt commoncrawl {url}', then the other web archives that list captures: "
+        "the UK Web Archive, Archive-It, Arquivo.pt, and Library and Archives Canada.",
         code=SITE_EXCLUDED,
     )
 

@@ -51,9 +51,14 @@ class SearchOptions(TypedDict):
     type=click.Choice(CATEGORIES),
     default="general",
     show_default=True,
-    help="The SearXNG category.",
+    help="The kind of result. Each category asks other engines.",
 )
-@click.option("--engines", type=NAMES, help="Use only these engines.")
+@click.option(
+    "--engines",
+    type=NAMES,
+    help="Ask only these engines, for example --engines 'google cse,yahoo'. It "
+    "does not go with --category.",
+)
 @click.option(
     "--time-range", type=click.Choice(TIME_RANGES), help="Only results of this period."
 )
@@ -72,7 +77,35 @@ class SearchOptions(TypedDict):
     "--stop", is_flag=True, help="End each SearXNG process that the toolkit started."
 )
 def search(**options: Unpack[SearchOptions]) -> Result:
-    """Search the web through a local SearXNG process."""
+    """Search the web through a local SearXNG process.
+
+    The process runs on this computer and asks the search engines, with the
+    operators of your query.
+    It runs on after the search, so that the next search is fast, and --stop
+    ends it.
+    The first run downloads about 150 MB.
+
+    Put QUERY in single quotation marks, because the double ones are a part of
+    the query.
+
+    results gives the title, the url, the content and the engines of each result,
+    and magnet is the link of a torrent.
+    unresponsive_engines gives each engine that did not answer, with its reason.
+    empty_engines gives each engine that answered with no result.
+    suggestions gives the searches that an engine proposes.
+
+    --region gives the language and the country to each engine that can use them,
+    and adds the engines of the region.
+    It does not translate the query.
+
+    LMT_PROXY_JP can hold a proxy in Japan for --region jp, and each region has
+    such a variable.
+    Its form is socks5h://user:password@host:port.
+
+    LMT_CONTACT can hold an e-mail address or a web page of the user.
+    It turns on the engines wikipedia, wikidata and openstreetmap, and it goes to
+    these and to some other engines.
+    """
     if options["stop"]:
         refuse(NOT_WITH_STOP, "cannot go with --stop")
         return stop_result(searxng_server.stop())
