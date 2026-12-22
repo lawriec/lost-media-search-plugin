@@ -45,7 +45,7 @@ A shorter wording of the same fact is not in the table.
 | `europe.md` | The method: search in the language of the country, with the diacritics | `techniques/foreign-language.md`, "The forms of a word in each script" and "Find the original title and the names" |
 | `europe.md` | The method: a TV listing gives the channel, the date and the episode title | `sources/libraries-and-records.md`, "Newspapers" |
 | `europe.md` | The method: media that the public can see only in a building is obscure media, so record this and tell the user | `SKILL.md`, "Classify the media", and `techniques/contacts.md`, "Institutions" |
-| `europe.md` | France: the `curl` line for the Dailymotion API, and the fact that the Dailymotion search of yt-dlp gives no results | `sources/video-sites.md`, "Other video sites". `sort=old` and the address of a result stay in this file |
+| `europe.md` | France: the `curl` line for the Dailymotion API, and the fact that the Dailymotion search of yt-dlp gives no results | `sources/video-sites.md`, "Other video sites". `sort=old` stays in this file. The line of `south-and-southeast-asia.md` has the same home |
 | `europe.md` | Germany: eBay Germany refuses a script | `sources/marketplaces.md`, which names `ebay.de` and the refusal of eBay |
 | `europe.md` | "The United Kingdom": the BFI Collections Search | `regions/uk-and-ireland.md`, "The BFI". The rule "a hit shows that the archive holds a film" is removed, because the site says that less than 50% of the titles are in the collection |
 | `media/film-and-tv.md` | Moved in: "Sites for film and TV": the Missing Episodes forum and its parked old address | `regions/uk-and-ireland.md`, "Collectors and communities" |

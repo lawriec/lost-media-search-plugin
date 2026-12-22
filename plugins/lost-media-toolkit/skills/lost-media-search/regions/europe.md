@@ -96,9 +96,8 @@ Add these words to the title.
 - **Le Monde**, for the working title of a series that got a different name later.
   Search with `site:lemonde.fr` for the names of the makers and the channel.
 - **Dailymotion**, for uploads of old TV, cartoon openings and commercials.
-  `https://api.dailymotion.com/videos?search=<words>&sort=old` is its official search, and gives the oldest uploads first.
-  Use French words.
-  The page of a result is `https://www.dailymotion.com/video/<id>`.
+  Search it with French words, and add `sort=old` to its search API to get the oldest uploads first.
+  The guide on video sites gives the line.
 
 ## Germany, Austria and Switzerland
 

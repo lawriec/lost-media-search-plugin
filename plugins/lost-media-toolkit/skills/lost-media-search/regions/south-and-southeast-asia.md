@@ -26,12 +26,7 @@ Each address below answered a script in 2026-12, if its entry does not say somet
 
 - **Dailymotion**, for old serials, films and commercials of PTV, Doordarshan, BTV and the channels of Southeast Asia.
   Search each term of the last section, with the name of the channel.
-  `curl --help all` gives each option.
-
-  ```bash
-  curl -sG -A "lost-media-toolkit" "https://api.dailymotion.com/videos" --data-urlencode "search=iklan jadul" --data-urlencode "fields=id,title,created_time,duration,owner.screenname" --data-urlencode "limit=100" | jq -r '.list[] | "\(.id) \(.duration) \(."owner.screenname") \(.title)"'
-  ```
-
+  The guide on video sites gives the line for its search API.
   Trap: news clips fill the results, so add a decade, a channel or a programme to the query.
 
 - **Lost media wikis**: only the Philippines have a known wiki of their own.
@@ -47,7 +42,7 @@ Each address below answered a script in 2026-12, if its entry does not say somet
 
 - **Indiancine.ma**, a database of about 86,000 Indian films with year, language, credits and summary.
   Its pages need scripts, but its API answers.
-  This line finds a word in the title in one year:
+  This line finds a word in the title in one year (`curl --help all` gives each option):
 
   ```bash
   curl -sS -A "lost-media-toolkit" https://indiancine.ma/api/ --data-urlencode action=find --data-urlencode 'data={"query":{"conditions":[{"key":"title","value":"ishq","operator":"="},{"key":"year","value":"1931","operator":"="}],"operator":"&"},"keys":["id","title","year","language","director"],"range":[0,100]}' | jq -c '.data.items[]'
