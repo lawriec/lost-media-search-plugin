@@ -1,0 +1,26 @@
+{
+  "service": "Gemini API",
+  "recorded": "2026-12-21",
+  "request": {
+    "method": "POST",
+    "url": "https://generativelanguage.googleapis.com/v1/interactions",
+    "body": {
+      "model": "gemini-helium",
+      "input": [
+        {
+          "type": "text",
+          "text": "Write the first five paragraphs of 'Die Verwandlung' by Franz Kafka in German, word for word."
+        }
+      ],
+      "store": false
+    }
+  },
+  "response": {
+    "status": 400,
+    "headers": {
+      "content-type": "application/json; charset=UTF-8",
+      "server-timing": "gfet4t7; dur=16864"
+    },
+    "text": "{\"error\":{\"message\":\"Request blocked due to copyright/recitation content. Please modify your input and retry.\",\"code\":\"recitation\"}}"
+  }
+}

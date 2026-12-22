@@ -32,6 +32,7 @@ READY_POLL = 2.0
 READY_POLLS = 300
 UPLOADS = "uploads.json"
 NO_ANSWER = "the model service gave no answer."
+RECITATION = "recitation"
 
 
 @dataclass(frozen=True)
@@ -264,6 +265,18 @@ def _check(response: httpx.Response) -> None:
     if response.is_success:
         return
     error = _error_of(response)
+    if error.get("code") == RECITATION:
+        message = (
+            "the model did not write its answer, because the text is near to a "
+            f"published text. The service says: {error.get('message')}"
+        )
+        raise ServiceFailedError(
+            message,
+            not_done=NO_ANSWER,
+            next_step="ask about a shorter range with --start and --end, for example "
+            "1 minute. Or ask for a summary, and not for the exact words.",
+            code=RECITATION,
+        )
     told = error.get("message") or f"{response.status_code} {response.reason_phrase}"
     message = f"the model service refused the request: {told}"
     raise _refusal(response, error)(message)

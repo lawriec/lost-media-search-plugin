@@ -2,6 +2,7 @@
 
 import hashlib
 import json
+import math
 from dataclasses import dataclass, field, replace
 from functools import partial
 from pathlib import Path
@@ -34,6 +35,8 @@ INSTRUCTION = (
 REQUEST = "Write the transcript."
 FLAC = "audio/flac"
 FOLDER = "transcripts"
+MINUTE = 60
+CONTINUES = " The same command continues with the next part."
 
 
 @dataclass(frozen=True)
@@ -118,7 +121,7 @@ def transcribe(job: Job) -> Transcript:
             _continue(job, service, identity, made, record)
     except ToolkitError as error:
         if made.done:
-            error.partial = _partial(made)
+            error.partial = _partial(made, error)
         raise
     record.unlink(missing_ok=True)
     return made
@@ -136,7 +139,14 @@ def _continue(
         terminal.progress(
             f"part {number} of {len(ranges)}: {clock(start)} to {clock(end)}"
         )
-        answer = service.ask(job.model, INSTRUCTION, _sound(place, start, end), REQUEST)
+        try:
+            answer = service.ask(
+                job.model, INSTRUCTION, _sound(place, start, end), REQUEST
+            )
+        except ServiceFailedError as error:
+            if error.code == model_service.RECITATION:
+                error.next_step = _after_recitation(job, start, end)
+            raise
         _check_complete(answer, number)
         _add(made, answer, start)
         # The part is paid, so the record gets it before the file, which can fail.
@@ -147,7 +157,7 @@ def _continue(
 
 def _parts(job: Job, duration: float | None) -> list[tuple[float, float]]:
     ends = [end for end in (job.span.end, duration) if end is not None]
-    return parts(job.span.start or 0, min(ends), job.part_minutes * 60)
+    return parts(job.span.start or 0, min(ends), job.part_minutes * MINUTE)
 
 
 def _place(
@@ -189,6 +199,27 @@ def _check_complete(answer: Answer, number: int) -> None:
         )
 
 
+def _after_recitation(job: Job, start: float, end: float) -> str:
+    """Give the next step after a refused part, with no gap up to the end of the job."""
+    if len(parts(start, end, MINUTE)) > 1:
+        step = "run the command from this part on with shorter parts, because these "
+        step += f"often pass: {_rest(job, start)}"
+    else:
+        middle = (start + end) / 2
+        step = "run the same command again, because a short part can pass at a second "
+        step += "try. If it does not, divide the part: "
+        step += f"--start {clock(start)} --end {clock(math.ceil(middle + OVERLAP))}, "
+        step += f"and then {_rest(job, middle)}"
+    if job.out is not None:
+        step += " Give another --out each time, to keep the finished parts."
+    return step
+
+
+def _rest(job: Job, start: float) -> str:
+    end = f" --end {clock(math.ceil(job.span.end))}" if job.span.end else ""
+    return f"--start {clock(start)}{end} --part-minutes 1."
+
+
 def _add(made: Transcript, answer: Answer, start: float) -> None:
     made.done.append(transcript.parse(answer.text, start))
     made.starts.append(start)
@@ -219,13 +250,14 @@ def _write(made: Transcript, job: Job) -> None:
         ) from error
 
 
-def _partial(made: Transcript) -> Partial:
+def _partial(made: Transcript, error: ToolkitError) -> Partial:
     done = f"{len(made.done)} of {made.total} parts are done."
     where = f" They are in {made.path}." if made.path else ""
+    again = "" if error.code == model_service.RECITATION else CONTINUES
     return Partial(
         result=made.as_dict(),
         files=[made.path] if made.path else [],
-        text=f"{done}{where} The same command continues with the next part.",
+        text=f"{done}{where}{again}",
     )
 
 
