@@ -225,9 +225,9 @@ Without it, the step waits as an entry in `## For the user`.
 
 - **Messages: no standing approval is possible.**
   Read `techniques/contacts.md` first.
-  Write a draft and a record in `contacts/`, and put the draft and the facts into `## For the user`.
+  Write the draft into the contact record in `contacts/`, and put its path and the facts into `## For the user`.
   The user approves the exact text.
-  Send it only through a service that the user connected; if there is none, the user sends it.
+  Send it only through a service that the user connected; if there is none, tell the user to send it.
   The user also sends each request form.
 - **Public posts: the same.**
   Write a draft in `posts/`, with an entry in `## For the user`, and the user posts it.
@@ -261,7 +261,7 @@ Without it, the step waits as an entry in `## For the user`.
 
 ## Records
 
-Keep these records also for a short task with no brief.
+Keep these records also for a short task.
 
 - Write each search in `search-log.md` when you do it, also a search that found nothing.
 - Write each dead end with its exact method.

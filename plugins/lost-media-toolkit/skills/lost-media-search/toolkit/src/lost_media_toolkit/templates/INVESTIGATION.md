@@ -67,7 +67,8 @@ The user is responsible for what they approve here.
 
 ## For the user
 
-<!-- Write each step that needs the user, also for each blind spot that matters, and continue with the other avenues:
+<!-- Write each step that needs the user, also for each blind spot that matters, and continue with the other avenues.
+Each step has this form, with its four lines:
 ### U<n>: <what the user does>
 
 - For: <the avenue, the lead or the blind spot>
@@ -97,7 +98,7 @@ The user is responsible for what they approve here.
 ## Contacts
 
 <!-- Write one line for each contact: its state, the next date and the path of its record.
-The record is one file for each contact, contacts/<slug>.md.
+The record is one file for each contact, contacts/<slug>.md, and the draft of a message has no other file.
 It has the sections Why, Channel, Messages, Replies and Next.
 Messages holds the exact text, with "draft, not approved, not sent" until the user approves it. -->
 
