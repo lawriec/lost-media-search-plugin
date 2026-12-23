@@ -122,7 +122,7 @@ uvx --from internetarchive ia search 'collection:gamepresskits AND zelda' -f tit
   A change from a trial to a full game has a legal risk, so the user decides.
 - **A game of a clone console.**
   The Bootleg Games Wiki, `bootleggames.fandom.com`, records bootleg games, "N-in-1" cartridges and cheap handhelds.
-  Its pages refuse a script (HTTP 403, checked 2026-12), but its wiki API answers: `https://bootleggames.fandom.com/api.php`.
+  Its pages refuse a script (HTTP 403, checked 2026-12), but `lmt wiki` reads them.
 - **An online game.**
   The client can survive without its server.
   When the client does not start a game, record it as one part of the game.
@@ -150,7 +150,7 @@ curl -sL -A "lost-media-toolkit" --data-urlencode "fnombre=gaelco" "https://www.
 
 | Project | What it holds |
 | --- | --- |
-| Hidden Palace, `hiddenpalace.org` | Prototypes, source code, development hardware and artwork, with one page for each prototype. Its wiki API is at `https://hiddenpalace.org/w/api.php`. |
+| Hidden Palace, `hiddenpalace.org` | Prototypes, source code, development hardware and artwork, with one page for each prototype. Read it with `lmt wiki`. |
 | Redump | Discs with the tag for prototypes: `https://redump.info/discs?tag=Preproduction&q=<title>` |
 | Unseen64, `unseen64.net` | Cancelled games, beta versions and removed content, with pictures and videos, mainly for consoles up to the seventh generation: `https://www.unseen64.net/?s=<title>`. The search refuses a script (HTTP 403, checked 2026-12): search the web with `site:unseen64.net`, or give the link to the user. |
 | Games That Weren't, `gamesthatwerent.com` | Cancelled games for home computers such as the Commodore 64, the Amiga and the Atari ST. Each entry tells if a download exists: `https://www.gamesthatwerent.com/?s=<title>` |
@@ -245,7 +245,7 @@ lmt archive get "https://bluemaxima.org/flashpoint/datahub/Kahvibreak_Wanted_Gam
 - **Games of Japanese phones, such as i-mode, EZweb and S!-Appli.**
   Keitai Archive has the names of the games that people saved, with the carrier, in one file, which the line below searches.
   To play one, the user runs its launcher for Windows, from `https://keitaiarchive.org/downloads.html`.
-  Read about a game with the wiki API `https://keitaiwiki.com/w/api.php`.
+  Read about a game with `lmt wiki` and the name `keitaiwiki.com`.
   A game that neither has is usually only on a phone or an SD card.
   Find the phone models that had the game, and look for them on the Japanese markets.
 

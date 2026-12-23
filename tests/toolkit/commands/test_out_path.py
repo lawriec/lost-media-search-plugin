@@ -66,6 +66,14 @@ def test_a_capture_stops_before_its_request(web: FakeWeb, no_folder: Path) -> No
     assert web.requests == []
 
 
+def test_a_wiki_page_stops_before_its_request(web: FakeWeb, no_folder: Path) -> None:
+    """The wiki gets no request for a text that has no place."""
+    error = error_of("wiki", "page", "wikipedia", "Clockman", "--out", str(no_folder))
+
+    assert is_not_writable(error)
+    assert web.requests == []
+
+
 def test_the_text_of_a_capture_has_the_same_check(web: FakeWeb, tmp_path: Path) -> None:
     """With --text, the command writes a second file next to the first one."""
     (tmp_path / "p.html.txt").mkdir()

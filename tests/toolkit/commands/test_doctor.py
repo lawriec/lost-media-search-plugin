@@ -31,6 +31,7 @@ from tests.toolkit.services.test_video_sites import (
     YtDlp,
 )
 from tests.toolkit.services.test_web_services import add_answers
+from tests.toolkit.services.test_wiki_checks import add_wikis
 
 CHECKS = [
     "state folder",
@@ -47,10 +48,10 @@ CHECKS = [
     "Niconico",
     "Bilibili",
     "Internet Archive search",
+    "Reddit archive",
     "Wikipedia",
     "Lost Media Wiki",
     "Lost Media Archive",
-    "Reddit archive",
     "Wayback",
     "Common Crawl",
     "torrent indexes",
@@ -109,6 +110,7 @@ def tools(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> Calls:
     web.add(CDX, wayback("cdx-one"))
     FakeCrawls.install(web)
     add_answers(web)
+    add_wikis(web)
     test_torrent_search.add_answers(web)
     calls = Calls(web)
     monkeypatch.setattr(local_setup.process, "run", calls.run)

@@ -165,3 +165,17 @@ def test_each_error_class_has_its_code_and_exit_code(
     error = error_class("a problem.", not_done="nothing.", next_step="wait.")
 
     assert (error.code, error.exit_code) == (code, exit_code)
+
+
+@pytest.mark.parametrize(
+    ("count", "noun", "expected"),
+    [
+        (1, "file", "1 file"),
+        (3, "file", "3 files"),
+        (0, "address", "0 addresses"),
+        (2, "entry", "2 entries"),
+    ],
+)
+def test_a_count_has_the_correct_noun(count: int, noun: str, expected: str) -> None:
+    """One is singular, and each other count is plural."""
+    assert output.count_text(count, noun) == expected

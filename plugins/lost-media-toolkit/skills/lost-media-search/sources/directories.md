@@ -24,13 +24,14 @@ Some lists are very large.
 To read a part of a list on Wikipedia, first get the numbers of its sections:
 
 ```bash
-curl -sG -A "lost-media-toolkit" https://en.wikipedia.org/w/api.php --data-urlencode action=parse --data-urlencode "page=Wikipedia:List of online newspaper archives" --data-urlencode prop=sections --data-urlencode format=json --data-urlencode formatversion=2 | jq -r '.parse.sections[] | "\(.index) \(.line)"'
+lmt wiki page en.wikipedia.org "Wikipedia:List of online newspaper archives"
 ```
 
-Then get one section by its number, here 130 for Mexico:
+The last line of the output names the file with all sections.
+Search it for the country, and then get that section by its number, here 130 for Mexico:
 
 ```bash
-curl -sG -A "lost-media-toolkit" https://en.wikipedia.org/w/api.php --data-urlencode action=parse --data-urlencode "page=Wikipedia:List of online newspaper archives" --data-urlencode section=130 --data-urlencode prop=wikitext --data-urlencode format=json --data-urlencode formatversion=2 | jq -r .parse.wikitext
+lmt wiki page en.wikipedia.org "Wikipedia:List of online newspaper archives" --section 130
 ```
 
 - Get the numbers again for each search, because an edit of the page changes them.
@@ -87,7 +88,7 @@ These pages are on Wikipedia, and each row has its sources.
   This line gets the page:
 
 ```bash
-curl -sG -A "lost-media-toolkit" https://wiki.musicbrainz.org/api.php --data-urlencode action=query --data-urlencode "titles=Other Databases Relationship Type/Whitelist" --data-urlencode prop=revisions --data-urlencode rvprop=content --data-urlencode rvslots=main --data-urlencode format=json --data-urlencode formatversion=2 | jq -r '.query.pages[0].revisions[0].slots.main.content' > files/music-databases.txt
+lmt wiki page wiki.musicbrainz.org "Other Databases Relationship Type/Whitelist"
 ```
 
 - **Scans of game magazines, by platform and language**: `Wikipedia:WikiProject Video games/Reference library` on Wikipedia.
@@ -172,5 +173,5 @@ Each of these is a second choice for its kind.
 | Drawn art and anime pictures, by image | `https://iqdb.org/` | A bot check: the user uploads the picture. Some of its boards hold adult pictures |
 | The name of a full music file with no tags | `https://acoustid.org/` | The pages answer; the API needs a key, so it is a step of the user |
 | Small old forums, also those of Yuku | `https://www.tapatalk.com/groups/` | Refuses a script (HTTP 403): search with `site:tapatalk.com` |
-| *Pokémon* in all media | `https://bulbapedia.bulbagarden.net/w/api.php` | The wiki API answers |
-| *Mario* in all media | `https://www.mariowiki.com/api.php` | The wiki API answers |
+| *Pokémon* in all media | `bulbapedia.bulbagarden.net` | Use `lmt wiki` |
+| *Mario* in all media | `www.mariowiki.com` | Use `lmt wiki` |

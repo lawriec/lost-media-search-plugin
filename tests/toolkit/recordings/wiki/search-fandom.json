@@ -1,0 +1,15 @@
+{
+  "service": "Wikis",
+  "recorded": "2026-12-23",
+  "request": {
+    "method": "GET",
+    "url": "https://lostmediaarchive.fandom.com/api.php?action=query&list=search&srsearch=clown&srwhat=text&srnamespace=0&srprop=size%7Ctimestamp%7Csnippet%7Credirecttitle&srlimit=3&format=json&formatversion=2"
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json; charset=utf-8"
+    },
+    "text": "{\"batchcomplete\":true,\"continue\":{\"sroffset\":3,\"continue\":\"-||\"},\"query\":{\"search\":[{\"ns\":0,\"title\":\"Chuckles The Clown\",\"pageid\":122331,\"size\":1141,\"snippet\":\"\",\"timestamp\":\"2024-04-03T03:03:30Z\"},{\"ns\":0,\"title\":\"Chuckles The Clown (Found 80's Premium Rate Telephone Service Ad)\",\"pageid\":21347,\"size\":2771,\"snippet\":\"\",\"timestamp\":\"2025-12-30T17:04:32Z\"},{\"ns\":0,\"title\":\"Team Creed Killer Clown Videos\",\"pageid\":115008,\"size\":792,\"snippet\":\"\",\"timestamp\":\"2026-02-19T16:13:22Z\"}]}}"
+  }
+}

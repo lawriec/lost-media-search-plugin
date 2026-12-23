@@ -1,7 +1,7 @@
 """The services that the skill reads with one plain request, for `lmt doctor`.
 
-They are the search of the Internet Archive, the interface of three wikis and the
-archive of Reddit. No other command of the toolkit uses them.
+They are the search of the Internet Archive and the archive of Reddit. No other
+command of the toolkit uses them.
 """
 
 import functools
@@ -14,11 +14,6 @@ from lost_media_toolkit.client import http
 from lost_media_toolkit.models.errors import ServiceFailedError, ToolkitError
 from lost_media_toolkit.models.results import Check, DoctorCheck, service_problem
 
-READ_A_COPY = (
-    "Read an archived copy of the page with `lmt archive get`, open the page in a "
-    "browser, when the harness has one, or give the link to the user."
-)
-
 
 @dataclass(frozen=True)
 class Service:
@@ -28,20 +23,7 @@ class Service:
     url: str
     params: Mapping[str, str]
     result: str
-    instead: str = READ_A_COPY
-
-
-def _wiki(name: str, url: str) -> Service:
-    params = {
-        "action": "query",
-        "list": "search",
-        "srsearch": "cartoon",
-        "srlimit": "1",
-        "srprop": "",
-        "format": "json",
-        "formatversion": "2",
-    }
-    return Service(name, url, params, "query")
+    instead: str
 
 
 SERVICES = (
@@ -58,9 +40,6 @@ SERVICES = (
         'Search with `lmt search "site:archive.org <words>"` or with the web search of '
         "the harness, and try `ia` later.",
     ),
-    _wiki("Wikipedia", "https://en.wikipedia.org/w/api.php"),
-    _wiki("Lost Media Wiki", "https://lostmediawiki.com/w/api.php"),
-    _wiki("Lost Media Archive", "https://lostmediaarchive.fandom.com/api.php"),
     Service(
         "Reddit archive",
         "https://arctic-shift.photon-reddit.com/api/posts/search",

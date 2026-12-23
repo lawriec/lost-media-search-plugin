@@ -39,7 +39,7 @@ The skill holds the method of an investigation and the guide to the toolkit.
   Each table has the columns "Index", "Address", "Answer", "Trap" and "Checked".
   The tables are in `sources/video-sites.md`, `sources/forums-and-old-web.md`, `sources/web-search.md` and `media/music-and-audio.md`.
   - An address is for the tools of the harness, so a row has no `curl` line.
-    In place of an address, a row can have a search for yt-dlp or a `site:` search for `lmt search`.
+    In place of an address, a row can have a search for yt-dlp, a `site:` search for `lmt search`, or a search with `lmt wiki search`.
   - An index of one country that is in a table has its place in the table of its kind, with the country in its first cell, and the region file points to the table in words.
   - A row stays only when its address answers a plain request, when it is a search for a tool, or when it says that the user opens the link.
 - `techniques/intake-and-records.md` holds the forms of the brief, the avenues, the steps for the user, the search log, the findings and the contact records.

@@ -1,0 +1,15 @@
+{
+  "service": "Wikis",
+  "recorded": "2026-12-23",
+  "request": {
+    "method": "GET",
+    "url": "https://lostmediawiki.com/w/api.php?action=query&list=categorymembers&cmtitle=Category%3AExistence+unconfirmed&cmprop=ids%7Ctitle&cmlimit=2&format=json&formatversion=2"
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json; charset=utf-8"
+    },
+    "text": "{\"batchcomplete\":true,\"continue\":{\"cmcontinue\":\"page|313938302d50524553454e54204e4153434152204355502053455249455320285041525449414c4c5920464f554e4420464f4f54414745204f46204e41534341522052414345533b20313938302d50524553454e5429|69286\",\"continue\":\"-||\"},\"query\":{\"categorymembers\":[{\"pageid\":65281,\"ns\":0,\"title\":\"0-sen Hayato (partially found anime series; 1964)\"},{\"pageid\":102950,\"ns\":0,\"title\":\"10 Pin Bowling (lost build of cancelled Game Gear port of bowling game; existence unconfirmed; 1999)\"}]}}"
+  }
+}

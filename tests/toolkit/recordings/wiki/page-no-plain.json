@@ -1,0 +1,15 @@
+{
+  "service": "Wikis",
+  "recorded": "2026-12-23",
+  "request": {
+    "method": "GET",
+    "url": "https://lostmediaarchive.fandom.com/api.php?action=query&prop=extracts&explaintext=1&titles=Chuckles+The+Clown&format=json&formatversion=2"
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json; charset=utf-8"
+    },
+    "text": "{\"batchcomplete\":true,\"warnings\":{\"main\":{\"warnings\":\"Unrecognized parameter: explaintext.\"},\"query\":{\"warnings\":\"Unrecognized value for parameter \\\"prop\\\": extracts\"}},\"query\":{\"pages\":[{\"pageid\":122331,\"ns\":0,\"title\":\"Chuckles The Clown\"}]}}"
+  }
+}
