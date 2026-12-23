@@ -25,7 +25,7 @@ Each address below answered a script in 2026-12, if its entry does not say somet
 - **A telenovela** often has a different title in each country where it aired, so search the title of each country.
 - **The language of the search.**
   Search Brazilian media in Portuguese, because Brazilian pages seldom give a Spanish or an English title.
-  Use `lmt search` with `--region br`, `mx`, `ar`, `cl` or `co`.
+  Use `lmt search` with the code of the country, such as `--region br`, `mx`, `ar`, `cl`, `co`, `pe` or `ve`.
 - **The English words "lost media"** are common in Spanish and Portuguese text.
   So search forms such as "lost media brasil" too.
 

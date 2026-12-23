@@ -1,17 +1,19 @@
 """The click parameters that several commands share.
 
-They are the parameter types, and the check of options that do not go together.
+They are the parameter types, the option of the investigation folder, and the check of
+options that do not go together.
 """
 
 import math
 import re
-from collections.abc import Iterable
+from collections.abc import Callable, Iterable
+from pathlib import Path
 
 import click
 from click.core import ParameterSource
 
-from lost_media_toolkit.models.config import REGIONS
 from lost_media_toolkit.models.errors import InvalidInputError
+from lost_media_toolkit.models.results import Result
 from lost_media_toolkit.models.timestamps import LATEST, valid_timestamp
 
 SECONDS_IN_A_MINUTE = 60
@@ -122,7 +124,18 @@ INDEXES = ListType(IndexType(), "N[,N...]")
 NAMES = ListType(NameType(), "NAME[,NAME...]")
 TIMESTAMP = TimestampType()
 CAPTURE_TIME = TimestampType(latest=True)
-REGION = click.Choice(sorted(REGIONS))
+
+
+def investigation_option[F: Callable[..., Result]](func: F) -> F:
+    """Add the option that names the investigation folder of a paid command."""
+    return click.option(
+        "--investigation",
+        type=click.Path(exists=True, file_okay=False, path_type=Path),
+        metavar="DIR",
+        help="The investigation folder, which holds INVESTIGATION.md and gets the "
+        "ledger of the paid calls and the result files. The default is the nearest "
+        "one from the current folder upward.",
+    )(func)
 
 
 def refuse(names: Iterable[str], reason: str) -> None:

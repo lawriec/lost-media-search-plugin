@@ -46,6 +46,7 @@ POLICIES: Mapping[str, HostPolicy] = {
         least_wait=10,
         limits=frozenset({403, 429, 503}),
     ),
+    "kagi.com": HostPolicy(connect=10, read=30, interval=0.6),
 }
 DEFAULT_POLICY = HostPolicy()
 

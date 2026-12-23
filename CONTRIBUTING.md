@@ -181,6 +181,9 @@ A person starts it, and no schedule does.
 1. The person supplies the folders of real investigations, which are the first input.
    When there is no folder, the review says so and continues.
    Put no personal detail from a folder in a row.
+   The person also sets one cost limit for the full review, and it covers each paid command.
+   The main agent makes one folder for the review with `lmt init`, and sets the limit there with `lmt cost limit`.
+   Each paid command of the review names this folder with `--investigation`.
    The main agent reads `INVESTIGATION.md` and `search-log.md` of each folder, and it searches for possible gaps.
    It gives each gap to the subagent of its dimension:
    - each dead end
@@ -214,7 +217,6 @@ A person starts it, and no schedule does.
      - Lostwave's Finest, the wiki of the community that identifies unknown songs
      - the Reddit communities, such as r/lostmedia, r/tipofmytongue and r/Lostwave
      - the YouTube videos that explain an investigation, with `lmt ask` on the address of the video.
-       This costs money, so the person first sets one limit for the full review.
 4. The subagent reports only what is not in the skill, or is there with too little detail.
    An error in the skill is one row, with the file and the incorrect text.
    Each of the 10 oldest entries is one row, with the result and the date of its check.
@@ -267,7 +269,6 @@ The task tries the next minor version with `harness next-python`: Python must ha
   When the specification of a design has `Status: Active`, correct the version there by hand.
 
 CI reads the version from `.python-version`.
-The version of Python for the local SearXNG is not a part of this: `docs/search.md` tells about it.
 
 Then the task raises the limits of each package of the toolkit with `harness raise-limits`, because a user gets the newest version that the limits permit.
 The lower limit becomes the newest version, and the tests run on that version.

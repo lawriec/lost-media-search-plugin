@@ -44,6 +44,17 @@ def test_the_help_tells_when_the_user_permits_the_uploads(
     assert "write a message to the user" not in text
 
 
+@pytest.mark.parametrize("command", ["ask", "transcribe"])
+def test_the_help_tells_that_a_paid_call_needs_an_investigation(command: str) -> None:
+    """The estimate needs no folder, so the help tells the two facts."""
+    text = help_of(command)
+
+    assert "it needs an investigation folder" in text
+    assert "--investigation DIR" in text
+    assert "cost_limit" in text
+    assert "This needs no key and no investigation folder" in text
+
+
 @pytest.mark.parametrize(
     "fact",
     [

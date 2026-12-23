@@ -1,0 +1,23 @@
+{
+  "service": "Kagi",
+  "recorded": "2026-12-23",
+  "request": {
+    "method": "POST",
+    "url": "https://kagi.com/api/v1/search",
+    "body": {
+      "query": "Doctor Who missing episodes",
+      "workflow": "search",
+      "filters": {
+        "safe_search": false,
+        "region": "ZZ"
+      }
+    }
+  },
+  "response": {
+    "status": 400,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "text": "{\"meta\":{\"trace\":\"***\",\"ms\":1,\"node\":\"us-central1\"},\"data\":null,\"errors\":[{\"code\":\"search.filters_region_invalid\",\"url\":\"https://kagi.com/api#todo\",\"message\":\"Region 'ZZ' is not supported. See https://help.kagi.com/api/regions for a list of supported region codes.\",\"location\":\"filters.region\"}]}"
+  }
+}

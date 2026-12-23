@@ -175,7 +175,7 @@ type = "layers"
 containers = ["lost_media_toolkit.commands"]
 layers = [
   "cli",
-  "archive | captions | doctor | gemini | investigation | media | search | torrent",
+  "archive | captions | cost | doctor | gemini | investigation | media | search | torrent",
   "archive_options | archive_text",
   "output | params",
 ]
@@ -187,9 +187,8 @@ layers = [
 # The loop over the crawls, the search in an index, the list of crawls and the format of a
 # crawl record are parts of the Common Crawl service in their own modules, because the
 # service is too long for one module.
-# The processes of SearXNG, its settings, its results and its checks are parts of the search
-# service in their own modules, for the same reason.
 # The two commands of the model service share the service and the source of the media.
+# The ledger is the lowest module, because each paid service uses it.
 name = "The services do not import each other, apart from the shared modules and the parts of a service"
 type = "layers"
 containers = ["lost_media_toolkit.services"]
@@ -197,12 +196,10 @@ layers = [
   "page_changes",
   "archived_page",
   "archives",
-  "captions | common_crawl | frames | gemini | investigation | local_setup | searxng_checks | torrent | transcription | video_sites | wayback_machine | web_services",
-  "crawl_reader | media_source | model_service | pages | records | searxng",
-  "crawl_index | crawls",
+  "captions | common_crawl | frames | gemini | investigation | kagi | local_setup | torrent | transcription | video_sites | wayback_machine | web_services",
+  "crawl_reader | media_source | model_service | pages | records",
+  "crawl_index | crawls | ledger",
   "url_keys",
-  "searxng_google | searxng_results | searxng_server",
-  "searxng_settings",
 ]
 
 [[tool.importlinter.contracts]]
@@ -213,13 +210,9 @@ source_modules = [
   "lost_media_toolkit.services.frames",
   "lost_media_toolkit.services.gemini",
   "lost_media_toolkit.services.investigation",
+  "lost_media_toolkit.services.kagi",
+  "lost_media_toolkit.services.ledger",
   "lost_media_toolkit.services.local_setup",
-  "lost_media_toolkit.services.searxng",
-  "lost_media_toolkit.services.searxng_checks",
-  "lost_media_toolkit.services.searxng_google",
-  "lost_media_toolkit.services.searxng_results",
-  "lost_media_toolkit.services.searxng_server",
-  "lost_media_toolkit.services.searxng_settings",
   "lost_media_toolkit.services.torrent",
   "lost_media_toolkit.services.transcription",
   "lost_media_toolkit.services.video_sites",
@@ -244,14 +237,10 @@ source_modules = [
   "lost_media_toolkit.services.common_crawl",
   "lost_media_toolkit.services.frames",
   "lost_media_toolkit.services.investigation",
+  "lost_media_toolkit.services.kagi",
+  "lost_media_toolkit.services.ledger",
   "lost_media_toolkit.services.local_setup",
   "lost_media_toolkit.services.page_changes",
-  "lost_media_toolkit.services.searxng",
-  "lost_media_toolkit.services.searxng_checks",
-  "lost_media_toolkit.services.searxng_google",
-  "lost_media_toolkit.services.searxng_results",
-  "lost_media_toolkit.services.searxng_server",
-  "lost_media_toolkit.services.searxng_settings",
   "lost_media_toolkit.services.torrent",
   "lost_media_toolkit.services.video_sites",
   "lost_media_toolkit.services.wayback_machine",
@@ -260,33 +249,6 @@ source_modules = [
 forbidden_modules = [
   "lost_media_toolkit.services.media_source",
   "lost_media_toolkit.services.model_service",
-]
-
-[[tool.importlinter.contracts]]
-name = "Only the search service uses SearXNG, its processes and its settings"
-type = "forbidden"
-source_modules = [
-  "lost_media_toolkit.services.archived_page",
-  "lost_media_toolkit.services.archives",
-  "lost_media_toolkit.services.captions",
-  "lost_media_toolkit.services.common_crawl",
-  "lost_media_toolkit.services.frames",
-  "lost_media_toolkit.services.gemini",
-  "lost_media_toolkit.services.investigation",
-  "lost_media_toolkit.services.local_setup",
-  "lost_media_toolkit.services.page_changes",
-  "lost_media_toolkit.services.torrent",
-  "lost_media_toolkit.services.transcription",
-  "lost_media_toolkit.services.video_sites",
-  "lost_media_toolkit.services.wayback_machine",
-  "lost_media_toolkit.services.web_services",
-]
-forbidden_modules = [
-  "lost_media_toolkit.services.searxng",
-  "lost_media_toolkit.services.searxng_google",
-  "lost_media_toolkit.services.searxng_results",
-  "lost_media_toolkit.services.searxng_server",
-  "lost_media_toolkit.services.searxng_settings",
 ]
 
 [[tool.importlinter.contracts]]
@@ -305,7 +267,7 @@ type = "layers"
 containers = ["lost_media_toolkit.models"]
 layers = [
   "transcript",
-  "captures | media | results | timestamps | torrent_files",
+  "captures | media | prices | results | search | site_sets | timestamps | torrent_files",
   "config",
   "errors",
 ]

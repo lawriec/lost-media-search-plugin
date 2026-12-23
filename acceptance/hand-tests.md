@@ -1,7 +1,7 @@
 # The hand tests
 
 A person does these tests before a release, in the apps that an agent cannot operate from a terminal.
-They show if the skill loads, if the toolkit starts, and how a user sets the Gemini key there.
+They show if the skill loads, if the toolkit starts, and how a user sets the two keys there.
 
 Write the results into the section "The harnesses" of `docs/plugin.md`, with the date and the version of the app.
 Write a short result into the README of the plugin.
@@ -46,16 +46,21 @@ Do these steps in the same order, and write "yes", "no" or the exact message for
    Which checks have the state `refused` or `down`?
    Which setting of the app opens the network, and what is its name on your plan?
 6. **A search.**
-   Write "Use lmt search to find pages about Cry Baby Lane".
-   Does it give results?
+   Write "Find pages about Cry Baby Lane".
+   With no Kagi key, does the agent use the web search of the app?
 7. **The key.**
    Is there a place for an environment variable or a secret?
    What is its name?
    Set `GEMINI_API_KEY` there, start again, and run `lmt doctor`.
    Does the check `Gemini key` have the state `ok`?
+   Do the same with `KAGI_API_KEY`.
+   Then tell the agent to make an investigation folder with `lmt init`, and write "Use lmt search to find pages about Cry Baby Lane".
+   Does it give results?
+   This costs about one cent.
    The key must not be in the chat.
 8. **A recording.**
-   With the key set, ask one question about a short public YouTube video.
+   With the Gemini key set, use the same investigation folder.
+   Ask one question about a short public YouTube video.
    Does `lmt ask` answer?
    This can cost some cents.
 9. **A browser.**
@@ -65,7 +70,7 @@ Do these steps in the same order, and write "yes", "no" or the exact message for
     Where is the investigation folder?
     Can you open it, and is it still there in a new session?
 11. **The end.**
-    Remove the plugin, and delete the key of the test.
+    Remove the plugin, and delete the keys of the test.
 
 ## One real investigation
 

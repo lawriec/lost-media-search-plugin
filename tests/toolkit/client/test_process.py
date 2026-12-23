@@ -1,11 +1,10 @@
 """The one place that starts a process: a list of arguments, a time limit, errors."""
 
 import errno
-import os
 import sys
 import tempfile
 import time
-from collections.abc import Callable, Iterator
+from collections.abc import Callable
 from pathlib import Path
 
 import psutil
@@ -235,11 +234,28 @@ def test_a_program_that_runs_too_long_is_stopped(tmp_path: Path) -> None:
     assert wait_for(lambda: ended(grandchild))
 
 
+@pytest.mark.parametrize("step", ["children", "kill"])
+def test_a_program_that_ends_at_its_time_limit_gives_the_same_error(
+    monkeypatch: pytest.MonkeyPatch, step: str
+) -> None:
+    """The process can end between the time limit and the signal."""
+
+    def gone(member: psutil.Process, **_options: object) -> None:
+        raise psutil.NoSuchProcess(member.pid)
+
+    monkeypatch.setattr(psutil.Process, step, gone)
+
+    with pytest.raises(ServiceFailedError) as caught:
+        process.run([PYTHON, "-c", "import time; time.sleep(60)"], timeout=1)
+
+    assert caught.value.code == "program_timeout"
+
+
 def test_each_secret_is_masked_in_each_message(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     """A proxy password in the arguments or in the output does not show."""
-    monkeypatch.setenv("LMT_PROXY_JP", "socks5://user:pa55word@host:1080")
+    monkeypatch.setenv("HTTPS_PROXY", "socks5://user:pa55word@host:1080")
     script = "import sys; print(sys.argv[1], file=sys.stderr); sys.exit(2)"
 
     with pytest.raises(ServiceFailedError) as caught:
@@ -289,177 +305,6 @@ def test_a_variable_with_no_value_is_not_in_the_environment_of_the_program(
     assert done.stdout.split() == ["False", "False"]
 
 
-SERVER = "import sys, time; print('ready', flush=True); time.sleep(60)"
-
-
-@pytest.fixture
-def server(tmp_path: Path) -> Iterator[process.Running]:
-    """Start a long process, and stop it after the test."""
-    running = process.start([PYTHON, "-c", SERVER], log=tmp_path / "server.log")
-    yield running
-    process.stop(running)
-
-
-def test_start_gives_the_pid_and_the_start_time_of_a_long_process(
-    server: process.Running, tmp_path: Path
-) -> None:
-    """The output of the process goes to its log file, and the process continues."""
-    assert process.is_running(server)
-    assert server.started == pytest.approx(psutil.Process(server.pid).create_time())
-    assert wait_for(lambda: process.log_tail(tmp_path / "server.log") == "ready")
-
-
-@pytest.mark.skipif(sys.platform != "win32", reason="Only Windows opens a window.")
-def test_a_long_process_opens_no_window(tmp_path: Path) -> None:
-    """The program of an environment on Windows starts the real Python as its child.
-
-    A child of a process with no console gets a new console with a window.
-    """
-    window = "import ctypes; print(ctypes.windll.kernel32.GetConsoleWindow())"
-    script = (
-        f"import subprocess, sys; subprocess.run([sys.executable, '-c', {window!r}])"
-    )
-    log = tmp_path / "window.log"
-
-    running = process.start([PYTHON, "-c", script], log=log)
-
-    assert wait_for(lambda: not process.is_running(running))
-    assert process.log_tail(log) == "0"
-
-
-@pytest.mark.skipif(sys.platform == "win32", reason="A session is a POSIX idea.")
-def test_the_process_has_its_own_session(server: process.Running) -> None:
-    """Ctrl-C on the command does not stop the process, so later commands use it."""
-    assert os.getsid(server.pid) == server.pid
-
-
-def test_stop_ends_the_process_and_each_process_that_it_started(
-    tmp_path: Path,
-) -> None:
-    """The stop works from the pid and the start time that a state file keeps."""
-    script = (
-        "import subprocess, sys, time; "
-        "subprocess.Popen([sys.executable, '-c', 'import time; time.sleep(60)']); "
-        "print('ready', flush=True); time.sleep(60)"
-    )
-    running = process.start([PYTHON, "-c", script], log=tmp_path / "server.log")
-    assert wait_for(lambda: process.log_tail(tmp_path / "server.log") == "ready")
-    children = psutil.Process(running.pid).children()
-
-    record = process.Running(pid=running.pid, started=running.started)
-    assert process.stop(record) is True
-
-    assert not process.is_running(record)
-    assert wait_for(lambda: not any(child.is_running() for child in children))
-
-
-@pytest.mark.skipif(sys.platform == "win32", reason="Windows has no zombies.")
-def test_stop_accepts_a_process_that_another_command_started(tmp_path: Path) -> None:
-    """The process ends, and stays a zombie until the other command reads its code."""
-    script = (
-        "import subprocess, sys, time; "
-        "wait = [sys.executable, '-c', 'import time; time.sleep(60)']; "
-        "child = subprocess.Popen(wait); "
-        "print(child.pid, flush=True); time.sleep(60)"
-    )
-    log = tmp_path / "command.log"
-    command = process.start([PYTHON, "-c", script], log=log)
-    try:
-        assert wait_for(lambda: process.log_tail(log).isdigit())
-        child = psutil.Process(int(process.log_tail(log)))
-
-        assert process.stop(process.Running(child.pid, child.create_time()), wait=5)
-        assert child.status() == psutil.STATUS_ZOMBIE
-    finally:
-        process.stop(command)
-
-
-def test_stop_does_nothing_when_the_process_ended(server: process.Running) -> None:
-    """A second stop finds no process."""
-    process.stop(server)
-
-    assert process.stop(server) is False
-
-
-def test_a_new_process_with_the_same_pid_is_not_the_process(
-    server: process.Running,
-) -> None:
-    """After a restart of the computer, the pid can belong to another program."""
-    other = process.Running(pid=server.pid, started=server.started - 3600)
-
-    assert not process.is_running(other)
-    assert process.stop(other) is False
-    assert process.is_running(server)
-
-
-def test_a_pid_that_does_not_exist_is_not_running() -> None:
-    """A record of a process that ended long ago."""
-    assert not process.is_running(process.Running(pid=2**22 + 1, started=0.0))
-
-
-def test_a_long_process_that_cannot_start_gives_a_set_up_error(tmp_path: Path) -> None:
-    """The errors are the errors of run."""
-    with pytest.raises(SetupMissingError) as caught:
-        process.start(["lmt-no-such-program"], log=tmp_path / "x.log")
-
-    assert caught.value.code == "program_missing"
-
-
-def test_the_log_tail_gives_the_last_lines_with_each_secret_masked(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
-) -> None:
-    """A command puts the tail in its error when the process stops at once."""
-    monkeypatch.setenv("GEMINI_API_KEY", "key-123456")
-    log = tmp_path / "server.log"
-    log.write_text("one\ntwo\n\nkey-123456 refused\n", encoding="utf-8")
-
-    assert process.log_tail(log) == "one / two / *** refused"
-    assert process.log_tail(tmp_path / "none.log") == ""
-
-
-def test_a_file_that_cannot_start_as_a_long_process_gives_a_set_up_error(
-    tmp_path: Path,
-) -> None:
-    """The system refuses a file with no permission to run."""
-    program = tmp_path / "tool"
-    program.write_text("not a program", encoding="utf-8")
-
-    with pytest.raises(SetupMissingError) as caught:
-        process.start([program], log=tmp_path / "x.log")
-
-    assert caught.value.code == "program_not_started"
-
-
-@pytest.mark.parametrize("step", ["children", "terminate"])
-def test_stop_accepts_a_process_that_ends_during_the_stop(
-    server: process.Running, monkeypatch: pytest.MonkeyPatch, step: str
-) -> None:
-    """The process can end between the check and the signal."""
-
-    def gone(_member: psutil.Process, **_options: object) -> None:
-        raise psutil.NoSuchProcess(server.pid)
-
-    with monkeypatch.context() as patch:
-        patch.setattr(psutil.Process, step, gone)
-        patch.setattr(psutil, "wait_procs", lambda procs, **_: (procs, []))
-
-        assert process.stop(server) is True
-
-
-def test_a_process_that_does_not_stop_is_a_failure(
-    server: process.Running, monkeypatch: pytest.MonkeyPatch
-) -> None:
-    """The error names the pid, so that the user can stop it."""
-    with monkeypatch.context() as patch:
-        patch.setattr(psutil.Process, "terminate", lambda _member: None)
-        patch.setattr(psutil.Process, "kill", lambda _member: None)
-        with pytest.raises(ServiceFailedError) as caught:
-            process.stop(server, wait=2 * process.ZOMBIE_POLL)
-
-    assert caught.value.code == "process_not_stopped"
-    assert str(server.pid) in caught.value.next_step
-
-
 def test_a_secret_at_the_cut_of_the_tail_is_masked(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
@@ -472,14 +317,6 @@ def test_a_secret_at_the_cut_of_the_tail_is_masked(
         process.run([PYTHON, "-c", script], timeout=30)
 
     assert "kkkkmmmm" not in caught.value.message
-
-
-def test_the_log_tail_of_a_large_log_starts_at_a_full_line(tmp_path: Path) -> None:
-    """The read starts near the end of the file, and the first line can be a part."""
-    log = tmp_path / "server.log"
-    log.write_text("a" * process.LOG_READ + "\nlast\n", encoding="utf-8")
-
-    assert process.log_tail(log) == "last"
 
 
 def test_an_empty_list_of_arguments_is_refused() -> None:

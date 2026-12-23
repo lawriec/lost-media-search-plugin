@@ -75,7 +75,7 @@ def results(name: str = "gemini-helium") -> dict:
 def test_a_run_writes_each_answer_with_its_mark_and_its_cost(
     web: FakeWeb, data: Path
 ) -> None:
-    """Each set reaches its score, so the exit code is 0."""
+    """Each set reaches its score, so the exit code is 0. It has no cost limit."""
     for text in ("A tone.", "No dog.", "The title."):
         web.add(ASK, answer_with(text))
     web.add(ASK, answer_with("CORRECT\n\nIt agrees."))
@@ -95,6 +95,8 @@ def test_a_run_writes_each_answer_with_its_mark_and_its_cost(
     assert first["reason"] == "It agrees."
     assert first["usd"] > 0
     assert made["usd"] > first["usd"]
+    assert set(first["tokens"]) == {"input", "cached", "output"}
+    assert not Path("ledger.jsonl").exists()
     assert "audio: 1 of 1, and 1 is necessary" in result.output
 
 

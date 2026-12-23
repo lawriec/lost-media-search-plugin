@@ -4,7 +4,7 @@
 This file tells what `lmt doctor` checks, what each state means, and what a check proves.
 
 `lmt doctor` runs all checks, because a command can fail because of the set-up or because of a service, and one run shows the two.
-`lmt doctor --local` runs only the checks that send no request to a service: the checks of the set-up, the contact address, the Gemini key and torrent.
+`lmt doctor --local` runs only the checks that send no request to a service: the checks of the set-up, the Kagi key, the Gemini key and torrent.
 It is for a closed network and for CI, and there is no option for another group.
 yt-dlp and ia still come from PyPI at their first run.
 
@@ -26,13 +26,11 @@ Each check gives `name`, `state`, `detail` and `remedy`, in plain text and in th
 - A closed network looks the same as a service that is down.
   So the check `network` fails when no video site, web service or archive answers or refuses, because the cause is then the network of this computer.
 - A dead proxy, a wrong password of the proxy, or a wrong variable gives the state `fail` to each HTTP check.
-  yt-dlp and SearXNG read the variables themselves.
-  So a dead proxy or a wrong password gives `down` to the checks of the video sites and of an installed SearXNG.
-  A wrong variable also gives `fail` to the check of SearXNG, because the toolkit reads the variables before it starts SearXNG.
+  yt-dlp reads the variables itself.
+  So a dead proxy or a wrong password gives `down` to the checks of the video sites.
 - A certificate that is not trusted gives `down`: the cause can be the site, or a proxy that decrypts the connections, and the remedy tells about the two.
   yt-dlp does not read `SSL_CERT_FILE`, so the remedy of a video site gives its option `--compat-options no-certifi`, which makes it do so.
-  The install of SearXNG gives `fail` for it, because the toolkit gets no part of SearXNG then.
-  The checks yt-dlp and ia also give `fail` when `uvx` cannot get the tool.
+  The checks yt-dlp and ia give `fail` when `uvx` cannot get the tool.
 - A state is true for the moment of the run.
   YouTube and the Wayback Machine can change their state within minutes.
 
@@ -63,9 +61,7 @@ Those from YouTube to Common Crawl give the state of `network`, which sends no r
 | Reddit archive | The newest post of one subreddit in Arctic Shift | `web_services.py` |
 | Wayback | The availability API and one CDX line for `example.com` | `wayback_machine.py` |
 | Common Crawl | The start of the index of the newest crawl. The list of crawls is one more request when its cache is too old, and a warning tells when the list is an old one | `common_crawl.py` |
-| SearXNG | Start the local SearXNG, and send one query to three large indexes. `detail` names the search engines that answered, and those that did not | `searxng_checks.py` |
-| `LMT_PROXY_<REGION>`, one check for each variable | A TCP check of the proxy, with no search through it | `searxng_checks.py` |
-| contact address | `LMT_CONTACT` is set. If not, the state is `skip` | `searxng_checks.py` |
+| Kagi key | `KAGI_API_KEY` is set, with no request, because a search costs money. With no key, the state is `skip`, because only `search` needs it, and `remedy` tells how to get one | `kagi.py` |
 | Gemini key | `GEMINI_API_KEY` is set, and a warning when `GOOGLE_API_KEY` is also set. With no key, the state is `skip`, because only `ask` and `transcribe` need it, and `remedy` tells how to get one | `gemini.py` |
 | Gemini model | A lookup of the selected model, and the list of models while the default is in use. With no key, the state is `skip` | `gemini.py` |
 | torrent | Load `libtorrent`. With no extra, the state is `skip` | `torrent.py` |
@@ -82,9 +78,9 @@ Wikidata has none, because its interface runs on the same system as the one of W
   One run of yt-dlp can send more than one request, as each command of the skill does.
 - An HTTP check waits up to 10 s for a connection and up to 20 s for data, and yt-dlp gets 30 s for one site.
   A run takes about 10 s when the services answer.
-  Such a run sends about 30 requests to the web: 15 of yt-dlp for the five video sites, 10 to the web services, the archives and Gemini, and one query to each of three search engines.
+  Such a run sends about 25 requests to the web: 15 of yt-dlp for the five video sites, and 10 to the web services, the archives and Gemini.
   Wayback, Common Crawl and Gemini send up to two requests, one after the other, so a run with a slow service can take one minute.
-  The first run also installs SearXNG, yt-dlp and ia, which takes about one minute.
+  The first run also gets yt-dlp and ia, which takes about one minute.
 - CI sends none of these requests: its tests replace the services, and its start tests use `--local`.
   The live test `tests/toolkit/commands/test_live_doctor.py` runs all checks, and a person starts it.
 

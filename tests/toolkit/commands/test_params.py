@@ -6,7 +6,6 @@ from lost_media_toolkit.commands.params import (
     CAPTURE_TIME,
     INDEXES,
     NAMES,
-    REGION,
     TIME,
     TIMES,
     TIMESTAMP,
@@ -60,14 +59,6 @@ def test_an_index_list_that_is_not_valid_is_a_usage_error(text: str) -> None:
         INDEXES.convert(text, None, None)
 
 
-def test_a_name_list_has_one_name_for_each_comma() -> None:
-    """The option --engines takes a,b."""
-    assert NAMES.convert("google cse, wikipedia", None, None) == (
-        "google cse",
-        "wikipedia",
-    )
-
-
 @pytest.mark.parametrize("text", ["", ",", "a,,b"])
 def test_a_name_list_with_an_empty_name_is_a_usage_error(text: str) -> None:
     """Each name of the list has text."""
@@ -97,23 +88,10 @@ def test_the_time_of_a_capture_can_be_the_newest_one() -> None:
         CAPTURE_TIME.convert("newest", None, None)
 
 
-def test_a_region_is_a_lower_case_code_of_the_table() -> None:
-    """The option --region takes a code such as jp."""
-    assert REGION.convert("jp", None, None) == "jp"
-
-
-@pytest.mark.parametrize("text", ["JP", "xx"])
-def test_a_region_that_is_not_in_the_table_is_a_usage_error(text: str) -> None:
-    """An unknown code is a usage error."""
-    with pytest.raises(click.BadParameter):
-        REGION.convert(text, None, None)
-
-
 def test_a_param_type_names_its_form_in_the_help() -> None:
     """The help of an option shows the form of its value."""
-    assert (TIME.name, TIMES.name, INDEXES.name, NAMES.name) == (
+    assert (TIME.name, TIMES.name, INDEXES.name) == (
         "T",
         "T[,T...]",
         "N[,N...]",
-        "NAME[,NAME...]",
     )

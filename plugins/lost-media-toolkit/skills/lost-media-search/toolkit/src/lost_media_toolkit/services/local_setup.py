@@ -40,7 +40,7 @@ def _first_line(text: str) -> str:
 
 
 def check_uv() -> Check:
-    """Run `uv --version`. The toolkit needs uv to start SearXNG, yt-dlp and ia."""
+    """Run `uv --version`. The toolkit needs uv to start yt-dlp and ia."""
     try:
         done = process.run(["uv", "--version"], timeout=VERSION_WAIT)
     except ToolkitError as error:

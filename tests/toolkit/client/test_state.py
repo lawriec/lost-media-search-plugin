@@ -40,9 +40,9 @@ def test_an_empty_lmt_home_is_the_same_as_none(monkeypatch: pytest.MonkeyPatch) 
 
 def test_ensure_makes_the_folder_and_its_parents(home: Path) -> None:
     """A part of the state folder is made when a command needs it."""
-    folder = state.ensure("searxng", "src")
+    folder = state.ensure("transcripts", "parts")
 
-    assert folder == home / "searxng" / "src"
+    assert folder == home / "transcripts" / "parts"
     assert folder.is_dir()
 
 
@@ -118,7 +118,7 @@ def test_pace_reads_a_damaged_file_as_no_earlier_request(home: Path) -> None:
 def test_write_private_makes_a_file_that_only_the_user_can_read(
     tmp_path: Path,
 ) -> None:
-    """Settings with a proxy password have mode 0600."""
+    """A file with a private value has mode 0600."""
     path = tmp_path / "a" / "settings.yml"
 
     state.write_private(path, "secret: x\n")

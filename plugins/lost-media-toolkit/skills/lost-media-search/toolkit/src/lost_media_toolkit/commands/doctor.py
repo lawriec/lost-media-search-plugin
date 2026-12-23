@@ -18,8 +18,8 @@ from lost_media_toolkit.models.results import Check, Result, sentence
 from lost_media_toolkit.services import (
     common_crawl,
     gemini,
+    kagi,
     local_setup,
-    searxng_checks,
     torrent,
     video_sites,
     wayback_machine,
@@ -74,7 +74,7 @@ def run_checks() -> list[Check]:
         *common_crawl.doctor_checks(),
     ]
     others = [
-        *searxng_checks.doctor_checks(),
+        *kagi.doctor_checks(),
         *gemini.doctor_checks(),
         *torrent.doctor_checks(),
     ]
@@ -87,7 +87,7 @@ def run_local_checks() -> list[Check]:
     """Run only the checks that send no request to a service."""
     checks = [
         *local_setup.doctor_checks(),
-        searxng_checks.check_contact,
+        kagi.check_key,
         gemini.check_key,
         torrent.check_torrent,
     ]

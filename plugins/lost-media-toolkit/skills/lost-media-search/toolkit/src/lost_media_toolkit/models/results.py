@@ -18,6 +18,17 @@ type State = Literal["ok", "fail", "refused", "down", "skip"]
 
 
 @dataclass
+class Shown:
+    """What stdout gives of a result whose full form always goes to a file.
+
+    `lines` takes the place of `items`, and `data` takes the place of `data`.
+    """
+
+    lines: list[str]
+    data: dict[str, Any]
+
+
+@dataclass
 class Result:
     """What a command gives when it did its work, also when the result is empty.
 
@@ -25,6 +36,9 @@ class Result:
     `items` holds one line of plain text for each item of the list `items_field`
     in `data`, so that a large list can go to a file.
     `subject` is the query, the URL or the file, for the name of a result file.
+    With `shown`, stdout gives only that part, and a file gets the full result.
+    `more` holds the lines that come after `items` in this file.
+    `folder` is the investigation folder of the command, or None for the nearest one.
     With `whole`, the plain text stays on stdout, also when it is large.
     """
 
@@ -34,7 +48,10 @@ class Result:
     files: list[Path] = field(default_factory=list)
     items: list[str] | None = None
     items_field: str | None = None
+    shown: Shown | None = None
+    more: list[str] = field(default_factory=list)
     subject: str = ""
+    folder: Path | None = None
     whole: bool = False
 
 

@@ -2,6 +2,7 @@
 
 The commands `lmt ask` and `lmt transcribe` send audio and video to the Gemini API of Google.
 `docs/toolkit.md` tells how the toolkit works: the start command, the output contract, the shared core and the tests.
+`docs/costs.md` tells about the money: the ledger, the prices, the estimate and the cost limit.
 This file tells how the two commands use the service, and how the benchmark tests a model.
 
 | Module | Role |
@@ -33,6 +34,7 @@ The library makes the start of each command slower, and it does its own retries 
   The code of the error is `quota_exceeded`, or the body names a quota with `PerDay`.
   Another 429 gets the usual retries.
 - A bad key gives `bad_key` (3), a model that does not exist gives `unknown_model` (2), and another refusal gives `request_refused` (4) with the message of the service.
+- The result gives no token count, and the ledger has the tokens of each answer.
 - When the answer is near to a published text, the service gives 400 with the code `recitation`, and the command gives `recitation` (4).
   The refusal is not the same each time.
   Of one reading of a novel, the service refused 176 s in 8 of 9 requests, 88 s in 1 of 6, and 44 s in 0 of 8.
@@ -69,8 +71,8 @@ The library makes the start of each command slower, and it does its own retries 
   `--high-detail` also uses it, and then the model loads the full range or the full video.
 - The times in an answer count from the start of the full media, also with offsets.
   For a cut, the instruction tells the model where the cut starts, and the length of the cut gives that time.
-- `--dry-run` sends nothing, and gives the tokens from the length: 30 for each second of audio, 100 of video, and 310 with `--high-detail`.
-  It is the upper limit for a video in the mode `auto`.
+- `--dry-run` sends nothing, and gives the tokens and the cost from the length: 30 tokens for each second of audio, 100 of video, and 310 with `--high-detail`.
+  For a video in the mode `auto`, the number is at most 85,000.
 
 ## Transcripts
 
@@ -98,6 +100,7 @@ It is in `tests/toolkit/benchmark/`, and its `README.md` tells what each file ho
 
 `uv run task bench` asks each question with the code of `lmt ask`.
 Then a fixed judge model marks each answer against the correct one.
+It has no ledger, so no cost limit stops it.
 The task needs `GEMINI_API_KEY`, it costs about 0.80 USD with the marks of the judge, and CI does not run it.
 
 - `-- --model NAME` tests another model, and `-- --interval 0` is for a key with billing.

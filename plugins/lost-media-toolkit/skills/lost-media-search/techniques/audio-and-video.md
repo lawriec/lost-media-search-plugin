@@ -1,11 +1,10 @@
 # Audio and video
 
 This file tells how to ask questions about audio and video, and how to get transcripts, captions and frames.
-It gives the costs, and it has each ffmpeg line for the examination of a file.
+It has each ffmpeg line for the examination of a file.
 
 - The order of work
 - The facts of an upload
-- Costs
 - Ask a question
 - Get a transcript
 - Get frames
@@ -18,6 +17,8 @@ It gives the costs, and it has each ffmpeg line for the examination of a file.
 - Traps
 
 `lmt ask` and `lmt transcribe` send the media to Gemini, a model service of Google, and need `GEMINI_API_KEY`.
+They also need an investigation folder, whose `ledger.jsonl` gets each paid call.
+In another folder, name it with `--investigation`.
 All other commands here work on this computer, with no key and no cost.
 
 ## The order of work
@@ -44,34 +45,13 @@ Give these facts when the user asks what Google does with a recording:
 - On the free tier, people at Google can read the content, and Google can use it to improve its products.
   In the EEA (the EU, Iceland, Liechtenstein and Norway), the UK and Switzerland, Google treats the content of the free tier as it treats paid content (checked 2026-12).
 
-Ask the user before a job whose cost can go above a limit of the user.
-
-With no key, use captions and frames, and tell the user which questions stay open.
-
-## Costs
-
-These are measured prices of the default model with billing (checked 2026-12).
-On the free tier the same requests cost nothing, but they use the daily limit.
-
-| Work | Cost |
-| --- | --- |
-| A question about 30 to 45 seconds of audio | About half a cent, and up to 3 cents for a question with many parts |
-| A question about a film of 9 minutes | 2 to 9 cents, usually 4 |
-| A question in high detail about 8 seconds of video | About 1 cent |
-| A transcript of 9 minutes of speech | About 7 cents |
-| A transcript of an hour of speech | About 45 cents, calculated from the 9 minutes |
-
-- A question about something that is not in the film costs the most, because the model looks through more of it.
-- Make an estimate before a large job, such as ten films or some hours of speech.
-  Get the input tokens with `--dry-run`:
+Before a large job, such as ten films or some hours of speech, get its estimate:
 
 ```bash
 lmt ask "film.mp4" "Which company names are on the screen?" --dry-run
 ```
 
-- 1 million input tokens cost 1.50 USD, and 1 million output tokens cost 7.50 USD.
-  The thinking of the model is output, and it can cost more than the media.
-- For a transcript, use the price of an hour, because most of its cost is the output.
+With no key, use captions and frames, and tell the user which questions stay open.
 
 ## Ask a question
 

@@ -107,11 +107,11 @@ Put the title or the file name with the host name: `"mega.nz" "<title>"` or `sit
 - **The folder above a found file.**
   Remove the file name from the address and open the folder, because a server often lists the other files.
 
-- **Folders in the index of Google.**
+- **Folders in the index of a search engine.**
   They have the words "index of" in their title, so add a file name or a file type that you expect:
 
   ```bash
-  lmt search 'intitle:"index of" "nickelodeon" mp4' --engines 'google cse'
+  lmt search 'intitle:"index of" "nickelodeon" mp4'
   ```
 
 ## FTP servers
@@ -179,7 +179,7 @@ The file about the Internet Archive tells how, and that search also reads FTP im
 ## Find a torrent
 
 The default route is a web search with the title or the file name and the word "torrent" or "magnet".
-Then use `lmt search '<title>' --category files`, which asks torrent indexes.
+Then ask the indexes below, because a web search shows few torrents.
 
 - **Filemood** (`filemood.com`) searches the names of the files inside a torrent.
   This helps most for lost media, because the torrent can have the name of a collection.

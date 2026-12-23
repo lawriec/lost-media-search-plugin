@@ -15,6 +15,7 @@ from collections.abc import Iterator
 from pathlib import Path
 
 import pytest
+from lost_media_toolkit.models import config
 from lost_media_toolkit.models.errors import SetupMissingError
 
 from tests.toolkit.commands.test_cli import COMMANDS, listed_commands
@@ -114,8 +115,7 @@ def without_keys(state: Path) -> dict[str, str]:
     env = {
         name: value
         for name, value in os.environ.items()
-        if name not in {"GEMINI_API_KEY", "GOOGLE_API_KEY"}
-        and not name.startswith("LMT_")
+        if name not in config.KEY_VARIABLES and not name.startswith("LMT_")
     }
     env["LMT_HOME"] = str(state)
     return env
@@ -143,6 +143,8 @@ def test_init_and_doctor_write_nothing_in_the_skill_folder(
     assert list(checks) == LOCAL_CHECKS
     assert checks["Gemini key"]["state"] == "skip"
     assert "https://aistudio.google.com/apikey" in checks["Gemini key"]["remedy"]
+    assert checks["Kagi key"]["state"] == "skip"
+    assert "https://kagi.com/api/keys" in checks["Kagi key"]["remedy"]
     assert checks["torrent"]["state"] == "skip"
     programs = [
         checks[name] for name in ("state folder", "uv", "ffmpeg", "yt-dlp", "ia")

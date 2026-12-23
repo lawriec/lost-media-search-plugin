@@ -21,6 +21,7 @@ COMMANDS = (
     "frame",
     "captions",
     "torrent",
+    "cost",
     "init",
     "doctor",
 )
@@ -57,7 +58,7 @@ def test_version_gives_the_package_version() -> None:
 @pytest.mark.parametrize(
     "args",
     [
-        ("search", "x", "--region", "xx"),
+        ("search", "x", "--region", "jpn"),
         ("frame", "film.mp4", "--at", "soon"),
         ("torrent", "get", "a.torrent", "--dest", "out"),
     ],

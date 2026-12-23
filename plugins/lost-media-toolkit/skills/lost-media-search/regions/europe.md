@@ -91,7 +91,7 @@ Add these words to the title.
   Trap: some fields are hidden, so a record can match a word that it does not show.
 - **The INAthèque**, to watch or hear an item of that catalogue: `https://inatheque.ina.fr/`.
   It has 7 centres of its own and 50 partner places, for a person with a research project and an accreditation.
-- **Search INA with the toolkit**: `lmt search '<words>' --region fr --category videos` asks INA together with the other engines.
+- **The videos of INA**: `lmt search 'site:ina.fr <words>'` finds the pages that the public can watch.
 - **Télé 70**, for TV plays, series and serials of 1970 to 1979: `https://www.tele70.com/search/<words>/`.
   It gives the first broadcast date, the hour, the channel, the cast and the story.
 - **Gallica**, for newspapers and magazines with TV listings: `https://gallica.bnf.fr/`.
@@ -244,7 +244,7 @@ Add these words to the title.
 
 ## Central and Eastern Europe
 
-- **Seznam**, a Czech search engine with its own index: `lmt search '<words>' --region cz` asks it together with the other engines.
+- **Seznam**, a Czech search engine with its own index: `https://search.seznam.cz/?q=<words>`.
 - **CDA, Poland**, a video site with films, series and TV that are not on YouTube: `https://www.cda.pl/video/show/<words>`.
 - **Polona, Poland**, for the digitised books, magazines and newspapers of the national library: `https://polona.pl/`.
   Its search loads with scripts.

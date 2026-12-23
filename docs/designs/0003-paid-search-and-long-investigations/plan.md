@@ -210,13 +210,13 @@ The others are in the "Open points" of a specification, and a package waits for 
 
 | Question | Waits |
 | --- | --- |
-| Is the candidate branch with one final pull request correct, or does each package go into `main` with its own approval? | B1 and C |
-| Is the limit of 2 USD of Kagi credit and 1 USD of Gemini correct for the build? | B1 |
+| Is the candidate branch with one final pull request correct, or does each package go into `main` with its own approval? Answer: the candidate branch | B1 and C |
+| Is the limit of 2 USD of Kagi credit and 1 USD of Gemini correct for the build? Answer: yes | B1 |
 | The specifications propose four more files at the root of `docs/`: `refused-candidates.md`, `costs.md`, `wiki.md` and `browser.md`. Are they correct? Answer: yes | A, B1, E1, E3 |
 | Does the maintainer select the target and start each long run, or does the agent do it? | F |
 | Is principle 4 the correct place for the rule that the plugin needs no other plugin? Answer: yes | A |
 | Does the language rule also apply to an issue and a Discussion? Answer: no | A |
-| Is it correct that a paid call stops outside an investigation folder, also for a search by hand? | B1 |
+| Is it correct that a paid call stops outside an investigation folder, also for a search by hand? Answer: yes | B1 |
 | Is it correct that `lmt archive get` asks Common Crawl only when the Wayback Machine has no capture in the period? | C |
 | Is the new command `lmt archive crawls` correct for the list of the crawls? | C |
 | Is it correct that `lmt archive changes` has no `--resume`, and continues with a shorter period? | C |
@@ -233,8 +233,8 @@ These facts can change a package.
 | Fact | Package |
 | --- | --- |
 | If `uv run task start` passes on a Linux runner of GitHub. Answer: yes | A |
-| If a 429 answer of Kagi tells the rate limit from the spending cap, and if a request with an error costs money | B2 |
-| If a set of sites works for news and podcasts, and with more than 15 sites | B2 |
+| If a 429 answer of Kagi tells the rate limit from the spending cap, and if a request with an error costs money. Not settled: no test met a 429, and only the billing page shows the cost of an error | B2 |
+| If a set of sites works for news and podcasts, and with more than 15 sites. Answer: yes | B2 |
 | If the CDX server accepts a filter on the URL key, and gives 50,000 lines in one answer. Answer: yes | C |
 | What `data.commoncrawl.org` gives at a rate limit, which no test met. Answer: the build met none, and a missing file gives 404 | C |
 | If the fetch tools of the harnesses give the full answer of each index of the tables | D |

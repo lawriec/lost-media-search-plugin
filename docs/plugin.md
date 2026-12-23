@@ -12,7 +12,7 @@ The plugin has no MCP server, no hooks and no folder `bin/`: Claude chat and Cow
 ## How a user gets the plugin
 
 - `README.md` is for a person: what the product is, what each app can do, and the choices of the user.
-- `INSTALL.md` is for an agent that installs the plugin: the steps for each harness, the check with `lmt doctor`, the key and the optional settings.
+- `INSTALL.md` is for an agent that installs the plugin: the steps for each harness, the check with `lmt doctor`, the two keys and the optional settings.
 - `plugins/lost-media-toolkit/README.md` ships with the plugin.
   It is for a user who has the plugin, and it holds the results of the acceptance tests.
 - The address of the repository is in `README.md` and one time in `INSTALL.md`, and in no other live file.

@@ -177,7 +177,7 @@ def test_a_secret_that_json_escapes_is_not_shown(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     """The output removes a secret before it encodes the JSON."""
-    monkeypatch.setenv("LMT_PROXY_JP", 'http://u:a"b@host:1')
+    monkeypatch.setenv("HTTPS_PROXY", 'http://u:a"b@host:1')
 
     result = run(Result(summary='the password a"b', data={"text": 'a"b'}), "--json")
 
@@ -189,7 +189,7 @@ def test_a_short_secret_does_not_change_the_json_fields(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     """Only the text values change, so numbers and names stay valid."""
-    monkeypatch.setenv("LMT_PROXY_JP", "http://u:1@host:1")
+    monkeypatch.setenv("HTTPS_PROXY", "http://u:1@host:1")
 
     envelope = json.loads(run(Result(summary="1 item", data={"n": 1}), "--json").stdout)
 

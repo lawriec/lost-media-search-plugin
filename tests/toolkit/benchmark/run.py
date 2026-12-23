@@ -4,7 +4,7 @@ import json
 import sys
 from collections.abc import Callable, Iterable
 from concurrent.futures import ThreadPoolExecutor, as_completed
-from dataclasses import dataclass
+from dataclasses import asdict, dataclass
 from pathlib import Path
 from threading import Event
 from typing import Any
@@ -12,9 +12,9 @@ from urllib.parse import unquote, urlsplit
 
 import click
 from lost_media_toolkit.client import ffmpeg, http, state
-from lost_media_toolkit.models import config
+from lost_media_toolkit.models import config, prices
 from lost_media_toolkit.models.errors import ToolkitError
-from lost_media_toolkit.services import gemini, media_source
+from lost_media_toolkit.services import gemini, media_source, model_service
 from lost_media_toolkit.services.media_source import Span
 from lost_media_toolkit.services.model_service import Answer, ModelService
 
@@ -23,8 +23,6 @@ WORK = Path("benchmark-results")
 AUDIO, FALSE, VIDEO = "audio", "false-questions", "video"
 CORRECT, UNCLEAR = "CORRECT", "UNCLEAR"
 MARKS = (CORRECT, "PARTLY", "WRONG")
-# USD for one million tokens of input, cached input and output.
-PRICES = {"gemini-helium": (1.50, 0.075, 7.50)}
 JUDGE_INSTRUCTION = (
     "You mark one answer about a recording or a film against the correct answer. "
     "The first word of your reply is CORRECT, PARTLY or WRONG. "
@@ -146,7 +144,7 @@ class Run:
             "truth": job.truth,
             "answer": answer.text,
             "seconds": answer.seconds,
-            "usage": answer.usage,
+            "tokens": asdict(answer.tokens),
             "usd": _usd(self.model, answer),
         }
 
@@ -161,6 +159,7 @@ class Run:
             reply = ModelService(client, self._policy).ask(
                 self._judge, JUDGE_INSTRUCTION, None, text
             )
+        model_service.check_text(reply)
         word, *reason = reply.text.split(maxsplit=1)
         mark = word.strip(".:,*").upper()
         # A new dictionary, because another thread can write the old one to the file.
@@ -199,16 +198,8 @@ class Run:
 
 
 def _usd(model: str, answer: Answer) -> float | None:
-    if model not in PRICES:
-        return None
-    fresh, cached, output = PRICES[model]
-    used = answer.usage
-    total = (
-        (used["input"] - used["cached"]) * fresh
-        + used["cached"] * cached
-        + (used["thought"] + used["output"]) * output
-    )
-    return round(total / 1e6, 5)
+    known = model in prices.GEMINI
+    return prices.gemini(model, answer.tokens).usd if known else None
 
 
 def _read(path: Path) -> dict[str, Any]:

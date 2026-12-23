@@ -13,7 +13,9 @@ It does not promise a find.
 - **It knows where to look.**
   The skill is a reference guide to the search for lost media: the sources, the techniques, the kinds of media and the regions of the world.
 - **It searches many places.**
-  One search asks many web search engines, and one command reads the Wayback Machine and Common Crawl together.
+  With a Kagi key, the agent searches the web with exact phrases, sites, dates and countries.
+  With no key, it uses the web search of your app.
+  One command reads the Wayback Machine and Common Crawl together.
 - **It hears and watches.**
   With a Gemini key, the agent asks questions about a recording and gets a transcript.
 - **It keeps records.**
@@ -38,15 +40,16 @@ It does not promise a find.
 
 The agent runs the commands of the toolkit for you:
 
-| Command | What it does | Gemini key |
+| Command | What it does | Key |
 | --- | --- | --- |
-| `lmt search` | Searches the web with many engines | No |
+| `lmt search` | Searches the web, images, videos, podcasts and news | Kagi |
 | `lmt archive` | Lists, counts, compares and gets old copies of pages in the Wayback Machine and Common Crawl | No |
-| `lmt ask` | Answers a question about an audio or video file, or about a YouTube video | Yes |
-| `lmt transcribe` | Writes a transcript with times | Yes |
+| `lmt ask` | Answers a question about an audio or video file, or about a YouTube video | Gemini |
+| `lmt transcribe` | Writes a transcript with times | Gemini |
 | `lmt frame` | Writes pictures from a video at exact times | No |
 | `lmt captions` | Changes a captions file to clean text | No |
 | `lmt torrent` | Shows the files of a torrent, and downloads the ones that you select | No |
+| `lmt cost` | Sets the cost limit of an investigation, and gives the total of its paid calls | No |
 | `lmt init` | Makes the folder of an investigation | No |
 | `lmt doctor` | Tells which tools and services work from your computer | No |
 
@@ -86,9 +89,9 @@ If you have no preference, use Claude Code or Codex CLI, because the toolkit run
 
 ## Install
 
-You need git, [uv](https://docs.astral.sh/uv/getting-started/installation/) and about 700 MB of disk space.
+You need git, [uv](https://docs.astral.sh/uv/getting-started/installation/) and about 600 MB of disk space.
 uv gets all other programs.
-For `lmt ask` and `lmt transcribe`, you also need a Gemini key.
+For `lmt search` you also need a Kagi key, and for `lmt ask` and `lmt transcribe` a Gemini key.
 
 **Claude Code**, in a session:
 
@@ -114,6 +117,27 @@ Then start a new session, and ask: "Run lmt doctor, and tell me what works."
 `INSTALL.md` also has the settings for the Codex sandbox, a proxy and a company certificate.
 It tells how to update and remove the toolkit.
 
+## The Kagi key
+
+`lmt search` uses the search service Kagi, and it needs a key.
+The key is not required: with no key, the agent uses the web search of your app.
+
+| | With no key | With a key |
+| --- | --- | --- |
+| Web search | The search of your app, which can ignore an operator | Also `lmt search`: exact phrases, one site, dates, a country, sets of lost media sites, and the full list of results |
+| Images, videos, podcasts and news | What your app has | One search for each kind |
+| Cost | None | 0.012 USD for each search, with no free part |
+| Who gets your search words | The search of your app | Also Kagi |
+
+**Set the key:**
+
+1. Make an account at <https://kagi.com>.
+2. Add a payment method at <https://kagi.com/api/billing>, and set a spending cap there.
+3. Copy the key from <https://kagi.com/api/keys>.
+4. Put it into the environment as `KAGI_API_KEY`, in the same way as the Gemini key below, and start the app again.
+
+Each search counts against the cost limit of the investigation, which the next section gives.
+
 ## The Gemini key
 
 The key is a core feature, but it is not required.
@@ -122,7 +146,7 @@ With no key, the agent can read captions and look at frames, but it cannot hear.
 
 | | With no key | With a key |
 | --- | --- | --- |
-| Web search, web archives, frames, captions, torrents | Yes | Yes |
+| Web archives, frames, captions, torrents | Yes | Yes |
 | Questions about sound and video (`lmt ask`) | No | Yes |
 | Transcripts (`lmt transcribe`) | No | Yes |
 | A public YouTube video, when YouTube refuses `yt-dlp` | No | Yes |
@@ -136,6 +160,8 @@ With no key, the agent can read captions and look at frames, but it cannot hear.
 - A transcript of one hour of speech: about 45 cents, calculated from a transcript of 9 minutes.
 
 The agent gives you an estimate before a large job.
+Each investigation has a cost limit, which is 5 USD until you tell the agent another one.
+The toolkit counts each call at the list price, also on the free tier, and it stops before a call that goes above the limit.
 
 **The free tier** needs a Google account.
 It permitted 20 requests a day in December 2026.
@@ -156,7 +182,7 @@ The agent does not ask for it.
 
 ## Choices
 
-You can start with no key, no cookies and no address, and change this later.
+You can start with no key and no cookies, and change this later.
 
 ### With a VPN, or with none
 
@@ -170,7 +196,6 @@ What we measured: we tested the video sites from one computer only, through a VP
 
 - YouTube: 30 of 30 calls worked on 2026-12-20, and on 2026-12-22 it asked for a sign-in.
 - Vimeo gave 403 and Bilibili gave 412 on the two days.
-- DuckDuckGo refused the search on 2026-12-22.
 
 Nobody compared the same requests with a VPN and with none, and no test ran from the address of a home.
 If sites refuse you and you use a VPN, a try with no VPN is a sensible first step, and `lmt doctor` shows the difference.
@@ -193,16 +218,6 @@ Start with none.
 - Never give the cookies to the agent.
   The commands `yt-dlp -J` and `yt-dlp -j` can print them, so do not ask the agent to run these commands.
 
-### With a contact address, or with none
-
-`LMT_CONTACT` is an e-mail address or a web page of yours.
-Wikipedia and other services ask an automated client for one.
-
-| | For | Against |
-| --- | --- | --- |
-| No address | Your address goes to nobody | `lmt search` does not ask Wikipedia, Wikidata and OpenStreetMap |
-| An address | It opens these three search engines | Each plain search sends it to Wikipedia, Wikidata, Keenable, Mwmbl and Reader Funded. Some other engines also get it when a search names them |
-
 ## Good to know
 
 - **Systems.**
@@ -210,10 +225,9 @@ Wikipedia and other services ask an automated client for one.
   The automatic tests run on Linux and on Windows, and not on macOS.
   A Mac with an Apple processor needs macOS 14, or macOS 15 for torrents.
   Torrents do not work on Windows with an ARM processor.
-- **Search engines change.**
-  An engine can refuse your address or stop, so we promise the results of no engine.
+- **Services change.**
+  A service can refuse your address or stop, so we promise the results of no service.
   `lmt doctor` tells which services work from your computer now.
-  The Google engine of the search can stop after a date that Google gave, and `lmt doctor` names this date when the engine fails.
 - **Torrents.**
   Other peers can see your network address, and a download also uploads to them.
   The agent tells you this before the first torrent command, and it asks before each download.

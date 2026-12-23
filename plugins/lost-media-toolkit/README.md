@@ -37,18 +37,23 @@ uvx --python 3.13 --from "<skill folder>/toolkit" lmt <command>
 - `lmt doctor` tells which tools and services work from your computer.
 - `lmt --help` lists the commands.
 
-## The Gemini key
+## The keys
+
+`lmt search` searches the web, and it needs the environment variable `KAGI_API_KEY`.
+Each search costs 0.012 USD, and there is no free part.
+With no key, the agent uses the web search of your app.
 
 `lmt ask` and `lmt transcribe` hear and watch a recording, and they need the environment variable `GEMINI_API_KEY`.
 All other commands work with no key.
-`lmt doctor` tells how to get the key and where to put it.
-Never put the key into the chat.
+`lmt doctor` tells how to get each key and where to put it.
+Never put a key into the chat.
 
 A recording that the agent examines with these two commands goes to Google.
 The agent asks you one time, with the brief of an investigation, if it can send recordings to services such as Gemini.
 When you ask it to examine a recording, it sends the recording with no question first.
 Before a large job, it gives a cost estimate and asks again.
 With billing on, a question costs from about half a cent to some cents.
+Each investigation has a cost limit, which is 5 USD until you tell the agent another one, and the toolkit stops before a call that goes above it.
 
 ## Tests
 
