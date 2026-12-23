@@ -113,3 +113,5 @@ The skill and each report say which places the agent cannot read.
 - **The reason.**
   "Not found" is true only for the places that somebody examined.
   A user who knows the other places can look there, or can ask a person who has access.
+
+`sources/blind-spots.md` in the skill folder holds the table of these places.

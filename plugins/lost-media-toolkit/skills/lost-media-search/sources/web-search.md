@@ -7,7 +7,8 @@ It gives the operators, the date filters, the region searches, the sets of sites
 - Search with lmt search
 - Operators
 - Dates
-- Languages and regions
+- Languages and regions, with a table of country engines
+- The small web
 - Sets of sites
 - Kinds of results
 - Searches that find lost media
@@ -26,14 +27,8 @@ It gives the operators, the date filters, the region searches, the sets of sites
   Use it as the main route when its key is set.
   It obeys operators, a region, dates and a set of sites, and it gives the full list of addresses.
   It searches the web, images, videos, podcasts or news, and it also finds threads of Reddit.
-- **Wiby.**
-  It has only small, hand-made pages in the style of the 1990s web, which large engines put last.
-  Examples are old programme lists and fan pages.
-  Use it with one or two words: `https://wiby.me/json/?q=<words>` needs no key (checked 2026-12).
-  Trap: it has few pages, so an empty answer proves nothing.
-- **Marginalia.**
-  It is an index of small sites with much text, most of them in English.
-  It shows a script a waiting page (checked 2026-12), so give the user `https://marginalia-search.com/search?query=<words>`.
+- **The indexes of the tables below.**
+  The country engines and the small web have pages that the two searches above do not show.
 
 ## Search with lmt search
 
@@ -117,6 +112,34 @@ lmt search 'ルパン三世 CM ペプシ' --region jp
 - Trap: a region does not translate the query.
   An English title with `--region jp` stays an English search.
 
+### Country engines
+
+These engines have their own index of one country.
+Ask each one before you record a dead end.
+Write the words in the language of the country, and in URL form.
+
+| Index | Address | Answer | Trap | Checked |
+| --- | --- | --- | --- | --- |
+| Naver cafes, Korea: forums, with most Korean talk about old media | `https://search.naver.com/search.naver?ssc=tab.cafe.all&query=<words>` | HTML, with about 30 posts | A fetch tool can refuse the site: use `site:cafe.naver.com`, or give the user the link. Some cafes show a post only to members. | 2026-12-23 |
+| Naver blogs, Korea | `https://search.naver.com/search.naver?ssc=tab.blog.all&query=<words>` | HTML, with about 30 posts | As for the cafes, with `site:blog.naver.com` | 2026-12-23 |
+| 360 Search, China | `https://www.so.com/s?q=<words>` | HTML, with few pages, and their addresses in `data-mdurl` | It redirects a client with no cookies again and again, so a fetch tool can fail. | 2026-12-23 |
+| Seznam, the Czech Republic: also Slovak pages | `https://search.seznam.cz/?q=<words>&noredirect=1` | HTML, with about 10 pages | A page of a film site can come two times. | 2026-12-23 |
+| Baidu, China: forum posts that other engines miss | `https://www.baidu.com/s?wd=<words>`, as a link for the user | None for you | It gives a script a check page. | 2026-12-23 |
+
+## The small web
+
+These indexes have small and personal sites, which large engines put last.
+Examples are old programme lists and fan pages.
+Ask each one before you record a dead end for an old personal page.
+Write the words in URL form.
+
+| Index | Address | Answer | Trap | Checked |
+| --- | --- | --- | --- | --- |
+| Wiby: hand-made pages in the style of the 1990s web | `https://wiby.me/json/?q=<words>` | JSON, with the title, the address and a part of the text | It has few pages, so use one or two words. | 2026-12-23 |
+| Neocities: personal sites of today, also about old channels | `https://neocities.org/search?q=<words>` | HTML, with about 10 pages | It searches only sites on Neocities. | 2026-12-23 |
+| RawWeb: blogs and other sites with a feed | `https://api.rawweb.org/api/search?keyword=<words>&page=1&lang=*` | JSON, with the total and 10 pages | Some results have only a part of the words. | 2026-12-23 |
+| Marginalia: small sites with much text, most of them in English | `https://marginalia-search.com/search?query=<words>`, as a link for the user | HTML, but often only a waiting page | The waiting page looks like an answer with no results. | 2026-12-23 |
+
 ## Sets of sites
 
 `--sites` searches only in a set of sites that hold much about lost media.
@@ -174,7 +197,9 @@ Do these steps before you record a dead end:
 2. Change the words: another title, the creator, a character, a line of the dialogue, or a description.
 3. Search in the language of the media, and then with its region.
 4. When you limited the search to one site, look for the site in the web archives, because it can be gone.
-5. Ask another index: the web search of the harness, Wiby, or the search page of a site that fits the media.
+5. Ask the web search of the harness, and the search page of a site that fits the media.
+6. Ask each index of the tables for this kind of media.
+   The files about video sites, music, and forums have the tables for videos, recordings and pictures.
 
 Search engines show few posts of social sites and closed forums, so no result there does not mean that no post exists.
 

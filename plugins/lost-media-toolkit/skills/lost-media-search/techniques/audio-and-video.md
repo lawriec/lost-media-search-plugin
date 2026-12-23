@@ -24,7 +24,7 @@ All other commands here work on this computer, with no key and no cost.
 ## The order of work
 
 1. Read the text that already exists: the captions, the description, the comments, or a transcript on the page.
-   This text is free, and you can search it.
+   It has the words with their times, and you can search it.
    Change a caption file to clean text with times: `lmt captions "files/film.en.vtt"`.
 2. Look at frames yourself with `lmt frame`, when a picture answers the question.
    Examples are a title card, a logo and a date.
@@ -39,13 +39,14 @@ All other commands here work on this computer, with no key and no cost.
 Give these facts when the user asks what Google does with a recording:
 
 - A file that `lmt ask` or `lmt transcribe` examines goes to Google, which keeps an uploaded file for 48 hours.
-- The free tier has a low limit for each day.
+- The free tier has a low limit of requests for each day.
   It was 20 requests a day for the default model (checked 2026-12).
   The documentation gives no number, and the user can see the limit at `https://aistudio.google.com/rate-limit`.
 - On the free tier, people at Google can read the content, and Google can use it to improve its products.
   In the EEA (the EU, Iceland, Liechtenstein and Norway), the UK and Switzerland, Google treats the content of the free tier as it treats paid content (checked 2026-12).
 
-Before a large job, such as ten films or some hours of speech, get its estimate:
+At the alignment, get the estimate of each large job of the plan.
+Ten films or some hours of speech are a large job:
 
 ```bash
 lmt ask "film.mp4" "Which company names are on the screen?" --dry-run
@@ -67,8 +68,7 @@ lmt ask "film.mp4" "Which company names are on the screen or in the speech, and 
 - To identify a recording, ask about its language, accents, era, kind of programme and music.
   Ask also about each name in the speech.
 - For a small detail, such as small text, give a short range and high detail.
-  A range of up to 3 minutes makes the question cheaper and the answer more exact.
-  Trap: a long range can cost more than no range, because the model then reads all of it:
+  A range of up to 3 minutes makes the answer more exact:
 
 ```bash
 lmt ask "film.mp4" "What does the title card say, word for word?" --start 0:44 --end 0:52 --high-detail

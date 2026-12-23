@@ -35,6 +35,8 @@ _Avoid_: Mode, level, effort
 **Cost limit**: The most money that the paid calls of one investigation can cost before the toolkit stops them.
 _Avoid_: Budget
 
+**Ledger**: The file of an investigation that has one line for each paid call and each cost limit.
+
 **Lead**: A piece of information that the investigation can follow.
 _Avoid_: Clue, tip
 

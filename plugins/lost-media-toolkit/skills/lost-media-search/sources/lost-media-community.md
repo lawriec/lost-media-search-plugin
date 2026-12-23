@@ -36,7 +36,7 @@ Many threads do not have the title of the media.
 
 ## What to record
 
-From each article or thread, write these facts in the brief:
+From each article or thread, write these facts in `INVESTIGATION.md`:
 
 - the status, and the date of the last update;
 - the leads, with their sources;
@@ -66,7 +66,8 @@ Use these as a test before the plan:
 
 ## The forum of the Lost Media Wiki
 
-The forum is at `https://forums.lostmediawiki.com/`, and a plain request reads its boards and its threads (checked 2026-12).
+The forum is at `https://forums.lostmediawiki.com/`.
+It refuses a script (HTTP 406, checked 2026-12), so the user opens its boards and its threads.
 A thread address has the form `forums.lostmediawiki.com/thread/<number>/<words>`, and `?page=2` gives the second page.
 
 | Board | Address |
@@ -80,11 +81,10 @@ The search page of the forum asks for a captcha (checked 2026-12), so find a thr
 
 1. A search engine: `lmt search 'site:forums.lostmediawiki.com claymation commercial'`.
    It finds only a part of the threads, so also search with other words.
-2. The list of threads of the board that fits the media.
-   Read only its first pages.
-3. For a deleted thread, an archived copy in the web archives.
+2. An archived copy of the thread, or of the list of threads of the board that fits the media, in the web archives.
    Look for each `?page=` address, because each page of a long thread has its own copy.
-4. The user: give the words for the search page, and ask for the links of the results.
+3. The user: give the link of the board and the words for its search page.
+   Ask for the text of the results.
 
 ## Reddit through Arctic Shift
 
@@ -194,8 +194,11 @@ When it is down, it gives HTTP 530, HTTP 404 for a correct address, or HTTP 500 
   1. Search the web with a limit to the site, which gives the title and the link of threads: `lmt search 'site:reddit.com lostmedia claymation commercial'`.
   2. Look for a capture of the thread in the web archives, also at its `old.reddit.com` address.
      Trap: some threads have no capture.
-  3. Give the link to the user, and ask for the text.
-  4. For a large search of one subreddit, use the Reddit data set by subreddit, which is a torrent.
+  3. For a thread whose address you know, get the title, the author and the subreddit from its oEmbed address.
+     It is `https://www.reddit.com/oembed?url=<address of the thread>` (checked 2026-12).
+     Trap: it gives no text and no comments.
+  4. Give the link to the user, and ask for the text.
+  5. For a large search of one subreddit, use the Reddit data set by subreddit, which is a torrent.
      The file about file hosts and torrents tells how.
 - **Later**, do the search again, and write in the search log that it waits.
 

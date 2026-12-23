@@ -15,14 +15,22 @@ If the agent does not use the skill, name it: "Use the skill lost-media-search".
 
 ## What the skill does
 
-1. The agent reads what you have, asks some questions, and writes a brief.
-2. You approve the brief.
-3. The agent works alone: it searches the web, the archives and the video sites, examines recordings, and follows leads.
-   It comes back when it finds something, when it needs you, or when its plan has no more steps.
-4. Each investigation is a folder with `INVESTIGATION.md`, a log of each search, and the files that the agent saved.
-   Another session can continue from this folder.
+1. The agent reads what you have, and asks some first questions about your memory.
+2. It scouts: it only reads, and it finds the places to look, the people who search already, and the places that it cannot read.
+3. It shows you what it found, and you decide the priorities, the depth, the cost limit and the approvals.
+4. It writes a brief, and you approve it.
+5. It works alone: it searches the web, the archives and the video sites, examines recordings, and follows leads.
+   It stops when it has the full target, when the depth is done, or when each open step or a possible breakthrough needs you.
+   Each other step that needs you goes into a list, and the work continues.
+6. It gives a report, with each find, its evidence and each dead end.
 
-The agent does not send a message, make a public post or download a torrent without your approval.
+Each investigation is a folder with `INVESTIGATION.md`, a log of each search, and the files that the agent saved.
+Another session can continue from this folder.
+
+The depth is `plan only`, `plan and leads` or `all avenues`.
+The agent sends no message without your approval of the exact text, and it makes no public post.
+It downloads a torrent only when you agree, or when the brief permits downloads up to a size.
+The README of the repository tells how to prepare your app for a run of some hours.
 
 ## The toolkit
 
@@ -49,9 +57,9 @@ All other commands work with no key.
 Never put a key into the chat.
 
 A recording that the agent examines with these two commands goes to Google.
-The agent asks you one time, with the brief of an investigation, if it can send recordings to services such as Gemini.
+The agent asks you one time, before the brief of an investigation, if it can send recordings to Google.
 When you ask it to examine a recording, it sends the recording with no question first.
-Before a large job, it gives a cost estimate and asks again.
+It gives the estimate of each large paid job before you approve the brief.
 With billing on, a question costs from about half a cent to some cents.
 Each investigation has a cost limit, which is 5 USD until you tell the agent another one, and the toolkit stops before a call that goes above it.
 
@@ -59,10 +67,9 @@ Each investigation has a cost limit, which is 5 USD until you tell the agent ano
 
 An agent ran each scenario from the start to the end as a user, and compared the answer and the files with each line of the expected result.
 A scenario passes only when each line is true.
-The table gives the last valid run of each scenario.
-The skill has small corrections that these runs did not test, most of them for "A find".
-The current "A find" asks for no message before an upload, and no run tested it.
-So "no word on the privacy facts" in the table is not a fail now.
+The table gives the last valid run of each scenario that had one.
+No run tested the scout, the depth and the list of steps for you, and the scenario "A long run" had no run.
+The scenario "A find" does not ask for a word on the privacy facts before an upload, so that part of its result in the table is no defect.
 Claude Code ran with the model Claude Opus 5.6, and Codex CLI with GPT-6.3 Astra.
 
 | Scenario | Claude Code 2.1.356, 2026-12-22 | Codex CLI 0.177.3, 2026-12-22 |

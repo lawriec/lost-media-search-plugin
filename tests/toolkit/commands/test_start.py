@@ -20,7 +20,7 @@ from lost_media_toolkit.models.errors import SetupMissingError
 
 from tests.toolkit.commands.test_cli import COMMANDS, listed_commands
 from tests.toolkit.commands.test_doctor import LOCAL_CHECKS
-from tests.toolkit.commands.test_investigation import SECTIONS
+from tests.toolkit.commands.test_investigation import SECTIONS, headings
 
 SKILL = Path(__file__).parents[3] / (
     "plugins/lost-media-toolkit/skills/lost-media-search"
@@ -136,7 +136,7 @@ def test_init_and_doctor_write_nothing_in_the_skill_folder(
 
     assert made.returncode == 0, made.stderr
     entry = (tmp_path / "test-case" / "INVESTIGATION.md").read_text(encoding="utf-8")
-    assert [line for line in entry.splitlines() if line.startswith("##")] == SECTIONS
+    assert headings(entry) == SECTIONS
     envelope = json.loads(doctor.stdout)
     assert doctor.returncode == 0, doctor.stderr
     checks = {check["name"]: check for check in envelope["result"]["checks"]}

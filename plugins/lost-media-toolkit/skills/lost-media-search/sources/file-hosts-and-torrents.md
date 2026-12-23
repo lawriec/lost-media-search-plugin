@@ -264,17 +264,17 @@ lmt torrent info "magnet:?xt=urn:btih:08ada5a7a6183aae1e09d831df6748d566095a10&d
 
 1. Select only the files that you need.
 
-2. With the file list, give the user the size and the folder.
+2. With no standing approval, give the user the file list, the size and the folder in an entry of `## For the user`.
    Say that the internet provider can see which files the computer downloads.
 
-3. When the user agrees, get the files into a new folder in `files/`.
+3. With the approval, get the files into a new folder in `files/`.
    Put the date and the source in the name of the folder:
 
    ```bash
    lmt torrent get "magnet:?xt=urn:btih:08ada5a7a6183aae1e09d831df6748d566095a10&dn=Sintel" --files 1 --dest "files/<date>-torrent-sintel" --json
    ```
 
-- Give a higher `--max-size` only after the user approves the size.
+- Give a higher `--max-size` only after the user approves the size, or when a standing approval covers it.
 
 ## When a torrent has no seeds
 
@@ -329,6 +329,7 @@ Give the user each route that matches the media, with the facts below.
 
 ## Traps
 
+- **A free file site that asks for card details** is usually a scam, so tell the user.
 - **"Direct Download" on a torrent site** is usually an advertisement for a scam or for malware.
   Use only the magnet link or the `.torrent` file.
 - **Adult advertisements** are common on torrent sites and file hosts, so tell the user before you give such a link.

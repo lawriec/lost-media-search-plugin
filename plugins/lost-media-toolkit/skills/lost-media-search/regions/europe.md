@@ -70,8 +70,8 @@ Add these words to the title.
 | Austria | ORF: `https://on.orf.at/archiv` | Collections that the editors selected, such as "Vintage Videos". |
 | Belgium, French | Sonuma, with RTBF programmes: `https://www.sonuma.be/search?q=<words>` | Gives the programme, the year and the run time. |
 | Finland | Yle Elävä arkisto: `https://yle.fi/elavaarkisto` | Programmes and clips. |
-| France | INA: `https://www.ina.fr/recherche?q=<words>` | Clips, commercials and articles. |
-| Germany | ARD Retro: `https://www.ardmediathek.de/retro` | Mostly the 1950s and 1960s. The search `https://www.ardmediathek.de/suche/<words>` covers all of the Mediathek. |
+| France | INA, in the table of the file about video sites | Clips, commercials and articles. |
+| Germany | ARD Retro: `https://www.ardmediathek.de/retro` | Mostly the 1950s and 1960s. The search `https://www.ardmediathek.de/suche/<words>` covers all of the Mediathek. MediathekViewWeb, in the table of the file about video sites, covers all public broadcasters. |
 | Greece | ERT: `https://archive.ert.gr/?s=<words>` | Search in Greek. |
 | Italy | RaiPlay: `https://www.raiplay.it/`, and Rai Teche: `https://www.teche.rai.it/` | The search of RaiPlay loads with scripts. Rai Teche tells which old programmes came online. |
 | Lithuania | LRT: `https://www.lrt.lt/mediateka` | The search loads with scripts. |
@@ -100,7 +100,7 @@ Add these words to the title.
   Search with `site:lemonde.fr` for the names of the makers and the channel.
 - **Dailymotion**, for uploads of old TV, cartoon openings and commercials.
   Search it with French words.
-  The file about video sites gives the line for its search API.
+  The file about video sites gives the address of its search.
 
 ## Germany, Austria and Switzerland
 
@@ -244,7 +244,8 @@ Add these words to the title.
 
 ## Central and Eastern Europe
 
-- **Seznam**, a Czech search engine with its own index: `https://search.seznam.cz/?q=<words>`.
+- **Seznam**, a Czech search engine with its own index.
+  The file about web search has its address in the table of country engines.
 - **CDA, Poland**, a video site with films, series and TV that are not on YouTube: `https://www.cda.pl/video/show/<words>`.
 - **Polona, Poland**, for the digitised books, magazines and newspapers of the national library: `https://polona.pl/`.
   Its search loads with scripts.

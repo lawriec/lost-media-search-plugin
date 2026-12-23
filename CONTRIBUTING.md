@@ -202,7 +202,7 @@ A person starts it, and no schedule does.
    - the tools
    - the sites that the skill does not name
 3. Each subagent does these things, in this order:
-   - It reads the skill files for its dimension, and it obeys the rules of `SKILL.md` for blocked pages.
+   - It reads the skill files for its dimension, and it obeys the section "Pages and web content" of `SKILL.md`.
    - It reads the rows of its dimension in `docs/refused-candidates.md`.
      It reports such a candidate again only when the change of the last column occurred, and it gives the evidence.
    - It checks the 10 entries of its skill files that have the oldest "checked" dates, with one live request for each.

@@ -169,9 +169,7 @@ Each of these is a second choice for its kind.
 | Kind | Site | Access (checked 2026-12-22) |
 | --- | --- | --- |
 | Print, books and listings of Russia | The Russian State Library, `https://search.rsl.ru/` | It answered on 2026-12-21, and gave no answer in two tries on 2026-12-22 |
-| Copies of pictures whose first page is gone | `https://www.pinterest.com/` | The front page answers; search with `site:pinterest.com` |
 | Drawn art and anime pictures, by image | `https://iqdb.org/` | A bot check: the user uploads the picture. Some of its boards hold adult pictures |
-| Lyrics, also of unreleased songs | `https://genius.com/` | Refuses a script (HTTP 403): search with `site:genius.com` |
 | The name of a full music file with no tags | `https://acoustid.org/` | The pages answer; the API needs a key, so it is a step of the user |
 | Torrents by name | `https://bitsearch.eu/search?q=<words>` | Answers. Warn the user before you give the link, because its advertisements can be harmful |
 | Small old forums, also those of Yuku | `https://www.tapatalk.com/groups/` | Refuses a script (HTTP 403): search with `site:tapatalk.com` |

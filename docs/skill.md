@@ -8,9 +8,9 @@ The skill holds the method of an investigation and the guide to the toolkit.
 
 | Path in the skill folder | Content |
 | --- | --- |
-| `SKILL.md` | The frontmatter, the advantage of the agent, the start command of the toolkit, the method, the routing table, the rules for blocked pages, people, money and downloads, the records, the report, the words, the classes of media, and the two lenses |
-| `sources/` | One file for each kind of source, such as web archives or video sites, and `directories.md`, which gives lists of more sources |
-| `techniques/` | One file for each technique, such as the intake and the records, or contacts |
+| `SKILL.md` | The frontmatter, the advantage of the agent, the start command of the toolkit, the method, the routing table, the rules for pages, people, money and downloads, the records, and the report |
+| `sources/` | One file for each kind of source, such as web archives or video sites. `directories.md` gives lists of more sources, and `blind-spots.md` gives the places that the agent cannot read |
+| `techniques/` | One file for each technique, such as contacts. `intake-and-records.md` also holds the words, the classes of media, the search maturity and the era |
 | `media/` | One file for each kind of media, such as film and TV |
 | `regions/` | One file for each region or language group |
 | `toolkit/` | The toolkit `lmt`, and `yt-dlp.conf`, the options of yt-dlp for lost media |
@@ -20,8 +20,9 @@ The skill holds the method of an investigation and the guide to the toolkit.
   It has one row for each reference file, with the columns "When", "Read" and "It gives".
   The agent reads a reference file when its row matches the next step of the plan.
 - `SKILL.md` has its parts in the order of their value to an agent that lost the end of the file, because Claude Code keeps only the first 5,000 tokens of a skill after compaction.
-  The advantage of the agent, the start command, the method, the routing table and the rules for blocked pages, people, money and downloads come first, so that they stay in that part.
-  The words, the classes and the lenses are last, because the brief and the state in `INVESTIGATION.md` hold their result.
+  The advantage of the agent, the start command, the method and the routing table come first.
+  The rules for pages, people, money and downloads come next, and the records and the report are last.
+  The words, the classes, the search maturity and the era are in `techniques/intake-and-records.md`, because the brief and the state in `INVESTIGATION.md` hold their result.
 - A reference file is directly in one of the four reference folders, with no deeper folder.
 - A reference file does not name another reference file, so that no file sends the agent on to a third file.
   An entry can point to a subject in the words of the routing table.
@@ -30,10 +31,35 @@ The skill holds the method of an investigation and the guide to the toolkit.
   It has a table of our own only for a topic that has no good list, and a table of single sites that no other file names.
   Its table of markets does not repeat a market that a region file names.
   Each entry of our own tells if the site refuses a script, and has the date of its check.
-  The method in `SKILL.md` sends the agent there when the named sources are used up.
-- `techniques/intake-and-records.md` holds the forms of the brief, the search log, the findings and the contact records.
+  The routing table sends the agent there when the named sources are used up, and the depth `all avenues` always uses it.
+- `sources/blind-spots.md` holds one table: the place, what the agent can read there and by which route, what it cannot read, and what the user can do.
+  A row that can change fast has the month of its check.
+  The other files do not repeat this table.
+- A table of indexes gives the search addresses of sites that the web search does not cover well.
+  Each table has the columns "Index", "Address", "Answer", "Trap" and "Checked".
+  The tables are in `sources/video-sites.md`, `sources/forums-and-old-web.md`, `sources/web-search.md` and `media/music-and-audio.md`.
+  - An address is for the tools of the harness, so a row has no `curl` line.
+    In place of an address, a row can have a search for yt-dlp or a `site:` search for `lmt search`.
+  - An index of one country that is in a table has its place in the table of its kind, with the country in its first cell, and the region file points to the table in words.
+  - A row stays only when its address answers a plain request, when it is a search for a tool, or when it says that the user opens the link.
+- `techniques/intake-and-records.md` holds the forms of the brief, the avenues, the steps for the user, the search log, the findings and the contact records.
   `lmt init` writes the headings of `INVESTIGATION.md`, and the file gives the content of each section.
   It also writes the form of a line into the new `search-log.md`, and a test compares the two forms.
+
+## The method
+
+The method has a start, a scout, an alignment, a brief, the work alone and a report.
+`SKILL.md` gives the steps, and these are the reasons:
+
+- The scout comes before the decisions of the user, because the user can then decide with real avenues, and not with guesses.
+  It only reads, so it needs no approval.
+- The first questions come before the scout, because a title that the scout finds can change a memory.
+- One approval covers a long run, so the brief holds each decision: the depth, the cost limit, the stop rule and the standing approvals.
+- The full text of the stop rule is in `SKILL.md` and in the template of `INVESTIGATION.md`, because an agent in a long run can lose the skill and read only its files.
+  A test compares the two texts.
+- A step that needs the user goes into `## For the user`, so that one open question does not stop the other avenues.
+- The skill gives no price of a paid call and no rule to save paid calls, because the cost limit of the toolkit controls the cost.
+  It keeps the prices of other people, such as the fee of an archive, because the user decides on them.
 
 ## The reference rule
 
@@ -131,11 +157,12 @@ Its text goes out of the skill when this test fails and the WerZatSong project d
 - The frontmatter has only the fields of the Agent Skills standard, because a claude.ai upload refuses other fields.
   The description has at most 1,024 characters.
 - `SKILL.md` has at most 350 lines and at most 4,000 words, so that the part that an agent loses after compaction stays small.
+  Keep it at 3,450 words or less, which are about 5,000 tokens.
 - Each other Markdown file has at most 500 lines.
   A reference file with more than 100 lines starts with a list of its sections.
 - Each `curl` line to a web address sends the User-Agent `lost-media-toolkit`, which names the product and no person.
   It has no version, because no check keeps a number in the skill files current.
-- `SKILL.md` gives the rules for blocked pages once, and a reference file does not repeat them.
+- `SKILL.md` gives the order of routes for a page and the rules for a refusal once, and a reference file does not repeat them.
   The agent reads each page that it needs, also when `robots.txt` disallows it, and it takes care not to overload a site.
   It does not circumvent a hard block, and it then reads the page in a web archive or in Common Crawl.
   A web archive is a correct route also for a site that the Wayback Machine excludes.
@@ -156,6 +183,7 @@ Its text goes out of the skill when this test fails and the WerZatSong project d
 | The hook `skill reference file length` | Each other Markdown file of the skill has at most 500 lines |
 | The hook `skill sentence length` (`harness sentence-length`) | Each sentence of `SKILL.md` and of a reference file has at most 25 words. The section "How the hook counts a sentence" gives its rules |
 | The toolkit test `test_skill_commands.py` | Each `lmt <command>` in a Markdown file of the skill is a command of the toolkit, each option after it is an option of that command, the template of `INVESTIGATION.md` has the level 2 headings that `techniques/intake-and-records.md` describes, and each `curl` line to a web address sends the User-Agent of the product |
+| The toolkit test `test_investigation.py` | `INVESTIGATION.md` holds the stop rule of `SKILL.md`, and the forms of an avenue, a form of the target and a step for the user that `techniques/intake-and-records.md` gives |
 | The toolkit test `test_help.py` | The help of a command holds each fact that the skill leaves to it |
 | The toolkit test `test_skill_scripts.py` | The script `find_clip.py`, the block that reads the names in a game file, the line for closed captions and the line for an old encoding give the correct result on made samples. Python knows each encoding of the table |
 

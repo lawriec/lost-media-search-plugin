@@ -149,7 +149,7 @@ Done when:
 - `sources/blind-spots.md` and each table of indexes exist, with their rows in the routing table.
   Principle 8 of `docs/principles.md` names `sources/blind-spots.md`.
 - Each address of a table answered one time during the work, and the pull request says so.
-- No text of the skill gives a price or a rule to save paid calls, and no text names `/goal`.
+- No text of the skill gives a price of a paid call of the toolkit or a rule to save paid calls, and no text names `/goal`.
 - The README has the sections of the specification.
   It says for each app if somebody tested the permission steps.
 - The scenario files in `acceptance/` have the changes of the specification.
@@ -220,7 +220,7 @@ The others are in the "Open points" of a specification, and a package waits for 
 | Is it correct that `lmt archive get` asks Common Crawl only when the Wayback Machine has no capture in the period? | C |
 | Is the new command `lmt archive crawls` correct for the list of the crawls? | C |
 | Is it correct that `lmt archive changes` has no `--resume`, and continues with a shorter period? | C |
-| Can the agent use `lmt torrent info` with no question, after one warning about the IP address at the alignment? | D |
+| Can the agent use `lmt torrent info` with no question, after one warning about the IP address at the alignment? Answer: yes | D |
 | Can the first run of `lmt browser` download Chromium with no question, or does the agent ask first? | E3 |
 | Is `defusedxml` acceptable as a new base package? | E2 |
 | Do the long lines for the constant tones and for the closed captions stay in the skill? | E4 |
@@ -237,7 +237,7 @@ These facts can change a package.
 | If a set of sites works for news and podcasts, and with more than 15 sites. Answer: yes | B2 |
 | If the CDX server accepts a filter on the URL key, and gives 50,000 lines in one answer. Answer: yes | C |
 | What `data.commoncrawl.org` gives at a rate limit, which no test met. Answer: the build met none, and a missing file gives 404 | C |
-| If the fetch tools of the harnesses give the full answer of each index of the tables | D |
+| If the fetch tools of the harnesses give the full answer of each index of the tables. Answer for Claude Code: yes for most, and the traps in the tables name the others. Codex and the desktop apps have no test | D |
 | If Fandom counts the requests to all its wikis together | E1 |
 | If Chromium starts with its sandbox on: on Ubuntu, on Windows and in the sandbox of Codex CLI | E3 |
 | If `numpy` makes the start of each command slower | E4 |

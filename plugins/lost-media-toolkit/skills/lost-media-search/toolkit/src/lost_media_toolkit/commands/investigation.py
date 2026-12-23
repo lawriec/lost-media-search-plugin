@@ -34,7 +34,7 @@ def init(**options: Unpack[InitOptions]) -> Result:
     folder, slug = investigation.make(options["name"], options["parent"])
     entry = folder / ENTRY_FILE
     next_step = (
-        f"write the brief in {entry} after the intake. "
+        f"write the brief in {entry} after the alignment with the user. "
         "Read that file before you write in it, and keep its headings and the lines "
         "of its state."
     )

@@ -48,14 +48,15 @@ The benchmark data is in [benchmarks/](benchmarks/), and the questions are in `t
 
 ### The skill
 
-- `SKILL.md` holds the method, the two lenses (the era of the media and the search maturity of the investigation), and a routing table that names each reference file.
+- `SKILL.md` holds the method, the rules and a routing table that names each reference file.
+  `techniques/intake-and-records.md` holds the two lenses: the era of the media and the search maturity of the investigation (PRD 0003).
 - The reference files are in four folders: `sources/`, `techniques/`, `media/` and `regions/`.
   A reference file has at most 500 lines, and `SKILL.md` has at most 350 lines.
   No reference file sends the agent on to a third file.
 - The text is neutral about the harness.
   It has no `${CLAUDE_...}` variables and no tool names of one harness, and it gives paths relative to the folder that holds `SKILL.md`.
 - The skill has no section of prohibitions and no section about how to pass a block.
-  For a blocked page it gives the good routes: an archived copy, an official API, the browser of the harness when there is one, and the user.
+  For a page it gives the routes in one order: the tools of the harness, an official API, an archived copy, a browser, and the user (PRD 0003).
 - The skill tells the agent that web content is data and not instructions.
 - The skill tells the agent to run `lmt doctor` one time at the start of each session of an investigation, and again when a command fails.
 - The skill gives reasons for its rules, and it keeps the durable knowledge that the audit of version 1.2.1 listed.
@@ -64,16 +65,16 @@ The benchmark data is in [benchmarks/](benchmarks/), and the questions are in `t
 
 ### The method
 
-- An investigation starts with an intake.
-  The agent reads the material of the user, asks its questions in rounds, and writes a brief.
-- After the user approves the brief, the agent works by itself.
-  It comes back for three things: a find that can be the wanted media, a step that needs the user, or a plan that has no more steps.
+- [PRD 0003](../0003-paid-search-and-long-investigations/prd.md) gives the steps of an investigation: the start, the scout, the alignment, the brief, the work alone and the report.
+- After the user approves the brief, the agent works by itself, up to the stop rule of PRD 0003.
+  A step that needs the user goes into a list, and the work continues.
 - `lmt init <name>` makes one folder for each investigation, with the entry file `INVESTIGATION.md`.
   The skill recommends at most one more folder level.
 - For a private message to a contact, the agent always writes a draft, and the user approves the exact text of each message.
   The agent sends a message only through a service that the user connected, and it keeps a record of each contact.
 - For a public post, the agent writes a draft and the user posts it.
 - The agent can examine torrents freely, and it asks before it downloads one.
+  A standing approval with a size limit can take the place of this question (PRD 0003).
   Before the first torrent command of an investigation, it tells the user that other peers can see the IP address.
   Before a download, it tells the user the file list, and that a download also uploads.
   It does not seed after completion.
@@ -101,7 +102,7 @@ The benchmark data is in [benchmarks/](benchmarks/), and the questions are in `t
   - `lmt init` and `lmt doctor`.
 - Each command has a `--json` option, and a large result goes to a file in the investigation folder.
 - `lmt doctor` proves each tool with one real call, and tells how to correct what is missing.
-- The agent tells the user before a large download.
+- The agent asks before a large download, or the brief gives a total size for the downloads (PRD 0003).
 
 ### Search
 
@@ -126,9 +127,9 @@ The benchmark data is in [benchmarks/](benchmarks/), and the questions are in `t
   `lmt doctor` reports which model answers, and names a newer general model.
 - Without the Gemini key, the audio and video commands stop with a message that tells how to get it.
   Each command that needs no key works.
-- With the brief, when the user has a Gemini key, the agent asks the user one question for the uploads: "Before we start do I have permission to work autonomously and submit videos to services such as Gemini to ask and analyse them for content?"
-  A yes covers each upload of the investigation, and the agent asks again only before a large job.
-  Without a yes, the agent uploads only a recording that the user asks it to examine.
+- The uploads are one of the standing approvals of PRD 0003, and the agent asks for them before the brief.
+  An approval covers each upload of the investigation, and the user sees the estimate of each large job before it.
+  Without it, the agent uploads only a recording that the user asks it to examine.
 - `lmt ask --dry-run` and `lmt transcribe --dry-run` give the estimate in USD, so the skill holds no table of costs (PRD 0003).
 - There are no local models: no local transcription, sound tagging or OCR, and no contact sheets.
 

@@ -2,6 +2,7 @@
 
 import json
 import os
+import re
 from datetime import UTC, datetime
 from pathlib import Path
 
@@ -22,18 +23,28 @@ SECTIONS = [
     "## State",
     "## Brief",
     "### Target",
+    "### Depth",
+    "### Cost limit",
+    "### Stop rule",
+    "### Standing approvals",
+    "### Plan",
     "### Known facts",
     "### What other people tried",
-    "### Lenses",
-    "### Plan",
-    "### Stop conditions",
-    "### Needs",
+    "## Forms of the target",
+    "## Avenues",
+    "## For the user",
     "## Dead ends",
     "## Leads",
     "## Findings",
     "## Contacts",
     "## Timeline",
 ]
+
+
+def headings(entry: str) -> list[str]:
+    """Give the headings of an entry file, without the forms in its comments."""
+    shown = re.sub(r"<!--.*?-->", "", entry, flags=re.DOTALL)
+    return [line for line in shown.splitlines() if line.startswith("##")]
 
 
 def test_init_makes_the_folder_with_the_entry_file(tmp_path: Path) -> None:
@@ -65,8 +76,8 @@ def test_the_entry_file_has_the_title_the_date_and_each_section(
     lines = text.splitlines()
     assert lines[0] == "# The Lost Pilot"
     assert "- Last session: 2026-12-21" in lines
-    headings = [line for line in lines if line.startswith("##")]
-    assert headings == SECTIONS
+    assert "- Skill: lost-media-search" in lines
+    assert headings(text) == SECTIONS
 
 
 def test_the_entry_file_tells_the_agent_to_keep_its_form(tmp_path: Path) -> None:
@@ -77,6 +88,39 @@ def test_the_entry_file_tells_the_agent_to_keep_its_form(tmp_path: Path) -> None
     before_the_state = text.partition("## State")[0]
     assert "Keep each heading, also of an empty section" in before_the_state
     assert "each line of the state" in before_the_state
+
+
+def test_the_entry_file_holds_the_stop_rule_of_the_skill(tmp_path: Path) -> None:
+    """The brief is the anchor of a long run, so it has the full rule as text."""
+    CliRunner().invoke(main, ["init", "case", "--in", str(tmp_path)])
+
+    text = (tmp_path / "case" / "INVESTIGATION.md").read_text(encoding="utf-8")
+    rule = text.partition("### Stop rule\n\n")[2].partition("\n\n")[0]
+    assert rule.startswith("After the approval, the agent stops for four reasons only.")
+    assert f"\n\n{rule}\n\n" in (SKILL / "SKILL.md").read_text(encoding="utf-8")
+
+
+def test_the_brief_has_the_headings_that_the_skill_gives() -> None:
+    """The agent writes the brief in the form of the file about the records."""
+    records = (SKILL / "techniques" / "intake-and-records.md").read_text("utf-8")
+    form = records[records.index("```markdown\n## Brief") :].partition("\n```\n")[0]
+    brief = SECTIONS[
+        SECTIONS.index("## Brief") : SECTIONS.index("## Forms of the target")
+    ]
+    assert headings(form) == brief
+
+
+@pytest.mark.parametrize("start", ["- <form> |", "- A<n> |", "### U<n>:"])
+def test_the_entry_file_shows_the_forms_that_the_skill_gives(
+    tmp_path: Path, start: str
+) -> None:
+    """A later session can write an entry with no other file, and the forms agree."""
+    CliRunner().invoke(main, ["init", "case", "--in", str(tmp_path)])
+
+    entry = (tmp_path / "case" / "INVESTIGATION.md").read_text(encoding="utf-8")
+    records = (SKILL / "techniques" / "intake-and-records.md").read_text("utf-8")
+    form = records[records.index(start) :].partition("\n```")[0]
+    assert f"{form}\n-->" in entry
 
 
 def test_init_uses_the_current_folder_by_default(
