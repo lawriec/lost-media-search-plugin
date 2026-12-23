@@ -20,8 +20,9 @@ If the agent does not use the skill, name it: "Use the skill lost-media-search".
 3. It shows you what it found, and you decide the priorities, the depth, the cost limit and the approvals.
 4. It writes a brief, and you approve it.
 5. It works alone: it searches the web, the archives and the video sites, examines recordings, and follows leads.
-   It stops when it has the full target, when the depth is done, or when each open step or a possible breakthrough needs you.
-   Each other step that needs you goes into a list, and the work continues.
+   It stops when it has the full target, or when the depth is done.
+   It also stops when each open step needs you, or when only you can confirm a probable find of the full target.
+   Each step that needs you goes into a list, with a possible breakthrough first, and the work continues.
 6. It gives a report, with each find, its evidence and each dead end.
 
 Each investigation is a folder with `INVESTIGATION.md`, a log of each search, and the files that the agent saved.

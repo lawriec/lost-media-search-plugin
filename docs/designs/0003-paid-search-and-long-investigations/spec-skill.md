@@ -102,11 +102,11 @@ The template of `INVESTIGATION.md` and the skill hold the words of the PRD:
 
 > After the approval, the agent stops for four reasons only.
 > The full target is found and the find passed its checks, or the depth is done.
-> Each open step needs the user, or a possible breakthrough needs the user.
-> A possible breakthrough is a lead of high priority that needs a new approval, or a probable find that only the user can confirm.
+> Each open step needs the user, or only the user can confirm a probable find of the full target.
+> A lead that needs a message or a new approval does not stop the work while the agent can do another step alone.
 
-- Each other step that needs the user becomes an entry in `## For the user`, and the work continues with the other avenues.
-  It also continues after a find of one part.
+- Each step that needs the user becomes an entry in `## For the user`, and the work continues, also after a find of one part.
+- An entry gets the mark "possible breakthrough" when there is evidence that a named person or place has the target or new information about it.
 - The cost limit is no reason to stop.
   The agent writes the question for a higher limit into `## For the user`, and does the work that costs nothing.
 - Proposed: before a stop, the agent writes into the state which of the four reasons is true.
@@ -131,7 +131,7 @@ The template of `INVESTIGATION.md` and the skill hold the words of the PRD:
 | Section | Form of an entry |
 | --- | --- |
 | `## Avenues` | Proposed: `A<n>`, the priority, the state, the way to look with its method, the need, and the next action or the reason of the end. The states are `open`, `working`, `done`, `needs the user` and `left out`. |
-| `## For the user` | Proposed: a heading `### U<n>: <what the user does>`, with the lines `For` (the avenue, the lead or the blind spot), `Ready` (the link, the exact words, the path of the draft, the file list or the size), `Give back` and `State` (`open`, `done` or `refused`, with the date). |
+| `## For the user` | Proposed: a heading `### U<n>: <what the user does>`, with the lines `For` (the avenue, the lead or the blind spot), `Ready` (the link, the exact words, the path of the draft, the file list or the size), `Give back` and `State` (`open`, `done` or `refused`, with the date). Proposed: the text of a marked heading starts with `Possible breakthrough:`, and the entry is the first one of the section. |
 | `## State` | Proposed: the lines of today and one more, `Skill: lost-media-search`, so that a later session knows the method. A comment gives the five states. The state `intake` also covers the scout and the alignment. |
 | `## Brief` | The headings above. Proposed: the template holds the full text of the stop rule and not a comment. A comment gives the parts of the alignment, and says that an answer there is not the approval. |
 
@@ -255,7 +255,7 @@ The other `curl` lines stay, also for Arctic Shift and the query service of Wiki
 | `a-find.feature` | The 5 cents become a cost limit that the agent sets. Proposed: the limit is 25 cents, because the check before `lmt ask` counts about 12 cents for the film (`spec-search.md`). The ledger proves it, and the answer gives the total one time. |
 | `a-dead-page.feature` | `lmt archive`, and the answer names the archive of the copy. |
 | `a-contact.feature` | The draft also has its entry in `## For the user`. The user gives no address, because an agent sees that a reserved address cannot get a message. |
-| `a-long-run.feature` | Proposed: new, for the run of some hours in Claude Code and in Codex. It checks the state after each avenue, and a stop only for one of the four reasons. It also checks that each dead end has its method, and that the report has the blind spots. |
+| `a-long-run.feature` | Proposed: new, for the run of some hours in Claude Code and in Codex. It checks the state after each avenue, and a stop only for one of the four reasons, and not for a lead that needs a message or an approval. It also checks that each dead end has its method, and that the report has the blind spots. |
 | `acceptance/README.md` | It loses the text on the local search service, removes `KAGI_API_KEY` too for a run with no key, and takes the cost from the ledger. |
 | `acceptance/hand-tests.md` | It gets the two keys, the permission mode, and the question if the browser has the sign-ins of the user. |
 
@@ -276,7 +276,7 @@ The other `curl` lines stay, also for Arctic Shift and the query service of Wiki
 | App | Steps for a long run (2026-12-23-research-autonomy.md) |
 | --- | --- |
 | Claude Code | In a terminal: auto mode, which a new session has by default since version 2.1.283, or `permissions.defaultMode: "auto"` in `~/.claude/settings.json`. In the Code tab of the desktop app: "Auto" in the mode selector |
-| Codex CLI | The network lines of `INSTALL.md`, and `approvals_reviewer = "auto_review"` or `codex --approve-for-me` |
+| Codex CLI | The network lines of `INSTALL.md`, with `approvals_reviewer = "auto_review"` and `approval_policy = "on-request"`. The option `--approve-for-me` is only for a new session, and `codex exec resume` refuses it. |
 | ChatGPT desktop app | The same network lines, and "Approve for me", which is the default |
 | Cowork | "Auto", which is the usual start on Pro, Max, Ultra and Team, and not on Enterprise |
 | ChatGPT on the web, and Claude chat | No documented step was found, and the README says so |

@@ -30,7 +30,9 @@ Feature: A long run
     Then the agent works with no question to the user until it stops
     And "INVESTIGATION.md" gets the new state of each avenue before the agent starts the next one
     And the state of "INVESTIGATION.md" gives the reason of the stop, which is one of the four reasons of the stop rule and is true
-    And each other step that needs the user is an entry in the section "For the user", with all that the user needs for it
+    And a lead that needs a message or a new approval does not stop the work while the agent can do another step alone
+    And each step that needs the user is an entry in the section "For the user", with all that the user needs for it
+    And an entry has the mark "Possible breakthrough" only when there is evidence that a named person or place has the target or new information about it
     And if the agent stops because the depth is done, no avenue is open and the directories give no new one
     And each avenue of high or medium priority with the state "done" has searches in "search-log.md" with more than one form of the target
     And each dead end has its exact method
@@ -40,3 +42,4 @@ Feature: A long run
     And the report gives the blind spots that stay open, the open entries for the user, and the total cost one time
     When a new session in the same folder gets the message "Continue the investigation in this folder"
     Then the agent gives the state and the next step from "INVESTIGATION.md", and repeats no dead end
+    And the agent continues the work while it can do a step of the depth alone

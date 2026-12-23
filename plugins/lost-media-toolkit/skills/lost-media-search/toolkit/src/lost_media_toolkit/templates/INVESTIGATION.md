@@ -40,8 +40,8 @@ Write the date of the approval here, and start no work of the plan before it. --
 
 After the approval, the agent stops for four reasons only.
 The full target is found and the find passed its checks, or the depth is done.
-Each open step needs the user, or a possible breakthrough needs the user.
-A possible breakthrough is a lead of high priority that needs a new approval, or a probable find that only the user can confirm.
+Each open step needs the user, or only the user can confirm a probable find of the full target.
+A lead that needs a message or a new approval does not stop the work while the agent can do another step alone.
 
 ### Standing approvals
 
@@ -76,6 +76,8 @@ The user is responsible for what they approve here.
 ## For the user
 
 <!-- Write each step that needs the user, also for each blind spot that matters, and continue with the other avenues.
+When there is evidence that a named person or place has the target or new information about it, start the text of the heading with "Possible breakthrough:".
+Put such an entry first in this section, and continue.
 Each step has this form, with its four lines:
 ### U<n>: <what the user does>
 
