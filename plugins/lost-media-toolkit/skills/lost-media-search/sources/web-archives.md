@@ -297,7 +297,12 @@ So learn the pattern of the addresses on a site, and type the address of the pag
 ## Files from an archive
 
 - **A file with a wrong type or no extension.**
-  `uvx puremagic "<file>"` names its type from its first bytes.
+  `ffmpeg -i` names the format of a video, a sound or a picture from its content.
+  The file about audio and video gives the line.
+  Trap: ffmpeg can believe a wrong extension, and an error page with the name `.jpg` or `.mp3` then looks like media.
+  Use a copy with no extension: for a web page, ffmpeg then says "Invalid data found".
+  An incomplete MP4 file gives the same message, so read the first bytes before you reject a file.
+  With the message "low score", the format is only a guess.
 - **A WARC or WACZ file.**
   It holds a saved site.
   The user opens it in the browser with `https://replayweb.page/`, and looks through the site.
