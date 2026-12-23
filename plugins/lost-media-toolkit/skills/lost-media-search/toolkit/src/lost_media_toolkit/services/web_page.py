@@ -20,7 +20,11 @@ START_LINE = (
 )
 EXTRA_MISSING = "the extra browser is not installed: Playwright is missing."
 NO_DISPLAY = "there is no display: DISPLAY and WAYLAND_DISPLAY are not set."
-LOAD_STEP = "tell the maintainer the platform and this message."
+LOAD_STEP = (
+    "on Windows, install the Microsoft Visual C++ Redistributable from "
+    "https://aka.ms/vc14/vc_redist.x64.exe. If the message stays, tell the maintainer "
+    "the platform and this message, and give the page to the user."
+)
 INTERVAL = 5.0
 CHECKS = ("Just a moment...", "Let's confirm you are human")
 # A check has little text: 260 characters for Cloudflare, and 340 for Amazon. A page

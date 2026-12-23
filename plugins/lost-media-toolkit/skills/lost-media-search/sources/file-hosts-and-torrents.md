@@ -102,7 +102,7 @@ Put the title or the file name with the host name: `"mega.nz" "<title>"` or `sit
 
 - **ODCrawler.**
   `https://odcrawler.xyz/search/<words>` searches the file names in open web folders.
-  The page needs scripts (checked 2026-12), so use the browser of the harness, or give the link to the user.
+  The page needs scripts (checked 2026-12), so use a browser, or give the link to the user.
 
 - **The folder above a found file.**
   Remove the file name from the address and open the folder, because a server often lists the other files.

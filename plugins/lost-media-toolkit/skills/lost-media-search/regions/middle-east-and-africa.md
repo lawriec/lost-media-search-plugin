@@ -76,7 +76,7 @@ Put one of these addresses in the place of `<wiki>`:
 - **The archive channel of Egyptian state TV**, Maspero Zaman: `https://www.youtube.com/@MasperoZaman/search?query=<words>` searches in the channel.
 - **Christian satellite channels.**
   They bought or dubbed children's series, dramas and films, and SAT-7 PLUS shows many of them in Arabic and Persian.
-  Search with `lmt search 'site:sat7plus.org <title>'`, or read the lists `https://sat7plus.org/ar/series` and `https://sat7plus.org/fa/series` in the browser of the harness.
+  Search with `lmt search 'site:sat7plus.org <title>'`, or read the lists `https://sat7plus.org/ar/series` and `https://sat7plus.org/fa/series` in a browser.
   Trap: a script gets an empty page, because the site needs scripts.
   Trap: the same title can be a later dub, so compare the voices with an old recording.
 - **Credits and channels of Arabic works**: elCinema, `https://elcinema.com/en/search/?q=<title>`, with a title in Arabic or in Latin letters.
@@ -108,7 +108,7 @@ Put one of these addresses in the place of `<wiki>`:
   Open the tab "Archive" of the results, because it can hold many more items than the tab "Movies".
   The catalogue `https://catalogue.jfc.org.il/en/` searches by title and by director.
   Trap: the results of both load with scripts.
-  So use the browser of the harness, or give the link to the user.
+  So use a browser, or give the link to the user.
 - **Programmes of the public broadcaster**: `https://www.kan.org.il/` refuses a script (HTTP 403, checked 2026-12), so give the link to the user.
 
 ## Africa

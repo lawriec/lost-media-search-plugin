@@ -51,7 +51,7 @@ This file tells how to name unidentified media from a memory, a frame, a sound o
   Search the line in quotes with the word "lyrics".
   Trap: people often hear a lyric wrongly, so also try words that sound the same.
 - **A line of a film**: QuoDB (`www.quodb.com`) searches the lines of films.
-  Its results load with JavaScript, so use the browser of the harness, or give the link to the user (checked 2026-12).
+  Its results load with JavaScript, so use a browser, or give the link to the user (checked 2026-12).
 - **Text in a frame or a picture**: read each title, credit, sign or phone number, and search it.
   It is often more specific than the picture.
 

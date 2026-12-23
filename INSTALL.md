@@ -80,7 +80,7 @@ writable_roots = ["<home>/.cache/uv", "<home>/.local/share/uv", "<home>/.local/s
   On another system, `uv cache dir` gives the first one, and `uv tool dir` and `uv python dir` give the two parts of the second one.
   The line `state folder` of `lmt doctor` gives the third one.
 - `lmt browser` does not start in this sandbox, because Chromium needs a sandbox of its own.
-  Codex then asks the user to approve the command outside it.
+  Codex then asks for an approval to run the command outside it.
 - The user then starts a new Codex session, and you continue there with step 2.
 
 ### Another agent
@@ -173,6 +173,7 @@ Some networks decrypt each connection with their own certificate.
 Set `SSL_CERT_FILE` to a PEM file with the certificate of the proxy and the public certificates.
 This file replaces the default list, so it must hold them all.
 `ia` reads `REQUESTS_CA_BUNDLE` in its place.
+`lmt browser` reads the certificates of the system, and `NODE_EXTRA_CA_CERTS` for the download of Chromium.
 `yt-dlp` reads `SSL_CERT_FILE` only with the line `--compat-options no-certifi` in its configuration file.
 
 **When YouTube asks for a sign-in.**

@@ -189,7 +189,7 @@ The state folder is `$LMT_HOME`, with `~` expanded and made absolute, or else th
 | `uploads.json`, `transcripts/` | The uploads to the model service, and the transcripts that are not complete |
 
 `held(name)` keeps a lock across processes for a `with` block.
-A lock that stays busy for 600 s stops the command with exit code 3 and the code `state_locked`.
+A lock that stays busy for 600 s, or for the `timeout` of the caller, stops the command with exit code 3 and the code `state_locked`.
 `write_private` and `write_cache` write a temporary file and replace the old file in one step, and `write_private` gives the file mode 0600.
 A record that does not exist or does not parse reads as `None`.
 
@@ -242,7 +242,7 @@ next: <what to do now>
 | 0 | none | Success, also for an empty result |
 | 1 | `ToolkitError` | A defect of the toolkit |
 | 2 | click usage error, `InvalidInputError` | A usage error |
-| 3 | `SetupMissingError` | A missing key, extra, `uv`, ffmpeg, free port or state folder, a ledger that cannot be used, or a wrong variable for the network |
+| 3 | `SetupMissingError` | A missing key, extra, `uv`, ffmpeg, free port, display, Chromium or state folder, a ledger that cannot be used, or a wrong variable for the network |
 | 4 | `ServiceFailedError`, `NetworkBlockedError` | A service that failed after the retries, a dead proxy, a certificate that is not trusted, or a refusal that a retry does not change, such as `site_excluded`. `ServiceRefusedError` is a subclass of `ServiceFailedError` for the status 401 or 403, a challenge for a browser, and `request_refused` of the model service |
 | 5 | `RateLimitedError` | A rate limit, a daily limit or the cost limit of the investigation, with the partial result saved |
 
@@ -263,17 +263,18 @@ Each test runs in a temporary folder with its own `LMT_HOME`.
 Thus a test writes nothing into the state folder of the user, and two test runs at the same time do not share a lock.
 
 - The tests are in four folders of `tests/toolkit/`, one for each layer.
-  The shared helpers are at the top: `conftest.py`, `fake_web.py`, `make_media.py`, `count_film.py`, `media_server.py`, `local_proxy.py`, `model_web.py`, `recorded.py`, `record.py` and `swarm.py`, with the tests of the recorder in `test_recorded.py`.
+  The shared helpers are at the top: `conftest.py`, `fake_web.py`, `fake_browser.py`, `make_media.py`, `count_film.py`, `media_server.py`, `local_proxy.py`, `model_web.py`, `recorded.py`, `record.py` and `swarm.py`, with the tests of the recorder in `test_recorded.py`.
   The folder `recorders/` holds one recorder module for each service.
   The folder `benchmark/` holds the benchmark of the model service, with its tests in `test_benchmark.py`.
   A test of a command goes through the command line, so it is in `commands/`.
 - `uv run task test` runs the tests of the harness and of the toolkit in one run, with 100% coverage of lines and branches for each code base.
-- `uv run task start` runs the tests with the mark `start`: they start `lmt` and yt-dlp with the start commands of the skill, from a copy of the skill folder.
+- `uv run task start` runs the tests with the mark `start`, but not those of `lmt browser`: they start `lmt` and yt-dlp with the start commands of the skill, from a copy of the skill folder.
   They get packages from PyPI, and they send no request to another service: `lmt doctor` runs with `--local`.
+- `uv run task start-browser` runs those of `lmt browser`: they need a display and download Chromium.
 - CI runs the first command on Linux.
   The workflow `Systems` runs the tests of the toolkit with no coverage, then the start tests and those of `lmt browser`, on Linux and on Windows.
   No workflow runs them on macOS.
-- `uv run task live` runs the tests with the mark `live`, which call real services, and the start tests.
+- `uv run task live` runs the tests with the mark `live`, which call real services, and all start tests, so it needs a display.
   Those of the paid commands cost money.
   CI does not run those with the mark `live`.
   The workflow `Live on Windows` runs those of `lmt frame` and `lmt doctor`.

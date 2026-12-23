@@ -1,6 +1,7 @@
 """`lmt browser` with 15 pages that refuse or need a browser. A person starts it.
 
 The result is a count and not a gate: a site can change its answer on each day.
+A page with no error can still be a sign-in wall or an error page of the site.
 """
 
 import json
@@ -30,13 +31,13 @@ PAGES = {
     "TV Tropes, article": "https://tvtropes.org/pmwiki/pmwiki.php/Main/MissingEpisode",
     "Dailymotion, search": "https://www.dailymotion.com/search/pilot/videos",
 }
-CODES = {None, "page_refused", "page_failed"}
+CODES = {None, "not_a_page", "page_refused", "page_failed"}
 
 
 def test_count_the_pages_that_open(capsys: pytest.CaptureFixture[str]) -> None:
     """Print one line for each page: its error, its status and its characters.
 
-    A person reads the files, because a sign-in wall is also a page.
+    A person reads the files, because only the text tells if the page has its content.
     """
     rows = []
     for name, url in PAGES.items():
@@ -47,7 +48,8 @@ def test_count_the_pages_that_open(capsys: pytest.CaptureFixture[str]) -> None:
     opened = sum(code is None for _name, code, _page in rows)
     with capsys.disabled():
         click.echo(
-            f"\n{opened} of {len(rows)} pages opened. Files: {Path.cwd() / 'files'}"
+            f"\n{opened} of {len(rows)} pages gave no error. "
+            f"Files: {Path.cwd() / 'files'}"
         )
         for name, code, page in rows:
             counts = f"status {page.get('status')}, {page.get('characters')} characters"

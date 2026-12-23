@@ -20,7 +20,7 @@ It does not have the UK, Ireland, Russia, Ukraine, Belarus and Moldova.
 
 Each address below answered a script on 2026-12-22, if its entry does not say something else.
 "Loads with scripts" means that the page answers, but it shows its results only in a browser.
-For such a page, use the browser of the harness or do a web search with `site:`.
+For such a page, use a browser or do a web search with `site:`.
 If these give nothing, give the link to the user.
 
 ## The method for Europe

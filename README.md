@@ -83,7 +83,7 @@ If you have no preference, use Claude Code or Codex CLI, because the toolkit run
 
 - **A browser** helps with a page that needs JavaScript.
   In Codex CLI, the agent opens it with `lmt browser`, which first downloads Chromium (200 to 330 MB).
-  Chromium does not start in the sandbox of Codex, so the agent asks you to approve the command outside it.
+  Chromium does not start in the sandbox of Codex, so Codex asks for an approval to run it outside.
   With no browser, the agent reads an archived copy of the page or gives you the link.
   The browsers of Claude refuse Reddit now (December 2026).
 - **Your sign-ins.**
@@ -105,7 +105,7 @@ If you have no preference, use Claude Code or Codex CLI, because the toolkit run
 
 ## Install
 
-You need git, [uv](https://docs.astral.sh/uv/getting-started/installation/) and about 600 MB of disk space.
+You need git, [uv](https://docs.astral.sh/uv/getting-started/installation/) and about 600 MB of disk space, and 430 MB more for `lmt browser`.
 uv gets all other programs.
 The two keys are optional, and the section "The keys" tells what each one adds.
 

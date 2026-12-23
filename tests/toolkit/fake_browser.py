@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import json
+import os
 from types import SimpleNamespace
 from typing import TYPE_CHECKING, Self
 
@@ -45,8 +47,12 @@ class FakeBrowser:
         self.contexts: list[dict[str, object]] = []
         self.visits: list[str] = []
         self.waits: list[float] = []
+        self.limits: list[float] = []
+        self.folder = ""
         self.pictures: list[dict[str, object]] = []
         self.installs: list[tuple[str, ...]] = []
+        self.driver_error: Exception | None = None
+        self.stopped = 0
         self.closed = 0
         self.closed_windows = 0
         self.main_frame = object()
@@ -80,15 +86,27 @@ class FakeBrowser:
         if name in self.errors:
             raise self.errors[name]
 
-    def __enter__(self) -> SimpleNamespace:
-        """Start the driver."""
-        chromium = SimpleNamespace(
-            executable_path=str(self.executable), launch=self.launch
-        )
-        return SimpleNamespace(chromium=chromium)
+    def start(self) -> Self:
+        """Start the driver, which reads its folder from the environment."""
+        self.folder = os.environ["PLAYWRIGHT_BROWSERS_PATH"]
+        if self.driver_error is not None:
+            raise self.driver_error
+        return self
 
-    def __exit__(self, *_: object) -> None:
+    def stop(self) -> None:
         """Stop the driver."""
+        self.stopped += 1
+
+    @property
+    def chromium(self) -> Self:
+        """Give the type of the browser."""
+        return self
+
+    @property
+    def executable_path(self) -> str:
+        """Give the path of the program of Chromium."""
+        self._step("platform")
+        return str(self.executable)
 
     def launch(self, **options: object) -> Self:
         """Start the browser."""
@@ -104,6 +122,7 @@ class FakeBrowser:
     def close(self) -> None:
         """Close the browser."""
         self.closed += 1
+        self._step("close")
 
     def new_context(self, **options: object) -> Self:
         """Make a context with an empty profile."""
@@ -112,14 +131,17 @@ class FakeBrowser:
 
     def new_page(self) -> Self:
         """Open the one page."""
+        self._step("new_page")
         return self
 
     def on(self, event: str, listener: Callable[..., None]) -> None:
         """Keep a listener."""
         self._listeners[event] = listener
 
-    def goto(self, url: str, **_: object) -> SimpleNamespace:
+    def goto(self, url: str, *, wait_until: str, timeout: float) -> SimpleNamespace:
         """Open the address: the page opens a window, and each answer arrives."""
+        assert wait_until == "domcontentloaded"
+        self.limits.append(timeout)
         self.visits.append(url)
         self._step("goto")
         self._listeners["page"](SimpleNamespace(close=self._close_window))
@@ -142,10 +164,11 @@ class FakeBrowser:
         """Pass the time of --wait."""
         self.waits.append(milliseconds)
 
-    def wait_for_function(self, _script: str, **_: object) -> SimpleNamespace:
+    def wait_for_function(self, _script: str, *, timeout: float) -> SimpleNamespace:
         """Read the page."""
+        self.limits.append(timeout)
         self._step("read")
-        return SimpleNamespace(json_value=lambda: self.shown)
+        return SimpleNamespace(json_value=lambda: json.dumps(self.shown))
 
     def screenshot(self, **options: object) -> bytes:
         """Give a PNG."""

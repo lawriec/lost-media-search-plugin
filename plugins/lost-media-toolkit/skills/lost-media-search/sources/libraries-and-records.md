@@ -267,7 +267,7 @@ Its specimens can be the only copy of an early logo, a package or an advertiseme
   Use the browser of the harness, or give the steps to the user.
 - **Other countries.**
   The Global Brand Database, `https://branddb.wipo.int/`, searches more than 80 national and regional offices (checked 2026-12).
-  It gives a script a challenge, so use the browser of the harness, or give the link to the user.
+  It gives a script a challenge, so use a browser, or give the link to the user.
 
 ## Patents
 
@@ -293,7 +293,7 @@ Trap: registration is voluntary, so no record proves nothing.
 
 - **From 1978 to now.**
   `https://publicrecords.copyright.gov/` also has some records from 1898 to 1945 (checked 2026-12).
-  The page gives a script no records, so use the browser of the harness, or give the link to the user.
+  The page gives a script no records, so use a browser, or give the link to the user.
 
 - **Films and TV films, 1912 to 1978, as plain text.**
   Project Gutenberg has the film volumes of the Catalog of Copyright Entries, with the claimant, the length, the date and the registration number.

@@ -13,6 +13,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
 import pytest
+from lost_media_toolkit.client.ports import free_port
 
 from tests.toolkit.commands.test_start import SKILL, start, without_keys
 from tests.toolkit.local_proxy import HOST
@@ -24,6 +25,7 @@ PAGE = """<!doctype html><title>日本 page</title>
 <h1>A lost film</h1><p style="display:none">hidden</p>
 <a href="/film">The film</a> <a href="/film">again</a>
 <a href="javascript:void 0">script</a> <a href="mailto:a@example.org">mail</a>
+<map name="m"><area href="/map" alt="Episode 1"></map>
 <video src="clip.mp4"></video><p id="late"></p>
 <script>
   window.open("/window");
@@ -124,8 +126,10 @@ def test_two_runs_read_a_page_and_share_no_cookie(
     assert text.split("Links:\n")[1].splitlines() == [
         f"{site.url}/film  The film",
         "mailto:a@example.org  mail",
+        f"{site.url}/map  Episode 1",
         f"{site.url}/clip.mp4",
     ]
+    assert list((home / "browser").glob("chromium-*"))
     assert Path(result["screenshot_path"]).read_bytes().startswith(PNG_START)
     asked = site.headers_of("/")
     assert [headers["User-Agent"] for headers in asked] == [result["client"]] * 2
@@ -139,3 +143,12 @@ def test_a_download_is_refused(skill: Path, home: Path, site: LocalSite) -> None
     envelope = open_page(skill, home, f"{site.url}/file.zip")
 
     assert envelope["error"]["code"] == "not_a_page"
+
+
+def test_a_site_that_does_not_answer_gives_the_reason(skill: Path, home: Path) -> None:
+    """The message has the reason of Chromium, from the first line of its error."""
+    envelope = open_page(skill, home, f"http://{HOST}:{free_port()}/")
+
+    error = envelope["error"]
+    assert error["code"] == "page_failed"
+    assert error["message"].startswith(f"{HOST} gave no page: net::ERR_")

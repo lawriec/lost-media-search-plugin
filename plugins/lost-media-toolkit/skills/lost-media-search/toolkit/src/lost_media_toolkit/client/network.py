@@ -82,13 +82,17 @@ def direct_hosts() -> list[str]:
     """Give the hosts of NO_PROXY in the form of Chromium.
 
     There, a name is only for one host, and a name with a dot before it is for its
-    subdomains.
+    subdomains. An IPv6 address has brackets.
     """
-    return [
-        host
-        for name in _no_proxy()
-        for host in ((name,) if name.startswith((".", "*")) else (name, f".{name}"))
-    ]
+    hosts: list[str] = []
+    for name in _no_proxy():
+        if name.count(":") > 1:
+            hosts.append(f"[{name}]")
+        elif name.startswith((".", "*")) or name[-1:].isdigit():
+            hosts.append(name)
+        else:
+            hosts += [name, f".{name}"]
+    return hosts
 
 
 def _is_direct(url: httpx.URL) -> bool:

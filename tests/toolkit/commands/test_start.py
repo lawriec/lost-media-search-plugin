@@ -17,6 +17,7 @@ from pathlib import Path
 import pytest
 from lost_media_toolkit.models import config
 from lost_media_toolkit.models.errors import SetupMissingError
+from lost_media_toolkit.services import web_page
 
 from tests.toolkit.commands.test_cli import COMMANDS, listed_commands
 from tests.toolkit.commands.test_doctor import LOCAL_CHECKS
@@ -41,16 +42,17 @@ def start(
     """Run `lmt` with the start command that the text of the skill gives.
 
     The text gives one command for the base install and one with the torrent extra.
-    The browser extra takes the place of the torrent extra.
+    The error of `lmt browser` gives the one with the browser extra.
     """
     text = (skill / "SKILL.md").read_text(encoding="utf-8")
     [command] = [
         line.replace("<skill folder>", str(skill))
         for line in START.findall(text)
-        if ("[torrent]" in line) == (torrent or browser)
+        if ("[torrent]" in line) == torrent
     ]
     if browser:
-        command = command.replace("[torrent]", "[browser]")
+        line = web_page.START_LINE.removesuffix(" browser <URL>")
+        command = line.replace("<skill folder>", str(skill))
     return subprocess.run(
         [*shlex.split(command), *args],
         cwd=cwd,

@@ -28,13 +28,15 @@ No option changes a rule.
 
 1. The command checks the extra, the address and the display.
    Only Linux can have no display: `DISPLAY` or `WAYLAND_DISPLAY` must have a value.
-2. It waits for the rest of the 5 s since the last request to the host, with `state.pace`, which the HTTP client also uses.
-3. It installs Chromium when it is not there, and starts it.
+2. It waits for the rest of the 5 s since its last visit to the host.
+   `state.pace` also keeps the requests of the HTTP client to a host with an interval.
+3. It runs the install of Chromium, which downloads only what is missing, and starts Chromium.
 4. It waits up to 30 s for the document, and then `--wait` seconds (0 to 60, and 5 by default) for the scripts.
 5. It reads the page, makes the screenshot, closes the browser and writes the files.
 
 - One script reads the page through `wait_for_function`, because this call has a time limit.
   A script of the page can run with no end, and `evaluate` would then wait for it.
+  The script gives one text in JSON, so that the read of the result does not go to the page again.
 - The text file has the title, the address, the visible text and the links.
   Each link is there one time, with its full address and its text.
   A frame, a player, an audio and a video are also links.
@@ -71,7 +73,7 @@ A sign-in wall and an error page of the site come back as a normal page.
 - The extra `browser` installs `playwright`, which carries its driver, a program of Node.js, and no browser.
   Its limits permit one minor version, because a new one can need a new Chromium.
 - The first run downloads Chromium, with a line on stderr and no question: the extra in the start line is the choice.
-  A lock in the state folder lets one process do it.
+  A lock in the state folder lets one process do it, and the download and the lock have a time limit of 20 minutes.
 - The call is `python -I -m playwright install --no-shell chromium`.
   `-I` keeps the current folder out of the imports of Python, because an investigation folder can hold downloaded files.
   `--no-shell` leaves out the browser with no window.
@@ -105,6 +107,7 @@ A sign-in wall and an error page of the site come back as a normal page.
 - With no such proxy, Chromium uses the settings of the system.
 - The driver reads `HTTPS_PROXY` itself for the download.
 - Chromium reads the certificates of the system, and not `SSL_CERT_FILE`.
+  The driver reads `NODE_EXTRA_CA_CERTS` for the download, as the documentation of Playwright says.
 
 ## The tests
 

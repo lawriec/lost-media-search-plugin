@@ -168,10 +168,11 @@ No option changes a rule.
 ### The result of lmt browser
 
 - Proposed fields: `url`, `final_url`, `title`, `status`, `client` (the User-Agent), `characters`, `link_count`, `check_seen`, `path`, `screenshot_path`.
-- Proposed: `path` is one text file with the title, the address, the visible text and the links.
-  Each link is there one time, with its text and its full address.
+- Proposed: `path` is one text file with the title, the address, the visible text of the main document and the links.
+  Each link is there one time, with its text and its full address, and a frame, an audio and a video are also links.
 - `status` is the status of the first answer and no proof: WhoSampled gave 403 and then showed its results.
-- `check_seen` is true when the page still shows a known check at the end, for example "Just a moment..." or "Let's confirm you are human".
+- `check_seen` is true when the page still shows a known check at the end, for example "Just a moment..." or "Let's confirm you are human", or a last answer with the header of a check.
+  The page then has at most 1,000 characters, because an article can hold these words.
   The command then stops with `page_refused`, and the text and the screenshot stay as a partial result.
 - A sign-in wall and an error page of the site come back as a normal page, and the agent reads them.
 
@@ -191,7 +192,7 @@ No option changes a rule.
 | --- | --- |
 | The package | `playwright` on PyPI carries its driver, a program of Node.js, and no browser. The driver downloads Chromium from `cdn.playwright.dev`, which sends the request on to `storage.googleapis.com`, for the exact version of the package |
 | What changes in PRD 0002 and its specification | Two rules: "a package from PyPI, or a binary that a PyPI package carries", and "the toolkit downloads no model and no binary at run time". The new text: each tool comes from PyPI, and the optional browser is the one program that the driver of a PyPI package downloads |
-| When (proposed) | The first run with the extra downloads it, because the extra in the start line is the choice. The command first checks the display, then says on stderr what it downloads. A lock in the state folder lets one process do it |
+| When (proposed) | The first run with the extra downloads it, because the extra in the start line is the choice. The command first checks the display, then says on stderr what it downloads. Each run makes the call, which takes less than half a second when Chromium is there, and repairs a partial download. A lock in the state folder lets one process do it |
 | The call (proposed) | `python -I -m playwright install --no-shell chromium`, through `client/process.py`. `-I` keeps the downloaded files of an investigation folder out of the imports, and `--no-shell` leaves out the browser with no window |
 | The folder | `$LMT_HOME/browser/`, with `PLAYWRIGHT_BROWSERS_PATH`, so the browsers of other projects stay (question Q45). Chromium has 426 MB on the Linux computer of the test (2026-12-23-facts-from-saved-answers.md), and the command deletes the links of old packages there before a new download, because Playwright keeps the browser of each package with a link |
 | The limits of the package (proposed) | One minor version, for example `>=1.66.1,<1.67`. A new version can need a new Chromium, which is a large download for the user |
@@ -281,7 +282,7 @@ Proposed: the new rows of the table of hosts, with the 5 s that the skill gives 
 For a test in the build:
 
 - Settled: Chromium starts with its sandbox on SANDBOXANSWER.
-- Settled: the window opens when only `WAYLAND_DISPLAY` is set, and WSL has no test.
+- Does the window open in WSL, which has no test (it opens when only `WAYLAND_DISPLAY` is set)?
 - Settled: the download of Chromium 161 has 218 MB on Linux, 332 MB on Windows, and 204 MB on macOS with an Apple processor.
 - Does Fandom count the requests to all its wikis together, so that all hosts of `fandom.com` must share one pace?
 - What does a wiki answer when it refuses `--titles`, and which other temporary errors do the wikis give?

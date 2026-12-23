@@ -10,6 +10,7 @@ from pathlib import Path
 import pytest
 from click.testing import CliRunner, Result
 from lost_media_toolkit.client import browser, process
+from lost_media_toolkit.commands import doctor
 from lost_media_toolkit.commands.cli import main
 from lost_media_toolkit.models.errors import InvalidInputError, ServiceFailedError
 from lost_media_toolkit.models.results import Check
@@ -127,8 +128,9 @@ def test_each_new_window_closes_and_the_browser_closes(fake: FakeBrowser) -> Non
     """The command opens one page, and Playwright deletes the profile at the close."""
     invoke(URL, "--wait", "7")
 
-    assert (fake.closed_windows, fake.closed) == (1, 1)
+    assert (fake.closed_windows, fake.closed, fake.stopped) == (1, 1, 1)
     assert fake.waits == [7000]
+    assert fake.limits == [30_000, 30_000]
 
 
 @pytest.mark.usefixtures("fake")
@@ -326,6 +328,7 @@ def test_the_first_run_downloads_chromium_and_says_so(fake: FakeBrowser) -> None
     assert "Downloading Chromium (200 to 330 MB) to " in first.stderr
     assert "Downloading" not in second.stderr
     assert not links.exists()
+    assert fake.folder == str(links.parent.resolve())
     command = ["-I", "-m", "playwright", "install", "--no-shell", "chromium"]
     assert [list(call) for call in fake.installs] == [[sys.executable, *command]] * 2
 
@@ -373,13 +376,13 @@ def test_chromium_gets_the_proxy_of_the_environment(
 ) -> None:
     """A host of NO_PROXY is also for its subdomains, and Chromium needs the two."""
     monkeypatch.setenv("HTTPS_PROXY", "http://me:p%40ss@proxy.test:3128")
-    monkeypatch.setenv("NO_PROXY", "a.test, .b.test")
+    monkeypatch.setenv("NO_PROXY", "a.test, .b.test, [::1], 10.0.0.0/8")
 
     invoke(URL)
 
     assert fake.launches[0]["proxy"] == {
         "server": "http://proxy.test:3128",
-        "bypass": "a.test,.a.test,.b.test",
+        "bypass": "a.test,.a.test,.b.test,[::1],10.0.0.0/8",
         "username": "me",
         "password": "p@ss",
     }
@@ -500,6 +503,44 @@ def test_the_check_opens_an_empty_page(fake: FakeBrowser) -> None:
         "browser", "ok", f"Chromium {VERSION} opens a page."
     )
     assert (fake.visits, fake.closed) == ([], 1)
+
+
+@pytest.mark.parametrize("step", ["driver", "platform"])
+def test_a_driver_that_does_not_run_is_no_defect(fake: FakeBrowser, step: str) -> None:
+    """Playwright raises a plain Exception when its program ends at once."""
+    reason = "Connection closed while reading from the driver"
+    fake.driver_error = Exception(reason) if step == "driver" else None
+    fake.errors["platform"] = sync_api.Error(reason)
+
+    error = envelope_of(URL)["error"]
+    [check] = doctor.run_check(web_page.check_browser)
+
+    assert (error["code"], error["exit"]) == ("browser_not_started", 3)
+    assert reason in error["message"]
+    assert (check.name, check.state) == ("browser", "fail")
+
+
+def test_the_first_error_stays_when_chromium_stops(fake: FakeBrowser) -> None:
+    """The close of a Chromium that stopped is one more error."""
+    fake.errors["read"] = sync_api.Error("Playwright connection closed")
+    fake.errors["close"] = sync_api.Error("Browser.close: Target closed")
+
+    error = envelope_of(URL)["error"]
+
+    assert error["code"] == "page_failed"
+    assert error["message"] == (
+        "example.org gave no page: Playwright connection closed."
+    )
+
+
+def test_the_check_tells_when_chromium_opens_no_page(fake: FakeBrowser) -> None:
+    """An error after the start is also a failure of this check only."""
+    fake.errors["new_page"] = sync_api.Error("Browser.new_page: Target crashed")
+
+    [check] = doctor.run_check(web_page.check_browser)
+
+    assert (check.name, check.state) == ("browser", "fail")
+    assert "Target crashed" in check.detail
 
 
 def test_the_check_downloads_no_chromium(fake: FakeBrowser) -> None:

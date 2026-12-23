@@ -59,7 +59,7 @@ The addresses answered a script in 2026-12, if the entry does not say something 
 - **International Children's Digital Library**: `https://www.childrenslibrary.org/`, with about 4,000 scanned books from many countries.
   Its lists by colour, shape, character, format and language fit a vague memory, for example `https://www.childrenslibrary.org/library/books_by_color.html`.
 - **Baldwin Library of the University of Florida**: scanned children's books in English: `https://ufdc.ufl.edu/collections/juv`.
-  The page needs JavaScript, so use the browser of the harness, or give the link to the user.
+  The page needs JavaScript, so use a browser, or give the link to the user.
 - **International Youth Library in Munich**: children's books in many languages: `https://www.ijb.de/en/online-catalogues/overview` leads to its catalogues.
   The user reads the books on site, and orders them at least two weeks before the visit.
 
@@ -136,7 +136,7 @@ A catalogue or a checklist proves that a product existed, and gives its name and
 - **Catalogues of shops**: search inside the Internet Archive collections `departmentstorecatalogs` and `catalogs`, for example with `collection:departmentstorecatalogs AND title:(christmas)`.
   They show toys, tapes, games and records with their prices.
 - **Christmas catalogues of US department stores**: `https://christmas.musetechnical.com/`, page by page.
-  Its list loads with scripts, so use the browser of the harness, or give the link to the user.
+  Its list loads with scripts, so use a browser, or give the link to the user.
 - **Toy catalogues of the 1970s**: `https://www.plaidstallions.com/`.
 - **Sticker albums and trading cards**: `https://www.laststicker.com/search/?q=<words>` gives the publisher, the year and the count of each set.
   A second list, `https://www.tcdb.com/`, refuses a script (HTTP 403, checked 2026-12), so give the link to the user.

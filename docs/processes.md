@@ -57,7 +57,7 @@ Thus a process that continues after the program does not hold the result, and wh
   - `tests/toolkit/commands/test_start.py`, the test of the start command, which calls `uvx`.
 - The library Playwright starts its driver, a program of Node.js, and the driver starts Chromium.
   These two processes do not go through `process.py`, and the gate sees only our code.
-  Playwright ends them when `lmt browser` closes the browser.
+  Chromium ends when the command closes the browser, and the driver ends directly after it.
 - The tests of the module start real Python processes with `sys.executable`, so they use no network.
 
 ## The checks of the tools in lmt doctor

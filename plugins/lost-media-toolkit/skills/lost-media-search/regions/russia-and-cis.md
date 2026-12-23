@@ -148,7 +148,7 @@ Russian was the common language of TV and press there for many years.
 - **Ukrainian radio and TV guides, 1957 to 2004.**
   `https://ukrtvr.org/gk/<year>` has scans of "Говорить Київ" and the papers that followed it.
   Trap: the page loads its scans with scripts.
-  So use the browser of the harness, or give the link to the user.
+  So use a browser, or give the link to the user.
 - **ICTV of Ukraine, 1992 to 2000.**
   `https://vintagemoviesclub.github.io/ictv-program/` has scans of its schedules by day and city.
 - **Georgian newspapers and magazines.**

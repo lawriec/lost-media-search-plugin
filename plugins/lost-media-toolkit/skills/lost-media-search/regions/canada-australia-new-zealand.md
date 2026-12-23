@@ -208,7 +208,7 @@ tr '\r' '\n' < files/logs-2016-01.csv | LC_ALL=C awk -F'|' '$2 == 3894 {print $3
   The Médiathèque Guy-L.-Coté answers questions at `mediatheque@cinematheque.qc.ca`.
 
 - **The National Film Board of Canada (NFB)**: `https://www.nfb.ca/search/?q=<words>` searches its films, and many of them are free to watch.
-  Trap: its results load with scripts, so use the browser of the harness, or give the link to the user.
+  Trap: its results load with scripts, so use a browser, or give the link to the user.
 
 - **Inuit films and TV**: IsumaTV, `https://www.isuma.tv/`, which gave HTTP 504 in 2026-12, so read it in a web archive.
 
@@ -379,6 +379,6 @@ The file about libraries and records tells how to open an issue by its date.
 
 - **Canada**: Kijiji, `https://www.kijiji.ca/b-canada/vhs/k0l0`, which answers a script (checked 2026-12).
 - **New Zealand**: Trade Me, `https://www.trademe.co.nz/a/search?search_string=vhs`.
-  The page needs scripts, so use the browser of the harness, or give the link to the user.
+  The page needs scripts, so use a browser, or give the link to the user.
 - **Australia**: Gumtree, `https://www.gumtree.com.au/s-vhs/k0`.
   It refuses a script (HTTP 403), so give the link to the user.

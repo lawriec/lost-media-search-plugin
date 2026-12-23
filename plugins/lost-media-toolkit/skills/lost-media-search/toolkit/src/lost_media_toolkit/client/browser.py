@@ -6,11 +6,12 @@ No option changes the client name, the window or the sandbox of Chromium.
 
 from __future__ import annotations
 
+import json
 import os
 import re
 import shutil
 import sys
-from contextlib import closing
+from contextlib import contextmanager, suppress
 from dataclasses import dataclass
 from pathlib import Path
 from typing import TYPE_CHECKING, Literal, cast
@@ -26,6 +27,8 @@ from lost_media_toolkit.models.errors import (
 )
 
 if TYPE_CHECKING:
+    from collections.abc import Generator
+
     import httpx
 
 try:
@@ -47,6 +50,8 @@ DOWNLOAD_HOSTS = "cdn.playwright.dev and storage.googleapis.com"
 INSTALL = ("-I", "-m", "playwright", "install", "--no-shell", "chromium")
 NO_PAGE = "no page was opened."
 LOG_LINE = re.compile(r"\[err\] (.*\S)")
+# The name of the call at the start of an error, such as "Page.goto: ".
+CALL = re.compile(r"^\w+\.\w+: ")
 BOX = "╔═╗║╚╝ "
 SHOWN_LINES = 3
 SHOWN_CHARACTERS = 600
@@ -64,16 +69,16 @@ READ = f"""() => {{
     if (typeof address !== "string" || !address) continue;
     if (/^(javascript|data|blob|about):/i.test(address)) continue;
     const name = element.innerText || element.title || element.ariaLabel
-      || element.querySelector("img")?.alt || "";
+      || element.alt || element.querySelector("img")?.alt || "";
     if (!links.get(address)) links.set(address, name.replace(/\\s+/g, " ").trim());
   }}
-  return {{
+  return JSON.stringify({{
     title: document.title,
     text: document.body?.innerText ?? "",
     links: [...links],
     client: navigator.userAgent,
     height: document.documentElement.scrollHeight,
-  }};
+  }});
 }}"""
 
 
@@ -101,20 +106,37 @@ def has_display() -> bool:
     return sys.platform != "linux" or any(variable(name) for name in names)
 
 
-def _driver() -> sync_api.PlaywrightContextManager:
+@contextmanager
+def _driver() -> Generator[sync_api.Playwright]:
+    """Start the driver, a program of Node.js, and stop it at the end."""
     # The driver and its install read the folder from the environment.
     os.environ["PLAYWRIGHT_BROWSERS_PATH"] = str(state.ensure("browser"))
-    return sync_api.sync_playwright()
+    # A driver that does not run gives an `Exception` with no class of Playwright.
+    try:
+        driver = sync_api.sync_playwright().start()
+    except Exception as error:
+        raise _not_started(str(error)) from error
+    try:
+        yield driver
+    finally:
+        driver.stop()
+
+
+def _program(driver: sync_api.Playwright) -> Path:
+    try:
+        return Path(driver.chromium.executable_path)
+    except sync_api.Error as error:
+        raise _not_started(error.message) from error
 
 
 def _install(executable: Path) -> None:
     """Download Chromium when it is not there. One process at a time does it.
 
-    The call takes less than a second when Chromium is there, and it repairs a
+    The call takes less than half a second when Chromium is there, and it repairs a
     download that stopped before its end.
     """
     folder = state.ensure("browser")
-    with state.held("browser-install"):
+    with state.held("browser-install", timeout=INSTALL_WAIT):
         if not executable.is_file():
             terminal.progress(
                 f"Downloading Chromium ({DOWNLOAD_SIZE}) to {folder}. "
@@ -145,13 +167,13 @@ def _reason(message: str) -> str:
     return " / ".join(lines)[:SHOWN_CHARACTERS]
 
 
-def _not_started(error: sync_api.Error) -> SetupMissingError:
+def _not_started(error: str) -> SetupMissingError:
     next_step = (
         "correct the cause that the message gives. The user can install missing "
         "system libraries with `uvx playwright install-deps chromium`. "
         "If this is not possible, give the page to the user."
     )
-    if "No usable sandbox" in error.message:
+    if "No usable sandbox" in error:
         next_step = (
             "in a sandbox of the harness, ask the user to approve this command "
             "outside that sandbox. On Ubuntu, the system can be the cause: "
@@ -160,7 +182,7 @@ def _not_started(error: sync_api.Error) -> SetupMissingError:
             "If this is not possible, give the page to the user."
         )
     return SetupMissingError(
-        f"Chromium did not start: {_reason(error.message)}",
+        f"Chromium did not start: {_reason(error)}",
         not_done=NO_PAGE,
         next_step=next_step,
         code="browser_not_started",
@@ -183,17 +205,24 @@ def _proxy(url: httpx.URL) -> sync_api.ProxySettings | None:
     return settings
 
 
+@contextmanager
 def _start(
     driver: sync_api.Playwright, proxy: sync_api.ProxySettings | None = None
-) -> closing[sync_api.Browser]:
+) -> Generator[sync_api.Browser]:
     """Start Chromium in a window, with its sandbox and a new empty profile."""
     try:
         chromium = driver.chromium.launch(
             headless=False, chromium_sandbox=True, proxy=proxy
         )
     except sync_api.Error as error:
-        raise _not_started(error) from error
-    return closing(chromium)
+        raise _not_started(error.message) from error
+    try:
+        yield chromium
+    finally:
+        # A Chromium that stopped before gives one more error here, which would take
+        # the place of the first one.
+        with suppress(sync_api.Error):
+            chromium.close()
 
 
 def _check_kind(url: httpx.URL, content_type: str) -> None:
@@ -230,8 +259,7 @@ def _picture(page: sync_api.Page, picture: Picture | None, height: int) -> bytes
 
 
 def _first_line(error: sync_api.Error) -> str:
-    # The line starts with the name of the call, such as "Page.goto: ".
-    return error.message.split("\n")[0].partition(": ")[2].rstrip(".")
+    return CALL.sub("", error.message.split("\n")[0]).rstrip(".")
 
 
 def _read(
@@ -259,7 +287,9 @@ def _read(
     _check_kind(url, first.headers.get("content-type", ""))
     page.wait_for_timeout(wait * 1000)
     # `evaluate` has no time limit, and a script of the page can run with no end.
-    shown = page.wait_for_function(READ, timeout=DOCUMENT_WAIT * 1000).json_value()
+    # A handle holds its text, so `json_value` does not go to the page again.
+    handle = page.wait_for_function(READ, timeout=DOCUMENT_WAIT * 1000)
+    shown = json.loads(handle.json_value())
     return OpenedPage(
         final_url=page.url,
         status=first.status,
@@ -280,7 +310,7 @@ def open_page(url: httpx.URL, *, wait: int, picture: Picture | None) -> OpenedPa
     """
     proxy = _proxy(url)
     with _driver() as driver:
-        _install(Path(driver.chromium.executable_path))
+        _install(_program(driver))
         with _start(driver, proxy) as chromium:
             try:
                 return _read(chromium, url, wait, picture)
@@ -304,8 +334,11 @@ def check() -> str | None:
     Give None when Chromium is not on this computer. The function downloads nothing.
     """
     with _driver() as driver:
-        if not Path(driver.chromium.executable_path).is_file():
+        if not _program(driver).is_file():
             return None
         with _start(driver) as chromium:
-            chromium.new_page()
+            try:
+                chromium.new_page()
+            except sync_api.Error as error:
+                raise _not_started(error.message) from error
             return chromium.version
