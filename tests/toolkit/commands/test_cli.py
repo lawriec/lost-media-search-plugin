@@ -21,6 +21,8 @@ COMMANDS = (
     "transcribe",
     "frame",
     "captions",
+    "find-clip",
+    "game-names",
     "torrent",
     "cost",
     "init",

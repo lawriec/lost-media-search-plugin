@@ -56,6 +56,8 @@ The agent runs the commands of the toolkit for you:
 | `lmt transcribe` | Writes a transcript with times | Gemini |
 | `lmt frame` | Writes pictures from a video at exact times | No |
 | `lmt captions` | Changes a captions file to clean text | No |
+| `lmt find-clip` | Finds a short sound in long recordings | No |
+| `lmt game-names` | Gives the addresses and the file names in a Flash, Shockwave or Java game file | No |
 | `lmt torrent` | Searches five torrent indexes, shows the files of a torrent, and downloads the ones that you select | No |
 | `lmt browser` | Opens one page in a browser window on your screen, when your app has no browser | No |
 | `lmt cost` | Sets the cost limit of an investigation, and gives the total of its paid calls | No |
@@ -106,7 +108,7 @@ If you have no preference, use Claude Code or Codex CLI, because the toolkit run
 
 ## Install
 
-You need git, [uv](https://docs.astral.sh/uv/getting-started/installation/) and about 600 MB of disk space, and 430 MB more for `lmt browser`.
+You need git, [uv](https://docs.astral.sh/uv/getting-started/installation/) and about 650 MB of disk space, and 430 MB more for `lmt browser`.
 uv gets all other programs.
 The two keys are optional, and the section "The keys" tells what each one adds.
 

@@ -6,6 +6,11 @@ This file tells how `lmt browser` opens a page, which rules its code holds, and 
 
 The command opens one page one time in a visible Chromium, for an app that has no browser.
 It is not for a page that a browser of the harness refused.
+It starts with the extra `browser`:
+
+```text
+uvx --python 3.13 --from "<skill folder>/toolkit[browser]" lmt browser <URL>
+```
 
 `commands/browser.py` holds the options and the result.
 `services/web_page.py` holds the job: the checks before the visit, the pace, the files, and the test for a check on the page.
