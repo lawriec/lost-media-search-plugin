@@ -11,13 +11,16 @@
 - Next step: read the material of the user, and ask a witness the first questions
 
 <!-- The state of the investigation is one of these: intake, approved, working, waiting for the user, stopped.
-It is intake until the user approves the brief. -->
+It is intake until the user approves the brief.
+A task with no brief is working, and at its end it is stopped or waiting for the user. -->
 
 ## Brief
 
 <!-- The alignment comes first, in one message.
-It gives the avenues with their needs, the work of other people, the blind spots with their steps, the approvals, the cost limit and the three depths.
-After the user answered it, write each part of the brief, give each part to the user in one message, and ask for the approval.
+It gives the avenues with their needs, the work of other people and the blind spots with their steps.
+It asks for the approvals, the cost limit and the depth.
+After the answers, write each part of the brief.
+Then send the user one message with the full text of each part, and ask for the approval.
 An answer at the alignment is not the approval.
 Write the date of the approval here, and start no work of the plan before it. -->
 

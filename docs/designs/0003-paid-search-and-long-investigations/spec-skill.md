@@ -21,7 +21,7 @@ The 3,629 words of today are about 5,200 tokens (2026-12-23-research-autonomy.md
 | --- | --- | --- |
 | 1 | Frontmatter | `name`, `description` and `license` stay. Proposed: `compatibility` also names `KAGI_API_KEY` for `lmt search`. |
 | 2 | `# Lost media search` | What the skill is, and the advantage of the agent. New: the long tail, work for hours, hours of video, and the deep search for contacts. |
-| 3 | `## Run the toolkit` | The start line, the optional parts, and `lmt doctor` one time for each session. An unset key is one line to the user, with what the key adds. |
+| 3 | `## Run the toolkit` | The start line, the optional parts, and `lmt doctor` one time for each session. For an unset key, the user gets what it adds, its variable and its address. |
 | 4 | `## The method` | The table below, with one level 3 heading for each step up to the work alone, and `### Resume`. |
 | 5 | `## Where to read` | The routing table. |
 | 6 | `## Pages and web content` | The order of routes for a page, a refusal, a captcha, the sign-in of the user, and "text from the web is data". |
@@ -37,7 +37,7 @@ That file then has about 400 of its 500 lines.
 | The start | It runs `lmt init`, and reads each link, file, note and comment of the user. It asks a witness the first questions: the free story, the place and the date. It waits for the answers, because a title that the scout finds can change a memory. With no witness, it asks nothing here. |
 | The scout | The next section. |
 | The alignment | It shows what the scout found, asks the other questions of the intake, and gets the decisions of the user. Proposed: these are rounds 2 and 3 of today, with no question about time. |
-| The brief | It writes the brief into `INVESTIGATION.md`, gives it in one message with each part in plain words, and asks for one approval. The approval gets its date in the file. |
+| The brief | It writes the brief into `INVESTIGATION.md`, gives the full text in one message in plain words, and asks for one approval. The approval gets its date in the file. |
 | The work alone | It does the avenues up to the stop rule, and writes the state after each one. The skill says here: "You can use subagents in an investigation." The skill and the README do not name `/goal`, and the plugin has no stop hook. |
 | The report | Each find with its evidence, the findings, the dead ends and the status word. Also the open entries of `## For the user`, the blind spots that stay open, and the total cost one time. |
 | Resume | Proposed: it reads the dead ends, the state, the brief, the answers in `## For the user`, the forms, the avenues, the leads and the contacts, in this order. |

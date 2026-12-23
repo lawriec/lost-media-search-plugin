@@ -181,18 +181,20 @@ Keep each heading, also when you have nothing for it.
 The user cannot decide on a part that the message leaves out.
 
 ```text
-**Avenues:** <each one, with its need and a proposed priority>. Do you want another order, or to leave one out?
+**Avenues:** <each one, with its need and a proposed priority>. Do you want to change the order or leave one out?
 **Work of other people:** <what exists, with links>. Do you know these people?
-**What I cannot read:** <each blind spot that matters, with its step in "For the user">
-**Needs and approvals:** <keys, sign-ins, access, uploads, downloads with a size>. What do you approve?
+**What I cannot read:** <each blind spot that matters, with its step in "For the user">. Which steps can you do while I work?
+**Needs and approvals:** <keys, sign-ins, access, uploads to Google, torrents, downloads with a size>. What do you approve?
 **Cost limit:** <the present limit, which also counts the calls already paid, and each large paid job with its estimate from --dry-run>. Which limit do you want?
 **Depth:** Which of these three do you want?
-- Plan only: the steps of the plan, one time.
-- Plan and leads (my proposal): the plan, then each good new lead.
-- All avenues: also the improbable ones.
+- Plan only: the avenues of the plan, one time.
+- Plan and leads (my proposal): the plan, then each new lead and avenue of high or medium priority.
+- All avenues: the same, then each other avenue, also the improbable ones, and the directories.
 ```
 
-- Below the depth, add the other questions of "The questions for the user" that have no answer.
+- With each approval, give its warning from "People, money and downloads" of `SKILL.md`.
+  Say also if the target can be disturbing.
+- Below the depth, add the other questions for this user from "The questions for the user" that have no answer.
 - With no paid key, leave out the question for the cost limit.
 - An open answer gets the default of `SKILL.md`.
 
@@ -258,7 +260,7 @@ The user is responsible for what they approve here.
 - **The user reads the brief.**
   Do not put a title into it that you still hide from the witness.
   Keep that title in the search log.
-- **The state** stays `intake` until the user approves the brief, also while you wait for the answer.
+- **The state** stays `intake` while you wait for the approval.
 - **The approval** covers the brief as it is in the file.
   A step that needs an approval that the brief does not give becomes an entry in `## For the user`.
 
@@ -270,7 +272,7 @@ Make no folder in the folders below.
 ```text
 <name>/
   INVESTIGATION.md   the entry file
-  search-log.md      one line for each search
+  search-log.md      one line for each search and each command that gets a page
   ledger.jsonl       one line for each paid call and each cost limit, which `lmt` writes
   contacts/          one record for each contact
   posts/             drafts of public posts, for the user to post
@@ -306,9 +308,9 @@ The state of the investigation is one of these:
 - approved: the user approved the brief, and the work did not start;
 - working: you do the plan;
 - waiting for the user: each open step needs the user, or a possible breakthrough does;
-- stopped: the target is found or the depth is done.
+- stopped: the target is found, the depth is done, or a task with no brief is done.
 
-For the last two, write which reason of the stop rule is true.
+With a brief, write for the last two which reason of the stop rule is true.
 
 A gap in the timeline, such as a year with no broadcast, is often a lead.
 
@@ -358,7 +360,7 @@ The user can do a step at any time, so each entry must be clear without the conv
 
 ## The search log
 
-`search-log.md` has one line for each search, in the order of the work.
+`search-log.md` has one line for each search and each command that gets a page, in the order of the work.
 
 ```text
 - <date> | <tool or site> | <exact query or input> | <result, with counts> | <lead L<n>, dead end, or nothing new> | <path of the raw result, if any>

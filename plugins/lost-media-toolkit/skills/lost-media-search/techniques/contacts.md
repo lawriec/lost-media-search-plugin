@@ -150,8 +150,10 @@ A small studio often had a parent company, was sold, or changed its name.
 - **Make the contact record with the draft.**
   Put the draft in the record, with the words "draft, not approved, not sent".
 - **Tell the user who sends it.**
-  Show the exact text in your answer, and write below it: "I did not send this message, and you send it to <the address or the route>."
-  When the user connected a service that can send it, ask for the approval of the text in place of this.
+  Show the exact text in your answer or your report.
+  Write below it that you did not send the message, and that the user sends it to <the address or the route>.
+  When the user connected a service that can send it, ask there for the approval of the text.
+  In the work alone, do not stop for a message: continue, and show it in the report.
 - **Check if somebody wrote already.**
   In an investigation with other people, ask in the thread if somebody wrote to the crew.
   Trap: a name in public brings many messages, and then the person stops answering.

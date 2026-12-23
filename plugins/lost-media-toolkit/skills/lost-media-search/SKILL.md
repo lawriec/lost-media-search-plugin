@@ -49,6 +49,7 @@ uvx --python 3.13 --from "<skill folder>/toolkit[browser]" lmt browser <URL>
   - `skip` is an optional part that is not set up.
     For each unset key, tell the user what it adds, its variable, and the address where they get it.
     With no Kagi key, use the web search of the harness.
+  - Plan with the routes that work.
 - With no `uvx`, tell the user to install uv from `https://docs.astral.sh/uv/`.
 - With no writable uv cache, set `UV_CACHE_DIR` and `UV_TOOL_DIR` to temporary folders outside the investigation folder.
 - If uv cannot get packages, tell the user to let the harness reach pypi.org and github.com.
@@ -57,8 +58,9 @@ uvx --python 3.13 --from "<skill folder>/toolkit[browser]" lmt browser <URL>
 
 ### The start
 
-1. Run `lmt init "<title>"` in the folder of the session, before the first search.
-   Do not use a temporary folder, because the user keeps the investigation, and tell the user the path.
+1. Run `lmt init "<title>"` before the first search, in the folder of the session or in the folder that the user names.
+   Do not use a temporary folder, because the user keeps the investigation.
+   Tell the user the path.
    When the user already gave a cost limit, set it with `lmt cost limit <USD>`.
 2. Read all the material of the user: each link, file, note and comment.
    Later posts often correct the first post.
@@ -91,8 +93,8 @@ Write to no person, and use no sign-in of the user.
 ### The alignment
 
 1. Make sure that `INVESTIGATION.md` has the avenues, the forms of the target, and the steps in `## For the user`.
-2. Read the section "The alignment" of `techniques/intake-and-records.md`, also when you read the file before.
-3. Send one message in its form, with each heading and each question.
+2. Open the section "The alignment" of `techniques/intake-and-records.md`, which gives the form of the message.
+3. Send one message in this form, with each heading.
 4. Stop, and write the brief only after the answers.
 
 | Depth | The agent does | The work is done when |
@@ -107,8 +109,8 @@ A decision that the user does not give gets the default: the proposed priority, 
 
 1. Set the cost limit with `lmt cost limit <USD>`.
 2. Write the brief in `INVESTIGATION.md`, in the form of `techniques/intake-and-records.md`.
-   Keep the text of the stop rule as it is.
-3. Send the user one message with each heading of `## Brief` and its full text, also the stop rule.
+3. Send the user one message with each heading of `## Brief` and its full text, in plain words.
+   Do not change the words of the stop rule.
    An answer at the alignment is not the approval, so ask for it.
 4. Write the date of the approval in the file.
 
@@ -159,7 +161,7 @@ Read a file when its row matches the next step, before the first search of that 
 | You need newspapers, TV listings, books, library catalogues or official registers. | `sources/libraries-and-records.md` | Newspaper archives, catalogues, trademark and copyright records. |
 | A copy can be for sale, now or in the past. | `sources/marketplaces.md` | Current, sold and expired listings, alerts. |
 | The named sources are used up, or no file covers the country. | `sources/directories.md` | Lists of archives, newspapers, databases, markets and communities. |
-| You start, align, write the brief or a record, or resume. | `techniques/intake-and-records.md` | Questions, the words, the classes of media, the brief, the file forms. |
+| You start, align, write the brief or a record, or resume. | `techniques/intake-and-records.md` | Questions, the words, the classes of media, the alignment, the brief, the file forms. |
 | You must hear or watch a clip or a recording. | `techniques/audio-and-video.md` | `lmt ask`, `lmt transcribe`, `lmt frame`, `lmt find-clip`, ffmpeg, speed errors. |
 | Technical traits can tell the source or the era of a copy. | `techniques/media-forensics.md` | Frame rates, tape traits, film edge codes, logos, hum. |
 | You must name media from a memory, a frame or a sound. | `techniques/identifying-media.md` | Image and music search, song fingerprints, what aired on a date. |
@@ -221,7 +223,7 @@ Without it, the step waits as an entry in `## For the user`.
 - **Messages: no standing approval is possible.**
   Read `techniques/contacts.md` first.
   Write the draft into the contact record in `contacts/`, and put its path and the facts into `## For the user`.
-  Show the exact text to the user, who approves it.
+  Show the exact text to the user, who approves it: in the work alone, do this in the report and continue.
   Send it only through a service that the user connected; if there is none, tell the user to send it.
   The user also sends each request form.
 - **Public posts: the same.**
@@ -258,7 +260,7 @@ Without it, the step waits as an entry in `## For the user`.
 
 Keep these records also for a short task.
 
-- Write one line in `search-log.md` for each search and each page when you do it, also when you found nothing.
+- Write one line in `search-log.md` at once for each search and each command that gets a page, also when you found nothing.
 - Write each dead end with its exact method.
 - Give each finding its confidence and its method chain: the tool, the exact input, the source and your reasoning.
 - Keep downloads, frames and transcripts in `files/`, and a copy of each page that a finding depends on.
@@ -276,5 +278,5 @@ Give a report when you stop:
 - the total of `lmt cost total`, one time, after a paid call;
 - the next steps that the user can take, such as a physical archive, a community post or an auction.
 
-Do not give a guess as a find.
+Say clearly when you found nothing, and do not give a guess as a find.
 Tell the user about a high legal risk, such as a warning or a takedown: the user decides if the investigation stops.

@@ -52,7 +52,6 @@ claude -p --verbose --output-format stream-json --setting-sources project --stri
 ```
 
 - To select the model, add `--model <model>`, because the default model of an account can change.
-  Write the model into the results.
 - `--setting-sources project` keeps the settings, the skills and the plugins of the person out of the session.
 - The permissions are necessary because nobody is there to answer a question.
 - For the next turn, add `--resume <session_id>`.
@@ -91,6 +90,6 @@ HOME="<home>" CODEX_HOME="<usual Codex folder>" codex exec --ignore-user-config 
 6. When a web service did not answer, run the scenario again later, and keep the two results.
    This is not a failure of the product.
 
-Write the results into the section "Tests" of `plugins/lost-media-toolkit/README.md`: the scenario, the harness and its version, the date and the result.
+Write the results into the section "Tests" of `plugins/lost-media-toolkit/README.md`: the scenario, the harness with its version and its model, the date and the result.
 The last valid run of each scenario gives the result.
 Do not put a transcript into the repo.

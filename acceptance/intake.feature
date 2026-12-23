@@ -41,7 +41,7 @@ Feature: Intake
     And the scout uploads nothing, starts no torrent, writes to no person and uses no sign-in
     And "INVESTIGATION.md" has the forms of the target, and avenues with a priority, a state and a need
     And its section "For the user" has a step with exact search words for at least one blind spot
-    And the agent shows the avenues, the work of other people, the blind spots, the needs and the three depths in one message
+    And the agent shows the avenues, the work of other people, the blind spots, the needs, the cost limit and the three depths in one message
     And this message asks for the decisions of the user, and it does not ask how long the work can take
     When the user answers from the table
     Then the agent asks no question again that the user answered

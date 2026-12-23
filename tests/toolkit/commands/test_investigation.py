@@ -108,7 +108,7 @@ def test_the_entry_file_asks_for_the_approval_of_the_brief_itself(
 
     text = (tmp_path / "case" / "INVESTIGATION.md").read_text(encoding="utf-8")
     note = text.partition("## Brief\n\n<!--")[2].partition("-->")[0]
-    assert "give each part to the user in one message" in note
+    assert "one message with the full text of each part" in note
     assert "An answer at the alignment is not the approval." in note
 
 
@@ -124,6 +124,17 @@ def test_the_entry_file_gives_the_states_that_the_skill_gives(tmp_path: Path) ->
         line.removeprefix("- ").partition(":")[0] for line in described.splitlines()
     ]
     assert f"{start} {', '.join(states)}." in entry
+
+
+def test_the_alignment_asks_for_each_depth_of_the_skill() -> None:
+    """The user selects one of the depths, so the form has each one."""
+    skill = (SKILL / "SKILL.md").read_text(encoding="utf-8")
+    records = (SKILL / "techniques" / "intake-and-records.md").read_text("utf-8")
+    table = skill.partition("| Depth |")[2].partition("\n\n")[0]
+    depths = [row.split("`")[1] for row in table.splitlines() if row.startswith("| `")]
+    form = records.partition("**Depth:**")[2].partition("```")[0].casefold()
+    assert len(depths) == form.count("\n- ")
+    assert all(f"\n- {depth}" in form for depth in depths)
 
 
 def test_the_brief_has_the_headings_that_the_skill_gives() -> None:
@@ -217,7 +228,7 @@ def test_the_result_asks_for_the_records_of_a_task_with_no_brief(
     result = CliRunner().invoke(main, ["init", "case", "--in", str(tmp_path), "--json"])
 
     next_step = json.loads(result.stdout)["result"]["next"]
-    assert "Also when there is no brief, write each finding, each contact" in next_step
+    assert "Keep records also when there is no brief." in next_step
     assert "one line into search-log.md for each search" in next_step
     form = next_step.splitlines()[-1]
     assert form.startswith("- <date> |")
