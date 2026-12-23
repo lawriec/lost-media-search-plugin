@@ -232,7 +232,7 @@ These facts can change a package.
 
 | Fact | Package |
 | --- | --- |
-| If `uv run task start` passes on a Linux runner of GitHub | A |
+| If `uv run task start` passes on a Linux runner of GitHub. Answer: yes | A |
 | If a 429 answer of Kagi tells the rate limit from the spending cap, and if a request with an error costs money | B2 |
 | If a set of sites works for news and podcasts, and with more than 15 sites | B2 |
 | If the CDX server accepts a filter on the URL key, and gives 50,000 lines in one answer | C |

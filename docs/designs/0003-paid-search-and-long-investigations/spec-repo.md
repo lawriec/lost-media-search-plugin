@@ -294,7 +294,7 @@ The maintainer can put them into their own settings, and nobody else edits a set
 - **Settled by the maintainer:** principle 4 is the place for the rule that the plugin needs no other plugin.
 - **Settled by the maintainer:** `docs/refused-candidates.md` is the home for the refused candidates.
 - **Settled by the maintainer:** the language rule is no condition for an issue or a Discussion.
-- **For the build:** `uv run task start` did not run on a Linux runner of GitHub before.
-  The first pull request with the new matrix shows if it passes there.
+- **Settled by the build:** `uv run task start` passes on a Linux runner of GitHub.
+  Its 16 tests passed there on 2026-12-23, in the first pull request with the new matrix.
 - **For the first improvement review:** almost all "checked" dates of the skill are in December 2026.
   So the check of the 10 oldest entries can have little value before some months pass, and the review can change the number.
