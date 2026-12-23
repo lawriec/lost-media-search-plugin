@@ -169,7 +169,7 @@ A capture outside the period gives a warning with the distance to the nearer edg
 With no capture, `path` is null, and `archives` tells what the command asked.
 
 The bytes go to a hidden file first, so no capture and no error leave a file, and a file at `--out` changes only when a capture arrives.
-A path that cannot be written gives `not_writable`.
+A path that cannot be written gives `not_writable`, before the first request.
 The name of a file holds the archive and the address.
 With `--text`, `pages.py` decodes the body with the charset of the header, then of a meta element, then of detection, and writes the text next to it.
 A binary capture gives a warning and no text file.

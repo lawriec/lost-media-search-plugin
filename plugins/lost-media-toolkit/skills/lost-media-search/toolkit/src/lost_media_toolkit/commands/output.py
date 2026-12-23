@@ -14,7 +14,7 @@ import click
 from lost_media_toolkit.client import terminal
 from lost_media_toolkit.client.files import result_path
 from lost_media_toolkit.models.config import VERSION, redact, redact_data
-from lost_media_toolkit.models.errors import Partial, ToolkitError
+from lost_media_toolkit.models.errors import InvalidInputError, Partial, ToolkitError
 from lost_media_toolkit.models.results import Result
 
 MAX_CHARACTERS = 4000
@@ -33,12 +33,16 @@ def saved(path: Path, text_path: Path | None) -> tuple[list[str], list[Path]]:
     return [str(path), "Its text is in:", str(text_path)], [path, text_path]
 
 
-def command(name: str) -> Callable[[Callable[..., Result]], click.Command]:
+def command(
+    name: str, *, short_help: str | None = None
+) -> Callable[[Callable[..., Result]], click.Command]:
     """Make a click command from a function that returns a Result.
 
     The command gets the option --json, and each toolkit error gives its exit code.
     `name` is the full name, for example "torrent info".
     The click name is its last word.
+    `short_help` is the line in the list of the commands, for a command whose help
+    starts with a sentence that is too long for it.
     """
 
     def decorate(func: Callable[..., Result]) -> click.Command:
@@ -46,7 +50,7 @@ def command(name: str) -> Callable[[Callable[..., Result]], click.Command]:
         def run(*, json_output: bool, **options: object) -> None:
             _run(name, json_output=json_output, call=lambda: func(**options))
 
-        made = click.command(name.rsplit(maxsplit=1)[-1])(run)
+        made = click.command(name.rsplit(maxsplit=1)[-1], short_help=short_help)(run)
         made.params.append(
             click.Option(
                 ["--json", "json_output"],
@@ -57,6 +61,22 @@ def command(name: str) -> Callable[[Callable[..., Result]], click.Command]:
         return made
 
     return decorate
+
+
+def usage_error(error: click.ClickException) -> SystemExit:
+    """Write the envelope of an error that click found, and give the exit code.
+
+    Click finds such an error before the body of the command starts.
+    """
+    context = getattr(error, "ctx", None)
+    line = "lmt" if context is None else context.command_path
+    failure = InvalidInputError(
+        error.format_message(),
+        not_done="the command did not start.",
+        next_step=f"correct the command line. '{line} --help' gives the options.",
+        code="usage",
+    )
+    return _fail(line.removeprefix("lmt "), failure, json_output=True)
 
 
 def _run(name: str, *, json_output: bool, call: Callable[[], Result]) -> None:

@@ -43,8 +43,8 @@ uvx --python 3.13 --from "<skill folder>/toolkit[torrent]" lmt torrent <info|get
 - Run `lmt` from the investigation folder, because it writes large results to `files/` there.
 - With `--json`, `files` gives the path of each file that the command wrote.
 - After an error, do the `next:` step of its message before you try again.
-- Run `lmt doctor` one time at the start of each session of an investigation.
-  Run it again when a command fails with no clear cause.
+- Run `lmt doctor` one time at the start of each session.
+  After a failure with no clear cause, run its check, for example `lmt doctor --only youtube`.
   Plan with the routes that work.
   - `fail` is a defect of the set-up: do its remedy.
   - `refused` and `down`: the service does not work from here now, so use the route in the remedy.

@@ -4,6 +4,7 @@ from pathlib import Path
 
 import httpx
 import pytest
+from lost_media_toolkit.commands.doctor import run_check
 from lost_media_toolkit.models.results import Check
 from lost_media_toolkit.services import web_services
 
@@ -49,8 +50,8 @@ def add_answers(web: FakeWeb) -> None:
 
 def checks() -> dict[str, Check]:
     """Run each check, and give the results by their names."""
-    found = [run() for run in web_services.doctor_checks()]
-    return {check.name: check for check in found}
+    found = [run_check(each) for each in web_services.doctor_checks()]
+    return {check.name: check for [check] in found}
 
 
 def test_each_service_that_gives_a_result_works(web: FakeWeb) -> None:

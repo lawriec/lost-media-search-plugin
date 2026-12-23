@@ -10,6 +10,7 @@ import pytest
 from click.testing import CliRunner
 from lost_media_toolkit.client import http
 from lost_media_toolkit.commands.cli import main
+from lost_media_toolkit.commands.doctor import run_check
 from lost_media_toolkit.services import gemini
 
 from tests.toolkit.make_media import TONE, make
@@ -95,7 +96,9 @@ def test_a_transcript_of_a_part_of_a_file(tmp_path: Path) -> None:
 def test_the_doctor_finds_the_default_model() -> None:
     """The lookup uses no generation request."""
     states = {
-        check.name: check.state for check in (run() for run in gemini.doctor_checks())
+        check.name: check.state
+        for each in gemini.doctor_checks()
+        for check in run_check(each)
     }
 
     assert states == {"Gemini key": "ok", "Gemini model": "ok"}

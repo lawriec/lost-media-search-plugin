@@ -1,12 +1,11 @@
 """Common Crawl: the choice of the crawls for a question, and one record."""
 
-from collections.abc import Callable
 from typing import Any
 
 from lost_media_toolkit.client import http, terminal
 from lost_media_toolkit.models.captures import Answer, Capture, Collector, Question
 from lost_media_toolkit.models.errors import ToolkitError
-from lost_media_toolkit.models.results import Check, service_problem
+from lost_media_toolkit.models.results import Check, DoctorCheck, service_problem
 from lost_media_toolkit.models.timestamps import LATEST, distance
 from lost_media_toolkit.services import records
 from lost_media_toolkit.services.crawl_index import CrawlIndex
@@ -182,6 +181,6 @@ def check_common_crawl() -> Check:
     return Check("Common Crawl", "ok", detail)
 
 
-def doctor_checks() -> list[Callable[[], Check]]:
+def doctor_checks() -> list[DoctorCheck]:
     """Give the check of Common Crawl for `lmt doctor`."""
-    return [check_common_crawl]
+    return [DoctorCheck(("Common Crawl",), check_common_crawl)]

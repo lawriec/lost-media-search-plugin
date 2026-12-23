@@ -83,7 +83,7 @@ With `--out DIR`, its name is `<HH-MM-SS-mmm>-<name of the source>.<format>`, an
 | --- | --- | --- |
 | `invalid_input` | 2 | Not one of `--at` and `--every`, `--start` or `--end` with no `--every`, a time after the end, or `--start` after `--end` |
 | `no_file` | 2 | The file does not exist |
-| `not_writable` | 2 | A file cannot be written, for example on a full disk |
+| `not_writable` | 2 | The folder of `--out` cannot be written, before the command reads the video. Or a file cannot be written later, for example on a full disk |
 | `no_video` | 3 | The file has no video stream, or only a cover picture |
 | `bad_proxy`, `proxy_not_supported`, `bad_certificate_file` | 3 | The set-up of the network is wrong, as `docs/http.md` tells |
 | `dead_proxy`, `certificate_not_trusted` | 4 | The way to the server of a URL is blocked, as `docs/http.md` tells |

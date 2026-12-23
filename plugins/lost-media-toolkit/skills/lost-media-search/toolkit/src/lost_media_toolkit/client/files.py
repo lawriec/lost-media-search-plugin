@@ -118,8 +118,25 @@ def part_file(out: Path | None = None) -> Generator[Path]:
             message,
             code="not_writable",
             not_done="the result is not saved.",
-            next_step="give --out with a path that you can write.",
+            next_step="run the command from a folder that you can write."
+            if out is None
+            else "give --out with a path that you can write.",
         ) from error
+
+
+def check_out(out: Path | None, *, folder: bool = False) -> None:
+    """Stop before the work when the path of --out cannot be written.
+
+    `out` is a file, or the folder of the result files with `folder`. The function
+    makes the folder, so that no request goes out for a result that has no place.
+    """
+    if out is None:
+        return
+    file = out / "result" if folder else out.resolve()
+    with part_file(file) as temporary:
+        temporary.touch()
+        if file.is_file():
+            file.open("ab").close()
 
 
 def write_result(

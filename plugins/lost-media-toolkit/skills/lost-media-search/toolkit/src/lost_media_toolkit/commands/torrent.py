@@ -99,7 +99,9 @@ def group() -> None:
     """
 
 
-@output.command("torrent info")
+@output.command(
+    "torrent info", short_help="Give the file list and the health of a torrent."
+)
 @click.argument("source", metavar="FILE.torrent|MAGNET")
 @click.option(
     "--timeout",

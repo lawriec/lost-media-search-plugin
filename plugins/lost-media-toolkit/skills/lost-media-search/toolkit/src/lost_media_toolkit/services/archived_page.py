@@ -165,6 +165,7 @@ def get(
     Common Crawl comes only when the Wayback Machine has no capture in the period of
     the time, hides the site or fails.
     """
+    files.check_out(target.out)
     asked: dict[str, Answer] = {}
     url = target.url
     saved = row = None

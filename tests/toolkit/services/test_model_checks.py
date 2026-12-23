@@ -5,6 +5,7 @@ from pathlib import Path
 import httpx
 import pytest
 from lost_media_toolkit.client import terminal
+from lost_media_toolkit.commands.doctor import run_check
 from lost_media_toolkit.models.results import Check
 from lost_media_toolkit.services import gemini
 
@@ -26,9 +27,10 @@ def web(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> FakeWeb:
 
 def model_check() -> Check:
     """Run the checks of the model service, and give the one of the model."""
-    return {check.name: check for check in (run() for run in gemini.doctor_checks())}[
-        "Gemini model"
-    ]
+    names = ("Gemini model",)
+    [found] = [each for each in gemini.doctor_checks() if each.names == names]
+    [check] = run_check(found)
+    return check
 
 
 def test_the_model_check_looks_up_the_default_model(web: FakeWeb) -> None:

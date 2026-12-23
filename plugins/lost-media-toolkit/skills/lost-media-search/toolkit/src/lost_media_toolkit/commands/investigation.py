@@ -18,7 +18,7 @@ class InitOptions(TypedDict):
     parent: Path
 
 
-@output.command("init")
+@output.command("init", short_help="Make the folder of a new investigation.")
 @click.argument("name")
 @click.option(
     "--in",

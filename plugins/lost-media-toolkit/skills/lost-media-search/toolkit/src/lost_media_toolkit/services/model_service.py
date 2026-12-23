@@ -1,6 +1,7 @@
 """The Gemini API: the key, the upload of a file, and one question with its retries."""
 
 import hashlib
+import re
 import tempfile
 import time
 from collections.abc import Callable
@@ -33,8 +34,13 @@ UPLOAD_LIFE = 47 * 3600
 READY_POLL = 2.0
 READY_POLLS = 300
 UPLOADS = "uploads.json"
+REFUSED = "the model service refused the request"
 NO_ANSWER = "the model service gave no answer."
 RECITATION = "recitation"
+BILLING_PAGE = "https://aistudio.google.com/billing"
+# The service gives such a message with the status 402 or 429, and no wait helps.
+NO_MONEY = re.compile(r"credits are depleted|spending cap", re.IGNORECASE)
+ADDRESS = re.compile(r"https://[^\s\"'<>()]+")
 
 
 @dataclass(frozen=True)
@@ -104,7 +110,7 @@ class ModelService:
             body=body,
             headers=self._headers,
             policy=self._policy,
-            refused=_daily_limit,
+            refused=_long_limit,
         )
         data = _data(response)
         return _answer(data, model, time.monotonic() - started, response)
@@ -172,7 +178,7 @@ class ModelService:
                 "X-Goog-Upload-Header-Content-Type": mime,
             },
             policy=TIME_LIMITS,
-            refused=_daily_limit,
+            refused=_long_limit,
         )
         _check(started)
         finished = self._client.post(
@@ -259,9 +265,15 @@ def _error_of(response: httpx.Response) -> dict[str, Any]:
     return error if isinstance(error, dict) else {}
 
 
-def _daily_limit(response: httpx.Response) -> None:
-    """Stop at the limit for each day. The other limits end after a short wait."""
-    code = _error_of(response).get("code")
+def _long_limit(response: httpx.Response) -> None:
+    """Stop at a limit that does not end after a short wait.
+
+    These limits are the one for each day, and the money of the project.
+    """
+    error = _error_of(response)
+    code, told = error.get("code"), str(error.get("message"))
+    if NO_MONEY.search(told):
+        raise _billing(told)
     if code != "quota_exceeded" and "PerDay" not in response.text:
         return
     message = "the daily limit of the model service for this key is used up."
@@ -297,8 +309,25 @@ def _check(response: httpx.Response) -> None:
             code=RECITATION,
         )
     told = error.get("message") or f"{response.status_code} {response.reason_phrase}"
-    message = f"the model service refused the request: {told}"
+    if response.status_code == httpx.codes.PAYMENT_REQUIRED or "billing" in told:
+        raise _billing(told)
+    message = f"{REFUSED}: {told}"
     raise _refusal(response, error)(message)
+
+
+def _billing(told: str) -> ServiceRefusedError:
+    """Give the error of a project that needs money, credit or a higher cap."""
+    page = ADDRESS.search(told)
+    address = page[0].rstrip(".,") if page else BILLING_PAGE
+    message = f"{REFUSED}: {told}"
+    return ServiceRefusedError(
+        message,
+        not_done=NO_ANSWER,
+        next_step=f"the user corrects the billing of the project at {address}, for "
+        "example with more credit or a higher spending cap. Then run the same command "
+        "again.",
+        code="request_refused",
+    )
 
 
 def _refusal(

@@ -1,7 +1,6 @@
 """The Wayback Machine: the CDX list of captures, and the bytes of one capture."""
 
 import re
-from collections.abc import Callable
 from dataclasses import dataclass
 from datetime import UTC, datetime
 from pathlib import Path
@@ -26,7 +25,7 @@ from lost_media_toolkit.models.errors import (
     ServiceFailedError,
     ToolkitError,
 )
-from lost_media_toolkit.models.results import Check, service_problem
+from lost_media_toolkit.models.results import Check, DoctorCheck, service_problem
 from lost_media_toolkit.models.timestamps import LATEST, in_period
 
 CDX_URL = "https://web.archive.org/cdx/search/cdx"
@@ -386,6 +385,6 @@ def check_wayback() -> Check:
     return Check("Wayback", "ok", "the availability API and the CDX server answer.")
 
 
-def doctor_checks() -> list[Callable[[], Check]]:
+def doctor_checks() -> list[DoctorCheck]:
     """Give the check of the Wayback Machine for `lmt doctor`."""
-    return [check_wayback]
+    return [DoctorCheck(("Wayback",), check_wayback)]

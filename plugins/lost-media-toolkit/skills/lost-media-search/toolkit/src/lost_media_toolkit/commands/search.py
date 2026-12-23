@@ -65,7 +65,7 @@ def _with_sets[F](func: F) -> F:
     return func
 
 
-@output.command("search")
+@output.command("search", short_help="Search the web with operators. It costs money.")
 @click.argument("query")
 @click.option(
     "--kind",
