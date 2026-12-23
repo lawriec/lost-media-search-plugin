@@ -21,7 +21,7 @@ If the agent does not use the skill, name it: "Use the skill lost-media-search".
 4. It writes a brief, and you approve it.
 5. It works alone: it searches the web, the archives and the video sites, examines recordings, and follows leads.
    It stops when it has the full target, or when the depth is done.
-   It also stops when each open step needs you, or when only you can confirm a probable find of the full target.
+   It also stops when each open step of the depth needs you, or when only you can confirm a probable find of the full target.
    Each step that needs you goes into a list, with a possible breakthrough first, and the work continues.
 6. It gives a report, with each find, its evidence and each dead end.
 

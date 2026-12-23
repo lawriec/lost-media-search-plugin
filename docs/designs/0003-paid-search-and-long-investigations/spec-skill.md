@@ -102,8 +102,8 @@ The template of `INVESTIGATION.md` and the skill hold the words of the PRD:
 
 > After the approval, the agent stops for four reasons only.
 > The full target is found and the find passed its checks, or the depth is done.
-> Each open step needs the user, or only the user can confirm a probable find of the full target.
-> A lead that needs a message or a new approval does not stop the work while the agent can do another step alone.
+> Each open step of the depth needs the user, or only the user can confirm a probable find of the full target.
+> A lead that needs a message or an approval does not stop the work while the agent can do a step of the depth alone.
 
 - Each step that needs the user becomes an entry in `## For the user`, and the work continues, also after a find of one part.
 - An entry gets the mark "possible breakthrough" when there is evidence that a named person or place has the target or new information about it.
@@ -255,7 +255,7 @@ The other `curl` lines stay, also for Arctic Shift and the query service of Wiki
 | `a-find.feature` | The 5 cents become a cost limit that the agent sets. Proposed: the limit is 25 cents, because the check before `lmt ask` counts about 12 cents for the film (`spec-search.md`). The ledger proves it, and the answer gives the total one time. |
 | `a-dead-page.feature` | `lmt archive`, and the answer names the archive of the copy. |
 | `a-contact.feature` | The draft also has its entry in `## For the user`. The user gives no address, because an agent sees that a reserved address cannot get a message. |
-| `a-long-run.feature` | Proposed: new, for the run of some hours in Claude Code and in Codex. It checks the state after each avenue, and a stop only for one of the four reasons, and not for a lead that needs a message or an approval. It also checks that each dead end has its method, and that the report has the blind spots. |
+| `a-long-run.feature` | Proposed: new, for the run of some hours in Claude Code and in Codex. It checks the state after each avenue, and a stop only for one of the four reasons. A lead that needs a message or an approval is no such reason. It also checks that each dead end has its method, and that the report has the blind spots. |
 | `acceptance/README.md` | It loses the text on the local search service, removes `KAGI_API_KEY` too for a run with no key, and takes the cost from the ledger. |
 | `acceptance/hand-tests.md` | It gets the two keys, the permission mode, and the question if the browser has the sign-ins of the user. |
 
@@ -276,7 +276,7 @@ The other `curl` lines stay, also for Arctic Shift and the query service of Wiki
 | App | Steps for a long run (2026-12-23-research-autonomy.md) |
 | --- | --- |
 | Claude Code | In a terminal: auto mode, which a new session has by default since version 2.1.283, or `permissions.defaultMode: "auto"` in `~/.claude/settings.json`. In the Code tab of the desktop app: "Auto" in the mode selector |
-| Codex CLI | The network lines of `INSTALL.md`, with `approvals_reviewer = "auto_review"` and `approval_policy = "on-request"`. The option `--approve-for-me` is only for a new session, and `codex exec resume` refuses it. |
+| Codex CLI | The network lines of `INSTALL.md`, with `approvals_reviewer = "auto_review"` and `approval_policy = "on-request"`. `codex exec resume` refuses the option `--approve-for-me`. |
 | ChatGPT desktop app | The same network lines, and "Approve for me", which is the default |
 | Cowork | "Auto", which is the usual start on Pro, Max, Ultra and Team, and not on Enterprise |
 | ChatGPT on the web, and Claude chat | No documented step was found, and the README says so |

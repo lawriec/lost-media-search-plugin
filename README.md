@@ -187,7 +187,7 @@ These steps are from the documentation of each product, on 2026-12-23.
 | --- | --- | --- |
 | Claude Code in a terminal | Use auto mode. A new session has it by default since version 2.1.283. If not, set `permissions.defaultMode` to `"auto"` in `~/.claude/settings.json` | No |
 | Claude desktop app, Code tab | Select "Auto" in the mode selector | No |
-| Codex CLI | Add the network lines of `INSTALL.md`, and set `approvals_reviewer = "auto_review"` and `approval_policy = "on-request"` at the top of `~/.codex/config.toml`. The option `codex --approve-for-me` is only for a new session, and not for one that continues | In part: `codex exec` ran the toolkit with these settings on 2026-12-23 |
+| Codex CLI | Add the network lines of `INSTALL.md`, and set `approvals_reviewer = "auto_review"` and `approval_policy = "on-request"` at the top of `~/.codex/config.toml`. The option `codex --approve-for-me` also works, but `codex exec resume` refuses it | In part: `codex exec` ran the toolkit with these settings on 2026-12-23 |
 | ChatGPT desktop app | Add the same network lines, and use "Approve for me", which is the default | No |
 | Cowork | Use "Auto", which is the usual start on Pro, Max, Ultra and Team, and not on Enterprise | No |
 | ChatGPT on the web, and Claude chat | We found no documented step | No |

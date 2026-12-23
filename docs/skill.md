@@ -61,9 +61,10 @@ The method has a start, a scout, an alignment, a brief, the work alone and a rep
 - The full text of the stop rule is in `SKILL.md` and in the template of `INVESTIGATION.md`, because an agent in a long run can lose the skill and read only its files.
   A test compares the two texts.
 - A step that needs the user goes into `## For the user`, so that one open question does not stop the other avenues.
-  Most investigations soon give a lead that needs a message, so such a lead does not stop the work while the agent can do another step alone.
+  Most investigations soon give a lead that needs a message.
+  Such a lead does not stop the work while the agent can do a step of the depth alone.
 - The mark "Possible breakthrough" on an entry shows the user the most important step first, and it is no reason to stop.
-  It needs evidence, because almost each library, collector or station can have the media.
+  It needs evidence, because almost all libraries, collectors and stations can have the media.
 - The skill gives no price of a paid call and no rule to save paid calls, because the cost limit of the toolkit controls the cost.
   It keeps the prices of other people, such as the fee of an archive, because the user decides on them.
 

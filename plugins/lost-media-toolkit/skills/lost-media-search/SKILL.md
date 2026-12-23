@@ -102,7 +102,7 @@ Write to no person, and use no sign-in of the user.
 | `plan and leads` | The plan, then each new lead and each new avenue that the work opens. | No lead or avenue of high or medium priority is open. |
 | `all avenues` | The same, then each other avenue of the scout, also the improbable ones, and the directories for more. | No avenue is open, and the directories give no new one. |
 
-A decision that the user does not give gets the default: the proposed priority, `plan and leads`, the present cost limit (first 5 USD), and no standing approval.
+An open decision gets the default: the proposed priority, `plan and leads`, the present cost limit (first 5 USD), and no standing approval.
 
 ### The brief
 
@@ -117,8 +117,8 @@ A decision that the user does not give gets the default: the proposed priority, 
 
 After the approval, the agent stops for four reasons only.
 The full target is found and the find passed its checks, or the depth is done.
-Each open step needs the user, or only the user can confirm a probable find of the full target.
-A lead that needs a message or a new approval does not stop the work while the agent can do another step alone.
+Each open step of the depth needs the user, or only the user can confirm a probable find of the full target.
+A lead that needs a message or an approval does not stop the work while the agent can do a step of the depth alone.
 
 - Each step that needs the user becomes an entry in `## For the user`, with all that the user needs for it.
   Continue, also after a find of one part.

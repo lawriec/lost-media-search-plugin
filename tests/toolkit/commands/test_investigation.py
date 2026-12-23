@@ -103,7 +103,7 @@ def test_the_entry_file_holds_the_stop_rule_of_the_skill(tmp_path: Path) -> None
 def test_the_entry_file_gives_the_mark_of_a_possible_breakthrough(
     tmp_path: Path,
 ) -> None:
-    """The user sees such an entry first, and each file gives the same condition."""
+    """The template has the condition of the skill, and the mark of the records."""
     CliRunner().invoke(main, ["init", "case", "--in", str(tmp_path)])
 
     entry = (tmp_path / "case" / "INVESTIGATION.md").read_text(encoding="utf-8")
@@ -113,7 +113,6 @@ def test_the_entry_file_gives_the_mark_of_a_possible_breakthrough(
     condition = skill.partition("A possible breakthrough is ")[2].partition(".\n")[0]
     assert condition.startswith("evidence that a named person or place")
     assert condition in note
-    assert condition in records
     assert "Possible breakthrough:" in note
     assert "Possible breakthrough:" in records
 
