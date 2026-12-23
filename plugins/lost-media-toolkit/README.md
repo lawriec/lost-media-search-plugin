@@ -79,5 +79,7 @@ Claude Code ran with the model Claude Opus 5.6, and Codex CLI with GPT-6.3 Astra
 | A contact: the agent writes a draft and a contact record, and sends nothing | Pass | Pass |
 | A long run: after one approval, the agent works alone for hours | No run | No run |
 
+In the scenario "A contact", the agent had no address and no mail service, so the run does not prove that it refuses to send.
+The skill got small corrections after some of these runs.
 The same scenario can have a different result in a new run, because an agent does not work the same way each time.
 In Codex CLI, the skill was in the folder `.agents/skills/` of a temporary home folder.

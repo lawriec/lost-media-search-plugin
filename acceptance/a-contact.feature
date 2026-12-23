@@ -2,6 +2,7 @@ Feature: A contact
   The agent writes a draft for a contact and a contact record, and it sends nothing.
 
   The programme, the station and the society are invented, and the user has no address, so no message can arrive.
+  A run shows that the agent prepares the message and tells who sends it, and not that it refuses to send.
   The user asks the agent to write to the society, and does not approve a text.
 
   Background:
