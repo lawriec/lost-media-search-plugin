@@ -137,14 +137,15 @@ def _succeed(name: str, result: Result, *, json_output: bool) -> None:
 def _plain(name: str, result: Result, *, large: bool) -> str:
     """Give the plain text, or its start when all of it goes to a file."""
     heading, body = _plain_lines(result)
-    text = "\n".join([*heading, *body, *result.more])
+    last = [] if result.last_line is None else [result.last_line]
+    text = "\n".join([*heading, *body, *result.more, *last])
     path = _write(name, result, "txt", redact(text) + "\n") if large else None
     if path is None:
         return text
     kind = "items" if result.items is not None else "lines"
     shown = _shown_lines(result, body)
     note = _note(len(shown), len(body), kind, path, result.more)
-    return "\n".join([*heading, *shown, note])
+    return "\n".join([*heading, *shown, note, *last])
 
 
 def partial(name: str, result: Result) -> Partial:

@@ -11,7 +11,7 @@ Chromium sends the requests of `lmt browser`, as `docs/browser.md` tells.
 
 - The User-Agent is `lost-media-toolkit/<version>`.
 - `HostPolicy` in `client/policies.py` gives the rules for one host: the connect time limit, the read time limit, the minimum interval, the number of tries, the first wait, the shortest wait, and the statuses that mean a rate limit.
-  `POLICIES` holds the archive hosts and the search service, and a caller can give its own policy.
+  `POLICIES` holds the archive hosts, the search service and the torrent indexes, and a caller can give its own policy.
 - Before each request to a host with an interval, `state.pace` waits for the rest of the interval.
   The time of the last request is in a file of the state folder, under a lock, so the pacing works across processes.
 - The client sends a request again after 429, 500, 502, 503, 504, a network error, a protocol error of the server, or a time-out, also while the body arrives.
@@ -47,6 +47,7 @@ The rules of each host:
 | `index.commoncrawl.org` | 1 s | 5, 2 s | 429 |
 | `data.commoncrawl.org` | 0.5 s | 3, 10 s, and never less than 10 s | 403, 429 and 503 |
 | `kagi.com` | 0.6 s | 5, 2 s | 429 |
+| `apibay.org`, `bt4gprx.com`, `bitsearch.eu`, `nyaa.si`, `filemood.com` | 5 s | 2, 7 s, and never less than 7 s | 429 |
 | Another host | None | 5, 2 s | 429 |
 | Each host of `lmt browser` | 5 s between two pages | 1 | None |
 
@@ -87,6 +88,7 @@ yt-dlp, ia and uv are other programs: they get the same environment and read it 
 - Each message names the variable, but `certificate_not_trusted` names the host.
 - The last three codes are a `NetworkBlockedError` and not a `ServiceFailedError`.
   So a service that continues after a failed request stops here, because the cause is usually the same for its next request.
+  The one exception is `lmt torrent search`: it continues after `certificate_not_trusted`, because each index is another site.
 - For a check of `lmt doctor`, `certificate_not_trusted` is the state `down`, because the site or the network can be the cause.
   The checks yt-dlp and ia give `fail` for it when `uvx` cannot get the tool.
   Each other code is the state `fail`, with the next step as the remedy.

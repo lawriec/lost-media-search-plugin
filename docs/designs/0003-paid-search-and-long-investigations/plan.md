@@ -222,7 +222,7 @@ The others are in the "Open points" of a specification, and a package waits for 
 | Is it correct that `lmt archive changes` has no `--resume`, and continues with a shorter period? | C |
 | Can the agent use `lmt torrent info` with no question, after one warning about the IP address at the alignment? Answer: yes | D |
 | Can the first run of `lmt browser` download Chromium with no question, or does the agent ask first? Answer: with no question | E3 |
-| Is `defusedxml` acceptable as a new base package? | E2 |
+| Is `defusedxml` acceptable as a new base package? Answer: yes | E2 |
 | Do the long lines for the constant tones and for the closed captions stay in the skill? | E4 |
 
 ## Facts that the build settles

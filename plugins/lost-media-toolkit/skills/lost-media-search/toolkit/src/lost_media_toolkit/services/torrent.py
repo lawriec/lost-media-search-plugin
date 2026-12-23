@@ -33,7 +33,7 @@ if TYPE_CHECKING:
 
     import libtorrent as lt
 
-TORRENT_REMEDY = "Start the torrent commands with toolkit[torrent]."
+TORRENT_REMEDY = "Start `lmt torrent info` and `get` with toolkit[torrent]."
 START_LINE = (
     'uvx --python 3.13 --from "<skill folder>/toolkit[torrent]" lmt torrent <info|get>'
 )

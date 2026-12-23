@@ -38,6 +38,7 @@ class Result:
     `subject` is the query, the URL or the file, for the name of a result file.
     With `shown`, stdout gives only that part, and a file gets the full result.
     `more` holds the lines that come after `items` in this file.
+    `last_line` ends the plain text on stdout, also when the items go to a file.
     `folder` is the investigation folder of the command, or None for the nearest one.
     With `whole`, the plain text stays on stdout, also when it is large.
     """
@@ -50,6 +51,7 @@ class Result:
     items_field: str | None = None
     shown: Shown | None = None
     more: list[str] = field(default_factory=list)
+    last_line: str | None = None
     subject: str = ""
     folder: Path | None = None
     whole: bool = False

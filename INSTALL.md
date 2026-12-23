@@ -120,8 +120,9 @@ These parts are optional:
 - `Kagi key`: the command `lmt search`, with operators, a region, dates and sets of sites.
 - `Gemini key`: the commands that hear and watch a recording.
   With no key, `Gemini model` also has the state `skip`.
-- `torrent`: the torrent commands.
+- `torrent`: the commands that examine or download a torrent.
   There is nothing to install now, because the agent starts these commands with one more package when an investigation needs them.
+  The search for torrents works with no extra part.
 - `browser`: the command `lmt browser`, which opens a page in a window for a harness that has no browser.
   There is nothing to install now: its first run downloads Chromium, which has 200 to 330 MB.
 
