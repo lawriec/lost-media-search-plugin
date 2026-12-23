@@ -51,6 +51,8 @@ Start the command in the folder of the run, and keep its output, which is the tr
 claude -p --verbose --output-format stream-json --setting-sources project --strict-mcp-config --plugin-dir "<plugin>" --permission-mode acceptEdits --allowedTools "Bash(uvx *)" "Bash(curl *)" "Bash(ls *)" "Read(/<plugin>/**)" WebSearch WebFetch < "<notes>/prompt.txt"
 ```
 
+- To select the model, add `--model <model>`, because the default model of an account can change.
+  Write the model into the results.
 - `--setting-sources project` keeps the settings, the skills and the plugins of the person out of the session.
 - The permissions are necessary because nobody is there to answer a question.
 - For the next turn, add `--resume <session_id>`.

@@ -100,6 +100,18 @@ def test_the_entry_file_holds_the_stop_rule_of_the_skill(tmp_path: Path) -> None
     assert f"\n\n{rule}\n\n" in (SKILL / "SKILL.md").read_text(encoding="utf-8")
 
 
+def test_the_entry_file_asks_for_the_approval_of_the_brief_itself(
+    tmp_path: Path,
+) -> None:
+    """An agent can take the answers at the alignment as the approval of a brief."""
+    CliRunner().invoke(main, ["init", "case", "--in", str(tmp_path)])
+
+    text = (tmp_path / "case" / "INVESTIGATION.md").read_text(encoding="utf-8")
+    note = text.partition("## Brief\n\n<!--")[2].partition("-->")[0]
+    assert "give each part to the user in one message" in note
+    assert "An answer at the alignment is not the approval." in note
+
+
 def test_the_brief_has_the_headings_that_the_skill_gives() -> None:
     """The agent writes the brief in the form of the file about the records."""
     records = (SKILL / "techniques" / "intake-and-records.md").read_text("utf-8")
@@ -110,7 +122,7 @@ def test_the_brief_has_the_headings_that_the_skill_gives() -> None:
     assert headings(form) == brief
 
 
-@pytest.mark.parametrize("start", ["- <form> |", "- A<n> |", "### U<n>:"])
+@pytest.mark.parametrize("start", ["- <form> |", "- A<n> |", "### U<n>:", "### F<n>:"])
 def test_the_entry_file_shows_the_forms_that_the_skill_gives(
     tmp_path: Path, start: str
 ) -> None:
@@ -121,6 +133,20 @@ def test_the_entry_file_shows_the_forms_that_the_skill_gives(
     records = (SKILL / "techniques" / "intake-and-records.md").read_text("utf-8")
     form = records[records.index(start) :].partition("\n```")[0]
     assert f"{form}\n-->" in entry
+
+
+def test_the_entry_file_names_the_sections_of_a_contact_record(tmp_path: Path) -> None:
+    """An agent can write the record from the note, and the names agree."""
+    CliRunner().invoke(main, ["init", "case", "--in", str(tmp_path)])
+
+    entry = (tmp_path / "case" / "INVESTIGATION.md").read_text(encoding="utf-8")
+    note = entry.partition("## Contacts\n\n<!--")[2].partition("-->")[0]
+    records = (SKILL / "techniques" / "intake-and-records.md").read_text("utf-8")
+    form = records[records.index("# <name or organisation>") :].partition("\n```")[0]
+    names = [line.removeprefix("## ") for line in headings(form)]
+    assert f"the sections {', '.join(names[:-1])} and {names[-1]}." in note
+    assert "draft, not approved, not sent" in note
+    assert "draft, not approved, not sent" in form
 
 
 def test_init_uses_the_current_folder_by_default(
@@ -154,6 +180,7 @@ def test_the_search_log_shows_the_form_of_a_line(tmp_path: Path) -> None:
     records = (SKILL / "techniques" / "intake-and-records.md").read_text("utf-8")
     form = next(line for line in records.splitlines() if line.startswith("- <date> |"))
     assert log.startswith("<!-- Write one line for each search")
+    assert "Give the full query or address in each line" in log
     assert form in log
     assert log.rstrip().endswith("-->")
 
@@ -167,6 +194,18 @@ def test_the_result_tells_the_agent_to_read_the_entry_file_first(
 
     assert "Read that file before you write in it" in result.stdout
     assert "keep its headings and the lines of its state" in result.stdout
+
+
+def test_the_result_asks_for_the_records_of_a_task_with_no_brief(
+    tmp_path: Path,
+) -> None:
+    """An agent with a short task writes no brief, and it must still keep records."""
+    result = CliRunner().invoke(main, ["init", "case", "--in", str(tmp_path), "--json"])
+
+    next_step = json.loads(result.stdout)["result"]["next"]
+    assert "when there is no brief, write each search into search-log.md" in next_step
+    assert "each finding, each contact and each step for the user" in next_step
+    assert f"Run each lmt command in {tmp_path / 'case'}." in next_step
 
 
 @pytest.mark.parametrize(

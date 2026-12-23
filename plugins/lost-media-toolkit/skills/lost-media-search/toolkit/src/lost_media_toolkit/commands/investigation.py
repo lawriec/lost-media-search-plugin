@@ -36,7 +36,9 @@ def init(**options: Unpack[InitOptions]) -> Result:
     next_step = (
         f"write the brief in {entry} after the alignment with the user. "
         "Read that file before you write in it, and keep its headings and the lines "
-        "of its state."
+        "of its state. Also when there is no brief, write each search into "
+        f"{investigation.LOG_FILE} when you do it, and each finding, each contact and "
+        f"each step for the user into {ENTRY_FILE}. Run each lmt command in {folder}."
     )
     return Result(
         summary=f"made the investigation folder {folder}",

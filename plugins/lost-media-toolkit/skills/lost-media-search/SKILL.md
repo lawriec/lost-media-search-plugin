@@ -8,7 +8,6 @@ license: MIT
 # Lost media search
 
 This skill is a reference guide to the search for lost, obscure and unidentified media.
-This file gives the method and the rules, and the reference files hold the techniques.
 The toolkit `lmt`, in the folder `toolkit/`, does the searches that a plain web search cannot do.
 
 You can do more than a person in a search, so use that advantage fully:
@@ -45,11 +44,10 @@ uvx --python 3.13 --from "<skill folder>/toolkit[torrent]" lmt torrent <info|get
 - After an error, do its `next:` step before you try again.
 - Run `lmt doctor` one time at the start of each session.
   When a tool or service fails with no clear cause, run its check, for example `lmt doctor --only youtube`.
-  Plan with the routes that work.
   - `fail` is a defect of the set-up: do its remedy.
   - `refused` and `down`: the service does not work from here now, so use the route in the remedy.
   - `skip` is an optional part that is not set up.
-    For an unset key, tell the user in one line what it adds and how to get it.
+    For each unset key, tell the user what it adds, its variable, and the address where they get it.
     With no Kagi key, use the web search of the harness.
 - With no `uvx`, tell the user to install uv from `https://docs.astral.sh/uv/`.
 - With no writable uv cache, set `UV_CACHE_DIR` and `UV_TOOL_DIR` to temporary folders outside the investigation folder.
@@ -70,7 +68,7 @@ uvx --python 3.13 --from "<skill folder>/toolkit[torrent]" lmt torrent <info|get
 
 ### The scout
 
-The scout is a broad first scan, and it needs no approval, because it only reads searches, public pages and archives.
+The scout only reads searches, public pages and archives, so it needs no approval.
 
 1. Tell the user in one message, with no question, what the scout does, and that it only reads.
    Add that paid calls stop at the cost limit, with its value.
@@ -91,7 +89,7 @@ Write to no person, and use no sign-in of the user.
 
 ### The alignment
 
-In one message, show what the scout found, and ask for the decisions of the user.
+Give the user one message with each row of this table, also a row with nothing to show.
 Add the other questions of `techniques/intake-and-records.md`.
 
 | You show | The user gives |
@@ -100,7 +98,7 @@ Add the other questions of `techniques/intake-and-records.md`.
 | The work of other people, with links | What they know about these people |
 | The blind spots that matter, with their steps in `## For the user` | The steps that they do while you work |
 | The needs: keys, approvals, sign-ins, access | The standing approvals |
-| Each large paid job of the plan, with its estimate in USD from `--dry-run` | The cost limit for this plan. With no paid key, do not ask. |
+| The cost limit, and each large paid job with its estimate in USD from `--dry-run` | The cost limit for this plan. With no paid key, do not ask. |
 | The three depths, with `plan and leads` as the proposal | The depth |
 
 | Depth | The agent does | The work is done when |
@@ -115,7 +113,8 @@ A decision that the user does not give gets the default: the proposed priority, 
 
 1. Set the cost limit with `lmt cost limit <USD>`.
 2. Write the brief in `INVESTIGATION.md`, in the form of `techniques/intake-and-records.md`.
-3. Give it to the user in one message, with each part in plain words, and ask for one approval.
+3. Give it to the user in one message, with each part in plain words, also the known facts.
+   Ask for one approval, because an answer at the alignment is not the approval.
 4. Write the date of the approval in the file.
 
 ### The work alone
@@ -194,7 +193,7 @@ Read a file when its row matches the next step, before the first search of that 
 
 ## Pages and web content
 
-Read each necessary page by these routes in order:
+Read each page by these routes in order:
 
 1. The tools of the harness.
 2. The official API of the site, for example `lmt wiki` for the Lost Media Wiki, whose pages refuse a script.
@@ -261,6 +260,8 @@ Without it, the step waits as an entry in `## For the user`.
   If the target can be disturbing (NSFL), say so one time at the alignment.
 
 ## Records
+
+Keep these records also for a short task with no brief.
 
 - Write each search in `search-log.md` when you do it, also a search that found nothing.
 - Write each dead end with its exact method.
