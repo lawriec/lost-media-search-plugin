@@ -22,7 +22,7 @@ from lost_media_toolkit.models.errors import (
     ServiceRefusedError,
     ToolkitError,
 )
-from lost_media_toolkit.models.results import Check, service_problem
+from lost_media_toolkit.models.results import Check, DoctorCheck, service_problem
 from lost_media_toolkit.services import torrent_rows
 from lost_media_toolkit.services.torrent_rows import (
     BAD_FORM,
@@ -276,6 +276,6 @@ def check_torrent_indexes() -> Check:
     return replace(check, detail=problems)
 
 
-def doctor_checks() -> list[Callable[[], Check]]:
+def doctor_checks() -> list[DoctorCheck]:
     """Give the check of the indexes for `lmt doctor`."""
-    return [check_torrent_indexes]
+    return [DoctorCheck(("torrent indexes",), check_torrent_indexes)]

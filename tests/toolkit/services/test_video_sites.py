@@ -9,6 +9,7 @@ from pathlib import Path
 
 import pytest
 from lost_media_toolkit.client import process
+from lost_media_toolkit.commands.doctor import run_check
 from lost_media_toolkit.models.errors import (
     ServiceFailedError,
     SetupMissingError,
@@ -103,12 +104,8 @@ def yt_dlp(monkeypatch: pytest.MonkeyPatch) -> YtDlp:
 
 def checks() -> dict[str, Check]:
     """Run each check, and give the results by their names."""
-    results: dict[str, Check] = {}
-    for run in video_sites.doctor_checks():
-        found = run()
-        for check in found if isinstance(found, list) else [found]:
-            results[check.name] = check
-    return results
+    found = [run_check(each) for each in video_sites.doctor_checks()]
+    return {check.name: check for results in found for check in results}
 
 
 def test_each_site_that_gives_its_video_works(yt_dlp: YtDlp) -> None:

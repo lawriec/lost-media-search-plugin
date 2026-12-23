@@ -44,7 +44,7 @@ class TotalOptions(TypedDict):
     investigation: Path | None
 
 
-@click.group("cost")
+@click.group("cost", short_help="Set the cost limit, or give the total cost.")
 def group() -> None:
     """Set the cost limit of an investigation, or give the total of its paid calls.
 

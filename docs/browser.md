@@ -31,7 +31,7 @@ No option changes a rule.
 
 ## A run
 
-1. The command checks the extra, the address and the display.
+1. The command checks the extra, the address, the display and the paths of `--out`.
    Only Linux can have no display: `DISPLAY` or `WAYLAND_DISPLAY` must have a value.
 2. It waits for the rest of the 5 s since its last visit to the host.
    `state.pace` also keeps the requests of the HTTP client to a host with an interval.
@@ -71,6 +71,7 @@ A sign-in wall and an error page of the site come back as a normal page.
 | `browser_not_installed` | 3 | The download of Chromium failed. The next step names the two hosts |
 | `browser_not_started` | 3 | Chromium or Playwright does not start. The message has the useful lines of the error |
 | `not_a_page` | 2 | The address is not `http` or `https`, or it gives a download, a PDF, a picture or another file |
+| `not_writable` | 2 | A path of `--out` cannot be written, and the command makes no visit |
 | `page_refused` | 4 | A check stays on the page. The next step is the user |
 | `page_failed` | 4 | A time-out or a network error |
 

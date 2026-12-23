@@ -54,7 +54,9 @@ def _model(name: str | None) -> str:
     return model
 
 
-@output.command("ask")
+@output.command(
+    "ask", short_help="Ask a question about audio or video. It costs money."
+)
 @click.argument("source")
 @click.argument("question")
 @click.option("--start", type=TIME, help="Use the media from this time.")
@@ -146,7 +148,9 @@ def _estimated(model: str, tokens: Tokens | None, facts: dict[str, object]) -> R
     )
 
 
-@output.command("transcribe")
+@output.command(
+    "transcribe", short_help="Write a transcript with times. It costs money."
+)
 @click.argument("source")
 @click.option("--start", type=TIME, help="Transcribe from this time.")
 @click.option("--end", type=TIME, help="Transcribe to this time.")

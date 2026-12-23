@@ -197,6 +197,20 @@ def test_a_screenshot_that_fails_keeps_the_text(fake: FakeBrowser) -> None:
     assert envelope["warnings"] == ["there is no screenshot: Timeout 30000ms exceeded."]
 
 
+@pytest.mark.parametrize("out", ["taken/page.txt", "page.txt"])
+def test_a_file_that_has_no_place_stops_the_command_before_the_visit(
+    fake: FakeBrowser, out: str
+) -> None:
+    """The site gets no visit for a text or a picture that cannot be written."""
+    Path("taken").write_text("x", encoding="utf-8")
+    Path("page.txt.png").mkdir()
+
+    error = envelope_of(URL, "--full-page", "--out", out)["error"]
+
+    assert (error["code"], error["exit"]) == ("not_writable", 2)
+    assert fake.launches == []
+
+
 def test_a_character_that_utf_8_does_not_have_does_not_stop_the_command(
     fake: FakeBrowser,
 ) -> None:
@@ -528,7 +542,7 @@ def test_a_driver_that_does_not_run_is_no_defect(fake: FakeBrowser, step: str) -
     fake.errors["platform"] = sync_api.Error(reason)
 
     error = envelope_of(URL)["error"]
-    [check] = doctor.run_check(web_page.check_browser)
+    [check] = doctor.run_check(*web_page.doctor_checks())
 
     assert (error["code"], error["exit"]) == ("browser_not_started", 3)
     assert reason in error["message"]
@@ -552,7 +566,7 @@ def test_the_check_tells_when_chromium_opens_no_page(fake: FakeBrowser) -> None:
     """An error after the start is also a failure of this check only."""
     fake.errors["new_page"] = sync_api.Error("Browser.new_page: Target crashed")
 
-    [check] = doctor.run_check(web_page.check_browser)
+    [check] = doctor.run_check(*web_page.doctor_checks())
 
     assert (check.name, check.state) == ("browser", "fail")
     assert "Target crashed" in check.detail

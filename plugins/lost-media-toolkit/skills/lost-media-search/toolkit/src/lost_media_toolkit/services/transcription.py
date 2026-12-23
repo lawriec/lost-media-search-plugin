@@ -8,7 +8,7 @@ from functools import partial
 from pathlib import Path
 
 from lost_media_toolkit.client import ffmpeg, http, state, terminal
-from lost_media_toolkit.client.files import result_path
+from lost_media_toolkit.client.files import check_out, result_path
 from lost_media_toolkit.models import config, prices, transcript
 from lost_media_toolkit.models.errors import (
     InvalidInputError,
@@ -130,6 +130,7 @@ def transcribe(job: Job, ledger: Ledger) -> Transcript:
     The cost limit is checked for all parts that remain, before the upload.
     """
     _, total = estimate(job)
+    check_out(job.out)
     path = job.source.path
     identity = model_service.file_key(path) if path else job.source.url
     record = state.ensure(FOLDER) / f"{_key(job, identity)}.json"

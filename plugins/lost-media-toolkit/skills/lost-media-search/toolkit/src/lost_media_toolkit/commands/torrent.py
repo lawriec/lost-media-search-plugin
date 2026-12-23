@@ -218,7 +218,7 @@ class GetOptions(TypedDict):
     max_size: float
 
 
-@click.group("torrent")
+@click.group("torrent", short_help="Find a torrent, examine it, or download its files.")
 def group() -> None:
     """Find a torrent, examine it, or download selected files with no seeding.
 
@@ -226,7 +226,9 @@ def group() -> None:
     """
 
 
-@output.command("torrent info")
+@output.command(
+    "torrent info", short_help="Give the file list and the health of a torrent."
+)
 @click.argument("source", metavar="FILE.torrent|MAGNET")
 @click.option(
     "--timeout",
@@ -307,7 +309,9 @@ def get_text(done: Download, data: dict[str, object]) -> str:
     return "\n".join(lines)
 
 
-@output.command("torrent get")
+@output.command(
+    "torrent get", short_help="Download selected files, and stop with no seeding."
+)
 @click.argument("source", metavar="FILE.torrent|MAGNET")
 @click.option(
     "--files",

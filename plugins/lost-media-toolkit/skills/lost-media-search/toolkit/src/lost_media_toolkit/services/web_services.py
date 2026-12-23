@@ -5,14 +5,14 @@ command of the toolkit uses them.
 """
 
 import functools
-from collections.abc import Callable, Mapping
+from collections.abc import Mapping
 from dataclasses import dataclass
 
 import httpx
 
 from lost_media_toolkit.client import http
 from lost_media_toolkit.models.errors import ServiceFailedError, ToolkitError
-from lost_media_toolkit.models.results import Check, service_problem
+from lost_media_toolkit.models.results import Check, DoctorCheck, service_problem
 
 
 @dataclass(frozen=True)
@@ -76,6 +76,9 @@ def check_service(service: Service) -> Check:
     return Check(service.name, "ok", f"{host} gives a result.")
 
 
-def doctor_checks() -> list[Callable[[], Check]]:
+def doctor_checks() -> list[DoctorCheck]:
     """Give the check of each service for `lmt doctor`."""
-    return [functools.partial(check_service, service) for service in SERVICES]
+    return [
+        DoctorCheck((service.name,), functools.partial(check_service, service))
+        for service in SERVICES
+    ]

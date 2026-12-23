@@ -20,6 +20,7 @@ from tests.toolkit.model_web import (
     VIDEO,
     answer_with,
     error_of,
+    fill_disk,
     investigation,
     lines_of,
     model_web,
@@ -287,14 +288,13 @@ def test_the_check_of_a_transcript_counts_only_the_parts_that_remain(
 
 
 def test_a_transcript_with_all_parts_paid_needs_no_more_money(
-    web: FakeWeb, ledger: Path, tmp_path: Path
+    web: FakeWeb, ledger: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     """Only its file is missing, so the limit does not stop the command."""
     web.add(ASK, answer_with("[00:05] A: One."))
-    blocker = tmp_path / "file"
-    blocker.write_text("", encoding="utf-8")
+    fill_disk(monkeypatch, tmp_path / "full.txt")
     args = ("transcribe", VIDEO, "--end", "60")
-    error_of(run(*args, "--out", str(blocker / "x.txt")))
+    error_of(run(*args, "--out", str(tmp_path / "full.txt")))
     spend(ledger, 9)
 
     assert result_of(run(*args))["complete"] is True

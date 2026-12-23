@@ -5,8 +5,11 @@ This file tells what `lmt doctor` checks, what each state means, and what a chec
 
 `lmt doctor` runs all checks, because a command can fail because of the set-up or because of a service, and one run shows the two.
 `lmt doctor --local` runs only the checks that send no request to a service: the checks of the set-up, the Kagi key, the Gemini key, torrent and browser.
-It is for a closed network and for CI, and there is no option for another group.
+It is for a closed network and for CI.
 yt-dlp and ia still come from PyPI at their first run.
+
+`lmt doctor --only <name>` runs one check, for example after a command that failed.
+"One check" below tells about it.
 
 ## The states
 
@@ -73,6 +76,20 @@ A video site has one when at least two files of the skill name it, on at least s
 The torrent indexes have one check together, because such a site often stops or refuses.
 Wikidata has none, because its interface runs on the same system as the one of Wikipedia.
 
+## One check
+
+`lmt doctor --only <name>` sends the requests of one check, and a service that already refuses gets no other request.
+
+- The name is the one that the doctor prints, in small letters with hyphens, such as `youtube-captions`.
+  The option can repeat.
+- A name that no check has gives the code `unknown_check` with exit code 2, and the next step gives all the names.
+- The result has only the checks with these names, and it has no line `network`, because that state comes from many checks.
+  So `network` is not a name for `--only`.
+- One run of yt-dlp gives YouTube and YouTube captions, so `--only` with one of the two names makes the same requests as with both.
+- `--only` does not go with `--local`.
+- With no other check before it, a check of a video site can also wait for the download of yt-dlp from PyPI.
+  When yt-dlp was never on this computer, the time limit can then end, and the state is `down`.
+
 ## The requests
 
 - A check sends each of its requests one time, with `http.Client(probe=True)` or with no retries in yt-dlp.
@@ -114,12 +131,17 @@ Wikidata has none, because its interface runs on the same system as the one of W
 
 ## How to add a check
 
-A service module gives its checks with its function `doctor_checks()`, which is a list of functions.
-Each function gives one `Check` of `models/results.py`, or a list of them when one call proves two things.
+A service module gives its checks with its function `doctor_checks()`, which is a list of `DoctorCheck` of `models/results.py`.
+Each `DoctorCheck` has these fields:
+
+- `names` holds the names as the doctor prints them.
+  It has more than one name when one call proves two things.
+- `run` is the function that makes the call, and it gives one `Check` for each name.
+- `local` is true for a check that sends no request to a service, and `lmt doctor --local` runs these checks.
+
 `commands/doctor.py` holds the order of the modules, and it tells which modules give the state of `network`.
 
 - `results.service_problem` makes the check from an error: `refused` for `ServiceRefusedError` and `RateLimitedError`, `down` for another `ServiceFailedError` and for the code `certificate_not_trusted`, and `fail` for the other errors.
   `instead` is what to do in place of the service, and `later` is the advice that only a service that is down gets.
-- A check that sends no request also goes into `run_local_checks` of `commands/doctor.py`, which already has each check of `local_setup.py`.
 - A plain request that needs only a JSON answer is one more `Service` in `web_services.py`, and the recorder `web_services` then records its answer.
-- When a check function raises a toolkit error, the doctor changes it into a failure with the name of the function, so the other checks still run.
+- When a check function raises a toolkit error, the doctor gives each name of the check the state `fail`, so the other checks still run.

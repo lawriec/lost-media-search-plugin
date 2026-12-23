@@ -20,7 +20,7 @@ from filelock import Timeout
 from lost_media_toolkit.client import bittorrent, state
 from lost_media_toolkit.client.bittorrent import RESUME_FILE, Attempt
 from lost_media_toolkit.models.errors import InvalidInputError, SetupMissingError
-from lost_media_toolkit.models.results import Check, sentence
+from lost_media_toolkit.models.results import Check, DoctorCheck, sentence
 from lost_media_toolkit.models.torrent_files import (
     Facts,
     FileRow,
@@ -29,8 +29,6 @@ from lost_media_toolkit.models.torrent_files import (
 )
 
 if TYPE_CHECKING:
-    from collections.abc import Callable
-
     import libtorrent as lt
 
 TORRENT_REMEDY = "Start `lmt torrent info` and `get` with toolkit[torrent]."
@@ -269,6 +267,6 @@ def check_torrent() -> Check:
     return Check("torrent", "ok", f"libtorrent {bittorrent.version()}")
 
 
-def doctor_checks() -> list[Callable[[], Check]]:
+def doctor_checks() -> list[DoctorCheck]:
     """Give the checks of the torrent commands for `lmt doctor`."""
-    return [check_torrent]
+    return [DoctorCheck(("torrent",), check_torrent, local=True)]

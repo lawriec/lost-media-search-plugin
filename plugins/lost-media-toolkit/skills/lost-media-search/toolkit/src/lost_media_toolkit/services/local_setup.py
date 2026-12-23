@@ -4,16 +4,15 @@ The programs are uv, ffmpeg, and the tools yt-dlp and ia that the skill starts. 
 last check reads the variables for the proxy and the certificates.
 """
 
-from collections.abc import Callable
-
 import imageio_ffmpeg
 
 from lost_media_toolkit.client import network, process, state
 from lost_media_toolkit.models.config import YT_DLP
 from lost_media_toolkit.models.errors import SetupMissingError, ToolkitError
-from lost_media_toolkit.models.results import Check, sentence
+from lost_media_toolkit.models.results import Check, DoctorCheck, sentence
 
 UV_REMEDY = "Install uv with the command on https://docs.astral.sh/uv/."
+VARIABLES = "proxy and certificates"
 PYPI_REMEDY = "Allow access to pypi.org."
 VERSION_WAIT = 30.0
 # The first call of uvx downloads the tool and its packages.
@@ -85,21 +84,21 @@ def check_ia() -> Check:
 
 def check_network_variables() -> Check:
     """Read the variables for the proxy and the certificates, with no request."""
-    name = "proxy and certificates"
     try:
         network.check()
     except SetupMissingError as error:
-        return Check(name, "fail", error.message, sentence(error.next_step))
-    return Check(name, "ok", "their variables are correct or not set.")
+        return Check(VARIABLES, "fail", error.message, sentence(error.next_step))
+    return Check(VARIABLES, "ok", "their variables are correct or not set.")
 
 
-def doctor_checks() -> list[Callable[[], Check]]:
+def doctor_checks() -> list[DoctorCheck]:
     """Give the checks of the state folder and of each program for `lmt doctor`."""
-    return [
-        check_state_folder,
-        check_uv,
-        check_ffmpeg,
-        check_yt_dlp,
-        check_ia,
-        check_network_variables,
-    ]
+    checks = {
+        "state folder": check_state_folder,
+        "uv": check_uv,
+        "ffmpeg": check_ffmpeg,
+        "yt-dlp": check_yt_dlp,
+        "ia": check_ia,
+        VARIABLES: check_network_variables,
+    }
+    return [DoctorCheck((name,), run, local=True) for name, run in checks.items()]

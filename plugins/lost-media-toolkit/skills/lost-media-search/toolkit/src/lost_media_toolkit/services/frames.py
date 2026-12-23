@@ -163,6 +163,7 @@ def write(job: Job) -> Written:
             not_done="the command wrote no frame.",
             next_step="give the path of a video file, or an http or https URL.",
         )
+    files.check_out(job.folder, folder=True)
     source = video.Video(job.source)
     with contextlib.closing(source) as opened:
         written = Written(job.source, opened.duration, [])

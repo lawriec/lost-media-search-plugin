@@ -3,7 +3,6 @@
 It needs the extra `browser`, which installs Playwright.
 """
 
-from collections.abc import Callable
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -12,7 +11,7 @@ import httpx
 from lost_media_toolkit.client import browser, files, state
 from lost_media_toolkit.client.browser import OpenedPage, Picture
 from lost_media_toolkit.models.errors import InvalidInputError, SetupMissingError
-from lost_media_toolkit.models.results import Check, sentence
+from lost_media_toolkit.models.results import Check, DoctorCheck, sentence
 
 COMMAND = "browser"
 START_LINE = (
@@ -103,6 +102,10 @@ def _file_text(page: OpenedPage) -> str:
     return "\n".join(parts) + "\n"
 
 
+def _picture_beside(out: Path | None) -> Path | None:
+    return None if out is None else out.with_name(f"{out.name}.png")
+
+
 def save(
     url: str, *, wait: int, screenshot: bool, full_page: bool, out: Path | None = None
 ) -> Saved:
@@ -110,6 +113,9 @@ def save(
     _require()
     address = _address(url)
     _require_display()
+    files.check_out(out)
+    if screenshot or full_page:
+        files.check_out(_picture_beside(out))
     state.pace(address.host, INTERVAL)
     picture: Picture | None = "window" if screenshot else None
     page = browser.open_page(
@@ -120,8 +126,9 @@ def save(
     path = files.write_result(COMMAND, url, "txt", data, out=out)
     picture_path = None
     if page.picture is not None:
-        beside = None if out is None else path.with_name(f"{path.name}.png")
-        picture_path = files.write_result(COMMAND, url, "png", page.picture, out=beside)
+        picture_path = files.write_result(
+            COMMAND, url, "png", page.picture, out=_picture_beside(out)
+        )
     return Saved(page, path, picture_path, check_seen=_shows_a_check(page))
 
 
@@ -148,6 +155,6 @@ def check_browser() -> Check:
     return Check(name, "ok", f"Chromium {version} opens a page.")
 
 
-def doctor_checks() -> list[Callable[[], Check]]:
+def doctor_checks() -> list[DoctorCheck]:
     """Give the check of the browser for `lmt doctor`."""
-    return [check_browser]
+    return [DoctorCheck(("browser",), check_browser, local=True)]

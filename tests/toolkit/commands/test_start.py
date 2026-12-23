@@ -102,7 +102,7 @@ def test_help_names_each_command(skill: Path, tmp_path: Path) -> None:
     result = start(skill, "--help", cwd=tmp_path)
 
     assert result.returncode == 0, result.stderr
-    assert listed_commands(result.stdout) == set(COMMANDS)
+    assert listed_commands(result.stdout) == list(COMMANDS)
     assert files_in(skill) == before
 
 
