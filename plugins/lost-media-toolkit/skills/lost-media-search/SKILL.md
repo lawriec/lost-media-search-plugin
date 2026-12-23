@@ -73,8 +73,7 @@ uvx --python 3.13 --from "<skill folder>/toolkit[browser]" lmt browser <URL>
 
 The scout only reads searches, public pages and archives, so it needs no approval.
 
-1. Tell the user in one message, with no question, what the scout does, and that it only reads.
-   Add that paid calls stop at the cost limit, with its value.
+1. Before the first search, send the user this message with no question, and add what you look for: "I now do a first scan, which only reads public pages, and paid calls stop at <the cost limit> USD."
 2. Do a quick check that the media is not only obscure.
    Look in the web search, the streaming services, and the official channels and stores.
    When the public can get it, show the user where, and write no brief.
@@ -112,7 +111,7 @@ A decision that the user does not give gets the default: the proposed priority, 
 3. Send the user one message with each heading of `## Brief` and its full text, in plain words.
    Do not change the words of the stop rule.
    An answer at the alignment is not the approval, so ask for it.
-4. Write the date of the approval in the file.
+4. Keep the state `intake` until the user approves the brief, and then write the date of the approval in the file.
 
 ### The work alone
 
