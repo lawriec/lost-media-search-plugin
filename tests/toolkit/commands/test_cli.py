@@ -17,6 +17,7 @@ COMMANDS = (
     "search",
     "archive",
     "wiki",
+    "browser",
     "ask",
     "transcribe",
     "frame",

@@ -30,6 +30,7 @@ from lost_media_toolkit.services import (
     torrent_indexes,
     video_sites,
     wayback_machine,
+    web_page,
     web_services,
     wiki,
 )
@@ -49,6 +50,7 @@ OTHERS: tuple[Source, ...] = (
     kagi.doctor_checks,
     gemini.doctor_checks,
     torrent.doctor_checks,
+    web_page.doctor_checks,
 )
 
 

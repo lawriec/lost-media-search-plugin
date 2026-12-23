@@ -44,7 +44,7 @@ Add one of these marks to the words of the media.
 - **BoardReader (`boardreader.com`).**
   It searches the posts of many forums.
   Trap: it shows its results only in a browser with scripts (checked 2026-12).
-  So use the browser of the harness, or give the user the query.
+  So use a browser, or give the user the query.
 
 ## Read and recover a forum
 
@@ -208,7 +208,7 @@ In a web address, write the words in URL form.
 | Index | Address | Answer | Trap | Checked |
 | --- | --- | --- | --- | --- |
 | Openverse: free pictures, most of them from Flickr | `https://api.openverse.org/v1/images/?q=<words>&page_size=10` | JSON, with the title, the author and the page of each picture. `&page=2` gives the next results. | A larger page can cut the answer in a fetch tool. | 2026-12-23 |
-| Flickr: photos of places, studios and shops, and scans | `https://www.flickr.com/search?text=<words>` | HTML, with about 25 titles in the data of a script | The text of the page has no titles, so read its source, or use the browser of the harness. | 2026-12-23 |
+| Flickr: photos of places, studios and shops, and scans | `https://www.flickr.com/search?text=<words>` | HTML, with about 25 titles in the data of a script | The text of the page has no titles, so read its source, or use a browser. | 2026-12-23 |
 | Wikimedia Commons: photos of places, people and objects, and scans, with a free licence | `lmt wiki search commons.wikimedia.org 'filetype:bitmap <words>' --namespace 6` | The title and the page of each file | The search can be too busy, with the error `cirrussearch-too-busy-error`: repeat it later. | 2026-12-23 |
 | Pixiv, Japan: fan drawings | `https://www.pixiv.net/ajax/search/illustrations/<words>?word=<words>&order=date_d&mode=all&p=1&s_mode=s_tag_full` | JSON, with about 60 drawings and the total. The page of a drawing is `https://www.pixiv.net/artworks/<id>`. | It searches full tags, so use the Japanese title. A fetch tool can cut the long answer. | 2026-12-23 |
 | DeviantArt: fan art, and art of people in the industry | `https://www.deviantart.com/search?q=<words>` | HTML, with 24 links | The next page needs an account. | 2026-12-23 |

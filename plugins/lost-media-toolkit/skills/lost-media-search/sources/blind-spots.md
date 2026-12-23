@@ -24,7 +24,7 @@ A row with a date can change fast, so look one time if the place is open now.
 | Mastodon, Bluesky | The tag pages of a Mastodon server. The text of a known post of Bluesky, from its oEmbed address (checked 2026-12). | The search of Bluesky, and private posts | Search Bluesky in the app, and send the links |
 | VK, Weibo, WeChat, Naver Cafe, KakaoTalk, LINE | Some public pages, and what a web search shows (checked 2026-12) | The search, closed groups, and pages that need a local telephone number | Ask a person with an account, with the words that you write in that language |
 | Filmot | Nothing: a browser check (checked 2026-12) | Its search of spoken words and of deleted videos | Open the ready link |
-| Discogs | A release page, in a visible browser (checked 2026-12) | Its search | Search, and send the release |
+| Discogs | A release page, in a visible browser: `lmt browser` when the harness has none (checked 2026-12) | Its search | Search, and send the release |
 | AudioTag | Nothing: its upload page refuses a script (checked 2026-12) | The name of a released recording from its sound | Upload the sound, and send the answer |
 | Google Books | Pages that a search with `site:books.google.com` finds | The search inside the books: a captcha (checked 2026-12) | Open the ready link with the words |
 | IMDb, Rate Your Music, WorldCat, eBay | What a web search and other catalogues show | The live pages and searches (checked 2026-12) | Do the search, and send the record |

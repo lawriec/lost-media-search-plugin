@@ -127,7 +127,7 @@ A small studio often had a parent company, was sold, or changed its name.
 
 - **The owners, in the United States.**
   The full-text search of EDGAR, `https://www.sec.gov/edgar/search/`, reads company filings from 2001 on.
-  It refuses a script (HTTP 403, checked 2026-12-22), so use the browser of the harness, or give the link to the user.
+  It refuses a script (HTTP 403, checked 2026-12-22), so use a browser, or give the link to the user.
 - **The owners, in the UK.**
   Companies House finds a company also by an old name: `https://find-and-update.company-information.service.gov.uk/search/companies?q=<name>` (it answers a script, checked 2026-12-22).
   Add `/officers` to the address of a company for its directors and their correspondence addresses.

@@ -32,7 +32,7 @@ dev = [
   "cryptography>=51.0.1",
   "go-task-bin>=3.55.0",
   "import-linter>=2.18",
-  "lost-media-toolkit[torrent]",
+  "lost-media-toolkit[browser,torrent]",
   "prek>=0.6.1",
   "pytest>=9.2.0",
   "pytest-cov>=7.1.0",
@@ -174,7 +174,7 @@ type = "layers"
 containers = ["lost_media_toolkit.commands"]
 layers = [
   "cli",
-  "archive | captions | cost | doctor | find_clip | game_names | gemini | investigation | media | search | torrent | wiki",
+  "archive | browser | captions | cost | doctor | find_clip | game_names | gemini | investigation | media | search | torrent | wiki",
   "archive_options | archive_text | wiki_options | wiki_text",
   "output | params",
 ]
@@ -199,7 +199,7 @@ layers = [
   "page_changes",
   "archived_page",
   "archives",
-  "captions | clip_match | common_crawl | frames | game_names | gemini | investigation | kagi | local_setup | torrent | torrent_indexes | transcription | video_sites | wayback_machine | web_services | wiki | wikidata",
+  "captions | clip_match | common_crawl | frames | game_names | gemini | investigation | kagi | local_setup | torrent | torrent_indexes | transcription | video_sites | wayback_machine | web_page | web_services | wiki | wikidata",
   "crawl_reader | media_source | model_service | pages | records | torrent_rows | wiki_pages",
   "crawl_index | crawls | ledger | wiki_api",
   "url_keys",
@@ -222,6 +222,7 @@ source_modules = [
   "lost_media_toolkit.services.torrent_indexes",
   "lost_media_toolkit.services.transcription",
   "lost_media_toolkit.services.video_sites",
+  "lost_media_toolkit.services.web_page",
   "lost_media_toolkit.services.web_services",
   "lost_media_toolkit.services.wiki",
   "lost_media_toolkit.services.wiki_api",
@@ -257,6 +258,7 @@ source_modules = [
   "lost_media_toolkit.services.torrent_indexes",
   "lost_media_toolkit.services.video_sites",
   "lost_media_toolkit.services.wayback_machine",
+  "lost_media_toolkit.services.web_page",
   "lost_media_toolkit.services.web_services",
   "lost_media_toolkit.services.wiki",
   "lost_media_toolkit.services.wiki_api",
@@ -307,7 +309,7 @@ name = "The boundaries keep their order: ffmpeg starts a process, and the state 
 type = "layers"
 containers = ["lost_media_toolkit.client"]
 layers = [
-  "bittorrent | ffmpeg | files | http | video",
+  "bittorrent | browser | ffmpeg | files | http | video",
   "network | policies | process | web_file",
   "ports | state | terminal",
 ]

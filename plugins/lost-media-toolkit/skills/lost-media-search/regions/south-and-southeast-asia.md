@@ -161,11 +161,11 @@ Each address below answered a script in 2026-12, if its entry does not say somet
 - **Films**: `https://filmindonesia.or.id/pencarian?q=<title>` searches a catalogue with credits, dates and posters.
   Old titles use the old spelling, such as "Achlak" for "Akhlak", so search both.
 - **Popular music, from the 1920s to the 2000s**: Irama Nusantara, `https://www.iramanusantara.org/release?search=<words>`, by release, label and artist.
-  The results load with scripts, so use the browser of the harness.
+  The results load with scripts, so use a browser.
   To play a song, the user needs a free account.
 - **Commercials**: the channel Museum Iklan Indonesia, `https://www.youtube.com/@museumiklanindo`.
 - **Communities**: r/indolostmedia, r/indonesia, and the forum Kaskus, `https://www.kaskus.co.id/search?q=<words>`.
-  The results of Kaskus load with scripts, so use the browser of the harness.
+  The results of Kaskus load with scripts, so use a browser.
 
 ## Thailand
 
@@ -190,7 +190,7 @@ Each address below answered a script in 2026-12, if its entry does not say somet
 ## Cambodia
 
 - **Films, TV, radio and photographs**: the catalogue of the Bophana Center, `https://memory.bophana.com/archiveonline`.
-  It loads with scripts, so use the browser of the harness, or give the link to the user.
+  It loads with scripts, so use a browser, or give the link to the user.
 
 ## Newspapers
 

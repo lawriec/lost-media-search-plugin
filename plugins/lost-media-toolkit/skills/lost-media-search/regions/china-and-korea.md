@@ -131,7 +131,7 @@ Each address below answered a script in 2026-12, if its entry does not say somet
 - **Newspapers of Taiwan**: the database 台灣新聞智慧網, an index of more than ten papers, with *China Times* from 1950 and *United Daily News* from 1951.
   Libraries of Taiwan give access to it, so the user asks a library.
 - **Photographs, objects and memories of Taiwan**: the national cultural memory bank (國家文化記憶庫), `https://tcmb.culture.tw/zh-tw/datasearch?keyword=<words>`.
-  Its results load with scripts, so use the browser of the harness, or give the link to the user.
+  Its results load with scripts, so use a browser, or give the link to the user.
 
 ## Chinese shops
 
@@ -264,7 +264,7 @@ List the pages about the actors with `lmt archive list "www.ad.co.kr/ad/adPerfor
   A daily paper can print the TV and radio listings of the day.
   Give the user the page of the date: `https://newslibrary.naver.com/viewer/index.naver?publishDate=1985-05-04&officeId=00032&pageNo=1`.
   The `officeId` is `00032` for Kyunghyang (경향신문), `00020` for Dong-A (동아일보), `00023` for Chosun (조선일보), `00009` for Maeil Business (매일경제) and `00028` for Hankyoreh (한겨레).
-  Trap: the pages load with scripts, so use the browser of the harness, or give the link to the user.
+  Trap: the pages load with scripts, so use a browser, or give the link to the user.
 - **Newspapers from 1883 to the 1960s**: the newspaper archive of the National Library, `https://nl.go.kr/newspaper/keyword_search.do?search_keyword=<words>`.
   It has 108 papers and a filter for advertisements (광고).
   Its list of results needs a browser.

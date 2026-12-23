@@ -4,7 +4,7 @@
 This file tells what `lmt doctor` checks, what each state means, and what a check proves.
 
 `lmt doctor` runs all checks, because a command can fail because of the set-up or because of a service, and one run shows the two.
-`lmt doctor --local` runs only the checks that send no request to a service: the checks of the set-up, the Kagi key, the Gemini key and torrent.
+`lmt doctor --local` runs only the checks that send no request to a service: the checks of the set-up, the Kagi key, the Gemini key, torrent and browser.
 It is for a closed network and for CI.
 yt-dlp and ia still come from PyPI at their first run.
 
@@ -69,6 +69,7 @@ Those from YouTube to the torrent indexes give the state of `network`, which sen
 | Gemini key | `GEMINI_API_KEY` is set, and a warning when `GOOGLE_API_KEY` is also set. With no key, the state is `skip`, because only `ask` and `transcribe` need it, and `remedy` tells how to get one | `gemini.py` |
 | Gemini model | A lookup of the selected model, and the list of models while the default is in use. With no key, the state is `skip` | `gemini.py` |
 | torrent | Load `libtorrent`. With no extra, the state is `skip` | `torrent.py` |
+| browser | Open an empty page in Chromium. With no extra, no display or no Chromium, the state is `skip`, and the check downloads nothing | `web_page.py` |
 
 A service has a check when many parts of the skill use it.
 A video site has one when at least two files of the skill name it, on at least seven lines.

@@ -76,7 +76,7 @@ Do these steps in this order.
    Use them for a song from a film, a TV programme, a shop, a fitness tape or a video.
    A library sells its songs to producers, so a store often does not have them.
    Search a title or a line of the chorus in `https://www.apmmusic.com/search/<words>` and `https://www.extrememusic.com/search?query=<words>`.
-   Their results load with scripts, so use the browser of the harness.
+   Their results load with scripts, so use a browser.
    `https://www.universalproductionmusic.com/` can refuse a script (HTTP 403, checked 2026-12): then give the link to the user.
    For old library records, read the forum `https://librarymusicthemes.com/`.
 
@@ -128,7 +128,7 @@ Trap: many works have the same title, so an entry is a candidate until a writer,
 | ASCAP, United States | `https://www.ascap.com/repertory` | It refuses a script (HTTP 403) |
 | SACEM, France | `https://repertoire.sacem.fr/` | It refuses a script (HTTP 403) |
 
-Use the browser of the harness for a page that needs one.
+Use a browser for a page that needs one.
 For the others, give the user the link and the title.
 
 ## Where a recording survives

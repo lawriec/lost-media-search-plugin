@@ -79,6 +79,8 @@ writable_roots = ["<home>/.cache/uv", "<home>/.local/share/uv", "<home>/.local/s
 - The three folders are the ones on Linux.
   On another system, `uv cache dir` gives the first one, and `uv tool dir` and `uv python dir` give the two parts of the second one.
   The line `state folder` of `lmt doctor` gives the third one.
+- `lmt browser` does not start in this sandbox, because Chromium needs a sandbox of its own.
+  Codex then asks for an approval to run the command outside it.
 - The user then starts a new Codex session, and you continue there with step 2.
 
 ### Another agent
@@ -121,6 +123,8 @@ These parts are optional:
 - `torrent`: the commands that examine or download a torrent.
   There is nothing to install now, because the agent starts these commands with one more package when an investigation needs them.
   The search for torrents works with no extra part.
+- `browser`: the command `lmt browser`, which opens a page in a window for a harness that has no browser.
+  There is nothing to install now: its first run downloads Chromium, which has 200 to 330 MB.
 
 Step 3 tells how to set the two keys.
 
@@ -170,7 +174,15 @@ Some networks decrypt each connection with their own certificate.
 Set `SSL_CERT_FILE` to a PEM file with the certificate of the proxy and the public certificates.
 This file replaces the default list, so it must hold them all.
 `ia` reads `REQUESTS_CA_BUNDLE` in its place.
+`lmt browser` reads the certificates of the system, and `NODE_EXTRA_CA_CERTS` for the download of Chromium.
 `yt-dlp` reads `SSL_CERT_FILE` only with the line `--compat-options no-certifi` in its configuration file.
+
+**When Chromium finds "No usable sandbox".**
+Ubuntu 23.10 and later stop a part of the system that the sandbox of Chromium needs, and `lmt browser` then does not start.
+The error of `lmt browser` then gives one command, which adds an AppArmor profile for the Chromium in the state folder.
+A program that can write a file at the path of this profile also gets the permission, so the user decides.
+The command needs the password of the user, so the user runs it.
+In the sandbox of Codex, the approval of step 1 is also necessary.
 
 **When YouTube asks for a sign-in.**
 YouTube can refuse `yt-dlp` with "Sign in to confirm you're not a bot".
@@ -220,4 +232,4 @@ The path of the skill folder can change with the version, so do not save it for 
    - The packages and Python in the folders of uv, about 600 MB.
      Other programs can use them.
      `uv cache clean` empties the cache for all programs, and uv then downloads again what they need.
-   - The keys and the other settings that the user made.
+   - The keys and the other settings that the user made, such as the file `/etc/apparmor.d/lmt-browser`.

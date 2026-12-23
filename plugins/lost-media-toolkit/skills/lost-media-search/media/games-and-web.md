@@ -89,7 +89,7 @@ So ask the support of the board about a game that has no page.
 - **Magazines, press material and papers of developers.**
   The Video Game History Foundation has a full-text search at `https://archive.gamehistory.org/search?q=<words>`.
   Trap: a script gets the count of the results, but not their titles.
-  Open the page in the browser of the harness, or give the link to the user.
+  Open the page in a browser, or give the link to the user.
 - **Press discs.**
   They hold screenshots and clips of early builds, and of games that never came out.
   The foundation has 751 discs of the magazine *GamePro* from about 1995 to 2004, with disc images for download: `https://library.gamehistory.org/repositories/2/resources/219`.

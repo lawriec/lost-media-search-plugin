@@ -5,7 +5,9 @@ This file tells how the toolkit sends a request: the time limits, the pacing, th
 The client is `client/http.py`, in the layer `client`, so each service can use it.
 
 `http.Client` is the one client for the services of the web.
-Only a video at a URL does not use it, but it uses the same httpx client from `network.session()`, as `docs/media.md` tells.
+Two things do not use it.
+A video at a URL uses the same httpx client from `network.session()`, as `docs/media.md` tells.
+Chromium sends the requests of `lmt browser`, as `docs/browser.md` tells.
 
 - The User-Agent is `lost-media-toolkit/<version>`.
 - `HostPolicy` in `client/policies.py` gives the rules for one host: the connect time limit, the read time limit, the minimum interval, the number of tries, the first wait, the shortest wait, the statuses that mean a rate limit, and the temporary errors in a good answer.
@@ -51,6 +53,7 @@ The rules of each host:
 | `apibay.org`, `bt4gprx.com`, `bitsearch.eu`, `nyaa.si`, `filemood.com` | 5 s | 2, 7 s, and never less than 7 s | 429 |
 | Each wiki, also Wikidata, with the policy of `wiki_api.py` | 5 s | 5, 2 s | 429, and the temporary errors that `docs/wiki.md` names |
 | Another host | None | 5, 2 s | 429 |
+| Each host of `lmt browser` | 5 s between two pages | 1 | None |
 
 ## The proxy and the certificates
 

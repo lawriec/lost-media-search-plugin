@@ -60,6 +60,7 @@ The agent runs the commands of the toolkit for you:
 | `lmt find-clip` | Finds a short sound in long recordings | No |
 | `lmt game-names` | Gives the addresses and the file names in a Flash, Shockwave or Java game file | No |
 | `lmt torrent` | Searches five torrent indexes, shows the files of a torrent, and downloads the ones that you select | No |
+| `lmt browser` | Opens one page in a browser window on your screen, when your app has no browser | No |
 | `lmt cost` | Sets the cost limit of an investigation, and gives the total of its paid calls | No |
 | `lmt init` | Makes the folder of an investigation | No |
 | `lmt doctor` | Tells which tools and services work from your computer | No |
@@ -77,13 +78,15 @@ If you have no preference, use Claude Code or Codex CLI, because the toolkit run
 | App | Where commands run | Browser | Your sign-ins in the browser | Install | Test of the toolkit |
 | --- | --- | --- | --- | --- | --- |
 | Claude Code in a terminal | Your computer | The Claude in Chrome extension, on a paid plan | It uses your real browser, with all of its sign-ins | The commands below | Runs |
-| Codex CLI | Your computer, in a sandbox that stops the network by default | None, but it has a web search | None | The commands below | Runs, when you permit the network |
+| Codex CLI | Your computer, in a sandbox that stops the network by default | None, but it has a web search and `lmt browser` | None | The commands below | Runs, when you permit the network |
 | Claude desktop app, Code tab | Your computer, with the plugins and settings of Claude Code | Built in | A separate profile, which keeps the sign-ins that you make there | The commands of Claude Code, in a terminal | No test |
 | ChatGPT desktop app | Your computer in a local chat, in the same sandbox as Codex CLI | Built in, or the ChatGPT extension | A separate profile, which keeps the sign-ins that you make there. The extension uses your real browser. | The sentence for each other agent | No test |
 | Claude chat and Cowork | Usually a cloud computer of Anthropic | Built in with the desktop app, or Claude in Chrome | As for the desktop app and for Claude in Chrome | Add the marketplace at <https://claude.ai/customize/plugins> | No test |
 | ChatGPT on the web | A cloud computer of OpenAI | A cloud browser | A session in the cloud, in which you can sign in | In Plugins, add the plugin folder as a ZIP file | No test |
 
 - **A browser** helps with a page that needs JavaScript.
+  In Codex CLI, the agent opens it with `lmt browser`, which first downloads Chromium (200 to 330 MB).
+  Chromium can need an approval in Codex and a permission of the system on Ubuntu, which [INSTALL.md](INSTALL.md) explains.
   With no browser, the agent reads an archived copy of the page or gives you the link.
   The browsers of Claude refuse Reddit now (December 2026).
 - **Your sign-ins.**
@@ -105,7 +108,7 @@ If you have no preference, use Claude Code or Codex CLI, because the toolkit run
 
 ## Install
 
-You need git, [uv](https://docs.astral.sh/uv/getting-started/installation/) and about 650 MB of disk space.
+You need git, [uv](https://docs.astral.sh/uv/getting-started/installation/) and about 650 MB of disk space, and 430 MB more for `lmt browser`.
 uv gets all other programs.
 The two keys are optional, and the section "The keys" tells what each one adds.
 

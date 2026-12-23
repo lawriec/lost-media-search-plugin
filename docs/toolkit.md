@@ -48,13 +48,14 @@ The toolkit runs on Linux, macOS and Windows.
 | `lmt find-clip` | `find_clip.py` | The places of a short sound in long recordings | `docs/media.md` |
 | `lmt game-names` | `game_names.py` | The addresses and the file names in a game file | `docs/media.md` |
 | `lmt torrent search`, `info`, `get` | `torrent.py` | A search in five torrent indexes, the file list of a torrent, and a download with no seeding | `docs/torrent.md` |
+| `lmt browser` | `browser.py` | One page in a visible Chromium, as text, links and a screenshot | `docs/browser.md` |
 | `lmt cost limit`, `lmt cost total` | `cost.py` | The cost limit of an investigation, and the total of its paid calls | `docs/costs.md` |
 | `lmt init` | `investigation.py` | The folder of a new investigation | Below |
 | `lmt doctor` | `doctor.py` | One real call for each tool and service, or for one of them with `--only` | `docs/doctor.md` |
 
 "The layers" below gives the modules of the other layers.
 
-`lmt <command> --help` gives the options of each command, and for `search`, `archive`, `wiki`, `find-clip`, `game-names` and `torrent` also the result fields and the error codes that need a decision, and the skill does not repeat them.
+`lmt <command> --help` gives the options of each command, and for `search`, `archive`, `browser`, `wiki`, `find-clip`, `game-names` and `torrent` also the result fields and the error codes that need a decision, and the skill does not repeat them.
 
 ### lmt init
 
@@ -100,8 +101,8 @@ A layer imports only the layers below it.
 | Layer | Role | Modules |
 | --- | --- | --- |
 | `commands` | The options and the result of each command | `cli.py`, a module for each command in the table above, `archive_options.py`, `archive_text.py`, `wiki_options.py`, `wiki_text.py`, `output.py` and `params.py` |
-| `services` | The logic for one external service or one job | `archives.py`, `archived_page.py`, `page_changes.py`, `wayback_machine.py`, `common_crawl.py`, `crawl_reader.py`, `crawl_index.py`, `crawls.py`, `url_keys.py`, `pages.py`, `records.py`, `wiki.py`, `wikidata.py`, `wiki_pages.py`, `wiki_api.py`, `frames.py`, `captions.py`, `clip_match.py`, `game_names.py`, `torrent.py`, `investigation.py`, `local_setup.py`, `video_sites.py`, `web_services.py`, `gemini.py`, `transcription.py`, `media_source.py`, `model_service.py`, `kagi.py`, `ledger.py`, `torrent_indexes.py` and `torrent_rows.py` |
-| `client` | Each boundary to the outside | `http.py`, `policies.py` (the rules for each host), `network.py` (the proxy and the certificates), `ports.py` (a TCP check, and a free port), `process.py`, `ffmpeg.py`, `state.py`, `bittorrent.py` (libtorrent and the swarm), `video.py` (PyAV), `web_file.py` (a video at a URL), `files.py` (the investigation folder) and `terminal.py` (stdout and stderr) |
+| `services` | The logic for one external service or one job | `archives.py`, `archived_page.py`, `page_changes.py`, `wayback_machine.py`, `common_crawl.py`, `crawl_reader.py`, `crawl_index.py`, `crawls.py`, `url_keys.py`, `pages.py`, `records.py`, `wiki.py`, `wikidata.py`, `wiki_pages.py`, `wiki_api.py`, `frames.py`, `captions.py`, `clip_match.py`, `game_names.py`, `torrent.py`, `investigation.py`, `local_setup.py`, `video_sites.py`, `web_services.py`, `web_page.py`, `gemini.py`, `transcription.py`, `media_source.py`, `model_service.py`, `kagi.py`, `ledger.py`, `torrent_indexes.py` and `torrent_rows.py` |
+| `client` | Each boundary to the outside | `http.py`, `policies.py` (the rules for each host), `network.py` (the proxy and the certificates), `ports.py` (a TCP check, and a free port), `process.py`, `ffmpeg.py`, `state.py`, `bittorrent.py` (libtorrent and the swarm), `browser.py` (Playwright and Chromium), `video.py` (PyAV), `web_file.py` (a video at a URL), `files.py` (the investigation folder) and `terminal.py` (stdout and stderr) |
 | `models` | The data types, the errors and the configuration | `results.py`, `captures.py`, `timestamps.py`, `errors.py`, `config.py`, `torrent_files.py`, `media.py`, `prices.py`, `search.py`, `site_sets.py` and `transcript.py` |
 
 Where a new module goes:
@@ -179,11 +180,11 @@ The state folder is `$LMT_HOME`, with `~` expanded and made absolute, or else th
 | `pace/<host>` | The time of the last request to the host |
 | `cache/` | Cached files, with their age from the file time |
 | `archive/`, `commoncrawl/` | The next part of an archive command, and the keys of the crawl indexes, as `docs/archives.md` tells |
-| `wiki/` | The next part of a list of a wiki, as `docs/wiki.md` tells |
+| `browser/`, `wiki/` | Chromium, and the next part of a list of a wiki, as `docs/browser.md` and `docs/wiki.md` tell |
 | `uploads.json`, `transcripts/` | The uploads to the model service, and the transcripts that are not complete |
 
 `held(name)` keeps a lock across processes for a `with` block.
-A lock that stays busy for 600 s stops the command with exit code 3 and the code `state_locked`.
+A lock that stays busy for 600 s, or for the `timeout` of the caller, stops the command with exit code 3 and the code `state_locked`.
 `write_private` and `write_cache` write a temporary file and replace the old file in one step, and `write_private` gives the file mode 0600.
 A record that does not exist or does not parse reads as `None`.
 
@@ -246,7 +247,7 @@ With no `--json`, the text of click stays.
 | 0 | none | Success, also for an empty result |
 | 1 | `ToolkitError` | A defect of the toolkit |
 | 2 | click usage error, `InvalidInputError` | A usage error |
-| 3 | `SetupMissingError` | A missing key, extra, `uv`, ffmpeg, free port or state folder, a ledger that cannot be used, or a wrong variable for the network |
+| 3 | `SetupMissingError` | A missing key, extra, `uv`, ffmpeg, free port, display, Chromium or state folder, a ledger that cannot be used, or a wrong variable for the network |
 | 4 | `ServiceFailedError`, `NetworkBlockedError` | A service that failed after the retries, a dead proxy, a certificate that is not trusted, or a refusal that a retry does not change, such as `site_excluded`. `ServiceRefusedError` is a subclass of `ServiceFailedError` for the status 401 or 403, a challenge for a browser, and `request_refused` of the model service |
 | 5 | `RateLimitedError` | A rate limit, a daily limit or the cost limit of the investigation, with the partial result saved |
 
@@ -267,17 +268,16 @@ Each test runs in a temporary folder with its own `LMT_HOME`.
 Thus a test writes nothing into the state folder of the user, and two test runs at the same time do not share a lock.
 
 - The tests are in four folders of `tests/toolkit/`, one for each layer.
-  The shared helpers are at the top: `conftest.py`, `fake_web.py`, `make_media.py`, `count_film.py`, `media_server.py`, `local_proxy.py`, `model_web.py`, `recorded.py`, `record.py` and `swarm.py`, with the tests of the recorder in `test_recorded.py`.
+  The shared helpers are at the top: `conftest.py`, `fake_web.py`, `fake_browser.py`, `make_media.py`, `count_film.py`, `media_server.py`, `local_proxy.py`, `model_web.py`, `recorded.py`, `record.py` and `swarm.py`, with the tests of the recorder in `test_recorded.py`.
   The folder `recorders/` holds one recorder module for each service.
   The folder `benchmark/` holds the benchmark of the model service, with its tests in `test_benchmark.py`.
   A test of a command goes through the command line, so it is in `commands/`.
 - `uv run task test` runs the tests of the harness and of the toolkit in one run, with 100% coverage of lines and branches for each code base.
-- `uv run task start` runs the tests with the mark `start`: they start `lmt` and yt-dlp with the start commands of the skill, from a copy of the skill folder.
-  They get packages from PyPI, and they send no request to another service: `lmt doctor` runs with `--local`.
-- CI runs the first command on Linux.
-  The workflow `Systems` runs the tests of the toolkit with no coverage, then the start tests, on Linux and on Windows.
-  No workflow runs them on macOS.
-- `uv run task live` runs the tests with the mark `live`, which call real services, and the start tests.
+- `uv run task start`, and `uv run task start-browser` for `lmt browser`, run the tests with the mark `start`: they start `lmt` and yt-dlp with the start commands of the skill, from a copy of the skill folder.
+  They get packages from PyPI, `lmt doctor` runs with `--local`, and those of `lmt browser` need a display and download Chromium.
+- CI runs the first command on Linux, and no workflow runs a test on macOS.
+  The workflow `Systems` runs the tests of the toolkit with no coverage, then the start tests and those of `lmt browser`, on Linux and on Windows.
+- `uv run task live` runs the tests with the mark `live`, which call real services, and all start tests, so it needs a display.
   Those of the paid commands cost money.
   CI does not run those with the mark `live`.
   The workflow `Live on Windows` runs those of `lmt frame` and `lmt doctor`.
@@ -290,7 +290,7 @@ Thus a test writes nothing into the state folder of the user, and two test runs 
 - The hook `import layers` checks the layers of "The layers", and that the harness and the toolkit do not import each other.
 - `tests/test_packages.py` checks that each package that the harness or the toolkit imports is in its `pyproject.toml`.
   The environment also holds the packages of the tools, so without this test, an import of one of them fails only for a user.
-- The environment holds the toolkit with the extra `torrent`.
+- The environment holds the toolkit with the extras `browser` and `torrent`.
   The torrent tests use the local swarm of `tests/toolkit/swarm.py`: a seeder and an HTTP tracker on 127.0.0.1, with no DHT, so they use no network.
   The fixture `local_network` gives the settings of `swarm.local_settings`, with a free port on 127.0.0.1, to each `lt.session` of the toolkit.
   A torrent test replaces only libtorrent, its import, the clock, or the name of the platform, and not a function of the toolkit.

@@ -13,7 +13,7 @@ from typing import Self
 
 import httpx
 
-from lost_media_toolkit.client import network, state, terminal
+from lost_media_toolkit.client import network, policies, state, terminal
 from lost_media_toolkit.client.policies import RETRY_STATUSES, HostPolicy, policy_of
 from lost_media_toolkit.models.errors import (
     RateLimitedError,
@@ -22,8 +22,6 @@ from lost_media_toolkit.models.errors import (
 )
 
 REFUSALS = frozenset({401, 403})
-# The headers of Cloudflare and of the firewall of Amazon.
-CHALLENGES = ("cf-mitigated", "x-amzn-waf-action")
 PROBE_READ = 20.0
 MAX_WAIT = 60.0
 MAX_RETRY_AFTER = 120.0
@@ -75,7 +73,7 @@ def retry_after(
 
 def is_challenge(response: httpx.Response) -> bool:
     """Tell if the answer is a test that only a browser can pass."""
-    return any(name in response.headers for name in CHALLENGES)
+    return any(name in response.headers for name in policies.CHALLENGES)
 
 
 def check_ok(

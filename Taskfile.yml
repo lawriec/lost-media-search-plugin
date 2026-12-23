@@ -31,7 +31,12 @@ tasks:
   start:
     desc: Start the toolkit and yt-dlp with uvx from a copy of the skill folder, as a user gets them.
     cmds:
-      - uv run --locked pytest -m start --no-cov
+      - uv run --locked pytest -m start --no-cov --ignore=tests/toolkit/commands/test_start_browser.py
+
+  start-browser:
+    desc: Open a local page with lmt browser in the real Chromium, as a user gets it. It needs a display.
+    cmds:
+      - uv run --locked pytest tests/toolkit/commands/test_start_browser.py -m start --no-cov
 
   live:
     desc: Run the tests of the toolkit that call real services. CI does not run them.

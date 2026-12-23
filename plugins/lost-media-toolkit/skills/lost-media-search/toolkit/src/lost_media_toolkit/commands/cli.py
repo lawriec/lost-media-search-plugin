@@ -8,6 +8,7 @@ import click
 from lost_media_toolkit.client import terminal
 from lost_media_toolkit.commands import (
     archive,
+    browser,
     captions,
     cost,
     doctor,
@@ -45,6 +46,7 @@ for each in (
     search.search,
     archive.group,
     wiki.group,
+    browser.browser,
     gemini.ask,
     gemini.transcribe,
     media.frame,

@@ -135,7 +135,7 @@ Sellers, uploaders and forum users write these words.
     It refuses a script (HTTP 403).
 - **Mercari, a flea market.**
   `https://jp.mercari.com/search?keyword=<words>&status=sold_out` gives the sold items, which stay until the seller deletes them.
-  The results load with scripts, so use the browser of the harness, or give the link to the user.
+  The results load with scripts, so use a browser, or give the link to the user.
   Save the page when you find an item, because its photos and its text are evidence.
 - **Suruga-ya, a second-hand shop.**
   It sells anime, games, VHS, LD, doujinshi and magazines: `https://www.suruga-ya.jp/search?category=&search_word=<words>`.
@@ -190,7 +190,7 @@ The National Diet Library (NDL) receives a copy of each publication of Japan, wi
 
 - **The NDL Digital Collections, scans with a full-text search.**
   `https://dl.ndl.go.jp/search/searchResult?keyword=<words>` searches books, magazines and old sound recordings (歴史的音源).
-  The results load with scripts, so use the browser of the harness, or give the link to the user.
+  The results load with scripts, so use a browser, or give the link to the user.
   Trap: only a scan with ログインなしで閲覧可能 is open to all.
   送信サービスで閲覧可能 needs a registered user who lives in Japan, and 国立国会図書館内限定 needs a visit.
   For these, give the user the record and its level.
@@ -220,7 +220,7 @@ The National Diet Library (NDL) receives a copy of each publication of Japan, wi
   Search it before you call a Japanese programme lost: `https://www.bpcj.or.jp/program/search/`.
   For a commercial, search the advertiser, the agency or the production company.
   Trap: the results load with scripts, and a plain request always shows 0 件.
-  Open `https://members.bpcj.or.jp/iframe/program/search?word=<words>` in the browser of the harness, or give the link to the user.
+  Open `https://members.bpcj.or.jp/iframe/program/search?word=<words>` in a browser, or give the link to the user.
 - **The NHK project for lost programmes (番組発掘プロジェクト).**
   It collects home recordings of NHK programmes that the NHK archive does not hold.
   Read its list of finds before you call an NHK programme lost: `https://www.nhk.or.jp/archives/hakkutsu/news/`.

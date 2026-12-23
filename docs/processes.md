@@ -1,6 +1,6 @@
 # The processes of the toolkit
 
-The toolkit `lmt` starts other programs: `uv`, `uvx` with yt-dlp and ia, and ffmpeg.
+The toolkit `lmt` starts other programs: `uv`, `uvx` with yt-dlp and ia, ffmpeg, and the install of Chromium.
 `docs/toolkit.md` tells how the toolkit works: the start command, the output contract, the shared core and the tests.
 This file tells how the toolkit starts a process, and the gate that keeps each process call in one module.
 
@@ -55,6 +55,9 @@ Thus a process that continues after the program does not hold the result, and wh
   - `harness/models/process.py` in the harness, which calls `git` and `uv`.
   - `tests/harness/test_branch_name.py`, which calls `git`.
   - `tests/toolkit/commands/test_start.py`, the test of the start command, which calls `uvx`.
+- The library Playwright starts its driver, a program of Node.js, and the driver starts Chromium.
+  These two processes do not go through `process.py`, and the gate sees only our code.
+  Chromium ends when the command closes the browser, and the driver ends directly after it.
 - The tests of the module start real Python processes with `sys.executable`, so they use no network.
 
 ## The checks of the tools in lmt doctor

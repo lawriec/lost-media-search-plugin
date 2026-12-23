@@ -64,7 +64,7 @@ curl -sG -m 60 -A "lost-media-toolkit" -H "Accept: text/csv" https://query.wikid
 ```
 
 - **Any archive or library, with filters for film, video and audio**: `https://www.newsjunkie.net/memory-institutions`.
-  The filters need scripts, so use the browser of the harness, or give the link to the user.
+  The filters need scripts, so use a browser, or give the link to the user.
 - **Radio archives**: there is no good list.
   Use the query for sound archives, `List of sound archives` on Wikipedia, and the archive of the broadcaster.
 

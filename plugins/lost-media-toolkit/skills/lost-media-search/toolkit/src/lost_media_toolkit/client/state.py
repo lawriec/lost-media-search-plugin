@@ -87,13 +87,17 @@ def lock(name: str) -> FileLock:
 
 
 @contextmanager
-def held(name: str) -> Generator[None]:
-    """Keep the lock of one name for a `with` block, across processes."""
+def held(name: str, *, timeout: float | None = None) -> Generator[None]:
+    """Keep the lock of one name for a `with` block, across processes.
+
+    `timeout` is the longest wait for the lock, or None for `LOCK_TIMEOUT`.
+    """
+    limit = LOCK_TIMEOUT if timeout is None else timeout
     file_lock = lock(name)
     try:
-        file_lock.acquire()
+        file_lock.acquire(timeout=limit)
     except Timeout as error:
-        message = f"the lock {file_lock.lock_file} stayed busy for {LOCK_TIMEOUT} s."
+        message = f"the lock {file_lock.lock_file} stayed busy for {limit:g} s."
         raise SetupMissingError(
             message,
             not_done="the command did not send its request.",
