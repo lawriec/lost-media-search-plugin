@@ -75,7 +75,7 @@ The benchmark data is in [benchmarks/](benchmarks/), and the questions are in `t
 - For a public post, the agent writes a draft and the user posts it.
 - The agent can examine torrents freely, and it asks before it downloads one.
   A standing approval with a size limit can take the place of this question (PRD 0003).
-  Before the first torrent command of an investigation, it tells the user that other peers can see the IP address.
+  Before the first `lmt torrent info` or `lmt torrent get` of an investigation, it tells the user that other peers can see the IP address.
   Before a download, it tells the user the file list, and that a download also uploads.
   It does not seed after completion.
 - A key that the user set is the approval for paid calls with that key, up to the cost limit of the investigation (PRD 0003).
@@ -100,8 +100,11 @@ The benchmark data is in [benchmarks/](benchmarks/), and the questions are in `t
   - `lmt ask`, `lmt transcribe` and `lmt frame`: the audio and video commands.
   - `lmt captions`: the conversion of downloaded captions to clean text.
   - `lmt find-clip` and `lmt game-names`: a short sound in long recordings, and the names in a game file (PRD 0003).
+  - `lmt wiki`: the pages and the lists of a wiki, through its API (PRD 0003).
+  - `lmt torrent search`: a search in the torrent indexes, with no extra (PRD 0003).
   - `lmt torrent info` and `lmt torrent get`: an optional extra.
   - `lmt browser`: one page in a visible Chromium, also an optional extra (PRD 0003).
+  - `lmt cost`: the cost limit and the total of an investigation (PRD 0003).
   - `lmt init` and `lmt doctor`.
 - Each command has a `--json` option, and a large result goes to a file in the investigation folder.
 - `lmt doctor` proves each tool with one real call, and tells how to correct what is missing.

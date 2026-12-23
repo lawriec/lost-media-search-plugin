@@ -33,7 +33,8 @@ def game_names(**options: Unpack[GameNamesOptions]) -> Result:
     The command reads each file as data and does not run it. It also reads a file
     whose end is missing.
 
-    files gives the format of each file: FWS, CWS or ZWS for a .swf file, and other.
+    files gives the format of each file: FWS, CWS or ZWS for a .swf file, and the
+    word other for each other file.
     complete is false when the packed data is damaged, when the end of a .swf or
     Shockwave file is missing, or when the file unpacks to more than 200 MB. A name
     can then be missing. The command cannot see damage in plain data or in a packed
@@ -44,16 +45,15 @@ def game_names(**options: Unpack[GameNamesOptions]) -> Result:
     found = service.read(options["files"])
     several = len(found.files) > 1
     where = f"{len(found.files)} files" if several else found.files[0].file
-    count = len(found.names)
-    summary = f"{count} {'name' if count == 1 else 'names'} in {where}"
-    if not count:
+    summary = f"{output.count_text(len(found.names), 'name')} in {where}"
+    if not found.names:
         summary += (
             ". Next: the user can open the file with a program that shows its code, "
             "such as JPEXS for .swf or ProjectorRays for Shockwave"
         )
     return Result(
         summary,
-        text=f"{summary}{':' if count else '.'}",
+        text=f"{summary}{':' if found.names else '.'}",
         data=asdict(found),
         items=[
             f"{each.name}  [{each.file}]" if several else each.name

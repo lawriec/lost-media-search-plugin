@@ -235,6 +235,50 @@ def test_a_key_that_is_not_from_this_list_stops_the_command(
     assert len(web.requests) == 1 + 1
 
 
+@pytest.mark.parametrize(
+    ("stopped", "code", "wait"),
+    [
+        (failed("maxlag"), 4, "some minutes later."),
+        (httpx.Response(403), 4, "again later."),
+    ],
+    ids=["temporary", "other"],
+)
+def test_only_a_temporary_error_after_the_first_part_names_the_key(
+    web: FakeWeb, stopped: httpx.Response, code: int, wait: str
+) -> None:
+    """The same command would read the first part again.
+
+    The test makes the errors by hand, because a recording must not cause one.
+    """
+    add(web, LOST, "category", *[stopped] * 9)
+
+    found, envelope = run("category", LOST, STATUS, "--limit", "700")
+
+    key = envelope["result"]["resume_key"]
+    assert found == code
+    assert "run the same command again" not in envelope["error"]["next"]
+    assert envelope["error"]["next"].endswith(wait)
+    assert (f"--resume {key}" in envelope["error"]["next"]) == (wait[0] == "s")
+
+
+def test_a_page_that_somebody_deletes_does_not_stop_the_search(
+    web: FakeWeb,
+) -> None:
+    """The wiki then gives only its number. The test makes the answers by hand."""
+    rows = [{"ns": 0, "pageid": number, "title": f"P{number}"} for number in (1, 2)]
+    details = [{"ns": 0, **rows[0]}, {"pageid": 2, "missing": True}]
+    add(
+        web,
+        LOST,
+        json_answer({"query": {"search": rows}}),
+        json_answer({"query": {"pages": details}}),
+    )
+
+    result = passed("search", LOST, "P", "--titles")
+
+    assert [row["title"] for row in result["pages"]] == ["P1", "P2"]
+
+
 def test_one_call_follows_the_list_up_to_the_limit(web: FakeWeb) -> None:
     """One request gives at most 500 rows, and the next one gets the rest."""
     page = {"pageid": 1, "ns": 0, "title": "A"}

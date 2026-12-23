@@ -66,10 +66,11 @@ The check before a call uses the same calculation.
 - The length of a YouTube video is unknown with no `--end`.
   `lmt ask --dry-run` then gives no estimate, and the check before the call counts 85,000 tokens.
   With `--start` or `--high-detail`, the model loads the full video or all of the rest, so the check counts the 1,048,576 tokens that the model can take.
+  A sound file with no length in its header counts the same number, because the model loads all of it.
 
 ## The cost limit
 
-- The default is 5 USD, and `lmt cost limit <USD>` sets another limit after the word of the user.
+- The default is 5 USD, and `lmt cost limit <USD>` sets another limit when the user gives one.
   The last line of the type `limit` is in force, and a limit of 0 permits no paid call.
 - Before a paid call, and before an upload, the command adds the cost of this call to the total of the ledger.
   When the sum is above the limit, the command stops with `cost_limit` (5).

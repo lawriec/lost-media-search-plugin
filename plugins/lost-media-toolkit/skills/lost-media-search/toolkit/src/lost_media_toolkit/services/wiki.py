@@ -33,8 +33,9 @@ CHECKED = {
     "Lost Media Archive": "https://lostmediaarchive.fandom.com/api.php",
 }
 INSTEAD = (
-    "Read an archived copy of the page with `lmt archive get`, open the page in a "
-    "browser, when the harness has one, or give the link to the user."
+    "Read an archived copy of the page with `lmt archive get`, open the page in the "
+    "harness browser, or with `lmt browser` when the harness has none, or give the "
+    "link to the user."
 )
 
 type Kind = Literal["text", "titles", "prefix"]
@@ -148,7 +149,7 @@ def search(
 
 
 def _no_title_search(wiki: Wiki) -> InvalidInputError:
-    message = f"{wiki.name} does not search only the titles."
+    message = f"{wiki.name} refuses a search in only the titles."
     advice = "give --prefix with the start of the title"
     if wiki_api.is_wikimedia(httpx.URL(wiki.api).host):
         advice += ", or put `intitle:` before a word of the search in the text"

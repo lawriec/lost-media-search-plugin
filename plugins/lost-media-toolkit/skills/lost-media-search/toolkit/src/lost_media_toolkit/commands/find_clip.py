@@ -102,7 +102,7 @@ def find_clip(**options: Unpack[FindClipOptions]) -> Result:
     alike = {
         match.recording for match in compared.matches if match.verdict == best.verdict
     }
-    count = f"{len(searched)} recording{'' if len(searched) == 1 else 's'}"
+    count = output.count_text(len(searched), "recording")
     where = count if best.verdict == "none" else f"{len(alike)} of {count}"
     summary = (
         f"{options['clip'].name} ({compared.clip_seconds:.1f} s) has "

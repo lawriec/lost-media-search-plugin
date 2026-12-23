@@ -127,7 +127,7 @@ def test_times_that_cannot_be_used_are_a_usage_error(
     error = error_of(run(film, *args), InvalidInputError)
 
     assert message in error["message"]
-    assert not (tmp_path / "files").exists()
+    assert list(tmp_path.glob("files/*")) == []
 
 
 def test_a_file_that_does_not_exist_is_a_usage_error() -> None:

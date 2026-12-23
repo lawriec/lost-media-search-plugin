@@ -1,6 +1,7 @@
 """The output contract: plain text, the JSON envelope, errors and exit codes."""
 
 import json
+from pathlib import Path
 
 import click
 import pytest
@@ -16,6 +17,12 @@ from lost_media_toolkit.models.errors import (
     ToolkitError,
 )
 from lost_media_toolkit.models.results import Result
+
+
+@pytest.fixture
+def in_folder(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """Run in a new folder, because the result goes to a file."""
+    monkeypatch.chdir(tmp_path)
 
 
 def make(behaviour: str) -> click.Command:
@@ -179,3 +186,19 @@ def test_each_error_class_has_its_code_and_exit_code(
 def test_a_count_has_the_correct_noun(count: int, noun: str, expected: str) -> None:
     """One is singular, and each other count is plural."""
     assert output.count_text(count, noun) == expected
+
+
+@pytest.mark.usefixtures("in_folder")
+def test_a_character_that_utf_8_does_not_have_loses_no_result() -> None:
+    """A file name on Linux can have such a byte, and Python keeps it."""
+
+    @output.command("demo")
+    def demo() -> Result:
+        lines = [*(f"name-{number}" for number in range(40)), "name-\udcff"]
+        return Result("41 names", text="41 names", items=lines)
+
+    result = CliRunner().invoke(demo, [])
+
+    assert result.exit_code == 0
+    [path] = Path("files").iterdir()
+    assert "name-\\udcff" in path.read_text(encoding="utf-8")

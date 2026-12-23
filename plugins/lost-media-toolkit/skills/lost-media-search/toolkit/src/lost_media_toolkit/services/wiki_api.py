@@ -16,6 +16,7 @@ import httpx
 from lost_media_toolkit.client import http, state
 from lost_media_toolkit.client.policies import HostPolicy
 from lost_media_toolkit.models.errors import (
+    SAME_COMMAND,
     InvalidInputError,
     ServiceFailedError,
     ServiceRefusedError,
@@ -122,7 +123,7 @@ def _data_of(response: httpx.Response, allow: tuple[str, ...] = ()) -> dict[str,
         message = f"{host} gave the error {error.get('code')}: {error.get('info')}"
         advice = "correct the words, the title or the number that the error names."
         if error.get("code") in TEMPORARY:
-            advice = "run the same command again some minutes later."
+            advice = f"{SAME_COMMAND} some minutes later."
         raise ServiceFailedError(
             message,
             not_done="the command got no data from this request.",

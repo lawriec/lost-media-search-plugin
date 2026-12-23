@@ -66,13 +66,7 @@ def check_writable() -> Path:
         with tempfile.NamedTemporaryFile(dir=folder):
             pass
     except OSError as error:
-        message = f"the state folder {folder} is not writable: {error.strerror}."
-        raise SetupMissingError(
-            message,
-            not_done="the command did not start.",
-            next_step=STATE_REMEDY,
-            code="state_not_writable",
-        ) from error
+        raise _not_writable(folder, error) from error
     return folder
 
 
@@ -84,6 +78,15 @@ def safe_name(key: str) -> str:
 def lock(name: str) -> FileLock:
     """Give the lock file of one name. `held` is the usual way to keep it."""
     return FileLock(ensure("locks") / f"{safe_name(name)}.lock", timeout=LOCK_TIMEOUT)
+
+
+def _not_writable(folder: Path, error: OSError) -> SetupMissingError:
+    return SetupMissingError(
+        f"the state folder {folder} is not writable: {error.strerror}.",
+        not_done="the command did not start.",
+        next_step=STATE_REMEDY,
+        code="state_not_writable",
+    )
 
 
 @contextmanager
@@ -105,6 +108,8 @@ def held(name: str, *, timeout: float | None = None) -> Generator[None]:
             "or wait and run the command again.",
             code="state_locked",
         ) from error
+    except OSError as error:
+        raise _not_writable(state_dir(), error) from error
     try:
         yield
     finally:
@@ -132,7 +137,10 @@ def pace(
             wait = last + interval - clock()
             if wait > 0:
                 sleep(wait)
-        path.write_text(repr(clock()), encoding="utf-8")
+        try:
+            path.write_text(repr(clock()), encoding="utf-8")
+        except OSError as error:
+            raise _not_writable(state_dir(), error) from error
 
 
 def replace(temporary: Path, path: Path) -> None:

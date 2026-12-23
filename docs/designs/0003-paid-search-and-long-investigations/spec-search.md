@@ -184,7 +184,7 @@ The source is 2026-12-23-probe-kagi-search.md, and R is 2026-12-23-research-kagi
 | Services | `searxng.py`, `searxng_checks.py`, `searxng_google.py`, `searxng_results.py`, `searxng_server.py` and `searxng_settings.py` go. The import contracts of the root `pyproject.toml` lose these modules, and they get `kagi.py` and `ledger.py` |
 | `client/process.py` | `start`, `stop`, `is_running`, `log_tail`, `Running` and their helpers go, because only SearXNG uses them. `run` and `psutil` stay |
 | `models/config.py` | `REGIONS`, `Region`, `contact`, `proxies` and `proxy` go. `KEY_VARIABLES` takes the place of `secret_variables`, and `test_live_fingerprints.py` uses it to hide the keys from code of other people. `mask` stays, because the network variables use it |
-| `commands/params.py` | `REGION` and `NAMES` go |
+| `commands/params.py` | `REGION` goes |
 | Remedies | `web_services.py` sends the user to `lmt search`, so it also names the web search of the harness. `local_setup.py` names SearXNG |
 | Options, variables | `--category`, `--engines`, `--time-range`, `--limit` and `--stop`. `LMT_PROXY_<REGION>` and `LMT_CONTACT` |
 | State folder | `searxng/` with its source, environment, settings, records and logs |
@@ -296,5 +296,5 @@ This part closes no issue, and issues 161 (Brave Search) and 123 (four more opti
 - Does the command need a list of the region codes (answer: no, because Kagi gives status 400 with a clear message for a wrong one)?
 - Does `lens.sites_included` work for news and podcasts, with `-site:` in the query, and with more than 15 sites (answer: yes, also with 35)?
 - Does the safe search or the list of sites give the dead hosts of `old-hosts` (answer: the safe search hides them, and with it off `site:angelfire.com` also gives results)?
-- How many tokens does the model load from a video of some hours, when it selects the parts?
+- How many tokens does the model load from a video of some hours, when it selects the parts (not settled: no test measured it, so the check counts 85,000)?
 - For the maintainer: is it correct that a paid call stops outside an investigation folder, also for a search by hand (answer: yes)?

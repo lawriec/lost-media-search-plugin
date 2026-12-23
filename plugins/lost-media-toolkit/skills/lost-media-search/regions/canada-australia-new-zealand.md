@@ -272,7 +272,7 @@ So an empty result in one does not end the search.
 - **Trove, the newspapers and magazines of the National Library.**
   For the TV era, use *The Canberra Times* (1926 to 1995) and *The Australian Women's Weekly* (1933 to 1982).
   Trove gives a script a bot check.
-  Search with `lmt search "site:trove.nla.gov.au <title> television" --region au`, and read a page with `lmt archive get`.
+  Search with `lmt search 'site:trove.nla.gov.au <title> television' --region au`, and read a page with `lmt archive get`.
   For a full search, give the user the link `https://trove.nla.gov.au/search?keyword=<words>`.
   Its API, version 3, needs a free key of the user.
 

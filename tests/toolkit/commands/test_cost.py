@@ -477,11 +477,27 @@ def test_processes_that_write_at_the_same_time_keep_each_line(ledger: Path) -> N
 
 
 def test_the_help_gives_the_default_limit_and_who_decides() -> None:
-    """The agent changes the limit only after the word of the user."""
+    """The agent changes the limit only when the user gives one."""
     group, limit = (
         " ".join(CliRunner().invoke(main, [*args, "--help"]).output.split())
         for args in (["cost"], ["cost", "limit"])
     )
 
     assert f"The cost limit is {prices.DEFAULT_LIMIT:.0f} USD" in group
-    assert "only after the word of the user" in limit
+    assert "only when the user gives the limit" in limit
+
+
+def test_a_sound_with_no_length_counts_as_much_as_the_model_can_take(
+    web: FakeWeb, ledger: Path, tmp_path: Path
+) -> None:
+    """The model loads all of a sound, and the header of a live recording has no end."""
+    live = ("-c:a", "libopus", "-live", "1")
+    sound = make(tmp_path / "live.webm", *TONE, codecs=live)
+    assert run("cost", "limit", "1").exit_code == 0
+
+    error = error_of(run("ask", str(sound), "x"))
+
+    assert error["code"] == "cost_limit"
+    assert "--end" in error["next"]
+    assert not web.requests
+    assert len(lines_of(ledger)) == 1

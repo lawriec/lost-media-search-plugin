@@ -130,7 +130,8 @@ def transcribe(job: Job, ledger: Ledger) -> Transcript:
     The cost limit is checked for all parts that remain, before the upload.
     """
     _, total = estimate(job)
-    check_out(job.out)
+    if job.out is not None:
+        check_out(job.out)
     path = job.source.path
     identity = model_service.file_key(path) if path else job.source.url
     record = state.ensure(FOLDER) / f"{_key(job, identity)}.json"

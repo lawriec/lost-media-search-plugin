@@ -60,8 +60,8 @@ def group() -> None:
 def limit(**options: Unpack[LimitOptions]) -> Result:
     """Set the cost limit of the investigation, in USD.
 
-    Set it only after the word of the user. The new limit takes the place of the one
-    before it, and the calls that are already paid count against it. A limit of 0
+    Set it only when the user gives the limit. The new limit takes the place of the
+    one before it, and the calls that are already paid count against it. A limit of 0
     permits no paid call.
     """
     book = ledger.of_investigation("cost limit", options["investigation"])

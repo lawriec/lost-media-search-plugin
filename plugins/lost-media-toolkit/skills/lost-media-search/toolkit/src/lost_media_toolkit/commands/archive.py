@@ -19,6 +19,7 @@ from lost_media_toolkit.commands.archive_options import (
     ChangesOptions,
     GetOptions,
     ListOptions,
+    refuse_pattern,
     selected_archives,
     start_of,
     with_options,
@@ -36,6 +37,7 @@ from lost_media_toolkit.services import archived_page, archives, crawls, page_ch
 
 DEFAULT_LIMIT = 1000
 DEFAULT_VERSIONS = 12
+ONE_PAGE = "give the URL of one page. `lmt archive list` finds the pages."
 
 
 @click.group("archive", short_help="Find old copies of pages in the two web archives.")
@@ -46,8 +48,8 @@ def group() -> None:
     to YYYYMMDDhhmmss.
 
     In the result, archives gives the state of each archive: complete, more (a limit
-    stopped the read, or it did not read a crawl), stopped (it refused after some
-    captures), failed, excluded (the Wayback Machine hides the site) or not_asked.
+    stopped the read, or a crawl is too large or damaged), stopped (it refused after
+    some captures), failed, excluded (the Wayback Machine hides the site) or not_asked.
     crawls_read and crawls_not_read name the crawls of Common Crawl. A crawl that the
     command did not read has a reason: later, too_large, refused, failed or
     no_language.
@@ -104,6 +106,7 @@ def _finish(kind: archives.Kind, part: archives.Part, result: Result) -> Result:
     if part.failure is None:
         return result
     part.failure.partial = output.partial(f"archive {kind}", result)
+    part.failure.continue_with(f"run `lmt archive {kind} --resume {part.resume_key}`")
     raise part.failure
 
 
@@ -175,7 +178,9 @@ def summary(**options: Unpack[ListOptions]) -> Result:
     A file holds all values, and the result holds the largest ones. With no period,
     the years of Common Crawl are a sample of one crawl for each year.
     """
-    part = _read(start_of("summary", options, None), options["max_crawls"])
+    start = start_of("summary", options, None)
+    files.check_out(None)
+    part = _read(start, options["max_crawls"])
     question = part.question
     more = _warn_limits(part.answers, f"Give --resume {part.resume_key}.")
     data = _data(question, part.answers)
@@ -254,12 +259,14 @@ def changes(**options: Unpack[ChangesOptions]) -> Result:
     diff_path names the file with the full difference. longest_gap is the longest
     period with captures that the command left out.
     """
+    refuse_pattern(options["url"], ONE_PAGE)
     question = Question(
         options["url"],
         since=options.get("since"),
         until=options.get("until"),
         crawls=options["crawl"],
     )
+    files.check_out(None)
     found = page_changes.changes_of(
         question, selected_archives(options), options["limit"], options["max_crawls"]
     )
@@ -294,6 +301,7 @@ def changes(**options: Unpack[ChangesOptions]) -> Result:
         type=CAPTURE_TIME,
         default=LATEST,
         show_default=True,
+        metavar="TS|latest",
         help="Get the capture nearest to this time, or the newest one.",
     ),
     IN,
@@ -315,11 +323,12 @@ def get(**options: Unpack[GetOptions]) -> Result:
     the period of --at, hides the site or fails. A warning gives the distance when
     the capture is not from the time that you asked for.
 
-    For a redirect capture, the command gets the capture of the target, and a warning
-    names the two. truncated is true when the archive has only the start of the file.
-    With no capture, path is null.
+    For a redirect capture, a warning names the target. In the Wayback Machine, the
+    command gets the capture of the target. truncated is true when the archive has
+    only the start of the file. With no capture, path is null.
     """
     url, requested = options["url"], options["at"]
+    refuse_pattern(url, ONE_PAGE)
     got, answers = archived_page.get(
         archived_page.Target(url, options["out"], options["text"]),
         requested,

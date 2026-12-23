@@ -96,6 +96,11 @@ def _of_wayback(saved: wayback_machine.Saved) -> _Facts:
 def _write_record(row: Capture, part: Path) -> _Facts:
     record = common_crawl.body(row)
     part.write_bytes(record.body)
+    if row.extra["redirect"]:
+        terminal.warn(
+            f"the capture at {row.timestamp} is a redirect to {row.extra['redirect']}, "
+            "and the file is not the page of that address."
+        )
     if record.truncated:
         terminal.warn(
             f"the crawler kept only the start of the body at {row.timestamp}."

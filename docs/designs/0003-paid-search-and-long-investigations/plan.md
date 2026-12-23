@@ -217,9 +217,9 @@ The others are in the "Open points" of a specification, and a package waits for 
 | Is principle 4 the correct place for the rule that the plugin needs no other plugin? Answer: yes | A |
 | Does the language rule also apply to an issue and a Discussion? Answer: no | A |
 | Is it correct that a paid call stops outside an investigation folder, also for a search by hand? Answer: yes | B1 |
-| Is it correct that `lmt archive get` asks Common Crawl only when the Wayback Machine has no capture in the period? | C |
-| Is the new command `lmt archive crawls` correct for the list of the crawls? | C |
-| Is it correct that `lmt archive changes` has no `--resume`, and continues with a shorter period? | C |
+| Is it correct that `lmt archive get` asks Common Crawl only when the Wayback Machine has no capture in the period? Answer: yes | C |
+| Is the new command `lmt archive crawls` correct for the list of the crawls? Answer: yes | C |
+| Is it correct that `lmt archive changes` has no `--resume`, and continues with a shorter period? Answer: yes | C |
 | Can the agent use `lmt torrent info` with no question, after one warning about the IP address at the alignment? Answer: yes | D |
 | Can the first run of `lmt browser` download Chromium with no question, or does the agent ask first? Answer: with no question | E3 |
 | Does the sandbox of Chromium stay on where Chromium does not start with it: in the sandbox of Codex CLI, and on Ubuntu with its default until the user adds a profile? The build keeps it on | E3 |

@@ -74,6 +74,32 @@ def test_a_wiki_page_stops_before_its_request(web: FakeWeb, no_folder: Path) -> 
     assert web.requests == []
 
 
+@pytest.mark.parametrize(
+    "args",
+    [
+        ("archive", "summary", "example.com"),
+        ("archive", "changes", "example.com"),
+        ("archive", "get", "example.com"),
+        ("wiki", "page", "en.wikipedia.org", "Clockman"),
+        ("wiki", "search", "en.wikipedia.org", "Clockman", "--text"),
+        ("wiki", "category", "en.wikipedia.org", "Clockman", "--text"),
+    ],
+    ids=" ".join,
+)
+def test_a_command_that_always_writes_a_file_checks_the_usual_folder(
+    web: FakeWeb, tmp_path: Path, monkeypatch: pytest.MonkeyPatch, args: tuple[str, ...]
+) -> None:
+    """With no --out, the answer of the service must not get lost."""
+    monkeypatch.chdir(tmp_path)
+    (tmp_path / "files").touch()
+
+    error = error_of(*args)
+
+    assert error["code"] == "not_writable"
+    assert error["next"] == "run the command from a folder that you can write."
+    assert web.requests == []
+
+
 def test_the_text_of_a_capture_has_the_same_check(web: FakeWeb, tmp_path: Path) -> None:
     """With --text, the command writes a second file next to the first one."""
     (tmp_path / "p.html.txt").mkdir()

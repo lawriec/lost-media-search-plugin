@@ -111,7 +111,7 @@ def _tree(pid: int) -> list[psutil.Process]:
 
 
 def temporary_folder() -> tempfile.TemporaryDirectory[str]:
-    """Make a folder for the output of a program, which goes away after its use."""
+    """Make a temporary folder, which goes away after its use."""
     # Windows does not delete a file that a child of the program still has open.
     try:
         return tempfile.TemporaryDirectory(ignore_cleanup_errors=True)
@@ -119,7 +119,7 @@ def temporary_folder() -> tempfile.TemporaryDirectory[str]:
         message = f"there is no folder for temporary files: {error.strerror}."
         raise SetupMissingError(
             message,
-            not_done="the program did not start.",
+            not_done="the command did not start its work.",
             next_step="set TMPDIR to a folder that you can write.",
             code="no_temporary_folder",
         ) from error

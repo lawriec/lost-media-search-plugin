@@ -108,7 +108,7 @@ If you have no preference, use Claude Code or Codex CLI, because the toolkit run
 
 ## Install
 
-You need git, [uv](https://docs.astral.sh/uv/getting-started/installation/) and about 650 MB of disk space, and 430 MB more for `lmt browser`.
+You need git, [uv](https://docs.astral.sh/uv/getting-started/installation/) and about 650 MB of disk space, and about 600 MB more for `lmt browser`.
 uv gets all other programs.
 The two keys are optional, and the section "The keys" tells what each one adds.
 
@@ -180,7 +180,7 @@ The agent does not ask for it.
 ## A long run
 
 An investigation can work for hours with no message from you.
-The app must then permit the usual commands with no question each time.
+Use the mode in which a model checks each action, so that the app does not ask you each time.
 These steps are from the documentation of each product, on 2026-12-23.
 
 | App | Steps | Did somebody test the steps with this toolkit? |
@@ -258,8 +258,8 @@ Start with none.
 - **Systems.**
   The toolkit runs on Linux, macOS and Windows.
   The automatic tests run on Linux and on Windows, and not on macOS.
-  A Mac with an Apple processor needs macOS 14, or macOS 15 for torrents.
-  Torrents do not work on Windows with an ARM processor.
+  A Mac with an Apple processor needs macOS 14, or macOS 15 to examine or download a torrent.
+  On Windows with an ARM processor, the toolkit can search for torrents, but it cannot examine or download one.
 - **Services change.**
   A service can refuse your address or stop, so we promise the results of no service.
   `lmt doctor` tells which services work from your computer now.
@@ -267,8 +267,8 @@ Start with none.
   Other peers can see your network address, and a download also uploads to them.
   The agent tells you this before the first command that connects to them.
   A search for torrents asks only web pages, so no peer sees it.
-  It asks before each download, or you approve downloads up to a size in the brief.
-  It does not continue to share after the download.
+  The agent asks before each download, or you approve downloads up to a size in the brief.
+  The toolkit does not continue to share after the download.
 - **Blocked pages.**
   The agent does not pass a captcha or a log-in wall.
   It reads an archived copy, or it gives you the link.

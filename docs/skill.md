@@ -247,6 +247,4 @@ So an address that answers can still give a wrong page or an error text.
 ## Files that are not written yet
 
 The hook `skill structure` can have an argument `--not-written` in `prek.toml` for each reference file that the routing table names but that does not exist yet.
-`prek.toml` holds the list.
 When you write such a file, remove its argument, because the check fails when a file on the list exists.
-When the last file is written, the hook has no such argument.

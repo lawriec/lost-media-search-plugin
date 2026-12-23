@@ -103,7 +103,8 @@ def read(
         part = data["query"]
         for name, titles in (("normalized", got.normal), ("redirects", got.targets)):
             titles |= {each["from"]: each["to"] for each in part.get(name, [])}
-        for page in part.get("pages", []):
+        # A page that somebody deleted since the search has only its number.
+        for page in (each for each in part.get("pages", []) if "title" in each):
             got.pages.setdefault(page["title"], {}).update(page)
         place = wiki_api.next_place(data)
     return got

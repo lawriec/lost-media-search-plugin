@@ -102,3 +102,16 @@ def test_a_failure_names_the_same_checks_to_run_again(
     assert error["code"] == "checks_failed"
     command = "lmt doctor --only uv --only proxy-and-certificates"
     assert f"run '{command}' again" in error["next"]
+
+
+def test_a_gemini_key_that_no_request_can_use_fails(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """The check and the commands agree, and no request goes out."""
+    monkeypatch.setenv("GEMINI_API_KEY", "a b")
+
+    result = CliRunner().invoke(main, ["doctor", "--only", "gemini-key", "--json"])
+
+    [check] = json.loads(result.stdout)["result"]["checks"]
+    assert check["state"] == "fail"
+    assert "copy the key again" in check["remedy"]
