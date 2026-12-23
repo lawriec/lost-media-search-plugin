@@ -49,6 +49,7 @@ The agent asks you one time, with the brief of an investigation, if it can send 
 When you ask it to examine a recording, it sends the recording with no question first.
 Before a large job, it gives a cost estimate and asks again.
 With billing on, a question costs from about half a cent to some cents.
+Each investigation has a cost limit, which is 5 USD until you tell the agent another one, and the toolkit stops before a call that goes above it.
 
 ## Tests
 

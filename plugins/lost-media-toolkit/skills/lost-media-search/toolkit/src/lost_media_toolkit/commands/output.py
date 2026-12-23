@@ -107,7 +107,7 @@ def _note(shown: int, total: int, kind: str, path: Path) -> str:
 
 def _write(name: str, result: Result, extension: str, text: str) -> Path | None:
     try:
-        path = result_path(name, result.subject, extension)
+        path = result_path(name, result.subject, extension, investigation=result.folder)
         path.write_text(text, encoding="utf-8")
     except OSError as error:
         terminal.warn(

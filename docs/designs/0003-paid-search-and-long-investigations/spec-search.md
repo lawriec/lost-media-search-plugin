@@ -201,7 +201,7 @@ The source is 2026-12-23-probe-kagi-search.md, and R is 2026-12-23-research-kagi
 
 - Proposed: the ledger is `ledger.jsonl` in the investigation folder, which is the nearest folder upward that holds `INVESTIGATION.md`.
   Proposed: with no such folder, a paid call and `lmt cost` stop with `no_investigation` (2), so that no call counts against a second limit.
-  Proposed: these commands take `--investigation DIR`, because the shell of a subagent can start each command in another folder.
+  Proposed: these commands take `--investigation DIR`, because the shell of a subagent can start each command in another folder: `DIR` itself holds `INVESTIGATION.md`, and it also gets the result files.
 - `lmt search` and `lmt ask` write one line for each paid call, and `lmt transcribe` writes one for each part.
 
 ```json
@@ -297,4 +297,4 @@ This part closes no issue, and issues 161 (Brave Search) and 123 (four more opti
 - Does `lens.sites_included` work for news and podcasts, with `-site:` in the query, and with more than 15 sites?
 - Does the index give the dead hosts of `old-hosts` because of the safe search or because of the list of sites?
 - How many tokens does the model load from a video of some hours, when it selects the parts?
-- For the maintainer: is it correct that a paid call stops outside an investigation folder, also for a search by hand?
+- For the maintainer: is it correct that a paid call stops outside an investigation folder, also for a search by hand (answer: yes)?

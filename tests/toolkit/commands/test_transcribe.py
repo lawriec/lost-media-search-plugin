@@ -21,6 +21,7 @@ from tests.toolkit.model_web import (
     add_upload,
     answer_with,
     error_of,
+    investigation,
     model_web,
     result_of,
     sent,
@@ -34,7 +35,8 @@ LONG = ("--end", "20:00")
 
 @pytest.fixture
 def web(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> FakeWeb:
-    """Give the fake model service."""
+    """Give the fake model service, in an investigation folder."""
+    investigation(tmp_path)
     return model_web(monkeypatch, tmp_path / "state")
 
 
@@ -67,7 +69,7 @@ def test_a_transcript_goes_to_a_file_with_one_line_for_each_utterance(
     assert result["complete"] is True
     assert (result["parts_done"], result["parts_total"]) == (1, 1)
     assert result["model"] == "gemini-helium"
-    assert result["usage"]["input"] == recorded["usage"]["total_input_tokens"]
+    assert set(result) == {"path", "parts_done", "parts_total", "complete", "model"}
 
 
 def test_a_youtube_video_sends_only_its_sound(web: FakeWeb) -> None:
@@ -147,7 +149,6 @@ def test_at_the_daily_limit_the_same_command_continues_later(web: FakeWeb) -> No
     assert len(web.to(ASK)) == 1 + 1 + 1
     assert sent(web, 2)["input"][0]["processing"]["start_offset"] == "600.0s"
     assert path.read_text(encoding="utf-8").endswith("[00:10:30] A: Two.\n")
-    assert result["usage"]["input"] == 2 * partial["usage"]["input"]
 
 
 def test_a_limit_before_the_first_part_leaves_no_file(web: FakeWeb) -> None:
@@ -401,7 +402,8 @@ def test_a_dry_run_gives_the_parts_and_the_tokens(web: FakeWeb) -> None:
     """The estimate is for the cost of a long recording."""
     result = result_of(run(VIDEO, *LONG, "--dry-run"))
 
-    assert result["estimated_input_tokens"] == pytest.approx(36000, rel=0.02)
+    assert result["estimated_input_tokens"] == pytest.approx(36150)
+    assert result["estimated_usd"] == pytest.approx(0.1446)
     assert result["parts_total"] == 1 + 1
     assert not web.requests
 

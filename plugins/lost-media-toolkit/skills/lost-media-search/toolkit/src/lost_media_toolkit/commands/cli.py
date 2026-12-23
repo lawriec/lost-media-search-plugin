@@ -6,6 +6,7 @@ from lost_media_toolkit.client import terminal
 from lost_media_toolkit.commands import (
     captions,
     commoncrawl,
+    cost,
     doctor,
     gemini,
     investigation,
@@ -35,6 +36,7 @@ for each in (
     media.frame,
     captions.captions,
     torrent.group,
+    cost.group,
     investigation.init,
     doctor.doctor,
 ):

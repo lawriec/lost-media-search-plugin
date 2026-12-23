@@ -11,7 +11,7 @@ from typing import Any
 import httpx
 
 from lost_media_toolkit.client import ffmpeg, http, state, terminal
-from lost_media_toolkit.models import config
+from lost_media_toolkit.models import config, prices
 from lost_media_toolkit.models.errors import (
     InvalidInputError,
     RateLimitedError,
@@ -20,6 +20,8 @@ from lost_media_toolkit.models.errors import (
     SetupMissingError,
     ToolkitError,
 )
+from lost_media_toolkit.models.prices import Tokens
+from lost_media_toolkit.services.ledger import Ledger
 
 SITE = "https://generativelanguage.googleapis.com"
 TIME_LIMITS = http.HostPolicy(connect=10, read=120)
@@ -55,7 +57,7 @@ class Answer:
     text: str
     model: str
     complete: bool
-    usage: dict[str, int]
+    tokens: Tokens
     media_tokens: int
     seconds: float
     attempts: int
@@ -65,11 +67,18 @@ class ModelService:
     """The calls of the Gemini API with the key of the user."""
 
     def __init__(
-        self, client: http.Client, policy: http.HostPolicy = TIME_LIMITS
+        self,
+        client: http.Client,
+        policy: http.HostPolicy = TIME_LIMITS,
+        ledger: Ledger | None = None,
     ) -> None:
-        """Keep the client, and stop when there is no key."""
+        """Keep the client, and stop when there is no key.
+
+        The ledger gets a line for each answer.
+        """
         self._client = client
         self._policy = policy
+        self._ledger = ledger
         self._headers = {"x-goog-api-key": config.require_gemini_key()}
 
     def ask(
@@ -96,6 +105,8 @@ class ModelService:
         )
         data = _data(response)
         answer = _answer(data, model, time.monotonic() - started, response)
+        if self._ledger is not None:
+            self._ledger.add(prices.gemini(model, answer.tokens))
         if not answer.text:
             message = f"the answer has no text. Its status is '{data.get('status')}'."
             raise ServiceFailedError(
@@ -254,8 +265,7 @@ def _daily_limit(response: httpx.Response) -> None:
         message,
         not_done="the command stopped at this request.",
         next_step="run the same command again tomorrow. Billing on the key removes "
-        "the limit, and an audio question then costs about half a cent, "
-        "and a video question 2 to 9 cents.",
+        "the limit.",
         code="daily_limit",
     )
 
@@ -335,12 +345,12 @@ def _answer(
         text="".join(texts).strip(),
         model=data.get("model", model),
         complete=data.get("status") == "completed",
-        usage={
-            "input": loaded,
-            "cached": used.get("total_cached_tokens", 0),
-            "thought": used.get("total_thought_tokens", 0),
-            "output": used.get("total_output_tokens", 0),
-        },
+        tokens=Tokens(
+            input=loaded,
+            cached=used.get("total_cached_tokens", 0),
+            output=used.get("total_thought_tokens", 0)
+            + used.get("total_output_tokens", 0),
+        ),
         media_tokens=sum(media),
         seconds=round(seconds, 1),
         attempts=http.attempts(response),

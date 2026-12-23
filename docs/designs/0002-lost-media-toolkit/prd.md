@@ -131,7 +131,7 @@ The benchmark data is in [benchmarks/](benchmarks/), and the questions are in `t
 - With the brief, when the user has a Gemini key, the agent asks the user one question for the uploads: "Before we start do I have permission to work autonomously and submit videos to services such as Gemini to ask and analyse them for content?"
   A yes covers each upload of the investigation, and the agent asks again only before a large job.
   Without a yes, the agent uploads only a recording that the user asks it to examine.
-- The skill holds a small table of measured costs, so the agent can give estimates.
+- `lmt ask --dry-run` and `lmt transcribe --dry-run` give the estimate in USD, so the skill holds no table of costs (PRD 0003).
 - There are no local models: no local transcription, sound tagging or OCR, and no contact sheets.
 
 ### Sources that the skill names

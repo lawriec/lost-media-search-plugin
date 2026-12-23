@@ -45,6 +45,9 @@ AUDIO_RATE, VIDEO_RATE, HIGH_RATE = 30, 100, 310
 # alone uses about 33 tokens a second, and a silent film about 70. A lower rate shows
 # that the length of the file is wrong.
 SOUND_ONLY = (20, 50)
+# The most tokens that the automatic mode loaded in the tests. A question about media
+# with no known length also counts as many.
+AUTOMATIC_TOKENS = 85_000
 YOUTUBE_HOSTS = frozenset(
     {"youtube.com", "www.youtube.com", "m.youtube.com", "music.youtube.com"}
 )

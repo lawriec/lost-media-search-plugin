@@ -13,13 +13,20 @@ from lost_media_toolkit.commands.cli import main
 from lost_media_toolkit.services import gemini
 
 from tests.toolkit.make_media import TONE, make
-from tests.toolkit.model_web import VIDEO, result_of
+from tests.toolkit.model_web import VIDEO, investigation, lines_of, result_of
 
 READING = (
     "https://archive.org/download/japanese_prints_1607_librivox/"
     "japaneseprints_00_fletcher_64kb.mp3"
 )
+LEAST_TOKENS = 1000
 pytestmark = pytest.mark.live
+
+
+@pytest.fixture(autouse=True)
+def ledger(tmp_path: Path) -> Path:
+    """Run each test in an investigation folder, and give its ledger."""
+    return investigation(tmp_path)
 
 
 def run(*args: str) -> dict:
@@ -27,14 +34,18 @@ def run(*args: str) -> dict:
     return result_of(CliRunner().invoke(main, [*args, "--json"]))
 
 
-def test_a_question_about_a_range_of_a_youtube_video() -> None:
-    """The model sees only the range."""
+def test_a_question_about_a_range_of_a_youtube_video(ledger: Path) -> None:
+    """The model sees only the range, and the ledger has the tokens of the answer."""
     question = "What is the title on the title card?"
 
     result = run("ask", VIDEO, question, "--start", "0", "--end", "20")
 
     assert "gemini" in result["answer"].lower()
-    assert result["usage"]["input"] > 0
+    [line] = lines_of(ledger)
+    assert (line["command"], line["service"]) == ("ask", "gemini")
+    assert line["tokens"]["input"] > LEAST_TOKENS
+    assert line["tokens"]["output"] > 0
+    assert line["usd"] > 0
 
 
 def test_two_questions_about_a_file_use_one_upload(tmp_path: Path) -> None:

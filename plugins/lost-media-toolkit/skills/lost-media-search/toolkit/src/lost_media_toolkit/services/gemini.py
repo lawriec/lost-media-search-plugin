@@ -6,15 +6,17 @@ from functools import partial
 from pathlib import Path
 
 from lost_media_toolkit.client import ffmpeg, http, terminal
-from lost_media_toolkit.models import config
+from lost_media_toolkit.models import config, prices
 from lost_media_toolkit.models.errors import (
     InvalidInputError,
     ServiceRefusedError,
     ToolkitError,
 )
+from lost_media_toolkit.models.prices import Tokens
 from lost_media_toolkit.models.results import Check, sentence, service_problem
 from lost_media_toolkit.models.timestamps import clock
 from lost_media_toolkit.services import media_source, model_service
+from lost_media_toolkit.services.ledger import Ledger
 from lost_media_toolkit.services.media_source import Source, Span
 from lost_media_toolkit.services.model_service import Answer, ModelService, Upload
 
@@ -40,6 +42,8 @@ CUT_NOTE = (
     "Give each time from the start of the longer file."
 )
 FLAC = "audio/flac"
+# The output tokens of an answer, with the thought tokens, as the benchmark had them.
+SOUND_ANSWER, FILM_ANSWER = 1_500, 5_300
 MODEL_REMEDY = "Set LMT_GEMINI_MODEL to a model that your key can use."
 # The general models of the service when DEFAULT_MODEL passed the benchmark.
 KNOWN_MODELS = frozenset(
@@ -72,8 +76,8 @@ class Question:
     source: Source
     text: str
     span: Span
+    model: str
     high_detail: bool = False
-    model: str | None = None
 
     @property
     def static(self) -> bool:
@@ -87,9 +91,17 @@ class Question:
             return media_source.AUDIO_RATE
         return media_source.HIGH_RATE if self.high_detail else media_source.VIDEO_RATE
 
+    @property
+    def answer_tokens(self) -> int:
+        """Give the most output tokens that an answer usually needs."""
+        return SOUND_ANSWER if self.source.kind == media_source.AUDIO else FILM_ANSWER
 
-def estimate(question: Question) -> int | None:
-    """Give the estimated input tokens, and stop when the model cannot take them."""
+
+def estimate(question: Question) -> Tokens | None:
+    """Give the estimated tokens, or None when the length is unknown.
+
+    Stop when the model cannot take the media.
+    """
     media_source.check_span(question.source, question.span)
     media_source.check_format(question.source)
     if question.source.path and not question.span:
@@ -107,16 +119,29 @@ def estimate(question: Question) -> int | None:
             next_step="give a shorter range with --start and --end.",
             code="too_long",
         )
-    return tokens
+    if tokens is None:
+        return None
+    if not limited:
+        tokens = min(tokens, media_source.AUTOMATIC_TOKENS)
+    return Tokens(input=tokens, cached=0, output=question.answer_tokens)
 
 
 def ask(
-    question: Question, policy: http.HostPolicy = model_service.TIME_LIMITS
+    question: Question,
+    policy: http.HostPolicy = model_service.TIME_LIMITS,
+    ledger: Ledger | None = None,
 ) -> Answer:
-    """Send the question, with an upload when the source is a file."""
-    estimate(question)
+    """Send the question, with an upload when the source is a file.
+
+    With a ledger, the cost limit is checked before the upload.
+    """
+    expected = estimate(question) or Tokens(
+        input=media_source.AUTOMATIC_TOKENS, cached=0, output=question.answer_tokens
+    )
     with http.Client() as client:
-        service = ModelService(client, policy)
+        service = ModelService(client, policy, ledger)
+        if ledger is not None:
+            ledger.check(prices.gemini(question.model, expected).usd)
         source, span = question.source, question.span
         note = ""
         if source.path is None:
@@ -134,9 +159,7 @@ def ask(
         media = media_source.block(source, uri, mime, processing)
         if question.high_detail and source.kind == media_source.VIDEO:
             media["resolution"] = "high"
-        answer = service.ask(
-            question.model or config.model(), INSTRUCTION + note, media, question.text
-        )
+        answer = service.ask(question.model, INSTRUCTION + note, media, question.text)
     if not answer.complete:
         terminal.warn("the answer is not complete. Ask for less in one question.")
     if _had_no_picture(question, answer):
