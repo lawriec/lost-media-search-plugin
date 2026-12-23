@@ -98,11 +98,14 @@ def test_the_names_come_from_the_plain_text_of_a_class_file() -> None:
     assert shown.splitlines() == ["2 names in Game.class:", "HELP.GIF", "level.dat"]
 
 
-@pytest.mark.parametrize("kind", ["CWS", "ZWS"])
+@pytest.mark.parametrize("kind", ["CWS", "ZWS", "Shockwave"])
 def test_the_names_before_damaged_data_are_there(kind: str) -> None:
     """The file is not complete, because the data after the damage is not read."""
     noise = np.random.default_rng(5).bytes(100_000)
-    data = bytearray(swf(kind, BODY + noise + b"\0last.swf\0"))
+    body = BODY + noise + b"\0last.swf\0"
+    data = bytearray(
+        shockwave(b"RIFX", body) if kind == "Shockwave" else swf(kind, body)
+    )
     data[50_000:50_100] = b"\xff" * 100
     Path("game.swf").write_bytes(data)
 
@@ -122,6 +125,17 @@ def test_other_data_after_the_packed_data_is_no_damage(kind: str) -> None:
 
     assert result["files"][0]["complete"]
     assert {row["name"] for row in result["names"]} == {*NAMES, "more.xml"}
+
+
+def test_a_size_that_looks_like_packed_data_is_no_damage() -> None:
+    """The bytes of the size 0x9C78 are also the start of a zlib stream."""
+    body = BODY.ljust(0x9C78 - 8, b"\0")
+    Path("game.swf").write_bytes(swf("CWS", body))
+
+    result = envelope_of("game.swf")["result"]
+
+    assert result["files"][0]["complete"]
+    assert [row["name"] for row in result["names"]] == NAMES
 
 
 def test_a_swf_whose_packed_data_is_not_there_gives_no_name() -> None:

@@ -63,7 +63,7 @@ class Skipped:
 
 
 @dataclass
-class Finds:
+class Comparison:
     """The places in all recordings, with the highest score first."""
 
     clip: str
@@ -178,7 +178,8 @@ def _places(
 
 def _warn_of_the_speed(best: Match, speeds: tuple[float, float]) -> None:
     first, last = speeds
-    if first == last or best.speed not in speeds:
+    # When nothing agrees, the best speed is chance.
+    if best.verdict == "none" or first == last or best.speed not in speeds:
         return
     slower = max(SLOWEST, first - WIDER) if best.speed == first else first
     faster = min(FASTEST, last + WIDER) if best.speed == last else last
@@ -239,38 +240,39 @@ def _use(recording: Path, clip: Clip, folder: Path, count: int) -> list[Match] |
         ffmpeg.extract_samples(recording, samples, rate=RATE)
     except ServiceFailedError as error:
         return f"its sound cannot be read: {error.message}"
-    if samples.stat().st_size // SAMPLE_BYTES < len(clip.sound):
-        return "it is shorter than the clip."
+    # A recording can be a slower or a faster copy of the clip alone.
+    if samples.stat().st_size // SAMPLE_BYTES < len(clip.sound) * clip.speeds[0]:
+        return "it is shorter than the clip at each speed."
     return list(_places(recording, *_search(samples, clip), count))
 
 
-def find(
+def compare(
     clip_path: Path,
     recordings: Sequence[Path],
     *,
     speeds: tuple[float, float],
     places: int,
-) -> Finds:
+) -> Comparison:
     """Search each recording for the clip, and give the best places."""
     # A wrong file stops the command here, before the long work.
     with_sound = {path: ffmpeg.probe(path).has_audio for path in recordings}
     with process.temporary_folder() as name:
         folder = Path(name)
         clip = _read_clip(clip_path, folder, speeds)
-        finds = Finds(str(clip_path), round(len(clip.sound) / RATE, 1))
+        result = Comparison(str(clip_path), round(len(clip.sound) / RATE, 1))
         for number, (path, has_sound) in enumerate(with_sound.items(), start=1):
             terminal.progress(f"recording {number} of {len(with_sound)}: {path.name}")
             used = _use(path, clip, folder, places) if has_sound else "it has no sound."
             if isinstance(used, str):
-                finds.skipped.append(Skipped(str(path), used))
+                result.skipped.append(Skipped(str(path), used))
                 continue
             _warn_of_the_speed(used[0], speeds)
-            finds.matches += used
-    if not finds.matches:
+            result.matches += used
+    if not result.matches:
         reasons = " ".join(
-            f"{Path(each.recording).name}: {each.reason}" for each in finds.skipped
+            f"{Path(each.recording).name}: {each.reason}" for each in result.skipped
         )
         message = f"no recording is usable. {reasons}"
         raise _no_sound(message, "give a recording that holds all of the clip.")
-    finds.matches.sort(key=lambda match: match.score, reverse=True)
-    return finds
+    result.matches.sort(key=lambda match: match.score, reverse=True)
+    return result

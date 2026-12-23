@@ -307,7 +307,7 @@ A new size, a crop or a deinterlaced copy removes what they look for.
 
 Use it to find a clip, a jingle or a part of a song in a longer recording.
 The recording can be a full tape, a radio show or a film.
-It gives the three best places, so it also finds a commercial that a tape has more than one time.
+It also finds a commercial that a tape has more than one time.
 Give a clip of 10 to 30 seconds first, and then one or more recordings that hold all of it:
 
 ```bash

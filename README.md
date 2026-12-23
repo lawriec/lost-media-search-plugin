@@ -104,7 +104,7 @@ If you have no preference, use Claude Code or Codex CLI, because the toolkit run
 
 ## Install
 
-You need git, [uv](https://docs.astral.sh/uv/getting-started/installation/) and about 600 MB of disk space.
+You need git, [uv](https://docs.astral.sh/uv/getting-started/installation/) and about 650 MB of disk space.
 uv gets all other programs.
 The two keys are optional, and the section "The keys" tells what each one adds.
 

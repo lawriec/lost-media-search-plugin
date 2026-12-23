@@ -32,9 +32,10 @@ def game_names(**options: Unpack[GameNamesOptions]) -> Result:
     whose end is missing.
 
     files gives the format of each file: FWS, CWS or ZWS for a .swf file, and other.
-    complete is false when the data is damaged, when the end of a .swf or Shockwave
-    file is missing, or when the file unpacks to more than 200 MB. A name can then
-    be missing.
+    complete is false when the packed data is damaged, when the end of a .swf or
+    Shockwave file is missing, or when the file unpacks to more than 200 MB. A name
+    can then be missing. The command cannot see damage in plain data or in a packed
+    part of less than 4 KB.
     names gives each name with its kind (address or file) and the file that holds it.
     No name is not an error.
     """

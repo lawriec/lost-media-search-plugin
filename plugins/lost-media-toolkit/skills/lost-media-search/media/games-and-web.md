@@ -324,8 +324,7 @@ lmt archive list "candystand.com/games/" --match prefix --ext dcr,dxr,cct,cxt,cs
 ## Names of missing files
 
 A game gets levels, music and its next parts from other files when it runs.
-This command gives the addresses and the file names in a `.swf`, a Shockwave or a `.class` file.
-It also reads a file whose end is missing:
+This command gives the addresses and the file names in a `.swf`, a Shockwave or a `.class` file:
 
 ```bash
 lmt game-names "files/game.swf"

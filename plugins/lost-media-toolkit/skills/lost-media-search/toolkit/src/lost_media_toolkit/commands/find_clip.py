@@ -91,26 +91,30 @@ def find_clip(**options: Unpack[FindClipOptions]) -> Result:
     The code no_sound means that the clip has no sound, or that no recording is
     usable. The code not_media means that a file is not audio or video.
     """
-    finds = clip_match.find(
+    compared = clip_match.compare(
         options["clip"],
         options["recordings"],
         speeds=options["speeds"],
         places=options["places"],
     )
-    best = finds.matches[0]
-    searched = len({match.recording for match in finds.matches})
-    noun = "recording" if searched == 1 else "recordings"
+    best = compared.matches[0]
+    searched = {match.recording for match in compared.matches}
+    alike = {
+        match.recording for match in compared.matches if match.verdict == best.verdict
+    }
+    count = f"{len(searched)} recording{'' if len(searched) == 1 else 's'}"
+    where = count if best.verdict == "none" else f"{len(alike)} of {count}"
     summary = (
-        f"{options['clip'].name} ({finds.clip_seconds:.1f} s) has "
-        f"{VERDICTS[best.verdict]} in {searched} {noun}: "
+        f"{options['clip'].name} ({compared.clip_seconds:.1f} s) has "
+        f"{VERDICTS[best.verdict]} in {where}: "
         f"the best score is {best.score:.2f}, at {best.time} of {best.recording}"
     )
-    skipped = [f"Skipped {each.recording}: {each.reason}" for each in finds.skipped]
+    skipped = [f"Skipped {each.recording}: {each.reason}" for each in compared.skipped]
     return Result(
         summary,
         text="\n".join([f"{summary}.", *skipped]),
-        data=asdict(finds),
-        items=[match_line(match) for match in finds.matches],
+        data=asdict(compared),
+        items=[match_line(match) for match in compared.matches],
         items_field="matches",
         subject=options["clip"].name,
     )

@@ -21,6 +21,8 @@ HOUR = 3600
 IN_THE_RECORDING = 0.25
 NOT_IN_THE_RECORDING = 0.12
 PLACES = 3
+# Half of a clip cannot give this score.
+COMPLETE = 0.6
 
 
 def notes(seconds: int, seed: int) -> np.ndarray:
@@ -109,6 +111,7 @@ def test_a_clip_of_another_recording_gets_the_verdict_none() -> None:
     assert len(matches) == PLACES
     assert max(match["score"] for match in matches) < NOT_IN_THE_RECORDING
     assert {match["verdict"] for match in matches} == {"none"}
+    assert "has no match in 1 recording" in run("clip.wav", "tape.wav").stdout
 
 
 def test_a_clip_with_loud_noise_gets_the_verdict_weak(tape: np.ndarray) -> None:
@@ -118,7 +121,7 @@ def test_a_clip_with_loud_noise_gets_the_verdict_weak(tape: np.ndarray) -> None:
 
     shown = run("clip.wav", "tape.wav", "--places", "1").stdout
 
-    assert "clip.wav (15.0 s) has only a weak match in 1 recording" in shown
+    assert "clip.wav (15.0 s) has only a weak match in 1 of 1 recording" in shown
     assert re.search(r"^weak   score 0\.\d\d  at 00:01:10 ", shown, re.MULTILINE)
 
 
@@ -132,7 +135,7 @@ def test_the_places_of_all_recordings_have_the_highest_score_first(
     shown = run("clip.wav", "other.wav", "tape.wav", "--places", "2").stdout
 
     heading, first, *others = shown.splitlines()
-    assert "clip.wav (15.0 s) has a match in 2 recordings" in heading
+    assert "clip.wav (15.0 s) has a match in 1 of 2 recordings" in heading
     assert re.fullmatch(
         r"match  score (1\.00|0\.\d\d)  at 00:01:10 \([\d.]+ s\)  "
         r"speed 1\.00  tape\.wav",
@@ -168,6 +171,7 @@ def test_a_clip_over_the_end_of_the_first_hour_is_found() -> None:
 
     good = [match for match in matches if match["verdict"] == "match"]
     assert sorted(match["time"] for match in good) == ["00:59:53", "01:00:30"]
+    assert min(match["score"] for match in good) > COMPLETE
 
 
 def test_a_recording_of_silence_gives_one_place_with_the_score_zero() -> None:
@@ -199,9 +203,20 @@ def test_a_recording_that_is_not_usable_does_not_stop_the_others(
     assert result["matches"][0]["verdict"] == "match"
     reasons = {each["recording"]: str(each["reason"]) for each in result["skipped"]}
     assert reasons["mute.mp4"] == "it has no sound."
-    assert reasons["short.wav"] == "it is shorter than the clip."
+    assert reasons["short.wav"] == "it is shorter than the clip at each speed."
     assert reasons["odd.wav"].startswith("its sound cannot be read")
     assert "Skipped mute.mp4: it has no sound." in shown
+
+
+def test_a_faster_copy_of_the_clip_alone_is_a_match(tape: np.ndarray) -> None:
+    """Two copies of one commercial are almost equally long."""
+    save("clip", tape[: 30 * RATE])
+    save("copy", at_speed(tape[: 30 * RATE], 1.04))
+
+    match = finds("clip.wav", "copy.wav", "--places", "1")["matches"][0]
+
+    assert (match["at"], match["speed"]) == (pytest.approx(0, abs=0.1), 0.96)
+    assert match["verdict"] == "match"
 
 
 def test_no_usable_recording_stops_the_command(tape: np.ndarray) -> None:
@@ -212,7 +227,7 @@ def test_no_usable_recording_stops_the_command(tape: np.ndarray) -> None:
     error = error_of("clip.wav", "short.wav")
 
     assert error["code"] == "no_sound"
-    assert "short.wav: it is shorter than the clip." in error["message"]
+    assert "short.wav: it is shorter than the clip at each speed." in error["message"]
 
 
 @pytest.mark.usefixtures("tape")
@@ -236,6 +251,7 @@ def test_a_file_that_is_not_media_stops_the_command(tape: np.ndarray) -> None:
 
     error = error_of("clip.wav", "tape.wav", "page.mp4")
 
+    assert "recording 1 of" not in run("clip.wav", "tape.wav", "page.mp4").stderr
     assert error["code"] == "not_media"
     assert "page.mp4" in error["message"]
 
@@ -286,6 +302,14 @@ def test_a_best_speed_at_the_end_of_the_range_names_a_wider_one(
 
     assert ("--speeds" in warnings) == (wider is not None)
     assert (wider or "") in warnings
+
+
+def test_a_recording_with_no_match_gives_no_advice_on_the_speed() -> None:
+    """The best speed of silence is always the first one."""
+    save("silence", np.zeros(60 * RATE))
+    save("clip", notes(15, seed=1))
+
+    assert not warnings_of("clip.wav", "silence.wav", "--speeds", "1.00-1.10")
 
 
 @pytest.mark.parametrize("speeds", ["1.1-0.9", "0.4-1", "1-2.1", "1", "a-b", "1-1-1"])

@@ -67,11 +67,13 @@ class Names:
 class _Stream:
     """The data of one packed stream, and the place of its end in the file.
 
-    `end` is None when the stream stops before its end.
+    `end` is None when the stream stops before its end. `broken` is true when its start
+    was good: other data that looks like a stream fails in its first piece.
     """
 
     data: bytes
     end: int | None
+    broken: bool = False
 
 
 def _pieces(data: bytes, start: int) -> Iterator[bytes]:
@@ -92,16 +94,16 @@ def _unzip(data: bytes, start: int, most: int) -> _Stream:
                 break
     except zlib.error:
         pass
-    return _Stream(bytes(out), None)
+    return _Stream(bytes(out), None, broken=place - start >= PIECE)
 
 
-def _unzip_each(data: bytes, left: int) -> Iterator[bytes]:
-    """Unpack each zlib stream in a file, to `left` bytes in all."""
-    found = ZLIB_START.search(data)
+def _unzip_each(data: bytes, start: int, left: int) -> Iterator[_Stream]:
+    """Unpack each zlib stream after `start` in a file, to `left` bytes in all."""
+    found = ZLIB_START.search(data, start)
     while found and left > 0:
         stream = _unzip(data, found.start(), left)
         left -= len(stream.data)
-        yield stream.data
+        yield stream
         # The two bytes can be a part of other data, and the search then goes on
         # directly after them.
         found = ZLIB_START.search(data, stream.end or found.end())
@@ -135,14 +137,17 @@ def _unpack(data: bytes) -> tuple[list[bytes], bool]:
     """Give the unpacked data of a file, and tell if the file is complete."""
     size = _told_size(data)
     if data.startswith(b"ZWS"):
-        parts = [_unpack_lzma(data, min(size, MOST_UNPACKED))]
+        streams = [_Stream(_unpack_lzma(data, min(size, MOST_UNPACKED)), None)]
+    elif data.startswith(b"CWS"):
+        first = _unzip(data, HEAD, MOST_UNPACKED)
+        left = MOST_UNPACKED - len(first.data)
+        streams = [first, *_unzip_each(data, first.end or len(data), left)]
     else:
-        parts = list(_unzip_each(data, MOST_UNPACKED))
-    if data.startswith((b"CWS", b"ZWS")):
-        there = len(parts[0]) if parts else 0
-    else:
-        there = len(data) - HEAD
-    return parts, there >= size
+        streams = list(_unzip_each(data, 0, MOST_UNPACKED))
+    parts = [stream.data for stream in streams]
+    is_packed = data.startswith((b"CWS", b"ZWS"))
+    there = len(parts[0]) if is_packed else len(data) - HEAD
+    return parts, there >= size and not any(stream.broken for stream in streams)
 
 
 def _name(found: bytes, path: Path) -> Name:

@@ -150,7 +150,8 @@ The import of `numpy` makes the start of each command of `lmt` about 75 ms longe
 - `verdict` is `match` for a score of 0.25 or more, `weak` from 0.12, and `none` below 0.12.
   These limits are from tests with clips of 10 to 30 s, so a shorter or a longer clip gives a warning.
 - When the best speed of a recording is at an end of the range, a warning gives a wider `--speeds`.
-- `skipped` holds a recording with no sound, one that is shorter than the clip, and one whose sound ffmpeg cannot decode.
+  There is no warning for the verdict `none`, because its best speed is chance.
+- `skipped` holds a recording with no sound, one that is shorter than the clip at its slowest speed, and one whose sound ffmpeg cannot decode.
   The command continues with the other recordings.
 
 | Code | Exit code | When |
@@ -166,14 +167,17 @@ The import of `numpy` makes the start of each command of `lmt` about 75 ms longe
 The command reads each file as data and does not run it.
 
 - A `.swf` file has the format `FWS` (plain), `CWS` (zlib) or `ZWS` (LZMA), and each other file has the format `other`.
-- In each file but a `ZWS` file, the command unpacks each zlib stream that it finds, because a Shockwave file holds many of them.
+- The packed data of a `CWS` or `ZWS` file starts at a fixed place.
+  In each other file, the command unpacks each zlib stream that it finds, because a Shockwave file holds many of them.
 - An address starts with `http://` or `https://`.
   A file name ends with one of the extensions in `services/game_names.py`, and a space ends the name.
 - The result has `files` (`file`, `format`, `complete`) and `names` (`name`, `kind`, `file`).
   `kind` is `address` or `file`, and each name is there one time for each file.
 - A file whose end is missing, or whose data is damaged, gives the names up to that point.
 - The command stops at 200 MB of unpacked data for each file, because a small file can fill the memory.
-- `complete` is false, with a warning, at this limit, or when the file has less data than the size in its head.
+- `complete` is false, with a warning, at this limit, when a stream is damaged, or when the file has less data than the size in its head.
+  The command cannot tell a damaged stream of less than 4 KB from other data, so such a stream in a Shockwave file gives no warning.
+  It also does not see damage in plain data, such as an `FWS` file.
   A file with no such size, such as a `.class` file, has `complete` true.
 - No name is an empty result with exit code 0, and its text gives the next step for the user.
 
