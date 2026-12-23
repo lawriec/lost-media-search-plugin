@@ -185,7 +185,7 @@ A person starts it, and no schedule does.
    It gives each gap to the subagent of its dimension:
    - each dead end
    - each blind spot that stayed open
-   - each step in `## For the user`
+   - each step that waits for the user
    - each place where the agent went around `lmt` or the skill
 2. The main agent gives each dimension to one subagent, in one batch.
    Each kind of media and each group of regions is a dimension of its own:
@@ -217,6 +217,7 @@ A person starts it, and no schedule does.
        This costs money, so the person first sets one limit for the full review.
 4. The subagent reports only what is not in the skill, or is there with too little detail.
    An error in the skill is one row, with the file and the incorrect text.
+   Each of the 10 oldest entries is one row, with the result and the date of its check.
    Each candidate is one row:
    - an ID
    - what it is

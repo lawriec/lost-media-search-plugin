@@ -69,7 +69,7 @@ Version 1.2.1 of the plugin came from a time when agents and models could do les
 ### Designs, issues and contributors
 
 These decisions came later on the same day, and they replace answers 4, 5, 16 and 20 of the record.
-PRD 0003 changed three of them: when a PRD is necessary, the usual sequence of the maintainer, and the pull request template.
+PRD 0003 changed two of them: when a PRD is necessary, and the usual sequence of the maintainer.
 
 - The design folders in `docs/designs/` are the design history, and each one holds a PRD.
   There are no separate decision records.

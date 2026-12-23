@@ -31,7 +31,7 @@ The parts of the file:
 | 2. An opinion needs evidence | The pull request gives the evidence, so that a later review can remove the text. A tool gets its defaults from a test with a record | `AGENTS.md:66`: keep the plugin simple until there is evidence for more |
 | 3. What `lmt` is | The reason for no MCP server: an agent runs a command quickly, and it can write its own code. The questions for a new need: does the harness have it, or does a good command-line tool have it? Does the skill need it again and again? | `AGENTS.md:67-69` go. Their steps "script, then CLI or MCP server" are against this principle |
 | 4. Tools of other people | "Official" means that the owner of the service or of the format makes the tool. The one exception is WerZatSong, and `docs/skill.md` gives it | `AGENTS.md:70`, with the stronger words of the PRD |
-| 5. Keys | The value comes from an environment variable. `lmt doctor` and the README say what each key adds and costs (spec-search.md, spec-skill.md) | `AGENTS.md:73-74`: few API keys, and a secret in an environment variable |
+| 5. Keys | The value comes from an environment variable. `lmt doctor` and the README say what each key adds, and the README says what it costs (spec-search.md, spec-skill.md) | `AGENTS.md:73-74`: few API keys, and a secret in an environment variable |
 | 6. Low friction | Few accounts, and no cookie file where possible | `AGENTS.md:73`: the friction of the user |
 | 7. Risk | The three hard lines. The user signs in by hand, and the agent then reads only the sites of the brief. `SKILL.md` holds the rules for the agent (spec-skill.md) | None |
 | 8. Blind spots are named | The principle and its reason. The part of the skill adds the pointer to `sources/blind-spots.md`, because a live file names no file that does not exist (spec-skill.md) | None |
@@ -138,7 +138,7 @@ Three things come in.
 - A new step comes before the present step 1, so the review has seven steps.
   The person supplies the folders of real investigations, and the last bullet of the present step 2 goes.
 - The main agent reads `INVESTIGATION.md` and `search-log.md` of each folder.
-  Proposed: it takes each dead end, each blind spot that stayed open, and each step in `## For the user`.
+  Proposed: it takes each dead end, each blind spot that stayed open, and each step that waits for the user (only the new template has `## For the user`).
   It also takes each place where the agent went around `lmt` or the skill.
 - Each one is a possible gap, and the main agent gives it to the subagent of its dimension.
 - The rule stays that no personal detail from a folder goes into a row.
@@ -152,7 +152,7 @@ Three things come in.
 
 | Result | What occurs |
 | --- | --- |
-| The entry is correct | It gets the new date, in the pull request of the review |
+| The entry is correct | A row with the date, and the entry gets the new date in the pull request of the review |
 | The entry is wrong, or its place is gone | A row in the errors of the skill, with the evidence |
 | The place gave no answer | "Not checked" with the reason, and the old date stays |
 
