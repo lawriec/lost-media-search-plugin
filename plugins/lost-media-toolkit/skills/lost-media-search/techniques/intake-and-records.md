@@ -185,8 +185,11 @@ The user cannot decide on a part that the message leaves out.
 **Work of other people:** <what exists, with links>. Do you know these people?
 **What I cannot read:** <each blind spot that matters, with its step in "For the user">
 **Needs and approvals:** <keys, sign-ins, access, uploads, downloads with a size>. What do you approve?
-**Cost limit:** <the present limit, and each large paid job with its estimate from --dry-run>. Which limit do you want?
-**Depth:** plan only, plan and leads (my proposal), or all avenues?
+**Cost limit:** <the present limit, and each large paid job with its estimate from --dry-run>. Which limit do you want for this plan?
+**Depth:** Which of these three do you want?
+- Plan only: the steps of the plan, one time.
+- Plan and leads (my proposal): the plan, then each good new lead.
+- All avenues: also the improbable ones.
 ```
 
 - Below the depth, add the other questions of "The questions for the user" that have no answer.
