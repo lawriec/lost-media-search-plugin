@@ -6,9 +6,10 @@ This file tells what `lmt doctor` checks, what each state means, and what a chec
 `lmt doctor` runs all checks, because a command can fail because of the set-up or because of a service, and one run shows the two.
 `lmt doctor --local` runs only the checks that send no request to a service: the checks of the set-up, the Kagi key, the Gemini key and torrent.
 It is for a closed network and for CI.
+yt-dlp and ia still come from PyPI at their first run.
+
 `lmt doctor --only <name>` runs one check, for example after a command that failed.
 "One check" below tells about it.
-yt-dlp and ia still come from PyPI at their first run.
 
 ## The states
 

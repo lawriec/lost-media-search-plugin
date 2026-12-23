@@ -39,12 +39,12 @@ uvx --python 3.13 --from "<skill folder>/toolkit" lmt <command>
 uvx --python 3.13 --from "<skill folder>/toolkit[torrent]" lmt torrent <info|get>
 ```
 
-- In this skill, `lmt <command>` means the full line above.
-- Run `lmt` from the investigation folder, because it writes large results to `files/` there.
+- In this skill, `lmt <command>` means the full line.
+- Run `lmt` from the investigation folder, because it writes large results to its `files/`.
 - With `--json`, `files` gives the path of each file that the command wrote.
-- After an error, do the `next:` step of its message before you try again.
+- After an error, do its `next:` step before you try again.
 - Run `lmt doctor` one time at the start of each session.
-  After a failure with no clear cause, run its check, for example `lmt doctor --only youtube`.
+  When a tool or service fails with no clear cause, run its check, for example `lmt doctor --only youtube`.
   Plan with the routes that work.
   - `fail` is a defect of the set-up: do its remedy.
   - `refused` and `down`: the service does not work from here now, so use the route in the remedy.
@@ -52,7 +52,7 @@ uvx --python 3.13 --from "<skill folder>/toolkit[torrent]" lmt torrent <info|get
     For an unset key, tell the user in one line what it adds and how to get it.
     With no Kagi key, use the web search of the harness.
 - With no `uvx`, tell the user to install uv from `https://docs.astral.sh/uv/`.
-- If uv cannot write its cache, set `UV_CACHE_DIR` and `UV_TOOL_DIR` to two temporary folders outside the investigation folder.
+- If uv cannot write its cache, set `UV_CACHE_DIR` and `UV_TOOL_DIR` to temporary folders outside the investigation folder.
 - If uv cannot get packages, tell the user to let the harness reach pypi.org and github.com.
 
 ## The method

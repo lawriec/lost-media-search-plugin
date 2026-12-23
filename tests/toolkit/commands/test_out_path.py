@@ -66,6 +66,27 @@ def test_a_capture_stops_before_its_request(web: FakeWeb, no_folder: Path) -> No
     assert web.requests == []
 
 
+def test_the_text_of_a_capture_has_the_same_check(web: FakeWeb, tmp_path: Path) -> None:
+    """With --text, the command writes a second file next to the first one."""
+    (tmp_path / "p.html.txt").mkdir()
+
+    error = error_of(
+        "archive", "get", "example.com", "--text", "--out", str(tmp_path / "p.html")
+    )
+
+    assert is_not_writable(error)
+    assert web.requests == []
+    assert not (tmp_path / "p.html").exists()
+
+
+def test_an_empty_path_is_not_writable(web: FakeWeb) -> None:
+    """A variable of the shell with no value gives it, and it names a folder."""
+    error = error_of("transcribe", VIDEO, "--end", "60", "--out", "")
+
+    assert is_not_writable(error)
+    assert web.requests == []
+
+
 @pytest.mark.usefixtures("no_network_variables")
 def test_the_frames_of_a_url_stop_before_their_request(
     no_folder: Path, tmp_path: Path
@@ -92,12 +113,17 @@ def test_the_text_of_captions_has_the_same_code(
     assert is_not_writable(error_of("captions", str(source), "--out", str(no_folder)))
 
 
-def test_a_file_that_nobody_can_change_is_not_writable(
-    web: FakeWeb, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+@pytest.mark.parametrize("is_there", [True, False], ids=["old-file", "bad-name"])
+def test_a_file_that_the_system_refuses_is_not_writable(
+    web: FakeWeb, tmp_path: Path, monkeypatch: pytest.MonkeyPatch, *, is_there: bool
 ) -> None:
-    """The folder accepts a new file, but the old file refuses the new text."""
-    path = tmp_path / "old.txt"
-    path.write_text("old", encoding="utf-8")
+    """The folder accepts another file, but not a change of this one.
+
+    Windows also refuses a new name with `?`, which is usual in a title.
+    """
+    path = tmp_path / "who.txt"
+    if is_there:
+        path.touch()
     opened = Path.open
 
     def refuse(self: Path, mode: str = "r", encoding: str | None = None) -> object:
@@ -111,6 +137,7 @@ def test_a_file_that_nobody_can_change_is_not_writable(
 
     assert is_not_writable(error)
     assert "Permission denied" in error["message"]
+    assert error["not_done"] == "the command did not start its work."
     assert web.requests == []
 
 
@@ -125,6 +152,18 @@ def test_the_check_keeps_the_file_that_is_there(web: FakeWeb, tmp_path: Path) ->
     assert error["code"] == "no_answer_text"
     assert path.read_text(encoding="utf-8") == "old"
     assert [each.name for each in tmp_path.glob(".*.part")] == []
+
+
+def test_the_check_leaves_no_file_when_the_service_fails(
+    web: FakeWeb, tmp_path: Path
+) -> None:
+    """An empty file at --out looks like a result."""
+    path = tmp_path / "new" / "a.txt"
+    web.add(ASK, answer_with(""))
+
+    error_of("transcribe", VIDEO, "--end", "60", "--out", str(path))
+
+    assert list(path.parent.iterdir()) == []
 
 
 def test_a_dry_run_makes_no_folder(web: FakeWeb, tmp_path: Path) -> None:

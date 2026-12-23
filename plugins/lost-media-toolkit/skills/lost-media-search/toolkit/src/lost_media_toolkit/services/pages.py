@@ -120,6 +120,11 @@ def _joined(start: str, link: str) -> str | None:
         return None
 
 
+def text_beside(path: Path) -> Path:
+    """Give the path of the text for a capture in a file that the user named."""
+    return path.with_name(f"{path.name}.txt")
+
+
 def write_text(
     command: str, subject: str, path: Path, content_type: str, *, out: Path | None
 ) -> Path | None:
@@ -136,7 +141,7 @@ def write_text(
     text_path = (
         files.result_path(command, f"{subject} text", "txt")
         if out is None
-        else path.with_name(f"{path.name}.txt")
+        else text_beside(path)
     )
     text_path.write_text(f"{text}\n", encoding="utf-8")
     return text_path

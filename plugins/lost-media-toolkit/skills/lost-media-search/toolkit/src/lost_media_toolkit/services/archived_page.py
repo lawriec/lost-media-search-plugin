@@ -64,6 +64,12 @@ class Target:
     out: Path | None = None
     text: bool = False
 
+    def check(self) -> None:
+        """Stop when the file of --out, or the file with its text, has no place."""
+        files.check_out(self.out)
+        if self.out is not None and self.text:
+            files.check_out(pages.text_beside(self.out.resolve()))
+
 
 @dataclass(frozen=True)
 class _Facts:
@@ -165,7 +171,7 @@ def get(
     Common Crawl comes only when the Wayback Machine has no capture in the period of
     the time, hides the site or fails.
     """
-    files.check_out(target.out)
+    target.check()
     asked: dict[str, Answer] = {}
     url = target.url
     saved = row = None

@@ -33,7 +33,7 @@ The library makes the start of each command slower, and it does its own retries 
 - A daily limit stops the command at once with exit code 5 and the code `daily_limit`, because a retry cannot help.
   The code of the error is `quota_exceeded`, or the body names a quota with `PerDay`.
   Another 429 gets the usual retries, apart from a refusal about money.
-- A refusal about money gives `request_refused` (4) with no retry, and the next step sends the user to the page that the message of the service names.
+- A refusal about money, for a question or an upload, gives `request_refused` (4) with no retry, and the next step sends the user to the page that the message of the service names.
   A project with no credit gives 402, and a project at its spending cap gives 429.
   When the message names no page, the next step gives the billing page of AI Studio.
 - A bad key gives `bad_key` (3), a model that does not exist gives `unknown_model` (2), and another refusal gives `request_refused` (4) with the message of the service.

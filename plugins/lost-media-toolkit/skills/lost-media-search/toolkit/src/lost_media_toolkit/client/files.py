@@ -95,7 +95,9 @@ def result_path(
 
 
 @contextmanager
-def part_file(out: Path | None = None) -> Generator[Path]:
+def part_file(
+    out: Path | None = None, *, not_done: str = "the result is not saved."
+) -> Generator[Path]:
     """Give a hidden file next to the result, for the bytes that arrive in parts.
 
     The folder is the one of `out`, or else the one for the result files. The file
@@ -117,7 +119,7 @@ def part_file(out: Path | None = None) -> Generator[Path]:
         raise InvalidInputError(
             message,
             code="not_writable",
-            not_done="the result is not saved.",
+            not_done=not_done,
             next_step="run the command from a folder that you can write."
             if out is None
             else "give --out with a path that you can write.",
@@ -129,14 +131,19 @@ def check_out(out: Path | None, *, folder: bool = False) -> None:
 
     `out` is a file, or the folder of the result files with `folder`. The function
     makes the folder, so that no request goes out for a result that has no place.
+    It also opens the file itself, because the system can refuse only its name.
     """
     if out is None:
         return
     file = out / "result" if folder else out.resolve()
-    with part_file(file) as temporary:
+    with part_file(file, not_done="the command did not start its work.") as temporary:
         temporary.touch()
-        if file.is_file():
-            file.open("ab").close()
+        if folder:
+            return
+        is_new = not file.exists()
+        file.open("ab").close()
+        if is_new:
+            file.unlink()
 
 
 def write_result(

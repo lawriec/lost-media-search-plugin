@@ -191,7 +191,8 @@ A record that does not exist or does not parse reads as `None`.
 - With `out=PATH` from the option `--out`, it gives that path with no number, so the user can replace a file.
 - A path of `--out` that cannot be written gives the code `not_writable` with exit code 2.
   A command that sends a request calls `files.check_out` before the first one, so no answer, and no paid answer, is lost.
-  The check makes the folder of the path, and it does not change a file that is there.
+  The check makes the folder of the path, and the folder must accept a new file.
+  It does not change a file that is there, and a file that is read-only also gives this code.
 - A slug keeps the letters, the digits and the combining marks of each script in lower case, with hyphens, to 60 characters and 120 bytes.
   A name that Windows reserves for a device, such as `con`, gets `-1`.
 - A command that gives a list sets `items` (one line of plain text for each item), `items_field` (the name of the list in `data`) and `subject`.
@@ -231,7 +232,7 @@ next: <what to do now>
 
 Click finds an incorrect option, a missing argument or an unknown command before the body of the command starts.
 With `--json` on the command line, `cli.start` gives such an error as the usual envelope, with the code `usage` and exit code 2.
-`command` is then `lmt` when no command has the name.
+`command` is then the last command or group that click found, or `lmt` when it found none.
 With no `--json`, the text of click stays.
 
 | Exit code | Error class | Meaning |

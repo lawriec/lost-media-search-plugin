@@ -167,6 +167,7 @@ def convert(source: Path, *, out: Path | None) -> Converted:
             next_step="give a file with the extension .json3, .vtt or .srt. yt-dlp "
             "writes json3 with --sub-format json3.",
         )
+    files.check_out(out)
     lines = [line for cue in _read(source, kind) if (line := _line(cue))]
     data = "".join(f"{line}\n" for line in lines).encode(errors="replace")
     path = files.write_result("captions", source.name, "txt", data, out=out)

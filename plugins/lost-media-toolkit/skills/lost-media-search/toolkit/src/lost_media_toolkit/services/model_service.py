@@ -189,6 +189,7 @@ class ModelService:
                 "X-Goog-Upload-Offset": "0",
             },
             policy=TIME_LIMITS,
+            refused=_long_limit,
         )
         return _data(finished)["file"]
 
@@ -280,8 +281,8 @@ def _long_limit(response: httpx.Response) -> None:
     raise RateLimitedError(
         message,
         not_done="the command stopped at this request.",
-        next_step="run the same command again tomorrow. Billing on the key removes "
-        "the limit.",
+        next_step="run the same command again tomorrow. Billing on the key, at "
+        f"{BILLING_PAGE}, removes the limit.",
         code="daily_limit",
     )
 
@@ -309,7 +310,8 @@ def _check(response: httpx.Response) -> None:
             code=RECITATION,
         )
     told = error.get("message") or f"{response.status_code} {response.reason_phrase}"
-    if response.status_code == httpx.codes.PAYMENT_REQUIRED or "billing" in told:
+    unpaid = response.status_code == httpx.codes.PAYMENT_REQUIRED
+    if unpaid or "billing" in told.lower():
         raise _billing(told)
     message = f"{REFUSED}: {told}"
     raise _refusal(response, error)(message)

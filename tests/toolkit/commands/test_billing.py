@@ -14,8 +14,10 @@ from tests.toolkit.fake_web import FakeWeb, json_answer
 from tests.toolkit.make_media import TONE, make
 from tests.toolkit.model_web import (
     ASK,
+    FINISH,
     START,
     VIDEO,
+    add_upload,
     answer_with,
     error_of,
     investigation,
@@ -80,9 +82,21 @@ def ask(source: str = VIDEO) -> Result:
             400,
             "https://aistudio.google.com/billing",
         ),
+        (
+            {"error": {"code": 403, "message": "Billing is disabled."}},
+            403,
+            "https://aistudio.google.com/billing",
+        ),
         ({}, 402, "https://aistudio.google.com/billing"),
     ],
-    ids=["no-credit", "no-credit-429", "spending-cap", "no-billing", "no-message"],
+    ids=[
+        "no-credit",
+        "no-credit-429",
+        "spending-cap",
+        "no-billing",
+        "off",
+        "no-message",
+    ],
 )
 def test_a_refusal_about_money_names_the_billing_page(
     web: FakeWeb, body: dict, status: int, page: str
@@ -112,6 +126,18 @@ def test_an_upload_gives_the_same_next_step(web: FakeWeb, tmp_path: Path) -> Non
     web.add(START, json_answer({"error": {"code": 402, "message": NO_CREDIT}}, 402))
 
     assert MANAGE in error_of(ask(str(sound)))["next"]
+
+
+def test_a_cap_at_the_end_of_an_upload_gets_no_retry(
+    web: FakeWeb, tmp_path: Path
+) -> None:
+    """The bytes of the file go out in a second request."""
+    sound = make(tmp_path / "tone.flac", *TONE)
+    add_upload(web)
+    web.routes[FINISH] = [json_answer({"error": {"code": 429, "message": CAP}}, 429)]
+
+    assert "https://ai.studio/spend" in error_of(ask(str(sound)))["next"]
+    assert len(web.to(FINISH)) == 1
 
 
 def test_a_transcript_keeps_its_paid_parts(web: FakeWeb, tmp_path: Path) -> None:
