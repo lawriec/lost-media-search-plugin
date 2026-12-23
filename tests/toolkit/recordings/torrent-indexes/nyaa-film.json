@@ -1,0 +1,15 @@
+{
+  "service": "Torrent indexes",
+  "recorded": "2026-12-23",
+  "request": {
+    "method": "GET",
+    "url": "https://nyaa.si/?page=rss&q=sintel"
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/xml"
+    },
+    "text": "<rss xmlns:atom=\"http://www.w3.org/2005/Atom\" xmlns:nyaa=\"https://nyaa.si/xmlns/nyaa\" version=\"2.0\">\n\t<channel>\n\t\t<title>Nyaa - &#34;sintel&#34; - Torrent File RSS</title>\n\t\t<description>RSS Feed for &#34;sintel&#34;</description>\n\t\t<link>https://nyaa.si/</link>\n\t\t<atom:link href=\"https://nyaa.si/?page=rss\" rel=\"self\" type=\"application/rss+xml\" />\n\t\t<item>\n\t\t\t<title>[Devil-fansub] Sintel 2010[BluRay][B8D00F91]</title>\n\t\t\t\t<link>https://nyaa.si/download/567811.torrent</link>\n\t\t\t\t<guid isPermaLink=\"true\">https://nyaa.si/view/567811</guid>\n\t\t\t\t<pubDate>Tue, 24 Jun 2014 15:15:00 -0000</pubDate>\n\n\t\t\t\t<nyaa:seeders>0</nyaa:seeders>\n\t\t\t\t<nyaa:leechers>1</nyaa:leechers>\n\t\t\t\t<nyaa:downloads>0</nyaa:downloads>\n\t\t\t\t<nyaa:infoHash>d8ffc008b02c79e68510afaa851838b604d7ba70</nyaa:infoHash>\n\t\t\t<nyaa:categoryId>1_3</nyaa:categoryId>\n\t\t\t<nyaa:category>Anime - Non-English-translated</nyaa:category>\n\t\t\t<nyaa:size>523.5 MiB</nyaa:size>\n\t\t\t<nyaa:comments>0</nyaa:comments>\n\t\t\t<nyaa:trusted>No</nyaa:trusted>\n\t\t\t<nyaa:remake>No</nyaa:remake>\n\t\t\t<description><![CDATA[<a href=\"https://nyaa.si/view/567811\">#567811 | [Devil-fansub] Sintel 2010[BluRay][B8D00F91]</a> | 523.5 MiB | Anime - Non-English-translated | d8ffc008b02c79e68510afaa851838b604d7ba70]]></description>\n\t\t</item>\n\t</channel>\n</rss>"
+  }
+}

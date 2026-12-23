@@ -23,7 +23,7 @@ Proposed: the new modules, and the files that change.
 | --- | --- | --- |
 | `commands` | `wiki.py`, `browser.py`, `find_clip.py`, `game_names.py` | The options and the result of each command. `lmt torrent search` goes into `torrent.py` |
 | `services` | `wiki.py`, `wikidata.py`, and `wiki_api.py` below them | The reads of a wiki, the item of Wikidata; the address of the API, the pace, the errors in an answer, the long lists |
-| `services` | `torrent_indexes.py`, `web_page.py`, `clip_match.py`, `game_names.py` | The indexes and the join, the files of a page, the score of a clip, the names in a file |
+| `services` | `torrent_indexes.py` with `torrent_rows.py` below it, `web_page.py`, `clip_match.py`, `game_names.py` | The indexes and the join, the readers of their answers, the files of a page, the score of a clip, the names in a file |
 | `client` | `browser.py` | Each call to Playwright, with its import in a `try` block, as `bittorrent.py` has it for libtorrent |
 
 The import contracts in the root `pyproject.toml` get these modules, and only `wiki.py` and `wikidata.py` use `wiki_api.py`.
@@ -111,10 +111,10 @@ The addresses, the forms and the traps come from one test (2026-12-23-research-d
 | Index | Address | Form | Trap |
 | --- | --- | --- | --- |
 | `piratebay` | `https://apibay.org/q.php?q=<words>&cat=0` | JSON | With no result it gives one false row, with `id` 0 and a hash of zeros |
-| `bt4g` | `https://bt4gprx.com/search?q=<words>&page=rss` | RSS with a magnet | 15 rows, no seeds. The size is a text in the description |
-| `bitsearch` | `https://bitsearch.eu/search?q=<words>` | HTML with a magnet | Two equal magnets for each row, with `=` as `&#x3D;`. The date is month, day, year |
+| `bt4g` | `https://bt4gprx.com/search?q=<words>&page=rss` | RSS with a magnet | 15 rows, no seeds. The size is a text in the description. `&p=2` gives the same rows |
+| `bitsearch` | `https://bitsearch.eu/search?q=<words>` | HTML with a magnet | Two equal magnets for each row, with `=` as `&#x3D;`. The date is month, day, year. It gives the address of the `.torrent` file |
 | `nyaa` | `https://nyaa.si/?page=rss&q=<words>` | RSS with a hash | Japanese media. It gives the address of the `.torrent` file |
-| `filemood` | `https://filemood.com/result?q=<words>` | HTML | It searches the names of the files inside a torrent. The hash is the end of the page address. The second request, some minutes later, gave 429 |
+| `filemood` | `https://filemood.com/result?q=<words>` | HTML | It searches the names of the files inside a torrent, and shows at most five. It takes the hyphens and the quotation marks out of the words. The hash is the end of the page address. A second request can give 429, and the same request got its answer 7 s later in most tests |
 
 | Field (proposed) | Content |
 | --- | --- |
@@ -127,12 +127,12 @@ The addresses, the forms and the traps come from one test (2026-12-23-research-d
 | All indexes | For one title, BT4G gave 7 hashes and Bitsearch gave 8 that no other index had, so no index replaces the others |
 | Not in the list | Knaben gave no new hash for the same title. Most new results of Torrents-CSV were other films |
 | The hash | It comes in large or small letters, so the join uses small letters |
-| The size | BT4G and Bitsearch write MB and GB but count in units of 1,024. Their 284.19 MB is 297,994,240 bytes at The Pirate Bay (2026-12-23-facts-from-saved-answers.md) |
-| Different values (proposed) | A value that no index gives is null. When two indexes differ, the row takes the exact size, the highest count of seeds and the oldest date |
+| The size | BT4G and Bitsearch write MB and GB but count in units of 1,024, and Filemood counts in units of 1,000. Their 284.19 MB is 297,994,240 bytes at The Pirate Bay (2026-12-23-facts-from-saved-answers.md) |
+| Different values (proposed) | A value that no index gives is null. When two indexes differ, the row takes the size with the most exact last digit, the highest count of seeds and the oldest date |
 | The order (proposed) | The first row of each index comes first, then the second ones. The order does not use the seeds: BT4G gives none, and a count of seeds is no proof |
 | `magnet` | It has the hash, the name and each tracker that the indexes gave, so the agent gives it to `lmt torrent info` as it is. Plain output shows the hash, and its last line gives the short form `magnet:?xt=urn:btih:<hash>` |
-| A failure | An index that fails or refuses does not stop the others, and a warning names it with its `link`. An empty result names the indexes that answered and those that did not |
-| The tries (proposed) | Each index gets one retry and not four, so that one dead site does not hold the command. It uses the field for the tries that `HostPolicy` gets (spec-archives.md) |
+| A failure | An index that fails or refuses does not stop the others, and a warning names it with its `link`. A page with another form is a failure and not an empty result. A dead proxy stops the command. An empty result names the indexes that answered and those that did not |
+| The tries (proposed) | Each index gets one retry after 7 s, and not four, so that one dead site does not hold the command. It uses the field for the tries that `HostPolicy` gets (spec-archives.md) |
 
 | Code (proposed) | Exit code | When |
 | --- | --- | --- |
@@ -265,7 +265,7 @@ Proposed: the new rows of the table of hosts, with the 5 s that the skill gives 
 | Command | Check of `lmt doctor` | Recorded answers and tests | Doc |
 | --- | --- | --- | --- |
 | `lmt wiki` | The three wiki checks stay, and they move from `web_services.py` to `services/wiki.py` | Recorder `wiki`: each subcommand, an incorrect path, a missing page, a deleted article. The three temporary errors are made by hand | New `docs/wiki.md` |
-| `lmt torrent search` | Proposed: one check `torrent indexes` asks each index but Filemood, which refuses a second request. It is `ok` when one answers, and `detail` names the others | Recorder `torrent_indexes`: the free film `sintel` and a query with no result, for each index | `docs/torrent.md` |
+| `lmt torrent search` | Proposed: one check `torrent indexes` asks each index but Filemood, which can refuse a second request. It is `ok` when one answers, and `detail` names the others | Recorder `torrent_indexes`: the free film `sintel` and a query with no result, for each index | `docs/torrent.md` |
 | `lmt browser` | `browser`, a local check: with the extra and Chromium, it opens an empty page. Else the state is `skip` with the reason | The table of tests above, and no recorded answer | New `docs/browser.md` |
 | `lmt find-clip`, `lmt game-names` | None: ffmpeg has its check | The made sounds and files of `test_skill_scripts.py`, now through the command line | `docs/media.md` |
 
@@ -287,12 +287,14 @@ For a test in the build:
 - Does Fandom count the requests to all its wikis together, so that all hosts of `fandom.com` must share one pace?
 - What does a wiki answer when it refuses `--titles`, and which other temporary errors do the wikis give?
 - Do BT4G and Bitsearch give a second page, because the first version reads only one page of each index?
+  Answer: Bitsearch does, with `&page=2`, and the RSS of BT4G does not.
 - Does Knaben v2 give torrents of Rutracker and 1337x, so that it is one more index for Russian media (2026-12-23-research-direct-routes.md)?
+  Answer: no. For `sintel` and `big buck bunny` it gave only The Pirate Bay, Nyaa and YTS.
 - Does the import of `numpy` make the start of each command slower, or only the start of `lmt find-clip`?
 
 For the maintainer:
 
 - Can the first run of `lmt browser` download Chromium with no question, or does the agent ask first?
-- Is `defusedxml` acceptable as a new base package?
+- Is `defusedxml` acceptable as a new base package (the answer is yes)?
 - Do the lines for the constant tones and for the closed captions of line 21 stay in the skill?
   The review names them too, and the PRD makes only two scripts into commands.

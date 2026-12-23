@@ -5,7 +5,7 @@ This file tells how the recorder gets the answers of the real services, and how 
 The recorder is `tests/toolkit/record.py`, and `tests/toolkit/recorded.py` reads its files.
 
 - A fake answer of a service is a recorded answer of the real service.
-  The tests of the Wayback Machine, of Common Crawl, of the search service, of the model service and of the web services of `lmt doctor` use recorded answers.
+  The tests of the Wayback Machine, of Common Crawl, of the search service, of the model service, of the torrent indexes and of the web services of `lmt doctor` use recorded answers.
   The good answer of the Reddit archive is made by hand, because the service is often down.
   The index of a crawl for the edges of the search is made by hand in `tests/toolkit/fake_crawls.py`, because no real answer has each edge.
   Each key of it is in the test, so the key function does not test itself.
@@ -17,7 +17,8 @@ The recorder is `tests/toolkit/record.py`, and `tests/toolkit/recorded.py` reads
   CI and `uv run task test` do not run it, and a service that costs money gets one module at a time.
   The task does not follow a redirect of a GET, so a redirect and its target are two requests.
   It keeps only the headers in `recorded.KEPT_HEADERS`, and writes `~` for the home folder and `***` for each secret that `config.redact` hides, for each one of `recorded.SECRET_PARAMS`, and for the ID of a request in `meta.trace`.
-  A new secret goes into one of these two lists, and you read each new file for personal details before you commit it.
+  A recorder can also give patterns in `hidden`, for example for the name of the person who uploaded a torrent.
+  A new secret goes into one of these lists, and you read each new file for personal details before you commit it.
 - A recorder module gives `RECORDER = Recorder(service, folder, requests)`, where the folder is the service name in lower case with hyphens.
   Its requests use subjects that do not change, and its docstring names them.
   A `Request` with a `body` is a POST, and another one is a GET.
