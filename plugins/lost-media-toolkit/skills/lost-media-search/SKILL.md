@@ -56,7 +56,8 @@ uvx --python 3.13 --from "<skill folder>/toolkit[torrent]" lmt torrent <info|get
 
 ### The start
 
-1. Run `lmt init "<title>"` before the first search.
+1. Run `lmt init "<title>"` in the folder of the session, before the first search.
+   Do not use a temporary folder, because the user keeps the investigation, and tell the user the path.
    When the user already gave a cost limit, set it with `lmt cost limit <USD>`.
 2. Read all the material of the user: each link, file, note and comment.
    Later posts often correct the first post.
@@ -88,9 +89,10 @@ Write to no person, and use no sign-in of the user.
 
 ### The alignment
 
-1. Read the section "The alignment" of `techniques/intake-and-records.md`, also when you read the file before.
-2. Send one message in its form, with each heading.
-3. Stop, and write the brief only after the answers.
+1. Make sure that `INVESTIGATION.md` has the avenues, the forms of the target, and the steps in `## For the user`.
+2. Read the section "The alignment" of `techniques/intake-and-records.md`, also when you read the file before.
+3. Send one message in its form, with each heading and each question.
+4. Stop, and write the brief only after the answers.
 
 | Depth | The agent does | The work is done when |
 | --- | --- | --- |
