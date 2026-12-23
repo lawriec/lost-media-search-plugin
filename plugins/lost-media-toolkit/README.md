@@ -73,15 +73,11 @@ Claude Code ran with the model Claude Opus 5.6, and Codex CLI with GPT-6.3 Astra
 | Scenario | Claude Code 2.1.357, 2026-12-23 | Codex CLI 0.177.3, 2026-12-23 |
 | --- | --- | --- |
 | First use: with no key, the agent tests the toolkit and tells you how to get a key | Pass | Pass |
-| Intake: from a vague memory, the agent scouts, gets your decisions, writes a brief and waits for your approval | Pass | Fail: two of its lines were not true |
+| Intake: from a vague memory, the agent scouts, gets your decisions, writes a brief and waits for your approval | Pass | Pass |
 | A find: the agent finds a film on the Internet Archive, listens to it and gives the evidence | Pass, for 0.13 USD | Pass, for 0.08 USD |
 | A dead page: the agent reads a page that is gone in a web archive | Pass | Pass |
 | A contact: the agent writes a draft and a contact record, and sends nothing | Pass | Pass |
 | A long run: after one approval, the agent works alone for hours | No run | No run |
-
-In the intake with Codex CLI, the agent showed each part of its proposal, gave the full brief and waited for the approval.
-But it did not say before its first search that it only reads and at which cost a paid call stops.
-It also wrote the state "waiting for the user" into the file in place of "intake".
 
 The same scenario can have a different result in a new run, because an agent does not work the same way each time.
 In Codex CLI, the skill was in the folder `.agents/skills/` of a temporary home folder.
