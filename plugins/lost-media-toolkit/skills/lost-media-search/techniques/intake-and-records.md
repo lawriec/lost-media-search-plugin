@@ -193,7 +193,7 @@ The user cannot decide on a part that the message leaves out.
 ```
 
 - With each approval, give its warning from "People, money and downloads" of `SKILL.md`.
-  Say also if the target can be disturbing.
+  If the target can be disturbing (NSFL), say so one time.
 - Below the depth, add the other questions for this user from "The questions for the user" that have no answer.
 - With no paid key, leave out the question for the cost limit.
 - An open answer gets the default of `SKILL.md`.
@@ -336,13 +336,15 @@ Give each avenue a number, `A1`, `A2`, and so on.
 The plan and the steps for the user name it.
 
 ```text
-- A<n> | <high, medium or low> | <open, working, done, needs the user or left out> | <the way to look, with its method> | <the need, or none> | <the next action, or the reason of the end>
+- A<n> | <high, medium or low> | <open, working, done, needs the user or left out> | <the way to look, with its method> | <the need, with U<n> when the avenue waits for the user, or none> | <the next action, or the reason of the end>
 ```
 
 - An avenue with a high priority can give the target or a copy.
   One with a medium priority can give a fact that opens a new avenue.
   Each other avenue has a low priority, and a lead gets its priority in the same way.
 - `left out` is a decision of the user, so it keeps its line and its reason.
+- With the state `needs the user`, the need names the entry in `## For the user`, for example `U2`.
+  A part in a service that stays down also becomes an entry.
 
 ## Steps for the user
 

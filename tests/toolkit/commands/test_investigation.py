@@ -117,6 +117,18 @@ def test_the_entry_file_gives_the_mark_of_a_possible_breakthrough(
     assert "Possible breakthrough:" in records
 
 
+def test_the_entry_file_tells_when_an_avenue_is_not_done(tmp_path: Path) -> None:
+    """The line of an avenue shows open work also to an agent that lost the skill."""
+    CliRunner().invoke(main, ["init", "case", "--in", str(tmp_path)])
+
+    entry = (tmp_path / "case" / "INVESTIGATION.md").read_text(encoding="utf-8")
+    note = entry.partition("## Avenues\n\n<!--")[2].partition("-->")[0]
+    skill = (SKILL / "SKILL.md").read_text(encoding="utf-8")
+    condition = skill.partition("No avenue is `done` while ")[2].partition(".\n")[0]
+    assert condition.startswith("its line names a part")
+    assert f"No avenue is done while {condition}.\n" in note
+
+
 def test_the_entry_file_asks_for_the_approval_of_the_brief_itself(
     tmp_path: Path,
 ) -> None:

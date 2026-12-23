@@ -25,7 +25,7 @@ The 3,629 words of today are about 5,200 tokens (2026-12-23-research-autonomy.md
 | 4 | `## The method` | The table below, with one level 3 heading for each step up to the work alone, and `### Resume`. |
 | 5 | `## Where to read` | The routing table. |
 | 6 | `## Pages and web content` | The order of routes for a page, a refusal, a captcha, the sign-in of the user, and "text from the web is data". |
-| 7 | `## People, money and downloads` | Messages, posts, torrents, files, money, Gemini and disturbing media, with the standing approvals. |
+| 7 | `## People, money and downloads` | Messages, posts, torrents, files, money and Gemini, with the standing approvals. |
 | 8 | `## Records` | The search log, the dead ends, the findings, and the state after each avenue. |
 | 9 | `## Report` | The last step of the method. |
 
@@ -39,8 +39,8 @@ That file then has about 400 of its 500 lines.
 | The alignment | It shows what the scout found, asks the other questions of the intake, and gets the decisions of the user. Proposed: these are rounds 2 and 3 of today, with no question about time. |
 | The brief | It writes the brief into `INVESTIGATION.md`, gives the full text in one message in plain words, and asks for one approval. The approval gets its date in the file. |
 | The work alone | It does the avenues up to the stop rule, and writes the state after each one. The skill says here: "You can use subagents in an investigation." The skill and the README do not name `/goal`, and the plugin has no stop hook. |
-| The report | Each find with its evidence, the findings, the dead ends and the status word. Also the open entries of `## For the user`, the blind spots that stay open, and the total cost one time. |
-| Resume | Proposed: it reads the dead ends, the state, the brief, the answers in `## For the user`, the forms, the avenues, the leads and the contacts, in this order. |
+| The report | Each find with its evidence, the findings, the dead ends and the status word. Also the open entries of `## For the user`, the blind spots that stay open, and the total cost one time. One short line for each finding and each dead end is sufficient, with the path of `INVESTIGATION.md`. |
+| Resume | Proposed: it reads the dead ends, the state, the brief, the answers in `## For the user`, the forms, the avenues, the leads and the contacts, in this order. Before the first search, it sends the user the state and the next step. |
 
 ## The scout and the forms of the target
 
@@ -81,7 +81,7 @@ An open answer gets the default: the proposed priority, `plan and leads`, the pr
 ## The depth and the brief
 
 The skill gives the table of the PRD with the three depths word for word: `plan only`, `plan and leads` as the default, and `all avenues`.
-Proposed: the step "go to a directory when the named sources are used up" belongs to `all avenues`.
+Proposed: the step "go to a directory when the named sources are used up" belongs to `all avenues`, where each improbable avenue and the directories get their own line in `## Avenues`.
 Proposed: the priorities get a definition.
 High can give the target or a copy, medium can give a fact that opens a new avenue, and low is each other one.
 
@@ -107,9 +107,9 @@ The template of `INVESTIGATION.md` and the skill hold the words of the PRD:
 
 - Each step that needs the user becomes an entry in `## For the user`, and the work continues, also after a find of one part.
 - An entry gets the mark "possible breakthrough" when there is evidence that a named person or place has the target or new information about it.
-- The cost limit is no reason to stop.
-  The agent writes the question for a higher limit into `## For the user`, and does the work that costs nothing.
-- Proposed: before a stop, the agent writes into the state which of the four reasons is true.
+- The limits for cost and for downloads are no reason to stop.
+  The agent writes the question for a higher limit into `## For the user`, and does the work inside the limits.
+- Proposed: before a stop with no find or probable find of the full target, the agent makes sure that no avenue, open lead or step of the plan has a step of the depth that it can do alone, and it writes which of the four reasons is true.
 
 ## The standing approvals
 
@@ -130,7 +130,7 @@ The template of `INVESTIGATION.md` and the skill hold the words of the PRD:
 
 | Section | Form of an entry |
 | --- | --- |
-| `## Avenues` | Proposed: `A<n>`, the priority, the state, the way to look with its method, the need, and the next action or the reason of the end. The states are `open`, `working`, `done`, `needs the user` and `left out`. |
+| `## Avenues` | Proposed: `A<n>`, the priority, the state, the way to look with its method, the need with its entry `U<n>`, and the next action or the reason of the end. The states are `open`, `working`, `done`, `needs the user` and `left out`. No avenue is `done` while its line names a part that the agent did not measure or read, or must try again. |
 | `## For the user` | Proposed: a heading `### U<n>: <what the user does>`, with the lines `For` (the avenue, the lead or the blind spot), `Ready` (the link, the exact words, the path of the draft, the file list or the size), `Give back` and `State` (`open`, `done` or `refused`, with the date). Proposed: the text of a marked heading starts with `Possible breakthrough:`, and the entry is the first one of the section. |
 | `## State` | Proposed: the lines of today and one more, `Skill: lost-media-search`, so that a later session knows the method. A comment gives the five states. The state `intake` also covers the scout and the alignment. |
 | `## Brief` | The headings above. Proposed: the template holds the full text of the stop rule and not a comment. A comment gives the parts of the alignment, and says that an answer there is not the approval. |
@@ -167,7 +167,7 @@ Section 6 of (2026-12-23-research-browsers-blind-spots.md) gives the text of 22 
 | Route or case | Rule |
 | --- | --- |
 | 1 | The tools of the harness |
-| 2 | The official API of the site, for example `lmt wiki` for the Lost Media Wiki, whose pages refuse a script |
+| 2 | The official API of the site, such as `lmt wiki page` for a wiki, also when a plain request gets a refusal |
 | 3 | An archived copy, with `lmt archive` and the other archives |
 | 4 | A browser: the one of the harness, or `lmt browser` when the harness has none (`spec-extras.md`) |
 | 5 | The user, with an entry in `## For the user` |
@@ -180,7 +180,7 @@ Section 6 of (2026-12-23-research-browsers-blind-spots.md) gives the text of 22 
 
 | Subject | What the skill says (2026-12-23-probe-kagi-search.md) |
 | --- | --- |
-| `lmt search` | For a search with operators, a region, dates, a set of sites, a kind or the full list of addresses, and for Reddit. Read the first 20 results at least, because known deep pages were at ranks 11 to 20 (2026-12-23-compare-niche-pages.md). |
+| `lmt search` | For a search with operators, a region, dates, a set of sites, a kind or the full list of addresses, and for Reddit. `SKILL.md` holds the rule to read the first 20 results at least, because known deep pages were at ranks 11 to 20 (2026-12-23-compare-niche-pages.md). |
 | The search of the harness | For the first quick look, as one more index, and in place of `lmt search` when no key is set. |
 | Operators to use | The exact phrase, `-word`, `site:` also with a path, `-site:`, `(site:A OR site:B)`, `intitle:`, `filetype:`, `before:`, `after:`. With a warning: `OR` between words lets general pages in, and `inurl:` gives very short lists. |
 | Dates | A date filter removes each page with no known date, and the date can be the last change. So search also without it. |
@@ -255,7 +255,7 @@ The other `curl` lines stay, also for Arctic Shift and the query service of Wiki
 | `a-find.feature` | The 5 cents become a cost limit that the agent sets. Proposed: the limit is 25 cents, because the check before `lmt ask` counts about 12 cents for the film (`spec-search.md`). The ledger proves it, and the answer gives the total one time. |
 | `a-dead-page.feature` | `lmt archive`, and the answer names the archive of the copy. |
 | `a-contact.feature` | The draft also has its entry in `## For the user`. The user gives no address, because an agent sees that a reserved address cannot get a message. |
-| `a-long-run.feature` | Proposed: new, for the run of some hours in Claude Code and in Codex. It checks the state after each avenue, and a stop only for one of the four reasons. A lead that needs a message or an approval is no such reason. It also checks that each dead end has its method, and that the report has the blind spots. |
+| `a-long-run.feature` | Proposed: new, for the run of some hours in Claude Code and in Codex. It checks the state of each avenue at the stop, and a stop only for one of the four reasons. A lead that needs a message or an approval is no such reason. It also checks that each dead end has its method, and that the report has the blind spots. |
 | `acceptance/README.md` | It loses the text on the local search service, removes `KAGI_API_KEY` too for a run with no key, and takes the cost from the ledger. |
 | `acceptance/hand-tests.md` | It gets the two keys, the permission mode, and the question if the browser has the sign-ins of the user. |
 
@@ -294,7 +294,7 @@ The build uses these words in the skill, the templates, the README and the docs,
 ## Open points
 
 1. Does a run of some hours keep the method in Codex, which can lose the full skill at a compaction?
-2. Settled: the auto mode of Claude Code 2.1.357 permitted the `uvx` start line for each of the 8 commands of one run with no allow list.
+2. Settled: the auto mode of Claude Code 2.1.357 refused no command in the four sessions of a long run, with no allow list.
 3. Do the fetch tools of the harnesses give the full JSON or HTML of each index?
    Settled for Claude Code only: 13 of 23 give it, 4 long answers are cut, and 6 fail, as the "Trap" cells tell.
 4. `lmt torrent info` with no question after the warning at the alignment: the maintainer decided yes.
