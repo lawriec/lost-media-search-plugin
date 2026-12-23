@@ -325,7 +325,7 @@ A video that YouTube removed can still be on another site.
 Search the title in the original language with `lmt search '"<title>" -site:youtube.com' --kind videos`.
 Without `-site:youtube.com`, almost all of the results are from YouTube.
 
-Select the indexes that fit the media.
+Select the indexes of this table that fit the media.
 In a web address, write the words in URL form.
 Read each result with yt-dlp.
 

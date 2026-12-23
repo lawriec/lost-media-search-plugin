@@ -147,7 +147,7 @@ A recording often survives inside other media, so look for each of these.
 
 ## Music and radio indexes
 
-Select the indexes that fit the media.
+Select the indexes of this table that fit the media.
 In a web address, write the words in URL form.
 
 | Index | Address | Answer | Trap | Checked |

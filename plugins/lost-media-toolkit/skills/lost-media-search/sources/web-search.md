@@ -130,7 +130,7 @@ Write the words in the language of the country, and in URL form.
 
 These indexes have small and personal sites, which large engines put last.
 Examples are old programme lists and fan pages.
-Use them for an old personal page.
+Use these indexes for an old personal page.
 Write the words in URL form.
 
 | Index | Address | Answer | Trap | Checked |
@@ -189,7 +189,7 @@ lmt search 'Pinwheel Nickelodeon 1980' --kind videos
 
 ## When a search gives nothing
 
-An empty list is not a dead end, because it does not prove that no page exists.
+An empty list does not prove that no page exists.
 The command names the usual causes for your query.
 These steps can still find a page, so do the ones that fit:
 
@@ -198,7 +198,7 @@ These steps can still find a page, so do the ones that fit:
 3. Search in the language of the media, and then with its region.
 4. When you limited the search to one site, look for the site in the web archives, because it can be gone.
 5. Ask the web search of the harness, and the search page of a site that fits the media.
-6. Ask the indexes of the tables that fit the media.
+6. Ask the indexes that fit the media, from the tables of this file and of other files.
    The files about video sites, music, and forums have the tables for videos, recordings and pictures.
 
 Search engines show few posts of social sites and closed forums, so no result there does not mean that no post exists.
