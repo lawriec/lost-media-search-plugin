@@ -119,6 +119,7 @@ The template of `INVESTIGATION.md` and the skill hold the words of the PRD:
 | Web downloads | A standing approval is possible, up to a total size that the brief gives. |
 | Reading with the sign-in of the user | A standing approval is possible for the sites that the brief names, and for reading only. The question gives the risk: "The terms of the site forbid automated access, and the site can close your account." The agent opens the page, the user signs in by hand, and the agent continues. The skill names no site as safe, recommends no second account for a browser, and names no browser product (discussion, Q24). |
 | A torrent download | A standing approval with a size limit is possible, only in clear words of the user after the warning about the IP address. Without it, the agent gives the file list and asks. |
+| `lmt torrent info` | Proposed: the alignment gives the warning about the IP address when an avenue can need a torrent. After it, the agent uses the command with no question, as now. With no warning, the command waits as an entry in `## For the user`. `lmt torrent search` needs no warning, because no peer sees it. |
 | A message to a person, a public post, a purchase | Never. The draft and the facts go into `## For the user`. |
 | Paid calls | The key that the user set is the approval, up to the cost limit. |
 | The hard lines | No approval changes them: no captcha, no sign-in by the agent, and no false client name. |
@@ -191,8 +192,7 @@ Section 6 of (2026-12-23-research-browsers-blind-spots.md) gives the text of 22 
 
 ## The tables of indexes
 
-The tables take the place of the engines that go.
-The rule for each one is: ask each index of the table before you record a dead end.
+The tables take the place of the engines that go, with one rule: ask each index of the table before you record a dead end.
 Proposed: a row has the columns "Index", "Address", "Answer", "Trap" and "Checked".
 The address is for the tools of the harness, so a row has no `curl` line.
 
@@ -213,8 +213,7 @@ The address is for the tools of the harness, so a row has no `curl` line.
 ## Money in the skill
 
 - The skill gives no price, no rule to save paid calls and no rule to estimate a cost.
-  So "Spend no money" and the section "Costs" of `techniques/audio-and-video.md` go.
-  The prices move to the README.
+  So "Spend no money" and the section "Costs" of `techniques/audio-and-video.md` go, and the prices move to the README.
 - The agent names a large paid job only at the alignment, with the estimate of `--dry-run` (`spec-search.md`).
 - The report takes the total cost from `lmt cost total`, one time.
 
@@ -223,8 +222,7 @@ The address is for the tools of the harness, so a row has no `curl` line.
 The skill names `lmt wayback` 74 times in 22 files, `lmt commoncrawl` 4 times in 2 files, and `lmt search` 48 times in 15 files.
 It has 32 `--region`, 12 `--category` and 10 `--engines`, and 120 lines with `curl` in 25 files.
 New commands take the place of 31 of these lines: 29 with `api.php` in 10 files, 1 for Nyaa and 1 for the Wayback index.
-The other `curl` lines stay, also those for Arctic Shift and for the query service of Wikidata.
-Only the lines that become a row of a table go.
+The other `curl` lines stay, also for Arctic Shift and the query service of Wikidata, apart from each line that becomes a table row.
 
 | File | What changes | New command |
 | --- | --- | --- |
@@ -237,6 +235,7 @@ Only the lines that become a row of a table go.
 | `sources/directories.md`, `sources/marketplaces.md` | 3 wiki lines, 1 search, 1 archive name, and the row for Bitsearch goes | `lmt wiki`, `lmt search`, `lmt archive list` |
 | `techniques/audio-and-video.md` | "Costs" goes, and the script `find_clip.py` goes | `lmt find-clip` |
 | `techniques/foreign-language.md`, `media/film-and-tv.md`, `media/music-and-audio.md`, `media/print.md`, `media/commercials-and-bumpers.md` | 5 wiki lines and 10 archive names | `lmt wiki`, `lmt archive` |
+| `techniques/hoaxes.md`, `techniques/media-forensics.md` | 3 addresses of an `api.php` in their text become the host of the wiki | `lmt wiki` |
 | `media/games-and-web.md` | The `curl` line for the Wayback index, the block that reads names, 5 archive names | `lmt archive list` with its filter by extension, `lmt game-names` |
 | The 10 files in `regions/` | 33 archive names, 23 searches, 4 wiki lines. Corrections for Naver blogs, AcFun and the search page of Bilibili (2026-12-23-research-direct-routes.md). | `lmt archive`, `lmt search`, `lmt wiki` |
 
@@ -252,7 +251,7 @@ Only the lines that become a row of a table go.
 | --- | --- |
 | `first-use.feature` | The environment has no key of the two. The answer tells what each key adds, and that the other commands need none. |
 | `intake.feature` | The first questions, then the scout with its one message, the alignment, and the brief with the new parts. The row "Limits" gives a depth, a cost limit of 0 and the approvals, and no time. |
-| `a-find.feature` | The 5 cents become a cost limit that the agent sets. The ledger proves it, and the answer gives the total one time. |
+| `a-find.feature` | The 5 cents become a cost limit that the agent sets. Proposed: the limit is 25 cents, because the check before `lmt ask` counts about 12 cents for the film (`spec-search.md`). The ledger proves it, and the answer gives the total one time. |
 | `a-dead-page.feature` | `lmt archive`, and the answer names the archive of the copy. |
 | `a-contact.feature` | The draft also has its entry in `## For the user`. |
 | `a-long-run.feature` | Proposed: new, for the run of some hours in Claude Code and in Codex. It checks the state after each avenue, and a stop only for one of the four reasons. It also checks that each dead end has its method, and that the report has the blind spots. |
@@ -266,7 +265,7 @@ Only the lines that become a row of a table go.
 | A long run (new) | The table below, and three warnings: keep the session open, stop the sleep of the computer, and expect a high use of the plan. It says in plain words not to use the mode that turns off all checks, and it gives no allow list. |
 | The keys | One table in place of "The Gemini key". `KAGI_API_KEY`: `lmt search`, 0.012 USD for each search, no free part. `GEMINI_API_KEY`: `lmt ask` and `lmt transcribe`, with the prices that leave the skill. It tells the user to set the spending cap in the account of each service. |
 | Which app to use | A new column for the sign-ins. Claude in Chrome and the ChatGPT extension use the real browser of the user. The two desktop apps have a separate profile that keeps sign-ins. ChatGPT on the web has a cloud session, and Codex CLI has no browser. It says that the Claude browsers refuse Reddit now. |
-| What the agent cannot read (new) | A list of at most 8 lines from `sources/blind-spots.md`. |
+| What the agent cannot read (new) | A short list from `sources/blind-spots.md`. Proposed: it has at most 8 lines. |
 | With a VPN, or with none | It stays a choice with no default. The line about DuckDuckGo goes. |
 | Responsibility (new) | The user is responsible for what the agent does after their approval, also for the terms of a site that they sign in to. |
 | Other text | The command table, "It searches many places", "It asks first" and "Good to know" follow the new commands. The section on the contact address goes. |
@@ -284,9 +283,12 @@ Only the lines that become a row of a table go.
 ## The words of `GLOSSARY.md`
 
 `GLOSSARY.md` holds the six new words and the new meaning of "brief" already, in its section "The work".
-The build uses these words in the skill, the templates, the README and the docs.
-It uses no word of an "Avoid" list for them: not "budget" for the cost limit, and not "mode", "level" or "effort" for the depth.
-It also does not use "option", "route" or "branch" for an avenue, "gap" for a blind spot, or "survey" for the scout.
+The build uses these words in the skill, the templates, the README and the docs, and no word of their "Avoid" lists.
+
+## The issue and the earlier PRD
+
+- This part closes issue 148, because the method now has the scout, the depth, the stop rule and one sentence on subagents.
+- Its pull request updates these lines of PRD 0002: 50 (the two lenses), 57 (the routes for a blocked page), 67-69 (the intake and the three return points), 80 (the estimate before a large job) and 131-133 (the question for the uploads).
 
 ## Open points
 
@@ -294,6 +296,4 @@ It also does not use "option", "route" or "branch" for an avenue, "gap" for a bl
 2. Does the auto mode of Claude Code permit the `uvx` start line each time, which the record did not test?
 3. Do the fetch tools of the harnesses give the full JSON or HTML of each index?
    360 Search redirects a client with no cookies, and nobody tested the address for Naver blogs.
-4. For the maintainer: does a draft to a contact for a lead of high priority always stop the work?
-   The words of the PRD say yes.
-5. For the maintainer: can the skill use the second host of Bluesky, which answered after the first one refused?
+4. For the maintainer: can the agent use `lmt torrent info` with no question, after one warning about the IP address at the alignment?

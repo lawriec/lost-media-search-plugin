@@ -259,7 +259,8 @@ The questions of round 1:
 - Q11: Move "The words", "Classify the media" and the two lenses from `SKILL.md` to `techniques/intake-and-records.md`, and keep the limits and one skill?
 - Q12: A new file `sources/blind-spots.md` in the skill, and a short list in the README?
 - Q13: (a) An independent review of the diff by an agent that did not write the change?
-  The contributor uses a preferred code review skill or command of the harness.
+  The contributor uses a code review skill or command when the harness has one.
+  A contributor with no agent writes "no agent review", and the maintainer starts one.
   (b) The improvement review loses its fixed structure of agents and gets the three missing things?
 - Q14: Remove the workflows `Systems` and `Live on Windows`, and say in the README that the automatic tests run on Linux only?
 - Q15: No crawler for issue 99, because the archives show the surface of a site, and close issue 105 as done by the script?
@@ -305,6 +306,8 @@ The new questions:
   It can give at most 3 false leads.
 - Q22: The corrections from the `lmt` review go into this release?
   They are a notice at the limit, the same names in the two archive commands, `--ext` and `lmt doctor --only`.
+  They are also JSON for an option error, and a correct error for an `--out` path that is not writable.
+  The last two are one short line for each command in `lmt --help`, and a list of the crawls.
   The long scripts also become files in the skill.
 - Q23: A new command `lmt wiki` for the MediaWiki API, as the last work package?
 
@@ -326,6 +329,7 @@ The questions:
 
 - Q24: The agent uses a browser with the sign-ins of the user only for reading, and only on the sites that the brief names?
   The question at the alignment gives the risk, and the agent never tries a captcha.
+  The skill names no site as safe, recommends no second account, and names no browser product.
 - Q25: No browser code in the plugin, and issue 142 stays open and gets the test plan?
 - Q26 (replaces Q12): `sources/blind-spots.md` holds one table, and the scout writes steps for the user from it?
   The report names the blind spots that stay open, and the README gets a short form.
@@ -354,6 +358,18 @@ The questions:
 
 - Q27: `CONTRIBUTING.md` says that the repo sets a standard for the result and not for the way of work?
   The test for a new rule is: can a gate or a reviewer check it on the pull request?
+  `AGENTS.md` keeps one more kind of rule: a limit on what an agent does to the issues, the merges, the releases and the gates.
+  The text for `CONTRIBUTING.md` is below, word for word.
+
+> This repo sets a standard for the result, and not for your way of work.
+> A standard is a property of a contribution that a gate or a reviewer can check in the code, the tests, the docs and the pull request.
+> Your way of work is yours: the editor, the agent, its skills, the number of sessions, worktrees, and the order of your steps.
+> A rule about a way of work does not go into this repo.
+> Put it into your own settings.
+>
+> The test for a new rule: can a gate or a reviewer check it on the pull request?
+> If not, it is a way of work.
+
 - Q28: Six present rules change by this test?
   They are test-driven development, the steps of the review, the section "A significant change" and the improvement review.
   The other two are the language rule for a person and an agent, and the task `legacy`.
@@ -471,12 +487,20 @@ The answers changed these points:
 - Q19 goes, so there is no cache and no special rule for results.
 - `/goal` leaves the README, and test-driven development leaves the repo.
 - The README recommends the mode where a model checks each action, and gives no narrow allow list.
+- The rule of Q27 gets one sentence: a fixed task of this repo has a procedure, and a procedure can fix its steps.
+- The review rule of Q13 (a) gets its final text, which is below, word for word.
+
+> Before you open a pull request, get an independent review of the diff from an agent.
+> Use a code review skill or command when your harness has one.
+> The review compares the change with the rules of this repo, and with the PRD or the issue that the change is for.
+> Write the `Review` section: who did the review, each finding, and what you changed for it.
 
 The questions:
 
 - Q32: `lmt` is the one interface of the plugin to outside services?
   The agent uses good command-line tools of other people directly, and the plugin has no MCP server.
   `find_clip.py` and the reader of names in a game file become commands, and the torrent indexes get `lmt torrent search`, which changes Q31.
+  The toolkit gets `numpy` as a new package for the clip finder.
 - Q33: One command `lmt archive` in place of `lmt wayback` and `lmt commoncrawl`, which asks the Wayback Machine first and Common Crawl when that gives nothing?
 - Q34 (replaces the brake of Q5): A ledger in JSON Lines and one budget for each investigation, with 5 USD as the default?
   Each paid result shows the cost and the total (point 3).
@@ -558,6 +582,9 @@ The questions:
 The agent dropped Q42, and changed its recommendation for Q44.
 
 - Q45 (replaces Q44): A command `lmt page` that sends a plain request first, and then opens the page in a visible Chromium as an optional part of the toolkit?
+  The Chromium is in the folder of the toolkit, so its install does not touch other projects.
+  The 15 pages of the browser test are the test of the build, and `lmt doctor` shows if the browser part works.
+  Playwright is from Microsoft and well maintained, so it fits principle 4.
 
 ```text
 Yeah, question 45. Yes I agree but what's so LMT page? What's the first priority access? Because, for example, Claude Code already has `fetch` so it wouldn't use `fetch`, would it? I'm worried that it's going to go off the rails in terms of what the actual harness would have available.
@@ -793,3 +820,7 @@ ive read the PRD, im fine with it, only thing you could add is that browser coul
 
 The agent added the screenshot to `lmt browser` in the PRD.
 It took this message as the approval of the PRD, set the status to `Accepted`, and merged pull request 162.
+
+The record ends here.
+Later on the same day, the maintainer sent two messages about a `.env` file for the keys.
+The record leaves them out, because that subject is issue 163 and not a part of this design.

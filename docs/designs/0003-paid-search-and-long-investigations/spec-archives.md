@@ -12,7 +12,7 @@ A file name in parentheses is a record in `records/`.
 
 ## The commands
 
-The group `lmt archive` has four commands, and `lmt wayback` and `lmt commoncrawl` go with no alias and no message for an old name.
+The group `lmt archive` has the four commands of the PRD, and `lmt wayback` and `lmt commoncrawl` go with no alias and no message for an old name.
 
 ```text
 lmt archive list <url>    [--in A] [--match M] [filters] [--limit N] [Common Crawl options]
@@ -20,11 +20,12 @@ lmt archive summary <url> [--in A] [--match M] [filters] [Common Crawl options]
 lmt archive changes <url> [--in A] [--from TS] [--to TS] [--limit N] [Common Crawl options]
 lmt archive get <url>     [--at TS|latest] [--in A] [--crawl ID] [--text] [--out PATH]
 lmt archive list|summary --resume KEY [--limit N] [--max-crawls N]
+lmt archive crawls
 ```
 
-- `A` is `wayback` or `commoncrawl`.
-  With no `--in`, `list`, `summary` and `changes` ask the two archives at the same time.
+- `A` is `wayback` or `commoncrawl`, and with no `--in`, `list`, `summary` and `changes` ask the two archives at the same time.
 - `TS` is a timestamp of 4 to 14 digits, and the filters are the options from `--from` to `--collapse` in the table.
+- Proposed: a fifth command, `lmt archive crawls`, gives the list of the crawls that question Q22 accepted (2026-12-23-paid-search-and-long-investigations.md), with the ID and the period of each one.
 
 | Option | Commands | Meaning |
 | --- | --- | --- |
@@ -33,11 +34,11 @@ lmt archive list|summary --resume KEY [--limit N] [--max-crawls N]
 | `--ext EXT[,EXT...]` | `list`, `summary` | Proposed: the path or the full address ends in one of the extensions, with no regard to capitals |
 | `--word TEXT` | `list`, `summary` | Proposed: the text is in the path or in the query of the address, with no regard to capitals. It is plain text and not a pattern |
 | `--mime M`, `--status N` | `list`, `summary` | As now. Proposed: for Common Crawl, `--mime` agrees with the type of the server or with the type that the crawler found |
-| `--collapse urlkey\|digest` | `list`, `summary` | The first capture of each address, or one capture for each digest. The name stays, and it is now for the two archives |
+| `--collapse urlkey\|digest` | `list`, `summary` | The first capture of each address, or one capture for each digest. The name stays, and it is now for the two archives. Proposed: a row with no digest, such as a `warc/revisit` row of Common Crawl, is equal to no other row, so it stays |
 | `--limit N` | `list`, `changes` | Proposed: the most rows of each archive, 1000 in `list`. In `changes`, the most captures to compare, 12 in total |
 | `--crawl ID` | all, Common Crawl only | Read only this crawl. Repeat it for more. As now, it does not go with `--from` and `--to` |
 | `--language CODE` | `list`, `summary`, Common Crawl only | Proposed: a code of three letters, such as `jpn`, that is in the languages of the capture |
-| `--max-crawls N` | `list`, `summary`, `changes`, Common Crawl only | Proposed: the most crawls that one call reads, 12 |
+| `--max-crawls N` | `list`, `summary`, `changes`, Common Crawl only | Proposed: the most crawls that one call reads. With no number, it is 12, or one crawl of each year for the first call with no period. A given number always applies |
 
 - Proposed: an option of Common Crawl needs `--in commoncrawl`.
   Without it, the command stops with `invalid_input`, so the Wayback Machine does not go out of the search with no notice.
@@ -68,7 +69,7 @@ The result of `list` has these fields.
 | `archives` | One object for each archive: `state`, `count` and `error` |
 | `state` | Proposed values: `complete`, `more` (a limit stopped the read, or a crawl is too large), `stopped` (the archive refused, and the rows before that are in the result), `failed` (it gave nothing), `excluded` (the Wayback Machine hides the site) and `not_asked` (`--in` selected the other archive) |
 | `crawls_read`, in the Common Crawl object | For each crawl: `id`, `captures` and `addresses`. So the agent sees the years that have captures |
-| `crawls_not_read`, in the same object | For each crawl: `id` and `reason`. Proposed values: `later` (the call reached a limit, and `--resume` reads this crawl), `too_large` (with `blocks` and `megabytes`), `refused` (the host refused this crawl or one before it), `failed` (a missing or damaged file) and `no_language` (the crawl is older than the language field, and the call has `--language`) |
+| `crawls_not_read`, in the same object | For each crawl: `id` and `reason`. Proposed values: `later` (the call reached a limit, and `--resume` reads this crawl, or a period or `--crawl` for `changes` and `get`), `too_large` (with `blocks` and `megabytes`), `refused` (the host refused this crawl or one before it), `failed` (a missing or damaged file) and `no_language` (the crawl is older than the language field, and the call has `--language`) |
 | `resume_key` | The key of the next part, or null |
 
 The heading of the plain text has one line for each archive.
@@ -87,12 +88,12 @@ An empty result has the same lines, so "no capture" always says what it covers.
   The same key gives the same part again, and each part gives a new key.
   The command deletes a file after 30 days, and a key that does not exist gives `resume_not_found` (exit 2).
 - Trap: `--collapse` works inside one part, so an address or a digest can come again in the next part.
-- `changes` has no `--resume`: the agent gives a shorter period between two versions.
+- Proposed: `changes` and `get` have no `--resume`: the agent continues with a shorter period, with `--at` or with `--crawl`.
 
 ## The Common Crawl part
 
 The base address is `https://data.commoncrawl.org/cc-index/collections/<crawl>/indexes/`.
-Each crawl, also before 2013, has one `cluster.idx` with a line for each block, and 300 files `cdx-NNNNN.gz` with blocks of 3,000 lines.
+Each crawl, also before 2013, has one `cluster.idx` with a line for each block, and files `cdx-NNNNN.gz` with blocks of 3,000 lines.
 The facts of this section are in 2026-12-23-prototype-commoncrawl-index.md, if a line names no other record.
 The route worked in 18 of 18 lookups, in 3.5 to 6.8 seconds each (2026-12-23-probe-commoncrawl-routes.md).
 
@@ -102,7 +103,7 @@ The route worked in 18 of 18 lookups, in 3.5 to 6.8 seconds each (2026-12-23-pro
   The sources, in order, are the cached file of less than 7 days, the server, an older cached file, and the copy in the toolkit.
   For the last two, a warning gives the date of the newest crawl in the list.
 - Proposed: the copy is `data/collinfo.json` in the package, and `uv run task upgrade` writes it again.
-- Proposed: the command reads the first crawl of each year (by its first date), and then the others, the oldest first.
+- Proposed: the command selects the first crawl of each year (by its first date), and then the others, the oldest first.
   The rule is for a call with no period, and for a period with more crawls than one call reads.
 - One call reads 12 crawls, but the first call with no period reads one of each year (17 of 131 crawls on 2026-12-23).
   The time is about 95 seconds for 17 crawls with no kept keys, and 30 to 65 seconds for one year (calculated).
@@ -113,13 +114,12 @@ The route worked in 18 of 18 lookups, in 3.5 to 6.8 seconds each (2026-12-23-pro
 
 - A line holds the URL key with a timestamp, and the file, the offset and the length of the block.
   The lines are in byte order.
-- The command does a binary search with range requests of 64 KB, and it needed 3 to 13 requests in the tests.
+- The command does a binary search with range requests of 64 KB: 1 to 13 for a crawl, with a median of 5 (2026-12-23-facts-from-saved-answers.md).
   It starts at the relative position of the crawl before, or between two kept keys.
-  So one call reads its crawls in the order of time.
+  So one call reads the crawls that it selected in the order of time.
 - Each answer must have the status 206, and its `Content-Range` gives the size of the file.
   A status 200 stops the read at once, because the full file has 50 to 188 MB.
-- For `example.com/a`, `exact` reads from `com,example)/a` with a space to the same key with `!`.
-  `prefix` reads each key that starts with `com,example)/a`.
+- For `example.com/a`, `exact` reads from `com,example)/a` with a space to the same key with `!`, and `prefix` reads each key that starts with `com,example)/a`.
   `host` reads from `com,example)` to `com,example*`, and `domain` reads from `com,example)` to `com,example-`, with all subdomains.
 - Trap: the captures of a key can start in the block before, so the read starts with the last block whose key is smaller.
 - Trap: a host with a port has the key `com,example:8080)/`, which is outside the ranges for `host` and `domain`.
@@ -146,8 +146,7 @@ The route worked in 18 of 18 lookups, in 3.5 to 6.8 seconds each (2026-12-23-pro
 
 - The command sends one request at a time, and one crawl gives at most 64 blocks, about 16 MB and 190,000 lines.
   Proposed: one call reads at most 256 blocks, about 64 MB, and the next crawls have the reason `later`.
-- The command knows the number of blocks before it reads one.
-  Above the limit, it reads no block of that crawl.
+- The command knows the number of blocks before it reads one, and above the limit it reads no block of that crawl.
   The message gives the blocks, an estimate of the MB and an example of a narrower path.
 - A 403 of this host is a rate limit with no retry, and a 503 gets at most 3 tries, 10 seconds or more apart.
 - After a refusal, or when the host does not answer, the part stops, and each crawl that is left has the reason `refused`.
@@ -298,3 +297,4 @@ Issue 99 closed on 2026-12-23 with no crawler, and this part builds the summary 
 - Is the path of a query address with thousands of pages, such as a video page of YouTube, below 64 blocks?
 - What is the URL key of a host with characters outside ASCII?
 - For the maintainer: is it correct that `get` asks Common Crawl only when the Wayback Machine has no capture in the period?
+- For the maintainer: is the fifth command `lmt archive crawls` correct, and is `changes` correct with no `--resume`?

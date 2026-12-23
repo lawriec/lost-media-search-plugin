@@ -7,7 +7,7 @@ For [PRD 0003](prd.md).
 This file gives the interfaces of `lmt search` with Kagi, the removal of SearXNG, and the ledger and the cost limit of the paid commands.
 The PRD holds the decisions, and this file does not change them.
 "Proposed:" marks a binding detail that neither the PRD nor a record decides, and the build can change it with a reason.
-A file name in parentheses is a record in `records/`, and a number such as #139 is a call of 2026-12-23-probe-kagi-search.md.
+A file name in parentheses is a record in `records/`, and a number such as #139 is a call of the Kagi probes (2026-12-23-facts-from-saved-answers.md).
 
 ## The modules
 
@@ -26,7 +26,7 @@ Proposed: the names, and `ledger.py` as the lowest layer of the services, becaus
 ## lmt search
 
 ```text
-lmt search "<query>" [--kind web|images|videos|podcasts|news] [--region CODE] [--page N] [--sites NAME] [--json]
+lmt search "<query>" [--kind web|images|videos|podcasts|news] [--region CODE] [--page N] [--sites NAME] [--investigation DIR] [--json]
 ```
 
 | Option | Default | What it does |
@@ -109,6 +109,7 @@ The command leaves out each other group, because they were mostly noise or a Wik
 | `--sites` with `site:` in the query | `two_site_filters` | 2 | Use one of the two. Kagi lets the set win and gives no message |
 | `KAGI_API_KEY` is not set | `no_key` | 3 | Use the web search of the harness for this query. The key is optional, and `lmt doctor` tells how to get one |
 | Status 401 | `bad_key` | 3 | Correct the key, or use the web search of the harness |
+| No investigation folder | `no_investigation` | 2 | Run the command in the investigation folder, or give `--investigation DIR` |
 | The ledger cannot be read or written | `bad_ledger` | 3 | See "The ledger" |
 | Status 400 | `bad_query` | 2 | The message of Kagi, then change the query |
 | Status 403 | `address_refused` | 4 | The key does not permit this IP address. The user changes that in the Kagi account |
@@ -117,7 +118,7 @@ The command leaves out each other group, because they were mostly noise or a Wik
 | The cost limit | `cost_limit` | 5 | See "The cost limit" |
 
 - Proposed: the codes, and the exit code 5 of the cost limit.
-- The command checks the options, then the key, then the cost limit, and only then it sends the request.
+- The command checks the options, then the key, then the investigation folder and the cost limit, and only then it sends the request.
 - An error answer has the list `errors`, which the document of Kagi calls `error`, so the command reads the two names (2026-12-23-research-kagi.md).
 
 ## The sets of sites
@@ -136,7 +137,7 @@ Proposed: the first sets, which the build tests with two queries each.
 | `forums` | `forums.lostmediawiki.com`, `proboards.com`, `tapatalk.com`, `originaltrilogy.com`, `tvforum.co.uk`, `tvforen.de`, `animesuperhero.com`, `forum.arjlover.net` |
 | `old-hosts` | `oocities.org`, `geocities.ws`, `geocities.restorativland.org`, `neocities.org`, `angelfire.com`, `tripod.com`, `homestead.com`, `free.fr`, `web.fc2.com`, `biglobe.ne.jp` |
 
-Each host except `tcrf.net` was in an answer of Kagi, and `reddit.com` is in no set, because `site:reddit.com/r/lostmedia` works.
+Each host except `tcrf.net` was in an answer of Kagi (2026-12-23-facts-from-saved-answers.md), and `reddit.com` is in no set, because `site:reddit.com/r/lostmedia` works.
 `angelfire.com` and `tripod.com` are gone, but the index still has addresses of them (#139), which the agent reads in the web archives.
 
 ## The seam for a second provider
@@ -159,7 +160,7 @@ The source is 2026-12-23-probe-kagi-search.md, and R is 2026-12-23-research-kagi
 | Date | `time` is the date of the last change, so `after:` finds old articles that changed. With `before:`, each result has a date. With `after:`, 7 of 31 results had none |
 | News and safe search | 3 of 4 news searches gave nothing, and one gave 1 result. Safe search is on by default, and it also hid a thread of r/lostmedia |
 | Number of results | About 30 for a page, and page 2 adds 19 to 46 addresses. 7 of 46 found pages were at ranks 11 to 20 (2026-12-23-compare-niche-pages.md) |
-| Time and price | A median of 1.8 s, and 4.3 s at most, for 227 calls with no failure. The price is 12 USD for 1,000 requests of each kind, with no free part (R) |
+| Time and price | A median of 1.8 s, and 4.3 s at most, for 227 calls with no failure (2026-12-23-facts-from-saved-answers.md). The price is 12 USD for 1,000 requests of each kind, with no free part (R) |
 | Account settings | A key can inherit the settings of the account, such as blocked sites, and then a site goes missing with no sign. A key that Kagi makes automatically has this off, as a user reports (R) |
 
 ## The HTTP client and the tests
@@ -168,21 +169,21 @@ The source is 2026-12-23-probe-kagi-search.md, and R is 2026-12-23-research-kagi
 | --- | --- | --- |
 | `kagi.com` | 10 s / 30 s | 0.6 s |
 
-- Proposed: the row, because the probe used this interval and got no refusal, and Kagi gives no number for its rate limit.
+- Proposed: the row, because the probes used this interval and got no refusal (2026-12-23-facts-from-saved-answers.md), and Kagi gives no number for its rate limit.
 - `config._secrets` gets `KAGI_API_KEY`, so no output and no file shows the key.
 - The recorder `tests/toolkit/recorders/kagi.py` records each kind, an empty list, a region, a set, page 2 and a wrong key, for about 0.12 USD.
   `meta.trace` becomes `***` in the file, because it is the ID of a request.
   The answers for 400, 403, 429 and 500 are made by hand from the form in 2026-12-23-research-kagi.md.
 - `test_search.py` covers the request, each field, the output, each cause of an empty list and each error, and `test_live_search.py` sends one search.
-- `test_cost.py` covers the ledger, the limit, and two processes with one ledger, also in a folder with no `INVESTIGATION.md` (spec-repo.md).
+- `test_cost.py` covers the ledger, the limit, two processes with one ledger, `--investigation`, and a paid call with no investigation folder.
 
 ## The removal of SearXNG
 
 | Part | What goes or changes |
 | --- | --- |
-| Services | `searxng.py`, `searxng_checks.py`, `searxng_google.py`, `searxng_results.py`, `searxng_server.py` and `searxng_settings.py` go |
+| Services | `searxng.py`, `searxng_checks.py`, `searxng_google.py`, `searxng_results.py`, `searxng_server.py` and `searxng_settings.py` go. The import contracts of the root `pyproject.toml` lose these modules, and they get `kagi.py` and `ledger.py` |
 | `client/process.py` | `start`, `stop`, `is_running`, `log_tail`, `Running` and their helpers go, because only SearXNG uses them. `run` and `psutil` stay |
-| `models/config.py` | `REGIONS`, `Region`, `contact`, `proxies`, `proxy` and `secret_variables` go. `mask` stays, because the network variables use it |
+| `models/config.py` | `REGIONS`, `Region`, `contact`, `proxies` and `proxy` go. `secret_variables` stays and gets `KAGI_API_KEY`, because `test_live_fingerprints.py` uses it to hide the keys from code of other people. Only this test uses it then, so the build moves it to the tests if the gate for unused code fails. `mask` stays, because the network variables use it |
 | `commands/params.py` | `REGION` and `NAMES` go |
 | Remedies | `web_services.py` sends the user to `lmt search`, so it also names the web search of the harness. `local_setup.py` names SearXNG |
 | Options, variables | `--category`, `--engines`, `--time-range`, `--limit` and `--stop`. `LMT_PROXY_<REGION>` and `LMT_CONTACT` |
@@ -190,7 +191,7 @@ The source is 2026-12-23-probe-kagi-search.md, and R is 2026-12-23-research-kagi
 | Doctor checks | `SearXNG`, one for each `LMT_PROXY_<REGION>`, and `contact address` |
 | Task and tests | The task `survey`, `survey.py` and `test_survey.py`. `test_searxng_*.py` (4 files), `test_search_google.py`, `test_search_region.py`, `fake_searxng.py`, `recorders/searxng.py` and the 9 files of `recordings/searxng/` |
 | Tests that change | `conftest.py`, `recorded.py` (`server-timing` and `start`), `record.py`, and the tests of the process, the state, the configuration, the help, the output files and the doctor |
-| Docs | `docs/search.md` is new text. `docs/toolkit.md`, `docs/doctor.md`, `docs/http.md`, `docs/processes.md`, `docs/recordings.md`, `docs/model-service.md`, `AGENTS.md:84` and `CONTRIBUTING.md:231` change |
+| Docs | `docs/search.md` is new text. `docs/toolkit.md`, `docs/doctor.md`, `docs/http.md`, `docs/processes.md`, `docs/recordings.md`, `docs/model-service.md`, `AGENTS.md:84` and `CONTRIBUTING.md:231` change. PRD 0002 gets the new state of the search, of the rule "Spend no money" and of the one key |
 
 - `README.md`, `INSTALL.md`, the plugin README, `acceptance/` and the skill also name the old search (spec-skill.md), and `Live on Windows` runs it (spec-repo.md).
   The tests check each `lmt` line of the skill, so these lines change in the same pull request as the options.
@@ -198,7 +199,9 @@ The source is 2026-12-23-probe-kagi-search.md, and R is 2026-12-23-research-kagi
 
 ## The ledger
 
-- Proposed: the ledger is `ledger.jsonl` in the investigation folder, or in the current folder when there is no `INVESTIGATION.md`.
+- Proposed: the ledger is `ledger.jsonl` in the investigation folder, which is the nearest folder upward that holds `INVESTIGATION.md`.
+  Proposed: with no such folder, a paid call and `lmt cost` stop with `no_investigation` (2), so that no call counts against a second limit.
+  Proposed: these commands take `--investigation DIR`, because the shell of a subagent can start each command in another folder.
 - `lmt search` and `lmt ask` write one line for each paid call, and `lmt transcribe` writes one for each part.
 
 ```json
@@ -210,7 +213,7 @@ The source is 2026-12-23-probe-kagi-search.md, and R is 2026-12-23-research-kagi
 - Proposed: the names of the fields and the line of the type `limit`.
   The price of tokens is for 1 million tokens, and `output` includes the thought tokens.
 - The command writes the line as soon as the answer arrives, so an answer that is empty or not complete also counts.
-  A request with an error writes no line, because the service gives no count for it.
+  Proposed: a request with an error writes no line, and an open point asks if Kagi takes money for one.
 - Proposed: a lock covers each write.
   A line that does not parse, or a file that cannot be written, stops each paid command with `bad_ledger` (3).
 - Proposed: the service functions get the ledger from their command, and `uv run task bench` gives none, so it has no cost limit.
@@ -218,8 +221,7 @@ The source is 2026-12-23-probe-kagi-search.md, and R is 2026-12-23-research-kagi
 ## The prices
 
 `models/prices.py` is the one place for a price in the code, with the date of its check, also for the benchmark.
-A Kagi request costs 0.012 USD.
-The table has the list prices of Gemini in USD for 1 million tokens (`2026-12-21-research-gemini-video.md` of PRD 0002).
+A Kagi request costs 0.012 USD, and the table has the list prices of Gemini in USD for 1 million tokens (`2026-12-21-research-gemini-video.md` of PRD 0002).
 
 | Model | Input | Cached input | Output |
 | --- | --- | --- | --- |
@@ -295,5 +297,4 @@ This part closes no issue, and issues 161 (Brave Search) and 123 (four more opti
 - Does `lens.sites_included` work for news and podcasts, with `-site:` in the query, and with more than 15 sites?
 - Does the index give the dead hosts of `old-hosts` because of the safe search or because of the list of sites?
 - How many tokens does the model load from a video of some hours, when it selects the parts?
-- For the maintainer: a paid call from a wrong folder gets a new ledger with a new limit of 5 USD.
-  Is the spending cap of the account sufficient as the outer brake?
+- For the maintainer: is it correct that a paid call stops outside an investigation folder, also for a search by hand?

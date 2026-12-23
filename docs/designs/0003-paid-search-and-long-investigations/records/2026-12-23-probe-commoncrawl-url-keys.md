@@ -16,7 +16,7 @@ How good is the function for an address with a query, and for an address with no
 
 - Date: 2026-12-23.
 - The data: one index block of 3,000 lines from each of the 131 crawls, which is 393,000 lines.
-  It is the block near the key of `lostmediawiki.com` in each crawl, and the lines are from some hundreds of hosts.
+  It is the block near the key of `lostmediawiki.com` in each crawl, and the lines are from 1,559 hosts.
   The prototype report used each sixth block, which is 66,000 lines.
 - Each line has the URL key of Common Crawl and the address of the capture.
   A key function is correct for a line when it makes the same key from the address.
@@ -43,6 +43,6 @@ How good is the function for an address with a query, and for an address with no
 ## 4. Limits
 
 - The lines are near one key, so they are no random sample of the web.
-  One host, `lostmediawiki.com`, has about a quarter of the lines in a sample of 14 blocks.
+  One host, `lostmediawiki.com`, has 124,258 of the 393,000 lines, which is 31.6%.
 - The probe did not run the package `surt`, which gave 99.98% in the prototype report.
 - A wrong key gives no line for an exact lookup, which looks like "no capture".

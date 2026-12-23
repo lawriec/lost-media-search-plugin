@@ -14,8 +14,7 @@ A line number, such as `AGENTS.md:15`, is the line at commit `06c1a9e`, before t
 ## The principles
 
 `docs/principles.md` is at the root of `docs/`, so it is a live file.
-The hook `design history` reads it.
-It fails for the word "PRD", for a name of a design folder and for the name of a record.
+The hook `design history` reads it, and fails for the word "PRD", a name of a design folder and the name of a record.
 So each reason in the file is in words that stand alone.
 
 The parts of the file:
@@ -88,7 +87,7 @@ The maintainer decides a case that is not clear.
 
 A new section comes after the first paragraph and before "Issues, Discussions and pull requests".
 Proposed: its title is "The standard and your way of work".
-Its text is accepted (question Q27 of the record):
+Its text is the accepted text of question Q27 of the record, with one long sentence as two:
 
 > This repo sets a standard for the result, and not for your way of work.
 > A standard is a property of a contribution that a gate or a reviewer can check.
@@ -172,6 +171,8 @@ Three things come in.
 
 The present text asks for a money limit only for `lmt ask`.
 Proposed: the person sets one cost limit for the full review, and it covers each paid command (spec-search.md).
+Proposed: the main agent makes one folder for the review with `lmt init`, and each paid command names it with `--investigation`.
+These two sentences come into the procedure with the ledger, and not with this part.
 
 ## The pull request template and the hook
 
@@ -255,6 +256,7 @@ The pull request of this part updates these decisions.
 | --- | --- | --- |
 | PRD 0001, "The tools" | The list of tasks with `legacy` | The list with no `legacy` |
 | PRD 0001, "The workflow" | The agent reviews its own diff | An independent review by an agent |
+| PRD 0001, "Alternatives that we did not select" | A reason says that the agent that wrote the code can do the review | Proposed: the reason says that an agent of the contributor does the review |
 | PRD 0001, "The workflow" | CI is one workflow | The workflow `Systems` runs also, and its jobs are required |
 | PRD 0001, "The workflow" | An agent merges its own pull request when CI passes | The approval comes first, as `AGENTS.md:36` says now |
 | PRD 0001, "Designs, issues and contributors" | No rule says when a PRD is necessary | A large change has a PRD |
@@ -291,9 +293,8 @@ The maintainer can put them into their own settings, and nobody else edits a set
 - **For the maintainer:** the change of the ruleset, at the time when the two jobs reported.
 - **For the maintainer:** is principle 4 the correct place for the rule that the plugin needs no other plugin?
 - **For the maintainer:** is `docs/refused-candidates.md` the correct home for the refused candidates?
+- **For the maintainer:** does the language rule also apply to an issue and a Discussion?
 - **For the build:** `uv run task start` did not run on a Linux runner of GitHub before.
   The first pull request with the new matrix shows if it passes there.
-- **For the build:** the ledger is a file in an investigation folder, and an improvement review has no such folder.
-  A test of spec-search.md must show how one cost limit covers the subagents of a review.
 - **For the first improvement review:** almost all "checked" dates of the skill are in December 2026.
   So the check of the 10 oldest entries can have little value before some months pass, and the review can change the number.

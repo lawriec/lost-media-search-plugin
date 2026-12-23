@@ -63,19 +63,20 @@ A package is done when all of these are true:
 | G | The release | None | F, and the maintainer |
 
 The PRD permits search, the archives and the method in any order.
-Proposed: packages B1, B2 and C can run at the same time, and package D comes after them.
+Proposed: packages B1 and C can run at the same time, B2 starts after B1, and package D comes after B2 and C.
 The text of package D names the commands of B2 and C, and a test fails for a command that does not exist.
 The packages E1 to E5 can run at the same time.
 
 A package that changes a command also writes the text of spec-skill.md for that command.
 Package D writes the other text of the skill.
+It leaves out each row and each sentence that names a command of E1 to E5, and the package of that command adds them.
 
 ### Package A: the rules of the repo, the principles and CI
 
 Done when:
 
 - `docs/principles.md` has the eight principles, and the hook `design-history` passes for it.
-- `AGENTS.md`, `CONTRIBUTING.md` and the pull request template have the states of the tables in spec-repo.md.
+- `AGENTS.md`, `CONTRIBUTING.md`, the pull request template, the hook `review-reminder` and `docs/skill.md` have the states of the tables in spec-repo.md.
 - The procedure of the improvement review has its three new things.
 - `uv run task --list` shows no task `legacy`.
   No file names the old plugin, apart from `CHANGELOG.md` and the design history.
@@ -100,7 +101,8 @@ Done when:
 - Two processes that write at the same time keep each line of the ledger.
 - `lmt ask --dry-run` and `lmt transcribe --dry-run` give `estimated_usd` with no key.
 - A live test sends one call of `lmt ask`, and the line in the ledger has the token counts of the answer.
-- A paid call in the root of the repo does not put a ledger file into a commit.
+- A paid call outside an investigation folder stops with `no_investigation` and sends nothing, and `--investigation DIR` names the folder.
+- The procedure of the improvement review names the cost limit and the folder of the review, as spec-repo.md gives them.
 
 ### Package B2: `lmt search` with Kagi, and the removal of SearXNG
 
@@ -130,6 +132,7 @@ Done when:
 - An address with no capture gives an empty result that names what each archive covered.
 - For each limit, the result names the limit, and two parts with `--resume` give the same rows as one large call.
 - `lmt archive changes` gives the versions of the recorded page, with the links first.
+- `lmt archive crawls` lists each crawl with its ID and its period.
 - The key function passes its test on the saved pairs of address and key.
 - No file names `lmt wayback` or `lmt commoncrawl`, apart from `CHANGELOG.md` and the design history.
 - `sources/web-archives.md` has one section for the two archives.
@@ -151,10 +154,14 @@ Done when:
 - The scenario files in `acceptance/` have the changes of the specification.
 - The skill, the templates, the README and the docs use the new words of `GLOSSARY.md`, and no word of an "Avoid" list.
 - `docs/skill.md` tells the new structure of the skill.
+- PRD 0002 has the new state of the method, at the lines that spec-skill.md names.
+
+Issue 148 closes with the pull request.
 
 ### Packages E1 to E5: the extras
 
 Each package delivers one command, or one group of corrections, with its doctor check, its recorded answers and its doc.
+It also adds the rows and the sentences of the skill that name its command, which package D left out.
 
 | Package | Done when |
 | --- | --- |
@@ -174,7 +181,7 @@ An agent runs each scenario in Claude Code and in Codex CLI, with the plugin as 
 CI does not run them.
 
 The PRD asks for one run of some hours in Claude Code and one in Codex.
-The maintainer selects the target and starts each run, because a run uses hours of the plan of the maintainer.
+Proposed: the maintainer selects the target and starts each run, because a run uses hours of the plan of the maintainer.
 Proposed: each long run has a cost limit of 5 USD and the depth `all avenues`.
 
 Done when:
@@ -189,25 +196,30 @@ Done when:
 
 - The maintainer approves the draft pull request, and it merges into `main`.
   The same pull request sets the status of this plan and of the five specifications to `Complete`.
+  Its title has the type `feat!`, and its message has a `BREAKING CHANGE` text, so that the release task calculates version 3.0.0.
 - `uv run task release` makes the release branch for version 3.0.0, and the maintainer approves its pull request.
 - The notes of the release name each command and each option that changed, the new key, and the steps for a user of version 2.
+  Proposed: the release pull request adds this text to `CHANGELOG.md` by hand, because the task writes only one line for each commit.
 - The tests in the four other apps are issue 159, and they are not part of this plan.
 
 ## Questions for the maintainer
 
-The first three questions are about this plan.
+The first four questions are about this plan.
 The others are in the "Open points" of a specification, and a package waits for each answer.
 
 | Question | Waits |
 | --- | --- |
-| Is the candidate branch with one final pull request correct, or does each package go into `main` with its own approval? | B1 |
+| Is the candidate branch with one final pull request correct, or does each package go into `main` with its own approval? | B1 and C |
 | Is the limit of 2 USD of Kagi credit and 1 USD of Gemini correct for the build? | B1 |
 | The specifications propose four more files at the root of `docs/`: `refused-candidates.md`, `costs.md`, `wiki.md` and `browser.md`. Are they correct? | A, B1, E1, E3 |
+| Does the maintainer select the target and start each long run, or does the agent do it? | F |
 | Is principle 4 the correct place for the rule that the plugin needs no other plugin? | A |
-| Is the spending cap of the Kagi account sufficient as the outer brake, when a paid call from a wrong folder starts a new ledger? | B1 |
+| Does the language rule also apply to an issue and a Discussion? | A |
+| Is it correct that a paid call stops outside an investigation folder, also for a search by hand? | B1 |
 | Is it correct that `lmt archive get` asks Common Crawl only when the Wayback Machine has no capture in the period? | C |
-| Does a draft to a contact for a lead of high priority always stop the work? | D |
-| Can the skill use the second host of Bluesky, which answered after the first one refused? | D |
+| Is the new command `lmt archive crawls` correct for the list of the crawls? | C |
+| Is it correct that `lmt archive changes` has no `--resume`, and continues with a shorter period? | C |
+| Can the agent use `lmt torrent info` with no question, after one warning about the IP address at the alignment? | D |
 | Can the first run of `lmt browser` download Chromium with no question, or does the agent ask first? | E3 |
 | Is `defusedxml` acceptable as a new base package? | E2 |
 | Do the long lines for the constant tones and for the closed captions stay in the skill? | E4 |
@@ -220,7 +232,6 @@ These facts can change a package.
 | Fact | Package |
 | --- | --- |
 | If `uv run task start` passes on a Linux runner of GitHub | A |
-| How one cost limit covers the subagents of an improvement review, which has no investigation folder | B1 |
 | If a 429 answer of Kagi tells the rate limit from the spending cap, and if a request with an error costs money | B2 |
 | If a set of sites works for news and podcasts, and with more than 15 sites | B2 |
 | If the CDX server accepts a filter on the URL key, and gives 50,000 lines in one answer | C |

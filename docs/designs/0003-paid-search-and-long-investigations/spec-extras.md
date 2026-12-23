@@ -84,8 +84,8 @@ Each result has `wiki`, the host that answered, because an old Fandom address re
 | --- | --- |
 | Two API paths | A Fandom wiki has `/api.php`, after its language part, and Wikipedia and the Lost Media Wiki have `/w/api.php`. For another wiki, the command asks `/w/api.php` and then `/api.php` for the facts of the site. An incorrect path gives 403 on the Lost Media Wiki and a redirect on Fandom, so only the second failure stops the command. Proposed: the state folder keeps the path of each wiki for 30 days, in `cache/wikis.json` |
 | Fandom | Its search is a different engine, which refuses a search of the titles only and gives no snippets. It can fail with `FailedToCallUnifiedSearch` (2026-12-23-review-lmt-commands.md) |
-| An error inside a 200 answer | The body has the field `error`, for example `FailedToCallUnifiedSearch`, `maxlag` or `cirrussearch-too-busy-error` (2026-12-23-research-direct-routes.md). These three are temporary, so the client sends the request again with its usual waits. Proposed: `HostPolicy.temporary` becomes a function that reads the field, because the text of an article can also hold these words |
-| Long lists | One request gives 500 rows, or 50 with their text. The command follows `continue` up to `--limit`, and `resume_key` holds the place of the next part. Proposed: with `--text`, the default of `--limit` is 50, about 700 KB |
+| An error inside a 200 answer | The body has the field `error`. Three known codes are temporary: `FailedToCallUnifiedSearch` (2026-12-23-review-lmt-commands.md), `cirrussearch-too-busy-error` (2026-12-23-research-direct-routes.md), and `maxlag`, which `sources/wikis.md` names now. For these, the client sends the request again with its usual waits. Proposed: `HostPolicy.temporary` becomes a function that reads the field, because the text of an article can also hold these words |
+| Long lists | One request gives 500 rows, or 50 with their text. The command follows `continue` up to `--limit`, and `resume_key` holds the place of the next part. Proposed: with `--text`, the default of `--limit` is 50, which is about 700 KB in `sources/wikis.md` now |
 | The pace | Wikipedia gives 429 after about 10 fast requests, so the interval is 5 s for each wiki. A request to a Wikimedia site has `maxlag=5` |
 | A deleted article | `page` gives `missing: true` with exit code 0, and a warning names `lmt wiki log` |
 
@@ -106,7 +106,7 @@ It asks each torrent index at the same time and joins the results by info hash.
 It works in the base install with no libtorrent.
 It sends nothing to a swarm, so no peer sees the IP address of the user.
 Proposed synopsis: `lmt torrent search WORDS [--index NAME]...`, and with no `--index` it asks all.
-The addresses, the forms and the traps come from one test (2026-12-23-research-direct-routes.md).
+The addresses, the forms and the traps come from one test (2026-12-23-research-direct-routes.md, 2026-12-23-facts-from-saved-answers.md).
 
 | Index | Address | Form | Trap |
 | --- | --- | --- | --- |
@@ -127,7 +127,7 @@ The addresses, the forms and the traps come from one test (2026-12-23-research-d
 | All indexes | For one title, BT4G gave 7 hashes and Bitsearch gave 8 that no other index had, so no index replaces the others |
 | Not in the list | Knaben gave no new hash for the same title. Most new results of Torrents-CSV were other films |
 | The hash | It comes in large or small letters, so the join uses small letters |
-| The size | BT4G and Bitsearch write MB and GB but count in units of 1,024. Their 284.19 MB is 297,994,240 bytes at The Pirate Bay, in the saved answers of the test. No record holds this fact, and the recorded answers of the build show it again |
+| The size | BT4G and Bitsearch write MB and GB but count in units of 1,024. Their 284.19 MB is 297,994,240 bytes at The Pirate Bay (2026-12-23-facts-from-saved-answers.md) |
 | Different values (proposed) | A value that no index gives is null. When two indexes differ, the row takes the exact size, the highest count of seeds and the oldest date |
 | The order (proposed) | The first row of each index comes first, then the second ones. The order does not use the seeds: BT4G gives none, and a count of seeds is no proof |
 | `magnet` | It has the hash, the name and each tracker that the indexes gave, so the agent gives it to `lmt torrent info` as it is. Plain output shows the hash, and its last line gives the short form `magnet:?xt=urn:btih:<hash>` |
@@ -193,7 +193,7 @@ No option changes a rule.
 | What changes in PRD 0002 and its specification | Two rules: "a package from PyPI, or a binary that a PyPI package carries", and "the toolkit downloads no model and no binary at run time". The new text: each tool comes from PyPI, and the optional browser is the one program that the driver of a PyPI package downloads |
 | When (proposed) | The first run with the extra downloads it, because the extra in the start line is the choice. The command first checks the display, then says on stderr what it downloads. A lock in the state folder lets one process do it |
 | The call (proposed) | `python -m playwright install --no-shell chromium`, through `client/process.py`. `--no-shell` leaves out the browser with no window |
-| The folder | `$LMT_HOME/browser/`, with `PLAYWRIGHT_BROWSERS_PATH`, so the browsers of other projects stay (question Q45). Chromium has 426 MB on the Linux computer of the test, and Playwright deletes the old version there at an update |
+| The folder | `$LMT_HOME/browser/`, with `PLAYWRIGHT_BROWSERS_PATH`, so the browsers of other projects stay (question Q45). Chromium has 426 MB on the Linux computer of the test (2026-12-23-facts-from-saved-answers.md), and Playwright deletes the old version there at an update |
 | The limits of the package (proposed) | One minor version, for example `>=1.66.1,<1.67`. A new version can need a new Chromium, which is a large download for the user |
 | The process of the driver | Playwright starts it, and not `client/process.py`. `docs/processes.md` says so, and the gate of our code stays as it is |
 | The proxy (proposed) | Chromium gets the proxy of `client/network.py` |
@@ -248,9 +248,9 @@ Question Q22 has the list, and spec-archives.md owns its points about the two ar
 | --- | --- |
 | `lmt doctor --only NAME` | The name (proposed) is the one that the doctor prints, in small letters with hyphens, such as `youtube-captions`, and the option can repeat. An unknown name gives `unknown_check` (2) with all the names. Each service gives its names with its check functions, and a mark for a check that sends no request. This mark also replaces the separate list for `--local`. `--only` runs no other check, gives no `network` line, and does not go with `--local` |
 | JSON for an option error | With `--json` on the command line, each error of click gives the usual envelope, with `usage` (proposed) and exit code 2. Click finds such an error before the body of the command, so `cli.start` catches it, also for an unknown command. With no `--json`, the text of click stays |
-| An `--out` path that is not writable | Each command gives `not_writable` with exit code 2, and never `defect`. Proposed: one function in `client/files.py` makes the path, checks it and changes the `OSError`, and each command that writes a result uses it. The check of `--out` comes before the first request, so a paid answer is not lost |
+| An `--out` path that is not writable | Each command gives `not_writable` with exit code 2 for this path, and never `defect`. Proposed: one function in `client/files.py` makes the path, checks it and changes the `OSError`, and each command that writes a result uses it. The check of `--out` comes before the first request, so a paid answer is not lost. Proposed: the other four codes for "cannot write" stay as they are, and the issue for later holds them (2026-12-23-review-lmt-commands.md) |
 | The help of `lmt` | Each command has a short line that `lmt --help` shows with no "...", and the list has the order of `cli.py`. A test checks the two |
-| One issue for later | Its proposed title is "lmt: one form for times, folders, limits and error codes". It holds these small differences of the review: `--every` and `--part-minutes`, the times of `lmt ask` and `lmt frame`, `--out` against `--dest`, and `--max` against `--limit`. It also holds the codes for "too large", and the exit codes of a damaged caption file and of a file with no picture |
+| One issue for later | Its proposed title is "lmt: one form for times, folders, limits and error codes". It holds these small differences of the review: `--every` and `--part-minutes`, the times of `lmt ask` and `lmt frame`, `--out` against `--dest`, and `--max` against `--limit`. It also holds the five codes for "cannot write" and the three codes for "too large". The last part is the exit codes of a damaged caption file and of a file with no picture |
 
 ## The hosts, the doctor, the recordings and the docs
 
@@ -288,7 +288,7 @@ For a test in the build:
 - What does a wiki answer when it refuses `--titles`, and which other temporary errors do the wikis give?
 - Do BT4G and Bitsearch give a second page, because the first version reads only one page of each index?
 - Does Knaben v2 give torrents of Rutracker and 1337x, so that it is one more index for Russian media (2026-12-23-research-direct-routes.md)?
-- Does `numpy` make the start of each command slower, because one import took 0.1 to 0.3 s on the computer of the maintainer?
+- Does the import of `numpy` make the start of each command slower, or only the start of `lmt find-clip`?
 
 For the maintainer:
 
