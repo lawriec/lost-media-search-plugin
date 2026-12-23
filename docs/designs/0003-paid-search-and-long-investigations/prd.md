@@ -123,7 +123,8 @@ The research reports, the probes and the design discussion go into `records/` of
 - The toolkit keeps no cache of results, and the tests record answers of Kagi as they record each other service.
 - For the engines that go with SearXNG, the skill gets tables: video sites, music sites, image sites, country engines and the small web.
   A row has the address for the tools of the harness, the form of the answer, the trap and a "checked" date.
-  The agent asks each index of a table before it records a dead end.
+  The tables are places that the agent can ask, and not a checklist before a dead end.
+  The agent selects the indexes that fit the media, and the depth and the stop rule decide how far it goes.
 
 ### Money
 
