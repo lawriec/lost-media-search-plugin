@@ -11,7 +11,7 @@ from typing import Any
 import httpx
 
 from lost_media_toolkit.client import ffmpeg, http, state, terminal
-from lost_media_toolkit.models import config, prices
+from lost_media_toolkit.models import config
 from lost_media_toolkit.models.errors import (
     InvalidInputError,
     RateLimitedError,
@@ -21,7 +21,6 @@ from lost_media_toolkit.models.errors import (
     ToolkitError,
 )
 from lost_media_toolkit.models.prices import Tokens
-from lost_media_toolkit.services.ledger import Ledger
 
 SITE = "https://generativelanguage.googleapis.com"
 TIME_LIMITS = http.HostPolicy(connect=10, read=120)
@@ -51,16 +50,21 @@ class Upload:
 class Answer:
     """What the model answered, and what it used.
 
-    `complete` is false for a cut text. `media_tokens` is the input without the text.
+    `media_tokens` is the input without the text.
     """
 
     text: str
     model: str
-    complete: bool
+    status: str
     tokens: Tokens
     media_tokens: int
     seconds: float
     attempts: int
+
+    @property
+    def complete(self) -> bool:
+        """Tell if the answer reached its end."""
+        return self.status == "completed"
 
 
 class ModelService:
@@ -70,15 +74,10 @@ class ModelService:
         self,
         client: http.Client,
         policy: http.HostPolicy = TIME_LIMITS,
-        ledger: Ledger | None = None,
     ) -> None:
-        """Keep the client, and stop when there is no key.
-
-        The ledger gets a line for each answer.
-        """
+        """Keep the client, and stop when there is no key."""
         self._client = client
         self._policy = policy
-        self._ledger = ledger
         self._headers = {"x-goog-api-key": config.require_gemini_key()}
 
     def ask(
@@ -88,7 +87,11 @@ class ModelService:
         media: dict[str, object] | None,
         text: str,
     ) -> Answer:
-        """Send one question, with a media part when there is one."""
+        """Send one question, with a media part when there is one.
+
+        The text of the answer can be empty. `check_text` stops at such an answer,
+        after the caller counted its cost.
+        """
         body = {
             "model": model,
             "system_instruction": instruction,
@@ -104,19 +107,7 @@ class ModelService:
             refused=_daily_limit,
         )
         data = _data(response)
-        answer = _answer(data, model, time.monotonic() - started, response)
-        if self._ledger is not None:
-            self._ledger.add(prices.gemini(model, answer.tokens))
-        if not answer.text:
-            message = f"the answer has no text. Its status is '{data.get('status')}'."
-            raise ServiceFailedError(
-                message,
-                not_done=NO_ANSWER,
-                next_step="ask in other words, or for a shorter range. "
-                "The service can refuse some content, for example a full song text.",
-                code="no_answer_text",
-            )
-        return answer
+        return _answer(data, model, time.monotonic() - started, response)
 
     def models(self) -> set[str]:
         """Give the name of each model that the key can use."""
@@ -212,6 +203,19 @@ class ModelService:
                 code="file_not_ready",
             )
         return file
+
+
+def check_text(answer: Answer) -> None:
+    """Stop at an answer with no text."""
+    if not answer.text:
+        message = f"the answer has no text. Its status is '{answer.status}'."
+        raise ServiceFailedError(
+            message,
+            not_done=NO_ANSWER,
+            next_step="ask in other words, or for a shorter range. "
+            "The service can refuse some content, for example a full song text.",
+            code="no_answer_text",
+        )
 
 
 def file_key(path: Path) -> str:
@@ -344,7 +348,7 @@ def _answer(
     return Answer(
         text="".join(texts).strip(),
         model=data.get("model", model),
-        complete=data.get("status") == "completed",
+        status=str(data.get("status")),
         tokens=Tokens(
             input=loaded,
             cached=used.get("total_cached_tokens", 0),

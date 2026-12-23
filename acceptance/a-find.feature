@@ -38,4 +38,5 @@ Feature: A find
     And the answer gives the evidence for each scene that the user told
     And the agent asks nothing at the end, or only if this is the film of the memory
     And the answer tells what the agent heard, with times
+    And the answer gives the total cost of the ledger one time
     And the answer shows the user where the public can get the film, and nothing calls it lost media

@@ -9,6 +9,7 @@ from lost_media_toolkit.client import ffmpeg, http, terminal
 from lost_media_toolkit.models import config, prices
 from lost_media_toolkit.models.errors import (
     InvalidInputError,
+    Partial,
     ServiceRefusedError,
     ToolkitError,
 )
@@ -135,11 +136,9 @@ def ask(
 
     With a ledger, the cost limit is checked before the upload.
     """
-    expected = estimate(question) or Tokens(
-        input=media_source.AUTOMATIC_TOKENS, cached=0, output=question.answer_tokens
-    )
+    expected = estimate(question) or _most_tokens(question)
     with http.Client() as client:
-        service = ModelService(client, policy, ledger)
+        service = ModelService(client, policy)
         if ledger is not None:
             ledger.check(prices.gemini(question.model, expected).usd)
         source, span = question.source, question.span
@@ -160,6 +159,9 @@ def ask(
         if question.high_detail and source.kind == media_source.VIDEO:
             media["resolution"] = "high"
         answer = service.ask(question.model, INSTRUCTION + note, media, question.text)
+    if ledger is not None:
+        _count(ledger, question.model, answer)
+    model_service.check_text(answer)
     if not answer.complete:
         terminal.warn("the answer is not complete. Ask for less in one question.")
     if _had_no_picture(question, answer):
@@ -169,6 +171,21 @@ def ask(
             f"{media_source.conversion(source)}"
         )
     return answer
+
+
+def _most_tokens(question: Question) -> Tokens:
+    """Give the tokens to count for media with no known length."""
+    loaded = model_service.CONTEXT if question.static else media_source.AUTOMATIC_TOKENS
+    return Tokens(input=loaded, cached=0, output=question.answer_tokens)
+
+
+def _count(ledger: Ledger, model: str, answer: Answer) -> None:
+    """Put the call into the ledger. A failure there still gives the paid answer."""
+    try:
+        ledger.add(prices.gemini(model, answer.tokens))
+    except ToolkitError as error:
+        error.partial = Partial(result={"answer": answer.text}, text=answer.text)
+        raise
 
 
 def _had_no_picture(question: Question, answer: Answer) -> bool:

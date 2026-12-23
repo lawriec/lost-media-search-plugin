@@ -99,17 +99,21 @@ class Ledger:
     def _held(self, *, not_done: str) -> Generator[None]:
         """Keep the lock of this ledger, and give each failure of the file its error."""
         name = hashlib.sha256(str(self.path).encode()).hexdigest()[:32]
-        with state.held(f"ledger-{name}"):
-            try:
+        try:
+            with state.held(f"ledger-{name}"):
                 yield
-            except OSError as error:
-                message = f"the ledger {self.path} cannot be used: {error.strerror}."
-                next_step = "make this file a file that you can read and write."
-                raise _bad(message, not_done, next_step) from error
-            except ValueError as error:
-                message = f"the ledger {self.path} is damaged: {error}."
-                next_step = "correct this line. Each line is one JSON object."
-                raise _bad(message, not_done, next_step) from error
+        except OSError as error:
+            message = f"the ledger {self.path} cannot be used: {error.strerror}."
+            next_step = "make this file a file that you can read and write."
+            raise _bad(message, not_done, next_step) from error
+        except ValueError as error:
+            message = f"the ledger {self.path} is damaged: {error}."
+            next_step = "correct this line. Each line is one JSON object."
+            raise _bad(message, not_done, next_step) from error
+        except SetupMissingError as error:
+            # The lock can stay busy, also after the service answered.
+            error.not_done = not_done
+            raise
 
     def _read(self) -> _Sums:
         try:

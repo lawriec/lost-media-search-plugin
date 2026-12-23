@@ -248,7 +248,7 @@ The agent uses this for a large paid job of the plan, and the check before a cal
 - Proposed: the output numbers and the 85,000.
   In the records of PRD 0002, 555 s of speech gave 5,170 output tokens, and the benchmark had maxima of 1,484, 5,282 and 82,945 tokens.
   There, the cost of one clip changed by up to two times between runs.
-- For a YouTube video with no `--end`, `--dry-run` gives no estimate, and the check before `ask` counts 85,000 tokens.
+- For a YouTube video with no `--end`, `--dry-run` gives no estimate, and the check before `ask` counts 85,000 tokens, or with `--start` or `--high-detail` the 1,048,576 tokens that the model can take.
 
 ## The cost limit
 

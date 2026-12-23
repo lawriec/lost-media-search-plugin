@@ -1,13 +1,18 @@
 """The ledger of the paid calls, the cost limit, and the command `lmt cost`."""
 
+import hashlib
 import json
+from collections.abc import Iterator
 from concurrent.futures import ProcessPoolExecutor
 from datetime import UTC, datetime
 from multiprocessing import get_context
 from pathlib import Path
 
+import httpx
 import pytest
 from click.testing import CliRunner, Result
+from filelock import FileLock
+from lost_media_toolkit.client import state
 from lost_media_toolkit.commands.cli import main
 from lost_media_toolkit.models import prices
 from lost_media_toolkit.models.prices import Tokens
@@ -116,6 +121,53 @@ def test_an_answer_that_is_empty_or_cut_also_counts(
     assert lines_of(ledger)[0]["usd"] > 0
 
 
+class LateFailure(httpx.SyncByteStream):
+    """The bytes of an answer, and a ledger that fails while they arrive."""
+
+    def __init__(self, ledger: Path, content: bytes) -> None:
+        """Keep the ledger and the bytes."""
+        self.ledger = ledger
+        self.content = content
+
+    def __iter__(self) -> Iterator[bytes]:
+        """Put a folder in the place of the ledger, and give the bytes."""
+        self.ledger.unlink()
+        self.ledger.mkdir()
+        yield self.content
+
+
+@pytest.mark.parametrize(
+    ("args", "kept"),
+    [
+        (("ask", VIDEO, "What?"), {"answer": "[00:05] A: One."}),
+        (("transcribe", VIDEO, *TWENTY_MINUTES), None),
+    ],
+)
+def test_a_ledger_that_fails_after_the_answer_loses_no_paid_text(
+    web: FakeWeb, ledger: Path, args: tuple[str, ...], kept: dict[str, str] | None
+) -> None:
+    """The disk can be full, and the answer is already paid."""
+    content = answer_with("[00:05] A: One.").content
+    header = {"Content-Type": "application/json"}
+    stream = LateFailure(ledger, content)
+    web.add(ASK, httpx.Response(200, headers=header, stream=stream))
+
+    stopped = run(*args)
+
+    error = error_of(stopped)
+    assert (error["code"], error["exit"]) == ("bad_ledger", SETUP)
+    assert "the service answered" in error["not_done"]
+    partial = json.loads(stopped.stdout)["result"]
+    if kept is not None:
+        assert partial == kept
+        return
+    assert partial["parts_done"] == 1
+    ledger.rmdir()
+    web.add(ASK, answer_with("[10:30] A: Two."))
+    path = result_of(run(*args))["path"]
+    assert "One." in Path(path).read_text(encoding="utf-8")
+
+
 def test_a_request_with_an_error_writes_no_line(web: FakeWeb, ledger: Path) -> None:
     """The error holds no tokens, so the ledger has no cost for it."""
     web.add(ASK, answer("model-service/after-the-end"))
@@ -183,6 +235,8 @@ def test_at_the_limit_ask_sends_nothing_and_gives_the_numbers(
     ("args", "usd"),
     [
         (("ask", VIDEO, "x"), "0.17"),
+        (("ask", VIDEO, "x", "--high-detail"), "1.61"),
+        (("ask", VIDEO, "x", "--start", "10"), "1.61"),
         (("ask", VIDEO, "x", *RANGE), "0.041"),
         (("ask", VIDEO, "x", *RANGE, "--high-detail"), "0.044"),
         (("ask", "film.mp4", "x"), "0.043"),
@@ -192,7 +246,7 @@ def test_at_the_limit_ask_sends_nothing_and_gives_the_numbers(
 def test_a_limit_of_0_permits_no_paid_call(
     web: FakeWeb, tmp_path: Path, ledger: Path, args: tuple[str, ...], usd: str
 ) -> None:
-    """A video with no known length counts 85,000 tokens."""
+    """With no known length, a video counts the most tokens that the model can load."""
     make(tmp_path / "film.mp4", *PICTURE, seconds=20)
     result_of(run("cost", "limit", "0"))
 
@@ -325,6 +379,41 @@ def test_the_option_names_the_folder_of_the_ledger_and_the_files(
     assert str(case / "files") in long.stdout
     assert len(lines_of(chosen)) == 1 + 1
     assert not ledger.exists()
+
+
+def test_a_transcript_that_continues_in_another_folder_has_its_file_there(
+    web: FakeWeb, tmp_path: Path
+) -> None:
+    """The finished part is paid, so the second command pays only for the other one."""
+    first, second = tmp_path / "a", tmp_path / "b"
+    investigation(first)
+    ledger = investigation(second)
+    daily = json_answer({"error": {"code": "quota_exceeded"}}, 429)
+    web.add(ASK, answer_with("[00:05] A: One."), daily)
+    args = ("transcribe", VIDEO, *TWENTY_MINUTES, "--investigation")
+    error_of(run(*args, str(first)))
+    web.add(ASK, answer_with("[10:30] A: Two."))
+
+    path = Path(result_of(run(*args, str(second)))["path"])
+
+    assert path.parent == second / "files"
+    assert "One." in path.read_text(encoding="utf-8")
+    assert len(lines_of(ledger)) == 1
+
+
+def test_a_busy_ledger_tells_that_nothing_went_out(
+    web: FakeWeb, ledger: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Another process keeps the lock for too long."""
+    monkeypatch.setattr(state, "LOCK_TIMEOUT", 0)
+    name = hashlib.sha256(str(ledger).encode()).hexdigest()[:32]
+
+    with FileLock(state.ensure("locks") / f"ledger-{name}.lock"):
+        error = error_of(run("ask", VIDEO, "What?"))
+
+    assert (error["code"], error["exit"]) == ("state_locked", SETUP)
+    assert error["not_done"] == "nothing went to the service."
+    assert not web.requests
 
 
 def test_a_command_below_the_folder_finds_the_ledger(

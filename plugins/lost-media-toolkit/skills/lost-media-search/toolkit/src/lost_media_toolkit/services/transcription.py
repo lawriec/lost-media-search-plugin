@@ -140,7 +140,7 @@ def transcribe(job: Job, ledger: Ledger) -> Transcript:
         if made.done:
             _write(made, job, ledger.folder)
         with http.Client() as client:
-            service = ModelService(client, model_service.PACED, ledger)
+            service = ModelService(client, model_service.PACED)
             rest = _parts(job, job.source.duration)[len(made.done) :]
             if rest:
                 ledger.check(prices.gemini(job.model, _tokens(rest)).usd)
@@ -175,10 +175,14 @@ def _continue(job: Job, service: ModelService, place: Place, made: Transcript) -
             if error.code == model_service.RECITATION:
                 error.next_step = _after_recitation(job, start, end)
             raise
+        # The part is paid, so the record gets it before the ledger and the file,
+        # which can fail.
+        if answer.text and answer.complete:
+            _add(made, answer, start)
+            state.write_json(place.record, _as_record(made))
+        place.ledger.add(prices.gemini(job.model, answer.tokens))
+        model_service.check_text(answer)
         _check_complete(answer, number)
-        _add(made, answer, start)
-        # The part is paid, so the record gets it before the file, which can fail.
-        state.write_json(place.record, _as_record(made))
         _write(made, job, place.ledger.folder)
         state.write_json(place.record, _as_record(made))
 
@@ -259,7 +263,12 @@ def _write(made: Transcript, job: Job, investigation: Path) -> None:
     for start, new in zip(made.starts, made.done, strict=True):
         lines = transcript.join(lines, new, start=start)
     try:
-        if made.path is None or job.out is not None:
+        # The first parts can have their file in the folder of another investigation.
+        if (
+            made.path is None
+            or job.out is not None
+            or investigation not in made.path.parents
+        ):
             made.path = result_path(
                 "transcribe",
                 job.source.name,

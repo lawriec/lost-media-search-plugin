@@ -31,14 +31,16 @@ The ledger is `ledger.jsonl` in the investigation folder, so one investigation h
   `input` includes the cached tokens, and `output` includes the thought tokens.
 - The command writes the line as soon as the answer arrives, so an answer that is empty or not complete also counts.
   A request with an error writes no line.
+  A request with no answer in its time limit goes out again, and only the answer has a line.
 - A lock of the state folder covers each read and each write, so processes that write at the same time keep each line.
 - A line that is not a call or a limit, or a file that the command cannot read or write, stops the command with `bad_ledger` (3).
   The check before a call finds this, so nothing goes to the service.
+  When the file fails after the answer, the call has no line, but the output or the state folder keeps the paid text.
 
 ## The prices
 
 `models/prices.py` is the one place for a price in the code, also for the benchmark, and its docstring gives the date of the check.
-It has the list price of each Gemini model that a user can select for these commands.
+It has the list prices of the Gemini models that fit these commands best.
 
 - A call counts at the list price also with a key of the free tier, because the service does not tell which tier the key has.
 - A model that is not in the table counts at the highest price in it.
@@ -62,6 +64,7 @@ The check before a call uses the same calculation.
   The cost of one clip can change by up to two times between runs.
 - The length of a YouTube video is unknown with no `--end`.
   `lmt ask --dry-run` then gives no estimate, and the check before the call counts 85,000 tokens.
+  With `--start` or `--high-detail`, the model loads the full video, so the check counts the 1,048,576 tokens that the model can take.
 
 ## The cost limit
 

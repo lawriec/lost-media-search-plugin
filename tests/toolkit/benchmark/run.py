@@ -14,7 +14,7 @@ import click
 from lost_media_toolkit.client import ffmpeg, http, state
 from lost_media_toolkit.models import config, prices
 from lost_media_toolkit.models.errors import ToolkitError
-from lost_media_toolkit.services import gemini, media_source
+from lost_media_toolkit.services import gemini, media_source, model_service
 from lost_media_toolkit.services.media_source import Span
 from lost_media_toolkit.services.model_service import Answer, ModelService
 
@@ -159,6 +159,7 @@ class Run:
             reply = ModelService(client, self._policy).ask(
                 self._judge, JUDGE_INSTRUCTION, None, text
             )
+        model_service.check_text(reply)
         word, *reason = reply.text.split(maxsplit=1)
         mark = word.strip(".:,*").upper()
         # A new dictionary, because another thread can write the old one to the file.

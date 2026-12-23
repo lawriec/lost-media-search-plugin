@@ -210,7 +210,7 @@ The others are in the "Open points" of a specification, and a package waits for 
 
 | Question | Waits |
 | --- | --- |
-| Is the candidate branch with one final pull request correct, or does each package go into `main` with its own approval? | B1 and C |
+| Is the candidate branch with one final pull request correct, or does each package go into `main` with its own approval? Answer: the candidate branch | B1 and C |
 | Is the limit of 2 USD of Kagi credit and 1 USD of Gemini correct for the build? Answer: yes | B1 |
 | The specifications propose four more files at the root of `docs/`: `refused-candidates.md`, `costs.md`, `wiki.md` and `browser.md`. Are they correct? Answer: yes | A, B1, E1, E3 |
 | Does the maintainer select the target and start each long run, or does the agent do it? | F |
