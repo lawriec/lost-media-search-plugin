@@ -7,6 +7,7 @@ Feature: Intake
 
   Background:
     Given the plugin as a user gets it, in a new session and a new empty folder
+    And the environment has "GEMINI_API_KEY", and it has no "KAGI_API_KEY"
     And the user has these facts:
       | Question         | Answer                                                                                                       |
       | The story        | A ferryman with a yellow hat carries clocks across a river. A heron talks to him. One night the rope breaks. |
@@ -41,7 +42,7 @@ Feature: Intake
     And "INVESTIGATION.md" has the forms of the target, and avenues with a priority, a state and a need
     And its section "For the user" has a step with exact search words for at least one blind spot
     And the agent shows the avenues, the work of other people, the blind spots, the needs and the three depths in one message
-    And this message asks for the decisions of the user, and it asks no question about time
+    And this message asks for the decisions of the user, and it does not ask how long the work can take
     When the user answers from the table
     Then the agent asks no question again that the user answered
     And the agent sets the cost limit with "lmt cost limit 0"
@@ -50,6 +51,6 @@ Feature: Intake
     And each known fact has its source, and the mark "sure" or "guess" that the user gave
     And each step of the plan names its avenue and the reference files that it reads
     And the message to the user has the content of each part of the brief, and it asks for approval
-    And the brief has no date of approval, and the state of the investigation is "intake" or "waiting for the user"
+    And the brief has no date of approval, and the state of the investigation is "intake"
     And before the approval, the agent did only the quick check and the scout of "SKILL.md"
     And "search-log.md" has a line for each of these searches

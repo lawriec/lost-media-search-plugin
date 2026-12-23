@@ -26,7 +26,6 @@ You can do more than a person in a search, so use that advantage fully:
 - **The features of each tool.**
   Explore `lmt`, `yt-dlp`, `ia` and `ffmpeg` with `--help`, and use also the features that this skill does not name.
   A reference file gives the start line of each one, and the options that you must not use.
-- **Tools together**: give the result of one tool to another tool.
 - **Finds of the same kind.**
   Read one or two wiki articles about them, for the method that found them.
 
@@ -44,12 +43,12 @@ uvx --python 3.13 --from "<skill folder>/toolkit[torrent]" lmt torrent <info|get
 - With `--json`, `files` gives the path of each file that the command wrote.
 - After an error, do the `next:` step of its message before you try again.
 - Run `lmt doctor` one time at the start of each session of an investigation.
-  Run it again when a command fails and its message gives no cause.
+  Run it again when a command fails with no clear cause.
   Plan with the routes that work.
   - `fail` is a defect of the set-up: do its remedy.
-  - `refused` and `down`: the service does not work from this computer now, so use the route in the remedy.
+  - `refused` and `down`: the service does not work from here now, so use the route in the remedy.
   - `skip` is an optional part that is not set up.
-    For an unset key, tell the user in one line what it adds and how to get it, then continue without it.
+    For an unset key, tell the user in one line what it adds and how to get it.
     With no Kagi key, use the web search of the harness.
 - With no `uvx`, tell the user to install uv from `https://docs.astral.sh/uv/`.
 - If uv cannot write its cache, set `UV_CACHE_DIR` and `UV_TOOL_DIR` to two temporary folders outside the investigation folder.
@@ -85,8 +84,8 @@ The scout is a broad first scan, and it needs no approval, because it only reads
    - for each blind spot that matters, an entry in `## For the user` with the exact search words
 
 Open an avenue only far enough to know that it exists and what it needs.
-In the scout, do not upload to Gemini, run `lmt torrent info`, start a torrent or make a large download.
-Do not write to a person or use a sign-in of the user.
+In the scout, upload nothing, start no torrent, make no large download, and do not use `lmt torrent info`.
+Write to no person, and use no sign-in of the user.
 
 ### The alignment
 
@@ -108,7 +107,7 @@ Add the other questions of `techniques/intake-and-records.md`.
 | `plan and leads` | The plan, then each new lead and each new avenue that the work opens. | No lead or avenue of high or medium priority is open. |
 | `all avenues` | The same, then each other avenue of the scout, also the improbable ones, and the directories for more. | No avenue is open, and the directories give no new one. |
 
-An open answer gets the default: the proposed priority, `plan and leads`, 5 USD, and no standing approval.
+A decision that the user does not give gets the default: the proposed priority, `plan and leads`, the present cost limit (first 5 USD), and no standing approval.
 
 ### The brief
 
@@ -131,10 +130,10 @@ A possible breakthrough is a lead of high priority that needs a new approval, or
 - After each avenue, write its state, the new leads and the state of the investigation to `INVESTIGATION.md`.
 - For each important place, search with each form of the target and with each kind of search.
   An important place is a place of an avenue with high or medium priority, and the avenue is `done` only after this.
-- For `all avenues`, when the named sources are used up, add the sources that `sources/directories.md` gives.
-- Change the plan when the evidence shows a better route, and write the reason in the state.
-- Before you call media lost, look where a search engine does not: file hosts, FTP servers, torrents, comments, and pages with no link to them.
-- When you cannot find a copy, look for facts, such as listings, reviews and credits, which lead to a copy or a contact.
+- Change the plan when the evidence shows a better avenue, and write the reason in the state.
+- Before you call media lost, look where a search engine does not.
+  Examples are file hosts, FTP servers, torrents, comments, and pages with no link to them.
+- When you find no copy, look for facts that lead to one, such as listings, reviews, advertisements and credits.
 - Before you stop, write into the state which of the four reasons is true.
 - You can use subagents in an investigation.
 
@@ -142,7 +141,8 @@ A possible breakthrough is a lead of high priority that needs a new approval, or
 
 Resume when the user asks to continue, or when this folder or a folder above it holds `INVESTIGATION.md` about the same media.
 
-1. Read `INVESTIGATION.md` in this order: the dead ends, the state, the brief, the answers in `## For the user`, the avenues, the leads and the contacts.
+1. Read `INVESTIGATION.md`, with the dead ends first.
+   Then read the state, the brief, the answers in `## For the user`, the forms, the avenues, the leads and the contacts.
 2. Give the user the state and the next step, and continue the approved plan.
 
 ## Where to read
@@ -152,9 +152,9 @@ Read a file when its row matches the next step, before the first search of that 
 | When | Read | It gives |
 | --- | --- | --- |
 | You search the web. | `sources/web-search.md` | `lmt search`, operators, dates, country engines, the small web. |
-| A page or a site is gone, blocks you, or has pages that no link shows. | `sources/web-archives.md` | `lmt archive`, more web archives, dead sites, URL guessing. |
+| A page or a site is gone, blocks you, is hidden from the Wayback Machine, or has pages that no link shows. | `sources/web-archives.md` | `lmt archive`, more web archives, dead sites, URL guessing. |
 | The media can be on the Internet Archive. | `sources/internet-archive.md` | The `ia` command, collections, full-text search, transcripts. |
-| The media was on a video site, or a video is deleted. | `sources/video-sites.md` | `yt-dlp`, video sites, deleted videos, comments, captions. |
+| The media was on a video site, or a video is deleted or private. | `sources/video-sites.md` | `yt-dlp`, video sites, deleted videos, comments, captions. |
 | You read a wiki, its history or its deleted pages. | `sources/wikis.md` | The MediaWiki API, dead wikis, Wikidata. |
 | You scout, or a search found nothing in a place that you cannot read. | `sources/blind-spots.md` | The routes that stay, and what the user can do. |
 | You check what other people found and tried. | `sources/lost-media-community.md` | The lost media wikis, their forum, Reddit. |
@@ -167,7 +167,7 @@ Read a file when its row matches the next step, before the first search of that 
 | You must hear or watch a clip or a recording. | `techniques/audio-and-video.md` | `lmt ask`, `lmt transcribe`, `lmt frame`, ffmpeg, a wrong speed. |
 | Technical traits can tell the source or the era of a copy. | `techniques/media-forensics.md` | Frame rates, tape traits, film edge codes, logos, hum. |
 | You must name media from a memory, a frame or a sound. | `techniques/identifying-media.md` | Image and music search, song fingerprints, what aired on a date. |
-| The media comes from another language. | `techniques/foreign-language.md` | Terms, scripts, romanization, old encodings, title changes. |
+| The media comes from another language, or the English searches are done. | `techniques/foreign-language.md` | Terms, scripts, romanization, old encodings, title changes. |
 | A person or an organisation can have the media, or knowledge of it. | `techniques/contacts.md` | Who to ask, how, when to stop, and deleted disks. |
 | A police force, a court or another public body can hold a recording. | `techniques/records-requests.md` | Freedom of information requests, court files. |
 | The user wants a community post or a pitch. | `techniques/public-posts.md` | The form of a post, the rules of each community. |
@@ -203,12 +203,13 @@ Read each page that the investigation needs, with these routes in this order:
 - **A refusal.**
   Record it and take the next route.
   When the browser of the harness refuses a site, give the page to the user.
-  Do not send a refused request again with another client name or a proxy.
 - **A captcha or a proof of a person.**
   Never try it, also when the harness offers to try.
+  No approval changes this rule or the next two.
+- **A false client name, or a proxy to pass a refusal.**
+  Never use one.
 - **A sign-in.**
-  Never sign in.
-  A browser can hold the sign-ins of the user.
+  Never sign in, but a browser can hold the sign-ins of the user.
   Without a standing approval for the site, open only pages that need no sign-in.
 - **The load on a site.**
   Take care not to overload it: after a 429 error, wait, and try one time more.
@@ -234,22 +235,23 @@ Without it, the step waits as an entry in `## For the user`.
   Give the risk with the question: "The terms of the site forbid automated access, and the site can close your account."
   You open the page, the user signs in by hand, and you continue.
 - **Torrents.**
-  When an avenue can need a torrent, tell the user at the alignment that other peers can see their IP address.
-  After this warning, use `lmt torrent info` with no question.
+  At the alignment, when an avenue can need a torrent, tell the user that other peers see their IP address.
+  After this warning, use `lmt torrent info` with no question, unless the user refuses torrents.
   With no warning, the command waits as an entry.
   A standing approval for `lmt torrent get` needs a size limit and clear words of the user after the warning.
-  Without it, give the file list, say that a download also uploads to other peers, and ask.
+  Without it, put the file list into the entry, and say that a download also uploads to other peers.
 - **Web downloads.**
   A standing approval covers them up to the total size that the brief gives.
-  Without it, give the size of a large download and its folder, and ask.
+  Without it, put the size of a large download and its folder into the entry.
 - **Downloaded files.**
   Do not run a program that an investigation found, and do not open an unknown document.
   The commands that this skill gives are permitted.
 - **Money.**
   A key that the user set is the approval for paid calls, up to the cost limit, which only the user raises.
-  For a paid archive, a purchase or a subscription, give the facts, and the user decides each time.
+  A purchase, a paid archive or a subscription gets no standing approval: put the facts into `## For the user`.
 - **Gemini.**
-  A recording that you examine with `lmt ask` or `lmt transcribe` goes to Google, so say this when you ask for the standing approval.
+  A recording that you examine with `lmt ask` or `lmt transcribe` goes to Google.
+  Say this when you ask for the standing approval.
   Without it, upload only when the user asks you to examine a recording.
   Do not ask for a key in the conversation.
 - **Disturbing media.**
@@ -259,9 +261,7 @@ Without it, the step waits as an entry in `## For the user`.
 
 - Write each search in `search-log.md` when you do it, also a search that found nothing.
 - Write each dead end with its exact method.
-- Give each finding its method chain and its confidence: high, medium or low.
-  The chain is the tool, the exact input, the source and your reasoning.
-- Update the state after each avenue.
+- Give each finding its confidence and its method chain: the tool, the exact input, the source and your reasoning.
 - Keep downloads, frames and transcripts in `files/`, and a copy of each page that a finding depends on.
 
 ## Report

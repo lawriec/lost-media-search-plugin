@@ -31,16 +31,17 @@ The skill holds the method of an investigation and the guide to the toolkit.
   It has a table of our own only for a topic that has no good list, and a table of single sites that no other file names.
   Its table of markets does not repeat a market that a region file names.
   Each entry of our own tells if the site refuses a script, and has the date of its check.
-  The method in `SKILL.md` sends the agent there when the named sources are used up.
+  The depth `all avenues` in `SKILL.md` sends the agent there when the named sources are used up.
 - `sources/blind-spots.md` holds one table: the place, what the agent can read there and by which route, what it cannot read, and what the user can do.
   A row that can change fast has the month of its check.
   The other files do not repeat this table.
 - A table of indexes gives the search addresses of sites that the web search does not cover well.
   Each table has the columns "Index", "Address", "Answer", "Trap" and "Checked".
   The tables are in `sources/video-sites.md`, `sources/forums-and-old-web.md`, `sources/web-search.md` and `media/music-and-audio.md`.
-  - The address is for the tools of the harness, so a row has no `curl` line.
-  - An index of one country is in the table of its kind, with the country in its first cell, and the region file points to the table in words.
-  - A row stays only when its address answers a plain request, or when it says that the user opens the link.
+  - An address is for the tools of the harness, so a row has no `curl` line.
+    In place of an address, a row can have a search for yt-dlp or a `site:` search for `lmt search`.
+  - An index of one country that is in a table has its place in the table of its kind, with the country in its first cell, and the region file points to the table in words.
+  - A row stays only when its address answers a plain request, when it is a search for a tool, or when it says that the user opens the link.
 - `techniques/intake-and-records.md` holds the forms of the brief, the avenues, the steps for the user, the search log, the findings and the contact records.
   `lmt init` writes the headings of `INVESTIGATION.md`, and the file gives the content of each section.
   It also writes the form of a line into the new `search-log.md`, and a test compares the two forms.
@@ -156,6 +157,7 @@ Its text goes out of the skill when this test fails and the WerZatSong project d
 - The frontmatter has only the fields of the Agent Skills standard, because a claude.ai upload refuses other fields.
   The description has at most 1,024 characters.
 - `SKILL.md` has at most 350 lines and at most 4,000 words, so that the part that an agent loses after compaction stays small.
+  Keep it near 3,450 words, which are about 5,000 tokens.
 - Each other Markdown file has at most 500 lines.
   A reference file with more than 100 lines starts with a list of its sections.
 - Each `curl` line to a web address sends the User-Agent `lost-media-toolkit`, which names the product and no person.

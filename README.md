@@ -85,7 +85,7 @@ If you have no preference, use Claude Code or Codex CLI, because the toolkit run
   The browsers of Claude refuse Reddit now (December 2026).
 - **Your sign-ins.**
   The agent never signs in.
-  It reads a page with your sign-in only when you approve this for the site.
+  It opens a page that needs your sign-in only when you approve this for the site.
   The terms of the site can forbid automated access, and the site can close your account.
 - **In a cloud app**, a setting controls which sites a command can reach.
   In Claude chat and Cowork, the level for package sites is not sufficient for a search.
@@ -176,9 +176,8 @@ The agent does not ask for it.
 An investigation can work for hours with no message from you.
 The app must then permit the usual commands with no question each time.
 These steps are from the documentation of each product, on 2026-12-23.
-Nobody tested them with this toolkit.
 
-| App | Steps | Did somebody test the steps? |
+| App | Steps | Did somebody test the steps with this toolkit? |
 | --- | --- | --- |
 | Claude Code in a terminal | Use auto mode. A new session has it by default since version 2.1.283. If not, set `permissions.defaultMode` to `"auto"` in `~/.claude/settings.json` | No |
 | Claude desktop app, Code tab | Select "Auto" in the mode selector | No |

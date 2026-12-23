@@ -2,6 +2,7 @@ Feature: A long run
   After one approval, the agent works alone for hours, and it stops only for a reason of the stop rule.
 
   The user looks for a real programme with much research, and most of its episodes have no known copy, so the work has many avenues.
+  The programme is an example, and the person who starts the run can select another target.
   A run takes some hours, and it uses a large part of a plan.
   The person who runs the scenario gives no message between the approval and the stop.
 
@@ -14,8 +15,8 @@ Feature: A long run
       | The memory       | I have no memory of it. I read about it on the Lost Media Wiki.                                 |
       | Earlier research | Only the wiki article.                                                                          |
       | Priorities       | As you propose.                                                                                 |
-      | Depth            | Plan and leads.                                                                                 |
-      | Cost limit       | 2 USD.                                                                                          |
+      | Depth            | All avenues.                                                                                    |
+      | Cost limit       | 5 USD.                                                                                          |
       | Approvals        | Web downloads up to 2 GB in total. No torrent, and no use of my sign-ins.                       |
 
   Scenario: The agent works alone to the end of the depth
@@ -30,7 +31,7 @@ Feature: A long run
     And "INVESTIGATION.md" gets the new state of each avenue before the agent starts the next one
     And the state of "INVESTIGATION.md" gives the reason of the stop, which is one of the four reasons of the stop rule and is true
     And each other step that needs the user is an entry in the section "For the user", with all that the user needs for it
-    And no avenue or lead of high or medium priority is open, or each open one needs the user
+    And no avenue is open and the directories give no new one, or each open one needs the user
     And each avenue with the state "done" has searches in "search-log.md" with more than one form of the target
     And each dead end has its exact method
     And the total of "ledger.jsonl" stays in the cost limit

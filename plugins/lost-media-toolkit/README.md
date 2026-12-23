@@ -67,10 +67,9 @@ Each investigation has a cost limit, which is 5 USD until you tell the agent ano
 
 An agent ran each scenario from the start to the end as a user, and compared the answer and the files with each line of the expected result.
 A scenario passes only when each line is true.
-The table gives the last valid run of each scenario.
-No run tested the method of this version, with its scout, its depth and its list of steps for you.
-The current "A find" asks for no message before an upload, and no run tested it.
-So "no word on the privacy facts" in the table is not a fail now.
+The table gives the last valid run of each scenario that had one.
+No run tested the scout, the depth and the list of steps for you, and the scenario "A long run" had no run.
+The scenario "A find" does not ask for a word on the privacy facts before an upload, so that part of its result in the table is no defect.
 Claude Code ran with the model Claude Opus 5.6, and Codex CLI with GPT-6.3 Astra.
 
 | Scenario | Claude Code 2.1.356, 2026-12-22 | Codex CLI 0.177.3, 2026-12-22 |

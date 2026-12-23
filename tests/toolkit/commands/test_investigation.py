@@ -41,6 +41,12 @@ SECTIONS = [
 ]
 
 
+def headings(entry: str) -> list[str]:
+    """Give the headings of an entry file, without the forms in its comments."""
+    shown = re.sub(r"<!--.*?-->", "", entry, flags=re.DOTALL)
+    return [line for line in shown.splitlines() if line.startswith("##")]
+
+
 def test_init_makes_the_folder_with_the_entry_file(tmp_path: Path) -> None:
     """The folder holds INVESTIGATION.md, a search log and three folders."""
     result = CliRunner().invoke(main, ["init", "test-case", "--in", str(tmp_path)])
@@ -71,9 +77,7 @@ def test_the_entry_file_has_the_title_the_date_and_each_section(
     assert lines[0] == "# The Lost Pilot"
     assert "- Last session: 2026-12-21" in lines
     assert "- Skill: lost-media-search" in lines
-    shown = re.sub(r"<!--.*?-->", "", text, flags=re.DOTALL)
-    headings = [line for line in shown.splitlines() if line.startswith("##")]
-    assert headings == SECTIONS
+    assert headings(text) == SECTIONS
 
 
 def test_the_entry_file_tells_the_agent_to_keep_its_form(tmp_path: Path) -> None:
@@ -93,7 +97,17 @@ def test_the_entry_file_holds_the_stop_rule_of_the_skill(tmp_path: Path) -> None
     text = (tmp_path / "case" / "INVESTIGATION.md").read_text(encoding="utf-8")
     rule = text.partition("### Stop rule\n\n")[2].partition("\n\n")[0]
     assert rule.startswith("After the approval, the agent stops for four reasons only.")
-    assert f"\n{rule}\n" in (SKILL / "SKILL.md").read_text(encoding="utf-8")
+    assert f"\n\n{rule}\n\n" in (SKILL / "SKILL.md").read_text(encoding="utf-8")
+
+
+def test_the_brief_has_the_headings_that_the_skill_gives() -> None:
+    """The agent writes the brief in the form of the file about the records."""
+    records = (SKILL / "techniques" / "intake-and-records.md").read_text("utf-8")
+    form = records[records.index("```markdown\n## Brief") :].partition("\n```\n")[0]
+    brief = SECTIONS[
+        SECTIONS.index("## Brief") : SECTIONS.index("## Forms of the target")
+    ]
+    assert headings(form) == brief
 
 
 @pytest.mark.parametrize("start", ["- <form> |", "- A<n> |", "### U<n>:"])

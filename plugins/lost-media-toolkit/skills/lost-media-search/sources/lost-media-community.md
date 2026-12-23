@@ -83,7 +83,8 @@ The search page of the forum asks for a captcha (checked 2026-12), so find a thr
    It finds only a part of the threads, so also search with other words.
 2. An archived copy of the thread, or of the list of threads of the board that fits the media, in the web archives.
    Look for each `?page=` address, because each page of a long thread has its own copy.
-3. The user: give the link of the board and the words for the search page, and ask for the text of the results.
+3. The user: give the link of the board and the words for its search page.
+   Ask for the text of the results.
 
 ## Reddit through Arctic Shift
 

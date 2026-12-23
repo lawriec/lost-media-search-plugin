@@ -136,17 +136,17 @@ Some communities call media lost when it is only not online, but this skill does
 ## Classify the media
 
 1. The user cannot name it: it is unidentified media.
-   Name it first, with `techniques/identifying-media.md`, then classify it again.
+   Name it first, with the file about identifying media, then classify it again.
    Ask the communities that identify media, such as r/tipofmytongue and the communities of its era and medium.
    Do not ask in the sections for lost media.
 2. The public can get it in any form: it is obscure media, so show the user where it is.
-   A re-release makes old media easy to get.
    The form can be a stream, a store, a video site, a library or a used tape.
+   A re-release makes old media easy to get.
    It can also be an archive that shows the media only on site.
 3. There is good evidence that it existed, such as a credit, a TV listing, a review, an advertisement or a record.
    It is lost media, and the full method applies.
 4. There is no such evidence: its status is "existence unconfirmed".
-   Look for evidence of existence first, with `techniques/hoaxes.md`.
+   Look for evidence of existence first, with the file about hoaxes.
 
 - For cancelled media, only production material with proof that someone made it can be lost.
 - A toy, a food or another product is not media, but a picture of it is.
@@ -187,7 +187,7 @@ Approved by the user on <date>.
 ### Target
 
 - Media: <what it is>
-- Class: <unidentified, obscure, lost or existence unconfirmed>
+- Class: <unidentified, lost or existence unconfirmed>
 - Status: <the status word>
 - Era: <era and medium>, because <reason>
 - Search maturity: <early stage or much searched>, because <reason>
@@ -276,7 +276,7 @@ Keep them, because a later session looks for them.
 
 The state of the investigation is one of these:
 
-- intake: the questions, the scout, the alignment or the brief is not complete;
+- intake: the questions, the scout, the alignment or the brief is not complete, or the user did not approve the brief;
 - approved: the user approved the brief, and the work did not start;
 - working: you do the plan;
 - waiting for the user: each open step needs the user, or a possible breakthrough does;
@@ -304,14 +304,15 @@ For example:
 
 ## Avenues
 
-Give each avenue a number, `A1`, `A2`, and so on, so that the plan and the steps for the user can name it.
+Give each avenue a number, `A1`, `A2`, and so on.
+The plan and the steps for the user name it.
 
 ```text
 - A<n> | <high, medium or low> | <open, working, done, needs the user or left out> | <the way to look, with its method> | <the need, or none> | <the next action, or the reason of the end>
 ```
 
-- A high priority can give the target or a copy.
-  A medium priority can give a fact that opens a new avenue.
+- An avenue with a high priority can give the target or a copy.
+  One with a medium priority can give a fact that opens a new avenue.
   Each other avenue has a low priority, and a lead gets its priority in the same way.
 - `left out` is a decision of the user, so it keeps its line and its reason.
 

@@ -212,7 +212,7 @@ The address is for the tools of the harness, so a row has no `curl` line.
 
 ## Money in the skill
 
-- The skill gives no price, no rule to save paid calls and no rule to estimate a cost.
+- The skill gives no price of a paid call of the toolkit, no rule to save paid calls and no rule to estimate a cost.
   So "Spend no money" and the section "Costs" of `techniques/audio-and-video.md` go, and the prices move to the README.
 - The agent names a large paid job only at the alignment, with the estimate of `--dry-run` (`spec-search.md`).
 - The report takes the total cost from `lmt cost total`, one time.

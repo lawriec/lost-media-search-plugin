@@ -325,8 +325,9 @@ A video that YouTube removed can still be on another site.
 Search the title in the original language with `lmt search '"<title>" -site:youtube.com' --kind videos`.
 Without `-site:youtube.com`, almost all of the results are from YouTube.
 
-Ask each index of this table before you record a dead end for a video.
-Write the words in URL form in place of `<words>`, and then read each result with yt-dlp.
+Ask each index of this table that fits the media before you record a dead end for a video.
+In a web address, write the words in URL form.
+Read each result with yt-dlp.
 
 | Index | Address | Answer | Trap | Checked |
 | --- | --- | --- | --- | --- |
@@ -341,7 +342,8 @@ Write the words in URL form in place of `<words>`, and then read each result wit
 | MediathekViewWeb, Germany, Austria and Switzerland: the public broadcasters | `https://mediathekviewweb.de/feed?query=<words>` | RSS, with the address of each video file | It has only programmes that are online now. | 2026-12-23 |
 | INA, France: television and radio | `https://www.ina.fr/recherche?q=<words>` | HTML, with a count and the first articles | The page shows only some of the results, so search also with `site:ina.fr`. | 2026-12-23 |
 
-These sites have no index of their own in the table, so search them with `site:` and read the page with yt-dlp:
+These sites are not in the table.
+Search Vimeo and TikTok with `site:`, and read each page with yt-dlp:
 
 | Site | Use | With yt-dlp (checked 2026-12) |
 | --- | --- | --- |

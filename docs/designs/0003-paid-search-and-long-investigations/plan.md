@@ -149,7 +149,7 @@ Done when:
 - `sources/blind-spots.md` and each table of indexes exist, with their rows in the routing table.
   Principle 8 of `docs/principles.md` names `sources/blind-spots.md`.
 - Each address of a table answered one time during the work, and the pull request says so.
-- No text of the skill gives a price or a rule to save paid calls, and no text names `/goal`.
+- No text of the skill gives a price of a paid call of the toolkit or a rule to save paid calls, and no text names `/goal`.
 - The README has the sections of the specification.
   It says for each app if somebody tested the permission steps.
 - The scenario files in `acceptance/` have the changes of the specification.
@@ -220,7 +220,7 @@ The others are in the "Open points" of a specification, and a package waits for 
 | Is it correct that `lmt archive get` asks Common Crawl only when the Wayback Machine has no capture in the period? | C |
 | Is the new command `lmt archive crawls` correct for the list of the crawls? | C |
 | Is it correct that `lmt archive changes` has no `--resume`, and continues with a shorter period? | C |
-| Can the agent use `lmt torrent info` with no question, after one warning about the IP address at the alignment? | D |
+| Can the agent use `lmt torrent info` with no question, after one warning about the IP address at the alignment? Answer: yes | D |
 | Can the first run of `lmt browser` download Chromium with no question, or does the agent ask first? | E3 |
 | Is `defusedxml` acceptable as a new base package? | E2 |
 | Do the long lines for the constant tones and for the closed captions stay in the skill? | E4 |

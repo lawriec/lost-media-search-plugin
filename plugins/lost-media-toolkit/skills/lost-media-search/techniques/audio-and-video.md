@@ -45,7 +45,8 @@ Give these facts when the user asks what Google does with a recording:
 - On the free tier, people at Google can read the content, and Google can use it to improve its products.
   In the EEA (the EU, Iceland, Liechtenstein and Norway), the UK and Switzerland, Google treats the content of the free tier as it treats paid content (checked 2026-12).
 
-At the alignment, get the estimate of each large job of the plan, such as ten films or some hours of speech:
+At the alignment, get the estimate of each large job of the plan.
+Ten films or some hours of speech are a large job:
 
 ```bash
 lmt ask "film.mp4" "Which company names are on the screen?" --dry-run

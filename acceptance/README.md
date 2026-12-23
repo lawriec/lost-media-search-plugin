@@ -33,8 +33,9 @@ An agent runs a scenario and judges it.
 - Give a run only the permissions that a user gives.
   Do not turn off the permissions or the sandbox.
 - Remove the keys for each run that does not need one: `env -u KAGI_API_KEY -u GEMINI_API_KEY -u GOOGLE_API_KEY <command>`.
-  Only `a-find.feature` needs `GEMINI_API_KEY`, and with billing it costs some cents.
-  Only `a-long-run.feature` needs `KAGI_API_KEY`, and it costs up to its cost limit of 2 USD.
+  `a-find.feature` needs `GEMINI_API_KEY`, and with billing it costs some cents.
+  `intake.feature` also needs it, so that the agent asks for the cost limit, and it makes no paid call.
+  Only `a-long-run.feature` needs `KAGI_API_KEY`, and it costs up to its cost limit of 5 USD.
   In the other scenarios, the agent uses the web search of the harness.
 - For `a-long-run.feature`, use the permission mode that the section "A long run" of `README.md` gives, in place of the permissions in the commands below.
 
