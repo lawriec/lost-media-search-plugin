@@ -40,8 +40,8 @@ The rows of the two archives are in one list, in the order of the URL key and th
 
 | State | Meaning |
 | --- | --- |
-| `complete` | The command read all that the question covers |
-| `more` | A limit stopped the read, or a crawl is too large |
+| `complete` | The command read all that can answer the question |
+| `more` | A limit stopped the read, or a crawl is too large or has a damaged file |
 | `stopped` | The archive refused or did not answer, and the rows before that are in the result |
 | `failed` | The archive gave nothing |
 | `excluded` | The Wayback Machine hides the site |
@@ -55,11 +55,12 @@ For Common Crawl, `crawls_read` gives each crawl with its number of captures and
 - `list` stops at `--limit` rows of one archive, which is 1000 by default.
   `list` and `summary` also stop at the number of crawls and of blocks of one call.
   Each stop is in the state, in `crawls_not_read`, in a warning and in the summary line.
+  A part with only large or damaged crawls still gives the key of the next part.
 - `--resume KEY` gives the next part, also after a refusal.
   The key names the file `archive/<key>.json` in the state folder, with the question, the resume key of the CDX server, the crawls that are left and the place in the present crawl.
   Only `--limit` and `--max-crawls` go with it.
 - The command never changes the file of a key, so the same key gives the same part again.
-  It deletes a file after 30 days, and a key with no file gives `resume_not_found`.
+  It deletes a file after 30 days, and a key with no file or a damaged file gives `resume_not_found`.
 - A continued `summary` adds its counts to the parts before.
 - `changes` and `get` have no `--resume`: a shorter period, `--at` or `--crawl` gives more.
 
@@ -68,7 +69,7 @@ For Common Crawl, `crawls_read` gives each crawl with its number of captures and
 | Case | Exit code and code |
 | --- | --- |
 | One archive failed, refused or hides the site, and the other one answered | 0, with a warning and the state |
-| Common Crawl refused, and it is the only selected archive | 5, `rate_limited`, with the rows before the refusal and the key of the next part |
+| Common Crawl refused, and it is the only selected archive | 5, `rate_limited`, with the rows before the refusal and the key of the next part. `get` gives a capture that it found before the refusal, with a warning |
 | The site is excluded, and the Wayback Machine is the only selected archive | 4, `site_excluded` |
 | The two archives failed | 4, or 5 when one cause is a rate limit, with `each_archive_failed` |
 | Each selected crawl failed | 4, `each_crawl_failed` |
@@ -124,6 +125,8 @@ All captures come from the files of `data.commoncrawl.org`, because the index se
   Then it reads the blocks of the range, with one request of at most 8 MB for blocks that are together.
 - Trap: the captures of a key can start in the block before, so the read starts with the last block whose key is smaller.
 - Trap: a host with a port, such as `example.com:8080`, is outside the ranges for `host` and `domain`.
+- Trap: the index has the page of a folder with no slash at its end.
+  So `prefix` for `example.com/a/` gives what is in the folder, and `prefix` for `example.com/a` also gives the page of the folder.
 - `commoncrawl/<crawl>.json` in the state folder holds the `ETag` and the size of `cluster.idx`, and each seen key.
   A second address of the same host then needs few requests.
   When an answer has another `ETag`, the command starts the search again one time with no kept keys.
@@ -148,6 +151,7 @@ All captures come from the files of `data.commoncrawl.org`, because the index se
   After a missing or damaged file, it continues with the next crawl.
 - `CC-MAIN-2015-06` and `CC-MAIN-2015-11` have no status and no type in their index.
   `--status` and `--mime` keep their rows, and a warning says so.
+  `changes` reads the status in the record, and leaves out a redirect or an error page.
 - The crawls before `CC-MAIN-2018-34` have no languages.
 - `get` reads the crawls that hold a full timestamp, the crawls of the year for a shorter one, and at most 12 crawls from the newest one for `latest`.
   It takes the nearest line that has a body, so not a `warc/revisit` line.
@@ -179,6 +183,7 @@ A binary capture gives a warning and no text file.
 - A link is the address of an `a` or `area` element, a frame, a player, an audio or a video.
 - Each version gives up to 5 examples of each kind, and `diff_path` names a file with the full difference, the links first.
 - The result gives the longest period with captures that are left out, for the next call.
+  A page can change and change back in it, also when the two captures at its ends have no difference.
 - A truncated body gives a warning, because its end looks like links that went away.
   An address that is not text gives its versions with no comparison.
 

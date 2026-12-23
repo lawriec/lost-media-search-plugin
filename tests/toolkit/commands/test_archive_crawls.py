@@ -106,3 +106,38 @@ def test_with_no_other_list_the_toolkit_has_a_copy(
     assert envelope["result"]["crawls"][0]["id"] == OLD
     assert "comes from the copy in the toolkit" in envelope["warnings"][0]
     assert list((tmp_path / "state").rglob("collinfo.json")) == []
+
+
+@pytest.mark.parametrize("age", [0, EIGHT_DAYS])
+def test_a_damaged_cached_list_is_not_used(
+    crawls: FakeCrawls, tmp_path: Path, age: int
+) -> None:
+    """The server gives the list again, and the damaged file goes."""
+    passed("crawls")
+    [kept] = (tmp_path / "state").rglob("collinfo.json")
+    kept.write_text("[", encoding="utf-8")
+    then = time.time() - age
+    os.utime(kept, (then, then))
+
+    code, envelope = run("crawls")
+
+    assert code == 0
+    assert envelope["warnings"] == []
+    assert len(crawls.web.to(COLLINFO)) == 1 + 1
+
+
+def test_a_damaged_cached_list_and_no_server_gives_the_copy(
+    crawls: FakeCrawls, tmp_path: Path
+) -> None:
+    """The toolkit always has a list.
+
+    The test makes the refusal by hand, because the service gives it rarely.
+    """
+    passed("crawls")
+    [kept] = (tmp_path / "state").rglob("collinfo.json")
+    kept.write_text("[", encoding="utf-8")
+    crawls.web.routes[COLLINFO] = [html_answer(403)]
+
+    _code, envelope = run("crawls")
+
+    assert "comes from the copy in the toolkit" in envelope["warnings"][0]

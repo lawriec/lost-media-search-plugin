@@ -85,13 +85,14 @@ def warc_record(
     content_type: str = "text/html",
     *,
     truncated: bool = False,
+    status: str = "200 OK",
     extra: list[tuple[str, str]] | None = None,
 ) -> bytes:
     """Give one gzipped WARC response record, as one member of a crawl file."""
     buffer = io.BytesIO()
     writer = WARCWriter(buffer, gzip=True)
     headers = StatusAndHeaders(
-        "200 OK",
+        status,
         [("Content-Type", content_type), *(extra or [])],
         protocol="HTTP/1.1",
     )
@@ -478,3 +479,22 @@ def test_a_refusal_after_a_capture_still_gives_the_capture(crawls: FakeCrawls) -
     assert envelope["result"]["archives"]["commoncrawl"]["state"] == "stopped"
     assert reasons(envelope["result"]) == {NEXT: "refused"}
     assert "gave 403" in envelope["warnings"][0]
+
+
+def test_a_refusal_with_no_capture_before_it_is_an_error(crawls: FakeCrawls) -> None:
+    """The command cannot say that there is no capture.
+
+    The test makes the refusal by hand, because a recording must not cause one.
+    """
+    crawls.add(OLD, [[line("org,other)/", GNU_TIME)]])
+    crawls.web.serve(
+        DATA,
+        lambda request: (
+            html_answer(403) if NEXT in request.url.path else crawls.handle(request)
+        ),
+    )
+
+    code, envelope = run("get", GNU, *ONLY, "--at", "2009")
+
+    assert code == RateLimitedError.exit_code
+    assert envelope["error"]["code"] == "rate_limited"

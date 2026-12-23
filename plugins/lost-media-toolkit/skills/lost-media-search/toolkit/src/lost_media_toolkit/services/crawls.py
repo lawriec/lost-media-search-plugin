@@ -87,15 +87,15 @@ def every_crawl(client: http.Client) -> list[Crawl]:
     The sources, in order, are a cached file of less than 7 days, the server, an
     older cached file, and the copy in the toolkit. A warning names the last two.
     """
-    cached = state.read_cache(CACHE_NAME, CACHE_AGE)
+    cached = _cached(CACHE_AGE)
     if cached is not None:
-        return parse(cached)
+        return cached
     try:
         response = http.check_ok(client.get(COLLINFO_URL))
         found = parse(response.content)
     except (NetworkBlockedError, RateLimitedError, ServiceFailedError) as error:
-        old = state.read_cache(CACHE_NAME, float("inf"))
-        found = parse(_copy() if old is None else old)
+        old = _cached(float("inf"))
+        found = parse(_copy()) if old is None else old
         terminal.warn(
             f"the list of crawls comes from "
             f"{'the copy in the toolkit' if old is None else 'an old cached file'}, "
@@ -105,6 +105,17 @@ def every_crawl(client: http.Client) -> list[Crawl]:
         return found
     state.write_cache(CACHE_NAME, response.content)
     return found
+
+
+def _cached(max_age: float) -> list[Crawl] | None:
+    """Read the cached file, or give None when it is missing, too old or damaged."""
+    content = state.read_cache(CACHE_NAME, max_age)
+    if content is None:
+        return None
+    try:
+        return parse(content)
+    except ServiceFailedError:
+        return None
 
 
 def _copy() -> bytes:

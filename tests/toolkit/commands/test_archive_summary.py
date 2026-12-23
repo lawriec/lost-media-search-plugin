@@ -158,6 +158,20 @@ def test_the_text_of_the_wayback_machine_has_no_languages(crawls: FakeCrawls) ->
     assert not any("languages" in text for text in lines)
 
 
+def test_a_summary_with_no_answer_leaves_no_file(crawls: FakeCrawls) -> None:
+    """A file with zero counts looks like a result.
+
+    The test makes the refusal by hand, because a recording must not cause one.
+    """
+    crawls.web.serve(DATA, lambda _request: html_answer(403))
+
+    code, envelope = run("summary", "a.com", *CHOSEN)
+
+    assert code == RateLimitedError.exit_code
+    assert envelope["files"] == []
+    assert not Path("files").exists()
+
+
 def test_a_site_that_is_too_large_gives_an_example_of_a_narrower_path(
     crawls: FakeCrawls,
 ) -> None:
@@ -220,6 +234,7 @@ def test_a_crawl_that_is_too_large_is_named_next_to_the_others(
     assert result["archives"]["commoncrawl"]["state"] == "more"
     assert result["resume_key"] is None
     assert "narrower path" in envelope["warnings"][0]
+    assert envelope["summary"].endswith("Common Crawl: there is more")
 
 
 def test_a_summary_that_a_refusal_stopped_gives_its_counts(crawls: FakeCrawls) -> None:

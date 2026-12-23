@@ -123,7 +123,10 @@ def _rows(data: object) -> tuple[list[dict[str, str]], str | None]:
     if not table:
         return [], resume
     header, *rows = table
-    return [dict(zip(header, row, strict=False)) for row in rows], resume
+    if any(len(row) != len(header) for row in rows):
+        detail = "a row has another number of cells"
+        raise _bad_answer(detail)
+    return [dict(zip(header, row, strict=True)) for row in rows], resume
 
 
 def _number(text: str) -> int | None:

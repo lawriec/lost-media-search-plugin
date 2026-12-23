@@ -223,7 +223,7 @@ The ID is the 11 characters after `v=`.
    lmt archive get "http://wayback-fakeurl.archive.org/yt/<id>" --in wayback --at 2011
    ```
 
-3. **The page in the Wayback Machine**: `lmt archive list "youtube.com/watch?v=<id>" --match prefix --status 200`.
+3. **The page in a web archive**: `lmt archive list "youtube.com/watch?v=<id>" --match prefix --status 200`.
    Old links have more after the ID, such as `&feature=related`, and `--match prefix` also finds their copies.
    The page gives the title, the channel, the date and the description, also when no file exists.
 

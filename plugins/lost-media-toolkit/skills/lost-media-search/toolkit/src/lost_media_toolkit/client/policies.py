@@ -14,6 +14,7 @@ DEFAULT_FIRST_WAIT = 2.0
 class HostPolicy:
     """The time limits of one host, and the minimum interval between its requests.
 
+    `least_wait` is the shortest wait after a `Retry-After` of the host.
     `tries` is the most times that a request goes out, and `first_wait` is the
     wait before the second time.
     `limits` holds the statuses that mean a rate limit. One that is not a retry
@@ -25,6 +26,7 @@ class HostPolicy:
     interval: float = 0.0
     tries: int = DEFAULT_TRIES
     first_wait: float = DEFAULT_FIRST_WAIT
+    least_wait: float = 0.0
     limits: frozenset[int] = frozenset({httpx.codes.TOO_MANY_REQUESTS})
 
 
@@ -41,6 +43,7 @@ POLICIES: Mapping[str, HostPolicy] = {
         interval=0.5,
         tries=3,
         first_wait=10,
+        least_wait=10,
         limits=frozenset({403, 429, 503}),
     ),
 }

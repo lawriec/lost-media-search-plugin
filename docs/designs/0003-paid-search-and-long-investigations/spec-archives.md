@@ -19,7 +19,7 @@ lmt archive list <url>    [--in A] [--match M] [filters] [--limit N] [Common Cra
 lmt archive summary <url> [--in A] [--match M] [filters] [Common Crawl options]
 lmt archive changes <url> [--in A] [--from TS] [--to TS] [--limit N] [Common Crawl options]
 lmt archive get <url>     [--at TS|latest] [--in A] [--crawl ID] [--text] [--out PATH]
-lmt archive list|summary --resume KEY [--limit N] [--max-crawls N]
+lmt archive list|summary --resume KEY [--max-crawls N], and [--limit N] for list
 lmt archive crawls
 ```
 
@@ -67,7 +67,7 @@ The result of `list` has these fields.
 | `url`, `match`, `since`, `until`, `count` | The question, and the number of rows |
 | `captures` | The rows of the two archives in one list. Proposed: the order is the URL key, then the timestamp |
 | `archives` | One object for each archive: `state`, `count` and `error` |
-| `state` | Proposed values: `complete`, `more` (a limit stopped the read, or a crawl is too large), `stopped` (the archive refused, and the rows before that are in the result), `failed` (it gave nothing), `excluded` (the Wayback Machine hides the site) and `not_asked` (`--in` selected the other archive) |
+| `state` | Proposed values: `complete`, `more` (a limit stopped the read, or a crawl is too large or damaged), `stopped` (the archive refused, and the rows before that are in the result), `failed` (it gave nothing), `excluded` (the Wayback Machine hides the site) and `not_asked` (`--in` selected the other archive) |
 | `crawls_read`, in the Common Crawl object | For each crawl: `id`, `captures` and `addresses`. So the agent sees the years that have captures |
 | `crawls_not_read`, in the same object | For each crawl: `id` and `reason`. Proposed values: `later` (the call reached a limit, and `--resume` reads this crawl, or a period or `--crawl` for `changes` and `get`), `too_large` (with `blocks` and `megabytes`), `refused` (the host refused this crawl or one before it), `failed` (a missing or damaged file) and `no_language` (the crawl is older than the language field, and the call has `--language`) |
 | `resume_key` | The key of the next part, or null |
@@ -133,7 +133,7 @@ The route worked in 18 of 18 lookups, in 3.5 to 6.8 seconds each (2026-12-23-pro
 
 - The toolkit makes the key with the standard library, and it adds no package.
   The host is in reverse order with commas, with no `www.` and no default port.
-  The path has single slashes and no slash at its end (but `prefix` keeps it), the parameters of the query are in order, and all letters are small.
+  The path has single slashes and no slash at its end (but `prefix` keeps it, and so leaves out the page of the folder), the parameters of the query are in order, and all letters are small.
 - On 393,000 saved lines, function 2 of the prototype is correct for 99.9% of the addresses with no query, and for 86.9% with one (2026-12-23-probe-commoncrawl-url-keys.md).
   The build started from function 2 and corrected it: one key of 195,000 lines of five crawls was wrong, for an address with a session parameter.
 - The later crawls write a byte that is not UTF-8 in another form (`%C0` is `%25c0`), so such an address has two ranges of keys.
@@ -153,7 +153,7 @@ The route worked in 18 of 18 lookups, in 3.5 to 6.8 seconds each (2026-12-23-pro
   After a missing or damaged file, the part continues with the next crawl.
 - There is no way back to the index server, because it is the weaker route: it worked in 9 of 18 lookups (2026-12-23-probe-commoncrawl-routes.md).
 - `CC-MAIN-2015-06` and `CC-MAIN-2015-11` have no status and no type.
-  Proposed: `--status` and `--mime` keep their rows, and a warning says so.
+  `--status` and `--mime` keep their rows with a warning, and `changes` reads the status in the record.
 
 ## The Wayback Machine part
 
@@ -172,7 +172,7 @@ The route worked in 18 of 18 lookups, in 3.5 to 6.8 seconds each (2026-12-23-pro
 - Proposed: `--at` takes the place of `--get`, with `latest` as the default.
 - Proposed: with no `--in`, the command asks the Wayback Machine first.
   It asks Common Crawl when the Wayback Machine has no capture inside the period of `--at`, hides the site or fails.
-  The nearer capture is the result, and a warning names its archive.
+  The nearer capture is the result, and a warning names its archive when it is Common Crawl.
 - For Common Crawl, a full timestamp selects only the crawls that hold that time.
   A shorter one selects the crawls of its year, and `latest` starts with the newest crawl and reads at most 12.
   The command reads the full range of the address, so the present limit of 1000 captures goes.
@@ -243,7 +243,7 @@ The route worked in 18 of 18 lookups, in 3.5 to 6.8 seconds each (2026-12-23-pro
 | `models/captures.py`, `client/policies.py` | The question, the row, the answer of one archive, the filters and the counts. The rules for each host |
 
 `archives.py`, `archived_page.py` and `page_changes.py` are above the two services in the contract of the import layers.
-The two services do not import each other, and the shared layer has no code for one archive only.
+The two services do not import each other, and the shared layer knows of Common Crawl only the crawls that a summary of more parts adds up.
 `commands/commoncrawl.py` and `commands/wayback.py` go, and `params.py` loses the options of the archives.
 
 In the table of hosts, no host is new, and all time limits and paces stay (0.5 s for `data.commoncrawl.org`).
@@ -293,8 +293,8 @@ Issue 99 closed on 2026-12-23 with no crawler, and this part builds the summary 
 
 - The CDX server accepts a filter on the URL key with an alternation, and it gave 50,000 lines in one answer (9 MB in 29 seconds).
 - Such a filter for a full host is slow: 45 seconds for a word, and 94 seconds for an extension on a large host, with the first byte after 20 seconds.
-- `data.commoncrawl.org` gives 404 for a file that does not exist.
-  The build met no rate limit.
+- `data.commoncrawl.org` gives 404 for a file that does not exist, and the build met no rate limit.
+- `list` for one address with no period took 68 seconds, which is below the limit of 120 seconds of Claude Code for one command.
 - The path of the videos of YouTube has 11,562 blocks in `CC-MAIN-2012` and less than 64 in `CC-MAIN-2024-10`, but the exact key finds a video.
 - The URL key of a host with characters outside ASCII has the punycode form.
 - The maintainer accepted the proposals for `get`, for `lmt archive crawls` and for `changes` with no `--resume`.

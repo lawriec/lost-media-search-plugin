@@ -534,6 +534,17 @@ def test_a_host_with_its_own_rules_gets_fewer_and_later_tries() -> None:
     assert "after 2 retries" in caught.value.message
 
 
+def test_a_host_with_a_least_wait_gets_no_request_before_it() -> None:
+    """A Retry-After can be shorter than the rule of the host."""
+    recorder = Recorder()
+    early = httpx.Response(503, headers={"Retry-After": "1"})
+
+    with client(answers(early, httpx.Response(206)), recorder) as session:
+        session.get(DATA_FILE)
+
+    assert recorder.waits == [10.0]
+
+
 def test_a_403_of_the_data_host_is_a_rate_limit_with_no_retry() -> None:
     """The network of the host blocks a client that asks too much."""
     recorder = Recorder()

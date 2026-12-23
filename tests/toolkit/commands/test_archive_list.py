@@ -277,7 +277,7 @@ def test_the_next_part_uses_the_resume_key_of_the_server(web: FakeWeb) -> None:
 
     assert code == 0
     assert envelope["result"]["archives"]["wayback"]["state"] == "more"
-    assert envelope["summary"].endswith("There is more in Wayback Machine")
+    assert envelope["summary"].endswith("Wayback Machine: there is more")
     assert key in envelope["warnings"][0]
     sent = [request.url.params for request in web.to(CDX)]
     assert sent[1]["resumeKey"] == wayback("cdx-list").json()[-1][0]
@@ -308,6 +308,7 @@ def test_an_html_error_page_is_retried_and_then_the_list_arrives(
         (json_answer({"rows": []}), "bad_answer"),
         (json_answer([["timestamp"], "20050101000000"]), "bad_answer"),
         (json_answer([["timestamp"], [2005]]), "bad_answer"),
+        (json_answer([["timestamp", "original"], ["2005"]]), "bad_answer"),
     ],
 )
 def test_an_answer_that_is_not_a_table_stops_with_exit_code_4(

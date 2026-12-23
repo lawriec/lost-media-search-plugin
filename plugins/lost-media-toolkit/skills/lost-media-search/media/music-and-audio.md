@@ -199,7 +199,7 @@ A page can give the track list, the cover art and the address of the sound.
    So list the captures of the address without that end:
 
 ```bash
-lmt archive list "t4.bcbits.com/stream/47e8ca6f43a58712422862a1d9afad35/mp3-128/3232383425" --match prefix --json
+lmt archive list "t4.bcbits.com/stream/47e8ca6f43a58712422862a1d9afad35/mp3-128/3232383425" --match prefix --in wayback --json
 ```
 
 4. Get the capture from its `playback_url`, and copy that address with no change.

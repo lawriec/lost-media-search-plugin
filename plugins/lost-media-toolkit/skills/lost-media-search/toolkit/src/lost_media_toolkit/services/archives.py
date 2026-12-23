@@ -75,7 +75,9 @@ class Start:
         """Read the start of the next part, or stop when the key does not exist."""
         path = state.state_dir() / FOLDER / f"{key}.json"
         data = state.read_json(path) if KEY.fullmatch(key) else None
-        if not isinstance(data, dict):
+        try:
+            start = cls._parsed(data if isinstance(data, dict) else {})
+        except (AttributeError, KeyError, TypeError) as error:
             message = f"there is no next part with the key '{key}'."
             raise InvalidInputError(
                 message,
@@ -83,14 +85,18 @@ class Start:
                 next_step="use a key of the last 30 days from this computer, or give "
                 "the address again.",
                 code="resume_not_found",
-            )
-        if data["kind"] != kind:
-            message = f"the key '{key}' is from `lmt archive {data['kind']}`."
+            ) from error
+        if start.kind != kind:
+            message = f"the key '{key}' is from `lmt archive {start.kind}`."
             raise InvalidInputError(
                 message,
                 not_done="the command sent no request.",
-                next_step=f"run `lmt archive {data['kind']} --resume {key}`.",
+                next_step=f"run `lmt archive {start.kind} --resume {key}`.",
             )
+        return start
+
+    @classmethod
+    def _parsed(cls, data: dict[str, Any]) -> "Start":
         counts = {
             name: Counts.from_data(value) for name, value in data["counts"].items()
         }
@@ -220,6 +226,9 @@ def _add_earlier(start: Start, answers: dict[str, Answer]) -> None:
             before[name] += crawl[name]
     crawls.crawls_read = list(read.values())
     crawls.crawls_not_read = [*start.not_read, *(crawls.crawls_not_read or [])]
+    missed = any(crawl["reason"] != "no_language" for crawl in crawls.crawls_not_read)
+    if crawls.state == "complete" and missed:
+        crawls.state = "more"
 
 
 def warn_problems(asked: dict[str, Answer]) -> None:

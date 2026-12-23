@@ -7,12 +7,14 @@ a search saw, so the next search of the same crawl needs fewer requests.
 """
 
 import bisect
+import contextlib
 import json
 import re
 import zlib
 from collections.abc import Iterator
 from dataclasses import dataclass, field
 from itertools import pairwise
+from typing import Any
 
 import httpx
 
@@ -116,6 +118,15 @@ class _Kept:
     keys: dict[int, str] = field(default_factory=dict)
 
 
+def _parsed_kept(data: dict[str, Any]) -> _Kept:
+    """Read a kept file. A missing or damaged one is the same as no kept key."""
+    try:
+        keys = {int(at): str(key) for at, key in data["keys"].items()}
+        return _Kept(str(data["etag"]), int(data["size"]), keys)
+    except (AttributeError, KeyError, TypeError, ValueError):
+        return _Kept()
+
+
 @dataclass
 class CrawlIndex:
     """The index of one crawl. `guess` is the relative place where a search starts.
@@ -133,9 +144,7 @@ class CrawlIndex:
     def __post_init__(self) -> None:
         """Read the keys that an earlier search kept."""
         data = state.read_json(state.state_dir() / FOLDER / f"{self.crawl}.json")
-        if isinstance(data, dict):
-            keys = {int(at): key for at, key in data["keys"].items()}
-            self._kept = _Kept(data["etag"], data["size"], keys)
+        self._kept = _parsed_kept(data if isinstance(data, dict) else {})
 
     def blocks(self, keys: KeyRange) -> list[Block]:
         """Give the blocks that can hold a key of the range, in their order.
@@ -153,8 +162,12 @@ class CrawlIndex:
             raise bad_file(self._url("cluster.idx"), detail) from error
 
     def check(self) -> None:
-        """Read the first part of `cluster.idx`, or stop when there is no answer."""
-        self._read(0)
+        """Read the first part of `cluster.idx`, or stop when there is no answer.
+
+        A new version of the file is also an answer.
+        """
+        with contextlib.suppress(_ReplacedError):
+            self._read(0)
 
     def _url(self, name: str) -> str:
         return f"{BASE}{self.crawl}/indexes/{name}"

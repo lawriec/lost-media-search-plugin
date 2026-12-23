@@ -44,6 +44,18 @@ def group() -> None:
 
     Give URL with no http:// and no www. A timestamp has 4 to 14 digits, from YYYY
     to YYYYMMDDhhmmss.
+
+    In the result, archives gives the state of each archive: complete, more (a limit
+    stopped the read, or it did not read a crawl), stopped (it refused after some
+    captures), failed, excluded (the Wayback Machine hides the site) or not_asked.
+    crawls_read and crawls_not_read name the crawls of Common Crawl. A crawl that the
+    command did not read has a reason: later, too_large, refused, failed or
+    no_language.
+
+    Error codes: site_excluded (use --in commoncrawl), too_large (give a narrower
+    path), rate_limited (wait, then use resume_key), resume_not_found,
+    each_crawl_failed and each_archive_failed (try again later). No capture is not an
+    error.
     """
 
 
@@ -58,25 +70,40 @@ def _data(question: Question, answers: dict[str, Answer]) -> dict[str, object]:
 
 
 def _warn_limits(answers: dict[str, Answer], advice: str) -> str:
-    """Warn for each archive that a limit stopped, and give a text for the summary."""
+    """Warn for each archive that a limit stopped, and give a text for the summary.
+
+    The text names each archive that did not do its full work.
+    """
     stopped = [
         TITLES[name]
         for name, answer in answers.items()
         if answer.state == "more" and answer.place is not None
     ]
-    if not stopped:
-        return ""
-    names = " and ".join(stopped)
-    terminal.warn(f"a limit stopped the read of {names}, so there is more. {advice}")
-    return f". There is more in {names}"
+    if stopped:
+        names = " and ".join(stopped)
+        terminal.warn(
+            f"a limit stopped the read of {names}, so there is more. {advice}"
+        )
+    return "".join(
+        f". {TITLES[name]}: {archive_text.STATES[answer.state]}"
+        for name, answer in answers.items()
+        if answer.state not in {"complete", "not_asked"}
+    )
+
+
+def _read(start: archives.Start, max_crawls: int | None) -> archives.Part:
+    """Read one part, or stop with the error of a part that gave nothing."""
+    part = archives.read_part(start, max_crawls)
+    if part.failure is not None and part.resume_key is None:
+        raise part.failure
+    return part
 
 
 def _finish(kind: archives.Kind, part: archives.Part, result: Result) -> Result:
     """Give the result, or stop with the error of the archive and the partial result."""
     if part.failure is None:
         return result
-    if part.resume_key is not None:
-        part.failure.partial = output.partial(f"archive {kind}", result)
+    part.failure.partial = output.partial(f"archive {kind}", result)
     raise part.failure
 
 
@@ -102,11 +129,16 @@ def list_captures(limit: int | None, **options: Unpack[ListOptions]) -> Result:
     The result tells for each archive if it is complete, and which crawls of
     Common Crawl the command read. When a limit stopped the read, it gives the
     command for the next part.
+
+    Each capture has archive, timestamp, url, mime, status, digest and record_size.
+    The Wayback Machine adds playback_url. Common Crawl adds crawl, filename, offset,
+    mime_detected, languages, charset, redirect, truncated and record_id. The mime
+    warc/revisit means that the content did not change. --json also gives resume_key.
     """
     start = start_of("list", options, limit or DEFAULT_LIMIT)
     if options["resume"] is not None and limit is not None:
         start.limit = limit
-    part = archives.read_part(start, options["max_crawls"])
+    part = _read(start, options["max_crawls"])
     question = part.question
     more = _warn_limits(part.answers, f"Give --resume {part.resume_key}.")
     count = archive_text.count_text(len(part.rows), "capture")
@@ -140,9 +172,10 @@ def summary(**options: Unpack[ListOptions]) -> Result:
 
     The counts are the paths, the statuses, the types, the years, the extensions
     and the languages. To see the next level of the paths, give a path as the URL.
-    A file holds all values, and the result holds the largest ones.
+    A file holds all values, and the result holds the largest ones. With no period,
+    the years of Common Crawl are a sample of one crawl for each year.
     """
-    part = archives.read_part(start_of("summary", options, None), options["max_crawls"])
+    part = _read(start_of("summary", options, None), options["max_crawls"])
     question = part.question
     more = _warn_limits(part.answers, f"Give --resume {part.resume_key}.")
     data = _data(question, part.answers)
@@ -217,6 +250,10 @@ def changes(**options: Unpack[ChangesOptions]) -> Result:
     The command compares some captures with status 200 over the period, each one
     with the capture before. It keeps each capture and each full difference in
     files/. For more detail, give a shorter period.
+
+    Each version has links_added, links_removed, lines_added and lines_removed, and
+    diff_path names the file with the full difference. longest_gap is the longest
+    period with captures that the command left out.
     """
     question = Question(
         options["url"],
@@ -278,6 +315,10 @@ def get(**options: Unpack[GetOptions]) -> Result:
     The command asks Common Crawl only when the Wayback Machine has no capture in
     the period of --at, hides the site or fails. A warning gives the distance when
     the capture is not from the time that you asked for.
+
+    For a redirect capture, the command gets the capture of the target, and a warning
+    names the two. truncated is true when the archive has only the start of the file.
+    With no capture, path is null.
     """
     url, requested = options["url"], options["at"]
     got, answers = archived_page.get(

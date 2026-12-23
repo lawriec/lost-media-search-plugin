@@ -323,7 +323,7 @@ def test_a_crawl_before_the_language_field_is_not_read_for_a_language(
 
 
 def test_a_missing_or_damaged_index_fails_only_its_crawl(crawls: FakeCrawls) -> None:
-    """The other crawls still count."""
+    """The other crawls still count, and the state tells that the read is not full."""
     crawls.crawls[OLD] = {}
     crawls.crawls[NEXT]["cdx-00000.gz"] = b"x"
 
@@ -333,7 +333,7 @@ def test_a_missing_or_damaged_index_fails_only_its_crawl(crawls: FakeCrawls) -> 
     result = envelope["result"]
     assert read(result) == [LAST_OLD]
     assert reasons(result) == {OLD: "failed", NEXT: "failed"}
-    assert result["archives"]["commoncrawl"]["state"] == "complete"
+    assert result["archives"]["commoncrawl"]["state"] == "more"
     assert [warning[:32] for warning in envelope["warnings"]] == [
         f"the crawl {OLD} fail",
         f"the crawl {NEXT} fail",
@@ -477,7 +477,10 @@ def refuse_from(
 def test_the_text_of_a_refusal_shows_the_captures_before_the_error(
     crawls: FakeCrawls,
 ) -> None:
-    """A person sees the partial list and the command for the next part."""
+    """A person sees the partial list and the command for the next part.
+
+    The test makes the refusal by hand, because a recording must not cause one.
+    """
     refuse_from(crawls, NEXT, html_answer(403))
 
     result = CliRunner().invoke(main, ["archive", "list", "a.com", *only(OLD, NEXT)])
@@ -490,7 +493,10 @@ def test_the_text_of_a_refusal_shows_the_captures_before_the_error(
 
 
 def test_a_refusal_with_the_other_archive_is_a_warning(crawls: FakeCrawls) -> None:
-    """The exit code is 0, because the Wayback Machine answered."""
+    """The exit code is 0, because the Wayback Machine answered.
+
+    The test makes the refusal by hand, because a recording must not cause one.
+    """
     crawls.web.add(CDX, wayback("cdx-one"))
     refuse_from(crawls, OLD, html_answer(403))
 
@@ -527,7 +533,11 @@ def test_an_excluded_site_with_the_other_archive_is_a_warning(
 def test_when_each_archive_fails_the_error_names_the_two(
     crawls: FakeCrawls, status: int, exit_code: int
 ) -> None:
-    """The exit code is 5 when one cause is a rate limit."""
+    """The exit code is 5 when one cause is a rate limit.
+
+    The test makes the answers of the data host by hand, because a recording must not
+    cause a refusal.
+    """
     crawls.web.add(CDX, wayback("cdx-excluded"))
     refuse_from(crawls, OLD, html_answer(status))
 
@@ -541,7 +551,10 @@ def test_when_each_archive_fails_the_error_names_the_two(
 
 
 def test_a_dead_proxy_stops_at_the_first_crawl(crawls: FakeCrawls) -> None:
-    """The next crawl cannot answer either."""
+    """The next crawl cannot answer either.
+
+    The test makes the error by hand, because a proxy gives it and not the service.
+    """
     dead = NetworkBlockedError("x.", not_done="x.", next_step="start the proxy.")
     refuse_from(crawls, OLD, dead)
 

@@ -15,7 +15,7 @@ from lost_media_toolkit.models.errors import (
     ServiceFailedError,
     ToolkitError,
 )
-from lost_media_toolkit.models.timestamps import moment
+from lost_media_toolkit.models.timestamps import first_second
 from lost_media_toolkit.services import archived_page, archives, pages
 
 GOOD = 200
@@ -60,7 +60,7 @@ def choose(rows: list[Capture], most: int) -> list[Capture]:
     """Take the first row, the last one, and others at equal distances in time."""
     if len(rows) <= most:
         return rows
-    times = [moment(row.timestamp) for row in rows]
+    times = [first_second(row.timestamp) for row in rows]
     step = (times[-1] - times[0]) / (most - 1)
     chosen = {0, len(rows) - 1}
     for number in range(1, most - 1):
@@ -94,9 +94,15 @@ def _read(row: Capture) -> _Page | None:
     if got is None:
         terminal.warn(f"the archive has no body for the capture at {row.timestamp}.")
         return None
+    if got.status not in {GOOD, None}:
+        # Two crawls of 2015 give no status in their index, and only the record has it.
+        got.path.unlink()
+        terminal.warn(f"the capture at {row.timestamp} has the status {got.status}.")
+        return None
     body = got.path.read_bytes()
     text = pages.page_text(body, got.mime, got.charset)
     if text is None:
+        got.path.unlink()
         terminal.warn(f"the capture at {row.timestamp} is {got.mime}, and not text.")
         return None
     links = pages.links(body, got.url, got.charset)
@@ -171,6 +177,9 @@ def _compare(changes: Changes, read: list[_Page], different: list[Capture]) -> N
         changes.files.append(page.got.path)
         if number:
             before = read[number - 1]
+            period = (before.row.timestamp, page.row.timestamp)
+            if any(period[0] < row.timestamp < period[1] for row in different):
+                gaps.append(period)
             found = _difference(before, page)
             if not any(found.values()):
                 changes.no_difference += 1
@@ -182,12 +191,11 @@ def _compare(changes: Changes, read: list[_Page], different: list[Capture]) -> N
                 kind: {"count": len(values), "examples": values[:EXAMPLES]}
                 for kind, values in found.items()
             }
-            period = (before.row.timestamp, page.row.timestamp)
-            if any(period[0] < row.timestamp < period[1] for row in different):
-                gaps.append(period)
         changes.versions.append(version)
     changes.longest_gap = max(
-        gaps, key=lambda gap: moment(gap[1]) - moment(gap[0]), default=None
+        gaps,
+        key=lambda gap: first_second(gap[1]) - first_second(gap[0]),
+        default=None,
     )
 
 

@@ -174,7 +174,7 @@ def get(
         is_near = saved is not None and in_period(saved.timestamp, requested)
         if COMMON_CRAWL in selected and not is_near:
             row, asked[COMMON_CRAWL] = common_crawl.nearest(url, requested, crawls)
-        failure = archives.failure_of(asked, only=False)
+        failure = archives.failure_of(asked, only=saved is None and row is None)
         if failure is not None:
             raise failure
         archives.warn_problems(asked)

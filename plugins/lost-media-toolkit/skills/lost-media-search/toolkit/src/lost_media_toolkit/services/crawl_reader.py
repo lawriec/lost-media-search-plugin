@@ -252,17 +252,26 @@ class Reader:
             if not first.is_read(line):
                 yield line
 
-    def conclude(self, left: list[Crawl], later: list[Crawl]) -> Answer:
-        """Give the answer of the part, with the crawls that it did not read."""
+    def conclude(
+        self, left: list[Crawl], later: list[Crawl], *, continues: bool = False
+    ) -> Answer:
+        """Give the answer of the part, with the crawls that it did not read.
+
+        A part with only large or damaged crawls is an error, but not when other
+        crawls are left, or when it continues a part before.
+        """
         self.leave(left, "refused" if self.error else "later")
         self.leave(later, "later")
         gave = bool(self.read_crawls)
-        state: State = "more" if left or later or self._too_large else "complete"
+        can_be_empty = gave or continues or bool(left or later)
+        failed = any(crawl["reason"] == "failed" for crawl in self.not_read)
+        is_more = left or later or failed or self._too_large
+        state: State = "more" if is_more else "complete"
         if self.error is not None:
             state = "stopped" if gave else "failed"
-        elif not gave and self._too_large is not None:
+        elif not can_be_empty and self._too_large is not None:
             self.error = self._too_large
-        elif not gave and any(crawl["reason"] == "failed" for crawl in self.not_read):
+        elif not can_be_empty and failed:
             state, self.error = "failed", _each_failed()
         rest = [crawl.id for crawl in (*left, *later)]
         at = self._place if left else _Place()

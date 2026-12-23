@@ -134,7 +134,7 @@ Sellers, uploaders and forum users write these words.
   Search the web for the auction ID or the title, and give the links to the user.
   - Aucfan: `https://aucfan.com/search1/q-<words>/s-ya`, with the item pages `https://aucview.com/yahoo/<ID>/`.
     It gives HTTP 503 with a notice of emergency maintenance, and old results need a paid account.
-    The Wayback Machine has some items: `lmt archive list "aucview.com/yahoo/<ID>/"`.
+    The web archives have some items: `lmt archive list "aucview.com/yahoo/<ID>/"`.
   - Aucfree: `https://aucfree.com/items/<ID>`.
     It refuses a script (HTTP 403).
 - **Mercari, a flea market.**

@@ -312,6 +312,35 @@ def test_an_answer_that_does_not_name_its_range_is_not_used(
         CrawlIndex(client, CRAWL, guess=0.0).check()
 
 
+@pytest.mark.parametrize(
+    "damage", ["{}", "[]", '{"etag": "x", "size": 1, "keys": {"a": 1}}']
+)
+def test_a_damaged_kept_file_is_the_same_as_no_file(
+    client: http.Client, tmp_path: Path, damage: str
+) -> None:
+    """The search starts again, and the command writes the file again."""
+    folder = tmp_path / "state" / crawl_index.FOLDER
+    folder.mkdir(parents=True)
+    (folder / f"{CRAWL}.json").write_text(damage, encoding="utf-8")
+
+    index = CrawlIndex(client, CRAWL)
+
+    assert index.blocks(key_range("example.com/0001", "exact"))
+
+
+def test_a_new_version_of_the_file_is_an_answer_for_the_check(
+    crawls: FakeCrawls, client: http.Client
+) -> None:
+    """The check reads one part, also when the state folder has keys of the old file."""
+    CrawlIndex(client, CRAWL).blocks(key_range("example.com/0001", "exact"))
+    crawls.version = '"two"'
+    crawls.parts.clear()
+
+    CrawlIndex(client, CRAWL).check()
+
+    assert len(crawls.parts) == 1
+
+
 def test_a_kept_place_with_no_line_stops_the_crawl(
     crawls: FakeCrawls, client: http.Client, tmp_path: Path
 ) -> None:

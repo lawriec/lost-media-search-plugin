@@ -5,6 +5,7 @@ body as UTF-8 before it knows the charset.
 """
 
 import mimetypes
+import re
 from email.message import Message
 from pathlib import Path
 from urllib.parse import urldefrag, urljoin
@@ -26,6 +27,7 @@ LINKS = (
     ("video", "src"),
     ("source", "src"),
 )
+SCRIPT = re.compile("javascript:", re.IGNORECASE)
 PLAYER_PARAMETERS = frozenset({"movie", "src", "filename", "url"})
 
 
@@ -108,7 +110,7 @@ def links(body: bytes, address: str, declared: str | None) -> set[str]:
         if str(element.get("name")).lower() in PLAYER_PARAMETERS
     }
     joined = (_joined(start, link) for link in found)
-    return {link for link in joined if link and not link.startswith("javascript:")}
+    return {link for link in joined if link and not SCRIPT.match(link)}
 
 
 def _joined(start: str, link: str) -> str | None:

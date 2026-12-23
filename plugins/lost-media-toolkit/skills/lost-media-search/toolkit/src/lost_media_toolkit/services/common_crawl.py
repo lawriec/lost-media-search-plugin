@@ -77,8 +77,9 @@ def ask(
         if place is None:
             ordered, usual = _candidates(reader, every)
         else:
-            by_id = {crawl.id: crawl for crawl in every}
-            ordered = [by_id[crawl_id] for crawl_id in place["crawls"]]
+            ids = tuple(place["crawls"])
+            by_id = {crawl.id: crawl for crawl in named(every, ids)}
+            ordered = [by_id[crawl_id] for crawl_id in ids]
             usual = CRAWLS_IN_A_CALL
         most = max_crawls or usual
         is_cut = place is not None and (place["at"]["file"] or place["at"]["any_order"])
@@ -89,15 +90,15 @@ def ask(
         )
         if question.status is not None or question.mime is not None:
             _warn_no_types(reader.read_crawls)
-        return reader.conclude(left, ordered[most:])
+        return reader.conclude(left, ordered[most:], continues=place is not None)
 
 
 def _warn_no_types(read: list[dict[str, Any]]) -> None:
     named_ids = [crawl["id"] for crawl in read if crawl["id"] in WITH_NO_TYPES]
     if named_ids:
         terminal.warn(
-            f"{' and '.join(named_ids)} give no status and no type, so --status and "
-            "--mime keep each of their rows."
+            f"{' and '.join(named_ids)} give no status and no type, so the filters for "
+            "them keep each of their rows."
         )
 
 

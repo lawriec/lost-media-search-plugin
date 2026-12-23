@@ -47,7 +47,10 @@ def add_captures(
     mime: str = "text/html",
     first: int = 2001,
 ) -> list[str]:
-    """Add one capture for each body, one in each year, and give the times."""
+    """Add one capture for each body, one in each year, and give the times.
+
+    The rows and the pages are made by hand, so that a test can name each difference.
+    """
     times = [f"{first + number}0101000000" for number in range(len(bodies))]
     rows = [["com,a)/", time, PAGE, mime, "200", f"D{time}", "9"] for time in times]
     web.add(CDX, json_answer([FIELDS.split(","), *rows]))
@@ -288,6 +291,43 @@ def test_a_capture_that_fails_is_left_out(web: FakeWeb) -> None:
     assert f"the capture at {times[3]} is image/png, and not text" in warnings[2]
 
 
+def test_an_error_page_of_a_crawl_with_no_status_is_left_out(web: FakeWeb) -> None:
+    """Trap: two crawls of 2015 have no status in their index, but the record has it.
+
+    The test makes the records by hand, because no recorded page is of these crawls.
+    """
+    crawls = FakeCrawls.install(web)
+    crawl = "CC-MAIN-2015-06"
+    times = ("20150201000000", "20150202000000")
+    rows = [line("com,a)/", time, PAGE, mime="", status="") for time in times]
+    crawls.add(crawl, [rows])
+    page = warc_record(b"<p>page</p>")
+    moved = warc_record(b"<p>Moved</p>", status="301 Moved")
+    answers = [httpx.Response(206, content=body) for body in (page, moved)]
+    web.add(f"{DATA}/crawl-data/file.warc.gz", *answers)
+
+    code, envelope = run("changes", "a.com", "--in", "commoncrawl", "--crawl", crawl)
+
+    assert code == 0
+    assert version_times(envelope["result"]) == [times[0]]
+    assert envelope["result"]["left_out"] == 1
+    assert f"at {times[1]} has the status 301" in str(envelope["warnings"])
+    assert len(list(Path("files").iterdir())) == 1
+
+
+def test_the_longest_gap_counts_captures_with_no_difference(web: FakeWeb) -> None:
+    """Trap: a page can change and change back, and only the gap tells about it.
+
+    The test makes the pages by hand, because the recorded page did not change back.
+    """
+    times = add_captures(web, ["<p>A</p>", "<p>B</p>", "<p>A</p><!-- 1 -->"])
+
+    result = passed("changes", "a.com", *ONLY, "--limit", "2")
+
+    assert version_times(result) == [times[0]]
+    assert result["longest_gap"] == [times[0], times[2]]
+
+
 @pytest.mark.parametrize("good", [0, 1])
 def test_a_rate_limit_stops_the_captures(web: FakeWeb, good: int) -> None:
     """The versions before it are the result, or the error when there is none.
@@ -338,7 +378,8 @@ def test_the_links_of_a_page() -> None:
         <param name="quality" value="high"><embed src="e.swf"></object>
         <audio src="a.mp3"></audio><video><source src="v.mp4"></video>
         <img src="i.gif"><script src="s.js"></script>
-        <a href="javascript:void(0)">3</a><a href="http://[bad">4</a><a href="">5</a>
+        <a href="javascript:void(0)">3</a><a href="JavaScript:x()">3</a>
+        <a href="http://[bad">4</a><a href="">5</a>
     """
 
     found = pages.links(page, "http://a.com/x/y", None)

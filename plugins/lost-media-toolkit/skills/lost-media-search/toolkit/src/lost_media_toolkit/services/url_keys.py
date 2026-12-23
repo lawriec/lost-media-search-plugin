@@ -12,7 +12,7 @@ from urllib.parse import quote_from_bytes, unquote_to_bytes, urlsplit
 from lost_media_toolkit.models.errors import InvalidInputError
 
 SCHEME = re.compile(r"[a-z][a-z0-9+.-]*://", re.IGNORECASE)
-WWW = re.compile(r"www\d*\.")
+WWW = re.compile(r"^www\d*\.")
 DEFAULT_PORTS = {"http": 80, "https": 443}
 # The index keeps each printable ASCII character, apart from these two.
 KEPT = "".join(chr(code) for code in range(0x21, 0x7F) if chr(code) not in "#%")
@@ -106,7 +106,7 @@ def url_key(url: str, *, folder: bool = False, escapes: bool = False) -> str:
 
     `escapes` gives the form of the later crawls for a byte that is not UTF-8.
     """
-    text = "".join(url.split())
+    text = url.strip()
     full = text if SCHEME.match(text) else f"http://{text}"
     try:
         parts = urlsplit(full)

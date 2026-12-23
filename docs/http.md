@@ -8,7 +8,7 @@ The client is `client/http.py`, in the layer `client`, so each service can use i
 Only a video at a URL does not use it, but it uses the same httpx client from `network.session()`, as `docs/media.md` tells.
 
 - The User-Agent is `lost-media-toolkit/<version>`.
-- `HostPolicy` in `client/policies.py` gives the rules for one host: the connect time limit, the read time limit, the minimum interval, the number of tries, the first wait, and the statuses that mean a rate limit.
+- `HostPolicy` in `client/policies.py` gives the rules for one host: the connect time limit, the read time limit, the minimum interval, the number of tries, the first wait, the shortest wait, and the statuses that mean a rate limit.
   `POLICIES` holds the archive hosts, and a caller can give its own policy, for example for the local SearXNG.
 - Before each request to a host with an interval, `state.pace` waits for the rest of the interval.
   The time of the last request is in a file of the state folder, under a lock, so the pacing works across processes.
@@ -18,7 +18,7 @@ Only a video at a URL does not use it, but it uses the same httpx client from `n
   The wait starts at the first wait of the host, doubles, has up to 25% jitter, and stops at 60 s.
   Each retry is one line on stderr.
 - A rate limit whose status is not in that list, such as the 403 of `data.commoncrawl.org`, stops the command at once with exit code 5.
-- `Retry-After`, in seconds or as a date, replaces the wait.
+- `Retry-After`, in seconds or as a date, replaces the wait, but not with less than the shortest wait of the host.
   A `Retry-After` of more than 120 s stops the command at once with exit code 5.
 - After the last retry, a rate limit gives exit code 5, and another status or no answer gives exit code 4.
 - Another status, such as 404, comes back to the command, because it can mean "no captures".
@@ -43,7 +43,7 @@ The rules of each host:
 | --- | --- | --- | --- |
 | `web.archive.org`, `archive.org` | 2.5 s | 5, 2 s | 429 |
 | `index.commoncrawl.org` | 1 s | 5, 2 s | 429 |
-| `data.commoncrawl.org` | 0.5 s | 3, 10 s | 403, 429 and 503 |
+| `data.commoncrawl.org` | 0.5 s | 3, 10 s, and never less than 10 s | 403, 429 and 503 |
 | Another host | None | 5, 2 s | 429 |
 
 ## The proxy and the certificates

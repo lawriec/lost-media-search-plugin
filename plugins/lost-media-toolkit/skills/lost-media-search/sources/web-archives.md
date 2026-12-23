@@ -32,7 +32,9 @@ Start with the list of captures, and not with one copy.
 - **All archived addresses of a folder or a site.**
   Use `--match`, and add `--collapse urlkey`, because without it one busy page fills the list.
   Read all of the file that the command writes, because the useful address is often far down the list.
-  Trap: a list of a large folder takes a minute or more, so make the prefix as narrow as you can.
+  Trap: a list of a large folder, or a filter for a full site, can take two minutes.
+  Make the prefix as narrow as you can.
+  Give the command a time limit of some minutes.
 
 ```bash
 lmt archive list "simonhilton.tv/Directing/Pages/" --match prefix --collapse urlkey
@@ -72,6 +74,8 @@ Use this for a site that you do not know, before you read its pages.
 
 1. Count its captures with `lmt archive summary "<host>"`.
    The folders, the file extensions and the years show where the media can be.
+   Trap: with no period, the years of Common Crawl are a sample, because the command reads one crawl of each year.
+   When the result gives a command with `--resume`, run it, and it adds the counts of the next part.
 2. Give a folder as the address to see its next level, such as `lmt archive summary "<host>/video/"`.
    Do the same when Common Crawl gives the reason `too_large` for the site.
 3. List the addresses of the best folder with `--match prefix --collapse urlkey`.

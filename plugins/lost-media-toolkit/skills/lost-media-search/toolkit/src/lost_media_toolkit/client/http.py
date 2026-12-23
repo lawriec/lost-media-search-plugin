@@ -333,6 +333,7 @@ class Client:
         if asked is None:
             base = min(MAX_WAIT, rules.first_wait * 2**attempt)
             asked = min(MAX_WAIT, base + self._jitter(0, base * JITTER))
+        asked = max(asked, rules.least_wait)
         retry = f"retry {attempt + 1} of {rules.tries - 1}"
         terminal.progress(f"{retry} for {host} in {asked:.1f} s: {reason}")
         self._sleep(asked)
