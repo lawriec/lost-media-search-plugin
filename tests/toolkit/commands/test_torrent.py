@@ -439,7 +439,7 @@ def test_the_torrent_check_skips_with_no_extra(monkeypatch: pytest.MonkeyPatch) 
     assert isinstance(bittorrent.LOAD_ERROR, ModuleNotFoundError)
     assert (check.state, check.remedy) == (
         "skip",
-        "Start the torrent commands with toolkit[torrent].",
+        "Start `lmt torrent info` and `get` with toolkit[torrent].",
     )
 
 

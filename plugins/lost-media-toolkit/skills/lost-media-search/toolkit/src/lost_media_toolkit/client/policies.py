@@ -38,6 +38,10 @@ class HostPolicy:
 
 
 ARCHIVE_ORG = HostPolicy(connect=10, read=70, interval=2.5)
+# After a 429, Filemood gave no answer for some seconds, also with "Retry-After: 0".
+TORRENT_INDEX = HostPolicy(
+    connect=10, read=30, interval=5, tries=2, first_wait=7, least_wait=7
+)
 POLICIES: Mapping[str, HostPolicy] = {
     "web.archive.org": ARCHIVE_ORG,
     "archive.org": ARCHIVE_ORG,
@@ -54,6 +58,11 @@ POLICIES: Mapping[str, HostPolicy] = {
         limits=frozenset({403, 429, 503}),
     ),
     "kagi.com": HostPolicy(connect=10, read=30, interval=0.6),
+    "apibay.org": TORRENT_INDEX,
+    "bt4gprx.com": TORRENT_INDEX,
+    "bitsearch.eu": TORRENT_INDEX,
+    "nyaa.si": TORRENT_INDEX,
+    "filemood.com": TORRENT_INDEX,
 }
 DEFAULT_POLICY = HostPolicy()
 

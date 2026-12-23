@@ -50,3 +50,21 @@ def test_get_downloads_one_small_file_and_stops(tmp_path: Path) -> None:
     assert sorted(path.name for path in dest.rglob("*")) == sorted(
         [torrent.STATE_FILE, "Sintel", Path(SUBTITLES).name]
     )
+
+
+def test_search_gives_a_magnet_that_info_takes_with_no_change() -> None:
+    """Two indexes or more answer, with one row for each info hash."""
+    envelope = envelope_of("search", "sintel")
+
+    assert envelope["ok"], envelope["error"]
+    answered = [row for row in envelope["result"]["indexes"] if row["state"] == "ok"]
+    assert len(answered) > 1, envelope["warnings"]
+    [path] = envelope["files"]
+    rows = json.loads(Path(path).read_text(encoding="utf-8"))["torrents"]
+    hashes = [row["infohash"] for row in rows]
+    assert len(set(hashes)) == len(hashes) == envelope["result"]["count"]
+    best = max(rows, key=lambda row: row["seeders"] or 0)
+    facts = envelope_of("info", best["magnet"])
+    assert facts["ok"], facts["error"]
+    assert facts["result"]["metadata"] is True
+    assert facts["result"]["infohash"] == best["infohash"]

@@ -187,12 +187,13 @@ Section 6 of (2026-12-23-research-browsers-blind-spots.md) gives the text of 22 
 | Original script and region | Search with the title in its original script first, which gives most of the pages in that language. A region is a second search that adds addresses, and not a filter. It does not translate a title. |
 | Sets of sites | When each set of `spec-search.md` helps: `wikis`, `forums` and `old-hosts`. |
 | Kinds | Web, images, videos and podcasts, and news with the note that it gave few results. |
-| An empty list | It is not a dead end before the usual causes are checked, and before the tables below. |
+| An empty list | It does not prove that no page exists. The skill gives the usual causes and more places to ask, such as the tables below, and the agent selects the ones that fit. |
 | What goes | The text on engines, query suggestions, region proxies, `LMT_CONTACT` and `--stop` |
 
 ## The tables of indexes
 
-The tables take the place of the engines that go, with one rule: ask each index of the table before you record a dead end.
+The tables take the place of the engines that go.
+They are no checklist: the agent selects the indexes that fit the media.
 Proposed: a row has the columns "Index", "Address", "Answer", "Trap" and "Checked".
 The address is for the tools of the harness, so a row has no `curl` line.
 

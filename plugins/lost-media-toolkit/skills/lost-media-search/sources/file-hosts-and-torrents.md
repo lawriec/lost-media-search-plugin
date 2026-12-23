@@ -178,33 +178,39 @@ The file about the Internet Archive tells how, and that search also reads FTP im
 
 ## Find a torrent
 
-The default route is a web search with the title or the file name and the word "torrent" or "magnet".
-Then ask the indexes below, because a web search shows few torrents.
+```bash
+lmt torrent search "sintel" --json
+```
 
-- **Filemood** (`filemood.com`) searches the names of the files inside a torrent.
+The command asks The Pirate Bay, BT4G, Bitsearch, Nyaa and Filemood at the same time, and gives one row for each info hash.
+Use it early, because a web search shows few torrents.
+
+- **The words.**
+  Search with the title, then with each known file name, and with fewer words after an empty list.
+- **A file inside a collection.**
+  Filemood reads the names of the files inside a torrent.
   This helps most for lost media, because the torrent can have the name of a collection.
-  `https://filemood.com/result?q=<words>` answers a plain request (checked 2026-12), and the address of each result ends with the info hash.
-  Trap: it can also answer with a challenge page or HTTP 429, and then give the user the link.
-
-- **BT4G** (`bt4gprx.com`) collects names and sizes from the DHT, so it shows torrents that no tracker site lists.
-  It refuses a script with a Cloudflare challenge (checked 2026-12), so give the user the link `https://bt4gprx.com/search?q=<words>`.
-
-- **Nyaa** (`nyaa.si`) is a public tracker for Japanese anime, music, games and live action.
-  Wait 5 s between requests.
-  Its RSS search answers a plain request (checked 2026-12):
-
-  ```bash
-  curl -sG -A "lost-media-toolkit" "https://nyaa.si/" --data-urlencode "page=rss" --data-urlencode "q=sintel"
-  ```
-
-  Each result gives the seeds, the info hash and, in its `link`, the address of the `.torrent` file.
-
+  Trap: it shows only the first files that match, so get the full list with `lmt torrent info`.
+- **Japanese media.**
+  Nyaa has anime, music, games and live action.
+  Search also with the title in Japanese script.
+- **An index that refused or failed.**
+  Give its `link` to the user, or run the command again later with `--index <name>`.
+  Record the index as "not checked", and not as a dead end.
+- **Many results.**
+  Add a year, a format or a group name, because an index gives only its first page.
+- **Results that do not fit.**
+  Filemood finds a part of a word, such as "sintel" in "macosintel".
+  It reads a hyphen as a space, ignores quotation marks, and can leave out a short word such as "no".
+- **A tracker that these indexes do not cover.**
+  Do a web search with the title or the file name and the word "torrent" or "magnet".
+- **Advertisements.**
+  The pages of these indexes can have harmful ones, so warn the user before you give a link.
 - **The form of the torrent.**
-  Use the `.torrent` file when its site gives it to a plain request.
+  Use the `.torrent` file when its site gives it to a plain request, for example the one in `torrent_url`.
   The file list then does not wait for other peers.
-
-- **A site that does not answer.**
-  Record a dead end for that date.
+- **Another torrent site that does not answer.**
+  Record the site as "not checked" for that date.
   A site can be blocked in the country of the user.
   Do not look for another address of it, and give the user the facts.
   Do not use a mirror of unknown origin.

@@ -31,9 +31,6 @@ KEPT_HEADERS = (
 URL_HEADERS = frozenset({"location", "x-goog-upload-url"})
 # The ID of a request in the JSON of an answer.
 TRACE = re.compile(r'("trace":\s*")[^"]*')
-# The name of a user of a wiki, also in the comment of a move.
-USER = re.compile(r'("user":\s*")(?:[^"\\]|\\.)*')
-MOVER = re.compile(r'("comment":\s*")[^"\\]*(?= moved page )')
 SECRET_PARAMS = frozenset({"access_token", "api_key", "key", "token", "upload_id"})
 
 
@@ -66,12 +63,15 @@ class Recorder:
     A request that needs an earlier answer is a function: it gets the answers so
     far, by the name of their request. `policy` has the pace for hosts that are not
     in the table of the client.
+    Each pattern in `hidden` finds a value that no file holds, such as the name of a
+    user. Its first group is the text before the value.
     """
 
     service: str
     folder: str
     requests: tuple[Step, ...]
     policy: HostPolicy | None = None
+    hidden: tuple[re.Pattern[str], ...] = ()
 
 
 def _hide(text: str) -> str:
@@ -86,7 +86,13 @@ def _url(url: httpx.URL) -> str:
     return _hide(str(url.copy_with(params=params) if params else url))
 
 
-def as_record(service: str, response: httpx.Response, today: date) -> dict:
+def as_record(
+    service: str,
+    response: httpx.Response,
+    today: date,
+    *,
+    hidden: tuple[re.Pattern[str], ...] = (),
+) -> dict:
     """Give the file content of one answer, with no secret and no home folder.
 
     Only the headers that the toolkit reads stay, because another header, such
@@ -102,8 +108,8 @@ def as_record(service: str, response: httpx.Response, today: date) -> dict:
     }
     try:
         text = _hide(response.content.decode("utf-8"))
-        for private in (TRACE, USER, MOVER):
-            text = private.sub(rf"\g<1>{config.HIDDEN}", text)
+        for pattern in (TRACE, *hidden):
+            text = pattern.sub(rf"\g<1>{config.HIDDEN}", text)
         answer["text"] = text
     except UnicodeDecodeError:
         answer["base64"] = base64.b64encode(response.content).decode("ascii")

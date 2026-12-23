@@ -7,6 +7,7 @@ The Lost Media Archive is on Fandom: its search is a different engine, it has no
 text, lostmedia.fandom.com redirects to it, and a wrong path of its API gives no JSON.
 """
 
+import re
 from collections.abc import Mapping
 
 import httpx
@@ -45,6 +46,10 @@ RENAMED_TWICE = (
     "Fire Emblem: Maiden of Darkness (Cancelled Nintendo 64DD game; 1997-2000)"
 )
 FIELDS = "labels|aliases|descriptions|claims"
+
+# The name of a user of a wiki, also in the comment of a move.
+USER = re.compile(r'("user":\s*")(?:[^"\\]|\\.)*')
+MOVER = re.compile(r'("comment":\s*")[^"\\]*(?= moved page )')
 
 
 def _ask(name: str, api: str, action: str, **params: str) -> Request:
@@ -120,6 +125,7 @@ RECORDER = Recorder(
     service="Wikis",
     folder="wiki",
     policy=POLICY,
+    hidden=(USER, MOVER),
     requests=(
         _ask("site-lost-media", LOST, "query", **SITE),
         _ask(

@@ -188,6 +188,8 @@ layers = [
 # crawl record are parts of the Common Crawl service in their own modules, because the
 # service is too long for one module.
 # The two commands of the model service share the service and the source of the media.
+# The readers of the answers of the torrent indexes are a part of their service, because
+# of the file length.
 # The ledger is below the paid services, because each of them uses it.
 # The two wiki services share the API of a wiki, and the text of its pages is a part of
 # the wiki service in its own module, because the service is too long for one module.
@@ -198,8 +200,8 @@ layers = [
   "page_changes",
   "archived_page",
   "archives",
-  "captions | common_crawl | frames | gemini | investigation | kagi | local_setup | torrent | transcription | video_sites | wayback_machine | web_services | wiki | wikidata",
-  "crawl_reader | media_source | model_service | pages | records | wiki_pages",
+  "captions | common_crawl | frames | gemini | investigation | kagi | local_setup | torrent | torrent_indexes | transcription | video_sites | wayback_machine | web_services | wiki | wikidata",
+  "crawl_reader | media_source | model_service | pages | records | torrent_rows | wiki_pages",
   "crawl_index | crawls | ledger | wiki_api",
   "url_keys",
 ]
@@ -216,6 +218,7 @@ source_modules = [
   "lost_media_toolkit.services.ledger",
   "lost_media_toolkit.services.local_setup",
   "lost_media_toolkit.services.torrent",
+  "lost_media_toolkit.services.torrent_indexes",
   "lost_media_toolkit.services.transcription",
   "lost_media_toolkit.services.video_sites",
   "lost_media_toolkit.services.web_services",
@@ -248,6 +251,7 @@ source_modules = [
   "lost_media_toolkit.services.local_setup",
   "lost_media_toolkit.services.page_changes",
   "lost_media_toolkit.services.torrent",
+  "lost_media_toolkit.services.torrent_indexes",
   "lost_media_toolkit.services.video_sites",
   "lost_media_toolkit.services.wayback_machine",
   "lost_media_toolkit.services.web_services",

@@ -21,6 +21,7 @@ from lost_media_toolkit.services import (
     kagi,
     local_setup,
     torrent,
+    torrent_indexes,
     video_sites,
     wayback_machine,
     web_services,
@@ -74,6 +75,7 @@ def run_checks() -> list[Check]:
         *wiki.doctor_checks(),
         *wayback_machine.doctor_checks(),
         *common_crawl.doctor_checks(),
+        *torrent_indexes.doctor_checks(),
     ]
     others = [
         *kagi.doctor_checks(),

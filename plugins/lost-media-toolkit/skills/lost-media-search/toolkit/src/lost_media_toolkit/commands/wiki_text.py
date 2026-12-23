@@ -108,7 +108,7 @@ def item_result(name: str, found: Row) -> Result:
     forms: dict[str, list[str]] = {}
     for each in found["names"]:
         forms.setdefault(each["value"], []).append(each["language"])
-    names = [f"  {value} ({', '.join(forms[value])})" for value in forms]
+    names = [f"  {value} ({', '.join(dict.fromkeys(forms[value]))})" for value in forms]
     ids = [
         f"  {each['property']} {each['name']}: {each['value']}"
         for each in found["external_ids"]

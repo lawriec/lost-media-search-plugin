@@ -42,11 +42,11 @@ def test_help_names_each_command() -> None:
     assert listed_commands(result.output) == set(COMMANDS)
 
 
-def test_torrent_help_names_info_and_get() -> None:
-    """The torrent commands are a group with two commands."""
+def test_torrent_help_names_each_command() -> None:
+    """The torrent commands are a group with three commands."""
     result = CliRunner().invoke(main, ["torrent", "--help"])
 
-    assert listed_commands(result.output) == {"info", "get"}
+    assert listed_commands(result.output) == {"search", "info", "get"}
 
 
 def test_version_gives_the_package_version() -> None:

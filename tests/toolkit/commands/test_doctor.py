@@ -19,6 +19,7 @@ from lost_media_toolkit.models.errors import (
 from lost_media_toolkit.models.results import Check
 from lost_media_toolkit.services import local_setup
 
+from tests.toolkit.commands import test_torrent_search
 from tests.toolkit.commands.archive_run import AVAILABLE, CDX, wayback
 from tests.toolkit.fake_crawls import COLLINFO, DATA, FakeCrawls
 from tests.toolkit.fake_web import FakeWeb
@@ -53,6 +54,7 @@ CHECKS = [
     "Lost Media Archive",
     "Wayback",
     "Common Crawl",
+    "torrent indexes",
     "Kagi key",
     "Gemini key",
     "Gemini model",
@@ -109,6 +111,7 @@ def tools(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> Calls:
     FakeCrawls.install(web)
     add_answers(web)
     add_wikis(web)
+    test_torrent_search.add_answers(web)
     calls = Calls(web)
     monkeypatch.setattr(local_setup.process, "run", calls.run)
     monkeypatch.setattr(
