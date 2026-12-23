@@ -20,6 +20,7 @@ from lost_media_toolkit.models.errors import (
     SetupMissingError,
     ToolkitError,
 )
+from lost_media_toolkit.models.prices import Tokens
 
 SITE = "https://generativelanguage.googleapis.com"
 TIME_LIMITS = http.HostPolicy(connect=10, read=120)
@@ -49,23 +50,30 @@ class Upload:
 class Answer:
     """What the model answered, and what it used.
 
-    `complete` is false for a cut text. `media_tokens` is the input without the text.
+    `media_tokens` is the input without the text.
     """
 
     text: str
     model: str
-    complete: bool
-    usage: dict[str, int]
+    status: str
+    tokens: Tokens
     media_tokens: int
     seconds: float
     attempts: int
+
+    @property
+    def complete(self) -> bool:
+        """Tell if the answer reached its end."""
+        return self.status == "completed"
 
 
 class ModelService:
     """The calls of the Gemini API with the key of the user."""
 
     def __init__(
-        self, client: http.Client, policy: http.HostPolicy = TIME_LIMITS
+        self,
+        client: http.Client,
+        policy: http.HostPolicy = TIME_LIMITS,
     ) -> None:
         """Keep the client, and stop when there is no key."""
         self._client = client
@@ -79,7 +87,11 @@ class ModelService:
         media: dict[str, object] | None,
         text: str,
     ) -> Answer:
-        """Send one question, with a media part when there is one."""
+        """Send one question, with a media part when there is one.
+
+        The text of the answer can be empty. `check_text` stops at such an answer,
+        after the caller counted its cost.
+        """
         body = {
             "model": model,
             "system_instruction": instruction,
@@ -95,17 +107,7 @@ class ModelService:
             refused=_daily_limit,
         )
         data = _data(response)
-        answer = _answer(data, model, time.monotonic() - started, response)
-        if not answer.text:
-            message = f"the answer has no text. Its status is '{data.get('status')}'."
-            raise ServiceFailedError(
-                message,
-                not_done=NO_ANSWER,
-                next_step="ask in other words, or for a shorter range. "
-                "The service can refuse some content, for example a full song text.",
-                code="no_answer_text",
-            )
-        return answer
+        return _answer(data, model, time.monotonic() - started, response)
 
     def models(self) -> set[str]:
         """Give the name of each model that the key can use."""
@@ -203,6 +205,19 @@ class ModelService:
         return file
 
 
+def check_text(answer: Answer) -> None:
+    """Stop at an answer with no text."""
+    if not answer.text:
+        message = f"the answer has no text. Its status is '{answer.status}'."
+        raise ServiceFailedError(
+            message,
+            not_done=NO_ANSWER,
+            next_step="ask in other words, or for a shorter range. "
+            "The service can refuse some content, for example a full song text.",
+            code="no_answer_text",
+        )
+
+
 def file_key(path: Path) -> str:
     """Give the hash of a file, so that a second question uses the same upload."""
     with path.open("rb") as file:
@@ -254,8 +269,7 @@ def _daily_limit(response: httpx.Response) -> None:
         message,
         not_done="the command stopped at this request.",
         next_step="run the same command again tomorrow. Billing on the key removes "
-        "the limit, and an audio question then costs about half a cent, "
-        "and a video question 2 to 9 cents.",
+        "the limit.",
         code="daily_limit",
     )
 
@@ -334,13 +348,13 @@ def _answer(
     return Answer(
         text="".join(texts).strip(),
         model=data.get("model", model),
-        complete=data.get("status") == "completed",
-        usage={
-            "input": loaded,
-            "cached": used.get("total_cached_tokens", 0),
-            "thought": used.get("total_thought_tokens", 0),
-            "output": used.get("total_output_tokens", 0),
-        },
+        status=str(data.get("status")),
+        tokens=Tokens(
+            input=loaded,
+            cached=used.get("total_cached_tokens", 0),
+            output=used.get("total_thought_tokens", 0)
+            + used.get("total_output_tokens", 0),
+        ),
         media_tokens=sum(media),
         seconds=round(seconds, 1),
         attempts=http.attempts(response),

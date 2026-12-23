@@ -1,7 +1,7 @@
 """The click parameters that several commands share.
 
-They are the parameter types, the options of the two archive commands, and the
-check of options that do not go together.
+They are the parameter types, the options of the two archive commands, the option of
+the investigation folder, and the check of options that do not go together.
 """
 
 import math
@@ -116,6 +116,18 @@ INDEXES = ListType(IndexType(), "N[,N...]")
 NAMES = ListType(NameType(), "NAME[,NAME...]")
 WAYBACK_TIMESTAMP = WaybackTimestampType()
 REGION = click.Choice(sorted(REGIONS))
+
+
+def investigation_option[F: Callable[..., Result]](func: F) -> F:
+    """Add the option that names the investigation folder of a paid command."""
+    return click.option(
+        "--investigation",
+        type=click.Path(exists=True, file_okay=False, path_type=Path),
+        metavar="DIR",
+        help="The investigation folder, which holds INVESTIGATION.md and gets the "
+        "ledger of the paid calls and the result files. The default is the nearest "
+        "one from the current folder upward.",
+    )(func)
 
 
 def archive_options[F: Callable[..., Result]](func: F) -> F:

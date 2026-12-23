@@ -175,7 +175,7 @@ type = "layers"
 containers = ["lost_media_toolkit.commands"]
 layers = [
   "cli",
-  "captions | commoncrawl | doctor | gemini | investigation | media | search | torrent | wayback",
+  "captions | commoncrawl | cost | doctor | gemini | investigation | media | search | torrent | wayback",
   "output | params",
 ]
 
@@ -186,6 +186,7 @@ layers = [
 # The processes of SearXNG, its settings, its results and its checks are parts of the search
 # service in their own modules, for the same reason.
 # The two commands of the model service share the service and the source of the media.
+# The ledger is the lowest module, because each paid service uses it.
 name = "The services do not import each other, apart from the shared modules and the parts of a service"
 type = "layers"
 containers = ["lost_media_toolkit.services"]
@@ -194,6 +195,7 @@ layers = [
   "crawls | media_source | model_service | pages | records | searxng",
   "searxng_google | searxng_results | searxng_server",
   "searxng_settings",
+  "ledger",
 ]
 
 [[tool.importlinter.contracts]]
@@ -204,6 +206,7 @@ source_modules = [
   "lost_media_toolkit.services.frames",
   "lost_media_toolkit.services.gemini",
   "lost_media_toolkit.services.investigation",
+  "lost_media_toolkit.services.ledger",
   "lost_media_toolkit.services.local_setup",
   "lost_media_toolkit.services.searxng",
   "lost_media_toolkit.services.searxng_checks",
@@ -230,6 +233,7 @@ source_modules = [
   "lost_media_toolkit.services.common_crawl",
   "lost_media_toolkit.services.frames",
   "lost_media_toolkit.services.investigation",
+  "lost_media_toolkit.services.ledger",
   "lost_media_toolkit.services.local_setup",
   "lost_media_toolkit.services.searxng",
   "lost_media_toolkit.services.searxng_checks",
@@ -256,6 +260,7 @@ source_modules = [
   "lost_media_toolkit.services.frames",
   "lost_media_toolkit.services.gemini",
   "lost_media_toolkit.services.investigation",
+  "lost_media_toolkit.services.ledger",
   "lost_media_toolkit.services.local_setup",
   "lost_media_toolkit.services.torrent",
   "lost_media_toolkit.services.transcription",
@@ -287,7 +292,7 @@ type = "layers"
 containers = ["lost_media_toolkit.models"]
 layers = [
   "transcript",
-  "media | results | timestamps | torrent_files",
+  "media | prices | results | timestamps | torrent_files",
   "config",
   "errors",
 ]

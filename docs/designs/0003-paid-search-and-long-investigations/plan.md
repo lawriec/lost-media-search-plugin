@@ -210,13 +210,13 @@ The others are in the "Open points" of a specification, and a package waits for 
 
 | Question | Waits |
 | --- | --- |
-| Is the candidate branch with one final pull request correct, or does each package go into `main` with its own approval? | B1 and C |
-| Is the limit of 2 USD of Kagi credit and 1 USD of Gemini correct for the build? | B1 |
+| Is the candidate branch with one final pull request correct, or does each package go into `main` with its own approval? Answer: the candidate branch | B1 and C |
+| Is the limit of 2 USD of Kagi credit and 1 USD of Gemini correct for the build? Answer: yes | B1 |
 | The specifications propose four more files at the root of `docs/`: `refused-candidates.md`, `costs.md`, `wiki.md` and `browser.md`. Are they correct? Answer: yes | A, B1, E1, E3 |
 | Does the maintainer select the target and start each long run, or does the agent do it? | F |
 | Is principle 4 the correct place for the rule that the plugin needs no other plugin? Answer: yes | A |
 | Does the language rule also apply to an issue and a Discussion? Answer: no | A |
-| Is it correct that a paid call stops outside an investigation folder, also for a search by hand? | B1 |
+| Is it correct that a paid call stops outside an investigation folder, also for a search by hand? Answer: yes | B1 |
 | Is it correct that `lmt archive get` asks Common Crawl only when the Wayback Machine has no capture in the period? | C |
 | Is the new command `lmt archive crawls` correct for the list of the crawls? | C |
 | Is it correct that `lmt archive changes` has no `--resume`, and continues with a shorter period? | C |

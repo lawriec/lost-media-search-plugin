@@ -22,6 +22,7 @@ COMMANDS = (
     "frame",
     "captions",
     "torrent",
+    "cost",
     "init",
     "doctor",
 )

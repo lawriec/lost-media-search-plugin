@@ -22,6 +22,7 @@ from tests.toolkit.model_web import (
     add_upload,
     answer_with,
     error_of,
+    investigation,
     model_web,
     result_of,
     sent,
@@ -34,7 +35,8 @@ TWO_MINUTES = 120
 
 @pytest.fixture
 def web(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> FakeWeb:
-    """Give the fake model service."""
+    """Give the fake model service, in an investigation folder."""
+    investigation(tmp_path)
     return model_web(monkeypatch, tmp_path / "state")
 
 
@@ -64,12 +66,8 @@ def test_ask_uploads_a_sound_file_and_gives_the_answer(
         "kind": "audio",
         "duration": pytest.approx(3, abs=0.1),
     }
-    usage = recorded["usage"]
-    assert result["usage"] == {
-        "input": usage["total_input_tokens"],
-        "cached": usage["total_cached_tokens"],
-        "thought": usage["total_thought_tokens"],
-        "output": usage["total_output_tokens"],
+    assert set(result) == {
+        *("answer", "model", "source", "range", "detail", "seconds", "attempts")
     }
     body = sent(web)
     media, question = body["input"]
@@ -313,8 +311,7 @@ def test_the_daily_limit_stops_with_no_retry(web: FakeWeb, body: dict) -> None:
 
     assert (error["code"], error["exit"]) == ("daily_limit", LIMIT)
     assert "Billing" in error["next"]
-    assert "about half a cent" in error["next"]
-    assert "2 to 9 cents" in error["next"]
+    assert "cent" not in error["next"]
     assert web.waits == []
 
 
@@ -373,9 +370,11 @@ def test_a_dry_run_sends_nothing_and_needs_no_key(
     unknown = result_of(run(VIDEO, "What?", "--dry-run"))
 
     assert low["estimated_input_tokens"] == pytest.approx(1000, rel=0.1)
+    assert low["estimated_usd"] == pytest.approx(0.04125, rel=0.01)
     assert high["estimated_input_tokens"] == pytest.approx(3100, rel=0.1)
     assert part["estimated_input_tokens"] == pytest.approx(500, rel=0.1)
     assert unknown["estimated_input_tokens"] is None
+    assert unknown["estimated_usd"] is None
     assert not web.requests
 
 
@@ -529,12 +528,13 @@ def test_a_page_in_html_in_place_of_an_answer_is_a_failure_of_the_service(
     assert (error["code"], error["exit"]) == ("not_json", SERVICE)
 
 
-def test_plain_text_gives_the_answer_and_the_tokens(web: FakeWeb) -> None:
-    """A person reads the answer first."""
+def test_plain_text_gives_the_answer_and_no_cost(web: FakeWeb) -> None:
+    """A person reads the answer first, and the ledger holds the tokens."""
     web.add(ASK, answer_with("A desk."))
 
     result = CliRunner().invoke(main, ["ask", VIDEO, "What?"])
 
     assert result.stdout.startswith("A desk.\n")
     assert "gemini-helium" in result.stdout
-    assert "tokens" in result.stdout
+    assert "token" not in result.output
+    assert "USD" not in result.output

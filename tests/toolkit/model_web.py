@@ -29,6 +29,19 @@ def model_web(monkeypatch: pytest.MonkeyPatch, state: Path) -> FakeWeb:
     return fake
 
 
+def investigation(folder: Path) -> Path:
+    """Make an investigation folder, which a paid call needs, and give its ledger."""
+    folder.mkdir(exist_ok=True)
+    (folder / "INVESTIGATION.md").write_text("# A case", encoding="utf-8")
+    return folder / "ledger.jsonl"
+
+
+def lines_of(ledger: Path) -> list[dict]:
+    """Give each line of a ledger."""
+    text = ledger.read_text(encoding="utf-8")
+    return [json.loads(line) for line in text.splitlines()]
+
+
 def add_upload(web: FakeWeb) -> None:
     """Add the two answers of one upload.
 

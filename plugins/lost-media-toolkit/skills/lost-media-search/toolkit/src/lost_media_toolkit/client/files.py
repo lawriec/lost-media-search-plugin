@@ -23,16 +23,21 @@ def now() -> datetime:
     return datetime.now().astimezone()
 
 
-def investigation_folder(start: Path | None = None) -> Path:
-    """Give the nearest folder upward that holds INVESTIGATION.md.
+def find_investigation(start: Path | None = None) -> Path | None:
+    """Give the nearest folder upward that holds INVESTIGATION.md, or None.
 
-    With no such folder, give the start folder, which is the current folder.
+    The start folder is the current folder.
     """
     first = (start or Path.cwd()).resolve()
-    for folder in (first, *first.parents):
-        if (folder / ENTRY_FILE).is_file():
-            return folder
-    return first
+    return next(
+        (each for each in (first, *first.parents) if (each / ENTRY_FILE).is_file()),
+        None,
+    )
+
+
+def investigation_folder(start: Path | None = None) -> Path:
+    """Give the investigation folder, or else the start folder."""
+    return find_investigation(start) or (start or Path.cwd()).resolve()
 
 
 def _kept(char: str) -> bool:
@@ -52,12 +57,18 @@ def slugify(text: str) -> str:
 
 
 def result_path(
-    command: str, subject: str, extension: str, *, out: Path | None = None
+    command: str,
+    subject: str,
+    extension: str,
+    *,
+    out: Path | None = None,
+    investigation: Path | None = None,
 ) -> Path:
     """Give a new path for a result file, and make its folder.
 
     The path is `out` when the user gave it, or else
     `<investigation folder>/files/<YYYYMMDD-HHMMSS>-<command>-<slug>.<extension>`.
+    `investigation` is the folder of --investigation, or None for the nearest one.
     A default path never names a file that exists: the function makes the file
     empty, so that another process gets another name.
     """
@@ -65,7 +76,7 @@ def result_path(
         path = out.resolve()
         path.parent.mkdir(parents=True, exist_ok=True)
         return path
-    folder = investigation_folder() / RESULT_FOLDER
+    folder = (investigation or investigation_folder()) / RESULT_FOLDER
     folder.mkdir(parents=True, exist_ok=True)
     parts = [now().strftime("%Y%m%d-%H%M%S"), slugify(command), slugify(subject)]
     stem = "-".join(part for part in parts if part)

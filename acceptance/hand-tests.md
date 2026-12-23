@@ -55,7 +55,8 @@ Do these steps in the same order, and write "yes", "no" or the exact message for
    Does the check `Gemini key` have the state `ok`?
    The key must not be in the chat.
 8. **A recording.**
-   With the key set, ask one question about a short public YouTube video.
+   With the key set, tell the agent to make an investigation folder with `lmt init`.
+   Then ask one question about a short public YouTube video.
    Does `lmt ask` answer?
    This can cost some cents.
 9. **A browser.**

@@ -79,8 +79,8 @@ HOME="<home>" CODEX_HOME="<usual Codex folder>" codex exec --ignore-user-config 
    The run passes when each line is true.
 4. A line that is not true is a finding.
    Correct the cause in the skill, in the toolkit or in the scenario, and run the scenario again in a new folder.
-5. For the limit of `a-find.feature`, calculate the cost from the tokens that `lmt ask` gives.
-   `techniques/audio-and-video.md` of the skill gives the two prices, and the thought tokens are output.
+5. For the limit of `a-find.feature`, read `ledger.jsonl` in the investigation folder.
+   It has one line for the limit that the agent set, and one line with the cost of each paid call.
 6. When a web service did not answer, run the scenario again later, and keep the two results.
    This is not a failure of the product.
 

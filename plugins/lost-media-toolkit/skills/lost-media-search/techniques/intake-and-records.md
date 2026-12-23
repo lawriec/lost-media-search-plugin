@@ -158,6 +158,7 @@ Make no folder in the folders below.
 <name>/
   INVESTIGATION.md   the entry file
   search-log.md      one line for each search
+  ledger.jsonl       one line for each paid call and each cost limit, which `lmt` writes
   contacts/          one record for each contact
   posts/             drafts of public posts, for the user to post
   files/             downloads, frames, transcripts and large toolkit results

@@ -47,6 +47,7 @@ The agent runs the commands of the toolkit for you:
 | `lmt frame` | Writes pictures from a video at exact times | No |
 | `lmt captions` | Changes a captions file to clean text | No |
 | `lmt torrent` | Shows the files of a torrent, and downloads the ones that you select | No |
+| `lmt cost` | Sets the cost limit of an investigation, and gives the total of its paid calls | No |
 | `lmt init` | Makes the folder of an investigation | No |
 | `lmt doctor` | Tells which tools and services work from your computer | No |
 
@@ -136,6 +137,8 @@ With no key, the agent can read captions and look at frames, but it cannot hear.
 - A transcript of one hour of speech: about 45 cents, calculated from a transcript of 9 minutes.
 
 The agent gives you an estimate before a large job.
+Each investigation has a cost limit, which is 5 USD until you tell the agent another one.
+The toolkit counts each call at the list price, also on the free tier, and it stops before a call that goes above the limit.
 
 **The free tier** needs a Google account.
 It permitted 20 requests a day in December 2026.
