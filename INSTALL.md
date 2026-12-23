@@ -79,6 +79,8 @@ writable_roots = ["<home>/.cache/uv", "<home>/.local/share/uv", "<home>/.local/s
 - The three folders are the ones on Linux.
   On another system, `uv cache dir` gives the first one, and `uv tool dir` and `uv python dir` give the two parts of the second one.
   The line `state folder` of `lmt doctor` gives the third one.
+- `lmt browser` does not start in this sandbox, because Chromium needs a sandbox of its own.
+  Codex then asks the user to approve the command outside it.
 - The user then starts a new Codex session, and you continue there with step 2.
 
 ### Another agent
@@ -120,6 +122,8 @@ These parts are optional:
   With no key, `Gemini model` also has the state `skip`.
 - `torrent`: the torrent commands.
   There is nothing to install now, because the agent starts these commands with one more package when an investigation needs them.
+- `browser`: the command `lmt browser`, which opens a page in a window for a harness that has no browser.
+  There is nothing to install now: its first run downloads Chromium, which has 200 to 330 MB.
 
 Step 3 tells how to set the two keys.
 

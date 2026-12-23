@@ -20,6 +20,7 @@ from lost_media_toolkit.models.results import Check
 from lost_media_toolkit.services import local_setup
 
 from tests.toolkit.commands.archive_run import AVAILABLE, CDX, wayback
+from tests.toolkit.fake_browser import FakeBrowser
 from tests.toolkit.fake_crawls import COLLINFO, DATA, FakeCrawls
 from tests.toolkit.fake_web import FakeWeb
 from tests.toolkit.recorded import answer
@@ -56,8 +57,9 @@ CHECKS = [
     "Gemini key",
     "Gemini model",
     "torrent",
+    "browser",
 ]
-LOCAL_CHECKS = [*CHECKS[:6], "Kagi key", "Gemini key", "torrent"]
+LOCAL_CHECKS = [*CHECKS[:6], "Kagi key", "Gemini key", "torrent", "browser"]
 MODELS = "generativelanguage.googleapis.com/v1/models"
 
 ANSWERS = {
@@ -107,6 +109,7 @@ def tools(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> Calls:
     web.add(CDX, wayback("cdx-one"))
     FakeCrawls.install(web)
     add_answers(web)
+    FakeBrowser.install(monkeypatch, tmp_path)
     calls = Calls(web)
     monkeypatch.setattr(local_setup.process, "run", calls.run)
     monkeypatch.setattr(

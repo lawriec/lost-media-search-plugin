@@ -8,6 +8,8 @@ import httpx
 RETRY_STATUSES = frozenset({429, 500, 502, 503, 504})
 DEFAULT_TRIES = 5
 DEFAULT_FIRST_WAIT = 2.0
+# The headers of a check for a browser: Cloudflare, and the firewall of Amazon.
+CHALLENGES = ("cf-mitigated", "x-amzn-waf-action")
 
 
 @dataclass(frozen=True)

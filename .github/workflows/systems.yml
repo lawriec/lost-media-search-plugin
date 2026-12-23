@@ -43,3 +43,12 @@ jobs:
       - name: Start of the toolkit as a user gets it
         if: ${{ !cancelled() }}
         run: uv run task start
+
+      # The jobs of GitHub on Linux have no display, and `lmt browser` opens a window.
+      - name: A page in the real Chromium, on Linux
+        if: ${{ !cancelled() && runner.os == 'Linux' }}
+        run: xvfb-run --auto-servernum uv run task start-browser
+
+      - name: A page in the real Chromium, on Windows
+        if: ${{ !cancelled() && runner.os == 'Windows' }}
+        run: uv run task start-browser

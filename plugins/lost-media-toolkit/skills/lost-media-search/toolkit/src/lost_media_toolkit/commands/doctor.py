@@ -23,6 +23,7 @@ from lost_media_toolkit.services import (
     torrent,
     video_sites,
     wayback_machine,
+    web_page,
     web_services,
 )
 
@@ -77,6 +78,7 @@ def run_checks() -> list[Check]:
         *kagi.doctor_checks(),
         *gemini.doctor_checks(),
         *torrent.doctor_checks(),
+        *web_page.doctor_checks(),
     ]
     found = _run_together([*web, *others])
     services = list(chain(*found[: len(web)]))
@@ -90,6 +92,7 @@ def run_local_checks() -> list[Check]:
         kagi.check_key,
         gemini.check_key,
         torrent.check_torrent,
+        web_page.check_browser,
     ]
     return list(chain(*_run_together(checks)))
 

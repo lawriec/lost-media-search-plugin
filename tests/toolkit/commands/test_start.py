@@ -36,17 +36,21 @@ def start(
     cwd: Path,
     env: dict[str, str] | None = None,
     torrent: bool = False,
+    browser: bool = False,
 ) -> subprocess.CompletedProcess[str]:
     """Run `lmt` with the start command that the text of the skill gives.
 
     The text gives one command for the base install and one with the torrent extra.
+    The browser extra takes the place of the torrent extra.
     """
     text = (skill / "SKILL.md").read_text(encoding="utf-8")
     [command] = [
         line.replace("<skill folder>", str(skill))
         for line in START.findall(text)
-        if ("[torrent]" in line) == torrent
+        if ("[torrent]" in line) == (torrent or browser)
     ]
+    if browser:
+        command = command.replace("[torrent]", "[browser]")
     return subprocess.run(
         [*shlex.split(command), *args],
         cwd=cwd,
@@ -146,6 +150,7 @@ def test_init_and_doctor_write_nothing_in_the_skill_folder(
     assert checks["Kagi key"]["state"] == "skip"
     assert "https://kagi.com/api/keys" in checks["Kagi key"]["remedy"]
     assert checks["torrent"]["state"] == "skip"
+    assert checks["browser"]["state"] == "skip"
     programs = [
         checks[name] for name in ("state folder", "uv", "ffmpeg", "yt-dlp", "ia")
     ]
@@ -184,3 +189,15 @@ def test_the_base_install_has_no_libtorrent_and_says_so(
     assert result.returncode == SetupMissingError.exit_code, result.stderr
     assert envelope["error"]["code"] == "extra_missing"
     assert "toolkit[torrent]" in envelope["error"]["next"]
+
+
+def test_the_base_install_has_no_playwright_and_says_so(
+    skill: Path, tmp_path: Path
+) -> None:
+    """With no extra, `lmt browser` gives exit code 3 and the start command."""
+    result = start(skill, "browser", "http://127.0.0.1:9/", "--json", cwd=tmp_path)
+
+    envelope = json.loads(result.stdout)
+    assert result.returncode == SetupMissingError.exit_code, result.stderr
+    assert envelope["error"]["code"] == "extra_missing"
+    assert "toolkit[browser]" in envelope["error"]["next"]

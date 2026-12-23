@@ -11,6 +11,7 @@ An agent starts the toolkit with `uvx`, from the skill folder:
 ```text
 uvx --python 3.13 --from "<skill folder>/toolkit" lmt <command>
 uvx --python 3.13 --from "<skill folder>/toolkit[torrent]" lmt torrent <info|get>
+uvx --python 3.13 --from "<skill folder>/toolkit[browser]" lmt browser <URL>
 ```
 
 - There is no install step.
@@ -45,13 +46,14 @@ The toolkit runs on Linux, macOS and Windows.
 | `lmt frame` | `media.py` | Full-size frames at exact times or at an interval | `docs/media.md` |
 | `lmt captions` | `captions.py` | Downloaded captions as clean text with times | `docs/media.md` |
 | `lmt torrent info`, `lmt torrent get` | `torrent.py` | The file list of a torrent, and a download with no seeding | `docs/torrent.md` |
+| `lmt browser` | `browser.py` | One page in a visible Chromium, as text, links and a screenshot | `docs/browser.md` |
 | `lmt cost limit`, `lmt cost total` | `cost.py` | The cost limit of an investigation, and the total of its paid calls | `docs/costs.md` |
 | `lmt init` | `investigation.py` | The folder of a new investigation | Below |
 | `lmt doctor` | `doctor.py` | One real call for each tool and service | `docs/doctor.md` |
 
 "The layers" below gives the modules of the other layers.
 
-`lmt <command> --help` gives the options of each command, and for `search`, `archive` and `torrent` also the result fields and the error codes that need a decision, and the skill does not repeat them.
+`lmt <command> --help` gives the options of each command, and for `search`, `archive`, `browser` and `torrent` also the result fields and the error codes that need a decision, and the skill does not repeat them.
 
 ### lmt init
 
@@ -102,8 +104,8 @@ A layer imports only the layers below it.
 | Layer | Role | Modules |
 | --- | --- | --- |
 | `commands` | The options and the result of each command | `cli.py`, a module for each command in the table above, `archive_options.py`, `archive_text.py`, `output.py` and `params.py` |
-| `services` | The logic for one external service or one job | `archives.py`, `archived_page.py`, `page_changes.py`, `wayback_machine.py`, `common_crawl.py`, `crawl_reader.py`, `crawl_index.py`, `crawls.py`, `url_keys.py`, `pages.py`, `records.py`, `frames.py`, `captions.py`, `torrent.py`, `investigation.py`, `local_setup.py`, `video_sites.py`, `web_services.py`, `gemini.py`, `transcription.py`, `media_source.py`, `model_service.py`, `kagi.py` and `ledger.py` |
-| `client` | Each boundary to the outside | `http.py`, `policies.py` (the rules for each host), `network.py` (the proxy and the certificates), `ports.py` (a TCP check, and a free port), `process.py`, `ffmpeg.py`, `state.py`, `bittorrent.py` (libtorrent and the swarm), `video.py` (PyAV), `web_file.py` (a video at a URL), `files.py` (the investigation folder) and `terminal.py` (stdout and stderr) |
+| `services` | The logic for one external service or one job | `archives.py`, `archived_page.py`, `page_changes.py`, `wayback_machine.py`, `common_crawl.py`, `crawl_reader.py`, `crawl_index.py`, `crawls.py`, `url_keys.py`, `pages.py`, `records.py`, `frames.py`, `captions.py`, `torrent.py`, `investigation.py`, `local_setup.py`, `video_sites.py`, `web_services.py`, `web_page.py`, `gemini.py`, `transcription.py`, `media_source.py`, `model_service.py`, `kagi.py` and `ledger.py` |
+| `client` | Each boundary to the outside | `http.py`, `policies.py` (the rules for each host), `network.py` (the proxy and the certificates), `ports.py` (a TCP check, and a free port), `process.py`, `ffmpeg.py`, `state.py`, `bittorrent.py` (libtorrent and the swarm), `browser.py` (Playwright and Chromium), `video.py` (PyAV), `web_file.py` (a video at a URL), `files.py` (the investigation folder) and `terminal.py` (stdout and stderr) |
 | `models` | The data types, the errors and the configuration | `results.py`, `captures.py`, `timestamps.py`, `errors.py`, `config.py`, `torrent_files.py`, `media.py`, `prices.py`, `search.py`, `site_sets.py` and `transcript.py` |
 
 Where a new module goes:
@@ -183,6 +185,7 @@ The state folder is `$LMT_HOME`, with `~` expanded and made absolute, or else th
 | `pace/<host>` | The time of the last request to the host |
 | `cache/` | Cached files, with their age from the file time |
 | `archive/`, `commoncrawl/` | The next part of an archive command, and the keys of the crawl indexes, as `docs/archives.md` tells |
+| `browser/` | Chromium, as `docs/browser.md` tells |
 | `uploads.json`, `transcripts/` | The uploads to the model service, and the transcripts that are not complete |
 
 `held(name)` keeps a lock across processes for a `with` block.
@@ -268,7 +271,7 @@ Thus a test writes nothing into the state folder of the user, and two test runs 
 - `uv run task start` runs the tests with the mark `start`: they start `lmt` and yt-dlp with the start commands of the skill, from a copy of the skill folder.
   They get packages from PyPI, and they send no request to another service: `lmt doctor` runs with `--local`.
 - CI runs the first command on Linux.
-  The workflow `Systems` runs the tests of the toolkit with no coverage, then the start tests, on Linux and on Windows.
+  The workflow `Systems` runs the tests of the toolkit with no coverage, then the start tests and those of `lmt browser`, on Linux and on Windows.
   No workflow runs them on macOS.
 - `uv run task live` runs the tests with the mark `live`, which call real services, and the start tests.
   Those of the paid commands cost money.
@@ -283,7 +286,7 @@ Thus a test writes nothing into the state folder of the user, and two test runs 
 - The hook `import layers` checks the layers of "The layers", and that the harness and the toolkit do not import each other.
 - `tests/test_packages.py` checks that each package that the harness or the toolkit imports is in its `pyproject.toml`.
   The environment also holds the packages of the tools, so without this test, an import of one of them fails only for a user.
-- The environment holds the toolkit with the extra `torrent`.
+- The environment holds the toolkit with the extras `browser` and `torrent`.
   The torrent tests use the local swarm of `tests/toolkit/swarm.py`: a seeder and an HTTP tracker on 127.0.0.1, with no DHT, so they use no network.
   The fixture `local_network` gives the settings of `swarm.local_settings`, with a free port on 127.0.0.1, to each `lt.session` of the toolkit.
   A torrent test replaces only libtorrent, its import, the clock, or the name of the platform, and not a function of the toolkit.

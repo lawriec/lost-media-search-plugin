@@ -69,6 +69,7 @@ Do these steps in the same order, and write "yes", "no" or the exact message for
    Does the agent use it for a page that needs JavaScript?
    Does the browser have your sign-ins, from your real browser or from a profile of its own?
    Which sites does it refuse, for example Reddit?
+   When the app has no browser, does the agent open such a page with `lmt browser`?
 10. **The permission mode.**
     Which mode does a new chat have?
     Set the mode for a long run that `README.md` gives: is it there, and what is its name?

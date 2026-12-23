@@ -90,6 +90,7 @@ The benchmark data is in [benchmarks/](benchmarks/), and the questions are in `t
 - The skill also gives the fingerprint search of WerZatSong, a small tool of the lostwave community, at one fixed commit.
   A live test proves it, and its text goes out of the skill when the test fails.
 - Each tool comes from install level 1 or 2 of PRD 0001: a package from PyPI or from a git URL, or a binary that a PyPI package carries.
+  The optional browser is the one program that the driver of a PyPI package downloads (PRD 0003).
 - The toolkit runs on one fixed Python version, the newest for which each package has builds.
   That is 3.13 now, because of `libtorrent`.
 - The commands are:
@@ -99,6 +100,7 @@ The benchmark data is in [benchmarks/](benchmarks/), and the questions are in `t
   - `lmt ask`, `lmt transcribe` and `lmt frame`: the audio and video commands.
   - `lmt captions`: the conversion of downloaded captions to clean text.
   - `lmt torrent info` and `lmt torrent get`: an optional extra.
+  - `lmt browser`: one page in a visible Chromium, also an optional extra (PRD 0003).
   - `lmt init` and `lmt doctor`.
 - Each command has a `--json` option, and a large result goes to a file in the investigation folder.
 - `lmt doctor` proves each tool with one real call, and tells how to correct what is missing.
@@ -254,7 +256,7 @@ Each one needs evidence from real investigations.
 - Direct access to Reddit.
 - Reverse image search and music identification with a key.
 - A match of a fragment against a known file, by audio fingerprint or by frame hash.
-- A browser from PyPI for a harness that has none.
+- A browser from PyPI for a harness that has none (now in PRD 0003).
 - A command for the wikis.
 - A release of the toolkit on PyPI.
 - A comparison of runs with the skill and without it, with `claude plugin eval`.

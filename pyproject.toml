@@ -32,7 +32,7 @@ dev = [
   "cryptography>=51.0.1",
   "go-task-bin>=3.55.0",
   "import-linter>=2.18",
-  "lost-media-toolkit[torrent]",
+  "lost-media-toolkit[browser,torrent]",
   "numpy>=2.5.5",
   "prek>=0.6.1",
   "pytest>=9.2.0",
@@ -175,7 +175,7 @@ type = "layers"
 containers = ["lost_media_toolkit.commands"]
 layers = [
   "cli",
-  "archive | captions | cost | doctor | gemini | investigation | media | search | torrent",
+  "archive | browser | captions | cost | doctor | gemini | investigation | media | search | torrent",
   "archive_options | archive_text",
   "output | params",
 ]
@@ -196,7 +196,7 @@ layers = [
   "page_changes",
   "archived_page",
   "archives",
-  "captions | common_crawl | frames | gemini | investigation | kagi | local_setup | torrent | transcription | video_sites | wayback_machine | web_services",
+  "captions | common_crawl | frames | gemini | investigation | kagi | local_setup | torrent | transcription | video_sites | wayback_machine | web_page | web_services",
   "crawl_reader | media_source | model_service | pages | records",
   "crawl_index | crawls | ledger",
   "url_keys",
@@ -216,6 +216,7 @@ source_modules = [
   "lost_media_toolkit.services.torrent",
   "lost_media_toolkit.services.transcription",
   "lost_media_toolkit.services.video_sites",
+  "lost_media_toolkit.services.web_page",
   "lost_media_toolkit.services.web_services",
 ]
 forbidden_modules = [
@@ -244,6 +245,7 @@ source_modules = [
   "lost_media_toolkit.services.torrent",
   "lost_media_toolkit.services.video_sites",
   "lost_media_toolkit.services.wayback_machine",
+  "lost_media_toolkit.services.web_page",
   "lost_media_toolkit.services.web_services",
 ]
 forbidden_modules = [
@@ -256,7 +258,7 @@ name = "The boundaries keep their order: ffmpeg starts a process, and the state 
 type = "layers"
 containers = ["lost_media_toolkit.client"]
 layers = [
-  "bittorrent | ffmpeg | files | http | video",
+  "bittorrent | browser | ffmpeg | files | http | video",
   "network | policies | process | web_file",
   "ports | state | terminal",
 ]

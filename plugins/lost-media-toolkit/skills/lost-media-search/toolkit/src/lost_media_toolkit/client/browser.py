@@ -1,0 +1,311 @@
+"""The layer over Playwright: the download of Chromium, its start, and one page.
+
+Playwright comes from the extra `browser`, so the base install does not have it.
+No option changes the client name, the window or the sandbox of Chromium.
+"""
+
+from __future__ import annotations
+
+import os
+import re
+import shutil
+import sys
+from contextlib import closing
+from dataclasses import dataclass
+from pathlib import Path
+from typing import TYPE_CHECKING, Literal, cast
+
+from lost_media_toolkit.client import network, process, state, terminal
+from lost_media_toolkit.client.policies import CHALLENGES
+from lost_media_toolkit.models.config import variable
+from lost_media_toolkit.models.errors import (
+    InvalidInputError,
+    ServiceFailedError,
+    SetupMissingError,
+    ToolkitError,
+)
+
+if TYPE_CHECKING:
+    import httpx
+
+try:
+    from playwright import sync_api
+except ImportError as error:
+    LOAD_ERROR: ImportError | None = error
+else:
+    LOAD_ERROR = None
+
+type Picture = Literal["window", "full"]
+
+WIDTH, HEIGHT = 1280, 720
+MOST_HEIGHT = 10_000
+DOCUMENT_WAIT = 30
+INSTALL_WAIT = 1200.0
+DOWNLOAD_SIZE = "200 to 330 MB"
+DOWNLOAD_HOSTS = "cdn.playwright.dev and storage.googleapis.com"
+# `-I` keeps the current folder out of the imports: it can hold downloaded files.
+INSTALL = ("-I", "-m", "playwright", "install", "--no-shell", "chromium")
+NO_PAGE = "no page was opened."
+LOG_LINE = re.compile(r"\[err\] (.*\S)")
+BOX = "╔═╗║╚╝ "
+SHOWN_LINES = 3
+SHOWN_CHARACTERS = 600
+PAGE_TYPES = frozenset(
+    {"", "application/xhtml+xml", "application/xml", "application/json"}
+)
+LINKS = (
+    "a[href], area[href], frame[src], iframe[src], embed[src], object[data], "
+    "audio[src], video[src], source[src]"
+)
+READ = f"""() => {{
+  const links = new Map();
+  for (const element of document.querySelectorAll("{LINKS}")) {{
+    const address = element.href ?? element.src ?? element.data;
+    if (typeof address !== "string" || !address) continue;
+    if (/^(javascript|data|blob|about):/i.test(address)) continue;
+    const name = element.innerText || element.title || element.ariaLabel
+      || element.querySelector("img")?.alt || "";
+    if (!links.get(address)) links.set(address, name.replace(/\\s+/g, " ").trim());
+  }}
+  return {{
+    title: document.title,
+    text: document.body?.innerText ?? "",
+    links: [...links],
+    client: navigator.userAgent,
+    height: document.documentElement.scrollHeight,
+  }};
+}}"""
+
+
+@dataclass(frozen=True)
+class OpenedPage:
+    """What the window shows at the end of the wait.
+
+    `status` is the one of the first answer. `challenge` tells if the last document
+    had the header of a check.
+    """
+
+    final_url: str
+    status: int
+    title: str
+    text: str
+    links: list[tuple[str, str]]
+    client: str
+    challenge: bool
+    picture: bytes | None
+
+
+def has_display() -> bool:
+    """Tell if a window can open. Only Linux can have no display."""
+    names = ("DISPLAY", "WAYLAND_DISPLAY")
+    return sys.platform != "linux" or any(variable(name) for name in names)
+
+
+def _driver() -> sync_api.PlaywrightContextManager:
+    # The driver and its install read the folder from the environment.
+    os.environ["PLAYWRIGHT_BROWSERS_PATH"] = str(state.ensure("browser"))
+    return sync_api.sync_playwright()
+
+
+def _install(executable: Path) -> None:
+    """Download Chromium when it is not there. One process at a time does it.
+
+    The call takes less than a second when Chromium is there, and it repairs a
+    download that stopped before its end.
+    """
+    folder = state.ensure("browser")
+    with state.held("browser-install"):
+        if not executable.is_file():
+            terminal.progress(
+                f"Downloading Chromium ({DOWNLOAD_SIZE}) to {folder}. "
+                "Only the first run does this."
+            )
+            # Playwright keeps the browser of each package that has a link here, and
+            # the cache of uv keeps the old packages.
+            shutil.rmtree(folder / ".links", ignore_errors=True)
+        try:
+            process.run([sys.executable, *INSTALL], timeout=INSTALL_WAIT)
+        except ToolkitError as error:
+            message = f"Chromium was not installed: {error.message}"
+            raise SetupMissingError(
+                message,
+                not_done=NO_PAGE,
+                next_step=f"allow access to {DOWNLOAD_HOSTS}, then run the command "
+                "again. If this is not possible, give the page to the user.",
+                code="browser_not_installed",
+            ) from error
+
+
+def _reason(message: str) -> str:
+    """Give the useful lines of the long error of a start that failed."""
+    log = LOG_LINE.findall(message)
+    fatal = [line for line in log if ":FATAL:" in line]
+    before = (line.strip(BOX) for line in message.partition("Call log:")[0].split("\n"))
+    lines = fatal or log[-SHOWN_LINES:] or [line for line in before if line]
+    return " / ".join(lines)[:SHOWN_CHARACTERS]
+
+
+def _not_started(error: sync_api.Error) -> SetupMissingError:
+    next_step = (
+        "correct the cause that the message gives. The user can install missing "
+        "system libraries with `uvx playwright install-deps chromium`. "
+        "If this is not possible, give the page to the user."
+    )
+    if "No usable sandbox" in error.message:
+        next_step = (
+            "in a sandbox of the harness, ask the user to approve this command "
+            "outside that sandbox. On Ubuntu, the system can be the cause: "
+            "https://chromium.googlesource.com/chromium/src/+/main/docs/security/"
+            "apparmor-userns-restrictions.md gives the steps for the user. "
+            "If this is not possible, give the page to the user."
+        )
+    return SetupMissingError(
+        f"Chromium did not start: {_reason(error.message)}",
+        not_done=NO_PAGE,
+        next_step=next_step,
+        code="browser_not_started",
+    )
+
+
+def _proxy(url: httpx.URL) -> sync_api.ProxySettings | None:
+    proxy = network.proxy_for(url)
+    if proxy is None:
+        return None
+    # The proxy looks up each host name for the two forms of SOCKS in Chromium.
+    scheme = proxy.url.scheme.removesuffix("h")
+    settings = sync_api.ProxySettings(
+        server=f"{scheme}://{proxy.url.netloc.decode()}",
+        bypass=",".join(network.direct_hosts()),
+    )
+    if proxy.url.username:
+        settings["username"] = proxy.url.username
+        settings["password"] = proxy.url.password
+    return settings
+
+
+def _start(
+    driver: sync_api.Playwright, proxy: sync_api.ProxySettings | None = None
+) -> closing[sync_api.Browser]:
+    """Start Chromium in a window, with its sandbox and a new empty profile."""
+    try:
+        chromium = driver.chromium.launch(
+            headless=False, chromium_sandbox=True, proxy=proxy
+        )
+    except sync_api.Error as error:
+        raise _not_started(error) from error
+    return closing(chromium)
+
+
+def _check_kind(url: httpx.URL, content_type: str) -> None:
+    kind = content_type.partition(";")[0].strip().lower()
+    if (
+        kind in PAGE_TYPES
+        or kind.startswith("text/")
+        or kind.endswith(("+xml", "+json"))
+    ):
+        return
+    raise _not_a_page(url, f"a file of the type {kind}")
+
+
+def _not_a_page(url: httpx.URL, what: str) -> InvalidInputError:
+    return InvalidInputError(
+        f"{url} is {what}, and not a page.",
+        not_done="nothing was saved.",
+        next_step="download the file, when an approval of the user covers it.",
+        code="not_a_page",
+    )
+
+
+def _picture(page: sync_api.Page, picture: Picture | None, height: int) -> bytes | None:
+    if picture is None:
+        return None
+    full = picture == "full"
+    height = min(max(height, HEIGHT), MOST_HEIGHT) if full else HEIGHT
+    clip = sync_api.FloatRect(x=0, y=0, width=WIDTH, height=height)
+    try:
+        return page.screenshot(full_page=full, clip=clip)
+    except sync_api.Error as error:
+        terminal.warn(f"there is no screenshot: {_first_line(error)}.")
+        return None
+
+
+def _first_line(error: sync_api.Error) -> str:
+    # The line starts with the name of the call, such as "Page.goto: ".
+    return error.message.split("\n")[0].partition(": ")[2].rstrip(".")
+
+
+def _read(
+    chromium: sync_api.Browser, url: httpx.URL, wait: int, picture: Picture | None
+) -> OpenedPage:
+    context = chromium.new_context(
+        accept_downloads=False, viewport={"width": WIDTH, "height": HEIGHT}
+    )
+    page = context.new_page()
+    context.on("page", lambda window: window.close())
+    documents: list[sync_api.Response] = []
+
+    def keep(answer: sync_api.Response) -> None:
+        if answer.request.is_navigation_request() and answer.frame == page.main_frame:
+            documents.append(answer)
+
+    page.on("response", keep)
+    # Playwright gives no answer only for an address such as about:blank.
+    first = cast(
+        "sync_api.Response",
+        page.goto(
+            str(url), wait_until="domcontentloaded", timeout=DOCUMENT_WAIT * 1000
+        ),
+    )
+    _check_kind(url, first.headers.get("content-type", ""))
+    page.wait_for_timeout(wait * 1000)
+    # `evaluate` has no time limit, and a script of the page can run with no end.
+    shown = page.wait_for_function(READ, timeout=DOCUMENT_WAIT * 1000).json_value()
+    return OpenedPage(
+        final_url=page.url,
+        status=first.status,
+        title=shown["title"],
+        text=shown["text"],
+        links=[(address, name) for address, name in shown["links"]],
+        client=shown["client"],
+        challenge=any(name in documents[-1].headers for name in CHALLENGES),
+        picture=_picture(page, picture, shown["height"]),
+    )
+
+
+def open_page(url: httpx.URL, *, wait: int, picture: Picture | None) -> OpenedPage:
+    """Open one page in a new Chromium, wait, and read what the window shows.
+
+    The function does nothing on the page. It closes each new window and accepts no
+    download.
+    """
+    proxy = _proxy(url)
+    with _driver() as driver:
+        _install(Path(driver.chromium.executable_path))
+        with _start(driver, proxy) as chromium:
+            try:
+                return _read(chromium, url, wait, picture)
+            except sync_api.Error as error:
+                reason = _first_line(error)
+                if "Download is starting" in reason:
+                    raise _not_a_page(url, "a download") from error
+                message = f"{url.host} gave no page: {reason}."
+                raise ServiceFailedError(
+                    message,
+                    not_done="nothing was saved.",
+                    next_step="check the address and the network. If they are "
+                    "correct, take the next route: the user.",
+                    code="page_failed",
+                ) from error
+
+
+def check() -> str | None:
+    """Open an empty page, and give the version of Chromium.
+
+    Give None when Chromium is not on this computer. The function downloads nothing.
+    """
+    with _driver() as driver:
+        if not Path(driver.chromium.executable_path).is_file():
+            return None
+        with _start(driver) as chromium:
+            chromium.new_page()
+            return chromium.version

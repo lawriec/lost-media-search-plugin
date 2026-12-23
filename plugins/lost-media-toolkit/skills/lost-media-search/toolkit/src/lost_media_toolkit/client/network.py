@@ -71,12 +71,30 @@ def _proxies() -> dict[str, Proxy]:
     return {name: _proxy(name, value) for name, value in values.items() if value}
 
 
+def _no_proxy() -> list[str]:
+    """Give each entry of NO_PROXY, with no scheme."""
+    names = urllib.request.getproxies().get("no", "").lower().split(",")
+    entries = filter(None, map(str.strip, names))
+    return [entry.rpartition("://")[2].strip("[]") for entry in entries]
+
+
+def direct_hosts() -> list[str]:
+    """Give the hosts of NO_PROXY in the form of Chromium.
+
+    There, a name is only for one host, and a name with a dot before it is for its
+    subdomains.
+    """
+    return [
+        host
+        for name in _no_proxy()
+        for host in ((name,) if name.startswith((".", "*")) else (name, f".{name}"))
+    ]
+
+
 def _is_direct(url: httpx.URL) -> bool:
     """Tell if NO_PROXY names the host, or if the host is this computer."""
     hosts = (url.host, url.netloc.decode())
-    names = urllib.request.getproxies().get("no", "").lower().split(",")
-    for entry in filter(None, map(str.strip, names)):
-        name = entry.rpartition("://")[2].strip("[]")
+    for name in _no_proxy():
         domain = f".{name.removeprefix('*').removeprefix('.')}"
         if name in ("*", *hosts) or any(host.endswith(domain) for host in hosts):
             return True

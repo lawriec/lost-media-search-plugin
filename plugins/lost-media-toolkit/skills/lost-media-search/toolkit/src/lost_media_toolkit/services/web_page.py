@@ -1,0 +1,149 @@
+"""The job of `lmt browser`: one page in a visible Chromium, saved as text and links.
+
+It needs the extra `browser`, which installs Playwright.
+"""
+
+from collections.abc import Callable
+from dataclasses import dataclass
+from pathlib import Path
+
+import httpx
+
+from lost_media_toolkit.client import browser, files, state
+from lost_media_toolkit.client.browser import OpenedPage, Picture
+from lost_media_toolkit.models.errors import InvalidInputError, SetupMissingError
+from lost_media_toolkit.models.results import Check, sentence
+
+COMMAND = "browser"
+START_LINE = (
+    'uvx --python 3.13 --from "<skill folder>/toolkit[browser]" lmt browser <URL>'
+)
+EXTRA_MISSING = "the extra browser is not installed: Playwright is missing."
+NO_DISPLAY = "there is no display: DISPLAY and WAYLAND_DISPLAY are not set."
+LOAD_STEP = "tell the maintainer the platform and this message."
+INTERVAL = 5.0
+CHECKS = ("Just a moment...", "Let's confirm you are human")
+# A check has little text: 260 characters for Cloudflare, and 340 for Amazon. A page
+# about such a check has more.
+MOST_IN_A_CHECK = 1000
+
+
+@dataclass(frozen=True)
+class Saved:
+    """A page that was open, with its files."""
+
+    page: OpenedPage
+    path: Path
+    picture_path: Path | None
+    check_seen: bool
+
+
+def _require() -> None:
+    """Stop with exit code 3 when Playwright is not installed or does not load."""
+    error = browser.LOAD_ERROR
+    if error is None:
+        return
+    if isinstance(error, ModuleNotFoundError):
+        raise SetupMissingError(
+            EXTRA_MISSING,
+            not_done=browser.NO_PAGE,
+            next_step=f"start the command with the extra: {START_LINE}. "
+            "If this is not possible, take the next route: the user.",
+            code="extra_missing",
+        )
+    message = f"Playwright does not load on this platform: {error}"
+    raise SetupMissingError(
+        message,
+        not_done=browser.NO_PAGE,
+        next_step=LOAD_STEP,
+        code="browser_not_started",
+    )
+
+
+def _require_display() -> None:
+    if browser.has_display():
+        return
+    raise SetupMissingError(
+        NO_DISPLAY,
+        not_done=browser.NO_PAGE,
+        next_step="give the page to the user. Do not use a virtual display.",
+        code="no_display",
+    )
+
+
+def _address(url: str) -> httpx.URL:
+    try:
+        address = httpx.URL(url)
+    except httpx.InvalidURL:
+        address = httpx.URL()
+    if address.scheme in {"http", "https"} and address.host:
+        return address
+    message = f"'{url}' is not the address of a page."
+    raise InvalidInputError(
+        message,
+        not_done=browser.NO_PAGE,
+        next_step="give a full address that starts with http:// or https://.",
+        code="not_a_page",
+    )
+
+
+def _shows_a_check(page: OpenedPage) -> bool:
+    shown = f"{page.title}\n{page.text}"
+    known = page.challenge or any(words in shown for words in CHECKS)
+    return known and len(page.text) <= MOST_IN_A_CHECK
+
+
+def _file_text(page: OpenedPage) -> str:
+    links = [f"{address}  {name}".rstrip() for address, name in page.links]
+    parts = [page.title, page.final_url, "", page.text, "", "Links:", *links]
+    return "\n".join(parts) + "\n"
+
+
+def save(
+    url: str, *, wait: int, screenshot: bool, full_page: bool, out: Path | None = None
+) -> Saved:
+    """Open a page one time, and write its text, its links and its picture to files."""
+    _require()
+    address = _address(url)
+    _require_display()
+    state.pace(address.host, INTERVAL)
+    picture: Picture | None = "window" if screenshot else None
+    page = browser.open_page(
+        address, wait=wait, picture="full" if full_page else picture
+    )
+    # A page can hold half of a pair of UTF-16, which UTF-8 does not have.
+    data = _file_text(page).encode("utf-8", errors="replace")
+    path = files.write_result(COMMAND, url, "txt", data, out=out)
+    picture_path = None
+    if page.picture is not None:
+        beside = None if out is None else path.with_name(f"{path.name}.png")
+        picture_path = files.write_result(COMMAND, url, "png", page.picture, out=beside)
+    return Saved(page, path, picture_path, check_seen=_shows_a_check(page))
+
+
+def check_browser() -> Check:
+    """Open an empty page, with the extra browser and with Chromium."""
+    name = "browser"
+    error = browser.LOAD_ERROR
+    if isinstance(error, ModuleNotFoundError):
+        remedy = f"Start the command with the extra: {START_LINE}"
+        return Check(name, "skip", EXTRA_MISSING, remedy)
+    if error is not None:
+        detail = f"Playwright does not load: {error}"
+        return Check(name, "fail", detail, sentence(LOAD_STEP))
+    if not browser.has_display():
+        return Check(name, "skip", NO_DISPLAY)
+    version = browser.check()
+    if version is None:
+        detail = "Chromium is not on this computer."
+        remedy = (
+            "The first run of `lmt browser` downloads it: "
+            f"{browser.DOWNLOAD_SIZE} from {browser.DOWNLOAD_HOSTS}."
+        )
+        return Check(name, "skip", detail, remedy)
+    return Check(name, "ok", f"Chromium {version} opens a page.")
+
+
+def doctor_checks() -> list[Callable[[], Check]]:
+    """Give the check of the browser for `lmt doctor`."""
+    return [check_browser]
