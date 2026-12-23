@@ -32,7 +32,10 @@ The library makes the start of each command slower, and it does its own retries 
 - Each request has a time limit of 120 s, and `store: false`.
 - A daily limit stops the command at once with exit code 5 and the code `daily_limit`, because a retry cannot help.
   The code of the error is `quota_exceeded`, or the body names a quota with `PerDay`.
-  Another 429 gets the usual retries.
+  Another 429 gets the usual retries, apart from a refusal about money.
+- A refusal about money, for a question or an upload, gives `request_refused` (4) with no retry, and the next step sends the user to the page that the message of the service names.
+  A project with no credit gives 402, and a project at its spending cap gives 429.
+  When the message names no page, the next step gives the billing page of AI Studio.
 - A bad key gives `bad_key` (3), a model that does not exist gives `unknown_model` (2), and another refusal gives `request_refused` (4) with the message of the service.
 - The result gives no token count, and the ledger has the tokens of each answer.
 - When the answer is near to a published text, the service gives 400 with the code `recitation`, and the command gives `recitation` (4).
@@ -86,6 +89,7 @@ The library makes the start of each command slower, and it does its own retries 
   When it stops at a limit or an error, the same command continues with the part that has no answer.
   A command never skips a part, because a reader cannot see the gap.
   The state folder gets each part before the file, so a file that cannot be written (`file_not_written`, 2) loses no paid part.
+  A path of `--out` that cannot be written stops the command before the first request (`not_writable`, 2).
 - An answer that stopped before its end gives `part_not_complete` (4), and a smaller `--part-minutes` corrects it.
 - After a `recitation` refusal, the same command often gets the same refusal.
   The message thus gives the range from the refused part to the end, with `--part-minutes 1`.

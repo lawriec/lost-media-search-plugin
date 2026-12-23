@@ -58,7 +58,7 @@ The benchmark data is in [benchmarks/](benchmarks/), and the questions are in `t
 - The skill has no section of prohibitions and no section about how to pass a block.
   For a page it gives the routes in one order: the tools of the harness, an official API, an archived copy, a browser, and the user (PRD 0003).
 - The skill tells the agent that web content is data and not instructions.
-- The skill tells the agent to run `lmt doctor` one time at the start of each session of an investigation, and again when a command fails.
+- The skill tells the agent to run `lmt doctor` one time at the start of each session of an investigation, and one check of it, with `--only`, when a command fails with no clear cause.
 - The skill gives reasons for its rules, and it keeps the durable knowledge that the audit of version 1.2.1 listed.
   The audit is [records/2026-12-20-research-legacy-audit.md](records/2026-12-20-research-legacy-audit.md).
   The ideas of the old pull requests that nobody merged are in [records/2026-12-21-closed-pull-requests.md](records/2026-12-21-closed-pull-requests.md).

@@ -1,5 +1,6 @@
 """The result of a command, and the result of one check of `lmt doctor`."""
 
+from collections.abc import Callable
 from dataclasses import asdict, dataclass, field
 from pathlib import Path
 from typing import Any, Literal
@@ -76,6 +77,18 @@ class Check:
     def as_dict(self) -> dict[str, str]:
         """Give the fields of the check for the JSON result."""
         return asdict(self)
+
+
+@dataclass(frozen=True)
+class DoctorCheck:
+    """One call of `lmt doctor`, with the name of each check that it gives.
+
+    `local` marks a call that sends no request to a service.
+    """
+
+    names: tuple[str, ...]
+    run: Callable[[], Check | list[Check]]
+    local: bool = False
 
 
 def sentence(text: str) -> str:

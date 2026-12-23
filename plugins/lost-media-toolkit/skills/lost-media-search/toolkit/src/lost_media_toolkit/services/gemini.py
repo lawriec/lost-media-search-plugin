@@ -15,7 +15,12 @@ from lost_media_toolkit.models.errors import (
     ToolkitError,
 )
 from lost_media_toolkit.models.prices import Tokens
-from lost_media_toolkit.models.results import Check, sentence, service_problem
+from lost_media_toolkit.models.results import (
+    Check,
+    DoctorCheck,
+    sentence,
+    service_problem,
+)
 from lost_media_toolkit.models.timestamps import clock
 from lost_media_toolkit.services import media_source, model_service
 from lost_media_toolkit.services.ledger import Ledger
@@ -318,6 +323,9 @@ def _newer(names: set[str]) -> list[str]:
     )
 
 
-def doctor_checks() -> list[Callable[[], Check]]:
+def doctor_checks() -> list[DoctorCheck]:
     """Give the checks of the key and of the model for `lmt doctor`."""
-    return [check_key, check_model]
+    return [
+        DoctorCheck(("Gemini key",), check_key, local=True),
+        DoctorCheck(("Gemini model",), check_model),
+    ]

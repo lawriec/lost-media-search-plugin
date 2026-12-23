@@ -52,7 +52,7 @@ def match_line(match: clip_match.Match) -> str:
     )
 
 
-@output.command("find-clip")
+@output.command("find-clip", short_help="Find a short sound in long recordings.")
 @click.argument("clip", type=click.Path(exists=True, dir_okay=False, path_type=Path))
 @click.argument(
     "recordings",

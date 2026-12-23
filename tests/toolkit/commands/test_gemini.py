@@ -310,7 +310,7 @@ def test_the_daily_limit_stops_with_no_retry(web: FakeWeb, body: dict) -> None:
     error = error_of(run(VIDEO, "What?"))
 
     assert (error["code"], error["exit"]) == ("daily_limit", LIMIT)
-    assert "Billing" in error["next"]
+    assert "Billing on the key, at https://aistudio.google.com/billing" in error["next"]
     assert "cent" not in error["next"]
     assert web.waits == []
 

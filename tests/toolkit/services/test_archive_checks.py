@@ -4,6 +4,7 @@ from pathlib import Path
 
 import httpx
 import pytest
+from lost_media_toolkit.commands.doctor import run_check
 from lost_media_toolkit.models.errors import NetworkBlockedError
 from lost_media_toolkit.models.results import Check
 from lost_media_toolkit.services import common_crawl, wayback_machine
@@ -40,16 +41,8 @@ def crawls(web: FakeWeb) -> FakeCrawls:
 
 def run_checks() -> dict[str, Check]:
     """Run the checks of the archives, and give them by their names."""
-    return {
-        check.name: check
-        for check in (
-            run()
-            for run in [
-                *wayback_machine.doctor_checks(),
-                *common_crawl.doctor_checks(),
-            ]
-        )
-    }
+    found = [*wayback_machine.doctor_checks(), *common_crawl.doctor_checks()]
+    return {check.name: check for each in found for check in run_check(each)}
 
 
 @pytest.mark.usefixtures("crawls")

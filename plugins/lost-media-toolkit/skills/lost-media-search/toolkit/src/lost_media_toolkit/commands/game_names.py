@@ -17,7 +17,9 @@ class GameNamesOptions(TypedDict):
     files: tuple[Path, ...]
 
 
-@output.command("game-names")
+@output.command(
+    "game-names", short_help="Give the addresses and the names in a game file."
+)
 @click.argument(
     "files",
     metavar="FILE...",

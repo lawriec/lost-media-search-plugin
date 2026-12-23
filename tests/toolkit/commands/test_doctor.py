@@ -16,7 +16,7 @@ from lost_media_toolkit.models.errors import (
     ServiceFailedError,
     SetupMissingError,
 )
-from lost_media_toolkit.models.results import Check
+from lost_media_toolkit.models.results import Check, DoctorCheck
 from lost_media_toolkit.services import local_setup
 
 from tests.toolkit.commands import test_torrent_search
@@ -391,15 +391,16 @@ def test_a_tool_with_no_uvx_that_runs_fails_with_the_uv_remedy(
 def test_a_check_that_raises_a_toolkit_error_is_a_failure() -> None:
     """A check that stops with an error does not stop the doctor.
 
-    The name of the failure comes from the name of the function.
+    Each check of the call fails, because none of them has a result.
     """
 
-    def check_wayback() -> Check:
+    def ask() -> Check:
         message = "web.archive.org did not answer."
         raise ServiceFailedError(message, not_done="x.", next_step="allow access.")
 
-    assert doctor.run_check(check_wayback) == [
-        Check("wayback", "fail", "web.archive.org did not answer.", "Allow access.")
+    assert doctor.run_check(DoctorCheck(("Wayback", "Captures"), ask)) == [
+        Check(name, "fail", "web.archive.org did not answer.", "Allow access.")
+        for name in ("Wayback", "Captures")
     ]
 
 

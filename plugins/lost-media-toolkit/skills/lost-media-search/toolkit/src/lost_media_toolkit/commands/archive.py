@@ -38,7 +38,7 @@ DEFAULT_LIMIT = 1000
 DEFAULT_VERSIONS = 12
 
 
-@click.group("archive")
+@click.group("archive", short_help="Find old copies of pages in the two web archives.")
 def group() -> None:
     """Search the Wayback Machine and Common Crawl for old copies of pages.
 
@@ -225,7 +225,9 @@ def _counts(name: str, part: archives.Part, most: int | None) -> dict[str, objec
     return data
 
 
-@output.command("archive changes")
+@output.command(
+    "archive changes", short_help="Tell which links and which text of a page changed."
+)
 @click.argument("url")
 @with_options(
     IN,
@@ -347,7 +349,9 @@ def get(**options: Unpack[GetOptions]) -> Result:
     )
 
 
-@output.command("archive crawls")
+@output.command(
+    "archive crawls", short_help="List the crawls of Common Crawl with their periods."
+)
 def crawls_list() -> Result:
     """List the crawls of Common Crawl, with the ID and the period of each one."""
     with http.Client() as client:

@@ -29,7 +29,7 @@ DELETED = (
 )
 
 
-@click.group("wiki")
+@click.group("wiki", short_help="Read the pages and the lists of a wiki.")
 def group() -> None:
     """Read a wiki through its API, also when its pages refuse a program.
 
@@ -204,6 +204,7 @@ def page(**options: Unpack[PageOptions]) -> Result:
             next_step="give one title with these options, and --plain with no other "
             "one of them.",
         )
+    files.check_out(options["out"])
     with http.Client() as client:
         site = wiki_api.open_wiki(client, options["wiki"])
         found = (

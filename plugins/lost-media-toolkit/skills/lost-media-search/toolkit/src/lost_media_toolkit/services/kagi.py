@@ -23,7 +23,7 @@ from lost_media_toolkit.models.errors import (
     ToolkitError,
 )
 from lost_media_toolkit.models.prices import Charge
-from lost_media_toolkit.models.results import Check, sentence
+from lost_media_toolkit.models.results import Check, DoctorCheck, sentence
 from lost_media_toolkit.models.search import (
     CHANNEL,
     IMAGES,
@@ -300,6 +300,6 @@ def check_key() -> Check:
     return Check("Kagi key", "ok", detail)
 
 
-def doctor_checks() -> list[Callable[[], Check]]:
+def doctor_checks() -> list[DoctorCheck]:
     """Give the check of the key for `lmt doctor`."""
-    return [check_key]
+    return [DoctorCheck(("Kagi key",), check_key, local=True)]

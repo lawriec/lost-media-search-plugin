@@ -2,7 +2,7 @@
 
 import functools
 import itertools
-from collections.abc import Callable, Iterable
+from collections.abc import Iterable
 from dataclasses import dataclass
 from typing import Any, Literal
 
@@ -14,7 +14,7 @@ from lost_media_toolkit.models.errors import (
     ServiceFailedError,
     ToolkitError,
 )
-from lost_media_toolkit.models.results import Check, service_problem
+from lost_media_toolkit.models.results import Check, DoctorCheck, service_problem
 from lost_media_toolkit.services import wiki_api
 from lost_media_toolkit.services.wiki_api import CATEGORIES, Found, Listing, Part, Wiki
 from lost_media_toolkit.services.wiki_pages import (
@@ -297,6 +297,9 @@ def check_wiki(name: str, api: str) -> Check:
     return Check(name, "ok", f"{host} gives a result.")
 
 
-def doctor_checks() -> list[Callable[[], Check]]:
+def doctor_checks() -> list[DoctorCheck]:
     """Give the check of each wiki for `lmt doctor`."""
-    return [functools.partial(check_wiki, name, api) for name, api in CHECKED.items()]
+    return [
+        DoctorCheck((name,), functools.partial(check_wiki, name, api))
+        for name, api in CHECKED.items()
+    ]

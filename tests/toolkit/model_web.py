@@ -1,5 +1,6 @@
 """The fake model service, for the tests of `lmt ask` and `lmt transcribe`."""
 
+import errno
 import json
 from pathlib import Path
 
@@ -40,6 +41,18 @@ def lines_of(ledger: Path) -> list[dict]:
     """Give each line of a ledger."""
     text = ledger.read_text(encoding="utf-8")
     return [json.loads(line) for line in text.splitlines()]
+
+
+def fill_disk(monkeypatch: pytest.MonkeyPatch, path: Path) -> None:
+    """Refuse the text of one file, as a full disk does after the check of --out."""
+    write = Path.write_text
+
+    def fail(self: Path, data: str, encoding: str | None = None) -> int:
+        if self == path:
+            raise OSError(errno.ENOSPC, "No space left on device")
+        return write(self, data, encoding=encoding)
+
+    monkeypatch.setattr(Path, "write_text", fail)
 
 
 def add_upload(web: FakeWeb) -> None:

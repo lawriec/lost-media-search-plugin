@@ -4,6 +4,7 @@ from pathlib import Path
 
 import httpx
 import pytest
+from lost_media_toolkit.commands.doctor import run_check
 from lost_media_toolkit.models.results import Check
 from lost_media_toolkit.services import wiki
 
@@ -28,7 +29,8 @@ def add_wikis(web: FakeWeb) -> None:
 
 def checks() -> dict[str, Check]:
     """Run each check, and give the results by their names."""
-    return {check.name: check for check in (run() for run in wiki.doctor_checks())}
+    found = [run_check(each) for each in wiki.doctor_checks()]
+    return {check.name: check for [check] in found}
 
 
 def test_each_wiki_that_gives_a_result_works(web: FakeWeb) -> None:

@@ -21,6 +21,7 @@ from tests.toolkit.model_web import (
     add_upload,
     answer_with,
     error_of,
+    fill_disk,
     investigation,
     model_web,
     result_of,
@@ -336,15 +337,17 @@ def test_a_new_out_gets_the_parts_that_are_done(web: FakeWeb, tmp_path: Path) ->
 
 
 def test_a_file_that_cannot_be_written_keeps_the_paid_part(
-    web: FakeWeb, tmp_path: Path
+    web: FakeWeb, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    """The same command with another path sends no question again."""
-    web.add(ASK, answer_with("[00:05] A: One."))
-    blocker = tmp_path / "file"
-    blocker.write_text("", encoding="utf-8")
-    path = tmp_path / "good.txt"
+    """The disk can be full after the check of --out.
 
-    error = error_of(run(VIDEO, "--end", "60", "--out", str(blocker / "x.txt")))
+    The same command with another path sends no question again.
+    """
+    web.add(ASK, answer_with("[00:05] A: One."))
+    full, path = tmp_path / "full.txt", tmp_path / "good.txt"
+    fill_disk(monkeypatch, full)
+
+    error = error_of(run(VIDEO, "--end", "60", "--out", str(full)))
     result = result_of(run(VIDEO, "--end", "60", "--out", str(path)))
 
     assert (error["code"], error["exit"]) == ("file_not_written", USAGE)

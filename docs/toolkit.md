@@ -50,7 +50,7 @@ The toolkit runs on Linux, macOS and Windows.
 | `lmt torrent search`, `info`, `get` | `torrent.py` | A search in five torrent indexes, the file list of a torrent, and a download with no seeding | `docs/torrent.md` |
 | `lmt cost limit`, `lmt cost total` | `cost.py` | The cost limit of an investigation, and the total of its paid calls | `docs/costs.md` |
 | `lmt init` | `investigation.py` | The folder of a new investigation | Below |
-| `lmt doctor` | `doctor.py` | One real call for each tool and service | `docs/doctor.md` |
+| `lmt doctor` | `doctor.py` | One real call for each tool and service, or for one of them with `--only` | `docs/doctor.md` |
 
 "The layers" below gives the modules of the other layers.
 
@@ -66,13 +66,6 @@ It is the one source of the section headings of the entry file.
 The new log holds only a note with the form of a line.
 An agent can write the log and not open the reference file that gives this form.
 The command never writes over a file: a folder that exists gives the code `folder_exists`, a name with no letters or digits gives `invalid_name`, and a folder that cannot be made gives `folder_not_made`, each with exit code 2.
-
-### lmt doctor
-
-`lmt doctor` makes one real call for each tool, then one for each service, all services at the same time.
-A defect of the set-up gives the exit code 3, and a service that refuses or is down gives a warning.
-With `--local`, it checks only this computer.
-`docs/doctor.md` tells about each check and each state.
 
 ## How a command is made
 
@@ -91,6 +84,8 @@ def captions(**options: Unpack[CaptionsOptions]) -> Result:
 ```
 
 - `output.command` adds `--json`, runs the body, and changes each error into its output and its exit code.
+- `short_help` of `output.command` and of a group is the line in the list of `lmt --help`.
+  Click cuts the first sentence of the help when it is too long for this line, so such a command needs a `short_help`.
 - The body calls a service, and returns a `Result` of `models/results.py`, or raises an error of `models/errors.py`.
 - The options arrive as keyword arguments, and a `TypedDict` gives their types.
   An option whose name is a Python keyword, such as `--from`, has a different Python name, such as `since`.
@@ -112,7 +107,7 @@ A layer imports only the layers below it.
 Where a new module goes:
 
 - A new command goes in `commands/`, with its options, its input checks and its result.
-  `commands/cli.py` adds it to the group, and its logic goes in a service.
+  `commands/cli.py` adds it to the group, in the order of the list of `lmt --help`, and its logic goes in a service.
 - The logic for a new external service or a new job goes in `services/`, with the doctor checks of that service.
 - A new boundary, for example a new library that connects to a network, goes in `client/`.
 - A data type that two layers or two services use goes in `models/`.
@@ -148,14 +143,14 @@ The commands and the services use these modules for each task that two of them s
 | `models/prices.py`, `services/ledger.py` | The cost of a paid call, and the ledger with the check before the call, as `docs/costs.md` tells |
 | `models/timestamps.py` | `moment`, the time of an archive timestamp of 4 to 14 digits, `valid_timestamp`, `in_period`, `distance`, and `clock`, a time in media as `HH:MM:SS` |
 | `client/state.py` | `state_dir`, `ensure`, `held`, `lock`, `pace`, `write_private`, `write_json`, `read_json`, `write_cache`, `read_cache`, `drop_oldest`, `drop_older`, `keep_next_part` and `next_part` (the place of a list that `--resume` continues), and `replace`, which waits up to 1 s while another process has the file open |
-| `client/files.py` | `find_investigation`, `investigation_folder`, `result_path`, `write_result` (a file in one step), `part_file` (a hidden file for the bytes that arrive), `slugify` and `now` |
+| `client/files.py` | `find_investigation`, `investigation_folder`, `result_path`, `check_out` (the check of `--out`), `write_result` (a file in one step), `part_file` (a hidden file for the bytes that arrive), `slugify` and `now` |
 | `client/terminal.py` | `warn`, `progress`, `echo` and `use_utf_8` |
-| `client/http.py` | `Client` with `get`, `get_part`, `post` and `download`, `check_ok`, `json_body` and `retry_after` |
+| `client/http.py` | `Client` with `get`, `get_part`, `post` and `download`, `check_ok`, `json_body` and `retry_after`: the one client for the services of the web, as `docs/http.md` tells |
 | `client/policies.py` | `HostPolicy`, the time limits, the pace, the retries and the temporary errors of one host, and `policy_of` |
 | `client/ports.py`, `client/network.py` | `refusal`, the reason why a host does not accept a connection, and `free_port`. `session`, the httpx client with the proxy and the certificates, and `check` |
 | `client/process.py` | `run`: the one place that starts a process, as `docs/processes.md` tells |
 | `client/ffmpeg.py` | `probe`, the length and the streams of a file, `extract_audio`, `extract_samples` and `cut` |
-| `commands/output.py` | `command`, `partial`, a result with an error, `count_text`, and `saved` for the lines of a saved file and its text |
+| `commands/output.py` | `command`, `usage_error`, `partial`, a result with an error, `count_text`, and `saved` for the lines of a saved file and its text |
 | `services/pages.py` | The extension, the charset and the text of an archived page, and `write_text` |
 
 ### The environment
@@ -172,10 +167,6 @@ An empty variable, or one with only spaces, is the same as no variable.
 No output shows the value of a key or the password of a proxy.
 `config.redact` changes each key and each proxy password of the environment to `***` in plain text, in each text value of the JSON envelope before it encodes the JSON, and in each result file.
 `config.mask` shows a proxy URL with `***` for the password.
-
-### The HTTP client
-
-`http.Client` is the one client for the services of the web, and `docs/http.md` tells how it works, also with a proxy and with certificates.
 
 ### The state folder
 
@@ -203,6 +194,10 @@ A record that does not exist or does not parse reads as `None`.
 - `files.result_path(command, subject, extension)` gives `<investigation folder>/files/<YYYYMMDD-HHMMSS>-<command>-<slug>.<extension>`, and makes the folder.
   It makes the file empty at once, and adds `-2`, `-3` and so on, so that two processes never get one name.
 - With `out=PATH` from the option `--out`, it gives that path with no number, so the user can replace a file.
+- A path of `--out` that cannot be written gives the code `not_writable` with exit code 2.
+  A command that sends a request calls `files.check_out` before the first one, so no answer, and no paid answer, is lost.
+  The check makes the folder of the path, and the folder must accept a new file.
+  It does not change a file that is there, and a file that is read-only also gives this code.
 - A slug keeps the letters, the digits and the combining marks of each script in lower case, with hyphens, to 60 characters and 120 bytes.
   A name that Windows reserves for a device, such as `con`, gets `-1`.
 - A command that gives a list sets `items` (one line of plain text for each item), `items_field` (the name of the list in `data`) and `subject`.
@@ -240,6 +235,11 @@ error: <what went wrong>
 not done: <what the command did not do>
 next: <what to do now>
 ```
+
+Click finds an incorrect option, a missing argument or an unknown command before the body of the command starts.
+With `--json` on the command line, `cli.start` gives such an error as the usual envelope, with the code `usage` and exit code 2.
+`command` is then the last command or group that click found, or `lmt` when it found none.
+With no `--json`, the text of click stays.
 
 | Exit code | Error class | Meaning |
 | --- | --- | --- |
