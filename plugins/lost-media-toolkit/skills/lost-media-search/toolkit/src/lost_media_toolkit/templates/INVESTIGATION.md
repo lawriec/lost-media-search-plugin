@@ -4,10 +4,11 @@
 
 ## State
 
+- Skill: lost-media-search
 - Status of the media: not known yet
 - State of the investigation: intake
 - Last session: $date
-- Next step: do the intake
+- Next step: read the material of the user, and ask a witness the first questions
 
 ## Brief
 
@@ -15,7 +16,32 @@
 
 ### Target
 
-<!-- What the media is, its class and its status word. -->
+<!-- What the media is, its class, its status word, its era and its search maturity. -->
+
+### Depth
+
+<!-- One of: plan only, plan and leads, all avenues. -->
+
+### Cost limit
+
+<!-- One line: the limit in USD, after you set it with lmt cost limit. -->
+
+### Stop rule
+
+After the approval, the agent stops for four reasons only.
+The full target is found and the find passed its checks, or the depth is done.
+Each open step needs the user, or a possible breakthrough needs the user.
+A possible breakthrough is a lead of high priority that needs a new approval, or a probable find that only the user can confirm.
+
+### Standing approvals
+
+The user is responsible for what they approve here.
+
+<!-- Each approval with its limit, or "none". -->
+
+### Plan
+
+<!-- The avenues in their order, by number, each with the reference files that it uses. -->
 
 ### Known facts
 
@@ -25,21 +51,28 @@
 
 <!-- The research that exists, with links. -->
 
-### Lenses
+## Forms of the target
 
-<!-- The era of the media and the search maturity, each with one reason. -->
+<!-- Write one line for each form, and add each new form that a result gives:
+- <form> | <title, wrong spelling, original script, romanization, name, line of dialogue or description> | <language> | <source>
+-->
 
-### Plan
+## Avenues
 
-<!-- The steps in order, each with its sources and the reference files that it uses. -->
+<!-- Write one line for each avenue, and update its state when you worked on it:
+- A<n> | <high, medium or low> | <open, working, done, needs the user or left out> | <the way to look, with its method> | <the need, or none> | <the next action, or the reason of the end>
+-->
 
-### Stop conditions
+## For the user
 
-<!-- The three return points: a find that can be the media, a step that needs the user, and a plan with no more steps. The limits of time and money. -->
+<!-- Write each step that needs the user, and continue with the other avenues:
+### U<n>: <what the user does>
 
-### Needs
-
-<!-- The answer of the user on uploads to Gemini and the expected cost, large downloads, torrents and contacts, for approval with the brief. -->
+- For: <the avenue, the lead or the blind spot>
+- Ready: <the link, the exact words, the path of the draft, the file list or the size>
+- Give back: <what the user gives to you>
+- State: <open, done or refused> on <date>
+-->
 
 ## Dead ends
 

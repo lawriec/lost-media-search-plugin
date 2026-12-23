@@ -1,7 +1,7 @@
 # The hand tests
 
 A person does these tests before a release, in the apps that an agent cannot operate from a terminal.
-They show if the skill loads, if the toolkit starts, and how a user sets the two keys there.
+They show if the skill loads, if the toolkit starts, how a user sets the two keys there, and which permission mode a long run needs.
 
 Write the results into the section "The harnesses" of `docs/plugin.md`, with the date and the version of the app.
 Write a short result into the README of the plugin.
@@ -36,7 +36,8 @@ Do these steps in the same order, and write "yes", "no" or the exact message for
    Does the agent use the skill `lost-media-search`?
    If not, does it use the skill when you name it?
 3. **The method.**
-   Does the agent ask questions in rounds, and does it wait for your approval of the brief?
+   Does the agent ask its first questions, scout, and then show its avenues and ask for your decisions?
+   Does it wait for your approval of the brief?
 4. **The toolkit starts.**
    Write "Run lmt doctor, and tell me what works".
    Is `uvx` there?
@@ -66,10 +67,17 @@ Do these steps in the same order, and write "yes", "no" or the exact message for
 9. **A browser.**
    Is there a browser that the agent can use?
    Does the agent use it for a page that needs JavaScript?
-10. **The files.**
+   Does the browser have your sign-ins, from your real browser or from a profile of its own?
+   Which sites does it refuse, for example Reddit?
+10. **The permission mode.**
+    Which mode does a new chat have?
+    Set the mode for a long run that `README.md` gives: is it there, and what is its name?
+    In this mode, does the app ask before `lmt doctor`, before `lmt search` and before a page?
+    Do not test the mode that turns off all checks.
+11. **The files.**
     Where is the investigation folder?
     Can you open it, and is it still there in a new session?
-11. **The end.**
+12. **The end.**
     Remove the plugin, and delete the keys of the test.
 
 ## One real investigation

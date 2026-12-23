@@ -26,7 +26,8 @@ Each state of a site is from a check in 2026-12.
   lmt search 'オバケのQ太郎 未放送' --region jp
   ```
 
-- **Fan drawings of a scene, to confirm a memory**: add `--kind images`.
+- **Fan drawings of a scene, to confirm a memory**: add `--kind images`, and search Pixiv.
+  The file about forums and the old web has the address of Pixiv in its table of picture sites.
 
 - **A foreign name in a Japanese page**: search its katakana form too.
 
@@ -88,14 +89,9 @@ Sellers, uploaders and forum users write these words.
 ## Video sites
 
 - **Niconico.**
-  It holds many uploads of old TV clips, commercials and anime openings from 2007 on.
-  Its official search API needs no key, and this query gives the oldest uploads first:
-
-  ```bash
-  curl -sG -A "lost-media-toolkit" "https://snapshot.search.nicovideo.jp/api/v2/snapshot/video/contents/search" --data-urlencode "q=CM 1989" --data-urlencode "targets=title,description,tags" --data-urlencode "fields=contentId,title,startTime" --data-urlencode "_sort=+startTime" --data-urlencode "_limit=20" --data-urlencode "_context=lost-media-search"
-  ```
-
-  The page of each video is `https://www.nicovideo.jp/watch/<contentId>`, and yt-dlp downloads from it.
+  It holds many uploads of old TV clips, commercials and anime openings from 2007 on, and yt-dlp downloads from it.
+  The table in the file about video sites gives the address of its official search.
+  Search for example `CM 1989`.
 
 - **A deleted Niconico video.**
   Nicolog keeps a log page of a video: `https://www.nicolog.jp/watch/<contentId>`.

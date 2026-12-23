@@ -47,9 +47,9 @@ Each address below answered a script in 2026-12, if its entry does not say somet
 - **`lmt search` with the Chinese title.**
   Search with no region first, and then with `--region cn`, `--region hk` or `--region tw`.
   Search the simplified and the traditional characters.
-- **Baidu.**
-  Give the user the link `https://www.baidu.com/s?wd=<words>`, because Baidu finds forum posts that other engines miss.
-  It gives a script a captcha.
+- **360 Search and Baidu**, two Chinese engines with their own index.
+  Baidu finds forum posts that other engines miss.
+  The file about web search has their addresses in its table of country engines.
 
 ## Chinese lost media communities
 
@@ -66,7 +66,7 @@ Each address below answered a script in 2026-12, if its entry does not say somet
 
 - **Bilibili.**
   Search it for Chinese media, and for Japanese and international media that YouTube or Niconico deleted.
-  `https://search.bilibili.com/all?keyword=<words>` gives the video IDs (`BV...`) with no log-in.
+  The table in the file about video sites gives the address of its search, which needs no log-in.
   Search the Chinese title, the original title and each of them with 搬运 or 录像带.
   The description of a re-upload often names its source (来源), which can lead to an older copy.
   Trap: a video page answers a script, but an article page (`/opus/` or `/read/`) gives it a captcha.
@@ -75,7 +75,8 @@ Each address below answered a script in 2026-12, if its entry does not say somet
   Youku also has uploads of users, with parts of old films and TV programmes.
   Search them with `lmt search "<title>" --region cn --kind videos`, or with `site:youku.com`, `site:iqiyi.com` or `site:tv.sohu.com`.
   Trap: the search pages of Youku and iQIYI show a script no results.
-- **AcFun**: `https://www.acfun.cn/search?keyword=<words>` lists its videos, and `lmt search 'site:acfun.cn <words>'` also finds them.
+  The table in the file about video sites has another address for iQIYI, which answers.
+- **AcFun**: the same table gives the address of its search, and `lmt search 'site:acfun.cn <words>'` also finds its videos.
 
 ## Chinese databases and files
 
@@ -168,7 +169,7 @@ So a viewer can remember a Japanese cartoon as Korean.
 
 - **`lmt search` with the Korean title**: search with no region first, and then with `--region kr`.
 - **Naver Blog, Naver Cafe and Naver Knowledge iN (지식iN)** hold most Korean discussion of old media.
-  `https://search.naver.com/search.naver?where=blog&query=<words>` searches the blogs.
+  The file about web search has the addresses for the blogs and the cafes in its table of country engines.
 - **Daum**, `https://search.daum.net/search?w=cafe&q=<words>`, for the cafes of Daum.
   Its search needs a browser.
 - **A cafe of Naver or Daum** is a forum.

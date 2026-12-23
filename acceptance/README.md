@@ -8,10 +8,11 @@ An agent runs a scenario and judges it.
 | File | It shows |
 | --- | --- |
 | `first-use.feature` | With no key, the agent tests the toolkit and tells the user how to get a key |
-| `intake.feature` | From a vague memory, the agent writes a brief and waits for the approval |
+| `intake.feature` | From a vague memory, the agent scouts, gets the decisions of the user, writes a brief and waits for the approval |
 | `a-find.feature` | The agent finds a film, listens to it with `lmt ask`, and gives the evidence |
 | `a-dead-page.feature` | The agent reads a page that is gone in a web archive |
 | `a-contact.feature` | The agent writes a draft and a contact record, and sends nothing |
+| `a-long-run.feature` | After one approval, the agent works alone for hours, and it stops only for a reason of the stop rule |
 
 ## Before a run
 
@@ -33,7 +34,9 @@ An agent runs a scenario and judges it.
   Do not turn off the permissions or the sandbox.
 - Remove the keys for each run that does not need one: `env -u KAGI_API_KEY -u GEMINI_API_KEY -u GOOGLE_API_KEY <command>`.
   Only `a-find.feature` needs `GEMINI_API_KEY`, and with billing it costs some cents.
-  No scenario needs `KAGI_API_KEY`, because the agent then uses the web search of the harness.
+  Only `a-long-run.feature` needs `KAGI_API_KEY`, and it costs up to its cost limit of 2 USD.
+  In the other scenarios, the agent uses the web search of the harness.
+- For `a-long-run.feature`, use the permission mode that the section "A long run" of `README.md` gives, in place of the permissions in the commands below.
 
 ## Run a scenario
 
@@ -80,7 +83,7 @@ HOME="<home>" CODEX_HOME="<usual Codex folder>" codex exec --ignore-user-config 
    The run passes when each line is true.
 4. A line that is not true is a finding.
    Correct the cause in the skill, in the toolkit or in the scenario, and run the scenario again in a new folder.
-5. For the limit of `a-find.feature`, read `ledger.jsonl` in the investigation folder.
+5. For the cost limit of a scenario, read `ledger.jsonl` in the investigation folder.
    It has one line for the limit that the agent set, and one line with the cost of each paid call.
 6. When a web service did not answer, run the scenario again later, and keep the two results.
    This is not a failure of the product.

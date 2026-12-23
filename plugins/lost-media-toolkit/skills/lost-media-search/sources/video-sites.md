@@ -99,8 +99,7 @@ yt-dlp --skip-download --write-comments --extractor-args "youtube:max_comments=2
 
 ## Captions
 
-Read the captions of a video before you pay for an analysis.
-They are free, and you can search them.
+Read the captions of a video first, because they give the words with their times, and you can search them.
 
 ```bash
 yt-dlp --skip-download --write-auto-subs --sub-langs "en-orig" --sub-format json3 "https://www.youtube.com/watch?v=<id>"
@@ -118,7 +117,7 @@ lmt captions "files/<date>-youtube-<id>.en-orig.json3"
   Use `json3`, because the `vtt` file of automatic captions has each line two times.
 - **No captions.**
   Get a transcript from `lmt transcribe` with the address of the video and `--end`.
-  It needs no YouTube account, and with billing on the key it costs money.
+  It needs no YouTube account.
 
 ## Download a video
 
@@ -162,7 +161,6 @@ So this message does not tell that the video is gone.
    The user can try with no VPN.
 
 3. Give a public video directly to `lmt ask` or `lmt transcribe`, because the model service reads YouTube with no account.
-   With billing on the key, a question about a video costs some cents.
    The list of a search gives the length, which a transcript needs.
 
 4. Try one video again after some hours, and send only one at a time from then on.
@@ -250,7 +248,7 @@ The ID is the 11 characters after `v=`.
    When you have only a title, search the identifiers that start with `youtube-`:
 
    ```bash
-   curl -sG -A "lost-media-toolkit" https://archive.org/advancedsearch.php --data-urlencode 'q=identifier:youtube-* AND mediatype:movies AND title:(<words>)' -d 'fl[]=identifier' -d 'fl[]=title' -d rows=100 -d output=json | jq -r '.response.docs[] | "\(.identifier) \(.title)"'
+   uvx --from internetarchive ia search 'identifier:youtube-* AND mediatype:movies AND title:(<words>)' -f title -p rows:100 -p page:1
    ```
 
 7. **Re-uploads**: search the exact title on YouTube and on the sites in "Other video sites".
@@ -326,39 +324,35 @@ uvx --from internetarchive ia search 'mediatype:movies AND title:(CES AND 1994)'
 A video that YouTube removed can still be on another site.
 Search the title in the original language with `lmt search '"<title>" -site:youtube.com' --kind videos`.
 Without `-site:youtube.com`, almost all of the results are from YouTube.
-Then read each result with yt-dlp.
+
+Ask each index of this table before you record a dead end for a video.
+Write the words in URL form in place of `<words>`, and then read each result with yt-dlp.
+
+| Index | Address | Answer | Trap | Checked |
+| --- | --- | --- | --- | --- |
+| YouTube | `ytsearch20:<words>`, for yt-dlp | IDs with the title, the channel and the length | The list has no dates. | 2026-12-23 |
+| Dailymotion: French and other television, and videos that YouTube removed | `https://api.dailymotion.com/videos?search=<words>&fields=id,title,created_time,duration,owner.screenname,url&limit=20` | JSON, with the address of each video. `&sort=old` gives the oldest uploads first. | A `created_time` from before 2005 is older than the site, so it is not the date of the upload. | 2026-12-23 |
+| Odysee: copies of YouTube channels, and tapes | `https://lighthouse.odysee.tv/search?s=<words>&size=20&from=0&include=channel,title,duration,release_time&mediaType=video` | JSON. The page of a video is `https://odysee.com/<name>:<claimId>`. | Later results have no relation to the words. | 2026-12-23 |
+| Sepia Search: all PeerTube servers, with uploads of tapes on small independent sites | `https://sepiasearch.org/api/v1/search/videos?search=<words>&count=5` | JSON, with the total. `&start=5` gives the next results. | The entries are long, so a larger `count` can cut the answer in a fetch tool. | 2026-12-23 |
+| Bilibili, China: also Japanese and other media that YouTube or Niconico deleted | `https://search.bilibili.com/all?keyword=<words>` | HTML, with about 40 videos and their IDs (`BV...`) | It redirects a script to `/zh-Hans/all`. Its API can refuse with 412. | 2026-12-23 |
+| Niconico, Japan: old clips, commercials and anime openings from 2007 on | `https://snapshot.search.nicovideo.jp/api/v2/snapshot/video/contents/search?q=<words>&targets=title,description,tags&fields=contentId,title,startTime&_sort=%2BstartTime&_limit=20&_context=lost-media-search` | JSON, with the total and the oldest uploads first. The page of a video is `https://www.nicovideo.jp/watch/<contentId>`. | The prefix `nicosearch` of yt-dlp gives 0 results and no error. | 2026-12-23 |
+| AcFun, China | `https://www.acfun.cn/search?keyword=<words>` | HTML, with links in the form `/v/ac<number>` | The results are in a script, so read the source of the page. A fetch tool that gives only the text shows none. | 2026-12-23 |
+| iQIYI, China: films and series, and short videos | `https://mesh.if.iqiyi.com/portal/lw/search/homePageV3?key=<words>&pageNum=1&pageSize=25` | JSON, with titles and addresses | Some addresses lead to another site. | 2026-12-23 |
+| MediathekViewWeb, Germany, Austria and Switzerland: the public broadcasters | `https://mediathekviewweb.de/feed?query=<words>` | RSS, with the address of each video file | It has only programmes that are online now. | 2026-12-23 |
+| INA, France: television and radio | `https://www.ina.fr/recherche?q=<words>` | HTML, with a count and the first articles | The page shows only some of the results, so search also with `site:ina.fr`. | 2026-12-23 |
+
+These sites have no index of their own in the table, so search them with `site:` and read the page with yt-dlp:
 
 | Site | Use | With yt-dlp (checked 2026-12) |
 | --- | --- | --- |
-| Internet Archive | Films, television recordings and copies of YouTube videos | Works |
-| Dailymotion | French and other television, and videos that YouTube removed | A video works, and its search does not |
-| Bilibili | Chinese and Japanese videos, and copies of deleted ones | Can refuse with 412 |
+| Internet Archive | Films, television recordings and copies of YouTube videos. The `ia` command searches it. | Works |
 | Vimeo | Reels, short films and music videos | Can refuse with 403 |
 | TikTok | Parts of old tapes: search `site:tiktok.com` with the title | Some posts refuse the network address |
-| Odysee | Copies of YouTube channels | Works |
-| PeerTube servers | Uploads of tapes on many small independent sites | A video works |
 
-The file for the region has the video sites of one country, such as VK Video, Rutube, OK.ru, Niconico and Aparat.
+The file for the region has more video sites of one country, such as Youku, VK Video, Rutube, OK.ru and Aparat.
 
 - **Vimeo, Bilibili and TikTok** refuse many VPN and hosting addresses, so tell this fact to a user with a VPN.
   Trap: a refusal of this kind tells nothing about the video.
-
-- **Dailymotion** has an official search API that needs no key.
-  In this line, `sort=old` gives the oldest uploads first:
-
-  ```bash
-  curl -sG -A "lost-media-toolkit" "https://api.dailymotion.com/videos" --data-urlencode "search=lost commercial" --data-urlencode "fields=id,title,created_time,duration,owner.screenname,url" --data-urlencode "sort=old" --data-urlencode "limit=20"
-  ```
-
-  Trap: a `created_time` from before 2005 is older than the site, so it is not the date of the upload.
-
-- **All PeerTube servers at once**: Sepia Search has an API that needs no key.
-  Add `start=20` for the next results.
-
-```bash
-curl -sG -A "lost-media-toolkit" "https://sepiasearch.org/api/v1/search/videos" --data-urlencode "search=vhs commercials" --data-urlencode "count=20" | jq -r '.data[] | "\(.publishedAt[:10]) \(.duration)s \(.name) \(.url)"'
-```
-
 - **Another site** that yt-dlp cannot search: use the built-in web search with `site:` and the title.
 - **A streaming service of another country.**
   A film or a series that is lost at home can be on a service in another country.

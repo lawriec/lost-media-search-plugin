@@ -4,7 +4,9 @@ The Lost Media Toolkit helps an AI agent to find lost, obscure and unidentified 
 It works in Claude Code and in Codex CLI, and other agents that read Agent Skills can use it.
 
 You describe what you remember.
-The agent asks some questions, writes a brief for your approval, and then does the investigation: it searches, follows leads, examines recordings, and records each search and each dead end.
+The agent asks some first questions, and then it scouts: it finds the places to look and the people who search already.
+It shows you what it found, and you give your decisions.
+It then writes a brief for your approval, and works alone: it searches, follows leads, examines recordings, and records each search and each dead end.
 It comes back with a find and its evidence, or with a clear list of what it tried.
 It does not promise a find.
 
@@ -12,16 +14,22 @@ It does not promise a find.
 
 - **It knows where to look.**
   The skill is a reference guide to the search for lost media: the sources, the techniques, the kinds of media and the regions of the world.
+  It also knows the places that it cannot read, and it tells you what you can do there.
 - **It searches many places.**
   With a Kagi key, the agent searches the web with exact phrases, sites, dates and countries.
   With no key, it uses the web search of your app.
+  It also asks the search pages of video sites, music sites, picture sites and engines of one country.
   One command reads the Wayback Machine and Common Crawl together.
 - **It hears and watches.**
   With a Gemini key, the agent asks questions about a recording and gets a transcript.
+- **It works for hours.**
+  You select how deep it goes, and it does not stop for each question.
+  A step that needs you goes into a list, and the agent continues with other work.
 - **It keeps records.**
   Each investigation is a folder on your computer, so you can continue it on another day.
 - **It asks first.**
-  It sends no message and makes no public post for you without your approval, and it asks before it downloads a torrent.
+  It sends no message without your approval of the exact text, and you make each public post yourself.
+  For uploads, downloads and pages with your sign-in, you can approve one kind of step for the full investigation.
 
 ## What is where
 
@@ -63,17 +71,22 @@ These facts are from the documentation of each product and from our tests, on 20
 
 If you have no preference, use Claude Code or Codex CLI, because the toolkit runs there in our tests.
 
-| App | Where commands run | Browser | Install | Test of the toolkit |
-| --- | --- | --- | --- | --- |
-| Claude Code in a terminal | Your computer | The Claude in Chrome extension, on a paid plan | The commands below | Runs |
-| Codex CLI | Your computer, in a sandbox that stops the network by default | None, but it has a web search | The commands below | Runs, when you permit the network |
-| Claude desktop app, Code tab | Your computer, with the plugins and settings of Claude Code | Built in | The commands of Claude Code, in a terminal | No test |
-| ChatGPT desktop app | Your computer in a local chat, in the same sandbox as Codex CLI | Built in | The sentence for each other agent | No test |
-| Claude chat and Cowork | Usually a cloud computer of Anthropic | Built in with the desktop app, or Claude in Chrome | Add the marketplace at <https://claude.ai/customize/plugins> | No test |
-| ChatGPT on the web | A cloud computer of OpenAI | A cloud browser | In Plugins, add the plugin folder as a ZIP file | No test |
+| App | Where commands run | Browser | Your sign-ins in the browser | Install | Test of the toolkit |
+| --- | --- | --- | --- | --- | --- |
+| Claude Code in a terminal | Your computer | The Claude in Chrome extension, on a paid plan | It uses your real browser, with all of its sign-ins | The commands below | Runs |
+| Codex CLI | Your computer, in a sandbox that stops the network by default | None, but it has a web search | None | The commands below | Runs, when you permit the network |
+| Claude desktop app, Code tab | Your computer, with the plugins and settings of Claude Code | Built in | A separate profile, which keeps the sign-ins that you make there | The commands of Claude Code, in a terminal | No test |
+| ChatGPT desktop app | Your computer in a local chat, in the same sandbox as Codex CLI | Built in, or the ChatGPT extension | A separate profile, which keeps the sign-ins that you make there. The extension uses your real browser. | The sentence for each other agent | No test |
+| Claude chat and Cowork | Usually a cloud computer of Anthropic | Built in with the desktop app, or Claude in Chrome | As for the desktop app and for Claude in Chrome | Add the marketplace at <https://claude.ai/customize/plugins> | No test |
+| ChatGPT on the web | A cloud computer of OpenAI | A cloud browser | A session in the cloud, in which you can sign in | In Plugins, add the plugin folder as a ZIP file | No test |
 
 - **A browser** helps with a page that needs JavaScript.
   With no browser, the agent reads an archived copy of the page or gives you the link.
+  The browsers of Claude refuse Reddit now (December 2026).
+- **Your sign-ins.**
+  The agent never signs in.
+  It reads a page with your sign-in only when you approve this for the site.
+  The terms of the site can forbid automated access, and the site can close your account.
 - **In a cloud app**, a setting controls which sites a command can reach.
   In Claude chat and Cowork, the level for package sites is not sufficient for a search.
   The level that opens the web has the name "Any website", or "All domains" on a Team or Enterprise plan.
@@ -91,7 +104,7 @@ If you have no preference, use Claude Code or Codex CLI, because the toolkit run
 
 You need git, [uv](https://docs.astral.sh/uv/getting-started/installation/) and about 600 MB of disk space.
 uv gets all other programs.
-For `lmt search` you also need a Kagi key, and for `lmt ask` and `lmt transcribe` a Gemini key.
+The two keys are optional, and the section "The keys" tells what each one adds.
 
 **Claude Code**, in a session:
 
@@ -117,68 +130,85 @@ Then start a new session, and ask: "Run lmt doctor, and tell me what works."
 `INSTALL.md` also has the settings for the Codex sandbox, a proxy and a company certificate.
 It tells how to update and remove the toolkit.
 
-## The Kagi key
+## The keys
 
-`lmt search` uses the search service Kagi, and it needs a key.
-The key is not required: with no key, the agent uses the web search of your app.
-
-| | With no key | With a key |
-| --- | --- | --- |
-| Web search | The search of your app, which can ignore an operator | Also `lmt search`: exact phrases, one site, dates, a country, sets of lost media sites, and the full list of results |
-| Images, videos, podcasts and news | What your app has | One search for each kind |
-| Cost | None | 0.012 USD for each search, with no free part |
-| Who gets your search words | The search of your app | Also Kagi |
-
-**Set the key:**
-
-1. Make an account at <https://kagi.com>.
-2. Add a payment method at <https://kagi.com/api/billing>, and set a spending cap there.
-3. Copy the key from <https://kagi.com/api/keys>.
-4. Put it into the environment as `KAGI_API_KEY`, in the same way as the Gemini key below, and start the app again.
-
-Each search counts against the cost limit of the investigation, which the next section gives.
-
-## The Gemini key
-
-The key is a core feature, but it is not required.
+No key is required.
+With no key, the agent uses the web search of your app, reads captions and looks at frames, but it cannot hear.
 Many investigations depend on a recording: an accent, a logo for two seconds, a name that somebody says.
-With no key, the agent can read captions and look at frames, but it cannot hear.
 
-| | With no key | With a key |
+| | `KAGI_API_KEY` | `GEMINI_API_KEY` |
 | --- | --- | --- |
-| Web archives, frames, captions, torrents | Yes | Yes |
-| Questions about sound and video (`lmt ask`) | No | Yes |
-| Transcripts (`lmt transcribe`) | No | Yes |
-| A public YouTube video, when YouTube refuses `yt-dlp` | No | Yes |
-| Cost | None | None on the free tier, or some cents for each call |
-| Who gets a recording | Nobody gets it from the toolkit. Your app sends the frames and the text that the agent reads to its own model | Google gets each file that the agent examines with these two commands |
+| Commands | `lmt search` | `lmt ask` and `lmt transcribe` |
+| What it adds | Searches with exact phrases, one site, dates, a country and sets of lost media sites, and the full list of results. Also images, videos, podcasts and news | Questions about sound and video, and transcripts. Also a public YouTube video, when YouTube refuses `yt-dlp` |
+| Price | 0.012 USD for each search | A question about a short sound: about half a cent. A question about a film of 9 minutes: 2 to 9 cents. A transcript of one hour of speech: about 45 cents, calculated from 9 minutes |
+| Free part | None | A free tier with a Google account, with 20 requests a day in December 2026 |
+| Who gets your data | Kagi gets your search words | Google gets each file that the agent examines with these commands |
+| Where to get it | <https://kagi.com/api/keys>, with an account and a payment method | <https://aistudio.google.com/apikey> |
+| Where to set a spending cap | <https://kagi.com/api/billing> | In the billing settings of your Google account for the key |
 
-**The cost** with billing on, from our tests in December 2026:
+The prices of Gemini are from our tests in December 2026, with billing on.
 
-- A question about a short sound: about half a cent.
-- A question about a film of 9 minutes: 2 to 9 cents.
-- A transcript of one hour of speech: about 45 cents, calculated from a transcript of 9 minutes.
-
-The agent gives you an estimate before a large job.
-Each investigation has a cost limit, which is 5 USD until you tell the agent another one.
+**The cost limit.**
+Set a spending cap in the account of each service, because only the service can stop each cost.
+Each investigation also has its own cost limit, which is 5 USD until you tell the agent another one.
 The toolkit counts each call at the list price, also on the free tier, and it stops before a call that goes above the limit.
+The agent gives you an estimate of each large paid job before you approve the brief.
 
-**The free tier** needs a Google account.
-It permitted 20 requests a day in December 2026.
-On the free tier, people at Google can read what you send, and Google can use it to improve its products.
+**The free tier of Gemini.**
+People at Google can read what you send, and Google can use it to improve its products.
 In the European Economic Area, the UK and Switzerland, the rules for paid use also apply to the free tier.
 
-**Set the key:**
+**Set a key:**
 
-1. Get it at <https://aistudio.google.com/apikey>.
-2. Put it into the environment as `GEMINI_API_KEY`:
+1. Get the key at the address in the table.
+2. Put it into the environment with the name in the table.
+   These examples show the Gemini key:
    - Claude Code: add `"env": {"GEMINI_API_KEY": "<key>"}` to `~/.claude/settings.json`.
    - Linux and macOS: add `export GEMINI_API_KEY="<key>"` to `~/.bashrc` or `~/.zshrc`.
    - Windows: open "Edit environment variables for your account" from the Start menu.
 3. Start the app again.
 
-Never put the key into the chat.
+Never put a key into the chat.
 The agent does not ask for it.
+
+## A long run
+
+An investigation can work for hours with no message from you.
+The app must then permit the usual commands with no question each time.
+These steps are from the documentation of each product, on 2026-12-23.
+Nobody tested them with this toolkit.
+
+| App | Steps | Did somebody test the steps? |
+| --- | --- | --- |
+| Claude Code in a terminal | Use auto mode. A new session has it by default since version 2.1.283. If not, set `permissions.defaultMode` to `"auto"` in `~/.claude/settings.json` | No |
+| Claude desktop app, Code tab | Select "Auto" in the mode selector | No |
+| Codex CLI | Add the network lines of `INSTALL.md`, and set `approvals_reviewer = "auto_review"`, or start it with `codex --approve-for-me` | No |
+| ChatGPT desktop app | Add the same network lines, and use "Approve for me", which is the default | No |
+| Cowork | Use "Auto", which is the usual start on Pro, Max, Ultra and Team, and not on Enterprise | No |
+| ChatGPT on the web, and Claude chat | We found no documented step | No |
+
+- **Keep the session open.**
+  The work stops when you close the app or the terminal.
+- **Stop the sleep of the computer** for the time of the run.
+- **Expect a high use of your plan.**
+  Hours of work use many tokens, and the run can stop at the limit of the plan.
+- **Do not use the mode that turns off all checks.**
+  The agent reads pages of unknown people, and such a page can try to give it instructions.
+
+When a run stops, start a new session in the same folder and write "Continue the investigation in this folder".
+
+## What the agent cannot read
+
+- The full text of most Reddit threads, and the search of X, Instagram, TikTok and Facebook.
+- Discord, private chats, and forums that only members can read.
+- The forum of the Lost Media Wiki, which refuses a program.
+- A search by picture, such as Google Lens.
+- Most paid newspaper archives.
+  The card of a library often opens them for you.
+- Tapes, films and paper that nobody scanned.
+
+For each place that matters, the agent gives you the link and the exact words to search with.
+The skill has the full list in `sources/blind-spots.md`.
 
 ## Choices
 
@@ -230,11 +260,18 @@ Start with none.
   `lmt doctor` tells which services work from your computer now.
 - **Torrents.**
   Other peers can see your network address, and a download also uploads to them.
-  The agent tells you this before the first torrent command, and it asks before each download.
+  The agent tells you this before the first torrent command.
+  It asks before each download, or you approve downloads up to a size in the brief.
   It does not continue to share after the download.
 - **Blocked pages.**
   The agent does not pass a captcha or a log-in wall.
   It reads an archived copy, or it gives you the link.
+
+## Responsibility
+
+You are responsible for what the agent does after your approval.
+This includes the terms of a site that you sign in to, and the copyright of a file that you download.
+Read the approvals in the brief before you agree.
 
 ## Contribute
 

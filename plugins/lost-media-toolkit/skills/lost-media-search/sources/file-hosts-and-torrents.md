@@ -267,7 +267,7 @@ lmt torrent info "magnet:?xt=urn:btih:08ada5a7a6183aae1e09d831df6748d566095a10&d
 2. With the file list, give the user the size and the folder.
    Say that the internet provider can see which files the computer downloads.
 
-3. When the user agrees, get the files into a new folder in `files/`.
+3. When the user agrees, or when a standing approval covers the size, get the files into a new folder in `files/`.
    Put the date and the source in the name of the folder:
 
    ```bash
@@ -329,6 +329,7 @@ Give the user each route that matches the media, with the facts below.
 
 ## Traps
 
+- **A free file site that asks for card details** is usually a scam, so tell the user.
 - **"Direct Download" on a torrent site** is usually an advertisement for a scam or for malware.
   Use only the magnet link or the `.torrent` file.
 - **Adult advertisements** are common on torrent sites and file hosts, so tell the user before you give such a link.

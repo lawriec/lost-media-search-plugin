@@ -237,7 +237,7 @@ These facts can change a package.
 | If a set of sites works for news and podcasts, and with more than 15 sites. Answer: yes | B2 |
 | If the CDX server accepts a filter on the URL key, and gives 50,000 lines in one answer. Answer: yes | C |
 | What `data.commoncrawl.org` gives at a rate limit, which no test met. Answer: the build met none, and a missing file gives 404 | C |
-| If the fetch tools of the harnesses give the full answer of each index of the tables | D |
+| If the fetch tools of the harnesses give the full answer of each index of the tables. Answer for Claude Code: yes for most, and the traps in the tables name the others. Codex and the desktop apps have no test | D |
 | If Fandom counts the requests to all its wikis together | E1 |
 | If Chromium starts with its sandbox on: on Ubuntu, on Windows and in the sandbox of Codex CLI | E3 |
 | If `numpy` makes the start of each command slower | E4 |

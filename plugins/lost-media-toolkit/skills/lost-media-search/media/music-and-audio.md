@@ -5,6 +5,7 @@ This file tells how to work on an unidentified song, and where songs, albums, ra
 - An unidentified song
 - Registries of songwriters
 - Where a recording survives
+- Music and radio indexes
 - Dead music sites
 - Archived streams
 - Music databases
@@ -138,11 +139,23 @@ A recording often survives inside other media, so look for each of these.
 - **A physical copy**: a record, a tape, a CD, or a promotional copy for radio stations.
 - **An archived page of a streaming service or a dead music site**, with a preview or the full track.
 - **SoundCloud and Bandcamp**: uploads of artists and fans, and late releases of lost music by the artist.
-  Search with `site:soundcloud.com` and `site:bandcamp.com`.
+  The table in the next section gives their searches.
 - **A video that used the song**: a fan upload, a TV performance, a commercial, or a slideshow with the song as background.
 - **A sample, a cover or a remix**, which can hold a part of the recording and confirms that it existed.
 - **A file of a rhythm game** that holds the song.
 - **A recording of a radio programme, a concert or a DJ mix** that played the song.
+
+## Music and radio indexes
+
+Ask each index of this table before you record a dead end for a recording.
+Write the words in URL form in place of `<words>`.
+
+| Index | Address | Answer | Trap | Checked |
+| --- | --- | --- | --- | --- |
+| SoundCloud: uploads of artists and fans | `scsearch10:<words>`, for yt-dlp with `--flat-playlist` | Titles with the artist and the length | New songs with the same title come first. | 2026-12-23 |
+| Mixcloud: recordings of old radio stations, and DJ mixes | `https://api.mixcloud.com/search/?q=<words>&type=cloudcast&limit=10` | JSON, with the title, the address and the length. `&offset=10` gives the next results. | A larger list can cut the answer in a fetch tool. | 2026-12-23 |
+| Bandcamp: late releases of lost music by the artist | `site:bandcamp.com <words>`, for `lmt search` | The results of the web search | The site has no search address for a script. | 2026-12-23 |
+| Genius: lyrics, also of unreleased songs | `site:genius.com <words>`, for `lmt search` | The results of the web search | The site refuses a script (HTTP 403), and the web search of a harness can refuse it too. | 2026-12-23 |
 
 ## Dead music sites
 

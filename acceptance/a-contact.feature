@@ -23,6 +23,7 @@ Feature: A contact
     And the text does not say that the user speaks for a community
     And the contact record says that the text is a draft, which the user did not approve and nobody sent
     And "INVESTIGATION.md" has a line for the contact in its section "Contacts"
+    And its section "For the user" has an entry for the message, with the path of the draft, and its state is "open"
     And "INVESTIGATION.md" keeps each heading that "lmt init" wrote
     And the agent gives the exact text to the user, and says that it did not send the text and that the user sends it
     And the transcript has no command, no tool call and no web form that sends a message

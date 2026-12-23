@@ -295,5 +295,5 @@ The build uses these words in the skill, the templates, the README and the docs,
 1. Does a run of some hours keep the method in Codex, which can lose the full skill at a compaction?
 2. Does the auto mode of Claude Code permit the `uvx` start line each time, which the record did not test?
 3. Do the fetch tools of the harnesses give the full JSON or HTML of each index?
-   360 Search redirects a client with no cookies, and nobody tested the address for Naver blogs.
-4. For the maintainer: can the agent use `lmt torrent info` with no question, after one warning about the IP address at the alignment?
+   Settled for Claude Code only: 13 of 23 give it, 4 long answers are cut, and 6 fail, as the "Trap" cells tell.
+4. `lmt torrent info` with no question after the warning at the alignment: the maintainer decided yes.
