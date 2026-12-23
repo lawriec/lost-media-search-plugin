@@ -10,6 +10,7 @@ from lost_media_toolkit.models import config, prices
 from lost_media_toolkit.models.errors import (
     InvalidInputError,
     Partial,
+    RateLimitedError,
     ServiceRefusedError,
     ToolkitError,
 )
@@ -140,7 +141,7 @@ def ask(
     with http.Client() as client:
         service = ModelService(client, policy)
         if ledger is not None:
-            ledger.check(prices.gemini(question.model, expected).usd)
+            _check(ledger, question, expected)
         source, span = question.source, question.span
         note = ""
         if source.path is None:
@@ -171,6 +172,18 @@ def ask(
             f"{media_source.conversion(source)}"
         )
     return answer
+
+
+def _check(ledger: Ledger, question: Question, expected: Tokens) -> None:
+    try:
+        ledger.check(prices.gemini(question.model, expected).usd)
+    except RateLimitedError as error:
+        if question.static and question.span.seconds(question.source.duration) is None:
+            error.next_step = (
+                "give the end of the range with --end, because this call counts as a "
+                f"very long video. If that does not help, {error.next_step}"
+            )
+        raise
 
 
 def _most_tokens(question: Question) -> Tokens:

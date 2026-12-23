@@ -175,16 +175,18 @@ def _continue(job: Job, service: ModelService, place: Place, made: Transcript) -
             if error.code == model_service.RECITATION:
                 error.next_step = _after_recitation(job, start, end)
             raise
-        # The part is paid, so the record gets it before the ledger and the file,
-        # which can fail.
-        if answer.text and answer.complete:
-            _add(made, answer, start)
-            state.write_json(place.record, _as_record(made))
-        place.ledger.add(prices.gemini(job.model, answer.tokens))
+        # The part is paid, so a failure of a file or of the ledger does not stop the
+        # other one. The record gets the part before the file, which can fail.
+        try:
+            if answer.text and answer.complete:
+                _add(made, answer, start)
+                state.write_json(place.record, _as_record(made))
+                _write(made, job, place.ledger.folder)
+                state.write_json(place.record, _as_record(made))
+        finally:
+            place.ledger.add(prices.gemini(job.model, answer.tokens))
         model_service.check_text(answer)
         _check_complete(answer, number)
-        _write(made, job, place.ledger.folder)
-        state.write_json(place.record, _as_record(made))
 
 
 def _parts(job: Job, duration: float | None) -> list[tuple[float, float]]:

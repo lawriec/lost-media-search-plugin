@@ -64,7 +64,7 @@ The check before a call uses the same calculation.
   The cost of one clip can change by up to two times between runs.
 - The length of a YouTube video is unknown with no `--end`.
   `lmt ask --dry-run` then gives no estimate, and the check before the call counts 85,000 tokens.
-  With `--start` or `--high-detail`, the model loads the full video, so the check counts the 1,048,576 tokens that the model can take.
+  With `--start` or `--high-detail`, the model loads the full video or all of the rest, so the check counts the 1,048,576 tokens that the model can take.
 
 ## The cost limit
 
