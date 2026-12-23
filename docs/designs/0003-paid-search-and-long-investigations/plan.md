@@ -238,7 +238,7 @@ These facts can change a package.
 | If the CDX server accepts a filter on the URL key, and gives 50,000 lines in one answer. Answer: yes | C |
 | What `data.commoncrawl.org` gives at a rate limit, which no test met. Answer: the build met none, and a missing file gives 404 | C |
 | If the fetch tools of the harnesses give the full answer of each index of the tables. Answer for Claude Code: yes for most, and the traps in the tables name the others. Codex and the desktop apps have no test | D |
-| If Fandom counts the requests to all its wikis together | E1 |
+| If Fandom counts the requests to all its wikis together. Not settled: 30 requests to one wiki in 6 s, and then one to a second wiki, met no limit. So one pace for each wiki is sufficient | E1 |
 | If Chromium starts with its sandbox on: on Ubuntu, on Windows and in the sandbox of Codex CLI | E3 |
 | If `numpy` makes the start of each command slower. Answer: yes, by about 75 ms, from 318 ms to 393 ms for `lmt --help` | E4 |
 | If the auto mode of Claude Code permits the start line of the toolkit each time | F |

@@ -14,7 +14,7 @@ from tests.toolkit import recorded
 from tests.toolkit.fake_web import FakeWeb
 from tests.toolkit.record import record
 from tests.toolkit.recorded import Recorder, Request
-from tests.toolkit.recorders import kagi, torrent_indexes
+from tests.toolkit.recorders import kagi, torrent_indexes, wiki
 
 DAY = date(2026, 12, 21)
 NOT_FOUND = 404
@@ -103,6 +103,18 @@ def test_a_record_hides_the_id_of_a_request() -> None:
         "meta": {"trace": "***", "ms": 5},
         "data": {"trace": 1},
     }
+
+
+def test_a_record_hides_the_users_of_a_wiki() -> None:
+    """The name is in its own field, and in the comment of a move."""
+    body = b'{"user": "A \\"B\\"", "comment": "A B moved page [[C]] to [[D]]", "x": 1}'
+
+    made = recorded.as_record(
+        "S", response("https://a.org/", body=body), DAY, hidden=wiki.RECORDER.hidden
+    )
+
+    hidden = '{"user": "***", "comment": "*** moved page [[C]] to [[D]]", "x": 1}'
+    assert made["response"]["text"] == hidden
 
 
 def test_a_record_hides_each_secret_and_the_home_folder(

@@ -26,6 +26,15 @@ def _dumps(data: object, *, indent: int | None = None) -> str:
     return json.dumps(redact_data(data), ensure_ascii=False, indent=indent)
 
 
+def count_text(number: int, noun: str) -> str:
+    """Give a count with its noun, for example "1 page" or "3 entries"."""
+    if number == 1:
+        return f"1 {noun}"
+    if noun.endswith("y"):
+        return f"{number} {noun[:-1]}ies"
+    return f"{number} {noun}{'es' if noun.endswith('s') else 's'}"
+
+
 def saved(path: Path, text_path: Path | None) -> tuple[list[str], list[Path]]:
     """Give the plain-text lines and the files of a saved file and its text."""
     if text_path is None:
@@ -107,8 +116,10 @@ def _is_large(result: Result) -> bool:
     return characters > MAX_CHARACTERS or _item_count(result) > MAX_ITEMS
 
 
-def _note(shown: int, total: int, kind: str, path: Path, more: list[str]) -> str:
-    others = ", and the other lists," if more else ""
+def _note(result: Result, shown: int, total: int, kind: str, path: Path) -> str:
+    if result.shown is not None and result.shown.note:
+        return f"{result.shown.note} {path}."
+    others = ", and the other lists," if result.more else ""
     return f"These are {shown} of {total} {kind}. All of them{others} are in {path}."
 
 
@@ -144,7 +155,7 @@ def _plain(name: str, result: Result, *, large: bool) -> str:
         return text
     kind = "items" if result.items is not None else "lines"
     shown = _shown_lines(result, body)
-    note = _note(len(shown), len(body), kind, path, result.more)
+    note = _note(result, len(shown), len(body), kind, path)
     return "\n".join([*heading, *shown, note, *last])
 
 
@@ -166,7 +177,7 @@ def _short(name: str, result: Result, *, large: bool) -> Result:
             kept = {**data, field_name: data[field_name][:SHOWN_ITEMS]}
             if result.shown is not None:
                 kept = result.shown.data
-            note = _note(len(kept[field_name]), count, "items", path, result.more)
+            note = _note(result, len(kept[field_name]), count, "items", path)
             return Result(
                 summary=f"{result.summary}. {note}",
                 data=kept,

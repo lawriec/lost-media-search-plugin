@@ -20,19 +20,25 @@ from pathlib import Path
 import click
 import httpx
 from lost_media_toolkit.client import http
+from lost_media_toolkit.client.policies import HostPolicy
 from lost_media_toolkit.models.errors import ServiceFailedError, SetupMissingError
 
 from tests.toolkit import recorders
 from tests.toolkit.recorded import RECORDINGS, Recorder, Request, as_record, write
 
 
-def _send(client: http.Client, request: Request) -> httpx.Response:
+def _send(
+    client: http.Client, request: Request, policy: HostPolicy | None
+) -> httpx.Response:
     if request.body is not None:
-        return client.post(request.url, body=request.body, headers=request.headers)
+        return client.post(
+            request.url, body=request.body, headers=request.headers, policy=policy
+        )
     return client.get(
         request.url,
         params=request.params,
         headers=request.headers,
+        policy=policy,
         follow_redirects=False,
     )
 
@@ -64,7 +70,7 @@ def record(
             continue
         name = f"{recorder.folder}/{request.name}"
         try:
-            response = _send(client, request)
+            response = _send(client, request, recorder.policy)
         except ServiceFailedError as error:
             failed.append(f"{name}: {error.message}")
             continue

@@ -24,8 +24,7 @@ Each address below answered a script in 2026-12, if its entry does not say somet
 
 ## Lost media wikis
 
-The file about wikis gives the search line for a Fandom wiki.
-Put one of these addresses in the place of `<wiki>`:
+Search them with `lmt wiki search <wiki> "<words>"`, and put one of these names in the place of `<wiki>`:
 
 | Wiki | `<wiki>` | It gives |
 | --- | --- | --- |
@@ -34,10 +33,9 @@ Put one of these addresses in the place of `<wiki>`:
 | Spacetoon Wiki (English) | `spacetoon.fandom.com` | About 370 articles on the Arabic children's channel, its programmes and its dub studio, Venus Centre. It is not a list of lost media |
 
 - **All articles for one channel, format or distributor.**
-  Use the categories of the Turkish wiki: `Kategori:Cine5`, `Kategori:Show TV`, `Kategori:TRT 1`, `Kategori:VCD`, `Kategori:DVD` or `Kategori:FİLMA LTD.`.
-  In the search line for a Fandom wiki, replace `list=search`, `srwhat`, `srlimit` and `srsearch` with `list=categorymembers`, `cmlimit=500` and `cmtitle=<category>`.
-  Then read `.query.categorymembers[].title`.
-- **All lost dubs on the Arabic wiki**: the category `تصنيف:دبلجات مفقودة`.
+  Use the categories of the Turkish wiki: `Cine5`, `Show TV`, `TRT 1`, `VCD`, `DVD` or `FİLMA LTD.`.
+  List one with `lmt wiki category kayipmedyawiki.fandom.com/tr "Cine5"`.
+- **All lost dubs on the Arabic wiki**: the category `دبلجات مفقودة`.
 - **No wiki for the country**: no lost media wiki is known for Iran, Israel or an African country.
   Use the English wikis and the local terms.
 

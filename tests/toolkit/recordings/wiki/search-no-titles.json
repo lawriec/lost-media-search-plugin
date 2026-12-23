@@ -1,0 +1,15 @@
+{
+  "service": "Wikis",
+  "recorded": "2026-12-23",
+  "request": {
+    "method": "GET",
+    "url": "https://lostmediaarchive.fandom.com/api.php?action=query&list=search&srsearch=clown&srwhat=title&srnamespace=0&srprop=size%7Ctimestamp%7Csnippet%7Credirecttitle&srlimit=3&format=json&formatversion=2"
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json; charset=utf-8"
+    },
+    "text": "{\"error\":{\"code\":\"search-title-disabled\",\"info\":\"\\\"title\\\" search is disabled.\",\"docref\":\"See https://lostmediaarchive.fandom.com/api.php for API usage. Subscribe to the mediawiki-api-announce mailing list at &lt;https://lists.wikimedia.org/postorius/lists/mediawiki-api-announce.lists.wikimedia.org/&gt; for notice of API deprecations and breaking changes.\"}}"
+  }
+}

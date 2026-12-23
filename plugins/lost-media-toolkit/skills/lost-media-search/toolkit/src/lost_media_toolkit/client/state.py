@@ -8,6 +8,7 @@ import contextlib
 import json
 import os
 import re
+import secrets
 import tempfile
 import time
 from collections.abc import Callable, Generator, Iterator
@@ -28,6 +29,9 @@ STATE_REMEDY = (
     "set LMT_HOME to a folder that you can write, "
     'for example `export LMT_HOME="$PWD/.lmt"`.'
 )
+NEXT_PART_SECONDS = 30 * 24 * 3600
+KEY = re.compile(r"[0-9a-f]{8}")
+KEY_BYTES = 4
 UNSAFE_IN_A_NAME = re.compile(r"[^A-Za-z0-9.-]")
 
 
@@ -214,6 +218,25 @@ def drop_older(
     for changed, _size, path in _kept(folder):
         if clock() - changed > max_age:
             path.unlink(missing_ok=True)
+
+
+def keep_next_part(folder_name: str, data: object) -> str:
+    """Keep the place of the next part of a list, and give its key.
+
+    The older ones of the same folder go away after 30 days.
+    """
+    folder = ensure(folder_name)
+    drop_older(folder, NEXT_PART_SECONDS)
+    key = secrets.token_hex(KEY_BYTES)
+    write_json(folder / f"{key}.json", data)
+    return key
+
+
+def next_part(folder_name: str, key: str) -> object | None:
+    """Give the place that a key names, or None when there is none."""
+    if KEY.fullmatch(key) is None:
+        return None
+    return read_json(state_dir() / folder_name / f"{key}.json")
 
 
 def _kept(folder: Path) -> Iterator[tuple[float, int, Path]]:

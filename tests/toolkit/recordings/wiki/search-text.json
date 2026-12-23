@@ -1,0 +1,15 @@
+{
+  "service": "Wikis",
+  "recorded": "2026-12-23",
+  "request": {
+    "method": "GET",
+    "url": "https://lostmediawiki.com/w/api.php?action=query&list=search&srsearch=clown+cried&srwhat=text&srnamespace=0&srprop=size%7Ctimestamp%7Csnippet%7Credirecttitle&srlimit=3&format=json&formatversion=2"
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json; charset=utf-8"
+    },
+    "text": "{\"batchcomplete\":true,\"continue\":{\"sroffset\":3,\"continue\":\"-||\"},\"query\":{\"searchinfo\":{\"totalhits\":9},\"search\":[{\"ns\":0,\"title\":\"The Day the Clown Cried (partially found unreleased Jerry Lewis drama film; 1972)\",\"pageid\":261,\"size\":15095,\"snippet\":\"...produced by Nathan Wachsberger. The plot follows a down-on-his-luck circus <span class=\\\"searchmatch\\\">clown</span> named Helmut Doork, an unpleasant egotist who becomes a political prisoner \\n...onstage accident that results in his demotion by the circus after the head <span class=\\\"searchmatch\\\">clown</span> persuades the owner to remove him, Doork&#039;s downfall continues when, in a dr\\n\",\"timestamp\":\"2025-11-26T21:16:53Z\"},{\"ns\":0,\"title\":\"2013 notice board posts\",\"pageid\":6325,\"size\":18400,\"snippet\":\"...partially found unreleased Jerry Lewis drama film; 1972)|THE DAY THE <span class=\\\"searchmatch\\\">CLOWN</span> <span class=\\\"searchmatch\\\">CRIED</span>]] HAVE SURFACED!&#039;&#039;&#039; (Added 22 Aug &#039;13)&lt;/div&gt;\\n  |description1 =Surfaced footage from &#039;&#039;The Day the <span class=\\\"searchmatch\\\">Clown</span> <span class=\\\"searchmatch\\\">Cried</span>&#039;&#039;.\\n\",\"timestamp\":\"2026-05-21T21:34:18Z\"},{\"ns\":0,\"title\":\"2016 notice board posts\",\"pageid\":6321,\"size\":64804,\"snippet\":\"  |description2 =30 minutes from &#039;&#039;The Day The <span class=\\\"searchmatch\\\">Clown</span> <span class=\\\"searchmatch\\\">Cried</span>&#039;&#039;.\\n...rtially found unreleased Jerry Lewis drama film; 1972)|&#039;&#039;The Day The <span class=\\\"searchmatch\\\">Clown</span> <span class=\\\"searchmatch\\\">Cried</span>&#039;&#039;]] surfaced last month. Normally I&#039;d use exclamation marks, but since this\\n\",\"timestamp\":\"2026-05-25T05:42:35Z\"}]}}"
+  }
+}

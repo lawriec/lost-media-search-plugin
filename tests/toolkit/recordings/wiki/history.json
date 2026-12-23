@@ -1,0 +1,15 @@
+{
+  "service": "Wikis",
+  "recorded": "2026-12-23",
+  "request": {
+    "method": "GET",
+    "url": "https://en.wikipedia.org/w/api.php?action=query&titles=The+Day+the+Clown+Cried&rvdir=newer&prop=revisions%7Cinfo&rvprop=ids%7Ctimestamp%7Cuser%7Ccomment%7Csize&rvlimit=3&format=json&formatversion=2"
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json; charset=utf-8"
+    },
+    "text": "{\"continue\":{\"rvcontinue\":\"20051022075911|26169534\",\"continue\":\"||info\"},\"query\":{\"pages\":[{\"pageid\":2448004,\"ns\":0,\"title\":\"The Day the Clown Cried\",\"revisions\":[{\"revid\":20954246,\"parentid\":0,\"user\":\"***\",\"anon\":true,\"timestamp\":\"2005-08-13T23:09:48Z\",\"size\":2946,\"comment\":\"New categorized summary about the unfinished film, with external links\"},{\"revid\":21092287,\"parentid\":20954246,\"user\":\"***\",\"anon\":true,\"timestamp\":\"2005-08-15T21:28:42Z\",\"size\":2946,\"comment\":\"\"},{\"revid\":24142465,\"parentid\":21092287,\"user\":\"***\",\"timestamp\":\"2005-09-27T08:35:55Z\",\"size\":2947,\"comment\":\"apostrophe\"}],\"contentmodel\":\"wikitext\",\"pagelanguage\":\"en\",\"pagelanguagehtmlcode\":\"en\",\"pagelanguagedir\":\"ltr\",\"touched\":\"2026-12-21T03:51:58Z\",\"lastrevid\":1387424138,\"length\":44745}]}}"
+  }
+}

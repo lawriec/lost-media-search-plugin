@@ -121,9 +121,8 @@ A normal video file, a download and a cropped copy do not have them.
 ## Dates in the picture
 
 - **The station logo**: each graphics package of a channel lasts a few years, so the logo gives a range of years.
-  Logopedia (`https://logos.fandom.com/api.php`) holds dated logo histories of many channels.
-  Its pages refuse a script with a challenge, and its MediaWiki API answers (checked 2026-12).
-  So search and read its articles through the API.
+  Logopedia (`logos.fandom.com`) holds dated logo histories of many channels.
+  Its pages refuse a script with a challenge, so search and read its articles with `lmt wiki` (checked 2026-12).
   For channels of Russia and its neighbours, use Telepedia in the same way.
   The file for Russia gives its address.
 - **The TV rating icon of the United States** in the top corner started in 1997.

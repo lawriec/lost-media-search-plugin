@@ -77,7 +77,7 @@ Russian was the common language of TV and press there for many years.
 ## Lost media wikis and channels
 
 - **The Russian lost media wiki on Fandom (Утерянные медиа Вики).**
-  Read it through its API, `https://lostmedia.fandom.com/ru/api.php`.
+  Read it with `lmt wiki` and the name `lostmedia.fandom.com/ru`.
   Useful categories are `Дубляжи`, `Телепередачи`, `Частично найдено` and `Не найденное`.
   Its pages with the prefix `Список` list lost cartoons, lost books, unidentified songs and cancelled Ukrainian programmes.
 - **The separate Russian wiki, `lostmediawiki.ru`.**
@@ -88,7 +88,7 @@ Russian was the common language of TV and press there for many years.
   `https://t.me/s/lmwru` gives recent finds, searches with no article, and the link of its Discord server.
 - **The Ukrainian lost media wiki (Вікі втрачених медіа).**
   It covers programmes, films, dubs, songs and commercials.
-  Its API is `https://lostmedia.wiki/w/api.php`.
+  Read it with `lmt wiki` and the name `lostmedia.wiki`.
   Trap: a search with two or three words can give nothing.
   So search one word, such as `дубляж`, or read a category, such as `Знайдені медіа` or `Телепередачі України`.
 - **The loan word.**
@@ -108,7 +108,7 @@ Russian was the common language of TV and press there for many years.
 
 - **Telepedia (Телепедия).**
   Use it to date a clip by its logo or ident, and to find the old name of a channel.
-  Search its API, `https://telepedia.fandom.com/ru/api.php`, for the channel with the word `Оформление` (graphics) or `Архив программ` (old programmes).
+  Search it with `lmt wiki search telepedia.fandom.com/ru` for the channel with the word `Оформление` (graphics) or `Архив программ` (old programmes).
 
 - **The Ukrainian site on broadcasts, `https://ukrtvr.org/`.**
   Its forum has a long topic of recordings from the air (Записи з ефіру), at `https://forum.ukrtvr.org/index.php?topic=1902.0`.

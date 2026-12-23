@@ -52,6 +52,7 @@ The agent runs the commands of the toolkit for you:
 | --- | --- | --- |
 | `lmt search` | Searches the web, images, videos, podcasts and news | Kagi |
 | `lmt archive` | Lists, counts, compares and gets old copies of pages in the Wayback Machine and Common Crawl | No |
+| `lmt wiki` | Searches and reads Wikipedia, the Lost Media Wiki, Fandom wikis and Wikidata | No |
 | `lmt ask` | Answers a question about an audio or video file, or about a YouTube video | Gemini |
 | `lmt transcribe` | Writes a transcript with times | Gemini |
 | `lmt frame` | Writes pictures from a video at exact times | No |

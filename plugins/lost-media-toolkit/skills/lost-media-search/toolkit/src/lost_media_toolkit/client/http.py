@@ -293,7 +293,9 @@ class Client:
                     response.extensions["attempts"] = attempt + 1
                     status = response.status_code
                     _check_limit(rules, response)
-                    if is_challenge(response) or status not in RETRY_STATUSES:
+                    reason = _problem(rules, response)
+                    is_last = attempt == retries and status not in RETRY_STATUSES
+                    if reason is None or is_last:
                         return use(response)
                     refused(response)
                 finally:
@@ -306,7 +308,6 @@ class Client:
                 continue
             except httpx.RequestError as error:
                 raise _no_answer(host, error) from error
-            reason = _reason(response)
             asked = retry_after(response)
             if asked is not None and asked > MAX_RETRY_AFTER:
                 raise _limit(host, reason, f"and asked for a wait of {asked:.0f} s")
@@ -362,6 +363,13 @@ def _check_limit(rules: HostPolicy, response: httpx.Response) -> None:
     if response.status_code in rules.limits - RETRY_STATUSES:
         host = response.request.url.host
         raise _limit(host, _reason(response), "for too many requests")
+
+
+def _problem(rules: HostPolicy, response: httpx.Response) -> str | None:
+    """Give the reason to send a request again, or None when the answer is final."""
+    if is_challenge(response) or response.status_code not in RETRY_STATUSES:
+        return rules.temporary(response)
+    return _reason(response)
 
 
 def _reason(response: httpx.Response) -> str:

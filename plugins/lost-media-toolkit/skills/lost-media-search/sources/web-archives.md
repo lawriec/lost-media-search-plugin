@@ -258,7 +258,7 @@ The volunteers of Archive Team save sites before they close, and their wiki tell
 This line gets a full page of the wiki:
 
 ```bash
-curl -sG -A "lost-media-toolkit" https://wiki.archiveteam.org/api.php --data-urlencode action=query --data-urlencode "titles=Warrior projects" --data-urlencode prop=revisions --data-urlencode rvprop=content --data-urlencode rvslots=main --data-urlencode format=json --data-urlencode formatversion=2 | jq -r '.query.pages[0].revisions[0].slots.main.content' > files/archiveteam-projects.txt
+lmt wiki page wiki.archiveteam.org "Warrior projects"
 ```
 
 - **Did they save the site?**
