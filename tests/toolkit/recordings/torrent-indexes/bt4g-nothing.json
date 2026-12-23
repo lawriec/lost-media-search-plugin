@@ -1,0 +1,15 @@
+{
+  "service": "Torrent indexes",
+  "recorded": "2026-12-23",
+  "request": {
+    "method": "GET",
+    "url": "https://bt4gprx.com/search?page=rss&q=lmtnoresult9f3b1c7d2a"
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/xml"
+    },
+    "text": "<rss version=\"2.0\"><channel><title>BT4G - Search RSS for lmtnoresult9f3b1c7d2a</title><description>RSS Feed for lmtnoresult9f3b1c7d2a</description><link>https://bt4gprx.com/search?page=rss&amp;q=lmtnoresult9f3b1c7d2a</link></channel></rss>"
+  }
+}

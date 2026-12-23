@@ -14,7 +14,7 @@ from tests.toolkit import recorded
 from tests.toolkit.fake_web import FakeWeb
 from tests.toolkit.record import record
 from tests.toolkit.recorded import Recorder, Request
-from tests.toolkit.recorders import kagi
+from tests.toolkit.recorders import kagi, torrent_indexes
 
 DAY = date(2026, 12, 21)
 NOT_FOUND = 404
@@ -71,6 +71,26 @@ def test_a_record_keeps_only_the_headers_that_the_toolkit_reads() -> None:
         "content-type": "text/html",
         "memento-datetime": "Wed, 01 Jun 2005 23:33:18 GMT",
     }
+
+
+def test_the_recorder_of_the_indexes_hides_users_and_ids() -> None:
+    """The names of the people who upload torrents are not for a file of the repo."""
+    body = b"""[{"username": "a-person", "name": "Sintel"}, {"username":""}]
+    <script>window.__CF$cv$params={r:'a6e9',t:'MTc5'};u='/main.js?ray=a6e9';</script>
+    <script data-api-key="rb_1"></script>"""
+
+    made = recorded.as_record(
+        "S",
+        response("https://a.org/", body=body),
+        DAY,
+        hidden=torrent_indexes.RECORDER.hidden,
+    )
+
+    assert made["response"]["text"] == (
+        """[{"username": "***", "name": "Sintel"}, {"username":""}]
+    <script>window.__CF$cv$params={r:'***',t:'MTc5'};u='/main.js?ray=***';</script>
+    <script data-api-key="***"></script>"""
+    )
 
 
 def test_a_record_hides_the_id_of_a_request() -> None:

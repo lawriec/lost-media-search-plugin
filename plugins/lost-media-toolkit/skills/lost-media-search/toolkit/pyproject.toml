@@ -9,6 +9,7 @@ dependencies = [
   "beautifulsoup4>=4.15.0,<4.16",
   "certifi>=2026.11.20,<2028",
   "click>=8.5.1,<8.6",
+  "defusedxml>=0.7.1,<0.8",
   "filelock>=4.7.0,<5",
   "httpx>=0.29.0,<0.30",
   "imageio-ffmpeg>=0.8.2,<0.9",
