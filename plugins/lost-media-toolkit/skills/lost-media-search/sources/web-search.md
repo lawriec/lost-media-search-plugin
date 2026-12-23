@@ -36,8 +36,6 @@ It gives the operators, the date filters, the region searches, the sets of sites
 lmt search '"About Dressy Sally" Pinwheel'
 ```
 
-- **The first 20 results.**
-  Read all of them at least, because pages deep in a site were often at places 11 to 20 (checked 2026-12).
 - **The full list.**
   The file that the command names has each result with its full snippet.
   Read it for an obscure title, because the page that you need can be near its end.

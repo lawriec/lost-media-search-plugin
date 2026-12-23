@@ -8,7 +8,7 @@ license: MIT
 # Lost media search
 
 This skill is a reference guide to the search for lost, obscure and unidentified media.
-The toolkit `lmt`, in the folder `toolkit/`, does the searches that a plain web search cannot do.
+Its toolkit `lmt`, in `toolkit/`, does the searches that a plain web search cannot do.
 
 You can do more than a person in a search, so use that advantage:
 
@@ -18,14 +18,13 @@ You can do more than a person in a search, so use that advantage:
 - **Hours of work**: follow each open avenue, also one with many small steps.
 - **Hours of video and sound.**
   Examine many clips with `lmt ask` and `lmt frame`, and many captures with `lmt archive`.
-  Examine the technical traits of each fragment, because they can give its source, era and region.
+  The technical traits of each fragment can give its source, era and region.
 - **The deep search for contacts.**
   Follow each name in credits, comments and old pages to the person who can have a copy.
 - **The advanced features of each search**: operators, exact phrases, dates, one site, one file type, one region.
 - **The features of each tool.**
-  Explore `lmt`, `yt-dlp`, `ia` and `ffmpeg` with `--help`, and use also the features that this skill does not name.
+  Explore `lmt`, `yt-dlp`, `ia` and `ffmpeg` with `--help`, also for features that this skill does not name.
   A reference file gives the start line of each one, and the options that you must not use.
-  Give the result of one tool to another.
 - **Finds of the same kind.**
   Read one or two wiki articles about them, for the method that found them.
 
@@ -41,9 +40,10 @@ uvx --python 3.13 --from "<skill folder>/toolkit[browser]" lmt browser <URL>
 
 - `lmt <command>` means the full line.
 - Run `lmt` from the investigation folder, because it writes large results to its `files/`.
+- Read at least the first 20 results of each `lmt search`: a deep page is often at place 11 to 20.
 - After an error, do its `next:` step before you try again.
 - Run `lmt doctor` one time at the start of each session.
-  When a tool or service fails with no clear cause, run its check, for example `lmt doctor --only youtube`.
+  When a tool or service fails with no clear cause, run its check, such as `lmt doctor --only youtube`.
   - `fail` is a defect of the set-up: do its remedy.
   - `refused` and `down`: the service does not work from here now, so use the route in the remedy.
   - `skip` is an optional part that is not set up.
@@ -51,7 +51,7 @@ uvx --python 3.13 --from "<skill folder>/toolkit[browser]" lmt browser <URL>
     With no Kagi key, use the web search of the harness.
   - Plan with the routes that work.
 - With no `uvx`, tell the user to install uv from `https://docs.astral.sh/uv/`.
-- With no writable uv cache, set `UV_CACHE_DIR` and `UV_TOOL_DIR` to temporary folders outside the investigation folder.
+- With no writable uv cache, set `UV_CACHE_DIR` and `UV_TOOL_DIR` to temporary folders outside the investigation.
 - If uv cannot get packages, tell the user to let the harness reach pypi.org and github.com.
 
 ## The method
@@ -62,38 +62,36 @@ uvx --python 3.13 --from "<skill folder>/toolkit[browser]" lmt browser <URL>
    Do not use a temporary folder, because the user keeps the investigation.
    Tell the user the path.
    When the user already gave a cost limit, set it with `lmt cost limit <USD>`.
-2. Read all the material of the user: each link, file, note and comment.
+2. Read each link, file, note and comment of the user.
    Later posts often correct the first post.
 3. When the user remembers the media, ask the first questions of `techniques/intake-and-records.md`: the free story, the place and the date.
    Wait for the answers, because a title that the scout finds can change a memory.
-   With no witness, ask nothing here.
 4. Classify the media with the same file, and judge its search maturity and its era.
 
 ### The scout
 
-The scout only reads searches, public pages and archives, so it needs no approval.
+The scout only reads, so it needs no approval.
 
 1. Before the first search, send the user this message with no question, and add what you look for: "I now do a first scan, which only reads public pages, and paid calls stop at <the cost limit> USD."
 2. Do a quick check that the media is not only obscure.
-   Look in the web search, the streaming services, and the official channels and stores.
+   Look in the web search, the streaming services, the official channels and the stores.
    When the public can get it, show the user where, and write no brief.
 3. Scan broadly, with `sources/lost-media-community.md`, `sources/blind-spots.md`, and the files for the media and the region.
-   Write these things in `INVESTIGATION.md`:
+   Write in `INVESTIGATION.md`:
    - each avenue, with its need: a key, an approval, a sign-in, a person or nothing
    - the people who search already, with what they tried
-   - each form of the target: titles, wrong spellings, the original script, its romanization, names, a line of dialogue, a description
+   - each form of the target, such as a wrong spelling, the original script, a name or a line of dialogue
    - for each blind spot that matters, an entry in `## For the user` with the exact search words
 
 Open an avenue only far enough to know that it exists and what it needs.
-In the scout, upload nothing, start no torrent, make no large download, and do not use `lmt torrent info`.
-`lmt torrent search` is permitted, because no peer sees it.
-Write to no person, and use no sign-in of the user.
+In the scout, upload nothing, make no large download, write to no person, and use no sign-in of the user.
+Of the torrent commands, use only `lmt torrent search`, because no peer sees it.
 
 ### The alignment
 
-1. Make sure that `INVESTIGATION.md` has the avenues, the forms of the target, and the steps in `## For the user`.
-2. Open the section "The alignment" of `techniques/intake-and-records.md`, which gives the form of the message.
-3. Send one message in this form, with each heading.
+1. Make sure that `INVESTIGATION.md` has the avenues, the forms, and the steps in `## For the user`.
+2. Open the section "The alignment" of `techniques/intake-and-records.md`.
+3. Send one message in its form, with each heading.
 4. Stop, and write the brief only after the answers.
 
 | Depth | The agent does | The work is done when |
@@ -108,6 +106,7 @@ An open decision gets the default: the proposed priority, `plan and leads`, the 
 
 1. Set the cost limit with `lmt cost limit <USD>`.
 2. Write the brief in `INVESTIGATION.md`, in the form of `techniques/intake-and-records.md`.
+   With `all avenues`, each improbable avenue and the directories get their own line in `## Avenues`.
 3. Send the user one message with each heading of `## Brief` and its full text, in plain words.
    Do not change the words of the stop rule.
    An answer at the alignment is not the approval, so ask for it.
@@ -124,25 +123,28 @@ A lead that needs a message or an approval does not stop the work while the agen
   Continue, also after a find of one part.
 - A possible breakthrough is evidence that a named person or place has the target or new information about it.
   Mark its entry, and put it first.
-- The cost limit is no reason to stop.
-  Write the question for a higher limit into `## For the user`, and do the work that costs nothing.
+- The limits for cost and for downloads are no reason to stop.
+  Write the question for a higher limit into `## For the user`, and do the work inside the limits.
 - After each avenue, write its state, the new leads and the state of the investigation to `INVESTIGATION.md`.
-- For each important place, search with each form of the target and with each kind of search.
-  An important place is a place of an avenue with high or medium priority, and the avenue is `done` only after this.
-- Change the plan when the evidence shows a better avenue, and write the reason in the state.
-- Before you call media lost, look where a search engine does not.
-  Examples are file hosts, FTP servers, torrents, comments, and unlinked pages.
+- In each place of an avenue with high or medium priority, search with each form and each kind of search.
+  The avenue is `done` only after this.
+  No avenue is `done` while its line names a part that you did not measure or read, or must try again.
+- When the evidence shows a better avenue, change the plan and write the reason in the state.
+- Before you call media lost, look where search engines do not: file hosts, FTP servers, torrents, comments, unlinked pages.
 - When you find no copy, look for facts that lead to one, such as listings, reviews, advertisements and credits.
-- Before you stop, write into the state which of the four reasons is true.
+- Without a find or probable find of the full target, look at each avenue, open lead and plan step before you stop.
+  Stop only when none of them has a step of the depth that you can do alone.
+  Write into the state which of the four reasons is true.
 - You can use subagents in an investigation.
 
 ### Resume
 
-Resume when the user asks to continue, or when this folder or a folder above it holds `INVESTIGATION.md` about the same media.
+Resume when the user asks to continue, or when this folder or one above holds `INVESTIGATION.md` about the same media.
 
-1. Read `INVESTIGATION.md`, with the dead ends first.
-   Then read the state, the brief, the answers in `## For the user`, the forms, the avenues, the leads and the contacts.
-2. Give the user the state and the next step, and continue the approved plan.
+1. Read the dead ends of `INVESTIGATION.md`.
+   Then read the state, the brief, the answers in `## For the user`, the forms, avenues, leads and contacts.
+2. Before the first search, send the user the state and the next step.
+   Then continue the approved plan.
 
 ## Where to read
 
@@ -157,9 +159,9 @@ Read a file when its row matches the next step, before the first search of that 
 | You read a wiki, its history or its deleted pages. | `sources/wikis.md` | `lmt wiki`, dead wikis, Wikidata. |
 | You scout, or a search found nothing in a place that you cannot read. | `sources/blind-spots.md` | The routes that stay, and what the user can do. |
 | You check what other people found and tried. | `sources/lost-media-community.md` | The lost media wikis, their forum, Reddit. |
-| You look in forums, Usenet, mailing lists, picture sites or social posts. | `sources/forums-and-old-web.md` | Forum addresses, Usenet groups, a table of picture sites. |
+| You look in forums, Usenet, mailing lists, picture sites or social posts. | `sources/forums-and-old-web.md` | Addresses, Usenet groups, picture sites. |
 | A file can be on a file host, an FTP server, SoulSeek or a torrent. | `sources/file-hosts-and-torrents.md` | File searches, `lmt torrent`, large data sets, safety. |
-| You need newspapers, TV listings, books, library catalogues or official registers. | `sources/libraries-and-records.md` | Newspaper archives, catalogues, trademark and copyright records. |
+| You need newspapers, TV listings, books, library catalogues or official registers. | `sources/libraries-and-records.md` | Newspaper archives, trademark and copyright records. |
 | A copy can be for sale, now or in the past. | `sources/marketplaces.md` | Current, sold and expired listings, alerts. |
 | The named sources are used up, or no file covers the country. | `sources/directories.md` | Lists of archives, newspapers, databases, markets and communities. |
 | You start, align, write the brief or a record, or resume. | `techniques/intake-and-records.md` | Questions, the words, the classes of media, the alignment, the brief, the file forms. |
@@ -172,13 +174,13 @@ Read a file when its row matches the next step, before the first search of that 
 | The user wants a community post or a pitch. | `techniques/public-posts.md` | The form of a post, the rules of each community. |
 | You must judge if a claim, a find or a memory is genuine. | `techniques/hoaxes.md` | Signs of a hoax, AI works, recreations. |
 | You found the media, or a site with it closes soon. | `techniques/preservation-and-copyright.md` | Steps after a find, the copy of a tape, rights, sharing. |
-| Film or TV: an episode, a pilot, a film, a print. | `media/film-and-tv.md` | Holders of film and TV, prints abroad, schedules, captions. |
+| Film or TV. | `media/film-and-tv.md` | Holders of film and TV, prints abroad, schedules, captions. |
 | A commercial, a promo, a bumper or an ident. | `media/commercials-and-bumpers.md` | Collections, makers, promo formats. |
 | A song, an album, radio, a podcast or another recording. | `media/music-and-audio.md` | Unidentified songs, music and radio indexes, registries, dead sites. |
 | A game, an app, a Flash work or another web work. | `media/games-and-web.md` | Dump databases, prototypes, app packages, files of web games. |
 | A book, a magazine, a comic, a zine or a shop catalogue. | `media/print.md` | Solved book requests, indexes, copies for sale. |
 | A school film, a stage recording, theme park media, a training video or another small kind. | `media/small-media.md` | Catalogues and holders for each kind. |
-| Japan, or Japanese terms. | `regions/japan.md` | Wikis, auctions, schedules, libraries, terms. |
+| Japan, or Japanese terms. | `regions/japan.md` | Wikis, auctions, schedules, terms. |
 | China, Taiwan, Hong Kong or Korea. | `regions/china-and-korea.md` | Wikis, sites, archives, terms. |
 | Russia, Ukraine, Belarus, Moldova, the Caucasus or Central Asia. | `regions/russia-and-cis.md` | Wikis, schedules, archives, terms. |
 | The UK or Ireland. | `regions/uk-and-ireland.md` | Missing programmes, listings, the BFI, collectors. |
@@ -194,7 +196,7 @@ Read a file when its row matches the next step, before the first search of that 
 Read each page by these routes in order:
 
 1. The tools of the harness.
-2. The official API of the site, for example `lmt wiki` for the Lost Media Wiki, whose pages refuse a script.
+2. The official API of the site, such as `lmt wiki page` for a wiki, also when a plain request gets a refusal.
 3. An archived copy, with `lmt archive` and `sources/web-archives.md`.
 4. The harness browser, or `lmt browser` when the harness has none.
 5. The user, with an entry in `## For the user`.
@@ -250,11 +252,8 @@ Without it, the step waits as an entry in `## For the user`.
   A purchase, a paid archive or a subscription gets no standing approval: put the facts into `## For the user`.
 - **Gemini.**
   A recording that you examine with `lmt ask` or `lmt transcribe` goes to Google.
-  Say this when you ask for the standing approval.
-  Without it, upload only when the user asks you to examine a recording.
+  Without a standing approval, upload only when the user asks you to examine a recording.
   Do not ask for a key in the conversation.
-- **Disturbing media.**
-  If the target can be disturbing (NSFL), say so one time at the alignment.
 
 ## Records
 
@@ -267,16 +266,17 @@ Keep these records also for a short task.
 
 ## Report
 
-Give a report when you stop:
+Give a report each time the work stops:
 
 - each find, with its title, its year, its maker and its address;
-- each finding, with its method chain and its confidence;
-- the dead ends, with their exact methods;
+- one short line for each finding, with its method and confidence;
+- one short line for each dead end, with its method;
+- the path of `INVESTIGATION.md`, for the detail;
 - the status word, with its reason;
 - the open entries of `## For the user`;
 - the blind spots that stay open;
 - the total of `lmt cost total`, one time, after a paid call;
-- the next steps that the user can take, such as a physical archive, a community post or an auction.
+- the next steps that the user can take.
 
 Say clearly when you found nothing, and do not give a guess as a find.
 Tell the user about a high legal risk, such as a warning or a takedown: they decide if the investigation stops.

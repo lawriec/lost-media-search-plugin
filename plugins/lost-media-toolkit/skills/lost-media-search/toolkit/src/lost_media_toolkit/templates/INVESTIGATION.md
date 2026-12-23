@@ -69,8 +69,9 @@ The user is responsible for what they approve here.
 
 ## Avenues
 
-<!-- Write one line for each avenue, and update its state when you worked on it:
-- A<n> | <high, medium or low> | <open, working, done, needs the user or left out> | <the way to look, with its method> | <the need, or none> | <the next action, or the reason of the end>
+<!-- No avenue is done while its line names a part that you did not measure or read, or must try again.
+Write one line for each avenue, and update its state when you worked on it:
+- A<n> | <high, medium or low> | <open, working, done, needs the user or left out> | <the way to look, with its method> | <the need, with U<n> when the avenue waits for the user, or none> | <the next action, or the reason of the end>
 -->
 
 ## For the user
