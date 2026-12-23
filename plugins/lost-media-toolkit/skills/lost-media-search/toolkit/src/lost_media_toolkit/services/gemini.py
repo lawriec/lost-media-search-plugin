@@ -27,6 +27,7 @@ INSTEAD = (
     "Read the captions of a video with yt-dlp, and examine its pictures with "
     "`lmt frame`."
 )
+ADDS = "The key adds `lmt ask` and `lmt transcribe`."
 LATER = "Try `lmt ask` and `lmt transcribe` again later."
 # The service refuses some countries, and there the key is not the cause.
 COUNTRY = "location is not supported"
@@ -268,9 +269,9 @@ def check_key() -> Check:
             "GOOGLE_API_KEY is also set. The toolkit uses only GEMINI_API_KEY."
         )
     if config.gemini_key() is None:
-        detail = "GEMINI_API_KEY is not set. Only ask and transcribe need it."
-        return Check("Gemini key", "skip", detail, sentence(config.KEY_REMEDY))
-    return Check("Gemini key", "ok", "GEMINI_API_KEY is set.")
+        detail = f"GEMINI_API_KEY is not set. {ADDS}"
+        return Check("Gemini key", "skip", detail, sentence(config.GEMINI_REMEDY))
+    return Check("Gemini key", "ok", f"GEMINI_API_KEY is set. {ADDS}")
 
 
 def check_model() -> Check:
@@ -288,7 +289,7 @@ def check_model() -> Check:
     except ToolkitError as error:
         if isinstance(error, ServiceRefusedError) and COUNTRY not in error.message:
             # A lookup has no video, so only the key can cause the refusal.
-            remedy = f"Do what this message says, or {config.KEY_REMEDY}"
+            remedy = f"Do what this message says, or {config.GEMINI_REMEDY}"
             return Check("Gemini model", "fail", error.message, remedy)
         return service_problem(
             "Gemini model", error, hosts=HOST, instead=INSTEAD, later=LATER

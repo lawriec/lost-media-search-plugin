@@ -55,7 +55,7 @@ Read `docs/principles.md` before you propose a command, a tool, a key, a rule fo
   - `docs/plugin.md`: the plugin layer, which is the manifest, the marketplace, the versions, the install, and the facts of each harness.
   - `docs/toolkit.md`: the toolkit `lmt`, which is its commands, its output contract, its start command, and how its tests run.
   - `docs/doctor.md`: the command `lmt doctor` of the toolkit, which is its checks, their states, and what each check proves.
-  - `docs/search.md`: the command `lmt search` of the toolkit, with its local SearXNG and the region proxies.
+  - `docs/search.md`: the command `lmt search` of the toolkit, with its requests to Kagi, its result, its errors and the sets of sites.
   - `docs/archives.md`: the archive commands `lmt wayback` and `lmt commoncrawl` of the toolkit.
   - `docs/torrent.md`: the torrent commands `lmt torrent info` and `lmt torrent get` of the toolkit.
   - `docs/media.md`: the commands `lmt frame` and `lmt captions` of the toolkit.

@@ -12,7 +12,6 @@ from pathlib import Path
 import click
 from click.core import ParameterSource
 
-from lost_media_toolkit.models.config import REGIONS
 from lost_media_toolkit.models.errors import InvalidInputError
 from lost_media_toolkit.models.results import Result
 
@@ -81,20 +80,6 @@ class IndexType(click.ParamType):
         return int(value)
 
 
-class NameType(click.ParamType):
-    """A name that has text."""
-
-    name = "NAME"
-
-    def convert(
-        self, value: str, param: click.Parameter | None, ctx: click.Context | None
-    ) -> str:
-        """Give the name, or stop with a usage error when it is empty."""
-        if not value:
-            self.fail("a name in the list is empty.", param, ctx)
-        return value
-
-
 class WaybackTimestampType(click.ParamType):
     """A Wayback Machine timestamp: 4 to 14 digits, from YYYY to YYYYMMDDhhmmss."""
 
@@ -113,9 +98,7 @@ class WaybackTimestampType(click.ParamType):
 TIME = TimeType()
 TIMES = ListType(TIME, "T[,T...]")
 INDEXES = ListType(IndexType(), "N[,N...]")
-NAMES = ListType(NameType(), "NAME[,NAME...]")
 WAYBACK_TIMESTAMP = WaybackTimestampType()
-REGION = click.Choice(sorted(REGIONS))
 
 
 def investigation_option[F: Callable[..., Result]](func: F) -> F:

@@ -9,9 +9,7 @@ import os
 import shlex
 import shutil
 import subprocess
-import sys
 import tempfile
-import time
 from collections.abc import Callable, Collection, Mapping, Sequence
 from dataclasses import dataclass
 from pathlib import Path
@@ -25,18 +23,6 @@ Args = Sequence[str | os.PathLike[str]]
 
 TAIL_LINES = 3
 TAIL_CHARACTERS = 600
-STOP_WAIT = 10.0
-ZOMBIE_POLL = 0.2
-SAME_START = 1.0
-LOG_READ = 64 * 1024
-# CREATE_NEW_PROCESS_GROUP and CREATE_NO_WINDOW. The subprocess module defines them
-# only on Windows, so the values are here.
-# With DETACHED_PROCESS, a child of the process gets a new console with a window.
-WINDOWS_OWN_CONSOLE = 0x00000200 | 0x08000000
-
-# Python warns when it deletes the object of a child that still runs, and a long
-# process runs on after the command ends.
-_STARTED: list[subprocess.Popen[bytes]] = []
 
 
 @dataclass(frozen=True)
@@ -212,118 +198,3 @@ def run(
             code="program_failed",
         )
     return Completed(command, child.returncode, stdout, stderr)
-
-
-@dataclass(frozen=True)
-class Running:
-    """A long process that the toolkit started: its pid and its start time.
-
-    A command keeps the two values in a state file, so that a later command finds
-    the same process, and not another program that got the same pid later.
-    """
-
-    pid: int
-    started: float
-
-
-def start(
-    args: Args,
-    *,
-    log: Path,
-    cwd: Path | None = None,
-    env: Mapping[str, str | None] | None = None,
-) -> Running:
-    """Start a long process that continues after this command ends.
-
-    Its stdout and its stderr go to the end of the log file.
-    It has its own session, so Ctrl-C on the command does not stop it.
-    """
-    command = _command(args, cwd)
-    with log.open("ab") as sink:
-        try:
-            child = subprocess.Popen(
-                command,
-                stdin=subprocess.DEVNULL,
-                stdout=sink,
-                stderr=subprocess.STDOUT,
-                cwd=cwd,
-                env=_environment(env),
-                start_new_session=True,
-                creationflags=WINDOWS_OWN_CONSOLE if sys.platform == "win32" else 0,
-            )
-        except OSError as error:
-            raise _not_started(command, error) from error
-    _STARTED.append(child)
-    return Running(child.pid, psutil.Process(child.pid).create_time())
-
-
-def _found(running: Running) -> psutil.Process | None:
-    try:
-        found = psutil.Process(running.pid)
-        same = abs(found.create_time() - running.started) < SAME_START
-        alive = same and found.status() != psutil.STATUS_ZOMBIE
-    except psutil.Error:
-        return None
-    return found if alive else None
-
-
-def is_running(running: Running) -> bool:
-    """Tell if the process still runs."""
-    return _found(running) is not None
-
-
-def _still_alive(tree: list[psutil.Process], wait: float) -> list[psutil.Process]:
-    """Wait for the end of each process, and give the ones that still run.
-
-    A process that ended stays a zombie while the command that started it runs.
-    """
-    end = time.monotonic() + wait
-    while True:
-        _, tree = psutil.wait_procs(tree, timeout=min(wait, ZOMBIE_POLL))
-        tree = [
-            member
-            for member in tree
-            if is_running(Running(member.pid, member.create_time()))
-        ]
-        if not tree or time.monotonic() > end:
-            return tree
-
-
-def stop(running: Running, *, wait: float = STOP_WAIT) -> bool:
-    """Stop the process and each process that it started.
-
-    Give False when the process did not run.
-    """
-    found = _found(running)
-    if found is None:
-        return False
-    tree = _tree(found.pid)
-    for member in tree:
-        _signal(member, psutil.Process.terminate)
-    alive = _still_alive(tree, wait)
-    for member in alive:
-        _signal(member, psutil.Process.kill)
-    alive = _still_alive(alive, wait)
-    if alive:
-        message = f"the process {running.pid} did not stop in {2 * wait:g} s."
-        raise ServiceFailedError(
-            message,
-            not_done="the process still runs.",
-            next_step=f"stop the process {running.pid} with the tools of the system.",
-            code="process_not_stopped",
-        )
-    return True
-
-
-def log_tail(log: Path) -> str:
-    """Give the last lines of a log file on one line, with each secret as ***."""
-    try:
-        size = log.stat().st_size
-        with log.open("rb") as file:
-            file.seek(max(0, size - LOG_READ))
-            text = file.read().decode("utf-8", errors="replace")
-    except FileNotFoundError:
-        return ""
-    if size > LOG_READ:
-        text = text.partition("\n")[2]
-    return _tail(text)

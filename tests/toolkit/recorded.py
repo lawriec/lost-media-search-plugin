@@ -7,13 +7,13 @@ service never gives.
 
 import base64
 import json
+import re
 from collections.abc import Callable, Mapping
 from dataclasses import dataclass, field
 from datetime import date
 from pathlib import Path
 
 import httpx
-from lost_media_toolkit.client import ports
 from lost_media_toolkit.models import config
 
 RECORDINGS = Path(__file__).resolve().parent / "recordings"
@@ -23,13 +23,12 @@ KEPT_HEADERS = (
     "location",
     "memento-datetime",
     "retry-after",
-    "server-timing",
     "x-goog-upload-url",
     "x-archive-wayback-runtime-error",
 )
-# Only the local SearXNG tells its engines there, and a site can put an ID in it.
-LOCAL_HEADERS = frozenset({"server-timing"})
 URL_HEADERS = frozenset({"location", "x-goog-upload-url"})
+# The ID of a request in the JSON of an answer.
+TRACE = re.compile(r'("trace":\s*")[^"]*')
 SECRET_PARAMS = frozenset({"access_token", "api_key", "key", "token", "upload_id"})
 
 
@@ -61,15 +60,11 @@ class Recorder:
 
     A request that needs an earlier answer is a function: it gets the answers so
     far, by the name of their request.
-
-    For a service on this computer, `start` starts it and gives its address, and
-    each request holds only the path.
     """
 
     service: str
     folder: str
     requests: tuple[Step, ...]
-    start: Callable[[], str] | None = None
 
 
 def _hide(text: str) -> str:
@@ -90,18 +85,17 @@ def as_record(service: str, response: httpx.Response, today: date) -> dict:
     Only the headers that the toolkit reads stay, because another header, such
     as a cookie, can identify a person or a session.
     """
-    local = response.request.url.host == ports.LOCAL
-    kept = [name for name in KEPT_HEADERS if local or name not in LOCAL_HEADERS]
     answer: dict[str, object] = {
         "status": response.status_code,
         "headers": {
             name: _url(httpx.URL(value)) if name in URL_HEADERS else _hide(value)
             for name, value in response.headers.items()
-            if name in kept
+            if name in KEPT_HEADERS
         },
     }
     try:
-        answer["text"] = _hide(response.content.decode("utf-8"))
+        text = _hide(response.content.decode("utf-8"))
+        answer["text"] = TRACE.sub(rf"\g<1>{config.HIDDEN}", text)
     except UnicodeDecodeError:
         answer["base64"] = base64.b64encode(response.content).decode("ascii")
     request: dict[str, object] = {

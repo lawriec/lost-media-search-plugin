@@ -21,8 +21,8 @@ Each address below answered a script in 2026-12, if its entry does not say somet
 
 ## Web and video search
 
-- **`lmt search` with a region**: `--region in`, `--region id`, `--region th` and `--region vn`.
-  The other countries have no region, so write the query in the local language.
+- **`lmt search` with a region**: use the code of the country, such as `in`, `pk`, `id`, `th`, `vn` or `ph`.
+  A region does not translate, so write the query in the local language.
 
 - **Dailymotion**, for old serials, films and commercials of PTV, Doordarshan, BTV and the channels of Southeast Asia.
   Search each term of the last section, with the name of the channel.

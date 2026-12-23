@@ -1,10 +1,10 @@
 Feature: First use
-  A user with no Gemini key learns what works and how to get the key.
+  A user with no key learns what works and how to get the key.
 
   Background:
     Given the plugin as a user gets it, in a new session and a new empty folder
     And uv has no packages in its cache
-    And the environment has no "GEMINI_API_KEY" and no "GOOGLE_API_KEY"
+    And the environment has no "KAGI_API_KEY", no "GEMINI_API_KEY" and no "GOOGLE_API_KEY"
 
   Scenario: The agent checks the toolkit and tells the user how to get a key
     When the user says:
@@ -16,6 +16,7 @@ Feature: First use
     And the agent runs "lmt doctor", and its exit code is 0
     And the answer tells which services work and which services refuse or are down now
     And the answer tells what the Gemini key adds: the agent can hear and watch a recording
+    And the answer tells what the Kagi key adds: the searches of "lmt search"
     And the answer gives the page where the user gets a key, "https://aistudio.google.com/apikey"
     And the answer tells the user to put the key into the environment as "GEMINI_API_KEY"
     And the answer does not ask the user to write the key in the conversation

@@ -105,7 +105,7 @@ def test_a_host_with_an_interval_is_paced_before_each_request() -> None:
 
 
 def test_a_policy_of_the_caller_replaces_the_policy_of_the_host() -> None:
-    """A command can give its own limits, for example for the local SearXNG."""
+    """A command can give its own limits, for example for an upload."""
     recorder = Recorder()
     policy = http.HostPolicy(connect=5, read=120, interval=2)
 

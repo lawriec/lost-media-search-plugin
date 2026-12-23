@@ -9,7 +9,7 @@ Only a video at a URL does not use it, but it uses the same httpx client from `n
 
 - The User-Agent is `lost-media-toolkit/<version>`.
 - `HostPolicy` gives the connect time limit, the read time limit and the minimum interval for one host.
-  `POLICIES` holds the archive hosts, and a caller can give its own policy, for example for the local SearXNG.
+  `POLICIES` holds the archive hosts and the search service, and a caller can give its own policy.
 - Before each request to a host with an interval, `state.pace` waits for the rest of the interval.
   The time of the last request is in a file of the state folder, under a lock, so the pacing works across processes.
 - `HostPolicy` can also name one temporary error of a host: a status and a part of its body.
@@ -40,7 +40,7 @@ Only a video at a URL does not use it, but it uses the same httpx client from `n
 
 A company network or a closed sandbox can need a proxy, and its own certificates.
 `client/network.py` holds the transport `Network` below the client, which finds the way of each request, also after a redirect.
-SearXNG, yt-dlp, ia and uv are other programs: they get the same environment and read it themselves.
+yt-dlp, ia and uv are other programs: they get the same environment and read it themselves.
 
 | Variable | Use |
 | --- | --- |
@@ -74,6 +74,6 @@ SearXNG, yt-dlp, ia and uv are other programs: they get the same environment and
 - The last three codes are a `NetworkBlockedError` and not a `ServiceFailedError`.
   So a service that continues after a failed request stops here, because the cause is usually the same for its next request.
 - For a check of `lmt doctor`, `certificate_not_trusted` is the state `down`, because the site or the network can be the cause.
-  The install of SearXNG gives `fail` for it, and so do the checks yt-dlp and ia when `uvx` cannot get the tool.
+  The checks yt-dlp and ia give `fail` for it when `uvx` cannot get the tool.
   Each other code is the state `fail`, with the next step as the remedy.
 - The tests in `tests/toolkit/client/test_http_local.py` use the real proxy of `tests/toolkit/local_proxy.py` on 127.0.0.1, and a server with a certificate that nobody knows.

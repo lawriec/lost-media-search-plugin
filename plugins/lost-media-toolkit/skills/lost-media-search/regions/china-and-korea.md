@@ -44,12 +44,10 @@ Each address below answered a script in 2026-12, if its entry does not say somet
 
 ## Search the Chinese web
 
-- **All engines in one search.**
-  `lmt search "<words>" --region cn` also asks Baidu, Sogou, Quark and 360search, and so do `--region hk` and `--region tw`.
-  Add `--category videos` with `cn` for Chinese video sites, such as Bilibili, AcFun and iQIYI.
-  Some of these engines often fail, as the file about web search tells.
-  So read `unresponsive_engines` in the `--json` result before you record a dead end.
-- **Baidu, when it is in that list.**
+- **`lmt search` with the Chinese title.**
+  Search with no region first, and then with `--region cn`, `--region hk` or `--region tw`.
+  Search the simplified and the traditional characters.
+- **Baidu.**
   Give the user the link `https://www.baidu.com/s?wd=<words>`, because Baidu finds forum posts that other engines miss.
   It gives a script a captcha.
 
@@ -75,9 +73,9 @@ Each address below answered a script in 2026-12, if its entry does not say somet
 - **Youku, iQIYI and Sohu Video.**
   Their programme pages list the episodes of a series, so they can prove that an episode existed.
   Youku also has uploads of users, with parts of old films and TV programmes.
-  Search them with `lmt search "<title>" --region cn --category videos`.
+  Search them with `lmt search "<title>" --region cn --kind videos`, or with `site:youku.com`, `site:iqiyi.com` or `site:tv.sohu.com`.
   Trap: the search pages of Youku and iQIYI show a script no results.
-- **AcFun**: `https://www.acfun.cn/search?keyword=<words>` needs a browser, and `lmt search` with `--category videos` and `--region cn` asks it for you.
+- **AcFun**: `https://www.acfun.cn/search?keyword=<words>` needs a browser, so with no browser use `lmt search 'site:acfun.cn <words>'`.
 
 ## Chinese databases and files
 
@@ -168,8 +166,7 @@ So a viewer can remember a Japanese cartoon as Korean.
 
 ## Search the Korean web
 
-- **All engines in one search.**
-  `lmt search "<words>" --region kr` also asks Naver.
+- **`lmt search` with the Korean title**: search with no region first, and then with `--region kr`.
 - **Naver Blog, Naver Cafe and Naver Knowledge iN (지식iN)** hold most Korean discussion of old media.
   `https://search.naver.com/search.naver?where=blog&query=<words>` searches the blogs.
 - **Daum**, `https://search.daum.net/search?w=cafe&q=<words>`, for the cafes of Daum.

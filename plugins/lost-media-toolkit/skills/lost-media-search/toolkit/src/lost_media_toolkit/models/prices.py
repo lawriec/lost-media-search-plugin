@@ -1,7 +1,7 @@
 """The price of each paid service in USD, and the cost of one call.
 
-These are the list prices, checked 2026-12-23. The source for Gemini is
-https://aistudio.google.com/docs/pricing.
+These are the list prices, checked 2026-12-23. The sources are
+https://aistudio.google.com/docs/pricing and https://kagi.com/api/pricing.
 """
 
 from dataclasses import asdict, dataclass, field
@@ -49,6 +49,7 @@ GEMINI = {
     "gemini-4-carbon": TokenPrice(4.00, 0.20, 20.00),
     "gemini-3.5-flash-lite": TokenPrice(0.30, 0.03, 2.50),
 }
+KAGI_REQUEST = 0.012
 HIGHEST = max(GEMINI.values(), key=lambda price: price.output)
 
 
@@ -65,3 +66,9 @@ def gemini(model: str, tokens: Tokens) -> Charge:
         usd=round(total / MILLION, DIGITS),
         facts={"model": model, "tokens": asdict(tokens), "price": asdict(price)},
     )
+
+
+def kagi() -> Charge:
+    """Give the cost of one search. Each kind and each page has the same price."""
+    facts: dict[str, object] = {"requests": 1, "price": {"request": KAGI_REQUEST}}
+    return Charge(service="kagi", usd=KAGI_REQUEST, facts=facts)

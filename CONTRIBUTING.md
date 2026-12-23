@@ -269,7 +269,6 @@ The task tries the next minor version with `harness next-python`: Python must ha
   When the specification of a design has `Status: Active`, correct the version there by hand.
 
 CI reads the version from `.python-version`.
-The version of Python for the local SearXNG is not a part of this: `docs/search.md` tells about it.
 
 Then the task raises the limits of each package of the toolkit with `harness raise-limits`, because a user gets the newest version that the limits permit.
 The lower limit becomes the newest version, and the tests run on that version.

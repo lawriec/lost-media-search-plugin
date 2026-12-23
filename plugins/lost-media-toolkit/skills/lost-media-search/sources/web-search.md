@@ -1,80 +1,58 @@
 # Web search
 
-This file tells how to search the web with the built-in web search and with `lmt search`.
-It gives the operators that each engine obeys, the date filters, the region searches and the use of query suggestions.
+This file tells how to search the web with the web search of the harness and with `lmt search`.
+It gives the operators, the date filters, the region searches, the sets of sites and the kinds of results.
 
 - Select the search
 - Search with lmt search
 - Operators
 - Dates
-- Regions
-- Query suggestions
+- Languages and regions
+- Sets of sites
+- Kinds of results
 - Searches that find lost media
 - When a search gives nothing
 - Traps
 
 ## Select the search
 
-- **The built-in web search.**
-  Use it for the first quick look, because it is fast and needs no install.
+- **The web search of the harness.**
+  Use it for the first quick look, and as one more index, because no index has all pages.
+  Use it also in place of `lmt search` when `KAGI_API_KEY` is not set.
   Trap: it can ignore an operator and not tell you.
   It ignored `site:` in three tests, but it obeyed its own setting for a site (checked 2026-12).
   So limit it to a site with that setting, when it has one.
 - **`lmt search`.**
-  Use it as the main route.
-  It asks many indexes at the same time, and no index has all pages.
-  It also sends your operators to the engines, searches in one country or language, and gives query suggestions.
-  A plain search asks Google, Yahoo, DuckDuckGo, Qwant and Yandex, and smaller indexes, such as Wiby and Neocities for personal sites and BoardReader for forums.
-  Trap: the first run takes about one minute.
+  Use it as the main route when its key is set.
+  It obeys operators, a region, dates and a set of sites, and it gives the full list of addresses.
+  It searches the web, images, videos, podcasts or news, and it also finds threads of Reddit.
 - **Wiby.**
   It has only small, hand-made pages in the style of the 1990s web, which large engines put last.
   Examples are old programme lists and fan pages.
-  Use it with one or two words, with `lmt search 'Pinwheel Nickelodeon' --engines wiby`.
-  Its own search also needs no key: `https://wiby.me/json/?q=<words>` (checked 2026-12).
+  Use it with one or two words: `https://wiby.me/json/?q=<words>` needs no key (checked 2026-12).
   Trap: it has few pages, so an empty answer proves nothing.
 - **Marginalia.**
   It is an index of small sites with much text, most of them in English.
   It shows a script a waiting page (checked 2026-12), so give the user `https://marginalia-search.com/search?query=<words>`.
-- **Wikipedia and Wikidata in the search.**
-  They are off until the user sets `LMT_CONTACT` to an e-mail address or a web page.
-  Trap: each plain search then sends that address to Wikipedia, Wikidata, Keenable, Mwmbl and Reader Funded.
-  So let the user decide.
-  Trap: Wikipedia gives a result only when the query is the title of a page.
-  You can read the wikis without this setting, with their own API.
 
 ## Search with lmt search
 
 ```bash
-lmt search '"About Dressy Sally" Pinwheel' --json
+lmt search '"About Dressy Sally" Pinwheel'
 ```
 
-- **The engines of a result.**
-  Two engines that give the same page are one source, and not two.
-- **The engines that did not answer.**
-  Read `unresponsive_engines` for each search, because a search with no answer from Google is a weaker search.
-- **The engines with an empty answer.**
-  `empty_engines` names them.
-  Trap: some sites refuse in this way, for example Bandcamp and BTDigg, so an empty answer does not show that they have no page.
-- **A long list.**
-  Read all of the file that `files` names, because `results` then holds only the first results.
+- **The first 20 results.**
+  Read all of them at least, because pages deep in a site were often at places 11 to 20 (checked 2026-12).
+- **The full list.**
+  The file that the command names has each result with its full text.
+  Read it for an obscure title, because the page that you need can be near its end.
 - **More pages.**
-  For an obscure title, add `--page 2` and the next numbers until a page gives nothing new.
-  Engines put popular pages first.
-  Trap: Google gives at most 5 pages here, so change the query when you need more.
-- **One kind of media.**
-  Use `--category videos` for a clip or a broadcast, because it asks YouTube, Bing Videos, PeerTube sites and more.
-  Use `--category files` for torrent indexes and Wikimedia Commons.
-  Use `images` for a frame, a cover or an advertisement.
-  Use `news` for a report of a find, and `music` for a song.
-
-```bash
-lmt search 'Pinwheel Nickelodeon 1980' --category videos
-```
-
-- **One engine.**
-  Use `--engines` when an operator works only there.
-  Use it also when a broad query must not use up the limit of Google.
-  The name of the Google engine is `google cse`: `lmt search '"Clockman" "Nickelodeon"' --engines 'google cse,yahoo'`.
+  Add `--page 2` and the next numbers until a page gives nothing new.
+- **Videos and archived pages.**
+  A web search can also give a short list of each, after the main results.
+  Read them too, because they can have an address that the main list does not have.
+- **Reddit.**
+  Limit the search to one subreddit: `lmt search 'site:reddit.com/r/lostmedia clockman'`.
 
 ## Operators
 
@@ -82,148 +60,130 @@ lmt search 'Pinwheel Nickelodeon 1980' --category videos
 | --- | --- | --- |
 | `"..."` | The exact phrase. Use two or more phrases to make the search narrow. | `"Clockman" "Nickelodeon"` |
 | `-word`, `-site:` | Remove a word or a site that fills the list. | `"About Dressy Sally" -site:youtube.com` |
-| `OR`, `( )` | One of the words. Write `OR` in capitals. | `("lost episode" OR "missing episode") pinwheel` |
-| `site:` | One site and its subdomains, or one country domain. | `site:lostmediawiki.com clockman` |
+| `site:` | One site with its subdomains, one part of a site, or one country domain. | `site:reddit.com/r/lostmedia clockman` |
+| `(site: OR site:)` | Two or more sites in one search. Write `OR` in capitals. | `(site:lostmediawiki.com OR site:avid.wiki) pinwheel` |
 | `intitle:` | The word is in the title of the page. | `intitle:"clockman" pinwheel` |
 | `filetype:` | One type of file, such as `pdf`, `doc` or `xls`. | `"Nickelodeon" filetype:pdf` |
+| `before:`, `after:` | Pages with a date before or after a day. | `"Pinwheel" before:2012-01-01` |
 
-These are operators of Google, and another engine can ignore one or refuse the query.
-The table gives the engines that had a test (checked 2026-12):
+`lmt search` obeyed each operator of this table (checked 2026-12).
 
-| Engine | Obeys | Does not obey |
-| --- | --- | --- |
-| `google cse` | `"..."`, `site:`, `-site:`, `intitle:`, `filetype:`, `before:`, `after:` | `inurl:` |
-| `yandex` | `"..."`, `site:`, and its own forms `date:<20120101`, `date:>20260101` and `mime:pdf` | `-site:`, `intitle:`, `filetype:`, `before:`, `after:` |
-| `yahoo` | `site:`, `-site:` | `"..."`, `intitle:`, `before:`; `filetype:` gives an error |
-| `keenable` | `site:`, `-site:` | `"..."`, `intitle:`, `filetype:`, `before:`, `after:` |
-
-- **Operators of one engine only.**
-  Ask Google alone for `intitle:`, `filetype:`, `before:` and `after:`, with `--engines 'google cse'`.
-  Ask Yandex alone for its own forms: `lmt search 'doctor who missing episodes date:<20120101' --engines yandex`.
-  Trap: Google ends the service that `google cse` uses on 2027-01-01, so this engine can stop, and `lmt search` then gives a warning.
-- **DuckDuckGo and Qwant.**
-  They refused the test, so it is not known which operators they obey.
-- **Yandex and `site:`.**
-  `lmt search` does not send it a query with `-site:`, because it gave only pages of the site that the query removed.
-  Trap: it gave nothing for `site:lostmediawiki.com`, so its empty answer does not show that a site has no page.
-- **Operators that Google removed**: `cache:`, `link:`, `+word` and `~word`, which old guides still give.
-  For an old copy of a page, use a web archive in place of `cache:`.
-- **Words that an engine changes.**
-  Engines correct the spelling, add synonyms and leave out words, and do not tell you.
-  Put each word that must stay in quotation marks.
-  Trap: Yahoo gives pages with no relation to a quoted word.
-  So open the page and look for the word before you use the page as evidence.
+- **`OR` between words.**
+  Trap: it lets general pages in.
+  Do one search for each form of the title in place of it.
+- **`inurl:`.**
+  Trap: it gives a very short list, so an empty answer does not show that there is no page.
+- **Old guides.**
+  They give operators that search engines do not have now, such as `cache:` and `link:`.
+  For an old copy of a page, use a web archive.
+- **Words that must stay.**
+  Put each of them in quotation marks.
+  Open the page and look for the word before you use the page as evidence.
 
 ## Dates
 
-`before:YYYY-MM-DD` and `after:YYYY-MM-DD` filter by the date that Google gives to a page, and only `google cse` obeyed them (checked 2026-12).
-This is the date when the page came online or into the index, and not the date of the media.
+`before:YYYY-MM-DD` and `after:YYYY-MM-DD` filter by the date of the page, and not by the date of the media.
 
+- **Search also without the filter.**
+  The filter removes each page with no known date.
+  The date can also be the last change, so an old page that changed can be missing.
 - **Old media.**
   Put the year in the query as a word: `"Pinwheel" Nickelodeon 1980`.
   Trap: a scan of a newspaper from 1960 that came online in 2015 has a date of 2015, so `before:1970-01-01` does not find it.
 - **Media that became popular.**
   To get the older forum posts, use `before:` with the date of the find or of the first article.
-  On Yandex, use `date:<YYYYMMDD`.
 - **News since the last entry in the search log.**
-  Use `after:` with the date of the entry, or `--time-range`:
+  Use `after:` with the date of the entry.
 
 ```bash
-lmt search 'lost media found' --time-range month
+lmt search 'lost media found after:2026-11-01'
 ```
 
-Trap: the date can be wrong, because a changed page can get a new date.
-So also search without the filter.
+## Languages and regions
 
-## Regions
-
-- **The country of origin.**
-  Search in the language of the media, with its title in the original script, and give the region.
-  An English search often does not show these pages.
+1. Search with the title in its original script first, and with no region.
+   This gives most of the pages in that language, and an English search often does not show them.
+2. Then do the same search with `--region` and the country.
+   It prefers the pages of the country, so it adds some new addresses.
 
 ```bash
+lmt search 'ルパン三世 CM ペプシ'
 lmt search 'ルパン三世 CM ペプシ' --region jp
 ```
 
-- **The indexes of a country.**
-  `--region` also adds the engines of the region.
-  For example, `cz` adds Seznam, `kr` adds Naver, and `no` adds ABC Nyheter.
-  `cn`, `hk` and `tw` add Baidu, Sogou, Quark and 360 Search.
-  With `--category videos`, `cn` adds Chinese video sites, and `fr` adds the archive INA.
-  Trap: Naver gave some addresses that do not go with their titles (checked 2026-12), so open the page before you record it.
-  Trap: Baidu and Sogou gave an error in each search, while 360 Search and Quark gave results (checked 2026-12).
+- `--region` takes the ISO code of each country with two letters, such as `jp`, `br` or `gb`.
+- Trap: a region is not a filter, so many of the results come from other countries.
+  For pages of one country domain only, use `site:`, for example `site:cz`.
+- Trap: a region does not translate the query.
+  An English title with `--region jp` stays an English search.
+
+## Sets of sites
+
+`--sites` searches only in a set of sites that hold much about lost media.
+The help of the command lists the sites of each set.
+
+| Set | When it helps |
+| --- | --- |
+| `wikis` | You ask if other people know the media, look for it or found it: lost media wikis, and wikis of logos, tropes and unreleased games. |
+| `forums` | You need the memory of a fan or a collector, or the name of a person who has tapes. |
+| `old-hosts` | You need an old personal site: episode lists, scans, fan pages and trade lists. |
 
 ```bash
-lmt search 'O parádivé Sally' --region cz
+lmt search '"Clockman"' --sites old-hosts
 ```
 
-- **An address in the country.**
-  Some engines give other results to an address in their country.
-  When the user has a proxy there, they can set the variable that the help gives, and the search with that region then uses it.
-  Do not ask for the proxy address in the conversation, because it can hold a password.
-  Do not look for a free public proxy, because its owner can read the traffic.
-  Trap: the proxy is only for the search, and it does not open the pages of the results.
-- **The engine `bing`.**
-  Do not use it, because its results do not go with the query (checked 2026-12).
-  The command refuses it with a region.
+- Trap: `angelfire.com` and `tripod.com` are gone, but the index still gives their addresses.
+  Read these pages in a web archive.
+- A set and `site:` do not go together, so use one of the two.
+  `-site:` works with a set, and it removes one site of the set.
 
-## Query suggestions
+## Kinds of results
 
-Suggestions come from the searches of other people.
-They can give a spelling, a nickname or a term of a community that you do not know, also in the language of the media.
+| `--kind` | Use |
+| --- | --- |
+| `web` | The default |
+| `images` | A frame, a cover, an advertisement or a scan. |
+| `videos` | A clip, a broadcast or a re-upload, on more than one video site. |
+| `podcasts` | An episode about the media, or an interview with a person who made it. |
+| `news` | A report of a find. Trap: it often gives few results or none, so search also the web. |
 
-1. Run the search with no `--engines`, because the suggestions come only from Yahoo (checked 2026-12).
-2. Read `suggestions` as well as `results`, and read the titles of the results for new words.
-3. Select the two or three that hold a new name, a new term or a new spelling.
-   Many are only the query with a general word, such as "game" or "for sale", and they find nothing.
-4. Search for each of them.
-   When a title in another language shows, search for it in that language.
-5. Stop when a round gives no new word, or when the suggestions are about other subjects.
+```bash
+lmt search 'Pinwheel Nickelodeon 1980' --kind videos
+```
 
 ## Searches that find lost media
 
-- **Old personal sites.**
-  They hold episode lists, scans and trade lists.
-
-```bash
-lmt search '"Clockman" (site:angelfire.com OR site:tripod.com)'
-```
-
+- **Old personal sites**: the title in quotation marks with `--sites old-hosts`.
 - **A common title.**
   Add a second fact in quotation marks, such as the creator, a character or the channel.
   Remove a remake with `-word`.
-- **Company reports, school newspapers and press kits**: the title with `filetype:pdf` for Google, or with `mime:pdf` for Yandex.
+- **Company reports, school newspapers and press kits**: the title with `filetype:pdf`.
 - **People who worked on the media**: the name in quotation marks with `resume`, `credits` or `"worked on"`.
 - **Discussions outside the large sites**: the title with `-site:reddit.com -site:youtube.com -site:fandom.com`.
+- **New words.**
+  Read the titles of the results for a nickname, another spelling, or a title in another language.
+  Search for each one, and stop when a round gives no new word.
 
 ## When a search gives nothing
 
-1. Look at `unresponsive_engines`.
-   When Google did not answer, write this in the search log.
-   Search again later before you record a dead end.
-   When a warning says that `google cse` can stop for good, do not wait for it.
-   Use Yandex, Yahoo and the built-in web search, and write that `google cse` did not answer.
-2. Remove one operator at a time.
-3. Change the words: another title, the creator, a character, a line of the dialogue, or a description.
-4. Search in the language of the media, with its region.
-5. Ask another engine, or the built-in web search.
+An empty list is not a dead end, because it does not prove that no page exists.
+The command names the usual causes for your query.
+Do these steps before you record a dead end:
 
-Engines show few posts of social sites and closed forums, so no result there does not mean that no post exists.
+1. Remove one operator at a time: first the date, then `inurl:` or `intitle:`, then the quotation marks.
+2. Change the words: another title, the creator, a character, a line of the dialogue, or a description.
+3. Search in the language of the media, and then with its region.
+4. When you limited the search to one site, look for the site in the web archives, because it can be gone.
+5. Ask another index: the web search of the harness, Wiby, or the search page of a site that fits the media.
+
+Search engines show few posts of social sites and closed forums, so no result there does not mean that no post exists.
 
 ## Traps
 
-- **Google refuses after many queries in a short time.**
-  It gave `too many requests` after about 30 searches in some minutes, and again ten minutes later (checked 2026-12).
-  Use `--engines yahoo` for the broad queries.
-- **A reason that starts with `Suspended:`** means that `lmt search` did not ask the engine, because it waits after a refusal.
-  Do not run `lmt search --stop` to go around this wait, because more requests can make the refusal longer.
-- **Engines that often refuse**: DuckDuckGo, Google Videos and Vimeo (checked 2026-12).
-  The other engines still answer.
-- **Exit code 4** means that each engine failed, or in a plain search each large index.
-  This is not a dead end: wait, or use the built-in web search.
-- **A word that is a command.**
-  A word that starts with an exclamation mark or a colon, or a word such as `<3`, stops the search.
-  Put quotation marks directly around that word.
-- **A result with the title "xPrivo"** and the address of its front page is not a page about your query.
-- **The search program runs on after each search.**
-  Run `lmt search --stop` at the end of the session, when no other search runs.
+- **Exit code 3** means that the key is missing or wrong.
+  Use the web search of the harness for the query, and continue.
+- **Exit code 4 or 5** means that the search did not run, so it is not a dead end.
+  The message tells what to do.
+- **A site that never shows.**
+  The Kagi account of the user can block a site, and the result does not show this.
+  When a large site is missing from each search, ask the user to look in the settings of the account.

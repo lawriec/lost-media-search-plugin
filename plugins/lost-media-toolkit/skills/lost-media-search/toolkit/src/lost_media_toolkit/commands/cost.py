@@ -48,8 +48,9 @@ class TotalOptions(TypedDict):
 def group() -> None:
     """Set the cost limit of an investigation, or give the total of its paid calls.
 
-    `lmt ask` and `lmt transcribe` write the cost of each call to ledger.jsonl in the
-    investigation folder. The cost limit is 5 USD until you set another one.
+    `lmt search`, `lmt ask` and `lmt transcribe` write the cost of each call to
+    ledger.jsonl in the investigation folder. The cost limit is 5 USD until you set
+    another one.
     """
 
 

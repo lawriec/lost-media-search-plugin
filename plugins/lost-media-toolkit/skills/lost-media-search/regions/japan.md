@@ -26,7 +26,7 @@ Each state of a site is from a check in 2026-12.
   lmt search 'オバケのQ太郎 未放送' --region jp
   ```
 
-- **Fan drawings of a scene, to confirm a memory**: add `--category images`, because the region `jp` then also searches Pixiv.
+- **Fan drawings of a scene, to confirm a memory**: add `--kind images`.
 
 - **A foreign name in a Japanese page**: search its katakana form too.
 

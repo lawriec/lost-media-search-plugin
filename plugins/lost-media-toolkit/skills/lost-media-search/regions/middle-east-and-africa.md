@@ -18,9 +18,8 @@ Each address below answered a script in 2026-12, if its entry does not say somet
 
 ## Web search
 
-- **`lmt search` with a region**: `--region tr` is for Turkey, and `--region za` is for South Africa.
-  There is no region for an Arabic country, Iran, Israel or another African country.
-  So write the query in the language of the country.
+- **`lmt search` with a region**: use the code of the country, such as `eg` for Egypt, `ir` for Iran, `il` for Israel or `ng` for Nigeria.
+  A region does not translate, so write the query in the language of the country.
   Trap: `--region ar` is Argentina, and not Arabic.
 
 ## Lost media wikis

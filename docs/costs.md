@@ -1,7 +1,7 @@
 # The costs
 
 Some commands of the toolkit call a service that takes money.
-`docs/toolkit.md` tells how the toolkit works, and `docs/model-service.md` tells about the calls of `lmt ask` and `lmt transcribe`.
+`docs/toolkit.md` tells how the toolkit works, `docs/search.md` tells about `lmt search`, and `docs/model-service.md` tells about the calls of `lmt ask` and `lmt transcribe`.
 This file tells how the toolkit counts the money: the ledger, the prices, the estimate and the cost limit.
 
 | Module | Role |
@@ -20,9 +20,10 @@ The ledger is `ledger.jsonl` in the investigation folder, so one investigation h
   The result files of a paid command go to the same folder.
 - With no such folder, the command stops with `no_investigation` (2) and sends nothing.
   Otherwise a call would count against a second limit, or against none.
-- `lmt ask` writes one line for each paid call, and `lmt transcribe` writes one for each part.
+- `lmt search` and `lmt ask` write one line for each paid call, and `lmt transcribe` writes one for each part.
 
 ```json
+{"time": "2026-12-23T14:05:11+00:00", "type": "call", "command": "search", "service": "kagi", "requests": 1, "price": {"request": 0.012}, "usd": 0.012}
 {"time": "2026-12-23T14:09:40+00:00", "type": "call", "command": "ask", "service": "gemini", "model": "gemini-helium", "tokens": {"input": 15430, "cached": 0, "output": 3012}, "price": {"input": 1.5, "cached": 0.075, "output": 7.5}, "usd": 0.045735}
 {"time": "2026-12-23T14:20:02+00:00", "type": "limit", "usd": 20.0}
 ```
@@ -40,7 +41,7 @@ The ledger is `ledger.jsonl` in the investigation folder, so one investigation h
 ## The prices
 
 `models/prices.py` is the one place for a price in the code, also for the benchmark, and its docstring gives the date of the check.
-It has the list prices of the Gemini models that fit these commands best.
+It has the price of one Kagi request, and the list prices of the Gemini models that fit these commands best.
 
 - A call counts at the list price also with a key of the free tier, because the service does not tell which tier the key has.
 - A model that is not in the table counts at the highest price in it.

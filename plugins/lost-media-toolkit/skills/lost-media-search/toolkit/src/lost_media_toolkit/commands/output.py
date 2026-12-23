@@ -85,6 +85,10 @@ def _plain_lines(result: Result) -> tuple[list[str], list[str]]:
     return heading, body
 
 
+def _shown_lines(result: Result, body: list[str]) -> list[str]:
+    return body[:SHOWN_ITEMS] if result.shown is None else result.shown.lines
+
+
 def _item_count(result: Result) -> int:
     if result.items is not None:
         return len(result.items)
@@ -96,6 +100,8 @@ def _item_count(result: Result) -> int:
 def _is_large(result: Result) -> bool:
     if result.whole:
         return False
+    if result.shown is not None:
+        return True
     heading, body = _plain_lines(result)
     characters = len("\n".join([*heading, *body]))
     return characters > MAX_CHARACTERS or _item_count(result) > MAX_ITEMS
@@ -124,14 +130,15 @@ def _succeed(name: str, result: Result, *, json_output: bool) -> None:
         _succeed_json(name, result, large=large)
         return
     heading, body = _plain_lines(result)
-    text = "\n".join([*heading, *body])
+    text = "\n".join([*heading, *body, *result.more])
     path = _write(name, result, "txt", redact(text) + "\n") if large else None
     if path is None:
         terminal.echo(text or result.summary)
         return
     kind = "items" if result.items is not None else "lines"
-    note = _note(min(SHOWN_ITEMS, len(body)), len(body), kind, path)
-    terminal.echo("\n".join([*heading, *body[:SHOWN_ITEMS], note]))
+    shown = _shown_lines(result, body)
+    note = _note(len(shown), len(body), kind, path)
+    terminal.echo("\n".join([*heading, *shown, note]))
 
 
 def _succeed_json(name: str, result: Result, *, large: bool) -> None:
@@ -139,11 +146,14 @@ def _succeed_json(name: str, result: Result, *, large: bool) -> None:
     if large and data is not None and field_name is not None:
         path = _write(name, result, "json", _dumps(data, indent=2))
         if path is not None:
-            rows = data[field_name]
-            note = _note(min(SHOWN_ITEMS, len(rows)), len(rows), "items", path)
+            count = len(data[field_name])
+            kept = {**data, field_name: data[field_name][:SHOWN_ITEMS]}
+            if result.shown is not None:
+                kept = result.shown.data
+            note = _note(len(kept[field_name]), count, "items", path)
             result = Result(
                 summary=f"{result.summary}. {note}",
-                data={**data, field_name: rows[:SHOWN_ITEMS]},
+                data=kept,
                 files=[*result.files, path],
             )
     click.echo(_envelope(name, summary=result.summary, result=result, error=None))

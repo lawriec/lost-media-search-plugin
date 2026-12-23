@@ -1,0 +1,22 @@
+{
+  "service": "Kagi",
+  "recorded": "2026-12-23",
+  "request": {
+    "method": "POST",
+    "url": "https://kagi.com/api/v1/search",
+    "body": {
+      "query": "Doctor Who missing episodes",
+      "workflow": "news",
+      "filters": {
+        "safe_search": false
+      }
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "text": "{\"meta\":{\"trace\":\"***\",\"ms\":2,\"node\":\"us-central1\"},\"data\":{\"news\":[{\"url\":\"https://www.doctorwho.tv/news-and-features/everything-you-need-to-know-about-doctor-whos-missing-episodes\",\"title\":\"Everything you need to know about Doctor Who’s missing episodes\",\"snippet\":\"The Nightmare Begins and Devil's Planet, two previously missing episodes from The Dalek's Master Plan, are now streaming on BBC iPlayer in the...\",\"time\":\"2026-05-01T00:00:00Z\",\"props\":{\"language\":\"en\",\"language_probability\":0.9159529805183411,\"group_id\":\"doctorwho.tv\"}},{\"url\":\"https://www.digitaljournal.com/article/review-lost-doctor-who-episodes-get-animation-treatment/\",\"title\":\"Review: Missing Doctor Who episodes restored (Includes interview and first-hand account)\",\"snippet\":\"There are just short of 100 episodes of ‘classic’ Doctor Who missing, relating to the show’s early run during the 1960s. During this time the BBC had the bizarre habit of taping over certain programs in order to save on video tape. One of these ...\",\"time\":\"2016-11-05T20:04:00Z\",\"props\":{\"language\":\"en\",\"language_probability\":0.9511588215827942,\"group_id\":\"digitaljournal.com\"}},{\"url\":\"https://www.yahoo.com/entertainment/videos/missing-doctor-episodes-found-180000299.html\",\"title\":\"Missing Doctor Who Episodes Have Been FOUND!\",\"snippet\":\"Add Yahoo as a preferred source to see more of our stories on Google. After nearly 60 years, two missing episodes from William Hartnell&#39;s First Doctor era have been unearthed. Join us as we discuss the incredible story behind the recovery of parts of &#39;The ...\",\"time\":\"2026-08-13T18:00:00Z\",\"props\":{\"language\":\"en\",\"language_probability\":0.9294066429138184,\"group_id\":\"yahoo.com\"}},{\"url\":\"https://gizmodo.com/the-group-behind-the-recovered-doctor-who-episodes-gives-a-hopeful-update-2000763510\",\"title\":\"The Group Behind the Recovered ‘Doctor Who’ Episodes Gives a Hopeful Update\",\"snippet\":\"The head of the collecting and preservation organization Film Is Fabulous! says it&#39;s possible more long-lost episodes could surface. Reading time 2 minutes For decades, fans of classic Doctor Who believed that certain episodes from the show’s early run ...\",\"time\":\"2026-05-26T19:00:00Z\",\"props\":{\"language\":\"en\",\"language_probability\":0.8717877268791199,\"group_id\":\"gizmodo.com\"}}]}}"
+  }
+}
