@@ -52,3 +52,11 @@ jobs:
       - name: A page in the real Chromium, on Windows
         if: ${{ !cancelled() && runner.os == 'Windows' }}
         run: uv run task start-browser
+
+      - name: Temporary, the sandbox of Chromium with the default rule of Ubuntu
+        if: ${{ !cancelled() && runner.os == 'Linux' }}
+        run: |
+          grep PRETTY /etc/os-release
+          sysctl kernel.apparmor_restrict_unprivileged_userns
+          sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=1
+          xvfb-run --auto-servernum uv run task start-browser || true
