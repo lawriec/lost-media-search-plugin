@@ -394,6 +394,9 @@ def test_a_short_retry_after_is_obeyed(web: FakeWeb) -> None:
         ("list", "a.com", "--resume", "0123abcd"),
         ("list", "a.com/*"),
         ("summary", "*.a.com"),
+        ("list", "http://*.a.com/"),
+        ("changes", "a.com/*"),
+        ("get", "a.com/*"),
         ("list", "--resume", "0123abcd", "--match", "host"),
         ("summary", "--resume", "0123abcd", "--in", "wayback"),
         (

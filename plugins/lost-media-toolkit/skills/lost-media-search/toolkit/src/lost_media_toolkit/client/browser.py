@@ -65,12 +65,13 @@ LINKS = (
 )
 # An old library of a page can add `toJSON` to each array and object, which changes the
 # form of the JSON. An own `toJSON` with no value hides it.
-# An element with the name "title" or "body" hides this property of the document, so
-# `shown` reads the property of the prototype.
+# An element with the name "title" or "body" hides this property of the document, and a
+# script can have its own `Document`, so `shown` goes through the prototypes.
 READ = f"""() => {{
   const own = (value) => Object.assign(value, {{toJSON: undefined}});
+  const parent = Object.getPrototypeOf(Object.getPrototypeOf(document));
   const shown = (name) =>
-    Object.getOwnPropertyDescriptor(Document.prototype, name).get.call(document);
+    Object.getOwnPropertyDescriptor(parent, name).get.call(document);
   const links = new Map();
   for (const element of document.querySelectorAll("{LINKS}")) {{
     const address = element.href ?? element.src ?? element.data;

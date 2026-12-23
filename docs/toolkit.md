@@ -14,7 +14,7 @@ uvx --python 3.13 --from "<skill folder>/toolkit[torrent]" lmt torrent <info|get
 uvx --python 3.13 --from "<skill folder>/toolkit[browser]" lmt browser <URL>
 ```
 
-- With no install step, `uvx` builds the package into its cache, and it writes nothing into the skill folder or into the current folder.
+- `uvx` needs no install step: it builds the package into its cache, and it writes nothing into the skill folder or into the current folder.
   The start command works when the current folder or the skill folder is read-only.
 - The package runs on one minor version of Python, the one in the start command, because each package must have a build for it.
   `CONTRIBUTING.md` tells how the upgrade task raises the version.
@@ -142,7 +142,7 @@ The commands and the services use these modules for each task that two of them s
 | `models/prices.py`, `services/ledger.py` | The cost of a paid call, and the ledger with the check before the call, as `docs/costs.md` tells |
 | `models/timestamps.py` | `moment`, the time of an archive timestamp of 4 to 14 digits, `valid_timestamp`, `in_period`, `distance`, and `clock`, a time in media as `HH:MM:SS` |
 | `client/state.py` | `state_dir`, `ensure`, `held`, `lock`, `pace`, `write_private`, `write_json`, `read_json`, `write_cache`, `read_cache`, `drop_oldest`, `drop_older`, `keep_next_part` and `next_part` (the place of a list that `--resume` continues), and `replace`, which waits up to 1 s while another process has the file open |
-| `client/files.py` | `find_investigation`, `investigation_folder`, `result_path`, `check_out` (the check of `--out`), `write_result` (a file in one step), `part_file` (a hidden file for the bytes that arrive), `slugify` and `now` |
+| `client/files.py` | `find_investigation`, `investigation_folder`, `result_path`, `check_out` (the check of the place of a result file), `write_result` (a file in one step), `part_file` (a hidden file for the bytes that arrive), `slugify` and `now` |
 | `client/terminal.py` | `warn`, `progress`, `echo` and `use_utf_8` |
 | `client/http.py` | `Client` with `get`, `get_part`, `post` and `download`, `check_ok`, `json_body` and `retry_after`: the one client for the services of the web, as `docs/http.md` tells |
 | `client/policies.py` | `HostPolicy`, the time limits, the pace, the retries and the temporary errors of one host, and `policy_of` |
@@ -208,7 +208,7 @@ A record that does not exist or does not parse reads as `None`.
   `note` of `shown` is the text before the path of the file, and `more` holds lines that follow the items in the text file.
   `last_line` ends the plain text on stdout, also when the items go to a file.
 - When the file cannot be written, for example in a read-only folder, stdout holds the full result, with a warning.
-  A command that always writes a file stops with `not_writable` before its first request.
+  A command whose result is a file stops with `not_writable` before its work: `archive get`, `summary` and `changes`, `wiki page`, the wiki lists with `--text`, `browser`, `frame` and `captions`.
 
 ### A partial result
 

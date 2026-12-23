@@ -403,6 +403,17 @@ def test_on_the_last_route_a_refusal_is_not_a_capture(
     assert not any(Path("files").iterdir())
 
 
+def test_an_excluded_target_of_a_redirect_gives_its_own_name(web: FakeWeb) -> None:
+    """The first site is not excluded. The test makes the refusal by hand."""
+    add_geocities(web)
+    web.add(f"{PLAYBACK}{REDIRECT_TIME}id_/{YAHOO}", wayback("cdx-excluded"))
+
+    _code, envelope = run("get", GEOCITIES, *ONLY, "--at", REDIRECT_TIME)
+
+    assert envelope["error"]["code"] == "site_excluded"
+    assert YAHOO in envelope["error"]["message"]
+
+
 def test_an_archived_page_that_gave_404_is_a_capture(web: FakeWeb) -> None:
     """The archive keeps the body of a 404 page, and the command writes it.
 

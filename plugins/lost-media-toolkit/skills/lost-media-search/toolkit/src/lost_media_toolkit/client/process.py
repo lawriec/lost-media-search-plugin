@@ -111,7 +111,7 @@ def _tree(pid: int) -> list[psutil.Process]:
 
 
 def temporary_folder() -> tempfile.TemporaryDirectory[str]:
-    """Make a folder for the output of a program, which goes away after its use."""
+    """Make a temporary folder, which goes away after its use."""
     # Windows does not delete a file that a child of the program still has open.
     try:
         return tempfile.TemporaryDirectory(ignore_cleanup_errors=True)

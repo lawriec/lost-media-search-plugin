@@ -19,6 +19,7 @@ from lost_media_toolkit.commands.archive_options import (
     ChangesOptions,
     GetOptions,
     ListOptions,
+    refuse_pattern,
     selected_archives,
     start_of,
     with_options,
@@ -36,6 +37,7 @@ from lost_media_toolkit.services import archived_page, archives, crawls, page_ch
 
 DEFAULT_LIMIT = 1000
 DEFAULT_VERSIONS = 12
+ONE_PAGE = "give the URL of one page. `lmt archive list` finds the pages."
 
 
 @click.group("archive", short_help="Find old copies of pages in the two web archives.")
@@ -257,6 +259,7 @@ def changes(**options: Unpack[ChangesOptions]) -> Result:
     diff_path names the file with the full difference. longest_gap is the longest
     period with captures that the command left out.
     """
+    refuse_pattern(options["url"], ONE_PAGE)
     question = Question(
         options["url"],
         since=options.get("since"),
@@ -325,6 +328,7 @@ def get(**options: Unpack[GetOptions]) -> Result:
     only the start of the file. With no capture, path is null.
     """
     url, requested = options["url"], options["at"]
+    refuse_pattern(url, ONE_PAGE)
     got, answers = archived_page.get(
         archived_page.Target(url, options["out"], options["text"]),
         requested,

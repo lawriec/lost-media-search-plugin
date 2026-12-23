@@ -140,15 +140,22 @@ def nearest(
     if with_body and requested == LATEST and reader.error is None:
         left, later = [], []
     answer = reader.conclude(left, later)
+
+    # A redirect to https or to www has the same URL key as its target, and it has no
+    # page.
+    def is_page(row: Capture) -> bool:
+        return row.status in {httpx.codes.OK, None}
+
     if requested == LATEST:
-        return max(with_body, key=lambda row: row.timestamp, default=None), answer
+        newest = max(
+            with_body, key=lambda row: (is_page(row), row.timestamp), default=None
+        )
+        return newest, answer
     found = min(
         with_body,
-        # A redirect to https or to www has the same URL key as its target, and it
-        # has no page.
         key=lambda row: (
             distance(row.timestamp, requested),
-            row.status not in {httpx.codes.OK, None},
+            not is_page(row),
             row.timestamp,
         ),
         default=None,

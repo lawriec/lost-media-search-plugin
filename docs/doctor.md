@@ -65,8 +65,8 @@ Those from YouTube to the torrent indexes give the state of `network`, which sen
 | Wayback | The availability API and one CDX line for `example.com` | `wayback_machine.py` |
 | Common Crawl | The start of the index of the newest crawl. The list of crawls is one more request when its cache is too old, and a warning tells when the list is an old one | `common_crawl.py` |
 | torrent indexes | One search for the free film Sintel in each index but Filemood, which can refuse a second request. The state is `ok` when one index finds the film, and `detail` has the error of each other one | `torrent_indexes.py` |
-| Kagi key | `KAGI_API_KEY` is set, with no request, because a search costs money. With no key, the state is `skip`, because only `search` needs it, and `remedy` tells how to get one. A character that no key has gives `fail` | `kagi.py` |
-| Gemini key | `GEMINI_API_KEY` is set, and a warning when `GOOGLE_API_KEY` is also set. With no key, the state is `skip`, because only `ask` and `transcribe` need it, and `remedy` tells how to get one. A character that no key has gives `fail` | `gemini.py` |
+| Kagi key | `KAGI_API_KEY` is set, with no request, because a search costs money. With no key, the state is `skip`, because only `search` needs it, and `remedy` tells how to get one. A key with a character that is not permitted gives `fail` | `kagi.py` |
+| Gemini key | `GEMINI_API_KEY` is set, and a warning when `GOOGLE_API_KEY` is also set. With no key, the state is `skip`, because only `ask` and `transcribe` need it, and `remedy` tells how to get one. A key with a character that is not permitted gives `fail` | `gemini.py` |
 | Gemini model | A lookup of the selected model, and the list of models while the default is in use. With no key, the state is `skip` | `gemini.py` |
 | torrent | Load `libtorrent`. With no extra, the state is `skip` | `torrent.py` |
 | browser | Open an empty page in Chromium. With no extra, no display or no Chromium, the state is `skip`, and the check downloads nothing | `web_page.py` |

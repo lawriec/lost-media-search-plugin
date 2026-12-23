@@ -243,7 +243,7 @@ def test_a_key_that_is_not_from_this_list_stops_the_command(
     ],
     ids=["temporary", "other"],
 )
-def test_an_error_after_the_first_part_names_the_key(
+def test_only_a_temporary_error_after_the_first_part_names_the_key(
     web: FakeWeb, stopped: httpx.Response, code: int, wait: str
 ) -> None:
     """The same command would read the first part again.
@@ -261,7 +261,7 @@ def test_an_error_after_the_first_part_names_the_key(
     assert (f"--resume {key}" in envelope["error"]["next"]) == (wait[0] == "s")
 
 
-def test_a_page_that_somebody_deletes_during_the_search_is_left_out(
+def test_a_page_that_somebody_deletes_does_not_stop_the_search(
     web: FakeWeb,
 ) -> None:
     """The wiki then gives only its number. The test makes the answers by hand."""
@@ -276,7 +276,7 @@ def test_a_page_that_somebody_deletes_during_the_search_is_left_out(
 
     result = passed("search", LOST, "P", "--titles")
 
-    assert "P1" in [row["title"] for row in result["pages"]]
+    assert [row["title"] for row in result["pages"]] == ["P1", "P2"]
 
 
 def test_one_call_follows_the_list_up_to_the_limit(web: FakeWeb) -> None:

@@ -259,7 +259,7 @@ Start with none.
   The toolkit runs on Linux, macOS and Windows.
   The automatic tests run on Linux and on Windows, and not on macOS.
   A Mac with an Apple processor needs macOS 14, or macOS 15 to examine or download a torrent.
-  On Windows with an ARM processor, only the search for torrents works.
+  On Windows with an ARM processor, the toolkit can search for torrents, but it cannot examine or download one.
 - **Services change.**
   A service can refuse your address or stop, so we promise the results of no service.
   `lmt doctor` tells which services work from your computer now.

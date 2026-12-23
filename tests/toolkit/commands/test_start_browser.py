@@ -30,6 +30,7 @@ PAGE = """<!doctype html><title>日本 page</title>
 <video src="clip.mp4"></video><p id="late"></p>
 <script>
   Array.prototype.toJSON = Object.prototype.toJSON = () => "changed";
+  var Document = function () {};
   window.open("/window");
   setTimeout(() => {
     document.querySelector("#late").textContent =

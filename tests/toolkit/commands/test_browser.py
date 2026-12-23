@@ -21,7 +21,7 @@ from tests.toolkit.fake_browser import CLIENT, HTML, PICTURE, VERSION, FakeBrows
 
 URL = "https://example.org/a"
 SOCKS = "BrowserType.launch: Browser does not support socks5 proxy authentication"
-SIGNED = "https://me:secret@example.org/"
+SIGNED = ("https://me:secret@example.org/", "https://me:secret@a:b/")
 START_LINE = 'toolkit[browser]" lmt browser <URL>'
 CHALLENGE = {**HTML, "cf-mitigated": "challenge"}
 NO_SANDBOX = """BrowserType.launch: Target page, context or browser has been closed
@@ -226,8 +226,7 @@ def test_a_character_that_utf_8_does_not_have_does_not_stop_the_command(
 
 
 @pytest.mark.parametrize(
-    "url",
-    ["example.org", "ftp://a.test/", "http://", "http://a:b/", "file:///a", SIGNED],
+    "url", ["a.test", "ftp://a.test/", "http://", "file:///a", *SIGNED]
 )
 def test_an_address_that_is_not_of_the_web_opens_nothing(
     fake: FakeBrowser, url: str

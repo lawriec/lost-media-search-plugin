@@ -91,7 +91,7 @@ def _address(url: str) -> httpx.URL:
         )
     if address.scheme in {"http", "https"} and address.host:
         return address
-    message = f"'{url}' is not the address of a page."
+    message = "the text is not the address of a page."
     raise InvalidInputError(
         message,
         not_done=browser.NO_PAGE,

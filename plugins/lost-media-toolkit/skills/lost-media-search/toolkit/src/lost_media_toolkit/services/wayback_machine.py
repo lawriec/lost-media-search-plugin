@@ -306,7 +306,7 @@ def download(client: http.Client, url: str, time: str, path: Path) -> Saved | No
     redirect = _redirect(response)
     if response.is_client_error and "Memento-Datetime" not in response.headers:
         if BLOCKED_SITE in response.headers.get(RUNTIME_ERROR, ""):
-            raise _excluded(url)
+            raise _excluded(original)
         http.check_ok(response, allow=(NOT_FOUND,))
         if redirect is not None:
             terminal.warn(
