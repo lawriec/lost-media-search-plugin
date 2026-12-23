@@ -4,8 +4,6 @@ The module tests and joins the rows, gives the state of each archive, and keeps 
 place of the next part in a file of the state folder.
 """
 
-import re
-import secrets
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import asdict, dataclass, field
 from typing import Any, Literal
@@ -31,9 +29,6 @@ from lost_media_toolkit.services import common_crawl, wayback_machine
 from lost_media_toolkit.services.url_keys import url_key
 
 FOLDER = "archive"
-KEY = re.compile(r"[0-9a-f]{8}")
-KEY_BYTES = 4
-KEPT_SECONDS = 30 * 24 * 3600
 LINES_OF_A_PART = 50_000
 # These crawls get no second try, so a summary of more parts names them again.
 FOR_GOOD = frozenset({"too_large", "failed", "no_language"})
@@ -75,8 +70,7 @@ class Start:
     @classmethod
     def kept(cls, kind: Kind, key: str) -> "Start":
         """Read the start of the next part, or stop when the key does not exist."""
-        path = state.state_dir() / FOLDER / f"{key}.json"
-        data = state.read_json(path) if KEY.fullmatch(key) else None
+        data = state.next_part(FOLDER, key)
         try:
             start = cls._parsed(data if isinstance(data, dict) else {})
         except (AttributeError, KeyError, TypeError) as error:
@@ -108,13 +102,9 @@ class Start:
 
     def keep(self) -> str:
         """Write the start to the state folder, and give its new key."""
-        folder = state.ensure(FOLDER)
-        state.drop_older(folder, KEPT_SECONDS)
-        key = secrets.token_hex(KEY_BYTES)
         counts = {name: value.kept() for name, value in self.counts.items()}
         data = {**vars(self), "question": asdict(self.question), "counts": counts}
-        state.write_json(folder / f"{key}.json", data)
-        return key
+        return state.keep_next_part(FOLDER, data)
 
 
 @dataclass

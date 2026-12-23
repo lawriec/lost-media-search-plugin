@@ -26,7 +26,7 @@ Proposed: the new modules, and the files that change.
 | `services` | `torrent_indexes.py`, `web_page.py`, `clip_match.py`, `game_names.py` | The indexes and the join, the files of a page, the score of a clip, the names in a file |
 | `client` | `browser.py` | Each call to Playwright, with its import in a `try` block, as `bittorrent.py` has it for libtorrent |
 
-The import contracts in the root `pyproject.toml` get these modules, and only the wiki services use `wiki_pages.py` and `wiki_api.py`.
+The import contracts in the root `pyproject.toml` get these modules, and no other service uses `wiki_pages.py` and `wiki_api.py`.
 The development environment gets the toolkit with its two extras, and `numpy` leaves the list of the development tools.
 
 | Package | Where | Reason |
@@ -56,9 +56,9 @@ Each result has `wiki`, the host that answered, because an old Fandom address re
 | Subcommand | Fields (proposed) |
 | --- | --- |
 | `search` | `query`, `searched` (`text`, `titles` or `prefix`), `total` when the wiki gives it, `pages` (`title`, `url`, `found_as`, `snippet`, `size`, `timestamp`), `resume_key`, `text_path` |
-| `page` | `pages` (`title`, `url`, `redirected_from`, `missing`, `revision`, `characters`, `sections`, `external_links`, `languages`), `text_path` |
+| `page` | `pages` (`title`, `url`, `redirected_from`, `missing`, `revision`, `characters`, `sections`, `external_links`, `languages`), `not_read` for several titles, `text_path` |
 | `history` | `title`, `is_redirect`, `revisions` (`revision`, `timestamp`, `user`, `comment`, `size`, `change`), `resume_key` |
-| `log` | `title`, `entries` (`type`, `action`, `timestamp`, `user`, `comment`), `resume_key` |
+| `log` | `title`, `entries` (`type`, `action`, `timestamp`, `user`, `comment`, `moved_to`), `resume_key` |
 | `category` | `category`, `pages` (`title`, `url`, `namespace`), `resume_key`, `text_path` |
 | `item` | `id`, `url`, `label`, `description`, `names` (`language`, `value`, `kind`), `external_ids` (`property`, `name`, `value`), `matches` |
 
@@ -66,7 +66,7 @@ Each result has `wiki`, the host that answered, because an old Fandom address re
   With no kind, the Lost Media Wiki searches only the titles, and an agent then records a false dead end.
 - `--prefix` gives each title that starts with the words.
   In the namespace 14, it reads the list of all categories, because the Lost Dubbing Wiki has 186 categories that start with "Lost" and pages for only 85 of them.
-- With `--titles`, `title` is the current title and `found_as` is the old one, because the Lost Media Wiki renames an article when its status changes.
+- `title` is the current title and `found_as` is an old one, because the Lost Media Wiki renames an article when its status changes, and each of its searches finds old titles.
 - `page` with one title also gives the sections, the external links and the names in other languages.
   Several titles go in requests of at most 50, and then only the text comes back.
   The text always goes to a file, as wikitext.
@@ -76,7 +76,7 @@ Each result has `wiki`, the host that answered, because an old Fandom address re
 - `history` starts with the first revision, and `change` is the difference in bytes to the revision before, or null when the list does not have that revision.
 - `item` takes the title of an article, or a Q number.
   With no item for the title, it searches Wikidata for the name and gives up to 5 rows in `matches`.
-  `names` holds the labels and the other names in each language, for the forms of the target.
+  `names` holds the original title first, then the labels and the other names in each language, for the forms of the target.
 
 ### The traps of lmt wiki
 
@@ -95,8 +95,8 @@ Each result has `wiki`, the host that answered, because an old Fandom address re
 | `title_search_off` | 2 | The wiki refuses `--titles`. The next step is `--prefix`, or `intitle:` for a site of Wikimedia |
 | `resume_not_found` | 2 | The key is not from this list, or it is too old |
 | `wiki_error` | 4 | Another error of the API, or a temporary one after the retries. The message has the code and the text of the wiki |
-| `http_status` | 4 | The wiki refuses the client on the two paths |
-| `rate_limited` | 5 | The usual limit. The rows and the text so far are saved, with `resume_key` |
+| `http_status` | 4 | The wiki refuses the client on one path or the two, and no path has an API. Or the server fails after the retries |
+| `rate_limited` | 5 | The usual limit. The rows and the text of each complete part are saved, with `resume_key`, or with `not_read` for `page` |
 
 Two `curl` lines stay in the skill, in `sources/wikis.md` and `sources/directories.md`: the queries to `query.wikidata.org/sparql`, because this service is not the MediaWiki API.
 

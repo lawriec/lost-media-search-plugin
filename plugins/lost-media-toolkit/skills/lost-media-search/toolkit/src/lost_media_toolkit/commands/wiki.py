@@ -7,6 +7,8 @@ import click
 
 from lost_media_toolkit.client import files, http, terminal
 from lost_media_toolkit.commands import output, wiki_text
+from lost_media_toolkit.commands.output import count_text
+from lost_media_toolkit.commands.params import refuse
 from lost_media_toolkit.commands.wiki_options import (
     RESUME,
     TEXT,
@@ -14,7 +16,6 @@ from lost_media_toolkit.commands.wiki_options import (
     SearchOptions,
     limit_option,
 )
-from lost_media_toolkit.commands.wiki_text import Row, count_text
 from lost_media_toolkit.models.errors import InvalidInputError, ToolkitError
 from lost_media_toolkit.models.results import Result
 from lost_media_toolkit.services import wiki, wiki_api, wiki_pages, wikidata
@@ -37,11 +38,11 @@ def group() -> None:
     or lostmedia.fandom.com/es, or the full address of its api.php.
 
     In the result, wiki is the host that answered. A text is wikitext, and it goes to
-    the file in text_path. resume_key is null at the end of a list.
+    the file in text_path. resume_key continues a list, and it is null at the end.
 
     Error codes: no_wiki_api (give the full address of api.php), title_search_off (use
     --prefix), wiki_error (the message has the error of the wiki), rate_limited (wait,
-    then use resume_key) and resume_not_found.
+    then use resume_key, or give page the titles in not_read) and resume_not_found.
     """
 
 
@@ -126,6 +127,8 @@ def search(**options: Unpack[SearchOptions]) -> Result:
     fit, when the wiki gives it. Fandom gives no snippets and no total.
     """
     kind = options["kind"]
+    if kind == "prefix" and options["namespace"] == wiki_api.CATEGORIES:
+        refuse(["text"], "does not go with a list of categories")
     wanted = Part(options["limit"] or DEFAULT_LIMIT, options["resume"])
     asked = wiki.Search(options["words"], kind, options["namespace"], options["text"])
     with http.Client() as client:
@@ -183,7 +186,7 @@ def page(**options: Unpack[PageOptions]) -> Result:
 
     One page also gives sections, external_links and languages, which has its titles
     in the wikis of other languages. Several pages give only their texts, and one
-    request reads 50 of them.
+    request reads 50 of them. not_read has the titles after an error.
 
     The command follows a redirect, and redirected_from has the old title. missing is
     true for a page that does not exist. A talk page has the title 'Talk:<title>'.
@@ -213,15 +216,19 @@ def page(**options: Unpack[PageOptions]) -> Result:
         terminal.warn(f"{site.name} does not have {', '.join(missing)}. {DELETED}")
     if not found.has_plain:
         terminal.warn(f"{site.name} gives no plain text, so the file has wikitext.")
-    data: Row = {"wiki": site.name}
-    if len(found.rows) == 1 and not missing:
+    data: dict[str, object] = {"wiki": site.name}
+    title = found.rows[0]["title"]
+    if wanted.revision and title.casefold() != titles[0].replace("_", " ").casefold():
+        terminal.warn(f"revision {wanted.revision} is a text of the page {title}.")
+    if len(titles) == 1 and not missing:
         result = wiki_text.one_page(found.rows[0], data)
         text = next(iter(found.texts.of.values()))
     else:
         read = count_text(len(found.texts.of), "page")
+        left = f". Not read: {' | '.join(found.not_read)}" if found.not_read else ""
         result = Result(
-            f"{read} of {site.name}",
-            data={**data, "pages": found.rows},
+            f"{read} of {site.name}{left}",
+            data={**data, "pages": found.rows, "not_read": found.not_read},
             items=[wiki_text.page_line(row) for row in found.rows],
             items_field="pages",
             subject=titles[0],
@@ -232,20 +239,8 @@ def page(**options: Unpack[PageOptions]) -> Result:
         path = files.write_result(
             "wiki page", titles[0], "txt", text.encode(), out=options["out"]
         )
-    _add_path(result, path)
+    wiki_text.add_path(result, path)
     return _finish("wiki page", result, found.failure)
-
-
-def _add_path(result: Result, path: Path | None) -> None:
-    """Add the file with the text to each form of the result."""
-    text_path = None if path is None else str(path)
-    line = "no text" if path is None else f"The text: {path}"
-    result.files = [] if path is None else [path]
-    result.text = f"{result.text or result.summary}\n{line}"
-    result.data = {**(result.data or {}), "text_path": text_path}
-    if result.shown is not None:
-        result.shown.lines.append(line)
-        result.shown.data["text_path"] = text_path
 
 
 @output.command("wiki history")
@@ -272,7 +267,7 @@ def history(
         site = wiki_api.open_wiki(client, names["wiki"])
         wanted = Part(limit or DEFAULT_LIMIT, resume)
         found = wiki.history(client, site, title, wanted, newest=newest)
-    facts = found.first["query"]["pages"][0]
+    facts = wiki.facts_of(found.first)
     is_redirect = facts.get("redirect", False)
     if "revisions" not in facts:
         terminal.warn(f"{site.name} does not have {title}. {DELETED}")
@@ -308,8 +303,9 @@ def log(
 ) -> Result:
     """List the entries of the logs for a title, the newest first.
 
-    entries has type, action, timestamp, user and comment. The comment of a deletion
-    gives its reason, and often the title of the discussion.
+    entries has type, action, timestamp, user, comment and moved_to, the new title in
+    an entry of a move. The comment of a deletion gives its reason, and often the title
+    of the discussion.
     """
     with http.Client() as client:
         site = wiki_api.open_wiki(client, names["wiki"])
@@ -336,8 +332,8 @@ def category(
 ) -> Result:
     """List the pages of a category.
 
-    Give NAME with no "Category:". pages has title, url and namespace, where 14 is a
-    category in this category. With --text, the list has only pages.
+    NAME can have "Category:" before it, or not. pages has title, url and namespace,
+    where 14 is a category in this category. With --text, the list has only pages.
     """
     default = DEFAULT_LIMIT if text else DEFAULT_MEMBERS
     wanted = Part(limit or default, resume)
@@ -372,9 +368,9 @@ def category(
 def item(name: str, host: str) -> Result:
     """Give the Wikidata item of a person or a work.
 
-    NAME is the title of an article, or a Q number. names has the labels and the
-    other names in each language, for the forms of the target. external_ids has the
-    records of libraries and databases, such as VIAF, IMDb and MusicBrainz, with
+    NAME is the title of an article, or a Q number. names has the original title or
+    name first, then the labels and the other names in each language. external_ids has
+    the records of libraries and databases, such as VIAF, IMDb and MusicBrainz, with
     property, name and value.
 
     With no item for the title, id is null, and matches has at most 5 items that have

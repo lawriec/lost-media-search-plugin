@@ -16,14 +16,15 @@ It covers also the edit history, deleted articles and dead wikis.
 ## The wikis
 
 `lmt wiki` reads each wiki that runs on MediaWiki, through its API.
-Use it and not the HTML pages, because some wikis refuse a script on their pages and answer it on the API.
+Use it, and not the HTML pages.
+Some wikis refuse a script on their pages and answer it on the API.
 
 | Wiki | Name for the command |
 | --- | --- |
 | Wikipedia | `en.wikipedia.org` (change `en` for another language) |
 | Wikimedia Commons, for pictures, sound and video | `commons.wikimedia.org`, with `--namespace 6` for its files |
 | Lost Media Wiki | `lostmediawiki.com` |
-| Lost Media Archive | `lostmediaarchive.fandom.com` |
+| Lost Media Archive | `lostmediaarchive.fandom.com`, to which `lostmedia.fandom.com` redirects |
 | Other Fandom wikis | `<name>.fandom.com`, or `<name>.fandom.com/<language>` |
 | EverybodyWiki | `en.everybodywiki.com` |
 
@@ -55,6 +56,9 @@ lmt wiki page en.wikipedia.org "The Day the Clown Cried"
   Read the title `Talk:<title>`, because editors link sources there that the article does not keep.
 - **The titles in other languages.**
   `languages` gives them, for a search in the language of the media.
+  A long list is only in full in the file that the output names.
+- **Text with no markup.**
+  Add `--plain` for one page of Wikipedia or the Lost Media Wiki, because Fandom does not have it.
 - **Many pages.**
   Give all the titles in one command, because one request reads 50 of them.
 
@@ -68,7 +72,8 @@ lmt wiki page en.wikipedia.org "The Day the Clown Cried" --revision 20954246
 ```
 
 - **The revisions to read.**
-  Read the first ones, and each one before or after a large `change`, where an edit removed or added much text.
+  Read the first ones.
+  Then read each one before or after a large `change`, where an edit removed or added much text.
 
 ## Deleted Wikipedia articles
 
@@ -192,6 +197,7 @@ lmt wiki item "Jim Henson"
   `external_ids` gives the IDs of a person at VIAF, MusicBrainz, GND, IMDb and Discogs.
   It also gives the records of national libraries, such as the Library of Congress, the National Diet Library and the BnF.
   A work has other databases.
+  The output shows 25 of the IDs, and the file that it names has all of them.
 
 - **The address of a record.**
   The page `https://www.wikidata.org/wiki/Property:<number>` gives the form of the address for each ID.

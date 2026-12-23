@@ -167,7 +167,7 @@ Section 6 of (2026-12-23-research-browsers-blind-spots.md) gives the text of 22 
 | Route or case | Rule |
 | --- | --- |
 | 1 | The tools of the harness |
-| 2 | The official API through `lmt`, for example `lmt wiki` for the Lost Media Wiki, whose page refuses a plain request |
+| 2 | The official API of the site, for example `lmt wiki` for the Lost Media Wiki, whose pages refuse a script |
 | 3 | An archived copy, with `lmt archive` and the other archives |
 | 4 | A browser: the one of the harness, or `lmt browser` when the harness has none (`spec-extras.md`) |
 | 5 | The user, with an entry in `## For the user` |

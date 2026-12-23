@@ -21,14 +21,15 @@ Search the original title in its own script, because it finds pages that no tran
 Do not translate the English title back into the language, because the original title is often different.
 
 - **The title in each language.**
-  `languages` in the result of this line gives the title of a Wikipedia article in each other language:
+  This line gives the title of a Wikipedia article in each other language, and the file that it names has all of them:
 
 ```bash
 lmt wiki page en.wikipedia.org "Spirited Away"
 ```
 
 - **No article in a language.**
-  Read `names` of the Wikidata item, because it can have a language with no article:
+  Read the names on the Wikidata item, because it can have a language with no article.
+  The original title is usually the first name:
 
 ```bash
 lmt wiki item "Spirited Away"

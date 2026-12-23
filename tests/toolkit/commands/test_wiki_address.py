@@ -110,6 +110,19 @@ def test_the_state_folder_keeps_the_address_for_30_days(
     assert len(web.requests) == 1 + 2 + 2
 
 
+def test_a_kept_address_of_another_version_is_not_used(
+    web: FakeWeb, tmp_path: Path
+) -> None:
+    """The record of another version can have other fields."""
+    path = tmp_path / "state" / "cache" / "wikis.json"
+    path.parent.mkdir(parents=True)
+    old = {f"https://{LOST}": {"at": time.time(), "wiki": {"name": LOST}}}
+    path.write_text(json.dumps(old), encoding="utf-8")
+    add(web, LOST, "search-text")
+
+    assert passed("search", LOST, "clown cried", "--limit", "3")["pages"]
+
+
 def test_a_kept_address_that_does_not_answer_is_forgotten(web: FakeWeb) -> None:
     """A wiki can move, and the next command then looks for it again."""
     add(web, LOST, httpx.Response(404), "site-lost-media", "search-text")
@@ -118,6 +131,20 @@ def test_a_kept_address_that_does_not_answer_is_forgotten(web: FakeWeb) -> None:
     result = passed("search", LOST, "clown cried", "--limit", "3")
 
     assert (code, envelope["error"]["code"]) == (4, "http_status")
+    assert result["pages"]
+
+
+def test_a_service_that_is_down_is_not_a_wrong_address(web: FakeWeb) -> None:
+    """The second path cannot help, and the kept address stays."""
+    web.add("example.org/w/api.php", *[httpx.Response(503)] * 5)
+    add(web, LOST, *[httpx.Response(503)] * 5, "search-text")
+
+    code, envelope = run("log", "example.org", "A")
+    other, _ = run("search", LOST, "clown cried")
+    result = passed("search", LOST, "clown cried", "--limit", "3")
+
+    assert (code, other) == (4, 4)
+    assert envelope["error"]["code"] == "http_status"
     assert result["pages"]
 
 

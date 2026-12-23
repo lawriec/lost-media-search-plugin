@@ -2,6 +2,7 @@
 
 import html
 import re
+import unicodedata
 from collections.abc import Iterator, Sequence
 from dataclasses import dataclass, field
 from typing import Any
@@ -38,12 +39,36 @@ class Texts:
 
 @dataclass
 class Pages:
-    """The pages that `lmt wiki page` read. `failure` is the error that stopped it."""
+    """The pages that `lmt wiki page` read.
+
+    `failure` is the error that stopped it, and `not_read` has the titles after it.
+    """
 
     rows: list[Row] = field(default_factory=list)
     texts: Texts = field(default_factory=Texts)
     has_plain: bool = True
     failure: ToolkitError | None = None
+    not_read: list[str] = field(default_factory=list)
+
+
+@dataclass
+class Batch:
+    """The newest revisions of at most 50 pages, by the title of each page.
+
+    `normal` gives the usual form of a typed title, and `targets` has each redirect.
+    """
+
+    pages: dict[str, Row] = field(default_factory=dict)
+    normal: dict[str, str] = field(default_factory=dict)
+    targets: dict[str, str] = field(default_factory=dict)
+
+    def end_of(self, title: str) -> str:
+        """Give the page at the end of a redirect, which can go to another redirect."""
+        seen = set()
+        while title in self.targets and title not in seen:
+            seen.add(title)
+            title = self.targets[title]
+        return title
 
 
 def plain_text(markup: str) -> str:
@@ -58,11 +83,11 @@ def text_of(revision: Row) -> str:
 
 def read(
     client: http.Client, wiki: Wiki, wanted: dict[str, str], *, text: bool
-) -> tuple[dict[str, str], dict[str, Row]]:
+) -> Batch:
     """Read the newest revision of at most 50 pages.
 
-    Give each redirect with its target, and each page by its title.
     An answer that is too long comes in parts, and a page can be in several of them.
+    A title of another wiki, such as "fr:Paris", gives no page.
     """
     params = {
         "action": "query",
@@ -71,42 +96,46 @@ def read(
         "rvslots": "main",
         **wanted,
     }
-    targets: dict[str, str] = {}
-    pages: dict[str, Row] = {}
+    got = Batch()
     place: dict[str, str] | None = {}
     while place is not None:
         data = wiki_api.ask(client, wiki.api, {**params, **place})
         part = data["query"]
-        targets |= {each["from"]: each["to"] for each in part.get("redirects", [])}
-        for page in part["pages"]:
-            pages.setdefault(page["title"], {}).update(page)
+        for name, titles in (("normalized", got.normal), ("redirects", got.targets)):
+            titles |= {each["from"]: each["to"] for each in part.get(name, [])}
+        for page in part.get("pages", []):
+            got.pages.setdefault(page["title"], {}).update(page)
         place = wiki_api.next_place(data)
-    return targets, pages
+    return got
 
 
 def pages(client: http.Client, wiki: Wiki, titles: Sequence[str]) -> Pages:
     """Give the texts of several pages, at most 50 with each request.
 
-    An error after the first request keeps the pages so far.
+    There is one row for each title, in the same order. An error after the first
+    request keeps the pages so far.
     """
     found = Pages()
-    for batch in _batches(titles):
+    typed = list(dict.fromkeys(unicodedata.normalize("NFC", each) for each in titles))
+    for batch in _batches(typed):
         wanted = {"titles": "|".join(batch), "redirects": "1"}
         try:
-            targets, got = read(client, wiki, wanted, text=True)
+            got = read(client, wiki, wanted, text=True)
         except ToolkitError as error:
             if not found.rows:
                 raise
             found.failure = error
+            found.not_read = typed[len(found.rows) :]
             return found
-        old_titles = {target: old for old, target in targets.items()}
-        for title, page in got.items():
-            newest = page.get("revisions", [None])[0]
+        for each in batch:
+            usual = got.normal.get(each, each)
+            title = got.end_of(usual)
+            newest = got.pages.get(title, {}).get("revisions", [None])[0]
             text = "" if newest is None else text_of(newest)
             found.rows.append(
                 {
                     **_page_row(wiki, title),
-                    "redirected_from": old_titles.get(title),
+                    "redirected_from": None if title == usual else usual,
                     "missing": newest is None,
                     "revision": newest and newest["revid"],
                     "characters": len(text),
@@ -179,7 +208,7 @@ def page(
     name, text, has_plain = data["title"], data["wikitext"], True
     if wanted.plain:
         extract = _extract(client, wiki, name)
-        has_plain = extract is not None
+        has_plain = bool(extract)
         text = extract or text
     renamed = data.get("redirects", [])
     row = {
@@ -189,7 +218,7 @@ def page(
         "characters": len(text),
         "sections": [
             {
-                "number": each["index"],
+                "number": _number(each["index"], wanted.section),
                 "level": int(each["level"]),
                 "title": plain_text(each["line"]),
             }
@@ -202,6 +231,15 @@ def page(
         ],
     }
     return Pages([row], Texts({name: text}), has_plain=has_plain)
+
+
+def _number(index: str, section: int | None) -> str:
+    """Give the number of a section in the full page.
+
+    In the answer for one section, the numbers start again at 1. A section of a
+    template has no number of the page.
+    """
+    return str(int(index) + section - 1) if section and index.isdecimal() else index
 
 
 def _extract(client: http.Client, wiki: Wiki, title: str) -> str | None:

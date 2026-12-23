@@ -10,6 +10,7 @@ from tests.toolkit.commands.wiki_run import (
     APIS,
     FANDOM,
     LOST,
+    SPANISH,
     WIKIPEDIA,
     add,
     failed,
@@ -21,7 +22,13 @@ from tests.toolkit.commands.wiki_run import (
     wiki,
 )
 from tests.toolkit.fake_web import FakeWeb, json_answer
-from tests.toolkit.recorders.wiki import DELETED, FILM, OLD_TITLE, OLD_TITLES
+from tests.toolkit.recorders.wiki import (
+    DELETED,
+    FILM,
+    OLD_STATUSES,
+    OLD_TITLE,
+    OLD_TITLES,
+)
 
 TITLE = "The Day the Clown Cried (partially found unreleased Jerry Lewis drama film; "
 TITLE += "1972)"
@@ -57,6 +64,18 @@ def test_a_search_reads_the_text_of_the_articles(web: FakeWeb) -> None:
     assert first["size"] > 0
     assert first["timestamp"].endswith("Z")
     assert len(web.requests) == 1 + 1
+
+
+def test_a_search_of_the_text_gives_no_old_status(web: FakeWeb) -> None:
+    """Trap: this wiki also finds the page of an old title, which is a redirect."""
+    add(web, LOST, "search-old-status", "current-status")
+
+    result = passed("search", LOST, OLD_STATUSES, "--limit", "3")
+
+    old = result["pages"][2]
+    assert "(found internet animation; 2013)" in old["title"]
+    assert "(lost internet animation; 2013)" in old["found_as"]
+    assert params(web)["pageids"].count("|") == 0
 
 
 def test_a_search_of_the_titles_gives_the_current_and_the_old_title(
@@ -152,9 +171,7 @@ def test_a_prefix_of_a_category_finds_also_one_with_no_page(web: FakeWeb) -> Non
     """The list of the pages has fewer categories than the wiki."""
     add(web, FANDOM, "search-categories")
 
-    result = passed(
-        "search", FANDOM, "Lost Mandarin", "--prefix", "--namespace", "14", "--text"
-    )
+    result = passed("search", FANDOM, "Lost Mandarin", "--prefix", "--namespace", "14")
 
     assert params(web)["list"] == "allcategories"
     assert [row["title"] for row in result["pages"]] == [
@@ -162,6 +179,17 @@ def test_a_prefix_of_a_category_finds_also_one_with_no_page(web: FakeWeb) -> Non
         "Category:Lost Mandarin dubs",
     ]
     assert result["text_path"] is None
+
+
+def test_a_list_of_categories_has_no_texts(web: FakeWeb) -> None:
+    """A category can have no page, so the option does not go with it."""
+    code, envelope = run(
+        "search", FANDOM, "Lost", "--prefix", "--namespace", "14", "--text"
+    )
+
+    assert (code, envelope["error"]["code"]) == (2, "invalid_input")
+    assert "--text" in envelope["error"]["message"]
+    assert web.requests == []
 
 
 def test_a_search_with_no_result_is_empty_and_not_an_error(web: FakeWeb) -> None:
@@ -172,7 +200,7 @@ def test_a_search_with_no_result_is_empty_and_not_an_error(web: FakeWeb) -> None
     lines, _errors = text_of("search", LOST, "no such words", "--titles")
 
     assert lines == [
-        f"no pages for 'no such words' in the titles of {LOST}.",
+        f"0 pages for 'no such words' in the titles of {LOST}.",
     ]
 
 
@@ -246,13 +274,32 @@ def test_a_rate_limit_keeps_the_rows_and_the_key(web: FakeWeb) -> None:
     assert "cmcontinue" in params(web, 4)
 
 
+@pytest.mark.parametrize(
+    ("typed", "asked"),
+    [
+        ("Material encontrado", "Category:Material encontrado"),
+        ("Categoría:Material encontrado", "Categoría:Material encontrado"),
+        ("Serie: 2", "Category:Serie: 2"),
+    ],
+)
+def test_a_category_can_have_the_word_of_its_wiki(
+    web: FakeWeb, typed: str, asked: str
+) -> None:
+    """A name from a page of the wiki has the word in the language of the wiki."""
+    add(web, SPANISH, "category")
+
+    passed("category", SPANISH, typed, "--limit", "2")
+
+    assert params(web)["cmtitle"] == asked
+
+
 def test_an_empty_category_tells_how_to_find_its_name(web: FakeWeb) -> None:
     """A wiki gives the same answer for a category that does not exist."""
     add(web, LOST, json_answer({"query": {"categorymembers": []}}))
 
     lines, errors = text_of("category", LOST, "No such thing")
 
-    assert lines == [f"no pages in the category No such thing of {LOST}."]
+    assert lines == [f"0 pages in the category No such thing of {LOST}."]
     assert "--prefix --namespace 14" in errors
 
 
@@ -283,6 +330,26 @@ def test_the_history_of_an_old_title_does_not_follow_the_redirect(
     assert lines[1].startswith("146330 2021-05-24T04:26:17Z 95 (+95) ***: ")
 
 
+def test_the_next_part_of_a_history_has_the_facts_of_the_page(web: FakeWeb) -> None:
+    """The wiki sends them again only when the place does not name them as complete."""
+    add(web, WIKIPEDIA, "history", "history")
+    args = ("history", WIKIPEDIA, FILM, "--limit", "3")
+
+    key = passed(*args)["resume_key"]
+    passed(*args, "--resume", key)
+
+    assert params(web)["continue"] == "||"
+
+
+def test_the_history_of_a_title_of_another_wiki_is_empty(web: FakeWeb) -> None:
+    """The answer then has no page."""
+    add(web, WIKIPEDIA, "pages-of-another-wiki")
+
+    lines, _errors = text_of("history", WIKIPEDIA, "fr:Paris")
+
+    assert lines == [f"0 revisions of fr:Paris, on {WIKIPEDIA}."]
+
+
 def test_a_hidden_user_and_an_unknown_revision_before_are_null(web: FakeWeb) -> None:
     """An administrator can hide a user. The test makes the answer by hand."""
     revision = {"revid": 7, "parentid": 6, "size": 5, "timestamp": "2020-01-01T00:00Z"}
@@ -300,7 +367,7 @@ def test_the_history_of_a_deleted_article_names_the_log(web: FakeWeb) -> None:
 
     lines, errors = text_of("history", WIKIPEDIA, DELETED)
 
-    assert lines == [f"no revisions of {DELETED}, on {WIKIPEDIA}."]
+    assert lines == [f"0 revisions of {DELETED}, on {WIKIPEDIA}."]
     assert "lmt wiki log" in errors
 
 
@@ -327,6 +394,18 @@ def test_the_log_shows_one_line_for_each_entry(web: FakeWeb) -> None:
     assert "2024-11-01T00:40:44Z patrol/patrol ***" in lines
 
 
+def test_the_log_gives_the_new_title_of_a_page_that_moved(web: FakeWeb) -> None:
+    """The comment of a move can be empty."""
+    add(web, LOST, "log-move", "log-move")
+    args = ("log", LOST, OLD_TITLE, "--limit", "1")
+
+    result = passed(*args)
+    lines, _errors = text_of(*args)
+
+    assert result["entries"][0]["moved_to"] == TITLE
+    assert f"move/move to {TITLE}" in lines[-1]
+
+
 @pytest.mark.parametrize(
     "code", ["FailedToCallUnifiedSearch", "cirrussearch-too-busy-error", "maxlag"]
 )
@@ -348,6 +427,7 @@ def test_a_temporary_error_after_the_retries_gives_its_code(web: FakeWeb) -> Non
 
     assert (code, envelope["error"]["code"]) == (4, "wiki_error")
     assert "maxlag: The text of maxlag." in envelope["error"]["message"]
+    assert "some minutes later" in envelope["error"]["next"]
     assert not web.routes[APIS[LOST][0]]
 
 

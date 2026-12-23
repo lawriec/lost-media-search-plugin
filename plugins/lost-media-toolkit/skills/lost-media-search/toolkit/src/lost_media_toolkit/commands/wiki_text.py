@@ -1,7 +1,9 @@
 """The plain text of the results of `lmt wiki`, and the results with several lists."""
 
+from pathlib import Path
 from typing import Any
 
+from lost_media_toolkit.commands.output import count_text
 from lost_media_toolkit.models.results import Result, Shown
 
 DAY = len("2026-12-23")
@@ -11,14 +13,6 @@ FULL = f"Each list here has at most {SHOWN} rows. The full lists are in"
 LISTS = ("sections", "languages", "external_links")
 
 type Row = dict[str, Any]
-
-
-def count_text(number: int, noun: str) -> str:
-    """Give a count with its noun, for example "1 page" or "3 pages"."""
-    if number == 1:
-        return f"1 {noun}"
-    plural = f"{noun[:-1]}ies" if noun.endswith("y") else f"{noun}s"
-    return f"{number or 'no'} {plural}"
 
 
 def found_line(row: Row) -> str:
@@ -45,7 +39,8 @@ def revision_line(row: Row) -> str:
 def log_line(row: Row) -> str:
     """Give one entry of a log: its time, its kind, its user and its comment."""
     user, comment = row["user"] or "a hidden user", row["comment"] or ""
-    line = f"{row['timestamp']} {row['type']}/{row['action']} {user}"
+    moved = f" to {row['moved_to']}" if row["moved_to"] else ""
+    line = f"{row['timestamp']} {row['type']}/{row['action']}{moved} {user}"
     return f"{line}: {comment}" if comment else line
 
 
@@ -139,3 +134,16 @@ def item_result(name: str, found: Row) -> Result:
         }
         result.shown = Shown(text_of(_cut(names), _cut(ids)), {**found, **short}, FULL)
     return result
+
+
+def add_path(result: Result, path: Path | None) -> None:
+    """Add the file with the text to each form of the result."""
+    text_path = None if path is None else str(path)
+    line = "no text" if path is None else f"The text: {path}"
+    result.files = [] if path is None else [path]
+    heading, *rest = (result.text or result.summary).splitlines()
+    result.text = "\n".join([heading, line, *rest])
+    result.data = {**(result.data or {}), "text_path": text_path}
+    if result.shown is not None:
+        result.shown.lines.insert(1, line)
+        result.shown.data["text_path"] = text_path

@@ -26,6 +26,15 @@ def _dumps(data: object, *, indent: int | None = None) -> str:
     return json.dumps(redact_data(data), ensure_ascii=False, indent=indent)
 
 
+def count_text(number: int, noun: str) -> str:
+    """Give a count with its noun, for example "1 page" or "3 entries"."""
+    if number == 1:
+        return f"1 {noun}"
+    if noun.endswith("y"):
+        return f"{number} {noun[:-1]}ies"
+    return f"{number} {noun}{'es' if noun.endswith('s') else 's'}"
+
+
 def saved(path: Path, text_path: Path | None) -> tuple[list[str], list[Path]]:
     """Give the plain-text lines and the files of a saved file and its text."""
     if text_path is None:

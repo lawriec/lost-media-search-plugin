@@ -16,6 +16,9 @@ MOST_PROPERTIES = 50
 CACHE_NAME = "wikidata-properties.json"
 FIELDS = "labels|aliases|descriptions|claims"
 NO_ITEM = "no-such-entity"
+HOST = "www.wikidata.org"
+# The title of a work, the native label, and the name of a person in the own language.
+ORIGINAL = ("P1476", "P1705", "P1559")
 
 type Row = dict[str, Any]
 
@@ -46,6 +49,7 @@ def item(client: http.Client, name: str, host: str) -> Row:
         if "missing" not in entity:
             return _facts(client, entity, language)
     return {
+        "wiki": HOST,
         "id": None,
         "url": None,
         "label": None,
@@ -58,7 +62,13 @@ def item(client: http.Client, name: str, host: str) -> Row:
 
 def _facts(client: http.Client, entity: Row, language: str) -> Row:
     labels, others = entity["labels"], entity["aliases"]
-    names = [{**label, "kind": "label"} for label in labels.values()]
+    names = [
+        {**_text(claim["mainsnak"]["datavalue"]["value"]), "kind": "original"}
+        for number in ORIGINAL
+        for claim in entity["claims"].get(number, [])
+        if "datavalue" in claim["mainsnak"]
+    ]
+    names += [{**label, "kind": "label"} for label in labels.values()]
     names += [{**name, "kind": "alias"} for each in others.values() for name in each]
     found = [
         (claim["mainsnak"]["property"], claim["mainsnak"]["datavalue"]["value"])
@@ -71,6 +81,7 @@ def _facts(client: http.Client, entity: Row, language: str) -> Row:
     found.sort(key=lambda each: int(each[0].removeprefix("P")))
     property_names = _property_names(client, [number for number, _ in found])
     return {
+        "wiki": HOST,
         "id": entity["id"],
         "url": f"{PAGE}{entity['id']}",
         "label": _in_a_language(labels, language),
@@ -82,6 +93,10 @@ def _facts(client: http.Client, entity: Row, language: str) -> Row:
         ],
         "matches": [],
     }
+
+
+def _text(value: Row) -> Row:
+    return {"language": value["language"], "value": value["text"]}
 
 
 def _in_a_language(texts: dict[str, Row], language: str) -> str | None:

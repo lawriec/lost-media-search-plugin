@@ -5,10 +5,9 @@ An error of the API comes with the status 200, in the field `error` of the answe
 
 import json
 import re
-import secrets
 import time
 from collections.abc import Callable
-from dataclasses import asdict, dataclass, field
+from dataclasses import asdict, dataclass, field, fields
 from typing import Any
 from urllib.parse import quote
 
@@ -39,10 +38,9 @@ CACHE = "cache"
 CACHE_NAME = "wikis.json"
 KEPT_SECONDS = 30 * 24 * 3600
 FOLDER = "wiki"
-KEY = re.compile(r"[0-9a-f]{8}")
-KEY_BYTES = 4
 FORM = {"format": "json", "formatversion": "2"}
-SITE = {"action": "query", "meta": "siteinfo"}
+SITE = {"action": "query", "meta": "siteinfo", "siprop": "general|namespaces"}
+CATEGORIES = 14
 NOTHING_SENT = "the command sent no request."
 ADDRESS_ADVICE = (
     "give the host of the wiki, such as lostmediawiki.com or "
@@ -77,7 +75,8 @@ class Wiki:
 
     `name` is the host that answered, with its language part. `article` is the
     address of an article, with $1 in the place of the title. `site` is the ID of a
-    Wikimedia wiki in Wikidata.
+    Wikimedia wiki in Wikidata. `category` is the word before the name of a category
+    in the language of the wiki.
     """
 
     name: str
@@ -85,6 +84,7 @@ class Wiki:
     article: str
     site: str
     language: str
+    category: str
 
     def url_of(self, title: str) -> str:
         """Give the address of an article."""
@@ -106,27 +106,30 @@ def _bad_answer(host: str) -> ServiceFailedError:
     )
 
 
-def _send(
-    client: http.Client, api: str, params: dict[str, str], allow: tuple[str, ...]
-) -> tuple[dict[str, Any], httpx.URL]:
-    """Give the answer of the API, and the address that gave it."""
-    host = httpx.URL(api).host
-    lag = {"maxlag": "5"} if is_wikimedia(host) else {}
-    response = client.get(api, params={**params, **FORM, **lag}, policy=POLICY)
+def _send(client: http.Client, api: str, params: dict[str, str]) -> httpx.Response:
+    lag = {"maxlag": "5"} if is_wikimedia(httpx.URL(api).host) else {}
+    return client.get(api, params={**params, **FORM, **lag}, policy=POLICY)
+
+
+def _data_of(response: httpx.Response, allow: tuple[str, ...] = ()) -> dict[str, Any]:
+    """Give the answer of the API, or stop at its error."""
+    host = response.url.host
     data = http.json_body(response)
     if not isinstance(data, dict):
         raise _bad_answer(host)
     error = _error_of(data)
     if error is not None and error.get("code") not in allow:
         message = f"{host} gave the error {error.get('code')}: {error.get('info')}"
+        advice = "correct the words, the title or the number that the error names."
+        if error.get("code") in TEMPORARY:
+            advice = "run the same command again some minutes later."
         raise ServiceFailedError(
             message,
             not_done="the command got no data from this request.",
-            next_step="correct the words, the title or the number when the error names "
-            "one of them, or try again later.",
+            next_step=advice,
             code="wiki_error",
         )
-    return data, response.url
+    return data
 
 
 def ask(
@@ -140,8 +143,9 @@ def ask(
 
     The answer has the field `error` only for a code in `allow`.
     """
+    response = _send(client, api, params)
     try:
-        return _send(client, api, params, allow)[0]
+        return _data_of(response, allow)
     except ServiceFailedError as error:
         if error.code in NO_API:
             _forget(api)
@@ -159,9 +163,9 @@ def open_wiki(client: http.Client, typed: str) -> Wiki:
         return Wiki(**kept["wiki"])
     refusal = None
     for path in paths:
+        response = _send(client, f"{base}{path}", SITE)
         try:
-            data, url = _send(client, f"{base}{path}", SITE, ())
-            wiki = _wiki_of(data, url)
+            wiki = _wiki_of(_data_of(response), response.url)
         except ServiceFailedError as error:
             if error.code not in NO_API:
                 raise
@@ -209,6 +213,7 @@ def _wiki_of(data: dict[str, Any], url: httpx.URL) -> Wiki:
     facts = query.get("general") if isinstance(query, dict) else None
     if not isinstance(facts, dict):
         raise _bad_answer(url.host)
+    names = data["query"].get("namespaces", {}).get(str(CATEGORIES), {})
     folder = url.path.removesuffix(SCRIPT)
     server = facts["server"]
     return Wiki(
@@ -218,6 +223,7 @@ def _wiki_of(data: dict[str, Any], url: httpx.URL) -> Wiki:
         f"{facts['articlepath']}",
         site=facts["wikiid"],
         language=facts["lang"],
+        category=names.get("name", "Category"),
     )
 
 
@@ -233,10 +239,17 @@ def write_kept(name: str, data: dict[str, Any]) -> None:
 
 
 def _kept() -> dict[str, dict[str, Any]]:
-    """Give the kept wikis that are not too old, by their base address."""
+    """Give the kept wikis that are not too old, by their base address.
+
+    An entry of another version of the toolkit can have other fields.
+    """
     oldest = time.time() - KEPT_SECONDS
-    kept = read_kept(CACHE_NAME)
-    return {base: entry for base, entry in kept.items() if entry["at"] > oldest}
+    names = {each.name for each in fields(Wiki)}
+    return {
+        base: entry
+        for base, entry in read_kept(CACHE_NAME).items()
+        if entry["at"] > oldest and set(entry["wiki"]) == names
+    }
 
 
 def _keep(new: dict[str, dict[str, Any]], *, without: str = "") -> None:
@@ -285,21 +298,22 @@ class Listing:
 
     def key_of(self, place: dict[str, str]) -> str:
         """Keep the place of the next part in the state folder, and give its key."""
-        folder = state.ensure(FOLDER)
-        state.drop_older(folder, KEPT_SECONDS)
-        key = secrets.token_hex(KEY_BYTES)
         kept = {"question": self._question(), "place": place}
-        state.write_json(folder / f"{key}.json", kept)
-        return key
+        return state.keep_next_part(FOLDER, kept)
 
     def place_of(self, key: str | None) -> dict[str, str]:
-        """Give the place that a key names, or stop when it is from another list."""
+        """Give the place that a key names, or stop when it is from another list.
+
+        The end of `continue` names the parts of the answer that are complete. With no
+        name there, the wiki gives the facts of the page again.
+        """
         if key is None:
             return {}
-        path = state.state_dir() / FOLDER / f"{key}.json"
-        kept = state.read_json(path) if KEY.fullmatch(key) else None
+        kept = state.next_part(FOLDER, key)
         if isinstance(kept, dict) and kept["question"] == self._question():
-            return kept["place"]
+            place = kept["place"]
+            before = place.get("continue", "").rpartition("||")[0]
+            return {**place, "continue": f"{before}||"}
         message = f"there is no next part of this list with the key '{key}'."
         raise InvalidInputError(
             message,

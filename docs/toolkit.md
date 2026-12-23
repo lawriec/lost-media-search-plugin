@@ -145,7 +145,7 @@ The commands and the services use these modules for each task that two of them s
 | `models/results.py` | `Result`, `Shown`, `Check`, `service_problem` and `sentence` |
 | `models/prices.py`, `services/ledger.py` | The cost of a paid call, and the ledger with the check before the call, as `docs/costs.md` tells |
 | `models/timestamps.py` | `moment`, the time of an archive timestamp of 4 to 14 digits, `valid_timestamp`, `in_period`, `distance`, and `clock`, a time in media as `HH:MM:SS` |
-| `client/state.py` | `state_dir`, `ensure`, `held`, `lock`, `pace`, `write_private`, `write_json`, `read_json`, `write_cache`, `read_cache`, `drop_oldest`, `drop_older`, and `replace`, which waits up to 1 s while another process has the file open |
+| `client/state.py` | `state_dir`, `ensure`, `held`, `lock`, `pace`, `write_private`, `write_json`, `read_json`, `write_cache`, `read_cache`, `drop_oldest`, `drop_older`, `keep_next_part` and `next_part` (the place of a list that `--resume` continues), and `replace`, which waits up to 1 s while another process has the file open |
 | `client/files.py` | `find_investigation`, `investigation_folder`, `result_path`, `write_result` (a file in one step), `part_file` (a hidden file for the bytes that arrive), `slugify` and `now` |
 | `client/terminal.py` | `warn`, `progress`, `echo` and `use_utf_8` |
 | `client/http.py` | `Client` with `get`, `get_part`, `post` and `download`, `check_ok`, `json_body` and `retry_after` |
@@ -153,7 +153,7 @@ The commands and the services use these modules for each task that two of them s
 | `client/ports.py`, `client/network.py` | `refusal`, the reason why a host does not accept a connection, and `free_port`. `session`, the httpx client with the proxy and the certificates, and `check` |
 | `client/process.py` | `run`: the one place that starts a process, as `docs/processes.md` tells |
 | `client/ffmpeg.py` | `probe`, the length and the streams of a file, `extract_audio` and `cut` |
-| `commands/output.py` | `command`, `partial`, a result with an error, and `saved` for the lines of a saved file and its text |
+| `commands/output.py` | `command`, `partial`, a result with an error, `count_text`, and `saved` for the lines of a saved file and its text |
 | `services/pages.py` | The extension, the charset and the text of an archived page, and `write_text` |
 
 ### The environment

@@ -37,6 +37,13 @@ REVISIONS = {
     "rvprop": "ids|timestamp|user|comment|size",
     "rvlimit": "3",
 }
+LOG = "type|timestamp|user|comment|details"
+SITE = {"meta": "siteinfo", "siprop": "general|namespaces"}
+OLD_STATUSES = "redirect"
+SPANISH = "https://lostmedia.fandom.com/es/api.php"
+RENAMED_TWICE = (
+    "Fire Emblem: Maiden of Darkness (Cancelled Nintendo 64DD game; 1997-2000)"
+)
 FIELDS = "labels|aliases|descriptions|claims"
 
 
@@ -56,6 +63,14 @@ def _search(name: str, api: str, words: str, what: str, limit: str) -> Request:
         srprop="size|timestamp|snippet|redirecttitle",
         srlimit=limit,
     )
+
+
+def _current_status(answers: Mapping[str, httpx.Response]) -> Request:
+    found = answers["search-old-status"].json()["query"]["search"]
+    ids = "|".join(
+        str(page["pageid"]) for page in found if page["snippet"].startswith("#")
+    )
+    return _ask("current-status", LOST, "query", pageids=ids, redirects="1", **NEWEST)
 
 
 def _current_titles(answers: Mapping[str, httpx.Response]) -> Request:
@@ -106,24 +121,27 @@ RECORDER = Recorder(
     folder="wiki",
     policy=POLICY,
     requests=(
-        _ask("site-lost-media", LOST, "query", meta="siteinfo"),
+        _ask("site-lost-media", LOST, "query", **SITE),
         _ask(
             "site-wrong-path",
             "https://lostmediaarchive.fandom.com/w/api.php",
             "query",
-            meta="siteinfo",
+            **SITE,
         ),
-        _ask("site-fandom", FANDOM, "query", meta="siteinfo"),
+        _ask("site-fandom", FANDOM, "query", **SITE),
         _ask(
             "site-moved",
             "https://lostmedia.fandom.com/api.php",
             "query",
-            meta="siteinfo",
+            **SITE,
         ),
-        _ask("site-wikipedia", WIKIPEDIA, "query", meta="siteinfo"),
+        _ask("site-spanish", SPANISH, "query", **SITE),
+        _ask("site-wikipedia", WIKIPEDIA, "query", **SITE),
         _search("search-text", LOST, "clown cried", "text", "3"),
         _search("search-titles", LOST, OLD_TITLES, "title", "5"),
         _current_titles,
+        _search("search-old-status", LOST, OLD_STATUSES, "text", "3"),
+        _current_status,
         _search("search-fandom", FANDOM, "clown", "text", "3"),
         _search("search-no-titles", FANDOM, "clown", "title", "3"),
         _ask(
@@ -153,7 +171,7 @@ RECORDER = Recorder(
         ),
         _ask("page-many-links", WIKIPEDIA, "parse", page=FILM, prop=PARTS),
         _ask("page-missing", WIKIPEDIA, "parse", page=DELETED, prop=PARTS),
-        _ask("page-section", WIKIPEDIA, "parse", page=FILM, prop=PARTS, section="0"),
+        _ask("page-section", WIKIPEDIA, "parse", page=FILM, prop=PARTS, section="3"),
         _ask("page-revision", WIKIPEDIA, "parse", oldid=FIRST_REVISION, prop=PARTS),
         _ask("page-fandom", FANDOM, "parse", page=FANDOM_PAGE, prop=PARTS),
         _ask(
@@ -180,6 +198,22 @@ RECORDER = Recorder(
             redirects="1",
             **WITH_TEXT,
         ),
+        _ask(
+            "pages-renamed-twice",
+            LOST,
+            "query",
+            titles=RENAMED_TWICE,
+            redirects="1",
+            **WITH_TEXT,
+        ),
+        _ask(
+            "pages-of-another-wiki",
+            WIKIPEDIA,
+            "query",
+            titles="fr:Paris",
+            redirects="1",
+            **WITH_TEXT,
+        ),
         _ask("history", WIKIPEDIA, "query", titles=FILM, rvdir="newer", **REVISIONS),
         _ask(
             "history-redirect",
@@ -196,8 +230,17 @@ RECORDER = Recorder(
             "query",
             list="logevents",
             letitle=DELETED,
-            leprop="type|timestamp|user|comment",
+            leprop=LOG,
             lelimit="50",
+        ),
+        _ask(
+            "log-move",
+            LOST,
+            "query",
+            list="logevents",
+            letitle=OLD_TITLE,
+            leprop=LOG,
+            lelimit="1",
         ),
         _ask("category", LOST, "query", **_members("2")),
         _next_members,

@@ -17,7 +17,13 @@ from tests.toolkit.commands.wiki_run import (
     text_of,
 )
 from tests.toolkit.fake_web import FakeWeb, json_answer
-from tests.toolkit.recorders.wiki import DELETED, FANDOM_PAGE, FILM, OLD_TITLE
+from tests.toolkit.recorders.wiki import (
+    DELETED,
+    FANDOM_PAGE,
+    FILM,
+    OLD_TITLE,
+    RENAMED_TWICE,
+)
 
 SHOWN = 25
 CURRENT = 318851
@@ -78,7 +84,7 @@ def test_the_plain_text_shows_the_start_of_each_list(web: FakeWeb) -> None:
     assert f"External links ({LINKS}):" in lines
     assert f"  and {LINKS - SHOWN} more" in lines
     assert "  1 Plot" in lines
-    assert lines[-2].startswith("The text: ")
+    assert lines[1].startswith("The text: ")
     path = lines[-1].rpartition(" ")[2].removesuffix(".")
     assert len(read(path).splitlines()) > len(lines)
 
@@ -87,15 +93,41 @@ def test_a_section_and_an_old_revision_are_parts_of_a_page(web: FakeWeb) -> None
     """An old revision can hold names and links that later edits removed."""
     add(web, WIKIPEDIA, "page-section", "page-revision")
 
-    section = passed("page", WIKIPEDIA, FILM, "--section", "0")
+    section = passed("page", WIKIPEDIA, FILM, "--section", "3")
     old = passed("page", WIKIPEDIA, FILM, "--revision", "20954246", "--out", "old.txt")
 
-    assert params(web, 1)["section"] == "0"
+    assert params(web, 1)["section"] == "3"
     assert params(web)["oldid"] == "20954246"
     assert "page" not in params(web)
-    assert section["pages"][0]["characters"] > 0
+    first = section["pages"][0]["sections"][0]
+    assert (first["number"], first["title"]) == ("3", "Production")
     assert old["pages"][0]["revision"] == OLD
     assert old["text_path"] == str(Path("old.txt").resolve())
+
+
+def test_a_revision_of_another_page_gives_a_warning(web: FakeWeb) -> None:
+    """The wiki finds a revision from its number alone."""
+    add(web, WIKIPEDIA, "page-revision")
+
+    code, envelope = run("page", WIKIPEDIA, "Jim Henson", "--revision", str(OLD))
+
+    assert code == 0
+    assert envelope["warnings"] == [
+        f"revision {OLD} is a text of the page The Day the Clown Cried."
+    ]
+
+
+def test_a_long_text_shows_the_path_of_the_page(web: FakeWeb) -> None:
+    """The start of the lines on stdout has it. The test makes the page by hand."""
+    link = "https://example.org/" + "a" * 300
+    parts = {"sections": [], "externallinks": [link] * 20, "langlinks": []}
+    page = {"title": "A", "wikitext": "The text.", "revid": 1, **parts}
+    add(web, LOST, json_answer({"parse": page}))
+
+    lines, _errors = text_of("page", LOST, "A")
+
+    assert lines[1].startswith("The text: ")
+    assert "These are 5 of" in lines[-1]
 
 
 def test_plain_gives_the_text_with_no_markup(web: FakeWeb) -> None:
@@ -119,6 +151,18 @@ def test_a_wiki_with_no_plain_text_gives_wikitext_and_a_warning(web: FakeWeb) ->
     assert code == 0
     assert "gives no plain text" in envelope["warnings"][0]
     assert read(envelope["files"][0]).startswith("[[File:Chuckles")
+
+
+def test_an_empty_plain_text_gives_wikitext_and_a_warning(web: FakeWeb) -> None:
+    """The test makes the answer by hand: a page can have only tables."""
+    empty = {"query": {"pages": [{"title": FILM, "extract": ""}]}}
+    add(web, WIKIPEDIA, "page-many-links", json_answer(empty))
+
+    code, envelope = run("page", WIKIPEDIA, FILM, "--plain")
+
+    assert code == 0
+    assert "no plain text" in envelope["warnings"][0]
+    assert "{{" in read(envelope["files"][0])
 
 
 def test_a_page_that_does_not_exist_names_the_log(web: FakeWeb) -> None:
@@ -162,6 +206,50 @@ def test_the_plain_text_of_many_pages_has_one_line_for_each(web: FakeWeb) -> Non
     assert lines[0] == f"1 page of {LOST}"
     assert f"missing: {DELETED}" in lines
     assert any(f"redirected from {OLD_TITLE}" in line for line in lines)
+
+
+def test_two_titles_of_one_page_give_a_row_each(web: FakeWeb) -> None:
+    """The file has the text one time."""
+    add(web, LOST, "pages")
+    current = OLD_TITLE.replace("Lewis film", "Lewis drama film")
+
+    result = passed("page", LOST, OLD_TITLE, current)
+
+    rows = result["pages"]
+    assert [row["title"] for row in rows] == [current, current]
+    assert [row["redirected_from"] for row in rows] == [OLD_TITLE, None]
+    assert read(result["text_path"]).count("=====\n") == 1
+
+
+def test_a_page_with_two_old_titles_names_the_typed_one(web: FakeWeb) -> None:
+    """A redirect can go to another redirect."""
+    add(web, LOST, "pages-renamed-twice")
+
+    row = passed("page", LOST, RENAMED_TWICE, "Heat Melts Cube")["pages"][0]
+
+    assert row["title"].startswith("Fire Emblem: Ankoku no Miko (")
+    assert row["redirected_from"] == RENAMED_TWICE
+
+
+def test_two_redirects_that_go_to_each_other_stop(web: FakeWeb) -> None:
+    """The test makes the answer by hand."""
+    loop = [{"from": "A", "to": "B"}, {"from": "B", "to": "A"}]
+    add(web, LOST, json_answer({"query": {"redirects": loop}}))
+
+    rows = passed("page", LOST, "A", "B")["pages"]
+
+    assert [row["missing"] for row in rows] == [True, True]
+
+
+def test_a_title_of_another_wiki_is_missing(web: FakeWeb) -> None:
+    """The answer has no page for it."""
+    add(web, WIKIPEDIA, "pages-of-another-wiki")
+
+    code, envelope = run("page", WIKIPEDIA, "fr:Paris", "de:Berlin")
+
+    assert code == 0
+    assert [row["missing"] for row in envelope["result"]["pages"]] == [True, True]
+    assert "does not have fr:Paris, de:Berlin" in envelope["warnings"][0]
 
 
 def answer_of(*titles: str, more: str | None = None) -> httpx.Response:
@@ -219,6 +307,7 @@ def test_a_rate_limit_keeps_the_pages_so_far(web: FakeWeb) -> None:
     assert text_path in envelope["files"]
     assert "Page 49" in read(text_path)
     assert nothing["result"] is None
+    assert envelope["result"]["not_read"] == ["Page 50"]
 
 
 @pytest.mark.parametrize(

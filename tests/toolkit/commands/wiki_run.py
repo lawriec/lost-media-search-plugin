@@ -13,11 +13,13 @@ from tests.toolkit.recorded import answer
 
 LOST = "lostmediawiki.com"
 FANDOM = "lostmediaarchive.fandom.com"
+SPANISH = "lostmedia.fandom.com/es"
 WIKIPEDIA = "en.wikipedia.org"
 WIKIDATA = "www.wikidata.org/w/api.php"
 APIS = {
     LOST: (f"{LOST}/w/api.php", "site-lost-media"),
     FANDOM: (f"{FANDOM}/api.php", "site-fandom"),
+    SPANISH: ("lostmedia.fandom.com/es/api.php", "site-spanish"),
     WIKIPEDIA: (f"{WIKIPEDIA}/w/api.php", "site-wikipedia"),
 }
 

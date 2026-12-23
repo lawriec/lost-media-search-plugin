@@ -196,7 +196,7 @@ Read a file when its row matches the next step, before the first search of that 
 Read each page that the investigation needs, by these routes in order:
 
 1. The tools of the harness.
-2. The official API through `lmt`, for example `lmt wiki` for the Lost Media Wiki, whose page refuses a plain request.
+2. The official API of the site, for example `lmt wiki` for the Lost Media Wiki, whose pages refuse a script.
 3. An archived copy, with `lmt archive` and the other archives of `sources/web-archives.md`.
 4. The browser of the harness, when it has one.
 5. The user, with an entry in `## For the user`.

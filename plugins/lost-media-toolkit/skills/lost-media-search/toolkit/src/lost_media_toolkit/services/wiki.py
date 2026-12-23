@@ -1,7 +1,8 @@
 """The lists of a wiki: a search, a category, the history and the logs of a title."""
 
 import functools
-from collections.abc import Callable
+import itertools
+from collections.abc import Callable, Iterable
 from dataclasses import dataclass
 from typing import Any, Literal
 
@@ -15,7 +16,7 @@ from lost_media_toolkit.models.errors import (
 )
 from lost_media_toolkit.models.results import Check, service_problem
 from lost_media_toolkit.services import wiki_api
-from lost_media_toolkit.services.wiki_api import Found, Listing, Part, Wiki
+from lost_media_toolkit.services.wiki_api import CATEGORIES, Found, Listing, Part, Wiki
 from lost_media_toolkit.services.wiki_pages import (
     PAGES,
     Texts,
@@ -25,7 +26,6 @@ from lost_media_toolkit.services.wiki_pages import (
 )
 
 ROWS = 500
-CATEGORIES = 14
 NO_TITLE_SEARCH = "search-title-disabled"
 CHECKED = {
     "Wikipedia": "https://en.wikipedia.org/w/api.php",
@@ -41,7 +41,7 @@ type Kind = Literal["text", "titles", "prefix"]
 type Row = dict[str, Any]
 
 
-def _ids(rows: list[Row]) -> str:
+def _ids(rows: Iterable[Row]) -> str:
     return "|".join(str(row["pageid"]) for row in rows)
 
 
@@ -58,23 +58,31 @@ def _complete(
 
     A wiki can rename a page, and the old title is then a redirect.
     """
-    wanted = {"pageids": _ids(rows), "redirects": "1"}
-    targets, pages = read(client, wiki, wanted, text=texts is not None)
-    for row in rows:
-        old = row["title"]
-        title = targets.get(old, old)
-        if title != old:
-            row.update(title=title, url=wiki.url_of(title), found_as=old, snippet=None)
-        page = pages.get(title, {})
-        if "revisions" in page:
-            newest = page["revisions"][0]
-            row.update(size=newest["size"], timestamp=newest["timestamp"])
-            if texts is not None:
-                texts.of[title] = text_of(newest)
+    for batch in itertools.batched(rows, PAGES, strict=False):
+        wanted = {"pageids": _ids(batch), "redirects": "1"}
+        got = read(client, wiki, wanted, text=texts is not None)
+        for row in batch:
+            old = row["title"]
+            title = got.end_of(old)
+            if title != old:
+                row.update(
+                    title=title, url=wiki.url_of(title), found_as=old, snippet=None
+                )
+            page = got.pages.get(title, {})
+            if "revisions" in page:
+                newest = page["revisions"][0]
+                row.update(size=newest["size"], timestamp=newest["timestamp"])
+                if texts is not None:
+                    texts.of[title] = text_of(newest)
+
+
+def _old_titles(rows: list[Row]) -> list[Row]:
+    """Give the pages that can be a redirect: its text starts with "#REDIRECT"."""
+    return [row for row in rows if (row["snippet"] or "").startswith("#")]
 
 
 def _found_page(wiki: Wiki, page: Row) -> Row:
-    title = page.get("title") or f"Category:{page['category']}"
+    title = page.get("title") or f"{wiki.category}:{page['category']}"
     snippet = plain_text(page.get("snippet", ""))
     return {
         "title": title,
@@ -121,8 +129,10 @@ def search(
         if "error" in data:
             raise _no_title_search(wiki)
         rows = [_found_page(wiki, page) for page in data["query"][name]]
-        if name != "allcategories" and rows and (asked.text or asked.kind != "text"):
-            _complete(client, wiki, rows, texts if asked.text else None)
+        if name != "allcategories":
+            is_known = asked.kind == "text" and not asked.text
+            unknown = _old_titles(rows) if is_known else rows
+            _complete(client, wiki, unknown, texts if asked.text else None)
         return _without_ids(rows)
 
     listing = Listing(
@@ -160,7 +170,9 @@ def category(
 ) -> tuple[Found, Texts]:
     """Give the pages of a category, and with `text` also their texts."""
     texts = Texts()
-    title = name if name.lower().startswith("category:") else f"Category:{name}"
+    word = name.partition(":")[0].strip().lower()
+    is_full = ":" in name and word in {"category", wiki.category.lower()}
+    title = name if is_full else f"Category:{name}"
     params = {"cmtitle": title, "cmprop": "ids|title"}
     if text:
         params["cmtype"] = "page"
@@ -176,7 +188,7 @@ def category(
             for page in data["query"]["categorymembers"]
         ]
         if rows and text:
-            pages = read(client, wiki, {"pageids": _ids(rows)}, text=True)[1]
+            pages = read(client, wiki, {"pageids": _ids(rows)}, text=True).pages
             texts.of |= {
                 title: text_of(page["revisions"][0])
                 for title, page in pages.items()
@@ -193,6 +205,11 @@ def category(
         about=("category", *params.values()),
     )
     return wiki_api.read_list(client, listing, wanted), texts
+
+
+def facts_of(answer: Row) -> Row:
+    """Give the facts of the page of a history. A title of another wiki has none."""
+    return next(iter(answer["query"].get("pages", [])), {})
 
 
 def history(
@@ -213,7 +230,7 @@ def history(
         wiki=wiki,
         params={"action": "query", "prop": "revisions|info", **params},
         size="rvlimit",
-        rows_of=lambda data: data["query"]["pages"][0].get("revisions", []),
+        rows_of=lambda data: facts_of(data).get("revisions", []),
         most=ROWS,
         about=("history", *params.values()),
     )
@@ -243,7 +260,7 @@ def log(
     wanted: Part,
 ) -> Found:
     """Give the entries of the logs for a title, the newest first."""
-    params = {"letitle": title, "leprop": "type|timestamp|user|comment"}
+    params = {"letitle": title, "leprop": "type|timestamp|user|comment|details"}
     if kind is not None:
         params["letype"] = kind
     names = ("type", "action", "timestamp", "user", "comment")
@@ -253,6 +270,7 @@ def log(
         size="lelimit",
         rows_of=lambda data: [
             {name: entry.get(name) for name in names}
+            | {"moved_to": entry.get("params", {}).get("target_title")}
             for entry in data["query"]["logevents"]
         ],
         most=ROWS,

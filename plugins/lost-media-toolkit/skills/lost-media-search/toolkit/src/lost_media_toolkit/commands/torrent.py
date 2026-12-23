@@ -24,11 +24,6 @@ STOP_MESSAGES = {
 }
 
 
-def count_text(count: int, noun: str) -> str:
-    """Give a count with its noun, for example "1 file" or "3 files"."""
-    return f"{count} {noun}" if count == 1 else f"{count} {noun}s"
-
-
 def file_line(row: FileRow) -> str:
     """Give one line of the file list: the index, the size, the path and the flag."""
     line = f"{row['index']:>5}  {size_text(row['size']):>9}  {row['path']}"
@@ -49,7 +44,7 @@ def info_text(facts: Facts) -> str:
     """Give the plain text above the file list."""
     lines = [
         (
-            f"{facts.name}: {count_text(len(facts.files), 'file')}, "
+            f"{facts.name}: {output.count_text(len(facts.files), 'file')}, "
             f"{size_text(facts.total_size or 0)}, infohash {facts.infohash}."
         ),
         (
@@ -130,7 +125,7 @@ def info(**options: Unpack[InfoOptions]) -> Result:
     """
     facts = torrent.examine(options["source"], options["timeout"])
     return Result(
-        summary=f"{facts.name}: {count_text(len(facts.files), 'file')}, "
+        summary=f"{facts.name}: {output.count_text(len(facts.files), 'file')}, "
         f"{size_text(facts.total_size or 0)}",
         text=info_text(facts),
         data=asdict(facts),
@@ -247,7 +242,7 @@ def get(**options: Unpack[GetOptions]) -> Result:
             partial=Partial(result=data, text=text),
         )
     return Result(
-        summary=f"{count_text(len(done.chosen), 'file')} complete in {dest}",
+        summary=f"{output.count_text(len(done.chosen), 'file')} complete in {dest}",
         text=text,
         data=data,
         files=[dest / done.attempt.files[index]["path"] for index in done.chosen],

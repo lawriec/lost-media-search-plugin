@@ -141,7 +141,7 @@ def list_captures(limit: int | None, **options: Unpack[ListOptions]) -> Result:
     part = _read(start, options["max_crawls"])
     question = part.question
     more = _warn_limits(part.answers, f"Give --resume {part.resume_key}.")
-    count = archive_text.count_text(len(part.rows), "capture")
+    count = output.count_text(len(part.rows), "capture")
     summary = f"{count} of {archive_text.subject(question)}"
     heading = [
         f"{summary}.",
@@ -187,10 +187,7 @@ def summary(**options: Unpack[ListOptions]) -> Result:
         json.dumps({**data, "counts": full}, ensure_ascii=False, indent=2).encode(),
     )
     total = sum(counts.captures for counts in part.counts.values())
-    text = (
-        f"{archive_text.count_text(total, 'capture')} of "
-        f"{archive_text.subject(question)}"
-    )
+    text = f"{output.count_text(total, 'capture')} of {archive_text.subject(question)}"
     lines = [
         f"{text}.",
         *archive_text.archive_lines(part.answers),
@@ -267,7 +264,7 @@ def changes(**options: Unpack[ChangesOptions]) -> Result:
     if found.failure is not None:
         raise found.failure
     more = _warn_limits(found.answers, "Give a shorter period with --from and --to.")
-    count = archive_text.count_text(len(found.versions), "version")
+    count = output.count_text(len(found.versions), "version")
     return Result(
         f"{count} of {archive_text.subject(question)}{more}",
         text="\n".join(archive_text.changes_lines(found)),
@@ -358,7 +355,7 @@ def crawls_list() -> Result:
     rows = [
         {"id": crawl.id, "first": crawl.first, "last": crawl.last} for crawl in every
     ]
-    text = archive_text.count_text(len(every), "crawl")
+    text = output.count_text(len(every), "crawl")
     return Result(
         f"{text} of Common Crawl, from {every[0].id} to {every[-1].id}",
         text=f"{text} of Common Crawl:",

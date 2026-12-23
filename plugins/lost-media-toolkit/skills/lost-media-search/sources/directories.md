@@ -21,14 +21,20 @@ Add to the plan each source that fits the media.
 Trap: a list does not tell which site refuses a script.
 
 Some lists are very large.
-This line writes a list on Wikipedia to a file, and gives the number of each section:
+To read a part of a list on Wikipedia, first get the numbers of its sections:
 
 ```bash
 lmt wiki page en.wikipedia.org "Wikipedia:List of online newspaper archives"
 ```
 
-Search the file for the country, or get one section with `--section <number>`.
-Trap: an edit of the page changes the numbers.
+The last line of the output names the file with all sections.
+Search it for the country, and then get that section by its number, here 130 for Mexico:
+
+```bash
+lmt wiki page en.wikipedia.org "Wikipedia:List of online newspaper archives" --section 130
+```
+
+- Get the numbers again for each search, because an edit of the page changes them.
 
 Each address below answered a script on 2026-12-22, if its entry does not say something else.
 

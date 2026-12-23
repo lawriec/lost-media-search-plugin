@@ -12,7 +12,6 @@ import libtorrent as lt
 import pytest
 from click.testing import CliRunner, Result
 from lost_media_toolkit.client import bittorrent
-from lost_media_toolkit.commands import torrent as torrent_command
 from lost_media_toolkit.commands.cli import main
 from lost_media_toolkit.models import torrent_files
 from lost_media_toolkit.models.errors import (
@@ -457,9 +456,3 @@ def test_a_libtorrent_that_does_not_load_fails(monkeypatch: pytest.MonkeyPatch) 
     assert type(bittorrent.LOAD_ERROR) is ImportError
     assert check.state == "fail"
     assert BROKEN in check.detail
-
-
-@pytest.mark.parametrize(("count", "expected"), [(1, "1 file"), (3, "3 files")])
-def test_a_count_has_the_correct_noun(count: int, expected: str) -> None:
-    """One file is singular, and each other count is plural."""
-    assert torrent_command.count_text(count, "file") == expected

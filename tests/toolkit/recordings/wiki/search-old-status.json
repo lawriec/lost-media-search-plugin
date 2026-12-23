@@ -1,0 +1,15 @@
+{
+  "service": "Wikis",
+  "recorded": "2026-12-23",
+  "request": {
+    "method": "GET",
+    "url": "https://lostmediawiki.com/w/api.php?action=query&list=search&srsearch=redirect&srwhat=text&srnamespace=0&srprop=size%7Ctimestamp%7Csnippet%7Credirecttitle&srlimit=3&format=json&formatversion=2"
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json; charset=utf-8"
+    },
+    "text": "{\"batchcomplete\":true,\"continue\":{\"sroffset\":3,\"continue\":\"-||\"},\"query\":{\"searchinfo\":{\"totalhits\":12875},\"search\":[{\"ns\":0,\"title\":\"Mentally Advanced Series \\\"Redirect Animation\\\" (found internet animation; 2013)\",\"pageid\":11076,\"size\":4339,\"snippet\":\"|image=Mentally Advanced Series <span class=\\\"searchmatch\\\">Redirect</span> Animation Screenshot.png\\n...(archived).] Retrieved 11 Feb &#039;17&lt;/ref&gt; The purpose of these videos was to <span class=\\\"searchmatch\\\">redirect</span> users to Dawn&#039;s official website, in order to watch episodes of the &#039;&#039;Menta\\n\",\"timestamp\":\"2026-10-23T00:33:17Z\"},{\"ns\":0,\"title\":\"Coal-Powered Cookie Train Album Release (found promotional animated video; 2012)\",\"pageid\":2317,\"size\":2442,\"snippet\":\"...awn Somewhere&#039;s YouTube channel (the other is the Mentally Advanced Series <span class=\\\"searchmatch\\\">Redirect</span> Animation.\\n*[[Mentally Advanced Series &quot;<span class=\\\"searchmatch\\\">Redirect</span> Animation&quot; (found internet animation; 2013)]]\\n\",\"timestamp\":\"2026-10-23T00:34:35Z\"},{\"ns\":0,\"title\":\"Mentally Advanced Series \\\"Redirect Animation\\\" (lost internet animation; 2013)\",\"pageid\":44910,\"size\":92,\"snippet\":\"#<span class=\\\"searchmatch\\\">REDIRECT</span> [[Mentally Advanced Series &quot;<span class=\\\"searchmatch\\\">Redirect</span> Animation&quot; (found internet animation; 2013)]]\\n\",\"timestamp\":\"2021-08-20T18:28:19Z\"}]}}"
+  }
+}

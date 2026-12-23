@@ -49,6 +49,9 @@ def test_an_article_gives_the_names_and_the_ids_of_its_item(web: FakeWeb) -> Non
     assert found["external_ids"][0]["property"] == "P345"
     assert found["external_ids"][0]["name"] == "IMDb ID"
     assert found["matches"] == []
+    assert found["wiki"] == "www.wikidata.org"
+    original = {"language": "en", "value": FILM, "kind": "original"}
+    assert found["names"][0] == original
     full = "".join(read(path) for path in envelope["files"]) or str(found)
     assert "alias" in full
 
