@@ -56,6 +56,7 @@ For Common Crawl, `crawls_read` gives each crawl with its number of captures and
   `list` and `summary` also stop at the number of crawls and of blocks of one call.
   Each stop is in the state, in `crawls_not_read`, in a warning and in the summary line.
   A part with only large or damaged crawls still gives the key of the next part.
+  The state of a `list` tells about its own part, and the state of a `summary` tells about each part until now.
 - `--resume KEY` gives the next part, also after a refusal.
   The key names the file `archive/<key>.json` in the state folder, with the question, the resume key of the CDX server, the crawls that are left and the place in the present crawl.
   Only `--limit` and `--max-crawls` go with it.
@@ -72,8 +73,8 @@ For Common Crawl, `crawls_read` gives each crawl with its number of captures and
 | Common Crawl refused, and it is the only selected archive | 5, `rate_limited`, with the rows before the refusal and the key of the next part. `get` gives a capture that it found before the refusal, with a warning |
 | The site is excluded, and the Wayback Machine is the only selected archive | 4, `site_excluded` |
 | The two archives failed | 4, or 5 when one cause is a rate limit, with `each_archive_failed` |
-| Each selected crawl failed | 4, `each_crawl_failed` |
-| Each selected crawl is too large | 2, `too_large` |
+| Each selected crawl failed, and the question has one part | 4, `each_crawl_failed` |
+| Each selected crawl is too large, and the question has one part | 2, `too_large` |
 
 ## The Wayback Machine
 

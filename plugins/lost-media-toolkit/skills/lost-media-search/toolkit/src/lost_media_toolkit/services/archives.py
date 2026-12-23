@@ -37,6 +37,8 @@ KEPT_SECONDS = 30 * 24 * 3600
 LINES_OF_A_PART = 50_000
 # These crawls get no second try, so a summary of more parts names them again.
 FOR_GOOD = frozenset({"too_large", "failed", "no_language"})
+# These errors tell that a part has only crawls that the command cannot read.
+NO_CRAWL = frozenset({"too_large", "each_crawl_failed"})
 
 type Kind = Literal["list", "summary"]
 
@@ -134,15 +136,20 @@ class Part:
 
 def read_part(start: Start, max_crawls: int | None) -> Part:
     """Read one part of a question, and keep the place of the next one."""
-    part, asked = _read(start, max_crawls)
+    part, asked = _read(start, max_crawls, continues=True)
     places = {name: answer.place for name, answer in asked.items() if answer.place}
     if places and not all(answer.nothing for answer in asked.values()):
         part.resume_key = _next(start, part.answers, places).keep()
     return part
 
 
-def _read(start: Start, max_crawls: int | None) -> tuple[Part, dict[str, Answer]]:
-    """Ask each archive of the part at the same time, and join the answers."""
+def _read(
+    start: Start, max_crawls: int | None, *, continues: bool = False
+) -> tuple[Part, dict[str, Answer]]:
+    """Ask each archive of the part at the same time, and join the answers.
+
+    `continues` tells that the question can have a next part.
+    """
     question = start.question
     rows: list[Capture] = []
     if start.kind == "summary":
@@ -155,7 +162,10 @@ def _read(start: Start, max_crawls: int | None) -> tuple[Part, dict[str, Answer]
         collector = Collector(question, take, start.limit)
         place = start.places[name]
         if name == COMMON_CRAWL:
-            return common_crawl.ask(question, collector, place, max_crawls)
+            answer = common_crawl.ask(question, collector, place, max_crawls)
+            if continues and (place or answer.place):
+                _permit_no_crawl(answer)
+            return answer
         lines = start.limit or LINES_OF_A_PART
         return wayback_machine.ask(question, collector, place, lines)
 
@@ -179,6 +189,15 @@ def _read(start: Start, max_crawls: int | None) -> tuple[Part, dict[str, Answer]
         earlier=frozenset(start.finished),
     )
     return part, asked
+
+
+def _permit_no_crawl(answer: Answer) -> None:
+    """Take the error away when only large or damaged crawls are in a part.
+
+    The other parts of the question can have captures.
+    """
+    if answer.error is not None and answer.error.code in NO_CRAWL:
+        answer.state, answer.error, answer.nothing = "more", None, False
 
 
 def list_all(

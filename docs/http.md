@@ -44,6 +44,7 @@ The rules of each host:
 | `web.archive.org`, `archive.org` | 2.5 s | 5, 2 s | 429 |
 | `index.commoncrawl.org` | 1 s | 5, 2 s | 429 |
 | `data.commoncrawl.org` | 0.5 s | 3, 10 s, and never less than 10 s | 403, 429 and 503 |
+| `kagi.com` | 0.6 s | 5, 2 s | 429 |
 | Another host | None | 5, 2 s | 429 |
 
 ## The proxy and the certificates

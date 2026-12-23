@@ -92,7 +92,7 @@ def captions(**options: Unpack[CaptionsOptions]) -> Result:
 - The options arrive as keyword arguments, and a `TypedDict` gives their types.
   An option whose name is a Python keyword, such as `--from`, has a different Python name, such as `since`.
 - `commands/params.py` holds the parameter types that several commands share: `TIME` (seconds, `MM:SS` or `HH:MM:SS`), `TIMES`, `INDEXES`, `NAMES`, `TIMESTAMP` and `CAPTURE_TIME`.
-  It also holds `investigation_option` for the paid commands, `check_range`, and `refuse`, which stops a command when the command line gives options that do not go together.
+  It also holds `investigation_option` for the paid commands, and `refuse`, which stops a command when the command line gives options that do not go together.
 
 ## The layers
 

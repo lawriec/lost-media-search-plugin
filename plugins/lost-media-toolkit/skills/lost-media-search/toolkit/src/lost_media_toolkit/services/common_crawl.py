@@ -90,7 +90,7 @@ def ask(
         )
         if question.status is not None or question.mime is not None:
             _warn_no_types(reader.read_crawls)
-        return reader.conclude(left, ordered[most:], continues=place is not None)
+        return reader.conclude(left, ordered[most:])
 
 
 def _warn_no_types(read: list[dict[str, Any]]) -> None:

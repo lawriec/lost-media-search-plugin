@@ -498,3 +498,19 @@ def test_a_refusal_with_no_capture_before_it_is_an_error(crawls: FakeCrawls) -> 
 
     assert code == RateLimitedError.exit_code
     assert envelope["error"]["code"] == "rate_limited"
+
+
+@pytest.mark.parametrize("command", [("get",), ("changes",)])
+def test_only_damaged_crawls_is_an_error_when_there_is_no_next_part(
+    crawls: FakeCrawls, command: tuple[str]
+) -> None:
+    """These two commands have no --resume, so "no capture" is not true.
+
+    The test makes the 404 answers by hand, because no recorded crawl has them.
+    """
+    crawls.web.serve(DATA, lambda _request: httpx.Response(404))
+
+    code, envelope = run(*command, GNU, *ONLY)
+
+    assert code == ServiceFailedError.exit_code
+    assert envelope["error"]["code"] == "each_crawl_failed"
