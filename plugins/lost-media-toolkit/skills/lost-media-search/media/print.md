@@ -30,7 +30,7 @@ The addresses answered a script in 2026-12, if the entry does not say something 
 
 - **Stump the Bookseller, the solved requests of Loganberry Books.**
   Use it for a children's book: readers described books from memory, and the pages give the answers.
-  The live pages are gone (HTTP 404, checked 2026-12), so read the archived copies with `lmt wayback "http://www.loganberrybooks.com/solved-a.html" --get latest --text`.
+  The live pages are gone (HTTP 404, checked 2026-12), so read the archived copies with `lmt archive get "http://www.loganberrybooks.com/solved-a.html" --text`.
   Then search the text for the details of the plot.
   There is one page for each first letter of the title.
   These letters share a page: `ef`, `ij`, `qr`, `uv` and `xyz`, for example `solved-ef.html`.
@@ -127,7 +127,7 @@ The addresses answered a script in 2026-12, if the entry does not say something 
 - **Independent Voices**: a free collection on JSTOR of alternative newspapers, magazines and journals from the 1960s to the 1980s.
   It covers feminist, GI, campus, Native American, anti-war, Black Power, Hispanic, LGBT and right-wing press, and literary magazines.
   JSTOR gives a script a challenge page (checked 2026-12), so give the user `https://www.jstor.org/site/reveal-digital/independent-voices/`.
-  The archived pages of the first site of the collection list the issues of many titles: `lmt wayback "voices.revealdigital.org" --match host --collapse urlkey --status 200`.
+  The archived pages of the first site of the collection list the issues of many titles: `lmt archive list "voices.revealdigital.org" --match host --collapse urlkey --status 200`.
 
 ## Catalogues, cards and game books
 

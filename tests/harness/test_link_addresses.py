@@ -160,8 +160,8 @@ def test_an_ftp_address_is_not_checked(sites: FakeSites, tmp_path: Path) -> None
 
 def test_the_target_of_an_archive_command_is_not_checked(tmp_path: Path) -> None:
     """The agent asks an archive for that address, and it does not call the site."""
-    text = "Run `lmt wayback https://a.fake.net/old --json`.\n\n" + block(
-        'lmt commoncrawl "https://a.fake.net/older"',
+    text = "Run `lmt archive list https://a.fake.net/old --json`.\n\n" + block(
+        'lmt archive get "https://a.fake.net/older"',
         'lmt captions "https://a.fake.net/video"',
     )
     archived = ("not checked", "a command reads it from an archive")
@@ -176,7 +176,7 @@ def test_the_target_of_an_archive_command_is_not_checked(tmp_path: Path) -> None
 def test_an_address_that_one_place_can_check_is_checked(tmp_path: Path) -> None:
     """The same address can be the target of an archive command in another place."""
     skill = tmp_path / "search"
-    write(skill, "SKILL.md", "`lmt wayback https://a.fake.net/x`\n")
+    write(skill, "SKILL.md", "`lmt archive changes https://a.fake.net/x`\n")
     write(skill, "sources/web.md", "Read `https://a.fake.net/x`.\n")
 
     assert states(skill) == {"https://a.fake.net/x": ANSWERS}

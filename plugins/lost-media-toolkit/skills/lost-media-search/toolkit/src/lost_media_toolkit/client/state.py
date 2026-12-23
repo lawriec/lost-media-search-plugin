@@ -4,12 +4,13 @@ Results go to the investigation folder, and state goes here.
 The toolkit writes nothing into the plugin folder.
 """
 
+import contextlib
 import json
 import os
 import re
 import tempfile
 import time
-from collections.abc import Callable, Generator
+from collections.abc import Callable, Generator, Iterator
 from contextlib import contextmanager
 from pathlib import Path
 
@@ -195,3 +196,32 @@ def read_cache(
         return path.read_bytes()
     except OSError:
         return None
+
+
+def drop_oldest(folder: Path, most_bytes: int) -> None:
+    """Delete the oldest files of a folder until it has at most `most_bytes`."""
+    total = 0
+    for _time, size, path in sorted(_kept(folder), reverse=True):
+        total += size
+        if total > most_bytes:
+            path.unlink(missing_ok=True)
+
+
+def drop_older(
+    folder: Path, max_age: float, *, clock: Callable[[], float] = time.time
+) -> None:
+    """Delete the files of a folder that are older than `max_age` seconds."""
+    for changed, _size, path in _kept(folder):
+        if clock() - changed > max_age:
+            path.unlink(missing_ok=True)
+
+
+def _kept(folder: Path) -> Iterator[tuple[float, int, Path]]:
+    """Give the time, the size and the path of each file of a folder.
+
+    Another command can delete a file at the same time.
+    """
+    for path in folder.glob("*.json"):
+        with contextlib.suppress(FileNotFoundError):
+            facts = path.stat()
+            yield facts.st_mtime, facts.st_size, path

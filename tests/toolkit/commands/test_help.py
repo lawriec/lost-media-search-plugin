@@ -16,27 +16,20 @@ def help_of(command: str) -> str:
 @pytest.mark.parametrize(
     ("command", "fact"),
     [
-        ("wayback", "with no http:// and no www."),
-        ("wayback", "4 to 14 digits, from YYYY to YYYYMMDDhhmmss"),
-        ("wayback", "timestamp, original, mimetype, statuscode, digest and length"),
-        ("wayback", "adds the playback_url of each capture"),
-        ("wayback", "gives resume_key"),
-        ("wayback", "warc/revisit means that the content did not change"),
-        ("wayback", "domain adds its subdomains"),
-        ("wayback", "urlkey gives the first capture of each URL"),
-        ("wayback", "digest gives one capture for each change of the content"),
-        ("wayback", "with no toolbar of the archive"),
-        ("wayback", "follows a redirect capture"),
-        ("wayback", "A warning gives the distance"),
-        ("wayback", "also of a warc/revisit capture"),
-        ("wayback", "waits between its requests, also when several copies run"),
-        ("wayback", "site_excluded"),
-        ("commoncrawl", "one or more requests for each crawl"),
-        ("commoncrawl", "a year has up to 12 crawls"),
-        ("commoncrawl", "crawls_failed and crawls_not_searched"),
-        ("commoncrawl", "does not go with --from and --to"),
-        ("commoncrawl", "truncated is true"),
-        ("commoncrawl", "domain adds its subdomains"),
+        ("archive", "with no http:// and no www."),
+        ("archive", "4 to 14 digits, from YYYY to YYYYMMDDhhmmss"),
+        ("archive list", "domain adds its subdomains"),
+        ("archive list", "urlkey gives the first capture of each address"),
+        ("archive list", "digest gives one capture for each content"),
+        ("archive list", "the command for the next part"),
+        ("archive list", "one crawl of each year with no period"),
+        ("archive list", "Crawls before 2018-34 do not have it"),
+        ("archive summary", "give a path as the URL"),
+        ("archive changes", "each capture and each full difference in files/"),
+        ("archive get", "only when the Wayback Machine has no capture"),
+        ("archive get", "A warning gives the distance"),
+        ("archive get", "Write the original bytes"),
+        ("archive crawls", "the ID and the period"),
         ("search", "asks the search engines"),
         ("search", "Put QUERY in single quotation marks"),
         ("search", "the title, the url, the content and the engines of each result"),
@@ -80,5 +73,5 @@ def test_the_help_gives_the_fact(command: str, fact: str) -> None:
 
 def test_the_help_does_not_break_the_id_of_a_crawl() -> None:
     """A reader copies the ID, and a line break at a hyphen puts a space in it."""
-    result = CliRunner().invoke(main, ["commoncrawl", "--help"], terminal_width=80)
+    result = CliRunner().invoke(main, ["archive", "list", "--help"], terminal_width=80)
     assert "CC-MAIN-2016-50" in result.output

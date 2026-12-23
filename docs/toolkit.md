@@ -39,8 +39,7 @@ The toolkit runs on Linux, macOS and Windows.
 | Command | Command module | What it does | How it works |
 | --- | --- | --- | --- |
 | `lmt search` | `search.py` | A web search through a local SearXNG process | `docs/search.md` |
-| `lmt wayback` | `wayback.py` | The captures of a page in the Wayback Machine | `docs/archives.md` |
-| `lmt commoncrawl` | `commoncrawl.py` | The captures of a page in the Common Crawl index | `docs/archives.md` |
+| `lmt archive list`, `summary`, `changes`, `get`, `crawls` | `archive.py` | The captures of a page or a site in the Wayback Machine and Common Crawl | `docs/archives.md` |
 | `lmt ask` | `gemini.py` | A question to the model service about audio or video | `docs/model-service.md` |
 | `lmt transcribe` | `gemini.py` | A transcript with times, in parts | `docs/model-service.md` |
 | `lmt frame` | `media.py` | Full-size frames at exact times or at an interval | `docs/media.md` |
@@ -51,7 +50,7 @@ The toolkit runs on Linux, macOS and Windows.
 
 "The layers" below gives the modules of the other layers.
 
-`lmt <command> --help` gives the options of each command, and for `search`, `wayback`, `commoncrawl` and `torrent` also the result fields and the error codes that need a decision, and the skill does not repeat them.
+`lmt <command> --help` gives the options of each command, and for `search`, `archive` and `torrent` also the result fields and the error codes that need a decision, and the skill does not repeat them.
 
 ### lmt init
 
@@ -76,14 +75,14 @@ With `--local`, it checks only this computer.
 Each command module defines its click command with `output.command`, and `commands/cli.py` adds it to the group.
 
 ```python
-class WaybackOptions(TypedDict):
-    url: str
+class CaptionsOptions(TypedDict):
+    file: Path
     ...
 
-@output.command("wayback")
-@click.argument("url")
+@output.command("captions")
+@click.argument("file", type=click.Path(...))
 @click.option(...)
-def wayback(**options: Unpack[WaybackOptions]) -> Result:
+def captions(**options: Unpack[CaptionsOptions]) -> Result:
     ...
 ```
 
@@ -91,8 +90,8 @@ def wayback(**options: Unpack[WaybackOptions]) -> Result:
 - The body calls a service, and returns a `Result` of `models/results.py`, or raises an error of `models/errors.py`.
 - The options arrive as keyword arguments, and a `TypedDict` gives their types.
   An option whose name is a Python keyword, such as `--from`, has a different Python name, such as `since`.
-- `commands/params.py` holds the parameter types that several commands share: `TIME` (seconds, `MM:SS` or `HH:MM:SS`), `TIMES`, `INDEXES`, `NAMES`, `WAYBACK_TIMESTAMP` and `REGION`.
-  It also holds the options of the two archive commands, `check_range`, and `refuse`, which stops a command when the command line gives options that do not go together.
+- `commands/params.py` holds the parameter types that several commands share: `TIME` (seconds, `MM:SS` or `HH:MM:SS`), `TIMES`, `INDEXES`, `NAMES`, `TIMESTAMP`, `CAPTURE_TIME` and `REGION`.
+  It also holds `refuse`, which stops a command when the command line gives options that do not go together.
 
 ## The layers
 
@@ -101,10 +100,10 @@ A layer imports only the layers below it.
 
 | Layer | Role | Modules |
 | --- | --- | --- |
-| `commands` | The options and the result of each command | `cli.py`, a module for each command in the table above, `output.py` and `params.py` |
-| `services` | The logic for one external service or one job | `wayback_machine.py`, `common_crawl.py`, `crawls.py`, `pages.py`, `records.py`, `frames.py`, `captions.py`, `torrent.py`, `investigation.py`, `local_setup.py`, `video_sites.py`, `web_services.py`, `gemini.py`, `transcription.py`, `media_source.py`, `model_service.py`, `searxng.py`, `searxng_checks.py`, `searxng_google.py`, `searxng_results.py`, `searxng_server.py` and `searxng_settings.py` |
-| `client` | Each boundary to the outside | `http.py`, `network.py` (the proxy and the certificates), `ports.py` (a TCP check, and a free port), `process.py`, `ffmpeg.py`, `state.py`, `bittorrent.py` (libtorrent and the swarm), `video.py` (PyAV), `web_file.py` (a video at a URL), `files.py` (the investigation folder) and `terminal.py` (stdout and stderr) |
-| `models` | The data types, the errors and the configuration | `results.py`, `timestamps.py`, `errors.py`, `config.py`, `torrent_files.py`, `media.py` and `transcript.py` |
+| `commands` | The options and the result of each command | `cli.py`, a module for each command in the table above, `archive_options.py`, `archive_text.py`, `output.py` and `params.py` |
+| `services` | The logic for one external service or one job | `archives.py`, `archived_page.py`, `page_changes.py`, `wayback_machine.py`, `common_crawl.py`, `crawl_reader.py`, `crawl_index.py`, `crawls.py`, `url_keys.py`, `pages.py`, `records.py`, `frames.py`, `captions.py`, `torrent.py`, `investigation.py`, `local_setup.py`, `video_sites.py`, `web_services.py`, `gemini.py`, `transcription.py`, `media_source.py`, `model_service.py`, `searxng.py`, `searxng_checks.py`, `searxng_google.py`, `searxng_results.py`, `searxng_server.py` and `searxng_settings.py` |
+| `client` | Each boundary to the outside | `http.py`, `policies.py` (the rules for each host), `network.py` (the proxy and the certificates), `ports.py` (a TCP check, and a free port), `process.py`, `ffmpeg.py`, `state.py`, `bittorrent.py` (libtorrent and the swarm), `video.py` (PyAV), `web_file.py` (a video at a URL), `files.py` (the investigation folder) and `terminal.py` (stdout and stderr) |
+| `models` | The data types, the errors and the configuration | `results.py`, `captures.py`, `timestamps.py`, `errors.py`, `config.py`, `torrent_files.py`, `media.py` and `transcript.py` |
 
 Where a new module goes:
 
@@ -120,11 +119,12 @@ The contracts of `[tool.importlinter]` in the `pyproject.toml` at the repo root 
 
 - The modules of `commands` do not import each other.
   `cli.py` is above them, and `output.py` and `params.py` are below them.
+  `archive_options.py` and `archive_text.py` are parts of `archive.py`, because of the file length.
 - The services do not import each other, apart from the modules below them.
-  `pages.py` is the format of an archived page, which the two archive services share.
-  `records.py` is the format of a crawl record, which only the Common Crawl service uses.
-  `crawls.py` is the list of crawls: a part of the Common Crawl service in its own module, because of the file length.
-  No other service uses these three modules.
+  `archives.py`, `archived_page.py` and `page_changes.py` are above the two archive services, because they ask the two.
+  `pages.py` is the format of an archived page, and `url_keys.py` makes the URL key, which the two archive services share.
+  `crawl_reader.py`, `crawl_index.py`, `crawls.py` and `records.py` are parts of the Common Crawl service, because of the file length.
+  No other service uses these six modules.
   `model_service.py` and `media_source.py` are the calls of the model service and the media of a question, and no service other than `gemini.py` and `transcription.py` uses them.
   The search service has six modules, because of the file length, and no other service uses them: `searxng_checks.py` uses `searxng.py`, `searxng_google.py` finds the end of the Google engines, `searxng_results.py` holds the order of the results, `searxng_server.py` holds the processes of SearXNG, and `searxng_settings.py` holds its settings.
 - In `client`, `ports.py`, `state.py` and `terminal.py` are the lowest modules, then `network.py`, `process.py` and `web_file.py`, and then the others.
@@ -139,15 +139,16 @@ The commands and the services use these modules for each task that two of them s
 | `models/config.py` | `VERSION`, `REGIONS`, `gemini_key()`, `require_gemini_key()`, `model()`, `contact()`, `proxies()`, `proxy(region)`, `mask(url)`, `secret_variables()`, `redact(text)`, `redact_data(data)`, `KEY_REMEDY` and `YT_DLP`, the start command of yt-dlp |
 | `models/errors.py` | The error classes, and `Partial` for what a command saved before it stopped |
 | `models/results.py` | `Result`, `Check`, `service_problem` and `sentence` |
-| `models/timestamps.py` | `moment`, the time of an archive timestamp of 4 to 14 digits, `valid_timestamp`, and `clock`, a time in media as `HH:MM:SS` |
-| `client/state.py` | `state_dir`, `ensure`, `held`, `lock`, `pace`, `write_private`, `write_json`, `read_json`, `write_cache`, `read_cache`, and `replace`, which waits up to 1 s while another process has the file open |
-| `client/files.py` | `investigation_folder`, `result_path`, `write_result` (a file in one step), `slugify` and `now` |
+| `models/timestamps.py` | `moment`, the time of an archive timestamp of 4 to 14 digits, `valid_timestamp`, `in_period`, `distance`, and `clock`, a time in media as `HH:MM:SS` |
+| `client/state.py` | `state_dir`, `ensure`, `held`, `lock`, `pace`, `write_private`, `write_json`, `read_json`, `write_cache`, `read_cache`, `drop_oldest`, `drop_older`, and `replace`, which waits up to 1 s while another process has the file open |
+| `client/files.py` | `investigation_folder`, `result_path`, `write_result` (a file in one step), `part_file` (a hidden file for the bytes that arrive), `slugify` and `now` |
 | `client/terminal.py` | `warn`, `progress`, `echo` and `use_utf_8` |
-| `client/http.py` | `Client` with `get`, `post` and `download`, `HostPolicy`, `check_ok`, `json_body` and `retry_after` |
+| `client/http.py` | `Client` with `get`, `get_part`, `post` and `download`, `check_ok`, `json_body` and `retry_after` |
+| `client/policies.py` | `HostPolicy`, the time limits, the pace and the retries of one host, and `policy_of` |
 | `client/ports.py`, `client/network.py` | `refusal`, the reason why a host does not accept a connection, and `free_port`. `session`, the httpx client with the proxy and the certificates, and `check` |
 | `client/process.py` | `run`, `start`, `is_running`, `stop` and `log_tail`: the one place that starts a process, as `docs/processes.md` tells |
 | `client/ffmpeg.py` | `probe`, the length and the streams of a file, `extract_audio` and `cut` |
-| `commands/output.py` | `command`, and `saved` for the lines of a saved file and its text |
+| `commands/output.py` | `command`, `partial`, a result with an error, and `saved` for the lines of a saved file and its text |
 | `services/pages.py` | The extension, the charset and the text of an archived page, and `write_text` |
 
 ### The environment
@@ -180,6 +181,7 @@ The state folder is `$LMT_HOME`, with `~` expanded and made absolute, or else th
 | `locks/` | The lock files |
 | `pace/<host>` | The time of the last request to the host |
 | `cache/` | Cached files, with their age from the file time |
+| `archive/`, `commoncrawl/` | The next part of an archive command, and the keys of the crawl indexes, as `docs/archives.md` tells |
 | `uploads.json`, `transcripts/` | The uploads to the model service, and the transcripts that are not complete |
 | `searxng/` | The local SearXNG: `docs/search.md` gives the content |
 

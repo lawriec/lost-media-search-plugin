@@ -7,6 +7,7 @@ body as UTF-8 before it knows the charset.
 import mimetypes
 from email.message import Message
 from pathlib import Path
+from urllib.parse import urldefrag, urljoin
 
 from bs4 import BeautifulSoup, UnicodeDammit
 
@@ -14,6 +15,18 @@ from lost_media_toolkit.client import files, terminal
 
 BINARY = "bin"
 NOT_TEXT = ("script", "style", "noscript", "template")
+LINKS = (
+    ("a", "href"),
+    ("area", "href"),
+    ("frame", "src"),
+    ("iframe", "src"),
+    ("embed", "src"),
+    ("object", "data"),
+    ("audio", "src"),
+    ("video", "src"),
+    ("source", "src"),
+)
+PLAYER_PARAMETERS = frozenset({"movie", "src", "filename", "url"})
 
 
 def mime_type(content_type: str) -> str:
@@ -56,6 +69,12 @@ def decode(body: bytes, declared: str | None) -> tuple[str, str]:
     return text, dammit.original_encoding or "utf-8"
 
 
+def charset_of(body: bytes, content_type: str) -> str | None:
+    """Give the charset that decodes a text body, or else the declared one."""
+    declared = charset(content_type)
+    return decode(body, declared)[1] if is_text(content_type) else declared
+
+
 def page_text(body: bytes, content_type: str, declared: str | None) -> str | None:
     """Give the readable text of a page, one block on each line, or None for binary."""
     if not is_text(content_type):
@@ -68,6 +87,35 @@ def page_text(body: bytes, content_type: str, declared: str | None) -> str | Non
         text = soup.get_text("\n")
     lines = (" ".join(line.split()) for line in text.splitlines())
     return "\n".join(line for line in lines if line)
+
+
+def links(body: bytes, address: str, declared: str | None) -> set[str]:
+    """Give the absolute address of each link of a page, with no fragment.
+
+    A link is an `a` or `area` element, a frame, a player, an audio or a video. An
+    image, a script or a style is no link.
+    """
+    soup = BeautifulSoup(decode(body, declared)[0], "html.parser")
+    base = soup.find("base", href=True)
+    start = address if base is None else _joined(address, str(base["href"])) or address
+    found = {
+        str(element[name])
+        for tag, name in LINKS
+        for element in soup.find_all(tag, attrs={name: True})
+    } | {
+        str(element["value"])
+        for element in soup.find_all("param", attrs={"value": True})
+        if str(element.get("name")).lower() in PLAYER_PARAMETERS
+    }
+    joined = (_joined(start, link) for link in found)
+    return {link for link in joined if link and not link.startswith("javascript:")}
+
+
+def _joined(start: str, link: str) -> str | None:
+    try:
+        return urldefrag(urljoin(start, link.strip()))[0]
+    except ValueError:
+        return None
 
 
 def write_text(

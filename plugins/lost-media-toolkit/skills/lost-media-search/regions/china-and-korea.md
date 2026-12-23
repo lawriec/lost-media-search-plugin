@@ -111,7 +111,7 @@ Each address below answered a script in 2026-12, if its entry does not say somet
 - **VCRBase (香港民間電視片段資料庫)**, collectors of home recordings of Hong Kong TV since 2004: commercials, news, cartoons and openings.
   - Their page is `https://www.facebook.com/VCRBase/`, and it is the place to ask for a recording.
   - Their YouTube channels VCRCommercial, VCRClassic and VCRBase are gone.
-    List what they had with `lmt wayback "https://www.youtube.com/user/VCRCommercial"`, and change the name for the other two.
+    List what they had with `lmt archive list "https://www.youtube.com/user/VCRCommercial"`, and change the name for the other two.
   - Search Bilibili and YouTube for the title of the clip and the word `VCRBase`.
     Other people uploaded the clips again.
 - **Commercials of Hong Kong**:
@@ -200,11 +200,11 @@ Each advertisement has a number, the `ukey`, and a higher number is usually a la
    Read an archived search page for the brand, the product or the actor in Korean:
 
    ```bash
-   lmt wayback "https://www.adic.or.kr/search/search.cjsp?keyword=현대자동차" --get latest --text
+   lmt archive get "https://www.adic.or.kr/search/search.cjsp?keyword=현대자동차" --text
    ```
 
    - The numbers are in the links of the HTML file (`ukey=`), and an archived page shows only the first results.
-   - `lmt wayback "www.adic.or.kr/search/search.cjsp" --match prefix --collapse urlkey` lists the archived searches, about 940.
+   - `lmt archive list "www.adic.or.kr/search/search.cjsp" --match prefix --collapse urlkey` lists the archived searches, about 940.
      Read the list for other names of the brand.
    - A web search with `site:adic.or.kr` can still give the title and the number.
 
@@ -213,13 +213,13 @@ Each advertisement has a number, the `ukey`, and a higher number is usually a la
    It also gives the actor, the music and the name of the video file.
 
    ```bash
-   lmt wayback "https://www.adic.or.kr/ad/tv/show.cjsp?ukey=2531720&oid=" --get latest --text
+   lmt archive get "https://www.adic.or.kr/ad/tv/show.cjsp?ukey=2531720&oid=" --text
    ```
 
    - For the other kinds, change `tv` to `cinema`, `radio`, `print`, `outdoor` or `newtype`.
    - Trap: the archive keeps each form of the address apart, and a page can have a capture in only one form.
      So try the address with `&oid=` and without it, and with `show.cjsp?` and `show.do?`.
-   - `lmt wayback "www.adic.or.kr/ad/tv/show" --match prefix --collapse urlkey` lists the archived pages, more than 5,000 for TV.
+   - `lmt archive list "www.adic.or.kr/ad/tv/show" --match prefix --collapse urlkey` lists the archived pages, more than 5,000 for TV.
      Search the list for the number.
 
 3. **Get the pictures.**
@@ -233,8 +233,8 @@ Each advertisement has a number, the `ukey`, and a higher number is usually a la
    For TV, the picture is a small frame, and for print, it is the advertisement:
 
    ```bash
-   lmt wayback "https://thumb.ad.co.kr/ad/t/54/32/85/88/t/l/2531720.jpg" --get latest
-   lmt wayback "https://thumb.ad.co.kr/ad/p/54/0b/ea/26/i/l/1574.jpg" --get latest
+   lmt archive get "https://thumb.ad.co.kr/ad/t/54/32/85/88/t/l/2531720.jpg"
+   lmt archive get "https://thumb.ad.co.kr/ad/p/54/0b/ea/26/i/l/1574.jpg"
    ```
 
    When there is no capture, try `.png`.
@@ -244,21 +244,21 @@ Each advertisement has a number, the `ukey`, and a higher number is usually a la
    The number at the end is the length in seconds, such as 15, 20 or 30:
 
    ```bash
-   lmt wayback "https://data.ad.co.kr/ad/t/54/0b/ec/53/v/2131-30.mp4" --json
-   lmt wayback "https://data.ad.co.kr/ad/t/54/0b/ec/53/v/2131-30.mp4" --get 20180225130458
+   lmt archive list "https://data.ad.co.kr/ad/t/54/0b/ec/53/v/2131-30.mp4" --json
+   lmt archive get "https://data.ad.co.kr/ad/t/54/0b/ec/53/v/2131-30.mp4" --at 20180225130458
    ```
 
    - A radio file has the form `/ad/r/<folder>/o/<number>-20.mp3` on the same host.
    - Old videos have the form `/ad/t/old/wmv300/<YYYYMM>/<name>.mp4`.
-   - `lmt wayback "data.ad.co.kr/ad/t/" --match prefix --collapse urlkey` lists the archived videos, about 3,300.
+   - `lmt archive list "data.ad.co.kr/ad/t/" --match prefix --collapse urlkey` lists the archived videos, about 3,300.
    - Trap: most captures hold only a part of the video (status 206).
-     Get the capture with the largest `length`: a full video has some megabytes.
+     Get the capture with the largest `record_size`: a full video has some megabytes.
      Do not select it by the status, because a capture with the status 200 can also hold only a part.
    - When the video is not there, search YouTube and Naver with the title, the year and the actor.
 
 The pages of the database from 2000 to 2002 are at an older domain.
-List them with `lmt wayback "www.adic.co.kr/ads/" --match prefix --collapse urlkey`.
-List the pages about the actors with `lmt wayback "www.ad.co.kr/ad/adPerformer/" --match prefix --collapse urlkey`.
+List them with `lmt archive list "www.adic.co.kr/ads/" --match prefix --collapse urlkey`.
+List the pages about the actors with `lmt archive list "www.ad.co.kr/ad/adPerformer/" --match prefix --collapse urlkey`.
 
 ## Korean archives, newspapers and video
 

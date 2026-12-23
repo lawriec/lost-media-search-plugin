@@ -1,75 +1,211 @@
 # The archive commands
 
-`lmt wayback` and `lmt commoncrawl` are commands of the toolkit `lmt`.
+`lmt archive` is a group of commands of the toolkit `lmt`, for the Wayback Machine and Common Crawl.
 `docs/toolkit.md` tells how the toolkit works: the start command, the output contract, the shared core and the tests.
-This file tells how the two archive commands work.
+This file tells how the archive commands work, and it is the home of the facts about the two services.
 
 ## The commands
 
-The two commands list the captures of a page, or get one capture with `--get`.
-`--text` and `--out` go only with `--get`, and the options of a list do not go with `--get`: a different combination gives the code `invalid_input`.
-No capture is an empty result with exit code 0.
-`--limit` is 1000 by default.
+| Command | Result |
+| --- | --- |
+| `lmt archive list <url>` | The captures of a page, a folder or a site |
+| `lmt archive summary <url>` | The counts of a folder or a site: paths, statuses, types, years, extensions and languages |
+| `lmt archive changes <url>` | The versions of one page, with the links and the text that came and went |
+| `lmt archive get <url>` | The original bytes of one capture in a file |
+| `lmt archive crawls` | Each crawl of Common Crawl, with its ID and its period |
 
-- `lmt wayback` sends one CDX query to `web.archive.org/cdx/search/cdx`, with `showResumeKey`.
-  When there are more captures, the result gives `resume_key`, and `--resume KEY` gets the next part.
-  The mime and status filters go out as two `filter=` parameters, with the names `mimetype:` and `statuscode:`.
+- `list`, `summary` and `changes` ask the two archives at the same time, in two threads.
+  `--in wayback` or `--in commoncrawl` asks only one.
+- An option that only Common Crawl has (`--crawl`, `--language`, `--max-crawls`) needs `--in commoncrawl`.
+  Without it, the command stops with `invalid_input`, so the Wayback Machine does not go out of the search with no notice.
+- `--crawl` does not go with `--from` and `--to`.
+- `services/archives.py` tests each row again with the filters of the question, so a filter works in the same way for the two archives.
+  `--ext` agrees with the end of the path or of the full address.
+  `--word` is plain text in the path or in the query, and the name of the host does not count.
+- `--collapse urlkey` gives the first capture of each address.
+  `--collapse digest` gives one capture for each pair of address and digest, inside each archive.
+  A row with no digest is equal to no other row.
+  The two work inside one part, so a repeat can come in the next part.
+- No capture is a result with exit code 0, and it names what each archive covered.
+
+### The rows and the states
+
+Each row has `archive`, `timestamp`, `url`, `mime`, `status`, `digest` and `record_size`, which is the compressed size in the archive.
+The Wayback Machine adds `playback_url`.
+Common Crawl adds `crawl`, `filename` and `offset`, and the fields that only some crawls have: `mime_detected`, `languages`, `charset`, `redirect`, `truncated` and `record_id`.
+A field with no value is null.
+The rows of the two archives are in one list, in the order of the URL key and then of the time.
+
+`archives` has one object for each archive, with `count`, `error` and `state`:
+
+| State | Meaning |
+| --- | --- |
+| `complete` | The command read all that the question covers |
+| `more` | A limit stopped the read, or a crawl is too large |
+| `stopped` | The archive refused or did not answer, and the rows before that are in the result |
+| `failed` | The archive gave nothing |
+| `excluded` | The Wayback Machine hides the site |
+| `not_asked` | The command did not ask this archive |
+
+For Common Crawl, `crawls_read` gives each crawl with its number of captures and of addresses.
+`crawls_not_read` gives each other crawl with a reason: `later` (a limit), `too_large` (with `blocks` and `megabytes`), `refused`, `failed` (a missing or damaged file) or `no_language` (the crawl is older than the language field).
+
+### The next part
+
+- `list` stops at `--limit` rows of one archive, which is 1000 by default.
+  `list` and `summary` also stop at the number of crawls and of blocks of one call.
+  Each stop is in the state, in `crawls_not_read`, in a warning and in the summary line.
+- `--resume KEY` gives the next part, also after a refusal.
+  The key names the file `archive/<key>.json` in the state folder, with the question, the resume key of the CDX server, the crawls that are left and the place in the present crawl.
+  Only `--limit` and `--max-crawls` go with it.
+- The command never changes the file of a key, so the same key gives the same part again.
+  It deletes a file after 30 days, and a key with no file gives `resume_not_found`.
+- A continued `summary` adds its counts to the parts before.
+- `changes` and `get` have no `--resume`: a shorter period, `--at` or `--crawl` gives more.
+
+### The errors
+
+| Case | Exit code and code |
+| --- | --- |
+| One archive failed, refused or hides the site, and the other one answered | 0, with a warning and the state |
+| Common Crawl refused, and it is the only selected archive | 5, `rate_limited`, with the rows before the refusal and the key of the next part |
+| The site is excluded, and the Wayback Machine is the only selected archive | 4, `site_excluded` |
+| The two archives failed | 4, or 5 when one cause is a rate limit, with `each_archive_failed` |
+| Each selected crawl failed | 4, `each_crawl_failed` |
+| Each selected crawl is too large | 2, `too_large` |
+
+## The Wayback Machine
+
+- `list` sends one CDX query to `web.archive.org/cdx/search/cdx`, with `showResumeKey`.
+  A `summary` reads 50,000 lines in one part, which is about 9 MB and took 29 s (checked 2026-12).
+- The type and the status go out as `filter=mimetype:` and `filter=statuscode:`.
+  `--ext` and `--word` go out as `filter=urlkey:`, with an alternation for more than one value.
+  Such a filter is slow for a full host: it took from 45 s to 94 s (checked 2026-12).
+- `collapse=digest` of the server compares only lines that are next to each other.
+  Thus it goes to the server only for one exact address, and `Collector` removes the other repeats.
 - For a site that the Wayback Machine excludes, the CDX server gives 403 with the header `x-archive-wayback-runtime-error` that holds `Blocked Site Error`.
-  Then the list and `--get` stop with the code `site_excluded` and exit code 4.
-  `next` names `lmt commoncrawl` and the other web archives that list captures, because a retry does not help.
+  A retry does not help, so the message names Common Crawl and the other web archives that list captures.
   The skill gives the address of each of these archives, so the two must agree.
-- `lmt wayback --get TS|latest` takes only a real date and time.
-  It finds the time of the nearest capture with the availability API on `archive.org`, then with a CDX query with `sort=closest`.
+- `get` finds the time of the nearest capture with the availability API on `archive.org`, then with a CDX query with `sort=closest`.
   An empty availability answer is not proof, because the API can time out inside a 200 answer.
   The API gives only captures with status 200.
-  So when the timestamp of the API capture does not start with the digits of `TS`, the CDX query comes next.
-  It writes the original bytes from the `id_` playback URL, and gives the time of the capture that came back, because a timestamp with fewer than 14 digits redirects.
-  The digits of `TS` are a period, such as a year.
-  A capture outside the period gives a warning with the distance to the nearer edge of the period.
-  When the CDX query fails, the `id_` URL with the requested time is the last step, and a 404 with no `Memento-Datetime` header means no capture.
-  The bytes go to a temporary file first, so no capture and no error leave a file, and a file at `--out` changes only when a capture arrives.
+  So when the timestamp of the API capture is outside the period of `--at`, the CDX query comes next.
+- `get` writes the original bytes from the `id_` playback URL, and gives the time of the capture that came back, because a timestamp with fewer than 14 digits redirects.
+  When the CDX query fails, the `id_` URL with the requested time is the last step.
+  A 404 with no `Memento-Datetime` header then means no capture, and one with this header is an archived error page.
 - A redirect capture is a redirect with a `Memento-Datetime` header.
   Its `id_` URL goes to the capture of the target address.
   The command follows it, and warnings name the redirect capture and the capture in the file.
-  When the target has no capture, the result is empty, and a warning names the redirect capture and the target address to search next.
-- `lmt commoncrawl` reads the list of crawls from `collinfo.json` in `crawls.py`, with a cache of 7 days, and searches each crawl of `--crawl` or of the years, the oldest first, until `--limit`.
-  `--crawl` does not go with `--from` or `--to`.
-  For each crawl, the command first asks for the number of pages, and then it reads each page.
-  An address with no captures usually has 0 pages, and then it costs one request for each crawl.
-  The captures of one address can be on two pages, or only on the second one.
-  The index counts the pages from the address only, before it uses the filters.
-  Thus a 404 is a page with no capture that agrees with the query, and the command reads the next page.
-  A crawl with a 404 for each page gives no captures.
-  A crawl that fails is a warning and a name in `crawls_failed`, and the code `each_crawl_failed` comes when no crawl answered.
-  After 3 crawls that fail one after the other, the loop stops and puts the other crawls in `crawls_not_searched`, because a failed crawl takes about 80 s.
-  At a rate limit, the error holds the captures of the crawls before.
-- `lmt commoncrawl --get TS` takes the capture nearest to `TS` among the first 1000 captures in the crawls of that year, or of `--crawl`, and gets its record with a Range request to `data.commoncrawl.org`.
-  A year with no crawl gives no capture and a warning.
-  `records.py` reads ARC and WARC records, and finds a truncated body from `WARC-Truncated` or from a body shorter than its `Content-Length`.
+  When the target has no capture, the result is empty, and a warning names the target address to search next.
 
-A capture goes to `files/` with the extension of its MIME type.
-With `--text`, `pages.py` decodes the body with the charset of the header, then of a meta element, then of detection, and writes the text of the page next to it.
+## Common Crawl
+
+The toolkit asks the index server `index.commoncrawl.org` only for `collinfo.json`, the list of the crawls.
+All captures come from the files of `data.commoncrawl.org`, because the index server often fails.
+
+### The crawls
+
+- The sources of the list, in order, are a cached file of less than 7 days, the server, an older cached file, and the copy `data/collinfo.json` in the toolkit.
+  A warning names the last two with the date of the newest crawl.
+  `uv run task crawls` writes the copy again, and `uv run task upgrade` runs it.
+- The first crawl of each year comes first, and then the others, the oldest first.
+  One call reads 12 crawls, but the first call with no period reads one crawl of each year.
+  `--max-crawls` changes this number.
+- One address in the two archives with no period took 68 s for 17 crawls with no kept keys (checked 2026-12).
+- A period with no crawl, such as 2011, gives no capture and a warning.
+  An unknown ID gives `invalid_input`, and the message names the crawls of the same year.
+
+### The search in an index
+
+- Each crawl has one `cluster.idx`, with one line for each block of 3,000 captures: the first URL key, and the file, the offset and the length of the block.
+  The lines are in byte order, and the blocks are gzip members in files with the names `cdx-NNNNN.gz`.
+- `crawl_index.py` does a binary search in `cluster.idx` with range requests of 64 KB.
+  It starts at the relative position of the crawl before, or between two kept keys.
+  Then it reads the blocks of the range, with one request of at most 8 MB for blocks that are together.
+- Trap: the captures of a key can start in the block before, so the read starts with the last block whose key is smaller.
+- Trap: a host with a port, such as `example.com:8080`, is outside the ranges for `host` and `domain`.
+- `commoncrawl/<crawl>.json` in the state folder holds the `ETag` and the size of `cluster.idx`, and each seen key.
+  A second address of the same host then needs few requests.
+  When an answer has another `ETag`, the command starts the search again one time with no kept keys.
+  The folder has at most 50 MB, and the oldest file goes first.
+- One crawl gives at most 64 blocks, and one call reads at most 256.
+  The command knows the number of blocks before it reads one, and above the limit it reads no block of that crawl.
+  The message gives an example of a narrower path.
+
+### The URL key
+
+- `url_keys.py` makes the key of an address, in the form of the two archives: `http://www.example.com/B?z=1&a=2` is `com,example)/b?a=2&z=1`.
+  The host is in reverse order and in punycode, with no `www.` and no default port.
+- The later crawls write a byte that is not UTF-8 in another form (`%C0` is `%25c0`), so such an address has two ranges of keys.
+- An incorrect key looks like no capture.
+  So when an exact address with a query gives no line, the command reads the range of its path, and compares the addresses with their parameters in any order.
+  When that range is above the limit of blocks, a warning says that the key can be wrong.
+
+### Refusals and special crawls
+
+- A 403 of `data.commoncrawl.org` is a rate limit with no retry, and a file that does not exist gives 404.
+  After a refusal, or when the host does not answer, the part stops.
+  After a missing or damaged file, it continues with the next crawl.
+- `CC-MAIN-2015-06` and `CC-MAIN-2015-11` have no status and no type in their index.
+  `--status` and `--mime` keep their rows, and a warning says so.
+- The crawls before `CC-MAIN-2018-34` have no languages.
+- `get` reads the crawls that hold a full timestamp, the crawls of the year for a shorter one, and at most 12 crawls from the newest one for `latest`.
+  It takes the nearest line that has a body, so not a `warc/revisit` line.
+- `records.py` reads ARC records for the crawls of 2008 to 2012, and WARC records for the others.
+  A body is truncated when `WARC-Truncated` says so, or when it is shorter than its `Content-Length`.
+  The crawler kept at most 1 MiB of a body before `CC-MAIN-2025-13`, and at most 5 MiB after it.
+
+## The choice of an archive in get
+
+With no `--in`, `get` asks the Wayback Machine first.
+It asks Common Crawl when the Wayback Machine has no capture inside the period of `--at`, hides the site or fails.
+The nearer capture is the result, and a warning names its archive when it is Common Crawl.
+A capture outside the period gives a warning with the distance to the nearer edge of the period.
+With no capture, `path` is null, and `archives` tells what the command asked.
+
+The bytes go to a hidden file first, so no capture and no error leave a file, and a file at `--out` changes only when a capture arrives.
+A path that cannot be written gives `not_writable`.
+The name of a file holds the archive and the address.
+With `--text`, `pages.py` decodes the body with the charset of the header, then of a meta element, then of detection, and writes the text next to it.
 A binary capture gives a warning and no text file.
+
+## The changes of a page
+
+- `changes` lists the captures with status 200 and keeps one for each digest over the two archives.
+  When more than `--limit` are left (12 by default), it takes the first, the last, and others at equal distances in time.
+- It compares each capture with the one before: first the set of links, and then the set of text lines.
+  The order does not count, and neither does the scheme, `www.` or the default port of a link.
+  A capture with no difference goes out of the list, because a page can have a new digest at each visit.
+- A link is the address of an `a` or `area` element, a frame, a player, an audio or a video.
+- Each version gives up to 5 examples of each kind, and `diff_path` names a file with the full difference, the links first.
+- The result gives the longest period with captures that are left out, for the next call.
+- A truncated body gives a warning, because its end looks like links that went away.
+  An address that is not text gives its versions with no comparison.
 
 ## The modules
 
 | Module | Use |
 | --- | --- |
-| `commands/wayback.py` | The options of `lmt wayback`, the checks of the option combinations, and its results |
-| `commands/commoncrawl.py` | The options of `lmt commoncrawl`, the checks of the option combinations, and its results |
-| `commands/params.py` | The options that the two commands share, `refuse` and `check_range` |
-| `services/wayback_machine.py` | The CDX list, the lookup, the bytes of one capture in a file, and the doctor check `Wayback` |
-| `services/common_crawl.py` | The loop over crawls, the record fetch into a file, and the doctor check `Common Crawl` |
-| `services/crawls.py` | The list of crawls from `collinfo.json`, and the choice of crawls by ID or by year |
-| `services/records.py` | One ARC or WARC record: its status, its type, its body and its truncation |
-| `services/pages.py` | The extension, the charset and the text of an archived page, and the text file |
-| `models/timestamps.py` | The time of a timestamp of 4 to 14 digits, and the check for a real date, which the two commands and the two services use |
+| `commands/archive.py` | The group with its commands and their results |
+| `commands/archive_options.py`, `commands/archive_text.py` | The shared options with their checks, and the plain text of the results |
+| `services/archives.py` | The question to the two archives, the join of the rows, the errors, and the files of `--resume` |
+| `services/archived_page.py` | One capture of the two archives in a file |
+| `services/page_changes.py` | The choice of the captures, the comparison and the difference file |
+| `services/wayback_machine.py` | The CDX query, the nearest capture, its bytes, and the check `Wayback` |
+| `services/common_crawl.py` | The choice of the crawls, the nearest capture, the record, and the check `Common Crawl` |
+| `services/crawl_reader.py` | The loop over the crawls, with its limits and its place |
+| `services/crawl_index.py` | The search in the files of one crawl, and the kept keys |
+| `services/crawls.py`, `services/url_keys.py` | The list of crawls. The URL keys and their ranges |
+| `services/records.py`, `services/pages.py` | One ARC or WARC record. The extension, the charset, the text and the links of a page |
+| `models/captures.py` | The question, the row, the answer of one archive, the filters and the counts |
+| `models/timestamps.py` | A timestamp of 4 to 14 digits, its period, and the distance between a capture and a period |
 
-Each request goes through `http.Client`, with the time limits and the pacing of each host in `http.POLICIES`: 2.5 s for `web.archive.org` and `archive.org`, 1 s for `index.commoncrawl.org`, and 0.5 s for `data.commoncrawl.org`.
+`docs/http.md` gives the time limits, the pace and the retries of each host.
 
 ## Tests
 
 The tests use the fake web of `tests/toolkit/fake_web.py`, with no network and no real wait.
-It records each request, each wait and each pacing call.
-Its answers are the recorded answers in `tests/toolkit/recordings/wayback-machine/` and `tests/toolkit/recordings/common-crawl/`, except a damaged or rare answer, which a test makes by hand.
+Its answers are the recorded answers of the two services.
+`tests/toolkit/fake_crawls.py` makes a small index for the edges of the search, which a real answer cannot give.
+`tests/toolkit/services/url_keys.json` holds pairs of an address and its key from five real crawls.
 The live tests in `tests/toolkit/commands/test_live_archives.py` use the real archives.

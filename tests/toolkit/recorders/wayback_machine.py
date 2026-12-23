@@ -8,6 +8,9 @@ time redirects to the nearest capture, so each target is also a request.
 The Wayback Machine excludes dramafever.com. On 2009-01-08, the capture of
 www.geocities.com is a redirect to geocities.yahoo.com, and the availability API
 gives a capture of 2007.
+The folder www.gnu.org/graphics/ has the pictures for the queries with a file
+extension and with a word. Its page meditate.html changed between its first capture
+of 2001 and its capture of 2004-09-19.
 """
 
 from tests.toolkit.recorded import Recorder, Request
@@ -15,7 +18,7 @@ from tests.toolkit.recorded import Recorder, Request
 CDX = "https://web.archive.org/cdx/search/cdx"
 AVAILABLE = "https://archive.org/wayback/available"
 PLAYBACK = "https://web.archive.org/web/"
-FIELDS = "timestamp,original,mimetype,statuscode,digest,length"
+FIELDS = "urlkey,timestamp,original,mimetype,statuscode,digest,length"
 NO_PAGE = "example.com/lmt-never-archived-page"
 DAY = "20050601"
 TIME = "20050601233318"
@@ -33,6 +36,12 @@ YAHOO = "http://geocities.yahoo.com/"
 YAHOO_TIME = "20090108185420"
 GONE = "https://example.com/"
 GONE_TIME = "20130730214625"
+FOLDER = "www.gnu.org/graphics/"
+EXTENSIONS = r"urlkey:.*\.(jpg|gif)([?&].*)?"
+WORD = r"urlkey:[^)]*\).*(meditate).*"
+CHANGED = "www.gnu.org/graphics/meditate.html"
+CHANGED_URL = "http://www.gnu.org:80/graphics/meditate.html"
+FIRST_VERSION, LAST_VERSION = "20010413124029", "20040919084409"
 
 
 def _list(url: str, **params: str) -> dict[str, str]:
@@ -56,6 +65,23 @@ RECORDER = Recorder(
     requests=(
         Request("cdx-list", CDX, _list("example.com", limit="3")),
         Request("cdx-one", CDX, _list("example.com", **{"from": DAY, "to": DAY})),
+        Request(
+            "cdx-extension",
+            CDX,
+            _list(FOLDER, matchType="prefix", filter=EXTENSIONS, limit="3"),
+        ),
+        Request(
+            "cdx-word", CDX, _list(FOLDER, matchType="prefix", filter=WORD, limit="3")
+        ),
+        Request(
+            "cdx-changes",
+            CDX,
+            _list(CHANGED, to="2004", filter="statuscode:200", limit="50000"),
+        ),
+        *(
+            Request(f"playback-changes-{time}", f"{PLAYBACK}{time}id_/{CHANGED_URL}")
+            for time in (FIRST_VERSION, LAST_VERSION)
+        ),
         Request("cdx-empty", CDX, _list(NO_PAGE)),
         Request(
             "cdx-closest",

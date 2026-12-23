@@ -64,7 +64,7 @@ uvx --from internetarchive ia search 'title:"TV Times" AND mediatype:texts' -f t
 ```
 
 - **A page of BBC Genome.**
-  Read it with `lmt wayback`, find it with a web search with `site:genome.ch.bbc.co.uk`, or give the link to the user.
+  Read it with `lmt archive get`, find it with a web search with `site:genome.ch.bbc.co.uk`, or give the link to the user.
 - **A listing gives the plan, and not the broadcast.**
   A strike, a sports event or a news event changed the schedule.
   *TV Times* also has gaps and emergency editions from print strikes, from the late 1950s to the early 1980s.

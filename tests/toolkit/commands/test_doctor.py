@@ -19,17 +19,12 @@ from lost_media_toolkit.models.errors import (
 from lost_media_toolkit.models.results import Check
 from lost_media_toolkit.services import local_setup
 
-from tests.toolkit.commands.test_commoncrawl import COLLINFO, index
+from tests.toolkit.commands.archive_run import AVAILABLE, CDX, wayback
 from tests.toolkit.commands.test_search import CONFIG, SEARCH
-from tests.toolkit.commands.test_wayback import AVAILABLE, CDX, wayback
+from tests.toolkit.fake_crawls import COLLINFO, DATA, FakeCrawls
 from tests.toolkit.fake_searxng import FakePrograms
 from tests.toolkit.fake_web import FakeWeb
 from tests.toolkit.recorded import answer
-from tests.toolkit.services.test_archive_checks import (
-    check_answers,
-    crawl_list,
-    newest_crawl,
-)
 from tests.toolkit.services.test_searxng_checks import indexes
 from tests.toolkit.services.test_searxng_server import ARCHIVE, source_archive
 from tests.toolkit.services.test_video_sites import (
@@ -125,8 +120,7 @@ def tools(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> Calls:
     web.add(SEARCH, indexes("google cse", "yahoo", "yandex"))
     web.add(AVAILABLE, wayback("available-latest"))
     web.add(CDX, wayback("cdx-one"))
-    web.add(COLLINFO, crawl_list())
-    web.add(index(newest_crawl()), *check_answers())
+    FakeCrawls.install(web)
     add_answers(web)
     calls = Calls(FakePrograms.install(monkeypatch), web)
     monkeypatch.setattr(local_setup.process, "run", calls.run)
@@ -417,7 +411,7 @@ def test_a_long_report_is_on_stdout_and_in_no_file(
     monkeypatch.delenv("GEMINI_API_KEY")
     late = ServiceFailedError("x", not_done="x.", next_step="x.", code=TIMEOUT)
     tools.sites.ends = {site.name: late for site in SITES}
-    for route in (AVAILABLE, COLLINFO):
+    for route in (AVAILABLE, COLLINFO, DATA):
         tools.web.routes[route] = [httpx.ConnectError("refused")]
 
     result = CliRunner().invoke(main, ["doctor"])
@@ -436,7 +430,7 @@ def test_a_closed_network_is_a_defect_of_the_set_up(tools: Calls) -> None:
     """
     closed = ServiceFailedError("x", not_done="x.", next_step="x.", code=TIMEOUT)
     tools.sites.ends = {site.name: closed for site in SITES}
-    for route in tools.web.routes:
+    for route in [*tools.web.routes, DATA]:
         if not route.startswith(ports.LOCAL):
             tools.web.routes[route] = [httpx.ConnectError("refused")] * 5
 
@@ -456,7 +450,7 @@ def test_a_dead_proxy_is_no_answer_of_the_web(tools: Calls) -> None:
     closed = ServiceFailedError("x", not_done="x.", next_step="x.", code=TIMEOUT)
     tools.sites.ends = {site.name: closed for site in SITES}
     dead = NetworkBlockedError("x.", not_done="x.", next_step="start the proxy.")
-    for route in tools.web.routes:
+    for route in [*tools.web.routes, DATA]:
         if not route.startswith(ports.LOCAL):
             tools.web.routes[route] = [dead]
 

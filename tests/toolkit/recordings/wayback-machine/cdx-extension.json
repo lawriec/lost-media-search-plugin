@@ -1,0 +1,15 @@
+{
+  "service": "Wayback Machine",
+  "recorded": "2026-12-23",
+  "request": {
+    "method": "GET",
+    "url": "https://web.archive.org/cdx/search/cdx?url=www.gnu.org%2Fgraphics%2F&output=json&fl=urlkey%2Ctimestamp%2Coriginal%2Cmimetype%2Cstatuscode%2Cdigest%2Clength&limit=3&showResumeKey=true&matchType=prefix&filter=urlkey%3A.%2A%5C.%28jpg%7Cgif%29%28%5B%3F%26%5D.%2A%29%3F"
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "text": "[[\"urlkey\",\"timestamp\",\"original\",\"mimetype\",\"statuscode\",\"digest\",\"length\"],\n[\"org,gnu)/graphics/3dgnuhead1055.jpg\",\"20081002080448\",\"http://www.gnu.org/graphics/3dgnuhead1055.jpg\",\"image/jpeg\",\"200\",\"GCOE3WIBFDHEAFB3A2WNYVSXBMKOC6T4\",\"86824\"],\n[\"org,gnu)/graphics/3dgnuhead1055.jpg\",\"20081206045256\",\"http://www.gnu.org/graphics/3dgnuhead1055.jpg\",\"image/jpeg\",\"200\",\"GCOE3WIBFDHEAFB3A2WNYVSXBMKOC6T4\",\"86827\"],\n[\"org,gnu)/graphics/3dgnuhead1055.jpg\",\"20100514202519\",\"http://www.gnu.org/graphics/3dgnuhead1055.jpg\",\"image/jpeg\",\"200\",\"GCOE3WIBFDHEAFB3A2WNYVSXBMKOC6T4\",\"87072\"],\n[],\n[\"eJzLL0rXSc8r1dRPL0osyMhMLtY3TgHyM1ITUwwNTE31sgrSFYwMDA0MTA1NjAyMTA0tAbHuDyQ\"]]\n"
+  }
+}

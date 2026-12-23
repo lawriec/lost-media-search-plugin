@@ -1,0 +1,52 @@
+"""The rules of the client for each host: time limits, pacing, tries and rate limits."""
+
+from collections.abc import Mapping
+from dataclasses import dataclass
+
+import httpx
+
+RETRY_STATUSES = frozenset({429, 500, 502, 503, 504})
+DEFAULT_TRIES = 5
+DEFAULT_FIRST_WAIT = 2.0
+
+
+@dataclass(frozen=True)
+class HostPolicy:
+    """The time limits of one host, and the minimum interval between its requests.
+
+    `tries` is the most times that a request goes out, and `first_wait` is the
+    wait before the second time.
+    `limits` holds the statuses that mean a rate limit. One that is not a retry
+    status stops the command at once.
+    """
+
+    connect: float = 10.0
+    read: float = 30.0
+    interval: float = 0.0
+    tries: int = DEFAULT_TRIES
+    first_wait: float = DEFAULT_FIRST_WAIT
+    limits: frozenset[int] = frozenset({httpx.codes.TOO_MANY_REQUESTS})
+
+
+ARCHIVE_ORG = HostPolicy(connect=10, read=70, interval=2.5)
+POLICIES: Mapping[str, HostPolicy] = {
+    "web.archive.org": ARCHIVE_ORG,
+    "archive.org": ARCHIVE_ORG,
+    "index.commoncrawl.org": HostPolicy(connect=10, read=30, interval=1),
+    # The rule of Common Crawl: after a 503, wait 10 s or more. A 403 is a rate limit
+    # of its network, and a retry does not repair it.
+    "data.commoncrawl.org": HostPolicy(
+        connect=10,
+        read=60,
+        interval=0.5,
+        tries=3,
+        first_wait=10,
+        limits=frozenset({403, 429, 503}),
+    ),
+}
+DEFAULT_POLICY = HostPolicy()
+
+
+def policy_of(url: str) -> HostPolicy:
+    """Give the rules for the host of a URL."""
+    return POLICIES.get(httpx.URL(url).host, DEFAULT_POLICY)

@@ -247,7 +247,7 @@ A copy of deleted media can survive here, because users shared it again.
   List the captured posts of an account, here `lostmediawiki`:
 
 ```bash
-lmt wayback "twitter.com/lostmediawiki/status/" --match prefix --collapse urlkey
+lmt archive list "twitter.com/lostmediawiki/status/" --match prefix --collapse urlkey
 ```
 
 - **The posts of a public channel of Telegram.**

@@ -1,0 +1,15 @@
+{
+  "service": "Wayback Machine",
+  "recorded": "2026-12-23",
+  "request": {
+    "method": "GET",
+    "url": "https://web.archive.org/cdx/search/cdx?url=www.gnu.org%2Fgraphics%2F&output=json&fl=urlkey%2Ctimestamp%2Coriginal%2Cmimetype%2Cstatuscode%2Cdigest%2Clength&limit=3&showResumeKey=true&matchType=prefix&filter=urlkey%3A%5B%5E%29%5D%2A%5C%29.%2A%28meditate%29.%2A"
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "text": "[[\"urlkey\",\"timestamp\",\"original\",\"mimetype\",\"statuscode\",\"digest\",\"length\"],\n[\"org,gnu)/graphics/avatar-meditate.png\",\"20081002050735\",\"http://www.gnu.org/graphics/avatar-meditate.png\",\"image/png\",\"200\",\"MCKXHB44N4CCF3VVCBJ7KM4SQAT3SDOO\",\"10396\"],\n[\"org,gnu)/graphics/avatar-meditate.png\",\"20081002050735\",\"http://www.gnu.org/graphics/avatar-meditate.png\",\"image/png\",\"200\",\"MCKXHB44N4CCF3VVCBJ7KM4SQAT3SDOO\",\"10396\"],\n[\"org,gnu)/graphics/avatar-meditate.png\",\"20081206043909\",\"http://www.gnu.org/graphics/avatar-meditate.png\",\"image/png\",\"200\",\"MCKXHB44N4CCF3VVCBJ7KM4SQAT3SDOO\",\"10396\"],\n[],\n[\"eJzLL0rXSc8r1dRPL0osyMhMLtZPLEssSSzSzU1NySxJLEnVK8hLVzAyMLAwNDIwMzAxtjSwBADv1RDv\"]]\n"
+  }
+}

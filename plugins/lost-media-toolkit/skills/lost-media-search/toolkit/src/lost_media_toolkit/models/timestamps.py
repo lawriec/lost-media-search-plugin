@@ -1,9 +1,13 @@
 """The timestamps of the web archives: 4 to 14 digits, from YYYY to YYYYMMDDhhmmss."""
 
-from datetime import UTC, datetime
+import calendar
+from datetime import UTC, datetime, timedelta
 
 TIMESTAMP_FORMAT = "%Y%m%d%H%M%S"
 TIMESTAMP_PADDING = "00000101000000"
+DIGITS = 14
+CLOCK = ((8, 23), (10, 59), (12, 59))
+LATEST = "latest"
 
 
 def moment(timestamp: str) -> datetime:
@@ -22,6 +26,34 @@ def valid_timestamp(timestamp: str) -> bool:
     except ValueError:
         return False
     return True
+
+
+def after(first: str, second: str) -> bool:
+    """Tell if the period of a timestamp starts after the period of another ends."""
+    return _edge(first, "0") > _edge(second, "9")
+
+
+def in_period(timestamp: str, period: str) -> bool:
+    """Tell if a full timestamp is in a period, such as a year, or in `latest`."""
+    return period == LATEST or timestamp.startswith(period)
+
+
+def _edge(period: str, fill: str) -> datetime:
+    """Give the first second (fill "0") or the last second (fill "9") of a period."""
+    digits = period.ljust(DIGITS, fill)
+    year = int(digits[:4])
+    month = min(max(int(digits[4:6]), 1), 12)
+    day = min(max(int(digits[6:8]), 1), calendar.monthrange(year, month)[1])
+    hour, minute, second = (min(int(digits[at : at + 2]), top) for at, top in CLOCK)
+    return datetime(year, month, day, hour, minute, second, tzinfo=UTC)
+
+
+def distance(timestamp: str, period: str) -> timedelta:
+    """Give the time from a timestamp to the nearer edge of a period, or 0 in it."""
+    if in_period(timestamp, period):
+        return timedelta()
+    first, last, time = _edge(period, "0"), _edge(period, "9"), moment(timestamp)
+    return first - time if time < first else time - last
 
 
 def clock(seconds: float) -> str:

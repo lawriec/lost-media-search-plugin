@@ -84,7 +84,7 @@ Russian was the common language of TV and press there for many years.
 - **The separate Russian wiki, `lostmediawiki.ru`.**
   It has the same name, but other and later pages, so search both.
   The site answers only some requests of a script (checked 2026-12-22).
-  If it closes the connection, search with `site:lostmediawiki.ru`, and read its pages with `lmt wayback`.
+  If it closes the connection, search with `site:lostmediawiki.ru`, and read its pages with `lmt archive get`.
 - **The channel of that wiki on Telegram.**
   `https://t.me/s/lmwru` gives recent finds, searches with no article, and the link of its Discord server.
 - **The Ukrainian lost media wiki (Вікі втрачених медіа).**
@@ -138,7 +138,7 @@ Russian was the common language of TV and press there for many years.
   Use it to prove a broadcast and to find its channel.
   The address of a day is `https://tvp.netcollect.ru/prog_day.php?y=1985&m=12&d=15`.
   Trap: a day page shows a script a browser check, so give the link to the user.
-  You can also try `lmt wayback "tvp.netcollect.ru/prog_day.php?y=1985&m=12&d=15"`, but the archive has only some days.
+  You can also try `lmt archive list "tvp.netcollect.ru/prog_day.php?y=1985&m=12&d=15"`, but the archive has only some days.
   Trap: users add the schedules, and the search of the site misses titles, so an empty result proves nothing.
 - **The link catalogue of the same site, `https://tvp.netcollect.ru/links.php`.**
   About 500 links to scans of local newspapers, and to the national libraries of Belarus, Moldova, Ukraine, Armenia, Azerbaijan, Georgia, Kazakhstan, Kyrgyzstan and Uzbekistan.
@@ -157,7 +157,7 @@ Russian was the common language of TV and press there for many years.
   Trap: its search refuses a script (HTTP 410), so go through the lists.
   Trap: some collections open only in the library.
 - **Listings of other sites**: `https://www.vsetv.com/` for Ukraine and `https://epg.by/` for Belarus.
-  Both gave a script no answer (checked 2026-12-22), so look for an old date with `lmt wayback`.
+  Both gave a script no answer (checked 2026-12-22), so look for an old date with `lmt archive list`.
 
 ## State archives
 
@@ -174,7 +174,7 @@ Russian was the common language of TV and press there for many years.
   `https://gosfilmofond.ru/films/` has a page for each film.
   A page there is evidence that a copy of a "lost" film exists.
   Search with `lmt search 'site:gosfilmofond.ru <title>' --region ru`.
-  Trap: the site gave a script no answer on 2026-12-22, and `lmt wayback "gosfilmofond.ru/films/" --match prefix` lists many of its pages.
+  Trap: the site gave a script no answer on 2026-12-22, and `lmt archive list "gosfilmofond.ru/films/" --match prefix` lists many of its pages.
 - **A Soviet film of a republic.**
   Ask Госфильмофонд and also the archive of the republic, because Госфильмофонд returned copies to Georgia and Kazakhstan.
 

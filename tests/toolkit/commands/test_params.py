@@ -3,12 +3,13 @@
 import click
 import pytest
 from lost_media_toolkit.commands.params import (
+    CAPTURE_TIME,
     INDEXES,
     NAMES,
     REGION,
     TIME,
     TIMES,
-    WAYBACK_TIMESTAMP,
+    TIMESTAMP,
 )
 
 
@@ -75,16 +76,25 @@ def test_a_name_list_with_an_empty_name_is_a_usage_error(text: str) -> None:
 
 
 @pytest.mark.parametrize("text", ["2005", "20051231235959"])
-def test_a_wayback_timestamp_has_4_to_14_digits(text: str) -> None:
-    """The Wayback Machine takes a timestamp of 4 to 14 digits."""
-    assert WAYBACK_TIMESTAMP.convert(text, None, None) == text
+def test_a_timestamp_has_4_to_14_digits(text: str) -> None:
+    """The archives take a timestamp of 4 to 14 digits."""
+    assert TIMESTAMP.convert(text, None, None) == text
 
 
-@pytest.mark.parametrize("text", ["200", "2005-12-31", "200512312359590"])
-def test_a_wayback_timestamp_that_is_not_valid_is_a_usage_error(text: str) -> None:
-    """A date with hyphens or with too many digits is not a timestamp."""
+@pytest.mark.parametrize(
+    "text", ["200", "2005-12-31", "200512312359590", "20050231", "latest"]
+)
+def test_a_timestamp_that_is_not_valid_is_a_usage_error(text: str) -> None:
+    """A date with hyphens, with too many digits or not in the calendar is wrong."""
     with pytest.raises(click.BadParameter):
-        WAYBACK_TIMESTAMP.convert(text, None, None)
+        TIMESTAMP.convert(text, None, None)
+
+
+def test_the_time_of_a_capture_can_be_the_newest_one() -> None:
+    """Only `lmt archive get` takes the word latest."""
+    assert CAPTURE_TIME.convert("latest", None, None) == "latest"
+    with pytest.raises(click.BadParameter, match="or 'latest'"):
+        CAPTURE_TIME.convert("newest", None, None)
 
 
 def test_a_region_is_a_lower_case_code_of_the_table() -> None:

@@ -77,7 +77,7 @@ Each address below answered a script in 2026-12, if its entry does not say somet
   `https://www.forumchaves.com.br/` gives a Cloudflare challenge, so read it in a web archive or give the link to the user.
 
 - **Taringa!**, a large Argentine forum that closed on 2024-03-24.
-  Its posts held many links to old media, so list them with `lmt wayback "taringa.net/posts/" --match prefix --collapse urlkey`.
+  Its posts held many links to old media, so list them with `lmt archive list "taringa.net/posts/" --match prefix --collapse urlkey`.
   Trap: `https://www.taringa.net/` still answers, but it shows only a title.
 
 ## Brazil

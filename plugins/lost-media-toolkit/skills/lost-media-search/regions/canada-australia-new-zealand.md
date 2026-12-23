@@ -187,7 +187,7 @@ tr '\r' '\n' < files/logs-2016-01.csv | LC_ALL=C awk -F'|' '$2 == 3894 {print $3
   LAC copies full items only, as MP4 or MOV, from 16 mm and 35 mm film, VHS and discs.
   It gives a limit of 50 working days.
   `https://www.canada.ca/en/library-archives/services/public/copy/online.html` gives the rules and the prices.
-  `canada.ca` often gives a script no answer, so read the page with `lmt wayback`.
+  `canada.ca` often gives a script no answer, so read the page with `lmt archive get`.
 
 - **A provincial archive, for local news and local programmes.**
   Search for `"<call sign>" fonds`, because Canadian catalogues call a collection a "fonds".
@@ -225,12 +225,12 @@ tr '\r' '\n' < files/logs-2016-01.csv | LC_ALL=C awk -F'|' '$2 == 3894 {print $3
   *Télé-Presse* and *Télé Plus* give the French channels of each day.
   Search the web for `La Presse "Télé Plus" <date> numerique.banq.qc.ca`, because each issue has its own page at BAnQ, such as `https://numerique.banq.qc.ca/patrimoine/details/52327/2187684`.
   Trap: BAnQ sometimes gives a script a browser check, and some pages of the supplements are missing.
-- **Old home pages of YTV**: `lmt wayback ytv.com --from 1996 --to 1999` lists captures from 1997-04 on, which show what the channel aired.
+- **Old home pages of YTV**: `lmt archive list ytv.com --from 1996 --to 1999` lists captures from 1997-04 on, which show what the channel aired.
 - **The history and the owners of a station.**
   The History of Canadian Broadcasting has a page for each station and for many programmes.
   York University holds it now, at `https://broadcasting-history.apps01.yorku.ca/`.
   Its certificate is not complete, so a script fails: give the link to the user.
-  List its pages with `lmt wayback broadcasting-history.ca --match domain --collapse urlkey`.
+  List its pages with `lmt archive list broadcasting-history.ca --match domain --collapse urlkey`.
 - **Retrontario, a collector of Ontario TV.**
   It has station recordings, commercials and idents at `https://retrontario.com/` and `https://www.youtube.com/user/retrontario`.
   Its list `https://retrontario.com/most-wanted/` names items that also a specialist did not find, so an item there is much searched.
@@ -271,7 +271,7 @@ So an empty result in one does not end the search.
 - **Trove, the newspapers and magazines of the National Library.**
   For the TV era, use *The Canberra Times* (1926 to 1995) and *The Australian Women's Weekly* (1933 to 1982).
   Trove gives a script a bot check.
-  Search with `lmt search "site:trove.nla.gov.au <title> television" --region au`, and read a page with `lmt wayback`.
+  Search with `lmt search "site:trove.nla.gov.au <title> television" --region au`, and read a page with `lmt archive get`.
   For a full search, give the user the link `https://trove.nla.gov.au/search?keyword=<words>`.
   Its API, version 3, needs a free key of the user.
 
@@ -330,7 +330,7 @@ So an empty result in one does not end the search.
   For the TV era, use *The Press* of Christchurch, to 1995.
   The *New Zealand Listener*, from 1939 to at least 1965, had the radio and TV schedules.
   The site gives a script a challenge page with status 200.
-  Search the web with `site:paperspast.natlib.govt.nz`, read a page with `lmt wayback`, or give the user the link.
+  Search the web with `site:paperspast.natlib.govt.nz`, read a page with `lmt archive get`, or give the user the link.
   The address of a day is `https://paperspast.natlib.govt.nz/newspapers/press/1983/06/01`.
 - **KiwiTV, a private site on New Zealand TV.**
   It has a page for each programme and person: `https://www.kiwitv.org.nz/`.

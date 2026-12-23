@@ -106,7 +106,7 @@ The route worked in 18 of 18 lookups, in 3.5 to 6.8 seconds each (2026-12-23-pro
 - Proposed: the command selects the first crawl of each year (by its first date), and then the others, the oldest first.
   The rule is for a call with no period, and for a period with more crawls than one call reads.
 - One call reads 12 crawls, but the first call with no period reads one of each year (17 of 131 crawls on 2026-12-23).
-  The time is about 95 seconds for 17 crawls with no kept keys, and 30 to 65 seconds for one year (calculated).
+  One address took 68 seconds for the two archives and 17 crawls with no kept keys (measured in the build).
 - A period with no crawl, such as 2011, gives no capture and a warning.
   An unknown ID gives `invalid_input`, and the message names the crawls of the same year.
 
@@ -134,13 +134,13 @@ The route worked in 18 of 18 lookups, in 3.5 to 6.8 seconds each (2026-12-23-pro
 - The toolkit makes the key with the standard library, and it adds no package.
   The host is in reverse order with commas, with no `www.` and no default port.
   The path has single slashes and no slash at its end (but `prefix` keeps it), the parameters of the query are in order, and all letters are small.
-- On 393,000 saved lines, each of the two functions of the prototype is correct for 99.9% of the addresses with no query.
-  With a query, function 1 is correct for 73.5% and function 2 for 86.9%, and the part before `?` is always correct (2026-12-23-probe-commoncrawl-url-keys.md).
-  Proposed: the build starts from function 2, which is correct for 95.6% of all lines.
+- On 393,000 saved lines, function 2 of the prototype is correct for 99.9% of the addresses with no query, and for 86.9% with one (2026-12-23-probe-commoncrawl-url-keys.md).
+  The build started from function 2 and corrected it: one key of 195,000 lines of five crawls was wrong, for an address with a session parameter.
+- The later crawls write a byte that is not UTF-8 in another form (`%C0` is `%25c0`), so such an address has two ranges of keys.
 - An incorrect key gives a false dead end.
   Proposed: when an exact address with a query gives no line, the command reads the range of its path.
   It then compares the addresses with their parameters in any order.
-  When that range is above the limit of blocks, a warning says that the key can be wrong.
+  When that range is above the limit of blocks, as the path of the YouTube videos is, a warning says that the key can be wrong.
 
 ### Limits and refusals
 
@@ -161,6 +161,7 @@ The route worked in 18 of 18 lookups, in 3.5 to 6.8 seconds each (2026-12-23-pro
 - Proposed: `--ext` and `--word` go out as a `filter=` on the URL key, and the shared layer tests the rows again.
   So a part can have fewer rows than `--limit` and still have a next part.
 - `collapse=digest` of the server compares only lines that are next to each other, so the shared layer removes the repeats.
+  It goes to the server only for one exact address.
 - When the site is excluded and the call asks the two archives, the result has the state `excluded`, a warning and the Common Crawl rows.
   The warning names the other web archives of `sources/web-archives.md`, as the error does now.
 - Each list option of `lmt wayback` is now a shared option.
@@ -193,7 +194,7 @@ The route worked in 18 of 18 lookups, in 3.5 to 6.8 seconds each (2026-12-23-pro
 - The limit of 64 blocks applies, because `blogspot.com` with its subdomains has 2.1 GB in one crawl.
   All blocks of `geocities.com` in 2008 were one request of 7.2 MB with 106,232 captures (2026-12-23-prototype-commoncrawl-index.md).
 - Trap: with one crawl of each year, `by_year` of Common Crawl is a sample, and the text says which crawls it counts.
-- Proposed: for the Wayback Machine, one part reads at most 50,000 lines of the CDX server, about 6 MB, and `--resume` counts the next part.
+- Proposed: for the Wayback Machine, one part reads at most 50,000 lines of the CDX server, about 9 MB, and `--resume` counts the next part.
 
 ## changes
 
@@ -210,6 +211,7 @@ The route worked in 18 of 18 lookups, in 3.5 to 6.8 seconds each (2026-12-23-pro
   An equal digest proves equal content, and a different one does not prove a change that a person can see.
 - Proposed: a link is the absolute address, with no fragment, of an `a` or `area` element, a frame, a player, an audio or a video.
   An image, a script or a style is no link.
+  The comparison leaves out the scheme, `www.` and the default port, because an archive changes these.
 - The result has `captures`, `different_digests`, `compared`, `left_out`, `no_difference`, `archives` and `versions`.
   The text says how many captures the command left out, and it gives `--from` and `--to` for the longest gap between two versions.
 - Proposed: a version has `archive`, `crawl`, `timestamp`, `path`, `truncated`, `links_added`, `links_removed`, `lines_added` and `lines_removed`, with up to 5 examples of each kind.
@@ -232,15 +234,15 @@ The route worked in 18 of 18 lookups, in 3.5 to 6.8 seconds each (2026-12-23-pro
 
 | Module (Proposed) | Use |
 | --- | --- |
-| `commands/archive.py`, `commands/archive_text.py` | The group with the options and the checks. The plain text of the results, below the command modules as `output.py` is |
+| `commands/archive.py`, `commands/archive_options.py`, `commands/archive_text.py` | The group. The shared options with their checks, and the plain text of the results, below the command modules as `output.py` is |
 | `services/archives.py` | The shared layer: it asks the two services in two threads, tests and joins the rows, gives the states, and keeps the resume files |
-| `services/page_changes.py` | The choice of the captures, the comparison and the difference file |
-| `services/wayback_machine.py`, `services/common_crawl.py` | The CDX query and one capture. The loop over the crawls and one record. Each one has its doctor check |
-| `services/crawl_index.py`, `services/crawls.py`, `services/url_keys.py` | The search in `cluster.idx`, the kept keys and the blocks. The list and the order of the crawls. The URL key |
+| `services/archived_page.py`, `services/page_changes.py` | One capture of the two archives in a file. The choice of the captures, the comparison and the difference file |
+| `services/wayback_machine.py`, `services/common_crawl.py` | The CDX query and one capture. The choice of the crawls and one record. Each one has its doctor check |
+| `services/crawl_reader.py`, `services/crawl_index.py`, `services/crawls.py`, `services/url_keys.py` | The loop over the crawls. The search in `cluster.idx`, the kept keys and the blocks. The list and the order of the crawls. The URL key |
 | `services/records.py`, `services/pages.py` | As now, and `pages.py` also gives the links of a page |
-| `models/captures.py` | The question, the row, the answer of one archive, the filters and the counts |
+| `models/captures.py`, `client/policies.py` | The question, the row, the answer of one archive, the filters and the counts. The rules for each host |
 
-`archives.py` and `page_changes.py` are above the two services in the contract of the import layers.
+`archives.py`, `archived_page.py` and `page_changes.py` are above the two services in the contract of the import layers.
 The two services do not import each other, and the shared layer has no code for one archive only.
 `commands/commoncrawl.py` and `commands/wayback.py` go, and `params.py` loses the options of the archives.
 
@@ -255,10 +257,10 @@ The remedies of the two archive checks and of `web_services.py` name `lmt archiv
 
 - The recorder of Common Crawl keeps `collinfo.json` and the two records of `www.gnu.org` in ARC and in WARC.
   One full lookup takes the place of the queries of the index server.
-  Proposed: it uses reads of 4 KB, which gave 13 requests and 53 KB, because the size of a read is a parameter of `crawl_index.py`.
+  It uses reads of 4 KB, which gave 6 requests and one block, because the size of a read is a parameter of `crawl_index.py`.
 - Proposed: a small index that a test makes gives the edges of the search, and `docs/recordings.md` gets this case.
   A real answer cannot give each edge (the first and the last block, a key at the end of a block, two `cdx` files, a port, a new `ETag`, a status 200, a range above the limit).
-- Proposed: a test of the key function uses about 2,000 saved pairs of address and key, with a lowest share for each group.
+- A test of the key function uses about 1,800 saved pairs of address and key in three groups, with a lowest share for each group.
 - The recorder of the Wayback Machine gets a query with `--ext`, one with `--word`, and two captures of one page for `changes`.
 - A test shows for each limit that the result names it, and that two parts give the same rows as one large call.
 
@@ -280,7 +282,6 @@ These places use the old functions with no old name, or go around the toolkit:
 - `media/games-and-web.md`, the `curl` line to the CDX server (283 to 290), `media/music-and-audio.md` (205 and 214) and `techniques/intake-and-records.md` (166).
 
 `changes` takes the place of `waybackpack`, and `--ext` that of `grep` and `curl`.
-The new text belongs to spec-skill.md, and so does the row in the README.
 
 ## The issues
 
@@ -288,13 +289,12 @@ This part closes 106 with `changes`, and 155 because the toolkit does not use th
 It closes 156, because the index files are the only route, with the filters and the summary of its comment.
 Issue 99 closed on 2026-12-23 with no crawler, and this part builds the summary and the `--ext` that its decision names.
 
-## Open points
+## The open points and their answers (2026-12-23)
 
-- Does the CDX server accept a filter on the URL key with an alternation, and does it give 50,000 lines in one answer?
-- Does it answer such a filter for a full host inside its limit of 60 seconds?
-- Does `list` for one address with no period end before the time limit that a harness sets for one command?
-- What does `data.commoncrawl.org` give at a rate limit, which no test met, and does it give 403 for a file that does not exist?
-- Is the path of a query address with thousands of pages, such as a video page of YouTube, below 64 blocks?
-- What is the URL key of a host with characters outside ASCII?
-- For the maintainer: is it correct that `get` asks Common Crawl only when the Wayback Machine has no capture in the period?
-- For the maintainer: is the fifth command `lmt archive crawls` correct, and is `changes` correct with no `--resume`?
+- The CDX server accepts a filter on the URL key with an alternation, and it gave 50,000 lines in one answer (9 MB in 29 seconds).
+- Such a filter for a full host is slow: 45 seconds for a word, and 94 seconds for an extension on a large host, with the first byte after 20 seconds.
+- `data.commoncrawl.org` gives 404 for a file that does not exist.
+  The build met no rate limit.
+- The path of the videos of YouTube has 11,562 blocks in `CC-MAIN-2012` and less than 64 in `CC-MAIN-2024-10`, but the exact key finds a video.
+- The URL key of a host with characters outside ASCII has the punycode form.
+- The maintainer accepted the proposals for `get`, for `lmt archive crawls` and for `changes` with no `--resume`.

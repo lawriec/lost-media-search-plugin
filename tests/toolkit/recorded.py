@@ -20,6 +20,7 @@ RECORDINGS = Path(__file__).resolve().parent / "recordings"
 KEPT_HEADERS = (
     "content-range",
     "content-type",
+    "etag",
     "location",
     "memento-datetime",
     "retry-after",

@@ -13,7 +13,7 @@ It does not promise a find.
 - **It knows where to look.**
   The skill is a reference guide to the search for lost media: the sources, the techniques, the kinds of media and the regions of the world.
 - **It searches many places.**
-  One search asks many web search engines, and other commands read the Wayback Machine and Common Crawl.
+  One search asks many web search engines, and one command reads the Wayback Machine and Common Crawl together.
 - **It hears and watches.**
   With a Gemini key, the agent asks questions about a recording and gets a transcript.
 - **It keeps records.**
@@ -41,7 +41,7 @@ The agent runs the commands of the toolkit for you:
 | Command | What it does | Gemini key |
 | --- | --- | --- |
 | `lmt search` | Searches the web with many engines | No |
-| `lmt wayback`, `lmt commoncrawl` | Lists and gets old copies of a page | No |
+| `lmt archive` | Lists, counts, compares and gets old copies of pages in the Wayback Machine and Common Crawl | No |
 | `lmt ask` | Answers a question about an audio or video file, or about a YouTube video | Yes |
 | `lmt transcribe` | Writes a transcript with times | Yes |
 | `lmt frame` | Writes pictures from a video at exact times | No |

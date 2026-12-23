@@ -92,7 +92,8 @@ The benchmark data is in [benchmarks/](benchmarks/), and the questions are in `t
   That is 3.13 now, because of `libtorrent`.
 - The commands are:
   - `lmt search`: a web search through a local SearXNG process that the toolkit starts.
-  - `lmt wayback` and `lmt commoncrawl`: captures of a page in the two large web archives.
+  - `lmt archive`: captures of a page or a site in the two large web archives.
+    It took the place of `lmt wayback` and `lmt commoncrawl`, by the decision of [PRD 0003](../0003-paid-search-and-long-investigations/prd.md).
   - `lmt ask`, `lmt transcribe` and `lmt frame`: the audio and video commands.
   - `lmt captions`: the conversion of downloaded captions to clean text.
   - `lmt torrent info` and `lmt torrent get`: an optional extra.

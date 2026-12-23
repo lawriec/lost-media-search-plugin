@@ -142,7 +142,7 @@ Universities, companies and people put files on FTP servers with an anonymous lo
   Developers, studios and distributors put builds, trailers and press pictures on their own FTP servers.
   Search forums, Usenet and old press pages for `"ftp://ftp.<company>"` or `"ftp.<company>.com"`, and keep each path and file name.
   Try the address, then look for the server in the dead FTP servers below, and search each file name everywhere.
-  `lmt wayback "ftp.idsoftware.com" --match host` lists the web pages that such a host name also had.
+  `lmt archive list "ftp.idsoftware.com" --match host` lists the web pages that such a host name also had.
 
 ## Dead FTP servers
 

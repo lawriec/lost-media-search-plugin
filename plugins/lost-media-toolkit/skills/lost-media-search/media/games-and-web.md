@@ -217,7 +217,7 @@ curl -sL --compressed -A "lost-media-toolkit" "https://stuffed18.github.io/ipa-a
   Trap: the archive with the games has 63 GB.
   So take the number of the game from the list, and give the user its page `https://phoneky.com/games/?id=j1j<number>`.
   That page gives a script a browser check (checked 2026-12).
-  Its archived copy has the description: `lmt wayback "https://phoneky.com/games/?id=j1j<number>" --get latest --text`.
+  Its archived copy has the description: `lmt archive get "https://phoneky.com/games/?id=j1j<number>" --text`.
 
 ```bash
 uvx --from internetarchive ia download phoneky_dump Phoneky-J2ME-Games-list.txt --stdout | grep -i "rayman"
@@ -234,8 +234,8 @@ uvx --from internetarchive ia download phoneky_dump Phoneky-J2ME-Games-list.txt 
   So read the colours in the HTML file, which the command also writes: a key at its top explains them.
 
 ```bash
-lmt wayback "https://bluemaxima.org/flashpoint/datahub/Kahvibreak_Game_List" --get latest --text
-lmt wayback "https://bluemaxima.org/flashpoint/datahub/Kahvibreak_Wanted_Games" --get latest --text
+lmt archive get "https://bluemaxima.org/flashpoint/datahub/Kahvibreak_Game_List" --text
+lmt archive get "https://bluemaxima.org/flashpoint/datahub/Kahvibreak_Wanted_Games" --text
 ```
 
 - **More `.jar` files.**
@@ -276,17 +276,16 @@ Use this order:
   So list them by extension too.
 
 ```bash
-lmt wayback "candystand.com" --match domain --mime application/x-director --status 200 --collapse urlkey
+lmt archive list "candystand.com" --match domain --mime application/x-director --status 200 --collapse urlkey
 ```
 
 - **List the files by extension.**
   Give one folder of the site.
   A list of a full domain can give no answer in two minutes (checked 2026-12).
   Trap: a game file with the type `text/html` and a size of some KB is usually an error page.
-  Trap: this line does not share the wait time of `lmt wayback`, so do not run the two at the same time.
 
 ```bash
-curl -sG -m 120 -A "lost-media-toolkit" https://web.archive.org/cdx/search/cdx --data-urlencode "url=candystand.com/games/" --data-urlencode "matchType=prefix" --data-urlencode 'filter=original:.*\.(dcr|dxr|cct|cxt|cst|unity3d|class|jar).*' --data-urlencode "filter=statuscode:200" --data-urlencode "collapse=urlkey" --data-urlencode "limit=400"
+lmt archive list "candystand.com/games/" --match prefix --ext dcr,dxr,cct,cxt,cst,unity3d,class,jar --status 200 --collapse urlkey
 ```
 
 | Work | Files to look for |

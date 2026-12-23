@@ -3,10 +3,8 @@
 This file tells how to find and read old copies of a page.
 It also tells how to find media in an archived site, pages that no link shows, and dead sites that somebody saved.
 
-- List the captures
-- Read a capture
+- The Wayback Machine and Common Crawl
 - Media inside an archived site
-- Common Crawl
 - A site that the Wayback Machine excludes
 - Archives that list their captures
 - National web archives
@@ -16,31 +14,46 @@ It also tells how to find media in an archived site, pages that no link shows, a
 - Files from an archive
 - Traps
 
-Start with the Wayback Machine, because it has the most captures (copies of a page at one time).
-Then use Common Crawl, and then the other archives.
-Each one can hold pages that the others do not have.
+Start with `lmt archive`, which asks the Wayback Machine and Common Crawl together.
+Then use the other archives, because each one can hold pages that the others do not have.
 
-## List the captures
+## The Wayback Machine and Common Crawl
+
+The Wayback Machine has the most captures (copies of a page at one time).
+Common Crawl is a second archive, with crawls from 2008 on.
+It has many sites that the Wayback Machine excludes, but only sites that let its crawler in.
+
+### List the captures
 
 Start with the list of captures, and not with one copy.
 
 - **One page.**
-  `lmt wayback "<address>" --json` gives the dates and the status of each capture.
+  `lmt archive list "<address>"` gives the date, the status and the archive of each capture.
 - **All archived addresses of a folder or a site.**
   Use `--match`, and add `--collapse urlkey`, because without it one busy page fills the list.
   Read all of the file that the command writes, because the useful address is often far down the list.
   Trap: a list of a large folder takes a minute or more, so make the prefix as narrow as you can.
 
 ```bash
-lmt wayback "simonhilton.tv/Directing/Pages/" --match prefix --collapse urlkey
+lmt archive list "simonhilton.tv/Directing/Pages/" --match prefix --collapse urlkey
 ```
 
+- **What each archive covered.**
+  Read the state of each archive and the crawls that the command did not read, before you record a dead end.
+  When there is more, the result gives the command with `--resume` for the next part.
+  With no period, the command reads only one crawl of each year.
+  Give `--from` and `--to` for the years when the site was online, and it reads the crawls of these years.
 - **A list that starts with error pages.**
   Add `--status 200`, for example for a web directory with many broken links.
 - **Files of one type.**
-  Add `--mime`, for example `video/quicktime`, `video/mp4`, `audio/mpeg` or `application/x-shockwave-flash`.
+  Add `--ext`, for example `mov,mp4,flv`, because the type of a capture can be wrong.
+  For addresses with no extension, use `--mime`, for example `video/quicktime`, `audio/mpeg` or `application/x-shockwave-flash`.
   Trap: on a very large host, such as a video site, this can give no answer.
   Use the exact address of the file, or a narrow folder.
+- **A word in the address.**
+  `--word "<text>"` finds a title or a name in the addresses of a folder or a site.
+- **Pages in one language.**
+  Add `--in commoncrawl --language jpn` with the code of the language, which only crawls from 2018-34 on have.
 - **The feed of a site or a blog.**
   A feed can hold the full text of a page that is deleted and that has no capture.
   List `<site>/feed/`, `<site>/?feed=rss2` and `<site>/rss.xml` with `--collapse digest`, and read each capture.
@@ -50,12 +63,24 @@ lmt wayback "simonhilton.tv/Directing/Pages/" --match prefix --collapse urlkey
   `dir.yahoo.com` is a second directory of this kind.
 
 ```bash
-lmt wayback "dmoz.org/Arts/Television/Commercials/" --match prefix --collapse urlkey --status 200
+lmt archive list "dmoz.org/Arts/Television/Commercials/" --match prefix --collapse urlkey --status 200
 ```
 
-## Read a capture
+### Learn what a site had
 
-`lmt wayback "<address>" --get 2016 --text --json` gets the capture nearest to that date, and also writes the text of the page.
+Use this for a site that you do not know, before you read its pages.
+
+1. Count its captures with `lmt archive summary "<host>"`.
+   The folders, the file extensions and the years show where the media can be.
+2. Give a folder as the address to see its next level, such as `lmt archive summary "<host>/video/"`.
+   Do the same when Common Crawl gives the reason `too_large` for the site.
+3. List the addresses of the best folder with `--match prefix --collapse urlkey`.
+4. For a site that is online, read `<site>/sitemap.xml`, and search the web with `site:<host>`.
+   Trap: these show only what the site has now.
+
+### Read a capture
+
+`lmt archive get "<address>" --at 2016 --text` gets the capture nearest to that date, and also writes the text of the page.
 
 - **The HTML.**
   Read the HTML, and not only the text.
@@ -65,16 +90,12 @@ lmt wayback "dmoz.org/Arts/Television/Commercials/" --match prefix --collapse ur
 - **An incomplete capture.**
   The archive saved each image and each player at its own time, or not at all.
   It can still be the best copy that exists, so record what it holds.
+  Record a capture with `truncated` as a part of the file.
 - **Each changed version of a page.**
   An old capture can hold a link, a credit or a video that a later capture does not have.
-  List the captures with `--collapse digest`, get each one with `--get <timestamp> --text`, and compare the text files with `diff`.
-  To get many versions in one run, use `waybackpack`.
-  Trap: it does not share the wait time of `lmt wayback`, so do not run the two at the same time.
-
-```bash
-uvx waybackpack "<address>" -d files/versions --raw --collapse digest --delay 3 --user-agent "lost-media-toolkit"
-```
-
+  `lmt archive changes "<address>"` compares versions of the page, and gives the links and the text that came and went.
+  It compares 12 versions, so give the period of the longest gap for the versions between them.
+  Do this also for each index page or link page of a dead site.
 - **A new owner.**
   A domain can have a new owner after the old site died.
   Find the date of the change, because the captures after it are of a different site.
@@ -99,10 +120,10 @@ These clips are often not on public video sites.
 
 1. Find the company that made the media, from the credits, a trade article or a crew show reel.
 2. List all addresses of its site with `--match host --collapse urlkey`.
-3. Search the list for media files by extension, because the MIME type of a capture can be wrong (an `.m4v` as `text/plain`):
+3. List its media files by extension, because the MIME type of a capture can be wrong (an `.m4v` as `text/plain`):
 
 ```bash
-grep -iE '\.(mov|mp4|m4v|flv|f4v|wmv|asf|avi|mpg|rm|ram|mp3|wav|swf|dcr|dir)([?]|$)' "files/<list>.txt"
+lmt archive list "<host>" --match host --collapse urlkey --ext mov,mp4,m4v,flv,f4v,wmv,asf,avi,mpg,rm,ram,mp3,wav,swf,dcr,dir
 ```
 
 4. Read the pages "work", "portfolio", "projects", "reel" or "clients", and the page of the title.
@@ -111,8 +132,8 @@ grep -iE '\.(mov|mp4|m4v|flv|f4v|wmv|asf|avi|mpg|rm|ram|mp3|wav|swf|dcr|dir)([?]
    When one has no capture, test the live address.
 
 - **A small file.**
-  The `length` of a capture is about the size of the file, so a capture of some hundred bytes is usually not the file.
-  Trap: a capture of the type `warc/revisit` is also that small, but `--get` writes the full file.
+  The `record_size` of a capture is about the size of the file, so a capture of some hundred bytes is usually not the file.
+  Trap: a capture of the type `warc/revisit` is also that small, but `lmt archive get` writes the full file.
 - **A playlist file.**
   A small `.ram`, `.asx`, `.m3u` or `.smil` file is text that holds the address of the real stream.
 - **An embedded Vimeo player.**
@@ -122,43 +143,15 @@ grep -iE '\.(mov|mp4|m4v|flv|f4v|wmv|asf|avi|mpg|rm|ram|mp3|wav|swf|dcr|dir)([?]
   `https://vimeo.com/api/oembed.json?url=<video address>` gives the title and the owner of a video that other sites can embed.
   Trap: `vimeo.com` gives a script a captcha (checked 2026-12), so give this link to the user too.
 
-## Common Crawl
-
-Use it when the Wayback Machine has no good capture of the address, or excludes the site.
-It has captures only if the site let its crawler in.
-
-- **An exact address** is the best query.
-  List the addresses with `lmt wayback` first, then check each one here.
-  Give only the years when the site was online, because one crawl can take a minute (checked 2026-12):
-
-```bash
-lmt commoncrawl "www.simonhilton.tv/" --from 2016 --to 2016 --json
-```
-
-- **A folder or a full site.**
-  Use `--match prefix` or `--match host` with one `--crawl <id>`.
-  Trap: the same query over many crawls is slow and often fails (checked 2026-12).
-- **One capture.**
-  Take its `timestamp` and its `crawl` from the list.
-  Trap: record a capture with `truncated` as a part of the file.
-
-```bash
-lmt commoncrawl "www.simonhilton.tv/" --get 20161207200906 --crawl CC-MAIN-2016-50 --text --json
-```
-
-- **Crawls with no answer.**
-  `crawls_failed` and `crawls_not_searched` name them.
-  Before you record a dead end, run the line again later for each of them, with one `--crawl`.
-
 ## A site that the Wayback Machine excludes
 
 A site owner can ask the Internet Archive to hide all captures.
-Then `lmt wayback` stops with the error code `site_excluded`.
+Then `lmt archive` gives the state `excluded` for the Wayback Machine, and still asks Common Crawl.
 Use these routes in this order:
 
 1. Collect exact addresses of the site from search results, wikis, forum posts and pages that link to it.
-2. Search each address with `lmt commoncrawl`.
-   To find more addresses, list the host in one crawl of a year when the site was online.
+2. Search each address with `lmt archive list "<address>" --in commoncrawl`, for the years when the site was online.
+   To find more addresses, use `lmt archive summary "<host>" --in commoncrawl`, and then list its folders.
 3. Ask each archive of the next section for its captures of the address.
 4. For single pages, look also in `https://ghostarchive.org/`.
    It gave HTTP 522 in 2026-12, so try it later.
@@ -268,11 +261,11 @@ curl -sG -A "lost-media-toolkit" https://wiki.archiveteam.org/api.php --data-url
   The page `Warrior projects` gives the dates, the result and the archive item of each project.
 - **The address patterns of a dead site.**
   Read the page of the site itself, such as `TestFlight`.
-  Its section "Site structure" gives the form of the addresses of pages, files and the API, so you can build an exact address for `lmt wayback`.
+  Its section "Site structure" gives the form of the addresses of pages, files and the API, so you can build an exact address for `lmt archive`.
 - **A site that closes soon, or closed in a known month**: the page `Deathwatch`.
   Save the pages that you need before the date, as the file about preservation and copyright tells.
 - **All collections of Archive Team**: search the Internet Archive for a word of the site, as below.
-  Then list the old address of the page with `lmt wayback`.
+  Then list the old address of the page with `lmt archive list`.
 
 ```bash
 uvx --from internetarchive ia search 'collection:archiveteam AND mediatype:collection AND title:(mochimedia)' -f title
@@ -292,7 +285,7 @@ So learn the pattern of the addresses on a site, and type the address of the pag
 3. Make the address of the content that you want.
    Try the forms with other capitals, and with `_` or `-`.
 4. Test each address on the live site with the `curl -sIL` line above.
-   Then test it in the Wayback Machine and in Common Crawl.
+   Then test it with `lmt archive list`.
 
 - Send few requests, with a pause between them, because many fast requests to a small site look like an attack.
 - Record each address that you tried, also each 404, so that a later searcher does not try it again.
@@ -308,7 +301,7 @@ So learn the pattern of the addresses on a site, and type the address of the pag
 ## Traps
 
 - **An archive that does not answer.**
-  The Wayback Machine and Common Crawl often give 503 or 504, or close the connection, for ten minutes or more (checked 2026-12).
+  The Wayback Machine often gives 503 or 504, or closes the connection, for ten minutes or more (checked 2026-12).
   Do not record a dead end from a request that failed.
 - **An empty list** is a fact about one exact address and one match type.
   Before a dead end, try the prefix match and the address without its parameters.
