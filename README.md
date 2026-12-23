@@ -58,7 +58,7 @@ The agent runs the commands of the toolkit for you:
 | `lmt captions` | Changes a captions file to clean text | No |
 | `lmt find-clip` | Finds a short sound in long recordings | No |
 | `lmt game-names` | Gives the addresses and the file names in a Flash, Shockwave or Java game file | No |
-| `lmt torrent` | Shows the files of a torrent, and downloads the ones that you select | No |
+| `lmt torrent` | Searches five torrent indexes, shows the files of a torrent, and downloads the ones that you select | No |
 | `lmt cost` | Sets the cost limit of an investigation, and gives the total of its paid calls | No |
 | `lmt init` | Makes the folder of an investigation | No |
 | `lmt doctor` | Tells which tools and services work from your computer | No |
@@ -261,7 +261,8 @@ Start with none.
   `lmt doctor` tells which services work from your computer now.
 - **Torrents.**
   Other peers can see your network address, and a download also uploads to them.
-  The agent tells you this before the first torrent command.
+  The agent tells you this before the first command that connects to them.
+  A search for torrents asks only web pages, so no peer sees it.
   It asks before each download, or you approve downloads up to a size in the brief.
   It does not continue to share after the download.
 - **Blocked pages.**
