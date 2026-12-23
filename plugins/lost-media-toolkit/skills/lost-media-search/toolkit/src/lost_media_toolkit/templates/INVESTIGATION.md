@@ -10,9 +10,19 @@
 - Last session: $date
 - Next step: read the material of the user, and ask a witness the first questions
 
+<!-- The state of the investigation is one of these: intake, approved, working, waiting for the user, stopped.
+It is intake until the user approves the brief.
+A task with no brief is working, and at its end it is stopped or waiting for the user. -->
+
 ## Brief
 
-<!-- The brief, with the date when the user approved it. -->
+<!-- The alignment comes first, in one message.
+It gives the avenues with their needs, the work of other people and the blind spots with their steps.
+It asks for the approvals, the cost limit and the depth.
+After the answers, write each part of the brief.
+Then send the user one message with the full text of each part, and ask for the approval.
+An answer at the alignment is not the approval.
+Write the date of the approval here, and start no work of the plan before it. -->
 
 ### Target
 
@@ -45,7 +55,7 @@ The user is responsible for what they approve here.
 
 ### Known facts
 
-<!-- Each fact, with its source. -->
+<!-- Each fact, with its source, and with the mark of the witness: sure, probably or a guess. -->
 
 ### What other people tried
 
@@ -65,7 +75,8 @@ The user is responsible for what they approve here.
 
 ## For the user
 
-<!-- Write each step that needs the user, and continue with the other avenues:
+<!-- Write each step that needs the user, also for each blind spot that matters, and continue with the other avenues.
+Each step has this form, with its four lines:
 ### U<n>: <what the user does>
 
 - For: <the avenue, the lead or the blind spot>
@@ -84,11 +95,20 @@ The user is responsible for what they approve here.
 
 ## Findings
 
-<!-- Each finding, with its method chain, its source and its confidence. -->
+<!-- Write each finding, also when there is no brief:
+### F<n>: <what you found>
+
+- Method: <tool> > <exact input> > <source address or record>
+- Reasoning: <how it connects to the target, when that is not obvious>
+- Confidence: <high, medium or low>
+-->
 
 ## Contacts
 
-<!-- One line for each contact: its state, the next date and the path of its record. -->
+<!-- Write one line for each contact: its state, the next date and the path of its record.
+The record is one file for each contact, contacts/<slug>.md, and the draft of a message has no other file.
+It has the sections Why, Channel, Messages, Replies and Next.
+Messages holds the exact text, with "draft, not approved, not sent" until the user approves it. -->
 
 ## Timeline
 

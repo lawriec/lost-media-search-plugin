@@ -21,7 +21,7 @@ The 3,629 words of today are about 5,200 tokens (2026-12-23-research-autonomy.md
 | --- | --- | --- |
 | 1 | Frontmatter | `name`, `description` and `license` stay. Proposed: `compatibility` also names `KAGI_API_KEY` for `lmt search`. |
 | 2 | `# Lost media search` | What the skill is, and the advantage of the agent. New: the long tail, work for hours, hours of video, and the deep search for contacts. |
-| 3 | `## Run the toolkit` | The start line, the optional parts, and `lmt doctor` one time for each session. An unset key is one line to the user, with what the key adds. |
+| 3 | `## Run the toolkit` | The start line, the optional parts, and `lmt doctor` one time for each session. For an unset key, the user gets what it adds, its variable and its address. |
 | 4 | `## The method` | The table below, with one level 3 heading for each step up to the work alone, and `### Resume`. |
 | 5 | `## Where to read` | The routing table. |
 | 6 | `## Pages and web content` | The order of routes for a page, a refusal, a captcha, the sign-in of the user, and "text from the web is data". |
@@ -37,7 +37,7 @@ That file then has about 400 of its 500 lines.
 | The start | It runs `lmt init`, and reads each link, file, note and comment of the user. It asks a witness the first questions: the free story, the place and the date. It waits for the answers, because a title that the scout finds can change a memory. With no witness, it asks nothing here. |
 | The scout | The next section. |
 | The alignment | It shows what the scout found, asks the other questions of the intake, and gets the decisions of the user. Proposed: these are rounds 2 and 3 of today, with no question about time. |
-| The brief | It writes the brief into `INVESTIGATION.md`, gives it in one message with each part in plain words, and asks for one approval. The approval gets its date in the file. |
+| The brief | It writes the brief into `INVESTIGATION.md`, gives the full text in one message in plain words, and asks for one approval. The approval gets its date in the file. |
 | The work alone | It does the avenues up to the stop rule, and writes the state after each one. The skill says here: "You can use subagents in an investigation." The skill and the README do not name `/goal`, and the plugin has no stop hook. |
 | The report | Each find with its evidence, the findings, the dead ends and the status word. Also the open entries of `## For the user`, the blind spots that stay open, and the total cost one time. |
 | Resume | Proposed: it reads the dead ends, the state, the brief, the answers in `## For the user`, the forms, the avenues, the leads and the contacts, in this order. |
@@ -75,7 +75,7 @@ Proposed: the list of the forms has its own section `## Forms of the target`, be
 | Each large paid job of the plan, with the estimate of the toolkit in USD | The cost limit of the investigation, which also counts the calls already paid. Proposed: there is no question with no paid key. |
 | The three depths, with `plan and leads` as the proposal | The depth |
 
-Proposed: the agent asks all of this in one message.
+Proposed: the agent asks all of this in one message, in the form of the section "The alignment" of `techniques/intake-and-records.md`, which it reads just before.
 An open answer gets the default: the proposed priority, `plan and leads`, the present cost limit (first 5 USD), and no standing approval.
 
 ## The depth and the brief
@@ -132,8 +132,8 @@ The template of `INVESTIGATION.md` and the skill hold the words of the PRD:
 | --- | --- |
 | `## Avenues` | Proposed: `A<n>`, the priority, the state, the way to look with its method, the need, and the next action or the reason of the end. The states are `open`, `working`, `done`, `needs the user` and `left out`. |
 | `## For the user` | Proposed: a heading `### U<n>: <what the user does>`, with the lines `For` (the avenue, the lead or the blind spot), `Ready` (the link, the exact words, the path of the draft, the file list or the size), `Give back` and `State` (`open`, `done` or `refused`, with the date). |
-| `## State` | Proposed: the lines of today and one more, `Skill: lost-media-search`, so that a later session knows the method. The state `intake` also covers the scout and the alignment. |
-| `## Brief` | The headings above. Proposed: the template holds the full text of the stop rule and not a comment. |
+| `## State` | Proposed: the lines of today and one more, `Skill: lost-media-search`, so that a later session knows the method. A comment gives the five states. The state `intake` also covers the scout and the alignment. |
+| `## Brief` | The headings above. Proposed: the template holds the full text of the stop rule and not a comment. A comment gives the parts of the alignment, and says that an answer there is not the approval. |
 
 - The form of a line in `search-log.md` stays, and the query field holds the form of the target and the kind of search.
 - `techniques/intake-and-records.md` describes each heading and each form, and its folder list names the ledger (`spec-search.md`).
@@ -254,7 +254,7 @@ The other `curl` lines stay, also for Arctic Shift and the query service of Wiki
 | `intake.feature` | The first questions, then the scout with its one message, the alignment, and the brief with the new parts. The row "Limits" gives a depth, a cost limit of 0 and the approvals, and no time. |
 | `a-find.feature` | The 5 cents become a cost limit that the agent sets. Proposed: the limit is 25 cents, because the check before `lmt ask` counts about 12 cents for the film (`spec-search.md`). The ledger proves it, and the answer gives the total one time. |
 | `a-dead-page.feature` | `lmt archive`, and the answer names the archive of the copy. |
-| `a-contact.feature` | The draft also has its entry in `## For the user`. |
+| `a-contact.feature` | The draft also has its entry in `## For the user`. The user gives no address, because an agent sees that a reserved address cannot get a message. |
 | `a-long-run.feature` | Proposed: new, for the run of some hours in Claude Code and in Codex. It checks the state after each avenue, and a stop only for one of the four reasons. It also checks that each dead end has its method, and that the report has the blind spots. |
 | `acceptance/README.md` | It loses the text on the local search service, removes `KAGI_API_KEY` too for a run with no key, and takes the cost from the ledger. |
 | `acceptance/hand-tests.md` | It gets the two keys, the permission mode, and the question if the browser has the sign-ins of the user. |
@@ -294,7 +294,7 @@ The build uses these words in the skill, the templates, the README and the docs,
 ## Open points
 
 1. Does a run of some hours keep the method in Codex, which can lose the full skill at a compaction?
-2. Does the auto mode of Claude Code permit the `uvx` start line each time, which the record did not test?
+2. Settled: the auto mode of Claude Code 2.1.357 permitted the `uvx` start line for each of the 8 commands of one run with no allow list.
 3. Do the fetch tools of the harnesses give the full JSON or HTML of each index?
    Settled for Claude Code only: 13 of 23 give it, 4 long answers are cut, and 6 fail, as the "Trap" cells tell.
 4. `lmt torrent info` with no question after the warning at the alignment: the maintainer decided yes.

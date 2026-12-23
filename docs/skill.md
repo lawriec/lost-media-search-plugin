@@ -42,9 +42,10 @@ The skill holds the method of an investigation and the guide to the toolkit.
     In place of an address, a row can have a search for yt-dlp, a `site:` search for `lmt search`, or a search with `lmt wiki search`.
   - An index of one country that is in a table has its place in the table of its kind, with the country in its first cell, and the region file points to the table in words.
   - A row stays only when its address answers a plain request, when it is a search for a tool, or when it says that the user opens the link.
-- `techniques/intake-and-records.md` holds the forms of the brief, the avenues, the steps for the user, the search log, the findings and the contact records.
+- `techniques/intake-and-records.md` holds the forms of the alignment, the brief, the avenues, the steps for the user, the search log, the findings and the contact records.
   `lmt init` writes the headings of `INVESTIGATION.md`, and the file gives the content of each section.
-  It also writes the form of a line into the new `search-log.md`, and a test compares the two forms.
+  It also writes the forms of an avenue, a form of the target, a step for the user, a finding and a line of the search log, the states of the investigation, and the names of the sections of a contact record.
+  A test compares each of them with the file.
 
 ## The method
 
@@ -55,6 +56,8 @@ The method has a start, a scout, an alignment, a brief, the work alone and a rep
   It only reads, so it needs no approval.
 - The first questions come before the scout, because a title that the scout finds can change a memory.
 - One approval covers a long run, so the brief holds each decision: the depth, the cost limit, the stop rule and the standing approvals.
+  The user approves the brief itself, because an answer at the alignment comes before the plan is written.
+- The alignment has a form for its message, because the user cannot decide on a part that the agent leaves out.
 - The full text of the stop rule is in `SKILL.md` and in the template of `INVESTIGATION.md`, because an agent in a long run can lose the skill and read only its files.
   A test compares the two texts.
 - A step that needs the user goes into `## For the user`, so that one open question does not stop the other avenues.
@@ -183,7 +186,7 @@ Its text goes out of the skill when this test fails and the WerZatSong project d
 | The hook `skill reference file length` | Each other Markdown file of the skill has at most 500 lines |
 | The hook `skill sentence length` (`harness sentence-length`) | Each sentence of `SKILL.md` and of a reference file has at most 25 words. The section "How the hook counts a sentence" gives its rules |
 | The toolkit test `test_skill_commands.py` | Each `lmt <command>` in a Markdown file of the skill is a command of the toolkit, each option after it is an option of that command, the template of `INVESTIGATION.md` has the level 2 headings that `techniques/intake-and-records.md` describes, and each `curl` line to a web address sends the User-Agent of the product |
-| The toolkit test `test_investigation.py` | `INVESTIGATION.md` holds the stop rule of `SKILL.md`, and the forms of an avenue, a form of the target and a step for the user that `techniques/intake-and-records.md` gives |
+| The toolkit test `test_investigation.py` | `INVESTIGATION.md` holds the stop rule of `SKILL.md`, and the forms of an avenue, a form of the target, a step for the user and a finding, and the sections of a contact record, that `techniques/intake-and-records.md` gives, with the states, the headings of the brief and the line of the search log. The form of the alignment has each depth of `SKILL.md` |
 | The toolkit test `test_help.py` | The help of a command holds each fact that the skill leaves to it |
 | The toolkit test `test_skill_scripts.py` | The line for closed captions and the line for an old encoding give the correct result on made samples. Python knows each encoding of the table |
 

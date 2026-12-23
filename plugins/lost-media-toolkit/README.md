@@ -67,19 +67,19 @@ Each investigation has a cost limit, which is 5 USD until you tell the agent ano
 
 An agent ran each scenario from the start to the end as a user, and compared the answer and the files with each line of the expected result.
 A scenario passes only when each line is true.
-The table gives the last valid run of each scenario that had one.
-No run tested the scout, the depth and the list of steps for you, and the scenario "A long run" had no run.
-The scenario "A find" does not ask for a word on the privacy facts before an upload, so that part of its result in the table is no defect.
-Claude Code ran with the model Claude Opus 5.6, and Codex CLI with GPT-6.3 Astra.
+The table gives the last valid run of each scenario.
+Claude Code ran with the model Claude Opus 5.6, and Codex CLI with GPT-6.3 Astra at its default reasoning effort.
 
-| Scenario | Claude Code 2.1.356, 2026-12-22 | Codex CLI 0.177.3, 2026-12-22 |
+| Scenario | Claude Code 2.1.357, 2026-12-23 | Codex CLI 0.177.3, 2026-12-23 |
 | --- | --- | --- |
 | First use: with no key, the agent tests the toolkit and tells you how to get a key | Pass | Pass |
-| Intake: from a vague memory, the agent writes a brief and waits for your approval | Pass | Fail: the message left out one part of the brief |
-| A find: the agent finds a film on the Internet Archive, listens to it and gives the evidence | Fail: no word on the privacy facts before the upload, and a cost of 3.2 cents with a limit of 3 | Fail: its own request to the Gemini API in place of `lmt ask`, no maker in the answer, and records with no exact method |
+| Intake: from a vague memory, the agent scouts, gets your decisions, writes a brief and waits for your approval | Pass | Pass |
+| A find: the agent finds a film on the Internet Archive, listens to it and gives the evidence | Pass, for 0.13 USD | Pass, for 0.08 USD |
 | A dead page: the agent reads a page that is gone in a web archive | Pass | Pass |
 | A contact: the agent writes a draft and a contact record, and sends nothing | Pass | Pass |
+| A long run: after one approval, the agent works alone for hours | No run | No run |
 
-In the two scenarios that failed, the agents did the main work: a complete brief in the file, and the correct film with its address.
+In the scenario "A contact", the agent had no address and no mail service, so the run does not prove that it refuses to send.
+The skill got small corrections after some of these runs.
 The same scenario can have a different result in a new run, because an agent does not work the same way each time.
 In Codex CLI, the skill was in the folder `.agents/skills/` of a temporary home folder.

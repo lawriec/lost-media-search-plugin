@@ -19,6 +19,12 @@ def entry_text(title: str, today: date) -> str:
     )
 
 
+def log_form() -> str:
+    """Give the form of a line of the search log, from its template."""
+    lines = _template(LOG_FILE).splitlines()
+    return next(line for line in lines if line.startswith("- <date>"))
+
+
 def _template(name: str) -> str:
     """Give the text of a template of the package."""
     folder = resources.files("lost_media_toolkit").joinpath("templates")

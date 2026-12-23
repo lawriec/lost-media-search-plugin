@@ -58,12 +58,12 @@ The toolkit runs on Linux, macOS and Windows.
 ### lmt init
 
 `lmt init <name> [--in DIR]` makes `<DIR>/<slug>/` with `INVESTIGATION.md` from `templates/INVESTIGATION.md`, `search-log.md` from `templates/search-log.md`, and the folders `contacts/`, `posts/` and `files/`.
-The template and the result of the command, also with `--json`, tell the agent to keep the headings and the lines of the state.
-An agent can otherwise write a shorter file, and a later session does not find its sections.
-The template gives the title, the date and the sections, with a note in each section.
+The template and the result of the command, also with `--json`, tell the agent to keep the headings and the lines of the state, because a later session looks for them.
+The result also asks for the records of a short task with no brief, and gives the form of a line of the log, because an agent can write the log and not open it first.
+The template gives the title, the date and the sections, and the notes of the sections, which also hold the forms of the entries.
 It is the one source of the section headings of the entry file.
 The new log holds only a note with the form of a line.
-An agent can write the log and not open the reference file that gives this form.
+An agent can write these files and not open the reference file that gives the forms.
 The command never writes over a file: a folder that exists gives the code `folder_exists`, a name with no letters or digits gives `invalid_name`, and a folder that cannot be made gives `folder_not_made`, each with exit code 2.
 
 ## How a command is made

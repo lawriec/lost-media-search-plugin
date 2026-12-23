@@ -41,16 +41,15 @@ uvx --python 3.13 --from "<skill folder>/toolkit[browser]" lmt browser <URL>
 
 - `lmt <command>` means the full line.
 - Run `lmt` from the investigation folder, because it writes large results to its `files/`.
-- With `--json`, `files` gives the path of each written file.
 - After an error, do its `next:` step before you try again.
 - Run `lmt doctor` one time at the start of each session.
   When a tool or service fails with no clear cause, run its check, for example `lmt doctor --only youtube`.
-  Plan with the routes that work.
   - `fail` is a defect of the set-up: do its remedy.
   - `refused` and `down`: the service does not work from here now, so use the route in the remedy.
   - `skip` is an optional part that is not set up.
-    For an unset key, tell the user in one line what it adds and how to get it.
+    For each unset key, tell the user what it adds, its variable, and the address where they get it.
     With no Kagi key, use the web search of the harness.
+  - Plan with the routes that work.
 - With no `uvx`, tell the user to install uv from `https://docs.astral.sh/uv/`.
 - With no writable uv cache, set `UV_CACHE_DIR` and `UV_TOOL_DIR` to temporary folders outside the investigation folder.
 - If uv cannot get packages, tell the user to let the harness reach pypi.org and github.com.
@@ -59,7 +58,9 @@ uvx --python 3.13 --from "<skill folder>/toolkit[browser]" lmt browser <URL>
 
 ### The start
 
-1. Run `lmt init "<title>"` before the first search.
+1. Run `lmt init "<title>"` before the first search, in the folder of the session or in the folder that the user names.
+   Do not use a temporary folder, because the user keeps the investigation.
+   Tell the user the path.
    When the user already gave a cost limit, set it with `lmt cost limit <USD>`.
 2. Read all the material of the user: each link, file, note and comment.
    Later posts often correct the first post.
@@ -70,10 +71,9 @@ uvx --python 3.13 --from "<skill folder>/toolkit[browser]" lmt browser <URL>
 
 ### The scout
 
-The scout is a broad first scan, and it needs no approval, because it only reads searches, public pages and archives.
+The scout only reads searches, public pages and archives, so it needs no approval.
 
-1. Tell the user in one message, with no question, what the scout does, and that it only reads.
-   Add that paid calls stop at the cost limit, with its value.
+1. Before the first search, send the user this message with no question, and add what you look for: "I now do a first scan, which only reads public pages, and paid calls stop at <the cost limit> USD."
 2. Do a quick check that the media is not only obscure.
    Look in the web search, the streaming services, and the official channels and stores.
    When the public can get it, show the user where, and write no brief.
@@ -91,17 +91,10 @@ Write to no person, and use no sign-in of the user.
 
 ### The alignment
 
-In one message, show what the scout found, and ask for the decisions of the user.
-Add the other questions of `techniques/intake-and-records.md`.
-
-| You show | The user gives |
-| --- | --- |
-| The avenues, each with its need and a proposed priority | The priorities, and each avenue to leave out |
-| The work of other people, with links | What they know about these people |
-| The blind spots that matter, with their steps in `## For the user` | The steps that they do while you work |
-| The needs: keys, approvals, sign-ins, access | The standing approvals |
-| Each large paid job of the plan, with its estimate in USD from `--dry-run` | The cost limit, which also counts calls already paid. With no paid key, do not ask. |
-| The three depths, with `plan and leads` as the proposal | The depth |
+1. Make sure that `INVESTIGATION.md` has the avenues, the forms of the target, and the steps in `## For the user`.
+2. Open the section "The alignment" of `techniques/intake-and-records.md`, which gives the form of the message.
+3. Send one message in this form, with each heading.
+4. Stop, and write the brief only after the answers.
 
 | Depth | The agent does | The work is done when |
 | --- | --- | --- |
@@ -115,8 +108,10 @@ A decision that the user does not give gets the default: the proposed priority, 
 
 1. Set the cost limit with `lmt cost limit <USD>`.
 2. Write the brief in `INVESTIGATION.md`, in the form of `techniques/intake-and-records.md`.
-3. Give it to the user in one message, with each part in plain words, and ask for one approval.
-4. Write the date of the approval in the file.
+3. Send the user one message with each heading of `## Brief` and its full text, in plain words.
+   Do not change the words of the stop rule.
+   An answer at the alignment is not the approval, so ask for it.
+4. Keep the state `intake` until the user approves the brief, and then write the date of the approval in the file.
 
 ### The work alone
 
@@ -165,7 +160,7 @@ Read a file when its row matches the next step, before the first search of that 
 | You need newspapers, TV listings, books, library catalogues or official registers. | `sources/libraries-and-records.md` | Newspaper archives, catalogues, trademark and copyright records. |
 | A copy can be for sale, now or in the past. | `sources/marketplaces.md` | Current, sold and expired listings, alerts. |
 | The named sources are used up, or no file covers the country. | `sources/directories.md` | Lists of archives, newspapers, databases, markets and communities. |
-| You start, align, write the brief or a record, or resume. | `techniques/intake-and-records.md` | Questions, the words, the classes of media, the brief, the file forms. |
+| You start, align, write the brief or a record, or resume. | `techniques/intake-and-records.md` | Questions, the words, the classes of media, the alignment, the brief, the file forms. |
 | You must hear or watch a clip or a recording. | `techniques/audio-and-video.md` | `lmt ask`, `lmt transcribe`, `lmt frame`, `lmt find-clip`, ffmpeg, speed errors. |
 | Technical traits can tell the source or the era of a copy. | `techniques/media-forensics.md` | Frame rates, tape traits, film edge codes, logos, hum. |
 | You must name media from a memory, a frame or a sound. | `techniques/identifying-media.md` | Image and music search, song fingerprints, what aired on a date. |
@@ -194,7 +189,7 @@ Read a file when its row matches the next step, before the first search of that 
 
 ## Pages and web content
 
-Read each necessary page by these routes in order:
+Read each page by these routes in order:
 
 1. The tools of the harness.
 2. The official API of the site, for example `lmt wiki` for the Lost Media Wiki, whose pages refuse a script.
@@ -226,9 +221,9 @@ Without it, the step waits as an entry in `## For the user`.
 
 - **Messages: no standing approval is possible.**
   Read `techniques/contacts.md` first.
-  Write a draft and a record in `contacts/`, and put the draft and the facts into `## For the user`.
-  The user approves the exact text.
-  Send it only through a service that the user connected; if there is none, the user sends it.
+  Write the draft into the contact record in `contacts/`, and put its path and the facts into `## For the user`.
+  Show the exact text to the user, who approves it: in the work alone, do this in the report and continue.
+  Send it only through a service that the user connected; if there is none, tell the user to send it.
   The user also sends each request form.
 - **Public posts: the same.**
   Write a draft in `posts/`, with an entry in `## For the user`, and the user posts it.
@@ -262,7 +257,9 @@ Without it, the step waits as an entry in `## For the user`.
 
 ## Records
 
-- Write each search in `search-log.md` when you do it, also a search that found nothing.
+Keep these records also for a short task.
+
+- Write one line in `search-log.md` at once for each search and each command that gets a page, also when you found nothing.
 - Write each dead end with its exact method.
 - Give each finding its confidence and its method chain: the tool, the exact input, the source and your reasoning.
 - Keep downloads, frames and transcripts in `files/`, and a copy of each page that a finding depends on.
