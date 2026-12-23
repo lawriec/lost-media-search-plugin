@@ -235,7 +235,7 @@ The user is responsible for what they approve here.
 
 ### Plan
 
-1. A<n>: <the way to look>. Reads: <reference files>.
+1. A<n>: <the way to look>. Reads: <the file name of each reference file>.
 
 ### Known facts
 
@@ -258,6 +258,7 @@ The user is responsible for what they approve here.
 - **The user reads the brief.**
   Do not put a title into it that you still hide from the witness.
   Keep that title in the search log.
+- **The state** stays `intake` until the user approves the brief, also while you wait for the answer.
 - **The approval** covers the brief as it is in the file.
   A step that needs an approval that the brief does not give becomes an entry in `## For the user`.
 
