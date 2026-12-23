@@ -307,57 +307,25 @@ A new size, a crop or a deinterlaced copy removes what they look for.
 
 Use it to find a clip, a jingle or a part of a song in a longer recording.
 The recording can be a full tape, a radio show or a film.
-It prints the three best places, so it also finds a commercial that a tape has more than one time.
-Save this as `find_clip.py` in the investigation folder:
-
-```python
-import subprocess, sys
-import numpy as np
-from imageio_ffmpeg import get_ffmpeg_exe
-def read(path):
-    line = [get_ffmpeg_exe(), "-v", "error", "-i", path, "-ac", "1", "-ar", "8000", "-f", "s16le", "-"]
-    return np.frombuffer(subprocess.run(line, stdout=subprocess.PIPE, check=True).stdout, "<i2").astype("f4")
-def marks(sound):
-    frames = np.lib.stride_tricks.sliding_window_view(sound, 2048)[::256]
-    edges = (np.geomspace(300, 3000, 34) * 2048 / 8000).astype(int)
-    power = [np.add.reduceat(abs(np.fft.rfft(block * np.hanning(2048))) ** 2, edges, axis=1)[:, :-1] for block in np.array_split(frames, len(frames) // 4096 + 1)]
-    return np.sign(np.diff(np.diff(np.log(np.concatenate(power) + 1), axis=1), axis=0)).astype("f4")
-clip = read(sys.argv[1])
-for path in sys.argv[2:]:
-    long = marks(read(path))
-    size, score, speeds = 2 * 2 ** len(long).bit_length(), np.zeros(len(long)), np.ones(len(long))
-    spectrum = np.fft.rfft(long, size, axis=0)
-    for speed in np.arange(0.90, 1.105, 0.01):
-        part = marks(np.interp(np.arange(0, len(clip), 1 / speed), np.arange(len(clip)), clip))
-        match = np.fft.irfft((spectrum * np.fft.rfft(part, size, axis=0).conj()).sum(axis=1))[:len(long)] / part.size
-        better = match > score
-        score[better], speeds[better] = match[better], speed
-    for best in (score.argmax() for _ in range(3)):
-        print(f"{path}: score {score[best]:.2f} at {best * 0.032:.1f} s, clip speed {speeds[best]:.2f}")
-        score[max(0, best - 60):best + 60] = 0
-```
-
+It gives the three best places, so it also finds a commercial that a tape has more than one time.
 Give a clip of 10 to 30 seconds first, and then one or more recordings that hold all of it:
 
 ```bash
-uv run --no-project --with numpy --with imageio-ffmpeg python find_clip.py "clip.wav" "tape.mp4" "show.mp3"
+lmt find-clip "clip.wav" "tape.mp4" "show.mp3"
 ```
 
-| Best score, for a clip of 10 to 30 seconds | Meaning |
+| Verdict | Meaning |
 | --- | --- |
-| 0.25 or more | The clip, or a part of the same song, is in the recording. Listen to both. A good copy usually gives 0.5 or more. |
-| 0.12 to 0.25 | Weak: a noisy copy, a different part of the same song, or music with the same beat. Listen to both. |
-| Below 0.12, with three scores that are almost equal | The clip is not in the recording, or its noise is as loud as its sound. |
+| `match` | The clip, or a part of the same song, is in the recording. Listen to both. A good copy usually gives a score of 0.5 or more. |
+| `weak` | A noisy copy, a different part of the same song, or music with the same beat. Listen to both. |
+| `none`, with scores that are almost equal | The clip is not in the recording, or its noise is as loud as its sound. |
 
-- It tries each speed from 0.90 to 1.10, so it also finds a copy that plays too fast or too slow.
-  `clip speed 1.04` means that the clip plays 4% faster than the recording.
-  When it gives 0.90 or 1.10, the error can be larger, so change the two numbers in `np.arange`.
+- It also finds a copy that plays up to 10% too fast or too slow.
+  For a larger error, give a wider range, such as `--speeds 0.80-1.20`.
 - Some equal high scores at different times show that the recording has the clip more than one time, or music that repeats.
-- A recording of 3 hours takes about 30 seconds and 1 GB of memory.
 - Trap: a clip of 3 to 5 seconds gives up to 0.30 with no match.
-- Trap: a clip of a minute or more can give less than 0.12 for a correct match, when its speed is between two steps.
+- Trap: a clip of a minute or more can give the verdict `none` for a correct match, when its speed is between two steps.
   So cut 10 to 30 seconds from it.
-- Trap: a file with no sound stream stops the script, and the recordings after it get no score.
 - Trap: it finds the same recording, and not another performance of the same song, so compare another performance by ear.
 
 ## Traps

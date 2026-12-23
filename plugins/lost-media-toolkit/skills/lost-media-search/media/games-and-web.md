@@ -324,47 +324,23 @@ lmt archive list "candystand.com/games/" --match prefix --ext dcr,dxr,cct,cxt,cs
 ## Names of missing files
 
 A game gets levels, music and its next parts from other files when it runs.
-This block prints the addresses and the file names in a `.swf`, a Shockwave or a `.class` file.
-It reads the file as data, also when the end of the file is missing:
+This command gives the addresses and the file names in a `.swf`, a Shockwave or a `.class` file.
+It also reads a file whose end is missing:
 
 ```bash
-uv run --no-project python -I - "files/game.swf" <<'EOF'
-import lzma, re, struct, sys, zlib
-
-data = open(sys.argv[1], "rb").read()
-parts, left = [data], 200_000_000
-try:
-    if data[:3] == b"ZWS":
-        size = max(struct.unpack("<I", data[4:8])[0] - 8, 0)
-        stream = data[12:17] + b"\xff" * 8 + data[17:]
-        parts.append(lzma.LZMADecompressor(lzma.FORMAT_ALONE).decompress(stream, min(left, size)))
-        left -= len(parts[-1])
-except (lzma.LZMAError, struct.error) as error:
-    print("LZMA data not read:", error, file=sys.stderr)
-for match in re.finditer(rb"x[\x01\x5e\x9c\xda]", data):
-    if left <= 0:
-        break
-    try:
-        parts.append(zlib.decompressobj().decompress(memoryview(data)[match.start():], left))
-        left -= len(parts[-1])
-    except zlib.error:
-        pass
-names = rb"https?://[!-~]+|(?<![\w%./-])[\w%./-]+\.(?:swf|dcr|dxr|cct|cxt|cst|flv|f4v|mp3|mp4|xml|json|txt|php|asp|cgi|jpg|png|gif|dat|zip)"
-for name in sorted({name for part in parts for name in re.findall(names, part, re.I)}):
-    print(name.decode("ascii"))
-EOF
+lmt game-names "files/game.swf"
 ```
 
 1. Make the full address of each name from the folder of the file or of the page.
 2. Look for each address in the web archives, then on the live site.
 3. Record each file that is missing.
 4. List the folder of the loader in the web archives, and try the numbers after a file that you found.
-5. When the block prints nothing, the user can open the file with a program of the section "Files that the user runs".
+5. When the command gives no name, the user can open the file with a program of the section "Files that the user runs".
 
 Trap: a game can make a name from parts, such as `CNCFMain11` and `.dcr`, or `level` and a number.
-The block does not show such a name.
+The command does not give such a name.
 Trap: a name can have one wrong character at its start or its end.
-Trap: for a name with a space, such as `my song.mp3`, the block shows only `song.mp3`.
+Trap: for a name with a space, such as `my song.mp3`, the command gives only `song.mp3`.
 
 ## Levels, mods and demos
 

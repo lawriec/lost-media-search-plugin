@@ -165,7 +165,7 @@ Read a file when its row matches the next step, before the first search of that 
 | A copy can be for sale, now or in the past. | `sources/marketplaces.md` | Current, sold and expired listings, alerts. |
 | The named sources are used up, or no file covers the country. | `sources/directories.md` | Lists of archives, newspapers, databases, markets and communities. |
 | You start, align, write the brief or a record, or resume. | `techniques/intake-and-records.md` | Questions, the words, the classes of media, the brief, the file forms. |
-| You must hear or watch a clip or a recording. | `techniques/audio-and-video.md` | `lmt ask`, `lmt transcribe`, `lmt frame`, ffmpeg, a wrong speed. |
+| You must hear or watch a clip or a recording. | `techniques/audio-and-video.md` | `lmt ask`, `lmt transcribe`, `lmt frame`, `lmt find-clip`, ffmpeg, speed errors. |
 | Technical traits can tell the source or the era of a copy. | `techniques/media-forensics.md` | Frame rates, tape traits, film edge codes, logos, hum. |
 | You must name media from a memory, a frame or a sound. | `techniques/identifying-media.md` | Image and music search, song fingerprints, what aired on a date. |
 | The media comes from another language, or the English searches are done. | `techniques/foreign-language.md` | Terms, scripts, romanization, old encodings, title changes. |

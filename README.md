@@ -56,6 +56,8 @@ The agent runs the commands of the toolkit for you:
 | `lmt transcribe` | Writes a transcript with times | Gemini |
 | `lmt frame` | Writes pictures from a video at exact times | No |
 | `lmt captions` | Changes a captions file to clean text | No |
+| `lmt find-clip` | Finds a short sound in long recordings | No |
+| `lmt game-names` | Gives the addresses and the file names in a Flash, Shockwave or Java game file | No |
 | `lmt torrent` | Shows the files of a torrent, and downloads the ones that you select | No |
 | `lmt cost` | Sets the cost limit of an investigation, and gives the total of its paid calls | No |
 | `lmt init` | Makes the folder of an investigation | No |

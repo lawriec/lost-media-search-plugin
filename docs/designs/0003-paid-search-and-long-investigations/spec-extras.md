@@ -220,9 +220,9 @@ It finds a short sound in one or more long recordings, and it takes the place of
 | --- | --- |
 | The method | The steps of the speed and the scores stay as in the script, because the skill has tested limits for them |
 | `verdict` | `match` is a score of 0.25 or more, `weak` is 0.12 to 0.25, and `none` is below 0.12, as in the skill |
-| The length of the clip | Less than 10 s or more than 30 s gives a warning. A very short clip can give 0.30 with no match, and a long clip can give less than 0.12 for a correct match |
+| The length of the clip | Less than 10 s or more than 30 s gives a warning. A very short clip can give 0.30 with no match, and a long clip can give less than 0.12 for a correct match. Less than 1 s gives `invalid_input` (2) |
 | The speed | A best speed at the end of the range gives a warning that names a wider `--speeds` |
-| A recording that is not usable | With no sound, or shorter than the clip, it goes into `skipped`, and the others continue. When no recording is left, the command stops with `no_sound` (proposed, 2). A file that is not media gives `not_media` (2) |
+| A recording that is not usable | With no sound, with a sound that ffmpeg cannot decode, or shorter than the clip, it goes into `skipped`, and the others continue. When no recording is left, the command stops with `no_sound` (proposed, 2), and so does a clip with no sound. A file that is not media gives `not_media` (2), before the long work |
 | The memory (proposed) | The script takes 1 GB of memory for 3 hours. So the command reads a recording in parts of one hour that overlap by the length of the clip. `client/ffmpeg.py` writes the sound to a temporary file |
 | The questions of issue 105 | The package is `numpy` with the ffmpeg of the toolkit, and not Chromaprint. A weak match has its `verdict`, and `--speeds` is for a wrong tape speed |
 
@@ -234,7 +234,7 @@ It takes the place of the Python block in `media/games-and-web.md`.
 - Proposed synopsis: `lmt game-names FILE...`.
 - Proposed result: `files` rows with `file`, `format` (`FWS`, `CWS`, `ZWS` or `other`) and `complete`, and `names` rows with `name`, `kind` (`address` or `file`) and `file`.
 - It also reads a file whose end is missing, and the limit of 200 MB of unpacked data stays.
-  The field `complete` is false, with a warning, when the limit or damaged data stops the read.
+  The field `complete` is false, with a warning, when the limit stops the read, or when the file has less data than the size in its head.
 - No name is an empty result with exit code 0.
   The text gives the next step: the user opens the file with a program.
 - The skill keeps the traps that the code cannot remove.
@@ -289,6 +289,7 @@ For a test in the build:
 - Do BT4G and Bitsearch give a second page, because the first version reads only one page of each index?
 - Does Knaben v2 give torrents of Rutracker and 1337x, so that it is one more index for Russian media (2026-12-23-research-direct-routes.md)?
 - Does the import of `numpy` make the start of each command slower, or only the start of `lmt find-clip`?
+  Answer: of each command, by about 75 ms. The median of 25 starts went from 318 to 393 ms for `lmt --help`, and from 314 to 393 ms for `lmt captions`.
 
 For the maintainer:
 
@@ -296,3 +297,4 @@ For the maintainer:
 - Is `defusedxml` acceptable as a new base package?
 - Do the lines for the constant tones and for the closed captions of line 21 stay in the skill?
   The review names them too, and the PRD makes only two scripts into commands.
+  Answer: yes.
