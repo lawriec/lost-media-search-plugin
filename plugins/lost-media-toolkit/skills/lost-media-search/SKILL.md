@@ -88,18 +88,20 @@ Write to no person, and use no sign-in of the user.
 
 ### The alignment
 
-Give one message with each row of this table, also an empty row.
+Send one message in this form, with each heading, also with nothing below it.
 Add the other questions of `techniques/intake-and-records.md`.
 Then stop, and write the brief only after the answers.
 
-| You show | The user gives |
-| --- | --- |
-| The avenues, each with its need and a proposed priority | The priorities, and each avenue to leave out |
-| The work of other people, with links | What they know about these people |
-| The blind spots that matter, with their steps in `## For the user` | The steps that they do while you work |
-| The needs: keys, approvals, sign-ins, access | The standing approvals |
-| The cost limit, and each large paid job with its estimate in USD from `--dry-run` | The cost limit for this plan. With no paid key, do not ask. |
-| The three depths, with `plan and leads` as the proposal | The depth |
+```text
+**Avenues:** <each one, with its need and a proposed priority>. Do you want another order, or to leave one out?
+**Work of other people:** <what exists, with links>. Do you know these people?
+**What I cannot read:** <each blind spot that matters, with its step in "For the user">
+**Needs and approvals:** <keys, sign-ins, access, uploads, downloads with a size>. What do you approve?
+**Cost limit:** <the present limit, and each large paid job with its estimate from --dry-run>. Which limit do you want?
+**Depth:** plan only, plan and leads (my proposal), or all avenues?
+```
+
+With no paid key, leave out the question for the cost limit.
 
 | Depth | The agent does | The work is done when |
 | --- | --- | --- |
@@ -113,7 +115,7 @@ A decision that the user does not give gets the default: the proposed priority, 
 
 1. Set the cost limit with `lmt cost limit <USD>`.
 2. Write the brief in `INVESTIGATION.md`, in the form of `techniques/intake-and-records.md`.
-3. Give it to the user in one message, with each part in plain words, also the known facts and the stop rule.
+3. Send the user one message with each heading of `## Brief` and its full text, also the stop rule.
    An answer at the alignment is not the approval, so ask for it.
 4. Write the date of the approval in the file.
 
