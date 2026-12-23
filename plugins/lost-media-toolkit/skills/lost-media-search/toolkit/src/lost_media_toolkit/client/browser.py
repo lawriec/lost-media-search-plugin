@@ -65,8 +65,12 @@ LINKS = (
 )
 # An old library of a page can add `toJSON` to each array and object, which changes the
 # form of the JSON. An own `toJSON` with no value hides it.
+# An element with the name "title" or "body" hides this property of the document, so
+# `shown` reads the property of the prototype.
 READ = f"""() => {{
   const own = (value) => Object.assign(value, {{toJSON: undefined}});
+  const shown = (name) =>
+    Object.getOwnPropertyDescriptor(Document.prototype, name).get.call(document);
   const links = new Map();
   for (const element of document.querySelectorAll("{LINKS}")) {{
     const address = element.href ?? element.src ?? element.data;
@@ -77,8 +81,8 @@ READ = f"""() => {{
     if (!links.get(address)) links.set(address, name.replace(/\\s+/g, " ").trim());
   }}
   return JSON.stringify(own({{
-    title: document.title,
-    text: document.body?.innerText ?? "",
+    title: shown("title"),
+    text: shown("body")?.innerText ?? "",
     links: own([...links].map(own)),
     client: navigator.userAgent,
     height: document.documentElement.scrollHeight,
@@ -140,6 +144,11 @@ def _install(executable: Path) -> None:
     download that stopped before its end.
     """
     folder = state.ensure("browser")
+    if not executable.is_file():
+        terminal.progress(
+            "Chromium is not on this computer. If another lmt process downloads it "
+            "now, this command waits for the end of that download."
+        )
     with state.held("browser-install", timeout=INSTALL_WAIT):
         if not executable.is_file():
             terminal.progress(
@@ -198,6 +207,11 @@ def _not_started(error: str) -> SetupMissingError:
             f"The user can then permit it with `{_permit_command()}`. Tell the user "
             "that each program at this path gets the permission. "
             "If this is not possible, give the page to the user."
+        )
+    elif "proxy authentication" in error:
+        next_step = (
+            "Chromium cannot use a SOCKS proxy with a password. Ask the user for an "
+            "http:// proxy, or for a proxy with no password, in HTTPS_PROXY."
         )
     return SetupMissingError(
         f"Chromium did not start: {_reason(error)}",

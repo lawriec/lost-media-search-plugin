@@ -20,6 +20,8 @@ from playwright import sync_api
 from tests.toolkit.fake_browser import CLIENT, HTML, PICTURE, VERSION, FakeBrowser
 
 URL = "https://example.org/a"
+SOCKS = "BrowserType.launch: Browser does not support socks5 proxy authentication"
+SIGNED = "https://me:secret@example.org/"
 START_LINE = 'toolkit[browser]" lmt browser <URL>'
 CHALLENGE = {**HTML, "cf-mitigated": "challenge"}
 NO_SANDBOX = """BrowserType.launch: Target page, context or browser has been closed
@@ -224,7 +226,8 @@ def test_a_character_that_utf_8_does_not_have_does_not_stop_the_command(
 
 
 @pytest.mark.parametrize(
-    "url", ["example.org", "ftp://example.org/a", "http://", "http://a:b/", "file:///a"]
+    "url",
+    ["example.org", "ftp://a.test/", "http://", "http://a:b/", "file:///a", SIGNED],
 )
 def test_an_address_that_is_not_of_the_web_opens_nothing(
     fake: FakeBrowser, url: str
@@ -234,7 +237,18 @@ def test_an_address_that_is_not_of_the_web_opens_nothing(
 
     assert result.exit_code == InvalidInputError.exit_code
     assert json.loads(result.stdout)["error"]["code"] == "not_a_page"
+    assert "secret" not in result.output
     assert fake.launches == []
+
+
+def test_only_the_file_has_all_of_a_long_title(fake: FakeBrowser) -> None:
+    """A page can have a title of some megabytes."""
+    fake.shown["title"] = "t" * 9000
+
+    envelope = envelope_of(URL)
+
+    assert len(envelope["result"]["title"]) == web_page.MOST_TITLE
+    assert "t" * 9000 in Path(envelope["files"][0]).read_text(encoding="utf-8")
 
 
 @pytest.mark.parametrize("kind", ["application/pdf", "image/png", "video/mp4"])
@@ -339,6 +353,7 @@ def test_the_first_run_downloads_chromium_and_says_so(fake: FakeBrowser) -> None
     second = invoke("https://b.test/")
 
     assert (first.exit_code, second.exit_code) == (0, 0)
+    assert "If another lmt process downloads it now" in first.stderr
     assert "Downloading Chromium (200 to 330 MB) to " in first.stderr
     assert "Downloading" not in second.stderr
     assert not links.exists()
@@ -369,8 +384,9 @@ def test_a_download_of_chromium_that_fails_names_the_hosts(fake: FakeBrowser) ->
         (NO_SANDBOX, "[15:15:FATAL:zygote_host_impl_linux.cc:145]", "outside that"),
         (NO_SERVER, "two / Missing X server or $DISPLAY / The", "install-deps"),
         (NO_LIBRARY, "missing dependencies to run browsers. / libnss3", "install-deps"),
+        (SOCKS, "socks5 proxy authentication", "http:// proxy"),
     ],
-    ids=["sandbox", "server", "library"],
+    ids=["sandbox", "server", "library", "proxy"],
 )
 def test_a_chromium_that_does_not_start_gives_its_reason(
     fake: FakeBrowser, log: str, message: str, step: str

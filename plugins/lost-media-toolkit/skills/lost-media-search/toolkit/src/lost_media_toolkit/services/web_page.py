@@ -3,7 +3,7 @@
 It needs the extra `browser`, which installs Playwright.
 """
 
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from pathlib import Path
 
 import httpx
@@ -29,6 +29,7 @@ CHECKS = ("Just a moment...", "Let's confirm you are human")
 # A check has little text: 260 characters for Cloudflare, and 340 for Amazon. A page
 # about such a check has more.
 MOST_IN_A_CHECK = 1000
+MOST_TITLE = 200
 
 
 @dataclass(frozen=True)
@@ -79,6 +80,15 @@ def _address(url: str) -> httpx.URL:
         address = httpx.URL(url)
     except httpx.InvalidURL:
         address = httpx.URL()
+    if address.userinfo:
+        message = "the address holds a user name or a password."
+        raise InvalidInputError(
+            message,
+            not_done=browser.NO_PAGE,
+            next_step="give the address with no user name and no password. If the page "
+            "needs them, give the page to the user.",
+            code="not_a_page",
+        )
     if address.scheme in {"http", "https"} and address.host:
         return address
     message = f"'{url}' is not the address of a page."
@@ -129,7 +139,8 @@ def save(
         picture_path = files.write_result(
             COMMAND, url, "png", page.picture, out=_picture_beside(out)
         )
-    return Saved(page, path, picture_path, check_seen=_shows_a_check(page))
+    short = replace(page, title=page.title[:MOST_TITLE])
+    return Saved(short, path, picture_path, check_seen=_shows_a_check(page))
 
 
 def check_browser() -> Check:

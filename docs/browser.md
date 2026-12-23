@@ -24,7 +24,7 @@ No option changes a rule.
 | --- | --- |
 | A visible window | There is no option for a browser with no window |
 | The true client name | The command sets no User-Agent, no header, no language and no start script, and `navigator.webdriver` stays `true` |
-| An empty profile | Playwright makes a new profile for each run and deletes it at the end, so no cookie and no sign-in stays |
+| An empty profile | Playwright makes a new profile for each run and deletes it at the end, so no cookie and no sign-in stays. When the driver itself stops, the folder of the profile can stay in the temporary folder |
 | No action on the page | The command does not click, type or scroll. A check that passes with no action is permitted |
 | One page | The command opens one `http` or `https` address and follows its redirects. It closes each new window and accepts no download |
 | The sandbox of Chromium | It is on, because the command opens unknown pages. When Chromium does not start with it, the command stops |
@@ -43,7 +43,9 @@ No option changes a rule.
   A script of the page can run with no end, and `evaluate` would then wait for it.
   The script gives one text in JSON, so that the read of the result does not go to the page again.
   It hides each `toJSON` that a library of the page adds, such as the one of Prototype.js 1.6.
+- The script reads the title and the body through the prototype of the document, because an element with the name `title` or `body` hides them.
 - The text file has the title, the address, the visible text and the links.
+  The result and the messages give at most 200 characters of the title.
   Each link is there one time, with its full address and its text.
   A frame, a player, an audio and a video are also links.
 - The text of a frame and of a shadow root is not in the file.
@@ -70,7 +72,7 @@ A sign-in wall and an error page of the site come back as a normal page.
 | `no_display` | 3 | Linux has no display. The next step is the user, and not a virtual display |
 | `browser_not_installed` | 3 | The download of Chromium failed. The next step names the two hosts |
 | `browser_not_started` | 3 | Chromium or Playwright does not start. The message has the useful lines of the error |
-| `not_a_page` | 2 | The address is not `http` or `https`, or it gives a download, a PDF, a picture or another file |
+| `not_a_page` | 2 | The address is not `http` or `https`, it holds a user name or a password, or it gives a download, a PDF, a picture or another file |
 | `not_writable` | 2 | A path of `--out` cannot be written, and the command makes no visit |
 | `page_refused` | 4 | A check stays on the page. The next step is the user |
 | `page_failed` | 4 | A time-out or a network error |
