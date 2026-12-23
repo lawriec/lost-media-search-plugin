@@ -1,6 +1,6 @@
 # 0003: Paid search and long investigations
 
-Status: Draft
+Status: Accepted
 
 This PRD gives the design of version 3.0.0.
 It replaces the local search process of PRD 0002 with a paid search API, and it gives the two web archives one command.
@@ -221,8 +221,8 @@ The depth has three values, and `plan and leads` is the default.
 
 - `lmt wiki` reads a MediaWiki site through its API: `search`, `page`, and the other reads of the skill, such as the deletion log.
 - `lmt torrent search` asks each torrent index and joins the results by info hash, and it needs no optional part.
-- `lmt browser` opens one page in a visible Chromium for an app that has no browser, and writes the text and the links to a file.
-  It is an optional part, as the torrent part is.
+- `lmt browser` opens one page in a visible Chromium for an app with no browser, and it is an optional part, as the torrent part is.
+  It writes the text and the links to a file, and it can save a screenshot of the page for the agent to look at.
   Its code holds the rules: a visible window, the true client name and an empty profile for each run.
   It does not click on a check or sign in, and it is not a way around a refusal of a harness browser.
 - The clip finder and the reader of the names in a game file become commands.
