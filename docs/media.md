@@ -1,8 +1,8 @@
-# The frame and captions commands
+# The media commands
 
-`lmt frame` and `lmt captions` are commands of the toolkit `lmt`.
+`lmt frame`, `lmt captions`, `lmt find-clip` and `lmt game-names` are commands of the toolkit `lmt`.
 `docs/toolkit.md` tells how the toolkit works: the start command, the output contract, the shared core and the tests.
-This file tells how the two commands work.
+This file tells how these commands work.
 They use no model and no key.
 
 ## lmt frame
@@ -121,9 +121,69 @@ With `--out DIR`, its name is `<HH-MM-SS-mmm>-<name of the source>.<format>`, an
 `json3` is the better input, because its events do not roll.
 yt-dlp writes it with `--sub-format json3`.
 
+## lmt find-clip
+
+`lmt find-clip CLIP RECORDING... [--speeds 0.90-1.10] [--places 3]` finds a short sound in one or more long recordings.
+`commands/find_clip.py` holds the options, and `services/clip_match.py` holds the comparison, with `numpy`.
+The import of `numpy` makes the start of each command of `lmt` about 75 ms longer, on a computer where the start takes 320 ms without it.
+
+### The comparison
+
+- ffmpeg writes the first sound of each file to a temporary file, with one channel and 8,000 samples a second.
+- Each step of 32 ms gives one row of marks, for 33 bands from 300 to 3,000 Hz.
+  A mark tells if the power of a band rises or falls against the next band, from one step to the next.
+  Thus noise, a new encode and a change of loudness change only a part of the marks.
+- The score of a place is the part of the marks that agrees: 1 for equal sound, and near 0 for chance.
+- The command compares the clip at each speed of `--speeds`, in steps of 0.01, and each place keeps its best speed.
+  The range can go from 0.5 to 2.0.
+  A speed of 1.04 means that the clip plays 4% faster than the recording.
+- Two places of one recording are about 2 s apart or more.
+- The command reads a recording in parts of one hour, so that the memory does not increase with the length.
+  Each part also has the sound of the next part for the length of the clip, so a clip over the edge is complete in one part.
+  A recording of 3 hours needs about 12 s and 0.45 GB of memory.
+
+### The result of lmt find-clip
+
+- The result has `clip`, `clip_seconds`, `matches` (`recording`, `at`, `time`, `score`, `speed`, `verdict`) and `skipped` (`recording`, `reason`).
+- `matches` has the places of all recordings, with the highest score first, because stdout gives only the first 5 rows of a long list.
+  Each usable recording has one row or more, also when nothing agrees.
+- `verdict` is `match` for a score of 0.25 or more, `weak` from 0.12, and `none` below 0.12.
+  These limits are from tests with clips of 10 to 30 s, so a shorter or a longer clip gives a warning.
+- When the best speed of a recording is at an end of the range, a warning gives a wider `--speeds`.
+  There is no warning for the verdict `none`, because its best speed is chance.
+- `skipped` holds a recording with no sound, one that is shorter than the clip at its slowest speed, and one whose sound ffmpeg cannot decode.
+  The command continues with the other recordings.
+
+| Code | Exit code | When |
+| --- | --- | --- |
+| `no_sound` | 2 | The clip has no sound or holds only silence, or no recording is usable |
+| `not_media` | 2 | A file is not media. The command examines the head of each file before the comparison starts |
+| `invalid_input` | 2 | The clip is shorter than 1 s |
+
+## lmt game-names
+
+`lmt game-names FILE...` gives the addresses and the file names in a `.swf`, Shockwave or `.class` file.
+`commands/game_names.py` holds the argument, and `services/game_names.py` holds the read.
+The command reads each file as data and does not run it.
+
+- A `.swf` file has the format `FWS` (plain), `CWS` (zlib) or `ZWS` (LZMA), and each other file has the format `other`.
+- The packed data of a `CWS` or `ZWS` file starts at a fixed place.
+  In each other file, the command unpacks each zlib stream that it finds, because a Shockwave file holds many of them.
+- An address starts with `http://` or `https://`.
+  A file name ends with one of the extensions in `services/game_names.py`, and a space ends the name.
+- The result has `files` (`file`, `format`, `complete`) and `names` (`name`, `kind`, `file`).
+  `kind` is `address` or `file`, and each name is there one time for each file.
+- A file whose end is missing, or whose data is damaged, gives the names up to that point.
+- The command stops at 200 MB of unpacked data for each file, because a small file can fill the memory.
+- `complete` is false, with a warning, at this limit, when a stream is damaged, or when the file has less data than the size in its head.
+  The command cannot tell a damaged stream of less than 4 KB from other data, so such a stream in a Shockwave file gives no warning.
+  It also does not see damage in plain data, such as an `FWS` file.
+  A file with no such size, such as a `.class` file, has `complete` true.
+- No name is an empty result with exit code 0, and its text gives the next step for the user.
+
 ## The files
 
-The two commands write each file with `files.write_result`.
+`lmt frame` and `lmt captions` write each file with `files.write_result`.
 The data goes to a hidden `.part` file first, and the file gets its name when the data is complete.
 
 ## Tests
@@ -134,5 +194,7 @@ The data goes to a hidden `.part` file first, and the file gets its name when th
   `tests/toolkit/local_proxy.py` is the proxy for them.
 - The caption files in the form of YouTube are made by hand, because the licence of a real one is not certain.
   The SRT transcript in the form of the Internet Archive is the start of a real one.
+- The tests of `lmt find-clip` make their sounds with `numpy`, and one recording is longer than one hour.
+  The tests of `lmt game-names` make each kind of game file.
 - The live tests in `tests/toolkit/commands/test_live_frame.py` get the film Duck and Cover from the Internet Archive, and compare the frame at 0:48 with a small thumbnail of the title card.
 - The live test in `tests/toolkit/commands/test_live_captions.py` gets the captions of a public NASA video from the Internet Archive, and checks that no line comes two times in sequence.

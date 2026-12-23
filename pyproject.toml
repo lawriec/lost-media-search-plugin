@@ -33,7 +33,6 @@ dev = [
   "go-task-bin>=3.55.0",
   "import-linter>=2.18",
   "lost-media-toolkit[torrent]",
-  "numpy>=2.5.5",
   "prek>=0.6.1",
   "pytest>=9.2.0",
   "pytest-cov>=7.1.0",
@@ -175,7 +174,7 @@ type = "layers"
 containers = ["lost_media_toolkit.commands"]
 layers = [
   "cli",
-  "archive | captions | cost | doctor | gemini | investigation | media | search | torrent | wiki",
+  "archive | captions | cost | doctor | find_clip | game_names | gemini | investigation | media | search | torrent | wiki",
   "archive_options | archive_text | wiki_options | wiki_text",
   "output | params",
 ]
@@ -200,7 +199,7 @@ layers = [
   "page_changes",
   "archived_page",
   "archives",
-  "captions | common_crawl | frames | gemini | investigation | kagi | local_setup | torrent | torrent_indexes | transcription | video_sites | wayback_machine | web_services | wiki | wikidata",
+  "captions | clip_match | common_crawl | frames | game_names | gemini | investigation | kagi | local_setup | torrent | torrent_indexes | transcription | video_sites | wayback_machine | web_services | wiki | wikidata",
   "crawl_reader | media_source | model_service | pages | records | torrent_rows | wiki_pages",
   "crawl_index | crawls | ledger | wiki_api",
   "url_keys",
@@ -211,7 +210,9 @@ name = "Only the archive services use the shared archive modules"
 type = "forbidden"
 source_modules = [
   "lost_media_toolkit.services.captions",
+  "lost_media_toolkit.services.clip_match",
   "lost_media_toolkit.services.frames",
+  "lost_media_toolkit.services.game_names",
   "lost_media_toolkit.services.gemini",
   "lost_media_toolkit.services.investigation",
   "lost_media_toolkit.services.kagi",
@@ -243,8 +244,10 @@ source_modules = [
   "lost_media_toolkit.services.archived_page",
   "lost_media_toolkit.services.archives",
   "lost_media_toolkit.services.captions",
+  "lost_media_toolkit.services.clip_match",
   "lost_media_toolkit.services.common_crawl",
   "lost_media_toolkit.services.frames",
+  "lost_media_toolkit.services.game_names",
   "lost_media_toolkit.services.investigation",
   "lost_media_toolkit.services.kagi",
   "lost_media_toolkit.services.ledger",

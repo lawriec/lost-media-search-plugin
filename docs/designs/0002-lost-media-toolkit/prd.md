@@ -98,6 +98,7 @@ The benchmark data is in [benchmarks/](benchmarks/), and the questions are in `t
     It took the place of `lmt wayback` and `lmt commoncrawl`, by the decision of [PRD 0003](../0003-paid-search-and-long-investigations/prd.md).
   - `lmt ask`, `lmt transcribe` and `lmt frame`: the audio and video commands.
   - `lmt captions`: the conversion of downloaded captions to clean text.
+  - `lmt find-clip` and `lmt game-names`: a short sound in long recordings, and the names in a game file (PRD 0003).
   - `lmt torrent info` and `lmt torrent get`: an optional extra.
   - `lmt init` and `lmt doctor`.
 - Each command has a `--json` option, and a large result goes to a file in the investigation folder.
@@ -252,7 +253,7 @@ Each one needs evidence from real investigations.
 - A hosted search route, with or without a key (now in PRD 0003).
 - Direct access to Reddit.
 - Reverse image search and music identification with a key.
-- A match of a fragment against a known file, by audio fingerprint or by frame hash.
+- A match of a fragment against a known file, by audio fingerprint (now `lmt find-clip` of PRD 0003) or by frame hash.
 - A browser from PyPI for a harness that has none.
 - A command for the wikis (now in PRD 0003).
 - A release of the toolkit on PyPI.
