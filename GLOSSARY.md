@@ -13,9 +13,27 @@ _Avoid_: Case, hunt, project
 **Search**: One act of looking in one place, for example a query on a search engine or in an archive.
 _Avoid_: Investigation, hunt
 
+**Scout**: The broad first scan of an investigation, before the brief.
+It finds the avenues and the work of other people, and it does not go deep.
+_Avoid_: Survey, recon
+
+**Avenue**: One way to look for the media: a kind of source, a place or a person, with a method.
+A lead is information, and an avenue is a place to look.
+_Avoid_: Option, route, branch
+
 **Brief**: The short document that the user approves before the agent works alone.
-It gives the target, the known facts with their sources, what other people tried, the plan, and the stop conditions.
+It gives the target, the known facts with their sources, and what other people tried.
+It also gives the avenues in their order, the depth, the cost limit, the standing approvals and the stop rule.
 _Avoid_: Spec, plan document
+
+**Depth**: How far the agent goes alone after the approval.
+It has three values: `plan only`, `plan and leads` and `all avenues`.
+_Avoid_: Mode, level, effort
+
+**Standing approval**: An approval in the brief for one kind of step, so that the agent does not ask each time.
+
+**Cost limit**: The most money that the paid calls of one investigation can cost before the toolkit stops them.
+_Avoid_: Budget
 
 **Lead**: A piece of information that the investigation can follow.
 _Avoid_: Clue, tip
@@ -25,6 +43,9 @@ _Avoid_: Lead, source
 
 **Dead end**: A search or a contact that gave no result, recorded with its method.
 _Avoid_: Ruled out, failure
+
+**Blind spot**: A place where the media or a lead can be, and that the agent cannot read.
+_Avoid_: Gap, limitation
 
 **Find**: Media, or a copy of it, that an investigation located, with its evidence.
 
