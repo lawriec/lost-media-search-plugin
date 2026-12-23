@@ -27,6 +27,7 @@ from lost_media_toolkit.services import (
     kagi,
     local_setup,
     torrent,
+    torrent_indexes,
     video_sites,
     wayback_machine,
     web_services,
@@ -40,6 +41,7 @@ WEB: tuple[Source, ...] = (
     web_services.doctor_checks,
     wayback_machine.doctor_checks,
     common_crawl.doctor_checks,
+    torrent_indexes.doctor_checks,
 )
 OTHERS: tuple[Source, ...] = (
     kagi.doctor_checks,

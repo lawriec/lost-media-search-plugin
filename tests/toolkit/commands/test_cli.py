@@ -20,6 +20,8 @@ COMMANDS = (
     "transcribe",
     "frame",
     "captions",
+    "find-clip",
+    "game-names",
     "torrent",
     "cost",
     "init",
@@ -58,11 +60,11 @@ def test_each_command_has_one_full_line_in_the_list(group: str | None) -> None:
     assert [line for line in lines if not line.endswith(".") or "..." in line] == []
 
 
-def test_torrent_help_names_info_and_get() -> None:
-    """The torrent commands are a group with two commands."""
+def test_torrent_help_names_each_command() -> None:
+    """The torrent commands are a group with three commands."""
     result = CliRunner().invoke(main, ["torrent", "--help"])
 
-    assert set(listed_commands(result.output)) == {"info", "get"}
+    assert set(listed_commands(result.output)) == {"search", "info", "get"}
 
 
 def test_version_gives_the_package_version() -> None:

@@ -184,3 +184,15 @@ def test_the_base_install_has_no_libtorrent_and_says_so(
     assert result.returncode == SetupMissingError.exit_code, result.stderr
     assert envelope["error"]["code"] == "extra_missing"
     assert "toolkit[torrent]" in envelope["error"]["next"]
+
+
+def test_the_search_of_the_indexes_starts_in_the_base_install(
+    skill: Path, tmp_path: Path
+) -> None:
+    """It needs no libtorrent. A wrong name stops it before the first request."""
+    args = ("torrent", "search", "x", "--index", "no-index", "--json")
+
+    result = start(skill, *args, cwd=tmp_path)
+
+    envelope = json.loads(result.stdout)
+    assert envelope["error"]["code"] == "unknown_index", result.stderr

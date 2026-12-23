@@ -11,7 +11,7 @@ In this guide, `<repository>` stands for that name.
 - Tell the user what you will install, and in which folders.
   The skill goes into the folder of the harness.
   uv puts the packages and Python into its own folders, and the toolkit keeps its data in a state folder.
-  All of this needs about 600 MB.
+  All of this needs about 650 MB.
 - Never ask for a key, a password or cookies in the conversation.
   The user puts a secret into the environment.
 - Ask the user before you change a settings file or install a program.
@@ -118,8 +118,9 @@ These parts are optional:
 - `Kagi key`: the command `lmt search`, with operators, a region, dates and sets of sites.
 - `Gemini key`: the commands that hear and watch a recording.
   With no key, `Gemini model` also has the state `skip`.
-- `torrent`: the torrent commands.
+- `torrent`: the commands that examine or download a torrent.
   There is nothing to install now, because the agent starts these commands with one more package when an investigation needs them.
+  The search for torrents works with no extra part.
 
 Step 3 tells how to set the two keys.
 
@@ -216,7 +217,7 @@ The path of the skill folder can change with the version, so do not save it for 
 3. Delete the state folder.
 4. Tell the user what stays:
    - The folders of the investigations.
-   - The packages and Python in the folders of uv, about 550 MB.
+   - The packages and Python in the folders of uv, about 600 MB.
      Other programs can use them.
      `uv cache clean` empties the cache for all programs, and uv then downloads again what they need.
    - The keys and the other settings that the user made.
