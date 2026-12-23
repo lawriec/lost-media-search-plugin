@@ -40,11 +40,11 @@ def test_with_no_entry_file_the_investigation_folder_is_the_current_folder() -> 
 
 def test_result_path_names_the_time_the_command_and_a_slug(in_tmp: Path) -> None:
     """A result file goes to files/ with a name that sorts by time."""
-    path = files.result_path("wayback", "https://Example.org/a?b=1", "json")
+    path = files.result_path("archive-get", "https://Example.org/a?b=1", "json")
 
     assert (
         path
-        == in_tmp / "files" / "20261221-090507-wayback-https-example-org-a-b-1.json"
+        == in_tmp / "files" / "20261221-090507-archive-get-https-example-org-a-b-1.json"
     )
     assert path.parent.is_dir()
 

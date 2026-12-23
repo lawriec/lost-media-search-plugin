@@ -2,6 +2,8 @@
 
 import unicodedata
 import uuid
+from collections.abc import Generator
+from contextlib import contextmanager
 from datetime import datetime
 from pathlib import Path
 
@@ -92,13 +94,13 @@ def result_path(
             return path
 
 
-def write_result(
-    command: str, subject: str, extension: str, data: bytes, *, out: Path | None = None
-) -> Path:
-    """Write a result file at the path of `result_path`, and give the path.
+@contextmanager
+def part_file(out: Path | None = None) -> Generator[Path]:
+    """Give a hidden file next to the result, for the bytes that arrive in parts.
 
-    The data goes to a hidden `.part` file first, so a command that stops leaves
-    no file that looks complete.
+    The folder is the one of `out`, or else the one for the result files. The file
+    is gone at the end, so a command that stops leaves no file that looks complete.
+    A folder that cannot be written stops the command.
     """
     folder = (
         investigation_folder() / RESULT_FOLDER if out is None else out.resolve().parent
@@ -107,9 +109,7 @@ def write_result(
     try:
         temporary.parent.mkdir(parents=True, exist_ok=True)
         try:
-            temporary.write_bytes(data)
-            path = result_path(command, subject, extension, out=out)
-            state.replace(temporary, path)
+            yield temporary
         finally:
             temporary.unlink(missing_ok=True)
     except OSError as error:
@@ -120,4 +120,18 @@ def write_result(
             not_done="the result is not saved.",
             next_step="give --out with a path that you can write.",
         ) from error
+
+
+def write_result(
+    command: str, subject: str, extension: str, data: bytes, *, out: Path | None = None
+) -> Path:
+    """Write a result file at the path of `result_path`, and give the path.
+
+    The data goes to a hidden `.part` file first, so a command that stops leaves
+    no file that looks complete.
+    """
+    with part_file(out) as temporary:
+        temporary.write_bytes(data)
+        path = result_path(command, subject, extension, out=out)
+        state.replace(temporary, path)
     return path

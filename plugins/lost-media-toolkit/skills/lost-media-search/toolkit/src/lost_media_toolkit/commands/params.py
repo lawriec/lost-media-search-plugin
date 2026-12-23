@@ -1,7 +1,7 @@
 """The click parameters that several commands share.
 
-They are the parameter types, the options of the two archive commands, the option of
-the investigation folder, and the check of options that do not go together.
+They are the parameter types, the option of the investigation folder, and the check of
+options that do not go together.
 """
 
 import math
@@ -14,12 +14,10 @@ from click.core import ParameterSource
 
 from lost_media_toolkit.models.errors import InvalidInputError
 from lost_media_toolkit.models.results import Result
+from lost_media_toolkit.models.timestamps import LATEST, valid_timestamp
 
 SECONDS_IN_A_MINUTE = 60
 MAX_PARTS = 3
-MATCH_TYPES = ("exact", "prefix", "host", "domain")
-DEFAULT_LIMIT = 1000
-TIMESTAMP_DIGITS = 14
 
 
 class TimeType(click.ParamType):
@@ -80,25 +78,52 @@ class IndexType(click.ParamType):
         return int(value)
 
 
-class WaybackTimestampType(click.ParamType):
-    """A Wayback Machine timestamp: 4 to 14 digits, from YYYY to YYYYMMDDhhmmss."""
+class NameType(click.ParamType):
+    """A name that has text."""
 
-    name = "TS"
+    name = "NAME"
+
+    def convert(
+        self, value: str, param: click.Parameter | None, ctx: click.Context | None
+    ) -> str:
+        """Give the name, or stop with a usage error when it is empty."""
+        if not value:
+            self.fail("a name in the list is empty.", param, ctx)
+        return value
+
+
+class TimestampType(click.ParamType):
+    """A timestamp of a web archive: 4 to 14 digits, from YYYY to YYYYMMDDhhmmss."""
+
     pattern = re.compile(r"[0-9]{4,14}")
+
+    def __init__(self, *, latest: bool = False) -> None:
+        """Permit the word `latest` for the newest capture, or only digits."""
+        self.latest = latest
+        self.name = "TS|latest" if latest else "TS"
 
     def convert(
         self, value: str, param: click.Parameter | None, ctx: click.Context | None
     ) -> str:
         """Give the timestamp, or stop with a usage error."""
-        if not self.pattern.fullmatch(value):
-            self.fail(f"'{value}' is not a timestamp: use 4 to 14 digits.", param, ctx)
+        if self.latest and value == LATEST:
+            return value
+        if not self.pattern.fullmatch(value) or not valid_timestamp(value):
+            also = " or 'latest'" if self.latest else ""
+            message = (
+                f"'{value}' is not a real date and time: use 4 to 14 digits, "
+                f"from YYYY to YYYYMMDDhhmmss{also}."
+            )
+            self.fail(message, param, ctx)
         return value
 
 
 TIME = TimeType()
 TIMES = ListType(TIME, "T[,T...]")
 INDEXES = ListType(IndexType(), "N[,N...]")
-WAYBACK_TIMESTAMP = WaybackTimestampType()
+NAMES = ListType(NameType(), "NAME[,NAME...]")
+TIMESTAMP = TimestampType()
+CAPTURE_TIME = TimestampType(latest=True)
 
 
 def investigation_option[F: Callable[..., Result]](func: F) -> F:
@@ -111,64 +136,6 @@ def investigation_option[F: Callable[..., Result]](func: F) -> F:
         "ledger of the paid calls and the result files. The default is the nearest "
         "one from the current folder upward.",
     )(func)
-
-
-def archive_options[F: Callable[..., Result]](func: F) -> F:
-    """Add the options of a list that the two archive commands share."""
-    for option in reversed(
-        [
-            click.option(
-                "--match",
-                type=click.Choice(MATCH_TYPES),
-                default="exact",
-                show_default=True,
-                help="exact is this URL, prefix is each URL that starts with it, "
-                "host is the full host, and domain adds its subdomains.",
-            ),
-            click.option(
-                "--mime",
-                metavar="M",
-                help="Only captures with this MIME type, such as video/mp4.",
-            ),
-            click.option(
-                "--status",
-                type=int,
-                metavar="N",
-                help="Only captures with this HTTP status, such as 200.",
-            ),
-            click.option(
-                "--limit",
-                type=click.IntRange(min=1),
-                default=DEFAULT_LIMIT,
-                show_default=True,
-                metavar="N",
-                help="The most captures to give.",
-            ),
-        ]
-    ):
-        func = option(func)
-    return func
-
-
-def get_options[F: Callable[..., Result]](func: F) -> F:
-    """Add the options of `--get` that the two archive commands share."""
-    for option in reversed(
-        [
-            click.option(
-                "--text",
-                is_flag=True,
-                help="With --get, also write the text of the page to a file.",
-            ),
-            click.option(
-                "--out",
-                type=click.Path(dir_okay=False, path_type=Path),
-                metavar="PATH",
-                help="With --get, write the capture to this file and not to files/.",
-            ),
-        ]
-    ):
-        func = option(func)
-    return func
 
 
 def refuse(names: Iterable[str], reason: str) -> None:
@@ -190,18 +157,3 @@ def refuse(names: Iterable[str], reason: str) -> None:
 
 def _option_name(context: click.Context, name: str) -> str:
     return next(param.opts[0] for param in context.command.params if param.name == name)
-
-
-def _padded(timestamp: str) -> str:
-    return timestamp.ljust(TIMESTAMP_DIGITS, "0")
-
-
-def check_range(since: str | None, until: str | None) -> None:
-    """Stop with a usage error when the first time is after the last time."""
-    if since is not None and until is not None and _padded(since) > _padded(until):
-        message = f"the first time {since} is after the last time {until}."
-        raise InvalidInputError(
-            message,
-            not_done="the command sent no request.",
-            next_step="give a --from that is before the --to.",
-        )

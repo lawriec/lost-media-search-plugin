@@ -219,11 +219,11 @@ The ID is the 11 characters after `v=`.
    Get it with the year of its capture:
 
    ```bash
-   lmt wayback "http://wayback-fakeurl.archive.org/yt/<id>"
-   lmt wayback "http://wayback-fakeurl.archive.org/yt/<id>" --get 2011
+   lmt archive list "http://wayback-fakeurl.archive.org/yt/<id>" --in wayback
+   lmt archive get "http://wayback-fakeurl.archive.org/yt/<id>" --in wayback --at 2011
    ```
 
-3. **The page in the Wayback Machine**: `lmt wayback "youtube.com/watch?v=<id>" --match prefix --status 200`.
+3. **The page in a web archive**: `lmt archive list "youtube.com/watch?v=<id>" --match prefix --status 200`.
    Old links have more after the ID, such as `&feature=related`, and `--match prefix` also finds their copies.
    The page gives the title, the channel, the date and the description, also when no file exists.
 
@@ -266,7 +266,7 @@ The directories have lists of tools for deleted videos, which name more finders.
   Trap: the site shows a captcha to a script, so the user opens it (checked 2026-12).
 
 - **Archived pages of the channel.**
-  List them with `lmt wayback "youtube.com/user/<name>" --match prefix`, and also under `/channel/<channel_id>` and `/@<handle>`.
+  List them with `lmt archive list "youtube.com/user/<name>" --match prefix`, and also under `/channel/<channel_id>` and `/@<handle>`.
 
 - **The favourites of other people.**
   Old pages of friends, fans and commenters can show the lost video in their favourites, with its title and its ID.
@@ -274,7 +274,7 @@ The directories have lists of tools for deleted videos, which name more finders.
   Such pages are mostly from 2007 and the years after it.
 
   ```bash
-  lmt wayback "youtube.com/profile_favorites?user=<name>" --get latest
+  lmt archive get "youtube.com/profile_favorites?user=<name>"
   ```
 
 - **Archived search pages of YouTube.**
@@ -283,7 +283,7 @@ The directories have lists of tools for deleted videos, which name more finders.
   The archive holds only the searches that somebody saved.
 
   ```bash
-  lmt wayback "youtube.com/results?search_query=commercial" --match prefix --status 200 --collapse urlkey
+  lmt archive list "youtube.com/results?search_query=commercial" --match prefix --status 200 --collapse urlkey
   ```
 
 - **Playlists of fans.**
@@ -370,7 +370,7 @@ curl -sG -A "lost-media-toolkit" "https://sepiasearch.org/api/v1/search/videos" 
 A video of a closed site can still be in the Wayback Machine, because Archive Team saved many of these sites before they closed.
 
 1. Find the old address of the video in a forum post, a blog with the embedded player, or a wiki.
-2. List its captures with the address form of the table: `lmt wayback "<address>" --match prefix`.
+2. List its captures with the address form of the table: `lmt archive list "<address>" --match prefix`.
 3. Read the capture for the title, the uploader and the date, and for the address of the media file.
    List the captures of that address too, because the archive can have the page and not the file.
 
@@ -408,8 +408,8 @@ curl -s -A "lost-media-toolkit" https://thazman.github.io/bliptv-index/jsdata/ch
 ```
 
 - Write the show in lower case and with no spaces.
-- Put each result after `blip.tv/file/get/`, for example `lmt wayback "blip.tv/file/get/smosh-smoshaprilfools391.flv"`.
-  List also the pages of the show: `lmt wayback "blip.tv/<show>/" --match prefix --collapse urlkey`.
+- Put each result after `blip.tv/file/get/`, for example `lmt archive list "blip.tv/file/get/smosh-smoshaprilfools391.flv"`.
+  List also the pages of the show: `lmt archive list "blip.tv/<show>/" --match prefix --collapse urlkey`.
 - Trap: a result of the index is not proof that the file survives, because the capture can have the status 410.
   A capture with the status 302 leads to the file at `<host>.blip.tv/<number>/<file name>`, so list that address.
 
@@ -418,10 +418,10 @@ curl -s -A "lost-media-toolkit" https://thazman.github.io/bliptv-index/jsdata/ch
 The archived page of a video has no content, but its data file does:
 
 ```bash
-lmt wayback "veoh.com/watch/getVideo/<id>" --get latest
+lmt archive get "veoh.com/watch/getVideo/<id>"
 ```
 
 - The ID starts with `v`, and it is the last part of the address `veoh.com/watch/<id>`.
 - The data file gives the title, the description, the uploader, the length and the address of the file.
   Trap: the capture of the file address can be only a redirect.
-- `lmt wayback "veoh.com/users/<name>" --match prefix` lists the pages of an uploader.
+- `lmt archive list "veoh.com/users/<name>" --match prefix` lists the pages of an uploader.

@@ -206,7 +206,7 @@ When a wiki is gone, find what it held:
    Read each capture, because one feed holds only the last changes before its date:
 
 ```bash
-lmt wayback "lostmedia.wikia.com/wiki/Special:RecentChanges" --match prefix
+lmt archive list "lostmedia.wikia.com/wiki/Special:RecentChanges" --match prefix
 ```
 
 4. **A dump of the wiki on the Internet Archive.**

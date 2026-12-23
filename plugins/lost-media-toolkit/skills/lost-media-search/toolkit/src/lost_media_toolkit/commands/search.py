@@ -202,7 +202,7 @@ def _causes(query: Query) -> list[str]:
         "No page in the index has these exact words. Use fewer words, or another form "
         "of the title.": query.has_phrase,
         "The site is gone, or the index does not have it. Look in the web archives "
-        "with `lmt wayback`.": bool(query.sites) or "site" in operators,
+        "with `lmt archive`.": bool(query.sites) or "site" in operators,
         "The date filter can remove a page with no known date. Search with no date.": (
             bool(operators & DATES)
         ),

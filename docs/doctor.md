@@ -32,7 +32,7 @@ Each check gives `name`, `state`, `detail` and `remedy`, in plain text and in th
   yt-dlp does not read `SSL_CERT_FILE`, so the remedy of a video site gives its option `--compat-options no-certifi`, which makes it do so.
   The checks yt-dlp and ia give `fail` when `uvx` cannot get the tool.
 - A state is true for the moment of the run.
-  YouTube and the index of Common Crawl can change their state within minutes.
+  YouTube and the Wayback Machine can change their state within minutes.
 
 ## The checks
 
@@ -60,7 +60,7 @@ Those from YouTube to Common Crawl give the state of `network`, which sends no r
 | Wikipedia, Lost Media Wiki, Lost Media Archive | One search with the interface of the wiki | `web_services.py` |
 | Reddit archive | The newest post of one subreddit in Arctic Shift | `web_services.py` |
 | Wayback | The availability API and one CDX line for `example.com` | `wayback_machine.py` |
-| Common Crawl | The number of index pages for `example.com` in the newest crawl. The list of crawls is one more request when its cache is too old | `common_crawl.py` |
+| Common Crawl | The start of the index of the newest crawl. The list of crawls is one more request when its cache is too old, and a warning tells when the list is an old one | `common_crawl.py` |
 | Kagi key | `KAGI_API_KEY` is set, with no request, because a search costs money. With no key, the state is `skip`, because only `search` needs it, and `remedy` tells how to get one | `kagi.py` |
 | Gemini key | `GEMINI_API_KEY` is set, and a warning when `GOOGLE_API_KEY` is also set. With no key, the state is `skip`, because only `ask` and `transcribe` need it, and `remedy` tells how to get one | `gemini.py` |
 | Gemini model | A lookup of the selected model, and the list of models while the default is in use. With no key, the state is `skip` | `gemini.py` |

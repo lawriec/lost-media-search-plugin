@@ -301,3 +301,42 @@ def test_a_failed_private_write_leaves_no_temporary_file(
         state.write_private(tmp_path / "a" / "settings.yml", "x")
 
     assert list((tmp_path / "a").iterdir()) == []
+
+
+def add_file(folder: Path, name: str, size: int, changed: float) -> Path:
+    """Write a file with a size and a time."""
+    folder.mkdir(parents=True, exist_ok=True)
+    path = folder / name
+    path.write_bytes(b"x" * size)
+    os.utime(path, (changed, changed))
+    return path
+
+
+def test_the_oldest_files_go_when_a_folder_is_too_large(home: Path) -> None:
+    """The newest files stay, and a file of another type stays too."""
+    old, middle, new = (add_file(home, f"{n}.json", 40, n) for n in (1, 2, 3))
+    lock = add_file(home, "x.lock", 400, 0)
+
+    state.drop_oldest(home, 100)
+
+    assert not old.exists()
+    assert all(path.exists() for path in (middle, new, lock))
+
+
+def test_the_files_that_are_too_old_go(home: Path) -> None:
+    """The age is the time since the last write."""
+    old, new = (add_file(home, f"{changed}.json", 1, changed) for changed in (10, 20))
+
+    state.drop_older(home, 15, clock=lambda: 30.0)
+
+    assert not old.exists()
+    assert new.exists()
+
+
+def test_a_file_that_another_command_deleted_is_not_an_error(home: Path) -> None:
+    """A link with no target stands for a file that goes during the read."""
+    home.mkdir()
+    (home / "gone.json").symlink_to(home / "nothing")
+
+    state.drop_older(home, 0)
+    state.drop_oldest(home, 0)

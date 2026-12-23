@@ -156,7 +156,7 @@ Each address below answered a script (checked 2026-12), if its entry does not sa
   Trap: the address of a film page has a code and no title, so read the pages one by one.
 
 ```bash
-lmt wayback "annecy.org/about/archives/1999/" --match prefix --status 200 --collapse urlkey
+lmt archive list "annecy.org/about/archives/1999/" --match prefix --status 200 --collapse urlkey
 ```
 
 - **Tapes for buyers and the press.**
@@ -227,7 +227,7 @@ Its archived pages can give episode titles, descriptions and air times that the 
 3. Read the pattern of the dates in the addresses, and ask for the other days in that form.
 
 ```bash
-lmt wayback "animax-southasia.com/schedule/" --match prefix --status 200 --collapse urlkey
+lmt archive list "animax-southasia.com/schedule/" --match prefix --status 200 --collapse urlkey
 ```
 
 - **One page for each day.**

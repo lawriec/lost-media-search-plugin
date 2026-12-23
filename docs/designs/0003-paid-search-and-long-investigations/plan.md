@@ -235,8 +235,8 @@ These facts can change a package.
 | If `uv run task start` passes on a Linux runner of GitHub. Answer: yes | A |
 | If a 429 answer of Kagi tells the rate limit from the spending cap, and if a request with an error costs money. Not settled: no test met a 429, and only the billing page shows the cost of an error | B2 |
 | If a set of sites works for news and podcasts, and with more than 15 sites. Answer: yes | B2 |
-| If the CDX server accepts a filter on the URL key, and gives 50,000 lines in one answer | C |
-| What `data.commoncrawl.org` gives at a rate limit, which no test met | C |
+| If the CDX server accepts a filter on the URL key, and gives 50,000 lines in one answer. Answer: yes | C |
+| What `data.commoncrawl.org` gives at a rate limit, which no test met. Answer: the build met none, and a missing file gives 404 | C |
 | If the fetch tools of the harnesses give the full answer of each index of the tables | D |
 | If Fandom counts the requests to all its wikis together | E1 |
 | If Chromium starts with its sandbox on: on Ubuntu, on Windows and in the sandbox of Codex CLI | E3 |

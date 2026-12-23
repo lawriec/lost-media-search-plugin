@@ -21,7 +21,7 @@ Each address below answered a script in 2026-12, if its entry does not say somet
   Wikipedia in other languages and the alternative titles of IMDb also give foreign broadcasts.
 - **The sales list of the distributor.**
   A distributor can publish a PDF with the countries and the channels that bought a series, often with "sales to date" in its name.
-  Look on its site, then list the archived PDF files with `lmt wayback "<site of the distributor>" --match domain --mime application/pdf --collapse urlkey`.
+  Look on its site, then list the archived PDF files with `lmt archive list "<site of the distributor>" --match domain --mime application/pdf --collapse urlkey`.
   Search each country and channel of the list.
 - **The local title.**
   Search the title of each dub on the video sites, the auction sites and the forums of that country.
@@ -120,10 +120,10 @@ Each database gives the voices of the dubs, and many also give the studio and th
 
 - **eldoblaje.**
   Each dub has a page with a number, so search the web for `eldoblaje.com <Spanish title>` to get the number.
-  If the site does not answer, read the page with `lmt wayback "www.eldoblaje.com/datos/FichaPelicula.asp?id=<number>" --get latest --text`.
+  If the site does not answer, read the page with `lmt archive get "www.eldoblaje.com/datos/FichaPelicula.asp?id=<number>" --text`.
 
 - **Dubbningshemsidan.**
-  List its archived credits with `lmt wayback www.dubbningshemsidan.se/credits/ --match prefix --collapse urlkey`, and read a page with `--get latest --text`.
+  List its archived credits with `lmt archive list www.dubbningshemsidan.se/credits/ --match prefix --collapse urlkey`, and read a page with `lmt archive get "<address>" --text`.
 
 - **French dubs.**
   The dubs from France, Quebec and Belgium are different dubs, so check each French database.

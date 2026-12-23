@@ -76,7 +76,7 @@ Sellers, uploaders and forum users write these words.
 - **5ch, before 2017 2ch.**
   This anonymous board has threads for each programme, era and kind of media.
   `https://5ch.io/`, the present address of `5ch.net`, refuses a script with a Cloudflare challenge.
-  Find a thread with a web search, and read its archived copy: `lmt wayback "<server>.2ch.net/test/read.cgi/<board>/<thread>/" --match prefix`, and the same with `5ch.net`.
+  Find a thread with a web search, and read its archived copy: `lmt archive list "<server>.2ch.net/test/read.cgi/<board>/<thread>/" --match prefix`, and the same with `5ch.net`.
   Old threads are 過去ログ, and summary blogs (まとめ) copy many threads.
 - **Japanese Wikipedia.**
   It gives episode lists with dates, and the stations that carried a programme (ネット局).
@@ -134,7 +134,7 @@ Sellers, uploaders and forum users write these words.
   Search the web for the auction ID or the title, and give the links to the user.
   - Aucfan: `https://aucfan.com/search1/q-<words>/s-ya`, with the item pages `https://aucview.com/yahoo/<ID>/`.
     It gives HTTP 503 with a notice of emergency maintenance, and old results need a paid account.
-    The Wayback Machine has some items: `lmt wayback "aucview.com/yahoo/<ID>/"`.
+    The web archives have some items: `lmt archive list "aucview.com/yahoo/<ID>/"`.
   - Aucfree: `https://aucfree.com/items/<ID>`.
     It refuses a script (HTTP 403).
 - **Mercari, a flea market.**

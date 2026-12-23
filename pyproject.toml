@@ -170,28 +170,36 @@ layers = [
 ]
 
 [[tool.importlinter.contracts]]
-name = "The commands do not import each other: cli is above them, and output and params are below them"
+name = "The commands do not import each other: cli is above them, and the shared modules are below them"
 type = "layers"
 containers = ["lost_media_toolkit.commands"]
 layers = [
   "cli",
-  "captions | commoncrawl | cost | doctor | gemini | investigation | media | search | torrent | wayback",
+  "archive | captions | cost | doctor | gemini | investigation | media | search | torrent",
+  "archive_options | archive_text",
   "output | params",
 ]
 
 [[tool.importlinter.contracts]]
-# Two services share only the format of an archived page.
-# The list of crawls and the format of a crawl record are parts of the Common Crawl
-# service in their own modules, because the service is too long for one module.
+# The two archive services share only the format of an archived page and the URL key.
+# The modules above them ask the two services: for a list, for one capture and for the
+# changes of a page.
+# The loop over the crawls, the search in an index, the list of crawls and the format of a
+# crawl record are parts of the Common Crawl service in their own modules, because the
+# service is too long for one module.
 # The two commands of the model service share the service and the source of the media.
-# The ledger is the lowest module, because each paid service uses it.
+# The ledger is below the paid services, because each of them uses it.
 name = "The services do not import each other, apart from the shared modules and the parts of a service"
 type = "layers"
 containers = ["lost_media_toolkit.services"]
 layers = [
+  "page_changes",
+  "archived_page",
+  "archives",
   "captions | common_crawl | frames | gemini | investigation | kagi | local_setup | torrent | transcription | video_sites | wayback_machine | web_services",
-  "crawls | media_source | model_service | pages | records",
-  "ledger",
+  "crawl_reader | media_source | model_service | pages | records",
+  "crawl_index | crawls | ledger",
+  "url_keys",
 ]
 
 [[tool.importlinter.contracts]]
@@ -211,15 +219,20 @@ source_modules = [
   "lost_media_toolkit.services.web_services",
 ]
 forbidden_modules = [
+  "lost_media_toolkit.services.crawl_index",
+  "lost_media_toolkit.services.crawl_reader",
   "lost_media_toolkit.services.crawls",
   "lost_media_toolkit.services.pages",
   "lost_media_toolkit.services.records",
+  "lost_media_toolkit.services.url_keys",
 ]
 
 [[tool.importlinter.contracts]]
 name = "Only ask and transcribe use the model service"
 type = "forbidden"
 source_modules = [
+  "lost_media_toolkit.services.archived_page",
+  "lost_media_toolkit.services.archives",
   "lost_media_toolkit.services.captions",
   "lost_media_toolkit.services.common_crawl",
   "lost_media_toolkit.services.frames",
@@ -227,6 +240,7 @@ source_modules = [
   "lost_media_toolkit.services.kagi",
   "lost_media_toolkit.services.ledger",
   "lost_media_toolkit.services.local_setup",
+  "lost_media_toolkit.services.page_changes",
   "lost_media_toolkit.services.torrent",
   "lost_media_toolkit.services.video_sites",
   "lost_media_toolkit.services.wayback_machine",
@@ -243,7 +257,7 @@ type = "layers"
 containers = ["lost_media_toolkit.client"]
 layers = [
   "bittorrent | ffmpeg | files | http | video",
-  "network | process | web_file",
+  "network | policies | process | web_file",
   "ports | state | terminal",
 ]
 
@@ -253,7 +267,7 @@ type = "layers"
 containers = ["lost_media_toolkit.models"]
 layers = [
   "transcript",
-  "media | prices | results | search | site_sets | timestamps | torrent_files",
+  "captures | media | prices | results | search | site_sets | timestamps | torrent_files",
   "config",
   "errors",
 ]

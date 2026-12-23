@@ -48,6 +48,11 @@ tasks:
     cmds:
       - uv run --locked python -m tests.toolkit.record {{.CLI_ARGS}}
 
+  crawls:
+    desc: Put the newest list of the Common Crawl crawls into the toolkit. CI does not run it.
+    cmds:
+      - uv run --locked python -m tests.toolkit.crawl_list
+
   bench:
     desc: Run the audio and the video benchmark of a model. It costs money, and CI does not run it.
     cmds:
@@ -65,6 +70,7 @@ tasks:
       - uv lock --upgrade
       - uv sync
       - uv run prek auto-update
+      - task: crawls
       - task: check
       - task: test
 

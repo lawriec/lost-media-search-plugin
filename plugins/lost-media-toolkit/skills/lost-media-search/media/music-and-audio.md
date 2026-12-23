@@ -199,7 +199,7 @@ A page can give the track list, the cover art and the address of the sound.
    So list the captures of the address without that end:
 
 ```bash
-lmt wayback "t4.bcbits.com/stream/47e8ca6f43a58712422862a1d9afad35/mp3-128/3232383425" --match prefix --json
+lmt archive list "t4.bcbits.com/stream/47e8ca6f43a58712422862a1d9afad35/mp3-128/3232383425" --match prefix --in wayback --json
 ```
 
 4. Get the capture from its `playback_url`, and copy that address with no change.
@@ -379,7 +379,7 @@ curl -sG -A "lost-media-toolkit" https://itunes.apple.com/search --data-urlencod
    A feed often names only its newest episodes, so get several captures:
 
 ```bash
-lmt wayback "feeds.gimletmedia.com/hearreplyall" --collapse digest
+lmt archive list "feeds.gimletmedia.com/hearreplyall" --collapse digest
 ```
 
 4. Take the address of the sound from the `url` of each `enclosure`.

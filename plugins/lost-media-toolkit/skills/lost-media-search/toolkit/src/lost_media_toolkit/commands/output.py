@@ -14,7 +14,7 @@ import click
 from lost_media_toolkit.client import terminal
 from lost_media_toolkit.client.files import result_path
 from lost_media_toolkit.models.config import VERSION, redact, redact_data
-from lost_media_toolkit.models.errors import ToolkitError
+from lost_media_toolkit.models.errors import Partial, ToolkitError
 from lost_media_toolkit.models.results import Result
 
 MAX_CHARACTERS = 4000
@@ -128,21 +128,35 @@ def _write(name: str, result: Result, extension: str, text: str) -> Path | None:
 def _succeed(name: str, result: Result, *, json_output: bool) -> None:
     large = _is_large(result)
     if json_output:
-        _succeed_json(name, result, large=large)
+        short = _short(name, result, large=large)
+        click.echo(_envelope(name, summary=short.summary, result=short, error=None))
         return
+    terminal.echo(_plain(name, result, large=large) or result.summary)
+
+
+def _plain(name: str, result: Result, *, large: bool) -> str:
+    """Give the plain text, or its start when all of it goes to a file."""
     heading, body = _plain_lines(result)
     text = "\n".join([*heading, *body, *result.more])
     path = _write(name, result, "txt", redact(text) + "\n") if large else None
     if path is None:
-        terminal.echo(text or result.summary)
-        return
+        return text
     kind = "items" if result.items is not None else "lines"
     shown = _shown_lines(result, body)
     note = _note(len(shown), len(body), kind, path, result.more)
-    terminal.echo("\n".join([*heading, *shown, note]))
+    return "\n".join([*heading, *shown, note])
 
 
-def _succeed_json(name: str, result: Result, *, large: bool) -> None:
+def partial(name: str, result: Result) -> Partial:
+    """Give the result of a command that a service stopped, for its error."""
+    large = _is_large(result)
+    short = _short(name, result, large=large)
+    text = _plain(name, result, large=large)
+    return Partial(result=short.data, files=short.files, text=text)
+
+
+def _short(name: str, result: Result, *, large: bool) -> Result:
+    """Give the result, or its first items when all of them go to a file."""
     data, field_name = result.data, result.items_field
     if large and data is not None and field_name is not None:
         path = _write(name, result, "json", _dumps(data, indent=2))
@@ -152,12 +166,12 @@ def _succeed_json(name: str, result: Result, *, large: bool) -> None:
             if result.shown is not None:
                 kept = result.shown.data
             note = _note(len(kept[field_name]), count, "items", path, result.more)
-            result = Result(
+            return Result(
                 summary=f"{result.summary}. {note}",
                 data=kept,
                 files=[*result.files, path],
             )
-    click.echo(_envelope(name, summary=result.summary, result=result, error=None))
+    return result
 
 
 def _envelope(

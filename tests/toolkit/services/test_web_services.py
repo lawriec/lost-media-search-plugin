@@ -77,7 +77,7 @@ def test_a_challenge_is_a_refusal_and_gets_no_second_request(web: FakeWeb) -> No
 
     assert check.state == "refused"
     assert "403 Forbidden, with a challenge" in check.detail
-    assert "lmt wayback" in check.remedy
+    assert "lmt archive get" in check.remedy
     assert len(web.to(WIKI)) == 1
 
 

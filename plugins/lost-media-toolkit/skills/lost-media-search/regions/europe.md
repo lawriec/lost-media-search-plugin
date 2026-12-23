@@ -181,7 +181,7 @@ Add these words to the title.
 
 - **Order a Danish TV programme from before 2006**: the library puts it in Mediestream for a registered user.
   The order needs the channel, the title, the date and the hour, and `https://www.kb.dk/en/find-materials/guides/how-find-danish-radio-and-tv-programmes` gives the steps.
-  Trap: that page can give a script HTTP 503 (checked 2026-12), so read it then with `lmt wayback`.
+  Trap: that page can give a script HTTP 503 (checked 2026-12), so read it then with `lmt archive get`.
 
 - **Danish schedules**: DR has its old schedules at `https://www.dr.dk/alletidersprogramoversigter/`, which loads with scripts.
   The reading room of the library in Aarhus has printed schedules to 2005: DR1 from 1964, TV2 and TV3 from 1988, DR2 from 1996.

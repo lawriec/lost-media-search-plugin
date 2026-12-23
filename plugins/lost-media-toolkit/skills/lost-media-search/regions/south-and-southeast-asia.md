@@ -130,11 +130,11 @@ Each address below answered a script in 2026-12, if its entry does not say somet
   ```
 
 - **PinoyExchange**, a large forum on TV, films and music that gives an error (HTTP 530).
-  List its threads with `lmt wayback "pinoyexchange.com" --match domain`, and the links in lost media articles give single threads.
+  List its threads with `lmt archive list "pinoyexchange.com" --match domain`, and the links in lost media articles give single threads.
 
 - **The Philippine Film Archive**, with a catalogue of its films at `https://philippinefilmarchive.ph/catalogue`.
   The site gave HTTP 500 in 2026-12.
-  Then read the old address in a web archive: `lmt wayback "philippinefilmarchive.fdcp.ph/catalogue" --match prefix`.
+  Then read the old address in a web archive: `lmt archive list "philippinefilmarchive.fdcp.ph/catalogue" --match prefix`.
 
 ## Singapore and Malaysia
 

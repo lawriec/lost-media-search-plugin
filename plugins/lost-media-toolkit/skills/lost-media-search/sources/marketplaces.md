@@ -135,7 +135,7 @@ lmt search 'site:worthpoint.com/worthopedia "playhouse" vhs' --json
   The page often stays in the index.
   Search the title with the notice of the site, for example "このオークションは終了しています" ("this auction has ended") for Yahoo Japan.
 - **A listing address that is gone.**
-  Read its archived copy, and list the other archived pages of the same seller or search, for example with `lmt wayback 'ebay.com/itm/<number>' --match prefix`.
+  Read its archived copy, and list the other archived pages of the same seller or search, for example with `lmt archive list 'ebay.com/itm/<number>' --match prefix`.
   Trap: an archived listing often has no photos, because the site keeps them on a different host, so look up each photo address too.
 
 ## Auction houses

@@ -15,7 +15,7 @@ It does not promise a find.
 - **It searches many places.**
   With a Kagi key, the agent searches the web with exact phrases, sites, dates and countries.
   With no key, it uses the web search of your app.
-  Other commands read the Wayback Machine and Common Crawl.
+  One command reads the Wayback Machine and Common Crawl together.
 - **It hears and watches.**
   With a Gemini key, the agent asks questions about a recording and gets a transcript.
 - **It keeps records.**
@@ -43,7 +43,7 @@ The agent runs the commands of the toolkit for you:
 | Command | What it does | Key |
 | --- | --- | --- |
 | `lmt search` | Searches the web, images, videos, podcasts and news | Kagi |
-| `lmt wayback`, `lmt commoncrawl` | Lists and gets old copies of a page | No |
+| `lmt archive` | Lists, counts, compares and gets old copies of pages in the Wayback Machine and Common Crawl | No |
 | `lmt ask` | Answers a question about an audio or video file, or about a YouTube video | Gemini |
 | `lmt transcribe` | Writes a transcript with times | Gemini |
 | `lmt frame` | Writes pictures from a video at exact times | No |

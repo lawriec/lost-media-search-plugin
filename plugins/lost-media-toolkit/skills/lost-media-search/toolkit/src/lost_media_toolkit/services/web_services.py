@@ -15,7 +15,7 @@ from lost_media_toolkit.models.errors import ServiceFailedError, ToolkitError
 from lost_media_toolkit.models.results import Check, service_problem
 
 READ_A_COPY = (
-    "Read an archived copy of the page with `lmt wayback`, open the page in a "
+    "Read an archived copy of the page with `lmt archive get`, open the page in a "
     "browser, when the harness has one, or give the link to the user."
 )
 

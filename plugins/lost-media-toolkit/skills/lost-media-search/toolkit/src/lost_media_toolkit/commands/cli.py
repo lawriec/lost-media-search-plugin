@@ -4,8 +4,8 @@ import click
 
 from lost_media_toolkit.client import terminal
 from lost_media_toolkit.commands import (
+    archive,
     captions,
-    commoncrawl,
     cost,
     doctor,
     gemini,
@@ -13,7 +13,6 @@ from lost_media_toolkit.commands import (
     media,
     search,
     torrent,
-    wayback,
 )
 from lost_media_toolkit.models.config import VERSION
 
@@ -29,8 +28,7 @@ def main() -> None:
 
 for each in (
     search.search,
-    wayback.wayback,
-    commoncrawl.commoncrawl,
+    archive.group,
     gemini.ask,
     gemini.transcribe,
     media.frame,

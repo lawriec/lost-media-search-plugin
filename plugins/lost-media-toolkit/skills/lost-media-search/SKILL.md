@@ -23,7 +23,7 @@ Use that advantage fully:
 - Look in twenty places where a person looks in three, and in the language of the media.
 - Read long lists to the end: playlists, catalogues, and each page of search results.
 - Examine the technical traits of each fragment, because they can give its source, era and region.
-- Examine many clips with `lmt ask` and `lmt frame`, and many captures with `lmt wayback`.
+- Examine many clips with `lmt ask` and `lmt frame`, and many captures with `lmt archive`.
 - Read one or two wiki articles about found media of the same kind, for the method that found it.
 
 ## Run the toolkit
@@ -113,7 +113,7 @@ Name the files for each step in the plan of the brief.
 | When | Read | It gives |
 | --- | --- | --- |
 | You search the web. | `sources/web-search.md` | Operators, dates, regions, `lmt search`. |
-| A page or a site is gone, blocks you, is hidden from the Wayback Machine, or has pages that no link shows. | `sources/web-archives.md` | `lmt wayback`, `lmt commoncrawl`, more web archives, dead sites, URL guessing. |
+| A page or a site is gone, blocks you, is hidden from the Wayback Machine, or has pages that no link shows. | `sources/web-archives.md` | `lmt archive`, the pages and files of a site, more web archives, dead sites, URL guessing. |
 | The media can be on the Internet Archive. | `sources/internet-archive.md` | The `ia` command, collections, full-text search, transcripts, files inside disc images. |
 | The media was on a video site, or a video is deleted or private. | `sources/video-sites.md` | `yt-dlp`, deleted videos, comments, captions, trade shows. |
 | You read a wiki, its history or its deleted pages. | `sources/wikis.md` | The MediaWiki API, dead wikis, Wikidata. |

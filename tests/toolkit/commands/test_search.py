@@ -342,14 +342,14 @@ def test_a_date_filter_gives_a_warning(web: FakeWeb, query: str) -> None:
     ("args", "words"),
     [
         (('"no such phrase"',), ["these exact words"]),
-        (("site:a.org x",), ["`lmt wayback`"]),
-        (("x", "--sites", "old-hosts"), ["`lmt wayback`"]),
+        (("site:a.org x",), ["`lmt archive`"]),
+        (("x", "--sites", "old-hosts"), ["`lmt archive`"]),
         (("x before:2001-01-01",), ["can remove a page with no known date"]),
         (("inurl:x",), ["make a very short list"]),
         (("intitle:x",), ["make a very short list"]),
         (("x", "--kind", "news"), ["Use --kind web"]),
         (("x", "--page", "3"), ["was the last one"]),
-        (('"a b" site:c.org',), ["these exact words", "`lmt wayback`"]),
+        (('"a b" site:c.org',), ["these exact words", "`lmt archive`"]),
         (('x "" -site:a.org',), []),
     ],
 )

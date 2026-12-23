@@ -15,8 +15,7 @@ from lost_media_toolkit.models.config import VERSION
 
 COMMANDS = (
     "search",
-    "wayback",
-    "commoncrawl",
+    "archive",
     "ask",
     "transcribe",
     "frame",

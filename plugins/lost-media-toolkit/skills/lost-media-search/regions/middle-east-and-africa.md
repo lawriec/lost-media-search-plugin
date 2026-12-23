@@ -52,7 +52,7 @@ Put one of these addresses in the place of `<wiki>`:
   List the archived pages by the start of the title, with hyphens and with no Turkish letters:
 
   ```bash
-  lmt wayback "izlesene.com/video/susam-sokagi" --match prefix --collapse urlkey
+  lmt archive list "izlesene.com/video/susam-sokagi" --match prefix --collapse urlkey
   ```
 
   Trap: an archived page can give only the player and the number of the video, and not the address of the file.
@@ -81,7 +81,7 @@ Put one of these addresses in the place of `<wiki>`:
   Trap: the same title can be a later dub, so compare the voices with an old recording.
 - **Credits and channels of Arabic works**: elCinema, `https://elcinema.com/en/search/?q=<title>`, with a title in Arabic or in Latin letters.
   Its page `https://elcinema.com/en/tvguide/` gives the current listings of each channel, which show a rerun.
-  Trap: it has no old listings there, so look for an archived copy of a past date with `lmt wayback`.
+  Trap: it has no old listings there, so look for an archived copy of a past date with `lmt archive list`.
 
 ## Iran
 

@@ -207,7 +207,7 @@ It calls real sites, so CI does not run it.
 | `gone` | No such host, or the status 404 or 410. The exit code is 1 |
 | `error` | Another status, such as 500, or no answer, for example after a time-out, a TLS failure or a redirect with no end |
 | `refused` | The status 401, 403 or 429, or a challenge page. The check tries no second route |
-| `not checked` | An address with a placeholder, a `curl` line with a placeholder in its header, its user or its cookie, a `curl` line that sends data or that the check cannot read, an FTP address, the target of `lmt wayback` or `lmt commoncrawl`, an address of `example.com`, or a name that is possibly not a host |
+| `not checked` | An address with a placeholder, a `curl` line with a placeholder in its header, its user or its cookie, a `curl` line that sends data or that the check cannot read, an FTP address, the target of a command of `lmt archive`, an address of `example.com`, or a name that is possibly not a host |
 | `answers` | A success status. The detail names the new host after a redirect to a different one, which can be a login page or the home page of a new owner |
 
 The skill can name an address because it is gone, for example as the target of a search in the archives, and then `gone` is the correct state.

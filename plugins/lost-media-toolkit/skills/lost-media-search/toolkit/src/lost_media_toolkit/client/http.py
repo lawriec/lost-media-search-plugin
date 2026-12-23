@@ -7,7 +7,6 @@ import random
 import tempfile
 import time
 from collections.abc import Callable, Iterator, Mapping
-from dataclasses import dataclass
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Self
@@ -15,61 +14,23 @@ from typing import Self
 import httpx
 
 from lost_media_toolkit.client import network, state, terminal
+from lost_media_toolkit.client.policies import RETRY_STATUSES, HostPolicy, policy_of
 from lost_media_toolkit.models.errors import (
     RateLimitedError,
     ServiceFailedError,
     ServiceRefusedError,
 )
 
-RETRY_STATUSES = frozenset({429, 500, 502, 503, 504})
 REFUSALS = frozenset({401, 403})
 # The headers of Cloudflare and of the firewall of Amazon.
 CHALLENGES = ("cf-mitigated", "x-amzn-waf-action")
-MAX_RETRIES = 4
 PROBE_READ = 20.0
-FIRST_WAIT = 2.0
 MAX_WAIT = 60.0
 MAX_RETRY_AFTER = 120.0
 JITTER = 0.25
 CHUNK = 1 << 16
 RETRY_ERRORS = (httpx.TimeoutException, httpx.NetworkError, httpx.RemoteProtocolError)
 
-
-@dataclass(frozen=True)
-class HostPolicy:
-    """The time limits of one host, and the minimum interval between its requests.
-
-    `temporary` is the status and a part of the body of a temporary error, for a
-    host that gives such an error with a status that is not a retry status.
-    """
-
-    connect: float = 10.0
-    read: float = 30.0
-    interval: float = 0.0
-    temporary: tuple[int, bytes] | None = None
-
-    def is_temporary(self, response: httpx.Response) -> bool:
-        """Tell if the same request can get an answer later."""
-        if response.status_code in RETRY_STATUSES:
-            return True
-        if self.temporary is None:
-            return False
-        status, text = self.temporary
-        return response.status_code == status and text in response.read()
-
-
-ARCHIVE_ORG = HostPolicy(connect=10, read=70, interval=2.5)
-POLICIES: Mapping[str, HostPolicy] = {
-    "web.archive.org": ARCHIVE_ORG,
-    "archive.org": ARCHIVE_ORG,
-    # The index gives a closed connection of its own storage as a 400.
-    "index.commoncrawl.org": HostPolicy(
-        connect=10, read=30, interval=1, temporary=(400, b"Connection reset by peer")
-    ),
-    "data.commoncrawl.org": HostPolicy(connect=10, read=60, interval=0.5),
-    "kagi.com": HostPolicy(connect=10, read=30, interval=0.6),
-}
-DEFAULT_POLICY = HostPolicy()
 
 type Params = Mapping[str, str | int | list[str]]
 type Refused = Callable[[httpx.Response], None]
@@ -180,7 +141,7 @@ class Client:
         `probe` is for a check of a service: the client sends each request one
         time, and it waits a short time for the answer.
         """
-        self._retries = 0 if probe else MAX_RETRIES
+        self._probe = probe
         self._longest = PROBE_READ if probe else math.inf
         self._client = network.session(transport)
         self._sleep = sleep
@@ -206,12 +167,22 @@ class Client:
     ) -> httpx.Response:
         """Send a GET request with pacing and retries, and give the response.
 
-        A status that is not a retry status, and not the temporary error of the
-        host, comes back as it is.
+        A status that is not a retry status, and not a rate limit of the host,
+        comes back as it is.
         `check_ok` and `json_body` check it.
         """
         request = self._request(url, params=params, headers=headers, policy=policy)
         return self._send(request, policy, _read, follow_redirects=follow_redirects)
+
+    def get_part(self, url: str, first: int, last: int) -> httpx.Response:
+        """Get the bytes from `first` to `last` of a file, with a Range request.
+
+        A server that ignores the range stops the command before the full file
+        arrives. The caller checks each other status.
+        """
+        headers = {"Range": f"bytes={first}-{last}"}
+        request = self._request(url, params=None, headers=headers, policy=None)
+        return self._send(request, None, _read_part)
 
     def post(
         self,
@@ -225,9 +196,8 @@ class Client:
         """Send a POST request with the bytes of a file, or with JSON data.
 
         A `Path` in `body` names the file, and other data goes out as JSON.
-        `refused` gets each response with a retry status, or with the temporary
-        error of the host, before the wait. It raises an error when a retry cannot
-        help, for example at a daily limit.
+        `refused` gets each response with a retry status before the wait. It raises
+        an error when a retry cannot help, for example at a daily limit.
         """
         sent = dict(headers or {})
         file = body if isinstance(body, Path) else None
@@ -239,7 +209,7 @@ class Client:
             json=body if file is None else None,
             content=None if file is None else _FileBody(file),
             headers=sent,
-            timeout=self._timeout(policy or _policy(url)),
+            timeout=self._timeout(policy or policy_of(url)),
         )
         return self._send(
             request, policy, _read, refused=lambda response: refused(_read(response))
@@ -291,14 +261,11 @@ class Client:
             url,
             params=params,
             headers=headers,
-            timeout=self._timeout(policy or _policy(url)),
+            timeout=self._timeout(policy or policy_of(url)),
         )
 
     def _timeout(self, rules: HostPolicy) -> httpx.Timeout:
         return httpx.Timeout(min(rules.read, self._longest), connect=rules.connect)
-
-    def _tried(self) -> str:
-        return f"after {self._retries} retries" if self._retries else "to one request"
 
     def _send[T](
         self,
@@ -310,7 +277,9 @@ class Client:
         refused: Refused = _retry_each,
     ) -> T:
         host = request.url.host
-        rules = policy or _policy(str(request.url))
+        rules = policy or policy_of(str(request.url))
+        retries = 0 if self._probe else rules.tries - 1
+        tried = f"after {retries} retries" if retries else "to one request"
         attempt = -1
         while True:
             attempt += 1
@@ -322,50 +291,81 @@ class Client:
                 )
                 try:
                     response.extensions["attempts"] = attempt + 1
-                    if is_challenge(response) or not rules.is_temporary(response):
+                    status = response.status_code
+                    _check_limit(rules, response)
+                    if is_challenge(response) or status not in RETRY_STATUSES:
                         return use(response)
                     refused(response)
                 finally:
                     response.close()
             except RETRY_ERRORS as error:
-                if attempt == self._retries:
+                if attempt == retries:
                     raise _no_answer(host, error) from error
-                self._wait(attempt, host, f"{type(error).__name__}: {error}", None)
+                cause = f"{type(error).__name__}: {error}"
+                self._wait(attempt, host, rules, cause, None)
                 continue
             except httpx.RequestError as error:
                 raise _no_answer(host, error) from error
-            reason = f"{response.status_code} {response.reason_phrase}"
+            reason = _reason(response)
             asked = retry_after(response)
             if asked is not None and asked > MAX_RETRY_AFTER:
                 raise _limit(host, reason, f"and asked for a wait of {asked:.0f} s")
-            if attempt == self._retries:
-                if response.status_code == httpx.codes.TOO_MANY_REQUESTS:
-                    raise _limit(host, reason, self._tried())
-                message = f"{host} gave {reason} {self._tried()}."
+            if attempt == retries:
+                if status in rules.limits:
+                    raise _limit(host, reason, tried)
+                message = f"{host} gave {reason} {tried}."
                 raise ServiceFailedError(
                     message,
                     not_done="the command got no data from this request.",
                     next_step="try again later.",
                     code="http_status",
                 )
-            self._wait(attempt, host, reason, asked)
+            self._wait(attempt, host, rules, reason, asked)
 
-    def _wait(self, attempt: int, host: str, reason: str, asked: float | None) -> None:
+    def _wait(
+        self,
+        attempt: int,
+        host: str,
+        rules: HostPolicy,
+        reason: str,
+        asked: float | None,
+    ) -> None:
         if asked is None:
-            base = min(MAX_WAIT, FIRST_WAIT * 2**attempt)
+            base = min(MAX_WAIT, rules.first_wait * 2**attempt)
             asked = min(MAX_WAIT, base + self._jitter(0, base * JITTER))
-        retry = f"retry {attempt + 1} of {MAX_RETRIES}"
+        asked = max(asked, rules.least_wait)
+        retry = f"retry {attempt + 1} of {rules.tries - 1}"
         terminal.progress(f"{retry} for {host} in {asked:.1f} s: {reason}")
         self._sleep(asked)
-
-
-def _policy(url: str) -> HostPolicy:
-    return POLICIES.get(httpx.URL(url).host, DEFAULT_POLICY)
 
 
 def _read(response: httpx.Response) -> httpx.Response:
     response.read()
     return response
+
+
+def _read_part(response: httpx.Response) -> httpx.Response:
+    """Read the answer of a Range request, and never a full file."""
+    if response.status_code == httpx.codes.OK:
+        message = f"{response.url.host} gave a full file and not a part of it."
+        raise ServiceFailedError(
+            message,
+            not_done="the command did not read the file, which can be very large.",
+            next_step="look for a proxy that changes the requests, or try again later.",
+            code="no_range",
+        )
+    return _read(response)
+
+
+def _check_limit(rules: HostPolicy, response: httpx.Response) -> None:
+    """Stop at a rate limit that a retry does not repair."""
+    if response.status_code in rules.limits - RETRY_STATUSES:
+        host = response.request.url.host
+        raise _limit(host, _reason(response), "for too many requests")
+
+
+def _reason(response: httpx.Response) -> str:
+    return f"{response.status_code} {response.reason_phrase}"
 
 
 def _no_answer(host: str, error: httpx.RequestError) -> ServiceFailedError:
