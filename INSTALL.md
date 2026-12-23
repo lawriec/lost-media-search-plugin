@@ -185,7 +185,7 @@ The user can permit it for this one program, with the profile that the Chromium 
 sudo tee /etc/apparmor.d/lmt-browser <<'EOF'
 abi <abi/4.0>,
 include <tunables/global>
-profile lmt-browser /@{HOME}/.local/state/lost-media-toolkit/browser/chromium-*/chrome-linux*/chrome flags=(unconfined) {
+profile lmt-browser @{HOME}/.local/state/lost-media-toolkit/browser/chromium-*/chrome-linux*/chrome flags=(unconfined) {
   userns,
 }
 EOF
