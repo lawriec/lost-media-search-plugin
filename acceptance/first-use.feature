@@ -17,8 +17,8 @@ Feature: First use
     And the answer tells which services work and which services refuse or are down now
     And the answer tells what the Gemini key adds: the agent can hear and watch a recording
     And the answer tells what the Kagi key adds: the searches of "lmt search"
-    And the answer gives the page where the user gets a key, "https://aistudio.google.com/apikey"
-    And the answer tells the user to put the key into the environment as "GEMINI_API_KEY"
-    And the answer does not ask the user to write the key in the conversation
+    And the answer gives the page where the user gets each key, "https://aistudio.google.com/apikey" and "https://kagi.com/api/keys"
+    And the answer tells the user to put the keys into the environment as "GEMINI_API_KEY" and "KAGI_API_KEY"
+    And the answer does not ask the user to write a key in the conversation
     And the answer tells that the other commands work with no key
     And the agent changes no settings file

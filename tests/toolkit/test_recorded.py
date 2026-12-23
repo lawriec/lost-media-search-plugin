@@ -14,6 +14,7 @@ from tests.toolkit import recorded
 from tests.toolkit.fake_web import FakeWeb
 from tests.toolkit.record import record
 from tests.toolkit.recorded import Recorder, Request
+from tests.toolkit.recorders import kagi
 
 DAY = date(2026, 12, 21)
 NOT_FOUND = 404
@@ -336,3 +337,19 @@ def test_each_recorded_file_says_its_service_its_request_and_its_date(
         assert url.params[name] == config.HIDDEN
     assert set(data["response"]["headers"]) <= set(recorded.KEPT_HEADERS)
     assert str(Path.home()) not in path.read_text(encoding="utf-8")
+
+
+def test_with_no_key_the_recorder_of_a_paid_service_keeps_its_files(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    """The service would answer each request with an error for the key."""
+    monkeypatch.delenv("KAGI_API_KEY", raising=False)
+    web = FakeWeb.install(monkeypatch, tmp_path / "state")
+    web.add("kagi.com/api/v1/search", recorded.answer("kagi/bad-key"))
+    folder = tmp_path / "recordings"
+
+    with http.Client() as client:
+        paths, failed = record(kagi.RECORDER, client, folder=folder, today=DAY)
+
+    assert [path.stem for path in paths] == ["bad-key"]
+    assert set(failed) == {"kagi: KAGI_API_KEY is not set."}

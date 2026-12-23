@@ -26,7 +26,7 @@ Each address answered a script in 2026-12, if its entry does not say something e
 4. Search the catalogue of the BFI, then the regional archive.
 5. Ask the collectors, and look at the countries that bought the programme.
 
-For a web search from the country, use `lmt search` with `--region gb` or `--region ie`.
+For a web search, use `lmt search` with no region first, and then with `--region gb` or `--region ie`, which prefers pages of the country.
 
 ## Missing programmes
 

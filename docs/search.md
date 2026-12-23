@@ -69,7 +69,7 @@ The answer holds one list for each group that has a result.
 | `--sites` with `site:` in the query | `two_site_filters` | 2 |
 | `KAGI_API_KEY` is not set | `no_key` | 3 |
 | Status 400, with the words of the service | `bad_query` | 2 |
-| Status 401 | `bad_key` | 3 |
+| Status 401, or a character in the key that no key has | `bad_key` | 3 |
 | Status 403: the key does not permit this IP address | `address_refused` | 4 |
 | Status 429 after the retries | `kagi_limit` | 5 |
 | Status 500 or no answer, after the retries | As `docs/http.md` tells | 4 |
@@ -78,6 +78,10 @@ The answer holds one list for each group that has a result.
   So the message gives the words of the service, and the next step tells about the two causes.
 - `docs/costs.md` gives the errors of the ledger and of the cost limit.
 - The service does not tell if a request with an error costs money, and the ledger gets no line for it.
+  The same is true for a request with no answer in its time limit, which the client sends again.
+- A row of the answer with no address is left out, and a field with a wrong type becomes null, so the rest of a paid answer stays.
+  An answer with no list of results stops with `bad_answer` (4), because an empty list would look like a dead end.
+- When the ledger cannot get the line after the answer, the error also gives the titles and the addresses.
 
 ## The sets of sites
 

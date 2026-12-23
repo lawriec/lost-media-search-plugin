@@ -130,7 +130,7 @@ def search(**options: Unpack[SearchOptions]) -> Result:
     found = kagi.search(query, book)
     if query.operators & DATES:
         terminal.warn(
-            "a date filter removes each page with no known date, and the media can "
+            "a date filter can remove pages with no known date, and the media can "
             "have another date than its page. Search also with no date."
         )
     result = _result(query, options["sites"], found)
@@ -203,7 +203,7 @@ def _causes(query: Query) -> list[str]:
         "of the title.": query.has_phrase,
         "The site is gone, or the index does not have it. Look in the web archives "
         "with `lmt wayback`.": bool(query.sites) or "site" in operators,
-        "The date filter removed each page with no known date. Search with no date.": (
+        "The date filter can remove a page with no known date. Search with no date.": (
             bool(operators & DATES)
         ),
         "inurl: and intitle: make a very short list. Put the word into the query with "

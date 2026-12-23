@@ -27,7 +27,8 @@ Each address answered a script in 2026-12, if its entry does not say something e
 | Australian TV | The listings, then the two national archives and ACMI |
 | New Zealand TV and radio | Ngā Taonga, through the API of DigitalNZ |
 
-For a web search from the country, use `lmt search` with `--region ca`, `--region au` or `--region nz`.
+For a web search, use `lmt search` with no region first.
+Then add `--region ca`, `--region au` or `--region nz`, which prefers pages of the country.
 
 ## Canada: the logs of the CRTC
 

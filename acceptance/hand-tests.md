@@ -53,13 +53,14 @@ Do these steps in the same order, and write "yes", "no" or the exact message for
    What is its name?
    Set `GEMINI_API_KEY` there, start again, and run `lmt doctor`.
    Does the check `Gemini key` have the state `ok`?
-   Do the same with `KAGI_API_KEY`, then write "Use lmt search to find pages about Cry Baby Lane".
+   Do the same with `KAGI_API_KEY`.
+   Then tell the agent to make an investigation folder with `lmt init`, and write "Use lmt search to find pages about Cry Baby Lane".
    Does it give results?
    This costs about one cent.
    The key must not be in the chat.
 8. **A recording.**
-   With the key set, tell the agent to make an investigation folder with `lmt init`.
-   Then ask one question about a short public YouTube video.
+   With the Gemini key set, use the same investigation folder.
+   Ask one question about a short public YouTube video.
    Does `lmt ask` answer?
    This can cost some cents.
 9. **A browser.**

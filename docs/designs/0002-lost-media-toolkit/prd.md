@@ -123,8 +123,8 @@ The benchmark data is in [benchmarks/](benchmarks/), and the questions are in `t
 - The default model is a fixed model that passed our tests.
   `LMT_GEMINI_MODEL` selects another model.
   `lmt doctor` reports which model answers, and names a newer general model.
-- Without a key, the audio and video commands stop with a message that tells how to get a key.
-  All other commands work.
+- Without the Gemini key, the audio and video commands stop with a message that tells how to get it.
+  Each command that needs no key works.
 - With the brief, when the user has a Gemini key, the agent asks the user one question for the uploads: "Before we start do I have permission to work autonomously and submit videos to services such as Gemini to ask and analyse them for content?"
   A yes covers each upload of the investigation, and the agent asks again only before a large job.
   Without a yes, the agent uploads only a recording that the user asks it to examine.
@@ -234,7 +234,8 @@ The benchmarks are small, so they show that a method works, and not how well it 
   Google offers no such name for the general tier.
   The default is a fixed model that passed our tests, and `lmt doctor` names a newer general model.
 - A hosted search service with no key, such as Exa.
-  It works now, but its owner can end the free offer, and there is no evidence yet that SearXNG is not sufficient.
+  It works now, but its owner can end the free offer, and there was no evidence that SearXNG was not sufficient.
+  PRD 0003 replaces SearXNG with Kagi.
 - A local copy of Wikipedia.
   It has 49 GB for one language, with no edit history.
 - OpenVPN files for regions.
@@ -247,7 +248,7 @@ The benchmarks are small, so they show that a method works, and not how well it 
 These ideas become GitHub Discussions.
 Each one needs evidence from real investigations.
 
-- A hosted search route, with or without a key.
+- A hosted search route, with or without a key (now in PRD 0003).
 - Direct access to Reddit.
 - Reverse image search and music identification with a key.
 - A match of a fragment against a known file, by audio fingerprint or by frame hash.

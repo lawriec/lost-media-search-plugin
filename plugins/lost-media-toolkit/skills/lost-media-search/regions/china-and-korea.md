@@ -75,7 +75,7 @@ Each address below answered a script in 2026-12, if its entry does not say somet
   Youku also has uploads of users, with parts of old films and TV programmes.
   Search them with `lmt search "<title>" --region cn --kind videos`, or with `site:youku.com`, `site:iqiyi.com` or `site:tv.sohu.com`.
   Trap: the search pages of Youku and iQIYI show a script no results.
-- **AcFun**: `https://www.acfun.cn/search?keyword=<words>` needs a browser, so with no browser use `lmt search 'site:acfun.cn <words>'`.
+- **AcFun**: `https://www.acfun.cn/search?keyword=<words>` lists its videos, and `lmt search 'site:acfun.cn <words>'` also finds them.
 
 ## Chinese databases and files
 

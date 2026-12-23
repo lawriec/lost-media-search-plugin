@@ -72,7 +72,21 @@ def require_gemini_key() -> str:
             next_step=GEMINI_REMEDY,
             code="no_key",
         )
-    return key
+    return _usable(key, GEMINI_KEY_VARIABLE, "nothing went to the model service.")
+
+
+def _usable(key: str, name: str, not_done: str) -> str:
+    """Give the key, or stop when a header of a request cannot hold it."""
+    if key.isascii() and key.isprintable() and " " not in key:
+        return key
+    message = f"{name} has a character that no key has, such as a line break."
+    raise SetupMissingError(
+        message,
+        not_done=not_done,
+        next_step="tell the user to copy the key again, with no other character. "
+        "Then start the session again.",
+        code="bad_key",
+    )
 
 
 def kagi_key() -> str | None:
@@ -92,7 +106,7 @@ def require_kagi_key() -> str:
             "optional, and `lmt doctor` tells how to get one.",
             code="no_key",
         )
-    return key
+    return _usable(key, KAGI_KEY_VARIABLE, "nothing went to the search service.")
 
 
 def google_key_is_set() -> bool:
@@ -126,7 +140,10 @@ def _secrets() -> list[str]:
         password = _password(url or "")
         if password:
             values |= {password, unquote(password)}
-    return sorted((value for value in values if value), key=len, reverse=True)
+    found = {value for value in values if value}
+    # An error of a library can show a line break in a value as `\n`.
+    found |= {value.encode("unicode_escape").decode() for value in found}
+    return sorted(found, key=len, reverse=True)
 
 
 def redact(text: str) -> str:

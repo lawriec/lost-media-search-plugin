@@ -107,8 +107,9 @@ def _is_large(result: Result) -> bool:
     return characters > MAX_CHARACTERS or _item_count(result) > MAX_ITEMS
 
 
-def _note(shown: int, total: int, kind: str, path: Path) -> str:
-    return f"These are {shown} of {total} {kind}. All of them are in {path}."
+def _note(shown: int, total: int, kind: str, path: Path, more: list[str]) -> str:
+    others = ", and the other lists," if more else ""
+    return f"These are {shown} of {total} {kind}. All of them{others} are in {path}."
 
 
 def _write(name: str, result: Result, extension: str, text: str) -> Path | None:
@@ -137,7 +138,7 @@ def _succeed(name: str, result: Result, *, json_output: bool) -> None:
         return
     kind = "items" if result.items is not None else "lines"
     shown = _shown_lines(result, body)
-    note = _note(len(shown), len(body), kind, path)
+    note = _note(len(shown), len(body), kind, path, result.more)
     terminal.echo("\n".join([*heading, *shown, note]))
 
 
@@ -150,7 +151,7 @@ def _succeed_json(name: str, result: Result, *, large: bool) -> None:
             kept = {**data, field_name: data[field_name][:SHOWN_ITEMS]}
             if result.shown is not None:
                 kept = result.shown.data
-            note = _note(len(kept[field_name]), count, "items", path)
+            note = _note(len(kept[field_name]), count, "items", path, result.more)
             result = Result(
                 summary=f"{result.summary}. {note}",
                 data=kept,

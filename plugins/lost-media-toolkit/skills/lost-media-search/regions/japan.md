@@ -18,9 +18,9 @@ Each state of a site is from a check in 2026-12.
 
 ## Web search
 
-- **The Japanese setting.**
-  Put the Japanese title and one word of the table below in the query.
-  Make one query for each word:
+- **The Japanese title.**
+  Put it in the query with one word of the table below, and make one query for each word.
+  Search with no region first, and then with `--region jp`:
 
   ```bash
   lmt search 'オバケのQ太郎 未放送' --region jp

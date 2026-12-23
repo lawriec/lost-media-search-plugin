@@ -5,21 +5,27 @@ from pathlib import Path
 
 import httpx
 import pytest
-from click.testing import CliRunner, Result
+from click.testing import CliRunner
 from lost_media_toolkit.commands.cli import main
 from lost_media_toolkit.commands.search import SHORT_SNIPPET, SHOWN_ROWS
 from lost_media_toolkit.models.site_sets import SITE_SETS
 
-from tests.toolkit.fake_web import FakeWeb, html_answer, json_answer
+from tests.toolkit.fake_web import FakeWeb, html_answer
+from tests.toolkit.kagi_web import (
+    KEY,
+    QUERY,
+    SEARCH,
+    SERVICE,
+    group,
+    groups,
+    run,
+    saved,
+    sent,
+)
 from tests.toolkit.model_web import error_of, investigation, lines_of, result_of
-from tests.toolkit.recorded import answer, json_of
+from tests.toolkit.recorded import answer
 
-SEARCH = "kagi.com/api/v1/search"
-KEY = "s-123456789"
-QUERY = "Doctor Who missing episodes"
 PRICE = 0.012
-USAGE, SETUP, SERVICE, LIMIT = 2, 3, 4, 5
-TRIES = 5
 MAX_SITES = 15
 COMMON = {"title", "url", "snippet", "date", "language"}
 VIDEO = COMMON | {"duration", "channel", "views"}
@@ -36,41 +42,6 @@ def web(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> FakeWeb:
 def ledger(tmp_path: Path) -> Path:
     """Make the current folder an investigation folder, and give its ledger."""
     return investigation(tmp_path)
-
-
-def run(*args: str) -> Result:
-    """Run `lmt search` with --json."""
-    return CliRunner().invoke(main, ["search", *args, "--json"])
-
-
-def sent(web: FakeWeb) -> dict:
-    """Give the body of the one request."""
-    [request] = web.to(SEARCH)
-    return json.loads(request.content)
-
-
-def group(name: str, key: str) -> list[dict]:
-    """Give one group of a recorded answer."""
-    data = json_of(f"kagi/{name}")
-    assert isinstance(data, dict)
-    return data["data"][key]
-
-
-def groups(**rows: list[dict]) -> httpx.Response:
-    """Give an answer with these groups, in the form of the recorded answers."""
-    return json_answer({"meta": {}, "data": rows})
-
-
-def failure(status: int, *messages: str, name: str = "errors") -> httpx.Response:
-    """Give an error answer, made by hand in the form of the recorded errors."""
-    errors = [{"code": "general.x", "message": message} for message in messages]
-    return json_answer({"meta": {}, "data": None, name: errors}, status)
-
-
-def saved(envelope: dict) -> dict:
-    """Give the full result in the file that the envelope names."""
-    [path] = envelope["files"]
-    return json.loads(Path(path).read_text(encoding="utf-8"))
 
 
 @pytest.mark.usefixtures("ledger")
@@ -356,7 +327,7 @@ def test_an_answer_that_is_not_readable_also_counts(web: FakeWeb, ledger: Path) 
 @pytest.mark.usefixtures("ledger")
 @pytest.mark.parametrize("query", ["cat before:2010-01-01", "cat After:2026-01-01"])
 def test_a_date_filter_gives_a_warning(web: FakeWeb, query: str) -> None:
-    """The filter removes each page with no known date."""
+    """The filter can remove pages with no known date."""
     web.add(SEARCH, answer("kagi/web"), answer("kagi/web"))
 
     [warning] = json.loads(run(query).stdout)["warnings"]
@@ -373,7 +344,7 @@ def test_a_date_filter_gives_a_warning(web: FakeWeb, query: str) -> None:
         (('"no such phrase"',), ["these exact words"]),
         (("site:a.org x",), ["`lmt wayback`"]),
         (("x", "--sites", "old-hosts"), ["`lmt wayback`"]),
-        (("x before:2001-01-01",), ["removed each page with no known date"]),
+        (("x before:2001-01-01",), ["can remove a page with no known date"]),
         (("inurl:x",), ["make a very short list"]),
         (("intitle:x",), ["make a very short list"]),
         (("x", "--kind", "news"), ["Use --kind web"]),
@@ -408,177 +379,7 @@ def test_a_list_with_only_videos_goes_to_a_file(web: FakeWeb) -> None:
 
     assert envelope["result"]["results"] == []
     assert len(saved(envelope)["videos"]) == len(group("web-page-2", "video"))
-
-
-def test_with_no_key_the_command_names_the_search_of_the_harness(
-    web: FakeWeb, monkeypatch: pytest.MonkeyPatch
-) -> None:
-    """The check of the key comes before the check of the folder."""
-    monkeypatch.delenv("KAGI_API_KEY")
-
-    error = error_of(run(QUERY))
-
-    assert (error["code"], error["exit"]) == ("no_key", SETUP)
-    assert "web search of the harness" in error["next"]
-    assert "`lmt doctor`" in error["next"]
-    assert web.requests == []
-
-
-def test_outside_an_investigation_the_command_sends_nothing(web: FakeWeb) -> None:
-    """The call would count against no limit."""
-    error = error_of(run(QUERY))
-
-    assert (error["code"], error["exit"]) == ("no_investigation", USAGE)
-    assert web.requests == []
-
-
-def test_at_the_cost_limit_the_command_sends_nothing(
-    web: FakeWeb, ledger: Path
-) -> None:
-    """Only this message gives the total, the limit and the cost of the call."""
-    CliRunner().invoke(main, ["cost", "limit", "0.01"])
-
-    error = error_of(run(QUERY))
-
-    assert (error["code"], error["exit"]) == ("cost_limit", LIMIT)
-    assert "this call costs about 0.012 USD" in error["message"]
-    assert web.requests == []
-    assert len(lines_of(ledger)) == 1
-
-
-@pytest.mark.parametrize(
-    ("args", "code"),
-    [
-        (("  ",), "no_query"),
-        (("site:a.org cat", "--sites", "wikis"), "two_site_filters"),
-        (("(SITE:a.org OR cat)", "--sites", "wikis"), "two_site_filters"),
-    ],
-)
-def test_a_query_that_cannot_work_is_a_usage_error(
-    web: FakeWeb, args: tuple[str, ...], code: str
-) -> None:
-    """The options come first, so this needs no key and no folder."""
-    error = error_of(run(*args))
-
-    assert (error["code"], error["exit"]) == (code, USAGE)
-    assert web.requests == []
-
-
-@pytest.mark.usefixtures("ledger")
-def test_a_set_goes_with_a_site_that_the_query_removes(web: FakeWeb) -> None:
-    """The service obeys the two together."""
-    web.add(SEARCH, answer("kagi/sites"))
-
-    result_of(run("cat -site:tvtropes.org", "--sites", "wikis"))
-
-    assert sent(web)["query"] == "cat -site:tvtropes.org"
-
-
-@pytest.mark.parametrize(
-    ("args", "words"),
-    [
-        (("--region", "uk"), "the code of the United Kingdom is gb"),
-        (("--region", "jpn"), "'jpn' is not a country code of two letters"),
-        (("--region", "j1"), "'j1' is not a country code"),
-        (("--region", "éa"), "'éa' is not a country code"),
-        (("--page", "11"), "11"),
-        (("--sites", "blogs"), "blogs"),
-    ],
-)
-def test_a_bad_option_names_the_correct_form(
-    web: FakeWeb, args: tuple[str, ...], words: str
-) -> None:
-    """The command sends nothing."""
-    result = CliRunner().invoke(main, ["search", "x", *args])
-
-    assert result.exit_code == USAGE
-    assert words in " ".join(result.stderr.split())
-    assert web.requests == []
-
-
-REGION = "'ZZ' is not supported"
-BAD_KEY = "Failed to verify"
-
-
-@pytest.mark.parametrize(
-    ("given", "code", "words"),
-    [
-        (answer("kagi/bad-region"), "bad_query", (REGION, "change the query")),
-        (answer("kagi/bad-key"), "bad_key", (BAD_KEY, "search of the harness")),
-        (
-            failure(403, "No access from this IP."),
-            "address_refused",
-            ("No access from this IP.", "https://kagi.com/api/keys"),
-        ),
-        (failure(400, "One", "Two."), "bad_query", ("One Two.", "change")),
-        (failure(400, "Old", name="error"), "bad_query", ("Old.", "change")),
-        (failure(400), "bad_query", ("400 Bad Request.", "change")),
-        (html_answer(401), "bad_key", ("401 Unauthorized.", "harness")),
-        (json_answer([], 400), "bad_query", ("400 Bad Request.", "change")),
-    ],
-)
-def test_each_refusal_has_its_error_and_writes_no_line(
-    web: FakeWeb, ledger: Path, given: httpx.Response, code: str, words: tuple[str, str]
-) -> None:
-    """The document of the service calls the list `error`, and its answers `errors`."""
-    web.add(SEARCH, given)
-
-    error = error_of(run(QUERY))
-
-    exits = {"bad_query": USAGE, "bad_key": SETUP, "address_refused": SERVICE}
-    assert (error["code"], error["exit"]) == (code, exits[code])
-    assert words[0] in error["message"]
-    assert words[1] in error["next"]
-    assert KEY not in json.dumps(error)
-    assert lines_of(ledger) == []
-
-
-def test_a_challenge_is_not_an_address_that_the_key_refuses(
-    web: FakeWeb, ledger: Path
-) -> None:
-    """A challenge for a browser is made by hand, and no retry follows it."""
-    web.add(SEARCH, httpx.Response(403, headers={"cf-mitigated": "challenge"}))
-
-    error = error_of(run(QUERY))
-
-    assert (error["code"], error["exit"]) == ("http_status", SERVICE)
-    assert "web search of the harness" in error["next"]
-    assert lines_of(ledger) == []
-
-
-def test_the_limit_of_the_service_gives_its_words_and_the_two_causes(
-    web: FakeWeb, ledger: Path
-) -> None:
-    """The status is the same for the rate limit and for the spending cap."""
-    web.add(SEARCH, *(failure(429, "Too many requests") for _ in range(TRIES)))
-
-    error = error_of(run(QUERY))
-
-    assert (error["code"], error["exit"]) == ("kagi_limit", LIMIT)
-    assert "The service says: Too many requests." in error["message"]
-    assert "rate limit or the spending cap" in error["message"]
-    assert "https://kagi.com/api/billing" in error["next"]
-    assert len(web.requests) == TRIES
-    assert lines_of(ledger) == []
-
-
-@pytest.mark.parametrize(
-    ("given", "code"),
-    [(failure(500, "Oops"), "http_status"), (httpx.ReadTimeout("slow"), "no_answer")],
-)
-def test_a_service_that_is_down_sends_the_agent_to_the_harness(
-    web: FakeWeb, ledger: Path, given: httpx.Response | Exception, code: str
-) -> None:
-    """The command tries again first."""
-    web.add(SEARCH, *[given] * TRIES)
-
-    error = error_of(run(QUERY))
-
-    assert (error["code"], error["exit"]) == (code, SERVICE)
-    assert "web search of the harness" in error["next"]
-    assert "try again later" in error["next"]
-    assert len(web.requests) == TRIES
-    assert lines_of(ledger) == []
+    assert "All of them, and the other lists, are in" in envelope["summary"]
 
 
 def test_each_set_has_at_most_15_different_hosts() -> None:

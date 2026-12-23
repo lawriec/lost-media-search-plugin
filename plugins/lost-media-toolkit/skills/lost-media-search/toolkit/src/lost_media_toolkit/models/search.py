@@ -19,6 +19,8 @@ FIELDS = {
 }
 
 PHRASE = re.compile(r'"[^"]*"')
+REMOVED_PHRASE = re.compile(r'(?<!\S)-"[^"]*"')
+REMOVED_GROUP = re.compile(r"(?<!\S)-\([^)]*\)")
 OPERATOR = re.compile(
     r"(?<![\w-])(site|before|after|inurl|intitle):(?=\S)", re.IGNORECASE
 )
@@ -37,12 +39,13 @@ class Query:
     @property
     def has_phrase(self) -> bool:
         """Tell if the query has an exact phrase in quotation marks."""
-        return any(match.strip('" ') for match in PHRASE.findall(self.text))
+        kept = REMOVED_PHRASE.sub("", REMOVED_GROUP.sub("", self.text))
+        return any(match.strip('" ') for match in PHRASE.findall(kept))
 
     @property
     def operators(self) -> set[str]:
         """Give each operator with a value, apart from the ones that remove pages."""
-        words = PHRASE.sub('""', self.text)
+        words = REMOVED_GROUP.sub("", PHRASE.sub('""', self.text))
         return {name.lower() for name in OPERATOR.findall(words)}
 
 

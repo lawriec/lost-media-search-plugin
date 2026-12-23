@@ -324,7 +324,9 @@ uvx --from internetarchive ia search 'mediatype:movies AND title:(CES AND 1994)'
 ## Other video sites
 
 A video that YouTube removed can still be on another site.
-Search the title in the original language with `lmt search "<title>" --kind videos`, then read each result with yt-dlp.
+Search the title in the original language with `lmt search '"<title>" -site:youtube.com' --kind videos`.
+Without `-site:youtube.com`, almost all of the results are from YouTube.
+Then read each result with yt-dlp.
 
 | Site | Use | With yt-dlp (checked 2026-12) |
 | --- | --- | --- |

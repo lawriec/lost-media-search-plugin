@@ -44,12 +44,12 @@ lmt search '"About Dressy Sally" Pinwheel'
 - **The first 20 results.**
   Read all of them at least, because pages deep in a site were often at places 11 to 20 (checked 2026-12).
 - **The full list.**
-  The file that the command names has each result with its full text.
+  The file that the command names has each result with its full snippet.
   Read it for an obscure title, because the page that you need can be near its end.
 - **More pages.**
   Add `--page 2` and the next numbers until a page gives nothing new.
 - **Videos and archived pages.**
-  A web search can also give a short list of each, after the main results.
+  A web search can also give a short list of each, at the end of the file.
   Read them too, because they can have an address that the main list does not have.
 - **Reddit.**
   Limit the search to one subreddit: `lmt search 'site:reddit.com/r/lostmedia clockman'`.
@@ -85,7 +85,7 @@ lmt search '"About Dressy Sally" Pinwheel'
 `before:YYYY-MM-DD` and `after:YYYY-MM-DD` filter by the date of the page, and not by the date of the media.
 
 - **Search also without the filter.**
-  The filter removes each page with no known date.
+  The filter can remove a page with no known date.
   The date can also be the last change, so an old page that changed can be missing.
 - **Old media.**
   Put the year in the query as a word: `"Pinwheel" Nickelodeon 1980`.
@@ -143,7 +143,7 @@ lmt search '"Clockman"' --sites old-hosts
 | --- | --- |
 | `web` | The default |
 | `images` | A frame, a cover, an advertisement or a scan. |
-| `videos` | A clip, a broadcast or a re-upload, on more than one video site. |
+| `videos` | A clip, a broadcast or a re-upload. Trap: almost all results are from YouTube, so search also with `-site:youtube.com`. |
 | `podcasts` | An episode about the media, or an interview with a person who made it. |
 | `news` | A report of a find. Trap: it often gives few results or none, so search also the web. |
 
@@ -180,10 +180,10 @@ Search engines show few posts of social sites and closed forums, so no result th
 
 ## Traps
 
-- **Exit code 3** means that the key is missing or wrong.
+- **`no_key` and `bad_key`** mean that the key is missing or wrong.
   Use the web search of the harness for the query, and continue.
-- **Exit code 4 or 5** means that the search did not run, so it is not a dead end.
-  The message tells what to do.
+- **Each other error** is not a dead end, because you have no result.
+  Do the `next:` step of its message.
 - **A site that never shows.**
   The Kagi account of the user can block a site, and the result does not show this.
   When a large site is missing from each search, ask the user to look in the settings of the account.

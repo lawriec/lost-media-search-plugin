@@ -20,7 +20,7 @@ from pathlib import Path
 import click
 import httpx
 from lost_media_toolkit.client import http
-from lost_media_toolkit.models.errors import ServiceFailedError
+from lost_media_toolkit.models.errors import ServiceFailedError, SetupMissingError
 
 from tests.toolkit import recorders
 from tests.toolkit.recorded import RECORDINGS, Recorder, Request, as_record, write
@@ -55,6 +55,9 @@ def record(
     for step in recorder.requests:
         try:
             request = step if isinstance(step, Request) else step(got)
+        except SetupMissingError as error:
+            failed.append(f"{recorder.folder}: {error.message}")
+            continue
         except KeyError as error:
             message = f"a step has no answer of an earlier step: {error}"
             failed.append(f"{recorder.folder}: {message}")

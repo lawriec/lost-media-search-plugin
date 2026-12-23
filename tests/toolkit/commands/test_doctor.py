@@ -238,6 +238,21 @@ def test_the_check_of_the_kagi_key_sends_no_request(tools: Calls) -> None:
     assert tools.web.to("kagi.com") == []
 
 
+@pytest.mark.usefixtures("tools")
+def test_a_kagi_key_that_no_header_can_hold_is_a_failure(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """A copy can hold a line break, and the check does not show the key."""
+    monkeypatch.setenv("KAGI_API_KEY", "s-one\ns-two")
+
+    check = by_name(doctor.run_checks())["Kagi key"]
+
+    assert check.state == "fail"
+    assert "a line break" in check.detail
+    assert "copy the key again" in check.remedy
+    assert "s-one" not in check.detail
+
+
 def test_a_failure_names_the_form_to_run_again(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:

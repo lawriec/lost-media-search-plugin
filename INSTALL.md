@@ -118,9 +118,10 @@ These parts are optional:
 - `Kagi key`: the command `lmt search`, with operators, a region, dates and sets of sites.
 - `Gemini key`: the commands that hear and watch a recording.
   With no key, `Gemini model` also has the state `skip`.
-- Step 3 tells how to set the two keys.
 - `torrent`: the torrent commands.
   There is nothing to install now, because the agent starts these commands with one more package when an investigation needs them.
+
+Step 3 tells how to set the two keys.
 
 ## Step 3: the two keys
 

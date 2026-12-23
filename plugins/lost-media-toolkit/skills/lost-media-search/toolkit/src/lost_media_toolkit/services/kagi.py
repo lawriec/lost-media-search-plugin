@@ -3,6 +3,7 @@
 Only this module knows the names, the traps and the errors of Kagi.
 """
 
+import contextlib
 import html
 import re
 from collections.abc import Callable, Mapping
@@ -14,12 +15,14 @@ from lost_media_toolkit.client import http
 from lost_media_toolkit.models import config, prices
 from lost_media_toolkit.models.errors import (
     InvalidInputError,
+    Partial,
     RateLimitedError,
     ServiceFailedError,
     ServiceRefusedError,
     SetupMissingError,
     ToolkitError,
 )
+from lost_media_toolkit.models.prices import Charge
 from lost_media_toolkit.models.results import Check, sentence
 from lost_media_toolkit.models.search import (
     CHANNEL,
@@ -57,7 +60,8 @@ FACTS = {
     "channel": "creator_name",
     "views": "view_count",
 }
-IMAGE_FACTS = ("url", "width", "height")
+IMAGE_FACTS = {"url": "url", "width": "width", "height": "height"}
+TOO_MANY = 429
 TAG = re.compile(r"</?[a-zA-Z][^<>]*>")
 
 
@@ -65,32 +69,62 @@ def search(query: Query, ledger: Ledger) -> Found:
     """Send one paid search, and give what it found.
 
     The cost limit stops the search before the request, and the ledger gets the
-    line as soon as the answer arrives.
+    line as soon as the answer arrives. A failure there still gives the paid answer.
     """
     key = config.require_kagi_key()
     charge = prices.kagi()
     ledger.check(charge.usd)
-    told: list[str] = []
+    later = f"{INSTEAD} for this query, and try again later."
+    refusals: list[httpx.Response] = []
     try:
         with http.Client() as client:
             response = client.post(
                 URL,
                 body=request_body(query),
                 headers={"Authorization": f"Bearer {key}"},
-                refused=lambda response: told.append(_message(response)),
+                refused=refusals.append,
             )
         if response.is_success:
-            ledger.add(charge)
+            _count(ledger, charge, query.kind, response)
         _check(response)
-        answer = http.json_body(response)
+        return _found(query.kind, _groups(response))
     except RateLimitedError as error:
-        raise _limit(error, told[-1]) from error
+        if refusals[-1].status_code == TOO_MANY:
+            raise _limit(error, _message(refusals[-1])) from error
+        error.next_step = later
+        raise
     except ServiceFailedError as error:
         if error.code != "address_refused":
-            error.next_step = f"{INSTEAD} for this query, and try again later."
+            error.next_step = later
         raise
-    groups = answer.get("data") if isinstance(answer, dict) else None
-    return _found(query.kind, groups or {})
+
+
+def _count(ledger: Ledger, charge: Charge, kind: str, response: httpx.Response) -> None:
+    """Put the search into the ledger, or stop with the paid answer in the error."""
+    try:
+        ledger.add(charge)
+    except ToolkitError as error:
+        with contextlib.suppress(ServiceFailedError):
+            found = _found(kind, _groups(response))
+            rows = [*found.results, *found.videos, *found.archived, *found.channels]
+            error.partial = Partial(
+                result={"results": [row.as_dict() for row in rows]},
+                text="\n".join(f"{row.title} | {row.url}" for row in rows),
+            )
+        raise
+
+
+def _groups(response: httpx.Response) -> dict[str, Any]:
+    """Give the groups of a good answer, or stop when it has none to read."""
+    answer = http.json_body(response)
+    known = answer if isinstance(answer, dict) else {}
+    groups = known.get("data")
+    if isinstance(groups, dict) and (groups or not known.get("errors")):
+        return groups
+    message = f"the search service gave no list of results: {_message(response)}"
+    raise ServiceFailedError(
+        message, not_done=NO_RESULTS, next_step=INSTEAD, code="bad_answer"
+    )
 
 
 def request_body(query: Query) -> dict[str, object]:
@@ -113,9 +147,10 @@ def request_body(query: Query) -> dict[str, object]:
 
 def _check(response: httpx.Response) -> None:
     """Stop with the error of a status that has its own next step."""
-    make = _ERRORS.get(response.status_code)
-    if make is not None and not http.is_challenge(response):
-        raise make(_message(response))
+    if response.is_success or http.is_challenge(response):
+        return
+    make = _ERRORS.get(response.status_code, _other)
+    raise make(_message(response))
 
 
 def _message(response: httpx.Response) -> str:
@@ -127,9 +162,9 @@ def _message(response: httpx.Response) -> str:
     # The document of the service calls the list `error`, and its answers `errors`.
     listed = body.get("errors") or body.get("error") if isinstance(body, dict) else None
     told = [
-        str(each["message"])
+        text
         for each in (listed if isinstance(listed, list) else [])
-        if isinstance(each, dict) and each.get("message")
+        if isinstance(each, dict) and (text := _text(each.get("message")))
     ]
     words = " ".join(told) or f"{response.status_code} {response.reason_phrase}"
     return f"{words.rstrip('.')}."
@@ -171,6 +206,15 @@ _ERRORS: Mapping[int, Callable[[str], ToolkitError]] = {
 }
 
 
+def _other(told: str) -> ToolkitError:
+    return ServiceFailedError(
+        f"the search service gave an error: {told}",
+        not_done=NO_RESULTS,
+        next_step=INSTEAD,
+        code="http_status",
+    )
+
+
 def _limit(error: RateLimitedError, told: str) -> ToolkitError:
     return RateLimitedError(
         f"{error.message} The service says: {told} The cause is its rate limit or the "
@@ -184,7 +228,13 @@ def _limit(error: RateLimitedError, told: str) -> ToolkitError:
 
 def _found(kind: str, groups: Mapping[str, Any]) -> Found:
     def rows(name: str | None, kind: str) -> list[Row]:
-        return [_row(each, kind) for each in groups.get(name or "") or []]
+        listed = groups.get(name or "")
+        # One odd row must not lose the rest of a paid answer.
+        return [
+            _row(each, url, kind)
+            for each in (listed if isinstance(listed, list) else [])
+            if isinstance(each, dict) and (url := _text(each.get("url")))
+        ]
 
     web = kind == WEB
     return Found(
@@ -196,22 +246,37 @@ def _found(kind: str, groups: Mapping[str, Any]) -> Found:
     )
 
 
-def _plain(text: str | None) -> str | None:
+def _text(value: object) -> str | None:
+    """Give a text that each output can write, or None for another value."""
+    # A text that the service cut can end with half of a character.
+    return value.encode(errors="replace").decode() if isinstance(value, str) else None
+
+
+def _plain(value: object) -> str | None:
     """Give the text with no HTML tag and with each entity as its character."""
-    return html.unescape(TAG.sub("", text)).strip() if text else None
+    return html.unescape(TAG.sub("", _text(value) or "")).strip() or None
 
 
-def _row(data: Mapping[str, Any], kind: str) -> Row:
-    known, image = data.get("props") or {}, data.get("image")
-    facts = {name: known.get(theirs) for name, theirs in FACTS.items()}
-    if image:
-        facts["image"] = {name: image.get(name) for name in IMAGE_FACTS}
+def _facts(data: object, names: Mapping[str, str]) -> dict[str, object]:
+    """Give each fact that is a text or a number, and None for each other one."""
+    known = data if isinstance(data, dict) else {}
+    values = {name: known.get(theirs) for name, theirs in names.items()}
+    return {
+        name: value if isinstance(value, int) else _text(value)
+        for name, value in values.items()
+    }
+
+
+def _row(data: Mapping[str, Any], url: str, kind: str) -> Row:
+    facts = _facts(data.get("props"), FACTS)
+    if isinstance(data.get("image"), dict):
+        facts["image"] = _facts(data["image"], IMAGE_FACTS)
     return Row(
         kind=kind,
-        title=_plain(data.get("title")) or data["url"],
-        url=data["url"],
+        title=_plain(data.get("title")) or url,
+        url=url,
         snippet=_plain(data.get("snippet")),
-        date=data.get("time"),
+        date=_text(data.get("time")),
         facts=facts,
     )
 
@@ -224,6 +289,10 @@ def check_key() -> Check:
             "a region, dates, a set of sites and the full list of addresses."
         )
         return Check("Kagi key", "skip", detail, sentence(config.KAGI_REMEDY))
+    try:
+        config.require_kagi_key()
+    except SetupMissingError as error:
+        return Check("Kagi key", "fail", sentence(error.message), error.next_step)
     detail = (
         f"{config.KAGI_KEY_VARIABLE} is set. {ADDS}. The check does not test the key, "
         "because a search costs money."

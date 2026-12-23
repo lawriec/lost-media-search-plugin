@@ -88,14 +88,14 @@ The command leaves out each other group, because they were mostly noise or a Wik
 - A file in `files/` holds all rows with the full snippets, as text or as JSON with `--json`.
   Proposed: each search with a result writes this file, also below 20 rows, because the user paid for it.
 - Proposed: `Result` gets the fields `shown`, a `Shown` with the short lines and data of stdout and a file each time, and `more`, for the rows of the other groups in the text file.
-- A query with `before:` or `after:` gives a warning: the filter removes pages with no known date, and the media can have another date.
+- A query with `before:` or `after:` gives a warning: the filter can remove pages with no known date, and the media can have another date.
 - An empty list gives exit code 0, and the text gives the causes that fit the query.
 
 | When | The cause that the text names |
 | --- | --- |
 | The query has `"..."` | No page in the index has these exact words. Use fewer words, or another form of the title |
 | `site:` or `--sites` | The site is gone, or the index does not have it. Look in the web archives with `lmt archive` |
-| `before:` or `after:` | The filter removed each page with no known date. Search with no date |
+| `before:` or `after:` | The filter can remove a page with no known date. Search with no date |
 | `inurl:` or `intitle:` | The operator makes a very short list. Put the word into the query with no operator |
 | `--kind news` | This kind gave no result for 3 of 4 queries in the tests. Use `web` |
 | `--page` above 1 | The page before it was the last one |
@@ -171,9 +171,9 @@ The source is 2026-12-23-probe-kagi-search.md, and R is 2026-12-23-research-kagi
 
 - Proposed: the row, because the probes used this interval and got no refusal (2026-12-23-facts-from-saved-answers.md), and Kagi gives no number for its rate limit.
 - `config._secrets` gets `KAGI_API_KEY`, so no output and no file shows the key.
-- The recorder `tests/toolkit/recorders/kagi.py` records each kind, an empty list, a region, a set, page 2 and a wrong key, for about 0.12 USD.
+- The recorder `tests/toolkit/recorders/kagi.py` records each kind, an empty list, a region, a wrong region, a set, page 2 and a wrong key, for about 0.13 USD.
   `meta.trace` becomes `***` in the file, because it is the ID of a request.
-  The answers for 400, 403, 429 and 500 are made by hand from the form in 2026-12-23-research-kagi.md.
+  The answers for 403, 429 and 500 are made by hand from the form in 2026-12-23-research-kagi.md.
 - `test_search.py` covers the request, each field, the output, each cause of an empty list and each error, and `test_live_search.py` sends one search.
 - `test_cost.py` covers the ledger, the limit, two processes with one ledger, `--investigation`, and a paid call with no investigation folder.
 

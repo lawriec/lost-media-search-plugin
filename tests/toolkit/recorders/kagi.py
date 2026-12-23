@@ -4,29 +4,34 @@ The subjects are the missing episodes of Doctor Who, and the Japanese cartoon
 `黄金バット` for the region. The word of the empty list is on no page. The requests for
 images and podcasts have the field `limit`, which the command does not send: the first
 gives about 280 rows, and the texts of the second hold mail addresses of people.
-One recording costs about 0.12 USD. The key comes from KAGI_API_KEY.
+One recording costs about 0.13 USD. The key comes from KAGI_API_KEY.
 """
 
 import dataclasses
+from collections.abc import Mapping
 
+import httpx
 from lost_media_toolkit.models import config
 from lost_media_toolkit.models.search import IMAGES, NEWS, PODCASTS, VIDEOS, Query
 from lost_media_toolkit.models.site_sets import SITE_SETS
 from lost_media_toolkit.services import kagi
 
-from tests.toolkit.recorded import Recorder, Request
+from tests.toolkit.recorded import Recorder, Request, Step
 
 EPISODES = Query("Doctor Who missing episodes")
 NO_PAGE = Query('"lmt-no-result-9f3b1c7d2a"')
 IMAGE_ROWS, PODCAST_ROWS = 25, 5
 
 
-def _request(
-    name: str, query: Query, key: str | None = None, **more: object
-) -> Request:
-    headers = {"Authorization": f"Bearer {key or config.kagi_key()}"}
-    body = {**kagi.request_body(query), **more}
-    return Request(name, kagi.URL, headers=headers, body=body)
+def _request(name: str, query: Query, key: str | None = None, **more: object) -> Step:
+    """Give the step of one request. With no key, it sends nothing."""
+
+    def step(_: Mapping[str, httpx.Response]) -> Request:
+        headers = {"Authorization": f"Bearer {key or config.require_kagi_key()}"}
+        body = {**kagi.request_body(query), **more}
+        return Request(name, kagi.URL, headers=headers, body=body)
+
+    return step
 
 
 def _episodes(**changes: object) -> Query:
