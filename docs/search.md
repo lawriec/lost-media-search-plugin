@@ -4,7 +4,7 @@
 `docs/toolkit.md` tells how the toolkit works: the start command, the output contract, the shared core and the tests.
 This file tells how the search works.
 
-`lmt search "<query>"` sends one query to the Kagi Search API, with the key `KAGI_API_KEY`.
+`lmt search '<query>'` sends one query to the Kagi Search API, with the key `KAGI_API_KEY`.
 Each search costs money, so it follows the rules of `docs/costs.md` for a paid command.
 With no key, the command stops with `no_key` (3), and the agent uses the web search of its harness.
 
@@ -29,7 +29,7 @@ The command sends one `POST` to `https://kagi.com/api/v1/search`, with the key i
 | `--sites` | `lens.sites_included` | The hosts of the set |
 
 - The command checks the options, then the key, then the investigation folder and the cost limit.
-  Only then it sends the request, so an error before it costs nothing.
+  It sends the request only after these checks, so an earlier error costs nothing.
 - `--region` takes each code of two letters, and the service refuses a code that does not exist with a clear message.
   The command itself stops for `uk` and names the correct code `gb`.
 - `--region` is a weak preference: many results come from other countries, and the service does not translate the query.

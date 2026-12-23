@@ -217,9 +217,9 @@ The others are in the "Open points" of a specification, and a package waits for 
 | Is principle 4 the correct place for the rule that the plugin needs no other plugin? Answer: yes | A |
 | Does the language rule also apply to an issue and a Discussion? Answer: no | A |
 | Is it correct that a paid call stops outside an investigation folder, also for a search by hand? Answer: yes | B1 |
-| Is it correct that `lmt archive get` asks Common Crawl only when the Wayback Machine has no capture in the period? | C |
-| Is the new command `lmt archive crawls` correct for the list of the crawls? | C |
-| Is it correct that `lmt archive changes` has no `--resume`, and continues with a shorter period? | C |
+| Is it correct that `lmt archive get` asks Common Crawl only when the Wayback Machine has no capture in the period? Answer: yes | C |
+| Is the new command `lmt archive crawls` correct for the list of the crawls? Answer: yes | C |
+| Is it correct that `lmt archive changes` has no `--resume`, and continues with a shorter period? Answer: yes | C |
 | Can the agent use `lmt torrent info` with no question, after one warning about the IP address at the alignment? Answer: yes | D |
 | Can the first run of `lmt browser` download Chromium with no question, or does the agent ask first? Answer: with no question | E3 |
 | Does the sandbox of Chromium stay on where Chromium does not start with it: in the sandbox of Codex CLI, and on Ubuntu with its default until the user adds a profile? The build keeps it on | E3 |
@@ -242,5 +242,5 @@ These facts can change a package.
 | If Fandom counts the requests to all its wikis together. Not settled: 30 requests to one wiki in 6 s, and then one to a second wiki, met no limit. So one pace for each wiki is sufficient | E1 |
 | If Chromium starts with its sandbox on: on Ubuntu, on Windows and in the sandbox of Codex CLI. Answer: yes on Windows, on Ubuntu only when the system permits user namespaces, and no in the sandbox of Codex CLI | E3 |
 | If `numpy` makes the start of each command slower. Answer: yes, by about 75 ms, from 318 ms to 393 ms for `lmt --help` | E4 |
-| If the auto mode of Claude Code permits the start line of the toolkit each time | F |
+| If the auto mode of Claude Code permits the start line of the toolkit each time. Answer: yes, for each of the 8 commands of one run with no allow list | F |
 | If a run of some hours keeps the method in Codex after a compaction | F |

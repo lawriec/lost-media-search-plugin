@@ -308,6 +308,8 @@ def test_a_rate_limit_keeps_the_pages_so_far(web: FakeWeb) -> None:
     assert "Page 49" in read(text_path)
     assert nothing["result"] is None
     assert envelope["result"]["not_read"] == ["Page 50"]
+    assert "with the titles in not_read" in envelope["error"]["next"]
+    assert "run the same command again" in nothing["error"]["next"]
 
 
 @pytest.mark.parametrize(

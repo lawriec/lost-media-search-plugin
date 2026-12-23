@@ -25,10 +25,12 @@ PAGE = """<!doctype html><title>日本 page</title>
 <h1>A lost film</h1><p style="display:none">hidden</p>
 <a href="/film">The film</a> <a href="/film">again</a>
 <a href="javascript:void 0">script</a> <a href="mailto:a@example.org">mail</a>
+<img name="title"><iframe name="body" src="/frame"></iframe>
 <map name="m"><area href="/map" alt="Episode 1"></map>
 <video src="clip.mp4"></video><p id="late"></p>
 <script>
   Array.prototype.toJSON = Object.prototype.toJSON = () => "changed";
+  var Document = function () {};
   window.open("/window");
   setTimeout(() => {
     document.querySelector("#late").textContent =
@@ -127,6 +129,7 @@ def test_two_runs_read_a_page_and_share_no_cookie(
     assert text.split("Links:\n")[1].splitlines() == [
         f"{site.url}/film  The film",
         "mailto:a@example.org  mail",
+        f"{site.url}/frame",
         f"{site.url}/map  Episode 1",
         f"{site.url}/clip.mp4",
     ]

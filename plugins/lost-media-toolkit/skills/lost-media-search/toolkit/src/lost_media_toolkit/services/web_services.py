@@ -37,7 +37,7 @@ SERVICES = (
             "output": "json",
         },
         "response",
-        'Search with `lmt search "site:archive.org <words>"` or with the web search of '
+        "Search with `lmt search 'site:archive.org <words>'` or with the web search of "
         "the harness, and try `ia` later.",
     ),
     Service(

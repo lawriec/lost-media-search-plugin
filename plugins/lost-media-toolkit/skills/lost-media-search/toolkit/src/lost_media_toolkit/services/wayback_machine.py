@@ -85,7 +85,7 @@ def _excluded(url: str) -> ServiceFailedError:
         not_done="the command got no captures, because the archive shows no "
         "capture of an excluded site.",
         next_step="a retry does not help. Common Crawl can have captures: "
-        f"`lmt archive list {url} --in commoncrawl`. So can the other web archives "
+        f'`lmt archive list "{url}" --in commoncrawl`. So can the other web archives '
         "that list captures, such as the UK Web Archive, Archive-It, Arquivo.pt, "
         "and Library and Archives Canada, and archive.today for single pages.",
         code=SITE_EXCLUDED,
@@ -304,7 +304,10 @@ def download(client: http.Client, url: str, time: str, path: Path) -> Saved | No
     served = SERVED.search(response.url.raw_path.decode())
     timestamp, original = served.groups() if served else (time, url)
     redirect = _redirect(response)
-    if response.status_code == NOT_FOUND and "Memento-Datetime" not in response.headers:
+    if response.is_client_error and "Memento-Datetime" not in response.headers:
+        if BLOCKED_SITE in response.headers.get(RUNTIME_ERROR, ""):
+            raise _excluded(original)
+        http.check_ok(response, allow=(NOT_FOUND,))
         if redirect is not None:
             terminal.warn(
                 f"{redirect} to {original}, and the archive has no capture of that "

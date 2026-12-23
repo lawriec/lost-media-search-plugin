@@ -1,5 +1,6 @@
 """The options of the commands of `lmt archive`, and the question that they make."""
 
+import re
 from collections.abc import Callable
 from pathlib import Path
 from typing import NotRequired, TypedDict
@@ -22,6 +23,7 @@ from lost_media_toolkit.services.url_keys import url_key
 MATCH_TYPES = ("exact", "prefix", "host", "domain")
 WITH_RESUME = frozenset({"resume", "limit", "max_crawls"})
 CRAWL_ONLY = ("crawl", "language", "max_crawls")
+PATTERN = re.compile(r"^([a-z]+://)?\*\.|\*$", re.IGNORECASE)
 
 
 class Selection(TypedDict):
@@ -192,6 +194,16 @@ def _match(url: str) -> str:
     return "host" if host_and_path(url_key(url))[1] == "/" else "prefix"
 
 
+def refuse_pattern(url: str, next_step: str) -> None:
+    """Refuse a URL with the `*` of the CDX server, which only one archive knows."""
+    if PATTERN.search(url) is None:
+        return
+    message = f"'{url}' is a pattern, and not a URL."
+    raise InvalidInputError(
+        message, not_done="the command sent no request.", next_step=next_step
+    )
+
+
 def start_of(
     kind: archives.Kind, options: ListOptions, limit: int | None
 ) -> archives.Start:
@@ -207,6 +219,11 @@ def start_of(
             not_done="the command sent no request.",
             next_step=f"run `lmt archive {kind} <url>`, or give --resume.",
         )
+    refuse_pattern(
+        url,
+        "give --match prefix for a folder, or --match domain for a "
+        "site with its subdomains, and a URL with no *.",
+    )
     usual = "exact" if kind == "list" else _match(url)
     question = Question(
         url=url,

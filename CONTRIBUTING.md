@@ -214,7 +214,7 @@ A person starts it, and no schedule does.
      - the Lost Media and Research Handbook by Ziggy Cashmere, which the person supplies, because it is not in the repo
      - the Lost Media Wiki and its forum
      - the lost media wikis of other languages
-     - Lostwave's Finest, the wiki of the community that identifies unknown songs
+     - Lostwave's Finest, the wiki of the community that names unidentified songs
      - the Reddit communities, such as r/lostmedia, r/tipofmytongue and r/Lostwave
      - the YouTube videos that explain an investigation, with `lmt ask` on the address of the video.
 4. The subagent reports only what is not in the skill, or is there with too little detail.
@@ -259,7 +259,7 @@ When its pull request is on `main`, the release workflow makes the tag and the G
 
 `uv run task upgrade` upgrades Python patch versions, the locked tools and the hook revisions, then runs all checks and tests.
 The harness and the toolkit run on one minor version of Python.
-The task tries the next minor version with `harness next-python`: Python must have a stable release of it, and each package of the toolkit and of its extra must have a build for it on Linux, macOS and Windows.
+The task tries the next minor version with `harness next-python`: Python must have a stable release of it, and each package of the toolkit and of its extras must have a build for it on Linux, macOS and Windows.
 
 - If a package has no build, the version stays, and the task names that package.
   The message of uv above it gives the reason.

@@ -16,6 +16,7 @@ import httpx
 from lost_media_toolkit.client import network, policies, state, terminal
 from lost_media_toolkit.client.policies import RETRY_STATUSES, HostPolicy, policy_of
 from lost_media_toolkit.models.errors import (
+    SAME_COMMAND,
     RateLimitedError,
     ServiceFailedError,
     ServiceRefusedError,
@@ -392,6 +393,6 @@ def _limit(host: str, reason: str, detail: str) -> RateLimitedError:
     return RateLimitedError(
         message,
         not_done="the command stopped at this request.",
-        next_step="wait, then run the same command again.",
+        next_step=f"wait, then {SAME_COMMAND}.",
         code="rate_limited",
     )

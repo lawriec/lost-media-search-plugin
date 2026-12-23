@@ -12,6 +12,7 @@ from lost_media_toolkit.models.errors import (
     Partial,
     RateLimitedError,
     ServiceRefusedError,
+    SetupMissingError,
     ToolkitError,
 )
 from lost_media_toolkit.models.prices import Tokens
@@ -184,17 +185,24 @@ def _check(ledger: Ledger, question: Question, expected: Tokens) -> None:
     try:
         ledger.check(prices.gemini(question.model, expected).usd)
     except RateLimitedError as error:
-        if question.static and question.span.seconds(question.source.duration) is None:
+        length = question.span.seconds(question.source.duration)
+        if _is_full(question) and length is None:
             error.next_step = (
                 "give the end of the range with --end, because this call counts as a "
-                f"very long video. If that does not help, {error.next_step}"
+                f"very long recording. If that does not help, {error.next_step}"
             )
         raise
 
 
+def _is_full(question: Question) -> bool:
+    """Tell if the model loads all of the media: only a video has an automatic mode."""
+    return question.static or question.source.kind == media_source.AUDIO
+
+
 def _most_tokens(question: Question) -> Tokens:
     """Give the tokens to count for media with no known length."""
-    loaded = model_service.CONTEXT if question.static else media_source.AUTOMATIC_TOKENS
+    full = _is_full(question)
+    loaded = model_service.CONTEXT if full else media_source.AUTOMATIC_TOKENS
     return Tokens(input=loaded, cached=0, output=question.answer_tokens)
 
 
@@ -276,6 +284,10 @@ def check_key() -> Check:
     if config.gemini_key() is None:
         detail = f"GEMINI_API_KEY is not set. {ADDS}"
         return Check("Gemini key", "skip", detail, sentence(config.GEMINI_REMEDY))
+    try:
+        config.require_gemini_key()
+    except SetupMissingError as error:
+        return Check("Gemini key", "fail", sentence(error.message), error.next_step)
     return Check("Gemini key", "ok", f"GEMINI_API_KEY is set. {ADDS}")
 
 

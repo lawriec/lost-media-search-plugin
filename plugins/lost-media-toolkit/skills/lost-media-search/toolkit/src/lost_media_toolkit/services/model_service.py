@@ -2,7 +2,6 @@
 
 import hashlib
 import re
-import tempfile
 import time
 from collections.abc import Callable
 from dataclasses import dataclass
@@ -11,7 +10,7 @@ from typing import Any
 
 import httpx
 
-from lost_media_toolkit.client import ffmpeg, http, state, terminal
+from lost_media_toolkit.client import ffmpeg, http, process, state, terminal
 from lost_media_toolkit.models import config
 from lost_media_toolkit.models.errors import (
     InvalidInputError,
@@ -137,7 +136,7 @@ class ModelService:
             saved = _records().get(key)
             if saved and saved["until"] > time.time() and self._has(saved["name"]):
                 return Upload(saved["uri"], saved["mime"], saved["duration"])
-            with tempfile.TemporaryDirectory() as folder:
+            with process.temporary_folder() as folder:
                 file = make(Path(folder))
                 check_size(file)
                 duration = ffmpeg.probe(file).duration

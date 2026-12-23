@@ -5,6 +5,7 @@ from pathlib import Path
 
 import click
 from lost_media_toolkit.commands.cli import main
+from lost_media_toolkit.services import web_page
 
 SKILL = (
     Path(__file__).resolve().parents[3]
@@ -198,3 +199,10 @@ def test_each_curl_line_of_the_skill_names_the_product() -> None:
     ]
 
     assert unnamed == []
+
+
+def test_the_error_and_the_skill_give_the_same_start_line_for_the_browser() -> None:
+    """The tests with the real Chromium use the line of the skill."""
+    text = (SKILL / "SKILL.md").read_text(encoding="utf-8")
+
+    assert web_page.START_LINE in text.splitlines()

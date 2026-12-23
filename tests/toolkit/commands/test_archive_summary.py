@@ -169,7 +169,7 @@ def test_a_summary_with_no_answer_leaves_no_file(crawls: FakeCrawls) -> None:
 
     assert code == RateLimitedError.exit_code
     assert envelope["files"] == []
-    assert not Path("files").exists()
+    assert not any(Path("files").iterdir())
 
 
 def test_a_site_that_is_too_large_gives_an_example_of_a_narrower_path(

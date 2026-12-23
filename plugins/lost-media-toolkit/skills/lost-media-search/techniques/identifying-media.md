@@ -68,9 +68,8 @@ This file tells how to name unidentified media from a memory, a frame, a sound o
 
 These engines need an upload or a public address of the image.
 
-- When the harness has a browser, upload the image there.
-  If not, give the user the image and the engines.
-  Ask the user first when the image is private, because the engine gets a copy.
+- Give the user the image and the engines, in an entry of `## For the user`.
+  If the image is private, say in the entry that the engine gets a copy.
 - When the image has a public address already, give the user these links, with that address in place of `<image URL>`:
 
 ```text

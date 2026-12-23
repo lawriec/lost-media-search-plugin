@@ -65,9 +65,9 @@ SIGN_IN_REMEDY = (
 )
 YOUTUBE_INSTEAD = f"{MODEL_ROUTE}Or wait some hours, then read one video at a time."
 SITE_INSTEAD = (
-    "Open the page in a browser, when the harness has one, or give the link to the "
-    "user. The site can refuse the address of a VPN or of a data centre, so this "
-    "state tells nothing about the videos."
+    "Open the page in the harness browser, or with `lmt browser` when the harness "
+    "has none, or give the link to the user. The site can refuse the address of a "
+    "VPN or of a data centre, so this state tells nothing about the videos."
 )
 OLD_VERSION_REMEDY = (
     "Run a yt-dlp command one time with 'uvx --refresh' in place of 'uvx', because "

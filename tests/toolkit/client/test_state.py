@@ -67,6 +67,20 @@ def test_check_writable_writes_and_deletes_a_file(home: Path) -> None:
     assert list(home.iterdir()) == []
 
 
+@pytest.mark.parametrize("name", ["locks/pace-example.org.lock", "pace/example.org"])
+def test_a_file_of_the_state_that_cannot_be_written_names_the_folder(
+    home: Path, name: str
+) -> None:
+    """The folder exists, but its files are read-only or of another user."""
+    (home / name).mkdir(parents=True)
+
+    with pytest.raises(SetupMissingError) as caught:
+        state.pace("example.org", 1.0, sleep=lambda _: None)
+
+    assert caught.value.code == "state_not_writable"
+    assert "LMT_HOME" in caught.value.next_step
+
+
 @pytest.mark.usefixtures("home")
 def test_pace_waits_for_the_rest_of_the_interval() -> None:
     """A second request to a host waits until the interval is over."""

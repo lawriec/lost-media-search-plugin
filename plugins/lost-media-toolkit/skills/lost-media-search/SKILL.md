@@ -10,7 +10,7 @@ license: MIT
 This skill is a reference guide to the search for lost, obscure and unidentified media.
 The toolkit `lmt`, in the folder `toolkit/`, does the searches that a plain web search cannot do.
 
-You can do more than a person in a search, so use that advantage fully:
+You can do more than a person in a search, so use that advantage:
 
 - **The long tail.**
   Look in twenty places where a person looks in three, and in the language of the media.
@@ -31,14 +31,15 @@ You can do more than a person in a search, so use that advantage fully:
 
 ## Run the toolkit
 
-Start each command with the first line, and `lmt torrent info` and `get` with the second:
+Start each command with the first line, but `lmt torrent info`, `lmt torrent get` and `lmt browser` with their own line:
 
 ```text
 uvx --python 3.13 --from "<skill folder>/toolkit" lmt <command>
 uvx --python 3.13 --from "<skill folder>/toolkit[torrent]" lmt torrent <info|get>
+uvx --python 3.13 --from "<skill folder>/toolkit[browser]" lmt browser <URL>
 ```
 
-- In this skill, `lmt <command>` means the full line.
+- `lmt <command>` means the full line.
 - Run `lmt` from the investigation folder, because it writes large results to its `files/`.
 - After an error, do its `next:` step before you try again.
 - Run `lmt doctor` one time at the start of each session.
@@ -130,7 +131,7 @@ A possible breakthrough is a lead of high priority that needs a new approval, or
   Examples are file hosts, FTP servers, torrents, comments, and unlinked pages.
 - When you find no copy, look for facts that lead to one, such as listings, reviews, advertisements and credits.
 - Before you stop, write into the state which of the four reasons is true.
-- You can use subagents.
+- You can use subagents in an investigation.
 
 ### Resume
 

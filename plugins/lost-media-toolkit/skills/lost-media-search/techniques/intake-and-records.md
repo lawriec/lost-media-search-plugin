@@ -185,7 +185,7 @@ The user cannot decide on a part that the message leaves out.
 **Work of other people:** <what exists, with links>. Do you know these people?
 **What I cannot read:** <each blind spot that matters, with its step in "For the user">
 **Needs and approvals:** <keys, sign-ins, access, uploads, downloads with a size>. What do you approve?
-**Cost limit:** <the present limit, and each large paid job with its estimate from --dry-run>. Which limit do you want for this plan?
+**Cost limit:** <the present limit, which also counts the calls already paid, and each large paid job with its estimate from --dry-run>. Which limit do you want?
 **Depth:** Which of these three do you want?
 - Plan only: the steps of the plan, one time.
 - Plan and leads (my proposal): the plan, then each good new lead.
@@ -277,7 +277,7 @@ Make no folder in the folders below.
 ```
 
 Give a file in `files/` a name in the form `<YYYYMMDD-HHMMSS>-<source>-<slug>.<ext>`, for example `20260412-093000-wayback-studio-home.html`.
-`lmt` uses the same form, with the command as the source.
+`lmt` uses the same form, with the command or the archive as the source.
 A download of yt-dlp and a file that you make with ffmpeg have only the date, with no time.
 
 ## `INVESTIGATION.md`

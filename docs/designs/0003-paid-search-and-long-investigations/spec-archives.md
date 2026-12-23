@@ -251,7 +251,7 @@ Proposed: for that host, `HostPolicy` gets fields for the first wait (10 s), the
 `index.commoncrawl.org` loses its temporary error 400, because only `collinfo.json` uses this host.
 
 The check `Common Crawl` of `lmt doctor` reads the list of crawls and the first 64 KB of the newest `cluster.idx`.
-The remedies of the two archive checks and of `web_services.py` name `lmt archive`.
+The remedies of the two archive checks and of `wiki.py` name `lmt archive`.
 
 ## Tests and recorded answers
 
