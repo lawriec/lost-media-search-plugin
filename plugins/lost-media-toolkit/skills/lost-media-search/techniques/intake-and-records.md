@@ -307,7 +307,7 @@ The state of the investigation is one of these:
 - intake: the questions, the scout, the alignment or the brief is not complete, or the user did not approve the brief;
 - approved: the user approved the brief, and the work did not start;
 - working: you do the plan;
-- waiting for the user: each open step needs the user, or a possible breakthrough does;
+- waiting for the user: only the user can do each open step of the depth, or confirm a probable find of the full target;
 - stopped: the target is found, the depth is done, or a task with no brief is done.
 
 With a brief, write for the last two which reason of the stop rule is true.
@@ -357,6 +357,9 @@ The user can do a step at any time, so each entry must be clear without the conv
 - Give back: <what the user gives to you>
 - State: <open, done or refused> on <date>
 ```
+
+- **A possible breakthrough**, as `SKILL.md` defines it: start the text of the heading with `Possible breakthrough:`.
+- **A person or a place that can have the target**, with no evidence that it does, gets a normal entry.
 
 ## The search log
 

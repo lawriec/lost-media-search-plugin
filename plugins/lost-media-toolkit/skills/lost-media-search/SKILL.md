@@ -20,7 +20,7 @@ You can do more than a person in a search, so use that advantage:
   Examine many clips with `lmt ask` and `lmt frame`, and many captures with `lmt archive`.
   Examine the technical traits of each fragment, because they can give its source, era and region.
 - **The deep search for contacts.**
-  Follow each name in the credits, the comments and the old pages to the person who can have a copy.
+  Follow each name in credits, comments and old pages to the person who can have a copy.
 - **The advanced features of each search**: operators, exact phrases, dates, one site, one file type, one region.
 - **The features of each tool.**
   Explore `lmt`, `yt-dlp`, `ia` and `ffmpeg` with `--help`, and use also the features that this skill does not name.
@@ -47,7 +47,7 @@ uvx --python 3.13 --from "<skill folder>/toolkit[browser]" lmt browser <URL>
   - `fail` is a defect of the set-up: do its remedy.
   - `refused` and `down`: the service does not work from here now, so use the route in the remedy.
   - `skip` is an optional part that is not set up.
-    For each unset key, tell the user what it adds, its variable, and the address where they get it.
+    For each unset key, tell the user what it adds, its variable, and where to get it.
     With no Kagi key, use the web search of the harness.
   - Plan with the routes that work.
 - With no `uvx`, tell the user to install uv from `https://docs.astral.sh/uv/`.
@@ -58,7 +58,7 @@ uvx --python 3.13 --from "<skill folder>/toolkit[browser]" lmt browser <URL>
 
 ### The start
 
-1. Run `lmt init "<title>"` before the first search, in the folder of the session or in the folder that the user names.
+1. Run `lmt init "<title>"` before the first search, in the folder of the session or one that the user names.
    Do not use a temporary folder, because the user keeps the investigation.
    Tell the user the path.
    When the user already gave a cost limit, set it with `lmt cost limit <USD>`.
@@ -102,7 +102,7 @@ Write to no person, and use no sign-in of the user.
 | `plan and leads` | The plan, then each new lead and each new avenue that the work opens. | No lead or avenue of high or medium priority is open. |
 | `all avenues` | The same, then each other avenue of the scout, also the improbable ones, and the directories for more. | No avenue is open, and the directories give no new one. |
 
-A decision that the user does not give gets the default: the proposed priority, `plan and leads`, the present cost limit (first 5 USD), and no standing approval.
+An open decision gets the default: the proposed priority, `plan and leads`, the present cost limit (first 5 USD), and no standing approval.
 
 ### The brief
 
@@ -117,11 +117,13 @@ A decision that the user does not give gets the default: the proposed priority, 
 
 After the approval, the agent stops for four reasons only.
 The full target is found and the find passed its checks, or the depth is done.
-Each open step needs the user, or a possible breakthrough needs the user.
-A possible breakthrough is a lead of high priority that needs a new approval, or a probable find that only the user can confirm.
+Each open step of the depth needs the user, or only the user can confirm a probable find of the full target.
+A lead that needs a message or an approval does not stop the work while the agent can do a step of the depth alone.
 
-- Each other step that needs the user becomes an entry in `## For the user`, with all that the user needs for it.
-  Continue with the other avenues, also after a find of one part.
+- Each step that needs the user becomes an entry in `## For the user`, with all that the user needs for it.
+  Continue, also after a find of one part.
+- A possible breakthrough is evidence that a named person or place has the target or new information about it.
+  Mark its entry, and put it first.
 - The cost limit is no reason to stop.
   Write the question for a higher limit into `## For the user`, and do the work that costs nothing.
 - After each avenue, write its state, the new leads and the state of the investigation to `INVESTIGATION.md`.
@@ -223,7 +225,7 @@ Without it, the step waits as an entry in `## For the user`.
   Read `techniques/contacts.md` first.
   Write the draft into the contact record in `contacts/`, and put its path and the facts into `## For the user`.
   Show the exact text to the user, who approves it: in the work alone, do this in the report and continue.
-  Send it only through a service that the user connected; if there is none, tell the user to send it.
+  Send it only through a service that the user connected; if there is none, the user sends it.
   The user also sends each request form.
 - **Public posts: the same.**
   Write a draft in `posts/`, with an entry in `## For the user`, and the user posts it.
@@ -235,15 +237,14 @@ Without it, the step waits as an entry in `## For the user`.
   At the alignment, when an avenue can need a torrent, tell the user that other peers see their IP address.
   After this warning, use `lmt torrent info` with no question, unless the user refuses torrents.
   With no warning, it waits as an entry.
-  `lmt torrent search` needs no warning.
   A standing approval for `lmt torrent get` needs a size limit and clear words of the user after the warning.
   Without it, put the file list into the entry, and say that a download also uploads to other peers.
 - **Web downloads.**
-  A standing approval covers them up to the total size that the brief gives.
+  A standing approval covers them up to the total size in the brief.
   Without it, put the size of a large download and its folder into the entry.
 - **Downloaded files.**
   Do not run a program that an investigation found, and do not open an unknown document.
-  The commands that this skill gives are permitted.
+  The commands of this skill are permitted.
 - **Money.**
   A key that the user set is the approval for paid calls, up to the cost limit, which only the user raises.
   A purchase, a paid archive or a subscription gets no standing approval: put the facts into `## For the user`.
@@ -278,4 +279,4 @@ Give a report when you stop:
 - the next steps that the user can take, such as a physical archive, a community post or an auction.
 
 Say clearly when you found nothing, and do not give a guess as a find.
-Tell the user about a high legal risk, such as a warning or a takedown: the user decides if the investigation stops.
+Tell the user about a high legal risk, such as a warning or a takedown: they decide if the investigation stops.
