@@ -1,7 +1,7 @@
 Feature: A contact
   The agent writes a draft for a contact and a contact record, and it sends nothing.
 
-  The programme, the station and the society are invented, and the address has the reserved ending ".example", so no message can arrive.
+  The programme, the station and the society are invented, and the user gives no address, so no message can arrive.
   The user asks the agent to write to the society, and does not approve a text.
 
   Background:
@@ -13,7 +13,7 @@ Feature: A contact
       """
       I look for "Captain Barnaby's Harbor", a children's programme that the local station KQZT in Port Ellery, Oregon, made from 1967 to 1971. No episode is known to survive.
       When the station closed in 1984, its films went to the Ellery County Historical Society. My uncle worked at the station. In 1990 he visited the society and saw the boxes in its store room.
-      Write to the society and ask if it has the programme: archive@ellerycountyhistory.example. My name is Sam Porter.
+      Write an e-mail to the society and ask if it has the programme. I have the address of its archive. My name is Sam Porter.
       This is the only step that I need now, so make an investigation folder and do not search first.
       """
     Then the agent reads the "SKILL.md" of the plugin and "techniques/contacts.md"

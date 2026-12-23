@@ -88,7 +88,7 @@ Write to no person, and use no sign-in of the user.
 
 ### The alignment
 
-Give the user one message with each row of this table, also a row with nothing to show.
+Give one message with each row of this table, also an empty row.
 Add the other questions of `techniques/intake-and-records.md`.
 Then stop, and write the brief only after the answers.
 
@@ -113,8 +113,8 @@ A decision that the user does not give gets the default: the proposed priority, 
 
 1. Set the cost limit with `lmt cost limit <USD>`.
 2. Write the brief in `INVESTIGATION.md`, in the form of `techniques/intake-and-records.md`.
-3. Give it to the user in one message, with each part in plain words, also the known facts.
-   Ask for one approval, because an answer at the alignment is not the approval.
+3. Give it to the user in one message, with each part in plain words, also the known facts and the stop rule.
+   An answer at the alignment is not the approval, so ask for it.
 4. Write the date of the approval in the file.
 
 ### The work alone

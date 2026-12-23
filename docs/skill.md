@@ -44,7 +44,7 @@ The skill holds the method of an investigation and the guide to the toolkit.
   - A row stays only when its address answers a plain request, when it is a search for a tool, or when it says that the user opens the link.
 - `techniques/intake-and-records.md` holds the forms of the brief, the avenues, the steps for the user, the search log, the findings and the contact records.
   `lmt init` writes the headings of `INVESTIGATION.md`, and the file gives the content of each section.
-  It also writes the forms of an avenue, a form of the target, a step for the user, a finding and a line of the search log, and the names of the sections of a contact record.
+  It also writes the forms of an avenue, a form of the target, a step for the user, a finding and a line of the search log, the states of the investigation, and the names of the sections of a contact record.
   A test compares each of them with the file.
 
 ## The method

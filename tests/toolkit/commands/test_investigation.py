@@ -112,6 +112,20 @@ def test_the_entry_file_asks_for_the_approval_of_the_brief_itself(
     assert "An answer at the alignment is not the approval." in note
 
 
+def test_the_entry_file_gives_the_states_that_the_skill_gives(tmp_path: Path) -> None:
+    """A later session looks for one of these states, so the two lists agree."""
+    CliRunner().invoke(main, ["init", "case", "--in", str(tmp_path)])
+
+    entry = (tmp_path / "case" / "INVESTIGATION.md").read_text(encoding="utf-8")
+    records = (SKILL / "techniques" / "intake-and-records.md").read_text("utf-8")
+    start = "The state of the investigation is one of these:"
+    described = records.partition(f"{start}\n\n")[2].partition("\n\n")[0]
+    states = [
+        line.removeprefix("- ").partition(":")[0] for line in described.splitlines()
+    ]
+    assert f"{start} {', '.join(states)}." in entry
+
+
 def test_the_brief_has_the_headings_that_the_skill_gives() -> None:
     """The agent writes the brief in the form of the file about the records."""
     records = (SKILL / "techniques" / "intake-and-records.md").read_text("utf-8")
