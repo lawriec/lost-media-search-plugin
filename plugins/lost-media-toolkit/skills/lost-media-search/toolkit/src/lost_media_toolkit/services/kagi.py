@@ -262,7 +262,7 @@ def _facts(data: object, names: Mapping[str, str]) -> dict[str, object]:
     known = data if isinstance(data, dict) else {}
     values = {name: known.get(theirs) for name, theirs in names.items()}
     return {
-        name: value if isinstance(value, int) else _text(value)
+        name: value if isinstance(value, int | float) else _text(value)
         for name, value in values.items()
     }
 

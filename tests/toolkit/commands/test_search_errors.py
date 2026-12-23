@@ -4,14 +4,13 @@ The answers for 402, 403, 429 and 500, and each odd answer, are made by hand.
 """
 
 import json
+from collections.abc import Iterator
 from pathlib import Path
 
 import httpx
 import pytest
 from click.testing import CliRunner
 from lost_media_toolkit.commands.cli import main
-from lost_media_toolkit.models.errors import SetupMissingError
-from lost_media_toolkit.services import ledger as ledgers
 
 from tests.toolkit.fake_web import FakeWeb, html_answer, json_answer
 from tests.toolkit.kagi_web import (
@@ -23,7 +22,6 @@ from tests.toolkit.kagi_web import (
     SETUP,
     USAGE,
     failure,
-    groups,
     run,
     sent,
 )
@@ -307,28 +305,27 @@ def test_half_of_a_character_does_not_stop_the_output(web: FakeWeb) -> None:
 
 
 @pytest.mark.parametrize(
-    ("given", "rows"),
-    [(groups(search=[{"url": "https://a.org/", "title": "Cat"}]), 1), ([], None)],
+    ("body", "text"),
+    [
+        ('{"data": {"search": [{"url": "https://a.org/", "title": "Cat"}]}}', "Cat"),
+        ("[]", ""),
+    ],
 )
 def test_a_ledger_that_fails_after_the_answer_gives_the_paid_rows(
-    web: FakeWeb,
-    ledger: Path,
-    monkeypatch: pytest.MonkeyPatch,
-    given: httpx.Response | list,
-    rows: int | None,
+    web: FakeWeb, ledger: Path, body: str, text: str
 ) -> None:
-    """The user paid for them. A bad answer has no rows to give."""
+    """The user paid for them. An answer with no list has no rows to give."""
 
-    def fail(*_: object) -> None:
-        message = "the ledger is damaged."
-        raise SetupMissingError(message, not_done="", next_step="", code="bad_ledger")
+    def answer_and_damage() -> Iterator[bytes]:
+        ledger.unlink()
+        ledger.mkdir()
+        yield body.encode()
 
-    monkeypatch.setattr(ledgers.Ledger, "add", fail)
-    web.add(SEARCH, json_answer(given) if isinstance(given, list) else given)
+    headers = {"Content-Type": "application/json"}
+    web.add(SEARCH, httpx.Response(200, headers=headers, content=answer_and_damage()))
 
-    envelope = json.loads(run(QUERY).stdout)
+    result = CliRunner().invoke(main, ["search", QUERY])
 
-    assert envelope["error"]["code"] == "bad_ledger"
-    found = envelope["result"]
-    assert (len(found["results"]) if found else None) == rows
-    assert lines_of(ledger) == []
+    assert result.exit_code == SETUP
+    assert "the ledger does not have the line of this paid call" in result.stderr
+    assert result.stdout.strip() == (f"{text} | https://a.org/" if text else "")

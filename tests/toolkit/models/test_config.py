@@ -107,6 +107,15 @@ def test_redact_hides_the_longest_value_first(monkeypatch: pytest.MonkeyPatch) -
     assert config.redact("k-123-456 k-123") == "*** ***"
 
 
+def test_redact_hides_a_value_whose_line_break_shows_as_two_characters(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """The message of a library can hold the value in this form."""
+    monkeypatch.setenv("GEMINI_API_KEY", "k-1\nk-2")
+
+    assert config.redact(f"wrong value {'k-1\nk-2'!r}") == ("wrong value '***'")
+
+
 @pytest.mark.parametrize(
     "url", ["socks5://user:12#pass@host:1080", "socks5://user:12#pass@[::1:1080"]
 )
