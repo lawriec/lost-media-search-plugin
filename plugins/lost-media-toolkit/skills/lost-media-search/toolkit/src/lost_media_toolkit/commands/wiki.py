@@ -83,6 +83,10 @@ def _list_result(
     data["resume_key"] = found.resume_key
     result.text = "\n".join(lines)
     result.subject = subject
+    if found.failure is not None and found.resume_key is not None:
+        found.failure.continue_with(
+            f"give the same command with --resume {found.resume_key}"
+        )
     return _finish(command, result, found.failure)
 
 
@@ -131,6 +135,8 @@ def search(**options: Unpack[SearchOptions]) -> Result:
         refuse(["text"], "does not go with a list of categories")
     wanted = Part(options["limit"] or DEFAULT_LIMIT, options["resume"])
     asked = wiki.Search(options["words"], kind, options["namespace"], options["text"])
+    if asked.text:
+        files.check_out(None)
     with http.Client() as client:
         site = wiki_api.open_wiki(client, options["wiki"])
         found, texts = wiki.search(client, site, asked, wanted)
@@ -241,6 +247,8 @@ def page(**options: Unpack[PageOptions]) -> Result:
             "wiki page", titles[0], "txt", text.encode(), out=options["out"]
         )
     wiki_text.add_path(result, path)
+    if found.failure is not None:
+        found.failure.continue_with("run the command with the titles in not_read")
     return _finish("wiki page", result, found.failure)
 
 
@@ -338,6 +346,8 @@ def category(
     """
     default = DEFAULT_LIMIT if text else DEFAULT_MEMBERS
     wanted = Part(limit or default, resume)
+    if text:
+        files.check_out(None)
     with http.Client() as client:
         site = wiki_api.open_wiki(client, names["wiki"])
         found, texts = wiki.category(client, site, name, wanted, text=text)

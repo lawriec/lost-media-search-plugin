@@ -146,7 +146,9 @@ def _note(result: Result, shown: int, total: int, kind: str, path: Path) -> str:
 def _write(name: str, result: Result, extension: str, text: str) -> Path | None:
     try:
         path = result_path(name, result.subject, extension, investigation=result.folder)
-        path.write_text(text, encoding="utf-8")
+        # A file name can have a byte that is not UTF-8, which Python keeps as a
+        # character that UTF-8 cannot write.
+        path.write_text(text, encoding="utf-8", errors="backslashreplace")
     except OSError as error:
         terminal.warn(
             f"the result file cannot be written ({error.strerror}), "

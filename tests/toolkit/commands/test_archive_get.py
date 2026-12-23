@@ -377,6 +377,32 @@ def test_on_the_last_route_a_404_with_no_memento_is_no_capture(
     assert not any(Path("files").iterdir())
 
 
+@pytest.mark.parametrize(
+    ("refused", "error_code"),
+    [
+        (wayback("cdx-excluded"), "site_excluded"),
+        (html_answer(451), "http_status"),
+    ],
+)
+def test_on_the_last_route_a_refusal_is_not_a_capture(
+    web: FakeWeb, refused: httpx.Response, error_code: str
+) -> None:
+    """Only an archived page has the header of its time.
+
+    The playback answers come by hand, and the first one has the recorded headers of
+    the CDX server for an excluded site.
+    """
+    web.add(AVAILABLE, wayback("available-none"))
+    web.add(CDX, *[html_answer(504)] * 5)
+    web.add(PLAYBACK, refused)
+
+    code, envelope = run("get", EXCLUDED, *ONLY, "--at", "latest")
+
+    assert code == ServiceFailedError.exit_code
+    assert envelope["error"]["code"] == error_code
+    assert not any(Path("files").iterdir())
+
+
 def test_an_archived_page_that_gave_404_is_a_capture(web: FakeWeb) -> None:
     """The archive keeps the body of a 404 page, and the command writes it.
 

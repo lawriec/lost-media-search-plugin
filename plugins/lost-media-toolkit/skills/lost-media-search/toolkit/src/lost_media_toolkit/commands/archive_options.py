@@ -207,6 +207,14 @@ def start_of(
             not_done="the command sent no request.",
             next_step=f"run `lmt archive {kind} <url>`, or give --resume.",
         )
+    if url.startswith("*.") or url.endswith("*"):
+        message = "a URL with * is not a question to the two archives."
+        raise InvalidInputError(
+            message,
+            not_done="the command sent no request.",
+            next_step="give --match prefix for a folder, or --match domain for a site "
+            "with its subdomains, and a URL with no *.",
+        )
     usual = "exact" if kind == "list" else _match(url)
     question = Question(
         url=url,

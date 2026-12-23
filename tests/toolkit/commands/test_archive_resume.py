@@ -126,7 +126,7 @@ def test_the_parts_of_a_number_of_blocks_give_the_rows_of_one_call(
 def test_a_part_after_a_refusal_continues_at_the_crawl_that_was_refused(
     crawls: FakeCrawls,
 ) -> None:
-    """The key also comes with the error.
+    """The key also comes with the error, and the next step names it.
 
     The test makes the refusal by hand, because a recording must not cause one.
     """
@@ -143,6 +143,11 @@ def test_a_part_after_a_refusal_continues_at_the_crawl_that_was_refused(
     _parts, joined = in_parts(envelope["result"])
 
     assert joined == sorted(places(whole))
+    key = envelope["result"]["resume_key"]
+    assert (
+        envelope["error"]["next"]
+        == f"wait, then run `lmt archive list --resume {key}`."
+    )
 
 
 def test_the_parts_of_a_query_with_another_key_give_each_row(
@@ -335,6 +340,7 @@ def test_a_key_of_the_other_command_is_a_usage_error(crawls: FakeCrawls) -> None
     code, envelope = run("summary", "--resume", key)
 
     assert code == InvalidInputError.exit_code
+    assert envelope["error"]["code"] == "resume_not_found"
     assert f"lmt archive list --resume {key}" in envelope["error"]["next"]
 
 

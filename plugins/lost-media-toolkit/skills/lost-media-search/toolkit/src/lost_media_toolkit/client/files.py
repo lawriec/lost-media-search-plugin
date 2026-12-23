@@ -1,5 +1,6 @@
 """The investigation folder, and the result files that commands write in it."""
 
+import contextlib
 import unicodedata
 import uuid
 from collections.abc import Generator
@@ -127,23 +128,27 @@ def part_file(
 
 
 def check_out(out: Path | None, *, folder: bool = False) -> None:
-    """Stop before the work when the path of --out cannot be written.
+    """Stop before the work when the result file cannot be written.
 
-    `out` is a file, or the folder of the result files with `folder`. The function
-    makes the folder, so that no request goes out for a result that has no place.
-    It also opens the file itself, because the system can refuse only its name.
+    `out` is the file of --out, or the folder of the result files with `folder`. With
+    None, the function tests the folder of the usual result files, and leaves no new
+    folder there. It makes the folder of `out`, so that no request goes out for a
+    result that has no place. It also opens the file itself, because the system can
+    refuse only its name.
     """
-    if out is None:
-        return
-    file = out / "result" if folder else out.resolve()
+    usual = investigation_folder() / RESULT_FOLDER
+    is_new_folder = out is None and not usual.exists()
+    file = out / "result" if out is not None and folder else out
     with part_file(file, not_done="the command did not start its work.") as temporary:
         temporary.touch()
-        if folder:
-            return
-        is_new = not file.exists()
-        file.open("ab").close()
-        if is_new:
-            file.unlink()
+        if file is not None and not folder:
+            is_new = not file.exists()
+            file.open("ab").close()
+            if is_new:
+                file.unlink()
+    if is_new_folder:
+        with contextlib.suppress(OSError):
+            usual.rmdir()
 
 
 def write_result(

@@ -14,8 +14,7 @@ uvx --python 3.13 --from "<skill folder>/toolkit[torrent]" lmt torrent <info|get
 uvx --python 3.13 --from "<skill folder>/toolkit[browser]" lmt browser <URL>
 ```
 
-- There is no install step.
-  `uvx` builds the package into its cache, and it writes nothing into the skill folder or into the current folder.
+- With no install step, `uvx` builds the package into its cache, and it writes nothing into the skill folder or into the current folder.
   The start command works when the current folder or the skill folder is read-only.
 - The package runs on one minor version of Python, the one in the start command, because each package must have a build for it.
   `CONTRIBUTING.md` tells how the upgrade task raises the version.
@@ -209,6 +208,7 @@ A record that does not exist or does not parse reads as `None`.
   `note` of `shown` is the text before the path of the file, and `more` holds lines that follow the items in the text file.
   `last_line` ends the plain text on stdout, also when the items go to a file.
 - When the file cannot be written, for example in a read-only folder, stdout holds the full result, with a warning.
+  A command that always writes a file stops with `not_writable` before its first request.
 
 ### A partial result
 

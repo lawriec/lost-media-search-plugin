@@ -338,7 +338,7 @@ def test_an_excluded_site_stops_with_the_code_site_excluded(web: FakeWeb) -> Non
     assert error["code"] == "site_excluded"
     assert "excludes" in error["message"]
     assert "try again" not in error["next"]
-    assert f"lmt archive list {EXCLUDED} --in commoncrawl" in error["next"]
+    assert f'lmt archive list "{EXCLUDED}" --in commoncrawl' in error["next"]
     assert "archive.today for single pages" in error["next"]
     assert len(web.to(CDX)) == 1
 
@@ -392,6 +392,8 @@ def test_a_short_retry_after_is_obeyed(web: FakeWeb) -> None:
         ("changes", "a.com", "--max-crawls", "3"),
         ("get", "a.com", "--crawl", "CC-MAIN-2016-50"),
         ("list", "a.com", "--resume", "0123abcd"),
+        ("list", "a.com/*"),
+        ("summary", "*.a.com"),
         ("list", "--resume", "0123abcd", "--match", "host"),
         ("summary", "--resume", "0123abcd", "--in", "wayback"),
         (

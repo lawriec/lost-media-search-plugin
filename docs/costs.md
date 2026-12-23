@@ -66,6 +66,7 @@ The check before a call uses the same calculation.
 - The length of a YouTube video is unknown with no `--end`.
   `lmt ask --dry-run` then gives no estimate, and the check before the call counts 85,000 tokens.
   With `--start` or `--high-detail`, the model loads the full video or all of the rest, so the check counts the 1,048,576 tokens that the model can take.
+  A sound file with no length in its header counts the same number, because the model loads all of it.
 
 ## The cost limit
 

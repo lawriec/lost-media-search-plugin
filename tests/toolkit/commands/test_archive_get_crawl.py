@@ -514,3 +514,24 @@ def test_only_damaged_crawls_is_an_error_when_there_is_no_next_part(
 
     assert code == ServiceFailedError.exit_code
     assert envelope["error"]["code"] == "each_crawl_failed"
+
+
+def test_the_page_comes_before_its_redirect_of_the_same_period(
+    crawls: FakeCrawls,
+) -> None:
+    """A redirect to https has the same key as the page, and it has no text."""
+    other = ("other.arc.gz", 0, 9)
+    moved = gnu("20080101000000", other, status="301", redirect=f"https://{GNU}")
+    crawls.add(OLD, [[moved, gnu(GNU_TIME, GNU_RECORD)]])
+
+    assert passed("get", GNU, *ONLY, "--at", "2008")["timestamp"] == GNU_TIME
+
+
+def test_a_redirect_names_its_target(crawls: FakeCrawls) -> None:
+    """The file is not the page that the agent wants."""
+    target = f"https://{GNU}"
+    crawls.add(OLD, [[gnu(GNU_TIME, GNU_RECORD, status="301", redirect=target)]])
+
+    _code, envelope = run("get", GNU, *ONLY, "--at", GNU_TIME)
+
+    assert f"is a redirect to {target}" in envelope["warnings"][0]

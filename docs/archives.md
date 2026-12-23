@@ -63,6 +63,7 @@ For Common Crawl, `crawls_read` gives each crawl with its number of captures and
 - The command never changes the file of a key, so the same key gives the same part again.
   It deletes a file after 30 days, and a key with no file or a damaged file gives `resume_not_found`.
 - A continued `summary` adds its counts to the parts before.
+- A URL with `*` stops with `invalid_input`, because only the CDX server knows this form, and `--match` gives the same.
 - `changes` and `get` have no `--resume`: a shorter period, `--at` or `--crawl` gives more.
 
 ### The errors
@@ -70,7 +71,7 @@ For Common Crawl, `crawls_read` gives each crawl with its number of captures and
 | Case | Exit code and code |
 | --- | --- |
 | One archive failed, refused or hides the site, and the other one answered | 0, with a warning and the state |
-| Common Crawl refused, and it is the only selected archive | 5, `rate_limited`, with the rows before the refusal and the key of the next part. `get` gives a capture that it found before the refusal, with a warning |
+| Common Crawl refused, and it is the only selected archive | 5, `rate_limited`, with the rows before the refusal and the key of the next part. `changes` gives no rows. `get` gives a capture that it found before the refusal, with a warning |
 | The site is excluded, and the Wayback Machine is the only selected archive | 4, `site_excluded` |
 | The two archives failed | 4, or 5 when one cause is a rate limit, with `each_archive_failed` |
 | Each selected crawl failed, and the question has one part | 4, `each_crawl_failed` |
@@ -98,6 +99,7 @@ For Common Crawl, `crawls_read` gives each crawl with its number of captures and
 - A redirect capture is a redirect with a `Memento-Datetime` header.
   Its `id_` URL goes to the capture of the target address.
   The command follows it, and warnings name the redirect capture and the capture in the file.
+- An error page of the playback with no `Memento-Datetime` header is not a capture: a 404 means that there is none, and a refusal is an error.
   When the target has no capture, the result is empty, and a warning names the target address to search next.
 
 ## Common Crawl
@@ -153,6 +155,8 @@ All captures come from the files of `data.commoncrawl.org`, because the index se
 - `CC-MAIN-2015-06` and `CC-MAIN-2015-11` have no status and no type in their index.
   `--status` and `--mime` keep their rows, and a warning says so.
   `changes` reads the status in the record, and leaves out a redirect or an error page.
+- `get` takes a page before a redirect or an error page of the same period, because a redirect to `https` or `www` has the same URL key.
+  When only the redirect is there, a warning names its target.
 - The crawls before `CC-MAIN-2018-34` have no languages.
 - `get` reads the crawls that hold a full timestamp, the crawls of the year for a shorter one, and at most 12 crawls from the newest one for `latest`.
   It takes the nearest line that has a body, so not a `warc/revisit` line.

@@ -6,13 +6,12 @@ libtorrent comes from the extra `torrent`, so the base install does not have it.
 from __future__ import annotations
 
 import signal
-import tempfile
 import time
 from dataclasses import asdict, dataclass, field
 from pathlib import PurePath
 from typing import TYPE_CHECKING
 
-from lost_media_toolkit.client import ports, terminal
+from lost_media_toolkit.client import ports, process, terminal
 from lost_media_toolkit.models.errors import (
     InvalidInputError,
     Partial,
@@ -316,7 +315,7 @@ def _fetch_metadata(
     session: lt.session, params: lt.add_torrent_params, limit: int
 ) -> lt.torrent_info | None:
     web_seeds, params.url_seeds = params.url_seeds, []
-    with tempfile.TemporaryDirectory() as scratch:
+    with process.temporary_folder() as scratch:
         params.save_path = scratch
         params.flags |= lt.torrent_flags.upload_mode
         handle = session.add_torrent(params)

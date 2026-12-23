@@ -9,7 +9,6 @@ from __future__ import annotations
 
 import stat
 import sys
-import tempfile
 from dataclasses import dataclass
 from datetime import UTC, datetime
 from pathlib import Path
@@ -17,7 +16,7 @@ from typing import TYPE_CHECKING
 
 from filelock import Timeout
 
-from lost_media_toolkit.client import bittorrent, state
+from lost_media_toolkit.client import bittorrent, process, state
 from lost_media_toolkit.client.bittorrent import RESUME_FILE, Attempt
 from lost_media_toolkit.models.errors import InvalidInputError, SetupMissingError
 from lost_media_toolkit.models.results import Check, DoctorCheck, sentence
@@ -87,7 +86,7 @@ def require() -> None:
 def examine(source: str, timeout: int) -> Facts:
     """Give the file list and the health of a torrent, with no download of content."""
     require()
-    with tempfile.TemporaryDirectory() as scratch:
+    with process.temporary_folder() as scratch:
         return bittorrent.examine(source, Path(scratch), timeout)
 
 
@@ -130,7 +129,7 @@ def check_choice(
             message,
             not_done="nothing was downloaded.",
             next_step="run 'lmt torrent info' and give the indexes of files "
-            "that are not pad files.",
+            "that do not have the flag pad or unsafe path.",
             code="invalid_index",
         )
     if archive_item is not None:

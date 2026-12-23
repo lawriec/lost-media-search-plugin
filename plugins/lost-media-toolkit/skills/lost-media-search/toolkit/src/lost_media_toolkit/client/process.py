@@ -119,7 +119,7 @@ def temporary_folder() -> tempfile.TemporaryDirectory[str]:
         message = f"there is no folder for temporary files: {error.strerror}."
         raise SetupMissingError(
             message,
-            not_done="the program did not start.",
+            not_done="the command did not start its work.",
             next_step="set TMPDIR to a folder that you can write.",
             code="no_temporary_folder",
         ) from error

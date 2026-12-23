@@ -2,6 +2,8 @@
 
 from typing import Any
 
+import httpx
+
 from lost_media_toolkit.client import http, terminal
 from lost_media_toolkit.models.captures import Answer, Capture, Collector, Question
 from lost_media_toolkit.models.errors import ToolkitError
@@ -142,7 +144,13 @@ def nearest(
         return max(with_body, key=lambda row: row.timestamp, default=None), answer
     found = min(
         with_body,
-        key=lambda row: (distance(row.timestamp, requested), row.timestamp),
+        # A redirect to https or to www has the same URL key as its target, and it
+        # has no page.
+        key=lambda row: (
+            distance(row.timestamp, requested),
+            row.status not in {httpx.codes.OK, None},
+            row.timestamp,
+        ),
         default=None,
     )
     return found, answer

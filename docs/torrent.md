@@ -59,7 +59,7 @@ This file tells how the three torrent commands work.
 - `DIR` is a new folder, or the folder of an earlier attempt for the same torrent.
   A folder with other files gives `dest_in_use`.
 - The command checks the selection before the download.
-  An index that is not in the list, or a pad file, gives `invalid_index`.
+  An index that is not in the list, a pad file, or a file with the flag `unsafe path` gives `invalid_index`.
   A torrent of the Internet Archive gives `use_http` with the HTTP URL of each selected file, because its web seeds stop a download of selected files at 96 to 98%.
   More than `--max-size` GB (10^9 bytes) gives `too_large`.
   Each of these has exit code 2.

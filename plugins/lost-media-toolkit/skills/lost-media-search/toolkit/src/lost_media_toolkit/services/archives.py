@@ -88,6 +88,7 @@ class Start:
                 message,
                 not_done="the command sent no request.",
                 next_step=f"run `lmt archive {start.kind} --resume {key}`.",
+                code="resume_not_found",
             )
         return start
 

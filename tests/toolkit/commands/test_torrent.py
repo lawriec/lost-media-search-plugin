@@ -5,6 +5,7 @@ import importlib.abc
 import json
 import socket
 import sys
+import tempfile
 from collections.abc import Callable, Iterator
 from pathlib import Path
 
@@ -456,3 +457,14 @@ def test_a_libtorrent_that_does_not_load_fails(monkeypatch: pytest.MonkeyPatch) 
     assert type(bittorrent.LOAD_ERROR) is ImportError
     assert check.state == "fail"
     assert BROKEN in check.detail
+
+
+def test_with_no_temporary_folder_the_error_tells_what_to_set(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    """The metadata of a magnet goes to a temporary folder."""
+    monkeypatch.setattr(tempfile, "tempdir", str(tmp_path / "none"))
+
+    error = run_info(f"magnet:?xt=urn:btih:{'a' * 40}")["error"]
+
+    assert (error["code"], error["exit"]) == ("no_temporary_folder", 3)
