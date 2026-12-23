@@ -203,8 +203,11 @@ def test_the_result_asks_for_the_records_of_a_task_with_no_brief(
     result = CliRunner().invoke(main, ["init", "case", "--in", str(tmp_path), "--json"])
 
     next_step = json.loads(result.stdout)["result"]["next"]
-    assert "when there is no brief, write each search into search-log.md" in next_step
-    assert "each finding, each contact and each step for the user" in next_step
+    assert "Also when there is no brief, write each finding, each contact" in next_step
+    assert "one line into search-log.md for each search" in next_step
+    form = next_step.splitlines()[-1]
+    assert form.startswith("- <date> |")
+    assert form in (tmp_path / "case" / "search-log.md").read_text(encoding="utf-8")
     assert f"Run each lmt command in {tmp_path / 'case'}." in next_step
 
 

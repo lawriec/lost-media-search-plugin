@@ -12,7 +12,7 @@
 
 ## Brief
 
-<!-- After the alignment, write each part, give each part to the user in one message, and ask for the approval.
+<!-- After the user answered the alignment, write each part, give each part to the user in one message, and ask for the approval.
 An answer at the alignment is not the approval.
 Write the date of the approval here, and start no work of the plan before it. -->
 

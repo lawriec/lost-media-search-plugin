@@ -40,7 +40,6 @@ uvx --python 3.13 --from "<skill folder>/toolkit[torrent]" lmt torrent <info|get
 
 - In this skill, `lmt <command>` means the full line.
 - Run `lmt` from the investigation folder, because it writes large results to its `files/`.
-- With `--json`, `files` gives the path of each written file.
 - After an error, do its `next:` step before you try again.
 - Run `lmt doctor` one time at the start of each session.
   When a tool or service fails with no clear cause, run its check, for example `lmt doctor --only youtube`.
@@ -91,6 +90,7 @@ Write to no person, and use no sign-in of the user.
 
 Give the user one message with each row of this table, also a row with nothing to show.
 Add the other questions of `techniques/intake-and-records.md`.
+Then stop, and write the brief only after the answers.
 
 | You show | The user gives |
 | --- | --- |
@@ -226,7 +226,7 @@ Without it, the step waits as an entry in `## For the user`.
 - **Messages: no standing approval is possible.**
   Read `techniques/contacts.md` first.
   Write the draft into the contact record in `contacts/`, and put its path and the facts into `## For the user`.
-  The user approves the exact text.
+  Show the exact text to the user, who approves it.
   Send it only through a service that the user connected; if there is none, tell the user to send it.
   The user also sends each request form.
 - **Public posts: the same.**
@@ -263,7 +263,7 @@ Without it, the step waits as an entry in `## For the user`.
 
 Keep these records also for a short task.
 
-- Write each search in `search-log.md` when you do it, also a search that found nothing.
+- Write one line in `search-log.md` for each search and each page when you do it, also when you found nothing.
 - Write each dead end with its exact method.
 - Give each finding its confidence and its method chain: the tool, the exact input, the source and your reasoning.
 - Keep downloads, frames and transcripts in `files/`, and a copy of each page that a finding depends on.
@@ -281,5 +281,5 @@ Give a report when you stop:
 - the total of `lmt cost total`, one time, after a paid call;
 - the next steps that the user can take, such as a physical archive, a community post or an auction.
 
-Say clearly when you found nothing, and do not give a guess as a find.
+Do not give a guess as a find.
 Tell the user about a high legal risk, such as a warning or a takedown: the user decides if the investigation stops.
