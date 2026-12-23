@@ -123,10 +123,9 @@ Each address below answered a script in 2026-12, if its entry does not say somet
   - Philippine Television Archives: `https://www.facebook.com/PhilippineTelevisionArchivesOFFICIAL/`.
 
 - **Lost Media Philippines Wiki**, with about 66 articles, most of them on TV programmes and commercials.
-  Its API answers.
 
   ```bash
-  curl -sG -A "lost-media-toolkit" https://lostmediaphilippines.fandom.com/api.php --data-urlencode action=query --data-urlencode list=search --data-urlencode "srsearch=commercial" --data-urlencode srwhat=text --data-urlencode srlimit=50 --data-urlencode format=json | jq -r '.query.search[].title'
+  lmt wiki search lostmediaphilippines.fandom.com "commercial"
   ```
 
 - **PinoyExchange**, a large forum on TV, films and music that gives an error (HTTP 530).

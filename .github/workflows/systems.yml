@@ -53,7 +53,7 @@ jobs:
         run: |
           xvfb-run --auto-servernum uv run lmt browser http://127.0.0.1:9/ --json > answer.json || true
           jq --raw-output .error.message answer.json
-          jq --raw-output .error.next answer.json | grep --only-matching --perl-regexp '`\K[^`]*sudo[^`]*' \
+          jq --raw-output .error.next answer.json | grep --only-matching "echo 'abi.*/etc/apparmor.d/lmt-browser" \
             | sed 's#/tmp/lmt/#/tmp/{lmt,pytest-of-*/**}/#' > permit.sh
           cat permit.sh
           bash permit.sh

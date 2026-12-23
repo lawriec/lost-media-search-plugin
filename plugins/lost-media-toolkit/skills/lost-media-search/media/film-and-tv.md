@@ -248,12 +248,12 @@ lmt archive list "animax-southasia.com/schedule/" --match prefix --status 200 --
   For example, `nick.com/tv/schedule` gives programme names and no times, so use printed listings for such a channel.
 - **Disney Channel, day by day.**
   The wiki Disney Channel Broadcast Archives has a page for each day, with the times, the programmes, the episodes and its sources.
-  For a title, use the search line for a Fandom wiki, from the file about wikis, with the host `dcba.fandom.com`.
+  For a title, use `lmt wiki search dcba.fandom.com "<title>"`.
   The line below reads one day (checked 2026-12).
   Trap: fans write it, so confirm an important date with a source that the page names.
 
 ```bash
-curl -sGL -A "lost-media-toolkit" https://dcba.fandom.com/api.php --data-urlencode action=parse --data-urlencode "page=December 11, 1999" --data-urlencode prop=wikitext --data-urlencode format=json --data-urlencode formatversion=2 | jq -r .parse.wikitext
+lmt wiki page dcba.fandom.com "December 11, 1999"
 ```
 
 ## Captions, logs and official files

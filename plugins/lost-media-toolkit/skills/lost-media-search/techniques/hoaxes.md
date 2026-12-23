@@ -129,14 +129,13 @@ More witnesses do not prove that a work exists, because a public story makes oth
 
 Look for the media in these categories before a long search:
 
-| Wiki | API | Categories |
+| Wiki | Host | Categories |
 | --- | --- | --- |
-| The Lost Media Archive | `https://lostmediaarchive.fandom.com/api.php` | `Fake`, `Fake Media`, `Debunked Fake media`, `Hoax`, `Existence Unconfirmed` |
-| Lostwave's Finest, for songs | `https://lostwaves-finest.fandom.com/api.php` | `Hoaxes` (169 pages) |
+| The Lost Media Archive | `lostmediaarchive.fandom.com` | `Fake`, `Fake Media`, `Debunked Fake media`, `Hoax`, `Existence Unconfirmed` |
+| Lostwave's Finest, for songs | `lostwaves-finest.fandom.com` | `Hoaxes` (169 pages) |
 
-The APIs answered a script on 2026-12-22.
-The file about wikis gives the status categories of the Lost Media Wiki, and the command that lists a category.
-Change the address and the category in that command.
+`lmt wiki category <host> "<category>"` lists a category (checked 2026-12-23).
+The file about wikis gives the status categories of the Lost Media Wiki.
 
 - Read the article for the reason.
   Trap: a page in `Non-existence confirmed` can be about genuine media with only one part that never existed.

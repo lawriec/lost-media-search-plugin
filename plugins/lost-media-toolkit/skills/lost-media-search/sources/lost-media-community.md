@@ -19,10 +19,10 @@ Search with the title, and also with two or three words of the description.
 Many threads do not have the title of the media.
 
 1. **The Lost Media Wiki** (`lostmediawiki.com`).
-   Search its titles and its text through the wiki API, or search `site:lostmediawiki.com "<title>"`.
+   Search its titles and its text with `lmt wiki search`, or search `site:lostmediawiki.com "<title>"`.
 2. **The Lost Media Archive** (`lostmediaarchive.fandom.com`).
    It is a different community with separate articles, so check it also when the first wiki has an article.
-   Read it through its wiki API.
+   Read it with `lmt wiki`.
 3. **The wiki of the country of origin.**
    The community of a country can have its own lost media wiki, with local media that the English wikis do not have.
    The file for the region gives its address.

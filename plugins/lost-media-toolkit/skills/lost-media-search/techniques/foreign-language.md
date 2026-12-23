@@ -21,17 +21,18 @@ Search the original title in its own script, because it finds pages that no tran
 Do not translate the English title back into the language, because the original title is often different.
 
 - **The title in each language.**
-  This line gives the title of a Wikipedia article in each other language:
+  This line gives the title of a Wikipedia article in each other language, and the file that it names has all of them:
 
 ```bash
-curl -sG -A "lost-media-toolkit" https://en.wikipedia.org/w/api.php --data-urlencode action=query --data-urlencode "titles=Spirited Away" --data-urlencode redirects=1 --data-urlencode prop=langlinks --data-urlencode lllimit=500 --data-urlencode format=json --data-urlencode formatversion=2 | jq -r '.query.pages[].langlinks[]? | "\(.lang) \(.title)"'
+lmt wiki page en.wikipedia.org "Spirited Away"
 ```
 
 - **No article in a language.**
-  Read the labels and the other names on the Wikidata item, because it can have a language with no article:
+  Read the names on the Wikidata item, because it can have a language with no article.
+  The original title is usually the first name:
 
 ```bash
-curl -sG -A "lost-media-toolkit" https://www.wikidata.org/w/api.php --data-urlencode action=wbgetentities --data-urlencode sites=enwiki --data-urlencode "titles=Spirited Away" --data-urlencode "props=labels|aliases" --data-urlencode format=json | jq -r '.entities[] | (.labels[]?, .aliases[]?[]?) | "\(.language) \(.value)"'
+lmt wiki item "Spirited Away"
 ```
 
 - **No article at all.**

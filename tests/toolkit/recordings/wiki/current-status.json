@@ -1,0 +1,15 @@
+{
+  "service": "Wikis",
+  "recorded": "2026-12-23",
+  "request": {
+    "method": "GET",
+    "url": "https://lostmediawiki.com/w/api.php?action=query&pageids=44910&redirects=1&prop=revisions&rvprop=ids%7Ctimestamp%7Csize&rvslots=main&format=json&formatversion=2"
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json; charset=utf-8"
+    },
+    "text": "{\"batchcomplete\":true,\"query\":{\"redirects\":[{\"from\":\"Mentally Advanced Series \\\"Redirect Animation\\\" (lost internet animation; 2013)\",\"to\":\"Mentally Advanced Series \\\"Redirect Animation\\\" (found internet animation; 2013)\"}],\"pages\":[{\"pageid\":11076,\"ns\":0,\"title\":\"Mentally Advanced Series \\\"Redirect Animation\\\" (found internet animation; 2013)\",\"revisions\":[{\"revid\":352252,\"parentid\":233960,\"timestamp\":\"2026-10-23T00:33:17Z\",\"size\":4339}]}]}}"
+  }
+}

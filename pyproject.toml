@@ -174,8 +174,8 @@ type = "layers"
 containers = ["lost_media_toolkit.commands"]
 layers = [
   "cli",
-  "archive | browser | captions | cost | doctor | find_clip | game_names | gemini | investigation | media | search | torrent",
-  "archive_options | archive_text",
+  "archive | browser | captions | cost | doctor | find_clip | game_names | gemini | investigation | media | search | torrent | wiki",
+  "archive_options | archive_text | wiki_options | wiki_text",
   "output | params",
 ]
 
@@ -190,6 +190,8 @@ layers = [
 # The readers of the answers of the torrent indexes are a part of their service, because
 # of the file length.
 # The ledger is below the paid services, because each of them uses it.
+# The two wiki services share the API of a wiki, and the text of its pages is a part of
+# the wiki service in its own module, because the service is too long for one module.
 name = "The services do not import each other, apart from the shared modules and the parts of a service"
 type = "layers"
 containers = ["lost_media_toolkit.services"]
@@ -197,9 +199,9 @@ layers = [
   "page_changes",
   "archived_page",
   "archives",
-  "captions | clip_match | common_crawl | frames | game_names | gemini | investigation | kagi | local_setup | torrent | torrent_indexes | transcription | video_sites | wayback_machine | web_page | web_services",
-  "crawl_reader | media_source | model_service | pages | records | torrent_rows",
-  "crawl_index | crawls | ledger",
+  "captions | clip_match | common_crawl | frames | game_names | gemini | investigation | kagi | local_setup | torrent | torrent_indexes | transcription | video_sites | wayback_machine | web_page | web_services | wiki | wikidata",
+  "crawl_reader | media_source | model_service | pages | records | torrent_rows | wiki_pages",
+  "crawl_index | crawls | ledger | wiki_api",
   "url_keys",
 ]
 
@@ -222,6 +224,10 @@ source_modules = [
   "lost_media_toolkit.services.video_sites",
   "lost_media_toolkit.services.web_page",
   "lost_media_toolkit.services.web_services",
+  "lost_media_toolkit.services.wiki",
+  "lost_media_toolkit.services.wiki_api",
+  "lost_media_toolkit.services.wiki_pages",
+  "lost_media_toolkit.services.wikidata",
 ]
 forbidden_modules = [
   "lost_media_toolkit.services.crawl_index",
@@ -254,10 +260,48 @@ source_modules = [
   "lost_media_toolkit.services.wayback_machine",
   "lost_media_toolkit.services.web_page",
   "lost_media_toolkit.services.web_services",
+  "lost_media_toolkit.services.wiki",
+  "lost_media_toolkit.services.wiki_api",
+  "lost_media_toolkit.services.wiki_pages",
+  "lost_media_toolkit.services.wikidata",
 ]
 forbidden_modules = [
   "lost_media_toolkit.services.media_source",
   "lost_media_toolkit.services.model_service",
+]
+
+[[tool.importlinter.contracts]]
+name = "Only the wiki services use the API of a wiki"
+type = "forbidden"
+source_modules = [
+  "lost_media_toolkit.services.archived_page",
+  "lost_media_toolkit.services.archives",
+  "lost_media_toolkit.services.captions",
+  "lost_media_toolkit.services.common_crawl",
+  "lost_media_toolkit.services.crawl_index",
+  "lost_media_toolkit.services.crawl_reader",
+  "lost_media_toolkit.services.crawls",
+  "lost_media_toolkit.services.frames",
+  "lost_media_toolkit.services.gemini",
+  "lost_media_toolkit.services.investigation",
+  "lost_media_toolkit.services.kagi",
+  "lost_media_toolkit.services.ledger",
+  "lost_media_toolkit.services.local_setup",
+  "lost_media_toolkit.services.media_source",
+  "lost_media_toolkit.services.model_service",
+  "lost_media_toolkit.services.page_changes",
+  "lost_media_toolkit.services.pages",
+  "lost_media_toolkit.services.records",
+  "lost_media_toolkit.services.torrent",
+  "lost_media_toolkit.services.transcription",
+  "lost_media_toolkit.services.url_keys",
+  "lost_media_toolkit.services.video_sites",
+  "lost_media_toolkit.services.wayback_machine",
+  "lost_media_toolkit.services.web_services",
+]
+forbidden_modules = [
+  "lost_media_toolkit.services.wiki_api",
+  "lost_media_toolkit.services.wiki_pages",
 ]
 
 [[tool.importlinter.contracts]]

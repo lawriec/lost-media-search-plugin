@@ -1,5 +1,6 @@
 """The plain text of the results of `lmt archive`."""
 
+from lost_media_toolkit.commands.output import count_text
 from lost_media_toolkit.models.captures import (
     COMMON_CRAWL,
     COUNT_NAMES,
@@ -29,13 +30,6 @@ REASONS = {
     "no_language": "with no language field",
 }
 PLURALS = {"mime": "types", "status": "statuses"}
-
-
-def count_text(number: int, noun: str) -> str:
-    """Give a count with its noun, for example "1 capture" or "3 captures"."""
-    if number == 1:
-        return f"1 {noun}"
-    return f"{number} {noun}{'es' if noun.endswith('s') else 's'}"
 
 
 def subject(question: Question) -> str:

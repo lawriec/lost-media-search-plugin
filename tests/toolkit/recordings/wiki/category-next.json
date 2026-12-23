@@ -1,0 +1,15 @@
+{
+  "service": "Wikis",
+  "recorded": "2026-12-23",
+  "request": {
+    "method": "GET",
+    "url": "https://lostmediawiki.com/w/api.php?action=query&list=categorymembers&cmtitle=Category%3AExistence+unconfirmed&cmprop=ids%7Ctitle&cmlimit=2&cmcontinue=page%7C313938302d50524553454e54204e4153434152204355502053455249455320285041525449414c4c5920464f554e4420464f4f54414745204f46204e41534341522052414345533b20313938302d50524553454e5429%7C69286&continue=-%7C%7C&format=json&formatversion=2"
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json; charset=utf-8"
+    },
+    "text": "{\"batchcomplete\":true,\"continue\":{\"cmcontinue\":\"page|3139393020284c4f5354204255494c44204f462043414e43454c4c454420434f4d4d4f444f5245203634205445585420414456454e545552452047414d453b204558495354454e434520554e434f4e4649524d45443b203139383429|108244\",\"continue\":\"-||\"},\"query\":{\"categorymembers\":[{\"pageid\":69286,\"ns\":0,\"title\":\"1980-present NASCAR Cup Series (partially found footage of NASCAR races; 1980-present)\"},{\"pageid\":67758,\"ns\":0,\"title\":\"1986 State of the Union Address (lost pre-Challenger disaster version of American presidential speech; existence unconfirmed; 1986)\"}]}}"
+  }
+}

@@ -14,6 +14,7 @@ from datetime import date
 from pathlib import Path
 
 import httpx
+from lost_media_toolkit.client.policies import HostPolicy
 from lost_media_toolkit.models import config
 
 RECORDINGS = Path(__file__).resolve().parent / "recordings"
@@ -60,7 +61,8 @@ class Recorder:
     """The requests of one service, and the folder of their files.
 
     A request that needs an earlier answer is a function: it gets the answers so
-    far, by the name of their request.
+    far, by the name of their request. `policy` has the pace for hosts that are not
+    in the table of the client.
     Each pattern in `hidden` finds a value that no file holds, such as the name of a
     user. Its first group is the text before the value.
     """
@@ -68,6 +70,7 @@ class Recorder:
     service: str
     folder: str
     requests: tuple[Step, ...]
+    policy: HostPolicy | None = None
     hidden: tuple[re.Pattern[str], ...] = ()
 
 

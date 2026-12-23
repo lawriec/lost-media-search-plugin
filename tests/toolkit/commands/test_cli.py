@@ -24,6 +24,7 @@ COMMANDS = (
     "find-clip",
     "game-names",
     "torrent",
+    "wiki",
     "cost",
     "init",
     "doctor",

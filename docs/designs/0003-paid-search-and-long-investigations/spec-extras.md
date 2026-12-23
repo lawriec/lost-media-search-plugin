@@ -21,12 +21,12 @@ Proposed: the new modules, and the files that change.
 
 | Layer | New module | Content |
 | --- | --- | --- |
-| `commands` | `wiki.py`, `browser.py`, `find_clip.py`, `game_names.py` | The options and the result of each command. `lmt torrent search` goes into `torrent.py` |
-| `services` | `wiki.py`, `wikidata.py`, and `wiki_api.py` below them | The reads of a wiki, the item of Wikidata; the address of the API, the pace, the errors in an answer, the long lists |
+| `commands` | `wiki.py` with its parts `wiki_options.py` and `wiki_text.py`, `browser.py`, `find_clip.py`, `game_names.py` | The options and the result of each command. `lmt torrent search` goes into `torrent.py` |
+| `services` | `wiki.py`, `wikidata.py`, and `wiki_pages.py` and `wiki_api.py` below them | The lists of a wiki, the item of Wikidata; the text of the pages; the address of the API, the pace, the errors in an answer, the long lists |
 | `services` | `torrent_indexes.py` with `torrent_rows.py` below it, `web_page.py`, `clip_match.py`, `game_names.py` | The indexes and the join, the readers of their answers, the files of a page, the score of a clip, the names in a file |
 | `client` | `browser.py` | Each call to Playwright, with its import in a `try` block, as `bittorrent.py` has it for libtorrent |
 
-The import contracts in the root `pyproject.toml` get these modules, and only `wiki.py` and `wikidata.py` use `wiki_api.py`.
+The import contracts in the root `pyproject.toml` get these modules, and no other service uses `wiki_pages.py` and `wiki_api.py`.
 The development environment gets the toolkit with its two extras, and `numpy` leaves the list of the development tools.
 
 | Package | Where | Reason |
@@ -38,7 +38,6 @@ The development environment gets the toolkit with its two extras, and `numpy` le
 ## lmt wiki
 
 It reads a MediaWiki site through its API.
-It takes the place of 29 `curl` lines with `api.php` in 10 files of the skill, and 16 of them are in `sources/wikis.md`.
 
 Proposed: `WIKI` is the host of the wiki, with a language part when it has one, such as `lostmedia.fandom.com/es`, or the full address of its `api.php`.
 Each result has `wiki`, the host that answered, because an old Fandom address redirects to the new one.
@@ -57,48 +56,47 @@ Each result has `wiki`, the host that answered, because an old Fandom address re
 | Subcommand | Fields (proposed) |
 | --- | --- |
 | `search` | `query`, `searched` (`text`, `titles` or `prefix`), `total` when the wiki gives it, `pages` (`title`, `url`, `found_as`, `snippet`, `size`, `timestamp`), `resume_key`, `text_path` |
-| `page` | `pages` (`title`, `url`, `redirected_from`, `missing`, `revision`, `characters`, `sections`, `external_links`, `languages`), `text_path` |
+| `page` | `pages` (`title`, `url`, `redirected_from`, `missing`, `revision`, `characters`, `sections`, `external_links`, `languages`), `not_read` for several titles, `text_path` |
 | `history` | `title`, `is_redirect`, `revisions` (`revision`, `timestamp`, `user`, `comment`, `size`, `change`), `resume_key` |
-| `log` | `title`, `entries` (`type`, `action`, `timestamp`, `user`, `comment`), `resume_key` |
+| `log` | `title`, `entries` (`type`, `action`, `timestamp`, `user`, `comment`, `moved_to`), `resume_key` |
 | `category` | `category`, `pages` (`title`, `url`, `namespace`), `resume_key`, `text_path` |
 | `item` | `id`, `url`, `label`, `description`, `names` (`language`, `value`, `kind`), `external_ids` (`property`, `name`, `value`), `matches` |
 
 - `search` reads the text of the articles, and `--titles` reads only the titles.
   With no kind, the Lost Media Wiki searches only the titles, and an agent then records a false dead end.
-- `--prefix` gives each title that starts with the words.
-- With `--titles`, `title` is the current title and `found_as` is the old one, because the Lost Media Wiki renames an article when its status changes.
+- `--prefix` gives each title that starts with the words, and in the namespace 14 it reads the list of all categories, because the Lost Dubbing Wiki has 186 categories that start with "Lost" and pages for only 85 of them.
+- `title` is the current title and `found_as` is an old one, because the Lost Media Wiki renames an article when its status changes, and each of its searches finds old titles.
 - `page` with one title also gives the sections, the external links and the names in other languages.
-  Two to 50 titles go in one request, and then only the text comes back.
-  The text always goes to a file, as wikitext.
+  Several titles go in requests of at most 50 and give only the text, and the text always goes to a file, as wikitext.
 - `--plain` gives text with no markup for one page, and on Fandom, which does not have it, the wikitext with a warning.
 - `page` follows a redirect and names it.
   `history` does not, because the old text of a merged article is in the history of the old title.
-- `history` starts with the first revision, and `change` is the difference in bytes to the revision before.
+- `history` starts with the first revision, and `change` is the difference in bytes to the revision before, or null when the list does not have that revision.
 - `item` takes the title of an article, or a Q number.
   With no item for the title, it searches Wikidata for the name and gives up to 5 rows in `matches`.
-  `names` holds the labels and the other names in each language, for the forms of the target.
+  `names` holds the original title first, then the labels and the other names in each language, for the forms of the target.
 
 ### The traps of lmt wiki
 
 | Trap | What the code does |
 | --- | --- |
 | Two API paths | A Fandom wiki has `/api.php`, after its language part, and Wikipedia and the Lost Media Wiki have `/w/api.php`. For another wiki, the command asks `/w/api.php` and then `/api.php` for the facts of the site. An incorrect path gives 403 on the Lost Media Wiki and a redirect on Fandom, so only the second failure stops the command. Proposed: the state folder keeps the path of each wiki for 30 days, in `cache/wikis.json` |
-| Fandom | Its search is a different engine, which refuses a search of the titles only and gives no snippets. It can fail with `FailedToCallUnifiedSearch` (2026-12-23-review-lmt-commands.md) |
-| An error inside a 200 answer | The body has the field `error`. Three known codes are temporary: `FailedToCallUnifiedSearch` (2026-12-23-review-lmt-commands.md), `cirrussearch-too-busy-error` (2026-12-23-research-direct-routes.md), and `maxlag`, which `sources/wikis.md` names now. For these, the client sends the request again with its usual waits. Proposed: `HostPolicy.temporary` becomes a function that reads the field, because the text of an article can also hold these words |
-| Long lists | One request gives 500 rows, or 50 with their text. The command follows `continue` up to `--limit`, and `resume_key` holds the place of the next part. Proposed: with `--text`, the default of `--limit` is 50, which is about 700 KB in `sources/wikis.md` now |
+| Fandom | Its search is a different engine, which gives no snippets and no total. Fandom and Wikipedia refuse a search of the titles only, with the code `search-title-disabled` and the status 200. It can fail with `FailedToCallUnifiedSearch` (2026-12-23-review-lmt-commands.md) |
+| An error inside a 200 answer | The body has the field `error`. Three known codes are temporary: `FailedToCallUnifiedSearch` (2026-12-23-review-lmt-commands.md), `cirrussearch-too-busy-error` (2026-12-23-research-direct-routes.md), and `maxlag`, which `sources/wikis.md` names now. For these, the client sends the request again with its usual waits. `HostPolicy.temporary` is a function that reads the field, because the text of an article can also hold these words |
+| Long lists | One request gives 500 rows, or 50 with their text. The command follows `continue` up to `--limit`, and `resume_key` names the place of the next part, which the state folder keeps for 30 days with the question. Proposed: with `--text`, the default of `--limit` is 50, which is about 700 KB in `sources/wikis.md` now |
 | The pace | Wikipedia gives 429 after about 10 fast requests, so the interval is 5 s for each wiki. A request to a Wikimedia site has `maxlag=5` |
 | A deleted article | `page` gives `missing: true` with exit code 0, and a warning names `lmt wiki log` |
 
 | Code (proposed) | Exit code | When |
 | --- | --- | --- |
 | `no_wiki_api` | 2 | The two paths give no API. The next step is the full address of `api.php` |
-| `title_search_off` | 2 | The wiki refuses `--titles`. The next step is `--prefix` |
+| `title_search_off` | 2 | The wiki refuses `--titles`. The next step is `--prefix`, or `intitle:` for a site of Wikimedia |
+| `resume_not_found` | 2 | The key is not from this list, or it is too old |
 | `wiki_error` | 4 | Another error of the API, or a temporary one after the retries. The message has the code and the text of the wiki |
-| `http_status` | 4 | The wiki refuses the client on the two paths |
-| `rate_limited` | 5 | The usual limit. The rows and the text so far are saved, with `resume_key` |
+| `http_status` | 4 | The wiki refuses the client on one path or the two, and no path has an API. Or the server fails after the retries |
+| `rate_limited` | 5 | The usual limit. The rows and the text of each complete part are saved, with `resume_key`, or with `not_read` for `page` |
 
-Two `curl` lines stay in the skill, in `sources/wikis.md` and `sources/directories.md`: the queries to `query.wikidata.org/sparql`.
-Each query is new, and this service is not the MediaWiki API.
+Two `curl` lines stay in the skill, in `sources/wikis.md` and `sources/directories.md`: the queries to `query.wikidata.org/sparql`, because this service is not the MediaWiki API.
 
 ## lmt torrent search
 
@@ -282,8 +280,10 @@ For a test in the build:
   Ubuntu with its default needs an AppArmor profile from the user, and the sandbox of Codex CLI permits no start.
 - Does the window open in WSL, which has no test (it opens when only `WAYLAND_DISPLAY` is set)?
 - Settled: the download of Chromium 161 has 218 MB on Linux, 332 MB on Windows, and 204 MB on macOS with an Apple processor.
-- Does Fandom count the requests to all its wikis together, so that all hosts of `fandom.com` must share one pace?
+- Does Fandom count the requests to all its wikis together?
+  Not settled: 30 fast requests to one wiki and then one to a second wiki met no limit, so one pace for each host is sufficient.
 - What does a wiki answer when it refuses `--titles`, and which other temporary errors do the wikis give?
+  Answer: `search-title-disabled` with the status 200, and no other temporary error.
 - Do BT4G and Bitsearch give a second page, because the first version reads only one page of each index?
   Answer: Bitsearch does, with `&page=2`, and the RSS of BT4G does not.
 - Does Knaben v2 give torrents of Rutracker and 1337x, so that it is one more index for Russian media (2026-12-23-research-direct-routes.md)?

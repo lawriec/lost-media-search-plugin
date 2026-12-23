@@ -52,6 +52,7 @@ The agent runs the commands of the toolkit for you:
 | --- | --- | --- |
 | `lmt search` | Searches the web, images, videos, podcasts and news | Kagi |
 | `lmt archive` | Lists, counts, compares and gets old copies of pages in the Wayback Machine and Common Crawl | No |
+| `lmt wiki` | Searches and reads Wikipedia, the Lost Media Wiki, Fandom wikis and Wikidata | No |
 | `lmt ask` | Answers a question about an audio or video file, or about a YouTube video | Gemini |
 | `lmt transcribe` | Writes a transcript with times | Gemini |
 | `lmt frame` | Writes pictures from a video at exact times | No |
@@ -85,8 +86,7 @@ If you have no preference, use Claude Code or Codex CLI, because the toolkit run
 
 - **A browser** helps with a page that needs JavaScript.
   In Codex CLI, the agent opens it with `lmt browser`, which first downloads Chromium (200 to 330 MB).
-  Chromium does not start in the sandbox of Codex, so Codex asks for an approval to run it outside.
-  On Ubuntu 23.10 or later, Chromium can also need a permission of the system, which step 4 of [INSTALL.md](INSTALL.md) explains.
+  Chromium can need an approval in Codex and a permission of the system on Ubuntu, which [INSTALL.md](INSTALL.md) explains.
   With no browser, the agent reads an archived copy of the page or gives you the link.
   The browsers of Claude refuse Reddit now (December 2026).
 - **Your sign-ins.**

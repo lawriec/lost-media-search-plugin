@@ -57,8 +57,8 @@ Those from YouTube to the torrent indexes give the state of `network`, which sen
 | YouTube, YouTube captions | One run of yt-dlp reads one video, and downloads its captions | `video_sites.py` |
 | Dailymotion, Vimeo, Niconico, Bilibili | yt-dlp reads one video | `video_sites.py` |
 | Internet Archive search | One search for one item, with the interface that `ia search` uses with `-p rows` or `-p page` | `web_services.py` |
-| Wikipedia, Lost Media Wiki, Lost Media Archive | One search with the interface of the wiki | `web_services.py` |
 | Reddit archive | The newest post of one subreddit in Arctic Shift | `web_services.py` |
+| Wikipedia, Lost Media Wiki, Lost Media Archive | One search with the interface of the wiki | `wiki.py` |
 | Wayback | The availability API and one CDX line for `example.com` | `wayback_machine.py` |
 | Common Crawl | The start of the index of the newest crawl. The list of crawls is one more request when its cache is too old, and a warning tells when the list is an old one | `common_crawl.py` |
 | torrent indexes | One search for the free film Sintel in each index but Filemood, which can refuse a second request. The state is `ok` when one index finds the film, and `detail` has the error of each other one | `torrent_indexes.py` |

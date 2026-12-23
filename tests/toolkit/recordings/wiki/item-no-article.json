@@ -1,0 +1,15 @@
+{
+  "service": "Wikis",
+  "recorded": "2026-12-23",
+  "request": {
+    "method": "GET",
+    "url": "https://www.wikidata.org/w/api.php?action=wbgetentities&props=labels%7Caliases%7Cdescriptions%7Cclaims&sites=enwiki&titles=Jim+Hensen+puppeteer&normalize=1&format=json&formatversion=2"
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json; charset=utf-8"
+    },
+    "text": "{\"entities\":{\"-1\":{\"site\":\"enwiki\",\"title\":\"Jim Hensen puppeteer\",\"missing\":\"\"}},\"success\":1}"
+  }
+}

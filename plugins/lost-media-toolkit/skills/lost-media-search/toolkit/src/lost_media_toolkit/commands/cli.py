@@ -16,6 +16,7 @@ from lost_media_toolkit.commands import (
     media,
     search,
     torrent,
+    wiki,
 )
 from lost_media_toolkit.models.config import VERSION
 
@@ -32,6 +33,7 @@ def main() -> None:
 for each in (
     search.search,
     archive.group,
+    wiki.group,
     browser.browser,
     gemini.ask,
     gemini.transcribe,

@@ -152,10 +152,10 @@ Add these words to the title.
 - **Beeld & Geluid**, the archive of Dutch broadcasting: `https://www.beeldengeluid.nl/`.
   Its catalogue search gives a script no answer, so give the link to the user.
 
-- **The wiki of Beeld & Geluid**, with about 21,000 articles on Dutch programmes, makers and episodes: this wiki API needs no key.
+- **The wiki of Beeld & Geluid**, with about 21,000 articles on Dutch programmes, makers and episodes:
 
   ```bash
-  curl -sG -m 40 -A "lost-media-toolkit" "https://wiki.beeldengeluid.nl/api.php" --data-urlencode action=query --data-urlencode list=search --data-urlencode "srsearch=hamelen" --data-urlencode format=json | jq -r '.query.search[].title'
+  lmt wiki search wiki.beeldengeluid.nl "hamelen"
   ```
 
 - **hetarchief.be**, for tapes, films and newspapers of 160 organisations in Flanders, with the broadcaster VRT: `https://hetarchief.be/zoeken?zoekterm=<words>`.

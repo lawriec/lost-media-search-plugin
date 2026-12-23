@@ -1,0 +1,15 @@
+{
+  "service": "Wikis",
+  "recorded": "2026-12-23",
+  "request": {
+    "method": "GET",
+    "url": "https://lostmediawiki.com/w/api.php?action=query&pageids=35830%7C35836%7C35837%7C41226%7C46968&redirects=1&prop=revisions&rvprop=ids%7Ctimestamp%7Csize&rvslots=main&format=json&formatversion=2"
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json; charset=utf-8"
+    },
+    "text": "{\"batchcomplete\":true,\"query\":{\"redirects\":[{\"from\":\"Hitogata (lost Japanese commercial; existence unconfirmed; 1996-2003)\",\"to\":\"\\\"Hitogata\\\" (lost Japanese commercial; existence unconfirmed; 1996-2003)\"},{\"from\":\"\\\"Hitogata\\\", aka \\\"White Shadow People\\\" (lost Japanese commercial; existence unconfirmed; 1996-2003)\",\"to\":\"\\\"Hitogata\\\" (lost Japanese commercial; existence unconfirmed; 1996-2003)\"},{\"from\":\"Subway \\\"Perfection\\\" advertisement (lost locally produced commercial from sandwich franchise; existence unconfirmed; mid-1990s)\",\"to\":\"Subway \\\"Perfection\\\" (found locally produced commercial from sandwich franchise; mid-1990s)\"},{\"from\":\"Got Milk? Drink Talent Show (lost California Milk Processor Board TV commercial; existence unconfirmed; 2006-2012)\",\"to\":\"Got Milk? The Super Breakfast Auditions (found America's Milk Processor Board TV commercial; 2011-2013)\"}],\"pages\":[{\"pageid\":25166,\"ns\":0,\"title\":\"Subway \\\"Perfection\\\" (found locally produced commercial from sandwich franchise; mid-1990s)\",\"revisions\":[{\"revid\":348929,\"parentid\":347062,\"timestamp\":\"2026-09-03T21:43:43Z\",\"size\":6163}]},{\"pageid\":35830,\"ns\":0,\"title\":\"\\\"Hitogata\\\" (lost Japanese commercial; existence unconfirmed; 1996-2003)\",\"revisions\":[{\"revid\":328124,\"parentid\":292791,\"timestamp\":\"2026-02-21T14:01:42Z\",\"size\":9785}]},{\"pageid\":46435,\"ns\":0,\"title\":\"Got Milk? The Super Breakfast Auditions (found America's Milk Processor Board TV commercial; 2011-2013)\",\"revisions\":[{\"revid\":250613,\"parentid\":217676,\"timestamp\":\"2024-01-07T18:06:01Z\",\"size\":4685}]}]}}"
+  }
+}

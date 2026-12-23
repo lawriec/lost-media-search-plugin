@@ -291,7 +291,7 @@ So an empty result in one does not end the search.
 - **Repeats of British series.**
   Australia repeated many British series, so its listings can give the episode titles and the count of episodes that it bought.
 
-- **Lost Australian media, by category**: `Category:Lost Australia` and `Category:Lost Australia Media` on the Lost Media Archive, through its wiki API.
+- **Lost Australian media, by category**: `Category:Lost Australia` and `Category:Lost Australia Media` on the Lost Media Archive, with `lmt wiki category`.
   The same wiki has `Category:Lost Canada`.
 
 ## New Zealand: archives
