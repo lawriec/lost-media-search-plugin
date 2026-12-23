@@ -239,7 +239,7 @@ These facts can change a package.
 | What `data.commoncrawl.org` gives at a rate limit, which no test met. Answer: the build met none, and a missing file gives 404 | C |
 | If the fetch tools of the harnesses give the full answer of each index of the tables. Answer for Claude Code: yes for most, and the traps in the tables name the others. Codex and the desktop apps have no test | D |
 | If Fandom counts the requests to all its wikis together | E1 |
-| If Chromium starts with its sandbox on: on Ubuntu, on Windows and in the sandbox of Codex CLI. Answer: PLANANSWER | E3 |
+| If Chromium starts with its sandbox on: on Ubuntu, on Windows and in the sandbox of Codex CLI. Answer: yes on Windows, on Ubuntu only when the system permits user namespaces, and no in the sandbox of Codex CLI | E3 |
 | If `numpy` makes the start of each command slower | E4 |
 | If the auto mode of Claude Code permits the start line of the toolkit each time | F |
 | If a run of some hours keeps the method in Codex after a compaction | F |

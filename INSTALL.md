@@ -176,6 +176,25 @@ This file replaces the default list, so it must hold them all.
 `lmt browser` reads the certificates of the system, and `NODE_EXTRA_CA_CERTS` for the download of Chromium.
 `yt-dlp` reads `SSL_CERT_FILE` only with the line `--compat-options no-certifi` in its configuration file.
 
+**When Chromium finds "No usable sandbox".**
+Ubuntu 23.10 and later stop a part of the system that the sandbox of Chromium needs, and `lmt browser` then does not start.
+The user can permit it for this one program, with the profile that the Chromium project describes:
+
+```bash
+sudo tee /etc/apparmor.d/lmt-browser <<'EOF'
+abi <abi/4.0>,
+include <tunables/global>
+profile lmt-browser /@{HOME}/.local/state/lost-media-toolkit/browser/chromium-*/chrome-linux*/chrome flags=(unconfined) {
+  userns,
+}
+EOF
+sudo apparmor_parser --replace /etc/apparmor.d/lmt-browser
+```
+
+The path is the usual state folder, so change it when `LMT_HOME` is set.
+These commands need the password of the user, so the user runs them.
+In the sandbox of Codex, the approval of step 1 is also necessary.
+
 **When YouTube asks for a sign-in.**
 YouTube can refuse `yt-dlp` with "Sign in to confirm you're not a bot".
 It does this for a network address that it does not trust, for example the address of a VPN.

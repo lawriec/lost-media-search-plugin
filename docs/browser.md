@@ -96,9 +96,12 @@ A sign-in wall and an error page of the site come back as a normal page.
 | Place | Does Chromium start with its sandbox? |
 | --- | --- |
 | Ubuntu 26.04 that permits user namespaces | Yes, with X11 and with only Wayland |
+| Ubuntu 26.04 with its default, `kernel.apparmor_restrict_unprivileged_userns = 1` | No, until the user adds an AppArmor profile for this Chromium, which `INSTALL.md` gives |
+| Windows, in the workflow `Systems` | Yes |
 | The sandbox of Codex CLI 0.177.3 on Linux | No: it stops the user namespaces that the sandbox of Chromium needs. The command must run outside it, and the user approves this |
 
-`browser_not_started` gives the next step for the two cases: the approval of the user, and the page of Chromium on the rule of Ubuntu.
+`browser_not_started` gives the next step for the two cases with no: the approval of the user, and the page of Chromium on the rule of Ubuntu.
+The workflow `Systems` adds the same profile for the folder of its tests, so it tests this Ubuntu with the sandbox on.
 
 ## The proxy and the certificates
 

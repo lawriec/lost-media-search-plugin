@@ -44,6 +44,20 @@ jobs:
         if: ${{ !cancelled() }}
         run: uv run task start
 
+      # Ubuntu stops the user namespaces that the sandbox of Chromium needs.
+      # INSTALL.md gives the user the same profile for the state folder.
+      - name: Permit the sandbox of Chromium, on Linux
+        if: ${{ !cancelled() && runner.os == 'Linux' }}
+        run: |
+          sudo tee /etc/apparmor.d/lmt-browser <<'EOF'
+          abi <abi/4.0>,
+          include <tunables/global>
+          profile lmt-browser /tmp/pytest-of-*/**/browser/chromium-*/chrome-linux*/chrome flags=(unconfined) {
+            userns,
+          }
+          EOF
+          sudo apparmor_parser --replace /etc/apparmor.d/lmt-browser
+
       # The jobs of GitHub on Linux have no display, and `lmt browser` opens a window.
       - name: A page in the real Chromium, on Linux
         if: ${{ !cancelled() && runner.os == 'Linux' }}
@@ -53,10 +67,17 @@ jobs:
         if: ${{ !cancelled() && runner.os == 'Windows' }}
         run: uv run task start-browser
 
-      - name: Temporary, the sandbox of Chromium with the default rule of Ubuntu
+      - name: Temporary, the profile of INSTALL.md with the default state folder
         if: ${{ !cancelled() && runner.os == 'Linux' }}
         run: |
-          grep PRETTY /etc/os-release
           sysctl kernel.apparmor_restrict_unprivileged_userns
-          sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=1
-          xvfb-run --auto-servernum uv run task start-browser || true
+          uv run python - <<'EOF' > steps.sh
+          import re
+          from pathlib import Path
+          text = Path("INSTALL.md").read_text()
+          print(re.search(r"```bash\n(sudo tee /etc/apparmor.*?)```", text, re.S)[1])
+          EOF
+          cat steps.sh
+          xvfb-run --auto-servernum uv run lmt browser https://example.com || true
+          bash steps.sh
+          xvfb-run --auto-servernum uv run lmt browser https://example.com

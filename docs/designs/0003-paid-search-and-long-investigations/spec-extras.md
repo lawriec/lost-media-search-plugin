@@ -281,7 +281,9 @@ Proposed: the new rows of the table of hosts, with the 5 s that the skill gives 
 
 For a test in the build:
 
-- Settled: Chromium starts with its sandbox on SANDBOXANSWER.
+- Settled: Chromium starts with its sandbox on, on Windows, and on an Ubuntu that permits user namespaces.
+  It does not start in the sandbox of Codex CLI, and Ubuntu with its default needs an AppArmor profile from the user.
+  The sandbox of Chromium stays on, and the maintainer decides if this must change.
 - Does the window open in WSL, which has no test (it opens when only `WAYLAND_DISPLAY` is set)?
 - Settled: the download of Chromium 161 has 218 MB on Linux, 332 MB on Windows, and 204 MB on macOS with an Apple processor.
 - Does Fandom count the requests to all its wikis together, so that all hosts of `fandom.com` must share one pace?
