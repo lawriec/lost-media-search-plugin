@@ -5,6 +5,7 @@ request, also after a redirect, and names the variable when one of them is the c
 of a failure.
 """
 
+import ipaddress
 import ssl
 import urllib.request
 from dataclasses import dataclass
@@ -78,6 +79,14 @@ def _no_proxy() -> list[str]:
     return [entry.rpartition("://")[2].strip("[]") for entry in entries]
 
 
+def _is_ipv6(name: str) -> bool:
+    try:
+        ipaddress.IPv6Address(name)
+    except ValueError:
+        return False
+    return True
+
+
 def direct_hosts() -> list[str]:
     """Give the hosts of NO_PROXY in the form of Chromium.
 
@@ -86,9 +95,9 @@ def direct_hosts() -> list[str]:
     """
     hosts: list[str] = []
     for name in _no_proxy():
-        if name.count(":") > 1:
+        if _is_ipv6(name):
             hosts.append(f"[{name}]")
-        elif name.startswith((".", "*")) or name[-1:].isdigit():
+        elif name.startswith((".", "*")) or name[-1:].isdigit() or "/" in name:
             hosts.append(name)
         else:
             hosts += [name, f".{name}"]

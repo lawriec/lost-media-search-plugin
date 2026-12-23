@@ -37,6 +37,7 @@ No option changes a rule.
 - One script reads the page through `wait_for_function`, because this call has a time limit.
   A script of the page can run with no end, and `evaluate` would then wait for it.
   The script gives one text in JSON, so that the read of the result does not go to the page again.
+  It hides each `toJSON` that a library of the page adds, such as the one of Prototype.js 1.6.
 - The text file has the title, the address, the visible text and the links.
   Each link is there one time, with its full address and its text.
   A frame, a player, an audio and a video are also links.
@@ -96,12 +97,13 @@ A sign-in wall and an error page of the site come back as a normal page.
 | Place | Does Chromium start with its sandbox? |
 | --- | --- |
 | Ubuntu 26.04 that permits user namespaces | Yes, with X11 and with only Wayland |
-| Ubuntu 26.04 with its default, `kernel.apparmor_restrict_unprivileged_userns = 1` | No, until the user adds an AppArmor profile for this Chromium, which `INSTALL.md` gives |
+| Ubuntu 26.04 with its default, `kernel.apparmor_restrict_unprivileged_userns = 1` | No, until the user adds an AppArmor profile for this Chromium |
 | Windows, in the workflow `Systems` | Yes |
 | The sandbox of Codex CLI 0.177.3 on Linux | No: it stops the user namespaces that the sandbox of Chromium needs. The command must run outside it, and the user approves this |
 
-`browser_not_started` gives the next step for the two cases with no: the approval of the user, and the page of Chromium on the rule of Ubuntu.
-The workflow `Systems` adds the same profile for the folder of its tests, so it tests this Ubuntu with the sandbox on.
+`browser_not_started` gives the next step for the two cases with no: the approval of the user, and a command that adds the profile.
+The profile gives only `userns`, and its path is the Chromium of the state folder.
+The workflow `Systems` runs this command on Ubuntu and adds the folder of its tests to the path, so it tests the command with the sandbox on.
 
 ## The proxy and the certificates
 

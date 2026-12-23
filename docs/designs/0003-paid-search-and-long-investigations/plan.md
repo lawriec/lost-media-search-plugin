@@ -222,6 +222,7 @@ The others are in the "Open points" of a specification, and a package waits for 
 | Is it correct that `lmt archive changes` has no `--resume`, and continues with a shorter period? | C |
 | Can the agent use `lmt torrent info` with no question, after one warning about the IP address at the alignment? Answer: yes | D |
 | Can the first run of `lmt browser` download Chromium with no question, or does the agent ask first? Answer: with no question | E3 |
+| Does the sandbox of Chromium stay on where Chromium does not start with it: in the sandbox of Codex CLI, and on Ubuntu with its default until the user adds a profile? The build keeps it on | E3 |
 | Is `defusedxml` acceptable as a new base package? Answer: yes | E2 |
 | Do the long lines for the constant tones and for the closed captions stay in the skill? | E4 |
 

@@ -371,18 +371,33 @@ def test_a_chromium_that_does_not_start_gives_its_reason(
     assert step in error["next"]
 
 
+def test_the_next_step_permits_the_chromium_of_the_state_folder(
+    fake: FakeBrowser, monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    """Ubuntu needs the real path, which can hold a space."""
+    monkeypatch.setenv("LMT_HOME", str(tmp_path / "my state"))
+    fake.errors["launch"] = sync_api.Error(NO_SANDBOX)
+
+    next_step = envelope_of(URL)["error"]["next"]
+
+    folder = tmp_path.resolve() / "my state" / "browser"
+    path = folder / "chromium-*" / "chrome-linux*" / "chrome"
+    assert f'profile lmt-browser "{path}" flags=(unconfined) {{ userns, }}' in next_step
+    assert "sudo apparmor_parser --replace /etc/apparmor.d/lmt-browser`" in next_step
+
+
 def test_chromium_gets_the_proxy_of_the_environment(
     fake: FakeBrowser, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     """A host of NO_PROXY is also for its subdomains, and Chromium needs the two."""
     monkeypatch.setenv("HTTPS_PROXY", "http://me:p%40ss@proxy.test:3128")
-    monkeypatch.setenv("NO_PROXY", "a.test, .b.test, [::1], 10.0.0.0/8")
+    monkeypatch.setenv("NO_PROXY", "a.test, .b.test, [::1], fe80::/10, 10.0.0.0/8")
 
     invoke(URL)
 
     assert fake.launches[0]["proxy"] == {
         "server": "http://proxy.test:3128",
-        "bypass": "a.test,.a.test,.b.test,[::1],10.0.0.0/8",
+        "bypass": "a.test,.a.test,.b.test,[::1],fe80::/10,10.0.0.0/8",
         "username": "me",
         "password": "p@ss",
     }

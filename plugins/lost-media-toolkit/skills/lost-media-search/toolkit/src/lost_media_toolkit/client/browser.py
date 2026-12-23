@@ -9,6 +9,7 @@ from __future__ import annotations
 import json
 import os
 import re
+import shlex
 import shutil
 import sys
 from contextlib import contextmanager, suppress
@@ -62,7 +63,10 @@ LINKS = (
     "a[href], area[href], frame[src], iframe[src], embed[src], object[data], "
     "audio[src], video[src], source[src]"
 )
+# An old library of a page can add `toJSON` to each array and object, which changes the
+# form of the JSON. An own `toJSON` with no value hides it.
 READ = f"""() => {{
+  const own = (value) => Object.assign(value, {{toJSON: undefined}});
   const links = new Map();
   for (const element of document.querySelectorAll("{LINKS}")) {{
     const address = element.href ?? element.src ?? element.data;
@@ -72,13 +76,13 @@ READ = f"""() => {{
       || element.alt || element.querySelector("img")?.alt || "";
     if (!links.get(address)) links.set(address, name.replace(/\\s+/g, " ").trim());
   }}
-  return JSON.stringify({{
+  return JSON.stringify(own({{
     title: document.title,
     text: document.body?.innerText ?? "",
-    links: [...links],
+    links: own([...links].map(own)),
     client: navigator.userAgent,
     height: document.documentElement.scrollHeight,
-  }});
+  }}));
 }}"""
 
 
@@ -167,6 +171,20 @@ def _reason(message: str) -> str:
     return " / ".join(lines)[:SHOWN_CHARACTERS]
 
 
+def _permit_command() -> str:
+    """Give the shell command that lets Ubuntu start Chromium with its sandbox."""
+    program = state.ensure("browser") / "chromium-*" / "chrome-linux*" / "chrome"
+    profile = (
+        "abi <abi/4.0>, include <tunables/global> "
+        f'profile lmt-browser "{program}" flags=(unconfined) {{ userns, }}'
+    )
+    file = "/etc/apparmor.d/lmt-browser"
+    return (
+        f"echo {shlex.quote(profile)} | sudo tee {file} && "
+        f"sudo apparmor_parser --replace {file}"
+    )
+
+
 def _not_started(error: str) -> SetupMissingError:
     next_step = (
         "correct the cause that the message gives. The user can install missing "
@@ -176,9 +194,9 @@ def _not_started(error: str) -> SetupMissingError:
     if "No usable sandbox" in error:
         next_step = (
             "in a sandbox of the harness, ask the user to approve this command "
-            "outside that sandbox. On Ubuntu, the system can be the cause: "
-            "https://chromium.googlesource.com/chromium/src/+/main/docs/security/"
-            "apparmor-userns-restrictions.md gives the steps for the user. "
+            "outside that sandbox. Ubuntu 23.10 and later can also stop Chromium. "
+            f"The user can then permit it with `{_permit_command()}`. Tell the user "
+            "that each program at this path gets the permission. "
             "If this is not possible, give the page to the user."
         )
     return SetupMissingError(

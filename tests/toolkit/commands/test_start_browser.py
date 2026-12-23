@@ -28,6 +28,7 @@ PAGE = """<!doctype html><title>日本 page</title>
 <map name="m"><area href="/map" alt="Episode 1"></map>
 <video src="clip.mp4"></video><p id="late"></p>
 <script>
+  Array.prototype.toJSON = Object.prototype.toJSON = () => "changed";
   window.open("/window");
   setTimeout(() => {
     document.querySelector("#late").textContent =

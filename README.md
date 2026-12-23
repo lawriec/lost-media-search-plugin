@@ -84,7 +84,7 @@ If you have no preference, use Claude Code or Codex CLI, because the toolkit run
 - **A browser** helps with a page that needs JavaScript.
   In Codex CLI, the agent opens it with `lmt browser`, which first downloads Chromium (200 to 330 MB).
   Chromium does not start in the sandbox of Codex, so Codex asks for an approval to run it outside.
-  On Ubuntu 23.10 or later, Chromium can also need a permission of the system, which step 4 of [INSTALL.md](INSTALL.md) gives.
+  On Ubuntu 23.10 or later, Chromium can also need a permission of the system, which step 4 of [INSTALL.md](INSTALL.md) explains.
   With no browser, the agent reads an archived copy of the page or gives you the link.
   The browsers of Claude refuse Reddit now (December 2026).
 - **Your sign-ins.**

@@ -171,7 +171,7 @@ No option changes a rule.
 - Proposed: `path` is one text file with the title, the address, the visible text of the main document and the links.
   Each link is there one time, with its text and its full address, and a frame, an audio and a video are also links.
 - `status` is the status of the first answer and no proof: WhoSampled gave 403 and then showed its results.
-- `check_seen` is true when the page still shows a known check at the end, for example "Just a moment..." or "Let's confirm you are human", and has at most 1,000 characters, because an article can hold these words.
+- `check_seen` is true when the page still shows a known check at the end, for example "Just a moment..." or "Let's confirm you are human", or its last answer has the header of a check, and it has at most 1,000 characters, because an article can hold these words.
   The command then stops with `page_refused`, and the text and the screenshot stay as a partial result.
 - A sign-in wall and an error page of the site come back as a normal page, and the agent reads them.
 
