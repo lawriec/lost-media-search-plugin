@@ -1,23 +1,14 @@
 """The command `lmt doctor` with its real services, from an empty state folder."""
 
 import json
-from collections.abc import Iterator
 
 import pytest
 from click.testing import CliRunner
 from lost_media_toolkit.commands.cli import main
-from lost_media_toolkit.services import searxng_server
 
 from tests.toolkit.commands.test_doctor import CHECKS, LOCAL_CHECKS
 
 pytestmark = pytest.mark.live
-
-
-@pytest.fixture(autouse=True)
-def stop_each_process() -> Iterator[None]:
-    """Leave no process of SearXNG after the test."""
-    yield
-    searxng_server.stop()
 
 
 def test_no_check_of_a_service_blames_the_set_up() -> None:

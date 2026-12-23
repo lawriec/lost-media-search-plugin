@@ -67,6 +67,7 @@ POLICIES: Mapping[str, HostPolicy] = {
         connect=10, read=30, interval=1, temporary=(400, b"Connection reset by peer")
     ),
     "data.commoncrawl.org": HostPolicy(connect=10, read=60, interval=0.5),
+    "kagi.com": HostPolicy(connect=10, read=30, interval=0.6),
 }
 DEFAULT_POLICY = HostPolicy()
 

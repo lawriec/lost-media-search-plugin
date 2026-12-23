@@ -18,8 +18,7 @@
   "response": {
     "status": 400,
     "headers": {
-      "content-type": "application/json; charset=UTF-8",
-      "server-timing": "gfet4t7; dur=16864"
+      "content-type": "application/json; charset=UTF-8"
     },
     "text": "{\"error\":{\"message\":\"Request blocked due to copyright/recitation content. Please modify your input and retry.\",\"code\":\"recitation\"}}"
   }

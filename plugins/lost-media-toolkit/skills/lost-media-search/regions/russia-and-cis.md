@@ -46,16 +46,15 @@ Russian was the common language of TV and press there for many years.
 
 ## Web and video search
 
-- **Yandex, through the toolkit.**
-  `lmt search '<words>' --region ru` and `lmt search '<words>' --region ua` ask Yandex with the other engines, and set the language and the country.
-  For Yandex alone, add `--engines yandex`.
-  Trap: the search page of `yandex.ru` gives a script a captcha, so do not open it yourself.
+- **`lmt search` with the Russian or the Ukrainian title.**
+  Search with no region first, and then with `--region ru`, `--region ua` or the code of another country.
+  Trap: the web search page of `yandex.ru` gives a script a captcha, so do not open it yourself.
 
-- **Old forum posts and blogs**, from before the media became popular: `lmt search 'помогите вспомнить передачу date:<20120101' --engines yandex --region ru`.
+- **Old forum posts and blogs**, from before the media became popular: `lmt search 'помогите вспомнить передачу before:2012-01-01' --region ru`.
 
 - **Yandex Video.**
   Use it as the first video search, because it shows videos of VK, OK, Rutube and YouTube in one list.
-  `lmt search` with `--category videos` does not ask it, so read its page:
+  `lmt search` does not ask it, so read its page:
 
   ```bash
   curl -sG -A "lost-media-toolkit" https://yandex.ru/video/search --data-urlencode "text=утренняя почта 1985" | sed -E 's/video_ext\.php\?[^" ]*[&;]id=([0-9]+)[^" ]*oid=(-?[0-9]+)/video\2_\1/g' | grep -oE '(ok\.ru/video/|rutube\.ru/video/|vkvideo\.ru/video|youtube\.com/watch\?v=)[-_0-9A-Za-z]+' | sort -u
@@ -266,7 +265,7 @@ Each release has a long description: the source, the channel, the broadcast date
 - **A release with no seeds.**
   Its description is still evidence that a copy exists, and its uploader is a contact.
 - **To find a topic.**
-  Use `lmt search 'site:rutracker.org <title>' --region ru`, and read the text that the engines give.
+  Use `lmt search 'site:rutracker.org <title>' --region ru`, and read the text of each result.
   Trap: the topic pages refuse a script with a Cloudflare challenge (checked 2026-12-22), so give the links to the user.
 - **The voice-over of a release.**
   Read the list of the sound tracks, because an old voice-over from a VHS tape can survive only there.
@@ -276,7 +275,7 @@ Each release has a long description: the source, the channel, the broadcast date
 - **Pikabu (`https://pikabu.ru/`).**
   People ask others there to name an old programme.
   Search with `lmt search 'site:pikabu.ru помогите вспомнить передачу' --region ru`, and add what the user remembers.
-- **Old question sites, forums and LiveJournal**: use the same words with `date:<20120101`, as in the section on web search.
+- **Old question sites, forums and LiveJournal**: use the same words with `before:2012-01-01`, as in the section on web search.
 
 ## Shops
 

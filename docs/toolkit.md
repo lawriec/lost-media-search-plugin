@@ -38,7 +38,7 @@ The toolkit runs on Linux, macOS and Windows.
 
 | Command | Command module | What it does | How it works |
 | --- | --- | --- | --- |
-| `lmt search` | `search.py` | A web search through a local SearXNG process | `docs/search.md` |
+| `lmt search` | `search.py` | A paid web search with operators, a region, a set of sites and five kinds | `docs/search.md` |
 | `lmt wayback` | `wayback.py` | The captures of a page in the Wayback Machine | `docs/archives.md` |
 | `lmt commoncrawl` | `commoncrawl.py` | The captures of a page in the Common Crawl index | `docs/archives.md` |
 | `lmt ask` | `gemini.py` | A question to the model service about audio or video | `docs/model-service.md` |
@@ -92,7 +92,7 @@ def wayback(**options: Unpack[WaybackOptions]) -> Result:
 - The body calls a service, and returns a `Result` of `models/results.py`, or raises an error of `models/errors.py`.
 - The options arrive as keyword arguments, and a `TypedDict` gives their types.
   An option whose name is a Python keyword, such as `--from`, has a different Python name, such as `since`.
-- `commands/params.py` holds the parameter types that several commands share: `TIME` (seconds, `MM:SS` or `HH:MM:SS`), `TIMES`, `INDEXES`, `NAMES`, `WAYBACK_TIMESTAMP` and `REGION`.
+- `commands/params.py` holds the parameter types that several commands share: `TIME` (seconds, `MM:SS` or `HH:MM:SS`), `TIMES`, `INDEXES` and `WAYBACK_TIMESTAMP`.
   It also holds the options of the two archive commands, `investigation_option` for the paid commands, `check_range`, and `refuse`, which stops a command when the command line gives options that do not go together.
 
 ## The layers
@@ -103,9 +103,9 @@ A layer imports only the layers below it.
 | Layer | Role | Modules |
 | --- | --- | --- |
 | `commands` | The options and the result of each command | `cli.py`, a module for each command in the table above, `output.py` and `params.py` |
-| `services` | The logic for one external service or one job | `wayback_machine.py`, `common_crawl.py`, `crawls.py`, `pages.py`, `records.py`, `frames.py`, `captions.py`, `torrent.py`, `investigation.py`, `local_setup.py`, `video_sites.py`, `web_services.py`, `gemini.py`, `transcription.py`, `media_source.py`, `model_service.py`, `ledger.py`, `searxng.py`, `searxng_checks.py`, `searxng_google.py`, `searxng_results.py`, `searxng_server.py` and `searxng_settings.py` |
+| `services` | The logic for one external service or one job | `wayback_machine.py`, `common_crawl.py`, `crawls.py`, `pages.py`, `records.py`, `frames.py`, `captions.py`, `torrent.py`, `investigation.py`, `local_setup.py`, `video_sites.py`, `web_services.py`, `gemini.py`, `transcription.py`, `media_source.py`, `model_service.py`, `kagi.py` and `ledger.py` |
 | `client` | Each boundary to the outside | `http.py`, `network.py` (the proxy and the certificates), `ports.py` (a TCP check, and a free port), `process.py`, `ffmpeg.py`, `state.py`, `bittorrent.py` (libtorrent and the swarm), `video.py` (PyAV), `web_file.py` (a video at a URL), `files.py` (the investigation folder) and `terminal.py` (stdout and stderr) |
-| `models` | The data types, the errors and the configuration | `results.py`, `timestamps.py`, `errors.py`, `config.py`, `torrent_files.py`, `media.py`, `prices.py` and `transcript.py` |
+| `models` | The data types, the errors and the configuration | `results.py`, `timestamps.py`, `errors.py`, `config.py`, `torrent_files.py`, `media.py`, `prices.py`, `search.py`, `site_sets.py` and `transcript.py` |
 
 Where a new module goes:
 
@@ -128,7 +128,6 @@ The contracts of `[tool.importlinter]` in the `pyproject.toml` at the repo root 
   No other service uses these three modules.
   `model_service.py` and `media_source.py` are the calls of the model service and the media of a question, and no service other than `gemini.py` and `transcription.py` uses them.
   `ledger.py` is the lowest module, because each paid service uses it.
-  The search service has six modules, because of the file length, and no other service uses them: `searxng_checks.py` uses `searxng.py`, `searxng_google.py` finds the end of the Google engines, `searxng_results.py` holds the order of the results, `searxng_server.py` holds the processes of SearXNG, and `searxng_settings.py` holds its settings.
 - In `client`, `ports.py`, `state.py` and `terminal.py` are the lowest modules, then `network.py`, `process.py` and `web_file.py`, and then the others.
 - In `models`, `transcript.py` is above the other data types, and those are above `config.py`, and `config.py` is above `errors.py`.
 
@@ -138,9 +137,9 @@ The commands and the services use these modules for each task that two of them s
 
 | Module | Use |
 | --- | --- |
-| `models/config.py` | `VERSION`, `REGIONS`, `gemini_key()`, `require_gemini_key()`, `model()`, `contact()`, `proxies()`, `proxy(region)`, `mask(url)`, `secret_variables()`, `redact(text)`, `redact_data(data)`, `KEY_REMEDY` and `YT_DLP`, the start command of yt-dlp |
+| `models/config.py` | `VERSION`, `gemini_key()`, `require_gemini_key()`, `kagi_key()`, `require_kagi_key()`, `model()`, `mask(url)`, `redact(text)`, `redact_data(data)`, `KEY_VARIABLES`, `GEMINI_REMEDY`, `KAGI_REMEDY` and `YT_DLP`, the start command of yt-dlp |
 | `models/errors.py` | The error classes, and `Partial` for what a command saved before it stopped |
-| `models/results.py` | `Result`, `Check`, `service_problem` and `sentence` |
+| `models/results.py` | `Result`, `Shown`, `Check`, `service_problem` and `sentence` |
 | `models/prices.py`, `services/ledger.py` | The cost of a paid call, and the ledger with the check before the call, as `docs/costs.md` tells |
 | `models/timestamps.py` | `moment`, the time of an archive timestamp of 4 to 14 digits, `valid_timestamp`, and `clock`, a time in media as `HH:MM:SS` |
 | `client/state.py` | `state_dir`, `ensure`, `held`, `lock`, `pace`, `write_private`, `write_json`, `read_json`, `write_cache`, `read_cache`, and `replace`, which waits up to 1 s while another process has the file open |
@@ -148,7 +147,7 @@ The commands and the services use these modules for each task that two of them s
 | `client/terminal.py` | `warn`, `progress`, `echo` and `use_utf_8` |
 | `client/http.py` | `Client` with `get`, `post` and `download`, `HostPolicy`, `check_ok`, `json_body` and `retry_after` |
 | `client/ports.py`, `client/network.py` | `refusal`, the reason why a host does not accept a connection, and `free_port`. `session`, the httpx client with the proxy and the certificates, and `check` |
-| `client/process.py` | `run`, `start`, `is_running`, `stop` and `log_tail`: the one place that starts a process, as `docs/processes.md` tells |
+| `client/process.py` | `run`: the one place that starts a process, as `docs/processes.md` tells |
 | `client/ffmpeg.py` | `probe`, the length and the streams of a file, `extract_audio` and `cut` |
 | `commands/output.py` | `command`, and `saved` for the lines of a saved file and its text |
 | `services/pages.py` | The extension, the charset and the text of an archived page, and `write_text` |
@@ -157,10 +156,9 @@ The commands and the services use these modules for each task that two of them s
 
 | Variable | Use | Default |
 | --- | --- | --- |
-| `GEMINI_API_KEY` | The key for `ask` and `transcribe` | None: these two commands stop with exit code 3 and `KEY_REMEDY` |
+| `KAGI_API_KEY` | The key for `search` | None: this command stops with exit code 3 and names the web search of the harness |
+| `GEMINI_API_KEY` | The key for `ask` and `transcribe` | None: these two commands stop with exit code 3 and `GEMINI_REMEDY` |
 | `LMT_GEMINI_MODEL` | The model for `ask` and `transcribe` | `gemini-helium` |
-| `LMT_PROXY_<REGION>` | The proxy for one region, for example `LMT_PROXY_JP` | None. `socks5://` becomes `socks5h://` |
-| `LMT_CONTACT` | The contact address of the user for the engines of `lmt search` that need one, as `docs/search.md` tells | None: these engines are off |
 | `LMT_HOME` | The state folder | The state folder of the platform, from `platformdirs` |
 | `GOOGLE_API_KEY` | Not used. `lmt doctor` gives a warning when it is set, because the Google library prefers it | None |
 
@@ -184,7 +182,6 @@ The state folder is `$LMT_HOME`, with `~` expanded and made absolute, or else th
 | `pace/<host>` | The time of the last request to the host |
 | `cache/` | Cached files, with their age from the file time |
 | `uploads.json`, `transcripts/` | The uploads to the model service, and the transcripts that are not complete |
-| `searxng/` | The local SearXNG: `docs/search.md` gives the content |
 
 `held(name)` keeps a lock across processes for a `with` block.
 A lock that stays busy for 600 s stops the command with exit code 3 and the code `state_locked`.
@@ -204,6 +201,8 @@ A record that does not exist or does not parse reads as `None`.
   When the plain text has more than 4,000 characters or more than 25 items, the full text goes to a `.txt` file, and stdout gives the heading, the first 5 items and the path.
   With `--json`, the full result goes to a `.json` file, the list in `result` keeps the first 5 items, `files` names the file, and `summary` gives the count and the path.
   A command that sets `whole` keeps its text on stdout: only `lmt doctor` does so, because the agent needs each check.
+  A command that sets `shown` always writes the file, and stdout gives the lines and the data of `shown`: only `lmt search` does so, with 20 rows and short snippets.
+  `more` holds lines that follow the items in the text file.
 - When the file cannot be written, for example in a read-only folder, stdout holds the full result, with a warning.
 
 ### A partial result
@@ -259,7 +258,7 @@ Each test runs in a temporary folder with its own `LMT_HOME`.
 Thus a test writes nothing into the state folder of the user, and two test runs at the same time do not share a lock.
 
 - The tests are in four folders of `tests/toolkit/`, one for each layer.
-  The shared helpers are at the top: `conftest.py`, `fake_web.py`, `fake_searxng.py`, `make_media.py`, `count_film.py`, `media_server.py`, `local_proxy.py`, `model_web.py`, `recorded.py`, `record.py`, `survey.py` and `swarm.py`, with their tests in `test_recorded.py` and `test_survey.py`.
+  The shared helpers are at the top: `conftest.py`, `fake_web.py`, `make_media.py`, `count_film.py`, `media_server.py`, `local_proxy.py`, `model_web.py`, `recorded.py`, `record.py` and `swarm.py`, with the tests of the recorder in `test_recorded.py`.
   The folder `recorders/` holds one recorder module for each service.
   The folder `benchmark/` holds the benchmark of the model service, with its tests in `test_benchmark.py`.
   A test of a command goes through the command line, so it is in `commands/`.
@@ -270,12 +269,12 @@ Thus a test writes nothing into the state folder of the user, and two test runs 
   The workflow `Systems` runs the tests of the toolkit with no coverage, then the start tests, on Linux and on Windows.
   No workflow runs them on macOS.
 - `uv run task live` runs the tests with the mark `live`, which call real services, and the start tests.
+  Those of the paid commands cost money.
   CI does not run those with the mark `live`.
   The workflow `Live on Windows` runs those of `lmt frame` and `lmt doctor`.
   A person starts it with `gh workflow run live.yml --ref <branch>`.
 - A fake answer of a service is a recorded answer of the real service, apart from the cases that `docs/recordings.md` gives.
   That file also tells how the recorder works.
-- `uv run task survey` asks the search engines of SearXNG one time each, as `docs/search.md` tells.
 - `uv run task bench` runs the audio and the video benchmark of the model service, as `docs/model-service.md` tells.
 - ruff and ty check the harness, the toolkit and the tests with one set of rules, and they read the Python version from `requires-python`.
 - The hook `unused code` checks the harness and the toolkit, and `CONTRIBUTING.md` tells how it works.

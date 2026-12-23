@@ -14,6 +14,7 @@ from tests.toolkit import recorded
 from tests.toolkit.fake_web import FakeWeb
 from tests.toolkit.record import record
 from tests.toolkit.recorded import Recorder, Request
+from tests.toolkit.recorders import kagi
 
 DAY = date(2026, 12, 21)
 NOT_FOUND = 404
@@ -72,22 +73,16 @@ def test_a_record_keeps_only_the_headers_that_the_toolkit_reads() -> None:
     }
 
 
-@pytest.mark.parametrize(
-    ("url", "kept"),
-    [
-        ("http://127.0.0.1:8888/search", {"server-timing": "a;dur=1"}),
-        ("https://a.org/", {}),
-    ],
-)
-def test_only_the_local_searxng_keeps_its_timing(
-    url: str, kept: dict[str, str]
-) -> None:
-    """A site on the web can put the ID of a request in this header."""
-    sent = response(url, headers={"Server-Timing": "a;dur=1"})
+def test_a_record_hides_the_id_of_a_request() -> None:
+    """The service gives it in the body, and a support person finds the call with it."""
+    body = b'{"meta": {"trace": "abc-1", "ms": 5}, "data": {"trace": 1}}'
 
-    made = recorded.as_record("S", sent, DAY)
+    made = recorded.as_record("S", response("https://a.org/", body=body), DAY)
 
-    assert made["response"]["headers"] == kept
+    assert json.loads(made["response"]["text"]) == {
+        "meta": {"trace": "***", "ms": 5},
+        "data": {"trace": 1},
+    }
 
 
 def test_a_record_hides_each_secret_and_the_home_folder(
@@ -337,28 +332,24 @@ def test_each_recorded_file_says_its_service_its_request_and_its_date(
 
     assert data["service"]
     date.fromisoformat(data["recorded"])
-    assert url.scheme == "https" or url.host == "127.0.0.1"
+    assert url.scheme == "https"
     for name in recorded.SECRET_PARAMS & set(url.params):
         assert url.params[name] == config.HIDDEN
     assert set(data["response"]["headers"]) <= set(recorded.KEPT_HEADERS)
     assert str(Path.home()) not in path.read_text(encoding="utf-8")
 
 
-def test_a_local_service_starts_and_gives_the_address_of_its_requests(
+def test_with_no_key_the_recorder_of_a_paid_service_keeps_its_files(
     monkeypatch: pytest.MonkeyPatch, tmp_path: Path
 ) -> None:
-    """A service on this computer has a new port at each start."""
+    """The service would answer each request with an error for the key."""
+    monkeypatch.delenv("KAGI_API_KEY", raising=False)
     web = FakeWeb.install(monkeypatch, tmp_path / "state")
-    web.add("127.0.0.1/search", httpx.Response(200, content=b"{}"))
-    recorder = Recorder(
-        "Local",
-        "local",
-        (Request("one", "/search", {"q": "a"}),),
-        start=lambda: "http://127.0.0.1:40001",
-    )
+    web.add("kagi.com/api/v1/search", recorded.answer("kagi/bad-key"))
+    folder = tmp_path / "recordings"
 
     with http.Client() as client:
-        paths, failed = record(recorder, client, folder=tmp_path, today=DAY)
+        paths, failed = record(kagi.RECORDER, client, folder=folder, today=DAY)
 
-    assert (paths, failed) == ([tmp_path / "local" / "one.json"], [])
-    assert str(web.requests[0].url) == "http://127.0.0.1:40001/search?q=a"
+    assert [path.stem for path in paths] == ["bad-key"]
+    assert set(failed) == {"kagi: KAGI_API_KEY is not set."}

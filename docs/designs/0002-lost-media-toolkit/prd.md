@@ -24,7 +24,8 @@ The benchmark data is in [benchmarks/](benchmarks/), and the questions are in `t
 
 ## Goals
 
-- A user needs `uv` and one API key, and no other set-up.
+- A user needs `uv`, and no other set-up.
+  Two API keys are optional, and each one adds commands (PRD 0003).
 - The agent does a full investigation with little help: it finds leads, examines audio and video, and records what it did.
 - The same skill and the same toolkit work in each harness that gives the agent a shell and network access.
 - The knowledge of the lost media domain stays, and the text that was tied to old tools goes.
@@ -76,8 +77,8 @@ The benchmark data is in [benchmarks/](benchmarks/), and the questions are in `t
   Before the first torrent command of an investigation, it tells the user that other peers can see the IP address.
   Before a download, it tells the user the file list, and that a download also uploads.
   It does not seed after completion.
-- The agent spends no money, with one exception.
-  A Gemini key with billing is the user's standing approval for Gemini calls, and the agent gives a cost estimate and asks before a large job.
+- A key that the user set is the approval for paid calls with that key, up to the cost limit of the investigation (PRD 0003).
+  For each other cost, the agent gives the facts and the user decides.
 
 ### The toolkit
 
@@ -91,7 +92,7 @@ The benchmark data is in [benchmarks/](benchmarks/), and the questions are in `t
 - The toolkit runs on one fixed Python version, the newest for which each package has builds.
   That is 3.13 now, because of `libtorrent`.
 - The commands are:
-  - `lmt search`: a web search through a local SearXNG process that the toolkit starts.
+  - `lmt search`: a web search through the Kagi Search API (PRD 0003).
   - `lmt wayback` and `lmt commoncrawl`: captures of a page in the two large web archives.
   - `lmt ask`, `lmt transcribe` and `lmt frame`: the audio and video commands.
   - `lmt captions`: the conversion of downloaded captions to clean text.
@@ -104,13 +105,9 @@ The benchmark data is in [benchmarks/](benchmarks/), and the questions are in `t
 ### Search
 
 - The built-in search of the harness is the first quick look.
-- `lmt search` is the main route.
-  SearXNG runs as a local process from a pinned git commit, with no Docker and no VPN.
-- `lmt search --region <code>` sets the language and the region parameters of each engine, and it works with no proxy.
-- A proxy for a region is optional.
-  When a variable such as `LMT_PROXY_JP` exists, a search for that region goes through that proxy, in its own SearXNG process.
-  The toolkit supplies no proxy and no VPN software, and it never uses a public open proxy.
-- When a proxy does not answer, the command sends no search and says so.
+- `lmt search` uses the Kagi Search API, and PRD 0003 gives its decisions.
+  With no key, the agent uses the search of the harness in its place.
+- The toolkit starts no local search service, and it has no proxy for a region.
 - The skill tells the user that some video sites refuse VPN addresses.
 
 ### Audio and video
@@ -126,8 +123,8 @@ The benchmark data is in [benchmarks/](benchmarks/), and the questions are in `t
 - The default model is a fixed model that passed our tests.
   `LMT_GEMINI_MODEL` selects another model.
   `lmt doctor` reports which model answers, and names a newer general model.
-- Without a key, the audio and video commands stop with a message that tells how to get a key.
-  All other commands work.
+- Without the Gemini key, the audio and video commands stop with a message that tells how to get it.
+  Each command that needs no key works.
 - With the brief, when the user has a Gemini key, the agent asks the user one question for the uploads: "Before we start do I have permission to work autonomously and submit videos to services such as Gemini to ask and analyse them for content?"
   A yes covers each upload of the investigation, and the agent asks again only before a large job.
   Without a yes, the agent uploads only a recording that the user asks it to examine.
@@ -148,7 +145,7 @@ The benchmark data is in [benchmarks/](benchmarks/), and the questions are in `t
 
 ### Secrets
 
-- The one key is `GEMINI_API_KEY`.
+- The two keys are `KAGI_API_KEY` and `GEMINI_API_KEY`, and each one is optional (PRD 0003).
   A proxy address can hold a password, so it also comes from the environment.
 - A secret comes only from an environment variable.
 - The plugin has no cookie tooling.
@@ -167,8 +164,8 @@ The benchmark data is in [benchmarks/](benchmarks/), and the questions are in `t
 - For each other agent, the README gives one sentence that the user pastes.
   It sends the agent to an install guide in the repo, which tells the agent where to copy the skill folder.
 - Each route ends with `lmt doctor`.
-- The user sets `GEMINI_API_KEY` in the environment, and `lmt doctor` gives the exact line for the shell and for the settings file of the harness.
-  The agent does not ask for the key in the conversation.
+- The user sets each key in the environment, and `lmt doctor` gives the exact line for the shell and for the settings file of the harness.
+  The agent does not ask for a key in the conversation.
 - The toolkit needs a shell and open network access.
   Where a harness has a closed sandbox, the method of the skill still works with the tools of that harness, and `lmt doctor` reports which services it cannot reach.
 
@@ -237,7 +234,8 @@ The benchmarks are small, so they show that a method works, and not how well it 
   Google offers no such name for the general tier.
   The default is a fixed model that passed our tests, and `lmt doctor` names a newer general model.
 - A hosted search service with no key, such as Exa.
-  It works now, but its owner can end the free offer, and there is no evidence yet that SearXNG is not sufficient.
+  It works now, but its owner can end the free offer, and there was no evidence that SearXNG was not sufficient.
+  PRD 0003 replaces SearXNG with Kagi.
 - A local copy of Wikipedia.
   It has 49 GB for one language, with no edit history.
 - OpenVPN files for regions.
@@ -250,7 +248,7 @@ The benchmarks are small, so they show that a method works, and not how well it 
 These ideas become GitHub Discussions.
 Each one needs evidence from real investigations.
 
-- A hosted search route, with or without a key.
+- A hosted search route, with or without a key (now in PRD 0003).
 - Direct access to Reddit.
 - Reverse image search and music identification with a key.
 - A match of a fragment against a known file, by audio fingerprint or by frame hash.

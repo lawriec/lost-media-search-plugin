@@ -51,7 +51,7 @@ The command sends one `POST` to `https://kagi.com/api/v1/search` with the header
 | `page` | Only for page 2 and later |
 | `lens.sites_included` | The list of the sites, only with `--sites` |
 
-The command sends no other field: `limit` only cuts each group, and `lens_id` and `personalizations` did not work in the probe.
+The command sends no other field: `limit` only cuts each group (the recorder uses it), and `lens_id` and `personalizations` did not work in the probe.
 
 ### From the answer to the result
 
@@ -87,15 +87,15 @@ The command leaves out each other group, because they were mostly noise or a Wik
   Proposed: a snippet there has at most 300 characters, because the longest one in the probe had 4,182.
 - A file in `files/` holds all rows with the full snippets, as text or as JSON with `--json`.
   Proposed: each search with a result writes this file, also below 20 rows, because the user paid for it.
-- Proposed: `Result` gets the fields `shown`, for 20 rows and a file each time, and `more`, for the rows of the other groups.
-- A query with `before:` or `after:` gives a warning: the filter removes pages with no known date, and the media can have another date.
+- Proposed: `Result` gets the fields `shown`, a `Shown` with the short lines and data of stdout and a file each time, and `more`, for the rows of the other groups in the text file.
+- A query with `before:` or `after:` gives a warning: the filter can remove pages with no known date, and the media can have another date.
 - An empty list gives exit code 0, and the text gives the causes that fit the query.
 
 | When | The cause that the text names |
 | --- | --- |
 | The query has `"..."` | No page in the index has these exact words. Use fewer words, or another form of the title |
 | `site:` or `--sites` | The site is gone, or the index does not have it. Look in the web archives with `lmt archive` |
-| `before:` or `after:` | The filter removed each page with no known date. Search with no date |
+| `before:` or `after:` | The filter can remove a page with no known date. Search with no date |
 | `inurl:` or `intitle:` | The operator makes a very short list. Put the word into the query with no operator |
 | `--kind news` | This kind gave no result for 3 of 4 queries in the tests. Use `web` |
 | `--page` above 1 | The page before it was the last one |
@@ -106,7 +106,7 @@ The command leaves out each other group, because they were mostly noise or a Wik
 | Case | Code | Exit code | Next step |
 | --- | --- | --- | --- |
 | The query is empty | `no_query` | 2 | Give a query |
-| `--sites` with `site:` in the query | `two_site_filters` | 2 | Use one of the two. Kagi lets the set win and gives no message |
+| `--sites` with `site:` in the query, but not with `-site:` | `two_site_filters` | 2 | Use one of the two. Kagi lets the set win and gives no message |
 | `KAGI_API_KEY` is not set | `no_key` | 3 | Use the web search of the harness for this query. The key is optional, and `lmt doctor` tells how to get one |
 | Status 401 | `bad_key` | 3 | Correct the key, or use the web search of the harness |
 | No investigation folder | `no_investigation` | 2 | Run the command in the investigation folder, or give `--investigation DIR` |
@@ -126,8 +126,8 @@ The command leaves out each other group, because they were mostly noise or a Wik
 - A set is a name, one line of description and a tuple of host names in `models/site_sets.py`.
   The help of `lmt search` lists each set with its hosts, and the skill teaches them (spec-skill.md).
 - The command puts the hosts into `lens.sites_included`, which is a list in the request and not a stored lens of Kagi.
-  It works for web, images and videos (#73, #126, #128), a host covers its subdomains (#52), and one call takes 15 sites.
-- Nobody tested more than 15 sites, so a test keeps each set at 15 hosts or fewer.
+  It works for each kind, a host covers its subdomains (#52), and one call took 35 sites.
+- A test keeps each set at 15 hosts or fewer, so that its subject stays clear.
 
 Proposed: the first sets, which the build tests with two queries each.
 
@@ -142,7 +142,7 @@ Each host except `tcrf.net` was in an answer of Kagi (2026-12-23-facts-from-save
 
 ## The seam for a second provider
 
-- `services/kagi.py` gives one function, `search(query: Query) -> Found`, and only this module knows the names, the traps and the errors of Kagi.
+- `services/kagi.py` gives one function, `search(query: Query, ledger: Ledger) -> Found`, and only this module knows the names, the traps and the errors of Kagi.
 - A second provider is a second module with the same function, one line in `models/prices.py`, and one choice in `commands/search.py`.
 - No option and no field name has the name of a service, and no registry, base class or option for a provider exists now.
 
@@ -171,9 +171,9 @@ The source is 2026-12-23-probe-kagi-search.md, and R is 2026-12-23-research-kagi
 
 - Proposed: the row, because the probes used this interval and got no refusal (2026-12-23-facts-from-saved-answers.md), and Kagi gives no number for its rate limit.
 - `config._secrets` gets `KAGI_API_KEY`, so no output and no file shows the key.
-- The recorder `tests/toolkit/recorders/kagi.py` records each kind, an empty list, a region, a set, page 2 and a wrong key, for about 0.12 USD.
+- The recorder `tests/toolkit/recorders/kagi.py` records each kind, an empty list, a region, a wrong region, a set, page 2 and a wrong key, for about 0.13 USD.
   `meta.trace` becomes `***` in the file, because it is the ID of a request.
-  The answers for 400, 403, 429 and 500 are made by hand from the form in 2026-12-23-research-kagi.md.
+  The answers for 403, 429 and 500 are made by hand from the form in 2026-12-23-research-kagi.md.
 - `test_search.py` covers the request, each field, the output, each cause of an empty list and each error, and `test_live_search.py` sends one search.
 - `test_cost.py` covers the ledger, the limit, two processes with one ledger, `--investigation`, and a paid call with no investigation folder.
 
@@ -183,7 +183,7 @@ The source is 2026-12-23-probe-kagi-search.md, and R is 2026-12-23-research-kagi
 | --- | --- |
 | Services | `searxng.py`, `searxng_checks.py`, `searxng_google.py`, `searxng_results.py`, `searxng_server.py` and `searxng_settings.py` go. The import contracts of the root `pyproject.toml` lose these modules, and they get `kagi.py` and `ledger.py` |
 | `client/process.py` | `start`, `stop`, `is_running`, `log_tail`, `Running` and their helpers go, because only SearXNG uses them. `run` and `psutil` stay |
-| `models/config.py` | `REGIONS`, `Region`, `contact`, `proxies` and `proxy` go. `secret_variables` stays and gets `KAGI_API_KEY`, because `test_live_fingerprints.py` uses it to hide the keys from code of other people. Only this test uses it then, so the build moves it to the tests if the gate for unused code fails. `mask` stays, because the network variables use it |
+| `models/config.py` | `REGIONS`, `Region`, `contact`, `proxies` and `proxy` go. `KEY_VARIABLES` takes the place of `secret_variables`, and `test_live_fingerprints.py` uses it to hide the keys from code of other people. `mask` stays, because the network variables use it |
 | `commands/params.py` | `REGION` and `NAMES` go |
 | Remedies | `web_services.py` sends the user to `lmt search`, so it also names the web search of the harness. `local_setup.py` names SearXNG |
 | Options, variables | `--category`, `--engines`, `--time-range`, `--limit` and `--stop`. `LMT_PROXY_<REGION>` and `LMT_CONTACT` |
@@ -291,10 +291,10 @@ This part closes no issue, and issues 161 (Brave Search) and 123 (four more opti
 
 ## Open points
 
-- Can the key check of `lmt doctor` be a real call that costs nothing, such as a request with no `query`?
-- Does a 429 tell the rate limit from the spending cap, where a retry cannot help, and does a request with an error cost money?
-- What does Kagi do with a region code that does not exist, and does the command need a list of the codes?
-- Does `lens.sites_included` work for news and podcasts, with `-site:` in the query, and with more than 15 sites?
-- Does the index give the dead hosts of `old-hosts` because of the safe search or because of the list of sites?
+- Can the key check of `lmt doctor` be a real call that costs nothing (answer: a request with no `query` shows a wrong key, but no document says that it costs nothing, so the check sends no request)?
+- Does a 429 tell the rate limit from the spending cap, and does an error cost money (not settled: no test met a 429, so the message gives the words of Kagi, and only the billing page shows the cost of an error)?
+- Does the command need a list of the region codes (answer: no, because Kagi gives status 400 with a clear message for a wrong one)?
+- Does `lens.sites_included` work for news and podcasts, with `-site:` in the query, and with more than 15 sites (answer: yes, also with 35)?
+- Does the safe search or the list of sites give the dead hosts of `old-hosts` (answer: the safe search hides them, and with it off `site:angelfire.com` also gives results)?
 - How many tokens does the model load from a video of some hours, when it selects the parts?
 - For the maintainer: is it correct that a paid call stops outside an investigation folder, also for a search by hand (answer: yes)?

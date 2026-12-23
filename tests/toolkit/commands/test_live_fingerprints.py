@@ -35,7 +35,7 @@ def test_the_search_finds_a_song_of_the_set_and_no_other(tmp_path: Path) -> None
     [section] = SECTION.findall(text)
     [install, search] = BLOCK.findall(section)
     # The engine is code of other people, so it gets no secret of the user.
-    hidden = dict.fromkeys(config.secret_variables())
+    hidden = dict.fromkeys(config.KEY_VARIABLES)
     process.run(["bash", "-ec", install], timeout=600, cwd=tmp_path, env=hidden)
     for name, song in (("held", HELD), ("other", OTHER)):
         with http.Client() as client:

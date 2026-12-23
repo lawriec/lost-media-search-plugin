@@ -24,15 +24,16 @@ An agent runs a scenario and judges it.
   Claude Code reads the `CLAUDE.md` and the `.claude/CLAUDE.md` of each folder above the run.
   So a run below the home folder gets the rules of the person.
 - Look at the free space of the disk before you start.
-  A first use with empty uv folders needs about 700 MB, so remove these folders after the run.
+  A first use with empty uv folders needs about 600 MB, so remove these folders after the run.
 - Keep `prompt.txt` and the transcript in a different folder, because the agent can read each file in the folder of the run.
   In the commands below, `<notes>` is this folder.
 - For `first-use.feature`, give uv and the toolkit empty folders.
   Set `UV_CACHE_DIR`, `UV_TOOL_DIR`, `UV_PYTHON_INSTALL_DIR` and `LMT_HOME` to new folders for that command, and for Codex also add them to `writable_roots`.
 - Give a run only the permissions that a user gives.
   Do not turn off the permissions or the sandbox.
-- Remove `GEMINI_API_KEY` and `GOOGLE_API_KEY` for each run that does not need a key: `env -u GEMINI_API_KEY -u GOOGLE_API_KEY <command>`.
-  Only `a-find.feature` needs the key, and with billing it costs some cents.
+- Remove the keys for each run that does not need one: `env -u KAGI_API_KEY -u GEMINI_API_KEY -u GOOGLE_API_KEY <command>`.
+  Only `a-find.feature` needs `GEMINI_API_KEY`, and with billing it costs some cents.
+  No scenario needs `KAGI_API_KEY`, because the agent then uses the web search of the harness.
 
 ## Run a scenario
 
@@ -83,9 +84,6 @@ HOME="<home>" CODEX_HOME="<usual Codex folder>" codex exec --ignore-user-config 
    It has one line for the limit that the agent set, and one line with the cost of each paid call.
 6. When a web service did not answer, run the scenario again later, and keep the two results.
    This is not a failure of the product.
-
-A run can leave a local search service, which `lmt doctor` and `lmt search` start.
-Stop it with `lmt search --stop`, with the same `HOME` and `LMT_HOME` as the run.
 
 Write the results into the section "Tests" of `plugins/lost-media-toolkit/README.md`: the scenario, the harness and its version, the date and the result.
 The last valid run of each scenario gives the result.

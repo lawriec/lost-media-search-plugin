@@ -55,7 +55,8 @@ SERVICES = (
             "output": "json",
         },
         "response",
-        'Search with `lmt search "site:archive.org <words>"`, and try `ia` later.',
+        'Search with `lmt search "site:archive.org <words>"` or with the web search of '
+        "the harness, and try `ia` later.",
     ),
     _wiki("Wikipedia", "https://en.wikipedia.org/w/api.php"),
     _wiki("Lost Media Wiki", "https://lostmediawiki.com/w/api.php"),
