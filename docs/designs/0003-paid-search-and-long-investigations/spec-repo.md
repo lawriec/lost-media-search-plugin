@@ -34,7 +34,7 @@ The parts of the file:
 | 5. Keys | The value comes from an environment variable. `lmt doctor` and the README say what each key adds and costs (spec-search.md, spec-skill.md) | `AGENTS.md:73-74`: few API keys, and a secret in an environment variable |
 | 6. Low friction | Few accounts, and no cookie file where possible | `AGENTS.md:73`: the friction of the user |
 | 7. Risk | The three hard lines. The user signs in by hand, and the agent then reads only the sites of the brief. `SKILL.md` holds the rules for the agent (spec-skill.md) | None |
-| 8. Blind spots are named | The list is in `sources/blind-spots.md` of the skill (spec-skill.md) | None |
+| 8. Blind spots are named | The principle and its reason. The part of the skill adds the pointer to `sources/blind-spots.md`, because a live file names no file that does not exist (spec-skill.md) | None |
 
 Proposed: the meaning of "official" in principle 4, and the questions for a new need in principle 3.
 Proposed: the rule of independence (`AGENTS.md:71-72`) goes into principle 4.
@@ -243,7 +243,7 @@ Of 60 runs, none failed because a runner was missing (2026-12-23-paid-search-and
 
 - The step "The search, from the install to the stop" goes.
 - The steps for `lmt doctor` and `lmt frame` stay, and a person starts the workflow.
-- `docs/toolkit.md:269` names only these two commands then.
+- `docs/toolkit.md:269` names only these two commands then, and it gets the line that starts the workflow from `docs/search.md:260`.
 - `docs/search.md:172` and `docs/search.md:259-260` name the workflow for the search, so they change in the same pull request.
 - The test file `test_live_search.py` belongs to spec-search.md.
   Until that part is done, the search on Windows has no live test.
@@ -291,9 +291,9 @@ The maintainer can put them into their own settings, and nobody else edits a set
 ## Open points
 
 - **For the maintainer:** the change of the ruleset, at the time when the two jobs reported.
-- **For the maintainer:** is principle 4 the correct place for the rule that the plugin needs no other plugin?
-- **For the maintainer:** is `docs/refused-candidates.md` the correct home for the refused candidates?
-- **For the maintainer:** does the language rule also apply to an issue and a Discussion?
+- **Settled by the maintainer:** principle 4 is the place for the rule that the plugin needs no other plugin.
+- **Settled by the maintainer:** `docs/refused-candidates.md` is the home for the refused candidates.
+- **Settled by the maintainer:** the language rule is no condition for an issue or a Discussion.
 - **For the build:** `uv run task start` did not run on a Linux runner of GitHub before.
   The first pull request with the new matrix shows if it passes there.
 - **For the first improvement review:** almost all "checked" dates of the skill are in December 2026.

@@ -147,6 +147,7 @@ Done when:
 - `SKILL.md` has the outline of the specification, inside its limits.
 - `lmt init` writes the new template, and `techniques/intake-and-records.md` describes each heading.
 - `sources/blind-spots.md` and each table of indexes exist, with their rows in the routing table.
+  Principle 8 of `docs/principles.md` names `sources/blind-spots.md`.
 - Each address of a table answered one time during the work, and the pull request says so.
 - No text of the skill gives a price or a rule to save paid calls, and no text names `/goal`.
 - The README has the sections of the specification.
@@ -213,8 +214,8 @@ The others are in the "Open points" of a specification, and a package waits for 
 | Is the limit of 2 USD of Kagi credit and 1 USD of Gemini correct for the build? | B1 |
 | The specifications propose four more files at the root of `docs/`: `refused-candidates.md`, `costs.md`, `wiki.md` and `browser.md`. Are they correct? | A, B1, E1, E3 |
 | Does the maintainer select the target and start each long run, or does the agent do it? | F |
-| Is principle 4 the correct place for the rule that the plugin needs no other plugin? | A |
-| Does the language rule also apply to an issue and a Discussion? | A |
+| Is principle 4 the correct place for the rule that the plugin needs no other plugin? Answer: yes | A |
+| Does the language rule also apply to an issue and a Discussion? Answer: no | A |
 | Is it correct that a paid call stops outside an investigation folder, also for a search by hand? | B1 |
 | Is it correct that `lmt archive get` asks Common Crawl only when the Wayback Machine has no capture in the period? | C |
 | Is the new command `lmt archive crawls` correct for the list of the crawls? | C |

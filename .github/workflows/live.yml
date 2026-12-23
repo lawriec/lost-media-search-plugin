@@ -31,11 +31,7 @@ jobs:
       - name: Install the locked tools
         run: uv sync --locked
 
-      - name: The search, from the install to the stop
-        run: uv run --locked pytest tests/toolkit/commands/test_live_search.py -m live --no-cov --durations=0
-
       - name: Each check of the doctor
-        if: ${{ !cancelled() }}
         run: uv run --locked pytest tests/toolkit/commands/test_live_doctor.py -m live --no-cov --durations=0
 
       - name: A frame of a film at an https address

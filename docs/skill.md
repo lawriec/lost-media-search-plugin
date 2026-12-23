@@ -91,12 +91,12 @@ The file gives the reason of each option.
 - yt-dlp does not save a copy when its name is there, and its exit code is then 0.
   So the name has the height, the format and the times of a cut.
 - `tests/toolkit/commands/test_yt_dlp_options.py` runs the start command of the skill with uvx, a web server on the computer, and a user who has an invented cookies file.
-  It is one of the tests of `uv run task start`, and the workflow `Systems` runs it on Windows.
+  It is one of the tests of `uv run task start`, and the workflow `Systems` runs it on Linux and on Windows.
   It does not test the short progress output, the retries of a server error and the picture.
 
 ## The tool of a small project
 
-The rule of `AGENTS.md` asks for large tools of other people.
+Principle 4 of `docs/principles.md` asks for a tool that is official, or that a very large community maintains.
 WerZatSong, in `techniques/identifying-media.md`, is the one exception, by a decision of the maintainer.
 The live test `tests/toolkit/commands/test_live_fingerprints.py` runs its commands from the text of the skill.
 The skill gives one fixed commit of WerZatSong.
@@ -105,6 +105,7 @@ Its text goes out of the skill when this test fails and the WerZatSong project d
 ## Rules for the text
 
 - The skill holds only the knowledge that this project adds.
+  Principle 1 of `docs/principles.md` gives the reason.
   It is the knowledge of lost media, mass media and the search of the web, the method of an investigation, and our toolkit.
   The skill also holds the rules of the product, such as those for blocked pages, people, money and downloads.
   The skill does not tell how a skill works, or how an agent works or operates.
