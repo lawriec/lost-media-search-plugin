@@ -1,7 +1,7 @@
 # Intake and records
 
 This file gives the questions for the user, and the words and the classes of media.
-It also gives the brief, and the form of each file in an investigation folder.
+It also gives the alignment, the brief, and the form of each file in an investigation folder.
 
 - How to ask a witness
 - How to date a memory
@@ -10,6 +10,7 @@ It also gives the brief, and the form of each file in an investigation folder.
 - Classify the media
 - The search maturity
 - The era of the media
+- The alignment
 - The brief
 - The investigation folder
 - `INVESTIGATION.md`
@@ -173,6 +174,25 @@ Recent, local and digital media is the easiest to find, and old, foreign and phy
 | 2008 to 2015 | Video sites, Reddit, Tumblr, Facebook, Vimeo | Re-uploads, archived video pages, video metadata sets, the Reddit archive |
 | 2015 and later | Streaming services, Discord, Telegram, short video apps | Re-uploads, archived pages, official channels, users who saved copies |
 
+## The alignment
+
+Send this message after the scout, and wait for the answers.
+Keep each heading, also when you have nothing for it.
+The user cannot decide on a part that the message leaves out.
+
+```text
+**Avenues:** <each one, with its need and a proposed priority>. Do you want another order, or to leave one out?
+**Work of other people:** <what exists, with links>. Do you know these people?
+**What I cannot read:** <each blind spot that matters, with its step in "For the user">
+**Needs and approvals:** <keys, sign-ins, access, uploads, downloads with a size>. What do you approve?
+**Cost limit:** <the present limit, and each large paid job with its estimate from --dry-run>. Which limit do you want?
+**Depth:** plan only, plan and leads (my proposal), or all avenues?
+```
+
+- Below the depth, add the other questions of "The questions for the user" that have no answer.
+- With no paid key, leave out the question for the cost limit.
+- An open answer gets the default of `SKILL.md`.
+
 ## The brief
 
 The brief is a section of `INVESTIGATION.md`.
@@ -223,6 +243,8 @@ The user is responsible for what they approve here.
 - <method, place and result> (<link>)
 ```
 
+- **The stop rule.**
+  Keep the text of the file, because a later session reads only the file.
 - **The standing approvals.**
   Each one names its kind of step and its limit.
   These kinds are possible: uploads to Gemini, web downloads, reading with the sign-in of the user, and a torrent download.

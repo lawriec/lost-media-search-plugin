@@ -88,20 +88,9 @@ Write to no person, and use no sign-in of the user.
 
 ### The alignment
 
-Send one message in this form, with each heading, also with nothing below it.
-Add the other questions of `techniques/intake-and-records.md`.
-Then stop, and write the brief only after the answers.
-
-```text
-**Avenues:** <each one, with its need and a proposed priority>. Do you want another order, or to leave one out?
-**Work of other people:** <what exists, with links>. Do you know these people?
-**What I cannot read:** <each blind spot that matters, with its step in "For the user">
-**Needs and approvals:** <keys, sign-ins, access, uploads, downloads with a size>. What do you approve?
-**Cost limit:** <the present limit, and each large paid job with its estimate from --dry-run>. Which limit do you want?
-**Depth:** plan only, plan and leads (my proposal), or all avenues?
-```
-
-With no paid key, leave out the question for the cost limit.
+1. Read the section "The alignment" of `techniques/intake-and-records.md`, also when you read the file before.
+2. Send one message in its form, with each heading.
+3. Stop, and write the brief only after the answers.
 
 | Depth | The agent does | The work is done when |
 | --- | --- | --- |
@@ -115,6 +104,7 @@ A decision that the user does not give gets the default: the proposed priority, 
 
 1. Set the cost limit with `lmt cost limit <USD>`.
 2. Write the brief in `INVESTIGATION.md`, in the form of `techniques/intake-and-records.md`.
+   Keep the text of the stop rule as it is.
 3. Send the user one message with each heading of `## Brief` and its full text, also the stop rule.
    An answer at the alignment is not the approval, so ask for it.
 4. Write the date of the approval in the file.
