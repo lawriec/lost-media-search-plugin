@@ -44,6 +44,8 @@ The toolkit runs on Linux, macOS and Windows.
 | `lmt transcribe` | `gemini.py` | A transcript with times, in parts | `docs/model-service.md` |
 | `lmt frame` | `media.py` | Full-size frames at exact times or at an interval | `docs/media.md` |
 | `lmt captions` | `captions.py` | Downloaded captions as clean text with times | `docs/media.md` |
+| `lmt find-clip` | `find_clip.py` | The places of a short sound in long recordings | `docs/media.md` |
+| `lmt game-names` | `game_names.py` | The addresses and the file names in a game file | `docs/media.md` |
 | `lmt torrent search`, `info`, `get` | `torrent.py` | A search in five torrent indexes, the file list of a torrent, and a download with no seeding | `docs/torrent.md` |
 | `lmt cost limit`, `lmt cost total` | `cost.py` | The cost limit of an investigation, and the total of its paid calls | `docs/costs.md` |
 | `lmt init` | `investigation.py` | The folder of a new investigation | Below |
@@ -51,7 +53,7 @@ The toolkit runs on Linux, macOS and Windows.
 
 "The layers" below gives the modules of the other layers.
 
-`lmt <command> --help` gives the options of each command, and for `search`, `archive` and `torrent` also the result fields and the error codes that need a decision, and the skill does not repeat them.
+`lmt <command> --help` gives the options of each command, and for `search`, `archive`, `find-clip`, `game-names` and `torrent` also the result fields and the error codes that need a decision, and the skill does not repeat them.
 
 ### lmt init
 
@@ -102,7 +104,7 @@ A layer imports only the layers below it.
 | Layer | Role | Modules |
 | --- | --- | --- |
 | `commands` | The options and the result of each command | `cli.py`, a module for each command in the table above, `archive_options.py`, `archive_text.py`, `output.py` and `params.py` |
-| `services` | The logic for one external service or one job | `archives.py`, `archived_page.py`, `page_changes.py`, `wayback_machine.py`, `common_crawl.py`, `crawl_reader.py`, `crawl_index.py`, `crawls.py`, `url_keys.py`, `pages.py`, `records.py`, `frames.py`, `captions.py`, `torrent.py`, `investigation.py`, `local_setup.py`, `video_sites.py`, `web_services.py`, `gemini.py`, `transcription.py`, `media_source.py`, `model_service.py`, `kagi.py`, `ledger.py`, `torrent_indexes.py` and `torrent_rows.py` |
+| `services` | The logic for one external service or one job | `archives.py`, `archived_page.py`, `page_changes.py`, `wayback_machine.py`, `common_crawl.py`, `crawl_reader.py`, `crawl_index.py`, `crawls.py`, `url_keys.py`, `pages.py`, `records.py`, `frames.py`, `captions.py`, `clip_match.py`, `game_names.py`, `torrent.py`, `investigation.py`, `local_setup.py`, `video_sites.py`, `web_services.py`, `gemini.py`, `transcription.py`, `media_source.py`, `model_service.py`, `kagi.py`, `ledger.py`, `torrent_indexes.py` and `torrent_rows.py` |
 | `client` | Each boundary to the outside | `http.py`, `policies.py` (the rules for each host), `network.py` (the proxy and the certificates), `ports.py` (a TCP check, and a free port), `process.py`, `ffmpeg.py`, `state.py`, `bittorrent.py` (libtorrent and the swarm), `video.py` (PyAV), `web_file.py` (a video at a URL), `files.py` (the investigation folder) and `terminal.py` (stdout and stderr) |
 | `models` | The data types, the errors and the configuration | `results.py`, `captures.py`, `timestamps.py`, `errors.py`, `config.py`, `torrent_files.py`, `media.py`, `prices.py`, `search.py`, `site_sets.py` and `transcript.py` |
 
@@ -150,7 +152,7 @@ The commands and the services use these modules for each task that two of them s
 | `client/policies.py` | `HostPolicy`, the time limits, the pace and the retries of one host, and `policy_of` |
 | `client/ports.py`, `client/network.py` | `refusal`, the reason why a host does not accept a connection, and `free_port`. `session`, the httpx client with the proxy and the certificates, and `check` |
 | `client/process.py` | `run`: the one place that starts a process, as `docs/processes.md` tells |
-| `client/ffmpeg.py` | `probe`, the length and the streams of a file, `extract_audio` and `cut` |
+| `client/ffmpeg.py` | `probe`, the length and the streams of a file, `extract_audio`, `extract_samples` and `cut` |
 | `commands/output.py` | `command`, `partial`, a result with an error, and `saved` for the lines of a saved file and its text |
 | `services/pages.py` | The extension, the charset and the text of an archived page, and `write_text` |
 

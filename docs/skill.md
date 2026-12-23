@@ -185,7 +185,7 @@ Its text goes out of the skill when this test fails and the WerZatSong project d
 | The toolkit test `test_skill_commands.py` | Each `lmt <command>` in a Markdown file of the skill is a command of the toolkit, each option after it is an option of that command, the template of `INVESTIGATION.md` has the level 2 headings that `techniques/intake-and-records.md` describes, and each `curl` line to a web address sends the User-Agent of the product |
 | The toolkit test `test_investigation.py` | `INVESTIGATION.md` holds the stop rule of `SKILL.md`, and the forms of an avenue, a form of the target and a step for the user that `techniques/intake-and-records.md` gives |
 | The toolkit test `test_help.py` | The help of a command holds each fact that the skill leaves to it |
-| The toolkit test `test_skill_scripts.py` | The script `find_clip.py`, the block that reads the names in a game file, the line for closed captions and the line for an old encoding give the correct result on made samples. Python knows each encoding of the table |
+| The toolkit test `test_skill_scripts.py` | The line for closed captions and the line for an old encoding give the correct result on made samples. Python knows each encoding of the table |
 
 The Markdown link check does not see a path in a code span, so the hook `skill structure` checks such paths.
 The toolkit test reads `lmt` and the next word as a command, also in prose.

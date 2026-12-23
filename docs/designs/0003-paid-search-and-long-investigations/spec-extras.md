@@ -220,25 +220,23 @@ It finds a short sound in one or more long recordings, and it takes the place of
 | --- | --- |
 | The method | The steps of the speed and the scores stay as in the script, because the skill has tested limits for them |
 | `verdict` | `match` is a score of 0.25 or more, `weak` is 0.12 to 0.25, and `none` is below 0.12, as in the skill |
-| The length of the clip | Less than 10 s or more than 30 s gives a warning. A very short clip can give 0.30 with no match, and a long clip can give less than 0.12 for a correct match |
-| The speed | A best speed at the end of the range gives a warning that names a wider `--speeds` |
-| A recording that is not usable | With no sound, or shorter than the clip, it goes into `skipped`, and the others continue. When no recording is left, the command stops with `no_sound` (proposed, 2). A file that is not media gives `not_media` (2) |
+| The length of the clip | Less than 10 s or more than 30 s gives a warning. A very short clip can give 0.30 with no match, and a long clip can give less than 0.12 for a correct match. Less than 1 s gives `invalid_input` (2) |
+| The speed | A best speed at the end of the range gives a warning that names a wider `--speeds`, but not for the verdict `none`, whose best speed is chance |
+| A recording that is not usable | With no sound, with a sound that ffmpeg cannot decode, or shorter than the clip at the slowest speed, it goes into `skipped`, and the others continue. When no recording is left, the command stops with `no_sound` (proposed, 2), and so does a clip with no sound. A file that is not media gives `not_media` (2), before the long work |
 | The memory (proposed) | The script takes 1 GB of memory for 3 hours. So the command reads a recording in parts of one hour that overlap by the length of the clip. `client/ffmpeg.py` writes the sound to a temporary file |
 | The questions of issue 105 | The package is `numpy` with the ffmpeg of the toolkit, and not Chromaprint. A weak match has its `verdict`, and `--speeds` is for a wrong tape speed |
 
 ## lmt game-names
 
-It gives the addresses and the file names in a `.swf`, Shockwave or `.class` file.
-It takes the place of the Python block in `media/games-and-web.md`.
+It gives the addresses and the file names in a `.swf`, Shockwave or `.class` file, and it takes the place of the Python block in `media/games-and-web.md`.
 
 - Proposed synopsis: `lmt game-names FILE...`.
 - Proposed result: `files` rows with `file`, `format` (`FWS`, `CWS`, `ZWS` or `other`) and `complete`, and `names` rows with `name`, `kind` (`address` or `file`) and `file`.
 - It also reads a file whose end is missing, and the limit of 200 MB of unpacked data stays.
-  The field `complete` is false, with a warning, when the limit or damaged data stops the read.
+  The field `complete` is false, with a warning, when the limit or damaged data stops the read, or when the file has less data than the size in its head.
 - No name is an empty result with exit code 0.
   The text gives the next step: the user opens the file with a program.
-- The skill keeps the traps that the code cannot remove.
-  They are a name that the game makes from parts, a wrong character at an end, and a name with a space.
+- The skill keeps the traps that the code cannot remove: a name that the game makes from parts, a wrong character at an end, and a name with a space.
 
 ## The corrections of lmt
 
@@ -290,11 +288,10 @@ For a test in the build:
   Answer: Bitsearch does, with `&page=2`, and the RSS of BT4G does not.
 - Does Knaben v2 give torrents of Rutracker and 1337x, so that it is one more index for Russian media (2026-12-23-research-direct-routes.md)?
   Answer: no. For `sintel` and `big buck bunny` it gave only The Pirate Bay, Nyaa and YTS.
-- Does the import of `numpy` make the start of each command slower, or only the start of `lmt find-clip`?
+- Does the import of `numpy` make the start of each command slower (the answer is yes, by about 75 ms: from 318 to 393 ms for `lmt --help`)?
 
 For the maintainer:
 
 - Can the first run of `lmt browser` download Chromium with no question, or does the agent ask first?
 - Is `defusedxml` acceptable as a new base package (the answer is yes)?
-- Do the lines for the constant tones and for the closed captions of line 21 stay in the skill?
-  The review names them too, and the PRD makes only two scripts into commands.
+- Do the lines for the constant tones and for the closed captions of line 21 stay in the skill (the answer is yes)?
