@@ -147,7 +147,7 @@ A recording often survives inside other media, so look for each of these.
 
 ## Music and radio indexes
 
-Ask each index of this table before you record a dead end for a recording.
+Select the indexes that fit the media.
 In a web address, write the words in URL form.
 
 | Index | Address | Answer | Trap | Checked |
