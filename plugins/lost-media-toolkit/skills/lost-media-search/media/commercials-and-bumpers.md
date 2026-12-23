@@ -115,7 +115,7 @@ uvx --from internetarchive ia search 'collection:adviews AND title:cereal' -f ti
 
 - **The AVID wiki**, `avid.wiki`: logos, idents, bumpers and sound logos, by company, region and year.
   It also shows prototypes and versions that nobody used.
-  Its MediaWiki API is at `https://www.avid.wiki/w/api.php`.
+  Read it with `lmt wiki` and the name `www.avid.wiki`.
 - **Bumpworthy**, `bumpworthy.com`: the bumps of Adult Swim and Toonami, with the music of each bump.
 
 ## Regulators, national archives and public information films

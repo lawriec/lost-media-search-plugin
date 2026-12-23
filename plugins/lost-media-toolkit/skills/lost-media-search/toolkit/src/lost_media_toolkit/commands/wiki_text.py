@@ -1,0 +1,141 @@
+"""The plain text of the results of `lmt wiki`, and the results with several lists."""
+
+from typing import Any
+
+from lost_media_toolkit.models.results import Result, Shown
+
+DAY = len("2026-12-23")
+# The most rows of one list on stdout. A file has the full lists.
+SHOWN = 25
+FULL = f"Each list here has at most {SHOWN} rows. The full lists are in"
+LISTS = ("sections", "languages", "external_links")
+
+type Row = dict[str, Any]
+
+
+def count_text(number: int, noun: str) -> str:
+    """Give a count with its noun, for example "1 page" or "3 pages"."""
+    if number == 1:
+        return f"1 {noun}"
+    plural = f"{noun[:-1]}ies" if noun.endswith("y") else f"{noun}s"
+    return f"{number or 'no'} {plural}"
+
+
+def found_line(row: Row) -> str:
+    """Give one found page: its title, its address, its old title and its snippet."""
+    parts = (
+        row["title"],
+        row["url"],
+        f"found as {row['found_as']}" if row["found_as"] else None,
+        f"{row['size']} bytes" if row["size"] is not None else None,
+        (row["timestamp"] or "")[:DAY],
+        row["snippet"],
+    )
+    return " | ".join(part for part in parts if part)
+
+
+def revision_line(row: Row) -> str:
+    """Give one revision: its number, its time, its size, its user and its comment."""
+    change = "" if row["change"] is None else f" ({row['change']:+})"
+    user, comment = row["user"] or "a hidden user", row["comment"] or ""
+    line = f"{row['revision']} {row['timestamp']} {row['size']}{change} {user}"
+    return f"{line}: {comment}" if comment else line
+
+
+def log_line(row: Row) -> str:
+    """Give one entry of a log: its time, its kind, its user and its comment."""
+    user, comment = row["user"] or "a hidden user", row["comment"] or ""
+    line = f"{row['timestamp']} {row['type']}/{row['action']} {user}"
+    return f"{line}: {comment}" if comment else line
+
+
+def page_line(row: Row) -> str:
+    """Give one page that the command read, or the title of a missing page."""
+    if row["missing"]:
+        return f"missing: {row['title']}"
+    old = row["redirected_from"]
+    moved = f" | redirected from {old}" if old else ""
+    return f"{row['title']} | {row['url']} | {row['characters']} characters{moved}"
+
+
+def _cut(lines: list[str]) -> list[str]:
+    more = len(lines) - SHOWN
+    return [*lines[:SHOWN], f"  and {more} more"] if more > 0 else lines
+
+
+def one_page(row: Row, data: Row) -> Result:
+    """Give the result of one page, with the start of each list when one is long."""
+    lists = {
+        "sections": [
+            f"  {each['number']} {'  ' * (each['level'] - 2)}{each['title']}"
+            for each in row["sections"]
+        ],
+        "languages": [
+            f"  {each['language']} {each['title']}" for each in row["languages"]
+        ],
+        "external_links": [f"  {link}" for link in row["external_links"]],
+    }
+    titles = ("Sections", "Other languages", "External links")
+    heading = page_line(row)
+
+    def text(*, full: bool) -> list[str]:
+        lines = [heading]
+        for title, body in zip(titles, lists.values(), strict=True):
+            if body:
+                lines += [f"{title} ({len(body)}):", *(body if full else _cut(body))]
+        return lines
+
+    result = Result(
+        f"the page {row['title']} of {data['wiki']}",
+        text="\n".join(text(full=True)),
+        data={**data, "pages": [row]},
+        items_field="pages",
+        subject=row["title"],
+    )
+    if any(len(body) > SHOWN for body in lists.values()):
+        short = {**row, **{name: row[name][:SHOWN] for name in LISTS}}
+        result.shown = Shown(text(full=False), {**data, "pages": [short]}, FULL)
+    return result
+
+
+def item_result(name: str, found: Row) -> Result:
+    """Give the result of `lmt wiki item`: the item, or the items that can fit."""
+    if found["id"] is None:
+        lines = [
+            f"{each['id']} {each['label']} | {each['description']}"
+            for each in found["matches"]
+        ]
+        count = count_text(len(lines), "possible item")
+        summary = f"no item for the title {name}, and {count} for the name"
+        text = "\n".join([f"{summary}{':' if lines else '.'}", *lines])
+        return Result(summary, text=text, data=found, subject=name)
+    summary = f"{found['id']} {found['label']}: {found['description']}"
+    forms: dict[str, list[str]] = {}
+    for each in found["names"]:
+        forms.setdefault(each["value"], []).append(each["language"])
+    names = [f"  {value} ({', '.join(forms[value])})" for value in forms]
+    ids = [
+        f"  {each['property']} {each['name']}: {each['value']}"
+        for each in found["external_ids"]
+    ]
+    heading = [summary, found["url"]]
+
+    def text_of(names: list[str], ids: list[str]) -> list[str]:
+        counts = f"Names ({len(forms)}):", f"IDs ({len(found['external_ids'])}):"
+        return [*heading, counts[0], *names, counts[1], *ids]
+
+    result = Result(
+        summary,
+        text="\n".join(text_of(names, ids)),
+        data=found,
+        items_field="external_ids",
+        subject=name,
+    )
+    if len(names) > SHOWN or len(ids) > SHOWN:
+        firsts = {each["value"]: each for each in reversed(found["names"])}
+        short = {
+            "names": [firsts[value] for value in list(forms)[:SHOWN]],
+            "external_ids": found["external_ids"][:SHOWN],
+        }
+        result.shown = Shown(text_of(_cut(names), _cut(ids)), {**found, **short}, FULL)
+    return result

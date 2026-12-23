@@ -85,6 +85,16 @@ def test_a_record_hides_the_id_of_a_request() -> None:
     }
 
 
+def test_a_record_hides_the_users_of_a_wiki() -> None:
+    """The name is in its own field, and in the comment of a move."""
+    body = b'{"user": "A \\"B\\"", "comment": "A B moved page [[C]] to [[D]]", "x": 1}'
+
+    made = recorded.as_record("S", response("https://a.org/", body=body), DAY)
+
+    hidden = '{"user": "***", "comment": "*** moved page [[C]] to [[D]]", "x": 1}'
+    assert made["response"]["text"] == hidden
+
+
 def test_a_record_hides_each_secret_and_the_home_folder(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:

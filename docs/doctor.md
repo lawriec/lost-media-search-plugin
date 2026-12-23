@@ -57,8 +57,8 @@ Those from YouTube to Common Crawl give the state of `network`, which sends no r
 | YouTube, YouTube captions | One run of yt-dlp reads one video, and downloads its captions | `video_sites.py` |
 | Dailymotion, Vimeo, Niconico, Bilibili | yt-dlp reads one video | `video_sites.py` |
 | Internet Archive search | One search for one item, with the interface that `ia search` uses with `-p rows` or `-p page` | `web_services.py` |
-| Wikipedia, Lost Media Wiki, Lost Media Archive | One search with the interface of the wiki | `web_services.py` |
 | Reddit archive | The newest post of one subreddit in Arctic Shift | `web_services.py` |
+| Wikipedia, Lost Media Wiki, Lost Media Archive | One search with the interface of the wiki | `wiki.py` |
 | Wayback | The availability API and one CDX line for `example.com` | `wayback_machine.py` |
 | Common Crawl | The start of the index of the newest crawl. The list of crawls is one more request when its cache is too old, and a warning tells when the list is an old one | `common_crawl.py` |
 | Kagi key | `KAGI_API_KEY` is set, with no request, because a search costs money. With no key, the state is `skip`, because only `search` needs it, and `remedy` tells how to get one | `kagi.py` |

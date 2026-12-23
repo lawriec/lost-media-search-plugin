@@ -107,8 +107,10 @@ def _is_large(result: Result) -> bool:
     return characters > MAX_CHARACTERS or _item_count(result) > MAX_ITEMS
 
 
-def _note(shown: int, total: int, kind: str, path: Path, more: list[str]) -> str:
-    others = ", and the other lists," if more else ""
+def _note(result: Result, shown: int, total: int, kind: str, path: Path) -> str:
+    if result.shown is not None and result.shown.note:
+        return f"{result.shown.note} {path}."
+    others = ", and the other lists," if result.more else ""
     return f"These are {shown} of {total} {kind}. All of them{others} are in {path}."
 
 
@@ -143,7 +145,7 @@ def _plain(name: str, result: Result, *, large: bool) -> str:
         return text
     kind = "items" if result.items is not None else "lines"
     shown = _shown_lines(result, body)
-    note = _note(len(shown), len(body), kind, path, result.more)
+    note = _note(result, len(shown), len(body), kind, path)
     return "\n".join([*heading, *shown, note])
 
 
@@ -165,7 +167,7 @@ def _short(name: str, result: Result, *, large: bool) -> Result:
             kept = {**data, field_name: data[field_name][:SHOWN_ITEMS]}
             if result.shown is not None:
                 kept = result.shown.data
-            note = _note(len(kept[field_name]), count, "items", path, result.more)
+            note = _note(result, len(kept[field_name]), count, "items", path)
             return Result(
                 summary=f"{result.summary}. {note}",
                 data=kept,

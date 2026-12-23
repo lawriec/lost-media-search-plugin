@@ -1,6 +1,6 @@
 """The rules of the client for each host: time limits, pacing, tries and rate limits."""
 
-from collections.abc import Mapping
+from collections.abc import Callable, Mapping
 from dataclasses import dataclass
 
 import httpx
@@ -8,6 +8,10 @@ import httpx
 RETRY_STATUSES = frozenset({429, 500, 502, 503, 504})
 DEFAULT_TRIES = 5
 DEFAULT_FIRST_WAIT = 2.0
+
+
+def _no_problem(_: httpx.Response) -> str | None:
+    """Find no temporary error in the body of an answer."""
 
 
 @dataclass(frozen=True)
@@ -19,6 +23,8 @@ class HostPolicy:
     wait before the second time.
     `limits` holds the statuses that mean a rate limit. One that is not a retry
     status stops the command at once.
+    `temporary` reads an answer whose status is good, and gives the temporary error
+    that its body holds, or None. The client sends such a request again.
     """
 
     connect: float = 10.0
@@ -28,6 +34,7 @@ class HostPolicy:
     first_wait: float = DEFAULT_FIRST_WAIT
     least_wait: float = 0.0
     limits: frozenset[int] = frozenset({httpx.codes.TOO_MANY_REQUESTS})
+    temporary: Callable[[httpx.Response], str | None] = _no_problem
 
 
 ARCHIVE_ORG = HostPolicy(connect=10, read=70, interval=2.5)

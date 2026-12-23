@@ -22,10 +22,13 @@ class Shown:
     """What stdout gives of a result whose full form always goes to a file.
 
     `lines` takes the place of `items`, and `data` takes the place of `data`.
+    `note` is the text before the path of the file, when a count of the items does
+    not tell what is missing.
     """
 
     lines: list[str]
     data: dict[str, Any]
+    note: str = ""
 
 
 @dataclass

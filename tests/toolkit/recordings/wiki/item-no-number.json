@@ -1,0 +1,15 @@
+{
+  "service": "Wikis",
+  "recorded": "2026-12-23",
+  "request": {
+    "method": "GET",
+    "url": "https://www.wikidata.org/w/api.php?action=wbgetentities&ids=Q99999999999&format=json&formatversion=2"
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json; charset=utf-8"
+    },
+    "text": "{\"error\":{\"code\":\"no-such-entity\",\"info\":\"Could not find an entity with the ID \\\"Q99999999999\\\".\",\"id\":\"Q99999999999\",\"messages\":[{\"name\":\"wikibase-api-no-such-entity\",\"parameters\":[\"Q99999999999\"],\"html\":\"Could not find an entity with the ID \\\"Q99999999999\\\".\"}],\"docref\":\"See https://www.wikidata.org/w/api.php for API usage. Subscribe to the mediawiki-api-announce mailing list at &lt;https://lists.wikimedia.org/postorius/lists/mediawiki-api-announce.lists.wikimedia.org/&gt; for notice of API deprecations and breaking changes.\"},\"servedby\":\"mw-api-ext.eqiad.main-676c579858-qgctv\"}"
+  }
+}

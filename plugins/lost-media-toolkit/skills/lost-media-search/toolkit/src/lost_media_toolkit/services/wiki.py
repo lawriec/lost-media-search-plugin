@@ -1,0 +1,284 @@
+"""The lists of a wiki: a search, a category, the history and the logs of a title."""
+
+import functools
+from collections.abc import Callable
+from dataclasses import dataclass
+from typing import Any, Literal
+
+import httpx
+
+from lost_media_toolkit.client import http
+from lost_media_toolkit.models.errors import (
+    InvalidInputError,
+    ServiceFailedError,
+    ToolkitError,
+)
+from lost_media_toolkit.models.results import Check, service_problem
+from lost_media_toolkit.services import wiki_api
+from lost_media_toolkit.services.wiki_api import Found, Listing, Part, Wiki
+from lost_media_toolkit.services.wiki_pages import (
+    PAGES,
+    Texts,
+    plain_text,
+    read,
+    text_of,
+)
+
+ROWS = 500
+CATEGORIES = 14
+NO_TITLE_SEARCH = "search-title-disabled"
+CHECKED = {
+    "Wikipedia": "https://en.wikipedia.org/w/api.php",
+    "Lost Media Wiki": "https://lostmediawiki.com/w/api.php",
+    "Lost Media Archive": "https://lostmediaarchive.fandom.com/api.php",
+}
+INSTEAD = (
+    "Read an archived copy of the page with `lmt archive get`, open the page in a "
+    "browser, when the harness has one, or give the link to the user."
+)
+
+type Kind = Literal["text", "titles", "prefix"]
+type Row = dict[str, Any]
+
+
+def _ids(rows: list[Row]) -> str:
+    return "|".join(str(row["pageid"]) for row in rows)
+
+
+def _without_ids(rows: list[Row]) -> list[Row]:
+    return [
+        {name: value for name, value in row.items() if name != "pageid"} for row in rows
+    ]
+
+
+def _complete(
+    client: http.Client, wiki: Wiki, rows: list[Row], texts: Texts | None
+) -> None:
+    """Give each found page its current title, its size and its time.
+
+    A wiki can rename a page, and the old title is then a redirect.
+    """
+    wanted = {"pageids": _ids(rows), "redirects": "1"}
+    targets, pages = read(client, wiki, wanted, text=texts is not None)
+    for row in rows:
+        old = row["title"]
+        title = targets.get(old, old)
+        if title != old:
+            row.update(title=title, url=wiki.url_of(title), found_as=old, snippet=None)
+        page = pages.get(title, {})
+        if "revisions" in page:
+            newest = page["revisions"][0]
+            row.update(size=newest["size"], timestamp=newest["timestamp"])
+            if texts is not None:
+                texts.of[title] = text_of(newest)
+
+
+def _found_page(wiki: Wiki, page: Row) -> Row:
+    title = page.get("title") or f"Category:{page['category']}"
+    snippet = plain_text(page.get("snippet", ""))
+    return {
+        "title": title,
+        "url": wiki.url_of(title),
+        "found_as": page.get("redirecttitle"),
+        "snippet": snippet or None,
+        "size": page.get("size"),
+        "timestamp": page.get("timestamp"),
+        "pageid": page.get("pageid"),
+    }
+
+
+@dataclass(frozen=True)
+class Search:
+    """The question of `lmt wiki search`."""
+
+    words: str
+    kind: Kind
+    namespace: int
+    text: bool
+
+
+def search(
+    client: http.Client, wiki: Wiki, asked: Search, wanted: Part
+) -> tuple[Found, Texts]:
+    """Search the text or the titles of a wiki."""
+    texts = Texts()
+    if asked.kind == "prefix" and asked.namespace == CATEGORIES:
+        # A category can have members and no page, and only this list gives each one.
+        name, size, params = "allcategories", "aclimit", {"acprefix": asked.words}
+    elif asked.kind == "prefix":
+        name, size = "allpages", "aplimit"
+        params = {"apprefix": asked.words, "apnamespace": str(asked.namespace)}
+    else:
+        name, size = "search", "srlimit"
+        params = {
+            "srsearch": asked.words,
+            "srwhat": "title" if asked.kind == "titles" else "text",
+            "srnamespace": str(asked.namespace),
+            "srprop": "size|timestamp|snippet|redirecttitle",
+        }
+
+    def rows_of(data: dict[str, Any]) -> list[Row]:
+        if "error" in data:
+            raise _no_title_search(wiki)
+        rows = [_found_page(wiki, page) for page in data["query"][name]]
+        if name != "allcategories" and rows and (asked.text or asked.kind != "text"):
+            _complete(client, wiki, rows, texts if asked.text else None)
+        return _without_ids(rows)
+
+    listing = Listing(
+        wiki=wiki,
+        params={"action": "query", "list": name, **params},
+        size=size,
+        rows_of=rows_of,
+        most=ROWS if asked.kind == "text" and not asked.text else PAGES,
+        about=("search", *params.values()),
+        allow=(NO_TITLE_SEARCH,),
+    )
+    return wiki_api.read_list(client, listing, wanted), texts
+
+
+def _no_title_search(wiki: Wiki) -> InvalidInputError:
+    message = f"{wiki.name} does not search only the titles."
+    advice = "give --prefix with the start of the title"
+    if wiki_api.is_wikimedia(httpx.URL(wiki.api).host):
+        advice += ", or put `intitle:` before a word of the search in the text"
+    return InvalidInputError(
+        message,
+        not_done="the command got no titles.",
+        next_step=f"{advice}.",
+        code="title_search_off",
+    )
+
+
+def category(
+    client: http.Client,
+    wiki: Wiki,
+    name: str,
+    wanted: Part,
+    *,
+    text: bool,
+) -> tuple[Found, Texts]:
+    """Give the pages of a category, and with `text` also their texts."""
+    texts = Texts()
+    title = name if name.lower().startswith("category:") else f"Category:{name}"
+    params = {"cmtitle": title, "cmprop": "ids|title"}
+    if text:
+        params["cmtype"] = "page"
+
+    def rows_of(data: dict[str, Any]) -> list[Row]:
+        rows = [
+            {
+                "title": page["title"],
+                "url": wiki.url_of(page["title"]),
+                "namespace": page["ns"],
+                "pageid": page["pageid"],
+            }
+            for page in data["query"]["categorymembers"]
+        ]
+        if rows and text:
+            pages = read(client, wiki, {"pageids": _ids(rows)}, text=True)[1]
+            texts.of |= {
+                title: text_of(page["revisions"][0])
+                for title, page in pages.items()
+                if "revisions" in page
+            }
+        return _without_ids(rows)
+
+    listing = Listing(
+        wiki=wiki,
+        params={"action": "query", "list": "categorymembers", **params},
+        size="cmlimit",
+        rows_of=rows_of,
+        most=PAGES if text else ROWS,
+        about=("category", *params.values()),
+    )
+    return wiki_api.read_list(client, listing, wanted), texts
+
+
+def history(
+    client: http.Client,
+    wiki: Wiki,
+    title: str,
+    wanted: Part,
+    *,
+    newest: bool,
+) -> Found:
+    """Give the revisions of a title, also when the title is a redirect."""
+    params = {
+        "titles": title,
+        "rvprop": "ids|timestamp|user|comment|size",
+        "rvdir": "older" if newest else "newer",
+    }
+    listing = Listing(
+        wiki=wiki,
+        params={"action": "query", "prop": "revisions|info", **params},
+        size="rvlimit",
+        rows_of=lambda data: data["query"]["pages"][0].get("revisions", []),
+        most=ROWS,
+        about=("history", *params.values()),
+    )
+    found = wiki_api.read_list(client, listing, wanted)
+    sizes = {row["revid"]: row["size"] for row in found.rows} | {0: 0}
+    found.rows = [
+        {
+            "revision": row["revid"],
+            "timestamp": row["timestamp"],
+            "user": row.get("user"),
+            "comment": row.get("comment"),
+            "size": row["size"],
+            "change": row["size"] - sizes[row["parentid"]]
+            if row["parentid"] in sizes
+            else None,
+        }
+        for row in found.rows
+    ]
+    return found
+
+
+def log(
+    client: http.Client,
+    wiki: Wiki,
+    title: str,
+    kind: str | None,
+    wanted: Part,
+) -> Found:
+    """Give the entries of the logs for a title, the newest first."""
+    params = {"letitle": title, "leprop": "type|timestamp|user|comment"}
+    if kind is not None:
+        params["letype"] = kind
+    names = ("type", "action", "timestamp", "user", "comment")
+    listing = Listing(
+        wiki=wiki,
+        params={"action": "query", "list": "logevents", **params},
+        size="lelimit",
+        rows_of=lambda data: [
+            {name: entry.get(name) for name in names}
+            for entry in data["query"]["logevents"]
+        ],
+        most=ROWS,
+        about=("log", *params.values()),
+    )
+    return wiki_api.read_list(client, listing, wanted)
+
+
+def check_wiki(name: str, api: str) -> Check:
+    """Send one search to the API of a wiki, for `lmt doctor`."""
+    host = httpx.URL(api).host
+    params = {"action": "query", "list": "search", "srsearch": "cartoon"}
+    params |= {"srlimit": "1", "srprop": ""}
+    try:
+        with http.Client(probe=True) as client:
+            data = wiki_api.ask(client, api, params)
+        if data.get("query") is None:
+            message = f"{host} gave an answer with no result."
+            raise ServiceFailedError(
+                message, not_done="the check got no data.", next_step="try again later."
+            )
+    except ToolkitError as error:
+        return service_problem(name, error, hosts=host, instead=INSTEAD)
+    return Check(name, "ok", f"{host} gives a result.")
+
+
+def doctor_checks() -> list[Callable[[], Check]]:
+    """Give the check of each wiki for `lmt doctor`."""
+    return [functools.partial(check_wiki, name, api) for name, api in CHECKED.items()]

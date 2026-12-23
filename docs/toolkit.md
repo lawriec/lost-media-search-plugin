@@ -40,6 +40,7 @@ The toolkit runs on Linux, macOS and Windows.
 | --- | --- | --- | --- |
 | `lmt search` | `search.py` | A paid web search with operators, a region, a set of sites and five kinds | `docs/search.md` |
 | `lmt archive list`, `summary`, `changes`, `get`, `crawls` | `archive.py` | The captures of a page or a site in the Wayback Machine and Common Crawl | `docs/archives.md` |
+| `lmt wiki search`, `page`, `history`, `log`, `category`, `item` | `wiki.py` | The pages and the lists of a MediaWiki site, and the items of Wikidata | `docs/wiki.md` |
 | `lmt ask` | `gemini.py` | A question to the model service about audio or video | `docs/model-service.md` |
 | `lmt transcribe` | `gemini.py` | A transcript with times, in parts | `docs/model-service.md` |
 | `lmt frame` | `media.py` | Full-size frames at exact times or at an interval | `docs/media.md` |
@@ -51,7 +52,7 @@ The toolkit runs on Linux, macOS and Windows.
 
 "The layers" below gives the modules of the other layers.
 
-`lmt <command> --help` gives the options of each command, and for `search`, `archive` and `torrent` also the result fields and the error codes that need a decision, and the skill does not repeat them.
+`lmt <command> --help` gives the options of each command, and for `search`, `archive`, `wiki` and `torrent` also the result fields and the error codes that need a decision, and the skill does not repeat them.
 
 ### lmt init
 
@@ -101,8 +102,8 @@ A layer imports only the layers below it.
 
 | Layer | Role | Modules |
 | --- | --- | --- |
-| `commands` | The options and the result of each command | `cli.py`, a module for each command in the table above, `archive_options.py`, `archive_text.py`, `output.py` and `params.py` |
-| `services` | The logic for one external service or one job | `archives.py`, `archived_page.py`, `page_changes.py`, `wayback_machine.py`, `common_crawl.py`, `crawl_reader.py`, `crawl_index.py`, `crawls.py`, `url_keys.py`, `pages.py`, `records.py`, `frames.py`, `captions.py`, `torrent.py`, `investigation.py`, `local_setup.py`, `video_sites.py`, `web_services.py`, `gemini.py`, `transcription.py`, `media_source.py`, `model_service.py`, `kagi.py` and `ledger.py` |
+| `commands` | The options and the result of each command | `cli.py`, a module for each command in the table above, `archive_options.py`, `archive_text.py`, `wiki_options.py`, `wiki_text.py`, `output.py` and `params.py` |
+| `services` | The logic for one external service or one job | `archives.py`, `archived_page.py`, `page_changes.py`, `wayback_machine.py`, `common_crawl.py`, `crawl_reader.py`, `crawl_index.py`, `crawls.py`, `url_keys.py`, `pages.py`, `records.py`, `wiki.py`, `wikidata.py`, `wiki_pages.py`, `wiki_api.py`, `frames.py`, `captions.py`, `torrent.py`, `investigation.py`, `local_setup.py`, `video_sites.py`, `web_services.py`, `gemini.py`, `transcription.py`, `media_source.py`, `model_service.py`, `kagi.py` and `ledger.py` |
 | `client` | Each boundary to the outside | `http.py`, `policies.py` (the rules for each host), `network.py` (the proxy and the certificates), `ports.py` (a TCP check, and a free port), `process.py`, `ffmpeg.py`, `state.py`, `bittorrent.py` (libtorrent and the swarm), `video.py` (PyAV), `web_file.py` (a video at a URL), `files.py` (the investigation folder) and `terminal.py` (stdout and stderr) |
 | `models` | The data types, the errors and the configuration | `results.py`, `captures.py`, `timestamps.py`, `errors.py`, `config.py`, `torrent_files.py`, `media.py`, `prices.py`, `search.py`, `site_sets.py` and `transcript.py` |
 
@@ -120,12 +121,14 @@ The contracts of `[tool.importlinter]` in the `pyproject.toml` at the repo root 
 
 - The modules of `commands` do not import each other.
   `cli.py` is above them, and `output.py` and `params.py` are below them.
-  `archive_options.py` and `archive_text.py` are parts of `archive.py`, because of the file length.
+  `archive_options.py` and `archive_text.py` are parts of `archive.py`, and `wiki_options.py` and `wiki_text.py` are parts of `wiki.py`, because of the file length.
 - The services do not import each other, apart from the modules below them.
   `archives.py`, `archived_page.py` and `page_changes.py` are above the two archive services, because they ask the two.
   `pages.py` is the format of an archived page, and `url_keys.py` makes the URL key, which the two archive services share.
   `crawl_reader.py`, `crawl_index.py`, `crawls.py` and `records.py` are parts of the Common Crawl service, because of the file length.
   No other service uses these six modules.
+  `wiki_api.py` has the calls of the API of a wiki, and `wiki_pages.py` above it reads the pages.
+  Only the wiki services use them.
   `model_service.py` and `media_source.py` are the calls of the model service and the media of a question, and no service other than `gemini.py` and `transcription.py` uses them.
   `ledger.py` is the lowest module, because each paid service uses it.
 - In `client`, `ports.py`, `state.py` and `terminal.py` are the lowest modules, then `network.py`, `process.py` and `web_file.py`, and then the others.
@@ -146,7 +149,7 @@ The commands and the services use these modules for each task that two of them s
 | `client/files.py` | `find_investigation`, `investigation_folder`, `result_path`, `write_result` (a file in one step), `part_file` (a hidden file for the bytes that arrive), `slugify` and `now` |
 | `client/terminal.py` | `warn`, `progress`, `echo` and `use_utf_8` |
 | `client/http.py` | `Client` with `get`, `get_part`, `post` and `download`, `check_ok`, `json_body` and `retry_after` |
-| `client/policies.py` | `HostPolicy`, the time limits, the pace and the retries of one host, and `policy_of` |
+| `client/policies.py` | `HostPolicy`, the time limits, the pace, the retries and the temporary errors of one host, and `policy_of` |
 | `client/ports.py`, `client/network.py` | `refusal`, the reason why a host does not accept a connection, and `free_port`. `session`, the httpx client with the proxy and the certificates, and `check` |
 | `client/process.py` | `run`: the one place that starts a process, as `docs/processes.md` tells |
 | `client/ffmpeg.py` | `probe`, the length and the streams of a file, `extract_audio` and `cut` |
@@ -183,6 +186,7 @@ The state folder is `$LMT_HOME`, with `~` expanded and made absolute, or else th
 | `pace/<host>` | The time of the last request to the host |
 | `cache/` | Cached files, with their age from the file time |
 | `archive/`, `commoncrawl/` | The next part of an archive command, and the keys of the crawl indexes, as `docs/archives.md` tells |
+| `wiki/` | The next part of a list of a wiki, as `docs/wiki.md` tells |
 | `uploads.json`, `transcripts/` | The uploads to the model service, and the transcripts that are not complete |
 
 `held(name)` keeps a lock across processes for a `with` block.
@@ -203,7 +207,9 @@ A record that does not exist or does not parse reads as `None`.
   When the plain text has more than 4,000 characters or more than 25 items, the full text goes to a `.txt` file, and stdout gives the heading, the first 5 items and the path.
   With `--json`, the full result goes to a `.json` file, the list in `result` keeps the first 5 items, `files` names the file, and `summary` gives the count and the path.
   A command that sets `whole` keeps its text on stdout: only `lmt doctor` does so, because the agent needs each check.
-  A command that sets `shown` always writes the file, and stdout gives the lines and the data of `shown`: only `lmt search` does so, with 20 rows and short snippets.
+  A command that sets `shown` always writes the file, and stdout gives the lines and the data of `shown`.
+  `lmt search` does so with 20 rows and short snippets, and `lmt wiki page` and `lmt wiki item` do so when a list has more than 25 rows.
+  `note` of `shown` is the text before the path of the file.
   `more` holds lines that follow the items in the text file.
 - When the file cannot be written, for example in a read-only folder, stdout holds the full result, with a warning.
 

@@ -65,13 +65,13 @@ Each address below answered a script in 2026-12, if its entry does not say somet
 - **The Spanish Lost Media wiki** (Wikia Lost Media).
   Read the found articles of the same country first.
   They name the archive, the collector or the paper that had the copy.
-  The pages at `lostmedia.fandom.com/es` give a Cloudflare challenge, but the API works:
+  The pages at `lostmedia.fandom.com/es` give a Cloudflare challenge, but `lmt wiki` reads them:
 
   ```bash
-  curl -sG -A "lost-media-toolkit" https://lostmedia.fandom.com/es/api.php --data-urlencode action=query --data-urlencode list=search --data-urlencode "srsearch=chileno encontrado" --data-urlencode srwhat=text --data-urlencode srlimit=50 --data-urlencode format=json | jq -r '.query.search[].title'
+  lmt wiki search lostmedia.fandom.com/es "chileno encontrado"
   ```
 
-  For a full list, use `list=categorymembers` with `cmtitle=Categoría:Material encontrado` or `cmtitle=Categoría:Doblajes perdidos`.
+  For a full list, use `lmt wiki category lostmedia.fandom.com/es "Material encontrado"`, or the category `Doblajes perdidos`.
 
 - **Fan forums for one programme**, such as the Fórum Chaves for *El Chavo del Ocho* and *El Chapulín Colorado*.
   `https://www.forumchaves.com.br/` gives a Cloudflare challenge, so read it in a web archive or give the link to the user.

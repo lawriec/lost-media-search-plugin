@@ -136,8 +136,7 @@ The benchmark data is in [benchmarks/](benchmarks/), and the questions are in `t
 ### Sources that the skill names
 
 - The wikis: Wikipedia, Wikidata, the Lost Media Wiki and Fandom share one API.
-  One reference file gives the commands for search, page text and edit history.
-  It starts as prose.
+  `lmt wiki` searches and reads them, and one reference file tells when to use it (PRD 0003).
 - Reddit: the agent reads the Arctic Shift archive.
   When the archive does not have a thread, the agent gives the link to the user.
 - YouTube and the other video sites: `yt-dlp`.
@@ -255,7 +254,7 @@ Each one needs evidence from real investigations.
 - Reverse image search and music identification with a key.
 - A match of a fragment against a known file, by audio fingerprint or by frame hash.
 - A browser from PyPI for a harness that has none.
-- A command for the wikis.
+- A command for the wikis (now in PRD 0003).
 - A release of the toolkit on PyPI.
 - A comparison of runs with the skill and without it, with `claude plugin eval`.
 - A prompt for the key at the install, with `userConfig` of Claude Code.

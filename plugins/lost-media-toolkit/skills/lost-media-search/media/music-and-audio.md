@@ -27,17 +27,16 @@ Do these steps in this order.
    Search it also for the placeholder name, which is the name that people gave the song:
 
    ```bash
-   curl -sG -A "lost-media-toolkit" https://lostwaves-finest.fandom.com/api.php --data-urlencode action=query --data-urlencode list=search --data-urlencode 'srsearch="check it in check it out"' --data-urlencode srwhat=text --data-urlencode srlimit=20 --data-urlencode format=json | jq -r '.query.search[].title'
+   lmt wiki search lostwaves-finest.fandom.com '"check it in check it out"'
    ```
 
-   Then read each page that fits, and change the title in `page`:
+   Then read each page that fits:
 
    ```bash
-   curl -sG -A "lost-media-toolkit" https://lostwaves-finest.fandom.com/api.php --data-urlencode action=parse --data-urlencode "page=Subways Of Your Mind" --data-urlencode prop=wikitext --data-urlencode format=json --data-urlencode formatversion=2 | jq -r .parse.wikitext
+   lmt wiki page lostwaves-finest.fandom.com "Subways Of Your Mind"
    ```
 
-   Trap: the search gives titles with an empty `snippet`, so only the page shows why it matches.
-   It sometimes gives no list, and `jq` then shows an error, so send the request again.
+   Trap: the search gives no snippets, so only the page shows why it matches.
    The page of an identified song has the real title, so search the text and not the titles.
 
 2. **The first post of the snippet.**
@@ -154,6 +153,7 @@ In a web address, write the words in URL form.
 | --- | --- | --- | --- | --- |
 | SoundCloud: uploads of artists and fans | `scsearch10:<words>`, for yt-dlp with `--flat-playlist` | Titles with the artist and the length | New songs with the same title come first. | 2026-12-23 |
 | Mixcloud: recordings of old radio stations, and DJ mixes | `https://api.mixcloud.com/search/?q=<words>&type=cloudcast&limit=10` | JSON, with the title, the address and the length. `&offset=10` gives the next results. | A larger list can cut the answer in a fetch tool. | 2026-12-23 |
+| Wikimedia Commons: old recordings, speeches and radio with a free licence | `lmt wiki search commons.wikimedia.org 'filetype:audio <words>' --namespace 6` | The title and the page of each file | The search can be too busy, with the error `cirrussearch-too-busy-error`: repeat it later. | 2026-12-23 |
 | Bandcamp: late releases of lost music by the artist | `site:bandcamp.com <words>`, for `lmt search` | The results of the web search | The site has no search address for a script. | 2026-12-23 |
 | Genius: lyrics, also of unreleased songs | `site:genius.com <words>`, for `lmt search` | The results of the web search | The site refuses a script (HTTP 403), and the web search of a harness can refuse it too. | 2026-12-23 |
 
@@ -350,8 +350,8 @@ Compare the length and the pitch with the facts about the original.
 | WFMU, `https://wfmu.org/playlists/` | Playlists and archived audio of a US free-form station, mostly from 2002 on | The form `https://wfmu.org/search.php` told a script that it "cannot run searches at this time" (checked 2026-12). Use `site:wfmu.org/playlists`, or open the page of a disc jockey |
 | KEXP, `https://api.kexp.org/v2/plays/` | Each song of a Seattle station with its time, artist, album and label | The line below |
 | Spinitron, `https://spinitron.com/` | Logs of many US college and community stations | Open the page of the station |
-| The John Peel Wiki, `https://peel.fandom.com/api.php` | Track lists of the BBC shows of John Peel, with links to the tapes of listeners | `list=search` with `srwhat=text`, as for Lostwave's Finest |
-| MixesDB, `https://www.mixesdb.com/w/api.php` | Track lists of DJ mixes and radio mix shows | `list=search` with `srwhat=text` |
+| The John Peel Wiki, `peel.fandom.com` | Track lists of the BBC shows of John Peel, with links to the tapes of listeners | `lmt wiki search`, as for Lostwave's Finest |
+| MixesDB, `www.mixesdb.com` | Track lists of DJ mixes and radio mix shows | `lmt wiki search` |
 
 ```bash
 curl -sG -A "lost-media-toolkit" https://api.kexp.org/v2/plays/ --data-urlencode "airdate_after=2005-01-01T20:00:00Z" --data-urlencode "airdate_before=2005-01-01T21:00:00Z" --data-urlencode limit=50 | jq -r '.results[] | "\(.airdate) \(.artist) - \(.song)"'

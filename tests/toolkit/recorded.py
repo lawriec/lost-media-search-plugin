@@ -14,6 +14,7 @@ from datetime import date
 from pathlib import Path
 
 import httpx
+from lost_media_toolkit.client.policies import HostPolicy
 from lost_media_toolkit.models import config
 
 RECORDINGS = Path(__file__).resolve().parent / "recordings"
@@ -30,6 +31,9 @@ KEPT_HEADERS = (
 URL_HEADERS = frozenset({"location", "x-goog-upload-url"})
 # The ID of a request in the JSON of an answer.
 TRACE = re.compile(r'("trace":\s*")[^"]*')
+# The name of a user of a wiki, also in the comment of a move.
+USER = re.compile(r'("user":\s*")(?:[^"\\]|\\.)*')
+MOVER = re.compile(r'("comment":\s*")[^"\\]*(?= moved page )')
 SECRET_PARAMS = frozenset({"access_token", "api_key", "key", "token", "upload_id"})
 
 
@@ -60,12 +64,14 @@ class Recorder:
     """The requests of one service, and the folder of their files.
 
     A request that needs an earlier answer is a function: it gets the answers so
-    far, by the name of their request.
+    far, by the name of their request. `policy` has the pace for hosts that are not
+    in the table of the client.
     """
 
     service: str
     folder: str
     requests: tuple[Step, ...]
+    policy: HostPolicy | None = None
 
 
 def _hide(text: str) -> str:
@@ -96,7 +102,9 @@ def as_record(service: str, response: httpx.Response, today: date) -> dict:
     }
     try:
         text = _hide(response.content.decode("utf-8"))
-        answer["text"] = TRACE.sub(rf"\g<1>{config.HIDDEN}", text)
+        for private in (TRACE, USER, MOVER):
+            text = private.sub(rf"\g<1>{config.HIDDEN}", text)
+        answer["text"] = text
     except UnicodeDecodeError:
         answer["base64"] = base64.b64encode(response.content).decode("ascii")
     request: dict[str, object] = {

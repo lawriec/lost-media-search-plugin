@@ -1,0 +1,15 @@
+{
+  "service": "Wikis",
+  "recorded": "2026-12-23",
+  "request": {
+    "method": "GET",
+    "url": "https://en.wikipedia.org/w/api.php?action=query&list=logevents&letitle=Heat+Melts+Cube&leprop=type%7Ctimestamp%7Cuser%7Ccomment&lelimit=50&format=json&formatversion=2"
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json; charset=utf-8"
+    },
+    "text": "{\"batchcomplete\":true,\"query\":{\"logevents\":[{\"type\":\"delete\",\"action\":\"delete\",\"user\":\"***\",\"timestamp\":\"2024-11-08T00:57:38Z\",\"comment\":\"[[Wikipedia:Articles for deletion/Heat Melts Cube]] ([[WP:XFDC#4.0.16|XFDcloser]])\"},{\"type\":\"pagetriage-curation\",\"action\":\"reviewed-article\",\"user\":\"***\",\"timestamp\":\"2024-11-01T00:40:44Z\",\"comment\":\"\"},{\"type\":\"patrol\",\"action\":\"patrol\",\"user\":\"***\",\"timestamp\":\"2024-11-01T00:40:44Z\",\"comment\":\"\"},{\"type\":\"create\",\"action\":\"create\",\"user\":\"***\",\"timestamp\":\"2024-10-31T22:11:22Z\",\"comment\":\"Added Unreleased Eazy-E DissTrack\"}]}}"
+  }
+}

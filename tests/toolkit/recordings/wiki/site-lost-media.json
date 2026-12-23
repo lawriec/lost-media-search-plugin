@@ -1,0 +1,15 @@
+{
+  "service": "Wikis",
+  "recorded": "2026-12-23",
+  "request": {
+    "method": "GET",
+    "url": "https://lostmediawiki.com/w/api.php?action=query&meta=siteinfo&format=json&formatversion=2"
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json; charset=utf-8"
+    },
+    "text": "{\"batchcomplete\":true,\"query\":{\"general\":{\"mainpage\":\"Home\",\"base\":\"https://lostmediawiki.com/Home\",\"sitename\":\"The Lost Media Wiki\",\"mainpageisdomainroot\":false,\"logo\":\"https://lostmediawiki.com/w/resources/assets/change-your-logo.svg\",\"generator\":\"MediaWiki 1.43.12\",\"phpversion\":\"8.4.29\",\"phpsapi\":\"apache2handler\",\"dbtype\":\"mysql\",\"dbversion\":\"9.5.0\",\"imagewhitelistenabled\":false,\"langconversion\":true,\"linkconversion\":true,\"titleconversion\":true,\"linkprefixcharset\":\"\",\"linkprefix\":\"\",\"linktrail\":\"/^([a-z]+)(.*)$/sD\",\"legaltitlechars\":\" %!\\\"$&'()*,\\\\-.\\\\/0-9:;=?@A-Z\\\\\\\\^_`a-z~\\\\x80-\\\\xFF+\",\"invalidusernamechars\":\"@:>=\",\"allunicodefixes\":false,\"fixarabicunicode\":true,\"fixmalayalamunicode\":true,\"case\":\"first-letter\",\"lang\":\"en\",\"fallback\":[],\"rtl\":false,\"fallback8bitEncoding\":\"windows-1252\",\"readonly\":false,\"writeapi\":true,\"maxarticlesize\":2097152,\"timezone\":\"UTC\",\"timeoffset\":0,\"articlepath\":\"/$1\",\"scriptpath\":\"/w\",\"script\":\"/w/index.php\",\"variantarticlepath\":false,\"server\":\"https://lostmediawiki.com\",\"servername\":\"lostmediawiki.com\",\"wikiid\":\"mediawiki-mw_\",\"time\":\"2026-12-23T18:39:07Z\",\"misermode\":false,\"uploadsenabled\":true,\"maxuploadsize\":52428800,\"minuploadchunksize\":1024,\"galleryoptions\":{\"imagesPerRow\":0,\"imageWidth\":120,\"imageHeight\":120,\"captionLength\":true,\"showBytes\":true,\"showDimensions\":true,\"mode\":\"traditional\"},\"thumblimits\":{\"0\":120,\"1\":150,\"2\":180,\"3\":200,\"4\":250,\"5\":300},\"imagelimits\":{\"0\":{\"width\":320,\"height\":240},\"1\":{\"width\":640,\"height\":480},\"2\":{\"width\":800,\"height\":600},\"3\":{\"width\":1024,\"height\":768},\"4\":{\"width\":1280,\"height\":1024},\"5\":{\"width\":2560,\"height\":2048}},\"favicon\":\"https://lostmediawiki.com/favicon.png\",\"centralidlookupprovider\":\"local\",\"allcentralidlookupproviders\":[\"local\"],\"interwikimagic\":true,\"magiclinks\":{\"ISBN\":false,\"PMID\":false,\"RFC\":false},\"categorycollation\":\"uppercase\",\"nofollowlinks\":true,\"nofollownsexceptions\":[],\"nofollowdomainexceptions\":[\"mediawiki.org\"],\"externallinktarget\":false,\"citeresponsivereferences\":true}}}"
+  }
+}

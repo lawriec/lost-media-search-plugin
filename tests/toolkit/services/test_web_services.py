@@ -10,12 +10,9 @@ from lost_media_toolkit.services import web_services
 from tests.toolkit.fake_web import FakeWeb, html_answer, json_answer
 from tests.toolkit.recorded import answer
 
-WIKI = "lostmediawiki.com/w/api.php"
+REDDIT = "arctic-shift.photon-reddit.com/api/posts/search"
 NAMES = [
     "Internet Archive search",
-    "Wikipedia",
-    "Lost Media Wiki",
-    "Lost Media Archive",
     "Reddit archive",
 ]
 
@@ -64,29 +61,10 @@ def test_each_service_that_gives_a_result_works(web: FakeWeb) -> None:
     assert len(web.requests) == len(NAMES)
 
 
-def test_a_challenge_is_a_refusal_and_gets_no_second_request(web: FakeWeb) -> None:
-    """The remedy is an archived copy, the browser or the user.
-
-    The test makes the answer by hand, with the header that Cloudflare gives.
-    """
-    add_answers(web)
-    refusal = httpx.Response(403, headers={"cf-mitigated": "challenge"})
-    web.routes[WIKI] = [refusal]
-
-    check = checks()["Lost Media Wiki"]
-
-    assert check.state == "refused"
-    assert "403 Forbidden, with a challenge" in check.detail
-    assert "lmt archive get" in check.remedy
-    assert len(web.to(WIKI)) == 1
-
-
 def test_a_reddit_archive_with_no_interface_is_down(web: FakeWeb) -> None:
     """The test makes the answer by hand, as the service gives it on a bad day."""
     add_answers(web)
-    web.routes["arctic-shift.photon-reddit.com/api/posts/search"] = [
-        httpx.Response(404, text="404 Not Found")
-    ]
+    web.routes[REDDIT] = [httpx.Response(404, text="404 Not Found")]
 
     check = checks()["Reddit archive"]
 
@@ -99,8 +77,8 @@ def test_a_reddit_archive_with_no_interface_is_down(web: FakeWeb) -> None:
 @pytest.mark.parametrize(
     "bad",
     [
-        json_answer({"error": {"code": "internal_api_error_DBQueryError"}}),
-        json_answer({"query": None}),
+        json_answer({"error": "a defect"}),
+        json_answer({"data": None}),
         json_answer([]),
         html_answer(200, "<html>Technical difficulties</html>"),
     ],
@@ -108,25 +86,25 @@ def test_a_reddit_archive_with_no_interface_is_down(web: FakeWeb) -> None:
 def test_an_answer_with_no_result_is_not_an_answer(
     web: FakeWeb, bad: httpx.Response
 ) -> None:
-    """MediaWiki gives an error with the status 200.
+    """A service can give an error with the status 200.
 
     The test makes the answers by hand, because the services give them rarely.
     """
     add_answers(web)
-    web.routes[WIKI] = [bad]
+    web.routes[REDDIT] = [bad]
 
-    check = checks()["Lost Media Wiki"]
+    check = checks()["Reddit archive"]
 
     assert check.state == "down"
-    assert "lostmediawiki.com" in check.detail
+    assert "arctic-shift.photon-reddit.com" in check.detail
 
 
 def test_a_service_that_the_network_closes_names_its_host(web: FakeWeb) -> None:
     """In a closed sandbox, the remedy names the host to allow."""
     add_answers(web)
-    web.routes[WIKI] = [httpx.ConnectError("refused")]
+    web.routes[REDDIT] = [httpx.ConnectError("refused")]
 
-    check = checks()["Lost Media Wiki"]
+    check = checks()["Reddit archive"]
 
     assert check.state == "down"
-    assert "allow access to lostmediawiki.com" in check.remedy
+    assert "allow access to arctic-shift.photon-reddit.com" in check.remedy

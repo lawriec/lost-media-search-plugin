@@ -24,6 +24,7 @@ from lost_media_toolkit.services import (
     video_sites,
     wayback_machine,
     web_services,
+    wiki,
 )
 
 type Run = Callable[[], Check | list[Check]]
@@ -70,6 +71,7 @@ def run_checks() -> list[Check]:
     web = [
         *video_sites.doctor_checks(),
         *web_services.doctor_checks(),
+        *wiki.doctor_checks(),
         *wayback_machine.doctor_checks(),
         *common_crawl.doctor_checks(),
     ]

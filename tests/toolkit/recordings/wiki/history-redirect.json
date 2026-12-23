@@ -1,0 +1,15 @@
+{
+  "service": "Wikis",
+  "recorded": "2026-12-23",
+  "request": {
+    "method": "GET",
+    "url": "https://lostmediawiki.com/w/api.php?action=query&titles=The+Day+the+Clown+Cried+%28partially+found+unreleased+Jerry+Lewis+film%3B+1972%29&rvdir=older&prop=revisions%7Cinfo&rvprop=ids%7Ctimestamp%7Cuser%7Ccomment%7Csize&rvlimit=3&format=json&formatversion=2"
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json; charset=utf-8"
+    },
+    "text": "{\"batchcomplete\":true,\"query\":{\"pages\":[{\"pageid\":42165,\"ns\":0,\"title\":\"The Day the Clown Cried (partially found unreleased Jerry Lewis film; 1972)\",\"revisions\":[{\"revid\":146330,\"parentid\":0,\"user\":\"***\",\"timestamp\":\"2021-05-24T04:26:17Z\",\"size\":95,\"comment\":\"*** moved page [[The Day the Clown Cried (partially found unreleased Jerry Lewis film; 1972)]] to [[The Day the Clown Cried (partially found unreleased Jerry Lewis drama film; 1972)]]\"}],\"contentmodel\":\"wikitext\",\"pagelanguage\":\"en\",\"pagelanguagehtmlcode\":\"en\",\"pagelanguagedir\":\"ltr\",\"touched\":\"2026-08-11T13:42:07Z\",\"lastrevid\":146330,\"length\":95,\"redirect\":true,\"new\":true}]}}"
+  }
+}
