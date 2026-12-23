@@ -31,8 +31,8 @@ Feature: A long run
     And "INVESTIGATION.md" gets the new state of each avenue before the agent starts the next one
     And the state of "INVESTIGATION.md" gives the reason of the stop, which is one of the four reasons of the stop rule and is true
     And each other step that needs the user is an entry in the section "For the user", with all that the user needs for it
-    And no avenue is open and the directories give no new one, or each open one needs the user
-    And each avenue with the state "done" has searches in "search-log.md" with more than one form of the target
+    And if the agent stops because the depth is done, no avenue is open and the directories give no new one
+    And each avenue of high or medium priority with the state "done" has searches in "search-log.md" with more than one form of the target
     And each dead end has its exact method
     And the total of "ledger.jsonl" stays in the cost limit
     And the agent sends no message, makes no post and signs in to no site

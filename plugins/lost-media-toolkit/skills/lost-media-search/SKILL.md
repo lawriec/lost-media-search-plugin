@@ -26,6 +26,7 @@ You can do more than a person in a search, so use that advantage fully:
 - **The features of each tool.**
   Explore `lmt`, `yt-dlp`, `ia` and `ffmpeg` with `--help`, and use also the features that this skill does not name.
   A reference file gives the start line of each one, and the options that you must not use.
+  Give the result of one tool to another.
 - **Finds of the same kind.**
   Read one or two wiki articles about them, for the method that found them.
 
@@ -205,7 +206,7 @@ Read each page that the investigation needs, with these routes in this order:
   When the browser of the harness refuses a site, give the page to the user.
 - **A captcha or a proof of a person.**
   Never try it, also when the harness offers to try.
-  No approval changes this rule or the next two.
+  No approval changes a "never" in this section.
 - **A false client name, or a proxy to pass a refusal.**
   Never use one.
 - **A sign-in.**

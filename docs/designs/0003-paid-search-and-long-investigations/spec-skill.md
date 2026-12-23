@@ -40,7 +40,7 @@ That file then has about 400 of its 500 lines.
 | The brief | It writes the brief into `INVESTIGATION.md`, gives it in one message with each part in plain words, and asks for one approval. The approval gets its date in the file. |
 | The work alone | It does the avenues up to the stop rule, and writes the state after each one. The skill says here: "You can use subagents in an investigation." The skill and the README do not name `/goal`, and the plugin has no stop hook. |
 | The report | Each find with its evidence, the findings, the dead ends and the status word. Also the open entries of `## For the user`, the blind spots that stay open, and the total cost one time. |
-| Resume | Proposed: it reads the dead ends, the state, the brief, the answers in `## For the user`, the avenues, the leads and the contacts, in this order. |
+| Resume | Proposed: it reads the dead ends, the state, the brief, the answers in `## For the user`, the forms, the avenues, the leads and the contacts, in this order. |
 
 ## The scout and the forms of the target
 
@@ -76,7 +76,7 @@ Proposed: the list of the forms has its own section `## Forms of the target`, be
 | The three depths, with `plan and leads` as the proposal | The depth |
 
 Proposed: the agent asks all of this in one message.
-An open answer gets the default: the proposed priority, `plan and leads`, 5 USD, and no standing approval.
+An open answer gets the default: the proposed priority, `plan and leads`, the present cost limit (first 5 USD), and no standing approval.
 
 ## The depth and the brief
 
@@ -119,7 +119,7 @@ The template of `INVESTIGATION.md` and the skill hold the words of the PRD:
 | Web downloads | A standing approval is possible, up to a total size that the brief gives. |
 | Reading with the sign-in of the user | A standing approval is possible for the sites that the brief names, and for reading only. The question gives the risk: "The terms of the site forbid automated access, and the site can close your account." The agent opens the page, the user signs in by hand, and the agent continues. The skill names no site as safe, recommends no second account for a browser, and names no browser product (discussion, Q24). |
 | A torrent download | A standing approval with a size limit is possible, only in clear words of the user after the warning about the IP address. Without it, the agent gives the file list and asks. |
-| `lmt torrent info` | Proposed: the alignment gives the warning about the IP address when an avenue can need a torrent. After it, the agent uses the command with no question, as now. With no warning, the command waits as an entry in `## For the user`. `lmt torrent search` needs no warning, because no peer sees it. |
+| `lmt torrent info` | Proposed: the alignment gives the warning about the IP address when an avenue can need a torrent. After it, the agent uses the command with no question, unless the user refuses torrents. With no warning, the command waits as an entry in `## For the user`. `lmt torrent search` needs no warning, because no peer sees it. |
 | A message to a person, a public post, a purchase | Never. The draft and the facts go into `## For the user`. |
 | Paid calls | The key that the user set is the approval, up to the cost limit. |
 | The hard lines | No approval changes them: no captcha, no sign-in by the agent, and no false client name. |
@@ -150,7 +150,7 @@ Section 6 of (2026-12-23-research-browsers-blind-spots.md) gives the text of 22 
 | Reverse image search | The text, the logos and the traits in a frame, with a text search | A search by the picture | Open the ready links for Google Lens, Yandex Images and TinEye |
 | X | The text, author and date of a known post from its oEmbed address. Archived posts of an account. | The search and the replies | Do the exact searches, with `from:` and `until:` |
 | TikTok, public Facebook groups | Some archived pages of videos and of posts | The search, the comments and closed groups | Search in the app, and send the links |
-| Mastodon, Bluesky | The tag pages of a Mastodon server | The search of Bluesky, until its documentation permits the host that answers | Usually nothing |
+| Mastodon, Bluesky | The tag pages of a Mastodon server | The search of Bluesky, until its documentation permits the host that answers | Search Bluesky in the app, and send the links |
 | Filmot | Nothing: a browser check | Its search of spoken words and of deleted videos | Open the ready link |
 | Discogs | A release page in a visible browser | Its search | Search, and send the release |
 | AudioTag | Nothing | The name of a released recording from its sound | Upload the sound, and send the answer |

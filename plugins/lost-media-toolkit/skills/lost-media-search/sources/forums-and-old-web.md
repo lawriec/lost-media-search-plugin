@@ -201,7 +201,7 @@ Yahoo removed all messages on 2019-12-14.
 
 ## Picture sites, blogs and imageboards
 
-Ask each index of this table that fits the media before you record a dead end for a picture.
+Ask each index of this table before you record a dead end for a picture.
 Examples are a scan, a photo of a set or fan art.
 In a web address, write the words in URL form.
 

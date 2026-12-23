@@ -141,8 +141,8 @@ Some communities call media lost when it is only not online, but this skill does
    Do not ask in the sections for lost media.
 2. The public can get it in any form: it is obscure media, so show the user where it is.
    The form can be a stream, a store, a video site, a library or a used tape.
-   A re-release makes old media easy to get.
    It can also be an archive that shows the media only on site.
+   A re-release makes old media easy to get.
 3. There is good evidence that it existed, such as a credit, a TV listing, a review, an advertisement or a record.
    It is lost media, and the full method applies.
 4. There is no such evidence: its status is "existence unconfirmed".

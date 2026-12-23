@@ -31,7 +31,7 @@ The skill holds the method of an investigation and the guide to the toolkit.
   It has a table of our own only for a topic that has no good list, and a table of single sites that no other file names.
   Its table of markets does not repeat a market that a region file names.
   Each entry of our own tells if the site refuses a script, and has the date of its check.
-  The depth `all avenues` in `SKILL.md` sends the agent there when the named sources are used up.
+  The routing table sends the agent there when the named sources are used up, and the depth `all avenues` always uses it.
 - `sources/blind-spots.md` holds one table: the place, what the agent can read there and by which route, what it cannot read, and what the user can do.
   A row that can change fast has the month of its check.
   The other files do not repeat this table.
@@ -157,7 +157,7 @@ Its text goes out of the skill when this test fails and the WerZatSong project d
 - The frontmatter has only the fields of the Agent Skills standard, because a claude.ai upload refuses other fields.
   The description has at most 1,024 characters.
 - `SKILL.md` has at most 350 lines and at most 4,000 words, so that the part that an agent loses after compaction stays small.
-  Keep it near 3,450 words, which are about 5,000 tokens.
+  Keep it at 3,450 words or less, which are about 5,000 tokens.
 - Each other Markdown file has at most 500 lines.
   A reference file with more than 100 lines starts with a list of its sections.
 - Each `curl` line to a web address sends the User-Agent `lost-media-toolkit`, which names the product and no person.

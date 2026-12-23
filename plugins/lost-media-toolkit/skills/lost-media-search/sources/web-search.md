@@ -115,7 +115,7 @@ lmt search 'ルパン三世 CM ペプシ' --region jp
 ### Country engines
 
 These engines have their own index of one country.
-Ask each one that fits the media before you record a dead end.
+Ask each one before you record a dead end.
 Write the words in the language of the country, and in URL form.
 
 | Index | Address | Answer | Trap | Checked |
@@ -198,7 +198,7 @@ Do these steps before you record a dead end:
 3. Search in the language of the media, and then with its region.
 4. When you limited the search to one site, look for the site in the web archives, because it can be gone.
 5. Ask the web search of the harness, and the search page of a site that fits the media.
-6. Ask each index of the tables that fit the media.
+6. Ask each index of the tables for this kind of media.
    The files about video sites, music, and forums have the tables for videos, recordings and pictures.
 
 Search engines show few posts of social sites and closed forums, so no result there does not mean that no post exists.
