@@ -25,7 +25,7 @@ An agent runs a scenario and judges it.
   Claude Code reads the `CLAUDE.md` and the `.claude/CLAUDE.md` of each folder above the run.
   So a run below the home folder gets the rules of the person.
 - Look at the free space of the disk before you start.
-  A first use with empty uv folders needs about 600 MB, so remove these folders after the run.
+  A first use with empty uv folders needs about 650 MB, so remove these folders after the run.
 - Keep `prompt.txt` and the transcript in a different folder, because the agent can read each file in the folder of the run.
   In the commands below, `<notes>` is this folder.
 - For `first-use.feature`, give uv and the toolkit empty folders.

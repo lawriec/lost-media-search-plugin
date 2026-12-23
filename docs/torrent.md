@@ -125,7 +125,7 @@ It sends nothing to a swarm, so no peer sees the IP address of the user.
   An index that fails does not stop the others.
   `indexes_failed` with exit code 4 means that no index answered, and its partial result has `indexes`.
   `unknown_index` has exit code 2 and gives the names.
-  A rate limit of each index also gives this code, because the search pages are the next step for the user.
+  A rate limit of each index also gives `indexes_failed`, because the search pages are the next step for the user.
   A certificate that is not trusted is a failure of one index, because one site can have a wrong certificate.
   When each index has it, the command stops with `certificate_not_trusted` and its next step.
   A dead proxy stops the command, because each index has the same cause.

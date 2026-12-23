@@ -252,7 +252,7 @@ Make no folder in the folders below.
 ```
 
 Give a file in `files/` a name in the form `<YYYYMMDD-HHMMSS>-<source>-<slug>.<ext>`, for example `20260412-093000-wayback-studio-home.html`.
-`lmt` uses the same form, with the command as the source.
+`lmt` uses the same form, with the command or the archive as the source.
 A download of yt-dlp and a file that you make with ffmpeg have only the date, with no time.
 
 ## `INVESTIGATION.md`

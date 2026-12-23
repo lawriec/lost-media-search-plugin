@@ -98,6 +98,8 @@ A sign-in wall and an error page of the site come back as a normal page.
 | Windows | 332 MB |
 | macOS with an Apple processor | 204 MB |
 
+The package of the extra has about 170 MB more on the disk of a Linux computer.
+
 ## Where Chromium starts
 
 | Place | Does Chromium start with its sandbox? |
@@ -107,7 +109,7 @@ A sign-in wall and an error page of the site come back as a normal page.
 | Windows, in the workflow `Systems` | Yes |
 | The sandbox of Codex CLI 0.177.3 on Linux | No: it stops the user namespaces that the sandbox of Chromium needs. The command must run outside it, and the user approves this |
 
-`browser_not_started` gives the next step for the two cases with no: the approval of the user, and a command that adds the profile.
+`browser_not_started` gives the next step for the two places with the answer "No": the approval of the user, and a command that adds the profile.
 The profile gives only `userns`, and its path is the Chromium of the state folder.
 The workflow `Systems` runs this command on Ubuntu and adds the folder of its tests to the path, so it tests the command with the sandbox on.
 

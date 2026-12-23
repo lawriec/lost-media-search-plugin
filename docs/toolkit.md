@@ -11,6 +11,7 @@ An agent starts the toolkit with `uvx`, from the skill folder:
 ```text
 uvx --python 3.13 --from "<skill folder>/toolkit" lmt <command>
 uvx --python 3.13 --from "<skill folder>/toolkit[torrent]" lmt torrent <info|get>
+uvx --python 3.13 --from "<skill folder>/toolkit[browser]" lmt browser <URL>
 ```
 
 - There is no install step.
@@ -52,8 +53,6 @@ The toolkit runs on Linux, macOS and Windows.
 | `lmt cost limit`, `lmt cost total` | `cost.py` | The cost limit of an investigation, and the total of its paid calls | `docs/costs.md` |
 | `lmt init` | `investigation.py` | The folder of a new investigation | Below |
 | `lmt doctor` | `doctor.py` | One real call for each tool and service, or for one of them with `--only` | `docs/doctor.md` |
-
-"The layers" below gives the modules of the other layers.
 
 `lmt <command> --help` gives the options of each command, and for `search`, `archive`, `browser`, `wiki`, `find-clip`, `game-names` and `torrent` also the result fields and the error codes that need a decision, and the skill does not repeat them.
 
@@ -129,7 +128,7 @@ The contracts of `[tool.importlinter]` in the `pyproject.toml` at the repo root 
   `model_service.py` and `media_source.py` are the calls of the model service and the media of a question, and no service other than `gemini.py` and `transcription.py` uses them.
   `torrent_rows.py` is a part of `torrent_indexes.py`, because of the file length.
   `ledger.py` is the lowest module, because each paid service uses it.
-- In `client`, `ports.py`, `state.py` and `terminal.py` are the lowest modules, then `network.py`, `process.py` and `web_file.py`, and then the others.
+- In `client`, `ports.py`, `state.py` and `terminal.py` are the lowest modules, then `network.py`, `policies.py`, `process.py` and `web_file.py`, and then the others.
 - In `models`, `transcript.py` is above the other data types, and those are above `config.py`, and `config.py` is above `errors.py`.
 
 ### The shared core
@@ -167,6 +166,7 @@ The commands and the services use these modules for each task that two of them s
 An empty variable, or one with only spaces, is the same as no variable.
 No output shows the value of a key or the password of a proxy.
 `config.redact` changes each key and each proxy password of the environment to `***` in plain text, in each text value of the JSON envelope before it encodes the JSON, and in each result file.
+A file with the content of a source, such as a page or captions, stays as it is.
 `config.mask` shows a proxy URL with `***` for the password.
 
 ### The state folder
@@ -204,7 +204,7 @@ A record that does not exist or does not parse reads as `None`.
 - A command that gives a list sets `items` (one line of plain text for each item), `items_field` (the name of the list in `data`) and `subject`.
   When the plain text has more than 4,000 characters or more than 25 items, the full text goes to a `.txt` file, and stdout gives the heading, the first 5 items and the path.
   With `--json`, the full result goes to a `.json` file, the list in `result` keeps the first 5 items, `files` names the file, and `summary` gives the count and the path.
-  A command that sets `whole` keeps its text on stdout: only `lmt doctor` does so, because the agent needs each check.
+  A command that sets `whole` keeps its text on stdout: `lmt doctor`, because the agent needs each check, and `lmt archive summary`, which writes its own file.
   A command that sets `shown` always writes the file, and stdout gives the lines and the data of `shown`: `lmt search` with 20 rows and short snippets, and `lmt wiki page` and `lmt wiki item` when a list has more than 25 rows.
   `note` of `shown` is the text before the path of the file, and `more` holds lines that follow the items in the text file.
   `last_line` ends the plain text on stdout, also when the items go to a file.
@@ -268,7 +268,7 @@ Each test runs in a temporary folder with its own `LMT_HOME`.
 Thus a test writes nothing into the state folder of the user, and two test runs at the same time do not share a lock.
 
 - The tests are in four folders of `tests/toolkit/`, one for each layer.
-  The shared helpers are at the top: `conftest.py`, `fake_web.py`, `fake_browser.py`, `make_media.py`, `count_film.py`, `media_server.py`, `local_proxy.py`, `model_web.py`, `recorded.py`, `record.py` and `swarm.py`, with the tests of the recorder in `test_recorded.py`.
+  The shared helpers are at the top: `conftest.py`, `fake_web.py`, `fake_browser.py`, `fake_crawls.py`, `kagi_web.py`, `crawl_list.py`, `make_media.py`, `count_film.py`, `media_server.py`, `local_proxy.py`, `model_web.py`, `recorded.py`, `record.py` and `swarm.py`, with tests in `test_recorded.py` and `test_crawl_list.py`.
   The folder `recorders/` holds one recorder module for each service.
   The folder `benchmark/` holds the benchmark of the model service, with its tests in `test_benchmark.py`.
   A test of a command goes through the command line, so it is in `commands/`.

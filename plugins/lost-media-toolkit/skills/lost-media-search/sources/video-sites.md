@@ -164,7 +164,7 @@ So this message does not tell that the video is gone.
    The list of a search gives the length, which a transcript needs.
 
 4. Try one video again after some hours, and send only one at a time from then on.
-   If it fails, open the page in a browser, when the harness has one.
+   If it fails, open the page in the harness browser, or with `lmt browser` when the harness has none.
    Or give the user the link, and ask for the date, the description or a download.
 
 5. Tell the user about the cookies file of yt-dlp only for a download, comments or data that need yt-dlp itself.

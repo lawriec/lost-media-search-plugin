@@ -49,7 +49,7 @@ tasks:
       - uv run --locked harness links plugins/lost-media-toolkit/skills/lost-media-search {{.CLI_ARGS}}
 
   record:
-    desc: Record the answers of the real services into tests/toolkit/recordings/. CI does not run it.
+    desc: Record the answers of the real services. With no module, it also calls the paid ones. CI does not run it.
     cmds:
       - uv run --locked python -m tests.toolkit.record {{.CLI_ARGS}}
 

@@ -80,7 +80,7 @@ It adds a function, and nothing breaks without it.
 - **The user knows the price.**
   `lmt doctor` and the README must say what each key adds, and the README must also say what it costs.
 
-`docs/model-service.md` tells how the toolkit uses the Gemini key.
+`docs/model-service.md` tells how the toolkit uses the Gemini key, and `docs/search.md` tells how it uses the Kagi key.
 
 ## 6. Low friction
 

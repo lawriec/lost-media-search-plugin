@@ -72,7 +72,7 @@ Proposed: the list of the forms has its own section `## Forms of the target`, be
 | The work of other people, with links | What they know about these people |
 | The blind spots that matter, with their steps in `## For the user` | The steps that they do while the agent works |
 | The needs: keys, approvals, sign-ins, access | The standing approvals |
-| Each large paid job of the plan, with the estimate of the toolkit in USD | The cost limit for this plan. Proposed: there is no question with no paid key. |
+| Each large paid job of the plan, with the estimate of the toolkit in USD | The cost limit of the investigation, which also counts the calls already paid. Proposed: there is no question with no paid key. |
 | The three depths, with `plan and leads` as the proposal | The depth |
 
 Proposed: the agent asks all of this in one message.
