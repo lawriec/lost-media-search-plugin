@@ -265,7 +265,7 @@ The repo is one uv workspace with two project files, and `uv.lock` at the root i
 
 The harness and the toolkit run on one Python version, and one environment holds the packages of the two.
 The toolkit goes into the environment as a normal package, not as an editable one, so a test run writes nothing into the plugin folder.
-Each test runs in a temporary folder with its own `LMT_HOME`.
+Each test runs in a temporary folder with its own `LMT_HOME`, and `docs/community.md` gives the one exception.
 Thus a test writes nothing into the state folder of the user, and two test runs at the same time do not share a lock.
 
 - The tests are in four folders of `tests/toolkit/`, one for each layer.
