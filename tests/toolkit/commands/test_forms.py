@@ -1,7 +1,10 @@
 """One thing has one form in all commands: its name, its type and its error."""
 
 import json
+import os
 from collections.abc import Iterator
+from pathlib import Path
+from threading import Thread
 
 import click
 import pytest
@@ -66,24 +69,6 @@ def test_a_time_shows_its_type_and_not_a_unit(option: click.Option) -> None:
 @pytest.mark.parametrize(
     "args",
     [
-        ("torrent", "get", "a.torrent", "--files", "0", "--dest", "out"),
-        ("frame", "film.mp4", "--at", "1", "--max", "2"),
-        ("find-clip", "clip.wav", "tape.wav", "--places", "1"),
-        ("transcribe", "film.mp4", "--part-minutes", "5"),
-        ("search", "cat", "--sites", "wikis"),
-    ],
-)
-def test_another_name_of_an_option_is_an_unknown_option(args: tuple[str, ...]) -> None:
-    """Click names the option that it does not know, and the command does not start."""
-    result = CliRunner().invoke(main, args)
-
-    assert result.exit_code == click.UsageError.exit_code
-    assert "No such option" in result.stderr
-
-
-@pytest.mark.parametrize(
-    "args",
-    [
         ("frame", "none.mp4", "--at", "1"),
         ("captions", "none.vtt"),
         ("find-clip", "none.wav", "tape.wav"),
@@ -116,3 +101,96 @@ def test_an_investigation_folder_that_does_not_exist_has_one_code(
 
     assert exit_code == InvalidInputError.exit_code
     assert error["code"] == "no_investigation"
+
+
+@pytest.mark.parametrize(
+    ("args", "code"),
+    [
+        (("captions", "locked/a.srt"), "no_file"),
+        (("torrent", "info", " magnet:?xt=urn:btih:" + "a" * 300), "no_file"),
+        (("check-stop", "--investigation", "locked/case"), "no_investigation"),
+    ],
+)
+def test_a_path_that_the_system_does_not_examine_is_no_defect(
+    monkeypatch: pytest.MonkeyPatch, args: tuple[str, ...], code: str
+) -> None:
+    """A folder can be locked, and a name can be too long."""
+
+    def refuse(_path: Path) -> bool:
+        message = "Permission denied"
+        raise PermissionError(message)
+
+    monkeypatch.setattr(Path, "is_file", refuse)
+
+    exit_code, error = error_of(*args)
+
+    assert (exit_code, error["code"]) == (InvalidInputError.exit_code, code)
+
+
+@pytest.mark.skipif(os.name != "posix", reason="Windows has no pipe with a path")
+def test_the_names_of_a_game_can_come_from_a_pipe(tmp_path: Path) -> None:
+    """A shell gives the output of another program as a pipe."""
+    pipe = tmp_path / "pipe"
+    os.mkfifo(pipe)
+    writer = Thread(target=pipe.write_bytes, args=(b"http://a.org/b.swf ",))
+    writer.start()
+
+    result = CliRunner().invoke(main, ["game-names", str(pipe)])
+    writer.join()
+
+    assert result.exit_code == 0, result.output
+    assert "http://a.org/b.swf" in result.stdout
+
+
+@pytest.mark.parametrize(
+    "command",
+    [
+        ("captions",),
+        ("find-clip", "case"),
+        ("frame", "--at", "1"),
+        ("game-names",),
+        ("torrent", "info"),
+    ],
+)
+def test_a_folder_in_place_of_a_file_is_no_file(
+    tmp_path: Path, command: tuple[str, ...]
+) -> None:
+    """The user corrects the path, as for a file that does not exist."""
+    (tmp_path / "case").mkdir()
+
+    exit_code, error = error_of(*command, "case")
+
+    assert (exit_code, error["code"]) == (InvalidInputError.exit_code, "no_file")
+
+
+def test_a_file_that_is_locked_names_the_permission(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """The file is there, so the message does not say that it is missing."""
+    (tmp_path / "a.vtt").write_text("WEBVTT", encoding="utf-8")
+    monkeypatch.setattr(os, "access", lambda _path, _mode: False)
+
+    exit_code, error = error_of("captions", "a.vtt")
+
+    assert (exit_code, error["code"]) == (InvalidInputError.exit_code, "no_file")
+    assert "permission to read the file a.vtt" in str(error["message"])
+
+
+@pytest.mark.parametrize(
+    "args",
+    [
+        ("captions", "a.vtt", "--out", "case"),
+        ("frame", "https://example.com/a.mp4", "--at", "1", "--out", "a.vtt"),
+        ("init", "new", "--in", "none"),
+    ],
+)
+def test_a_result_that_has_no_place_has_one_code(
+    tmp_path: Path, args: tuple[str, ...]
+) -> None:
+    """A folder can be in the place of the file, and a file in that of the folder."""
+    (tmp_path / "case").mkdir()
+    (tmp_path / "a.vtt").write_text("WEBVTT\n", encoding="utf-8")
+
+    exit_code, error = error_of(*args)
+
+    assert (exit_code, error["code"]) == (InvalidInputError.exit_code, "not_writable")

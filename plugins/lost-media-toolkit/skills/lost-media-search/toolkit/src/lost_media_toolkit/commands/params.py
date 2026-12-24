@@ -27,7 +27,9 @@ DATE = r"[0-9]{4}(?:-[0-9]{2}){1,2}"
 TIME_OF_DAY = r"T[0-9]{2}(?::[0-9]{2}){0,2}Z?"
 WRITTEN = re.compile(rf"{DATE}|[0-9]{{4}}(?:-[0-9]{{2}}){{2}}{TIME_OF_DAY}")
 NO_DIGITS = re.compile(r"[^0-9]")
-WITH_UNIT = re.compile(r"([0-9]+(?:\.[0-9]+)?) ?(KB|MB|GB|TB)?", re.IGNORECASE)
+WITH_UNIT = re.compile(
+    r"([0-9]{1,15}(?:\.[0-9]{1,15})?) ?(KB|MB|GB|TB)?", re.IGNORECASE
+)
 SIZE_UNITS = {"KB": 10**3, "MB": 10**6, "GB": 10**9, "TB": 10**12}
 
 
@@ -199,6 +201,8 @@ NAMES = ListType(NameType())
 TIMESTAMP = TimestampType()
 DAY = DayType()
 SIZE = SizeType()
+# The service checks the path, so each wrong path has the code of its cause.
+PATH = click.Path(readable=False, path_type=Path)
 CAPTURE_TIME = TimestampType(latest=True)
 
 
@@ -235,7 +239,7 @@ def folder_option[F: Callable[..., Result]](use: str) -> Callable[[F], F]:
     """Give the option that names the investigation folder, with its use as the help."""
     return click.option(
         "--investigation",
-        type=click.Path(file_okay=False, path_type=Path),
+        type=PATH,
         metavar="DIR",
         help=f"The investigation folder, which holds INVESTIGATION.md{use}. The "
         "default is the nearest one from the current folder upward.",

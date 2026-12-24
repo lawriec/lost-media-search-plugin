@@ -9,7 +9,6 @@ TIMESTAMP_PADDING = "00000101000000"
 DIGITS = 14
 CLOCK = ((8, 23), (10, 59), (12, 59))
 LATEST = "latest"
-# The length of the form in ISO 8601 for a timestamp of this number of digits.
 ISO_LENGTHS = {4: 4, 6: 7, 8: 10, 10: 13, 12: 16}
 FULL_LENGTH = 19
 DAY_DIGITS = 8

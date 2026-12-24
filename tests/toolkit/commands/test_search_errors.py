@@ -345,6 +345,6 @@ def test_a_ledger_that_fails_after_the_answer_gives_the_paid_rows(
 
     result = CliRunner().invoke(main, ["search", QUERY])
 
-    assert result.exit_code == SETUP
+    assert result.exit_code == USAGE
     assert "the ledger does not have the line of this paid call" in result.stderr
     assert result.stdout.strip() == (f"{text} | https://a.org/" if text else "")

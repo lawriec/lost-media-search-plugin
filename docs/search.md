@@ -48,6 +48,7 @@ The command sends one `POST` to `https://kagi.com/api/v1/search`, with the key i
   So `filters.after` and `filters.before` each leave out their own day, and the same day in the two fields gives nothing.
   The command thus asks for one day more on each side, and it removes the rows of `results` of the day before the period.
   A row with no date stays, and so does a row of another day, because the service filters by the day when a page was made or changed and shows only one of the two.
+- A comma separates two sites, so a part of a site cannot hold one.
 - `--site` and `--not-site` take one value or more: a host, a part of a site such as `reddit.com/r/lostmedia`, or the name of a set, and the command removes a scheme, `www.` and a `/` at the end.
   A site in `--site` and in `--not-site` stops the command.
 - An option and its operator in the query stop the command.

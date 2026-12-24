@@ -160,6 +160,7 @@ The import of `numpy` makes the start of each command of `lmt` about 75 ms longe
 | Code | Exit code | When |
 | --- | --- | --- |
 | `no_sound` | 2 | The clip has no sound or holds only silence, or no recording is usable |
+| `no_file` | 2 | The clip or a recording does not exist |
 | `not_media` | 2 | A file is not media. The command examines the head of each file before the comparison starts |
 | `invalid_input` | 2 | The clip is shorter than 1 s |
 
@@ -179,6 +180,7 @@ The command reads each file as data and does not run it.
   A Flash file can have a length byte directly after a name, and the command misses the name when this byte is a letter or a digit.
 - The result has `files` (`file`, `format`, `complete`) and `names` (`name`, `kind`, `file`).
   `kind` is `address` or `file`, and each name is there one time for each file.
+- A file that does not exist gives `no_file` with exit code 2, and the command then reads no file.
 - A file whose end is missing, or whose data is damaged, gives the names up to that point.
 - The command stops at 200 MB of unpacked data for each file, because a small file can fill the memory.
 - `complete` is false, with a warning, at this limit, when a stream is damaged, or when the file has less data than the size in its head.

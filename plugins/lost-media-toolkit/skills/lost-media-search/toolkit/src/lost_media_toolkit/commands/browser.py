@@ -6,7 +6,7 @@ from typing import TypedDict, Unpack
 import click
 
 from lost_media_toolkit.commands import output
-from lost_media_toolkit.commands.params import TimeType
+from lost_media_toolkit.commands.params import PATH, TimeType
 from lost_media_toolkit.models.errors import Partial, ServiceRefusedError
 from lost_media_toolkit.models.results import Result
 from lost_media_toolkit.services import web_page
@@ -75,7 +75,7 @@ def _text(saved: Saved) -> str:
 )
 @click.option(
     "--out",
-    type=click.Path(dir_okay=False, path_type=Path),
+    type=PATH,
     metavar="PATH",
     help="Write the text here, and a screenshot to PATH.png.",
 )

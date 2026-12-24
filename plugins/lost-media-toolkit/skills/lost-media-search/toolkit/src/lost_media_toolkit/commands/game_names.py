@@ -7,6 +7,7 @@ from typing import TypedDict, Unpack
 import click
 
 from lost_media_toolkit.commands import output
+from lost_media_toolkit.commands.params import PATH
 from lost_media_toolkit.models.results import Result
 from lost_media_toolkit.services import game_names as service
 
@@ -25,7 +26,7 @@ class GameNamesOptions(TypedDict):
     metavar="FILE...",
     nargs=-1,
     required=True,
-    type=click.Path(dir_okay=False, path_type=Path),
+    type=PATH,
 )
 def game_names(**options: Unpack[GameNamesOptions]) -> Result:
     """Give the addresses and the file names in a .swf, Shockwave or .class file.

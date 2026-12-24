@@ -469,4 +469,17 @@ def test_with_no_temporary_folder_the_error_tells_what_to_set(
 
     error = run_info(f"magnet:?xt=urn:btih:{'a' * 40}")["error"]
 
-    assert (error["code"], error["exit"]) == ("no_temporary_folder", 3)
+    assert (error["code"], error["exit"]) == ("not_writable", 2)
+
+
+def test_a_file_in_place_of_the_folder_of_a_download_is_refused(tmp_path: Path) -> None:
+    """The download needs a folder, and it keeps the file of the user."""
+    made = make_torrent(tmp_path, {"a.txt": b"a" * 100})
+    out = tmp_path / "out"
+    out.write_text("mine", encoding="utf-8")
+    args = ["torrent", "get", str(made.path), "--files", "0", "--out", str(out)]
+
+    result = CliRunner().invoke(main, [*args, "--json"])
+
+    assert json.loads(result.stdout)["error"]["code"] == "not_writable"
+    assert out.read_text(encoding="utf-8") == "mine"

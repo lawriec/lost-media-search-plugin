@@ -3,7 +3,7 @@
 import re
 from collections.abc import Callable, Iterable
 from pathlib import Path
-from typing import TypedDict
+from typing import NamedTuple, TypedDict
 
 import click
 
@@ -26,8 +26,13 @@ NO_SIGN = "because the service does not tell which of the two it obeys"
 FILE_TYPE = re.compile(r"[a-z0-9]{1,10}")
 
 
-# The option, what it filters, the code of the error, and if the user gave it.
-type Filter = tuple[str, str, InputCode, bool]
+class Filter(NamedTuple):
+    """One filter that an option and an operator of the query can both give."""
+
+    option: str
+    thing: str
+    code: InputCode
+    is_given: bool
 
 
 class RegionType(click.ParamType):
@@ -208,13 +213,13 @@ def _twice(query: Query) -> None:
             next_step="take site: out of the query and give the site with --site.",
             code="two_site_filters",
         )
-    days: Filter = (
+    days = Filter(
         "--from and --to",
         "the period",
         "two_date_filters",
         _has_days(query),
     )
-    file_type: Filter = (
+    file_type = Filter(
         "--filetype",
         "the type of file",
         "two_type_filters",
@@ -222,8 +227,8 @@ def _twice(query: Query) -> None:
     )
     filters = {"before": days, "after": days, "filetype": file_type}
     for operator in sorted(query.operators & set(filters)):
-        option, thing, code, with_option = filters[operator]
-        if with_option:
+        option, thing, code, is_given = filters[operator]
+        if is_given:
             message = (
                 f"the query has {operator}:, which is a second filter for {thing}, "
                 f"next to {option}."

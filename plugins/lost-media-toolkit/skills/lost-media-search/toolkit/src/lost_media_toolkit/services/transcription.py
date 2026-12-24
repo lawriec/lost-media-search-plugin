@@ -307,7 +307,10 @@ def _partial(made: Transcript, error: ToolkitError) -> Partial:
 
 
 def _key(job: Job, identity: str) -> str:
-    facts = [identity, job.span.start, job.span.end, job.part, job.model]
+    # JSON writes 10 and 10.0 in two ways, and a record that waits keeps its key.
+    minutes = job.part / MINUTE
+    part = int(minutes) if minutes.is_integer() else minutes
+    facts = [identity, job.span.start, job.span.end, part, job.model]
     return hashlib.sha256(json.dumps(facts).encode()).hexdigest()[:32]
 
 

@@ -8,7 +8,7 @@ import click
 
 from lost_media_toolkit.client import files
 from lost_media_toolkit.commands import output
-from lost_media_toolkit.commands.params import folder_option
+from lost_media_toolkit.commands.params import PATH, folder_option
 from lost_media_toolkit.models.results import Result
 from lost_media_toolkit.services import investigation, stop_check
 
@@ -52,7 +52,7 @@ class InitOptions(TypedDict):
 @click.option(
     "--in",
     "parent",
-    type=click.Path(exists=True, file_okay=False, path_type=Path),
+    type=PATH,
     default=Path(),
     show_default="the current folder",
     metavar="DIR",

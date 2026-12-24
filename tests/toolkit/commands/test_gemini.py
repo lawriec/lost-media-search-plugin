@@ -61,13 +61,11 @@ def test_ask_uploads_a_sound_file_and_gives_the_answer(
     assert result["model"] == "gemini-helium"
     assert result["attempts"] == 1
     assert result["range"] is None
-    assert result["source"] == {
-        "path": str(sound),
-        "kind": "audio",
-        "duration": pytest.approx(3, abs=0.1),
-    }
+    assert (result["source"], result["kind"]) == (str(sound), "audio")
+    assert result["duration"] == pytest.approx(3, abs=0.1)
     assert set(result) == {
-        *("answer", "model", "source", "range", "detail", "seconds", "attempts")
+        *("answer", "model", "source", "kind", "duration", "range", "detail"),
+        *("seconds", "attempts"),
     }
     body = sent(web)
     media, question = body["input"]
@@ -108,7 +106,8 @@ def test_a_youtube_video_goes_to_the_service_with_no_upload(
 
     result = result_of(run(url, "What is it?"))
 
-    assert result["source"] == {"url": VIDEO, "kind": "video", "duration": None}
+    facts = (result["source"], result["kind"], result["duration"])
+    assert facts == (VIDEO, "video", None)
     assert sent(web)["input"][0] == {
         "type": "video",
         "uri": VIDEO,

@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 from dataclasses import asdict
-from pathlib import Path
 from typing import TYPE_CHECKING, Any, TypedDict, Unpack
 
 import click
@@ -13,6 +12,7 @@ from lost_media_toolkit.commands import output
 from lost_media_toolkit.commands.params import (
     INDEXES,
     NAMES,
+    PATH,
     SIZE,
     TimeType,
     join,
@@ -33,16 +33,13 @@ from lost_media_toolkit.models.torrent_files import Facts, FileRow, size_text
 from lost_media_toolkit.services import torrent, torrent_indexes
 
 if TYPE_CHECKING:
-    from lost_media_toolkit.models.codes import ServiceCode
+    from pathlib import Path
+
     from lost_media_toolkit.services.torrent import Download
 
 STOP_MESSAGES = {
-    "no metadata": "no metadata arrived in {limit:g} s.",
-    "no peers": "no data arrived in {limit:g} s.",
-}
-STOP_CODES: dict[str, ServiceCode] = {
-    "no metadata": "no_metadata",
-    "no peers": "no_peers",
+    "no_metadata": "no metadata arrived in {limit:g} s.",
+    "no_peers": "no data arrived in {limit:g} s.",
 }
 MAGNET_FORM = (
     "Give a hash to `lmt torrent info` in this form: magnet:?xt=urn:btih:<hash>"
@@ -324,7 +321,7 @@ def get_text(done: Download, data: dict[str, object]) -> str:
 )
 @click.option(
     "--out",
-    type=click.Path(file_okay=False, path_type=Path),
+    type=PATH,
     required=True,
     metavar="DIR",
     help="A new folder, or the folder of an earlier attempt for this torrent.",
@@ -376,7 +373,7 @@ def get(**options: Unpack[GetOptions]) -> Result:
             f"The folder {dest} keeps what arrived.",
             next_step="no peers now, try again later with the same --out. "
             "Call the torrent dead only after attempts over 7 days.",
-            code=STOP_CODES[reason],
+            code=reason,
             partial=Partial(result=data, text=text),
         )
     return Result(

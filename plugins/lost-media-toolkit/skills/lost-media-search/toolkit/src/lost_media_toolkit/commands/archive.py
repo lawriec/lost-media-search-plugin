@@ -1,7 +1,6 @@
 """The commands `lmt archive`: the captures of a page in the two web archives."""
 
 import json
-from pathlib import Path
 from typing import Unpack
 
 import click
@@ -23,7 +22,7 @@ from lost_media_toolkit.commands.archive_options import (
     start_of,
     with_options,
 )
-from lost_media_toolkit.commands.params import CAPTURE_TIME, period_options
+from lost_media_toolkit.commands.params import CAPTURE_TIME, PATH, period_options
 from lost_media_toolkit.models.captures import (
     TITLES,
     WAYBACK,
@@ -312,7 +311,7 @@ def changes(**options: Unpack[ChangesOptions]) -> Result:
     ),
     click.option(
         "--out",
-        type=click.Path(dir_okay=False, path_type=Path),
+        type=PATH,
         metavar="PATH",
         help="Write the capture to this file and not to files/.",
     ),

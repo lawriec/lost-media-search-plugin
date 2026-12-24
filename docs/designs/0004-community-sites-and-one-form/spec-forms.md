@@ -35,9 +35,11 @@ The counts are from `main` at `8a09ee2`.
   `--page N` is the first page.
 - A size takes a number with a unit, such as `500MB` or `2GB`, and a number with no unit is in GB, as before.
 - Each new command of this design uses these forms.
+- `--filetype` of `lmt search` stays next to `--ext` of `lmt archive`, because Kagi takes one type of file only, and a list would be an error.
+  `--from` and `--to` of `lmt search` take days, because Kagi filters by full days.
 - `--in` keeps its two uses: the archive in `lmt archive`, and the parent folder in `lmt init`.
   `--wiki` of `lmt wiki item` stays, because the other wiki commands take the wiki as an argument and `item` takes a title.
-- `docs/forms.md` has the table of all options, with the helper that a new command uses for each one.
+- `docs/forms.md` has the table of each option for a thing that more than one command can have, with the helper that a new command uses for each one.
   `tests/toolkit/commands/test_forms.py` reads each option of each command and stops a second name, a hidden option, and a list that does not take commas and repeats.
 
 ### The fields of a result
@@ -56,6 +58,7 @@ The counts are from `main` at `8a09ee2`.
 | `lmt archive`: `timestamp`, `first`, `last`, `since`, `until`, `requested` | 4 to 14 digits | ISO 8601 |
 | `lmt archive changes`: `longest_gap` | A list of two times | An object with `since` and `until` |
 | `lmt wiki history` and `log`: `since`, `until` | Digits | ISO 8601 |
+| `lmt ask`, `lmt transcribe --dry-run`: `source` | An object with `path` or `url`, `kind` and `duration` | `source` is a text as in `frame` and `captions`, and `kind` and `duration` are fields of the result |
 | `lmt search`: `from`, `to`, `sites` | Two days, and the set of `--sites` | `since` and `until`, as in the other commands. `sites` goes, because `site` has the set |
 | `lmt search`: `duration` of a row | A text, such as `45:02` | A number of seconds, as in the other commands |
 | `lmt wiki page`, and the wiki lists with `--text` | `text_path` | `path`, because it is the only text file of the result |
@@ -79,13 +82,19 @@ The facts of the column "Now" are from the code at `8a09ee2`.
 | A folder that is in use | `dest_in_use` and `folder_exists` | `folder_exists` |
 | A range that is empty or starts after its end | `bad_range` and `invalid_input` | `bad_range`, for times in media and for dates |
 | An address with a `*` that is no page | `invalid_input` and `not_a_page` | `not_a_page` |
-| An answer of a service in an unknown form | `bad_answer`, `no_file` and the default code `service_failed` | `bad_answer`, or the more exact code of the table |
+| An answer of a service in an unknown form | `bad_answer`, `no_file` and the default code `service_failed` | `bad_answer`. `not_json` stays for an answer of another type, because this is often the page of a proxy and the remedy is different |
 | A folder of `--investigation` that does not exist | `usage` | `no_investigation` |
-| An error with no code of its own | The default codes `setup_missing`, `service_failed`, `network_blocked`, and `defect` for a wrong input | No default: each error names its code |
+| An error with no code of its own | The default codes `setup_missing`, `service_failed` and `network_blocked` | No default: each error names its code |
 
 - An address that no archive has is an empty result with exit code 0, as now, and it is no error.
-- `bad_ledger` stays the one code for a ledger of the costs that is damaged or that cannot be read or written, because the remedy is the same: the user repairs this file.
-- `models/codes.py` lists each code with one type for each exit code, and `docs/forms.md` has the table with the meanings.
+- `bad_ledger` (3) is for a ledger of the costs that is damaged or cannot be read, and a ledger that cannot be written gives `not_writable`.
+- `kagi_limit` stays next to `rate_limited`, because Kagi gives one answer for its rate limit and for the spending limit of the account.
+  The command cannot tell which one it is, and the user must look at both.
+- `request_refused` has more than one cause, and the message and the next step name the cause.
+- `video_not_read` stays for a server that refuses a video, because each cause has one remedy: check the address, or download the file.
+- `stopped_reason` of `lmt torrent get` holds `complete` or the code of the error: `no_metadata` or `no_peers`.
+- The key of an incomplete transcript keeps its form, so a transcript that has paid parts continues after the update.
+- `models/codes.py` lists each code, with one type for each error class, and `docs/forms.md` has the table with the meanings.
   A test fails when a code is in only one of the two, and when no module uses it.
   ty refuses a code that is not in the list.
 - A code has one meaning and one exit code in all commands.

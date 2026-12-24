@@ -87,7 +87,7 @@ def test_a_ledger_that_fails_after_the_answer_loses_no_paid_text(
     stopped = run(*args)
 
     error = error_of(stopped)
-    assert (error["code"], error["exit"]) == ("bad_ledger", SETUP)
+    assert (error["code"], error["exit"]) == ("not_writable", 2)
     assert "the service answered" in error["not_done"]
     partial = json.loads(stopped.stdout)["result"]
     if kept is not None:
@@ -98,6 +98,21 @@ def test_a_ledger_that_fails_after_the_answer_loses_no_paid_text(
     ledger.rmdir()
     web.add(ASK, answer_with("[10:30] A: Two."))
     assert result_of(run(*args))["path"] == partial["path"]
+
+
+@pytest.mark.parametrize(("part", "minutes"), [("10:00", "10"), ("1:30", "1.5")])
+def test_the_name_of_a_record_holds_the_part_in_minutes(
+    web: FakeWeb, tmp_path: Path, ledger: Path, part: str, minutes: str
+) -> None:
+    """A record with another name is lost, and the user pays again for its parts."""
+    web.add(ASK, late_failure(ledger, "[00:05] A: One."))
+
+    run("transcribe", VIDEO, *TWENTY_MINUTES, "--part", part, "--model", "some-model")
+
+    facts = f'["{VIDEO}", null, 1200.0, {minutes}, "some-model"]'
+    name = hashlib.sha256(facts.encode()).hexdigest()[:32]
+    records = tmp_path / "state" / "transcripts"
+    assert [path.stem for path in records.glob("*.json")] == [name]
 
 
 def test_a_state_folder_that_fails_still_counts_the_part(

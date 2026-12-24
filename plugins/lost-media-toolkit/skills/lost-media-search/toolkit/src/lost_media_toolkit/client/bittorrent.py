@@ -9,7 +9,7 @@ import signal
 import time
 from dataclasses import asdict, dataclass, field
 from pathlib import PurePath
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Literal
 
 from lost_media_toolkit.client import ports, process, terminal
 from lost_media_toolkit.models.errors import (
@@ -57,10 +57,10 @@ RESUME_FILE = ".lmt-torrent.resume"
 class Attempt:
     """The end of one attempt of `lmt torrent get`.
 
-    The reason is "complete", "no metadata" or "no peers".
+    The reason is "complete", or the code of the error.
     """
 
-    reason: str
+    reason: Literal["complete", "no_metadata", "no_peers"]
     files: list[FileRow] = field(default_factory=list)
     progress: list[int] = field(default_factory=list)
 
@@ -366,7 +366,7 @@ def download(
     session = _session()
     info = params.ti or _fetch_metadata(session, params, idle_timeout)
     if info is None:
-        return Attempt("no metadata")
+        return Attempt("no_metadata")
     files = files_of(info)
     ready(files, archive_item(info.name(), [*params.trackers, *params.url_seeds]))
     params.ti = info
@@ -384,7 +384,7 @@ def download(
             _flush(session, handle)
         else:
             _keep_resume(session, handle, resume)
-        return Attempt("complete" if complete else "no peers", files, progress)
+        return Attempt("complete" if complete else "no_peers", files, progress)
     except KeyboardInterrupt:
         _keep_resume(session, handle, resume)
         raise

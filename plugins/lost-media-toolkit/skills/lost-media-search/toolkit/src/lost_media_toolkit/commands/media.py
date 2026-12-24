@@ -6,7 +6,7 @@ from typing import TypedDict, Unpack
 import click
 
 from lost_media_toolkit.commands import output
-from lost_media_toolkit.commands.params import TIME, TIMES, TimeType, join, refuse
+from lost_media_toolkit.commands.params import PATH, TIME, TIMES, TimeType, join, refuse
 from lost_media_toolkit.models.errors import InvalidInputError
 from lost_media_toolkit.models.results import Result
 from lost_media_toolkit.services import frames
@@ -59,7 +59,7 @@ class FrameOptions(TypedDict):
 )
 @click.option(
     "--out",
-    type=click.Path(file_okay=False, path_type=Path),
+    type=PATH,
     metavar="DIR",
     help="Write the frames to this folder.",
 )

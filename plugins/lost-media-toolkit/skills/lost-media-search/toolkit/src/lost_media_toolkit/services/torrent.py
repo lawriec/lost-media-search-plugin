@@ -101,6 +101,15 @@ def examine(source: str, timeout: float) -> Facts:
         return bittorrent.examine(source, Path(scratch), timeout)
 
 
+def _not_writable(dest: Path, reason: str) -> InvalidInputError:
+    return InvalidInputError(
+        f"the folder {dest} cannot be written: {reason}.",
+        not_done="nothing was downloaded.",
+        next_step="give an --out that you can write.",
+        code="not_writable",
+    )
+
+
 def earlier_attempts(dest: Path, infohash: str) -> list[str]:
     """Give the dates of the earlier attempts in `dest`.
 
@@ -109,6 +118,8 @@ def earlier_attempts(dest: Path, infohash: str) -> list[str]:
     record = state.read_json(dest / STATE_FILE)
     if isinstance(record, dict) and record.get("infohash") == infohash:
         return [str(date) for date in record.get("attempts", [])]
+    if dest.exists() and not dest.is_dir():
+        raise _not_writable(dest, "it is a file")
     if dest.is_dir() and any(dest.iterdir()):
         message = f"the folder {dest} holds other files."
         raise InvalidInputError(
@@ -196,13 +207,7 @@ def record_attempt(
     try:
         state.write_json(dest / STATE_FILE, record)
     except OSError as error:
-        message = f"the folder {dest} cannot be written: {error.strerror}."
-        raise InvalidInputError(
-            message,
-            not_done="nothing was downloaded.",
-            next_step="give an --out that you can write.",
-            code="not_writable",
-        ) from error
+        raise _not_writable(dest, str(error.strerror)) from error
 
 
 def _download(
@@ -223,7 +228,7 @@ def _download(
         record_attempt(dest, infohash, chosen, attempts)
 
     attempt = bittorrent.download(params, dest, chosen, idle_timeout, ready)
-    if attempt.reason == "no metadata":
+    if attempt.reason == "no_metadata":
         record_attempt(dest, infohash, chosen, attempts)
     if attempt.reason == "complete":
         finish(dest, attempt.files, chosen)

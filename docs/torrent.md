@@ -18,7 +18,7 @@ This file tells how the three torrent commands work.
   The code `libtorrent_not_loaded` is for a library that does not load on the platform, for example when `MSVCP140.dll` is missing on Windows.
   The wheel does not hold this file, so the remedy on Windows is the install of the Microsoft Visual C++ Redistributable.
 - `load_torrent_file` reads a `.torrent` file, and `parse_magnet_uri` reads a magnet.
-  Another source gives `invalid_source` with exit code 2.
+  A path with no file gives `no_file`, and another source gives `invalid_source`, each with exit code 2.
 - The libtorrent wheels need macOS 15 or later, so uv cannot install the extra on an older macOS.
   There is no wheel for Windows on an ARM processor.
 - The session listens on a port that is free for TCP and for UDP, which `ports.free_port` finds, so two runs do not collide.
@@ -83,7 +83,7 @@ This file tells how the three torrent commands work.
   It never runs or extracts a file.
 - `info` and `get` announce to the trackers and the DHT, so other peers can see the IP address, and during a download the client also uploads.
   A progress line goes to stderr each 10 s.
-- The result has `path` (the folder), `files` (`index`, `path`, `size`, `done`), `progress`, `complete`, `attempts` and `stopped_reason` (`complete`, `no peers` or `no metadata`), and the envelope `files` give the absolute paths.
+- The result has `path` (the folder), `files` (`index`, `path`, `size`, `done`), `progress`, `complete`, `attempts` and `stopped_reason` (`complete`, `no_peers` or `no_metadata`), and the envelope `files` give the absolute paths.
 
 ## The search
 

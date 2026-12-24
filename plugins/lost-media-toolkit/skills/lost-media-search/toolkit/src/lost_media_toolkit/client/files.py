@@ -1,5 +1,6 @@
 """The investigation folder, and the result files that commands write in it."""
 
+import os
 import unicodedata
 import uuid
 from collections.abc import Generator
@@ -42,6 +43,14 @@ def investigation_folder(start: Path | None = None) -> Path:
     return find_investigation(start) or (start or Path.cwd()).resolve()
 
 
+def _is_file(path: Path, *, or_pipe: bool = False) -> bool:
+    """Tell if a file is there, also when the system does not permit the question."""
+    try:
+        return path.is_file() or (or_pipe and path.is_fifo())
+    except OSError:
+        return False
+
+
 def require_investigation(folder: Path | None, *, not_done: str) -> Path:
     """Give the investigation in `folder`, or the current one, or stop the command."""
     if folder is None:
@@ -49,7 +58,7 @@ def require_investigation(folder: Path | None, *, not_done: str) -> Path:
         message = "the current folder is not in an investigation folder: "
         message += f"no folder upward has the file {ENTRY_FILE}."
     else:
-        found = folder.resolve() if (folder / ENTRY_FILE).is_file() else None
+        found = folder.resolve() if _is_file(folder / ENTRY_FILE) else None
         message = f"{folder} is no investigation folder: it has no {ENTRY_FILE}."
     if found is None:
         raise InvalidInputError(
@@ -79,14 +88,25 @@ def slugify(text: str) -> str:
 
 
 def require_file(
-    path: Path, *, not_done: str, next_step: str = "check the path of the file."
+    path: Path,
+    *,
+    not_done: str,
+    next_step: str = "check the path of the file.",
+    or_pipe: bool = False,
 ) -> None:
-    """Stop when the user names a file that does not exist."""
-    if not path.is_file():
+    """Stop when the user names a path that is no file, or a file that is locked.
+
+    `or_pipe` also permits a pipe, for a command that reads its file only one time.
+    """
+    if not _is_file(path, or_pipe=or_pipe):
         message = f"there is no file {path}."
-        raise InvalidInputError(
-            message, not_done=not_done, next_step=next_step, code="no_file"
-        )
+    elif not os.access(path, os.R_OK):
+        message = f"you do not have the permission to read the file {path}."
+    else:
+        return
+    raise InvalidInputError(
+        message, not_done=not_done, next_step=next_step, code="no_file"
+    )
 
 
 def result_path(

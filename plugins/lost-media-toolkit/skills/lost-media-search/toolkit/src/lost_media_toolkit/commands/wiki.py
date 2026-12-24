@@ -8,7 +8,7 @@ import click
 from lost_media_toolkit.client import files, http, terminal
 from lost_media_toolkit.commands import output, wiki_text
 from lost_media_toolkit.commands.output import count_text
-from lost_media_toolkit.commands.params import period_options, refuse
+from lost_media_toolkit.commands.params import PATH, period_options, refuse
 from lost_media_toolkit.commands.wiki_options import (
     RESUME,
     TEXT,
@@ -188,7 +188,7 @@ def search(**options: Unpack[SearchOptions]) -> Result:
 )
 @click.option(
     "--out",
-    type=click.Path(dir_okay=False, path_type=Path),
+    type=PATH,
     metavar="PATH",
     help="Write the text to this file and not to files/.",
 )

@@ -176,7 +176,7 @@ def test_a_size_has_a_unit_and_gb_is_the_default(text: str, size: int) -> None:
 
 
 @pytest.mark.parametrize(
-    "text", ["", "0", "0GB", "-1", "5 apples", "5B", "MB", "1,5GB"]
+    "text", ["", "0", "0GB", "-1", "5 apples", "5B", "MB", "1,5GB", "9" * 400]
 )
 def test_a_size_that_is_not_valid_is_a_usage_error(text: str) -> None:
     """The message gives two examples."""

@@ -10,7 +10,11 @@ from pathlib import Path
 import psutil
 import pytest
 from lost_media_toolkit.client import process
-from lost_media_toolkit.models.errors import ServiceFailedError, SetupMissingError
+from lost_media_toolkit.models.errors import (
+    InvalidInputError,
+    ServiceFailedError,
+    SetupMissingError,
+)
 
 PYTHON = sys.executable
 QUICK = 10
@@ -148,10 +152,10 @@ def test_with_no_temporary_folder_the_error_tells_what_to_set(
 
     monkeypatch.setattr(tempfile, "gettempdir", refuse)
 
-    with pytest.raises(SetupMissingError) as caught:
+    with pytest.raises(InvalidInputError) as caught:
         process.run([PYTHON, "-c", "pass"], timeout=30)
 
-    assert caught.value.code == "no_temporary_folder"
+    assert caught.value.code == "not_writable"
     assert "TMPDIR" in caught.value.next_step
 
 

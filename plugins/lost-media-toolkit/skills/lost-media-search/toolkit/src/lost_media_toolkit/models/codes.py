@@ -56,7 +56,6 @@ type SetupCode = Literal[
     "no_ffmpeg",
     "no_free_port",
     "no_key",
-    "no_temporary_folder",
     "program_missing",
     "program_not_started",
     "proxy_not_supported",

@@ -112,12 +112,16 @@ class Ledger:
         try:
             yield
         except OSError as error:
-            message = f"the ledger {self.path} cannot be used: {error.strerror}."
-            next_step = "make this file a file that you can read and write."
-            raise _bad(message, not_done, next_step) from error
+            message = f"the ledger {self.path} cannot be written: {error.strerror}."
+            raise InvalidInputError(
+                message,
+                not_done=not_done,
+                next_step="make this file a file that you can read and write.",
+                code="not_writable",
+            ) from error
         except ValueError as error:
-            message = f"the ledger {self.path} is damaged: {error}."
-            next_step = "correct this line. Each line is one JSON object."
+            message = f"the ledger {self.path} cannot be read: {error}."
+            next_step = "correct this file. Each line is one JSON object."
             raise _bad(message, not_done, next_step) from error
 
     def _read(self) -> _Sums:
@@ -125,6 +129,8 @@ class Ledger:
             lines = self.path.read_text(encoding="utf-8").splitlines()
         except FileNotFoundError:
             lines = []
+        except OSError as error:
+            raise ValueError(error.strerror) from error
         costs, limit = [], DEFAULT_LIMIT
         for number, text in enumerate(lines, 1):
             if not text.strip():

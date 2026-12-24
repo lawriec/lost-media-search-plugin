@@ -7,7 +7,12 @@ import click
 
 from lost_media_toolkit.client import terminal
 from lost_media_toolkit.commands import output
-from lost_media_toolkit.commands.params import TIME, TimeType, investigation_option
+from lost_media_toolkit.commands.params import (
+    PATH,
+    TIME,
+    TimeType,
+    investigation_option,
+)
 from lost_media_toolkit.models import config, prices
 from lost_media_toolkit.models.prices import Tokens
 from lost_media_toolkit.models.results import Result
@@ -107,7 +112,7 @@ def ask(**options: Unpack[AskOptions]) -> Result:
         high_detail=options["high_detail"],
     )
     facts: dict[str, object] = {
-        "source": question.source.as_dict(),
+        **question.source.as_dict(),
         "range": question.span.as_dict(),
         "detail": "high" if question.high_detail else "default",
     }
@@ -172,7 +177,7 @@ def _estimated(model: str, tokens: Tokens | None, facts: dict[str, object]) -> R
 )
 @click.option(
     "--out",
-    type=click.Path(dir_okay=False, path_type=Path),
+    type=PATH,
     metavar="PATH",
     help="Write the transcript to this file.",
 )
@@ -208,8 +213,8 @@ def transcribe(**options: Unpack[TranscribeOptions]) -> Result:
     )
     tokens, count = transcription.estimate(job)
     if options["dry_run"]:
-        facts: dict[str, object] = {"source": job.source.as_dict()}
-        return _estimated(job.model, tokens, {**facts, "parts_total": count})
+        facts = {**job.source.as_dict(), "parts_total": count}
+        return _estimated(job.model, tokens, facts)
     config.require_gemini_key()
     book = ledger.of_investigation("transcribe", options["investigation"])
     made = transcription.transcribe(job, book)

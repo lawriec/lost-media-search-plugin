@@ -34,7 +34,8 @@ The ledger is `ledger.jsonl` in the investigation folder, so one investigation h
   A request with an error writes no line.
   A request with no answer in its time limit goes out again, and only the answer has a line.
 - A lock of the state folder covers each read and each write, so processes that write at the same time keep each line.
-- A line that is not a call or a limit, or a file that the command cannot read or write, stops the command with `bad_ledger` (3).
+- A line that is not a call or a limit, or a file that the command cannot read, stops the command with `bad_ledger` (3).
+  A file that the command cannot write gives `not_writable` (2).
   The check before a call finds this, so nothing goes to the service.
   When the file fails after the answer, the call has no line, but the output or the state folder keeps the paid text.
 

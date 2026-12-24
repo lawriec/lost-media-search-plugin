@@ -79,8 +79,8 @@ class Source:
 
     def as_dict(self) -> dict[str, object]:
         """Give the fields of the source for the JSON result."""
-        place = {"path": str(self.path)} if self.path else {"url": self.url}
-        return {**place, "kind": self.kind, "duration": self.duration}
+        source = str(self.path) if self.path else self.url
+        return {"source": source, "kind": self.kind, "duration": self.duration}
 
 
 @dataclass(frozen=True)

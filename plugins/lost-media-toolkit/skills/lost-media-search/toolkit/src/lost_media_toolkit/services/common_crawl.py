@@ -8,7 +8,7 @@ from lost_media_toolkit.client import http, terminal
 from lost_media_toolkit.models.captures import Answer, Capture, Collector, Question
 from lost_media_toolkit.models.errors import ToolkitError
 from lost_media_toolkit.models.results import Check, DoctorCheck, service_problem
-from lost_media_toolkit.models.timestamps import LATEST, distance
+from lost_media_toolkit.models.timestamps import LATEST, distance, iso
 from lost_media_toolkit.services import records
 from lost_media_toolkit.services.crawl_index import CrawlIndex
 from lost_media_toolkit.services.crawl_reader import Reader
@@ -42,7 +42,10 @@ def _candidates(reader: Reader, every: list[Crawl]) -> tuple[list[Crawl], int]:
     else:
         found = [crawl for crawl in every if crawl.overlaps(since, until)]
     if not found:
-        _warn_no_crawl(f"from {since or 'the start'} to {until or 'now'}")
+        _warn_no_crawl(
+            f"from {iso(since) if since else 'the start'} "
+            f"to {iso(until) if until else 'now'}"
+        )
     if question.language is not None:
         old = [crawl for crawl in found if not crawl.has_languages]
         found = [crawl for crawl in found if crawl.has_languages]
@@ -125,7 +128,7 @@ def nearest(
         every = every_crawl(client)
         crawls = named(every, ids) if ids else _crawls_near(every, requested)
         if not crawls:
-            _warn_no_crawl(f"of {requested}")
+            _warn_no_crawl(f"of {iso(requested)}")
         if requested != LATEST:
             left = reader.read(crawls)
             later = []

@@ -162,7 +162,7 @@ def read(paths: Sequence[Path]) -> Names:
     """Give the names in each file, each one time for a file."""
     result = Names()
     for path in paths:
-        files.require_file(path, not_done="the command read no file.")
+        files.require_file(path, not_done="the command read no file.", or_pipe=True)
     for path in dict.fromkeys(paths):
         data = path.read_bytes()
         parts, complete = _unpack(data)

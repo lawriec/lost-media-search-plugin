@@ -7,6 +7,7 @@ from typing import TypedDict, Unpack
 import click
 
 from lost_media_toolkit.commands import output
+from lost_media_toolkit.commands.params import PATH
 from lost_media_toolkit.models.results import Result
 from lost_media_toolkit.services import clip_match
 
@@ -53,13 +54,13 @@ def match_line(match: clip_match.Match) -> str:
 
 
 @output.command("find-clip", short_help="Find a short sound in long recordings.")
-@click.argument("clip", type=click.Path(dir_okay=False, path_type=Path))
+@click.argument("clip", type=PATH)
 @click.argument(
     "recordings",
     metavar="RECORDING...",
     nargs=-1,
     required=True,
-    type=click.Path(dir_okay=False, path_type=Path),
+    type=PATH,
 )
 @click.option(
     "--speeds",
