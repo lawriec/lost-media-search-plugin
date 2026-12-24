@@ -68,12 +68,16 @@ Old revisions can hold names, claims and links that later edits removed.
 
 ```bash
 lmt wiki history en.wikipedia.org "The Day the Clown Cried" --limit 500
+lmt wiki history en.wikipedia.org "The Day the Clown Cried" --from 2005 --to 2006-06 --limit 500
 lmt wiki page en.wikipedia.org "The Day the Clown Cried" --revision 20954246
 ```
 
 - **The revisions to read.**
   Read the first ones.
   Then read each one before or after a large `change`, where an edit removed or added much text.
+- **One period.**
+  When a source gives the date of a change, read only that period of a long history with `--from` and `--to`.
+  `lmt wiki log` takes them too.
 
 ## Deleted Wikipedia articles
 

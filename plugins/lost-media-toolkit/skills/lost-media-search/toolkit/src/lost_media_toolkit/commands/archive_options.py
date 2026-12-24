@@ -7,7 +7,12 @@ from typing import NotRequired, TypedDict
 
 import click
 
-from lost_media_toolkit.commands.params import NAMES, TIMESTAMP, refuse
+from lost_media_toolkit.commands.params import (
+    NAMES,
+    check_period,
+    period_options,
+    refuse,
+)
 from lost_media_toolkit.models.captures import (
     COMMON_CRAWL,
     TITLES,
@@ -16,7 +21,6 @@ from lost_media_toolkit.models.captures import (
 )
 from lost_media_toolkit.models.errors import InvalidInputError
 from lost_media_toolkit.models.results import Result
-from lost_media_toolkit.models.timestamps import after
 from lost_media_toolkit.services import archives
 from lost_media_toolkit.services.url_keys import url_key
 
@@ -75,20 +79,6 @@ IN = click.option(
     type=click.Choice(tuple(TITLES)),
     help="Ask only this archive.",
 )
-PERIOD = (
-    click.option(
-        "--from",
-        "since",
-        type=TIMESTAMP,
-        help="The first time, such as 1999, 2003-06 or 200306.",
-    ),
-    click.option(
-        "--to",
-        "until",
-        type=TIMESTAMP,
-        help="The last time, such as 1999, 2003-06 or 200306.",
-    ),
-)
 CRAWL = click.option(
     "--crawl",
     multiple=True,
@@ -111,7 +101,7 @@ FILTERS = (
         "full host, and domain adds its subdomains.  [default: exact for list. For "
         "summary, prefix for a URL with a path, or else host]",
     ),
-    *PERIOD,
+    period_options,
     click.option(
         "--ext",
         "extensions",
@@ -182,13 +172,7 @@ def selected_archives(options: Selection) -> tuple[str, ...]:
     since, until = options.get("since"), options.get("until")
     if options["crawl"] and (since or until):
         refuse(("since", "until"), "cannot go with --crawl")
-    if since is not None and until is not None and after(since, until):
-        message = f"the first time {since} is after the last time {until}."
-        raise InvalidInputError(
-            message,
-            not_done="the command sent no request.",
-            next_step="give a --from that is before the --to.",
-        )
+    check_period(since, until)
     return tuple(TITLES) if only is None else (only,)
 
 

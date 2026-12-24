@@ -1,4 +1,4 @@
-"""The timestamps of the web archives: 4 to 14 digits, from YYYY to YYYYMMDDhhmmss."""
+"""The timestamps of 4 to 14 digits, from YYYY to YYYYMMDDhhmmss."""
 
 import calendar
 from datetime import UTC, date, datetime, timedelta
@@ -40,6 +40,11 @@ def first_second(timestamp: str) -> datetime:
     gets the nearest real one.
     """
     return _edge(timestamp, "0")
+
+
+def last_second(timestamp: str) -> datetime:
+    """Give the UTC time at the end of a timestamp, such as the end of a year."""
+    return _edge(timestamp, "9")
 
 
 def first_day(period: str) -> date:

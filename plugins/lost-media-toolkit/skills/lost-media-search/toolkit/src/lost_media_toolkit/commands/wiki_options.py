@@ -6,8 +6,9 @@ from typing import TypedDict
 
 import click
 
+from lost_media_toolkit.commands.params import check_period
 from lost_media_toolkit.models.results import Result
-from lost_media_toolkit.services.wiki import Kind
+from lost_media_toolkit.services.wiki import Kind, Period
 
 type Decorator = Callable[[Callable[..., Result]], Callable[..., Result]]
 
@@ -44,6 +45,35 @@ class SearchOptions(TypedDict):
     text: bool
     limit: int | None
     resume: str | None
+
+
+class ListOptions(TypedDict):
+    """The options that `lmt wiki history` and `lmt wiki log` share."""
+
+    wiki: str
+    title: str
+    since: str | None
+    until: str | None
+    limit: int | None
+    resume: str | None
+
+
+class HistoryOptions(ListOptions):
+    """The options of `lmt wiki history`."""
+
+    newest: bool
+
+
+class LogOptions(ListOptions):
+    """The options of `lmt wiki log`."""
+
+    kind: str | None
+
+
+def period_of(options: ListOptions) -> Period:
+    """Give the period of a list, or stop when it starts after its end."""
+    check_period(options["since"], options["until"])
+    return Period(options["since"], options["until"])
 
 
 class PageOptions(TypedDict):

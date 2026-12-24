@@ -9,6 +9,7 @@ from lost_media_toolkit.models.timestamps import (
     first_day,
     first_second,
     last_day,
+    last_second,
 )
 
 
@@ -50,6 +51,12 @@ def test_a_period_has_a_first_and_a_last_day(
 ) -> None:
     """A year and a month are complete, to the last day of the calendar."""
     assert (first_day(period), last_day(period)) == (date(*first), date(*last))
+
+
+def test_the_last_second_of_a_period() -> None:
+    """A month ends on its real last day, and a full timestamp is its own end."""
+    assert last_second("200402") == datetime(2004, 2, 29, 23, 59, 59, tzinfo=UTC)
+    assert last_second("20050601120000") == datetime(2005, 6, 1, 12, tzinfo=UTC)
 
 
 def test_the_distance_of_a_strange_timestamp() -> None:

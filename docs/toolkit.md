@@ -79,8 +79,8 @@ def captions(**options: Unpack[CaptionsOptions]) -> Result:
 - The options arrive as keyword arguments, and a `TypedDict` gives their types.
   An option whose name is a Python keyword, such as `--from`, has a different Python name, such as `since`.
 - `commands/params.py` holds the parameter types that several commands share: `TIME` (seconds, `MM:SS` or `HH:MM:SS`), `TIMES`, `INDEXES`, `NAMES`, `TIMESTAMP`, `CAPTURE_TIME` and `DAY` (a year, a month or a day).
-  It also holds `folder_option` for the investigation folder, and `investigation_option`, which is the same option for the paid commands.
-  The last one is `refuse`, which stops a command when the command line gives options that do not go together.
+  It also holds `folder_option` for the investigation folder, `investigation_option`, which is the same option for the paid commands, and `period_options` for `--from` and `--to`.
+  `refuse` stops a command for options that do not go together, and `check_period` for a period that starts after its end.
 
 ## The layers
 
@@ -131,7 +131,7 @@ The commands and the services use these modules for each task that two of them s
 | `models/errors.py` | The error classes, and `Partial` for what a command saved before it stopped |
 | `models/results.py` | `Result`, `Shown`, `Check`, `service_problem` and `sentence` |
 | `models/prices.py`, `services/ledger.py` | The cost of a paid call, and the ledger with the check before the call, as `docs/costs.md` tells |
-| `models/timestamps.py` | `moment`, the time of an archive timestamp of 4 to 14 digits, `valid_timestamp`, `in_period`, `distance`, `first_day` and `last_day` of a period, and `clock`, a time in media as `HH:MM:SS` |
+| `models/timestamps.py` | `moment`, the time of a timestamp of 4 to 14 digits, `valid_timestamp`, `in_period`, `distance`, `first_second`, `last_second`, `first_day` and `last_day` of a period, and `clock`, a time in media as `HH:MM:SS` |
 | `client/state.py` | `state_dir`, `ensure`, `held`, `lock`, `pace`, `write_private`, `write_json`, `read_json`, `write_cache`, `read_cache`, `drop_oldest`, `drop_older`, `keep_next_part` and `next_part` (the place of a list that `--resume` continues), and `replace`, which waits up to 1 s while another process has the file open |
 | `client/files.py` | `find_investigation`, `require_investigation` (which stops the command when there is none), `investigation_folder`, `result_path`, `check_out` (the check of the place of a result file), `write_result` (a file in one step), `part_file` (a hidden file for the bytes that arrive), `slugify` and `now` |
 | `client/terminal.py` | `warn`, `progress`, `echo` and `use_utf_8` |
