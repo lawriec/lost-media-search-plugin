@@ -1,9 +1,10 @@
 """The bytes of an archived page: the file extension, the charset and the text.
 
-An old page can use a charset such as windows-1252, so the module decodes no
-body as UTF-8 before it knows the charset.
+An old page can use a charset such as windows-1252. When no charset is known, a page
+is UTF-8 only if each of its bytes agrees with it.
 """
 
+import codecs
 import mimetypes
 import re
 from email.message import Message
@@ -29,6 +30,10 @@ LINKS = (
     ("source", "src"),
 )
 SCRIPT = re.compile("javascript:", re.IGNORECASE)
+# These charsets decode almost each body, and a page in one of them has a mark.
+WIDE = ("utf-16", "utf-32")
+# ISO-8859-1 decodes each body. Such a character shows that it is the wrong charset.
+C1_CONTROL = re.compile("[\x80-\x9f]")
 PLAYER_PARAMETERS = frozenset({"movie", "src", "filename", "url"})
 
 
@@ -86,13 +91,30 @@ def charset_after(body: bytes, before: str | None) -> str | None:
     captures of one text. Text in another charset almost never decodes as UTF-8, so
     UTF-8 comes first.
     """
-    for name in ("utf-8", *([before] if before else [])):
-        try:
-            body.decode(name)
-        except UnicodeDecodeError:
-            continue
-        return name
-    return None
+    if _decodes(body, "utf-8") is not None:
+        return "utf-8"
+    if before is None or before.startswith(WIDE):
+        return None
+    text = _decodes(body, before)
+    return None if text is None or C1_CONTROL.search(text) else before
+
+
+def _decodes(body: bytes, name: str) -> str | None:
+    try:
+        return body.decode(name)
+    except UnicodeDecodeError:
+        return None
+
+
+def with_no_cut_character(body: bytes) -> bytes:
+    """Remove the first bytes of a UTF-8 character at the end of a truncated body."""
+    decoder = codecs.getincrementaldecoder("utf-8")()
+    try:
+        decoder.decode(body)
+    except UnicodeDecodeError:
+        return body
+    rest, _flag = decoder.getstate()
+    return body.removesuffix(rest)
 
 
 def charset_of(body: bytes, content_type: str) -> str | None:

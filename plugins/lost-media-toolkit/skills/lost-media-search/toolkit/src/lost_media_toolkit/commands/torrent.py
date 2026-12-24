@@ -12,7 +12,6 @@ from lost_media_toolkit.client import terminal
 from lost_media_toolkit.commands import output
 from lost_media_toolkit.commands.params import INDEXES
 from lost_media_toolkit.commands.torrent_text import (
-    MOST_PAGES,
     index_lines,
     more_lines,
     stopped_lines,
@@ -106,7 +105,7 @@ class SearchOptions(TypedDict):
 )
 @click.option(
     "--pages",
-    type=click.IntRange(1, MOST_PAGES),
+    type=click.IntRange(1, torrent_indexes.MOST_PAGES),
     default=1,
     show_default=True,
     help="Read at most this number of pages of bitsearch and of filemood.",
@@ -139,6 +138,8 @@ def search(**options: Unpack[SearchOptions]) -> Result:
     search page for a browser, and reason tells why it refused or failed.
     total is the number of torrents that the index says it has. more is true when the
     command did not read them all, and null when the index does not tell.
+    When page 2 or later fails, state stays ok, the earlier torrents stay, and reason
+    tells the failure.
     The code indexes_failed means that no index answered.
     """
     words = options["words"].strip()

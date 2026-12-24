@@ -38,6 +38,7 @@ REFUSALS = (ServiceRefusedError, RateLimitedError)
 CHECK_WORDS = "sintel"
 # Bitsearch and Filemood give this number of torrents on a full page.
 PAGE_ROWS = 20
+MOST_PAGES = 10
 INSTEAD = (
     "Search with `lmt search`, or open the search pages that `lmt torrent search` "
     "names in a browser."
@@ -180,6 +181,8 @@ def _ask(index: Index, words: str, most: int, *, probe: bool) -> Answer:
                     index.url, params={**index.params, "q": words, **turn}
                 )
                 page = _read(index, response)
+                if number > 1 and not page.rows:
+                    raise _bad_form(index, "a later page has no torrents.")
             except (ServiceFailedError, RateLimitedError, NetworkBlockedError) as error:
                 return _failed(answer, error)
             # A list that changes between two requests can give one torrent again.

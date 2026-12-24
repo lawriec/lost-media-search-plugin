@@ -6,11 +6,10 @@ from typing import TYPE_CHECKING, Any
 
 from lost_media_toolkit.commands import output
 from lost_media_toolkit.models.torrent_files import size_text
+from lost_media_toolkit.services.torrent_indexes import MOST_PAGES
 
 if TYPE_CHECKING:
     from lost_media_toolkit.services.torrent_indexes import Answer
-
-MOST_PAGES = 10
 
 
 def torrent_line(row: dict[str, Any]) -> str:

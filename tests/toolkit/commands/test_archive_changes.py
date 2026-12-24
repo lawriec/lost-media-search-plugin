@@ -446,7 +446,7 @@ def test_a_page_with_no_charset_has_no_false_change(
 def test_a_page_can_change_its_charset(
     web: FakeWeb, before: bytes, after: bytes, line: str
 ) -> None:
-    """The charset of the capture before it is only the first one to try."""
+    """The earlier charset applies only when UTF-8 does not decode the page."""
     add_captures(web, [raw_page(before), raw_page(after)])
 
     _first, last = passed("changes", "a.com", *ONLY)["versions"]
@@ -458,15 +458,32 @@ def test_a_page_can_change_its_charset(
 
 def test_the_first_capture_also_gets_utf_8_first(web: FakeWeb) -> None:
     """Trap: detection finds another charset in a page with one soft hyphen."""
-    before = "<p>Kinder\N{SOFT HYPHEN}programm</p>".encode()
-    after = before + b"<p>news of the day</p>"
+    text = "Kinder\N{SOFT HYPHEN}programm"
+    before = f"<p>{text}</p>".encode()
     assert pages.charset_of(before, "text/html") != "utf-8"
-    add_captures(web, [raw_page(before), raw_page(after)])
+    add_captures(web, [raw_page(before), raw_page(b"<p>news of the day</p>")])
 
     _first, last = passed("changes", "a.com", *ONLY)["versions"]
 
-    assert last["lines_added"] == {"count": 1, "examples": ["news of the day"]}
-    assert last["lines_removed"]["count"] == 0
+    assert last["lines_removed"]["examples"] == [text]
+
+
+@pytest.mark.parametrize("place", ["header", "page"])
+def test_a_declared_charset_wins_over_the_earlier_one(web: FakeWeb, place: str) -> None:
+    """The charset of the capture before it also decodes these bytes, to noise."""
+    page = "<p>Привет</p>"
+    kind = "text/html"
+    if place == "header":
+        kind += "; charset=windows-1251"
+    else:
+        page = f'<meta charset="windows-1251">{page}'
+    body = page.encode("windows-1251")
+    declared = httpx.Response(200, content=body, headers={"Content-Type": kind})
+    add_captures(web, [raw_page(FRENCH), declared])
+
+    _first, last = passed("changes", "a.com", *ONLY)["versions"]
+
+    assert last["lines_added"]["examples"] == ["Привет"]
 
 
 def test_a_byte_order_mark_declares_the_charset(web: FakeWeb) -> None:
@@ -477,3 +494,66 @@ def test_a_byte_order_mark_declares_the_charset(web: FakeWeb) -> None:
     _first, last = passed("changes", "a.com", *ONLY)["versions"]
 
     assert last["lines_added"]["examples"] == ["Été à la mer"]
+
+
+JAPANESE = "日本のアニメ番組の一覧です。昔のテレビ番組を探しています。"
+
+
+@pytest.mark.parametrize(
+    ("before", "content_type", "body", "line"),
+    [
+        (
+            "<p>été</p>".encode("latin-1"),
+            "text/html; charset=iso-8859-1",
+            f"<p>{JAPANESE}</p>".encode("shift_jis"),
+            JAPANESE,
+        ),
+        (
+            "<p>été</p>".encode("utf-16"),
+            "text/html",
+            "<p>Été à la mer </p>".encode("cp1252"),
+            None,
+        ),
+    ],
+    ids=["ISO-8859-1", "UTF-16"],
+)
+def test_a_charset_that_decodes_each_page_does_not_make_noise(
+    web: FakeWeb, before: bytes, content_type: str, body: bytes, line: str | None
+) -> None:
+    """The next page is in another charset, and detection reads it."""
+    first = httpx.Response(200, content=before, headers={"Content-Type": content_type})
+    add_captures(web, [first, raw_page(body)])
+
+    _first, last = passed("changes", "a.com", *ONLY)["versions"]
+
+    expected = line or pages.page_text(body, "text/html", None)
+    assert last["lines_added"]["examples"] == [expected]
+
+
+@pytest.mark.parametrize("bad", [b"", b"\xff"], ids=["cut", "damaged"])
+def test_a_body_that_ends_in_a_character(web: FakeWeb, bad: bytes) -> None:
+    """Common Crawl cuts a long body at a fixed number of bytes.
+
+    A damaged body is not UTF-8, and the command reads it with detection.
+    """
+    crawls = FakeCrawls.install(web)
+    crawls.add(
+        CRAWL,
+        [
+            [
+                line("com,a)/", f"2024030{day}000000", PAGE, digest=f"D{day}")
+                for day in (1, 2)
+            ]
+        ],
+    )
+    whole = "<p>Été à la mer</p><p>".encode()
+    cut = whole + bad + "é".encode()[:1]
+    records = [warc_record(whole), warc_record(cut, truncated=True)]
+    web.add(
+        f"{DATA}/crawl-data/file.warc.gz",
+        *[httpx.Response(206, content=record) for record in records],
+    )
+
+    result = passed("changes", "a.com", "--in", "commoncrawl", "--crawl", CRAWL)
+
+    assert result["no_difference"] == (0 if bad else 1)

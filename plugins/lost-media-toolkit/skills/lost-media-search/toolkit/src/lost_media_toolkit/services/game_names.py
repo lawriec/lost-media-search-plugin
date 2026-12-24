@@ -29,11 +29,12 @@ ZLIB_START = re.compile(rb"x[\x01\x5e\x9c\xda]")
 # An address, or a name of a file that starts at the start of a run of name characters.
 # The class of the first character lets the search skip other data quickly, so the
 # conditions look back over this character. The last extensions are also the start or a
-# part of other words, such as `ui.audio` and `java.class.path`, which are no names.
+# part of other words, such as `ui.audio` and `java.class.path`, which are no names. In
+# the list of a ZIP or `.jar` file, the mark `PK` comes directly after a name.
 NAMES = re.compile(
     rb"[\w%./-](?:(?<=h)ttps?://[!-~]+|(?<![\w%./-][\w%./-])[\w%./-]*"
     rb"\.(?:swf|dcr|dxr|cct|cxt|cst|flv|f4v|mp3|mp4|xml|json|txt|php|asp|cgi|jpg|png"
-    rb"|gif|dat|zip|(?:au|class|jar|mid|wav)(?!\.?\w)))",
+    rb"|gif|dat|zip|(?:au|class|jar|mid|wav)(?=PK[\x01-\x08]|(?!\.?\w))))",
     re.IGNORECASE,
 )
 

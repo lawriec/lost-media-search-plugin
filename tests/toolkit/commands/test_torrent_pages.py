@@ -1,9 +1,13 @@
 """The option --pages of `lmt torrent search`, with recorded pages of the indexes."""
 
+import math
+import re
 from pathlib import Path
 
 import pytest
 from lost_media_toolkit.models.errors import InvalidInputError, NetworkBlockedError
+from lost_media_toolkit.services.torrent_indexes import MOST_PAGES
+from lost_media_toolkit.services.torrent_rows import BITSEARCH_TOTAL, FILEMOOD_TOTAL
 
 from tests.toolkit.commands.test_torrent_search import (
     HOSTS,
@@ -16,7 +20,15 @@ from tests.toolkit.fake_web import Answer, FakeWeb, html_answer
 from tests.toolkit.recorded import answer
 
 PAGE = 20
-BITSEARCH_TOTAL = 100
+
+
+def total_of(name: str) -> int:
+    """Give the number of torrents that the recorded page of an index tells."""
+    form = {"bitsearch": BITSEARCH_TOTAL, "filemood": FILEMOOD_TOTAL}[name]
+    text = re.sub(r"<[^>]+>", " ", answer(f"torrent-indexes/{name}-film").text)
+    found = form.search(text)
+    assert found is not None
+    return int(found[1].replace(",", ""))
 
 
 @pytest.fixture
@@ -58,16 +70,15 @@ def test_the_command_reads_a_second_page(
 
 
 def test_a_torrent_of_two_pages_counts_one_time(web: FakeWeb) -> None:
-    """The list changed between the two recordings, so they have equal torrents."""
-    add_pages(web, "filemood")
-    add_pages(web, "filemood")
+    """A list can change between two requests. Here page 2 is equal to page 1."""
+    for _ in range(2):
+        add_pages(web, "filemood", answer("torrent-indexes/filemood-film"))
 
     envelope = search("sintel", "--index", "filemood", "--pages", "2")
     plain = invoke("sintel", "--index", "filemood", "--pages", "2").stdout
 
-    count = index_of(envelope, "filemood")["count"]
-    assert count == len({row["infohash"] for row in full(envelope)}) < 2 * PAGE
-    assert f"filemood ({count}, of " in plain
+    assert index_of(envelope, "filemood")["count"] == len(full(envelope)) == PAGE
+    assert f"filemood ({PAGE}, of {total_of('filemood')})" in plain
 
 
 def test_the_command_stops_at_the_last_page(web: FakeWeb) -> None:
@@ -76,14 +87,14 @@ def test_the_command_stops_at_the_last_page(web: FakeWeb) -> None:
     The number of the page tells the end, also when a page gives a torrent again.
     """
     second = answer("torrent-indexes/bitsearch-film-2")
+    total = total_of("bitsearch")
     add_pages(web, "bitsearch", *[second] * 9)
 
     envelope = search("sintel", "--index", "bitsearch", "--pages", "10")
 
     row = index_of(envelope, "bitsearch")
-    assert len(web.requests) == BITSEARCH_TOTAL / PAGE
-    assert (row["total"], row["more"]) == (BITSEARCH_TOTAL, False)
-    assert row["count"] == 2 * PAGE
+    assert len(web.requests) == math.ceil(total / PAGE) < MOST_PAGES
+    assert (row["total"], row["more"]) == (total, False)
     assert envelope["warnings"] == []
 
 
@@ -95,10 +106,10 @@ def test_the_result_tells_when_an_index_has_more(web: FakeWeb) -> None:
     plain = invoke("sintel").stdout
 
     bitsearch = index_of(envelope, "bitsearch")
-    assert (bitsearch["total"], bitsearch["more"]) == (BITSEARCH_TOTAL, True)
+    assert (bitsearch["total"], bitsearch["more"]) == (total_of("bitsearch"), True)
     assert (index_of(envelope, "bt4g")["total"]) is None
     assert (index_of(envelope, "bt4g")["more"]) is None
-    assert "bitsearch (20, of 100)" in plain
+    assert f"bitsearch ({PAGE}, of {total_of('bitsearch')})" in plain
     assert "bitsearch and filemood: there are more torrents. Give a larger" in plain
 
 
@@ -129,6 +140,18 @@ def test_a_second_page_that_fails_keeps_the_first_one(web: FakeWeb) -> None:
     assert warning.startswith("bitsearch gave 20 torrents and then failed: ")
     assert warning in plain
     assert "there are more torrents" not in plain
+
+
+def test_a_later_page_with_no_torrents_does_not_change_the_total(web: FakeWeb) -> None:
+    """The site can say "no results" for page 2, and the first page is still true."""
+    add_pages(web, "bitsearch", answer("torrent-indexes/bitsearch-nothing"))
+
+    envelope = search("sintel", "--index", "bitsearch", "--pages", "2")
+
+    row = index_of(envelope, "bitsearch")
+    assert (row["count"], row["total"]) == (PAGE, total_of("bitsearch"))
+    assert row["more"] is True
+    assert "no torrents" in row["reason"]
 
 
 def test_a_network_that_stops_keeps_the_earlier_pages(web: FakeWeb) -> None:

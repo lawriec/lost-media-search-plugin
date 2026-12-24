@@ -138,7 +138,7 @@ It sends nothing to a swarm, so no peer sees the IP address of the user.
   A rate limit of each index also gives `indexes_failed`, because the next step is to open the search pages in a browser.
   A certificate that is not trusted is a failure of one index, because one site can have a wrong certificate.
   When each index has it, the command stops with `certificate_not_trusted` and its next step.
-  A dead proxy stops the command, because each index has the same cause.
+  A dead proxy at the first page stops the command, because each index has the same cause.
 - **The pace.**
   Each host gets one request in 5 s and one retry, as `docs/http.md` tells.
   Filemood gives 429 at some second requests, with `Retry-After: 0`.

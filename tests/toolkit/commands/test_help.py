@@ -112,6 +112,7 @@ def help_of(command: str) -> str:
         ("torrent search", "at most the first five that match"),
         ("torrent search", "Only bitsearch and filemood give more pages"),
         ("torrent search", "more is true when the command did not read them all"),
+        ("torrent search", "When page 2 or later fails, state stays ok"),
         ("torrent search", "size (in bytes), file_count, seeders, leechers, date"),
         ("torrent search", "not the date of the media"),
         ("torrent search", "no proof of a live torrent"),

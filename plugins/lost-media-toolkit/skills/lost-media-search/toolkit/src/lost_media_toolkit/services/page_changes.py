@@ -93,7 +93,7 @@ def _is_text(rows: list[Capture]) -> bool:
 def _read(row: Capture, before: str | None) -> _Page | None:
     """Get one capture, or give a warning and None when it has no text.
 
-    `before` is the charset of the captures before it, or None when no one tells it.
+    `before` is the charset of the captures before it, or None when they do not show it.
     """
     got = archived_page.save(row)
     if got is None:
@@ -107,6 +107,8 @@ def _read(row: Capture, before: str | None) -> _Page | None:
     body = got.path.read_bytes()
     charset = got.charset
     if not got.declares_charset and not body.isascii():
+        if got.truncated:
+            body = pages.with_no_cut_character(body)
         charset = pages.charset_after(body, before) or charset
     text = pages.page_text(body, got.mime, charset)
     if text is None:
