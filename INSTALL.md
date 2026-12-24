@@ -45,7 +45,7 @@ claude plugin install lost-media-toolkit@lost-media-toolkit
 `claude plugin list --json` gives `installPath` for the plugin `lost-media-toolkit@lost-media-toolkit`.
 The skill folder is `<installPath>/skills/lost-media-search`.
 
-### Codex CLI
+### Codex CLI, and the ChatGPT desktop app
 
 ```bash
 codex plugin marketplace add <repository>
@@ -82,6 +82,17 @@ writable_roots = ["<home>/.cache/uv", "<home>/.local/share/uv", "<home>/.local/s
 - `lmt browser` does not start in this sandbox, because Chromium needs a sandbox of its own.
   Codex then asks for an approval to run the command outside it.
 - The user then starts a new Codex session, and you continue there with step 2.
+
+### Claude chat and Cowork
+
+The user does these steps:
+
+1. Add the marketplace `<repository>` at <https://claude.ai/customize/plugins>, and install the plugin.
+2. In "Settings", "Capabilities", turn on "Use the internet while making files".
+   Click "Manage" next to "Allowed websites", and select "Any website".
+   The usual level opens only the sites for packages, so the toolkit starts, but it reaches no wiki and no archive.
+   On a Team or Enterprise plan, an administrator selects "All domains".
+3. Start a new chat.
 
 ### Another agent
 

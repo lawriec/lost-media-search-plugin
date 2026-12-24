@@ -36,12 +36,13 @@ A test with Claude Code 2.1.355 and Codex CLI 0.177.3 installed the plugin from 
 
 **The network.**
 
-- Claude Code gives a command the network of the user.
+- Only Claude Code gives a command the network of the user with no setting.
+  In a test by hand on 2026-12-24, the toolkit reached no wiki in Codex CLI, in the ChatGPT desktop app and in Cowork before the user permitted it.
 - The sandbox of Codex stops the network by default ([documentation](https://learn.chatgpt.com/docs/agent-approvals-security)), and the cache of uv was read-only there in a test.
   `INSTALL.md` gives the lines of the configuration.
 - Claude chat and Cowork have levels ([documentation](https://claude.com/docs/cowork/guide/network-access)).
   The level for package sites reaches package registries and github.com, and not the sites that a search needs.
-  The open level has the name "Any website", or "All domains" on a Team or Enterprise plan.
+  The open level has the name "Any website", or "All domains" on a Team or Enterprise plan, and with it the toolkit reached the Lost Media Wiki in the test.
   By default, the network is on for package sites on a Free, Pro, Max, Ultra or Team plan, and off on an Enterprise plan ([documentation](https://support.claude.com/en/articles/12111783)).
 - ChatGPT Work in the cloud has the setting "Work network access" ([documentation](https://learn.chatgpt.com/docs/sandboxing)).
 
@@ -95,10 +96,10 @@ A test with Claude Code 2.1.355 and Codex CLI 0.177.3 installed the plugin from 
   In a second test of the same task, it did not do this, and it said that it could not check the words by ear.
 - `lmt ask` and `lmt transcribe` do not depend on the model of the harness.
 
-A person tested the toolkit by hand on 2026-12-24 in Claude Code, Codex CLI, the Code tab of the Claude desktop app and the ChatGPT desktop app, and it worked in each one.
+A person tested the toolkit by hand on 2026-12-24 in Claude Code, Codex CLI, the ChatGPT desktop app, and the part of the Claude desktop app that joins chat and Cowork, and it worked in each one.
 The versions of the apps were not recorded, and these tests do not prove a long run.
-No test ran in Claude chat, in Cowork or in ChatGPT on the web.
-The documentation of the two cloud computers does not say if uv is there.
+No test ran in the Code tab of the Claude desktop app or in ChatGPT on the web.
+The documentation of the two cloud computers does not say if uv is there, but the toolkit started in Cowork.
 `acceptance/hand-tests.md` is the checklist for a test by hand in the desktop apps and the cloud apps.
 
 ## How the plugin loads in development

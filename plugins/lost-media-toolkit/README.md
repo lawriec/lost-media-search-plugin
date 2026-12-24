@@ -36,8 +36,8 @@ The README of the repository tells how to prepare your app for a long run.
 ## The toolkit
 
 The toolkit needs [uv](https://docs.astral.sh/uv/getting-started/installation/) and open network access.
-There is no other install step.
-It works in Claude Code, Codex CLI, the Code tab of the Claude desktop app and the ChatGPT desktop app, which we tested on 2026-12-24.
+It works in Claude Code, Codex CLI, the ChatGPT desktop app, and Claude chat and Cowork, which we tested on 2026-12-24.
+In each of them except Claude Code, you must first turn on the internet for the agent, and the README of the repository gives the steps.
 The agent starts it with this command, and you can also do it yourself:
 
 ```text
