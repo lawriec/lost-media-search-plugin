@@ -9,7 +9,7 @@ A row with a date can change fast, so look one time if the place is open now.
 
 | Place | What you can read, and by which route | What you cannot read | What the user can do |
 | --- | --- | --- | --- |
-| Reddit, the full text of a thread | The title, a part of the text and the date, from `lmt search`. Captures of some threads. Arctic Shift, when it is up (down on 2026-12-24), and its data files up to 2026-11. | The full thread and its comments, most of all from 2026. Private subreddits and chat. | Search with the exact words, and paste the thread with its comments |
+| Reddit, the full text of a thread | The title, a part of the text and the date, from `lmt search`. Captures of some threads. Arctic Shift, when it is up (down on 2026-12-24), and its data files. | The full thread and its comments, when no capture and no data file has them. Private subreddits and chat. | Search with the exact words, and paste the thread with its comments |
 | Reverse image search | The text, the logos and the traits in a frame, with a text search | A search by the picture | Open the ready links for Google Lens, Yandex Images and TinEye |
 | X | The text, the author and the date of a known post, from its oEmbed address. Archived posts of an account (checked 2026-12). | The search, the replies, and private or suspended accounts | Do the exact searches, with `from:`, `since:` and `until:` |
 | Instagram | The description of a public profile, and what a web search shows (checked 2026-12) | Posts, reels, stories, comments and the search | Search the tags and the accounts in the app, and send the link with a screenshot |

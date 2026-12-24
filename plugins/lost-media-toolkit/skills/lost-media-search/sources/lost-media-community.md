@@ -71,7 +71,8 @@ The forum is at `https://forums.lostmediawiki.com/`.
 A plain request reads its boards and its threads (checked 2026-12-24).
 A browser can fail: `lmt browser` got no page in 30 seconds on that day.
 A thread address has the form `forums.lostmediawiki.com/thread/<number>/<words>`, and `?page=2` gives the second page of a thread or a board.
-Trap: a page number that is too high gives the last page and no error, so look for the last number in the page links.
+Trap: a page number that is too high gives the last page and no error.
+So read the number of the last page in the page links of the first page.
 
 | Board | Address |
 | --- | --- |
@@ -97,7 +98,8 @@ Reddit refuses a script (HTTP 403, checked 2026-12).
 Arctic Shift (`arctic-shift.photon-reddit.com`) is a free archive of Reddit with a public API, and it needs no key.
 **The service can be down for days: it was down on 2026-12-24, with no posts after 2026-12-17.**
 Send one of the lines below one time.
-When it fails, use the section "When Arctic Shift is down", with the captures in the Wayback Machine and the data files.
+When it fails, use the routes of the section "When Arctic Shift is down".
+Two of them are the captures in the Wayback Machine and the data files.
 The ID of a post is the part after `/comments/` in its address: `reddit.com/r/lostmedia/comments/102vn86/` has the ID `102vn86`.
 
 **Search the titles of one subreddit**, with a date range of one year or less.
@@ -190,7 +192,7 @@ The field `created_utc` is a time in seconds from 1970-01-01, in UTC.
 
 Its owner writes the state of the service at `https://github.com/ArthurHeitmann/arctic_shift/issues`.
 When it is down, it gives HTTP 530, HTTP 404 for a correct address, or HTTP 500 with `"data": null` and the error "Technical difficulties".
-It can also give HTTP 301 to the same address.
+It can also give HTTP 301 to the same address (checked 2026-12-24).
 
 - **Do not record a dead end**, because such an answer does not mean that the archive has no results.
 - **A line that works does not show that the service is up.**
@@ -206,10 +208,7 @@ It can also give HTTP 301 to the same address.
      Trap: it gives no text and no comments.
   4. Give the link to the user, and ask for the text.
   5. For a large search, use the data files, which are torrents.
-     The data set by subreddit goes up to 2025-12.
-     The files for each month go up to 2026-11, and each month has all of Reddit (72 GB for 2026-11, checked 2026-12-24).
-     The list of the files is at `https://github.com/ArthurHeitmann/arctic_shift/blob/master/download_links.md`.
-     The file about file hosts and torrents tells how to read them.
+     The file about file hosts and torrents gives them, by subreddit and by month.
 - **Later**, do the search again, and write in the search log that it waits.
 
 ## Other communities
