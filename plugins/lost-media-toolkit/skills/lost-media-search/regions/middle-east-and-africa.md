@@ -45,7 +45,8 @@ Search them with `lmt wiki search <wiki> "<words>"`, and put one of these names 
 
 - **İzlesene, an old Turkish video site with uploads of users.**
   It had recordings of Turkish TV, such as episodes of *Susam Sokağı*, the Turkish *Sesame Street*.
-  The live site gives a script no page (TLS error, checked 2026-12), so open `https://www.izlesene.com/` in a browser.
+  The live site `https://www.izlesene.com/` gave a script and a browser no page (checked 2026-12).
+  So give the user the link.
   The address of a video has the form `izlesene.com/video/<title>/<number>`.
   List the archived pages by the start of the title, with hyphens and with no Turkish letters:
 
@@ -75,7 +76,8 @@ Search them with `lmt wiki search <wiki> "<words>"`, and put one of these names 
 - **Christian satellite channels.**
   They bought or dubbed children's series, dramas and films, and SAT-7 PLUS shows many of them in Arabic and Persian.
   Search with `lmt search '<title>' --site sat7plus.org`, or read the lists `https://sat7plus.org/ar/series` and `https://sat7plus.org/fa/series` in a browser.
-  Trap: a script gets an empty page, because the site needs scripts.
+  Trap: a script gets an empty page, and the site first asks for a click on a channel (checked 2026-12).
+  So use a browser that can click, or give the user the link.
   Trap: the same title can be a later dub, so compare the voices with an old recording.
 - **Credits and channels of Arabic works**: elCinema, `https://elcinema.com/en/search/?q=<title>`, with a title in Arabic or in Latin letters.
   Its page `https://elcinema.com/en/tvguide/` gives the current listings of each channel, which show a rerun.
@@ -162,7 +164,8 @@ Search them with `lmt wiki search <wiki> "<words>"`, and put one of these names 
 
 ## Shops
 
-Each of these refuses a script (HTTP 403 with a challenge, checked 2026-12), so use a browser.
+Each of these refuses a script and a visible browser (checked 2026-12), so give the user the link.
+Sahibinden asks for a sign-in outside Turkey, and the other two give a check for a person.
 
 | Country | Site | It sells |
 | --- | --- | --- |

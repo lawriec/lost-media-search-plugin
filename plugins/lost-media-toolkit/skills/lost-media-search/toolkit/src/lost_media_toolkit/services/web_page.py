@@ -25,9 +25,25 @@ LOAD_STEP = (
     "the platform and this message, and give the page to the user."
 )
 INTERVAL = 5.0
-CHECKS = ("Just a moment...", "Let's confirm you are human")
-# A check has little text: 260 characters for Cloudflare, and 340 for Amazon. A page
-# about such a check has more.
+# The words of the known checks, in lower case.
+CHECKS = (
+    "just a moment...",
+    "let's confirm you are human",
+    "prove your humanity",
+    "enter the characters seen in the image",
+    "making sure you're not a bot!",
+    "verifying your browser",
+    "verifying connection",
+    "please verify to continue",
+    "protect the collection from automated traffic",
+    "please enter the 4 digits displayed in the image",
+    "öryggisathugun",
+    "百度安全验证",
+)
+# These checks are in a frame, so the page has no text, and the address shows them.
+CHECK_FRAMES = ("//geo.captcha-delivery.com/", "/_Incapsula_Resource?")
+# A check has little text: the longest one of these has 611 characters. A page about
+# such a check has more.
 MOST_IN_A_CHECK = 1000
 MOST_TITLE = 200
 
@@ -101,7 +117,11 @@ def _address(url: str) -> httpx.URL:
 
 
 def _shows_a_check(page: OpenedPage) -> bool:
-    shown = f"{page.title}\n{page.text}"
+    shown = f"{page.title}\n{page.text}".lower()
+    if not page.text.strip() and any(
+        frame in address for address, _ in page.links for frame in CHECK_FRAMES
+    ):
+        return True
     known = page.challenge or any(words in shown for words in CHECKS)
     return known and len(page.text) <= MOST_IN_A_CHECK
 

@@ -91,7 +91,9 @@ Each address below answered a script in 2026-12, if its entry does not say somet
 - **A programme that Doordarshan does not have.**
   Ask the director and the production company, and ask the NFAI if it received a film print.
 - **A community**: r/IndiaNostalgia, where people share old commercials and programmes.
-- **The streaming service of Prasar Bharati**: `https://www.wavespb.com/` refuses a script (HTTP 403), so use a browser.
+- **The streaming service of Prasar Bharati**: `https://www.wavespb.com/` refuses a script (HTTP 403).
+  Its first page asks for a click on a language (checked 2026-12).
+  So use a browser that can click, or give the user the link.
 
 ## Pakistan
 
@@ -99,7 +101,8 @@ Each address below answered a script in 2026-12, if its entry does not say somet
   `https://www.pakmag.net/film/db/history.php?gid=1975` gives the films of one year.
   For a title, use `lmt search '<title>' --site pakmag.net`.
 - **Posters and booklets**: the Pakistani Film Ephemera Collection of Princeton, `https://dpul.princeton.edu/pakistani-film`, with about 3,000 posters.
-  Trap: its search gives a script a bot check, so use a browser.
+  Trap: its search gives a script and a browser a check for a person (checked 2026-12).
+  So give the user the link.
 
 ## Sri Lanka
 
@@ -162,6 +165,8 @@ Each address below answered a script in 2026-12, if its entry does not say somet
   Old titles use the old spelling, such as "Achlak" for "Akhlak", so search both.
 - **Popular music, from the 1920s to the 2000s**: Irama Nusantara, `https://www.iramanusantara.org/release?search=<words>`, by release, label and artist.
   The results load with scripts, so use a browser.
+  Trap: this address showed the full list in a browser (checked 2026-12).
+  So type the words in its search field with the harness browser, or give the user the link.
   To play a song, the user needs a free account.
 - **Commercials**: the channel Museum Iklan Indonesia, `https://www.youtube.com/@museumiklanindo`.
 - **Communities**: r/indolostmedia, r/indonesia, and the forum Kaskus, `https://www.kaskus.co.id/search?q=<words>`.
@@ -210,17 +215,19 @@ The file about libraries and records tells how to open an issue by its date.
 ## Sources that refuse a script
 
 These sources gave a script no usable page (checked 2026-12-22).
-Read them in a web archive, or use a browser.
+The table tells what a visible browser got.
+Where the page does not open, read a web archive.
+If the archive has nothing, give the user the link.
 
-| Country | Source | State |
+| Country | Source | In a browser (checked 2026-12-24) |
 | --- | --- | --- |
-| Bangladesh | Bangladesh Film Archive, `https://bfa.gov.bd/` | The certificate is not correct |
-| Indonesia | Khastara, the digital collections of the national library, `https://khastara.perpusnas.go.id/` | HTTP 403 |
-| Malaysia | National Archives, `https://www.arkib.gov.my/` | The certificate is not correct |
-| Malaysia | FINAS, the national film agency, with the documentaries of the old state film unit Filem Negara Malaysia, `https://www.finas.gov.my/` | The certificate is not correct |
-| Singapore | Archives Online of the National Archives, with TV, radio and interviews, `https://www.nas.gov.sg/archivesonline/` | Empty answer (HTTP 202) |
-| South Asia | South Asia Open Archives, with newspapers and magazines, `https://www.jstor.org/site/saoa/` | A challenge page |
-| Many countries | Endangered Archives Programme of the British Library, with newspapers, photographs and sound, `https://eap.bl.uk/` | Empty answer (HTTP 202) |
+| Bangladesh | Bangladesh Film Archive, `https://bfa.gov.bd/` | Opens |
+| Indonesia | Khastara, the digital collections of the national library, `https://khastara.perpusnas.go.id/` | Refuses the browser (HTTP 403) |
+| Malaysia | National Archives, `https://www.arkib.gov.my/` | No answer |
+| Malaysia | FINAS, the national film agency, with the documentaries of the old state film unit Filem Negara Malaysia, `https://www.finas.gov.my/` | Opens |
+| Singapore | Archives Online of the National Archives, with TV, radio and interviews, `https://www.nas.gov.sg/archivesonline/` | Opens |
+| South Asia | South Asia Open Archives, with newspapers and magazines, `https://www.jstor.org/site/saoa/` | A check for a person stays |
+| Many countries | Endangered Archives Programme of the British Library, with newspapers, photographs and sound, `https://eap.bl.uk/` | Opens |
 
 ## Shops
 
@@ -228,8 +235,8 @@ Read them in a web archive, or use a browser.
 | --- | --- | --- |
 | Malaysia | `https://www.mudah.my/malaysia/for-sale?q=vcd` | Answers a script |
 | Sri Lanka | `https://ikman.lk/en/ads?query=vcd` | Answers a script |
-| Singapore, Malaysia, the Philippines | `https://www.carousell.sg/`, `https://www.carousell.com.my/`, `https://www.carousell.ph/` | Refuses a script with a challenge (HTTP 403): use a browser |
-| India | `https://www.olx.in/` | Refuses a script (HTTP 403): use a browser |
+| Singapore, Malaysia, the Philippines | `https://www.carousell.sg/`, `https://www.carousell.com.my/`, `https://www.carousell.ph/` | Refuses a script and a browser with a check: give the user the link |
+| India | `https://www.olx.in/` | Refuses a script and a browser (HTTP 403): give the user the link |
 | Indonesia | `https://www.tokopedia.com/search?q=vcd` | Gives a script no answer: use a browser |
 
 ## Terms
