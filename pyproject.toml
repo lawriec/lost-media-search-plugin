@@ -263,6 +263,18 @@ forbidden_modules = [
 ]
 
 [[tool.importlinter.contracts]]
+name = "The reader of saved pages uses only the format of a page, and no other archive module"
+type = "forbidden"
+source_modules = ["lost_media_toolkit.services.saved_page"]
+forbidden_modules = [
+  "lost_media_toolkit.services.crawl_index",
+  "lost_media_toolkit.services.crawl_reader",
+  "lost_media_toolkit.services.crawls",
+  "lost_media_toolkit.services.records",
+  "lost_media_toolkit.services.url_keys",
+]
+
+[[tool.importlinter.contracts]]
 name = "Only ask and transcribe use the model service"
 type = "forbidden"
 source_modules = [

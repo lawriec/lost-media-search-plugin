@@ -57,7 +57,7 @@ def sheet(**options: Unpack[SheetOptions]) -> Result:
     When there are more frames than --limit, the sheet has frames at equal distances,
     and always the first and the last one.
 
-    sheets gives the item, frames (the frames on the sheet), of (the frames of the
+    sheets gives the item, frame_count (the frames on the sheet), of (the frames of the
     item), the videos with their number and name, and the path of the PNG file.
     no_frames gives the items with no preview frames, such as an item with only sound.
     skipped gives each item that the command cannot use, with the reason.
@@ -74,7 +74,9 @@ def sheet(**options: Unpack[SheetOptions]) -> Result:
     summary = output.count_text(len(made.sheets), "sheet")
     if made.no_frames:
         count = output.count_text(len(made.no_frames), "item")
-        summary += f", and {count} with no preview frames"
+        summary += f", {count} with no preview frames"
+    if made.skipped:
+        summary += f", {output.count_text(len(made.skipped), 'item')} skipped"
     return Result(
         summary,
         text=made.heading(),

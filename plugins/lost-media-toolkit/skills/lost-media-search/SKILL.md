@@ -17,7 +17,7 @@ Use your advantages over a person:
   Read long lists to the end: playlists, catalogues, and each page of search results.
 - **Hours of work**: follow each open avenue, also with many small steps.
 - **Hours of video and sound.**
-  Examine many clips with `lmt ask` and `lmt frame`, and many captures with `lmt archive`.
+  Examine many clips with `lmt sheet`, `lmt frame` and `lmt ask`, and captures with `lmt archive`.
 - **The deep search for contacts.**
   Follow each name in credits, comments and old pages to the person who can have a copy.
 - **The advanced features of each search**: operators, exact phrases, dates, one site, one file type, one region.

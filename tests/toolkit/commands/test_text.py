@@ -216,3 +216,16 @@ def test_a_wrong_input_stops_before_the_work(args: tuple[str, ...], code: str) -
     assert error_of(*args)["code"] == code
     assert Path("page.html").read_text(encoding="utf-8") == PAGE
     assert not Path("files").exists()
+
+
+def test_a_place_that_cannot_be_written_keeps_the_texts_before_it() -> None:
+    """The partial result names the texts that are complete."""
+    for name in ("a.html", "b.html"):
+        Path(name).write_text(PAGE, encoding="utf-8")
+    Path("out", "b.html.txt").mkdir(parents=True)
+
+    envelope = envelope_of("a.html", "b.html", "--out", "out")
+
+    assert envelope["error"]["code"] == "not_writable"
+    assert [page["source"] for page in envelope["result"]["pages"]] == ["a.html"]
+    assert envelope["files"] == [str(Path("out", "a.html.txt").resolve())]

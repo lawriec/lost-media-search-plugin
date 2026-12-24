@@ -9,6 +9,7 @@ The recorder is `tests/toolkit/record.py`, and `tests/toolkit/recorded.py` reads
   The good answer of the Reddit archive is made by hand, because the service is often down.
   The index of a crawl for the edges of the search is made by hand in `tests/toolkit/fake_crawls.py`, because no real answer has each edge.
   Each key of it is in the test, so the key function does not test itself.
+  The tests of `lmt sheet` also make items and zip files by hand, in the form of the recorded ones, so that a test selects the names, the times and the pictures.
   The tests of `lmt archive changes` also make small pages by hand, so that a test can name each difference.
   `tests/toolkit/services/url_keys.json` holds real pairs of an address and its key from five crawls, and no recorder makes it.
   The torrent tests use the local swarm of `tests/toolkit/swarm.py`, and the tests of `client/http.py` make their answers by hand.

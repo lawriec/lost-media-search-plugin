@@ -1,6 +1,5 @@
 """The command `lmt text`: the readable text of web pages that are in files."""
 
-from dataclasses import asdict
 from pathlib import Path
 from typing import TypedDict, Unpack
 
@@ -75,14 +74,10 @@ def text(**options: Unpack[TextOptions]) -> Result:
     summary = f"the text of {count}"
     if skipped:
         summary += f", and {output.count_text(len(skipped), 'file')} skipped"
-    data = {
-        "pages": [{**asdict(page), "path": str(page.path)} for page in found.pages],
-        "skipped": [asdict(each) for each in found.skipped],
-    }
     return Result(
         summary,
         text="\n".join([f"The text of {count} is in:", *skipped]),
-        data=data,
+        data=found.data(),
         files=[page.path for page in found.pages],
         items=[_line(page) for page in found.pages],
         items_field="pages",

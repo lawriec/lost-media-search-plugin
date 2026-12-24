@@ -15,6 +15,7 @@ from lost_media_toolkit.services import html_page
         ("a<!-- hidden -->b", "ab"),
         ("a<script>var b;</script>c", "ac"),
         ("<noscript>Get the player</noscript>", "Get the player"),
+        ("<pre>a\rb\r\nc</pre>", "a\nb\nc"),
     ],
 )
 def test_the_lines_are_the_lines_of_a_browser(markup: str, text: str) -> None:
@@ -108,3 +109,38 @@ def test_a_page_with_thousands_of_open_elements_gives_its_text() -> None:
     page = html_page.read("<font><a href=x>tape " * depth)
 
     assert page.text.count("tape") == depth
+
+
+def test_a_title_with_no_end_tag_does_not_hide_the_page() -> None:
+    """The parser gives the rest of the page as the title."""
+    body = "<h1>Head</h1><a href=b.html>next</a>" + "<p>A lost tape</p>" * 50
+
+    page = html_page.read(f"<title>My page<body>{body}")
+
+    assert page.title == ""
+    assert page.text.startswith("My page\nHead\nnext\nA lost tape")
+    assert page.links == {"b.html": "next"}
+
+
+def test_a_title_has_no_control_character() -> None:
+    """The title goes to a terminal, and such a character is a command there."""
+    assert html_page.read("<title>\x1b[31mred\x07</title>").title == "[31mred"
+
+
+@pytest.mark.filterwarnings("error")
+@pytest.mark.parametrize("form", ["{}", "<noframes>{}</noframes>"])
+def test_a_text_that_is_only_an_address_gives_no_warning(form: str) -> None:
+    """The parser warns about it, because a program can give an address by error."""
+    address = "http://example.com/index.html"
+
+    assert html_page.read(form.format(address)).text == address
+
+
+def test_a_link_with_no_end_tag_has_only_its_own_name() -> None:
+    """Each link holds the rest of the page, and the names need only a short time."""
+    links = "".join(f"<a href={number}>Part {number}<br>" for number in range(5000))
+
+    page = html_page.read(links)
+
+    assert page.links["0"] == "Part 0"
+    assert page.links["4999"] == "Part 4999"

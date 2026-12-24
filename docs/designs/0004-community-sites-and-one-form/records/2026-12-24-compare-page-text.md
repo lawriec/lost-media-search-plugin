@@ -7,7 +7,8 @@ The pages, the scripts and the outputs were in a temporary folder, and they are 
 
 ## The answer in short
 
-- No library gives more of the text than Beautiful Soup, so none comes in for this job.
+- One library, inscriptis, gave more of the text than the code before this comparison.
+  Principle 4 speaks against it, and small corrections of our code give as much, so no library comes in for this job.
 - The code before this comparison kept 99.7% of the words, but only 62% of the lines of a browser.
   It broke a phrase at each `<b>` and at each line end of the HTML.
 - It lost the text in `noscript`, the markup of `noframes` stayed in the text, and it lost the `alt` texts.
@@ -56,6 +57,13 @@ The command `lmt archive get "<address>" --at <year> --in wayback --out <file>` 
   A list by hand has 47 phrases in the title, at the side, in `noscript` and `noframes`, in an `alt` text and in the footer.
   Chromium does not show the title, `noframes` and most `alt` texts, so the first two measures do not see them.
 - Each candidate got the same decoded text, so the charset has no effect here.
+
+The limits of the measure:
+
+- The new code got its corrections on the same pages and phrases, so its numbers are not an independent result.
+- Eight pages give the words and the lines.
+  The three pages with frames show no text of their own, and fuji has only a refresh.
+- Two pages have a large part of the numbers: lib has 291 of the 620 lines, and the thread has 2,237 of the 6,172 words.
 
 ## The result
 
@@ -110,6 +118,7 @@ The pages that name no charset, with the packages that a user gets:
 
 The two libraries for the detection had 32 pairs of a language and a charset, in 28 languages, each one as a short text, a sentence and a long text.
 89 of these had a character outside ASCII.
+The session wrote these texts, and the long text is the sentence eight times, so the 89 cases are not independent of each other.
 
 | Library | All characters correct | Its errors |
 | --- | --- | --- |
@@ -120,7 +129,10 @@ The two libraries for the detection had 32 pairs of a language and a charset, in
 
 - The toolkit uses `chardet` with only the charsets of the web.
   With all its charsets, some French words gave `maccyrillic`, which no web page of the set has.
-- A text of some words with accents can still be wrong: a page with only `Été à la plage` can give `windows-1251`.
+- **The cost.**
+  A very short page with some accents can be wrong now, where the fallback to `windows-1252` was correct before.
+  For example, `Été à la plage` alone gives `windows-1251`, and `Naïve` gives `windows-1250`.
+  A review found this in 5 of 60 such texts, and in none of 30 with a paragraph of English around the text.
 - A page often names `iso-8859-1`, `shift_jis`, `euc-kr` or `gb2312`, and uses characters of the larger charset that holds it.
   The code before gave invisible control characters for the quotation marks of windows-1252 in a page that names `iso-8859-1`.
   For a user, it decoded a page that names `euc-kr` and has one such character as `windows-1252`.
@@ -142,10 +154,13 @@ The numbers are of 2026-12-24, from GitHub and PyPI.
 | chardet | 2,692 | 82 | 83% | 2026-12-24, with 184 million downloads in a month |
 
 - inscriptis is the nearest to the new code, but it is the project of one institute with one main author, so principle 4 speaks against it.
-- `chardet` is the first library that Beautiful Soup itself looks for.
+- `chardet` agrees with principle 4 as a library with a very large community: 82 contributors and 184 million downloads in a month.
+  It is also the first library that Beautiful Soup itself looks for.
+  Its main author has 83% of the commits, so this is a judgement, and the maintainer gets it as a point to know.
   Its licence is 0BSD since version 7, which is a new program.
   The issues #327 and #340 of its repo dispute the right to this change from the LGPL, and they are closed.
   The toolkit does not copy its code: `uvx` gets it from PyPI.
+  The other choice is charset-normalizer, with the licence MIT and more errors.
 
 ## The decision
 
@@ -156,6 +171,8 @@ The numbers are of 2026-12-24, from GitHub and PyPI.
    - The `alt` text of a picture in brackets, when it has a letter or a digit.
    - The page of a refresh as a link.
 3. `chardet` comes into the toolkit, and a page that names a small charset can use the larger one.
+   After the review, the code always uses the larger charset, because Python reads some usual characters differently in the two.
+   So the names `cp932` and `windows-1252` come also for a page that uses no more than the smaller one.
 
 The two recorded captures of a page of gnu.org show the effect on `lmt archive changes`.
 Before, the difference had 9 new lines and 4 old ones, with the lines `[`, `]` and `|`.

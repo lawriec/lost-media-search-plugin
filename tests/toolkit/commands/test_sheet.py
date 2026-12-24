@@ -59,7 +59,7 @@ def test_a_real_item_gives_one_sheet_with_its_times(web: FakeWeb) -> None:
 
     row, pixels = sheet_of(FILM)
 
-    assert (row["item"], row["frames"], row["of"]) == (FILM, 12, 12)
+    assert (row["item"], row["frame_count"], row["of"]) == (FILM, 12, 12)
     assert row["videos"] == [
         {"number": 1, "name": "Apollo-Lunar Orbital Rendezvous Technique.mp4"}
     ]
@@ -97,9 +97,9 @@ def test_each_frame_of_an_item_with_more_videos_names_its_video(web: FakeWeb) ->
 
     row, pixels = sheet_of(CLIPS)
 
-    assert row["frames"] == len(names)
+    assert row["frame_count"] == len(names)
     assert [video["number"] for video in row["videos"]] == [1, 2, 3]
-    assert row["videos"][1]["name"] == "80_7-9_aaqib-cf0c0933.mp4"
+    assert row["videos"][1]["name"] == "80_7-9_***-cf0c0933.mp4"
     top = ROW_OF_TEXT + 120
     assert times_of(pixels, top, 8)[4:] == [
         "00:00:20",
@@ -143,7 +143,7 @@ def test_a_long_tape_gives_frames_at_equal_distances(web: FakeWeb) -> None:
 
     row, pixels = sheet_of("tape", "--limit", "5")
 
-    assert (row["frames"], row["of"]) == (5, 101)
+    assert (row["frame_count"], row["of"]) == (5, 101)
     assert times_of(pixels, ROW_OF_TEXT + 120, 5) == [
         "00:00:00",
         "00:04:10",
@@ -208,7 +208,7 @@ def test_a_damaged_frame_does_not_stop_the_sheet(web: FakeWeb) -> None:
     row, pixels = sheet_of("tape")
 
     level = contact_sheet.GREY
-    assert (row["frames"], row["of"]) == (1, 3)
+    assert (row["frame_count"], row["of"]) == (1, 3)
     assert is_colour(pixels, ROW_OF_TEXT + 60, 80, (level, level, level))
     assert is_colour(pixels, ROW_OF_TEXT + 60, STEP + 80, RED)
     assert times_of(pixels, ROW_OF_TEXT + 120, 3)[2] == "00:00:03"

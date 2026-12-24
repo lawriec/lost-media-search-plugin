@@ -286,7 +286,7 @@ The directories have lists of tools for deleted videos, which name more finders.
 
 - **The favourites of other people.**
   Old pages of friends, fans and commenters can show the lost video in their favourites, with its title and its ID.
-  Search the saved HTML for `watch?v=`.
+  Search for `watch?v=` in the links that `lmt text <HTML file>` gives.
   Such pages are mostly from 2007 and the years after it.
 
   ```bash

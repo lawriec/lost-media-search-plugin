@@ -55,7 +55,7 @@ def test_a_meta_charset_in_the_page_decodes_the_body() -> None:
     text, charset = pages.decode(body, None)
 
     assert "日本" in text
-    assert charset == "shift_jis"
+    assert charset == "cp932"
 
 
 def test_a_charset_that_python_does_not_know_falls_back_to_detection() -> None:
@@ -181,3 +181,45 @@ def test_the_mime_type_of_a_content_type_has_no_parameters() -> None:
     assert pages.mime_type("Text/HTML; charset=UTF-8") == "text/html"
     assert pages.charset('Text/HTML; charset="UTF-8"') == "UTF-8"
     assert pages.charset("text/html") is None
+
+
+@pytest.mark.parametrize(
+    ("name", "larger", "text"),
+    [
+        ("shift_jis", "cp932", "1995\uff5e1996 失われた"),
+        ("gb2312", "gb18030", "丢失的节目\u2014动画片·历史"),
+        ("big5", "cp950", "\u2027 遺失的節目"),
+    ],
+)
+def test_a_text_is_the_same_with_and_with_no_character_of_the_larger_charset(
+    name: str, larger: str, text: str
+) -> None:
+    """Python reads some usual characters differently in the smaller charset."""
+    assert pages.decode(text.encode(larger), name) == (text, larger)
+
+
+@pytest.mark.parametrize("bad", [b"\xa9", b"\xff"])
+def test_one_damaged_byte_does_not_change_a_page_in_utf_8(bad: bytes) -> None:
+    """A page can have a part of another source in another charset."""
+    body = "<p>Émission perdue très rare</p>".encode() * 20 + bad
+
+    text, charset = pages.decode(body, None)
+
+    assert charset == "utf-8"
+    assert text.startswith("<p>Émission perdue")
+    assert pages.charset_after(body, "windows-1252") == "utf-8"
+
+
+@pytest.mark.parametrize("name", ["utf-16-le", "utf-16-be"])
+@pytest.mark.parametrize("markup", ["", "<html><title></title><p>"])
+def test_a_russian_text_in_utf_16_is_not_ascii(name: str, markup: str) -> None:
+    """Each byte of such a text is below 128, also with no byte order mark."""
+    text = markup + "Очень редкая передача 1995 года"
+
+    assert pages.decode(text.encode(name), None) == (text, name)
+
+
+def test_the_charset_of_a_binary_body_is_in_small_letters() -> None:
+    """The header gives it, and nothing decodes the body."""
+    assert pages.charset_of(b"%PDF", "application/pdf; charset=UTF-8") == "utf-8"
+    assert pages.charset_of(b"%PDF", "application/pdf") is None

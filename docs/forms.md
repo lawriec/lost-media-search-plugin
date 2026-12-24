@@ -54,9 +54,13 @@ The table has each option for a thing that more than one command can have, and t
 | `source` | The file or the address that the user gave, as a text | `ask`, `captions`, `frame`, `text`, `transcribe --dry-run` | None |
 | `source` of a row in `pages` | The place that gave the page: `live` or `wayback` | `forum thread` | None |
 | `more` | True when the site has more rows that the command did not read | `forum`, `wiki comments` | None |
-| `characters`, `link_count` | The number of characters of the text of a page, and of its links | `browser`, `text` | None |
-| `skipped` | Each input that the command cannot use, with its `reason`. The other inputs still give a result | `find-clip`, `sheet`, `text` | None |
-| `charset` | The name of the charset that decoded a page, in small letters | `archive get`, `text` | `pages.decode` |
+| `characters` | The number of characters of the text of a page | `browser`, `text`, `wiki page` | None |
+| `link_count` | The number of the links of a page | `browser`, `text` | None |
+| `frames` of a result | Each frame of a video in a file, with its times and its `path` | `frame` | None |
+| `frames` of a row in `pages` | The address of each frame of an HTML page | `text` | None |
+| `frame_count`, `of` | The number of preview frames on a sheet, and the number that the item has | `sheet` | None |
+| `skipped` | Each input that the command cannot use, as `recording`, `item` or `source`, with its `reason`, which is a sentence. The other inputs still give a result | `find-clip`, `sheet`, `text` | None |
+| `charset` | The name of the charset that decoded a page, in small letters. For a file that is not text, it is the one of the header, or null | `archive get`, `text` | `pages.decode` |
 | `path` | The main file or folder of a result, or of one row | Each command that writes a file | None |
 | `seconds` | How long a call to a service took | `ask` | None |
 | `stopped_reason` | `complete`, or the code of the error that stopped the work | `torrent get` | None |

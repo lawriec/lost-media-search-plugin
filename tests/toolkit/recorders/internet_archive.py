@@ -43,6 +43,9 @@ RECORDER = Recorder(
         _item("closed", CLOSED),
         _item("missing", MISSING),
     ),
-    # The e-mail address of the person who uploaded an item.
-    hidden=(re.compile(r'("(?:uploader|adder)":\s*")[^"]+'),),
+    # The e-mail address of the person who uploaded an item, and a name in its files.
+    hidden=(
+        re.compile(r'("(?:uploader|adder)":\s*")[^"]+'),
+        re.compile(r"(\d_\d+-\d+_)[a-z]+(?=-[0-9a-f]{8})"),
+    ),
 )

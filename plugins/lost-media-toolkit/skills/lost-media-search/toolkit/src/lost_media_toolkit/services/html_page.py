@@ -13,6 +13,8 @@ NOT_TEXT = frozenset({"script", "style", "template"})
 # with its markup.
 RAW = ("iframe", "noembed", "noframes")
 FRAMES = ("frame", "iframe")
+MOST_TITLE = 500
+NO_TITLE = "div-title"
 CELLS = frozenset({"td", "th"})
 # Each of these elements starts a new line, and so does the text after it.
 BLOCKS = re.compile(
@@ -60,17 +62,31 @@ class Page:
     frames: list[str]
 
 
+def _parsed(markup: str) -> BeautifulSoup:
+    # The library shows a warning for a text with no markup, such as an address.
+    return BeautifulSoup(markup if "<" in markup else f"<wbr>{markup}", "html.parser")
+
+
 def _soup(text: str) -> BeautifulSoup:
-    soup = BeautifulSoup(text, "html.parser")
-    for element in soup.find_all(RAW):
+    soup = _parsed(text)
+    title = soup.title
+    if title is not None and len(title.get_text()) > MOST_TITLE:
+        # A title with no end tag holds the rest of the page.
+        title.name = NO_TITLE
+    for element in soup.find_all((*RAW, NO_TITLE)):
         for markup in element.find_all(string=True, recursive=False):
-            markup.replace_with(*list(BeautifulSoup(markup, "html.parser").contents))
+            markup.replace_with(*list(_parsed(markup).contents))
     return soup
 
 
 def one_line(text: str) -> str:
     """Give the words of a text with one space between two words."""
     return " ".join(text.split())
+
+
+def _shown(text: str) -> str:
+    """Give a text with no control character, because it goes to a terminal."""
+    return "".join(filter(str.isprintable, text))
 
 
 def _picture(element: Tag) -> str:
@@ -148,10 +164,14 @@ def _address(element: Tag) -> str | None:
 def _name(link: Tag) -> str:
     """Give the text of a link, or of its pictures, or else the name that it has."""
     texts, pictures = [], []
-    for part in islice(link.descendants, NAME_PARTS):
+    # The library finds the end of a link before it gives the first part of it. For many
+    # links with no end tag, this needs minutes, so the loop follows the parts itself.
+    inside = {id(link)}
+    for part in islice(link.next_elements, NAME_PARTS):
+        if id(part.parent) not in inside or getattr(part, "name", None) == "a":
+            break
+        inside.add(id(part))
         if isinstance(part, Tag):
-            if part.name == "a":
-                break
             pictures.append(str(part.get("alt", "")))
         elif type(part) is NavigableString:
             texts.append(part)
@@ -169,7 +189,8 @@ def _joined(start: str, link: str) -> str | None:
 
 def read(text: str, address: str = "") -> Page:
     """Read an HTML page. With no `address` of the page, a relative link stays so."""
-    soup = _soup(text)
-    title = "" if soup.title is None else one_line(soup.title.get_text())
+    # An old page of a Macintosh has only CR at the end of a line.
+    soup = _soup(text.replace("\r\n", "\n").replace("\r", "\n"))
+    title = "" if soup.title is None else _shown(one_line(soup.title.get_text()))
     named, frames = _links(soup, address)
     return Page(title, _lines(soup), named, frames)

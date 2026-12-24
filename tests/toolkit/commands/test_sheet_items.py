@@ -10,7 +10,7 @@ from lost_media_toolkit.commands.cli import main
 from tests.toolkit import recorded
 from tests.toolkit.fake_web import FakeWeb, html_answer, json_answer
 from tests.toolkit.recorders.internet_archive import CLOSED, MISSING, SOUND
-from tests.toolkit.sheet_run import item, jpeg, run, zip_file
+from tests.toolkit.sheet_run import item, jpeg, run, zip_answer, zip_file
 
 SHEETLESS = {"sound": SOUND, "closed": CLOSED, "missing": MISSING}
 LATER = {"Retry-After": "500"}
@@ -43,7 +43,10 @@ def test_an_item_with_no_sheet_does_not_stop_the_others() -> None:
     assert [each["item"] for each in result["skipped"]] == [CLOSED, MISSING]
     assert "not give its frames to the public" in result["skipped"][0]["reason"]
     assert "no item with this identifier" in result["skipped"][1]["reason"]
-    assert envelope["summary"] == "1 sheet, and 1 item with no preview frames"
+    assert envelope["summary"] == (
+        "1 sheet, 1 item with no preview frames, 2 items skipped"
+    )
+    assert envelope["warnings"] == []
 
 
 def test_closed_frames_get_no_request(web: FakeWeb) -> None:
@@ -81,7 +84,8 @@ def test_a_dark_item_is_skipped(web: FakeWeb) -> None:
     _, envelope = run("dark", "tape")
 
     [skipped] = envelope["result"]["skipped"]
-    assert skipped == {"item": "dark", "reason": "the Internet Archive closed the item"}
+    assert skipped["item"] == "dark"
+    assert skipped["reason"] == "the Internet Archive removed the item from the public."
 
 
 def test_an_item_with_too_much_data_is_skipped(web: FakeWeb) -> None:
@@ -93,15 +97,15 @@ def test_an_item_with_too_much_data_is_skipped(web: FakeWeb) -> None:
     _, envelope = run("big", "tape")
 
     [skipped] = envelope["result"]["skipped"]
-    assert skipped["reason"] == "its 1 frames have 600 MB, and the most is 500 MB"
+    assert skipped["reason"] == "its 1 frames have 600 MB, and the most is 500 MB."
     assert web.to("archive.org/compress/big") == []
 
 
 @pytest.mark.parametrize(
     ("data", "reason"),
     [
-        (b"no zip file", "the Internet Archive gave a damaged zip file"),
-        (zip_file({}), "none of its frames can be read"),
+        (b"no zip file", "archive.org gave a damaged zip file for bad."),
+        (zip_file({}), "none of its frames can be read."),
     ],
 )
 def test_a_damaged_zip_file_skips_its_item(
@@ -124,6 +128,7 @@ def test_a_failure_of_the_service_skips_its_item(web: FakeWeb) -> None:
     [skipped] = envelope["result"]["skipped"]
     assert code == 0
     assert skipped["reason"].startswith("archive.org gave 404 Not Found")
+    assert "Run the command for them again" in envelope["warnings"][0]
 
 
 def test_a_failure_for_each_item_is_the_error_of_the_service(web: FakeWeb) -> None:
@@ -148,3 +153,54 @@ def test_a_rate_limit_keeps_the_sheets_and_names_the_other_items(
     assert "run the command for the other items: two three" in envelope["error"]["next"]
     assert [sheet["item"] for sheet in envelope["result"]["sheets"]] == ["tape"]
     assert len(envelope["files"]) == 1
+
+
+def test_the_next_step_gives_the_last_item_its_file(web: FakeWeb) -> None:
+    """With one item, --out is a file, and the folder of the first command is there."""
+    web.add("archive.org/metadata/two", httpx.Response(429, headers=LATER))
+
+    _, envelope = run("tape", "two", "--out", "sheets")
+
+    place = Path("sheets", "two.png")
+    assert f"for the other items: two --out {place}" in envelope["error"]["next"]
+
+
+def test_a_damaged_zip_file_of_one_item_is_a_failure_of_the_service(
+    web: FakeWeb,
+) -> None:
+    """The identifier is correct, so the user tries the command again."""
+    item(web, "bad", {"a_000001.jpg": jpeg()}, b"<html>busy</html>")
+
+    code, envelope = run("bad")
+
+    assert (code, envelope["error"]["code"]) == (4, "bad_answer")
+    assert "try again later" in envelope["error"]["next"]
+
+
+@pytest.mark.parametrize("answer", [["a list"], [], {"files": None}, {"files": {}}])
+def test_data_with_an_unknown_form_does_not_stop_the_others(
+    web: FakeWeb, answer: object
+) -> None:
+    """The answers are made by hand, because the service does not give them."""
+    web.add("archive.org/metadata/odd", json_answer(answer))
+
+    code, envelope = run("odd", "tape")
+
+    assert code == 0
+    assert [each["item"] for each in envelope["result"]["skipped"]] == ["odd"]
+    assert [each["item"] for each in envelope["result"]["sheets"]] == ["tape"]
+
+
+def test_a_frame_with_no_size_and_no_name_of_its_video_is_on_the_sheet(
+    web: FakeWeb,
+) -> None:
+    """The name of the frame gives the video. The rows are made by hand."""
+    name = "odd.thumbs/a_000001.jpg"
+    row = {"name": name, "format": "Thumbnail", "size": "", "original": None}
+    web.add("archive.org/metadata/odd", json_answer({"files": [row]}))
+    zip_answer(web, "odd", zip_file({name: jpeg()}))
+
+    _, envelope = run("odd")
+
+    [sheet] = envelope["result"]["sheets"]
+    assert sheet["videos"] == [{"number": 1, "name": "a"}]

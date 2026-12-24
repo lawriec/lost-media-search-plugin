@@ -117,7 +117,7 @@ The package does the research before it writes the command, and its record is `r
   Ten frames of 160 pixels fill a sheet of 1,640 pixels, and the labels stay readable when a program makes the sheet smaller.
 - When an item has more than one video, each frame also has the number of its video, such as `#2`.
   A group with a heading for each video made a sheet of 10,000 pixels for an item with 61 videos.
-- The result has `sheets` (`item`, `frames`, `of`, `videos`, `path`), `no_frames`, which names each item with no preview frames, and `skipped` (`item`, `reason`).
+- The result has `sheets` (`item`, `frame_count`, `of`, `videos`, `path`), `no_frames`, which names each item with no preview frames, and `skipped` (`item`, `reason`).
   `videos` gives the `number` and the `name` of each video on the sheet.
 - An item that fails does not stop the others.
   An item that does not exist, a dark item and an item with closed frames are in `skipped`.
@@ -156,7 +156,8 @@ The package does the research before it writes the command, and its record is `r
   - The measure is how much of the visible text each one keeps.
     A lost media search needs all the text of a page, also the text at the side, so a library that keeps only the main article loses.
   - A library comes in only if it gives more of the text, and if principle 4 permits it.
-- The result: no library gives more of the text, so the command uses Beautiful Soup, with corrections to the shared code.
+- The result: `inscriptis` gives more of the text than the code of `pages.py` gave, but it has one main author, and it loses the title and the text of `noframes`.
+  Small corrections of our code give as much, so the command uses Beautiful Soup, and no library comes in for the text.
   - A line of the text is a line that a browser shows, so markup in a phrase does not break it.
   - The text has the parts `noscript` and `noframes`, and the `alt` text of each picture.
   - These corrections also change the text of `lmt archive get --text` and the lines of `lmt archive changes`.

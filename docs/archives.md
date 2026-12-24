@@ -210,13 +210,16 @@ A binary capture gives a warning and no text file.
 
 - **The charset.**
   The charset of the header comes first, then a byte order mark, then a meta element, then UTF-8, then detection with `chardet`.
-  A declared charset with more than 10% of damaged characters is wrong, and the next one follows.
+  A declared charset with no damaged character wins over one with some, and one with more than 10% of them is wrong.
+  A body with some damaged bytes is still UTF-8, by the same limit.
   - Many old pages name a small charset, and use characters of the larger one that holds it.
-    So `iso-8859-1` also tries `windows-1252`, and `shift_jis` also tries `cp932`, as a browser does.
+    So the command always uses the larger one, as a browser does: `windows-1252` for `iso-8859-1`, and `cp932` for `shift_jis`.
+    `charset` in the result then has the name of the larger one.
   - The detection looks only for the charsets of the web, because others, such as `cp852`, fit a short text too easily.
   - Trap: some words with an accent can give a wrong charset, so `--charset` of `lmt text` wins over all.
 - **The lines.**
-  A block element, such as a `p`, a `br` or a row of a table, starts a new line, and an inline element, such as a `b`, does not.
+  A block element, such as a `p`, a `br` or a row of a table, starts a new line.
+  An inline element, such as a `b`, does not.
   Thus a search for a phrase finds it.
   A tab is between two cells of a row, and a `pre` element keeps its lines.
 - **What the text has.**
@@ -234,7 +237,8 @@ A binary capture gives a warning and no text file.
 `lmt text FILE...` gives the text of a page that is in a file, for example from `curl` or from "Save as" of a browser.
 
 - The text file has the title, the addresses of the frames, the text, and each link with its address and its name.
-  This is the form of the file of `lmt browser`.
+  For a plain text file, it has only the text.
+- A title of more than 500 characters has no end tag, and it holds the rest of the page, so it goes into the text.
 - `pages` has for each page `source`, `title`, `charset`, `characters`, `link_count`, `frames` and `path`.
   The links are only in the file, because a page can have hundreds.
 - A file has no address, so a relative link stays relative, if the page has no `base` element.

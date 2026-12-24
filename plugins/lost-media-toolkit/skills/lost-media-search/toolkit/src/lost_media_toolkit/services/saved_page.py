@@ -2,12 +2,12 @@
 
 import re
 from collections.abc import Sequence
-from dataclasses import dataclass, field
+from dataclasses import asdict, dataclass, field
 from email import message_from_bytes
 from pathlib import Path
 
 from lost_media_toolkit.client import files, terminal
-from lost_media_toolkit.models.errors import InvalidInputError
+from lost_media_toolkit.models.errors import InvalidInputError, Partial
 from lost_media_toolkit.services import html_page, pages
 
 COMMAND = "text"
@@ -50,6 +50,11 @@ class Texts:
 
     pages: list[SavedPage] = field(default_factory=list)
     skipped: list[Skipped] = field(default_factory=list)
+
+    def data(self) -> dict[str, object]:
+        """Give the fields of the JSON result."""
+        pages = [{**asdict(page), "path": str(page.path)} for page in self.pages]
+        return {"pages": pages, "skipped": [asdict(each) for each in self.skipped]}
 
 
 def _refusal(body: bytes) -> str | None:
@@ -176,10 +181,16 @@ def convert(
     for source, place in zip(sources, places, strict=True):
         body = source.read_bytes()
         reason = _refusal(body)
-        if reason is None:
-            result.pages.append(_convert(source, body, charset, place))
-        else:
+        if reason is not None:
             result.skipped.append(Skipped(str(source), reason))
+            continue
+        try:
+            result.pages.append(_convert(source, body, charset, place))
+        except InvalidInputError as error:
+            paths = [page.path for page in result.pages]
+            done = "\n".join(["These texts are complete:", *map(str, paths)])
+            error.partial = Partial(result.data(), paths, done if paths else "")
+            raise
     if not result.pages:
         reasons = " ".join(f"{each.source}: {each.reason}" for each in result.skipped)
         message = f"no file is a page. {reasons}"

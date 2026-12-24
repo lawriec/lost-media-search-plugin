@@ -209,22 +209,23 @@ def page(**options: Unpack[PageOptions]) -> Result:
     """Write the text of one page or of many pages to a file.
 
     One page also gives sections, external_links and languages, which has its titles
-    in the wikis of other languages. Several pages give only their texts, in one file
-    with a heading line for each page. The number of titles decides this, also for the
-    titles of a file, and a repeated title counts one time.
+    in the wikis of other languages. Several pages, also from a file, give only their
+    texts, in one file with a line '===== <title> | <address> =====' above each page.
 
-    One request reads 50 titles, with 5 seconds between two requests. After an error,
-    the command continues with the next titles. It stops at a limit or a refusal of the
-    wiki, at an error of the network set-up, and after three errors in a row. not_read
-    has title and code for each title with no answer, and error has the last error.
+    One request reads 50 titles, with 5 seconds between two requests, so 1,000 titles
+    need about 2 minutes. The command writes the file at its end: run a long list in the
+    background, or give it in parts.
+
+    After an error, it continues with the next titles. It stops at a limit or a refusal
+    of the wiki, at an error of the network set-up, and after three errors in a row.
+    not_read has title and code for each title with no answer, and error the last error.
 
     The command follows a redirect, and redirected_from has the old title. missing is
     true for a page that does not exist. A talk page has the title 'Talk:<title>'.
 
-    For all pages of a category, lmt wiki category --text gives the texts. Use
-    --titles-file for a part of a category, or for a list from another place. The
-    examples read the pages of a category whose titles have a word. Then search in the
-    file of the texts with the tools of your harness.
+    For all pages of a category, use lmt wiki category --text. The examples read the
+    pages of a category whose titles have a word. Then search in the file of the texts
+    with the tools of your harness.
     """
     titles = titles_of(options)
     wanted = wanted_of(options, titles)

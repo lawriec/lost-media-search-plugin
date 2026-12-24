@@ -22,6 +22,7 @@ BINARY = "bin"
 # These charsets decode almost each body, and a page in one of them has a mark.
 WIDE = ("utf-16", "utf-32")
 # ISO-8859-1 decodes each body. Such a character shows that it is the wrong charset.
+CONTROL = re.compile(rb"[\x01-\x08\x0e-\x1a\x1c-\x1f]")
 C1_CONTROL = re.compile("[\x80-\x9f]")
 # Many old pages name the smaller charset, and use characters that only the larger one
 # has. A key is the name in Python, or a name that Python does not have.
@@ -80,16 +81,19 @@ def _codec(name: str) -> str | None:
         return None
 
 
-def _forms(name: str) -> list[str]:
-    """Give the charset with this name, and the larger one that holds it."""
+def _used(name: str) -> str | None:
+    """Give the charset to use for a name: the larger one that holds it, when known.
+
+    Python reads some usual characters, such as a dash, differently in the two. So the
+    page never uses the smaller one, or two captures of one text could be different.
+    """
     known = _codec(name)
-    larger = LARGER.get(known or name.lower())
-    return [each for each in (known and name.lower(), larger) if each]
+    return LARGER.get(known or name.lower(), known and name.lower())
 
 
 def is_charset(name: str) -> bool:
     """Tell if the toolkit can decode a charset with this name."""
-    return bool(_forms(name))
+    return _used(name) is not None
 
 
 def _clean(body: bytes, name: str) -> str:
@@ -106,27 +110,35 @@ def damaged(text: str) -> float:
 
 def decode_as(body: bytes, name: str) -> tuple[str, str]:
     """Give the text of a body in this charset, or in the larger one that holds it."""
-    texts = {each: _clean(body, each) for each in _forms(name)}
-    best = min(texts, key=lambda each: damaged(texts[each]))
-    return texts[best], best
+    used = _used(name) or name
+    return _clean(body, used), used
 
 
 def _declared(body: bytes, header: str | None) -> Iterator[str]:
     mark = EncodingDetector.strip_byte_order_mark(body)[1]
     in_page = EncodingDetector.find_declared_encoding(body, is_html=True)
-    if in_page and in_page.lower().startswith(WIDE):
+    if in_page and (_codec(in_page) or "").startswith(WIDE):
         # Its name is readable as ASCII, so the page is not in this charset.
         in_page = None
     return (name for name in (header, mark, in_page) if name and is_charset(name))
 
 
+def _is_utf_8(body: bytes) -> bool:
+    """Tell if a body is UTF-8. A few damaged bytes in a long page do not change it."""
+    text = body.decode("utf-8", errors="replace")
+    return text.isascii() or damaged(text) <= MOST_DAMAGED
+
+
 def detect(body: bytes) -> str | None:
     """Give the charset of a body that declares none, or None for a binary body."""
-    if body.count(0) < len(body) * MOST_DAMAGED:
-        # Some NUL characters are damage, and a text in UTF-16 has many.
+    most = len(body) * MOST_DAMAGED
+    # A text in UTF-16 has many NUL or control characters, and all its bytes can be
+    # ASCII. A few of them in another text are damage.
+    is_wide = body.count(0) > most or len(CONTROL.findall(body)) > most
+    if not is_wide:
         body = body.replace(b"\0", b"")
     # ISO-2022-JP has only ASCII bytes, with escape characters.
-    if b"\x1b" not in body and _decodes(body, "utf-8") is not None:
+    if not is_wide and b"\x1b" not in body and _is_utf_8(body):
         return "ascii" if body.isascii() else "utf-8"
     found = chardet.detect(
         body, encoding_era=EncodingEra.MODERN_WEB, prefer_superset=True
@@ -170,7 +182,7 @@ def charset_after(body: bytes, before: str | None) -> str | None:
     captures of one text. Text in another charset almost never decodes as UTF-8, so
     UTF-8 comes first.
     """
-    if _decodes(body, "utf-8") is not None:
+    if _is_utf_8(body):
         return "utf-8"
     if before is None or before.startswith(WIDE):
         return None
@@ -199,7 +211,9 @@ def with_no_cut_character(body: bytes) -> bytes:
 def charset_of(body: bytes, content_type: str) -> str | None:
     """Give the charset that decodes a text body, or else the declared one."""
     declared = charset(content_type)
-    return decode(body, declared)[1] if is_text(content_type) else declared
+    if is_text(content_type):
+        return decode(body, declared)[1]
+    return declared and declared.lower()
 
 
 def plain_text(text: str) -> str:

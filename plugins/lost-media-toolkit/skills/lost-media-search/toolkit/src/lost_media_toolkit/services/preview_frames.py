@@ -5,6 +5,7 @@ its time in seconds. It gives all of them in one zip file, so a sheet needs only
 request for the data of the item and one for the zip file.
 """
 
+import lzma
 import re
 import zipfile
 import zlib
@@ -35,7 +36,17 @@ MOST_FRAMES = 300
 MEGABYTE = 10**6
 MOST_IN_ITEM = 500 * MEGABYTE
 MOST_IN_FRAME = 10 * MEGABYTE
-DAMAGED = (KeyError, EOFError, RuntimeError, zipfile.BadZipFile, zlib.error)
+# A damaged zip file can give each of these errors, by the place of the damage.
+DAMAGED = (
+    KeyError,
+    EOFError,
+    OSError,
+    RuntimeError,
+    ValueError,
+    lzma.LZMAError,
+    zipfile.BadZipFile,
+    zlib.error,
+)
 
 
 @dataclass(frozen=True)
@@ -72,10 +83,13 @@ class Video:
 
 @dataclass(frozen=True)
 class Sheet:
-    """A sheet in a file, with the frames on it and `of`, the frames of the item."""
+    """A sheet in a file.
+
+    `frame_count` is the number of frames on it, and `of` the number that the item has.
+    """
 
     item: str
-    frames: int
+    frame_count: int
     of: int
     videos: list[Video]
     path: Path
@@ -101,13 +115,13 @@ class Made:
         """Give the number of sheets, and the items that have none."""
         count = f"{len(self.sheets)} sheet{'' if len(self.sheets) == 1 else 's'}"
         none = [f"{item} has no preview frames." for item in self.no_frames]
-        skipped = [f"Skipped {each.item}: {each.reason}." for each in self.skipped]
+        skipped = [f"Skipped {each.item}: {each.reason}" for each in self.skipped]
         return "\n".join([*none, *skipped, f"{count}{':' if self.sheets else '.'}"])
 
     def lines(self) -> list[str]:
         """Give a line for each sheet, and then the videos of a sheet with more."""
         sheets = [
-            f"{sheet.item}: {sheet.frames} of {sheet.of} frames: {sheet.path}"
+            f"{sheet.item}: {sheet.frame_count} of {sheet.of} frames: {sheet.path}"
             for sheet in self.sheets
         ]
         videos = [
@@ -164,46 +178,50 @@ def identifier(text: str) -> str:
     return name
 
 
+def _bad_answer(message: str) -> ServiceFailedError:
+    return ServiceFailedError(
+        message, not_done=NOT_DONE, next_step="try again later.", code="bad_answer"
+    )
+
+
 def _frames(client: http.Client, item: str) -> list[Frame]:
     """Give the preview frames of an item, by video and by time."""
     data: Any = http.json_body(client.get(f"{SITE}/metadata/{item}"))
-    if not data:
-        reason = "the Internet Archive has no item with this identifier"
+    if data == {}:
+        reason = "the Internet Archive has no item with this identifier."
         raise _UnusableError(reason)
+    message = f"archive.org gave no list of files for {item}."
+    if not isinstance(data, dict):
+        raise _bad_answer(message)
     if data.get("is_dark"):
-        reason = "the Internet Archive closed the item"
+        reason = "the Internet Archive removed the item from the public."
         raise _UnusableError(reason)
-    if "files" not in data:
-        message = f"archive.org gave no list of files for {item}."
-        raise ServiceFailedError(
-            message,
-            not_done=NOT_DONE,
-            next_step="try again later.",
-            code="bad_answer",
-        )
+    if not isinstance(data.get("files"), list):
+        raise _bad_answer(message)
     rows = [
         (row, found)
         for row in data["files"]
-        if row.get("format") == FORMAT and (found := FRAME.fullmatch(row["name"]))
+        if row.get("format") == FORMAT
+        and (found := FRAME.fullmatch(str(row.get("name"))))
     ]
     public = [
         Frame(
             row["name"],
-            row.get("original", found["video"]),
+            str(row.get("original") or found["video"]),
             int(found["at"]),
-            int(row.get("size", 0)),
+            int(row.get("size") or 0),
         )
         for row, found in rows
         if row.get("private") != "true"
     ]
     if rows and not public:
-        reason = "the Internet Archive does not give its frames to the public"
+        reason = "the Internet Archive does not give its frames to the public."
         raise _UnusableError(reason)
     size = sum(frame.size for frame in public)
     if size > MOST_IN_ITEM:
         reason = (
             f"its {len(public)} frames have {size // MEGABYTE} MB, and the most is "
-            f"{MOST_IN_ITEM // MEGABYTE} MB"
+            f"{MOST_IN_ITEM // MEGABYTE} MB."
         )
         raise _UnusableError(reason)
     return sorted(public, key=lambda frame: (frame.video, frame.at))
@@ -240,9 +258,9 @@ def _pictures(
         try:
             with zipfile.ZipFile(path) as archive:
                 return [_picture(archive, frame.name, job.columns) for frame in frames]
-        except zipfile.BadZipFile as error:
-            reason = "the Internet Archive gave a damaged zip file"
-            raise _UnusableError(reason) from error
+        except DAMAGED as error:
+            message = f"archive.org gave a damaged zip file for {item}."
+            raise _bad_answer(message) from error
 
 
 def _tell_missing(item: str, *, damaged: int, videos: int, limit: int) -> None:
@@ -267,7 +285,7 @@ def _sheet(client: http.Client, item: str, job: Job, out: Path | None) -> Sheet 
     pictures = _pictures(client, item, selected, job, out)
     damaged = sum(picture is None for picture in pictures)
     if damaged == len(pictures):
-        reason = "none of its frames can be read"
+        reason = "none of its frames can be read."
         raise _UnusableError(reason)
     names = dict.fromkeys(frame.video for frame in selected)
     videos = {name: Video(number, name) for number, name in enumerate(names, start=1)}
@@ -291,9 +309,9 @@ def _sheet(client: http.Client, item: str, job: Job, out: Path | None) -> Sheet 
 
 def _nothing(made: Made, failed: ServiceFailedError | None) -> ToolkitError:
     """Give the error of a command that could use no item."""
-    reasons = "; ".join(f"{each.item}: {each.reason}" for each in made.skipped)
+    reasons = " ".join(f"{each.item}: {each.reason}" for each in made.skipped)
     error = failed or InvalidInputError(
-        f"no item gives a sheet. {reasons}.",
+        f"no item gives a sheet. {reasons}",
         not_done=NOT_DONE,
         next_step="check the identifiers. The page of an item is "
         f"{SITE}/details/<identifier>.",
@@ -301,6 +319,19 @@ def _nothing(made: Made, failed: ServiceFailedError | None) -> ToolkitError:
     )
     error.partial = Partial(made.data())
     return error
+
+
+def _stop(error: ToolkitError, made: Made, left: list[str], out: Path | None) -> None:
+    """Add the complete sheets and the other items to an error that stops the work.
+
+    `out` is the file of the next sheet in the folder of --out, or None.
+    """
+    rest = " ".join(left)
+    if out is not None and len(left) == 1:
+        # With one item, --out is a file and not the folder.
+        rest += f" --out {out}"
+    error.continue_with(f"run the command for the other items: {rest}")
+    error.partial = Partial(made.data(), made.paths(), made.text())
 
 
 def make(job: Job) -> Made:
@@ -324,11 +355,9 @@ def make(job: Job) -> Made:
                 made.skipped.append(Skipped(item, str(error)))
             except ServiceFailedError as error:
                 failed = failed or error
-                made.skipped.append(Skipped(item, error.message.rstrip(".")))
+                made.skipped.append(Skipped(item, error.message))
             except ToolkitError as error:
-                left = " ".join(items[place:])
-                error.continue_with(f"run the command for the other items: {left}")
-                error.partial = Partial(made.data(), made.paths(), made.text())
+                _stop(error, made, items[place:], out if several else None)
                 raise
             else:
                 if sheet is None:
@@ -337,4 +366,9 @@ def make(job: Job) -> Made:
                     made.sheets.append(sheet)
     if not made.sheets and not made.no_frames:
         raise _nothing(made, failed)
+    if failed is not None:
+        terminal.warn(
+            "the Internet Archive failed for one or more of the skipped items. Run the "
+            "command for them again."
+        )
     return made

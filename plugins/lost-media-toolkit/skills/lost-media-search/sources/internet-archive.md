@@ -140,8 +140,9 @@ uvx --from internetarchive ia download --search 'collection:prelinger AND title:
 ```
 
 - **The frames of a video.**
-  `lmt sheet` puts the small frames of a video item on one picture, each with its time, and it does not download the video.
-  Look at this sheet before you download a long tape, and before you leave out an item with a poor title.
+  `lmt sheet` puts the preview frames of a video item on one picture, each with its time, and it does not download the video.
+  Look at this sheet before you download a long tape.
+  Also look at it before you leave out an item with a poor title.
   Give more than one item to examine the results of a search.
   The distance between two frames is from 5 seconds to some minutes, and it is larger in a long video (checked 2026-12).
   To see more detail in the frames, use fewer columns.

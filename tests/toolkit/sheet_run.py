@@ -48,11 +48,18 @@ def item(
 ) -> None:
     """Add an item whose frames are files such as `tape_000030.jpg`.
 
-    `data` is the zip file, or None for a correct one.
+    The list of the files is made by hand, in the form of the recorded ones, so that a
+    test selects the names, the times and the pictures. `data` is the zip file, or None
+    for a correct one.
     """
     paths = {f"{name}.thumbs/{each}": data for each, data in frames.items()}
     rows = [
-        {"name": path, "format": "Thumbnail", "size": str(len(data))}
+        {
+            "name": path,
+            "format": "Thumbnail",
+            "original": path.partition("/")[2].rpartition("_")[0],
+            "size": str(len(data)),
+        }
         for path, data in paths.items()
     ]
     web.add(f"archive.org/metadata/{name}", json_answer({"files": rows}))

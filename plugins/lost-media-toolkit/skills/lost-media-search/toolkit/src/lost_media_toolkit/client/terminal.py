@@ -32,8 +32,8 @@ def use_utf_8() -> None:
 
 
 def read_input() -> bytes:
-    """Give all bytes of the standard input."""
-    return sys.stdin.buffer.read()
+    """Give all bytes of the standard input, which a program can also close."""
+    return b"" if sys.stdin is None else sys.stdin.buffer.read()
 
 
 def echo(text: str, *, err: bool = False) -> None:

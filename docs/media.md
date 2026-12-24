@@ -154,11 +154,12 @@ It has the font of a VGA screen in its code, so the text is the same on each sys
 
 ### The result of lmt sheet
 
-- The result has `sheets` (`item`, `frames`, `of`, `videos` with `number` and `name`, `path`), `no_frames` and `skipped` (`item`, `reason`).
-  `frames` is the number of frames that the sheet shows, and `of` is the number that the item has.
+- The result has `sheets` (`item`, `frame_count`, `of`, `videos` with `number` and `name`, `path`), `no_frames` and `skipped` (`item`, `reason`).
+  `frame_count` is the number of frames that the sheet shows, and `of` is the number that the item has.
 - `no_frames` holds the items that have no preview frames, such as an item with only sound, and it is no error.
-- `skipped` holds an item that does not exist, a dark item, an item with closed frames, and one whose request or zip file failed.
-  The command continues with the other items.
+- `skipped` holds an item that does not exist, an item with closed frames, and one whose request or zip file failed.
+  It also holds a dark item, which is one that the Internet Archive removed from the public, with `is_dark` in its data.
+  The command continues with the other items, and a warning tells when the service failed for one of them.
 - With one item, `--out` is the file.
   With more, it is a folder, and a file has the name `<identifier>.png`.
 

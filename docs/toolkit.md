@@ -118,7 +118,7 @@ The contracts of `[tool.importlinter]` in the `pyproject.toml` at the repo root 
   `archives.py`, `archived_page.py` and `page_changes.py` are above the two archive services, because they ask the two.
   `pages.py` is the format of a page with its part `html_page.py`, and `url_keys.py` makes the URL key, which the two archive services share.
   `crawl_reader.py`, `crawl_index.py`, `crawls.py` and `records.py` are parts of the Common Crawl service, because of the file length.
-  No other service uses these seven modules, but `saved_page.py` uses the format of a page.
+  No other service uses these seven modules, but `saved_page.py` uses the two for the format of a page.
   `wiki_api.py` has the calls of the API of a wiki, and `wiki_pages.py` above it reads the pages, and only the wiki services and the readers of Fandom use them.
   `community.py` is above the readers of the community sites, `proboards_page.py` is the parser of `proboards.py`, which also asks `wayback_machine.py`, and `fandom_api.py` is below the two that read Fandom.
   `model_service.py` and `media_source.py` are the calls of the model service and the media of a question, and no service other than `gemini.py` and `transcription.py` uses them.
@@ -216,7 +216,7 @@ A record that does not exist or does not parse reads as `None`.
   `note` of `shown` is the text before the path of the file, and `more` holds lines that follow the items in the text file.
   `last_line` ends the plain text on stdout, also when the items go to a file.
 - When the file cannot be written, for example in a read-only folder, stdout holds the full result, with a warning.
-  A command whose result is a file stops with `not_writable` before its work: `archive get`, `summary` and `changes`, `wiki page`, `wiki comments`, `forum thread`, the wiki lists with `--text`, `browser`, `frame` and `captions`.
+  A command whose result is a file stops with `not_writable` before its work: `archive get`, `summary` and `changes`, `wiki page`, `wiki comments`, `forum thread`, the wiki lists with `--text`, `browser`, `frame`, `sheet`, `captions` and `text`.
 
 ### A partial result
 

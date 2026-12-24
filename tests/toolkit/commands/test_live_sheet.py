@@ -15,7 +15,7 @@ def test_the_sheet_of_the_film_has_each_frame_with_its_time() -> None:
     """The first frame is black, and the second one shows the drawing of the turtle."""
     row, pixels = sheet_of(f"https://archive.org/details/{ITEM}")
 
-    assert (row["item"], row["frames"], row["of"]) == (ITEM, FRAMES, FRAMES)
+    assert (row["item"], row["frame_count"], row["of"]) == (ITEM, FRAMES, FRAMES)
     top = ROW_OF_TEXT + 110
     assert text_at(pixels, top, 0, 8) == "00:00:01"
     assert text_at(pixels, top, 164, 8) == "00:00:30"
