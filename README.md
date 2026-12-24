@@ -71,16 +71,16 @@ The skill also uses `yt-dlp` for video sites and the `ia` command for the Intern
 
 The toolkit needs a shell and open network access.
 Thus the best place is an app that runs commands on your own computer.
-These facts are from the documentation of each product and from our tests, on 2026-12-22.
+These facts are from the documentation of each product and from our tests, on 2026-12-24.
 
-If you have no preference, use Claude Code or Codex CLI, because the toolkit runs there in our tests.
+If you have no preference, use one of the four apps in which the toolkit runs in our tests.
 
 | App | Where commands run | Browser | Your sign-ins in the browser | Install | Test of the toolkit |
 | --- | --- | --- | --- | --- | --- |
 | Claude Code in a terminal | Your computer | The Claude in Chrome extension, on a paid plan | It uses your real browser, with all of its sign-ins | The commands below | Runs |
 | Codex CLI | Your computer, in a sandbox that stops the network by default | None, but it has a web search and `lmt browser` | None | The commands below | Runs, when you permit the network |
-| Claude desktop app, Code tab | Your computer, with the plugins and settings of Claude Code | Built in | A separate profile, which keeps the sign-ins that you make there | The commands of Claude Code, in a terminal | No test |
-| ChatGPT desktop app | Your computer in a local chat, in the same sandbox as Codex CLI | Built in, or the ChatGPT extension | A separate profile, which keeps the sign-ins that you make there. The extension uses your real browser. | The sentence for each other agent | No test |
+| Claude desktop app, Code tab | Your computer, with the plugins and settings of Claude Code | Built in | A separate profile, which keeps the sign-ins that you make there | The commands of Claude Code, in a terminal | Runs |
+| ChatGPT desktop app | Your computer in a local chat, in the same sandbox as Codex CLI | Built in, or the ChatGPT extension | A separate profile, which keeps the sign-ins that you make there. The extension uses your real browser. | The sentence for each other agent | Runs |
 | Claude chat and Cowork | Usually a cloud computer of Anthropic | Built in with the desktop app, or Claude in Chrome | As for the desktop app and for Claude in Chrome | Add the marketplace at <https://claude.ai/customize/plugins> | No test |
 | ChatGPT on the web | A cloud computer of OpenAI | A cloud browser | A session in the cloud, in which you can sign in | In Plugins, add the plugin folder as a ZIP file | No test |
 
@@ -180,14 +180,14 @@ The agent does not ask for it.
 
 After you approve the brief, the agent works alone, with no message from you, until a reason of the stop rule in the brief.
 Use the mode in which a model checks each action, so that the app does not ask you each time.
-These steps are from the documentation of each product, on 2026-12-23.
+These steps are from the documentation of each product and from our tests, on 2026-12-24.
 
 | App | Steps | Did somebody test the steps with this toolkit? |
 | --- | --- | --- |
-| Claude Code in a terminal | Use auto mode. A new session has it by default since version 2.1.283. If not, set `permissions.defaultMode` to `"auto"` in `~/.claude/settings.json` | Yes, with `claude -p` on 2026-12-23: auto mode refused no command of the run |
-| Claude desktop app, Code tab | Select "Auto" in the mode selector | No |
-| Codex CLI | Add the network lines of `INSTALL.md`, and set `approvals_reviewer = "auto_review"` and `approval_policy = "on-request"` at the top of `~/.codex/config.toml`. The option `codex --approve-for-me` also works, but `codex exec resume` refuses it | In part: the two settings worked with `codex exec` on 2026-12-23, in two runs |
-| ChatGPT desktop app | Add the same network lines, and use "Approve for me", which is the default | No |
+| Claude Code in a terminal | Use auto mode. A new session has it by default since version 2.1.283. If not, set `permissions.defaultMode` to `"auto"` in `~/.claude/settings.json` | Yes, with `claude -p` on 2026-12-23: auto mode refused no command of the run. Also by hand on 2026-12-24 |
+| Claude desktop app, Code tab | Use "Auto" in the mode selector | Yes, by hand on 2026-12-24, in a normal session |
+| Codex CLI | Add the network lines of `INSTALL.md`, and select "Approve for me" with `/permissions` in the session. To keep it for each session, set `approvals_reviewer = "auto_review"` and `approval_policy = "on-request"` at the top of `~/.codex/config.toml`. The option `codex --approve-for-me` also works, but `codex exec resume` refuses it | In part: the two settings worked with `codex exec` on 2026-12-23, in two runs. Also by hand on 2026-12-24, with the mode set in the session |
+| ChatGPT desktop app | Add the same network lines, and use "Approve for me", which is the default | Yes, by hand on 2026-12-24, in a normal session |
 | Cowork | Use "Auto", which is the usual start on Pro, Max, Ultra and Team, and not on Enterprise | No |
 | ChatGPT on the web, and Claude chat | We found no documented step | No |
 
