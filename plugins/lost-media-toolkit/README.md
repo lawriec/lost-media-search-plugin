@@ -56,7 +56,8 @@ With no key, the agent uses the web search of your app.
 `lmt ask` and `lmt transcribe` hear and watch a recording, and they need the key `GEMINI_API_KEY`.
 All other commands work with no key.
 The keys go into the file `~/.config/lost-media-toolkit/.env`, or into the environment.
-So they do not work in an app that runs commands on a cloud computer, such as Claude chat, Cowork and ChatGPT on the web.
+An app that runs commands on a cloud computer does not see this file, and its documentation gives no place for a key.
+This is usual in Claude chat and Cowork, and in ChatGPT on the web.
 `lmt doctor` tells how to get each key.
 Never put a key into the chat.
 

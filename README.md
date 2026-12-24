@@ -80,8 +80,8 @@ These facts are from the documentation of each product (2026-12-22) and from our
 | Codex CLI | Your computer, in a sandbox that stops the network by default | None, but it has a web search and `lmt browser` | None | The commands below | Runs, when you turn on the internet | Work |
 | Claude desktop app, Code tab | Your computer, with the plugins and settings of Claude Code | Built in | A separate profile, which keeps the sign-ins that you make there | The commands of Claude Code, in a terminal | No test | No test |
 | ChatGPT desktop app | Your computer in a local chat, in the same sandbox as Codex CLI | Built in, or the ChatGPT extension | A separate profile, which keeps the sign-ins that you make there. The extension uses your real browser. | The sentence for each other agent | Runs, when you turn on the internet | Work in a local chat |
-| Claude chat and Cowork | Usually a cloud computer of Anthropic | Built in with the desktop app, or Claude in Chrome | As for the desktop app and for Claude in Chrome | Add the marketplace at <https://claude.ai/customize/plugins> | Runs in the desktop app, when you turn on the internet | Do not work |
-| ChatGPT on the web | A cloud computer of OpenAI | A cloud browser | A session in the cloud, in which you can sign in | In Plugins, add the plugin folder as a ZIP file | No test | Do not work |
+| Claude chat and Cowork | Usually a cloud computer of Anthropic | Built in with the desktop app, or Claude in Chrome | As for the desktop app and for Claude in Chrome | Add the marketplace at <https://claude.ai/customize/plugins> | Runs in the desktop app, when you turn on the internet | No documented place for them |
+| ChatGPT on the web | A cloud computer of OpenAI | A cloud browser | A session in the cloud, in which you can sign in | In Plugins, add the plugin folder as a ZIP file | No test | No documented place for them |
 
 - **A browser** helps with a page that needs JavaScript.
   In Codex CLI, the agent opens it with `lmt browser`, which first downloads Chromium (200 to 330 MB).
@@ -92,7 +92,7 @@ These facts are from the documentation of each product (2026-12-22) and from our
   The agent never signs in.
   It opens a page that needs your sign-in only when you approve this for the site.
   The terms of the site can forbid automated access, and the site can close your account.
-- **The two keys** work in an app that runs commands on your own computer, because `lmt` reads them from a file there, and not in a cloud app.
+- **The two keys** work in an app that runs commands on your own computer, because `lmt` reads them from a file there, but the documentation of the cloud apps gives no place for them.
 
 **What the model reads itself.**
 
@@ -168,7 +168,7 @@ In the European Economic Area, the UK and Switzerland, the rules for paid use al
 **Set a key:**
 
 1. Get the key at the address in the table.
-2. On the computer that runs the commands, copy [`.env.example`](.env.example) to `~/.config/lost-media-toolkit/.env`, where `~` is your home folder on Linux, macOS and Windows.
+2. On your own computer, copy [`.env.example`](.env.example) to `~/.config/lost-media-toolkit/.env`, where `~` is your home folder on Linux, macOS and Windows.
 3. Write the key after its name in the file.
    On Linux and macOS, also run `chmod 600` on the file, so that only you can read it.
 
