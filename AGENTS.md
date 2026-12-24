@@ -55,6 +55,7 @@ Read `docs/principles.md` before you propose a command, a tool, a key, a rule fo
   - `docs/plugin.md`: the plugin layer, which is the manifest, the marketplace, the versions, the install, and the facts of each harness.
   - `docs/toolkit.md`: the toolkit `lmt`, which is its commands, its output contract, its start command, and how its tests run.
   - `docs/doctor.md`: the command `lmt doctor` of the toolkit, which is its checks, their states, and what each check proves.
+  - `docs/investigation.md`: the commands `lmt init` and `lmt check-stop` of the toolkit, and what they write and read in `INVESTIGATION.md`.
   - `docs/search.md`: the command `lmt search` of the toolkit, with its requests to Kagi, its result, its errors and the sets of sites.
   - `docs/archives.md`: the archive commands `lmt archive` of the toolkit, and the facts about the Wayback Machine and Common Crawl.
   - `docs/wiki.md`: the wiki commands `lmt wiki` of the toolkit, and the facts about the API of MediaWiki, Fandom and Wikidata.

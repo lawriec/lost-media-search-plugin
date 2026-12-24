@@ -15,7 +15,6 @@ from pathlib import Path
 
 from lost_media_toolkit.client import files, state
 from lost_media_toolkit.models.errors import (
-    InvalidInputError,
     RateLimitedError,
     SetupMissingError,
 )
@@ -147,22 +146,7 @@ class Ledger:
 
 def of_investigation(command: str, folder: Path | None) -> Ledger:
     """Give the ledger of the investigation in `folder`, or of the current one."""
-    if folder is None:
-        found = files.find_investigation()
-        message = "the current folder is not in an investigation folder: "
-        message += f"no folder upward has the file {files.ENTRY_FILE}."
-    else:
-        found = folder.resolve() if (folder / files.ENTRY_FILE).is_file() else None
-        message = f"{folder} is no investigation folder: it has no {files.ENTRY_FILE}."
-    if found is None:
-        raise InvalidInputError(
-            message,
-            not_done=NOTHING_SENT,
-            next_step="run the command in the investigation folder, or give "
-            "`--investigation DIR`. `lmt init <name>` makes a new folder.",
-            code="no_investigation",
-        )
-    return Ledger(found, command)
+    return Ledger(files.require_investigation(folder, not_done=NOTHING_SENT), command)
 
 
 def dollars(usd: float) -> str:

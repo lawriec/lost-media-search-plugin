@@ -25,7 +25,8 @@ The reason of the stop is empty while the work continues. At a stop with a brief
 - only the user can confirm a probable find of the full target
 With the second or the third reason, no avenue of the depth is open or working.
 Each one is done or left out, or it needs the user and names its entry.
-Also no open lead has a step of the depth that you can do alone. -->
+Also no open lead has a step of the depth that you can do alone.
+Before the stop, run lmt check-stop: it names what in this file does not agree with it. -->
 
 ## Brief
 

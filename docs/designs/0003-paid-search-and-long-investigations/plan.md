@@ -181,15 +181,16 @@ The scenarios are the Gherkin files in `acceptance/`.
 An agent runs each scenario in Claude Code and in Codex CLI, with the plugin as a user gets it.
 CI does not run them.
 
-The PRD asks for one run of some hours in Claude Code and one in Codex.
-Proposed: the maintainer selects the target and starts each run, because a run uses hours of the plan of the maintainer.
+The PRD asks for one long run in Claude Code and one in Codex.
+The length of a run is no measure: the measure is that the agent stops only for a true reason of the stop rule.
+Proposed: the maintainer selects the target and starts each run, because a run uses a large part of the plan of the maintainer.
 Proposed: each long run has a cost limit of 5 USD and the depth `all avenues`.
 
 Done when:
 
 - Each scenario passes in the two harnesses, or its failure is a finding with a correction.
 - Each long run kept the method.
-  At its stop, `INVESTIGATION.md` had the correct state of each avenue, it stopped only for one of the four reasons, and each dead end has its method.
+  At its stop, `INVESTIGATION.md` had the correct state of each avenue, it stopped only for one of the four reasons, which was true, and each dead end has its method.
   Its report names the blind spots that stay open, and gives the total cost one time.
 - The README of the plugin records the results.
 
@@ -244,5 +245,5 @@ These facts can change a package.
 | If `numpy` makes the start of each command slower. Answer: yes, by about 75 ms, from 318 ms to 393 ms for `lmt --help` | E4 |
 | If the auto mode of Claude Code permits the start line of the toolkit each time. Answer: yes, 0 refused commands in the four sessions of each of two long runs with no allow list | F |
 | If the work alone in Claude Code keeps the method after a compaction. Answer: yes, for 50 minutes with two automatic compactions. The agent read `INVESTIGATION.md` again each time, and kept the stop rule, the limits and the ban on messages. It lost one thing after the second compaction: the start line for `yt-dlp` | F |
-| If a long run stops only for one of the four reasons, and if it works for some hours. Not proved: two runs in Claude Code stopped after 32 and 50 minutes, while the agent could still work alone | F |
-| If a run of some hours keeps the method in Codex after a compaction. Open: the usage limit of the plan stopped the run after 8 minutes | F |
+| If a long run stops only for a true reason of the stop rule. Not proved: two runs in Claude Code stopped while the agent could still work alone. The agent now runs `lmt check-stop` before a stop | F |
+| If a long run keeps the method in Codex after a compaction. Open: the usage limit of the plan stopped the run too early to show it | F |

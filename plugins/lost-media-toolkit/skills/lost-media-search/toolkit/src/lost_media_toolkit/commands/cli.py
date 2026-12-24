@@ -56,6 +56,7 @@ for each in (
     torrent.group,
     cost.group,
     investigation.init,
+    investigation.check_stop,
     doctor.doctor,
 ):
     main.add_command(each)
