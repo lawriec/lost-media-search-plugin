@@ -117,7 +117,7 @@ def test_one_end_of_a_period_is_enough(
 def test_the_summary_names_the_period(
     web: FakeWeb, args: tuple[str, ...], words: str
 ) -> None:
-    """An empty list with a period does not say that the page has no history."""
+    """It gives the one end of the period that the command line has."""
     add(web, WIKIPEDIA, "history")
 
     lines, _errors = text_of(*HISTORY, *args)

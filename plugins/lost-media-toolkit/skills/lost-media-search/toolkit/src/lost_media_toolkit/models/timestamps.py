@@ -1,4 +1,4 @@
-"""The timestamps of the web archives: 4 to 14 digits, from YYYY to YYYYMMDDhhmmss."""
+"""The timestamps of 4 to 14 digits, from YYYY to YYYYMMDDhhmmss."""
 
 import calendar
 from datetime import UTC, date, datetime, timedelta

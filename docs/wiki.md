@@ -20,7 +20,7 @@ The command costs nothing and needs no key.
 | Module | Role |
 | --- | --- |
 | `commands/wiki.py` | The six commands, with their JSON result |
-| `commands/wiki_options.py`, `commands/wiki_text.py` | Parts of `wiki.py`: the options, and the lines of plain text |
+| `commands/wiki_options.py`, `commands/wiki_text.py` | Parts of `wiki.py`: the options, and the results with their lines of plain text |
 | `services/wiki.py` | The search, the category, the history, the logs, and the checks of `lmt doctor` |
 | `services/wikidata.py` | The item |
 | `services/wiki_pages.py` | The text of pages, for `page` and for the option `--text` of a list |
@@ -69,7 +69,7 @@ The command costs nothing and needs no key.
 `history` and `log` take `--from` and `--to`.
 
 - The two options are the ones of `lmt archive`, and `docs/archives.md` gives the forms of a time.
-  A year, a month and a day are complete, and the times are in UTC.
+  The period includes the full year, month or day, and the times are in UTC.
 - The API takes the start and the end in the order of the list.
   So `log`, and `history` with `--newest`, send the end of the period as the start.
 - For a period with no revision, the API gives the page and leaves out its list of revisions.

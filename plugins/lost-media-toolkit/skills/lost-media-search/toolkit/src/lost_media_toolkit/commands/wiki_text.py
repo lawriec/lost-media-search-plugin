@@ -1,4 +1,4 @@
-"""The plain text of the results of `lmt wiki`, and the results with several lists."""
+"""The results of `lmt wiki`, and their plain text."""
 
 from pathlib import Path
 from typing import Any

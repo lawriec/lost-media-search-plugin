@@ -99,7 +99,7 @@ class NameType(click.ParamType):
 
 
 class TimestampType(click.ParamType):
-    """A timestamp of a web archive: 4 to 14 digits, from YYYY to YYYYMMDDhhmmss.
+    """A timestamp of 4 to 14 digits, from YYYY to YYYYMMDDhhmmss.
 
     A month and a day can also have hyphens, such as 2003-06-01.
     """
