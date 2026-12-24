@@ -23,7 +23,9 @@ The reason of the stop is empty while the work continues. At a stop with a brief
 - the depth is done
 - each open step of the depth needs the user
 - only the user can confirm a probable find of the full target
-With the third reason, no avenue of the depth is open or working: each one is done, or it needs the user and names its entry. -->
+With the second or the third reason, no avenue of the depth is open or working.
+Each one is done or left out, or it needs the user and names its entry.
+Also no open lead has a step of the depth that you can do alone. -->
 
 ## Brief
 
@@ -81,8 +83,11 @@ The user is responsible for what they approve here.
 ## Avenues
 
 <!-- No avenue is done while its line names a part that you did not measure or read, or must try again.
-An avenue has only the five states of the form. A part that is not done keeps it working, or needs the user when only the user can do the part.
-The avenue of the directories is done only when search-log.md names the lists that you opened, and the sources that you added or did not add.
+An avenue has only the five states of the form.
+With a part that is not done, its state is "working". When only the user can do the part, its state is "needs the user".
+When only a blind spot is left, its state is "done", and the section "Dead ends" holds the blind spot.
+The avenue of the directories is done only when you opened the lists that fit, and search-log.md has a line for each one.
+The line names the sources that you looked at, and tells which ones you added to the plan.
 Write one line for each avenue, and update its state when you worked on it:
 - A<n> | <high, medium or low> | <open, working, done, needs the user or left out> | <the way to look, with its method> | <the need, with U<n> when the avenue waits for the user, or none> | <the next action, or the reason of the end>
 -->

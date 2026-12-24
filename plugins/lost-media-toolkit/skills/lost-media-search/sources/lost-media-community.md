@@ -36,6 +36,7 @@ Many threads do not have the title of the media.
 
 ## What to record
 
+Read a thread to its end, because later posts often correct the first post.
 From each article or thread, write these facts in `INVESTIGATION.md`:
 
 - the status, and the date of the last update;

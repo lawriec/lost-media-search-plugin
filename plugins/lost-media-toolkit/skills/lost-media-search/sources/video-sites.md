@@ -33,7 +33,7 @@ uvx --from "yt-dlp[default,deno,curl-cffi]" yt-dlp --config-locations "<skill fo
   They set the names in `files/` and the waits, and they prevent an overwrite.
   They also save the data file, the description and the picture next to each download.
   A value in the command line replaces the value of the file, but a new `-o` does not move the captions.
-- Send the requests to YouTube one after the other, and always with this start line.
+- Send the yt-dlp requests to YouTube one after the other, with this start line.
   The waits of the options file work only inside one command.
   Trap: requests in parallel can bring the question for a sign-in, and YouTube then closes the data of each video.
 - Do not run yt-dlp with `-J`, `-j`, `--dump-json` or `--dump-single-json`.
@@ -166,7 +166,8 @@ So this message does not tell that the video is gone.
 3. Give a public video directly to `lmt ask` or `lmt transcribe`, because the model service reads YouTube with no account.
    The list of a search gives the length, which a transcript needs.
 
-4. Try one video again after some hours.
+4. Do the other steps of the work first, because the block can last some hours.
+   Then try one video again.
    If it fails, open the page in the harness browser, or with `lmt browser` when the harness has none.
    Or give the user the link, and ask for the date, the description or a download.
 

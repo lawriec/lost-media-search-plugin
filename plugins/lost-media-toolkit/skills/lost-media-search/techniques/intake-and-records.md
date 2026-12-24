@@ -310,13 +310,14 @@ The state of the investigation is one of these:
 - waiting for the user: only the user can do each open step of the depth, or confirm a probable find of the full target;
 - stopped: the target is found, the depth is done, or a task with no brief is done.
 
-Two lines of the state show the limits of the work:
+Update these two lines of the state during the work:
 
 - `Total of the downloads` stands next to the limit of the brief, for example `640 MB of 2 GB`.
 - `Reason of the stop` is empty while the work continues, also in a new session.
   At a stop with a brief, it is one of the four reasons of the stop rule.
-  When each open step of the depth needs the user, no avenue of the depth is `open` or `working`.
-  Each one is then `done`, or it is `needs the user` and names its entry.
+  When the depth is done, or each open step of it needs the user, no avenue of the depth is `open` or `working`.
+  Each one is then `done` or `left out`, or it is `needs the user` and names its entry.
+  Also no open lead has a step of the depth that you can do alone.
 
 A gap in the timeline, such as a year with no broadcast, is often a lead.
 
@@ -350,8 +351,8 @@ The plan and the steps for the user name it.
   Each other avenue has a low priority, and a lead gets its priority in the same way.
 - An avenue has only these five states, so an avenue that is done in part is `working`.
   When only a blind spot is left, the avenue is `done`, and `## Dead ends` holds the blind spot.
-- The avenue of the directories is `done` only when `search-log.md` names the lists that you opened.
-  The log also names the sources that you added to the plan, and the sources that you did not add.
+- The avenue of the directories is `done` only when you opened the lists that fit, and `search-log.md` has a line for each one.
+  The line names the sources that you looked at, and tells which ones you added to the plan.
 - `left out` is a decision of the user, so it keeps its line and its reason.
 - With the state `needs the user`, the need names the entry in `## For the user`, for example `U2`.
 
@@ -400,6 +401,7 @@ A dead end in `INVESTIGATION.md` is the short form of one or more log lines.
 - <tool or site>, `<exact query or input>`, <date>: <count of results, and what they were>
 ```
 
+When the user can do a step that you cannot, write an entry, and when nobody can, write a blind spot.
 A blind spot that stays has the same form, with the words `blind spot` and the answer of the service as its result.
 
 Give each lead a number, `L1`, `L2`, and so on, so that the log can name it.

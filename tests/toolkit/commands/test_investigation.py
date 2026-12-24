@@ -122,6 +122,10 @@ def test_the_state_has_an_empty_line_for_the_reason_of_the_stop(
     rule = text.partition("### Stop rule\n\n")[2].partition("\n\n")[0].casefold()
     assert reasons == REASONS
     assert all(reason in rule for reason in reasons)
+    records = (SKILL / "techniques" / "intake-and-records.md").read_text("utf-8")
+    assert "`Reason of the stop`" in (SKILL / "SKILL.md").read_text(encoding="utf-8")
+    assert "\n- `Reason of the stop`" in records
+    assert "\n- `Total of the downloads`" in records
 
 
 def test_the_entry_file_gives_the_mark_of_a_possible_breakthrough(
