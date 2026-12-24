@@ -34,7 +34,7 @@ def test_with_no_key_the_command_stops_with_the_remedy(
     assert caught.value.code == "no_key"
     assert "https://aistudio.google.com/apikey" in caught.value.next_step
     assert "Do not give the key in the conversation" in caught.value.next_step
-    assert "`GEMINI_API_KEY=<key>` to the file ~/.config/" in caught.value.next_step
+    assert "`GEMINI_API_KEY=<key>` to the file " in caught.value.next_step
 
 
 def test_the_kagi_key_comes_from_its_variable(monkeypatch: pytest.MonkeyPatch) -> None:

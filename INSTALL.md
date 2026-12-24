@@ -13,7 +13,7 @@ In this guide, `<repository>` stands for that name.
   uv puts the packages and Python into its own folders, and the toolkit keeps its data in a state folder.
   All of this needs about 650 MB, and the first run of `lmt browser` needs about 600 MB more.
 - Never ask for a key, a password or cookies in the conversation.
-  The user puts a secret into the environment.
+  The user puts a secret into the `.env` file of step 3, or into the environment.
 - Ask the user before you change a settings file or install a program.
   The install of a plugin also writes the plugin into the settings of the harness.
 

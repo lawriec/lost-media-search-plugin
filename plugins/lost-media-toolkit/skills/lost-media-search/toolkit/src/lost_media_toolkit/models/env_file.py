@@ -12,19 +12,24 @@ from pathlib import Path
 
 PATH_VARIABLE = "LMT_ENV_FILE"
 USUAL_PATH = "~/.config/lost-media-toolkit/.env"
-LINE = re.compile(r"(?:export\s+)?([A-Za-z_]\w*)\s*=\s*(.*)")
-QUOTES = "\"'"
+LINE = re.compile(
+    r"""(?:export\s+)?(?P<name>[A-Za-z_]\w*)\s*=\s*
+    (?:(?P<quote>["'])(?P<quoted>.*?)(?P=quote)|(?P<plain>.*?))
+    \s*(?:(?<=[\s"'])\#.*)?""",
+    re.VERBOSE,
+)
 
 
 @dataclass(frozen=True)
 class EnvFile:
-    """The values of the file, the numbers of its wrong lines, and why it is not read.
+    """The values of the file, the line of each name, its wrong lines, and its problem.
 
-    No message can show a wrong line, because it can be a key with no name.
+    No message shows a wrong line or an unknown name, because it can be a key.
     """
 
     path: Path
     values: dict[str, str] = field(default_factory=dict, repr=False)
+    lines: dict[str, int] = field(default_factory=dict, repr=False)
     wrong_lines: tuple[int, ...] = ()
     problem: str | None = None
 
@@ -32,7 +37,12 @@ class EnvFile:
 def path() -> Path:
     """Give the path of the file: LMT_ENV_FILE, or else the usual one."""
     named = os.environ.get(PATH_VARIABLE, "").strip()
-    return Path(named or USUAL_PATH).expanduser().absolute()
+    place = Path(named or USUAL_PATH)
+    try:
+        return place.expanduser().absolute()
+    except RuntimeError:
+        # The system knows no home folder, for example in a container.
+        return place
 
 
 def read() -> EnvFile:
@@ -42,6 +52,8 @@ def read() -> EnvFile:
 
 @functools.cache
 def _read(file: Path) -> EnvFile:
+    if not file.is_absolute():
+        return EnvFile(file, problem="the system gives no home folder")
     try:
         # An editor on Windows can put a mark for UTF-8 at the start of the file.
         text = file.read_bytes().decode("utf-8-sig")
@@ -51,7 +63,7 @@ def _read(file: Path) -> EnvFile:
         return EnvFile(file, problem=str(error.strerror))
     except UnicodeDecodeError:
         return EnvFile(file, problem="it is not a text file in UTF-8")
-    values, wrong = {}, []
+    values, lines, wrong = {}, {}, []
     for number, line in enumerate(text.splitlines(), start=1):
         content = line.strip()
         if not content or content.startswith("#"):
@@ -60,10 +72,6 @@ def _read(file: Path) -> EnvFile:
         if found is None:
             wrong.append(number)
         else:
-            values[found[1]] = _value(found[2])
-    return EnvFile(file, values, tuple(wrong))
-
-
-def _value(text: str) -> str:
-    quoted = len(text) > 1 and text[0] in QUOTES and text[-1] == text[0]
-    return text[1:-1].strip() if quoted else text
+            values[found["name"]] = (found["quoted"] or found["plain"] or "").strip()
+            lines[found["name"]] = number
+    return EnvFile(file, values, lines, tuple(wrong))

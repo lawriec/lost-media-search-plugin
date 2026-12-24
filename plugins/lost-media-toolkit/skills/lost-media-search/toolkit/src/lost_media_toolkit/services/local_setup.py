@@ -16,9 +16,13 @@ from lost_media_toolkit.models.errors import SetupMissingError, ToolkitError
 from lost_media_toolkit.models.results import Check, DoctorCheck, sentence
 
 ENV_FILE = "env file"
-ENV_FILE_REMEDY = (
-    "The user corrects the file, with one NAME=value on each line. The names are "
+WRONG_LINE_REMEDY = (
+    "The user corrects each line to the form NAME=value. The names are "
     f"{', '.join(FILE_VARIABLES)}. Do not read or print the file."
+)
+UNREAD_REMEDY = (
+    "The user corrects the file or its permissions, or sets the keys as environment "
+    "variables."
 )
 OTHERS = stat.S_IRGRP | stat.S_IROTH
 UV_REMEDY = "Install uv with the command on https://docs.astral.sh/uv/."
@@ -45,21 +49,21 @@ def check_state_folder() -> Check:
 
 
 def check_env_file() -> Check:
-    """Tell which variables the `.env` file gives, and never a value or a line."""
+    """Tell which variables the `.env` file gives, and never a value or a line.
+
+    The file is optional, so a problem with it is no failure.
+    """
     found = env_file.read()
     if found.problem is not None:
         detail = f"the toolkit cannot read {found.path}: {found.problem}."
-        return Check(ENV_FILE, "fail", detail, ENV_FILE_REMEDY)
+        return Check(ENV_FILE, "skip", detail, UNREAD_REMEDY)
     if not found.path.exists():
         return Check(ENV_FILE, "ok", f"there is no file {found.path}. It is optional.")
-    unknown = sorted(found.values.keys() - set(FILE_VARIABLES))
-    if found.wrong_lines or unknown:
-        parts = [
-            *(f"line {number} is not NAME=value" for number in found.wrong_lines),
-            *(f"the toolkit does not read {name} there" for name in unknown),
-        ]
-        detail = f"{found.path}: {', and '.join(parts)}."
-        return Check(ENV_FILE, "fail", detail, ENV_FILE_REMEDY)
+    unknown = [found.lines[name] for name in found.lines.keys() - set(FILE_VARIABLES)]
+    bad = sorted([*found.wrong_lines, *unknown])
+    if bad:
+        detail = f"{found.path} has a wrong line: {', '.join(map(str, bad))}."
+        return Check(ENV_FILE, "skip", detail, WRONG_LINE_REMEDY)
     given = [name for name in FILE_VARIABLES if found.values.get(name)]
     detail = f"{found.path} gives {', '.join(given) or 'no value'}."
     if os.name == "posix" and found.path.stat().st_mode & OTHERS:

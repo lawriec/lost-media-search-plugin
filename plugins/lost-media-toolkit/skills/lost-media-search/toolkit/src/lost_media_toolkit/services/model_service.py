@@ -338,7 +338,7 @@ def _refusal(
         return lambda message: SetupMissingError(
             message,
             not_done=NO_ANSWER,
-            next_step=config.GEMINI_REMEDY,
+            next_step=config.gemini_remedy(),
             code="bad_key",
         )
     if response.status_code == httpx.codes.NOT_FOUND:

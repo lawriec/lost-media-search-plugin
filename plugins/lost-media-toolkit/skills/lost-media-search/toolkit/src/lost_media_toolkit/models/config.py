@@ -39,23 +39,32 @@ YT_DLP = ("uvx", "--from", "yt-dlp[default,deno,curl-cffi]", "yt-dlp")
 
 
 def _key_remedy(steps: str, name: str) -> str:
+    found = env_file.read()
+    problem = f"The toolkit cannot read it now: {found.problem}. "
     return (
         f"{steps} "
         "Do not give the key in the conversation. "
-        f"Add the line `{name}=<key>` to the file {env_file.USUAL_PATH}, which has "
-        "the same place on each system. The next command reads it. "
+        f"Add the line `{name}=<key>` to the file {found.path}. "
+        f"{problem if found.problem else 'The next command reads it. '}"
         f"Or set {name} as an environment variable, then start the session again."
     )
 
 
-GEMINI_REMEDY = _key_remedy(
-    "get a key at https://aistudio.google.com/apikey.", GEMINI_KEY_VARIABLE
-)
-KAGI_REMEDY = _key_remedy(
-    "make an account at https://kagi.com. Add a payment method and a spending cap at "
-    "https://kagi.com/api/billing. Copy the key from https://kagi.com/api/keys.",
-    KAGI_KEY_VARIABLE,
-)
+def gemini_remedy() -> str:
+    """Tell how to get the key of the model service, and where to put it."""
+    return _key_remedy(
+        "get a key at https://aistudio.google.com/apikey.", GEMINI_KEY_VARIABLE
+    )
+
+
+def kagi_remedy() -> str:
+    """Tell how to get the key of the search service, and where to put it."""
+    return _key_remedy(
+        "make an account at https://kagi.com. Add a payment method and a spending cap "
+        "at https://kagi.com/api/billing. Copy the key from "
+        "https://kagi.com/api/keys.",
+        KAGI_KEY_VARIABLE,
+    )
 
 
 def variable(name: str) -> str | None:
@@ -92,7 +101,7 @@ def require_gemini_key() -> str:
         raise SetupMissingError(
             message,
             not_done="nothing went to the model service.",
-            next_step=GEMINI_REMEDY,
+            next_step=gemini_remedy(),
             code="no_key",
         )
     return _usable(key, GEMINI_KEY_VARIABLE, "nothing went to the model service.")

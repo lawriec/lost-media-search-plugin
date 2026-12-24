@@ -30,8 +30,11 @@ def write(file: Path, text: str) -> None:
         "KAGI_API_KEY = s-1  ",
         "export KAGI_API_KEY='s-1'",
         'KAGI_API_KEY="s-1"',
+        'KAGI_API_KEY="s-1" # a note',
+        "KAGI_API_KEY=s-1 # a note",
         "\ufeffKAGI_API_KEY=s-1",
         "# a comment\n\nKAGI_API_KEY=s-1\nGEMINI_API_KEY=",
+        "KAGI_API_KEY=s-1\nGEMINI_API_KEY= # no key",
     ],
 )
 def test_the_file_gives_a_key(file: Path, line: str) -> None:
@@ -119,39 +122,56 @@ def test_the_doctor_tells_when_other_users_can_read_the_file(file: Path) -> None
     assert f"chmod 600 {file}" in check.detail
 
 
-@pytest.mark.parametrize(
-    ("text", "words"),
-    [
-        ("s-secret", "line 1 is not NAME=value"),
-        ("KAGI_KEY=s-secret", "the toolkit does not read KAGI_KEY there"),
-    ],
-)
-def test_a_wrong_line_is_a_failure_that_shows_no_value(
-    file: Path, text: str, words: str
-) -> None:
-    """A wrong line can be a key with no name."""
-    write(file, text)
+@pytest.mark.parametrize("line", ["s-secret", "OTHER_NAME=secret", "s_secret=="])
+def test_a_wrong_line_is_named_only_by_its_number(file: Path, line: str) -> None:
+    """A wrong line can be a key with no name, also one with `=` at its end."""
+    write(file, f"KAGI_API_KEY=s-1\n{line}\n")
 
     check = local_setup.check_env_file()
 
-    assert check.state == "fail"
-    assert words in check.detail
-    assert "s-secret" not in f"{check}{env_file.read()}"
+    assert check.state == "skip"
+    assert check.detail == f"{file} has a wrong line: 2."
+    assert "secret" not in f"{check}{env_file.read()}"
+    assert config.kagi_key() == "s-1"
 
 
-def test_a_file_that_cannot_be_read_is_a_failure(file: Path) -> None:
-    """The commands then work as with no file."""
+def test_a_hash_inside_a_value_is_no_comment(file: Path) -> None:
+    """A comment starts after a space or a quote."""
+    write(file, "LMT_GEMINI_MODEL=a#b\nKAGI_API_KEY='c #d'\n")
+
+    assert (config.model(), config.kagi_key()) == ("a#b", "c #d")
+
+
+def test_a_file_that_cannot_be_read_stops_no_command(file: Path) -> None:
+    """The remedy for a missing key then also gives the problem of the file."""
     file.write_bytes(b"\xff\xfe\x00")
     assert config.kagi_key() is None
 
-    assert "not a text file in UTF-8" in local_setup.check_env_file().detail
+    check = local_setup.check_env_file()
+
+    assert check.state == "skip"
+    assert "not a text file in UTF-8" in check.detail
+    assert f"to the file {file}. The toolkit cannot read it now" in config.kagi_remedy()
 
 
-def test_a_folder_in_the_place_of_the_file_is_a_failure(file: Path) -> None:
+def test_a_folder_in_the_place_of_the_file_is_a_problem(file: Path) -> None:
     """The system gives the reason."""
     file.mkdir()
 
-    check = local_setup.check_env_file()
+    assert f"cannot read {file}" in local_setup.check_env_file().detail
 
-    assert check.state == "fail"
-    assert f"cannot read {file}" in check.detail
+
+def test_a_computer_with_no_home_folder_has_no_file(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """A command then works with the environment."""
+
+    def no_home(_path: Path) -> Path:
+        message = "Could not determine home directory."
+        raise RuntimeError(message)
+
+    monkeypatch.delenv("LMT_ENV_FILE")
+    monkeypatch.setattr(Path, "expanduser", no_home)
+
+    assert config.kagi_key() is None
+    assert "gives no home folder" in local_setup.check_env_file().detail

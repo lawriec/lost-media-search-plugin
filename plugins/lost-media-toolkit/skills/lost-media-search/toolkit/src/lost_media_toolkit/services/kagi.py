@@ -288,7 +288,7 @@ def check_key() -> Check:
             f"{config.KAGI_KEY_VARIABLE} is not set. {ADDS}: searches with operators, "
             "a region, dates, a set of sites and the full list of addresses."
         )
-        return Check("Kagi key", "skip", detail, sentence(config.KAGI_REMEDY))
+        return Check("Kagi key", "skip", detail, sentence(config.kagi_remedy()))
     try:
         config.require_kagi_key()
     except SetupMissingError as error:

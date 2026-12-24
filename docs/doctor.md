@@ -45,7 +45,7 @@ The first run gets yt-dlp and ia from PyPI, and the checks of the video sites ha
 | Check | Call | Service module |
 | --- | --- | --- |
 | state folder | Write and delete a file in the state folder | `local_setup.py` |
-| env file | Read the `.env` file. It is `ok` with no file, and it tells when other users of the computer can read it. A file that cannot be read, a wrong line and an unknown name are `fail` | `local_setup.py` |
+| env file | Read the `.env` file. It is `ok` with no file, and it tells when other users of the computer can read it. A file that cannot be read, a wrong line and an unknown name are `skip`, because the file is optional | `local_setup.py` |
 | uv | `uv --version` | `local_setup.py` |
 | ffmpeg | `ffmpeg -version`, with the program of `imageio_ffmpeg.get_ffmpeg_exe()` | `local_setup.py` |
 | yt-dlp | `uvx --from "yt-dlp[default,deno,curl-cffi]" yt-dlp --version` | `local_setup.py` |
