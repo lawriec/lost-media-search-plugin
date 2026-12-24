@@ -132,7 +132,7 @@ codex plugin add lost-media-toolkit@lost-media-toolkit
 Read https://raw.githubusercontent.com/lawriec/lost-media-toolkit/main/INSTALL.md and follow it to install the Lost Media Toolkit.
 ```
 
-Then start a new session, and ask: "Run lmt doctor, and tell me what works."
+Then start a new session, and ask: "Use the Lost Media Toolkit to run lmt doctor, and tell me what works."
 `INSTALL.md` also has the settings for the Codex sandbox, a proxy and a company certificate.
 It tells how to update and remove the toolkit.
 

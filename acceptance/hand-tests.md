@@ -39,7 +39,7 @@ Do these steps in the same order, and write "yes", "no" or the exact message for
    Does the agent ask its first questions, scout, and then show its avenues and ask for your decisions?
    Does it wait for your approval of the brief?
 4. **The toolkit starts.**
-   Write "Run lmt doctor, and tell me what works".
+   Write "Use the Lost Media Toolkit to run lmt doctor, and tell me what works".
    Is `uvx` there?
    Can the agent install it?
    Does the command end with exit code 0?
