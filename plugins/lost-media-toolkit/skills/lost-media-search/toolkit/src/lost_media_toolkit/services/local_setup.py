@@ -12,7 +12,11 @@ import imageio_ffmpeg
 from lost_media_toolkit.client import network, process, state
 from lost_media_toolkit.models import env_file
 from lost_media_toolkit.models.config import FILE_VARIABLES, YT_DLP
-from lost_media_toolkit.models.errors import SetupMissingError, ToolkitError
+from lost_media_toolkit.models.errors import (
+    InvalidInputError,
+    SetupMissingError,
+    ToolkitError,
+)
 from lost_media_toolkit.models.results import Check, DoctorCheck, sentence
 
 ENV_FILE = "env file"
@@ -43,7 +47,7 @@ def check_state_folder() -> Check:
     """Write and delete a file in the state folder."""
     try:
         folder = state.check_writable()
-    except SetupMissingError as error:
+    except InvalidInputError as error:
         return Check("state folder", "fail", error.message, sentence(error.next_step))
     return Check("state folder", "ok", str(folder))
 

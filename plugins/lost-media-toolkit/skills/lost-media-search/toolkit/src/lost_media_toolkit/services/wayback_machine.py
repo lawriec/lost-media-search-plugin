@@ -26,7 +26,7 @@ from lost_media_toolkit.models.errors import (
     ToolkitError,
 )
 from lost_media_toolkit.models.results import Check, DoctorCheck, service_problem
-from lost_media_toolkit.models.timestamps import LATEST, in_period
+from lost_media_toolkit.models.timestamps import LATEST, in_period, iso
 
 CDX_URL = "https://web.archive.org/cdx/search/cdx"
 AVAILABLE_URL = "https://archive.org/wayback/available"
@@ -286,7 +286,7 @@ def _redirect(response: httpx.Response) -> str | None:
         if served and "Memento-Datetime" in step.headers:
             moved_at, moved = served.groups()
             return (
-                f"the capture of {moved} at {moved_at} is a redirect with status "
+                f"the capture of {moved} at {iso(moved_at)} is a redirect with status "
                 f"{step.status_code}"
             )
     return None
@@ -315,7 +315,7 @@ def download(client: http.Client, url: str, time: str, path: Path) -> Saved | No
             )
         return None
     note = (
-        f"{redirect}, so the file holds the capture of {original} at {timestamp}."
+        f"{redirect}, so the file holds the capture of {original} at {iso(timestamp)}."
         if redirect is not None
         else None
     )

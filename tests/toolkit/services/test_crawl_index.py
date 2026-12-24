@@ -271,7 +271,7 @@ def test_a_crawl_with_no_index_file_has_its_own_code(
     with pytest.raises(ServiceFailedError) as caught:
         CrawlIndex(client, CRAWL).blocks(key_range("example.com", "exact"))
 
-    assert caught.value.code == "no_file"
+    assert caught.value.code == "crawl_file_missing"
 
 
 @pytest.mark.parametrize(

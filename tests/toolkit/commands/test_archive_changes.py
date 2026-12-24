@@ -8,6 +8,7 @@ from typing import Any
 import httpx
 import pytest
 from lost_media_toolkit.models.errors import RateLimitedError, ServiceFailedError
+from lost_media_toolkit.models.timestamps import iso
 from lost_media_toolkit.services import pages
 
 from tests.toolkit.commands.archive_run import (
@@ -47,7 +48,7 @@ def add_captures(
     mime: str = "text/html",
     first: int = 2001,
 ) -> list[str]:
-    """Add one capture for each body, one in each year, and give the times.
+    """Add one capture for each body, one in each year, and give the time of each row.
 
     The rows and the pages are made by hand, so that a test can name each difference.
     """
@@ -57,7 +58,7 @@ def add_captures(
     for time, body in zip(times, bodies, strict=True):
         answered = html_answer(200, body) if isinstance(body, str) else body
         web.add(f"{PLAYBACK}{time}id_/", *[answered] * 5)
-    return times
+    return [iso(time) for time in times]
 
 
 def version_times(result: dict[str, Any]) -> list[str]:
@@ -81,7 +82,10 @@ def test_the_versions_of_a_real_page_give_the_links_first(web: FakeWeb) -> None:
     assert result["different_digests"] == len(digests)
     assert result["compared"] == len(result["versions"])
     assert result["left_out"] == len(digests) - 2
-    assert result["longest_gap"] == [FIRST_VERSION, LAST_VERSION]
+    assert result["longest_gap"] == {
+        "since": iso(FIRST_VERSION),
+        "until": iso(LAST_VERSION),
+    }
     first, last = result["versions"]
     assert first["links_added"] is None
     assert first["diff_path"] is None
@@ -94,7 +98,7 @@ def test_the_versions_of_a_real_page_give_the_links_first(web: FakeWeb) -> None:
     assert last["lines_added"]["count"] > len(last["lines_added"]["examples"])
     assert len(last["lines_added"]["examples"]) == EXAMPLES
     difference = Path(last["diff_path"]).read_text(encoding="utf-8")
-    assert f"from {FIRST_VERSION} to {LAST_VERSION}" in difference
+    assert f"from {iso(FIRST_VERSION)} to {iso(LAST_VERSION)}" in difference
     assert difference.index("+ http://") < difference.index("lines added: ")
     assert difference.count("\n+ ") == (
         last["links_added"]["count"] + last["lines_added"]["count"]
@@ -171,12 +175,12 @@ def test_the_chosen_captures_are_at_equal_distances_in_time(web: FakeWeb) -> Non
 def test_the_two_archives_give_one_list_of_versions(web: FakeWeb) -> None:
     """One digest is one version, also when the two archives have it."""
     crawls = FakeCrawls.install(web)
-    times = add_captures(web, ["<p>old</p>"], first=2024)
+    add_captures(web, ["<p>old</p>"], first=2024)
     crawls.add(
         CRAWL,
         [
             [
-                line("com,a)/", "20240301000000", PAGE, digest=f"D{times[0]}"),
+                line("com,a)/", "20240301000000", PAGE, digest="D20240101000000"),
                 line("com,a)/", "20240302000000", PAGE, digest="new"),
             ]
         ],
@@ -229,7 +233,7 @@ def test_a_row_with_no_digest_is_its_own_version(web: FakeWeb) -> None:
 
     assert result["different_digests"] == len(bodies)
     lines, _errors = lines_of_crawl(web, bodies)
-    assert f"20240301000000 commoncrawl:{CRAWL}" in lines
+    assert f"2024-03-01T00:00:00Z commoncrawl:{CRAWL}" in lines
 
 
 def lines_of_crawl(web: FakeWeb, bodies: list[bytes]) -> tuple[list[str], str]:
@@ -309,9 +313,9 @@ def test_an_error_page_of_a_crawl_with_no_status_is_left_out(web: FakeWeb) -> No
     code, envelope = run("changes", "a.com", "--in", "commoncrawl", "--crawl", crawl)
 
     assert code == 0
-    assert version_times(envelope["result"]) == [times[0]]
+    assert version_times(envelope["result"]) == [iso(times[0])]
     assert envelope["result"]["left_out"] == 1
-    assert f"at {times[1]} has the status 301" in str(envelope["warnings"])
+    assert f"at {iso(times[1])} has the status 301" in str(envelope["warnings"])
     assert len(list(Path("files").iterdir())) == 1
 
 
@@ -325,7 +329,10 @@ def test_the_longest_gap_counts_captures_with_no_difference(web: FakeWeb) -> Non
     result = passed("changes", "a.com", *ONLY, "--limit", "2")
 
     assert version_times(result) == [times[0]]
-    assert result["longest_gap"] == [times[0], times[2]]
+    assert result["longest_gap"] == {
+        "since": times[0],
+        "until": times[2],
+    }
 
 
 @pytest.mark.parametrize("good", [0, 1])

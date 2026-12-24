@@ -84,7 +84,7 @@ def test_at_the_cost_limit_the_command_sends_nothing(
     ("args", "code"),
     [
         (("  ",), "no_query"),
-        (("site:a.org cat", "--sites", "wikis"), "two_site_filters"),
+        (("site:a.org cat", "--site", "wikis"), "two_site_filters"),
         (("(SITE:a.org OR cat)", "--site", "b.org"), "two_site_filters"),
         (("cat after:2001-01-01", "--to", "2005"), "two_date_filters"),
         (("cat before:2001-01-01", "--from", "1999"), "two_date_filters"),
@@ -92,7 +92,7 @@ def test_at_the_cost_limit_the_command_sends_nothing(
         (("site:cz cat", "--filetype", "pdf"), "two_site_filters"),
         (("site:a.org cat", "--not-site", "b.org"), "two_site_filters"),
         (("cat", "--site", "wikis", "--not-site", "tcrf.net"), "invalid_input"),
-        (("cat", "--from", "2011", "--to", "2010-12"), "invalid_input"),
+        (("cat", "--from", "2011", "--to", "2010-12"), "bad_range"),
     ],
 )
 def test_a_query_that_cannot_work_is_a_usage_error(
@@ -110,7 +110,7 @@ def test_a_set_goes_with_a_site_that_the_query_removes(web: FakeWeb) -> None:
     """The service obeys the two together."""
     web.add(SEARCH, answer("kagi/sites"))
 
-    result_of(run("cat -site:tvtropes.org", "--sites", "wikis"))
+    result_of(run("cat -site:tvtropes.org", "--site", "wikis"))
 
     assert sent(web)["query"] == "cat -site:tvtropes.org"
 
@@ -123,12 +123,11 @@ def test_a_set_goes_with_a_site_that_the_query_removes(web: FakeWeb) -> None:
         (("--region", "j1"), "'j1' is not a country code"),
         (("--region", "éa"), "'éa' is not a country code"),
         (("--page", "11"), "11"),
-        (("--sites", "blogs"), "blogs"),
         (("--site", "blogs"), "'blogs' is not a site, such as reddit.com"),
         (("--site", "blogs"), "one of the sets wikis, forums, old-hosts"),
         (("--not-site", "a b.org"), "'a b.org' is not a site"),
         (("--site", "a.org/b c"), "'a.org/b c' is not a site"),
-        (("--site", "a.com,b.com"), "Give the option again for each site."),
+        (("--site", "a.com b.com"), "Put a comma between two sites."),
         (("--site", "site:a.org"), "'site:a.org' is not a site"),
         (("--site", "*.a.org"), "'*.a.org' is not a site"),
         (("--not-site", "-a.org"), "'-a.org' is not a site"),

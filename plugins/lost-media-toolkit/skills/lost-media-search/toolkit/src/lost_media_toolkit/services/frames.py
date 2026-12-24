@@ -2,13 +2,13 @@
 
 import contextlib
 import math
-from dataclasses import asdict, dataclass
+from dataclasses import dataclass
 from pathlib import Path
 from urllib.parse import unquote, urlsplit
 
 from lost_media_toolkit.client import files, terminal, video
 from lost_media_toolkit.models.errors import InvalidInputError, Partial, ToolkitError
-from lost_media_toolkit.models.timestamps import clock
+from lost_media_toolkit.models.timestamps import clock, media_time
 
 FEW = 5
 
@@ -33,10 +33,10 @@ class Job:
 
 @dataclass(frozen=True)
 class Frame:
-    """One frame in a file, with the time asked for and the time of the picture."""
+    """One frame in a file, with the time asked for and the time of its picture."""
 
-    requested: float
-    actual: float
+    at: float
+    picture_at: float
     path: Path
     width: int
     height: int
@@ -58,7 +58,7 @@ class Written:
     def lines(self) -> list[str]:
         """Give one line of plain text for each frame."""
         return [
-            f"{frame.requested} s (picture of {frame.actual} s, "
+            f"{frame.at} s (picture of {frame.picture_at} s, "
             f"{frame.width}x{frame.height}): {frame.path}"
             for frame in self.frames
         ]
@@ -73,7 +73,16 @@ class Written:
 
     def data(self) -> dict[str, object]:
         """Give the fields of the JSON result."""
-        rows = [{**asdict(frame), "path": str(frame.path)} for frame in self.frames]
+        rows = [
+            {
+                **media_time(frame.at),
+                "picture": media_time(frame.picture_at),
+                "path": str(frame.path),
+                "width": frame.width,
+                "height": frame.height,
+            }
+            for frame in self.frames
+        ]
         return {"source": self.source, "duration": self.duration, "frames": rows}
 
 
@@ -88,6 +97,7 @@ def _after_end(time: float, duration: float) -> InvalidInputError:
         message,
         not_done="the command wrote no frame.",
         next_step="give times that are not after the end.",
+        code="bad_range",
     )
 
 
@@ -111,6 +121,7 @@ def _asked(job: Job, duration: float) -> tuple[int, list[float]]:
             message,
             not_done="the command wrote no frame.",
             next_step="give a --start that is before the --end.",
+            code="bad_range",
         )
     steps = math.ceil(round((end - start) / job.every, 6))
     shown = min(steps, job.maximum + 1)
@@ -125,7 +136,7 @@ def _permitted(job: Job, duration: float) -> list[float]:
     if left > 0:
         frames = "1 frame is" if left == 1 else f"{left} frames are"
         terminal.warn(
-            f"{frames} left out, because --max is {job.maximum}. "
+            f"{frames} left out, because --limit is {job.maximum}. "
             f"The first one is at {times[-1]} s."
         )
     return times[: job.maximum]
@@ -144,8 +155,8 @@ def _write_frame(job: Job, time: float, opened: video.Video) -> Frame:
 def _tell_end(last: Frame, *, later: int) -> None:
     left = {0: "", 1: " 1 later time has no frame."}
     terminal.warn(
-        f"the picture ends at {last.actual} s, before the end of the file: "
-        f"the frame of {last.requested} s shows this last picture."
+        f"the picture ends at {last.picture_at} s, before the end of the file: "
+        f"the frame of {last.at} s shows this last picture."
         + left.get(later, f" {later} later times have no frame.")
     )
 
@@ -155,11 +166,9 @@ def write(job: Job) -> Written:
 
     An error holds the frames that are complete.
     """
-    if not video.is_url(job.source) and not Path(job.source).is_file():
-        message = f"the file {job.source} does not exist."
-        raise InvalidInputError(
-            message,
-            code="no_file",
+    if not video.is_url(job.source):
+        files.require_file(
+            Path(job.source),
             not_done="the command wrote no frame.",
             next_step="give the path of a video file, or an http or https URL.",
         )

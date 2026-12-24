@@ -104,7 +104,7 @@ def _part(client: http.Client, url: str, first: int, last: int) -> httpx.Respons
             message,
             not_done="the command did not read this crawl.",
             next_step="read another crawl.",
-            code="no_file",
+            code="crawl_file_missing",
         )
     return response
 

@@ -11,7 +11,7 @@ from pathlib import Path
 import pytest
 from click.testing import CliRunner, Result
 from lost_media_toolkit.commands.cli import main
-from lost_media_toolkit.models.errors import InvalidInputError, ServiceFailedError
+from lost_media_toolkit.models.errors import InvalidInputError
 
 from tests.toolkit.make_media import make
 
@@ -317,7 +317,7 @@ def test_an_unknown_format_is_a_usage_error(tmp_path: Path, name: str) -> None:
     result = run(str(source), "--json")
 
     assert result.exit_code == InvalidInputError.exit_code
-    assert error_of(result)["code"] == "unknown_format"
+    assert error_of(result)["code"] == "unsupported_format"
 
 
 @pytest.mark.parametrize(
@@ -336,7 +336,7 @@ def test_an_unknown_format_is_a_usage_error(tmp_path: Path, name: str) -> None:
     ],
     ids=lambda value: value if isinstance(value, str) else "",
 )
-def test_a_file_that_does_not_parse_stops_with_exit_code_4(
+def test_a_file_that_does_not_parse_is_a_bad_input(
     tmp_path: Path, name: str, data: bytes
 ) -> None:
     """A page of an error, a damaged time or an old character set is not captions."""
@@ -345,6 +345,6 @@ def test_a_file_that_does_not_parse_stops_with_exit_code_4(
 
     result = run(str(source), "--json")
 
-    assert result.exit_code == ServiceFailedError.exit_code
+    assert result.exit_code == InvalidInputError.exit_code
     assert error_of(result)["code"] == "captions_not_read"
     assert list(tmp_path.glob("files/*")) == []

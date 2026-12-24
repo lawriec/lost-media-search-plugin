@@ -64,7 +64,10 @@ def _ask(service: Service, host: str) -> None:
     if not isinstance(data, dict) or data.get(service.result) is None:
         message = f"{host} gave an answer with no result."
         raise ServiceFailedError(
-            message, not_done="the check got no data.", next_step="try again later."
+            message,
+            not_done="the check got no data.",
+            next_step="try again later.",
+            code="bad_answer",
         )
 
 

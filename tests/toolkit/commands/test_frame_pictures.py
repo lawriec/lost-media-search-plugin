@@ -6,7 +6,7 @@ from pathlib import Path
 import av
 import av.error
 import pytest
-from lost_media_toolkit.models.errors import ServiceFailedError, SetupMissingError
+from lost_media_toolkit.models.errors import InvalidInputError
 
 from tests.toolkit.count_film import (
     COUNT,
@@ -53,7 +53,7 @@ def test_the_time_comes_from_the_pts_and_not_from_a_frame_count(
     frames = frames_of(run(film, "--at", "0.52,2.1,3"))
 
     assert shown(run(film, "--at", "0.52,2.1,3")) == [(0.52, 13), (2.1, 50), (3.0, 75)]
-    assert [frame["actual"] for frame in frames] == [0.52, 2.0, 3.0]
+    assert [frame["picture"]["at"] for frame in frames] == [0.52, 2.0, 3.0]
 
 
 @pytest.mark.parametrize(
@@ -267,15 +267,15 @@ def test_a_file_that_cannot_be_decoded_tells_the_agent_to_convert_it(
     tmp_path: Path, make_file: Callable[[Path], Path]
 ) -> None:
     """Ffmpeg can read some files that the decoder of the toolkit cannot."""
-    error = error_of(run(make_file(tmp_path), "--at", "1"), ServiceFailedError)
+    error = error_of(run(make_file(tmp_path), "--at", "1"), InvalidInputError)
 
-    assert error["code"] == "video_not_read"
+    assert error["code"] == "not_media"
     assert "ffmpeg -i" in error["next"]
     assert not list((tmp_path / "files").glob("*"))
 
 
 def test_a_file_with_only_sound_or_a_cover_picture_has_no_video(tmp_path: Path) -> None:
-    """The code is no_video, with exit code 3."""
+    """The code is no_video, with exit code 2."""
     song = make(
         tmp_path / "song.mp3",
         *TONE,
@@ -286,7 +286,7 @@ def test_a_file_with_only_sound_or_a_cover_picture_has_no_video(tmp_path: Path) 
         ),
     )
 
-    error = error_of(run(song, "--at", "1"), SetupMissingError)
+    error = error_of(run(song, "--at", "1"), InvalidInputError)
 
     assert error["code"] == "no_video"
 
@@ -302,7 +302,10 @@ def test_the_picture_that_ends_before_the_sound(tmp_path: Path) -> None:
 
     envelope = envelope_of(run(film, "--at", "1,5,6,7"))
 
-    assert [frame["actual"] for frame in envelope["result"]["frames"]] == [1.0, 1.96]
+    assert [frame["picture"]["at"] for frame in envelope["result"]["frames"]] == [
+        1.0,
+        1.96,
+    ]
     [warning] = envelope["warnings"]
     assert warning == (
         "the picture ends at 1.96 s, before the end of the file: the frame of 5.0 s "
@@ -344,6 +347,6 @@ def test_a_last_picture_that_stays_for_some_seconds(tmp_path: Path) -> None:
 
     envelope = envelope_of(run(film, "--at", "7,8,9.5"))
 
-    actual = [frame["actual"] for frame in envelope["result"]["frames"]]
+    actual = [frame["picture"]["at"] for frame in envelope["result"]["frames"]]
     assert actual == [5.0, 5.0, 5.0]
     assert envelope["warnings"] == []

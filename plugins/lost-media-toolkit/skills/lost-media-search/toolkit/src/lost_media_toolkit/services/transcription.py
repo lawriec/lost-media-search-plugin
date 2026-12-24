@@ -10,6 +10,7 @@ from pathlib import Path
 from lost_media_toolkit.client import ffmpeg, http, state, terminal
 from lost_media_toolkit.client.files import check_out, result_path
 from lost_media_toolkit.models import config, prices, transcript
+from lost_media_toolkit.models.codes import InputCode
 from lost_media_toolkit.models.errors import (
     InvalidInputError,
     Partial,
@@ -45,11 +46,11 @@ CONTINUES = " The same command continues with the next part."
 
 @dataclass(frozen=True)
 class Job:
-    """One transcript: the source, its range, the part length and the model."""
+    """One transcript: the source, its range, the seconds of a part, and the model."""
 
     source: Source
     span: Span
-    part_minutes: int
+    part: float
     model: str
     out: Path | None = None
 
@@ -193,7 +194,7 @@ def _continue(job: Job, service: ModelService, place: Place, made: Transcript) -
 
 def _parts(job: Job, duration: float | None) -> list[tuple[float, float]]:
     ends = [end for end in (job.span.end, duration) if end is not None]
-    return parts(job.span.start or 0, min(ends), job.part_minutes * MINUTE)
+    return parts(job.span.start or 0, min(ends), job.part)
 
 
 def _media(
@@ -229,7 +230,7 @@ def _check_complete(answer: Answer, number: int) -> None:
         raise ServiceFailedError(
             message,
             not_done="the transcript has only the parts before this one.",
-            next_step="run the command again with a smaller --part-minutes. "
+            next_step="run the command again with a smaller --part. "
             "It then starts from the first part.",
             code="part_not_complete",
         )
@@ -253,7 +254,7 @@ def _after_recitation(job: Job, start: float, end: float) -> str:
 
 def _rest(job: Job, start: float) -> str:
     end = f" --end {clock(math.ceil(job.span.end))}" if job.span.end else ""
-    return f"--start {clock(start)}{end} --part-minutes 1."
+    return f"--start {clock(start)}{end} --part 1:00."
 
 
 def _add(made: Transcript, answer: Answer, start: float) -> None:
@@ -290,7 +291,7 @@ def _write(made: Transcript, job: Job, investigation: Path) -> None:
             not_done="the transcript has no file. The finished parts are kept.",
             next_step="run the same command with --out and a path that you can write. "
             "It does not pay for the finished parts again.",
-            code="file_not_written",
+            code="not_writable",
         ) from error
 
 
@@ -306,7 +307,7 @@ def _partial(made: Transcript, error: ToolkitError) -> Partial:
 
 
 def _key(job: Job, identity: str) -> str:
-    facts = [identity, job.span.start, job.span.end, job.part_minutes, job.model]
+    facts = [identity, job.span.start, job.span.end, job.part, job.model]
     return hashlib.sha256(json.dumps(facts).encode()).hexdigest()[:32]
 
 
@@ -331,7 +332,7 @@ def _saved(record: Path) -> Transcript:
     )
 
 
-def _unusable(message: str, next_step: str, code: str) -> InvalidInputError:
+def _unusable(message: str, next_step: str, code: InputCode) -> InvalidInputError:
     return InvalidInputError(
         message, not_done=media_source.NOTHING_SENT, next_step=next_step, code=code
     )

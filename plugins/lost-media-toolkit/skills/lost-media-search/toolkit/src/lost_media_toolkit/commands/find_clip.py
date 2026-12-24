@@ -41,7 +41,7 @@ class FindClipOptions(TypedDict):
     clip: Path
     recordings: tuple[Path, ...]
     speeds: tuple[float, float]
-    places: int
+    limit: int
 
 
 def match_line(match: clip_match.Match) -> str:
@@ -53,13 +53,13 @@ def match_line(match: clip_match.Match) -> str:
 
 
 @output.command("find-clip", short_help="Find a short sound in long recordings.")
-@click.argument("clip", type=click.Path(exists=True, dir_okay=False, path_type=Path))
+@click.argument("clip", type=click.Path(dir_okay=False, path_type=Path))
 @click.argument(
     "recordings",
     metavar="RECORDING...",
     nargs=-1,
     required=True,
-    type=click.Path(exists=True, dir_okay=False, path_type=Path),
+    type=click.Path(dir_okay=False, path_type=Path),
 )
 @click.option(
     "--speeds",
@@ -69,7 +69,7 @@ def match_line(match: clip_match.Match) -> str:
     help="The speeds of the clip against the recording to try, in steps of 0.01.",
 )
 @click.option(
-    "--places",
+    "--limit",
     type=click.IntRange(min=1),
     default=3,
     show_default=True,
@@ -82,6 +82,7 @@ def find_clip(**options: Unpack[FindClipOptions]) -> Result:
     CLIP and RECORDING are audio or video files. Give a clip of 10 to 30 seconds,
     and recordings that hold all of it.
 
+    duration is the length of the clip in seconds.
     matches gives the recording, at (in seconds), time, score, speed and verdict of
     each place, with the highest score first. The verdict is match for a score of
     0.25 or more, weak from 0.12, and none below 0.12.
@@ -95,7 +96,7 @@ def find_clip(**options: Unpack[FindClipOptions]) -> Result:
         options["clip"],
         options["recordings"],
         speeds=options["speeds"],
-        places=options["places"],
+        limit=options["limit"],
     )
     best = compared.matches[0]
     searched = {match.recording for match in compared.matches}
@@ -105,7 +106,7 @@ def find_clip(**options: Unpack[FindClipOptions]) -> Result:
     count = output.count_text(len(searched), "recording")
     where = count if best.verdict == "none" else f"{len(alike)} of {count}"
     summary = (
-        f"{options['clip'].name} ({compared.clip_seconds:.1f} s) has "
+        f"{options['clip'].name} ({compared.duration:.1f} s) has "
         f"{VERDICTS[best.verdict]} in {where}: "
         f"the best score is {best.score:.2f}, at {best.time} of {best.recording}"
     )

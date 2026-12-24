@@ -13,7 +13,7 @@ The template gives the title, the date and the sections, and the notes of the se
 It is the one source of the section headings of the entry file.
 The new log holds only a note with the form of a line.
 An agent can write these files and not open the reference file that gives the forms.
-The command never writes over a file: a folder that exists gives the code `folder_exists`, a name with no letters or digits gives `invalid_name`, and a folder that cannot be made gives `folder_not_made`, each with exit code 2.
+The command never writes over a file: a folder that exists gives the code `folder_exists`, a name with no letters or digits gives `invalid_name`, and a folder that cannot be made gives `not_writable`, each with exit code 2.
 
 ## lmt check-stop
 

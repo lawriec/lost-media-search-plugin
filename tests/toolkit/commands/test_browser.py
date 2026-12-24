@@ -368,6 +368,7 @@ def test_a_download_of_chromium_that_fails_names_the_hosts(fake: FakeBrowser) ->
         "'playwright install' stopped with exit code 1: getaddrinfo ENOTFOUND",
         not_done="x.",
         next_step="y.",
+        code="program_failed",
     )
 
     error = envelope_of(URL)["error"]

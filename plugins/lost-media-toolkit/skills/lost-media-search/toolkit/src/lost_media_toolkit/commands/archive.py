@@ -31,9 +31,10 @@ from lost_media_toolkit.models.captures import (
     Question,
 )
 from lost_media_toolkit.models.results import Result
-from lost_media_toolkit.models.timestamps import LATEST
+from lost_media_toolkit.models.timestamps import LATEST, iso
 from lost_media_toolkit.services import archived_page, archives, crawls, page_changes
 
+DAY = len("2026-12-24")
 DEFAULT_LIMIT = 1000
 DEFAULT_VERSIONS = 12
 ONE_PAGE = "give the URL of one page. `lmt archive list` finds the pages."
@@ -43,8 +44,9 @@ ONE_PAGE = "give the URL of one page. `lmt archive list` finds the pages."
 def group() -> None:
     """Search the Wayback Machine and Common Crawl for old copies of pages.
 
-    Give URL with no http:// and no www. A timestamp has 4 to 14 digits, from YYYY
-    to YYYYMMDDhhmmss, and a month or a day can also have hyphens, such as 2003-06-01.
+    Give URL with no http:// and no www. TS is a year, a month, a day or a time in
+    UTC, such as 2003, 2003-06, 2003-06-01 or 2003-06-01T12:30:00Z. It can also have
+    digits only. A timestamp of the result has this form, so you can give it to --at.
 
     In the result, archives gives the state of each archive: complete, more (a limit
     stopped the read, or a crawl is too large or damaged), stopped (it refused after
@@ -64,8 +66,8 @@ def _data(question: Question, answers: dict[str, Answer]) -> dict[str, object]:
     return {
         "url": question.url,
         "match": question.match,
-        "since": question.since,
-        "until": question.until,
+        "since": question.since and iso(question.since),
+        "until": question.until and iso(question.until),
         "archives": {name: answer.as_data() for name, answer in answers.items()},
     }
 
@@ -156,7 +158,7 @@ def list_captures(limit: int | None, **options: Unpack[ListOptions]) -> Result:
         data={
             **_data(question, part.answers),
             "count": len(part.rows),
-            "captures": [row.as_data() for row in part.rows],
+            "captures": [archive_text.capture_data(row) for row in part.rows],
             "resume_key": part.resume_key,
         },
         items=[archive_text.capture_line(row) for row in part.rows],
@@ -223,7 +225,7 @@ def summary(**options: Unpack[ListOptions]) -> Result:
 
 
 def _counts(name: str, part: archives.Part, most: int | None) -> dict[str, object]:
-    data = part.counts[name].as_data(most)
+    data = archive_text.counts_data(part.counts[name], most)
     if name == WAYBACK:
         data["by_language"] = None
     return data
@@ -326,11 +328,12 @@ def get(**options: Unpack[GetOptions]) -> Result:
     command gets the capture of the target. truncated is true when the archive has
     only the start of the file. With no capture, path is null.
     """
-    url, requested = options["url"], options["at"]
+    url, at = options["url"], options["at"]
+    requested = at if at == LATEST else iso(at)
     refuse_pattern(url, ONE_PAGE)
     got, answers = archived_page.get(
         archived_page.Target(url, options["out"], options["text"]),
-        requested,
+        at,
         selected_archives(options),
         options["crawl"],
     )
@@ -345,7 +348,7 @@ def get(**options: Unpack[GetOptions]) -> Result:
             data={**nothing, "requested": requested, "archives": states},
         )
     lines, paths = output.saved(got.path, got.text_path)
-    place = f"{TITLES[got.archive]} at {got.timestamp}"
+    place = f"{TITLES[got.archive]} at {iso(got.timestamp)}"
     detail = f"status {got.status}, {got.mime}, {got.size} bytes"
     return Result(
         f"the capture of {url} in the {place} is in {got.path}",
@@ -365,7 +368,8 @@ def crawls_list() -> Result:
     with http.Client() as client:
         every = crawls.every_crawl(client)
     rows = [
-        {"id": crawl.id, "first": crawl.first, "last": crawl.last} for crawl in every
+        {"id": crawl.id, "first": iso(crawl.first), "last": iso(crawl.last)}
+        for crawl in every
     ]
     text = output.count_text(len(every), "crawl")
     return Result(
@@ -373,8 +377,7 @@ def crawls_list() -> Result:
         text=f"{text} of Common Crawl:",
         data={"count": len(rows), "crawls": rows},
         items=[
-            f"{crawl.id}  {crawls.day(crawl.first)} to {crawls.day(crawl.last)}"
-            for crawl in every
+            f"{row['id']}  {row['first'][:DAY]} to {row['last'][:DAY]}" for row in rows
         ],
         items_field="crawls",
         subject="crawls",

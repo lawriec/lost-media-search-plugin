@@ -7,7 +7,7 @@ import click
 
 from lost_media_toolkit.client import terminal
 from lost_media_toolkit.commands import output
-from lost_media_toolkit.commands.params import TIME, investigation_option
+from lost_media_toolkit.commands.params import TIME, TimeType, investigation_option
 from lost_media_toolkit.models import config, prices
 from lost_media_toolkit.models.prices import Tokens
 from lost_media_toolkit.models.results import Result
@@ -36,7 +36,7 @@ class TranscribeOptions(TypedDict):
     source: str
     start: float | None
     end: float | None
-    part_minutes: int
+    part: float
     model: str | None
     dry_run: bool
     out: Path | None
@@ -87,7 +87,8 @@ def ask(**options: Unpack[AskOptions]) -> Result:
     goes out. The questions about one file use one upload for 47 hours.
 
     T is a time in seconds, MM:SS or HH:MM:SS. The times in an answer count
-    from the start of the full media, also with --start.
+    from the start of the full media, also with --start. range gives the start and
+    the end, each one with at (in seconds) and time.
 
     With no range, the model selects the parts of a video itself, and can use
     fewer tokens than the estimate. With a range or --high-detail, it reads the
@@ -155,12 +156,11 @@ def _estimated(model: str, tokens: Tokens | None, facts: dict[str, object]) -> R
 @click.option("--start", type=TIME, help="Transcribe from this time.")
 @click.option("--end", type=TIME, help="Transcribe to this time.")
 @click.option(
-    "--part-minutes",
-    type=click.IntRange(min=1),
-    default=10,
+    "--part",
+    type=TimeType(least=60),
+    default="10:00",
     show_default=True,
-    metavar="N",
-    help="The length of each part. "
+    help="The length of each part, from 1:00. "
     "A new length starts again from the first part, and you pay for it again.",
 )
 @click.option("--model", metavar="M", help="The model to use, in place of the default.")
@@ -202,7 +202,7 @@ def transcribe(**options: Unpack[TranscribeOptions]) -> Result:
     job = transcription.Job(
         source=resolve(options["source"]),
         span=Span(options["start"], options["end"]),
-        part_minutes=options["part_minutes"],
+        part=options["part"],
         model=_model(options["model"]),
         out=options["out"].resolve() if options["out"] else None,
     )

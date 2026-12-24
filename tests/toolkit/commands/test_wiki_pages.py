@@ -53,10 +53,10 @@ def test_a_page_gives_its_text_its_sections_and_its_links(web: FakeWeb) -> None:
     assert row["sections"][0] == {"number": "1", "level": 2, "title": "Synopsis"}
     assert "https://youtu.be/LgaTyuBBU7E" in row["external_links"]
     assert row["languages"] == []
-    text = read(result["text_path"])
+    text = read(result["path"])
     assert text.startswith("{{InfoboxLost")
     assert row["characters"] == len(text)
-    assert envelope["files"] == [result["text_path"]]
+    assert envelope["files"] == [result["path"]]
 
 
 def test_a_page_with_many_links_shows_the_start_of_each_list(web: FakeWeb) -> None:
@@ -70,7 +70,7 @@ def test_a_page_with_many_links_shows_the_start_of_each_list(web: FakeWeb) -> No
     assert len(row["external_links"]) == SHOWN
     assert {"language", "title", "url"} == set(row["languages"][0])
     text_path, full = envelope["files"]
-    assert envelope["result"]["text_path"] == text_path
+    assert envelope["result"]["path"] == text_path
     assert "The full lists are in" in envelope["summary"]
     assert read(full).count('"http') > LINKS
 
@@ -102,7 +102,7 @@ def test_a_section_and_an_old_revision_are_parts_of_a_page(web: FakeWeb) -> None
     first = section["pages"][0]["sections"][0]
     assert (first["number"], first["title"]) == ("3", "Production")
     assert old["pages"][0]["revision"] == OLD
-    assert old["text_path"] == str(Path("old.txt").resolve())
+    assert old["path"] == str(Path("old.txt").resolve())
 
 
 def test_a_revision_of_another_page_gives_a_warning(web: FakeWeb) -> None:
@@ -174,7 +174,7 @@ def test_a_page_that_does_not_exist_names_the_log(web: FakeWeb) -> None:
     assert code == 0
     [row] = envelope["result"]["pages"]
     assert (row["title"], row["missing"]) == (DELETED, True)
-    assert envelope["result"]["text_path"] is None
+    assert envelope["result"]["path"] is None
     assert envelope["files"] == []
     assert "lmt wiki log" in envelope["warnings"][0]
 
@@ -192,7 +192,7 @@ def test_many_pages_go_in_one_request(web: FakeWeb) -> None:
     [found] = [row for row in rows.values() if not row["missing"]]
     assert found["redirected_from"] == OLD_TITLE
     assert found["sections"] is None
-    text = read(envelope["result"]["text_path"])
+    text = read(envelope["result"]["path"])
     assert text.startswith(f"===== {found['title']} | https://lostmediawiki.com/")
     assert "{{InfoboxLost" in text
 
@@ -218,7 +218,7 @@ def test_two_titles_of_one_page_give_a_row_each(web: FakeWeb) -> None:
     rows = result["pages"]
     assert [row["title"] for row in rows] == [current, current]
     assert [row["redirected_from"] for row in rows] == [OLD_TITLE, None]
-    assert read(result["text_path"]).count("=====\n") == 1
+    assert read(result["path"]).count("=====\n") == 1
 
 
 def test_a_page_with_two_old_titles_names_the_typed_one(web: FakeWeb) -> None:
@@ -279,7 +279,7 @@ def test_an_answer_that_is_too_long_comes_in_parts(web: FakeWeb) -> None:
 
     assert params(web)["rvcontinue"] == "7"
     assert [row["missing"] for row in result["pages"]] == [False, False]
-    assert read(result["text_path"]).endswith("=====\nB")
+    assert read(result["path"]).endswith("=====\nB")
 
 
 def test_long_titles_go_in_more_requests(web: FakeWeb) -> None:
@@ -303,7 +303,7 @@ def test_a_rate_limit_keeps_the_pages_so_far(web: FakeWeb) -> None:
     other, nothing = run("page", LOST, "A", "B")
 
     assert (code, other) == (5, 5)
-    text_path = envelope["result"]["text_path"]
+    text_path = envelope["result"]["path"]
     assert text_path in envelope["files"]
     assert "Page 49" in read(text_path)
     assert nothing["result"] is None

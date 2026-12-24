@@ -67,7 +67,11 @@ def test_the_first_call_reads_one_crawl_of_each_year(crawls: FakeCrawls) -> None
 
     years = {crawl["from"][:4] for crawl in every_crawl()}
     assert [crawl[8:12] for crawl in read(result)] == sorted(years)
-    assert times(result) == ["20080601000000", "20090601000000", "20120601000000"]
+    assert times(result) == [
+        "2008-06-01T00:00:00Z",
+        "2009-06-01T00:00:00Z",
+        "2012-06-01T00:00:00Z",
+    ]
     assert result["archives"]["commoncrawl"]["state"] == "more"
     not_read = reasons(result)
     assert len(not_read) == len(every_crawl()) - len(years)
@@ -105,7 +109,7 @@ def test_a_capture_has_the_shared_fields_and_the_place_of_its_record(
     assert result["captures"] == [
         {
             "archive": "commoncrawl",
-            "timestamp": "20240301000000",
+            "timestamp": "2024-03-01T00:00:00Z",
             "url": "https://a.com/",
             "mime": "unk",
             "status": 200,
@@ -168,10 +172,10 @@ def test_the_two_archives_give_one_list_in_the_order_of_the_address(
     result = passed("list", "example.com", "--match", "host", "--from", "2005")
 
     assert [(row["archive"], row["timestamp"]) for row in result["captures"]] == [
-        ("wayback", "20050601005450"),
-        ("commoncrawl", "20050601120000"),
-        ("wayback", "20050601233318"),
-        ("commoncrawl", "20050101000000"),
+        ("wayback", "2005-06-01T00:54:50Z"),
+        ("commoncrawl", "2005-06-01T12:00:00Z"),
+        ("wayback", "2005-06-01T23:33:18Z"),
+        ("commoncrawl", "2005-01-01T00:00:00Z"),
     ]
 
 
@@ -191,8 +195,8 @@ def test_the_period_selects_the_crawls_and_their_captures(
     result = passed("list", "a.com", *ONLY, "--from", since, "--to", until)
 
     assert read(result) == expected
-    assert times(result)[0] == "20090601000000"
-    assert "20080601000000" not in times(result)
+    assert times(result)[0] == "2009-06-01T00:00:00Z"
+    assert "2008-06-01T00:00:00Z" not in times(result)
 
 
 def test_a_period_with_no_crawl_gives_a_warning(crawls: FakeCrawls) -> None:
@@ -304,7 +308,7 @@ def test_a_crawl_with_no_types_keeps_its_rows_and_a_warning_tells_it(
     )
 
     assert code == 0
-    assert times(envelope["result"]) == ["20150201000000"]
+    assert times(envelope["result"]) == ["2015-02-01T00:00:00Z"]
     assert "CC-MAIN-2015-06 give no status and no type" in envelope["warnings"][0]
 
 
@@ -388,7 +392,7 @@ def test_an_address_whose_query_has_another_key_is_still_found(
 
     result = passed("list", "a.com/v?id=X&c=2&b=1", *only(OLD))
 
-    assert times(result) == ["20080601000000"]
+    assert times(result) == ["2008-06-01T00:00:00Z"]
 
 
 def test_the_exact_key_of_a_query_needs_no_comparison(crawls: FakeCrawls) -> None:
@@ -403,7 +407,7 @@ def test_the_exact_key_of_a_query_needs_no_comparison(crawls: FakeCrawls) -> Non
         ],
     )
 
-    assert times(passed("list", "a.com/v?id=X", *only(OLD))) == ["20080601000000"]
+    assert times(passed("list", "a.com/v?id=X", *only(OLD))) == ["2008-06-01T00:00:00Z"]
 
 
 def test_a_path_that_is_too_large_to_compare_gives_one_warning(
@@ -432,7 +436,7 @@ def test_the_later_form_of_an_old_russian_address_is_found(
 
     result = passed("list", "a.com/%C0%E2", *only(OLD, NEXT))
 
-    assert sorted(times(result)) == ["20080601000000", "20090801000000"]
+    assert sorted(times(result)) == ["2008-06-01T00:00:00Z", "2009-08-01T00:00:00Z"]
 
 
 @pytest.mark.parametrize(("status", "waits"), [(403, []), (503, [10.0, 20.0])])
@@ -450,7 +454,7 @@ def test_a_refusal_keeps_the_captures_of_the_crawls_before(
     assert code == RateLimitedError.exit_code
     error, result = envelope["error"], envelope["result"]
     assert error["code"] == "rate_limited"
-    assert times(result) == ["20080601000000"]
+    assert times(result) == ["2008-06-01T00:00:00Z"]
     assert result["archives"]["commoncrawl"]["state"] == "stopped"
     assert reasons(result) == {NEXT: "refused", LAST_OLD: "refused"}
     assert crawls.web.waits == waits
@@ -488,7 +492,7 @@ def test_the_text_of_a_refusal_shows_the_captures_before_the_error(
     assert result.exit_code == RateLimitedError.exit_code
     assert "stopped before the end. Crawls: 1 read (2008), 1 refused." in result.stdout
     assert "Next part: lmt archive list --resume " in result.stdout
-    assert "20080601000000 commoncrawl:CC-MAIN-2008-2009 200" in result.stdout
+    assert "2008-06-01T00:00:00Z commoncrawl:CC-MAIN-2008-2009 200" in result.stdout
     assert "error: data.commoncrawl.org gave 403" in result.stderr
 
 
@@ -521,19 +525,16 @@ def test_an_excluded_site_with_the_other_archive_is_a_warning(
     assert code == 0
     result = envelope["result"]
     assert result["archives"]["wayback"]["state"] == "excluded"
-    assert times(result) == ["20080601000000"]
+    assert times(result) == ["2008-06-01T00:00:00Z"]
     assert "Arquivo.pt" in envelope["warnings"][0]
     assert result["resume_key"] is None
 
 
-@pytest.mark.parametrize(
-    ("status", "exit_code"),
-    [(404, ServiceFailedError.exit_code), (403, RateLimitedError.exit_code)],
-)
+@pytest.mark.parametrize("status", [404, 403])
 def test_when_each_archive_fails_the_error_names_the_two(
-    crawls: FakeCrawls, status: int, exit_code: int
+    crawls: FakeCrawls, status: int
 ) -> None:
-    """The exit code is 5 when one cause is a rate limit.
+    """One cause that is no rate limit gives the code each_archive_failed.
 
     The test makes the answers of the data host by hand, because a recording must not
     cause a refusal.
@@ -543,7 +544,7 @@ def test_when_each_archive_fails_the_error_names_the_two(
 
     code, envelope = run("list", "a.com", "--from", "2008", "--to", "2008")
 
-    assert code == exit_code
+    assert code == ServiceFailedError.exit_code
     error = envelope["error"]
     assert error["code"] == "each_archive_failed"
     assert "Wayback Machine: " in error["message"]
@@ -555,11 +556,13 @@ def test_a_dead_proxy_stops_at_the_first_crawl(crawls: FakeCrawls) -> None:
 
     The test makes the error by hand, because a proxy gives it and not the service.
     """
-    dead = NetworkBlockedError("x.", not_done="x.", next_step="start the proxy.")
+    dead = NetworkBlockedError(
+        "x.", not_done="x.", next_step="start the proxy.", code="dead_proxy"
+    )
     refuse_from(crawls, OLD, dead)
 
     code, envelope = run("list", "a.com", *only(OLD, NEXT))
 
     assert code == NetworkBlockedError.exit_code
-    assert envelope["error"]["code"] == "network_blocked"
+    assert envelope["error"]["code"] == "dead_proxy"
     assert crawls.read() == []

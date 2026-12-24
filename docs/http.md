@@ -92,7 +92,7 @@ yt-dlp, ia and uv are other programs: they get the same environment and read it 
 - Each message names the variable, but `certificate_not_trusted` names the host.
 - The last three codes are a `NetworkBlockedError` and not a `ServiceFailedError`.
   So a service that continues after a failed request stops here, because the cause is usually the same for its next request.
-  `lmt archive` with two archives asks each one, and `each_archive_failed` has the next step of each.
+  `lmt archive` with two archives asks each one, and the error of a call where the two fail has the next step of each.
   `lmt torrent search` continues after `certificate_not_trusted`, because each index is another site.
 - For a check of `lmt doctor`, `certificate_not_trusted` is the state `down`, because the site or the network can be the cause.
   The checks yt-dlp and ia give `fail` for it when `uvx` cannot get the tool.

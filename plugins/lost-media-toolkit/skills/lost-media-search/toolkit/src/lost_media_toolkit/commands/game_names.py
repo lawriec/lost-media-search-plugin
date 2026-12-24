@@ -25,7 +25,7 @@ class GameNamesOptions(TypedDict):
     metavar="FILE...",
     nargs=-1,
     required=True,
-    type=click.Path(exists=True, dir_okay=False, path_type=Path),
+    type=click.Path(dir_okay=False, path_type=Path),
 )
 def game_names(**options: Unpack[GameNamesOptions]) -> Result:
     """Give the addresses and the file names in a .swf, Shockwave or .class file.

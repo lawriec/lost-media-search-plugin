@@ -40,6 +40,7 @@ def _bad_address(url: str) -> InvalidInputError:
         f"'{url}' is not the address of a page.",
         not_done="the command sent no request.",
         next_step="give an address such as example.com/page.",
+        code="not_a_page",
     )
 
 

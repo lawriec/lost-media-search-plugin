@@ -1,6 +1,7 @@
-"""The timestamps of 4 to 14 digits, from YYYY to YYYYMMDDhhmmss."""
+"""The timestamps of 4 to 14 digits, from YYYY to YYYYMMDDhhmmss, and times in media."""
 
 import calendar
+import math
 from datetime import UTC, date, datetime, timedelta
 
 TIMESTAMP_FORMAT = "%Y%m%d%H%M%S"
@@ -8,6 +9,12 @@ TIMESTAMP_PADDING = "00000101000000"
 DIGITS = 14
 CLOCK = ((8, 23), (10, 59), (12, 59))
 LATEST = "latest"
+# The length of the form in ISO 8601 for a timestamp of this number of digits.
+ISO_LENGTHS = {4: 4, 6: 7, 8: 10, 10: 13, 12: 16}
+FULL_LENGTH = 19
+DAY_DIGITS = 8
+SECONDS_IN_A_MINUTE = 60
+MOST_PARTS = 3
 
 
 def moment(timestamp: str) -> datetime:
@@ -78,6 +85,44 @@ def distance(timestamp: str, period: str) -> timedelta:
         return timedelta()
     first, last, time = _edge(period, "0"), _edge(period, "9"), first_second(timestamp)
     return first - time if time < first else time - last
+
+
+def iso_time(time: datetime) -> str:
+    """Give a UTC time as ISO 8601, such as 2026-12-24T19:53:39Z."""
+    return time.isoformat(timespec="seconds").replace("+00:00", "Z")
+
+
+def iso(timestamp: str) -> str:
+    """Give a timestamp as ISO 8601 in UTC, such as 2005-06 or 2026-12-24T19:53:39Z.
+
+    A timestamp with fewer digits is a period, and its form is shorter.
+    """
+    length = ISO_LENGTHS.get(len(timestamp), FULL_LENGTH)
+    text = first_second(timestamp).isoformat()[:length]
+    return f"{text}Z" if len(timestamp) > DAY_DIGITS else text
+
+
+def seconds_of(text: str) -> float | None:
+    """Give a time in seconds, MM:SS or HH:MM:SS as seconds, or None."""
+    try:
+        numbers = [float(part) for part in text.split(":")]
+    except ValueError:
+        return None
+    if (
+        len(numbers) > MOST_PARTS
+        or not all(math.isfinite(number) and number >= 0 for number in numbers)
+        or any(number >= SECONDS_IN_A_MINUTE for number in numbers[1:])
+    ):
+        return None
+    seconds = 0.0
+    for number in numbers:
+        seconds = seconds * SECONDS_IN_A_MINUTE + number
+    return seconds
+
+
+def media_time(seconds: float) -> dict[str, object]:
+    """Give the two fields of a time in media: `at` in seconds, and `time`."""
+    return {"at": seconds, "time": clock(seconds)}
 
 
 def clock(seconds: float) -> str:

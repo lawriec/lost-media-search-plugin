@@ -36,7 +36,7 @@ This file tells how the three torrent commands work.
   In 74 runs with five torrents that have few seeds, they gave more known addresses.
   They gave no clear gain in the connected peers, in the time to the first peer or in the metadata of a magnet with one seed.
 
-`lmt torrent info <FILE.torrent|MAGNET> [--timeout 90]`:
+`lmt torrent info <FILE.torrent|MAGNET> [--timeout 1:30]`:
 
 - The torrent has the flag `upload_mode`, so no content arrives, and its folder is a temporary folder.
   The session gets no web seed, because a web seed gives only content.
@@ -54,25 +54,25 @@ This file tells how the three torrent commands work.
   Each file has `index` (from 0, as in libtorrent), `path` (with `/` on each system, and where libtorrent changes each `..` to `_`), `size` and `flag`.
 - `flag` is `pad`, `unsafe path` (absolute, or with `..`), `double extension` (for example `x.mp4.exe`, but not `Setup 1.2.exe`), `executable` (`.exe`, `.scr`, `.bat`, `.lnk`, `.js`, `.cmd`, `.com`, `.msi`, `.ps1`, `.vbs`), `archive` (`.zip`, `.rar`, `.7z`, `.tar`, `.gz`, `.tgz`, `.bz2`, `.xz`, `.zst`, `.cab`) or null.
 
-`lmt torrent get <FILE.torrent|MAGNET> --files 0,2 --dest DIR [--idle-timeout 600] [--max-size 10]`:
+`lmt torrent get <FILE.torrent|MAGNET> --files 0,2 --out DIR [--idle-timeout 10:00] [--max-size 10GB]`:
 
 - `DIR` is a new folder, or the folder of an earlier attempt for the same torrent.
-  A folder with other files gives `dest_in_use`.
+  A folder with other files gives `folder_exists`.
 - The command checks the selection before the download.
   An index that is not in the list, a pad file, or a file with the flag `unsafe path` gives `invalid_index`.
   A torrent of the Internet Archive gives `use_http` with the HTTP URL of each selected file, because its web seeds stop a download of selected files at 96 to 98%.
-  More than `--max-size` GB (10^9 bytes) gives `too_large`.
+  More than `--max-size` gives `too_large`.
   Each of these has exit code 2.
   A `.torrent` file gets the check before the swarm, and a magnet after its metadata.
-- A magnet gets its metadata for up to `--idle-timeout` seconds, in a torrent with the flag `upload_mode` and a temporary folder, because libtorrent makes each empty file when the metadata arrives.
+- A magnet gets its metadata for up to the time of `--idle-timeout`, in a torrent with the flag `upload_mode` and a temporary folder, because libtorrent makes each empty file when the metadata arrives.
   That torrent gets no web seed also.
   The command then removes that torrent, or stops with `session_stuck` and exit code 4 when libtorrent does not confirm the removal in 10 s.
   The download is a new torrent with the file priorities from the start.
   A seed closes the connection to a peer that wants no data, so `upload_mode` and `default_dont_download` cannot stay during the download.
 - A lock in the state folder lets one `get` run for each torrent, and a second run gives `torrent_busy` with exit code 2.
 - After the check, the command writes `.lmt-torrent.json` in `DIR` with the infohash, the indexes and the date of each attempt, so that the agent calls a torrent dead only after attempts over 7 days.
-  A `DIR` that cannot be written, or a disk error during the download, gives `dest_not_writable` with exit code 2, also when the last piece is complete in memory and the write of it fails.
-- When no byte arrives for `--idle-timeout` seconds, the command saves the resume data in `.lmt-torrent.resume` and stops with `no_peers` and exit code 4.
+  A `DIR` that cannot be written, or a disk error during the download, gives `not_writable` with exit code 2, also when the last piece is complete in memory and the write of it fails.
+- When no byte arrives in the time of `--idle-timeout`, the command saves the resume data in `.lmt-torrent.resume` and stops with `no_peers` and exit code 4.
   It counts bytes and not pieces, because one large piece can take longer than the idle time.
   A magnet with no metadata stops with `no_metadata`, and Ctrl-C and SIGTERM also save the resume data.
   On Windows, a harness ends a process with no signal, so only Ctrl-C saves the resume data there.
@@ -83,11 +83,11 @@ This file tells how the three torrent commands work.
   It never runs or extracts a file.
 - `info` and `get` announce to the trackers and the DHT, so other peers can see the IP address, and during a download the client also uploads.
   A progress line goes to stderr each 10 s.
-- The result has `dest`, `files` (`index`, `path`, `size`, `done`), `progress`, `complete`, `attempts` and `stopped_reason` (`complete`, `no peers` or `no metadata`), and the envelope `files` give the absolute paths.
+- The result has `path` (the folder), `files` (`index`, `path`, `size`, `done`), `progress`, `complete`, `attempts` and `stopped_reason` (`complete`, `no peers` or `no metadata`), and the envelope `files` give the absolute paths.
 
 ## The search
 
-`lmt torrent search WORDS [--index NAME]... [--pages N]` asks each torrent index at the same time, and joins the rows by info hash.
+`lmt torrent search WORDS [--index NAME[,NAME...]] [--pages N]` asks each torrent index at the same time, and joins the rows by info hash.
 It works in the base install with no libtorrent.
 It sends nothing to a swarm, so no peer sees the IP address of the user.
 `services/torrent_indexes.py` holds the table of the indexes, the questions, the join and the check of `lmt doctor`.

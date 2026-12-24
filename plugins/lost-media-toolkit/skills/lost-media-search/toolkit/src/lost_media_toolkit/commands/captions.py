@@ -20,7 +20,7 @@ class CaptionsOptions(TypedDict):
 @output.command(
     "captions", short_help="Change a captions file to clean text with times."
 )
-@click.argument("file", type=click.Path(exists=True, dir_okay=False, path_type=Path))
+@click.argument("file", type=click.Path(dir_okay=False, path_type=Path))
 @click.option(
     "--out",
     type=click.Path(dir_okay=False, path_type=Path),

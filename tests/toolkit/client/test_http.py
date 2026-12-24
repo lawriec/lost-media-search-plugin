@@ -498,7 +498,9 @@ def test_a_refusal_that_the_caller_knows_stops_with_no_retry() -> None:
     recorder = Recorder()
 
     def refused(response: httpx.Response) -> None:
-        raise RateLimitedError(response.text, not_done="x.", next_step="y.")
+        raise RateLimitedError(
+            response.text, not_done="x.", next_step="y.", code="rate_limited"
+        )
 
     with pytest.raises(RateLimitedError, match="daily quota"):
         client(answers(httpx.Response(429, text="daily quota")), recorder).post(

@@ -78,6 +78,17 @@ def slugify(text: str) -> str:
     return f"{slug}-1" if slug in RESERVED_NAMES else slug
 
 
+def require_file(
+    path: Path, *, not_done: str, next_step: str = "check the path of the file."
+) -> None:
+    """Stop when the user names a file that does not exist."""
+    if not path.is_file():
+        message = f"there is no file {path}."
+        raise InvalidInputError(
+            message, not_done=not_done, next_step=next_step, code="no_file"
+        )
+
+
 def result_path(
     command: str,
     subject: str,

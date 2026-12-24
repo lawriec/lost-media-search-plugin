@@ -140,9 +140,9 @@ def _alerts(session: lt.session) -> list[lt.alert]:
 
 
 def _metadata(
-    session: lt.session, handle: lt.torrent_handle, limit: int
+    session: lt.session, handle: lt.torrent_handle, limit: float
 ) -> lt.torrent_info | None:
-    terminal.progress(f"Waiting up to {limit} s for the metadata.")
+    terminal.progress(f"Waiting up to {limit:g} s for the metadata.")
     end = time.monotonic() + limit
     while (info := handle.torrent_file()) is None and time.monotonic() < end:
         _alerts(session)
@@ -186,7 +186,7 @@ def _describe(facts: Facts, info: lt.torrent_info) -> None:
     facts.archive_item = archive_item(facts.name, [*facts.trackers, *facts.web_seeds])
 
 
-def examine(source: str, scratch: Path, timeout: int) -> Facts:
+def examine(source: str, scratch: Path, timeout: float) -> Facts:
     """Get the facts of a torrent with no download of content.
 
     The flag upload_mode stops the download of content, and `scratch` stays empty.
@@ -213,7 +213,7 @@ def examine(source: str, scratch: Path, timeout: int) -> Facts:
         info = _metadata(session, handle, timeout)
         facts.trackers = [entry["url"] for entry in handle.trackers()]
         if info is None:
-            message = f"no metadata arrived in {timeout} s."
+            message = f"no metadata arrived in {timeout:g} s."
             raise ServiceFailedError(
                 message,
                 not_done="the file list is not known.",
@@ -249,9 +249,9 @@ def _check_disk(alerts: list[lt.alert]) -> None:
             raise InvalidInputError(
                 message,
                 not_done="the download stopped.",
-                next_step="give a --dest that you can write, "
+                next_step="give an --out that you can write, "
                 "on a disk with free space for the files.",
-                code="dest_not_writable",
+                code="not_writable",
             )
 
 
@@ -259,7 +259,7 @@ def _transfer(
     session: lt.session,
     handle: lt.torrent_handle,
     sizes: dict[int, int],
-    idle_timeout: int,
+    idle_timeout: float,
 ) -> list[int]:
     # A piece counts only after its hash check, and a large piece can take
     # longer than the idle time, so the idle time counts the bytes that arrive.
@@ -312,7 +312,7 @@ def _keep_resume(session: lt.session, handle: lt.torrent_handle, resume: Path) -
 
 
 def _fetch_metadata(
-    session: lt.session, params: lt.add_torrent_params, limit: int
+    session: lt.session, params: lt.add_torrent_params, limit: float
 ) -> lt.torrent_info | None:
     web_seeds, params.url_seeds = params.url_seeds, []
     with process.temporary_folder() as scratch:
@@ -347,7 +347,7 @@ def download(
     params: lt.add_torrent_params,
     dest: Path,
     chosen: tuple[int, ...],
-    idle_timeout: int,
+    idle_timeout: float,
     ready: Callable[[list[FileRow], str | None], None],
 ) -> Attempt:
     """Download the chosen files into `dest`, then leave the swarm.

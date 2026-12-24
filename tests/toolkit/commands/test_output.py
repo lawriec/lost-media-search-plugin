@@ -10,7 +10,9 @@ from lost_media_toolkit.client import terminal
 from lost_media_toolkit.commands import output
 from lost_media_toolkit.models.config import VERSION
 from lost_media_toolkit.models.errors import (
+    DefectError,
     InvalidInputError,
+    NetworkBlockedError,
     RateLimitedError,
     ServiceFailedError,
     SetupMissingError,
@@ -37,7 +39,7 @@ def make(behaviour: str) -> click.Command:
                 message,
                 not_done="nothing was saved.",
                 next_step="try again later.",
-                code="refused",
+                code="request_refused",
             )
         if behaviour == "defect":
             message = "boom"
@@ -123,7 +125,7 @@ def test_json_error_gives_the_envelope_with_the_error() -> None:
     assert envelope["summary"] == "the service refused 'hello'."
     assert envelope["result"] is None
     assert envelope["error"] == {
-        "code": "refused",
+        "code": "request_refused",
         "exit": ServiceFailedError.exit_code,
         "message": "the service refused 'hello'.",
         "not_done": "nothing was saved.",
@@ -158,10 +160,11 @@ def test_a_missing_argument_is_a_usage_error(args: list[str]) -> None:
 @pytest.mark.parametrize(
     ("error_class", "code", "exit_code"),
     [
-        (ToolkitError, "defect", 1),
+        (DefectError, "defect", 1),
         (InvalidInputError, "invalid_input", 2),
-        (SetupMissingError, "setup_missing", 3),
-        (ServiceFailedError, "service_failed", 4),
+        (SetupMissingError, "no_key", 3),
+        (ServiceFailedError, "no_answer", 4),
+        (NetworkBlockedError, "dead_proxy", 4),
         (RateLimitedError, "rate_limited", 5),
     ],
 )
@@ -169,7 +172,7 @@ def test_each_error_class_has_its_code_and_exit_code(
     error_class: type[ToolkitError], code: str, exit_code: int
 ) -> None:
     """The exit code tells an agent what kind of failure it is."""
-    error = error_class("a problem.", not_done="nothing.", next_step="wait.")
+    error = error_class("a problem.", not_done="nothing.", next_step="wait.", code=code)
 
     assert (error.code, error.exit_code) == (code, exit_code)
 

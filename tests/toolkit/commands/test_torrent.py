@@ -208,7 +208,7 @@ def test_an_archive_magnet_gets_no_scrape(tmp_path: Path, tracker: Tracker) -> N
 
 @pytest.mark.parametrize(
     "command",
-    [["info"], ["get", "--files", "0", "--dest", "dest"]],
+    [["info"], ["get", "--files", "0", "--out", "dest"]],
     ids=["info", "get"],
 )
 def test_the_metadata_step_asks_no_web_seed(
@@ -257,9 +257,11 @@ def test_the_plain_text_gives_one_line_for_each_file(tmp_path: Path) -> None:
     ]
 
 
-@pytest.mark.parametrize("source", ["missing.torrent", "magnet:?xt=urn:btih:zz"])
+@pytest.mark.parametrize(
+    "source", ["https://example.com/a.torrent", "magnet:?xt=urn:btih:zz"]
+)
 def test_a_source_that_is_not_a_torrent_is_a_usage_error(source: str) -> None:
-    """A wrong path or a damaged magnet stops before the swarm."""
+    """A web address or a damaged magnet stops before the swarm."""
     envelope = run_info(source)
 
     assert envelope["error"]["code"] == "invalid_source"
@@ -405,7 +407,7 @@ def test_a_libtorrent_that_does_not_load_gives_the_remedy_of_the_system(
 )
 @pytest.mark.parametrize(
     "args",
-    [("info", "x.torrent"), ("get", "x.torrent", "--files", "0", "--dest", "out")],
+    [("info", "x.torrent"), ("get", "x.torrent", "--files", "0", "--out", "out")],
     ids=["info", "get"],
 )
 def test_with_no_libtorrent_each_command_stops_with_exit_code_3(

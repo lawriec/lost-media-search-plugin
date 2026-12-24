@@ -78,9 +78,10 @@ def captions(**options: Unpack[CaptionsOptions]) -> Result:
 - The body calls a service, and returns a `Result` of `models/results.py`, or raises an error of `models/errors.py`.
 - The options arrive as keyword arguments, and a `TypedDict` gives their types.
   An option whose name is a Python keyword, such as `--from`, has a different Python name, such as `since`.
-- `commands/params.py` holds the parameter types that several commands share: `TIME` (seconds, `MM:SS` or `HH:MM:SS`), `TIMES`, `INDEXES`, `NAMES`, `TIMESTAMP`, `CAPTURE_TIME` and `DAY` (a year, a month or a day).
+- `commands/params.py` holds the parameter types that several commands share, as `docs/forms.md` tells.
   It also holds `folder_option` for the investigation folder, `investigation_option`, which is the same option for the paid commands, and `period_options` for `--from` and `--to`.
   `refuse` stops a command for options that do not go together, and `check_period` for a period that starts after its end.
+- `docs/forms.md` gives the one name and the one type of each option, field and error code, and a new command uses them.
 
 ## The layers
 
@@ -92,7 +93,7 @@ A layer imports only the layers below it.
 | `commands` | The options and the result of each command | `cli.py`, a module for each command in the table above, `archive_options.py`, `archive_text.py`, `search_options.py`, `torrent_text.py`, `wiki_options.py`, `wiki_text.py`, `output.py` and `params.py` |
 | `services` | The logic for one external service or one job | `archives.py`, `archived_page.py`, `page_changes.py`, `wayback_machine.py`, `common_crawl.py`, `crawl_reader.py`, `crawl_index.py`, `crawls.py`, `url_keys.py`, `pages.py`, `records.py`, `wiki.py`, `wikidata.py`, `wiki_pages.py`, `wiki_api.py`, `frames.py`, `captions.py`, `clip_match.py`, `game_names.py`, `torrent.py`, `investigation.py`, `stop_check.py`, `open_steps.py`, `entry_file.py`, `local_setup.py`, `video_sites.py`, `web_services.py`, `web_page.py`, `gemini.py`, `transcription.py`, `media_source.py`, `model_service.py`, `kagi.py`, `ledger.py`, `torrent_indexes.py` and `torrent_rows.py` |
 | `client` | Each boundary to the outside | `http.py`, `policies.py` (the rules for each host), `network.py` (the proxy and the certificates), `ports.py` (a TCP check, and a free port), `process.py`, `ffmpeg.py`, `state.py`, `bittorrent.py` (libtorrent and the swarm), `browser.py` (Playwright and Chromium), `video.py` (PyAV), `web_file.py` (a video at a URL), `files.py` (the investigation folder) and `terminal.py` (stdout and stderr) |
-| `models` | The data types, the errors and the configuration | `results.py`, `captures.py`, `timestamps.py`, `errors.py`, `config.py`, `torrent_files.py`, `media.py`, `prices.py`, `search.py`, `site_sets.py` and `transcript.py` |
+| `models` | The data types, the errors and the configuration | `results.py`, `captures.py`, `timestamps.py`, `codes.py`, `errors.py`, `config.py`, `torrent_files.py`, `media.py`, `prices.py`, `search.py`, `site_sets.py` and `transcript.py` |
 
 Where a new module goes:
 
@@ -119,7 +120,7 @@ The contracts of `[tool.importlinter]` in the `pyproject.toml` at the repo root 
   `torrent_rows.py` is a part of `torrent_indexes.py`, because of the file length.
   `ledger.py` is the lowest module, because each paid service uses it.
 - In `client`, `ports.py`, `state.py` and `terminal.py` are the lowest modules, then `network.py`, `policies.py`, `process.py` and `web_file.py`, and then the others.
-- In `models`, `transcript.py` is above the other data types, and those are above `config.py`, and `config.py` is above `errors.py`.
+- In `models`, `transcript.py` is above the other data types, and those are above `config.py`, `config.py` is above `errors.py`, and `errors.py` is above `codes.py`.
 
 ### The shared core
 
@@ -128,12 +129,12 @@ The commands and the services use these modules for each task that two of them s
 | Module | Use |
 | --- | --- |
 | `models/config.py` | `VERSION`, `gemini_key()`, `require_gemini_key()`, `kagi_key()`, `require_kagi_key()`, `model()`, `mask(url)`, `redact(text)`, `redact_data(data)`, `KEY_VARIABLES`, `gemini_remedy()`, `kagi_remedy()` and `YT_DLP`, the start command of yt-dlp |
-| `models/errors.py` | The error classes, and `Partial` for what a command saved before it stopped |
+| `models/errors.py`, `models/codes.py` | The error classes, `Partial` for what a command saved before it stopped, and each code |
 | `models/results.py` | `Result`, `Shown`, `Check`, `service_problem` and `sentence` |
 | `models/prices.py`, `services/ledger.py` | The cost of a paid call, and the ledger with the check before the call, as `docs/costs.md` tells |
-| `models/timestamps.py` | `moment`, the time of a timestamp of 4 to 14 digits, `valid_timestamp`, `in_period`, `distance`, `first_second`, `last_second`, `first_day` and `last_day` of a period, and `clock`, a time in media as `HH:MM:SS` |
+| `models/timestamps.py` | `moment`, the time of a timestamp of 4 to 14 digits, `valid_timestamp`, `in_period`, `distance`, `first_second`, `last_second`, `first_day` and `last_day` of a period, `iso` and `iso_time`, a time as ISO 8601, and for a time in media `clock`, `seconds_of` and `media_time` |
 | `client/state.py` | `state_dir`, `ensure`, `held`, `lock`, `pace`, `write_private`, `write_json`, `read_json`, `write_cache`, `read_cache`, `drop_oldest`, `drop_older`, `keep_next_part` and `next_part` (the place of a list that `--resume` continues), and `replace`, which waits up to 1 s while another process has the file open |
-| `client/files.py` | `find_investigation`, `require_investigation` (which stops the command when there is none), `investigation_folder`, `result_path`, `check_out` (the check of the place of a result file), `write_result` (a file in one step), `part_file` (a hidden file for the bytes that arrive), `slugify` and `now` |
+| `client/files.py` | `find_investigation`, `require_investigation` (which stops the command when there is none), `investigation_folder`, `result_path`, `check_out` (the check of the place of a result file), `require_file` (the check of a file that the user names), `write_result` (a file in one step), `part_file` (a hidden file for the bytes that arrive), `slugify` and `now` |
 | `client/terminal.py` | `warn`, `progress`, `echo` and `use_utf_8` |
 | `client/http.py` | `Client` with `get`, `get_part`, `post` and `download`, `check_ok`, `json_body` and `retry_after`: the one client for the services of the web, as `docs/http.md` tells |
 | `client/policies.py` | `HostPolicy`, the time limits, the pace, the retries and the temporary errors of one host, and `policy_of` |
@@ -171,7 +172,7 @@ A file with the content of a source, such as a page or captions, stays as it is.
 ### The state folder
 
 The state folder is `$LMT_HOME`, with `~` expanded and made absolute, or else the state folder of the platform.
-`state.ensure` makes a part of it when a command needs it, and a folder that cannot be made stops the command with exit code 3 and the remedy for `LMT_HOME`.
+`state.ensure` makes a part of it when a command needs it, and a folder that cannot be made or written stops the command with `not_writable` (2) and the remedy for `LMT_HOME`.
 
 | Path | Content |
 | --- | --- |
@@ -242,14 +243,7 @@ With `--json` on the command line, `cli.start` gives such an error as the usual 
 `command` is then the last command or group that click found, or `lmt` when it found none.
 With no `--json`, the text of click stays.
 
-| Exit code | Error class | Meaning |
-| --- | --- | --- |
-| 0 | none | Success, also for an empty result |
-| 1 | `ToolkitError` | A defect of the toolkit |
-| 2 | click usage error, `InvalidInputError` | A usage error |
-| 3 | `SetupMissingError` | A missing key, extra, `uv`, ffmpeg, free port, display, Chromium or state folder, a ledger that cannot be used, or a wrong variable for the network |
-| 4 | `ServiceFailedError`, `NetworkBlockedError` | A service that failed after the retries, a dead proxy, a certificate that is not trusted, or a refusal that a retry does not change, such as `site_excluded`. `ServiceRefusedError` is a subclass of `ServiceFailedError` for the status 401 or 403, a challenge for a browser, and `request_refused` of the model service |
-| 5 | `RateLimitedError` | A rate limit, a daily limit or the cost limit of the investigation, with the partial result saved |
+`docs/forms.md` gives each exit code with its error class, and each error code with its one meaning and its one exit code.
 
 An exception that the toolkit does not expect becomes the code `defect` with exit code 1.
 

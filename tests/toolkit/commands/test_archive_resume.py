@@ -232,7 +232,7 @@ def test_a_changed_index_starts_the_crawl_again(crawls: FakeCrawls) -> None:
 
     rest = passed("list", "--resume", first["resume_key"])
 
-    assert places(rest) == [(OLD, "20080601000000")]
+    assert places(rest) == [(OLD, "2008-06-01T00:00:00Z")]
 
 
 def test_the_two_archives_continue_apart_from_each_other(crawls: FakeCrawls) -> None:

@@ -421,7 +421,10 @@ def test_with_no_yt_dlp_from_pypi_the_checks_of_the_sites_are_skipped(
 def test_with_no_uvx_the_checks_of_the_sites_are_skipped(yt_dlp: YtDlp) -> None:
     """The check of yt-dlp gives the remedy, so one cause gives one failure."""
     missing = SetupMissingError(
-        "the program 'uvx' is not on PATH.", not_done="x.", next_step="y."
+        "the program 'uvx' is not on PATH.",
+        not_done="x.",
+        next_step="y.",
+        code="program_missing",
     )
     yt_dlp.ends = {site.name: missing for site in SITES}
 

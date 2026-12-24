@@ -15,10 +15,12 @@ from pathlib import Path
 
 from lost_media_toolkit.client import files, state
 from lost_media_toolkit.models.errors import (
+    InvalidInputError,
     RateLimitedError,
     SetupMissingError,
 )
 from lost_media_toolkit.models.prices import DEFAULT_LIMIT, DIGITS, Charge
+from lost_media_toolkit.models.timestamps import iso_time
 
 FILE = "ledger.jsonl"
 CALL, LIMIT = "call", "limit"
@@ -101,7 +103,7 @@ class Ledger:
         try:
             with state.held(f"ledger-{name}"):
                 yield from self._guarded(not_done)
-        except SetupMissingError as error:
+        except (InvalidInputError, SetupMissingError) as error:
             # The lock can stay busy, also after the service answered.
             error.not_done = not_done
             raise
@@ -135,7 +137,7 @@ class Ledger:
         return _Sums(round(math.fsum(costs), DIGITS), limit)
 
     def _append(self, line: dict[str, object]) -> None:
-        time = datetime.now(UTC).isoformat(timespec="seconds")
+        time = iso_time(datetime.now(UTC))
         text = json.dumps({"time": time, **line})
         with self.path.open("a+b") as file:
             # An editor can remove the end of the last line.

@@ -48,8 +48,7 @@ The command sends one `POST` to `https://kagi.com/api/v1/search`, with the key i
   So `filters.after` and `filters.before` each leave out their own day, and the same day in the two fields gives nothing.
   The command thus asks for one day more on each side, and it removes the rows of `results` of the day before the period.
   A row with no date stays, and so does a row of another day, because the service filters by the day when a page was made or changed and shows only one of the two.
-- `--site` takes a host, a part of a site such as `reddit.com/r/lostmedia`, or the name of a set, and the command removes a scheme, `www.` and a `/` at the end.
-  `--sites` is a second name for `--site` with one set, and the help does not show it.
+- `--site` and `--not-site` take one value or more: a host, a part of a site such as `reddit.com/r/lostmedia`, or the name of a set, and the command removes a scheme, `www.` and a `/` at the end.
   A site in `--site` and in `--not-site` stops the command.
 - An option and its operator in the query stop the command.
   `site:` with `--site`, `--not-site` or `--filetype` gives `two_site_filters`: the reference says that these fields go before a `site:` of the query, and in a test the service obeyed only the set.
@@ -76,7 +75,8 @@ The answer holds one list for each group that has a result.
 - `image.url` is a copy at Kagi, and the page in `url` has the original.
 - stdout shows the first 20 rows of `results`, with at most 300 characters of each snippet.
   Known pages were often at places 11 to 20 in the tests, so a shorter list hides them.
-- The result repeats the filters in `from`, `to`, `site`, `not_site` and `filetype`, and `sites` has the set of `--sites`.
+- The result repeats the filters in `since`, `until`, `site`, `not_site` and `filetype`.
+- The service gives the length of a video as text, such as `45:02`, and `duration` has it as a number of seconds.
 - Each search with a result writes a file with all rows and the full snippets, because the user paid for it.
   Only the rows of the day before a period are not in it.
   The file goes into `files/` of the investigation folder whose ledger has the line.
@@ -93,7 +93,7 @@ The answer holds one list for each group that has a result.
 | The same site in `--site` and in `--not-site` | `invalid_input` | 2 |
 | `--from` or `--to` with `before:` or `after:` in the query | `two_date_filters` | 2 |
 | `--filetype` with `filetype:` in the query | `two_type_filters` | 2 |
-| `--from` is after `--to` | `invalid_input` | 2 |
+| `--from` is after `--to` | `bad_range` | 2 |
 | `KAGI_API_KEY` is not set | `no_key` | 3 |
 | Status 400, with the words of the service | `bad_query` | 2 |
 | Status 401, or a character in the key that no key has | `bad_key` | 3 |

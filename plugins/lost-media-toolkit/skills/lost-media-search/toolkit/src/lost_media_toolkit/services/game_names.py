@@ -11,7 +11,7 @@ from collections.abc import Iterator, Sequence
 from dataclasses import dataclass, field
 from pathlib import Path
 
-from lost_media_toolkit.client import terminal
+from lost_media_toolkit.client import files, terminal
 
 # A small file can unpack to a size that fills the memory.
 MOST_UNPACKED = 200_000_000
@@ -161,6 +161,8 @@ def _name(found: bytes, path: Path) -> Name:
 def read(paths: Sequence[Path]) -> Names:
     """Give the names in each file, each one time for a file."""
     result = Names()
+    for path in paths:
+        files.require_file(path, not_done="the command read no file.")
     for path in dict.fromkeys(paths):
         data = path.read_bytes()
         parts, complete = _unpack(data)

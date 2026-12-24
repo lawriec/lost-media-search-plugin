@@ -17,8 +17,8 @@ def help_of(command: str) -> str:
     ("command", "fact"),
     [
         ("archive", "with no http:// and no www."),
-        ("archive", "4 to 14 digits, from YYYY to YYYYMMDDhhmmss"),
-        ("archive", "can also have hyphens, such as 2003-06-01"),
+        ("archive", "2003-06-01 or 2003-06-01T12:30:00Z"),
+        ("archive", "you can give it to --at"),
         ("archive", "excluded (the Wayback Machine hides the site)"),
         ("archive", "later, too_large, refused, failed or no_language"),
         ("archive", "site_excluded (use --in commoncrawl)"),

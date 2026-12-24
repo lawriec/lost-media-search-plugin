@@ -16,10 +16,11 @@ from typing import TYPE_CHECKING
 
 from filelock import Timeout
 
-from lost_media_toolkit.client import bittorrent, process, state
+from lost_media_toolkit.client import bittorrent, files, process, state
 from lost_media_toolkit.client.bittorrent import RESUME_FILE, Attempt
 from lost_media_toolkit.models.errors import InvalidInputError, SetupMissingError
 from lost_media_toolkit.models.results import Check, DoctorCheck, sentence
+from lost_media_toolkit.models.timestamps import iso_time
 from lost_media_toolkit.models.torrent_files import (
     Facts,
     FileRow,
@@ -34,7 +35,6 @@ TORRENT_REMEDY = "Start `lmt torrent info` and `get` with toolkit[torrent]."
 START_LINE = (
     'uvx --python 3.13 --from "<skill folder>/toolkit[torrent]" lmt torrent <info|get>'
 )
-BYTES_IN_A_GB = 10**9
 STATE_FILE = ".lmt-torrent.json"
 EXECUTE_BITS = stat.S_IXUSR | stat.S_IXGRP | stat.S_IXOTH
 REFUSED_FLAGS = frozenset({"pad", "unsafe path"})
@@ -83,17 +83,28 @@ def require() -> None:
     )
 
 
-def examine(source: str, timeout: int) -> Facts:
+def _check_source(source: str) -> None:
+    """Stop when the source is a path with no file."""
+    if "://" not in source and not source.startswith("magnet:"):
+        files.require_file(
+            Path(source),
+            not_done="nothing was read from the swarm.",
+            next_step="give the path of a .torrent file, or a magnet link.",
+        )
+
+
+def examine(source: str, timeout: float) -> Facts:
     """Give the file list and the health of a torrent, with no download of content."""
     require()
+    _check_source(source)
     with process.temporary_folder() as scratch:
         return bittorrent.examine(source, Path(scratch), timeout)
 
 
 def earlier_attempts(dest: Path, infohash: str) -> list[str]:
-    """Give the dates of the earlier attempts in DEST.
+    """Give the dates of the earlier attempts in `dest`.
 
-    Stop when DEST holds other files, so that a download never mixes two torrents.
+    Stop when it holds other files, so that a download never mixes two torrents.
     """
     record = state.read_json(dest / STATE_FILE)
     if isinstance(record, dict) and record.get("infohash") == infohash:
@@ -105,7 +116,7 @@ def earlier_attempts(dest: Path, infohash: str) -> list[str]:
             not_done="nothing was downloaded.",
             next_step="give a new folder, "
             "or the folder of an earlier attempt for this torrent.",
-            code="dest_in_use",
+            code="folder_exists",
         )
     return []
 
@@ -114,7 +125,7 @@ def check_choice(
     files: list[FileRow],
     archive_item: str | None,
     chosen: tuple[int, ...],
-    limit: float,
+    limit: int,
 ) -> None:
     """Stop before the download when the selection is not safe or not possible."""
     wrong = [
@@ -145,10 +156,10 @@ def check_choice(
             code="use_http",
         )
     total = sum(files[index]["size"] for index in chosen)
-    if total > limit * BYTES_IN_A_GB:
+    if total > limit:
         message = (
             f"the selected files have {size_text(total)}, "
-            f"more than the limit of {limit:g} GB."
+            f"more than the limit of {size_text(limit)}."
         )
         raise InvalidInputError(
             message,
@@ -176,11 +187,11 @@ def finish(dest: Path, files: list[FileRow], chosen: tuple[int, ...]) -> None:
 def record_attempt(
     dest: Path, infohash: str, chosen: tuple[int, ...], attempts: list[str]
 ) -> None:
-    """Add the date of this attempt to the state file in DEST.
+    """Add the date of this attempt to the state file in `dest`.
 
     The agent calls a torrent dead only after attempts over 7 days.
     """
-    attempts.append(datetime.now(UTC).isoformat(timespec="seconds"))
+    attempts.append(iso_time(datetime.now(UTC)))
     record = {"infohash": infohash, "files": list(chosen), "attempts": attempts}
     try:
         state.write_json(dest / STATE_FILE, record)
@@ -189,8 +200,8 @@ def record_attempt(
         raise InvalidInputError(
             message,
             not_done="nothing was downloaded.",
-            next_step="give a --dest that you can write.",
-            code="dest_not_writable",
+            next_step="give an --out that you can write.",
+            code="not_writable",
         ) from error
 
 
@@ -199,7 +210,7 @@ def _download(
     infohash: str,
     dest: Path,
     chosen: tuple[int, ...],
-    limits: tuple[int, float],
+    limits: tuple[float, int],
 ) -> Download:
     idle_timeout, max_size = limits
     attempts = earlier_attempts(dest, infohash)
@@ -222,19 +233,20 @@ def _download(
 def download(
     source: str,
     dest: Path,
-    files: tuple[int, ...],
+    selected: tuple[int, ...],
     *,
-    idle_timeout: int,
-    max_size: float,
+    idle_timeout: float,
+    max_size: int,
 ) -> Download:
-    """Download the selected files of a torrent into DEST, and stop with no seeding.
+    """Download the selected files of a torrent into `dest`, and stop with no seeding.
 
     Only one process at a time downloads one torrent.
     """
     require()
+    _check_source(source)
     params = bittorrent.load(source)
     infohash = bittorrent.infohash(params)
-    chosen = tuple(dict.fromkeys(files))
+    chosen = tuple(dict.fromkeys(selected))
     lock = state.lock(f"torrent-{infohash}")
     try:
         lock.acquire(timeout=0)

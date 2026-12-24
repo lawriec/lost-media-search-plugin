@@ -5,6 +5,7 @@ from typing import Any
 
 from lost_media_toolkit.commands.output import count_text
 from lost_media_toolkit.models.results import Result, Shown
+from lost_media_toolkit.models.timestamps import iso
 from lost_media_toolkit.services.wiki import History, Logs, facts_of
 from lost_media_toolkit.services.wiki_api import Found
 
@@ -57,8 +58,8 @@ def history_result(wiki: str, asked: History, found: Found) -> Result:
             "wiki": wiki,
             "title": asked.title,
             "is_redirect": is_redirect,
-            "since": asked.period.since,
-            "until": asked.period.until,
+            "since": asked.period.since and iso(asked.period.since),
+            "until": asked.period.until and iso(asked.period.until),
             "revisions": found.rows,
         },
         items=[revision_line(row) for row in found.rows],
@@ -74,8 +75,8 @@ def log_result(wiki: str, asked: Logs, found: Found) -> Result:
         data={
             "wiki": wiki,
             "title": asked.title,
-            "since": asked.period.since,
-            "until": asked.period.until,
+            "since": asked.period.since and iso(asked.period.since),
+            "until": asked.period.until and iso(asked.period.until),
             "entries": found.rows,
         },
         items=[log_line(row) for row in found.rows],
@@ -177,12 +178,11 @@ def item_result(name: str, found: Row) -> Result:
 
 def add_path(result: Result, path: Path | None) -> None:
     """Add the file with the text to each form of the result."""
-    text_path = None if path is None else str(path)
     line = "no text" if path is None else f"The text: {path}"
     result.files = [] if path is None else [path]
     heading, *rest = (result.text or result.summary).splitlines()
     result.text = "\n".join([heading, line, *rest])
-    result.data = {**(result.data or {}), "text_path": text_path}
+    result.data = {**(result.data or {}), "path": path and str(path)}
     if result.shown is not None:
         result.shown.lines.insert(1, line)
-        result.shown.data["text_path"] = text_path
+        result.shown.data["path"] = path and str(path)

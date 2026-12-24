@@ -333,7 +333,7 @@ layers = [
 ]
 
 [[tool.importlinter.contracts]]
-name = "The models keep their order: the transcript, then the results, then the configuration, then the errors"
+name = "The models keep their order: the transcript, then the results, then the configuration, then the errors, then the codes"
 type = "layers"
 containers = ["lost_media_toolkit.models"]
 layers = [
@@ -341,6 +341,7 @@ layers = [
   "captures | media | prices | results | search | site_sets | timestamps | torrent_files",
   "config",
   "errors",
+  "codes",
 ]
 
 [tool.commitizen]

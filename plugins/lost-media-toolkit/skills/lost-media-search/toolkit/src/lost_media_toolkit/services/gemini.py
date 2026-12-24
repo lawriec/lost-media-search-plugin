@@ -126,7 +126,7 @@ def estimate(question: Question) -> Tokens | None:
             message,
             not_done=media_source.NOTHING_SENT,
             next_step="give a shorter range with --start and --end.",
-            code="too_long",
+            code="too_large",
         )
     if tokens is None:
         return None
@@ -303,9 +303,9 @@ def check_model() -> Check:
             service = ModelService(client)
             service.check_model(model)
             more = _word_on_newer(service) if model == config.DEFAULT_MODEL else ""
-    except InvalidInputError as error:
-        return Check("Gemini model", "fail", error.message, MODEL_REMEDY)
     except ToolkitError as error:
+        if error.code == "unknown_model":
+            return Check("Gemini model", "fail", error.message, MODEL_REMEDY)
         if isinstance(error, ServiceRefusedError) and COUNTRY not in error.message:
             # A lookup has no video, so only the key can cause the refusal.
             remedy = f"Do what this message says, or {config.gemini_remedy()}"

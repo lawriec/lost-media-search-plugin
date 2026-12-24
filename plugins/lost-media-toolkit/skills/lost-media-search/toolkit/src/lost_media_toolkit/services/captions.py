@@ -7,7 +7,7 @@ from dataclasses import dataclass, replace
 from pathlib import Path
 
 from lost_media_toolkit.client import files
-from lost_media_toolkit.models.errors import InvalidInputError, ServiceFailedError
+from lost_media_toolkit.models.errors import InvalidInputError
 from lost_media_toolkit.models.timestamps import clock
 
 FORMATS = ("json3", "vtt", "srt")
@@ -145,7 +145,7 @@ def _read(source: Path, kind: str) -> list[Cue]:
     except (AttributeError, KeyError, TypeError, ValueError) as error:
         reason = f": {error}" if isinstance(error, ValueError) else ""
         message = f"{source.name} is not a correct {kind} file{reason}."
-        raise ServiceFailedError(
+        raise InvalidInputError(
             message,
             code="captions_not_read",
             not_done="the command wrote no text.",
@@ -157,12 +157,13 @@ def _read(source: Path, kind: str) -> list[Cue]:
 
 def convert(source: Path, *, out: Path | None) -> Converted:
     """Write the captions of a file as lines of the form `[HH:MM:SS] text`."""
+    files.require_file(source, not_done="the command wrote no text.")
     kind = source.suffix.lower().removeprefix(".")
     if kind not in FORMATS:
         message = f"{source.name} has no known caption format in its name."
         raise InvalidInputError(
             message,
-            code="unknown_format",
+            code="unsupported_format",
             not_done="the command wrote no text.",
             next_step="give a file with the extension .json3, .vtt or .srt. yt-dlp "
             "writes json3 with --sub-format json3.",

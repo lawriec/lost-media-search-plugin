@@ -11,6 +11,7 @@ from click.testing import CliRunner
 from lost_media_toolkit.commands.cli import main
 from lost_media_toolkit.commands.search import EXAMPLES, SHORT_SNIPPET, SHOWN_ROWS
 from lost_media_toolkit.models.site_sets import SITE_SETS
+from lost_media_toolkit.models.timestamps import seconds_of
 
 from tests.toolkit.fake_web import FakeWeb, html_answer
 from tests.toolkit.kagi_web import (
@@ -36,23 +37,21 @@ PARTS = (
     *("--site", "radiotimes.com", "--not-site", "radiotimes.com/tv/sci-fi"),
 )
 FILTERS = {
-    "from": "2005-01-01",
-    "to": "2010-06-30",
+    "since": "2005",
+    "until": "2010-06",
     "site": ["wikis", "a.org"],
     "not_site": ["b.org/c"],
     "filetype": "pdf",
-    "sites": None,
 }
 NO_FILTERS = {
-    "from": None,
-    "to": None,
+    "since": None,
+    "until": None,
     "site": [],
     "not_site": [],
     "filetype": None,
-    "sites": None,
 }
 FILTER_TEXT = {
-    ("--sites", "old-hosts"): ", on old-hosts",
+    ("--site", "old-hosts"): ", on old-hosts",
     ("--site", "a.org"): ", on a.org",
     ("--to", "2001"): ", to 2001-12-31",
 }
@@ -101,9 +100,8 @@ def test_a_plain_search_sends_only_the_query_the_kind_and_safe_search_off(
         (("--region", "jp"), "filters", {"safe_search": False, "region": "JP"}),
         (("--page", "2"), "page", 2),
         (("--site", "wikis"), "lens", {"sites_included": WIKIS}),
-        (("--sites", "wikis"), "lens", {"sites_included": WIKIS}),
         (
-            ("--site", "wikis", "--site", "tvtropes.org", "--site", "a.org/b"),
+            ("--site", "wikis,tvtropes.org", "--site", "a.org/b"),
             "lens",
             {"sites_included": [*WIKIS, "a.org/b"]},
         ),
@@ -180,11 +178,10 @@ def test_each_kind_gives_its_rows_with_their_fields(
     assert set(result["results"][0]) == fields
     urls = [row["url"] for row in group(kind, channels)] if channels else []
     assert [row["url"] for row in result["channels"]] == urls
-    assert {name: result[name] for name in ("query", "kind", "region", "sites")} == {
+    assert {name: result[name] for name in ("query", "kind", "region")} == {
         "query": QUERY,
         "kind": kind,
         "region": None,
-        "sites": None,
     }
     assert (result["page"], result["service"]) == (1, "kagi")
 
@@ -200,9 +197,8 @@ def test_the_shows_of_a_podcast_search_are_channels(web: FakeWeb) -> None:
     assert [set(row) for row in result["channels"]] == [{"title", "url", "date"}] * len(
         shows
     )
-    assert (
-        result["results"][0]["duration"]
-        == (group("podcasts", "podcast")[0]["props"]["duration"])
+    assert result["results"][0]["duration"] == seconds_of(
+        group("podcasts", "podcast")[0]["props"]["duration"]
     )
 
 
@@ -216,7 +212,7 @@ def test_a_video_and_an_image_have_their_own_facts(web: FakeWeb) -> None:
 
     props = group("videos", "video")[0]["props"]
     assert (video["duration"], video["channel"], video["views"]) == (
-        props["duration"],
+        seconds_of(props["duration"]),
         props["creator_name"],
         props["view_count"],
     )
@@ -270,10 +266,14 @@ def test_a_region_a_set_and_a_page_are_in_the_result(web: FakeWeb) -> None:
     )
 
     region = result_of(run("黄金バット", "--region", "JP"))
-    sites = result_of(run(QUERY, "--sites", "wikis"))
+    sites = result_of(run(QUERY, "--site", "wikis"))
     page = result_of(run(QUERY, "--page", "2"))
 
-    assert (region["region"], sites["sites"], page["page"]) == ("JP", "wikis", 2)
+    assert (region["region"], sites["site"], page["page"]) == (
+        "JP",
+        ["wikis"],
+        2,
+    )
     assert "ja" in {row["language"] for row in region["results"]}
     hosts = {httpx.URL(row["url"]).host for row in sites["results"]}
     assert all(host.endswith(SITE_SETS["wikis"].hosts) for host in hosts)
@@ -348,7 +348,7 @@ def test_the_first_day_of_a_period_is_complete(web: FakeWeb) -> None:
     assert len(dates) < len(recorded)
     assert min(dates) < before
     assert sent(web)["filters"]["after"] == before
-    assert (result["from"], result["to"]) == (first, None)
+    assert (result["since"], result["until"]) == (first, None)
 
 
 @pytest.mark.usefixtures("ledger")
@@ -366,23 +366,18 @@ def test_a_row_with_no_date_stays_in_a_period(web: FakeWeb) -> None:
 @pytest.mark.usefixtures("ledger")
 def test_the_filters_are_in_the_summary_and_in_the_result(web: FakeWeb) -> None:
     """The summary gives the first and the last day, and each site one time."""
-    web.add(SEARCH, answer("kagi/web"), answer("kagi/web"), answer("kagi/web"))
-    args = ("--from", "2005", "--to", "2010-06", "--site", "wikis", "--site", "a.org")
+    web.add(SEARCH, answer("kagi/web"), answer("kagi/web"))
+    args = ("--from", "2005", "--to", "2010-06", "--site", "wikis,a.org")
     more = ("--not-site", "b.org/c", "--not-site", "b.org/c", "--filetype", "pdf")
 
     envelope = json.loads(run(QUERY, *args, "--site", "a.org", *more).stdout)
     plain = json.loads(run(QUERY).stdout)
-    one_set = json.loads(run(QUERY, "--sites", "wikis").stdout)
 
     filters = "from 2005-01-01 to 2010-06-30, on wikis, a.org, not on b.org/c, of the"
     assert f"for '{QUERY}', {filters} type pdf." in envelope["summary"]
     assert envelope["result"] | FILTERS == envelope["result"]
     assert plain["result"] | NO_FILTERS == plain["result"]
     assert f"for '{QUERY}'." in plain["summary"]
-    assert (one_set["result"]["sites"], one_set["result"]["site"]) == (
-        "wikis",
-        ["wikis"],
-    )
     assert sent_all(web)[0]["lens"] == {
         "sites_included": [*WIKIS, "a.org"],
         "sites_excluded": ["b.org/c"],
@@ -539,7 +534,6 @@ def test_each_example_of_the_help_is_a_command_that_works(web: FakeWeb) -> None:
 
     assert examples == list(EXAMPLES)
     assert [result.exit_code for result in results] == [0] * len(EXAMPLES)
-    assert "--sites" not in text
 
 
 @pytest.mark.usefixtures("ledger")
@@ -548,7 +542,7 @@ def test_each_example_of_the_help_is_a_command_that_works(web: FakeWeb) -> None:
     [
         (('"no such phrase"',), ["these exact words"]),
         (("site:a.org x",), ["`lmt archive`"]),
-        (("x", "--sites", "old-hosts"), ["`lmt archive`"]),
+        (("x", "--site", "old-hosts"), ["`lmt archive`"]),
         (("x", "--site", "a.org"), ["`lmt archive`"]),
         (("x before:2001-01-01",), ["can remove a page with no known date"]),
         (("x", "--to", "2001"), ["can remove a page with no known date"]),
