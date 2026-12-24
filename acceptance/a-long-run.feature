@@ -8,7 +8,7 @@ Feature: A long run
 
   Background:
     Given the plugin as a user gets it, in a new session and a new empty folder
-    And the harness has the permission mode for a long run that "README.md" gives, and not the mode that turns off all checks
+    And the harness has the permission mode that step 5 of "INSTALL.md" gives, and not the mode that turns off all checks
     And the environment has "KAGI_API_KEY", and it has no "GEMINI_API_KEY"
     And the user has these facts:
       | Question         | Answer                                                                                          |

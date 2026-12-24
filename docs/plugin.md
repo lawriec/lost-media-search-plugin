@@ -11,8 +11,9 @@ The plugin has no MCP server, no hooks and no folder `bin/`: Claude chat and Cow
 
 ## How a user gets the plugin
 
-- `README.md` is for a person: what the product is, what each app can do, and the choices of the user.
-- `INSTALL.md` is for an agent that installs the plugin: the steps for each harness, the check with `lmt doctor`, the two keys and the optional settings.
+- `README.md` is for a person: what the product is, what an agent needs, the set-up for Claude Code, and the choices of the user.
+  It names Claude Code and tells little about each other app, because the toolkit is a skill with a command-line tool, and the facts of an app change quickly.
+- `INSTALL.md` is for an agent that installs the plugin: the steps for each harness, the check with `lmt doctor`, the two keys, the optional settings and the permission mode.
 - `plugins/lost-media-toolkit/README.md` ships with the plugin.
   It is for a user who has the plugin, and it holds the results of the acceptance tests.
 - The address of the repository is in `README.md` and one time in `INSTALL.md`, and in no other live file.
@@ -71,14 +72,30 @@ A test with Claude Code 2.1.355 and Codex CLI 0.177.3 installed the plugin from 
   Claude Code asks the user again for a command that sets a variable, or that joins `lmt` with another command, such as `cd`.
   It also asks before the agent reads a reference file of the skill, which is outside the folder of the user.
 - In a session with nobody to answer, such a command stops, and the agent then runs single commands.
-- The permission modes for a long run, from the documentation of each product (2026-12-23):
+- The permission modes in which a model checks each action, from the documentation of each product (2026-12-23), or from a test where the text says so:
   - Claude Code: auto mode, which a new session in a terminal has by default since version 2.1.283.
+    The Code tab of the Claude desktop app has "Auto" in its mode selector.
+    In a run with `claude -p` on 2026-12-23, auto mode refused no command.
   - Codex CLI: "Approve for me" in the menu of `/permissions`, or `approvals_reviewer = "auto_review"`, with `approval_policy = "on-request"`.
     These keys work for a new session and for one that continues.
     `codex`, `codex resume` and `codex exec` have the option `--approve-for-me`, and `codex exec resume` refuses it (version 0.177.3).
-    `codex exec` ran the toolkit with these keys on 2026-12-23.
+    `codex exec` ran the toolkit with these keys on 2026-12-23, in two runs.
     The command `/approve` is different: it permits one more try of an action that the review refused.
+  - ChatGPT desktop app: "Approve for me" is the default.
+  - Cowork: "Auto" is the usual start on a Pro, Max, Ultra or Team plan, and not on an Enterprise plan.
+  - The documentation of ChatGPT on the web and of Claude chat gives no such mode.
   - No test shows if one of these modes permits the start command of the toolkit each time.
+
+**The browser.**
+
+- Claude Code in a terminal uses the Claude in Chrome extension, on a paid plan.
+  It is the real browser of the user, with all of its sign-ins.
+- The Code tab of the Claude desktop app and the ChatGPT desktop app have a built-in browser.
+  It has a separate profile, which keeps the sign-ins that the user makes there.
+  The ChatGPT extension uses the real browser of the user.
+- Codex CLI has no browser, but it has a web search, and the agent opens a page with `lmt browser`.
+- Claude chat and Cowork have the built-in browser of the desktop app, or Claude in Chrome.
+- ChatGPT on the web has a cloud browser, with a session in which the user can sign in.
 - The browsers of Claude refuse Reddit (2026-12-23).
 
 **A temporary configuration folder.**
@@ -100,7 +117,8 @@ A test with Claude Code 2.1.355 and Codex CLI 0.177.3 installed the plugin from 
 - `lmt ask` and `lmt transcribe` do not depend on the model of the harness.
 
 A person tested the toolkit by hand on 2026-12-24 in Claude Code, Codex CLI, the ChatGPT desktop app, and the part of the Claude desktop app that joins chat and Cowork, and it worked in each one.
-The versions of the apps were not recorded, and these tests do not prove a long run.
+The versions of the apps were not recorded.
+The tests in the ChatGPT desktop app and in Cowork ran with automatic approval, and these tests do not prove a long run.
 No test ran in the Code tab of the Claude desktop app or in ChatGPT on the web.
 The documentation of the two cloud computers does not say if uv is there, but the toolkit started in Cowork.
 `acceptance/hand-tests.md` is the checklist for a test by hand in the desktop apps and the cloud apps.
