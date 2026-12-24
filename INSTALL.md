@@ -155,6 +155,11 @@ Each key is optional, and each other command works with no key.
 Each search with the Kagi key costs 0.012 USD, and there is no free part.
 `README.md` of the repository gives the costs of the Gemini key.
 
+The keys work when the harness runs commands on the computer of the user.
+Claude chat and Cowork usually run them on a cloud computer, and ChatGPT on the web always does.
+Their documentation gives no place for a key.
+There, tell the user this, and go to step 4.
+
 Ask the user one time which keys they want.
 If they want none, go to step 4.
 If they want one, tell the user these steps, and let the user do them:
