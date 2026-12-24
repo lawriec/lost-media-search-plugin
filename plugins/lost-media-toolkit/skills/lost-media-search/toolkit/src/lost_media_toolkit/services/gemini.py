@@ -283,12 +283,14 @@ def check_key() -> Check:
         )
     if config.gemini_key() is None:
         detail = f"GEMINI_API_KEY is not set. {ADDS}"
-        return Check("Gemini key", "skip", detail, sentence(config.GEMINI_REMEDY))
+        return Check("Gemini key", "skip", detail, sentence(config.gemini_remedy()))
     try:
         config.require_gemini_key()
     except SetupMissingError as error:
         return Check("Gemini key", "fail", sentence(error.message), error.next_step)
-    return Check("Gemini key", "ok", f"GEMINI_API_KEY is set. {ADDS}")
+    place = config.source(config.GEMINI_KEY_VARIABLE)
+    detail = f"GEMINI_API_KEY is set, from {place}. {ADDS}"
+    return Check("Gemini key", "ok", detail)
 
 
 def check_model() -> Check:
@@ -306,7 +308,7 @@ def check_model() -> Check:
     except ToolkitError as error:
         if isinstance(error, ServiceRefusedError) and COUNTRY not in error.message:
             # A lookup has no video, so only the key can cause the refusal.
-            remedy = f"Do what this message says, or {config.GEMINI_REMEDY}"
+            remedy = f"Do what this message says, or {config.gemini_remedy()}"
             return Check("Gemini model", "fail", error.message, remedy)
         return service_problem(
             "Gemini model", error, hosts=HOST, instead=INSTEAD, later=LATER

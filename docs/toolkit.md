@@ -127,7 +127,7 @@ The commands and the services use these modules for each task that two of them s
 
 | Module | Use |
 | --- | --- |
-| `models/config.py` | `VERSION`, `gemini_key()`, `require_gemini_key()`, `kagi_key()`, `require_kagi_key()`, `model()`, `mask(url)`, `redact(text)`, `redact_data(data)`, `KEY_VARIABLES`, `GEMINI_REMEDY`, `KAGI_REMEDY` and `YT_DLP`, the start command of yt-dlp |
+| `models/config.py` | `VERSION`, `gemini_key()`, `require_gemini_key()`, `kagi_key()`, `require_kagi_key()`, `model()`, `mask(url)`, `redact(text)`, `redact_data(data)`, `KEY_VARIABLES`, `gemini_remedy()`, `kagi_remedy()` and `YT_DLP`, the start command of yt-dlp |
 | `models/errors.py` | The error classes, and `Partial` for what a command saved before it stopped |
 | `models/results.py` | `Result`, `Shown`, `Check`, `service_problem` and `sentence` |
 | `models/prices.py`, `services/ledger.py` | The cost of a paid call, and the ledger with the check before the call, as `docs/costs.md` tells |
@@ -148,16 +148,25 @@ The commands and the services use these modules for each task that two of them s
 | Variable | Use | Default |
 | --- | --- | --- |
 | `KAGI_API_KEY` | The key for `search` | None: this command stops with exit code 3 and names the web search of the harness |
-| `GEMINI_API_KEY` | The key for `ask` and `transcribe` | None: these two commands stop with exit code 3 and `GEMINI_REMEDY` |
+| `GEMINI_API_KEY` | The key for `ask` and `transcribe` | None: these two commands stop with exit code 3 and `gemini_remedy()` |
 | `LMT_GEMINI_MODEL` | The model for `ask` and `transcribe` | `gemini-helium` |
 | `LMT_HOME` | The state folder | The state folder of the platform, from `platformdirs` |
+| `LMT_ENV_FILE` | The path of the `.env` file, for the tests and for a person who keeps it in another place | `~/.config/lost-media-toolkit/.env` on each system |
 | `GOOGLE_API_KEY` | Not used. `lmt doctor` gives a warning when it is set, because the Google library prefers it | None |
 
 An empty variable, or one with only spaces, is the same as no variable.
 No output shows the value of a key or the password of a proxy.
-`config.redact` changes each key and each proxy password of the environment to `***` in plain text, in each text value of the JSON envelope before it encodes the JSON, and in each result file.
+`config.redact` changes each key of the environment and of the `.env` file, and each proxy password, to `***` in plain text, in each text value of the JSON envelope before it encodes the JSON, and in each result file.
 A file with the content of a source, such as a page or captions, stays as it is.
 `config.mask` shows a proxy URL with `***` for the password.
+
+### The `.env` file
+
+`models/env_file.py` reads one file in a fixed place, and `config.variable` uses it when the environment has no value.
+
+- It gives the first four variables of the table, and no proxy or certificate, because yt-dlp and ia do not read the file.
+- A line is `NAME=value`, also with `export`, quotes or a comment after a space and `#`.
+- A file that cannot be read stops no command: the check `env file` of `lmt doctor` tells the problem, with the number of a wrong line and never its text, because it can be a key.
 
 ### The state folder
 

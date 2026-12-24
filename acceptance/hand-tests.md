@@ -55,6 +55,8 @@ Do these steps in the same order, and write "yes", "no" or the exact message for
    Set `GEMINI_API_KEY` there, start again, and run `lmt doctor`.
    Does the check `Gemini key` have the state `ok`?
    Do the same with `KAGI_API_KEY`.
+   In an app on your computer, also try the file `~/.config/lost-media-toolkit/.env` in place of the environment.
+   Can `lmt` read it there?
    Then tell the agent to make an investigation folder with `lmt init`, and write "Use lmt search to find pages about Cry Baby Lane".
    Does it give results?
    This costs about one cent.

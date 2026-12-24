@@ -120,6 +120,7 @@ def without_keys(state: Path) -> dict[str, str]:
         if name not in config.KEY_VARIABLES and not name.startswith("LMT_")
     }
     env["LMT_HOME"] = str(state)
+    env["LMT_ENV_FILE"] = str(state / "no-file.env")
     return env
 
 

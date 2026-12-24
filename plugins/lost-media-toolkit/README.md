@@ -48,13 +48,14 @@ uvx --python 3.13 --from "<skill folder>/toolkit" lmt <command>
 
 ## The keys
 
-`lmt search` searches the web, and it needs the environment variable `KAGI_API_KEY`.
+`lmt search` searches the web, and it needs the key `KAGI_API_KEY`.
 Each search costs 0.012 USD, and there is no free part.
 With no key, the agent uses the web search of your app.
 
-`lmt ask` and `lmt transcribe` hear and watch a recording, and they need the environment variable `GEMINI_API_KEY`.
+`lmt ask` and `lmt transcribe` hear and watch a recording, and they need the key `GEMINI_API_KEY`.
 All other commands work with no key.
-`lmt doctor` tells how to get each key and where to put it.
+The keys go into the file `~/.config/lost-media-toolkit/.env`, or into the environment.
+`lmt doctor` tells how to get each key.
 Never put a key into the chat.
 
 A recording that the agent examines with these two commands goes to Google.

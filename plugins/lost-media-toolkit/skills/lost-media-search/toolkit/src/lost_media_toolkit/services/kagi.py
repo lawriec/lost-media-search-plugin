@@ -288,14 +288,15 @@ def check_key() -> Check:
             f"{config.KAGI_KEY_VARIABLE} is not set. {ADDS}: searches with operators, "
             "a region, dates, a set of sites and the full list of addresses."
         )
-        return Check("Kagi key", "skip", detail, sentence(config.KAGI_REMEDY))
+        return Check("Kagi key", "skip", detail, sentence(config.kagi_remedy()))
     try:
         config.require_kagi_key()
     except SetupMissingError as error:
         return Check("Kagi key", "fail", sentence(error.message), error.next_step)
+    name = config.KAGI_KEY_VARIABLE
     detail = (
-        f"{config.KAGI_KEY_VARIABLE} is set. {ADDS}. The check does not test the key, "
-        "because a search costs money."
+        f"{name} is set, from {config.source(name)}. {ADDS}. The check does not "
+        "test the key, because a search costs money."
     )
     return Check("Kagi key", "ok", detail)
 
