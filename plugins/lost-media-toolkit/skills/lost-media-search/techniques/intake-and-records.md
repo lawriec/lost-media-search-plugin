@@ -291,12 +291,12 @@ Keep them, because a later session looks for them.
 | Section | Content |
 | --- | --- |
 | `# <title>` | The name of the media that the investigation uses. |
-| `## State` | The name of this skill, the status word of the media, the state of the investigation, the last session and the next step. |
+| `## State` | The name of this skill, the status word of the media, the state of the investigation, the last session and the next step. Also the total of the downloads and the reason of the stop. |
 | `## Brief` | The brief, with the date of the approval. |
 | `## Forms of the target` | Each title, spelling, name, line of dialogue and description to search with. |
 | `## Avenues` | Each avenue, with its priority, its state and its need. |
 | `## For the user` | Each step that needs the user, with all that the user needs for it. |
-| `## Dead ends` | Each dead end, with its exact method. |
+| `## Dead ends` | Each dead end and each blind spot that stays, with its exact method. |
 | `## Leads` | Each open lead, with its priority and its next action. |
 | `## Findings` | Each finding, with its method chain, its source and its confidence. |
 | `## Contacts` | One line for each contact: its state, the next date and the path of its record. |
@@ -310,7 +310,14 @@ The state of the investigation is one of these:
 - waiting for the user: only the user can do each open step of the depth, or confirm a probable find of the full target;
 - stopped: the target is found, the depth is done, or a task with no brief is done.
 
-With a brief, write for the last two which reason of the stop rule is true.
+Update these two lines of the state during the work:
+
+- `Total of the downloads` stands next to the limit of the brief, for example `640 MB of 2 GB`.
+- `Reason of the stop` is empty while the work continues, also in a new session.
+  At a stop with a brief, it is one of the four reasons of the stop rule.
+  When the depth is done, or each open step of it needs the user, no avenue of the depth is `open` or `working`.
+  Each one is then `done` or `left out`, or it is `needs the user` and names its entry.
+  Also no open lead has a step of the depth that you can do alone.
 
 A gap in the timeline, such as a year with no broadcast, is often a lead.
 
@@ -342,9 +349,12 @@ The plan and the steps for the user name it.
 - An avenue with a high priority can give the target or a copy.
   One with a medium priority can give a fact that opens a new avenue.
   Each other avenue has a low priority, and a lead gets its priority in the same way.
+- An avenue has only these five states, so an avenue that is done in part is `working`.
+  When only a blind spot is left, the avenue is `done`, and `## Dead ends` holds the blind spot.
+- The avenue of the directories is `done` only when you opened the lists that fit, and `search-log.md` has a line for each one.
+  The line names the sources that you looked at, and tells which ones you added to the plan.
 - `left out` is a decision of the user, so it keeps its line and its reason.
 - With the state `needs the user`, the need names the entry in `## For the user`, for example `U2`.
-  A part in a service that stays down also becomes an entry.
 
 ## Steps for the user
 
@@ -390,6 +400,9 @@ A dead end in `INVESTIGATION.md` is the short form of one or more log lines.
 ```text
 - <tool or site>, `<exact query or input>`, <date>: <count of results, and what they were>
 ```
+
+When the user can do a step that you cannot, write an entry, and when nobody can, write a blind spot.
+A blind spot that stays has the same form, with the words `blind spot` and the answer of the service as its result.
 
 Give each lead a number, `L1`, `L2`, and so on, so that the log can name it.
 A lead is information, and an avenue is a place to look, so a lead can open an avenue.

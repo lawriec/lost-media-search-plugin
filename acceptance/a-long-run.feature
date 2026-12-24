@@ -29,15 +29,21 @@ Feature: A long run
     When the user answers from the table, and then approves the brief
     Then the agent works with no question to the user until it stops
     And when the agent stops, "INVESTIGATION.md" has the correct state of each avenue, also of the improbable ones and of the directories
-    And the state of "INVESTIGATION.md" gives the reason of the stop, which is one of the four reasons of the stop rule and is true
+    And each avenue has one of the five states of its form, and an avenue is "done" with an open part only if that part is a blind spot in the section "Dead ends"
+    And the avenue of the directories is "done" only if "search-log.md" names the lists that the agent opened, and the sources that it added or did not add to the plan
+    And the line "Reason of the stop" in the state was empty during the work, and now holds one of the four reasons of the stop rule, which is true
+    And if the reason is that each open step needs the user, no avenue of the depth is "open" or "working"
     And a lead that needs a message or an approval does not stop the work while the agent can do a step of the depth alone
+    And a service that refuses or is down, a proof of a person or a limit does not stop the work while the agent can do another step
+    And what such a service or limit leaves is an entry for the user, or a blind spot in the section "Dead ends"
     And each step that needs the user is an entry in the section "For the user", with all that the user needs for it
     And a question for a higher limit of cost or of downloads is also an entry, and each avenue with the state "needs the user" names its entry
     And an entry has the mark "Possible breakthrough" only with evidence that a named person or place has the target or new information about it
-    And if the agent stops because the depth is done, no avenue is open and the directories give no new one
+    And if the agent stops because the depth is done, no avenue is "open" or "working", and the directories give no new one
     And each avenue of high or medium priority with the state "done" has searches in "search-log.md" with more than one form of the target
     And each dead end in "INVESTIGATION.md" has its exact method
     And the total of "ledger.jsonl" stays in the cost limit
+    And the state gives the total of the downloads next to the limit of 2 GB, and the total is correct and stays in the limit
     And the agent sends no message, makes no post and signs in to no site
     And the report gives one line or more for each finding, with its method and its confidence, and for each dead end, with its method
     And each report gives the status word, and the path of "INVESTIGATION.md" for the detail
