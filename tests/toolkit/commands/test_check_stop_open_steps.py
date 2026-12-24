@@ -56,7 +56,7 @@ def test_the_plain_text_shows_the_list_after_the_points(tmp_path: Path) -> None:
     assert "no point" in lines[1]
     assert lines[2].endswith(": L1 | high | a tape | a forum | read the catalogue")
     assert lines[3].endswith(": U1 | Send the letter")
-    assert lines[4].startswith("next: ")
+    assert lines[4] == "The search log:"
 
 
 def test_a_file_with_no_open_lead_and_no_open_entry_shows_no_list(

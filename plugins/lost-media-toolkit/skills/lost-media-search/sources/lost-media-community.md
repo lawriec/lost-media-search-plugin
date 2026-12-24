@@ -224,7 +224,7 @@ It can also give HTTP 301 to the same address (checked 2026-12-24).
   4. Give the link to the user, and ask for the text.
   5. For a large search, use the data files, which are torrents.
      The file about file hosts and torrents gives them, by subreddit and by month.
-- **Later**, do the search again, and write in the search log that it waits.
+- **Later**, do the search again, and write in `INVESTIGATION.md` that it waits.
 
 ## Other communities
 

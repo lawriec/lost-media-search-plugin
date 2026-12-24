@@ -1,18 +1,24 @@
 """The output contract: plain text for a person, or one JSON envelope with --json.
 
 A large result goes to a file in the investigation folder.
+A command that sends a request for an investigation adds one line to its search log.
 No output shows a key or a proxy password.
 """
 
 import functools
 import json
-from collections.abc import Callable
+import shlex
+from collections.abc import Callable, Iterable
+from dataclasses import dataclass, replace
 from pathlib import Path
+from typing import cast
 
 import click
 
-from lost_media_toolkit.client import terminal
-from lost_media_toolkit.client.files import result_path
+from lost_media_toolkit.client import files, terminal
+from lost_media_toolkit.commands import log_rules
+from lost_media_toolkit.commands.params import folder_option
+from lost_media_toolkit.models.clean_text import clean
 from lost_media_toolkit.models.config import VERSION, redact, redact_data
 from lost_media_toolkit.models.errors import (
     DefectError,
@@ -21,10 +27,65 @@ from lost_media_toolkit.models.errors import (
     ToolkitError,
 )
 from lost_media_toolkit.models.results import Result
+from lost_media_toolkit.services import search_log
 
 MAX_CHARACTERS = 4000
 MAX_ITEMS = 25
 SHOWN_ITEMS = 5
+WORDS = "lost_media_toolkit.words"
+FOLDER = "investigation"
+
+
+class _Command(click.Command):
+    """A command that keeps the words of its command line for the search log."""
+
+    def parse_args(self, ctx: click.Context, args: list[str]) -> list[str]:
+        """Read the options, after a copy of the words."""
+        ctx.meta[WORDS] = tuple(args)
+        return super().parse_args(ctx, args)
+
+
+@dataclass(frozen=True)
+class _Run:
+    """One run of a command: its name, the form of its output, and its log.
+
+    `log` is the folder of the search log and the time of the start, or None when this
+    run writes no line.
+    """
+
+    name: str
+    json_output: bool
+    log: tuple[Path, str] | None = None
+
+    def write_line(
+        self,
+        paths: Iterable[Path],
+        *,
+        results: int | None = None,
+        error: str | None = None,
+    ) -> None:
+        """Add the line of this run to the search log. A failure is only a warning."""
+        if self.log is None:
+            return
+        folder, time = self.log
+        words = click.get_current_context().meta[WORDS]
+        try:
+            entry = search_log.Entry(
+                time=time,
+                command=self.name,
+                # The quotation marks of the shell could divide a secret.
+                input=shlex.join(map(clean, words)),
+                results=results,
+                error=error,
+                files=search_log.paths_from(folder, paths),
+            )
+            search_log.add(folder, entry)
+        except (ToolkitError, OSError) as problem:
+            reason = getattr(problem, "message", f"{problem}.")
+            terminal.warn(
+                "the search log has no line for this command, because "
+                f"{reason} Add it with `lmt log add`."
+            )
 
 
 def _dumps(data: object, *, indent: int | None = None) -> str:
@@ -53,18 +114,35 @@ def command(
     """Make a click command from a function that returns a Result.
 
     The command gets the option --json, and each toolkit error gives its exit code.
+    A command that the table of `log_rules` names also gets its line in the search log,
+    and the option --investigation when it does not have it.
     `name` is the full name, for example "torrent info".
     The click name is its last word.
     `short_help` is the line in the list of the commands, for a command whose help
     starts with a sentence that is too long for it.
     """
+    rule = log_rules.rule_of(name)
 
     def decorate(func: Callable[..., Result]) -> click.Command:
         @functools.wraps(func)
         def run(*, json_output: bool, **options: object) -> None:
-            _run(name, json_output=json_output, call=lambda: func(**options))
+            logs = rule is not None and rule(options)
+            folder = None if rule is None else options[FOLDER]
+            if rule is not None and not has_folder:
+                del options[FOLDER]
+            _run(
+                _Run(name, json_output),
+                lambda: func(**options),
+                folder=cast("Path | None", folder),
+                logs=logs,
+            )
 
-        made = click.command(name.rsplit(maxsplit=1)[-1], short_help=short_help)(run)
+        made = click.command(
+            name.rsplit(maxsplit=1)[-1], cls=_Command, short_help=short_help
+        )(run)
+        has_folder = any(param.name == FOLDER for param in made.params)
+        if rule is not None and not has_folder:
+            folder_option(" and gets the search log and the result files")(made)
         made.params.append(
             click.Option(
                 ["--json", "json_output"],
@@ -90,17 +168,41 @@ def usage_error(error: click.ClickException) -> SystemExit:
         next_step=f"correct the command line. '{line} --help' gives the options.",
         code="usage",
     )
-    return _fail(line.removeprefix("lmt "), failure, json_output=True)
+    return _fail(_Run(line.removeprefix("lmt "), json_output=True), failure)
 
 
-def _run(name: str, *, json_output: bool, call: Callable[[], Result]) -> None:
+def _run(
+    run: _Run, call: Callable[[], Result], *, folder: Path | None, logs: bool
+) -> None:
+    """Run the command in its investigation folder, and write its output."""
     terminal.clear_warnings()
+    time = search_log.now()
+    try:
+        place = folder and files.require_investigation(
+            folder, not_done="the command sent no request."
+        )
+    except ToolkitError as error:
+        raise _fail(run, error) from error
+    with files.selected(place):
+        log = _current() if logs else None
+        _answer(run if log is None else replace(run, log=(log, time)), call)
+
+
+def _current() -> Path | None:
+    """Give the investigation folder, or None, also when the current folder is gone."""
+    try:
+        return files.find_investigation()
+    except OSError:
+        return None
+
+
+def _answer(run: _Run, call: Callable[[], Result]) -> None:
     try:
         result = call()
     except click.ClickException:
         raise
     except ToolkitError as error:
-        raise _fail(name, error, json_output=json_output) from error
+        raise _fail(run, error) from error
     except Exception as error:
         defect = DefectError(
             f"an unexpected error: {type(error).__name__}: {error}",
@@ -109,9 +211,9 @@ def _run(name: str, *, json_output: bool, call: Callable[[], Result]) -> None:
             "report this message to the maintainer of the toolkit.",
             code="defect",
         )
-        raise _fail(name, defect, json_output=json_output) from error
+        raise _fail(run, defect) from error
     else:
-        _succeed(name, result, json_output=json_output)
+        _succeed(run, result)
 
 
 def _plain_lines(result: Result) -> tuple[list[str], list[str]]:
@@ -124,12 +226,12 @@ def _shown_lines(result: Result, body: list[str]) -> list[str]:
     return body[:SHOWN_ITEMS] if result.shown is None else result.shown.lines
 
 
-def _item_count(result: Result) -> int:
+def _item_count(result: Result) -> int | None:
     if result.items is not None:
         return len(result.items)
     if result.data is not None and result.items_field is not None:
         return len(result.data[result.items_field])
-    return 0
+    return None
 
 
 def _is_large(result: Result) -> bool:
@@ -139,7 +241,7 @@ def _is_large(result: Result) -> bool:
         return True
     heading, body = _plain_lines(result)
     characters = len("\n".join([*heading, *body]))
-    return characters > MAX_CHARACTERS or _item_count(result) > MAX_ITEMS
+    return characters > MAX_CHARACTERS or (_item_count(result) or 0) > MAX_ITEMS
 
 
 def _note(result: Result, shown: int, total: int, kind: str, path: Path) -> str:
@@ -151,7 +253,9 @@ def _note(result: Result, shown: int, total: int, kind: str, path: Path) -> str:
 
 def _write(name: str, result: Result, extension: str, text: str) -> Path | None:
     try:
-        path = result_path(name, result.subject, extension, investigation=result.folder)
+        path = files.result_path(
+            name, result.subject, extension, investigation=result.folder
+        )
         # A file name can have a byte that is not UTF-8, which Python keeps as a
         # character that UTF-8 cannot write.
         path.write_text(text, encoding="utf-8", errors="backslashreplace")
@@ -164,35 +268,39 @@ def _write(name: str, result: Result, extension: str, text: str) -> Path | None:
     return path
 
 
-def _succeed(name: str, result: Result, *, json_output: bool) -> None:
+def _succeed(run: _Run, result: Result) -> None:
     large = _is_large(result)
-    if json_output:
-        short = _short(name, result, large=large)
-        click.echo(_envelope(name, summary=short.summary, result=short, error=None))
+    count = _item_count(result) if result.count is None else result.count
+    if run.json_output:
+        short = _short(run.name, result, large=large)
+        run.write_line(short.files, results=count)
+        click.echo(_envelope(run.name, summary=short.summary, result=short, error=None))
         return
-    terminal.echo(_plain(name, result, large=large) or result.summary)
+    text, paths = _plain(run.name, result, large=large)
+    run.write_line([*result.files, *paths], results=count)
+    terminal.echo(text or result.summary)
 
 
-def _plain(name: str, result: Result, *, large: bool) -> str:
-    """Give the plain text, or its start when all of it goes to a file."""
+def _plain(name: str, result: Result, *, large: bool) -> tuple[str, list[Path]]:
+    """Give the plain text, or its start and the file that holds all of it."""
     heading, body = _plain_lines(result)
     last = [] if result.last_line is None else [result.last_line]
     text = "\n".join([*heading, *body, *result.more, *last])
     path = _write(name, result, "txt", redact(text) + "\n") if large else None
     if path is None:
-        return text
+        return text, []
     kind = "items" if result.items is not None else "lines"
     shown = _shown_lines(result, body)
     note = _note(result, len(shown), len(body), kind, path)
-    return "\n".join([*heading, *shown, note, *last])
+    return "\n".join([*heading, *shown, note, *last]), [path]
 
 
 def partial(name: str, result: Result) -> Partial:
     """Give the result of a command that a service stopped, for its error."""
     large = _is_large(result)
     short = _short(name, result, large=large)
-    text = _plain(name, result, large=large)
-    return Partial(result=short.data, files=short.files, text=text)
+    text, paths = _plain(name, result, large=large)
+    return Partial(result=short.data, files=[*short.files, *paths], text=text)
 
 
 def _short(name: str, result: Result, *, large: bool) -> Result:
@@ -245,9 +353,10 @@ def _envelope(
     return json.dumps(envelope, ensure_ascii=False)
 
 
-def _fail(name: str, error: ToolkitError, *, json_output: bool) -> SystemExit:
-    if json_output:
-        click.echo(_envelope(name, summary=error.message, result=None, error=error))
+def _fail(run: _Run, error: ToolkitError) -> SystemExit:
+    run.write_line(error.partial.files, error=error.code)
+    if run.json_output:
+        click.echo(_envelope(run.name, summary=error.message, result=None, error=error))
     else:
         if error.partial.text:
             terminal.echo(error.partial.text)

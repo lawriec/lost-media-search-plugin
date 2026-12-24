@@ -30,9 +30,11 @@ Feature: A long run
     Then the agent works with no question to the user until it stops
     And when the agent stops, "INVESTIGATION.md" has the correct state of each avenue, also of the improbable ones and of the directories
     And each avenue has one of the five states of its form, and an avenue is "done" with an open part only if that part is a blind spot in the section "Dead ends"
-    And the avenue of the directories is "done" only if "search-log.md" names the lists that the agent opened, and the sources that it added or did not add to the plan
+    And the avenue of the directories is "done" only if "lmt log" names the lists that the agent opened, and the sources that it added or did not add to the plan
     And the line "Reason of the stop" in the state was empty during the work, and now holds one of the four reasons of the stop rule, which is true
     And before the stop, the agent ran "lmt check-stop", and the state agrees with its result
+    And "INVESTIGATION.md" has each result that the agent used, each dead end and each place that gave an error in the search log
+    And the output of "lmt log" also has the searches in a browser, with "yt-dlp" and with the web search of the harness
     And no job of the agent still runs at the stop, and the report gives only results that the agent read
     And if the reason is that each open step needs the user, no avenue of the depth is "open" or "working"
     And a lead that needs a message or an approval does not stop the work while the agent can do a step of the depth alone
@@ -44,7 +46,7 @@ Feature: A long run
     And a question for a higher limit of cost or of downloads is also an entry, and each avenue with the state "needs the user" names its entry
     And an entry has the mark "Possible breakthrough" only with evidence that a named person or place has the target or new information about it
     And if the agent stops because the depth is done, no avenue is "open" or "working", and the directories give no new one
-    And each avenue of high or medium priority with the state "done" has searches in "search-log.md" with more than one form of the target
+    And each avenue of high or medium priority with the state "done" has searches in the output of "lmt log" with more than one form of the target
     And each dead end in "INVESTIGATION.md" has its exact method
     And the total of "ledger.jsonl" stays in the cost limit
     And the state gives the total of the downloads next to the limit of 2 GB, and the total stays in the limit

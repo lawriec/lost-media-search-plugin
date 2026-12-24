@@ -263,8 +263,8 @@ lmt torrent info "magnet:?xt=urn:btih:08ada5a7a6183aae1e09d831df6748d566095a10&d
   Get its files over HTTP from the item.
 - **The torrent comes from a private tracker** (`private: true`).
   Only the members of the tracker get its peers, so tell the user its name and its file list.
-- **The log.**
-  Write each torrent in the search log, with its info hash, its name and the result.
+- **The record.**
+  Write each torrent that you examined into `INVESTIGATION.md`, with its info hash, its name and the result.
 
 | Flag of a file | What to do |
 | --- | --- |

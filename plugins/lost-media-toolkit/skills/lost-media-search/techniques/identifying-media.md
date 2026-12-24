@@ -64,7 +64,7 @@ This file tells how to name unidentified media from a memory, a frame, a sound o
    An engine matches the full composition, so each crop can find a different match.
 3. Search each crop in Google Lens, Yandex Images and TinEye, because each engine has a different index.
    In TinEye, sort the results by the oldest, to find the first appearance of the image.
-4. Record each engine, each crop and each result in the search log.
+4. Record each engine, each crop and each result with `lmt log add`.
 
 These engines need an upload or a public address of the image.
 

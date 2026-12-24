@@ -154,6 +154,20 @@ def test_out_names_the_folder_and_format_the_image_type(
     ]
 
 
+def test_the_name_of_a_frame_has_no_key(
+    film: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """The name of a file has small letters, so a later search does not find the key."""
+    monkeypatch.setenv("KAGI_API_KEY", "SeCret-Key")
+    source = tmp_path / f"SeCret-Key{film.suffix}"
+    source.write_bytes(film.read_bytes())
+
+    shown(run(source, "--at", "1", "--out", str(tmp_path / "out")))
+
+    [frame] = (tmp_path / "out").iterdir()
+    assert "secret" not in frame.name
+
+
 def test_plain_text_gives_one_line_for_each_frame(film: Path, tmp_path: Path) -> None:
     """The heading gives the count and the length of the video."""
     folder = tmp_path / "out"

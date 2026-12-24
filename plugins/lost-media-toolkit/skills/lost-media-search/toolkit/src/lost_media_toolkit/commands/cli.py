@@ -17,6 +17,7 @@ from lost_media_toolkit.commands import (
     game_names,
     gemini,
     investigation,
+    log,
     media,
     output,
     search,
@@ -58,6 +59,7 @@ for each in (
     torrent.group,
     cost.group,
     investigation.init,
+    log.group,
     investigation.check_stop,
     doctor.doctor,
 ):
