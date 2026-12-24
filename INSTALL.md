@@ -52,6 +52,9 @@ codex plugin marketplace add <repository>
 codex plugin add lost-media-toolkit@lost-media-toolkit
 ```
 
+The ChatGPT desktop app uses the plugins and the configuration of Codex CLI on the same computer.
+If the command `codex` is not there, use the part "Another agent" below.
+
 The second command gives the plugin root.
 The skill folder is `<plugin root>/skills/lost-media-search`.
 
@@ -92,6 +95,7 @@ The user does these steps:
    Click "Manage" next to "Allowed websites", and select "Any website".
    The usual level opens only the sites for packages, so the toolkit starts, but it reaches no wiki and no archive.
    On a Team or Enterprise plan, an administrator selects "All domains".
+   This setting lets the agent reach each site, so the user decides.
 3. Start a new chat.
 
 ### Another agent

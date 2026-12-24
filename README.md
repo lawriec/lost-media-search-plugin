@@ -1,7 +1,7 @@
 # Lost Media Toolkit
 
 The Lost Media Toolkit helps an AI agent to find lost, obscure and unidentified media: a missing episode, a deleted video, an old commercial, or a song that nobody can name.
-It works in Claude Code, Codex CLI, the ChatGPT desktop app, and Claude chat and Cowork.
+It works in Claude Code, Codex CLI, the ChatGPT desktop app, and chat and Cowork in the Claude desktop app.
 Other agents that read Agent Skills can use it.
 
 You describe what you remember.
@@ -72,7 +72,7 @@ The skill also uses `yt-dlp` for video sites and the `ia` command for the Intern
 
 The toolkit needs a shell and open network access.
 The best place is Claude Code: it runs on your own computer, and its commands can use the internet with no setting.
-These facts are from the documentation of each product and from our tests, on 2026-12-24.
+These facts are from the documentation of each product (2026-12-22) and from our tests (up to 2026-12-24).
 
 | App | Where commands run | Browser | Your sign-ins in the browser | Install | Test of the toolkit |
 | --- | --- | --- | --- | --- | --- |
@@ -80,7 +80,7 @@ These facts are from the documentation of each product and from our tests, on 20
 | Codex CLI | Your computer, in a sandbox that stops the network by default | None, but it has a web search and `lmt browser` | None | The commands below | Runs, when you turn on the internet |
 | Claude desktop app, Code tab | Your computer, with the plugins and settings of Claude Code | Built in | A separate profile, which keeps the sign-ins that you make there | The commands of Claude Code, in a terminal | No test |
 | ChatGPT desktop app | Your computer in a local chat, in the same sandbox as Codex CLI | Built in, or the ChatGPT extension | A separate profile, which keeps the sign-ins that you make there. The extension uses your real browser. | The sentence for each other agent | Runs, when you turn on the internet |
-| Claude chat and Cowork | Usually a cloud computer of Anthropic | Built in with the desktop app, or Claude in Chrome | As for the desktop app and for Claude in Chrome | Add the marketplace at <https://claude.ai/customize/plugins> | Runs, when you turn on the internet |
+| Claude chat and Cowork | Usually a cloud computer of Anthropic | Built in with the desktop app, or Claude in Chrome | As for the desktop app and for Claude in Chrome | Add the marketplace at <https://claude.ai/customize/plugins> | Runs in the desktop app, when you turn on the internet |
 | ChatGPT on the web | A cloud computer of OpenAI | A cloud browser | A session in the cloud, in which you can sign in | In Plugins, add the plugin folder as a ZIP file | No test |
 
 - **A browser** helps with a page that needs JavaScript.
@@ -93,7 +93,6 @@ These facts are from the documentation of each product and from our tests, on 20
   It opens a page that needs your sign-in only when you approve this for the site.
   The terms of the site can forbid automated access, and the site can close your account.
 - **In a cloud app**, the documentation does not tell how to set a key.
-  When the toolkit does not start, the agent can still use the method of the skill with the tools of the app.
 
 **What the model reads itself.**
 
@@ -129,10 +128,11 @@ Read https://raw.githubusercontent.com/lawriec/lost-media-toolkit/main/INSTALL.m
 ```
 
 **Turn on the internet for the agent.**
-Each app except Claude Code stops the commands of the agent from most sites, or from all of them, until you change a setting:
+Each app except Claude Code stops the commands of the agent from most sites, or from all of them:
 
-- **Codex CLI and the ChatGPT desktop app**: add the network lines of [INSTALL.md](INSTALL.md) to `~/.codex/config.toml`.
-- **Claude chat and Cowork**: in "Settings", "Capabilities", turn on "Use the internet while making files", and set "Allowed websites" to "Any website".
+- **Codex CLI and the ChatGPT desktop app**: approve each command that needs the internet.
+  To permit it one time for all sessions, ask the agent to do the part "Codex CLI, and the ChatGPT desktop app" of [INSTALL.md](INSTALL.md).
+- **Claude chat and Cowork**: in "Settings", "Capabilities", turn on "Use the internet while making files", and with "Manage" next to "Allowed websites", select "Any website" ("All domains" on a Team or Enterprise plan).
 
 Then start a new session, and ask: "Use the Lost Media Toolkit to run lmt doctor, and tell me what works."
 `INSTALL.md` also has the settings for a proxy and a company certificate, and the steps to update and remove the toolkit.
@@ -181,7 +181,7 @@ The agent does not ask for it.
 
 After you approve the brief, the agent works alone, with no message from you, until a reason of the stop rule in the brief.
 Use the mode in which a model checks each action, so that the app does not ask you each time.
-These steps are from the documentation of each product and from our tests, on 2026-12-24.
+These steps are from the documentation of each product (2026-12-23) and from our tests (up to 2026-12-24).
 
 | App | Steps | Did somebody test the steps with this toolkit? |
 | --- | --- | --- |
