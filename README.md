@@ -116,7 +116,8 @@ The two keys are optional, and the section "The keys" tells what each one adds.
    /plugin install lost-media-toolkit@lost-media-toolkit
    ```
 
-2. Use auto mode, in which a model checks each action, so that Claude Code does not ask you before each command.
+2. For autonomous work, you need auto mode, in which a model checks each action and Claude Code does not ask you before each command.
+   This mode lets the agent use the internet with some autonomy, and you accept the liability for what it does there.
    A new session in a terminal has it by default since version 2.1.283.
    If not, set `permissions.defaultMode` to `"auto"` in `~/.claude/settings.json`.
    Do not use the mode that turns off all checks.
