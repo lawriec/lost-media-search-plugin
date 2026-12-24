@@ -9,10 +9,21 @@
 - State of the investigation: intake
 - Last session: $date
 - Next step: read the material of the user, and ask a witness the first questions
+- Total of the downloads: 0 MB, with no limit yet
+- Reason of the stop:
 
 <!-- The state of the investigation is one of these: intake, approved, working, waiting for the user, stopped.
 It is intake until the user approves the brief.
-A task with no brief is working, and at its end it is stopped or waiting for the user. -->
+A task with no brief is working, and at its end it is stopped or waiting for the user.
+
+The total of the downloads stands next to the limit of the brief. Update it after each download.
+
+The reason of the stop is empty while the work continues. At a stop with a brief, it is one of these four:
+- the full target is found and the find passed its checks
+- the depth is done
+- each open step of the depth needs the user
+- only the user can confirm a probable find of the full target
+With the third reason, no avenue of the depth is open or working: each one is done, or it needs the user and names its entry. -->
 
 ## Brief
 
@@ -70,6 +81,8 @@ The user is responsible for what they approve here.
 ## Avenues
 
 <!-- No avenue is done while its line names a part that you did not measure or read, or must try again.
+An avenue has only the five states of the form. A part that is not done keeps it working, or needs the user when only the user can do the part.
+The avenue of the directories is done only when search-log.md names the lists that you opened, and the sources that you added or did not add.
 Write one line for each avenue, and update its state when you worked on it:
 - A<n> | <high, medium or low> | <open, working, done, needs the user or left out> | <the way to look, with its method> | <the need, with U<n> when the avenue waits for the user, or none> | <the next action, or the reason of the end>
 -->
@@ -90,7 +103,7 @@ Each step has this form, with its four lines:
 
 ## Dead ends
 
-<!-- Each dead end, with its exact method. Read this section first when you resume. -->
+<!-- Each dead end and each blind spot that stays, with its exact method. Read this section first when you resume. -->
 
 ## Leads
 

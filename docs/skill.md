@@ -62,8 +62,13 @@ The method has a start, a scout, an alignment, a brief, the work alone and a rep
   A test compares the two texts.
 - Before the agent stops with no find or probable find of the full target, it looks at each avenue, each open lead and each step of the plan.
   An agent can otherwise say that each open step needs the user, while it can still do some of them alone.
+  The state has a line for the reason of the stop, so a stop with no reason, or with an avenue that is `open` or `working`, is visible in the file.
   The line of an avenue shows what is open, so an avenue is not `done` while its line names an open part.
   With the depth `all avenues`, the improbable avenues and the directories have a line too.
+  The search log proves the work on the directories, because their line alone does not show which lists the agent opened.
+- A closed service or a limit closes only the steps that need it, so the agent does the other steps first.
+  A service can answer again later, so the agent tries it one time more before it writes what is left.
+- The state holds the total of the downloads next to the limit, because the toolkit does not count them.
 - A step that needs the user goes into `## For the user`, so that one open question does not stop the other avenues.
   Most investigations soon give a lead that needs a message.
   Such a lead does not stop the work while the agent can do a step of the depth alone.
@@ -196,7 +201,7 @@ Its text goes out of the skill when this test fails and the WerZatSong project d
 | The hook `skill reference file length` | Each other Markdown file of the skill has at most 500 lines |
 | The hook `skill sentence length` (`harness sentence-length`) | Each sentence of `SKILL.md` and of a reference file has at most 25 words. The section "How the hook counts a sentence" gives its rules |
 | The toolkit test `test_skill_commands.py` | Each `lmt <command>` in a Markdown file of the skill is a command of the toolkit, each option after it is an option of that command, the template of `INVESTIGATION.md` has the level 2 headings that `techniques/intake-and-records.md` describes, and each `curl` line to a web address sends the User-Agent of the product |
-| The toolkit test `test_investigation.py` | `INVESTIGATION.md` holds the stop rule and the condition of a `done` avenue of `SKILL.md`, and the forms of an avenue, a form of the target, a step for the user and a finding, and the sections of a contact record, that `techniques/intake-and-records.md` gives, with the states, the mark of a possible breakthrough, the headings of the brief and the line of the search log. The form of the alignment has each depth of `SKILL.md` |
+| The toolkit test `test_investigation.py` | `INVESTIGATION.md` holds the stop rule and the condition of a `done` avenue of `SKILL.md`, the four reasons of a stop in the words of the stop rule, and the forms of an avenue, a form of the target, a step for the user and a finding, and the sections of a contact record, that `techniques/intake-and-records.md` gives, with the states, the mark of a possible breakthrough, the headings of the brief and the line of the search log. The form of the alignment has each depth of `SKILL.md` |
 | The toolkit test `test_help.py` | The help of a command holds each fact that the skill leaves to it |
 | The toolkit test `test_skill_scripts.py` | The line for closed captions and the line for an old encoding give the correct result on made samples. Python knows each encoding of the table |
 

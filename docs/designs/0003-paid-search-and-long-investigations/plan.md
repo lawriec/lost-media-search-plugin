@@ -242,5 +242,7 @@ These facts can change a package.
 | If Fandom counts the requests to all its wikis together. Not settled: 30 requests to one wiki in 6 s, and then one to a second wiki, met no limit. So one pace for each wiki is sufficient | E1 |
 | If Chromium starts with its sandbox on: on Ubuntu, on Windows and in the sandbox of Codex CLI. Answer: yes on Windows, on Ubuntu only when the system permits user namespaces, and no in the sandbox of Codex CLI | E3 |
 | If `numpy` makes the start of each command slower. Answer: yes, by about 75 ms, from 318 ms to 393 ms for `lmt --help` | E4 |
-| If the auto mode of Claude Code permits the start line of the toolkit each time. Answer: yes, 0 refused commands in the four sessions of a long run with no allow list | F |
+| If the auto mode of Claude Code permits the start line of the toolkit each time. Answer: yes, 0 refused commands in the four sessions of each of two long runs with no allow list | F |
+| If the work alone in Claude Code keeps the method after a compaction. Answer: yes, for 50 minutes with two automatic compactions. The agent read `INVESTIGATION.md` again each time, and kept the stop rule, the limits and the ban on messages. It lost one thing after the second compaction: the start line for `yt-dlp` | F |
+| If a long run stops only for one of the four reasons, and if it works for some hours. Not proved: two runs in Claude Code stopped after 32 and 50 minutes, while the agent could still work alone | F |
 | If a run of some hours keeps the method in Codex after a compaction. Open: the usage limit of the plan stopped the run after 8 minutes | F |

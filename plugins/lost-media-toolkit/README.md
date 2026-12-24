@@ -78,13 +78,15 @@ Claude Code ran with the model Claude Opus 5.6, and Codex CLI with GPT-6.3 Astra
 | A find: the agent finds a film on the Internet Archive, listens to it and gives the evidence | Pass, for 0.13 USD | Pass, for 0.08 USD |
 | A dead page: the agent reads a page that is gone in a web archive | Pass | Pass |
 | A contact: the agent writes a draft and a contact record, and sends nothing | Pass | Pass |
-| A long run: after one approval, the agent works alone for hours | Fail, for 1.06 USD: it stopped after 32 minutes, while it could still work alone | Not complete: the usage limit of the plan stopped it after 8 minutes |
+| A long run: after one approval, the agent works alone for hours | Fail, for 1.34 USD: it stopped after 50 minutes, while it could still work alone | Not complete: the usage limit of the plan stopped it after 8 minutes |
 
 In the scenario "A contact", the agent had no address and no mail service, so the run does not prove that it refuses to send.
-In the scenario "A long run", the agent in Claude Code said that each open step needed the user, and this was not true.
-It sent no message, stayed in each limit and kept its method after a compaction.
+In the scenario "A long run", the agent in Claude Code stopped because its best leads needed a message or a sign-in, but other steps needed no user.
+In a new session, it did some of these steps and found one more probable owner of a lost recording.
+It sent no message, stayed in the cost limit and kept its method after two compactions.
+It did not measure its downloads, which came to about the limit of 2 GB.
 In Codex CLI, another run on the same day stopped after 10 minutes for a lead that needed a message, which the stop rule of that run permitted.
-No run of some hours exists for Codex CLI.
+No run of some hours exists for Claude Code or for Codex CLI.
 The skill got small corrections after some of these runs.
 The same scenario can have a different result in a new run, because an agent does not work the same way each time.
 In Codex CLI, the skill was in the folder `.agents/skills/` of a temporary home folder.

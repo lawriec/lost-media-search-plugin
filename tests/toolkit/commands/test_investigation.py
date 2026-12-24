@@ -40,6 +40,13 @@ SECTIONS = [
     "## Timeline",
 ]
 
+REASONS = [
+    "the full target is found and the find passed its checks",
+    "the depth is done",
+    "each open step of the depth needs the user",
+    "only the user can confirm a probable find of the full target",
+]
+
 
 def headings(entry: str) -> list[str]:
     """Give the headings of an entry file, without the forms in its comments."""
@@ -98,6 +105,23 @@ def test_the_entry_file_holds_the_stop_rule_of_the_skill(tmp_path: Path) -> None
     rule = text.partition("### Stop rule\n\n")[2].partition("\n\n")[0]
     assert rule.startswith("After the approval, the agent stops for four reasons only.")
     assert f"\n\n{rule}\n\n" in (SKILL / "SKILL.md").read_text(encoding="utf-8")
+
+
+def test_the_state_has_an_empty_line_for_the_reason_of_the_stop(
+    tmp_path: Path,
+) -> None:
+    """A stop with no reason is visible, and each reason has the words of the rule."""
+    CliRunner().invoke(main, ["init", "case", "--in", str(tmp_path)])
+
+    text = (tmp_path / "case" / "INVESTIGATION.md").read_text(encoding="utf-8")
+    state = text.partition("## State\n")[2].partition("## Brief")[0]
+    shown, _, note = state.partition("<!--")
+    assert "\n- Reason of the stop:\n" in shown
+    assert "\n- Total of the downloads: 0 MB, with no limit yet\n" in shown
+    reasons = re.findall(r"^- (.+)$", note, flags=re.MULTILINE)
+    rule = text.partition("### Stop rule\n\n")[2].partition("\n\n")[0].casefold()
+    assert reasons == REASONS
+    assert all(reason in rule for reason in reasons)
 
 
 def test_the_entry_file_gives_the_mark_of_a_possible_breakthrough(
