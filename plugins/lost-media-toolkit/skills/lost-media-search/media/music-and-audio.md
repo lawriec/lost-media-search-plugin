@@ -85,7 +85,7 @@ Do these steps in this order.
     Remove the silence at the two ends of the full song, then compare its length to the second.
     MusicBrainz searches by length in milliseconds, such as `dur:[298000 TO 300000]` together with `artist:`, in the recording search of the section "MusicBrainz".
     `https://gnudb.org/` has track lengths of many small CDs, but it gives a script a browser check (checked 2026-12).
-    So the user searches it for the artist.
+    So search it for the artist in a browser.
     Trap: a snippet, or a tape at a wrong speed, does not have the correct length.
 
 11. **Songs that sound similar.**

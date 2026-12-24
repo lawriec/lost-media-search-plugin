@@ -32,7 +32,9 @@ OPEN_STEPS = (
     "step alone by another route. This is a list to read, and no point:"
 )
 NO_LONG_RUN = (
-    "with no brief, give the report. When the user approved a brief, write its depth "
+    "when the user looks for media that the public cannot get now, send the message "
+    "of the alignment, and give no report before the brief. Give the report only for a "
+    "task that needs no brief. When the user approved a brief, write its depth "
     "into `### Depth` and the state of the investigation into `## State`, and run "
     "this command again."
 )

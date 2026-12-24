@@ -142,7 +142,9 @@ In one film of 9 minutes, such a sample read 3 MB, and the full sound was a file
 
 - **The count of a saved file** is its size on the disk.
 - **The count of a sample from an address.**
-  With `-loglevel verbose`, ffmpeg gives one line `bytes read` for each address that it reads, so add these numbers:
+  With `-loglevel verbose`, ffmpeg gives one line `bytes read` for each address that it reads, so add these numbers.
+  The section "ffmpeg" sets the variable `FFMPEG`.
+  Trap: no such line means that ffmpeg failed, so run it again without `grep`:
 
 ```bash
 "$FFMPEG" -hide_banner -loglevel verbose -nostdin -n -ss 240 -t 30 -i "https://archive.org/download/DuckandC1951/DuckandC1951.mp3" -vn "files/20261221-duck-240s.flac" 2>&1 | grep "bytes read"

@@ -79,7 +79,7 @@ https://tineye.com/search?url=<image URL>
 ```
 
 - Do not open the Google Lens address yourself: give it to the user.
-- TinEye refuses a script (HTTP 403, checked 2026-12), so give its link to the user.
+- TinEye refuses a script (HTTP 403, checked 2026-12), so open its address in a browser.
 - **An address for the image.**
   Use one that exists already.
   It can be a frame of an Internet Archive item or the image address of the source page.
@@ -231,7 +231,6 @@ PATH="$PWD/bin:$PATH" uv run -q --no-project --python 3.13 --with docopt --with 
   The user plays the notes at `https://www.musipedia.org/js_piano.html`, or taps the rhythm at `https://www.musipedia.org/query_by_tapping.html`.
   When the exact notes are not known, the user enters the contour at `https://www.musipedia.org/melodic_contour.html`.
   The contour has one letter for each next note: `U` for up, `D` for down and `R` for the same note.
-  Trap: the site refuses a script (HTTP 403, checked 2026-12), so use a browser.
   Trap: its start page had spam links to casinos and program downloads (checked in a copy of 2025-09).
   So tell the user to use only these three pages, and to download nothing.
 - For a post, the user records the tune on Vocaroo (`vocaroo.com`), or enters the notes in Online Sequencer (`onlinesequencer.net`).

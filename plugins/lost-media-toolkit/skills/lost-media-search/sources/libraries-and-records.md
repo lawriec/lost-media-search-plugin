@@ -180,7 +180,7 @@ Find that line with a full-text search, then identify the book, then get the pag
 
   - In `usRightsString`, "Full view" means that anyone can read the scan, and "Limited (search-only)" means that nobody can read it online.
   - A search inside a search-only book gives the page numbers of a term, with no text.
-    The user does it in a browser, and then asks for those pages through interlibrary loan.
+    Do it in a browser, and the user then asks for those pages through interlibrary loan.
   - Trap: the full-text search at `babel.hathitrust.org` refuses a script (HTTP 403, checked 2026-12), so use a browser.
 
 - **Google Books.**

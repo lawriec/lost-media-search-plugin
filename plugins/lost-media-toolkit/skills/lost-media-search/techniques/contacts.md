@@ -107,7 +107,8 @@ Other routes:
 - **A video channel with no address.**
   Look at its About panel for an e-mail address, a site or other accounts.
   Look also at archived copies of the channel page.
-  If the channel shows no address to you, open it in a browser, and then give the link to the user.
+  If the channel shows no address to you, open it in a browser.
+  If it still shows none, give the link to the user.
   Search the same user name on other sites.
   A comment on the newest upload is the last route.
   It is a public post, and many owners do not read comments.

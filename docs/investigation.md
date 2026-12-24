@@ -30,25 +30,27 @@ The command names these points:
 - a total of the downloads that is missing, has no unit, is still the text of the template, or is above its limit.
 
 Words after the total and its limit are a note, also when they hold a third size.
-The point about a total above its limit asks for the true total and an entry for the user, because an agent could otherwise hide it.
+But with a word such as "plus" before that size, the line goes into `not_read`, because the size can be missing in the total.
+A total above its limit is a point that asks for the true total and an entry, because an agent could otherwise hide it.
 
-Apart from the points, the command lists each open lead and each open entry of `## For the user`, with its number, its start and its next action.
+Apart from the points, the command lists each open lead and each open entry of `## For the user`, with its line, its start and, for a lead, its next action.
 One sentence above the list asks the agent to make sure that it cannot do the step alone by another route.
 The list is no point, because the command cannot tell if the user is really necessary.
-The forms of a lead and an entry are free too, so the list leaves out only an item with a clear end, such as `closed` or `done`.
+The list leaves out only an item with a clear end, such as `closed` or `done` in its first field, its last field or its line `State`.
+A wrong line costs less than a missing one.
 
 The command is an aid, and the agent decides.
 A stop for a find is correct with open avenues, so `next` says when an open avenue agrees with a stop.
 It puts the open work before the correction of the file, because an agent can also change a line only to make the list empty.
 It also names what the command does not check: if the reason is true, the steps of the leads, the plan and the search log.
-The toolkit does not count the downloads, so `next` tells which bytes the total holds.
+The toolkit does not count the downloads, so with no points, `next` tells which bytes the total holds.
 With points, the exit code is also 0, because the command did its work.
 With no `INVESTIGATION.md`, the command gives `no_investigation` with exit code 2.
 
 The agent writes the file freely, so the reader accepts a list, a table, a heading, a checkbox or a strong text.
 A line can also continue on the next one.
 A section or a line that it cannot read goes into `not_read`, and it is no point.
-An example is a line of the downloads with three sizes before the limit, because the reader does not guess which one is the total.
+An example is a line of the downloads with two totals, because the reader does not guess which one is the total.
 With an empty `### Depth`, or with the state `intake`, the file has no approved brief.
 Then `brief` is false, and the command checks nothing else, because a short task is no long run.
 But when the text at the top of the brief gives a depth or an approval, the command does its checks, and the empty depth is a part of `not_read`.

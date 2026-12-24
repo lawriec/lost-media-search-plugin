@@ -68,7 +68,7 @@ Use these as a test before the plan:
 ## The forum of the Lost Media Wiki
 
 The forum is at `https://forums.lostmediawiki.com/`.
-It refuses a script (HTTP 406, checked 2026-12), so the user opens its boards and its threads.
+It refuses a script (HTTP 406), and it gave a browser no answer (checked 2026-12), so the user opens its boards and its threads.
 A thread address has the form `forums.lostmediawiki.com/thread/<number>/<words>`, and `?page=2` gives the second page.
 
 | Board | Address |

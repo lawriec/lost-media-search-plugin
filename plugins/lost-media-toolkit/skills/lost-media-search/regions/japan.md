@@ -151,7 +151,7 @@ Sellers, uploaders and forum users write these words.
   By title or person: `https://www.nhk.or.jp/archives/chronicle/search/?keyword=<words>`.
   By date: `https://www.nhk.or.jp/archives/chronicle/timetable/?date=<YYYY-MM-DD>&channel=0`, where 0 is General TV and 1 is Educational TV.
   Trap: the results load with scripts, and a browser with no window gets no page.
-  So use a browser.
+  So use a browser with a window.
   Trap: it has only the schedules of Tokyo.
 
 - **The data set of the Media Arts Database (メディア芸術データベース).**
@@ -226,7 +226,7 @@ The National Diet Library (NDL) receives a copy of each publication of Japan, wi
   Read its list of finds before you call an NHK programme lost: `https://www.nhk.or.jp/archives/hakkutsu/news/`.
   The list has filters for the genre and the year.
   Trap: the list loads with scripts, and a browser with no window gets no page.
-  So use a browser.
+  So use a browser with a window.
   A user with an old recording of an NHK programme can offer it to the project.
 - **Japanese Animated Film Classics, early animation of the national film archive.**
   `https://animation.filmarchives.jp/works` lists the films by year and by title, free to watch.

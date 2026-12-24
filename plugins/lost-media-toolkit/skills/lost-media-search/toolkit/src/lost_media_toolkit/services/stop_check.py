@@ -56,6 +56,8 @@ LIMIT_AFTER = re.compile(r"\s*limit\b(?!:?\s*\d)", re.IGNORECASE)
 OF_BEFORE = re.compile(
     SIZE.pattern + r"\s*(?:/|of(?: the| at most)?)\s*$", re.IGNORECASE
 )
+# Such a word after the limit can add to the total, or give another limit.
+MORE_SIZES = re.compile(r"\+|\b(?:and|plus|correct\w*|not|limit)\b", re.IGNORECASE)
 APPROVED = re.compile(
     r"^\W*(?:approved\b.*\d{4}|depth\W*:\s*\S)", re.IGNORECASE | re.MULTILINE
 )
@@ -139,8 +141,8 @@ def _check_downloads(state: Section, check: StopCheck) -> None:
         return
     number, value = found[0], " ".join(found[1])
     sizes = list(SIZE.finditer(value))
-    if len(sizes) > 1 and OF_BEFORE.search(value[: sizes[1].start()]):
-        # After the total and its limit, a note can give more sizes.
+    is_pair = len(sizes) > 1 and OF_BEFORE.search(value[: sizes[1].start()])
+    if is_pair and not MORE_SIZES.search(value[sizes[1].end() :]):
         sizes = sizes[:2]
     limit = _limit(sizes, value)
     totals = [size for size in sizes if size is not limit]
@@ -152,7 +154,8 @@ def _check_downloads(state: Section, check: StopCheck) -> None:
         check.points.append(Note(number, text + "such as `640 MB of 2 GB`."))
     elif len(totals) > 1 or (limit is None and "no limit" not in value.casefold()):
         text = f"The line `{TOTAL_LINE}` is not in the form `640 MB of 2 GB`, "
-        text += "so the command did not compare the total with the limit."
+        text += "so the command did not compare the total with the limit. "
+        text += "Add each part to the total first, and write a note after the limit."
         check.not_read.append(Note(number, text))
     elif limit is not None and _bytes(totals[0]) > _bytes(limit):
         text = f"The total of the downloads is above its limit: `{quote(value)}`. "

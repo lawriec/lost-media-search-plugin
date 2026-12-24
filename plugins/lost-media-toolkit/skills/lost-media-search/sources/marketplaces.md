@@ -75,7 +75,7 @@ lmt search 'site:worthpoint.com/worthopedia "playhouse" vhs' --json
 ## Current listings
 
 - **eBay.**
-  It refuses a script (HTTP 403, checked 2026-12), so search `site:ebay.com` or the site of the country through a search engine.
+  It refuses a script and a browser (checked 2026-12), so search `site:ebay.com` or the site of the country through a search engine.
   For the full list, give the user a link in this form: `https://www.ebay.com/sch/i.html?_nkw=pee-wee+playhouse+vhs`.
 - **Craigslist.**
   It holds the items of private people in one city of the United States or Canada.
@@ -118,7 +118,7 @@ lmt search 'site:worthpoint.com/worthopedia "playhouse" vhs' --json
 ## Sold and expired listings
 
 - **eBay, about the last 90 days** (checked 2026-12).
-  Give the user the link with the sold filter: `https://www.ebay.com/sch/i.html?_nkw=pee-wee+playhouse+vhs&LH_Sold=1&LH_Complete=1`.
+  It refuses a browser too, so give the user the link with the sold filter: `https://www.ebay.com/sch/i.html?_nkw=pee-wee+playhouse+vhs&LH_Sold=1&LH_Complete=1`.
 - **eBay, about the last 3 years** (checked 2026-12).
   Product research of eBay is free, but it needs a seller account with at least one sale, so it is a step of the user.
 - **WorthPoint: sold items of eBay and of auction houses, for many years.**

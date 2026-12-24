@@ -311,7 +311,8 @@ The directories have lists of tools for deleted videos, which name more finders.
   Search for "YouTube metadata dataset" together with the year, then look for the title in the list.
 
 - **A playlist with deleted videos.**
-  Open `https://quiteaplaylist.com` in a browser, which looks for the titles of the deleted videos in a playlist.
+  Open `https://quiteaplaylist.com` in a browser.
+  The site looks for the titles of the deleted videos in a playlist.
   For the playlists of the user's own account, `https://www.recovermy.video` does the same for YouTube and Dailymotion.
   Trap: the second site needs a free account and access to the channel of the user (checked 2026-12).
 

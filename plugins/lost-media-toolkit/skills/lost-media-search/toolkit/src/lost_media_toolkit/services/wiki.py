@@ -33,9 +33,9 @@ CHECKED = {
     "Lost Media Archive": "https://lostmediaarchive.fandom.com/api.php",
 }
 INSTEAD = (
-    "Read an archived copy of the page with `lmt archive get`, or open the page in the "
-    "harness browser, or with `lmt browser` when the harness has none. If this fails "
-    "too, give the link to the user."
+    "Read an archived copy of the page with `lmt archive get`. If this fails, open the "
+    "page in the harness browser, or with `lmt browser` when the harness has none. "
+    "If this fails too, give the link to the user."
 )
 
 type Kind = Literal["text", "titles", "prefix"]

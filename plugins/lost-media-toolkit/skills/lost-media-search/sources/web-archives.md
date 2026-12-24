@@ -145,7 +145,7 @@ lmt archive list "<host>" --match host --collapse urlkey --ext mov,mp4,m4v,flv,f
   Look in the HTML for `player.vimeo.com/video/<id>`, or for the old form `vimeo.com/moogaloop.swf?clip_id=<id>`.
   The player refuses a script (HTTP 401, checked 2026-12), so use a browser.
   `https://vimeo.com/api/oembed.json?url=<video address>` gives the title and the owner of a video that other sites can embed.
-  Trap: `vimeo.com` gives a script a captcha (checked 2026-12), so give this link to the user.
+  Trap: `vimeo.com` gives a script a captcha (checked 2026-12), so give the page of the video to the user.
 
 ## A site that the Wayback Machine excludes
 

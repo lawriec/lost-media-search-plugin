@@ -14,10 +14,13 @@
 
 <!-- The state of the investigation is one of these: intake, approved, working, waiting for the user, stopped.
 It is intake until the user approves the brief.
-A task with no brief, such as one page to read, is working, and at its end it is stopped or waiting for the user.
+A task for one step, such as one page to read, needs no brief, and a request to find media is no such task.
+It is working, and at its end it is stopped or waiting for the user.
 
-The total of the downloads stands next to the limit of the brief, such as 640 MB of 2 GB, and a note can follow it.
-It counts each byte of a media file from the network, also of a stream, and of a sample that ffmpeg or yt-dlp reads from a remote file.
+The total of the downloads stands next to the limit of the brief, such as 640 MB of 2 GB.
+A note can follow the limit.
+It counts each byte of a media file from the network, also of a stream.
+It also counts each sample that ffmpeg or yt-dlp reads from a remote file.
 Update it after each one. Above the limit, write the true total, and an entry for the user.
 
 The reason of the stop is empty while the work continues. At a stop with a brief, it is one of these four:

@@ -50,7 +50,9 @@ SERVICES = (
             "fields": "id,created_utc",
         },
         "data",
-        "Give the link of the thread to the user, and ask for its text. "
+        "Search with `lmt search 'site:reddit.com <words>'`, and read a capture of the "
+        "thread with `lmt archive`. If this fails too, give the link of the thread to "
+        "the user, and ask for its text. "
         "https://status.arctic-shift.photon-reddit.com shows the state of the service.",
     ),
 )

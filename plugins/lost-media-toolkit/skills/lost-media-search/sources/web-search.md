@@ -136,7 +136,7 @@ Write the words in URL form.
 | Wiby: hand-made pages in the style of the 1990s web | `https://wiby.me/json/?q=<words>` | JSON, with the title, the address and a part of the text | It has few pages, so use one or two words. | 2026-12-23 |
 | Neocities: personal sites of today, also about old channels | `https://neocities.org/search?q=<words>` | HTML, with about 10 pages | It searches only sites on Neocities. | 2026-12-23 |
 | RawWeb: blogs and other sites with a feed | `https://api.rawweb.org/api/search?keyword=<words>&page=1&lang=*` | JSON, with the total and 10 pages | Some results have only a part of the words. | 2026-12-23 |
-| Marginalia: small sites with much text, most of them in English | `https://marginalia-search.com/search?query=<words>`, as a link for the user | HTML, but often only a waiting page | The waiting page looks like an answer with no results. | 2026-12-23 |
+| Marginalia: small sites with much text, most of them in English | `https://marginalia-search.com/search?query=<words>`, in a browser | HTML, but often only a waiting page | The waiting page looks like an answer with no results. | 2026-12-23 |
 
 ## Sets of sites
 

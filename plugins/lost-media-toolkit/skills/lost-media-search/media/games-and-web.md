@@ -260,7 +260,8 @@ Use this order:
 1. Search Flashpoint Archive, `https://flashpointarchive.org/search?query=<title>`.
    It has Flash, Shockwave, Unity, Java, HTML5 and many other formats.
    It hides adult entries until the option "Show NSFW Entries" is on.
-   For a game that it does not have, open its wiki `https://flashpointarchive.org/datahub/Main_Page` in a browser, because the wiki refuses a script (HTTP 403, checked 2026-12).
+   For a game that it does not have, open its wiki `https://flashpointarchive.org/datahub/Main_Page` in a browser.
+   Trap: the wiki refuses a script (HTTP 403, checked 2026-12).
    It has the list of wanted games, and the request form for the user.
 2. Search Newgrounds, `newgrounds.com`.
    It still hosts its Flash games and movies, and plays most of them in the browser.

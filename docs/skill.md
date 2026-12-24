@@ -54,7 +54,8 @@ The method has a start, a scout, an alignment, a brief, the work alone and a rep
 
 - The scout comes before the decisions of the user, because the user can then decide with real avenues, and not with guesses.
   It only reads, so it needs no approval.
-- Only a target that the public can get now needs no brief, because a long run with no brief has no stop rule and no limits.
+- Only a target that the public can get now, or a request for one step such as one page, needs no brief.
+  A long run with no brief has no stop rule and no limits.
 - The first questions come before the scout, because a title that the scout finds can change a memory.
 - One approval covers a long run, so the brief holds each decision: the depth, the cost limit, the stop rule and the standing approvals.
   The user approves the brief itself, because an answer at the alignment comes before the plan is written.
@@ -68,10 +69,10 @@ The method has a start, a scout, an alignment, a brief, the work alone and a rep
   It lists the open leads and entries, because an agent can give the user a step that another route does.
   The state has a line for the reason of the stop, so a stop with no reason is visible in the file.
   The line is empty again when the work continues, because an old reason would hide the next stop with no reason.
-- Before a stop, the agent waits for its jobs and reads their results, because a job that still runs can hold the next find.
   The line of an avenue shows what is open, so an avenue is not `done` while its line names an open part.
   With the depth `all avenues`, the improbable avenues and the directories have a line too.
   The search log proves the work on the directories, because their line alone does not show which lists the agent opened.
+- Before a stop, the agent waits for its jobs and reads their results, because a job that still runs can hold the next find.
 - A closed service or a limit closes only the steps that need it, so the agent does the other steps first.
   A service can answer again later, so the agent tries it one time more before it writes what is left.
 - The state holds the total of the downloads next to the limit, because the toolkit does not count them.
@@ -190,8 +191,9 @@ Its text goes out of the skill when this test fails and the WerZatSong project d
 - Each `curl` line to a web address sends the User-Agent `lost-media-toolkit`, which names the product and no person.
   It has no version, because no check keeps a number in the skill files current.
 - `SKILL.md` gives the order of routes for a page and the rules for a refusal once, and a reference file does not repeat them.
-  A reference file sends a page to the user only for a proof of a person, a sign-in, an account or a step outside the web.
-  For a page that only refuses a script, it names a browser, which is route 4.
+  A reference file sends a page to the user only when a browser cannot read it or a sign-in or an account is necessary.
+  Examples are a proof of a person, and a site that gave a browser a refusal or no answer.
+  For a page that only refuses a script, the file names a browser, which is route 4.
   The agent reads each page that it needs, also when `robots.txt` disallows it, and it takes care not to overload a site.
   It does not circumvent a hard block, and it then reads the page in a web archive or in Common Crawl.
   A web archive is a correct route also for a site that the Wayback Machine excludes.

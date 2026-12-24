@@ -308,7 +308,7 @@ The state of the investigation is one of these:
 - approved: the user approved the brief, and the work did not start;
 - working: you do the plan;
 - waiting for the user: only the user can do each open step of the depth, or confirm a probable find of the full target;
-- stopped: the target is found, the depth is done, or a task with no brief is done, such as one page to read.
+- stopped: the target is found, the depth is done, or a task that needs no brief is done, such as one page to read.
 
 Update these two lines of the state during the work:
 

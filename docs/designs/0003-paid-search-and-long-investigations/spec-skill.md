@@ -51,7 +51,7 @@ That file then has about 400 of its 500 lines.
 | Its limit | It opens an avenue only far enough to know that it exists and what it needs. It needs no approval, and it has no fixed number of searches. |
 | It does not | Upload to Gemini, start a torrent, make a large download, write to a person, or use a sign-in of the user (discussion, Q6 and Q24). |
 | Its message | One message with no question: what the scout does, that it only reads, and that paid calls stop at the cost limit, with its value. |
-| Its first step | Proposed: the quick check that the media is not only obscure. Media that the public can get needs no brief. |
+| Its first step | Proposed: the quick check that the media is not only obscure. Only media that the public can get now, or a request for one step such as one page, needs no brief. Each other request gets the alignment, also a request for long work. |
 | Torrents | Proposed: it can use `lmt torrent search`, which asks web pages, and not `lmt torrent info`, which other peers can see. |
 
 Proposed: the list of the forms has its own section `## Forms of the target`, because it grows after the approval of the brief.

@@ -151,7 +151,7 @@ Search them with `lmt wiki search <wiki> "<words>"`, and put one of these names 
   The user reads the pages with a free account, and searches a word with `https://gazetearsivi.milliyet.com.tr/liste?basitArama=<word>`.
   Trap: the word search gave an error (HTTP 504, checked 2026-12), so go by the date.
   Trap: worn pages are missing, and the site does not let a person save a page.
-- ***Cumhuriyet* (Turkey)**: `https://www.cumhuriyetarsivi.com/` has a certificate that is not correct (checked 2026-12), so give the link to the user.
+- ***Cumhuriyet* (Turkey)**: `https://www.cumhuriyetarsivi.com/` has the certificate of another site (checked 2026-12), so a browser stops too: give the link to the user.
 - **Newspapers of Israel and of the Jewish communities**: `https://www.nli.org.il/en/newspapers/`.
   It refuses a script with a captcha (checked 2026-12), so give the link to the user.
 - ***Daily Graphic* (Ghana) on Google Books.**
