@@ -99,14 +99,19 @@ The documentation of the two cloud computers does not say if uv is there.
 
 ## How the plugin loads in development
 
-- **In the repo.**
-  `uv run task install` registers this checkout as a local marketplace in `.claude/settings.local.json`, which git ignores.
-  Claude Code reads the plugin from `plugins/lost-media-toolkit/` in place.
-  After you edit the plugin, run `/reload-plugins` in the session.
-  The session also reads `AGENTS.md`, so it is a developer session.
-  The registration points to the main checkout, not to a worktree.
+The option `--plugin-dir` loads the plugin from a checkout or a worktree, for one session of Claude Code.
+
 - **As a user sees it.**
-  `uv run task try` starts Claude Code in an empty temporary folder with `--plugin-dir`, so only the plugin of your current worktree loads.
+  `uv run task try` starts Claude Code in an empty temporary folder with the plugin of your current worktree.
+- **In the repo.**
+  `claude --plugin-dir plugins/lost-media-toolkit` in the folder of the repo also reads `AGENTS.md`, so it is a developer session.
+  After you edit the plugin, run `/reload-plugins` in the session.
+- **For your own searches,** install the plugin from GitHub, as the README tells.
+  In a session with `--plugin-dir`, the plugin of the checkout replaces the installed one.
+
+Do not register a checkout as a marketplace.
+Claude Code keeps one source for each marketplace name on the computer, so the checkout then replaces GitHub in each project.
+`uv run task install` does not change Claude Code.
 
 ## The licence
 

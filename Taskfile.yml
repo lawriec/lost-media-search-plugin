@@ -2,21 +2,10 @@ version: "3"
 
 tasks:
   install:
-    desc: Install the tools and the git hooks, and load the plugin from this checkout in Claude Code. Safe to run again.
+    desc: Install the tools and the git hooks. Safe to run again.
     cmds:
       - uv sync --locked
       - uv run prek install --scope repo --install-hooks --overwrite
-      - task: dev-plugin
-
-  dev-plugin:
-    desc: Register this checkout as a local marketplace and install the plugin, in the local settings.
-    internal: true
-    status:
-      # Skip when Claude Code is not installed, or when the plugin is already installed here.
-      - "! command -v claude || grep -q '\"lost-media-toolkit@lost-media-toolkit\"' .claude/settings.local.json"
-    cmds:
-      - claude plugin marketplace add ./ --scope local
-      - claude plugin install lost-media-toolkit@lost-media-toolkit --scope local
 
   check:
     desc: Run every static check on every file.
