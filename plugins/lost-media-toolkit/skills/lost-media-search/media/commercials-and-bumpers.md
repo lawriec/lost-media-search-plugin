@@ -92,7 +92,7 @@ Many hold the national version only, and a regional version needs a home recordi
 | --- | --- | --- |
 | Clio Awards Collection of Indiana University | US commercials from 1959 to 1991, and entries from other countries from 1975. Some records have a stream | The first command below |
 | AdViews of Duke University | US commercials of the agency Benton & Bowles and its successor, 1950s to 1980s | The Internet Archive collection `adviews`, with the second command below. The site of Duke gave a script no answer |
-| Mobius Awards records at Duke University | The records of an international advertising award, with a finding aid | `https://archives.lib.duke.edu/` gave a script no answer, so use a browser |
+| Mobius Awards records at Duke University | The records of an international advertising award, with a finding aid | `https://archives.lib.duke.edu/catalog?q=mobius+awards` gave a script no answer, so use a browser |
 | Retro Junk, `https://www.retrojunk.com/commercials` | Commercials, promos, bumpers and public service announcements, by decade and category | The filters need a browser. A script can use `site:retrojunk.com` in a web search |
 | iSpot, `ispot.tv` | North American TV commercials, mainly from the late 2000s on | An ad page can give its last airing date |
 | CulturePub, `culturepub.fr` | French and international commercials | Pages for each brand and each year |

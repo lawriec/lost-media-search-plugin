@@ -79,7 +79,7 @@ https://tineye.com/search?url=<image URL>
 ```
 
 - Do not open the Google Lens address yourself: give it to the user.
-- TinEye refuses a script (HTTP 403, checked 2026-12), so open its address in a browser.
+- TinEye gives a script and a browser a check for a person (checked 2026-12), so give its address to the user too.
 - **An address for the image.**
   Use one that exists already.
   It can be a frame of an Internet Archive item or the image address of the source page.
