@@ -35,6 +35,14 @@ def test_each_check_runs_alone_by_the_name_that_the_doctor_prints(name: str) -> 
     assert [found.lower().replace(" ", "-") for found in names_of(result)] == [name]
 
 
+def test_the_printed_form_of_a_name_is_good_too() -> None:
+    """An agent copies the name from the output of the doctor."""
+    result = run("YouTube captions", "Wikipedia")
+
+    assert result.exit_code == 0, result.output
+    assert names_of(result) == ["YouTube captions", "Wikipedia"]
+
+
 def test_no_other_check_runs(tools: Calls) -> None:
     """A service that already refuses gets no request for another check."""
     result = run("wikipedia")
@@ -54,12 +62,12 @@ def test_the_option_can_repeat() -> None:
 
 def test_an_unknown_name_gives_all_the_names(tools: Calls) -> None:
     """The state of the network comes from the other checks, so it has no name."""
-    result = run("uv", "network", "youtube captions")
+    result = run("uv", "network", "you tube")
 
     error = json.loads(result.stdout)["error"]
     assert result.exit_code == InvalidInputError.exit_code
     assert error["code"] == "unknown_check"
-    assert error["message"] == "no check has the name network, youtube captions."
+    assert error["message"] == "no check has the name network, you tube."
     assert error["next"].endswith(f": {', '.join(NAMES)}.")
     assert tools.calls == []
 

@@ -3,6 +3,7 @@
 import json
 import lzma
 import struct
+import zipfile
 import zlib
 from collections.abc import Mapping
 from pathlib import Path
@@ -96,6 +97,29 @@ def test_the_names_come_from_the_plain_text_of_a_class_file() -> None:
     shown = run("Game.class").stdout
 
     assert shown.splitlines() == ["2 names in Game.class:", "HELP.GIF", "level.dat"]
+
+
+def test_the_names_of_the_files_of_a_java_game_are_there() -> None:
+    """A word such as "ui.audio" or "java.class.path" is no name of a file."""
+    names = ["Ship.class", "game.jar", "snd/a.wav", "snd/b.au", "snd/c.MID"]
+    text = "\0".join([*names, "ui.audio", "a.middle", "java.class.path"])
+    Path("Game.class").write_bytes(b"\xca\xfe\xba\xbe" + text.encode() + b"\0")
+
+    result = envelope_of("Game.class")["result"]
+
+    assert [row["name"] for row in result["names"]] == names
+
+
+def test_the_list_of_a_jar_file_gives_each_name() -> None:
+    """The next entry starts with `PK`, directly after a name."""
+    names = [f"Ship{number}.class" for number in range(9)]
+    with zipfile.ZipFile("game.jar", "w", zipfile.ZIP_DEFLATED) as jar:
+        for name in names:
+            jar.writestr(name, name * 9)
+
+    result = envelope_of("game.jar")["result"]
+
+    assert [row["name"] for row in result["names"]] == names
 
 
 @pytest.mark.parametrize("kind", ["CWS", "ZWS", "Shockwave"])
