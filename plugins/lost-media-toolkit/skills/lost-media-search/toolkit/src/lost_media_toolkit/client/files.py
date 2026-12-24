@@ -1,14 +1,16 @@
 """The investigation folder, and the result files that commands write in it."""
 
+import hashlib
 import os
 import unicodedata
 import uuid
 from collections.abc import Generator
 from contextlib import contextmanager
-from datetime import datetime
+from datetime import UTC, datetime
 from pathlib import Path
 
 from lost_media_toolkit.client import state
+from lost_media_toolkit.models.config import clean
 from lost_media_toolkit.models.errors import InvalidInputError
 
 ENTRY_FILE = "INVESTIGATION.md"
@@ -19,6 +21,8 @@ RESERVED_NAMES = frozenset(
     {"con", "prn", "aux", "nul"}
     | {f"{port}{number}" for port in ("com", "lpt") for number in range(1, 10)}
 )
+
+_selected: list[Path] = []
 
 
 def now() -> datetime:
@@ -34,11 +38,31 @@ def _is_file(path: Path, *, or_pipe: bool = False) -> bool:
         return False
 
 
+@contextmanager
+def selected(folder: Path | None) -> Generator[None]:
+    """Make `folder` the investigation folder for a `with` block, when there is one.
+
+    Each function of this module that looks for the current investigation then gives
+    this folder, so a service does not have to know the option --investigation.
+    """
+    if folder is None:
+        yield
+        return
+    _selected.append(folder)
+    try:
+        yield
+    finally:
+        _selected.pop()
+
+
 def find_investigation(start: Path | None = None) -> Path | None:
     """Give the nearest folder upward that holds INVESTIGATION.md, or None.
 
-    The start folder is the current folder.
+    With no start folder, the function gives the folder of `selected`, or else it
+    starts in the current folder.
     """
+    if start is None and _selected:
+        return _selected[-1]
     first = (start or Path.cwd()).resolve()
     return next(
         (each for each in (first, *first.parents) if _is_file(each / ENTRY_FILE)),
@@ -69,6 +93,25 @@ def require_investigation(folder: Path | None, *, not_done: str) -> Path:
             code="no_investigation",
         )
     return found
+
+
+def changed(path: Path) -> datetime:
+    """Give the time in UTC of the last change of a file."""
+    return datetime.fromtimestamp(path.stat().st_mtime, UTC)
+
+
+def lock_name(kind: str, path: Path) -> str:
+    """Give the name of the lock of one file, such as the ledger of a folder."""
+    return f"{kind}-{hashlib.sha256(str(path).encode()).hexdigest()[:32]}"
+
+
+def append_line(path: Path, line: bytes) -> None:
+    """Add one line at the end of a file in one write. The caller keeps its lock."""
+    with path.open("a+b") as file:
+        # An editor can remove the end of the last line.
+        file.seek(max(0, file.tell() - 1))
+        start = b"" if file.read() in {b"", b"\n"} else b"\n"
+        file.write(start + line + b"\n")
 
 
 def _kept(char: str) -> bool:
@@ -123,7 +166,8 @@ def result_path(
     `<investigation folder>/files/<YYYYMMDD-HHMMSS>-<command>-<slug>.<extension>`.
     `investigation` is the folder of --investigation, or None for the nearest one.
     A default path never names a file that exists: the function makes the file
-    empty, so that another process gets another name.
+    empty, so that another process gets another name. The name holds no secret of the
+    subject.
     """
     if out is not None:
         path = out.resolve()
@@ -131,7 +175,7 @@ def result_path(
         return path
     folder = (investigation or investigation_folder()) / RESULT_FOLDER
     folder.mkdir(parents=True, exist_ok=True)
-    parts = [now().strftime("%Y%m%d-%H%M%S"), slugify(command), slugify(subject)]
+    parts = [now().strftime("%Y%m%d-%H%M%S"), slugify(command), slugify(clean(subject))]
     stem = "-".join(part for part in parts if part)
     path = folder / f"{stem}.{extension}"
     number = 2

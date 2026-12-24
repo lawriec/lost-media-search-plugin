@@ -27,7 +27,7 @@ The rules for each new command are in [spec-forms.md](spec-forms.md).
   | `time` | The start of the command, ISO 8601 in UTC |
   | `command` | The command and its subcommand, such as `archive list` |
   | `input` | The arguments and the options, as the agent gave them |
-  | `results` | The number of results, or `null` when the command has none |
+  | `results` | The number of results, or `null` when the command has no number or stopped with an error |
   | `error` | The code of the error, or `null` |
   | `files` | The paths of the result files, relative to the investigation folder |
   | `note` | The text of `lmt log add`, or `null` |
@@ -35,8 +35,10 @@ The rules for each new command are in [spec-forms.md](spec-forms.md).
 
 - No line holds a key, a password, or the value of an option that holds one.
   An address with a user name and a password goes into the log with the two parts removed.
+  The name of a result file also comes from the cleaned text, because the log names the file.
 
 - The write is one append with a lock, as for the ledger, so that commands that run at the same time lose no line.
+  A command has its result at that time, so it waits at most 10 seconds for the lock.
 
 - A failure to write the log is a warning, and the command still gives its result.
 
@@ -47,20 +49,29 @@ The rules for each new command are in [spec-forms.md](spec-forms.md).
 | `search`, `forum`, `archive`, `wiki`, `torrent search`, `torrent info`, `torrent get`, `browser`, `sheet`, `ask` and `transcribe` also for a local file, and `frame` with an address | `doctor`, `init`, `check-stop`, `cost`, `log`, `text`, `game-names`, `find-clip`, `compare`, `captions`, and `frame` with a local file |
 
 The rule: a command writes a line when it sends a request to a service for the investigation.
-Each command of the left column has `--investigation DIR`, and this package adds the option where it is missing.
+So `ask` and `transcribe` write no line with `--dry-run`.
+A command of the left column that stops with an error also writes its line, also when the error came before the request: the log then shows that this search did not run.
+A command line that click refuses writes no line.
 
-Proposed: `commands/output.py` writes the line for each command of the left column, so that a new command gets it with no code of its own.
+Each command of the left column has `--investigation DIR`, and this package adds the option where it is missing.
+The option is for the log and for the result files of the command, as for a paid command.
+
+`commands/output.py` writes the line for each command of the left column, so that a new command gets it with no code of its own.
+The table is `RULES` in `commands/log_rules.py`, with one entry for each command or for each group.
+`output.command` also adds the option `--investigation` from this table.
 
 ### lmt log
 
 `lmt log [--investigation DIR] [--from DATE] [--to DATE] [--errors] [--empty] [--out PATH]`
 
-- It prints the log as a Markdown list, one line for each entry, in the order of the time: `- <time> | <command> | <input> | <results or error> | <files>`
+- It prints the log as a Markdown list, one line for each entry, in the order of the time: `- <time> | <command> | <input> | <results or error> | <files>`.
+  With more than 25 entries, stdout has the last 25, and a file has all of them, as for each large result.
 - `--errors` keeps the entries with an error, and `--empty` keeps the entries with no result.
 - `--out` writes the Markdown to a file.
   The command never writes over a `search-log.md` that a person or an agent wrote.
+  It puts a mark at the start of its file, and it refuses to write over a file with no such mark.
 
-`lmt log add <tool or site> <query or address> --result TEXT [--file PATH]...`
+`lmt log add <tool or site> <query or address> --result TEXT [--file PATH[,PATH...]]...`
 
 - It adds one line with `by: agent`, for a step that `lmt` does not see.
 - The help names the cases: a search in a browser, a search with `yt-dlp`, the web search of the harness, and a page that the user opened.
@@ -85,7 +96,8 @@ Proposed: `commands/output.py` writes the line for each command of the left colu
   It shows at most 10 entries of each kind, and it names `lmt log` for the full list.
 - The section ends with this reminder: "Compare the search log with INVESTIGATION.md, and update the file before you stop: each result that you used, each dead end, and each place that gave an error."
 - The section is no point, and it does not change the exit code.
-- With an empty log, the section has one sentence: the log is empty, and each search goes into it with `lmt log add`.
+- With an empty log, the section has one sentence: the log is empty, `lmt` writes its own searches there, and each other search goes into it with `lmt log add`.
+- A file with no approved brief also gets the section, because a short task keeps the same records.
 
 ## The six messages
 
@@ -162,5 +174,8 @@ The build keeps the words of each text close to this file, and it can make a tex
 ## Open points
 
 - The threshold of message 4.
-- Whether `lmt check-stop` reads a hand-written `search-log.md` of an older folder for its section.
-  Proposed: no.
+
+Settled by the build:
+
+- `lmt check-stop` does not read a hand-written `search-log.md` of an older folder for its section.
+  The skill tells the agent to read the end of such a file when it continues an older investigation.

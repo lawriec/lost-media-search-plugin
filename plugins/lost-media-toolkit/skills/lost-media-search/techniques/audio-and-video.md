@@ -363,4 +363,4 @@ lmt find-clip "clip.wav" "tape.mp4" "show.mp3"
 - An era from the sound or the picture is an estimate.
   A copyright line, a phone number or a product on the screen is better evidence.
 - When the daily limit stops a command, a second try on the same day does not help.
-  Continue with captions, frames and searches, and write the open questions into the search log.
+  Continue with captions, frames and searches, and write the open questions into `INVESTIGATION.md`.

@@ -26,7 +26,7 @@ from lost_media_toolkit.services import archives
 from lost_media_toolkit.services.url_keys import url_key
 
 MATCH_TYPES = ("exact", "prefix", "host", "domain")
-WITH_RESUME = frozenset({"resume", "limit", "max_crawls"})
+WITH_RESUME = frozenset({"resume", "limit", "max_crawls", "investigation"})
 CRAWL_ONLY = ("crawl", "language", "max_crawls")
 PATTERN = re.compile(r"^([a-z]+://)?\*\.|\*$", re.IGNORECASE)
 

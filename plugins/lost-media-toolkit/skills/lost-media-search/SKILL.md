@@ -131,6 +131,7 @@ A lead that needs a message or an approval does not stop the work while the agen
 - Before each stop, wait for each job that you started, and read its result.
   Report no result that you did not read.
   Then fill the line `Reason of the stop`, and run `lmt check-stop`.
+  Compare the search log with `INVESTIGATION.md`, as its output says.
   Without a find or probable find of the full target, stop only when you can do no step of the depth alone.
   Look for such a step in each open lead, open entry and plan step.
 - You can use subagents in an investigation.
@@ -141,6 +142,7 @@ Resume when the user asks to continue, or when this folder or one above holds `I
 
 1. Read the dead ends of `INVESTIGATION.md`.
    Then read the state, the brief, the answers in `## For the user`, the forms, avenues, leads and contacts.
+   Read the last searches with `lmt log`.
 2. Before the first search, send the user the state and the next step.
    Then make the line `Reason of the stop` empty, and continue the approved plan.
 
@@ -259,7 +261,8 @@ Without it, the step waits as an entry in `## For the user`.
 
 Keep these also for a short task.
 
-- Write one line in `search-log.md` at once for each search and each command that gets a page, also when you found nothing.
+- `lmt` writes each of its searches and pages into the search log.
+  Add each other one at once with `lmt log add`, also when you found nothing: a browser, `yt-dlp`, the web search of the harness.
 - Write each dead end with its exact method.
 - Give each finding its confidence and method chain: the tool, the exact input, the source and your reasoning.
 - Keep downloads, frames and transcripts in `files/`, and a copy of each page that a finding depends on.

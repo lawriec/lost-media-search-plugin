@@ -188,7 +188,8 @@ A person starts it, and no schedule does.
    The person also sets one cost limit for the full review, and it covers each paid command.
    The main agent makes one folder for the review with `lmt init`, and sets the limit there with `lmt cost limit`.
    Each paid command of the review names this folder with `--investigation`.
-   The main agent reads `INVESTIGATION.md` and `search-log.md` of each folder, and it searches for possible gaps.
+   The main agent reads `INVESTIGATION.md` and the output of `lmt log` for each folder, and it searches for possible gaps.
+   An older folder has its search log in `search-log.md`.
    It gives each gap to the subagent of its dimension:
    - each dead end
    - each blind spot that stayed open

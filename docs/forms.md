@@ -12,18 +12,18 @@ The table has each option for a thing that more than one command can have, and t
 
 | Option | What it takes | Commands | Helper |
 | --- | --- | --- | --- |
-| `--out PATH` | The file or the folder of the result | `archive get`, `browser`, `captions`, `frame`, `torrent get`, `transcribe`, `wiki page` | `files.check_out` before the first request, and `files.result_path`. `torrent get` makes its folder only after the check of the selection |
+| `--out PATH` | The file or the folder of the result | `archive get`, `browser`, `captions`, `frame`, `log`, `torrent get`, `transcribe`, `wiki page` | `files.check_out` before the first request, and `files.result_path`. `torrent get` makes its folder only after the check of the selection. `log` writes only over a file that it wrote itself |
 | `--limit N` | The most results, from 1, and from 2 for `archive changes` | `archive list`, `archive changes`, `find-clip`, `frame`, `wiki` | `click.IntRange(min=1)` |
 | `--pages N` | The most pages to read | `torrent search` | `click.IntRange` |
 | `--page N` | The page of the results to give | `search` | `click.IntRange` |
-| `--from DATE`, `--to DATE` | A period of dates | `archive`, `search`, `wiki history`, `wiki log` | `period_options`, and `check_period`. `search` has the type `DAY` |
+| `--from DATE`, `--to DATE` | A period of dates | `archive`, `log`, `search`, `wiki history`, `wiki log` | `period_options`, and `check_period`. `search` has the type `DAY` |
 | `--at` | A time: of a capture in `archive get`, and in the media in `frame` | `archive get`, `frame` | `CAPTURE_TIME`, `TIMES` |
 | `--start T`, `--end T` | A range in media | `ask`, `frame`, `transcribe` | `TIME` |
 | `--every T`, `--part T`, `--timeout T`, `--idle-timeout T`, `--wait T` | A length of time | `frame`, `transcribe`, `torrent info`, `torrent get`, `browser` | `TimeType(least=..., most=...)` |
 | `--max-size SIZE` | A size | `torrent get` | `SIZE` |
 | `--resume KEY` | The place where a list continues | `archive list`, `wiki` | `state.keep_next_part` and `state.next_part` |
-| `--investigation DIR` | The investigation folder | `ask`, `check-stop`, `cost`, `search`, `transcribe` | `investigation_option` or `folder_option` |
-| `--only`, `--index`, `--crawl`, `--site`, `--not-site`, `--ext`, `--files`, and `--at` of `frame` | One value or more | See the help | `ListType` with `multiple=True` and `callback=join` |
+| `--investigation DIR` | The investigation folder | Each command that writes into the search log, `check-stop`, `cost`, `log` | `output.command` adds it with the table of `commands/log_rules.py`. A paid command and `cost` use `investigation_option`, and `check-stop` and `log` use `folder_option` |
+| `--only`, `--index`, `--crawl`, `--site`, `--not-site`, `--ext`, `--files`, `--file` of `log add`, and `--at` of `frame` | One value or more | See the help | `ListType` with `multiple=True` and `callback=join` |
 | `--json` | The result as one JSON object | Each command | `output.command` |
 
 - A time in media and a length of time have the type `TIME`: seconds, `MM:SS` or `HH:MM:SS`, such as `90`, `1:30` or `0:01:30`.
@@ -48,7 +48,7 @@ The table has each option for a thing that more than one command can have, and t
 | --- | --- | --- | --- |
 | `at` and `time` | A time in media, as a number of seconds and as `HH:MM:SS`. An object that has more than one time has one object with the two fields for each | `find-clip`, `frame` (`picture` is the time of the picture), `ask` (`start` and `end` of `range`) | `timestamps.media_time` |
 | `duration` | The length of media, as a number of seconds | `ask`, `find-clip`, `frame`, `search`, `transcribe --dry-run` | None |
-| `timestamp`, `first`, `last`, `date`, `requested`, `attempts`, and `time` in the ledger | A date and time in UTC in the form of ISO 8601, such as `2026-12-24T19:53:39Z`. A date with no known time is a day, such as `2026-12-24`, and `requested` can be `latest` | `archive`, `wiki`, `search`, `torrent get`, `torrent search`, and the ledger of the costs | `timestamps.iso` for digits, and `timestamps.iso_time` for a `datetime` |
+| `timestamp`, `first`, `last`, `date`, `requested`, `attempts`, and `time` in the ledger and in the search log | A date and time in UTC in the form of ISO 8601, such as `2026-12-24T19:53:39Z`. A date with no known time is a day, such as `2026-12-24`, and `requested` can be `latest` | `archive`, `wiki`, `search`, `torrent get`, `torrent search`, `log`, `check-stop`, and the ledger of the costs | `timestamps.iso` for digits, and `timestamps.iso_time` for a `datetime` |
 | `since`, `until` | The period that the user gave, or the period of a gap, in the same form. A year is `2005` and a month is `2005-06` | `archive`, `search`, `wiki history`, `wiki log` | `timestamps.iso` |
 | `source` | The file or the address that the user gave, as a text | `ask`, `captions`, `frame`, `transcribe --dry-run` | None |
 | `path` | The main file or folder of a result, or of one row | Each command that writes a file | None |

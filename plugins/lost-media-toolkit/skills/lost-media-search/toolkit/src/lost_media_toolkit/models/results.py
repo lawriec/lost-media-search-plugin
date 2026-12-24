@@ -45,6 +45,8 @@ class Result:
     `last_line` ends the plain text on stdout, also when the items go to a file.
     `folder` is the investigation folder of the command, or None for the nearest one.
     With `whole`, the plain text stays on stdout, also when it is large.
+    `count` is the number of results for the search log, when it is not the number of
+    items: 0 for a command that found nothing, and None for the number of items.
     """
 
     summary: str
@@ -59,6 +61,7 @@ class Result:
     subject: str = ""
     folder: Path | None = None
     whole: bool = False
+    count: int | None = None
 
 
 @dataclass(frozen=True)

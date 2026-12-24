@@ -125,3 +125,42 @@ def test_redact_hides_the_password_of_a_damaged_address(
     monkeypatch.setenv("ALL_PROXY", url)
 
     assert config.redact(f"{url} user") == f"{url.replace('12#pass', '***')} user"
+
+
+@pytest.mark.parametrize(
+    ("text", "cleaned"),
+    [
+        ("https://ann:pass@a.org/b", "https://a.org/b"),
+        ("https://ann@a.org", "https://a.org"),
+        ("https://ann:pa@ss@a.org/b", "https://a.org/b"),
+        ("https://ann:pa#s/s@a.org/b", "https://a.org/b"),
+        ("ann:pass@a.org/b", "a.org/b"),
+        (
+            "web.archive.org/web/2005/http://ann:pass@a.org/",
+            "web.archive.org/web/2005/http://a.org/",
+        ),
+        (
+            "https://a.org/x?API_KEY=1;b=2&password=3",
+            "https://a.org/x?API_KEY=***;b=2&password=***",
+        ),
+    ],
+)
+def test_a_cleaned_text_has_no_sign_in(text: str, cleaned: str) -> None:
+    """A file that goes to another person can hold the text."""
+    assert config.clean(text) == cleaned
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "https://medium.com/@user/a",
+        "https://a.org:8080/@user",
+        "https://a.org/watch?key=abc&token=1",
+        "magnet:?xt=urn:btih:abc&dn=Show@Home",
+        "write to ann@a.org",
+        '"exact words" site:a.org',
+    ],
+)
+def test_a_cleaned_text_keeps_each_other_word(text: str) -> None:
+    """The log must have the exact input."""
+    assert config.clean(text) == text

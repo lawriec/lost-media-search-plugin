@@ -4,6 +4,7 @@ No output shows a secret of these two: `redact` changes each one to ***.
 """
 
 import os
+import re
 from importlib.metadata import version
 from urllib.parse import unquote
 
@@ -35,6 +36,18 @@ CA_FILE_VARIABLE = "SSL_CERT_FILE"
 CA_FOLDER_VARIABLE = "SSL_CERT_DIR"
 HIDDEN = "***"
 DEFAULT_MODEL = "gemini-helium"
+# The user name and the password of an address, up to the last @ before its path. The
+# second form is a password with a character such as `#` or `/`, but no port.
+SIGN_IN = re.compile(
+    r"(?<=://)[^\s/?#]*@|(?<=://)[^\s/?#:]+:(?!\d{1,5}(?:/|$))[^\s@]*@"
+)
+# The same, for an address with no scheme, which `lmt archive` takes.
+BARE_SIGN_IN = re.compile(r"^[^\s/?#:@]+:[^\s@/?][^\s@]*@(?=[^\s@/?#]+(?:[/?#]|$))")
+SECRET_FIELD = re.compile(
+    r"([?&;](?:api[_-]?key|(?:access|auth)[_-]?token|client[_-]?secret|passw(?:or)?d)=)"
+    r"[^\s&;#]+",
+    re.IGNORECASE,
+)
 YT_DLP = ("uvx", "--from", "yt-dlp[default,deno,curl-cffi]", "yt-dlp")
 
 
@@ -185,6 +198,16 @@ def redact(text: str) -> str:
     for secret in _secrets():
         text = text.replace(secret, HIDDEN)
     return text
+
+
+def clean(text: str) -> str:
+    """Give a word of a command line as text that a file can hold.
+
+    Each secret of the environment is ***, and so is a key or a password in a field of
+    an address. An address has no user name and no password.
+    """
+    text = BARE_SIGN_IN.sub("", SIGN_IN.sub("", text))
+    return redact(SECRET_FIELD.sub(rf"\1{HIDDEN}", text))
 
 
 def redact_data(data: object) -> object:
