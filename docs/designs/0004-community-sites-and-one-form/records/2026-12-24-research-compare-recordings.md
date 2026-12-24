@@ -8,8 +8,8 @@ The research for `lmt compare` and issue #195, by the agent that built the comma
 - The selected technique aligns two rows of features, one of the sound and one of the picture, with a search over the speed.
   It needs only `numpy` and the ffmpeg of the toolkit, which the toolkit has.
 - It gave the correct parts on the six cases of the issue, with a simulated camera for case 2.
-- No single technique of the list does all six cases without a search over the speed and an alignment around it.
-  Only the sound rows and the picture rows below stayed far from chance with a camera.
+- No technique of the list does all six cases without a search over the speed and an alignment around it.
+- Of the measured techniques, only the marks of the sound and the change of the picture cells had each window correct with the two cameras.
 - Two recordings of 2 hours needed 174 s and 1.3 GB, on a computer that also did other work.
 
 ## The material
@@ -48,49 +48,66 @@ The item `RCARacingCountry` has a camera copy, but its uploader is not the owner
 
 ## The techniques
 
-Each technique gave one row of features for each step of time, and one program compared windows of 10 s of the first file with each place in the second.
-"Correct" is the number of windows whose best place is the true one.
-"Good" is the median score at the true place, and "wrong" is the highest score at a wrong place.
+Each technique gave one row of features for each step of time.
+One program compared windows of 10 s of the first file, each 5 s, with each place in the second one.
+The tables use the correct speed for each technique, so they show the features alone.
+
+- A cell gives the windows whose best place is the true one, then the median score at the true place, and in brackets the score of the worst 5%.
+- "Wrong" is the highest score at a wrong place, in all cases and in the three pairs of `neg`.
+- "Seconds" is the processor time for the rows of 2.2 hours of media, without the decoder.
+- The error of the time of a correct window had a median below 0.1 s for each technique, apart from PDQ with a camera.
+- `mute` gives the numbers of `dub`, because it has the same picture.
 
 ### The sound
 
-| Technique | `crop` | `cam` | `cam2` | `pal` with the search over the speed | Wrong |
-| --- | --- | --- | --- | --- | --- |
-| Marks of `lmt find-clip`, step 32 ms | 36 of 36, 0.79 | 36 of 36, 0.41 | 36 of 36, 0.39 | 0.74 | 0.08 to 0.11 |
-| The same marks, window 0.5 s, step 125 ms (selected) | See the results of the command | See the results of the command | 35 of 35, 0.50, and 0.26 for the worst 5% | 0.79 for `slow` | 0.10 to 0.14 |
-| Chromaprint | 0.97 | 36 of 36, 0.45, and 0.22 for the worst 5% | 0.44, and 0.22 for the worst 5% | 0.97 | 0.26 to 0.28 |
-| Landmarks: pairs of peaks in the spectrum | 35 of 35 for `low` | Not measured | 32 of 35 | 0 of 35 with no search over the speed | At most 3 pairs |
+| Technique | `low` | `crop` | `cam` | `cam2` | `pal` | `slow` | `sound` | `parts` | Wrong | Seconds |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Marks, window 0.5 s, step 125 ms (selected) | All, 0.76 (0.73) | All, 0.82 (0.79) | All, 0.53 (0.29) | All, 0.49 (0.28) | All, 0.78 (0.74) | All, 0.79 (0.76) | All, 0.85 (0.81) | All, 0.70 (0.68) | 0.15 | 4.5 |
+| Marks, window 0.25 s, step 64 ms | All, 0.72 (0.69) | All, 0.79 (0.75) | All, 0.41 (0.22) | All, 0.38 (0.20) | All, 0.74 (0.71) | All, 0.75 (0.71) | All, 0.83 (0.76) | All, 0.62 (0.60) | 0.12 | 4.4 |
+| Chromaprint | All, 0.93 (0.87) | All, 0.97 (0.95) | All, 0.46 (0.23) | 70 of 71, 0.45 (0.23) | All, 0.97 (0.95) | All, 0.97 (0.95) | All, 0.98 (0.95) | All, 0.84 (0.80) | 0.31 | - |
+
+Landmarks, which are pairs of peaks in the spectrum, give a count of equal pairs and no score.
+A window is correct with five pairs or more at the true place.
+
+| Technique | `low` | `crop` | `cam` | `cam2` | `pal` | `slow` | `sound` | `parts` | Wrong |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Landmarks, at the correct speed | 35 of 35 | 35 of 35 | 33 of 35 | 32 of 35 | 35 of 35 | 35 of 35 | 35 of 35 | 3 of 3 | 3 pairs |
+| Landmarks, with no search over the speed | 35 of 35 | 35 of 35 | 33 of 35 | 32 of 35 | 0 of 35 | 0 of 35 | 35 of 35 | 3 of 3 | 3 pairs |
 
 - **Selected: the marks with a longer step.**
-  They need a quarter of the work of the marks of `lmt find-clip`, and their distance from chance is the largest with a camera.
+  Each window of each case is correct, and the worst score with a camera is two times the best wrong score.
+  They need a quarter of the rows of the marks of `lmt find-clip`, which has a step of 32 ms.
+- **Marks with a step of 64 ms: not selected.**
+  Their results are as good, but the search has two times the rows.
 - **Chromaprint: not selected.**
-  Its worst good score with a camera is below its best wrong score.
-  Only the Linux build of the ffmpeg of the toolkit has it, not the ones for macOS and Windows, so it needs a new dependency.
+  With a camera, its worst scores (0.23) are below its best wrong score (0.31), so no limit divides them.
+  Only the Linux build of the ffmpeg of the toolkit has it, not the ones for macOS and Windows, so it also needs a new dependency.
 - **Landmarks: not selected.**
-  They need the same search over the speed, and they lost windows with a poor camera.
+  They have almost no wrong place, but they lost windows with the two cameras.
+  They also need the search over the speed, with new peaks for each speed.
 
 ### The picture
 
-Each cell gives the windows whose best place is correct, and the median score at the true place.
-"Wrong" is the highest score at a wrong place in all cases.
+| Technique | `low` | `crop` | `cam` | `cam2` | `pal` | `slow` | `dub` | `parts` | Wrong | Seconds |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Change of 36 cells (selected) | All, 0.97 (0.93) | All, 0.83 (0.74) | All, 0.91 (0.76) | All, 0.81 (0.63) | All, 0.97 (0.91) | All, 0.98 (0.92) | All, 1.00 (1.00) | All, 0.97 (0.94) | 0.44 | 5.0 |
+| Difference hash (`dhash`) | All, 0.92 (0.82) | All, 0.57 (0.46) | 43 of 71, 0.27 (0.00) | 13 of 71, 0.18 (0.00) | All, 0.94 (0.81) | All, 0.94 (0.83) | All, 0.99 (0.97) | All, 0.95 (0.93) | 0.60 | 2.0 |
+| Hash of the cosine transform (`phash`) | All, 0.91 (0.83) | All, 0.57 (0.48) | 45 of 71, 0.16 (0.00) | 3 of 71, 0.00 (0.00) | All, 0.92 (0.76) | All, 0.93 (0.79) | All, 0.99 (0.96) | All, 0.94 (0.92) | 0.42 | 4.8 |
+| PDQ, the hash in vPDQ and TMK | All, 0.83 (0.69) | All, 0.21 (0.13) | 14 of 71, 0.00 (0.00) | 1 of 71, 0.00 (0.00) | All, 0.87 (0.59) | All, 0.88 (0.64) | All, 0.98 (0.94) | All, 0.91 (0.88) | 0.24 | 2.7 |
+| Order of the brightness of 16 cells | All, 0.99 (0.95) | All, 0.92 (0.84) | 48 of 71, 0.40 (0.02) | 10 of 71, 0.21 (0.00) | All, 0.99 (0.94) | All, 0.99 (0.96) | All, 1.00 (0.99) | All, 0.99 (0.99) | 0.88 | 1.3 |
+| Curve of the mean brightness | All, 1.00 (0.95) | All, 0.99 (0.93) | 20 of 71, 0.38 (0.08) | 15 of 71, 0.24 (0.00) | All, 0.99 (0.95) | All, 0.99 (0.95) | All, 1.00 (1.00) | 6 of 8, 0.99 (0.00) | 0.97 | 0.5 |
+| Times of the cuts | 25 of 70, 1.00 (0.00) | 28 of 70, 1.00 (0.00) | 1 of 70, 0.00 (0.00) | 1 of 70, 0.00 (0.00) | 19 of 70, 0.82 (0.00) | 20 of 70, 0.79 (0.00) | 33 of 70, 1.00 (0.00) | All, 1.00 (0.91) | 1.00 | 2.8 |
 
-| Technique | `low` | `crop` | `cam` | `cam2` | `pal` | `parts` | Wrong |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| Change of the brightness of 36 cells, without the still edges and the mean change (selected) | All, 0.97 | All, 0.83 | 35 of 35, 0.91 | 35 of 35, 0.78 | All, 0.97 | All | 0.27 |
-| Difference hash (`dhash`) | 36 of 36, 0.92 | 36 of 36, 0.57 | 20 of 36, 0.30 | 6 of 36, 0.24 | 36 of 36, 0.94 | 5 of 5, 0.96 | 0.49 |
-| Hash of the cosine transform (`phash`) | 36 of 36, 0.91 | 36 of 36, 0.57 | 25 of 36, 0.16 | 1 of 36, 0.00 | 36 of 36, 0.92 | 5 of 5, 0.95 | 0.42 |
-| PDQ, the hash in vPDQ and TMK, made with `numpy` | 36 of 36, 0.84 | 36 of 36, 0.22 | 6 of 36, 0.01 | 0 of 36, 0.00 | 36 of 36, 0.87 | 5 of 5, 0.91 | 0.22 |
-| Order of the brightness of 16 cells | 36 of 36, 0.99 | 36 of 36, 0.92 | 24 of 36, 0.39 | 4 of 36, 0.21 | 36 of 36, 0.99 | 5 of 5, 0.99 | 0.80 |
-| Curve of the mean brightness | 36 of 36, 1.00 | 36 of 36, 0.99 | 9 of 36, 0.37 | 8 of 36, 0.22 | 36 of 36, 0.99 | 3 of 5, 0.77 | 0.97 |
-| Times of the cuts | 11 of 35, 1.00 | 12 of 35, 1.00 | 1 of 35, 0.00 | 1 of 35, 0.00 | 8 of 35, 0.82 | 5 of 5, 1.00 | 1.00 |
-
-With the mean change of the cells left in, the selected technique gave only 11 of 35 for `cam`.
+With the mean change of the cells left in, an earlier form of the selected technique gave only 11 of 35 for `cam`.
 
 - **Selected: the change of the cells.**
-  It is the only one that stayed far from chance with the two cameras.
+  The command removes the still edges, subtracts the mean change and compares the changes of 36 cells.
+  It is the only one that has each window of each case.
   A film hash of Haitsma, Oostveen and Kalker uses the same idea, with signs of differences between blocks.
-- **Hashes of a frame and the order of the cells: not selected.**
-  They gave all windows on `low`, `crop`, `pal` and `parts`, but a camera changes the picture too much for them.
+- **Hashes of a frame, and the order and the curve of the brightness: not selected.**
+  They have all windows of `low`, `crop`, `pal` and `slow`, but a camera changes the picture too much for them.
+- **Times of the cuts: not selected.**
+  Many windows of 10 s have only a few cuts, so a wrong place can have the score 1.00.
 - **vPDQ: not selected.**
   Its hash failed with the two cameras.
   Version 0.2.5 has only its source on PyPI, its build stopped here with an error, and its page says that Windows does not work.
@@ -122,6 +139,22 @@ With the mean change of the cells left in, the selected technique gave only 11 o
 | Mains hum and timecode | They date a recording, and a copy often has lost them |
 | `videohash` and `ImageHash` | They hold the hashes that have a row above |
 
+## The criteria in their order
+
+| Technique | 1: correct on the six cases | 2: dependency | 3: time and memory for 2 hours | Removed by |
+| --- | --- | --- | --- | --- |
+| Marks of the sound and change of the picture | Yes, together | None | 174 s and 1.3 GB, measured | Selected |
+| Chromaprint | No: `cam`, and `dub` has no equal sound | A program or a library | Not measured. The rows are smaller | 1 |
+| Landmarks | No: some windows of `cam`, and `dub` | None | Not measured. New peaks for each speed | 1 |
+| Hashes of a frame, order, curve, cuts | No: `cam`, and `sound` has no picture | None | Not measured. The same decoder, and the rows need seconds | 1 |
+| vPDQ | No: `cam` | A package that does not build here | Not measured | 1 |
+| TMK | No: `cam` and `parts` | A package that does not build here | Not measured | 1 |
+| Phase correlation | No: `cam` | None | Too much work for each pair of frames | 1 |
+| `signature` | No: `low`, `crop`, `cam`, `parts` | None | About 15 to 30 GB, estimated from 6 minutes | 1 |
+
+I did not run the other techniques on 2 hours, because criterion 1 had removed them.
+The decoder needs most of the time, and it is the same for each technique that reads both streams.
+
 ## The search over the speed
 
 - Without it, `pal` and `slow` failed with each technique of the sound.
@@ -136,9 +169,12 @@ Chance gives a high score for one window, and a lower one for a longer part.
 In pairs of 29 minutes, the mean score of the best wrong part fell from 0.42 for one window of the picture to 0.23 for seven.
 For the sound it fell from 0.13 for one window to 0.10 for three.
 So the limits are for the score multiplied by the square root of the length in units of 10 s.
-Chance stayed at or below 0.14 for the sound.
+Chance stayed at or below 0.15 for the sound.
 For the picture it stayed below 0.5 in pairs of 29 minutes, and it was 0.60 one time in the pair of 2 hours.
 The limits are 0.30 and 0.20 for the sound, and 0.75 and 0.65 for the picture.
+A `match` also needs a score of 0.25 for the sound and 0.40 for the picture.
+Without this, a very long part with a score near chance gets a `match`: 0.14 for the sound reaches the strength 0.30 after 46 s.
+The good windows of the two cameras had a worst 5% of 0.28 for the sound and 0.63 for the picture, above these scores.
 
 ## The results of the command
 

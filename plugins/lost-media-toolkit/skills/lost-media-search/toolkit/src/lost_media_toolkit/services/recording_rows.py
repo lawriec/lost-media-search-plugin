@@ -63,7 +63,8 @@ def _sound_rows(padded: np.ndarray, speed: float) -> Rows:
     of the first window is the start of the sound.
     """
     count = int((len(padded) - WINDOW) * speed * ROWS_A_SECOND / RATE)
-    starts = (np.arange(count) * RATE / ROWS_A_SECOND / speed).astype(int)
+    # A row is the difference between two windows, so the last row needs one more.
+    starts = (np.arange(count + 1) * RATE / ROWS_A_SECOND / speed).astype(int)
     edges = (BANDS * speed * WINDOW / RATE).round().astype(int)
     rows = sound_marks.marks(padded, starts, window=WINDOW, edges=edges)
     return rows.astype("i1")

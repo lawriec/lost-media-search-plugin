@@ -119,6 +119,7 @@ The contracts of `[tool.importlinter]` in the `pyproject.toml` at the repo root 
   `wiki_api.py` has the calls of the API of a wiki, and `wiki_pages.py` above it reads the pages, and only the wiki services use them.
   `model_service.py` and `media_source.py` are the calls of the model service and the media of a question, and no service other than `gemini.py` and `transcription.py` uses them.
   `torrent_rows.py` is a part of `torrent_indexes.py`, because of the file length.
+  `shared_parts.py` and `recording_rows.py` are parts of `compare.py`, because of the file length.
   `ledger.py` is the lowest module, because each paid service uses it.
 - In `client`, `ports.py`, `state.py` and `terminal.py` are the lowest modules, then `network.py`, `policies.py`, `process.py` and `web_file.py`, and then the others.
 - In `models`, `transcript.py` is above the other data types, and those are above `config.py`, `config.py` is above `errors.py`, and `errors.py` is above `codes.py`.
@@ -141,8 +142,9 @@ The commands and the services use these modules for each task that two of them s
 | `client/policies.py` | `HostPolicy`, the time limits, the pace, the retries and the temporary errors of one host, and `policy_of` |
 | `client/ports.py`, `client/network.py` | `refusal`, the reason why a host does not accept a connection, and `free_port`. `session`, the httpx client with the proxy and the certificates, and `check` |
 | `client/process.py` | `run`: the one place that starts a process, as `docs/processes.md` tells |
-| `client/ffmpeg.py` | `probe`, the length and the streams of a file, `extract_audio`, `extract_samples` and `cut` |
+| `client/ffmpeg.py` | `probe`, the length and the streams of a file, `extract_audio`, `extract_samples`, `extract_for_comparison` and `cut` |
 | `commands/output.py` | `command`, `usage_error`, `partial`, a result with an error, `count_text`, and `saved` for the lines of a saved file and its text |
+| `services/sound_marks.py` | `marks`, the marks of a sound for `lmt find-clip` and `lmt compare` |
 | `services/pages.py` | The extension, the charset and the text of an archived page, and `write_text` |
 
 ### The environment

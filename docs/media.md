@@ -173,7 +173,8 @@ The import of `numpy` makes the start of each command of `lmt` about 75 ms longe
 
 ### The rows of a recording
 
-- One run of ffmpeg writes the first sound, with 8,000 samples a second, and grey pictures of 64 x 64 pixels, 8 each second, to a temporary folder.
+- One run of ffmpeg writes two files to a temporary folder.
+  One has the first sound, with 8,000 samples a second, and the other one has grey pictures of 64 x 64 pixels, 8 each second.
   The two start at the start of the file, also when a stream starts later.
 - Each 1/8 s gives one row for the sound: the marks of `lmt find-clip`, from windows of 0.5 s.
 - Each 1/8 s also gives one row for the picture: the change of the brightness of 36 cells in 0.5 s.
@@ -206,15 +207,18 @@ The import of `numpy` makes the start of each command of `lmt` about 75 ms longe
 
   | | `match` | `weak` | The most that chance gave |
   | --- | --- | --- | --- |
-  | Sound | A strength of 0.30 and a score of 0.25 | A strength of 0.20 | A strength of about 0.14 |
+  | Sound | A strength of 0.30 and a score of 0.25 | A strength of 0.20 | A strength of about 0.15 |
   | Picture | A strength of 0.75 and a score of 0.40 | A strength of 0.65 | A strength of about 0.60 |
 
 - A part below `weak` is not in the result.
 
 - `only_in` is the rest of each file after all parts with the verdict `match`, in pieces of 5 s or more.
+  So a `weak` part is also there.
+  The sound and the picture count alone, and `by` tells which one has no match, such as the sound of a dub.
 
 - `--limit` applies to each pair of files, with a warning for the parts that are left out.
-  It does not change `only_in` or the file of `--out`.
+  `--out` writes the full result as JSON, with each part.
+  `--limit` does not change this file or `only_in`.
 
 - `speed` comes from the line of the windows for a part of 60 s or more.
   For a shorter part it is a step of the search, so it can be wrong by 0.01.
@@ -222,7 +226,9 @@ The import of `numpy` makes the start of each command of `lmt` about 75 ms longe
 | Code | Exit code | When |
 | --- | --- | --- |
 | `no_file` | 2 | A file does not exist |
-| `not_media` | 2 | Fewer than two different files are usable. The message gives the reason for each one |
+| `invalid_input` | 2 | The command has fewer than two different files, or fewer than two that it can use |
+| `not_media` | 2 | Fewer than two files are usable, and ffmpeg cannot read one of them. The message gives the reason for each one |
+| `not_writable` | 2 | The command cannot write to the place of `--out`, before it reads a file |
 
 - A file that is not usable goes into `skipped`, and the command continues with the others.
   The reasons are: no media, damage, no sound and no moving picture, and a length below 10 s.
@@ -230,13 +236,15 @@ The import of `numpy` makes the start of each command of `lmt` about 75 ms longe
 ### The limits of lmt compare
 
 - It does not find a part of less than about 10 s with certainty.
-- By the picture, it does not find a mirrored or a turned copy, a still picture, or a picture whose black bars change in the file.
+- By the picture, it does not find a mirrored or a turned copy, or a still picture.
+  It also does not find a picture whose black bars change in the file.
   The sound finds such a copy when the two files have the same sound.
-- It does not find a speed error of more than 10%.
-- The start and the end of a part are correct to about 1 s.
+- It does not find a copy whose speed differs by more than 10%.
+- The start and the end of a part are correct to about 1 s, and to about 3 s for a part near 10 s.
   Silence or a black picture at the end of a part can stay outside it.
-- The tests with a camera in front of a television used simulated cameras, not a real one.
-- Two recordings of two hours need about 3 minutes and 1.3 GB on a computer with 12 cores, and the decoder needs most of this time.
+- No test has a real recording with a camera in front of a television, so its score is not known.
+- Two recordings of two hours need about 3 minutes on a computer with 12 cores, and 1.3 GB for `lmt` and 0.6 GB for ffmpeg.
+  The decoder needs most of this time.
   Each recording more adds its own time to decode, and about 10 to 40 s for each pair.
 
 ## lmt game-names
@@ -266,7 +274,7 @@ The command reads each file as data and does not run it.
 
 ## The files
 
-`lmt frame` and `lmt captions` write each file with `files.write_result`.
+`lmt frame`, `lmt captions` and `lmt compare` write each file with `files.write_result`.
 The data goes to a hidden `.part` file first, and the file gets its name when the data is complete.
 
 ## Tests
@@ -278,7 +286,8 @@ The data goes to a hidden `.part` file first, and the file gets its name when th
 - The caption files in the form of YouTube are made by hand, because the licence of a real one is not certain.
   The SRT transcript in the form of the Internet Archive is the start of a real one.
 - The tests of `lmt find-clip` make their sounds with `numpy`, and one recording is longer than one hour.
-- The tests of `lmt compare` make films of random grey areas with `numpy`, and one test puts a film into a still room, as a camera in front of a television does.
-  The tests of `lmt game-names` make each kind of game file.
+- The tests of `lmt compare` make films of random grey areas with `numpy`.
+  One test puts a film into a still room, as a camera in front of a television does.
+- The tests of `lmt game-names` make each kind of game file.
 - The live tests in `tests/toolkit/commands/test_live_frame.py` get the film Duck and Cover from the Internet Archive, and compare the frame at 0:48 with a small thumbnail of the title card.
 - The live test in `tests/toolkit/commands/test_live_captions.py` gets the captions of a public NASA video from the Internet Archive, and checks that no line comes two times in sequence.

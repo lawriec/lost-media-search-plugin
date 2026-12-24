@@ -134,6 +134,27 @@ def test_a_copy_that_starts_between_two_steps_of_the_search_is_one_part() -> Non
     assert part["speed"] == 1
 
 
+def test_a_sound_that_is_shorter_than_the_window_of_the_search_is_found() -> None:
+    """The film has ten seconds, and its sound has eight."""
+    save_film("short", film(10, seed=1), notes(8, seed=1))
+    save_film("long", film(30, seed=1), notes(30, seed=1))
+
+    parts = compared("short.mkv", "long.mkv")["shared_parts"]
+
+    assert (["sound"], near(0, 8)) in [(each["by"], times(each["b"])) for each in parts]
+
+
+def test_the_last_ten_seconds_of_a_recording_are_found() -> None:
+    """The search also has the last place where a window fits."""
+    sound = notes(30, seed=1)
+    save("clip", seconds(sound, 20, 30))
+    save("long", sound)
+
+    (part,) = compared("clip.wav", "long.wav")["shared_parts"]
+
+    assert times(part["b"]) == near(20, 30)
+
+
 def test_a_copy_with_another_sound_or_with_no_picture_tells_what_agrees() -> None:
     """The command uses what the two files have."""
     pictures, sound = film(40, seed=1), notes(40, seed=1)
@@ -202,7 +223,7 @@ def test_two_episodes_with_one_opening_share_only_the_opening() -> None:
     text = run("episode2.mkv", "episode3.mkv").stdout
 
     assert "2 files share 1 part, and 1 of them is a match." in text
-    assert "Only in episode2.mkv: 00:00:" in text
+    assert "episode2.mkv: 00:00:" in text
     assert "00:00:00-00:00:" in text
     assert "sound and picture" in text
 
@@ -233,6 +254,7 @@ def test_a_replaced_scene_divides_the_part_and_a_still_scene_does_not() -> None:
     parts = sorted(times(part["a"]) for part in result["shared_parts"])
     assert parts == [near(0, 55), near(65, 80)]
     assert times(result["only_in"][0]) == near(55, 65)
+    assert result["only_in"][0]["by"] == ["picture"]
 
 
 def test_music_that_repeats_in_the_two_copies_gives_no_more_parts() -> None:
@@ -250,18 +272,21 @@ def test_music_that_repeats_in_the_two_copies_gives_no_more_parts() -> None:
     assert sorted(times(part["b"]) for part in places) == [near(0, 20), near(40, 60)]
 
 
-def test_a_sound_that_is_in_a_part_of_the_copy_has_its_own_row() -> None:
+def test_another_sound_in_a_part_of_the_copy_has_its_own_rows() -> None:
     """The picture is the same for the full film, and the sound only for a part."""
     pictures, sound = film(80, seed=1), notes(80, seed=1)
     changed = np.concatenate([seconds(sound, 0, 30), notes(50, seed=4)])
     save_film("one", pictures, sound)
     save_film("two", pictures, changed)
 
-    parts = compared("one.mkv", "two.mkv")["shared_parts"]
+    result = compared("one.mkv", "two.mkv")
 
-    assert [(part["by"], times(part["a"])) for part in parts] == [
-        (["picture"], near(0, 80)),
-        (["sound"], near(0, 30)),
+    parts = [(part["by"], times(part["a"])) for part in result["shared_parts"]]
+    assert parts == [(["picture"], near(0, 80)), (["sound"], near(0, 30))]
+    own = [(each["file"], each["by"], times(each)) for each in result["only_in"]]
+    assert own == [
+        ("one.mkv", ["sound"], near(30, 80)),
+        ("two.mkv", ["sound"], near(30, 80)),
     ]
 
 
@@ -318,7 +343,7 @@ def test_a_sound_and_a_silent_film_have_nothing_to_compare() -> None:
     envelope = envelope_of("sound.wav", "silent.mkv")
 
     assert envelope["result"]["shared_parts"] == []
-    assert "were not compared" in envelope["warnings"][0]
+    assert "did not compare sound.wav and silent.mkv" in envelope["warnings"][0]
 
 
 def test_the_limit_leaves_out_the_shortest_parts_and_out_gets_all() -> None:
@@ -354,15 +379,30 @@ def test_the_text_gives_the_first_parts_of_only_one_file() -> None:
     assert "and 1 more" in run("long.wav", "clips.wav").stdout
 
 
-@pytest.mark.parametrize("args", [("one.wav",), ("one.wav", "one.wav")])
+@pytest.mark.parametrize("args", [("one.wav",), ("one.wav", "./one.wav")])
 def test_one_file_is_too_few(args: tuple[str, ...]) -> None:
     """The next step tells what to give."""
     save("one", notes(15, seed=1))
 
     error = error_of(*args)
 
-    assert error["code"] == "not_media"
+    assert error["code"] == "invalid_input"
     assert "two different" in error["next"]
+
+
+@pytest.mark.parametrize(
+    ("name", "code"), [("silence.wav", "invalid_input"), ("page.mp4", "not_media")]
+)
+def test_one_usable_file_is_too_few(name: str, code: str) -> None:
+    """The code tells if ffmpeg could read the other file."""
+    save("one", notes(15, seed=1))
+    save("silence", np.zeros(15 * RATE))
+    Path("page.mp4").write_text("<html>", encoding="utf-8")
+
+    error = error_of("one.wav", name)
+
+    assert error["code"] == code
+    assert name in error["message"]
 
 
 def test_an_error_stops_the_command_before_the_work() -> None:

@@ -41,9 +41,9 @@ def part_line(part: service.SharedPart) -> str:
 
 
 def own_line(file: str, parts: list[service.OwnPart]) -> str:
-    """Give one line for a file: the parts that no other file has."""
+    """Give one line for a file: the parts with no match in another file."""
     times = [
-        f"{part.start['time']}-{part.end['time']}"
+        f"{part.start['time']}-{part.end['time']} ({' and '.join(part.by)})"
         for part in parts
         if part.file == file
     ]
@@ -78,36 +78,46 @@ def longest(
 @click.option(
     "--out",
     type=PATH,
-    help="A new file for the full result as JSON, with each shared part.",
+    help="Write the full result to this file as JSON, with each shared part.",
 )
 def compare(**options: Unpack[CompareOptions]) -> Result:
     """Find the parts that two or more recordings share, with no model.
 
-    FILE is an audio or video file on this computer. The command compares each file
-    with each other file, by the sound and by the picture. It finds a part of about
-    10 seconds or more, also in a copy with another size or quality, in a recording
-    of a TV screen with a camera, and at a speed from 10% slower to 10% faster.
+    FILE is an audio or video file on this computer, of 10 seconds or more. The
+    command compares each file with each other file, by the sound and by the picture.
 
-    files gives the duration of each file, and if the command could read a sound and
-    a picture in it.
+    It finds a part of about 10 seconds or more. The copy can have another size or
+    quality. It can also be a recording with a camera in front of a television, but
+    only simulated ones were in the tests. Its speed can be from 10% slower to 10%
+    faster.
 
-    shared_parts gives each shared part, with the longest one first: a and b with
-    the file, the start and the end, then the duration in a, and the speed. A speed
-    of 1.04 means that b plays 4% faster than a. by tells what agrees: sound, picture
-    or both. Only the picture agrees when a copy has another sound.
+    files gives the duration of each file. sound and picture tell what the command
+    could read in it.
 
-    score is 1 for equal recordings and near 0 for chance. The verdict is match when
-    chance does not give the score for a part of this length, and weak when you must
-    watch or listen to the two files. A match proves that the two files have this part
-    from one recording. It does not prove which file is the older one or the better
-    one, and two episodes of a show that share their opening are not the same episode.
+    shared_parts gives each shared part, with the longest one first. a and b have the
+    file, the start and the end. duration is the length in a. A speed of 1.04 means
+    that b plays 4% faster than a. by tells what agrees: sound, picture or both. The
+    two have their own rows when they do not agree for the same times.
 
-    only_in gives the parts of 5 seconds or more of each file that are no match with
-    another file. Such a part can be black or silent, or too short or too damaged for
-    the comparison, so look at it before you say that no other copy has it.
+    score is 1 for equal recordings and near 0 for chance. The verdict match means
+    that chance does not give this score for a part of this length. For weak, watch or
+    listen to the two files.
 
-    skipped gives each file that the command cannot use, with the reason. The code
-    not_media means that fewer than two files are usable.
+    A match proves that the two files have this part from one recording. It does not
+    prove which file is the older one. It also does not prove that the full files are
+    the same: two episodes of a show can share their opening or their music.
+
+    only_in gives the parts of 5 seconds or more of each file that have no match in
+    another file. by tells what has no match: a new sound or a changed scene has only
+    one of the two. A weak part is also there. Look at such a part before you say
+    that no other copy has it, because it can be black, silent or damaged.
+
+    The picture does not find a copy that is mirrored or turned, or a picture that is
+    still. The sound can find such a copy.
+
+    skipped gives each file that the command cannot use, with the reason. The command
+    stops when fewer than two files are usable. The code is not_media when ffmpeg
+    cannot read a file, and invalid_input for each other reason.
     """
     out = options["out"]
     if out is not None:
@@ -126,9 +136,10 @@ def compare(**options: Unpack[CompareOptions]) -> Result:
             f"the result leaves out {output.count_text(left_out, 'shared part')}. "
             f"Give a number above {options['limit']} for --limit."
         )
-    matches = sum(part.verdict == "match" for part in parts)
+    matches = sum(part.verdict == "match" for part in found.shared_parts)
     summary = (
-        f"{len(found.files)} files share {output.count_text(len(parts), 'part')}, "
+        f"{len(found.files)} files share "
+        f"{output.count_text(len(found.shared_parts), 'part')}, "
         f"and {matches} of them {'is' if matches == 1 else 'are'} a match"
     )
     text = [f"{summary}."]

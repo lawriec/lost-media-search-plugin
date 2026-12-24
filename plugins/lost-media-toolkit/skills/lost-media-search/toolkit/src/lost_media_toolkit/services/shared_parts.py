@@ -22,8 +22,8 @@ LARGEST_PRODUCT = 60_000
 QUIET = 0.08
 # A chain can have a hole of this length, for example a still scene or a silent one.
 LONGEST_HOLE = 30 * ROWS_A_SECOND
-# The place of a window can be wrong by this number of rows, and by this part of the
-# distance to the window before it, because the speed is between two steps.
+# The place of a window can be wrong by this number of rows. The true speed can be
+# between two steps, so the error also grows with this part of the distance of windows.
 LOOSE = 3
 LOOSE_SPEED = 0.01
 LOOSEST = int(LOOSE + LOOSE_SPEED * LONGEST_HOLE)
@@ -104,7 +104,7 @@ def _norm(one: np.ndarray, two: np.ndarray, least: float) -> np.ndarray:
 def _places(first: Rows, second: Rows, least: float) -> Iterator[Place]:
     """Give the score, the window and its best place in each part of the second."""
     size, width = 2 * WINDOW, first.shape[1]
-    parts = max(1, -(-(len(second) - WINDOW) // WINDOW))
+    parts = max(1, -(-(len(second) - WINDOW + 1) // WINDOW))
     padded = np.pad(second, ((0, (parts + 1) * WINDOW - len(second)), (0, 0)))
     blocks = np.stack([padded[at * WINDOW :][:size] for at in range(parts)])
     spectrum = np.fft.rfft(blocks, axis=1).transpose(1, 2, 0)
@@ -233,7 +233,9 @@ def shared_parts(first: Rows, second: Mapping[float, Rows], kind: Kind) -> list[
 
     `second` holds the rows of the second recording at each speed of `kind`.
     """
-    first = first.astype("f4")
+    # One stream of a file can be shorter than one window.
+    missing = max(0, WINDOW - len(first))
+    first = np.pad(first.astype("f4"), ((0, missing), (0, 0)))
 
     def at_speed(speed: float) -> list[tuple[float, float, list[Place]]]:
         found = []

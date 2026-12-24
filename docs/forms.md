@@ -50,6 +50,10 @@ The table has each option for a thing that more than one command can have, and t
 | `duration` | The length of media or of a part of it, as a number of seconds | `ask`, `compare`, `find-clip`, `frame`, `search`, `transcribe --dry-run` | None |
 | `timestamp`, `first`, `last`, `date`, `requested`, `attempts`, and `time` in the ledger | A date and time in UTC in the form of ISO 8601, such as `2026-12-24T19:53:39Z`. A date with no known time is a day, such as `2026-12-24`, and `requested` can be `latest` | `archive`, `wiki`, `search`, `torrent get`, `torrent search`, and the ledger of the costs | `timestamps.iso` for digits, and `timestamps.iso_time` for a `datetime` |
 | `since`, `until` | The period that the user gave, or the period of a gap, in the same form. A year is `2005` and a month is `2005-06` | `archive`, `search`, `wiki history`, `wiki log` | `timestamps.iso` |
+| `file` | One of the files that the user gave, in a result about more than one file. `find-clip` names the long one `recording` | `compare`, `game-names` | None |
+| `score` and `verdict` | How well two recordings agree, from about 0 to 1, and what the score proves: `match`, `weak` or `none` | `compare`, `find-clip` | None |
+| `speed` | The factor between two recordings. 1.04 means that the clip, or the second file, plays 4% faster | `compare`, `find-clip` | None |
+| `skipped` | Each file that the command cannot use, with the `reason` | `compare`, `find-clip` | None |
 | `source` | The file or the address that the user gave, as a text | `ask`, `captions`, `frame`, `transcribe --dry-run` | None |
 | `path` | The main file or folder of a result, or of one row | Each command that writes a file | None |
 | `seconds` | How long a call to a service took | `ask` | None |
@@ -57,7 +61,7 @@ The table has each option for a thing that more than one command can have, and t
 | `text_path`, `screenshot_path`, `diff_path` | A second file of the same result or row, with its kind before `_path` | `archive get`, `browser`, `archive changes` | None |
 | `size` | A size in bytes | `archive get`, `torrent`, `wiki` | None |
 | `resume_key` | The value for `--resume`, or null at the end | `archive list`, `wiki` | `state.keep_next_part` |
-| `files` of the envelope | Each file that the command wrote | Each command | `Result.files` |
+| `files` of the envelope | Each file that the command wrote. `files` in the result has the files that the user gave | Each command, and `compare` and `game-names` | `Result.files` |
 
 - A service can give a time in another form.
   The service module of the toolkit changes it, and keeps the digits only where a request needs them.

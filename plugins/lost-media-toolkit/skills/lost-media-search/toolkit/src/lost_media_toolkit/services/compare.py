@@ -2,10 +2,11 @@
 
 from collections.abc import Sequence
 from dataclasses import dataclass, field, replace
-from itertools import combinations
+from itertools import combinations, pairwise
 from pathlib import Path
 
 from lost_media_toolkit.client import ffmpeg, files, process, terminal
+from lost_media_toolkit.models.codes import InputCode
 from lost_media_toolkit.models.errors import InvalidInputError, ServiceFailedError
 from lost_media_toolkit.models.timestamps import media_time
 from lost_media_toolkit.services import recording_rows
@@ -21,8 +22,8 @@ from lost_media_toolkit.services.shared_parts import (
 NOTHING_COMPARED = "the command compared no recordings."
 LEAST_FILES = 2
 SHORTEST_FILE = WINDOW / recording_rows.ROWS_A_SECOND
-# The sound and the picture of one part are on one line when their times agree to this
-# number of seconds, and when one holds most of the other.
+# The sound and the picture are one part when their times agree to this number of
+# seconds, and when one holds most of the other.
 SAME_LINE = 1.0
 MOST = 0.8
 # A shorter piece can come from the error of the ends of a part.
@@ -55,12 +56,16 @@ class SharedPart:
 
 @dataclass(frozen=True)
 class OwnPart:
-    """A part of a file that no other file has."""
+    """A part of a file with no match in another file.
+
+    `by` tells what has no match: the sound, the picture or both.
+    """
 
     file: str
     start: Time
     end: Time
     duration: float
+    by: list[str]
 
 
 @dataclass(frozen=True)
@@ -91,22 +96,19 @@ class Comparison:
     skipped: list[Skipped] = field(default_factory=list)
 
 
-def _read(
-    path: Path, folder: Path, *, is_first: bool
-) -> recording_rows.Recording | str:
-    """Read a file, or give the reason why it is not usable."""
-    try:
-        media = ffmpeg.probe(path)
-        # The search changes only the speed of the second file of a pair.
-        recording = recording_rows.read(
-            path,
-            media,
-            folder,
-            sound_speeds=(1.0,) if is_first else SOUND.speeds,
-            picture_speeds=(1.0,) if is_first else PICTURE.speeds,
-        )
-    except (InvalidInputError, ServiceFailedError) as error:
-        return error.message
+def _read(path: Path, folder: Path, *, is_first: bool) -> recording_rows.Recording:
+    # The search changes only the speed of the second file of a pair.
+    return recording_rows.read(
+        path,
+        ffmpeg.probe(path),
+        folder,
+        sound_speeds=(1.0,) if is_first else SOUND.speeds,
+        picture_speeds=(1.0,) if is_first else PICTURE.speeds,
+    )
+
+
+def _why_not(recording: recording_rows.Recording) -> str | None:
+    """Give the reason why the search cannot use a recording, or None."""
     if not recording.sound and not recording.picture:
         return "it has no sound and no moving picture."
     if recording.seconds < SHORTEST_FILE:
@@ -114,7 +116,7 @@ def _read(
             f"it is shorter than {SHORTEST_FILE:g} s. "
             "`lmt find-clip` finds a short sound in a long recording."
         )
-    return recording
+    return None
 
 
 def _at(part: Part, time: float) -> float:
@@ -183,9 +185,7 @@ def _shared(paths: tuple[Path, Path], part: Part) -> SharedPart:
 def _pair(one: recording_rows.Recording, two: recording_rows.Recording) -> list[Part]:
     """Give the parts that two recordings share, by their sound and by their picture."""
     found = [
-        shared_parts(first[1.0], second, kind)
-        if first and second and len(first[1.0]) >= WINDOW
-        else []
+        shared_parts(first[1.0], second, kind) if first and second else []
         for first, second, kind in (
             (one.sound, two.sound, SOUND),
             (one.picture, two.picture, PICTURE),
@@ -196,59 +196,96 @@ def _pair(one: recording_rows.Recording, two: recording_rows.Recording) -> list[
 
 def compare(paths: Sequence[Path]) -> Comparison:
     """Compare each file with each other file."""
-    paths = list(dict.fromkeys(paths))
+    # The result has each path as the user gave it.
+    paths = list({path.resolve(): path for path in reversed(paths)}.values())[::-1]
     for path in paths:
         files.require_file(path, not_done=NOTHING_COMPARED)
+    if len(paths) < LEAST_FILES:
+        message = "the command has only one file."
+        raise _too_few(message)
     result = Comparison()
-    recordings: dict[Path, recording_rows.Recording] = {}
-    for number, path in enumerate(paths, start=1):
-        terminal.progress(f"file {number} of {len(paths)}: {path.name}")
-        with process.temporary_folder() as folder:
-            used = _read(path, Path(folder), is_first=not recordings)
-        if isinstance(used, str):
-            result.skipped.append(Skipped(str(path), used))
-            continue
-        recordings[path] = used
-        result.files.append(
-            Compared(
-                str(path),
-                round(used.seconds, 1),
-                sound=bool(used.sound),
-                picture=bool(used.picture),
-            )
-        )
-    if len(recordings) < LEAST_FILES:
-        raise _too_few(result.skipped)
-    matched: dict[Path, list[tuple[float, float]]] = {path: [] for path in recordings}
+    recordings = _read_all(paths, result)
+    matched: dict[Path, list[tuple[float, float, tuple[str, ...]]]]
+    matched = {path: [] for path in recordings}
     for one, two in combinations(recordings, 2):
         terminal.progress(f"{one.name} and {two.name}")
         first, second = recordings[one], recordings[two]
         if not ((first.sound and second.sound) or (first.picture and second.picture)):
             terminal.warn(
-                f"{one.name} and {two.name} were not compared, "
+                f"the command did not compare {one.name} and {two.name}, "
                 "because one has only a sound and the other one only a picture."
             )
         for part in _pair(first, second):
             result.shared_parts.append(_shared((one, two), part))
             if part.verdict == "match":
-                matched[one].append(part.a)
-                matched[two].append(part.b)
+                matched[one].append((*part.a, part.kinds))
+                matched[two].append((*part.b, part.kinds))
     result.shared_parts.sort(key=lambda part: -part.duration)
     result.only_in = [
-        OwnPart(str(path), _time(start), _time(end), round(end - start, 1))
+        OwnPart(str(path), _time(start), _time(end), round(end - start, 1), by)
         for path, recording in recordings.items()
-        for start, end in uncovered((0, recording.seconds), matched[path])
+        for start, end, by in _own(recording, matched[path])
         if end - start >= SHORTEST_PIECE
     ]
     return result
 
 
-def _too_few(skipped: list[Skipped]) -> InvalidInputError:
-    reasons = " ".join(f"{Path(each.file).name}: {each.reason}" for each in skipped)
-    message = f"fewer than two files are usable. {reasons}"
+def _own(
+    recording: recording_rows.Recording,
+    matched: Sequence[tuple[float, float, tuple[str, ...]]],
+) -> list[tuple[float, float, list[str]]]:
+    """Give the pieces with no match, and what has no match in each of them."""
+    has = {SOUND.name: recording.sound, PICTURE.name: recording.picture}
+    kinds = [kind for kind, rows in has.items() if rows]
+    held = {
+        kind: [(start, end) for start, end, by in matched if kind in by]
+        for kind in kinds
+    }
+    edges = {0.0, recording.seconds}
+    edges |= {edge for parts in held.values() for part in parts for edge in part}
+    pieces: list[tuple[float, float, list[str]]] = []
+    for start, end in pairwise(sorted(edges)):
+        by = [kind for kind in kinds if uncovered((start, end), held[kind])]
+        if pieces and pieces[-1][2] == by:
+            pieces[-1] = (pieces[-1][0], end, by)
+        else:
+            pieces.append((start, end, by))
+    return [piece for piece in pieces if piece[2]]
+
+
+def _read_all(
+    paths: Sequence[Path], result: Comparison
+) -> dict[Path, recording_rows.Recording]:
+    """Read each file, and write into the result which files the command can use."""
+    recordings: dict[Path, recording_rows.Recording] = {}
+    code: InputCode = "invalid_input"
+    for number, path in enumerate(paths, start=1):
+        terminal.progress(f"file {number} of {len(paths)}: {path.name}")
+        try:
+            with process.temporary_folder() as folder:
+                recording = _read(path, Path(folder), is_first=not recordings)
+        except (InvalidInputError, ServiceFailedError) as error:
+            result.skipped.append(Skipped(str(path), error.message))
+            code = "not_media"
+            continue
+        reason = _why_not(recording)
+        if reason:
+            result.skipped.append(Skipped(str(path), reason))
+            continue
+        recordings[path] = recording
+        heard, seen = bool(recording.sound), bool(recording.picture)
+        length = round(recording.seconds, 1)
+        result.files.append(Compared(str(path), length, sound=heard, picture=seen))
+    if len(recordings) < LEAST_FILES:
+        reasons = [f"{Path(each.file).name}: {each.reason}" for each in result.skipped]
+        raise _too_few(" ".join(["fewer than two files are usable.", *reasons]), code)
+    return recordings
+
+
+def _too_few(message: str, code: InputCode = "invalid_input") -> InvalidInputError:
     return InvalidInputError(
-        message.strip(),
+        message,
         not_done=NOTHING_COMPARED,
         next_step="give two different audio or video files or more.",
-        code="not_media",
+        code=code,
     )

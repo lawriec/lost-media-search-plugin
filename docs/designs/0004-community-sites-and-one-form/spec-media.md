@@ -62,7 +62,7 @@ The package does the research before it writes the command, and its record is `r
   | --- | --- |
   | `files` | For each file: `file`, `duration`, and what the command could read: `sound`, `picture` |
   | `shared_parts` | For each pair of files and each shared part: `a`, `b`, each with `file`, `start` and `end` (`at` and `time`), `duration`, `speed`, `score`, `verdict` and `by` (a list of `sound` and `picture`) |
-  | `only_in` | For each file: the parts of 5 s or more that no other file has, with `file`, `start`, `end` and `duration` |
+  | `only_in` | For each file: the parts of 5 s or more of each file that have no match in another file, with `file`, `start`, `end`, `duration` and `by` |
   | `skipped` | Each file that the command cannot use, with the reason |
 
 - `verdict` uses the words `match` and `weak` of `lmt find-clip`.
@@ -70,6 +70,13 @@ The package does the research before it writes the command, and its record is `r
   The thresholds come from the research, and the help says what a score proves and what it does not prove.
 
 - `--limit` is the most shared parts for each pair of files, with the longest first.
+  It does not change `only_in` or the file of `--out`.
+
+- `only_in` uses only the parts with the verdict `match`.
+  It counts the sound and the picture alone, and `by` tells which one has no match.
+  So another dub or a changed scene does not hide behind the other one.
+
+- A file shorter than 10 s goes into `skipped`, because the search compares windows of 10 s.
 
 - `speed` is the factor between the two files, as in `lmt find-clip`.
 

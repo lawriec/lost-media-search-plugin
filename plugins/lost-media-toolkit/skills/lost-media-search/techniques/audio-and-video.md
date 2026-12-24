@@ -15,6 +15,7 @@ It has each ffmpeg line for the examination of a file.
 - Correct the speed
 - Examine the picture signal
 - Find a short sound in a long recording
+- Compare many uploads
 - Traps
 
 `lmt ask` and `lmt transcribe` send the media to Gemini, a model service of Google, and need `GEMINI_API_KEY`.
@@ -364,24 +365,25 @@ Give two or more files on your computer:
 lmt compare "upload1.mp4" "upload2.webm" "tape.mkv"
 ```
 
-- It finds the parts of about 10 seconds or more that the files share, by the sound and by the picture.
-  A small picture, a cut border, another sound, a camera in front of a television and a speed error of 10% do not stop it.
-- `only_in` gives the parts that only one file has.
-  Examine these parts first: a scene, a commercial break or an ending that the other copies do not have.
-- To save data, download a small version of each upload for the comparison, and a good one of the upload that you keep.
+- Examine the parts in `only_in` first.
+  Such a part can be a scene, a commercial break or an ending that the other copies do not have.
+  With `by` `sound`, it can be another dub, and with `by` `picture`, a changed scene.
+- To save data, download a small version of each upload for the comparison.
+  Then download a good version of the upload that you keep.
 
 | Result | Meaning |
 | --- | --- |
 | `match` for almost the full length | The files are copies of one recording. Compare their quality to select one. |
 | `match` for the start or the end only | Different episodes can share an opening or an ending. |
+| `match` in different rows for `sound` and `picture`, at the same times | One recording. A hole between two rows is a change in one copy, such as a new scene or new music. |
 | `match` by `picture` only | One file has another sound, such as a dub, or no sound. |
 | `match` by `sound` only | One file has no picture, or its picture is another one, such as a still. Shows can also share music. |
 | `weak` | Watch or listen to the two places. Shared music under different voices also gives this verdict. |
-| No shared part | The files are different, or a limit below applies. |
+| No shared part | The files are different, or a limit in the help applies. |
 
-- Trap: a match does not tell which copy is older, and it does not prove a claim about the source of a copy.
-- Trap: by the picture, it does not find a copy that is mirrored, turned or very poor, or a picture that is still.
-- Trap: a black or silent end can be in `only_in` although the other copy also has it.
+- Trap: no test had a real recording with a camera in front of a television.
+  So watch such a copy also when the result has no shared part.
+- Trap: a match does not prove a claim about the source of a copy.
 
 ## Traps
 
