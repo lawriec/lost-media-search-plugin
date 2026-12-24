@@ -19,6 +19,7 @@ from lost_media_toolkit.commands import (
     media,
     output,
     search,
+    sheet,
     torrent,
     wiki,
 )
@@ -50,6 +51,7 @@ for each in (
     gemini.ask,
     gemini.transcribe,
     media.frame,
+    sheet.sheet,
     captions.captions,
     find_clip.find_clip,
     game_names.game_names,

@@ -5,7 +5,7 @@ This file tells how the recorder gets the answers of the real services, and how 
 The recorder is `tests/toolkit/record.py`, and `tests/toolkit/recorded.py` reads its files.
 
 - A fake answer of a service is a recorded answer of the real service.
-  The tests of the Wayback Machine, of Common Crawl, of the search service, of the wikis, of the model service, of the torrent indexes and of the web services of `lmt doctor` use recorded answers.
+  The tests of the Wayback Machine, of Common Crawl, of the search service, of the wikis, of the model service, of the torrent indexes, of the items of the Internet Archive and of the web services of `lmt doctor` use recorded answers.
   The good answer of the Reddit archive is made by hand, because the service is often down.
   The index of a crawl for the edges of the search is made by hand in `tests/toolkit/fake_crawls.py`, because no real answer has each edge.
   Each key of it is in the test, so the key function does not test itself.

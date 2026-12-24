@@ -44,6 +44,7 @@ The toolkit runs on Linux, macOS and Windows.
 | `lmt ask` | `gemini.py` | A question to the model service about audio or video | `docs/model-service.md` |
 | `lmt transcribe` | `gemini.py` | A transcript with times, in parts | `docs/model-service.md` |
 | `lmt frame` | `media.py` | Full-size frames at exact times or at an interval | `docs/media.md` |
+| `lmt sheet` | `sheet.py` | The preview frames of an item of the Internet Archive on one picture | `docs/media.md` |
 | `lmt captions` | `captions.py` | Downloaded captions as clean text with times | `docs/media.md` |
 | `lmt find-clip` | `find_clip.py` | The places of a short sound in long recordings | `docs/media.md` |
 | `lmt game-names` | `game_names.py` | The addresses and the file names in a game file | `docs/media.md` |
@@ -54,7 +55,7 @@ The toolkit runs on Linux, macOS and Windows.
 | `lmt check-stop` | `investigation.py` | What in `INVESTIGATION.md` does not agree with a stop, and its open leads and entries | `docs/investigation.md` |
 | `lmt doctor` | `doctor.py` | One real call for each tool and service, or for one of them with `--only` | `docs/doctor.md` |
 
-`lmt <command> --help` gives the options of each command, and for `search`, `archive`, `browser`, `check-stop`, `wiki`, `find-clip`, `game-names` and `torrent` also the result fields and the error codes that need a decision, and the skill does not repeat them.
+`lmt <command> --help` gives the options of each command, and for `search`, `archive`, `browser`, `check-stop`, `wiki`, `sheet`, `find-clip`, `game-names` and `torrent` also the result fields and the error codes that need a decision, and the skill does not repeat them.
 
 ## How a command is made
 
@@ -91,8 +92,8 @@ A layer imports only the layers below it.
 | Layer | Role | Modules |
 | --- | --- | --- |
 | `commands` | The options and the result of each command | `cli.py`, a module for each command in the table above, `archive_options.py`, `archive_text.py`, `search_options.py`, `torrent_text.py`, `wiki_options.py`, `wiki_text.py`, `output.py` and `params.py` |
-| `services` | The logic for one external service or one job | `archives.py`, `archived_page.py`, `page_changes.py`, `wayback_machine.py`, `common_crawl.py`, `crawl_reader.py`, `crawl_index.py`, `crawls.py`, `url_keys.py`, `pages.py`, `records.py`, `wiki.py`, `wikidata.py`, `wiki_pages.py`, `wiki_api.py`, `frames.py`, `captions.py`, `clip_match.py`, `game_names.py`, `torrent.py`, `investigation.py`, `stop_check.py`, `open_steps.py`, `entry_file.py`, `local_setup.py`, `video_sites.py`, `web_services.py`, `web_page.py`, `gemini.py`, `transcription.py`, `media_source.py`, `model_service.py`, `kagi.py`, `ledger.py`, `torrent_indexes.py` and `torrent_rows.py` |
-| `client` | Each boundary to the outside | `http.py`, `policies.py` (the rules for each host), `network.py` (the proxy and the certificates), `ports.py` (a TCP check, and a free port), `process.py`, `ffmpeg.py`, `state.py`, `bittorrent.py` (libtorrent and the swarm), `browser.py` (Playwright and Chromium), `video.py` (PyAV), `web_file.py` (a video at a URL), `files.py` (the investigation folder) and `terminal.py` (stdout and stderr) |
+| `services` | The logic for one external service or one job | `archives.py`, `archived_page.py`, `page_changes.py`, `wayback_machine.py`, `common_crawl.py`, `crawl_reader.py`, `crawl_index.py`, `crawls.py`, `url_keys.py`, `pages.py`, `records.py`, `wiki.py`, `wikidata.py`, `wiki_pages.py`, `wiki_api.py`, `frames.py`, `preview_frames.py`, `captions.py`, `clip_match.py`, `game_names.py`, `torrent.py`, `investigation.py`, `stop_check.py`, `open_steps.py`, `entry_file.py`, `local_setup.py`, `video_sites.py`, `web_services.py`, `web_page.py`, `gemini.py`, `transcription.py`, `media_source.py`, `model_service.py`, `kagi.py`, `ledger.py`, `torrent_indexes.py` and `torrent_rows.py` |
+| `client` | Each boundary to the outside | `http.py`, `policies.py` (the rules for each host), `network.py` (the proxy and the certificates), `ports.py` (a TCP check, and a free port), `process.py`, `ffmpeg.py`, `state.py`, `bittorrent.py` (libtorrent and the swarm), `browser.py` (Playwright and Chromium), `video.py` (PyAV), `contact_sheet.py` (a sheet of pictures with text), `web_file.py` (a video at a URL), `files.py` (the investigation folder) and `terminal.py` (stdout and stderr) |
 | `models` | The data types, the errors and the configuration | `results.py`, `captures.py`, `timestamps.py`, `codes.py`, `errors.py`, `config.py`, `torrent_files.py`, `media.py`, `prices.py`, `search.py`, `site_sets.py` and `transcript.py` |
 
 Where a new module goes:
@@ -119,7 +120,7 @@ The contracts of `[tool.importlinter]` in the `pyproject.toml` at the repo root 
   `model_service.py` and `media_source.py` are the calls of the model service and the media of a question, and no service other than `gemini.py` and `transcription.py` uses them.
   `torrent_rows.py` is a part of `torrent_indexes.py`, because of the file length.
   `ledger.py` is the lowest module, because each paid service uses it.
-- In `client`, `ports.py`, `state.py` and `terminal.py` are the lowest modules, then `network.py`, `policies.py`, `process.py` and `web_file.py`, and then the others.
+- In `client`, `ports.py`, `state.py` and `terminal.py` are the lowest modules, then `network.py`, `policies.py`, `process.py` and `web_file.py`, then the others, and `contact_sheet.py` above them.
 - In `models`, `transcript.py` is above the other data types, and those are above `config.py`, `config.py` is above `errors.py`, and `errors.py` is above `codes.py`.
 
 ### The shared core
@@ -263,7 +264,7 @@ Each test runs in a temporary folder with its own `LMT_HOME`.
 Thus a test writes nothing into the state folder of the user, and two test runs at the same time do not share a lock.
 
 - The tests are in four folders of `tests/toolkit/`, one for each layer.
-  The shared helpers are at the top: `conftest.py`, `fake_web.py`, `fake_browser.py`, `fake_crawls.py`, `kagi_web.py`, `crawl_list.py`, `make_media.py`, `count_film.py`, `media_server.py`, `local_proxy.py`, `model_web.py`, `recorded.py`, `record.py` and `swarm.py`, with tests in `test_recorded.py` and `test_crawl_list.py`.
+  The shared helpers are at the top: `conftest.py`, `fake_web.py`, `fake_browser.py`, `fake_crawls.py`, `kagi_web.py`, `crawl_list.py`, `make_media.py`, `count_film.py`, `media_server.py`, `local_proxy.py`, `model_web.py`, `recorded.py`, `record.py`, `sheet_run.py` and `swarm.py`, with tests in `test_recorded.py` and `test_crawl_list.py`.
   The folder `recorders/` holds one recorder module for each service.
   The folder `benchmark/` holds the benchmark of the model service, with its tests in `test_benchmark.py`.
   A test of a command goes through the command line, so it is in `commands/`.

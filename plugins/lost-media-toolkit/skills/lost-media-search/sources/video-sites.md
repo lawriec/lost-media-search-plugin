@@ -326,6 +326,7 @@ The directories have lists of tools for deleted videos, which name more finders.
   A booth can show it for some seconds in a long recording of the show floor.
   Search by show and year, for example "CES 1994", "E3 1996" or "ECTS".
   Search on YouTube and on the Internet Archive, and look at the frames.
+  For the items of the Internet Archive, use `lmt sheet`.
   Trap: the title of the recording does not name the game or the product.
 
 ```bash
