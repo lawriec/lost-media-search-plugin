@@ -1,7 +1,8 @@
 # Lost Media Toolkit
 
 The Lost Media Toolkit helps an AI agent to find lost, obscure and unidentified media: a missing episode, a deleted video, an old commercial, or a song that nobody can name.
-It works in Claude Code and in Codex CLI, and other agents that read Agent Skills can use it.
+It works in Claude Code, Codex CLI, the ChatGPT desktop app, and chat and Cowork in the Claude desktop app.
+Other agents that read Agent Skills can use it.
 
 You describe what you remember.
 The agent asks some first questions, and then it scouts: it finds the places to look and the people who search already.
@@ -70,18 +71,16 @@ The skill also uses `yt-dlp` for video sites and the `ia` command for the Intern
 ## Which app to use
 
 The toolkit needs a shell and open network access.
-Thus the best place is an app that runs commands on your own computer.
-These facts are from the documentation of each product and from our tests, on 2026-12-22.
-
-If you have no preference, use Claude Code or Codex CLI, because the toolkit runs there in our tests.
+The best place is Claude Code: it runs on your own computer, and its commands can use the internet with no setting.
+These facts are from the documentation of each product (2026-12-22) and from our tests (up to 2026-12-24).
 
 | App | Where commands run | Browser | Your sign-ins in the browser | Install | Test of the toolkit |
 | --- | --- | --- | --- | --- | --- |
 | Claude Code in a terminal | Your computer | The Claude in Chrome extension, on a paid plan | It uses your real browser, with all of its sign-ins | The commands below | Runs |
-| Codex CLI | Your computer, in a sandbox that stops the network by default | None, but it has a web search and `lmt browser` | None | The commands below | Runs, when you permit the network |
+| Codex CLI | Your computer, in a sandbox that stops the network by default | None, but it has a web search and `lmt browser` | None | The commands below | Runs, when you turn on the internet |
 | Claude desktop app, Code tab | Your computer, with the plugins and settings of Claude Code | Built in | A separate profile, which keeps the sign-ins that you make there | The commands of Claude Code, in a terminal | No test |
-| ChatGPT desktop app | Your computer in a local chat, in the same sandbox as Codex CLI | Built in, or the ChatGPT extension | A separate profile, which keeps the sign-ins that you make there. The extension uses your real browser. | The sentence for each other agent | No test |
-| Claude chat and Cowork | Usually a cloud computer of Anthropic | Built in with the desktop app, or Claude in Chrome | As for the desktop app and for Claude in Chrome | Add the marketplace at <https://claude.ai/customize/plugins> | No test |
+| ChatGPT desktop app | Your computer in a local chat, in the same sandbox as Codex CLI | Built in, or the ChatGPT extension | A separate profile, which keeps the sign-ins that you make there. The extension uses your real browser. | The sentence for each other agent | Runs, when you turn on the internet |
+| Claude chat and Cowork | Usually a cloud computer of Anthropic | Built in with the desktop app, or Claude in Chrome | As for the desktop app and for Claude in Chrome | Add the marketplace at <https://claude.ai/customize/plugins> | Runs in the desktop app, when you turn on the internet |
 | ChatGPT on the web | A cloud computer of OpenAI | A cloud browser | A session in the cloud, in which you can sign in | In Plugins, add the plugin folder as a ZIP file | No test |
 
 - **A browser** helps with a page that needs JavaScript.
@@ -93,11 +92,7 @@ If you have no preference, use Claude Code or Codex CLI, because the toolkit run
   The agent never signs in.
   It opens a page that needs your sign-in only when you approve this for the site.
   The terms of the site can forbid automated access, and the site can close your account.
-- **In a cloud app**, a setting controls which sites a command can reach.
-  In Claude chat and Cowork, the level for package sites is not sufficient for a search.
-  The level that opens the web has the name "Any website", or "All domains" on a Team or Enterprise plan.
-  The documentation does not tell how to set a key there, or if uv is there.
-  When the toolkit does not start, the agent can still use the method of the skill with the tools of the app.
+- **In a cloud app**, the documentation does not tell how to set a key.
 
 **What the model reads itself.**
 
@@ -132,9 +127,15 @@ codex plugin add lost-media-toolkit@lost-media-toolkit
 Read https://raw.githubusercontent.com/lawriec/lost-media-toolkit/main/INSTALL.md and follow it to install the Lost Media Toolkit.
 ```
 
+**Turn on the internet for the agent.**
+Each app except Claude Code stops the commands of the agent from most sites, or from all of them:
+
+- **Codex CLI and the ChatGPT desktop app**: approve each command that needs the internet.
+  To permit it one time for all sessions, ask the agent to do the part "Codex CLI, and the ChatGPT desktop app" of [INSTALL.md](INSTALL.md).
+- **Claude chat and Cowork**: in "Settings", "Capabilities", turn on "Use the internet while making files", and with "Manage" next to "Allowed websites", select "Any website" ("All domains" on a Team or Enterprise plan).
+
 Then start a new session, and ask: "Use the Lost Media Toolkit to run lmt doctor, and tell me what works."
-`INSTALL.md` also has the settings for the Codex sandbox, a proxy and a company certificate.
-It tells how to update and remove the toolkit.
+`INSTALL.md` also has the settings for a proxy and a company certificate, and the steps to update and remove the toolkit.
 
 ## The keys
 
@@ -180,15 +181,15 @@ The agent does not ask for it.
 
 After you approve the brief, the agent works alone, with no message from you, until a reason of the stop rule in the brief.
 Use the mode in which a model checks each action, so that the app does not ask you each time.
-These steps are from the documentation of each product, on 2026-12-23.
+These steps are from the documentation of each product (2026-12-23) and from our tests (up to 2026-12-24).
 
 | App | Steps | Did somebody test the steps with this toolkit? |
 | --- | --- | --- |
-| Claude Code in a terminal | Use auto mode. A new session has it by default since version 2.1.283. If not, set `permissions.defaultMode` to `"auto"` in `~/.claude/settings.json` | Yes, with `claude -p` on 2026-12-23: auto mode refused no command of the run |
-| Claude desktop app, Code tab | Select "Auto" in the mode selector | No |
-| Codex CLI | Add the network lines of `INSTALL.md`, and set `approvals_reviewer = "auto_review"` and `approval_policy = "on-request"` at the top of `~/.codex/config.toml`. The option `codex --approve-for-me` also works, but `codex exec resume` refuses it | In part: the two settings worked with `codex exec` on 2026-12-23, in two runs |
-| ChatGPT desktop app | Add the same network lines, and use "Approve for me", which is the default | No |
-| Cowork | Use "Auto", which is the usual start on Pro, Max, Ultra and Team, and not on Enterprise | No |
+| Claude Code in a terminal | Use auto mode. A new session has it by default since version 2.1.283. If not, set `permissions.defaultMode` to `"auto"` in `~/.claude/settings.json` | Yes, with `claude -p` on 2026-12-23: auto mode refused no command of the run. Also by hand on 2026-12-24 |
+| Claude desktop app, Code tab | Use "Auto" in the mode selector | No |
+| Codex CLI | Add the network lines of `INSTALL.md`, and select "Approve for me" with `/permissions` in the session. To keep it for each session, set `approvals_reviewer = "auto_review"` and `approval_policy = "on-request"` at the top of `~/.codex/config.toml`. The option `codex --approve-for-me` also works, but `codex exec resume` refuses it | In part: the two settings worked with `codex exec` on 2026-12-23, in two runs. Also by hand on 2026-12-24, with the mode set in the session |
+| ChatGPT desktop app | Add the same network lines, and use "Approve for me", which is the default | In part: the toolkit worked by hand on 2026-12-24 with automatic approval, which does not prove a long run |
+| Cowork | Use "Auto", which is the usual start on Pro, Max, Ultra and Team, and not on Enterprise | In part: the toolkit worked by hand on 2026-12-24 with automatic approval, which does not prove a long run |
 | ChatGPT on the web, and Claude chat | We found no documented step | No |
 
 - **Keep the session open.**

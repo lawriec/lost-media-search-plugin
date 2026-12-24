@@ -28,7 +28,7 @@ These facts are from the documentation of each product, or from a test where the
 | Claude desktop app, Code tab | The plugins that the user installed in Claude Code, for local sessions ([documentation](https://code.claude.com/docs/en/desktop)) | The computer of the user |
 | Claude chat and Cowork | At `https://claude.ai/customize/plugins`: a marketplace from GitHub, or an upload ([documentation](https://claude.com/docs/plugins/overview)) | A cloud computer. Older tasks, and some sessions on a Team or Enterprise plan, run in a virtual machine on the computer of the user ([documentation](https://claude.com/docs/cowork/surfaces)) |
 | Codex CLI | `codex plugin marketplace add` and `codex plugin add`, or a folder in `~/.agents/skills/` ([documentation](https://learn.chatgpt.com/docs/build-skills)) | The computer of the user, in a sandbox |
-| ChatGPT desktop app | A marketplace file of an open repo ([documentation](https://developers.openai.com/plugins/build/plugins)), or a folder in `~/.agents/skills/` ([documentation](https://learn.chatgpt.com/docs/build-skills)) | The computer of the user for a local chat, in the same sandbox |
+| ChatGPT desktop app | The plugin that the user installed in Codex CLI, from `~/.codex/plugins/` (a test on 2026-12-24). Also a marketplace file of an open repo ([documentation](https://developers.openai.com/plugins/build/plugins)), or a folder in `~/.agents/skills/` ([documentation](https://learn.chatgpt.com/docs/build-skills)) | The computer of the user for a local chat, in the same sandbox |
 | ChatGPT on the web | A ZIP file, or an import of the marketplace by an administrator of a workspace ([documentation](https://help.openai.com/en/articles/20001256)) | A cloud computer |
 
 Claude Code and Codex CLI read the same two files, `.claude-plugin/marketplace.json` and the manifest of the plugin.
@@ -36,12 +36,13 @@ A test with Claude Code 2.1.355 and Codex CLI 0.177.3 installed the plugin from 
 
 **The network.**
 
-- Claude Code gives a command the network of the user.
+- Only Claude Code gives a command the network of the user with no setting.
+  In a test by hand on 2026-12-24, the toolkit reached no wiki in Codex CLI, in the ChatGPT desktop app and in Cowork before the user permitted it.
 - The sandbox of Codex stops the network by default ([documentation](https://learn.chatgpt.com/docs/agent-approvals-security)), and the cache of uv was read-only there in a test.
   `INSTALL.md` gives the lines of the configuration.
 - Claude chat and Cowork have levels ([documentation](https://claude.com/docs/cowork/guide/network-access)).
   The level for package sites reaches package registries and github.com, and not the sites that a search needs.
-  The open level has the name "Any website", or "All domains" on a Team or Enterprise plan.
+  The open level has the name "Any website", or "All domains" on a Team or Enterprise plan, and with it the toolkit reached the Lost Media Wiki in the test.
   By default, the network is on for package sites on a Free, Pro, Max, Ultra or Team plan, and off on an Enterprise plan ([documentation](https://support.claude.com/en/articles/12111783)).
 - ChatGPT Work in the cloud has the setting "Work network access" ([documentation](https://learn.chatgpt.com/docs/sandboxing)).
 
@@ -69,10 +70,11 @@ A test with Claude Code 2.1.355 and Codex CLI 0.177.3 installed the plugin from 
 - In a session with nobody to answer, such a command stops, and the agent then runs single commands.
 - The permission modes for a long run, from the documentation of each product (2026-12-23):
   - Claude Code: auto mode, which a new session in a terminal has by default since version 2.1.283.
-  - Codex CLI: `approvals_reviewer = "auto_review"`, with `approval_policy = "on-request"`.
+  - Codex CLI: "Approve for me" in the menu of `/permissions`, or `approvals_reviewer = "auto_review"`, with `approval_policy = "on-request"`.
     These keys work for a new session and for one that continues.
     `codex`, `codex resume` and `codex exec` have the option `--approve-for-me`, and `codex exec resume` refuses it (version 0.177.3).
     `codex exec` ran the toolkit with these keys on 2026-12-23.
+    The command `/approve` is different: it permits one more try of an action that the review refused.
   - No test shows if one of these modes permits the start command of the toolkit each time.
 - The browsers of Claude refuse Reddit (2026-12-23).
 
@@ -81,7 +83,8 @@ A test with Claude Code 2.1.355 and Codex CLI 0.177.3 installed the plugin from 
 - `CLAUDE_CONFIG_DIR` and `CODEX_HOME` select one, and an install there does not change the configuration of the user.
   It has no sign-in, so a session cannot run from it before the user signs in.
 - `acceptance/README.md` gives the commands for a session that loads the plugin from such an install, and not the settings, the skills and the other plugins of the user.
-  For Codex, these commands use the folder `.agents/skills/`, and no session ran with the plugin from `codex plugin add`.
+  For Codex, these commands use the folder `.agents/skills/`, so the acceptance runs do not test the plugin from `codex plugin add`.
+  The test by hand on 2026-12-24 used the install from the marketplace.
   Codex also reads the `AGENTS.md` in the usual `CODEX_HOME`, and no option of version 0.177.3 that we tested leaves it out.
 
 **Sound and video.**
@@ -93,9 +96,11 @@ A test with Claude Code 2.1.355 and Codex CLI 0.177.3 installed the plugin from 
   In a second test of the same task, it did not do this, and it said that it could not check the words by ear.
 - `lmt ask` and `lmt transcribe` do not depend on the model of the harness.
 
-No test of the toolkit ran in the Claude desktop app or in ChatGPT.
-The documentation of the two cloud computers does not say if uv is there.
-`acceptance/hand-tests.md` is the checklist for a test by hand in these apps.
+A person tested the toolkit by hand on 2026-12-24 in Claude Code, Codex CLI, the ChatGPT desktop app, and the part of the Claude desktop app that joins chat and Cowork, and it worked in each one.
+The versions of the apps were not recorded, and these tests do not prove a long run.
+No test ran in the Code tab of the Claude desktop app or in ChatGPT on the web.
+The documentation of the two cloud computers does not say if uv is there, but the toolkit started in Cowork.
+`acceptance/hand-tests.md` is the checklist for a test by hand in the desktop apps and the cloud apps.
 
 ## How the plugin loads in development
 
