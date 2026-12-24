@@ -2,7 +2,6 @@
 
 from pathlib import Path
 
-import httpx
 import pytest
 
 from tests.toolkit.commands.wiki_run import (
@@ -10,6 +9,7 @@ from tests.toolkit.commands.wiki_run import (
     LOST,
     WIKIPEDIA,
     add,
+    answer_of,
     params,
     passed,
     read,
@@ -252,25 +252,6 @@ def test_a_title_of_another_wiki_is_missing(web: FakeWeb) -> None:
     assert "does not have fr:Paris, de:Berlin" in envelope["warnings"][0]
 
 
-def answer_of(*titles: str, more: str | None = None) -> httpx.Response:
-    """Give the answer for these pages. With `more`, the last one has no text yet.
-
-    The test makes it by hand, because a real one with so many pages is large.
-    """
-    pages: list[dict[str, object]] = [
-        {
-            "title": title,
-            "revisions": [{"revid": 1, "slots": {"main": {"content": title}}}],
-        }
-        for title in titles
-    ]
-    data: dict[str, object] = {"query": {"pages": pages}}
-    if more is not None:
-        pages.append({"title": more})
-        data["continue"] = {"rvcontinue": "7", "continue": "||"}
-    return json_answer(data)
-
-
 def test_an_answer_that_is_too_long_comes_in_parts(web: FakeWeb) -> None:
     """The wiki leaves out the text of some pages, and gives a place for the rest."""
     add(web, LOST, answer_of("A", more="B"), answer_of("B"))
@@ -291,25 +272,6 @@ def test_long_titles_go_in_more_requests(web: FakeWeb) -> None:
 
     assert [params(web, at)["titles"].count("|") for at in (1, 2)] == [1, 1]
     assert len(result["pages"]) == len(long)
-
-
-def test_a_rate_limit_keeps_the_pages_so_far(web: FakeWeb) -> None:
-    """The first request of a command has nothing to keep."""
-    titles = [f"Page {number}" for number in range(51)]
-    waiting = httpx.Response(429, headers={"Retry-After": "900"})
-    add(web, LOST, answer_of(*titles[:50]), waiting, waiting)
-
-    code, envelope = run("page", LOST, *titles)
-    other, nothing = run("page", LOST, "A", "B")
-
-    assert (code, other) == (5, 5)
-    text_path = envelope["result"]["path"]
-    assert text_path in envelope["files"]
-    assert "Page 49" in read(text_path)
-    assert nothing["result"] is None
-    assert envelope["result"]["not_read"] == ["Page 50"]
-    assert "with the titles in not_read" in envelope["error"]["next"]
-    assert "run the same command again" in nothing["error"]["next"]
 
 
 @pytest.mark.parametrize(

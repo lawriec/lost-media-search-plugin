@@ -61,10 +61,14 @@ class Article:
 
 @dataclass
 class Read:
-    """The articles that the command read, and the titles that it did not read."""
+    """The articles that the command read, and the titles that it did not read.
+
+    Each one of `not_read` has the code of its error, or None for a page that is no
+    article.
+    """
 
     articles: list[Article] = field(default_factory=list)
-    not_read: list[str] = field(default_factory=list)
+    not_read: list[Data] = field(default_factory=list)
     failure: ToolkitError | None = None
 
 
@@ -105,11 +109,12 @@ def comments(client: http.Client, wiki: Wiki, titles: Sequence[str]) -> Read:
                 elif article.missing:
                     found.articles.append(article)
                 else:
-                    found.not_read.append(name)
+                    found.not_read.append({"title": name, "code": None})
                     terminal.warn(f"{name} is not an article, so it has no comments.")
         except ToolkitError as error:
             done = len(found.articles) + len(found.not_read)
-            found.not_read += names[done:]
+            left = names[done:]
+            found.not_read += [{"title": each, "code": error.code} for each in left]
             if article is not None and article.comments:
                 found.articles.append(article)
             if not found.articles:

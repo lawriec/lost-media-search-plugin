@@ -203,6 +203,16 @@ def test_a_page_that_is_no_article_is_not_read(web: FakeWeb) -> None:
     assert "is not an article" in stderr
 
 
+def test_a_page_that_is_no_article_has_no_error_code(web: FakeWeb) -> None:
+    """The code is null, because no request failed."""
+    lost(web, changed("titles", _as_talk_page))
+
+    code, envelope = run("comments", LOST, ANIME)
+
+    assert code == 0
+    assert envelope["result"]["not_read"] == [{"title": ANIME, "code": None}]
+
+
 def test_an_error_keeps_the_articles_before_it(web: FakeWeb) -> None:
     """The error has a partial result, and not_read has the other titles."""
 
@@ -216,7 +226,10 @@ def test_an_error_keeps_the_articles_before_it(web: FakeWeb) -> None:
     code, envelope = run("comments", LOST, ANIME, EDITED, NO_ARTICLE)
 
     assert code != 0
-    assert envelope["result"]["not_read"] == [EDITED, NO_ARTICLE]
+    assert envelope["result"]["not_read"] == [
+        {"title": EDITED, "code": "wiki_error"},
+        {"title": NO_ARTICLE, "code": "wiki_error"},
+    ]
     assert [row["title"] for row in envelope["result"]["pages"]] == [ANIME]
     assert "not_read" in envelope["error"]["next"]
 
@@ -425,4 +438,4 @@ def test_an_error_keeps_the_comments_before_it(web: FakeWeb) -> None:
     [article] = envelope["result"]["pages"]
     assert article["more"] is True
     assert article["comments"]
-    assert envelope["result"]["not_read"] == [DUBS]
+    assert envelope["result"]["not_read"] == [{"title": DUBS, "code": "http_status"}]
