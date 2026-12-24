@@ -208,11 +208,11 @@ A record that does not exist or does not parse reads as `None`.
 - A slug keeps the letters, the digits and the combining marks of each script in lower case, with hyphens, to 60 characters and 120 bytes.
   A name that Windows reserves for a device, such as `con`, gets `-1`.
 - A command that gives a list sets `items` (one line of plain text for each item), `items_field` (the name of the list in `data`) and `subject`.
-  When the plain text has more than 4,000 characters or more than 25 items, the full text goes to a `.txt` file, and stdout gives the heading, the first 5 items and the path.
+  When the plain text has more than 4,000 characters or more than 25 items, the full text goes to a `.txt` file, and stdout gives a first line with the count and the path, then the rest of the heading and the first 5 items.
   With `--json`, the full result goes to a `.json` file, the list in `result` keeps the first 5 items, `files` names the file, and `summary` gives the count and the path.
   A command that sets `whole` keeps its text on stdout: `lmt doctor` and `lmt check-stop`, because the agent needs each check and each point, `lmt log` with at most 25 entries, and `lmt archive summary`, which writes its own file.
   A command that sets `shown` always writes the file, and stdout gives the lines and the data of `shown`: `lmt search` with 20 rows and short snippets, `lmt log` with the last 25 of more entries, and `lmt wiki page`, `item` and `comments` when a list has more than 25 rows.
-  `note` of `shown` is the text before the path of the file, and `more` holds lines that follow the items in the text file.
+  `note` of `shown` is the text before the path of the file in the first line, and `more` holds lines that follow the items in the text file.
   `last_line` ends the plain text on stdout, also when the items go to a file.
 - When the file cannot be written, for example in a read-only folder, stdout holds the full result, with a warning.
   A command whose result is a file stops with `not_writable` before its work: `archive get`, `summary` and `changes`, `wiki page`, `wiki comments`, `forum thread`, the wiki lists with `--text`, `browser`, `frame` and `captions`.

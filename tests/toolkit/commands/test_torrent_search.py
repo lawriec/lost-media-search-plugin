@@ -264,7 +264,7 @@ def test_the_text_of_an_empty_result_names_the_indexes(web: FakeWeb) -> None:
 
 
 def test_the_plain_text_gives_the_hash_and_the_form_of_a_magnet(web: FakeWeb) -> None:
-    """The last line is there also when the rows go to a file."""
+    """The last line is there also when the first line names a file."""
     add_answers(web)
 
     short = invoke("sintel", "--index", "nyaa").stdout.splitlines()
@@ -274,7 +274,9 @@ def test_the_plain_text_gives_the_hash_and_the_form_of_a_magnet(web: FakeWeb) ->
     assert short[2].startswith("d8ffc008b02c79e68510afaa851838b604d7ba70 | [Devil")
     assert " | 548.9 MB | " in short[2]
     assert short[2].endswith(" | 2014-06-24 | nyaa")
-    assert large[-2].startswith("These are 5 of ")
+    assert re.match(
+        r"\d+ torrents for 'sintel'\. The first 5 are here, and all are in ", large[0]
+    )
     assert any(" | files: Sintel.de.srt, " in line for line in large)
     for lines in (short, large):
         assert lines[-1].endswith("in this form: magnet:?xt=urn:btih:<hash>")

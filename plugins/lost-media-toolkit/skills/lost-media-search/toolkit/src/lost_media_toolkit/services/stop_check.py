@@ -14,6 +14,8 @@ from lost_media_toolkit.services.entry_file import (
     ENTRY_START,
     FIELD_END,
     HEADING,
+    MARKS,
+    NEW_ITEM,
     Note,
     Section,
     no_section,
@@ -33,6 +35,9 @@ REASONS = (
     "each open step of the depth needs the user",
     "only the user can confirm a probable find of the full target",
 )
+# With a find of the full target, open steps agree with the stop.
+FINDS = frozenset({REASONS[0], REASONS[3]})
+DEPTH = re.compile(r"plan only|plan and leads|all avenues", re.IGNORECASE)
 FORM = "`A<n> | priority | state`"
 REASON_LINE = "Reason of the stop"
 TOTAL_LINE = "Total of the downloads"
@@ -63,6 +68,10 @@ APPROVED = re.compile(
 )
 INTAKE = re.compile(r"intake\b(?!.*\b(?:working|stopped|complete|done)\b)")
 POWERS = "kmgt"
+FINDING = re.compile(MARKS + r"(?:finding\s+)?F(\d+)\b", re.IGNORECASE)
+METHOD = re.compile(r"[\W_]*method\b[^\w:]*:", re.IGNORECASE)
+TABLE_LINE = re.compile(r"\s*\|?(?:\s*:?-+:?\s*\|)+(?:\s*:?-+:?)?\s*")
+BLIND_SPOT = "blind spot"
 
 
 @dataclass
@@ -88,15 +97,67 @@ def read(path: Path) -> StopCheck:
     state = section(lines, "State")
     if not _has_brief(lines, state, check):
         return StopCheck(brief=False)
+    is_find = False
     if state is None:
         check.not_read.append(no_section("## State"))
     else:
-        _check_reason(state, check)
+        is_find = _check_reason(state, check)
         _check_downloads(state, check)
     _check_avenues(lines, check)
-    check.open_leads = open_steps.leads(lines, check.not_read)
-    check.open_entries = open_steps.entries(lines, check.not_read)
+    leads = open_steps.leads(lines, check.not_read)
+    entries = open_steps.entries(lines, check.not_read)
+    if not is_find:
+        check.points += open_steps.unopened_pages(entries)
+        check.points += open_steps.forgotten_leads(leads, entries, _depth(lines))
+    check.open_leads = [each.shown() for each in leads]
+    check.open_entries = [each.shown() for each in entries]
     return check
+
+
+def report_counts(path: Path) -> tuple[set[int], int]:
+    """Give the numbers of the findings, and the count of the dead ends."""
+    lines = numbered_lines(path)
+    findings, dead_ends = section(lines, "Findings"), section(lines, "Dead ends")
+    starts = (
+        [] if findings is None else [FINDING.match(row) for _, row in findings.lines]
+    )
+    numbers = {int(start[1]) for start in starts if start}
+    return numbers, 0 if dead_ends is None else _count_dead_ends(dead_ends)
+
+
+def _count_dead_ends(found: Section) -> int:
+    """Count the items of the section that are no blind spot."""
+    texts = [text for _, text in found.lines]
+    # Below a heading for each dead end, the list items are its parts.
+    by_heading = any(map(METHOD.match, texts)) and any(map(HEADING.match, texts))
+    rows = []
+    heading = ""
+    for index, text in enumerate(texts):
+        is_heading = HEADING.match(text) is not None
+        if is_heading:
+            heading = text
+        is_line = TABLE_LINE.fullmatch(text) is not None
+        if is_line and rows:
+            rows.pop()
+        elif not is_line and NEW_ITEM.match(text) and is_heading == by_heading:
+            full = " ".join([heading, *found.parts(index, items=True)])
+            rows.append((len(text) - len(text.lstrip()), full.casefold()))
+    top = min((indent for indent, _ in rows), default=0)
+    return sum(
+        indent == top and BLIND_SPOT not in text and plain(text).strip("-+ ") != "none"
+        for indent, text in rows
+    )
+
+
+def _depth(lines: list[tuple[int, str]]) -> str:
+    """Give the depth of the approved brief, or the default when no word names it."""
+    texts = [
+        found.own_text()
+        for title in ("Depth", "Brief")
+        if (found := section(lines, title)) is not None
+    ]
+    named = DEPTH.search("\n".join(texts))
+    return open_steps.PLAN_AND_LEADS if named is None else named[0].casefold()
 
 
 def _has_brief(
@@ -116,12 +177,13 @@ def _has_brief(
     return brief is not None and APPROVED.search(brief.own_text()) is not None
 
 
-def _check_reason(state: Section, check: StopCheck) -> None:
+def _check_reason(state: Section, check: StopCheck) -> bool:
+    """Check the reason, and tell if it is a find of the full target."""
     found = state.value(REASON_LINE)
     if found is None:
         text = f"The state has no line `{REASON_LINE}`."
         check.points.append(Note(state.line, text))
-        return
+        return False
     number, parts = found
     # A line below a correct reason can be a remark with no mark of its own.
     starts = [plain(" ".join(parts[:end])) for end in range(1, len(parts) + 1)]
@@ -131,6 +193,7 @@ def _check_reason(state: Section, check: StopCheck) -> None:
         text = f"The reason of the stop is `{quote(' '.join(parts))}`, "
         text += f"which is not one of the four reasons: {'; '.join(REASONS)}."
         check.points.append(Note(number, text))
+    return bool(set(starts) & FINDS)
 
 
 def _check_downloads(state: Section, check: StopCheck) -> None:

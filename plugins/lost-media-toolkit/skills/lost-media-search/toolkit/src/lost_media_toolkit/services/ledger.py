@@ -12,7 +12,7 @@ from dataclasses import dataclass
 from datetime import UTC, datetime
 from pathlib import Path
 
-from lost_media_toolkit.client import files, state
+from lost_media_toolkit.client import files, state, terminal
 from lost_media_toolkit.models.errors import (
     InvalidInputError,
     RateLimitedError,
@@ -24,6 +24,7 @@ from lost_media_toolkit.models.timestamps import iso_time
 FILE = "ledger.jsonl"
 CALL, LIMIT = "call", "limit"
 NOTHING_SENT = "nothing went to the service."
+MANY_CALLS = (10, 20, 30)
 READABLE = "make this file a file that you can read and write."
 
 
@@ -86,7 +87,10 @@ class Ledger:
             )
 
     def add(self, charge: Charge) -> None:
-        """Write the line of one paid call."""
+        """Write the line of one paid call.
+
+        A warning comes when many paid calls ran with no change of the entry file.
+        """
         line = {
             "type": CALL,
             "command": self.command,
@@ -99,6 +103,26 @@ class Ledger:
             "this paid call."
         ):
             self._append(line)
+            count = self._calls_with_no_record()
+        # Each call adds one, so each of these numbers comes one time.
+        if count in MANY_CALLS:
+            terminal.warn(
+                f"{files.ENTRY_FILE} did not change in the last {count} paid calls. "
+                "Write the findings, the leads and the dead ends now, because a later "
+                "session reads only the files."
+            )
+
+    def _calls_with_no_record(self) -> int:
+        """Count the paid calls after the last change of the entry file.
+
+        The call is paid, so a file that cannot be read gives 0 and no error.
+        """
+        try:
+            changed = files.changed(self.folder / files.ENTRY_FILE)
+            lines = self.path.read_text(encoding="utf-8").splitlines()
+        except (OSError, ValueError):
+            return 0
+        return sum(_is_later_call(line, changed) for line in lines)
 
     @contextmanager
     def _held(self, *, not_done: str) -> Generator[None]:
@@ -177,6 +201,14 @@ def _parsed(text: str, number: int) -> tuple[str, float]:
     if kind not in {CALL, LIMIT} or not number_given or not 0 <= usd < math.inf:
         raise ValueError(message)
     return kind, usd
+
+
+def _is_later_call(text: str, moment: datetime) -> bool:
+    try:
+        line = json.loads(text)
+        return line["type"] == CALL and datetime.fromisoformat(line["time"]) > moment
+    except (ValueError, KeyError, TypeError):
+        return False
 
 
 def _bad(message: str, not_done: str, next_step: str) -> SetupMissingError:

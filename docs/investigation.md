@@ -101,11 +101,23 @@ The command names these points:
 - an avenue that is `done` while its line says that a part is not done, such as "not read", "not measured" or "try again" (the reader knows only some words);
 - an avenue with `needs the user` whose line names no entry `U<n>`, or an entry that is not in the file;
 - a line `Reason of the stop` that is missing, is empty or is not one of the four reasons;
-- a total of the downloads that is missing, has no unit, is still the text of the template, or is above its limit.
+- a total of the downloads that is missing, has no unit, is still the text of the template, or is above its limit;
+- an open entry that gives a page to the user, while nobody opened the page in a browser;
+- an open lead with no entry for the user.
 
 Words after the total and its limit are a note, also when they hold a third size.
 But with a word such as "plus" before that size, the line goes into `not_read`, because the size can be missing in the total.
 A total above its limit is a point that asks for the true total and an entry, because an agent could otherwise hide it.
+
+The last two points are stricter than the list of the open steps, because a point must show a step that the agent forgot.
+Neither of them comes when the reason of the stop is a full or a probable find of the full target, because open steps agree with such a stop.
+
+- **The page** has a line `Tried` that names no browser.
+  With no line `Tried`, the entry counts only when its text tells that the page refused a program, such as "refuses a script" or "HTTP 403".
+  An entry for a message does not count, and neither does one that names a captcha, a proof of a person or a sign-in.
+- **The lead** names no `U<n>`, and no open entry names the lead.
+  The depth `plan only` gives no such point, and `plan and leads` gives one only for a lead of high or medium priority.
+  A depth in other words counts as `plan and leads`, which is the default of the method.
 
 Apart from the points, the command lists each open lead and each open entry of `## For the user`, with its line, its start and, for a lead, its next action.
 One sentence above the list asks the agent to make sure that it cannot do the step alone by another route.
@@ -125,8 +137,10 @@ A short task with no brief also gets the section, because it keeps the same reco
 The command is an aid, and the agent decides.
 A stop for a find is correct with open avenues, so `next` says when an open avenue agrees with a stop.
 It puts the open work before the correction of the file, because an agent can also change a line only to make the list empty.
-It also names what the command does not check: if the reason is true, the steps of the leads, and the plan.
+It also names what the command does not check: if the reason is true, the steps of the leads that have an entry, and the plan.
 The toolkit does not count the downloads, so with no points, `next` tells which bytes the total holds.
+With no points, `next` also gives the number of the findings and of the dead ends, because the report must name each one.
+A blind spot in `## Dead ends` is not in this number, and an empty section gives no number.
 With points, the exit code is also 0, because the command did its work.
 With no `INVESTIGATION.md`, the command gives `no_investigation` with exit code 2.
 

@@ -96,6 +96,8 @@ The command costs nothing and needs no key.
   For the same reason, it does not go with `--text`.
 - A wiki of Wikimedia takes `intitle:` and `insource:` in the words of a search.
   The Lost Media Wiki and Fandom give an empty list for them, and the help of the command tells it.
+  When such a search on a wiki that is not of Wikimedia gives an empty list, the summary names the operator as the probable cause.
+  The word "probably" is there because another wiki can have the search engine of Wikimedia.
 - Fandom has a different search engine, which gives no snippets and no total.
 
 ## A page

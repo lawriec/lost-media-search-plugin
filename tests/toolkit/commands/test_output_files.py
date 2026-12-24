@@ -90,16 +90,37 @@ def test_a_small_result_shows_each_item() -> None:
 
 
 def test_a_result_with_more_than_25_items_goes_to_a_file(in_tmp: Path) -> None:
-    """Stdout gives the path, the count and the first 5 items."""
+    """The first line gives the count and the path, and the first 5 items follow."""
     result = run(items(26))
 
     path = in_tmp / "files" / "20261221-090507-demo-q.txt"
     assert path.read_text(encoding="utf-8").splitlines()[-1] == "- item 25"
     assert result.stdout.splitlines() == [
+        f"26 results. The first 5 are here, and all are in {path}.",
         "26 results for q:",
         *[f"- item {n}" for n in range(5)],
-        f"These are 5 of 26 items. All of them are in {path}.",
     ]
+
+
+def test_the_first_line_takes_the_place_of_the_heading() -> None:
+    """The count is there one time, and the other lines of the heading stay."""
+    large = items(26)
+    large.text = "26 results:\nA note."
+
+    lines = run(large).stdout.splitlines()
+
+    assert lines[0].startswith("26 results. The first 5 are here, and all are in ")
+    assert lines[1:3] == ["A note.", "- item 0"]
+
+
+def test_a_few_long_items_are_all_on_stdout() -> None:
+    """The file has no more rows, so the first line does not tell of more."""
+    rows = ["x" * 1500] * 3
+
+    lines = run(Result("3 rows", items=rows, items_field="rows")).stdout.splitlines()
+
+    assert lines[0].startswith("3 rows. The full text is in ")
+    assert lines[1:] == rows
 
 
 def test_a_result_with_more_than_4000_characters_goes_to_a_file(in_tmp: Path) -> None:
@@ -109,8 +130,9 @@ def test_a_result_with_more_than_4000_characters_goes_to_a_file(in_tmp: Path) ->
     result = run(long)
 
     assert (in_tmp / "files" / "20261221-090507-demo.txt").exists()
-    assert result.stdout.splitlines()[:5] == ["x" * 100] * 5
-    assert "These are 5 of 41 lines." in result.stdout
+    first, *lines = result.stdout.splitlines()
+    assert first.startswith("The first 5 of 41 lines are here, and all are in ")
+    assert lines == ["x" * 100] * 5
 
 
 def test_a_large_json_result_keeps_5_items_and_names_the_file(in_tmp: Path) -> None:
@@ -123,7 +145,7 @@ def test_a_large_json_result_keeps_5_items_and_names_the_file(in_tmp: Path) -> N
     assert envelope["files"] == [str(path)]
     assert (
         envelope["summary"]
-        == f"30 results. These are 5 of 30 items. All of them are in {path}."
+        == f"30 results. The first 5 are here, and all are in {path}."
     )
     assert json.loads(path.read_text(encoding="utf-8")) == items(30).data
 
@@ -234,7 +256,9 @@ def test_the_json_summary_counts_the_list_of_the_data() -> None:
 
     envelope = json.loads(run(large, "--json").stdout)
 
-    assert envelope["summary"].startswith("30 rows. These are 5 of 30 items.")
+    assert envelope["summary"].startswith(
+        "30 rows. The first 5 are here, and all are in "
+    )
     assert len(envelope["result"]["rows"]) == output.SHOWN_ITEMS
 
 

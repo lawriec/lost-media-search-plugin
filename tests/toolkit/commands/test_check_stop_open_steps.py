@@ -30,7 +30,7 @@ def names(path: Path, kind: str) -> list[str]:
 def test_the_open_leads_and_entries_are_a_list_and_no_point(tmp_path: Path) -> None:
     """Each line has its number, the start of the item and its next action."""
     path = with_leads(
-        tmp_path, f"- L1 | high | a tape {'x' * 200} | a forum | read the catalogue"
+        tmp_path, f"- L1 | high | a tape {'x' * 200} | a forum | ask about it in U1"
     )
     result = check(path)
 
@@ -38,14 +38,14 @@ def test_the_open_leads_and_entries_are_a_list_and_no_point(tmp_path: Path) -> N
     lead, entry = result["open_leads"][0], result["open_entries"][0]
     assert result["points"] == result["not_read"] == []
     assert text[lead["line"] - 1].startswith("- L1 |")
-    assert lead["text"] == "L1 | high | a tape ... | read the catalogue"
+    assert lead["text"] == "L1 | high | a tape ... | ask about it in U1"
     assert text[entry["line"] - 1] == "### U1: Send the letter"
     assert entry["text"] == "U1 | Send the letter"
 
 
 def test_the_plain_text_shows_the_list_after_the_points(tmp_path: Path) -> None:
     """One sentence tells what the agent does with the list."""
-    path = with_leads(tmp_path, "- L1 | high | a tape | a forum | read the catalogue")
+    path = with_leads(tmp_path, "- L1 | high | a tape | a forum | see U1")
     args = ["check-stop", "--investigation", str(path.parent)]
     lines = CliRunner().invoke(main, args).stdout.splitlines()
 
@@ -54,7 +54,7 @@ def test_the_plain_text_shows_the_list_after_the_points(tmp_path: Path) -> None:
     )
     assert "alone by another route" in lines[1]
     assert "no point" in lines[1]
-    assert lines[2].endswith(": L1 | high | a tape | a forum | read the catalogue")
+    assert lines[2].endswith(": L1 | high | a tape | a forum | see U1")
     assert lines[3].endswith(": U1 | Send the letter")
     assert lines[4] == "The search log:"
 

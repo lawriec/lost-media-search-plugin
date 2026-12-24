@@ -15,18 +15,16 @@ from lost_media_toolkit.services.search_log import Entry
 
 DECIDE = (
     "do each open part that you can do alone, and then write the true state. Do not "
-    "change a line only to make this list empty. An avenue that is done in part is "
-    "`working`. When you continue the work, make the line `Reason of the stop` empty "
-    "again. An open avenue agrees with a stop for the full target or for a probable "
-    "find. It also agrees when the depth leaves the avenue out. You decide, because "
-    "this command does not know if the reason is true. It does not judge the leads, "
-    "and it does not read the plan."
+    "change a line only to make this list empty. When you continue the work, make the "
+    "line `Reason of the stop` empty again. An open avenue agrees with a stop for the "
+    "full target or for a probable find, or when the depth leaves the avenue out. You "
+    "decide, because the command does not know if the reason is true. It does not read "
+    "the plan."
 )
 LOOK_FURTHER = (
-    "make sure that the reason is true, and that no avenue has an open part, because "
-    "this command knows only some words for it. Look also at each step of the plan, "
-    "which it does not read. The total of the downloads counts each byte of a media "
-    "file from the network, also of a stream and of a sample."
+    "make sure that the reason is true, that no avenue or lead has an open part, and "
+    "that each step of the plan is done. The total of the downloads counts each byte "
+    "of a media file, also of a stream and of a sample."
 )
 OPEN_STEPS = (
     "For each open lead and each open entry below, make sure that you cannot do the "
@@ -106,6 +104,27 @@ def _last(entries: list[Entry], kind: str) -> list[str]:
     return [f"{count}:", *short]
 
 
+def _for_the_report(entry: Path) -> str:
+    """Give the number of the findings and of the dead ends, or no text."""
+    findings, dead_ends = stop_check.report_counts(entry)
+    parts = []
+    if findings:
+        first, last = min(findings), max(findings)
+        names = f"F{first}" if first == last else f"F{first} to F{last}"
+        # With a gap in the numbers, the names do not agree with the count.
+        is_full = last - first + 1 == len(findings)
+        count = output.count_text(len(findings), "finding")
+        parts.append(f"{count} ({names})" if is_full else count)
+    if dead_ends:
+        parts.append(output.count_text(dead_ends, "dead end"))
+    if not parts:
+        return ""
+    return (
+        f" {files.ENTRY_FILE} has {' and '.join(parts)}. The report gives a line for "
+        "each one, with its method, and the status word."
+    )
+
+
 def _search_log(folder: Path) -> tuple[list[str], dict[str, object]]:
     """Give the section on the search log, as lines and as data."""
     log = search_log.read(folder)
@@ -150,8 +169,10 @@ def check_stop(**options: Unpack[CheckStopOptions]) -> Result:
     """Name what in INVESTIGATION.md does not agree with a stop of the work alone.
 
     Run it before each stop. It reads the states of the avenues with their entries
-    for the user, the reason of the stop, and the total of the downloads. It is an
-    aid: it changes no file, and the agent decides if the stop is correct.
+    for the user, the reason of the stop, and the total of the downloads. It also
+    names an open lead with no entry for the user, and an entry for a page that nobody
+    opened in a browser. It is an aid: it changes no file, and the agent decides if the
+    stop is correct.
 
     Result: brief is false when the file has no approved depth, and then the command
     checks nothing. points, not_read, open_leads and open_entries have line and text.
@@ -179,7 +200,7 @@ def check_stop(**options: Unpack[CheckStopOptions]) -> Result:
         next_step = DECIDE
     else:
         summary = f"the command found nothing in {entry} that is against a stop"
-        next_step = LOOK_FURTHER
+        next_step = f"{LOOK_FURTHER}{_for_the_report(entry)}"
     unread = [f"- {each}" for each in found.not_read]
     steps = [f"- {each}" for each in (*found.open_leads, *found.open_entries)]
     log_lines, log_data = _search_log(folder)

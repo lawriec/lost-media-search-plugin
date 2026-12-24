@@ -153,7 +153,8 @@ def search(**options: Unpack[SearchOptions]) -> Result:
     if total:
         count = f"{len(found.rows)} of {count_text(total, 'page')}"
     result = Result(
-        f"{count} for '{asked.words}' in {place} of {site.name}",
+        f"{count} for '{asked.words}' in {place} of {site.name}"
+        f"{wiki_text.unknown_operator(site.name, asked.words, found)}",
         data={
             "wiki": site.name,
             "query": asked.words,

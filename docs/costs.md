@@ -39,6 +39,17 @@ The ledger is `ledger.jsonl` in the investigation folder, so one investigation h
   The check before a call finds this, so nothing goes to the service.
   When the file fails after the answer, the call has no line, but the output or the state folder keeps the paid text.
 
+### The warning for the records
+
+A paid command gives a warning when many paid calls ran and nobody changed `INVESTIGATION.md`.
+An agent can otherwise do the work of hours with its results only in its context, and a later session reads only the files.
+
+- `Ledger.add` counts the calls of the ledger whose time is after the last change of `INVESTIGATION.md`.
+  So each paid command has the warning with no code of its own.
+- The warning comes at the 10th, the 20th and the 30th call, and not at the calls between them.
+  After the 30th call it does not come again before a change of the file.
+- The call is paid at that time, so a file that cannot be read gives no warning and no error.
+
 ## The prices
 
 `models/prices.py` is the one place for a price in the code, also for the benchmark, and its docstring gives the date of the check.

@@ -27,7 +27,7 @@ To read a part of a list on Wikipedia, first get the numbers of its sections:
 lmt wiki page en.wikipedia.org "Wikipedia:List of online newspaper archives"
 ```
 
-The last line of the output names the file with all sections.
+The first line of the output names the file with all sections.
 Search it for the country, and then get that section by its number, here 130 for Mexico:
 
 ```bash
