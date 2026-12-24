@@ -4,7 +4,6 @@ A person does these tests before a release, in the apps that an agent cannot ope
 They show if the skill loads, if the toolkit starts, how a user sets the two keys there, and which permission mode a long run needs.
 
 Write the results into the section "The harnesses" of `docs/plugin.md`, with the date and the version of the app.
-Write a short result into the README of the plugin.
 A defect becomes a correction before the release.
 
 ## Before you start

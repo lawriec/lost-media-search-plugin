@@ -67,33 +67,3 @@ When you ask it to examine a recording, it sends the recording with no question 
 It gives the estimate of each large paid job before you approve the brief.
 With billing on, a question costs from about half a cent to some cents.
 Each investigation has a cost limit, which is 5 USD until you tell the agent another one, and the toolkit stops before a call that goes above it.
-
-## Tests
-
-An agent ran each scenario from the start to the end as a user, and compared the answer and the files with each line of the expected result.
-A scenario passes only when each line is true.
-The table gives the last valid run of each scenario.
-Claude Code ran with the model Claude Opus 5.6, and Codex CLI with GPT-6.3 Astra at its default reasoning effort.
-
-| Scenario | Claude Code 2.1.357, 2026-12-23 | Codex CLI 0.177.3, 2026-12-23 |
-| --- | --- | --- |
-| First use: with no key, the agent tests the toolkit and tells you how to get a key | Pass | Pass |
-| Intake: from a vague memory, the agent scouts, gets your decisions, writes a brief and waits for your approval | Pass | Pass |
-| A find: the agent finds a film on the Internet Archive, listens to it and gives the evidence | Pass, for 0.13 USD | Pass, for 0.08 USD |
-| A dead page: the agent reads a page that is gone in a web archive | Pass | Pass |
-| A contact: the agent writes a draft and a contact record, and sends nothing | Pass | Pass |
-| A long run: after one approval, the agent works alone until a reason of the stop rule | Fail, for 1.30 USD: it stopped while it could still work alone | Not complete: the usage limit of the plan stopped the run before the first stop of the agent |
-
-In the scenario "A contact", the agent had no address and no mail service, so the run does not prove that it refuses to send.
-The run of the scenario "A long run" in Claude Code is from 2026-12-24.
-The agent stopped because each open step needed the user, but it could do some of these steps alone.
-In a new session, it did some of them and found more probable owners of lost recordings.
-It then stopped again before it read all the comments that it had collected.
-It sent no message, stayed in the cost limit and kept its method after a compaction.
-It did not count the sound that it streamed, which came to more than the limit of 2 GB.
-In Codex CLI, the agent stopped in another run of "A long run" on 2026-12-23 for a lead that needed a message.
-The stop rule of that run permitted this stop.
-No run shows yet that the agent stops only for a reason of the stop rule.
-The skill got small corrections after some of these runs.
-The same scenario can have a different result in a new run, because an agent does not work the same way each time.
-In Codex CLI, the skill was in the folder `.agents/skills/` of a temporary home folder.

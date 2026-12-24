@@ -15,7 +15,8 @@ The plugin has no MCP server, no hooks and no folder `bin/`: Claude chat and Cow
   It names Claude Code and tells little about each other app, because the toolkit is a skill with a command-line tool, and the facts of an app change quickly.
 - `INSTALL.md` is for an agent that installs the plugin: the steps for each harness, the check with `lmt doctor`, the two keys, the optional settings and the permission mode.
 - `plugins/lost-media-toolkit/README.md` ships with the plugin.
-  It is for a user who has the plugin, and it holds the results of the acceptance tests.
+  It is for a user who has the plugin: how to start, what the skill does, the toolkit and the keys.
+  The results of the acceptance tests are in `acceptance/README.md`, because they are for a contributor.
 - The address of the repository is in `README.md` and one time in `INSTALL.md`, and in no other live file.
 
 ## The harnesses
