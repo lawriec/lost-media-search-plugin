@@ -1,7 +1,8 @@
 # Lost Media Toolkit
 
 The Lost Media Toolkit helps an AI agent to find lost, obscure and unidentified media: a missing episode, a deleted video, an old commercial, or a song that nobody can name.
-It works in Claude Code and in Codex CLI, and other agents that read Agent Skills can use it.
+It works in Claude Code, Codex CLI, the Code tab of the Claude desktop app and the ChatGPT desktop app.
+Other agents that read Agent Skills can use it.
 
 You describe what you remember.
 The agent asks some first questions, and then it scouts: it finds the places to look and the people who search already.
@@ -185,9 +186,9 @@ These steps are from the documentation of each product and from our tests, on 20
 | App | Steps | Did somebody test the steps with this toolkit? |
 | --- | --- | --- |
 | Claude Code in a terminal | Use auto mode. A new session has it by default since version 2.1.283. If not, set `permissions.defaultMode` to `"auto"` in `~/.claude/settings.json` | Yes, with `claude -p` on 2026-12-23: auto mode refused no command of the run. Also by hand on 2026-12-24 |
-| Claude desktop app, Code tab | Use "Auto" in the mode selector | Yes, by hand on 2026-12-24, in a normal session |
+| Claude desktop app, Code tab | Use "Auto" in the mode selector | In part: the toolkit worked by hand on 2026-12-24 with automatic approval, which does not prove a long run |
 | Codex CLI | Add the network lines of `INSTALL.md`, and select "Approve for me" with `/permissions` in the session. To keep it for each session, set `approvals_reviewer = "auto_review"` and `approval_policy = "on-request"` at the top of `~/.codex/config.toml`. The option `codex --approve-for-me` also works, but `codex exec resume` refuses it | In part: the two settings worked with `codex exec` on 2026-12-23, in two runs. Also by hand on 2026-12-24, with the mode set in the session |
-| ChatGPT desktop app | Add the same network lines, and use "Approve for me", which is the default | Yes, by hand on 2026-12-24, in a normal session |
+| ChatGPT desktop app | Add the same network lines, and use "Approve for me", which is the default | In part: the toolkit worked by hand on 2026-12-24 with automatic approval, which does not prove a long run |
 | Cowork | Use "Auto", which is the usual start on Pro, Max, Ultra and Team, and not on Enterprise | No |
 | ChatGPT on the web, and Claude chat | We found no documented step | No |
 

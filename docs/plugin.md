@@ -70,10 +70,10 @@ A test with Claude Code 2.1.355 and Codex CLI 0.177.3 installed the plugin from 
 - The permission modes for a long run, from the documentation of each product (2026-12-23):
   - Claude Code: auto mode, which a new session in a terminal has by default since version 2.1.283.
   - Codex CLI: "Approve for me" in the menu of `/permissions`, or `approvals_reviewer = "auto_review"`, with `approval_policy = "on-request"`.
-    The command `/approve` is different: it permits one more try of an action that the review refused.
     These keys work for a new session and for one that continues.
     `codex`, `codex resume` and `codex exec` have the option `--approve-for-me`, and `codex exec resume` refuses it (version 0.177.3).
     `codex exec` ran the toolkit with these keys on 2026-12-23.
+    The command `/approve` is different: it permits one more try of an action that the review refused.
   - No test shows if one of these modes permits the start command of the toolkit each time.
 - The browsers of Claude refuse Reddit (2026-12-23).
 
@@ -82,7 +82,8 @@ A test with Claude Code 2.1.355 and Codex CLI 0.177.3 installed the plugin from 
 - `CLAUDE_CONFIG_DIR` and `CODEX_HOME` select one, and an install there does not change the configuration of the user.
   It has no sign-in, so a session cannot run from it before the user signs in.
 - `acceptance/README.md` gives the commands for a session that loads the plugin from such an install, and not the settings, the skills and the other plugins of the user.
-  For Codex, these commands use the folder `.agents/skills/`, and no session ran with the plugin from `codex plugin add`.
+  For Codex, these commands use the folder `.agents/skills/`, so the acceptance runs do not test the plugin from `codex plugin add`.
+  The test by hand on 2026-12-24 used the install from the marketplace.
   Codex also reads the `AGENTS.md` in the usual `CODEX_HOME`, and no option of version 0.177.3 that we tested leaves it out.
 
 **Sound and video.**
@@ -94,10 +95,11 @@ A test with Claude Code 2.1.355 and Codex CLI 0.177.3 installed the plugin from 
   In a second test of the same task, it did not do this, and it said that it could not check the words by ear.
 - `lmt ask` and `lmt transcribe` do not depend on the model of the harness.
 
-A person tested the toolkit by hand on 2026-12-24 in Claude Code, Codex CLI, the Claude desktop app and the ChatGPT desktop app, and it worked in each one.
+A person tested the toolkit by hand on 2026-12-24 in Claude Code, Codex CLI, the Code tab of the Claude desktop app and the ChatGPT desktop app, and it worked in each one.
+The versions of the apps were not recorded, and these tests do not prove a long run.
 No test ran in Claude chat, in Cowork or in ChatGPT on the web.
 The documentation of the two cloud computers does not say if uv is there.
-`acceptance/hand-tests.md` is the checklist for a test by hand in these apps.
+`acceptance/hand-tests.md` is the checklist for a test by hand in the desktop apps and the cloud apps.
 
 ## How the plugin loads in development
 
