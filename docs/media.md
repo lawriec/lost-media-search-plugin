@@ -176,6 +176,7 @@ The import of `numpy` makes the start of each command of `lmt` about 75 ms longe
 - One run of ffmpeg writes two files to a temporary folder.
   One has the first sound, with 8,000 samples a second, and the other one has grey pictures of 64 x 64 pixels, 8 each second.
   The two start at the start of the file, also when a stream starts later.
+  When ffmpeg cannot decode one of the two, the command uses the other one and gives a warning.
 - Each 1/8 s gives one row for the sound: the marks of `lmt find-clip`, from windows of 0.5 s.
 - Each 1/8 s also gives one row for the picture: the change of the brightness of 36 cells in 0.5 s.
   The command first removes the edges that are still, such as a black bar or the room around a television.
@@ -191,6 +192,12 @@ The import of `numpy` makes the start of each command of `lmt` about 75 ms longe
   So the command joins such windows, also over a hole of up to 30 s, because a silent or a still scene proves nothing.
 - Then the agreement of each row gives the start and the end of the part.
   A part ends when the rows do not agree for more than 3 s, and when the two files have content there.
+  It ends after 10 s when only one of the files has content, such as a scene that is black or silent in the other one.
+  A shorter such scene does not end it, because the noise of a poor copy in a dark scene looks the same.
+- A part that agrees almost as well after a shift of 1 s to 30 s gets the verdict `weak`, such as a beep, a loop or one light that changes.
+  A score of 0.90 or more stays a `match`.
+- The command keeps the 30 best places of each window and the 1,000 best chains of windows for each pair and kind.
+  So a long loop gives some rows that are only parts of the true one.
 - A weaker part drops out when stronger parts hold half of it or more in the two files.
   So music that repeats gives no more rows, and a commercial that one file has two times gives two rows.
 - The sound and the picture make one part when they are on one line and one holds 80% of the other.
@@ -226,7 +233,7 @@ The import of `numpy` makes the start of each command of `lmt` about 75 ms longe
 | Code | Exit code | When |
 | --- | --- | --- |
 | `no_file` | 2 | A file does not exist |
-| `invalid_input` | 2 | The command has fewer than two different files, or fewer than two that it can use |
+| `invalid_input` | 2 | The command has fewer than two different files, or fewer than two that it can use, or `--out` is one of the recordings |
 | `not_media` | 2 | Fewer than two files are usable, and ffmpeg cannot read one of them. The message gives the reason for each one |
 | `not_writable` | 2 | The command cannot write to the place of `--out`, before it reads a file |
 

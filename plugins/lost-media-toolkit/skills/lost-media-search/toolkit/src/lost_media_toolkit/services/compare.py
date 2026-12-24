@@ -8,6 +8,7 @@ from pathlib import Path
 from lost_media_toolkit.client import ffmpeg, files, process, terminal
 from lost_media_toolkit.models.codes import InputCode
 from lost_media_toolkit.models.errors import InvalidInputError, ServiceFailedError
+from lost_media_toolkit.models.media import Media
 from lost_media_toolkit.models.timestamps import media_time
 from lost_media_toolkit.services import recording_rows
 from lost_media_toolkit.services.shared_parts import (
@@ -96,15 +97,37 @@ class Comparison:
     skipped: list[Skipped] = field(default_factory=list)
 
 
-def _read(path: Path, folder: Path, *, is_first: bool) -> recording_rows.Recording:
-    # The search changes only the speed of the second file of a pair.
-    return recording_rows.read(
-        path,
-        ffmpeg.probe(path),
-        folder,
-        sound_speeds=(1.0,) if is_first else SOUND.speeds,
-        picture_speeds=(1.0,) if is_first else PICTURE.speeds,
-    )
+def _read(path: Path, *, is_first: bool) -> recording_rows.Recording:
+    """Read the sound and the picture, or the one of them that ffmpeg can decode."""
+    media = ffmpeg.probe(path)
+    try:
+        return _read_streams(path, media, is_first=is_first)
+    except ServiceFailedError:
+        if not (media.has_audio and media.has_video):
+            raise
+    try:
+        picture = replace(media, has_audio=False)
+        recording = _read_streams(path, picture, is_first=is_first)
+    except ServiceFailedError:
+        sound = replace(media, has_video=False)
+        recording = _read_streams(path, sound, is_first=is_first)
+    lost = "sound" if recording.picture else "picture"
+    terminal.warn(f"ffmpeg cannot decode the {lost} of {path.name}.")
+    return recording
+
+
+def _read_streams(
+    path: Path, media: Media, *, is_first: bool
+) -> recording_rows.Recording:
+    with process.temporary_folder() as folder:
+        # The search changes only the speed of the second file of a pair.
+        return recording_rows.read(
+            path,
+            media,
+            Path(folder),
+            sound_speeds=(1.0,) if is_first else SOUND.speeds,
+            picture_speeds=(1.0,) if is_first else PICTURE.speeds,
+        )
 
 
 def _why_not(recording: recording_rows.Recording) -> str | None:
@@ -262,8 +285,7 @@ def _read_all(
     for number, path in enumerate(paths, start=1):
         terminal.progress(f"file {number} of {len(paths)}: {path.name}")
         try:
-            with process.temporary_folder() as folder:
-                recording = _read(path, Path(folder), is_first=not recordings)
+            recording = _read(path, is_first=not recordings)
         except (InvalidInputError, ServiceFailedError) as error:
             result.skipped.append(Skipped(str(path), error.message))
             code = "not_media"

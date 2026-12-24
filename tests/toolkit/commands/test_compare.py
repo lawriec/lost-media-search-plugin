@@ -13,6 +13,7 @@ from lost_media_toolkit.models.errors import InvalidInputError
 
 from tests.toolkit.make_media import (
     FRAMES_A_SECOND,
+    PICTURE,
     RATE,
     TONE,
     film,
@@ -257,6 +258,56 @@ def test_a_replaced_scene_divides_the_part_and_a_still_scene_does_not() -> None:
     assert result["only_in"][0]["by"] == ["picture"]
 
 
+def test_a_scene_that_is_black_in_one_copy_is_only_in_the_other() -> None:
+    """The full copy has something that the other copy does not have."""
+    pictures = film(80, seed=1)
+    black = pictures.copy()
+    black[300:500] = 16
+    save_film("full", pictures)
+    save_film("black", black)
+
+    result = compared("full.mkv", "black.mkv")
+
+    assert len(result["shared_parts"]) == len(["before", "after"])
+    assert times(result["only_in"][0]) == near(30, 50)
+
+
+@pytest.mark.parametrize("names", [("a.wav", "b.wav"), ("b.wav", "a.wav")])
+def test_a_shared_part_at_the_end_of_a_file_is_found(names: tuple[str, str]) -> None:
+    """The order of the two files does not change the result."""
+    shared = notes(11, seed=1)
+    save("a", np.concatenate([notes(3, seed=2), shared]))
+    save("b", np.concatenate([shared, notes(3, seed=3)]))
+
+    (part,) = compared(*names)["shared_parts"]
+
+    assert part["duration"] == pytest.approx(11, abs=NEAR)
+
+
+def test_two_sounds_with_one_beep_each_second_are_weak() -> None:
+    """The beep agrees at each second, so it does not prove one recording."""
+    time = np.arange(60 * RATE) / RATE
+    beep = np.sin(2 * np.pi * 1000 * time) * (np.sin(2 * np.pi * time) > 0)
+    for name, seed in (("one", 1), ("two", 2)):
+        noise = np.random.default_rng(seed).normal(size=len(time))
+        save(name, beep + noise * 0.05)
+
+    parts = compared("one.wav", "two.wav")["shared_parts"]
+
+    assert {part["verdict"] for part in parts} == {"weak"}
+
+
+def test_a_loop_of_music_is_compared_in_a_short_time() -> None:
+    """Each window agrees with each repetition, so there is no one true place."""
+    loop = np.tile(notes(5, seed=1), 72)
+    save("one", loop)
+    save("two", loop + np.random.default_rng(1).normal(size=len(loop)) * 0.1)
+
+    longest = compared("one.wav", "two.wav")["shared_parts"][0]
+
+    assert longest["duration"] > len(loop) / RATE / 2
+
+
 def test_music_that_repeats_in_the_two_copies_gives_no_more_parts() -> None:
     """A tape that has the clip two times gives the two places."""
     clip = notes(20, seed=1)
@@ -344,6 +395,106 @@ def test_a_sound_and_a_silent_film_have_nothing_to_compare() -> None:
 
     assert envelope["result"]["shared_parts"] == []
     assert "did not compare sound.wav and silent.mkv" in envelope["warnings"][0]
+
+
+def test_a_video_with_one_picture_is_compared_by_its_sound() -> None:
+    """Many uploads of music have only the cover as their picture."""
+    sound = notes(20, seed=1)
+    save("song", sound)
+    make(Path("dot.png"), *PICTURE, codecs=("-frames:v", "1"))
+    make(Path("upload.mkv"), "-i", "dot.png", "-i", "song.wav", seconds=20)
+
+    result = compared("song.wav", "upload.mkv")
+
+    assert [part["by"] for part in result["shared_parts"]] == [["sound"]]
+    assert result["files"][1]["picture"] is False
+
+
+def test_a_change_of_the_sound_channels_does_not_move_the_sound() -> None:
+    """A TV recording changes from one channel to two at a commercial break."""
+    pictures, sound = film(40, seed=1), notes(40, seed=1)
+    save_film("whole", pictures, sound)
+    data = b""
+    for number, channels in enumerate(("1", "2")):
+        name, start = f"part{number}", 20 * number
+        save_film(
+            name,
+            seconds(pictures, start, start + 20),
+            seconds(sound, start, start + 20),
+        )
+        form = ("-c:v", "mpeg2video", "-c:a", "mp2", "-ac", channels, "-r", "25")
+        codecs = (*form, "-output_ts_offset", str(start))
+        tape = make(Path(f"{name}.ts"), "-i", f"{name}.mkv", codecs=codecs, seconds=20)
+        data += tape.read_bytes()
+    Path("tape.ts").write_bytes(data)
+
+    result = compared("whole.mkv", "tape.ts")
+
+    (part,) = result["shared_parts"]
+    assert part["by"] == BOTH
+    assert times(part["b"]) == near(0, 40)
+
+
+def test_a_sound_that_starts_late_keeps_its_time() -> None:
+    """The times count from the start of the file."""
+    pictures, sound = film(40, seed=1), notes(40, seed=1)
+    save_film("whole", pictures, sound)
+    save_film("silent", pictures)
+    save("rest", seconds(sound, 10, 40))
+    late = ("-i", "silent.mkv", "-itsoffset", "10", "-i", "rest.wav")
+    make(Path("late.mkv"), *late, seconds=40)
+
+    parts = compared("whole.mkv", "late.mkv")["shared_parts"]
+
+    assert {tuple(part["by"]): times(part["b"]) for part in parts} == {
+        ("picture",): near(0, 40),
+        ("sound",): near(10, 40),
+    }
+
+
+@pytest.mark.parametrize(
+    ("codec", "lost", "left"),
+    [(b"A_PCM", "sound", "picture"), (b"V_MPE", "picture", "sound")],
+)
+def test_a_stream_that_ffmpeg_cannot_decode_leaves_the_other_one(
+    codec: bytes, lost: str, left: str
+) -> None:
+    """An old file often has a codec that no program knows."""
+    save_film("film", film(20, seed=1), notes(20, seed=1))
+    codecs = ("-c:v", "mpeg4", "-c:a", "pcm_s16le")
+    odd = make(Path("odd.mkv"), "-i", "film.mkv", codecs=codecs, seconds=20)
+    odd.write_bytes(odd.read_bytes().replace(codec, codec[:2] + b"XXX"))
+
+    envelope = envelope_of("film.mkv", "odd.mkv")
+
+    assert envelope["result"]["shared_parts"][0]["by"] == [left]
+    assert f"cannot decode the {lost} of odd.mkv" in envelope["warnings"][0]
+
+
+def test_a_file_with_no_stream_that_ffmpeg_can_decode_is_skipped() -> None:
+    """The message names the file."""
+    save("one", notes(15, seed=1))
+    odd = make(Path("odd.mkv"), "-i", "one.wav", codecs=("-c:a", "pcm_s16le"))
+    odd.write_bytes(odd.read_bytes().replace(b"A_PCM", b"A_XXX"))
+
+    error = error_of("one.wav", "odd.mkv")
+
+    assert error["code"] == "not_media"
+    assert "odd.mkv" in error["message"]
+
+
+@pytest.mark.parametrize("out", ["two.wav", "./two.wav", "link.wav"])
+def test_the_result_never_replaces_a_recording(out: str) -> None:
+    """The command stops before the work."""
+    for name in ("one", "two"):
+        save(name, notes(12, seed=1))
+    Path("link.wav").hardlink_to("two.wav")
+    before = Path("two.wav").read_bytes()
+
+    error = error_of("one.wav", "two.wav", "--out", out)
+
+    assert error["code"] == "invalid_input"
+    assert Path("two.wav").read_bytes() == before
 
 
 def test_the_limit_leaves_out_the_shortest_parts_and_out_gets_all() -> None:

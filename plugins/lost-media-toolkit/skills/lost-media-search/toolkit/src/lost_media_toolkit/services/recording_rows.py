@@ -153,8 +153,12 @@ def read(
     )
     sound = np.fromfile(samples, "<i2") if media.has_audio else np.empty(0, "<i2")
     cells = np.empty((0, 0))
-    if media.has_video and pictures.stat().st_size:
+    # The file of a music upload often has one picture, which has no change.
+    if media.has_video and pictures.stat().st_size > STEP * PIXELS:
         cells = _brightness(pictures)
+    if media.has_audio and len(cells):
+        late = min(ffmpeg.sound_start(source), len(cells) / ROWS_A_SECOND)
+        sound = np.pad(sound, (int(late * RATE), 0))
     with ThreadPoolExecutor(THREADS) as pool:
         # One copy with the silence, because the sound of two hours needs 0.1 GB.
         padded = np.pad(sound, WINDOW // 2)

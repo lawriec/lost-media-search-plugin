@@ -12,6 +12,7 @@ from lost_media_toolkit.client import files as result_files
 from lost_media_toolkit.client import terminal
 from lost_media_toolkit.commands import output
 from lost_media_toolkit.commands.params import PATH
+from lost_media_toolkit.models.errors import InvalidInputError
 from lost_media_toolkit.models.results import Result
 from lost_media_toolkit.services import compare as service
 
@@ -65,6 +66,20 @@ def longest(
     return kept, len(parts) - len(kept)
 
 
+def check_no_input(out: Path, files: tuple[Path, ...]) -> None:
+    """Stop when the result has the place of a recording, which it would replace."""
+    for file in files:
+        is_same = out.exists() and file.exists() and out.samefile(file)
+        if is_same or out.resolve() == file.resolve():
+            message = f"--out is the recording {file.name}."
+            raise InvalidInputError(
+                message,
+                not_done="the command compared no recordings and wrote no file.",
+                next_step="give another path for --out.",
+                code="invalid_input",
+            )
+
+
 @output.command("compare", short_help="Find the parts that recordings share.")
 @click.argument("files", metavar="FILE FILE...", nargs=-1, required=True, type=PATH)
 @click.option(
@@ -103,9 +118,10 @@ def compare(**options: Unpack[CompareOptions]) -> Result:
     that chance does not give this score for a part of this length. For weak, watch or
     listen to the two files.
 
-    A match proves that the two files have this part from one recording. It does not
-    prove which file is the older one. It also does not prove that the full files are
-    the same: two episodes of a show can share their opening or their music.
+    A match is strong evidence that the two files have this part from one recording.
+    A part that also agrees at other times, such as a beep or a loop, is weak. A match
+    does not prove which file is the older one. It also does not prove that the full
+    files are the same: two episodes of a show can share their opening or their music.
 
     only_in gives the parts of 5 seconds or more of each file that have no match in
     another file. by tells what has no match: a new sound or a changed scene has only
@@ -121,6 +137,7 @@ def compare(**options: Unpack[CompareOptions]) -> Result:
     """
     out = options["out"]
     if out is not None:
+        check_no_input(out, options["files"])
         result_files.check_out(out)
     found = service.compare(options["files"])
     data = asdict(found)

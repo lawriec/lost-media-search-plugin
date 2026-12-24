@@ -29,11 +29,23 @@ LOOSE_SPEED = 0.01
 LOOSEST = int(LOOSE + LOOSE_SPEED * LONGEST_HOLE)
 # The agreement of a row is the mean of this number of rows, which is about 4 s.
 NEAR = 33
-# The part ends when its rows do not agree for this time.
+# The part ends when its rows do not agree for this time. A row that is quiet in one of
+# the two counts less, so there it ends after 10 s.
 LONGEST_DIFFERENCE = 3 * ROWS_A_SECOND
+ONE_QUIET = 0.3
 SHORTEST = 4 * ROWS_A_SECOND
 # From this length, the places of the windows give a better speed than the steps.
 LONG = 60 * ROWS_A_SECOND
+# Two sounds that repeat agree at each place. A limit for the places of a window and for
+# the chains of two recordings stops work that grows with the square of the length.
+MOST_PLACES = 30
+MOST_CHAINS = 1000
+# A sound with an equal beat or a picture with one light agrees at other times too. A
+# part is alone when a shift of 1 s to 30 s gives less than this part of its score.
+ALONE = 0.7
+# From this score, chance and repetition do not make two different recordings agree.
+SURE = 0.9
+SHIFTS = range(ROWS_A_SECOND, 30 * ROWS_A_SECOND + 1)
 # At almost equal scores, the usual speed is correct.
 USUAL_SPEED = 1.03
 
@@ -111,7 +123,9 @@ def _places(first: Rows, second: Rows, least: float) -> Iterator[Place]:
     total = np.pad(np.cumsum(_energy(padded)), (1, 0))
     held = (total[WINDOW:-1] - total[: -WINDOW - 1]).reshape(parts, WINDOW)
     floor = QUIET * WINDOW * width
-    starts = np.arange(0, len(first) - WINDOW + 1, STEP)
+    last = len(first) - WINDOW
+    # The last window holds the end of the recording.
+    starts = np.unique(np.append(np.arange(0, last + 1, STEP), last))
     at_once = max(1, LARGEST_PRODUCT // (width * parts))
     for some in np.array_split(starts, len(starts) // at_once + 1):
         windows = np.stack([first[at : at + WINDOW] for at in some])
@@ -121,6 +135,9 @@ def _places(first: Rows, second: Rows, least: float) -> Iterator[Place]:
         score /= _norm(own, held.T[:, None, :], floor)
         place = score.argmax(axis=0)
         best = np.take_along_axis(score, place[None], axis=0)[0]
+        if parts > MOST_PLACES:
+            least_of_window = np.partition(best, -MOST_PLACES, axis=1)[:, -MOST_PLACES]
+            best[best < least_of_window[:, None]] = 0
         for window, part in np.argwhere(best >= least):
             at = int(part) * WINDOW + int(place[window, part])
             yield float(best[window, part]), int(some[window]), at
@@ -180,7 +197,9 @@ def _stretches(first: Rows, second: Rows, chain: list[Place]) -> Iterator[Part]:
     near = [_near_sum(power) for power in powers]
     agreement = _near_sum(both) / _norm(*near, QUIET * NEAR * width)
     limit = float(scores.mean()) / 2
-    differs = (agreement < limit) & (np.minimum(*near) >= QUIET * NEAR * width)
+    content = np.sum([power >= QUIET * NEAR * width for power in near], axis=0)
+    # Two rows with content differ. One quiet row can also hide in the noise of a copy.
+    differs = np.where(agreement < limit, np.choose(content, (0, ONE_QUIET, 1)), 0)
     for begin, end in _runs(agreement >= limit, differs):
         start, stop = _exact(both - limit * _norm(*powers, 0), begin, end)
         if stop - start < SHORTEST:
@@ -202,20 +221,34 @@ def _stretches(first: Rows, second: Rows, chain: list[Place]) -> Iterator[Part]:
 
 def _runs(agrees: np.ndarray, differs: np.ndarray) -> Iterator[tuple[int, int]]:
     """Give the runs of rows that agree, over short differences and quiet rows."""
-    start = last = None
-    different = 0
-    for row in range(len(agrees)):
-        if agrees[row]:
-            start = row if start is None else start
-            last, different = row, 0
-        elif differs[row] and start is not None and last is not None:
-            different += 1
-            if different > LONGEST_DIFFERENCE:
-                yield start, last + 1
-                start = None
-                different = 0
-    if start is not None and last is not None:
-        yield start, last + 1
+    rows = np.flatnonzero(agrees)
+    divided = np.diff(np.cumsum(differs)[rows]) > LONGEST_DIFFERENCE
+    starts = np.concatenate([rows[:1], rows[1:][divided]])
+    ends = np.concatenate([rows[:-1][divided], rows[-1:]]) + 1
+    yield from zip(starts.tolist(), ends.tolist(), strict=True)
+
+
+def _is_alone(first: Rows, second: Rows, part: Part) -> bool:
+    """Tell if a part agrees much better than the same part at other times.
+
+    The times of the part are in rows, as `_stretches` gives them.
+    """
+    middle = sum(part.a) / 2
+    rows = np.arange(
+        int(max(part.a[0], middle - LONG / 2)), int(min(part.a[1], middle + LONG / 2))
+    )
+    there = np.linspace(*part.b, int(part.a[1] - part.a[0]), endpoint=False)
+    there = there[(rows - part.a[0]).astype(int)].astype(int)
+    for shift in (sign * size for size in SHIFTS for sign in (1, -1)):
+        moved = there + shift
+        inside = (moved >= 0) & (moved < len(second))
+        if inside.sum() < len(rows) / 2:
+            continue
+        one, two = first[rows[inside]], second[moved[inside]].astype("f4")
+        held = (one * one).sum(), (two * two).sum()
+        if (one * two).sum() > ALONE * part.score * _norm(*held, 1):
+            return False
+    return True
 
 
 def _exact(gain: np.ndarray, begin: int, end: int) -> tuple[int, int]:
@@ -250,7 +283,7 @@ def shared_parts(first: Rows, second: Mapping[float, Rows], kind: Kind) -> list[
         chains = [each for some in pool.map(at_speed, kind.speeds) for each in some]
     covered: tuple[list[tuple[float, float]], ...] = ([], [])
     parts = []
-    for _, speed, chain in sorted(chains, key=lambda each: -each[0]):
+    for _, speed, chain in sorted(chains, key=lambda each: -each[0])[:MOST_CHAINS]:
         for stretch in _stretches(first, second[speed], chain):
             a = _seconds(stretch.a, 1)
             b = _seconds(stretch.b, speed)
@@ -259,6 +292,9 @@ def shared_parts(first: Rows, second: Mapping[float, Rows], kind: Kind) -> list[
             again = _covered(a, covered[0]) and _covered(b, covered[1])
             if verdict == "none" or again:
                 continue
+            sure = verdict == "weak" or stretch.score >= SURE
+            if not sure and not _is_alone(first, second[speed], stretch):
+                verdict = "weak"
             covered[0].append(a)
             covered[1].append(b)
             exact = speed / stretch.speed
