@@ -233,6 +233,11 @@ grep -i -A2 '<title>.*subreddit' files/academictorrents.xml
   It has two files for each of about 40,000 subreddits: `<subreddit>_comments.zst` and `<subreddit>_submissions.zst`.
   Read a file with `zstd -dc --long=31 "<file>" | grep -i "<words>"`, which gives one JSON line for each post.
   Trap: the full item has about 4 TB, so select only the files of one subreddit, and never the full torrent.
+- **Reddit by month.**
+  Use it for a period after 2025-12, which is the last month of the item by subreddit (checked 2026-12-24).
+  The months go up to 2026-11, and `https://github.com/ArthurHeitmann/arctic_shift/blob/master/download_links.md` lists their torrents.
+  `RS_<month>.zst` has the posts, and `RC_<month>.zst` has the comments.
+  Trap: a month has all of Reddit (72 GB for 2026-11), so filter the lines also by the name of the subreddit.
 - **Lists of old torrents.**
   "RARBG torrent database" (394 MB) and "MagnetDB" (28 GB) hold names of torrents whose sites can be dead.
   A name with its info hash is evidence of a copy, and you can then examine the hash.

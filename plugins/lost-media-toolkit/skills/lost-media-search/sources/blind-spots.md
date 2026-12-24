@@ -9,7 +9,7 @@ A row with a date can change fast, so look one time if the place is open now.
 
 | Place | What you can read, and by which route | What you cannot read | What the user can do |
 | --- | --- | --- | --- |
-| Reddit, the full text of a thread | The title, a part of the text and the date, from `lmt search`. Captures of some threads. The data set by subreddit up to 2025-12. Arctic Shift, when it is up (down, checked 2026-12). | The full thread and its comments, most of all from 2026. Private subreddits and chat. | Search with the exact words, and paste the thread with its comments |
+| Reddit, the full text of a thread | The title, a part of the text and the date, from `lmt search`. Captures of some threads. Arctic Shift, when it is up (down on 2026-12-24), and its data files. | The full thread and its comments, when no capture and no data file has them. Private subreddits and chat. | Search with the exact words, and paste the thread with its comments |
 | Reverse image search | The text, the logos and the traits in a frame, with a text search | A search by the picture | Open the ready links for Google Lens, Yandex Images and TinEye |
 | X | The text, the author and the date of a known post, from its oEmbed address. Archived posts of an account (checked 2026-12). | The search, the replies, and private or suspended accounts | Do the exact searches, with `from:`, `since:` and `until:` |
 | Instagram | The description of a public profile, and what a web search shows (checked 2026-12) | Posts, reels, stories, comments and the search | Search the tags and the accounts in the app, and send the link with a screenshot |
@@ -28,7 +28,8 @@ A row with a date can change fast, so look one time if the place is open now.
 | AudioTag | Nothing: its upload page refuses a script (checked 2026-12) | The name of a released recording from its sound | Upload the sound, and send the answer |
 | Google Books | Pages that a search with `site:books.google.com` finds | The search inside the books: a captcha (checked 2026-12) | Open the ready link with the words |
 | IMDb, Rate Your Music, WorldCat, eBay | What a web search and other catalogues show | The live pages and searches (checked 2026-12) | Do the search, and send the record |
-| Forums with a block for scripts, such as the forum of the Lost Media Wiki | Threads that a web search shows, and copies in the web archives | The live boards and new threads, which gave a browser no answer (checked 2026-12) | Open the link, and paste the text |
+| The forum of the Lost Media Wiki | Its boards and its threads, with a plain request. A browser got no page (checked 2026-12-24). | Its search: a captcha | Search with the exact words, and paste the results |
+| Forums with a block for scripts | Threads that a web search shows, and copies in the web archives | The live boards and new threads, when a browser cannot open them | Open the link, and paste the text |
 | Private forums and private trackers | The name of the forum, and sometimes the titles of its boards | Threads and files for members | Make an account if the rules permit it, and search or ask |
 | Mercado Libre, Kongfz, Xianyu, Carousell, Suruga-ya, Leboncoin, Allegro | What a web search with `site:` shows | The live searches: a sign-in, a block or a check for a person (checked 2026-12) | Do the search, and send the listing |
 | Paid newspaper archives, such as Newspapers.com, the British Newspaper Archive and ProQuest | The titles of clippings and some page numbers, in a web search | The scans and the full search | Use the card of a library, because many libraries give free access, and send the page |
