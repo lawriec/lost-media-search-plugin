@@ -1,0 +1,15 @@
+{
+  "service": "The comments of wiki articles",
+  "recorded": "2026-12-24",
+  "request": {
+    "method": "GET",
+    "url": "https://lostmediawiki.com/w/api.php?action=query&prop=revisions&rvprop=ids%7Ctimestamp%7Csize&rvslots=main&titles=Noddy+%28partially+lost+ITV+children%27s+stop-motion+series%3B+1975-1976%29&redirects=1&format=json&formatversion=2"
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json; charset=utf-8"
+    },
+    "text": "{\"batchcomplete\":true,\"query\":{\"pages\":[{\"pageid\":501,\"ns\":0,\"title\":\"Noddy (partially lost ITV children's stop-motion series; 1975-1976)\",\"revisions\":[{\"revid\":338933,\"parentid\":338857,\"timestamp\":\"2026-05-30T21:41:31Z\",\"size\":3668}]}]}}"
+  }
+}

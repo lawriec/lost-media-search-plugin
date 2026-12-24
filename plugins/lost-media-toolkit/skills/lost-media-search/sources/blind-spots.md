@@ -28,7 +28,7 @@ A row with a date can change fast, so look one time if the place is open now.
 | AudioTag | Nothing: its upload page refuses a script (checked 2026-12) | The name of a released recording from its sound | Upload the sound, and send the answer |
 | Google Books | Pages that a search with `site:books.google.com` finds | The search inside the books: a captcha (checked 2026-12) | Open the ready link with the words |
 | IMDb, Rate Your Music, WorldCat, eBay | What a web search and other catalogues show | The live pages and searches (checked 2026-12) | Do the search, and send the record |
-| Forums with a block for scripts, such as the forum of the Lost Media Wiki | Threads that a web search shows, and copies in the web archives | The live boards and new threads, which gave a browser no answer (checked 2026-12) | Open the link, and paste the text |
+| Forums with a block for scripts | Threads that a web search shows, and copies in the web archives | The live boards and new threads | Open the link, and paste the text |
 | Private forums and private trackers | The name of the forum, and sometimes the titles of its boards | Threads and files for members | Make an account if the rules permit it, and search or ask |
 | Mercado Libre, Kongfz, Xianyu, Carousell, Suruga-ya, Leboncoin, Allegro | What a web search with `site:` shows | The live searches: a sign-in, a block or a check for a person (checked 2026-12) | Do the search, and send the listing |
 | Paid newspaper archives, such as Newspapers.com, the British Newspaper Archive and ProQuest | The titles of clippings and some page numbers, in a web search | The scans and the full search | Use the card of a library, because many libraries give free access, and send the page |
