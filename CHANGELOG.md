@@ -1,5 +1,56 @@
 # Changelog
 
+## v3.1.0 (2026-12-24)
+
+Version 3.1.0 gives `lmt search` options for a period, for sites and for a type of file.
+`lmt` also reads the two keys from one file in the home folder.
+
+### The filters of `lmt search`
+
+- `--from` and `--to` take a year, a month or a day, such as `2005`, `2005-06` or `2005-06-01`.
+  The period includes its first and its last day.
+  It uses the date of the page, and not of the media, and it can remove a page with no known date.
+- `--site` takes a host, a part of a site such as `reddit.com/r/lostmedia`, or the name of a set.
+  Give the option again for each site.
+  `--not-site` removes a site.
+  The search service documents only a host for these options, and a part of a site works.
+- `--filetype` takes one type of file, such as `pdf`.
+- `--sites` of version 3.0.0 still works, and the help does not show it.
+- `before:` or `after:` in the query still goes to the service.
+  The search service does not document these two operators, so the result has a warning that names `--to` or `--from`.
+- An option and an operator for the same filter in one command stop it before the paid call, with the code `two_date_filters`, `two_type_filters` or `two_site_filters`.
+  `site:` in the query also stops it with `--not-site` or `--filetype`.
+- The `--json` result has the new fields `from`, `to`, `site`, `not_site` and `filetype`.
+- `lmt search --help` lists the syntax of a query and has three examples.
+
+### The keys in one file
+
+- `lmt` reads `KAGI_API_KEY` and `GEMINI_API_KEY` from the file `~/.config/lost-media-toolkit/.env`, where `~` is the home folder on Linux, macOS and Windows.
+  An environment variable with the same name wins over the file.
+  On Linux and macOS, run `chmod 600` on the file, so that only you can read it.
+- The file can also hold `LMT_GEMINI_MODEL` and `LMT_HOME`.
+  A proxy variable in the file has no effect.
+- `lmt doctor` has the new check `env file`.
+  It tells when the file has a wrong line or an unknown name, and when other users of the computer can read it.
+  The check of each key tells where the key comes from.
+- In a test, Claude Code, Codex CLI and a local chat of the ChatGPT desktop app read the file.
+  The documentation of the cloud apps gives no place for a key.
+
+### Other changes
+
+- `lmt archive` also takes a month or a day with hyphens, such as `--at 2003-06-01`.
+- `lmt wiki search --help` names the operators `intitle:` and `insource:` of a Wikimedia wiki.
+- The description of the skill now names `lmt` and the set-up of the toolkit, so that an agent opens the skill when you name them.
+
+### Feat
+
+- **search**: add options for a period, sites and a type of file (#211)
+- read the keys from a .env file in the home folder (#202)
+
+### Fix
+
+- **skill**: open the skill when the user names lmt (#204)
+
 ## v3.0.0 (2026-12-24)
 
 Version 3.0.0 adds a paid search and one command for the web archives.
