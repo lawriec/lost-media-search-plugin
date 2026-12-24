@@ -193,8 +193,11 @@ When a run stops, or stops too early as in our tests, write "Continue the invest
 
 - The full text of most Reddit threads, and the search of X, Instagram, TikTok and Facebook.
 - Discord, private chats, and forums that only members can read.
-- The forum of the Lost Media Wiki, which refuses a program.
-- A search by picture, such as Google Lens.
+- The search page of the forum of the Lost Media Wiki, which asks for a captcha.
+- **A search by picture.**
+  The agent cannot search by a picture.
+  We examined some services for this.
+  Only the one of Yandex gave good results, and the toolkit does not use it now.
 - Most paid newspaper archives.
   The card of a library often opens them for you.
 - Tapes, films and paper that nobody scanned.
@@ -252,6 +255,7 @@ Start with none.
   `lmt doctor` tells which services work from your computer now.
 - **Torrents.**
   Other peers can see your network address, and a download also uploads to them.
+  A VPN hides your address from the peers.
   The agent tells you this before the first command that connects to them.
   A search for torrents asks only web pages, so no peer sees it.
   The agent asks before each download, or you approve downloads up to a size in the brief.

@@ -70,13 +70,14 @@ Use these as a test before the plan:
 
 The forum is at `https://forums.lostmediawiki.com/`.
 `lmt forum` reads its boards and its threads.
+A browser can fail: `lmt browser` got no page in 30 seconds (checked 2026-12-24).
 
 - `lmt forum list` with the address of a board gives the threads with the newest posts.
   `--match 'claymation commercial'` keeps the threads with these words in the title or the start, from the first 5 pages.
 - `lmt forum thread` with the address of a thread writes all of its posts to one file.
   Search the file for a name, a year or a link, and read the last posts for the newest facts.
   It reads 6 pages in one minute, so read a long thread in parts with `--pages`.
-- A page that does not open comes from the web archive, and the result tells which pages are missing.
+- A page of a thread that does not open comes from the web archive, and the result tells which pages are missing.
 
 | Board | Address |
 | --- | --- |
@@ -87,11 +88,14 @@ The forum is at `https://forums.lostmediawiki.com/`.
 
 The search page of the forum asks for a captcha (checked 2026-12), so find a thread with these routes:
 
-1. A search engine: `lmt search 'claymation commercial' --site forums.lostmediawiki.com`.
-   It finds only a part of the threads, so also search with other words.
-2. `lmt forum list` with `--match`, for a thread with new posts.
+1. `lmt forum list` with `--match`, on the board that fits the media, for a thread with new posts.
    An empty list tells only about the pages that it read.
-3. The user: give the link of the board and the words for its search page.
+2. A search engine: `lmt search 'claymation commercial' --site forums.lostmediawiki.com`.
+   It finds only a part of the threads, so also search with other words.
+3. The web archives, for the older text of a thread that changed: `lmt archive list 'https://forums.lostmediawiki.com/thread/<number>/' --match prefix`.
+   Each page of a long thread has its own copy, at its `?page=` address.
+   For a thread that is gone, `lmt forum thread` reads these copies itself.
+4. The user: give the link of the board and the words for its search page.
    Ask for the text of the results.
 
 ## The Discussions and the comments of the wikis
@@ -107,9 +111,10 @@ The search page of the forum asks for a captcha (checked 2026-12), so find a thr
 
 Reddit refuses a script (HTTP 403, checked 2026-12).
 Arctic Shift (`arctic-shift.photon-reddit.com`) is a free archive of Reddit with a public API, and it needs no key.
-**It is down (HTTP 500, checked 2026-12-22), and it has no posts after 2026-12-17.**
+**The service can be down for days: it was down on 2026-12-24, with no posts after 2026-12-17.**
 Send one of the lines below one time.
 When it fails, use the routes of the section "When Arctic Shift is down".
+Two of them are the captures in the Wayback Machine and the data files.
 The ID of a post is the part after `/comments/` in its address: `reddit.com/r/lostmedia/comments/102vn86/` has the ID `102vn86`.
 
 **Search the titles of one subreddit**, with a date range of one year or less.
@@ -202,6 +207,7 @@ The field `created_utc` is a time in seconds from 1970-01-01, in UTC.
 
 Its owner writes the state of the service at `https://github.com/ArthurHeitmann/arctic_shift/issues`.
 When it is down, it gives HTTP 530, HTTP 404 for a correct address, or HTTP 500 with `"data": null` and the error "Technical difficulties".
+It can also give HTTP 301 to the same address (checked 2026-12-24).
 
 - **Do not record a dead end**, because such an answer does not mean that the archive has no results.
 - **A line that works does not show that the service is up.**
@@ -209,14 +215,15 @@ When it is down, it gives HTTP 530, HTTP 404 for a correct address, or HTTP 500 
   Send `-D -` with the request: `cf-cache-status: STALE` and a large `age` show a stored answer.
 - **The routes that stay:**
   1. Search the web with a limit to the site, which gives the title and the link of threads: `lmt search 'lostmedia claymation commercial' --site reddit.com`.
-  2. Look for a capture of the thread in the web archives, also at its `old.reddit.com` address.
-     Trap: some threads have no capture.
+  2. Look for a capture of the thread in the Wayback Machine, also at its `old.reddit.com` address.
+     Use `lmt archive list "https://www.reddit.com/r/<subreddit>/comments/<id>" --in wayback --match prefix`.
+     Trap: some threads have no capture, and some captures do not show the comments.
   3. For a thread whose address you know, get the title, the author and the subreddit from its oEmbed address.
      It is `https://www.reddit.com/oembed?url=<address of the thread>` (checked 2026-12).
      Trap: it gives no text and no comments.
   4. Give the link to the user, and ask for the text.
-  5. For a large search of one subreddit, use the Reddit data set by subreddit, which is a torrent.
-     The file about file hosts and torrents tells how.
+  5. For a large search, use the data files, which are torrents.
+     The file about file hosts and torrents gives them, by subreddit and by month.
 - **Later**, do the search again, and write in `INVESTIGATION.md` that it waits.
 
 ## Other communities

@@ -234,11 +234,12 @@ Without it, the step waits as an entry in `## For the user`.
   Give the risk with the question: "The terms of the site forbid automated access, and the site can close your account."
   You open the page, the user signs in by hand, and you continue.
 - **Torrents.**
-  At the alignment, when an avenue can need a torrent, tell the user that other peers see their IP address.
-  After this warning, use `lmt torrent info` with no question, unless the user refuses torrents.
+  At the alignment, when an avenue can need torrents, warn the user.
+  Other peers see their IP address, and a VPN hides it.
+  After this warning, use `lmt torrent info` with no question, unless the user refuses.
   With no warning, it waits as an entry.
   A standing approval for `lmt torrent get` needs a size limit and clear words of the user after the warning.
-  Without it, put the file list into the entry, and say that a download also uploads to other peers.
+  Without it, put the file list into the entry, and say that a download also uploads to peers.
 - **Web downloads.**
   A standing approval covers them up to the total size in the brief.
   Without it, put the size of a large download and its folder into the entry.
