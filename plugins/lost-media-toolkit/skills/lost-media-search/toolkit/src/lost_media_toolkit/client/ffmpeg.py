@@ -114,10 +114,12 @@ def extract_for_comparison(
 
 
 def sound_start(source: Path) -> float:
-    """Give the seconds from the start of the media to the start of its first sound."""
-    first = ("-map", "0:a:0", "-frames:a", "1", "-af", "ashowinfo", "-f", "null", "-")
+    """Give the seconds from the start of a video to the start of its first sound."""
+    # ffmpeg counts the time from the first stream that it reads, so it needs the two.
+    picture = ("-map", "0:V:0", "-c:v", "copy", "-frames:v", "1", "-f", "null", "-")
+    sound = ("-map", "0:a:0", "-frames:a", "1", "-af", "ashowinfo", "-f", "null", "-")
     done = process.run(
-        [program(), "-hide_banner", "-i", str(source), *first],
+        [program(), "-hide_banner", "-i", str(source), *picture, *sound],
         timeout=PROBE_WAIT,
         allow=EACH_CODE,
     )

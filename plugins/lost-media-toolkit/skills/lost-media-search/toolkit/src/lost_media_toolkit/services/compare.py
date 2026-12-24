@@ -29,8 +29,11 @@ SAME_LINE = 1.0
 MOST = 0.8
 # A shorter piece can come from the error of the ends of a part.
 SHORTEST_PIECE = 5
+ERROR_OF_AN_END = 1
 
 type Time = dict[str, object]
+# What agrees, and the start and the end in seconds.
+type Held = tuple[tuple[str, ...], tuple[float, float]]
 
 
 @dataclass(frozen=True)
@@ -102,18 +105,20 @@ def _read(path: Path, *, is_first: bool) -> recording_rows.Recording:
     media = ffmpeg.probe(path)
     try:
         return _read_streams(path, media, is_first=is_first)
-    except ServiceFailedError:
-        if not (media.has_audio and media.has_video):
-            raise
-    try:
-        picture = replace(media, has_audio=False)
-        recording = _read_streams(path, picture, is_first=is_first)
-    except ServiceFailedError:
-        sound = replace(media, has_video=False)
-        recording = _read_streams(path, sound, is_first=is_first)
-    lost = "sound" if recording.picture else "picture"
-    terminal.warn(f"ffmpeg cannot decode the {lost} of {path.name}.")
-    return recording
+    except ServiceFailedError as error:
+        failure = error
+    for lost, alone in (
+        ("sound", replace(media, has_audio=False)),
+        ("picture", replace(media, has_video=False)),
+    ):
+        try:
+            recording = _read_streams(path, alone, is_first=is_first)
+        except ServiceFailedError:
+            continue
+        if recording.sound or recording.picture:
+            terminal.warn(f"ffmpeg cannot decode the {lost} of {path.name}.")
+            return recording
+    raise failure
 
 
 def _read_streams(
@@ -205,16 +210,18 @@ def _shared(paths: tuple[Path, Path], part: Part) -> SharedPart:
     )
 
 
-def _pair(one: recording_rows.Recording, two: recording_rows.Recording) -> list[Part]:
-    """Give the parts that two recordings share, by their sound and by their picture."""
-    found = [
+def _pair(
+    one: recording_rows.Recording, two: recording_rows.Recording
+) -> tuple[list[Part], list[Part]]:
+    """Give the shared parts of the sound, and the ones of the picture."""
+    sounds, pictures = (
         shared_parts(first[1.0], second, kind) if first and second else []
         for first, second, kind in (
             (one.sound, two.sound, SOUND),
             (one.picture, two.picture, PICTURE),
         )
-    ]
-    return _join(*found)
+    )
+    return sounds, pictures
 
 
 def compare(paths: Sequence[Path]) -> Comparison:
@@ -228,8 +235,7 @@ def compare(paths: Sequence[Path]) -> Comparison:
         raise _too_few(message)
     result = Comparison()
     recordings = _read_all(paths, result)
-    matched: dict[Path, list[tuple[float, float, tuple[str, ...]]]]
-    matched = {path: [] for path in recordings}
+    matched: dict[Path, list[Held]] = {path: [] for path in recordings}
     for one, two in combinations(recordings, 2):
         terminal.progress(f"{one.name} and {two.name}")
         first, second = recordings[one], recordings[two]
@@ -238,42 +244,54 @@ def compare(paths: Sequence[Path]) -> Comparison:
                 f"the command did not compare {one.name} and {two.name}, "
                 "because one has only a sound and the other one only a picture."
             )
-        for part in _pair(first, second):
-            result.shared_parts.append(_shared((one, two), part))
+        sounds, pictures = _pair(first, second)
+        result.shared_parts += [
+            _shared((one, two), part) for part in _join(sounds, pictures)
+        ]
+        # A joined part has the times of the longer one, so it can hide a changed scene.
+        for part in (*sounds, *pictures):
             if part.verdict == "match":
-                matched[one].append((*part.a, part.kinds))
-                matched[two].append((*part.b, part.kinds))
+                matched[one].append((part.kinds, part.a))
+                matched[two].append((part.kinds, part.b))
     result.shared_parts.sort(key=lambda part: -part.duration)
     result.only_in = [
         OwnPart(str(path), _time(start), _time(end), round(end - start, 1), by)
         for path, recording in recordings.items()
         for start, end, by in _own(recording, matched[path])
-        if end - start >= SHORTEST_PIECE
     ]
     return result
 
 
 def _own(
-    recording: recording_rows.Recording,
-    matched: Sequence[tuple[float, float, tuple[str, ...]]],
+    recording: recording_rows.Recording, matched: Sequence[Held]
 ) -> list[tuple[float, float, list[str]]]:
     """Give the pieces with no match, and what has no match in each of them."""
-    has = {SOUND.name: recording.sound, PICTURE.name: recording.picture}
-    kinds = [kind for kind, rows in has.items() if rows]
-    held = {
-        kind: [(start, end) for start, end, by in matched if kind in by]
-        for kind in kinds
+    whole = (0.0, recording.seconds)
+    alone = {
+        kind.name: [
+            piece
+            for piece in uncovered(
+                whole, [time for by, time in matched if kind.name in by]
+            )
+            if piece[1] - piece[0] >= SHORTEST_PIECE
+        ]
+        for kind, rows in ((SOUND, recording.sound), (PICTURE, recording.picture))
+        if rows
     }
-    edges = {0.0, recording.seconds}
-    edges |= {edge for parts in held.values() for part in parts for edge in part}
-    pieces: list[tuple[float, float, list[str]]] = []
-    for start, end in pairwise(sorted(edges)):
-        by = [kind for kind in kinds if uncovered((start, end), held[kind])]
-        if pieces and pieces[-1][2] == by:
-            pieces[-1] = (pieces[-1][0], end, by)
-        else:
-            pieces.append((start, end, by))
-    return [piece for piece in pieces if piece[2]]
+    edges = sorted(
+        {edge for pieces in alone.values() for piece in pieces for edge in piece}
+    )
+    found = []
+    for start, end in pairwise(edges):
+        by = [
+            kind
+            for kind, pieces in alone.items()
+            if any(piece[0] <= start and end <= piece[1] for piece in pieces)
+        ]
+        # The sound and the picture of one part can end at different times.
+        if by and end - start >= ERROR_OF_AN_END:
+            found.append((start, end, by))
+    return found
 
 
 def _read_all(

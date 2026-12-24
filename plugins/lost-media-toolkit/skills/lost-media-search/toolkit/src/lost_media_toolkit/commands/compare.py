@@ -112,7 +112,7 @@ def compare(**options: Unpack[CompareOptions]) -> Result:
     shared_parts gives each shared part, with the longest one first. a and b have the
     file, the start and the end. duration is the length in a. A speed of 1.04 means
     that b plays 4% faster than a. by tells what agrees: sound, picture or both. The
-    two have their own rows when they do not agree for the same times.
+    two are one row when they agree for almost the same times.
 
     score is 1 for equal recordings and near 0 for chance. The verdict match means
     that chance does not give this score for a part of this length. For weak, watch or

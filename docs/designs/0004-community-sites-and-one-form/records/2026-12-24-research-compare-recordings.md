@@ -10,7 +10,7 @@ The research for `lmt compare` and issue #195, by the agent that built the comma
 - It gave the correct parts on the six cases of the issue, with a simulated camera for case 2.
 - No technique of the list does all six cases without a search over the speed and an alignment around it.
 - Of the measured techniques, only the marks of the sound and the change of the picture cells had each window correct with the two cameras.
-- Two recordings of 2 hours needed 174 s and 1.3 GB, on a computer that also did other work.
+- Two recordings of 2 hours needed 157 s and 1.3 GB, on a computer that also did other work.
 
 ## The material
 
@@ -143,7 +143,7 @@ With the mean change of the cells left in, an earlier form of the selected techn
 
 | Technique | 1: correct on the six cases | 2: dependency | 3: time and memory for 2 hours | Removed by |
 | --- | --- | --- | --- | --- |
-| Marks of the sound and change of the picture | Yes, together | None | 174 s and 1.3 GB, measured | Selected |
+| Marks of the sound and change of the picture | Yes, together | None | 157 s and 1.3 GB, measured | Selected |
 | Chromaprint | No: `cam`, and `dub` has no equal sound | A program or a library | Not measured. The rows are smaller | 1 |
 | Landmarks | No: some windows of `cam`, and `dub` | None | Not measured. New peaks for each speed | 1 |
 | Hashes of a frame, order, curve, cuts | No: `cam`, and `sound` has no picture | None | Not measured. The same decoder, and the rows need seconds | 1 |
@@ -176,6 +176,21 @@ A `match` also needs a score of 0.25 for the sound and 0.40 for the picture.
 Without this, a very long part with a score near chance gets a `match`: 0.14 for the sound reaches the strength 0.30 after 46 s.
 The good windows of the two cameras had a worst 5% of 0.28 for the sound and 0.63 for the picture, above these scores.
 
+Two rules came from tests with made material, after a review of the first version:
+
+- Two different sounds with a beep each second got a `match` with 0.30, and two different films of one light got 0.70 and 0.80.
+  So a part that keeps 0.70 of its score after a shift of 1 s to 30 s is `weak`, when its score is below 0.90.
+- A scene that is black in one copy must be in `only_in`.
+  But a dark scene of `cam2` has only the noise of the camera in the copy, for 5 s.
+  So content in only one of the two files divides a part after 10 s, and different content in the two files after 3 s.
+
+## A short clip in a long recording
+
+`lmt find-clip` and `lmt compare` searched 54 clips of 10, 15 and 30 s in the 6 minutes of Sintel, from the sound of `low`, `pal` and `cam2`.
+The two commands found each clip at the correct place.
+`lmt find-clip` gave one of them the verdict `weak`, and all other verdicts of the two commands were `match`.
+I did not test clips shorter than 10 s, which `lmt compare` refuses, or recordings of some hours.
+
 ## The results of the command
 
 | Case | Result | Error of the times |
@@ -205,9 +220,10 @@ The pair of 2 hours holds the films and the shows in another order, and each fil
 
 - The result has nine parts, and each one is true: Big Buck Bunny with 723, Sintel, 426, and the opening and the ending that 426 and 470 share.
 - `only_in` names 351, Tears of Steel, 470 and Elephants Dream, which only one file has.
+  It also names the 7 s where the pictures of the two copies of 426 differ.
 - The sound of 426 comes in two parts, with 3 s between them.
-- The run needed 174 s and 1.3 GB, on a computer with 12 cores that also ran other tests.
-  ffmpeg used 413 s of processor time of them, and 0.6 GB in its own process.
+- The run needed 157 s and 1.3 GB, on a computer with 12 cores that also ran other tests.
+  ffmpeg used 393 s of processor time of them, and 0.6 GB in its own process.
 
 ## Requests and money
 

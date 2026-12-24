@@ -1,72 +1,28 @@
-"""The command `lmt compare`, with made films and the real ffmpeg."""
+"""The shared parts of `lmt compare`, with made films and the real ffmpeg."""
 
 import json
-from collections.abc import Mapping
 from pathlib import Path
-from typing import Any
 
 import numpy as np
 import pytest
-from click.testing import CliRunner, Result
-from lost_media_toolkit.commands.cli import main
-from lost_media_toolkit.models.errors import InvalidInputError
 
+from tests.toolkit.compared import (
+    BOTH,
+    NEAR,
+    compared,
+    envelope_of,
+    near,
+    run,
+    seconds,
+    times,
+)
 from tests.toolkit.make_media import (
-    FRAMES_A_SECOND,
-    PICTURE,
     RATE,
-    TONE,
     film,
-    make,
     notes,
     save,
     save_film,
 )
-
-# The ends of a part can be wrong by this number of seconds.
-NEAR = 1.0
-BOTH = ["sound", "picture"]
-
-
-def run(*args: str) -> Result:
-    """Run `lmt compare` with these arguments."""
-    return CliRunner().invoke(main, ["compare", *args])
-
-
-def envelope_of(*args: str) -> Mapping[str, Any]:
-    """Give the JSON envelope of a command that did its work."""
-    result = run(*args, "--json")
-    envelope = json.loads(result.stdout)
-    assert result.exit_code == 0, envelope["error"]
-    return envelope
-
-
-def compared(*args: str) -> Mapping[str, Any]:
-    """Give the result of a command that did its work."""
-    return envelope_of(*args)["result"]
-
-
-def error_of(*args: str) -> dict[str, str]:
-    """Give the error of a command that stopped at a wrong input."""
-    result = run(*args, "--json")
-    assert result.exit_code == InvalidInputError.exit_code
-    return json.loads(result.stdout)["error"]
-
-
-def times(side: Mapping[str, Any]) -> tuple[float, float]:
-    """Give the start and the end of a part, in seconds."""
-    return side["start"]["at"], side["end"]["at"]
-
-
-def near(start: float, end: float) -> object:
-    """Give the two times, with the error that the command can have."""
-    return pytest.approx((start, end), abs=NEAR)
-
-
-def seconds(film_or_sound: np.ndarray, start: int, end: int) -> np.ndarray:
-    """Cut a part from pictures or from a sound."""
-    rate = FRAMES_A_SECOND if film_or_sound.ndim > 1 else RATE
-    return film_or_sound[start * rate : end * rate]
 
 
 def test_a_copy_with_noise_is_one_match_and_no_file_has_a_part_alone() -> None:
@@ -133,16 +89,6 @@ def test_a_copy_that_starts_between_two_steps_of_the_search_is_one_part() -> Non
 
     assert times(part["a"]) == near(0, 150)
     assert part["speed"] == 1
-
-
-def test_a_sound_that_is_shorter_than_the_window_of_the_search_is_found() -> None:
-    """The film has ten seconds, and its sound has eight."""
-    save_film("short", film(10, seed=1), notes(8, seed=1))
-    save_film("long", film(30, seed=1), notes(30, seed=1))
-
-    parts = compared("short.mkv", "long.mkv")["shared_parts"]
-
-    assert (["sound"], near(0, 8)) in [(each["by"], times(each["b"])) for each in parts]
 
 
 def test_the_last_ten_seconds_of_a_recording_are_found() -> None:
@@ -366,137 +312,6 @@ def test_a_very_noisy_copy_is_weak_and_stays_in_the_parts_of_one_file() -> None:
     assert [each["file"] for each in result["only_in"]] == ["one.wav", "two.wav"]
 
 
-def test_a_file_that_is_not_usable_does_not_stop_the_others() -> None:
-    """The result names each one, with the reason."""
-    sound = notes(30, seed=1)
-    for name in ("one", "two"):
-        save(name, sound)
-    save("short", seconds(sound, 0, 4))
-    save("silence", np.zeros(30 * RATE))
-    Path("page.mp4").write_text("<html>", encoding="utf-8")
-
-    args = ("one.wav", "page.mp4", "short.wav", "silence.wav", "two.wav")
-    result = compared(*args)
-
-    assert [each["file"] for each in result["files"]] == ["one.wav", "two.wav"]
-    reasons = {each["file"]: each["reason"] for each in result["skipped"]}
-    assert "not an audio or video file" in reasons["page.mp4"]
-    assert "lmt find-clip" in reasons["short.wav"]
-    assert "no sound and no moving picture" in reasons["silence.wav"]
-    assert "Skipped page.mp4" in run(*args).stdout
-
-
-def test_a_sound_and_a_silent_film_have_nothing_to_compare() -> None:
-    """The warning says that this is no result."""
-    save("sound", notes(15, seed=1))
-    save_film("silent", film(15, seed=1))
-
-    envelope = envelope_of("sound.wav", "silent.mkv")
-
-    assert envelope["result"]["shared_parts"] == []
-    assert "did not compare sound.wav and silent.mkv" in envelope["warnings"][0]
-
-
-def test_a_video_with_one_picture_is_compared_by_its_sound() -> None:
-    """Many uploads of music have only the cover as their picture."""
-    sound = notes(20, seed=1)
-    save("song", sound)
-    make(Path("dot.png"), *PICTURE, codecs=("-frames:v", "1"))
-    make(Path("upload.mkv"), "-i", "dot.png", "-i", "song.wav", seconds=20)
-
-    result = compared("song.wav", "upload.mkv")
-
-    assert [part["by"] for part in result["shared_parts"]] == [["sound"]]
-    assert result["files"][1]["picture"] is False
-
-
-def test_a_change_of_the_sound_channels_does_not_move_the_sound() -> None:
-    """A TV recording changes from one channel to two at a commercial break."""
-    pictures, sound = film(40, seed=1), notes(40, seed=1)
-    save_film("whole", pictures, sound)
-    data = b""
-    for number, channels in enumerate(("1", "2")):
-        name, start = f"part{number}", 20 * number
-        save_film(
-            name,
-            seconds(pictures, start, start + 20),
-            seconds(sound, start, start + 20),
-        )
-        form = ("-c:v", "mpeg2video", "-c:a", "mp2", "-ac", channels, "-r", "25")
-        codecs = (*form, "-output_ts_offset", str(start))
-        tape = make(Path(f"{name}.ts"), "-i", f"{name}.mkv", codecs=codecs, seconds=20)
-        data += tape.read_bytes()
-    Path("tape.ts").write_bytes(data)
-
-    result = compared("whole.mkv", "tape.ts")
-
-    (part,) = result["shared_parts"]
-    assert part["by"] == BOTH
-    assert times(part["b"]) == near(0, 40)
-
-
-def test_a_sound_that_starts_late_keeps_its_time() -> None:
-    """The times count from the start of the file."""
-    pictures, sound = film(40, seed=1), notes(40, seed=1)
-    save_film("whole", pictures, sound)
-    save_film("silent", pictures)
-    save("rest", seconds(sound, 10, 40))
-    late = ("-i", "silent.mkv", "-itsoffset", "10", "-i", "rest.wav")
-    make(Path("late.mkv"), *late, seconds=40)
-
-    parts = compared("whole.mkv", "late.mkv")["shared_parts"]
-
-    assert {tuple(part["by"]): times(part["b"]) for part in parts} == {
-        ("picture",): near(0, 40),
-        ("sound",): near(10, 40),
-    }
-
-
-@pytest.mark.parametrize(
-    ("codec", "lost", "left"),
-    [(b"A_PCM", "sound", "picture"), (b"V_MPE", "picture", "sound")],
-)
-def test_a_stream_that_ffmpeg_cannot_decode_leaves_the_other_one(
-    codec: bytes, lost: str, left: str
-) -> None:
-    """An old file often has a codec that no program knows."""
-    save_film("film", film(20, seed=1), notes(20, seed=1))
-    codecs = ("-c:v", "mpeg4", "-c:a", "pcm_s16le")
-    odd = make(Path("odd.mkv"), "-i", "film.mkv", codecs=codecs, seconds=20)
-    odd.write_bytes(odd.read_bytes().replace(codec, codec[:2] + b"XXX"))
-
-    envelope = envelope_of("film.mkv", "odd.mkv")
-
-    assert envelope["result"]["shared_parts"][0]["by"] == [left]
-    assert f"cannot decode the {lost} of odd.mkv" in envelope["warnings"][0]
-
-
-def test_a_file_with_no_stream_that_ffmpeg_can_decode_is_skipped() -> None:
-    """The message names the file."""
-    save("one", notes(15, seed=1))
-    odd = make(Path("odd.mkv"), "-i", "one.wav", codecs=("-c:a", "pcm_s16le"))
-    odd.write_bytes(odd.read_bytes().replace(b"A_PCM", b"A_XXX"))
-
-    error = error_of("one.wav", "odd.mkv")
-
-    assert error["code"] == "not_media"
-    assert "odd.mkv" in error["message"]
-
-
-@pytest.mark.parametrize("out", ["two.wav", "./two.wav", "link.wav"])
-def test_the_result_never_replaces_a_recording(out: str) -> None:
-    """The command stops before the work."""
-    for name in ("one", "two"):
-        save(name, notes(12, seed=1))
-    Path("link.wav").hardlink_to("two.wav")
-    before = Path("two.wav").read_bytes()
-
-    error = error_of("one.wav", "two.wav", "--out", out)
-
-    assert error["code"] == "invalid_input"
-    assert Path("two.wav").read_bytes() == before
-
-
 def test_the_limit_leaves_out_the_shortest_parts_and_out_gets_all() -> None:
     """The parts of only one file use all shared parts."""
     clips = [notes(length, seed=length) for length in (12, 16, 20)]
@@ -530,36 +345,83 @@ def test_the_text_gives_the_first_parts_of_only_one_file() -> None:
     assert "and 1 more" in run("long.wav", "clips.wav").stdout
 
 
-@pytest.mark.parametrize("args", [("one.wav",), ("one.wav", "./one.wav")])
-def test_one_file_is_too_few(args: tuple[str, ...]) -> None:
-    """The next step tells what to give."""
-    save("one", notes(15, seed=1))
+@pytest.mark.parametrize("cut", ["start", "end"])
+def test_a_copy_that_is_some_rows_shorter_is_one_part(cut: str) -> None:
+    """The first or the last window of the recording is then partly outside the copy."""
+    sound = notes(50, seed=1)
+    lost = RATE * 13 // 100
+    save("one", sound)
+    save("two", sound[lost:] if cut == "start" else sound[:-lost])
 
-    error = error_of(*args)
+    result = compared("one.wav", "two.wav")
 
-    assert error["code"] == "invalid_input"
-    assert "two different" in error["next"]
-
-
-@pytest.mark.parametrize(
-    ("name", "code"), [("silence.wav", "invalid_input"), ("page.mp4", "not_media")]
-)
-def test_one_usable_file_is_too_few(name: str, code: str) -> None:
-    """The code tells if ffmpeg could read the other file."""
-    save("one", notes(15, seed=1))
-    save("silence", np.zeros(15 * RATE))
-    Path("page.mp4").write_text("<html>", encoding="utf-8")
-
-    error = error_of("one.wav", name)
-
-    assert error["code"] == code
-    assert name in error["message"]
+    assert [times(part["a"]) for part in result["shared_parts"]] == [near(0, 50)]
+    assert result["only_in"] == []
 
 
-def test_an_error_stops_the_command_before_the_work() -> None:
-    """A path with no file, and a place that cannot be written."""
-    make(Path("one.wav"), *TONE, seconds=12)
-    Path("folder").mkdir()
+@pytest.mark.parametrize("changed", ["sound", "picture"])
+def test_a_new_ending_of_one_stream_is_in_only_in(changed: str) -> None:
+    """The two streams make one part, because they agree for almost the full file."""
+    pictures, sound = film(100, seed=1), notes(100, seed=1)
+    save_film("one", pictures, sound)
+    if changed == "sound":
+        sound = np.concatenate([seconds(sound, 0, 85), notes(15, seed=2)])
+    else:
+        pictures = np.concatenate([seconds(pictures, 0, 85), film(15, seed=2)])
+    save_film("two", pictures, sound)
 
-    assert error_of("one.wav", "none.wav")["code"] == "no_file"
-    assert error_of("one.wav", "one.wav", "--out", "folder")["code"] == "not_writable"
+    result = compared("one.mkv", "two.mkv")
+
+    assert [part["by"] for part in result["shared_parts"]] == [BOTH]
+    own = [(each["file"], each["by"], times(each)) for each in result["only_in"]]
+    assert own == [
+        ("one.mkv", [changed], near(85, 100)),
+        ("two.mkv", [changed], near(85, 100)),
+    ]
+
+
+def test_changes_of_the_two_streams_at_different_times_are_in_only_in() -> None:
+    """Each stream has eight seconds with no match, in three rows."""
+    pictures, sound = film(60, seed=1), notes(60, seed=1)
+    save_film("one", pictures, sound)
+    pictures, sound = pictures.copy(), sound.copy()
+    pictures[240:320] = film(8, seed=2)
+    sound[28 * RATE : 36 * RATE] = notes(8, seed=2)
+    save_film("two", pictures, sound)
+
+    own = compared("one.mkv", "two.mkv")["only_in"]
+
+    first = [(each["by"], times(each)) for each in own if each["file"] == "one.mkv"]
+    assert first == [
+        (["picture"], near(24, 28)),
+        (BOTH, near(28, 32)),
+        (["sound"], near(32, 36)),
+    ]
+
+
+def test_a_loop_in_a_part_of_the_copy_does_not_make_it_weak() -> None:
+    """The other minutes do not repeat."""
+    sound = notes(300, seed=1)
+    sound[115 * RATE : 185 * RATE] = np.tile(notes(2, seed=2), 35)
+    noise = np.random.default_rng(3).normal(size=len(sound)) * 0.4
+    save("one", sound)
+    save("two", sound + noise)
+
+    (part,) = compared("one.wav", "two.wav")["shared_parts"]
+
+    assert part["verdict"] == "match"
+    assert times(part["a"]) == near(0, 300)
+
+
+def test_a_black_scene_gives_no_part_at_another_speed() -> None:
+    """The quiet rows of a part prove nothing."""
+    pictures = film(100, seed=1)
+    black = pictures.copy()
+    black[400:520] = 16
+    save_film("full", pictures)
+    save_film("black", black)
+
+    result = compared("full.mkv", "black.mkv")
+
+    assert {part["speed"] for part in result["shared_parts"]} == {1}
+    assert times(result["only_in"][0]) == near(40, 52)

@@ -192,16 +192,16 @@ The import of `numpy` makes the start of each command of `lmt` about 75 ms longe
   So the command joins such windows, also over a hole of up to 30 s, because a silent or a still scene proves nothing.
 - Then the agreement of each row gives the start and the end of the part.
   A part ends when the rows do not agree for more than 3 s, and when the two files have content there.
-  It ends after 10 s when only one of the files has content, such as a scene that is black or silent in the other one.
+  When only one file has content, such as a scene that is black or silent in the other one, it ends after 5 s to 10 s.
   A shorter such scene does not end it, because the noise of a poor copy in a dark scene looks the same.
-- A part that agrees almost as well after a shift of 1 s to 30 s gets the verdict `weak`, such as a beep, a loop or one light that changes.
-  A score of 0.90 or more stays a `match`.
+- A part gets the verdict `weak` when each tested minute of it agrees almost as well after a shift of 1 s to 30 s.
+  Examples are a beep, a loop and one light that changes, but a score of 0.90 or more stays a `match`.
 - The command keeps the 30 best places of each window and the 1,000 best chains of windows for each pair and kind.
   So a long loop gives some rows that are only parts of the true one.
 - A weaker part drops out when stronger parts hold half of it or more in the two files.
   So music that repeats gives no more rows, and a commercial that one file has two times gives two rows.
 - The sound and the picture make one part when they are on one line and one holds 80% of the other.
-  If not, each one has its own row.
+  If not, each one has its own row, and `only_in` always uses the two alone.
 
 ### The result of lmt compare
 
@@ -209,7 +209,7 @@ The import of `numpy` makes the start of each command of `lmt` about 75 ms longe
 
 - `score` is 1 for equal recordings and near 0 for chance, and a joined part has the higher score of the two.
 
-- `verdict` comes from the score and from the length, because chance does not hold a score for a long time.
+- `verdict` comes from the score and from the length with content, because chance does not hold a score for a long time.
   The strength of a part is its score, multiplied by the square root of its length in units of 10 s.
 
   | | `match` | `weak` | The most that chance gave |

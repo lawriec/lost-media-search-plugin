@@ -157,7 +157,9 @@ def read(
     if media.has_video and pictures.stat().st_size > STEP * PIXELS:
         cells = _brightness(pictures)
     if media.has_audio and len(cells):
-        late = min(ffmpeg.sound_start(source), len(cells) / ROWS_A_SECOND)
+        # A damaged file can give a start after its own end.
+        end = media.duration or len(cells) / ROWS_A_SECOND
+        late = min(ffmpeg.sound_start(source), end)
         sound = np.pad(sound, (int(late * RATE), 0))
     with ThreadPoolExecutor(THREADS) as pool:
         # One copy with the silence, because the sound of two hours needs 0.1 GB.

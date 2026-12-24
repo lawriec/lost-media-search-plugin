@@ -30,7 +30,7 @@ LOOSEST = int(LOOSE + LOOSE_SPEED * LONGEST_HOLE)
 # The agreement of a row is the mean of this number of rows, which is about 4 s.
 NEAR = 33
 # The part ends when its rows do not agree for this time. A row that is quiet in one of
-# the two counts less, so there it ends after 10 s.
+# the two counts less, so there it ends after 5 s to 10 s.
 LONGEST_DIFFERENCE = 3 * ROWS_A_SECOND
 ONE_QUIET = 0.3
 SHORTEST = 4 * ROWS_A_SECOND
@@ -45,6 +45,8 @@ MOST_CHAINS = 1000
 ALONE = 0.7
 # From this score, chance and repetition do not make two different recordings agree.
 SURE = 0.9
+# The number of places in a part where the command tests one minute.
+MINUTES = 5
 SHIFTS = range(ROWS_A_SECOND, 30 * ROWS_A_SECOND + 1)
 # At almost equal scores, the usual speed is correct.
 USUAL_SPEED = 1.03
@@ -116,8 +118,10 @@ def _norm(one: np.ndarray, two: np.ndarray, least: float) -> np.ndarray:
 def _places(first: Rows, second: Rows, least: float) -> Iterator[Place]:
     """Give the score, the window and its best place in each part of the second."""
     size, width = 2 * WINDOW, first.shape[1]
-    parts = max(1, -(-(len(second) - WINDOW + 1) // WINDOW))
-    padded = np.pad(second, ((0, (parts + 1) * WINDOW - len(second)), (0, 0)))
+    # A copy can start or end some rows earlier, so a place can be partly outside.
+    parts = max(1, -(-(len(second) + 2 * LOOSE - WINDOW + 1) // WINDOW))
+    after = (parts + 1) * WINDOW - len(second) - LOOSE
+    padded = np.pad(second, ((LOOSE, after), (0, 0)))
     blocks = np.stack([padded[at * WINDOW :][:size] for at in range(parts)])
     spectrum = np.fft.rfft(blocks, axis=1).transpose(1, 2, 0)
     total = np.pad(np.cumsum(_energy(padded)), (1, 0))
@@ -139,7 +143,7 @@ def _places(first: Rows, second: Rows, least: float) -> Iterator[Place]:
             least_of_window = np.partition(best, -MOST_PLACES, axis=1)[:, -MOST_PLACES]
             best[best < least_of_window[:, None]] = 0
         for window, part in np.argwhere(best >= least):
-            at = int(part) * WINDOW + int(place[window, part])
+            at = int(part) * WINDOW + int(place[window, part]) - LOOSE
             yield float(best[window, part]), int(some[window]), at
 
 
@@ -177,7 +181,9 @@ def _near_sum(values: np.ndarray) -> np.ndarray:
     return np.convolve(np.pad(values, NEAR // 2), np.ones(NEAR), "valid")
 
 
-def _stretches(first: Rows, second: Rows, chain: list[Place]) -> Iterator[Part]:
+def _stretches(
+    first: Rows, second: Rows, chain: list[Place], kind: Kind
+) -> Iterator[Part]:
     """Give each stretch of the line of a chain where the rows agree.
 
     The times are in rows, and the speed is the one against the rows of the second one.
@@ -209,13 +215,16 @@ def _stretches(first: Rows, second: Rows, chain: list[Place]) -> Iterator[Part]:
         slope = 1.0
         if stop - start >= LONG:
             slope = float(np.polyfit(rows[start:stop], there[start:stop], 1)[0])
+        score = float(both[start:stop].sum() / _norm(*held, floor))
+        # A quiet row proves nothing, so it does not make the part stronger.
+        proof = np.count_nonzero(content[start:stop] == len(near)) / ROWS_A_SECOND
         yield Part(
             a=(rows[start], rows[stop - 1] + 1),
             b=(there[start], there[stop - 1] + 1),
             speed=slope,
-            score=float(both[start:stop].sum() / _norm(*held, floor)),
-            verdict="",
-            kinds=(),
+            score=score,
+            verdict=kind.verdict(score, proof),
+            kinds=(kind.name,),
         )
 
 
@@ -231,24 +240,30 @@ def _runs(agrees: np.ndarray, differs: np.ndarray) -> Iterator[tuple[int, int]]:
 def _is_alone(first: Rows, second: Rows, part: Part) -> bool:
     """Tell if a part agrees much better than the same part at other times.
 
-    The times of the part are in rows, as `_stretches` gives them.
+    The times of the part are in rows, as `_stretches` gives them. One minute that does
+    not repeat is enough, so the function tests some of them in a long part.
     """
-    middle = sum(part.a) / 2
-    rows = np.arange(
-        int(max(part.a[0], middle - LONG / 2)), int(min(part.a[1], middle + LONG / 2))
-    )
-    there = np.linspace(*part.b, int(part.a[1] - part.a[0]), endpoint=False)
-    there = there[(rows - part.a[0]).astype(int)].astype(int)
-    for shift in (sign * size for size in SHIFTS for sign in (1, -1)):
-        moved = there + shift
-        inside = (moved >= 0) & (moved < len(second))
-        if inside.sum() < len(rows) / 2:
-            continue
-        one, two = first[rows[inside]], second[moved[inside]].astype("f4")
-        held = (one * one).sum(), (two * two).sum()
-        if (one * two).sum() > ALONE * part.score * _norm(*held, 1):
-            return False
-    return True
+    rows = np.arange(*part.a)
+    there = np.linspace(*part.b, len(rows), endpoint=False).astype(int)
+    for start in np.linspace(0, max(0, len(rows) - LONG), MINUTES).astype(int):
+        piece = slice(start, start + LONG)
+        own = _agreement(first, second, rows[piece], there[piece])
+        if own > part.score / 2 and all(
+            _agreement(first, second, rows[piece], there[piece] + shift) <= ALONE * own
+            for size in SHIFTS
+            for shift in (size, -size)
+        ):
+            return True
+    return False
+
+
+def _agreement(first: Rows, second: Rows, rows: Rows, there: Rows) -> float:
+    """Give the score of some rows, or 0 when most of them are outside the second."""
+    inside = (there >= 0) & (there < len(second))
+    if inside.sum() < len(rows) / 2:
+        return 0
+    one, two = first[rows[inside]], second[there[inside]].astype("f4")
+    return float((one * two).sum() / _norm((one * one).sum(), (two * two).sum(), 1))
 
 
 def _exact(gain: np.ndarray, begin: int, end: int) -> tuple[int, int]:
@@ -274,7 +289,8 @@ def shared_parts(first: Rows, second: Mapping[float, Rows], kind: Kind) -> list[
         found = []
         for chain in _chains(_places(first, second[speed].astype("f4"), kind.least)):
             total = sum(score for score, _, _ in chain)
-            seconds = (chain[-1][1] - chain[0][1] + WINDOW) / ROWS_A_SECOND
+            rows = min(chain[-1][1] - chain[0][1] + WINDOW, len(chain) * WINDOW)
+            seconds = rows / ROWS_A_SECOND
             if kind.verdict(total / len(chain), seconds) != "none":
                 found.append((total * (USUAL_SPEED if speed == 1 else 1), speed, chain))
         return found
@@ -284,10 +300,10 @@ def shared_parts(first: Rows, second: Mapping[float, Rows], kind: Kind) -> list[
     covered: tuple[list[tuple[float, float]], ...] = ([], [])
     parts = []
     for _, speed, chain in sorted(chains, key=lambda each: -each[0])[:MOST_CHAINS]:
-        for stretch in _stretches(first, second[speed], chain):
+        for stretch in _stretches(first, second[speed], chain, kind):
             a = _seconds(stretch.a, 1)
             b = _seconds(stretch.b, speed)
-            verdict = kind.verdict(stretch.score, a[1] - a[0])
+            verdict = stretch.verdict
             # The same part at another speed, or music that repeats in the two.
             again = _covered(a, covered[0]) and _covered(b, covered[1])
             if verdict == "none" or again:
