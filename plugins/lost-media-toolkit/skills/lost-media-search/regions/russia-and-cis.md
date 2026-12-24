@@ -244,7 +244,8 @@ Russian was the common language of TV and press there for many years.
 - **The translator of a VHS tape.**
   There is no database that identifies these voices by sound.
   The topic "актёры -> фильмы -> переводы", at `https://rutracker.org/forum/viewtopic.php?t=5779581`, lists films with all their known translations.
-  The site gives a script and a browser a check for a person (checked 2026-12), so give the user the link.
+  The site gives a script and a browser a check for a person (checked 2026-12).
+  So give the user the link.
 
 ## Music
 
@@ -266,7 +267,8 @@ Each release has a long description: the source, the channel, the broadcast date
   Its description is still evidence that a copy exists, and its uploader is a contact.
 - **To find a topic.**
   Use `lmt search '<title>' --site rutracker.org --region ru`, and read the text of each result.
-  Trap: the topic pages give a script and a browser a check for a person (checked 2026-12), so give the user the link.
+  Trap: the topic pages give a script and a browser a check for a person (checked 2026-12).
+  So give the user the link.
 - **The voice-over of a release.**
   Read the list of the sound tracks, because an old voice-over from a VHS tape can survive only there.
 
@@ -279,7 +281,7 @@ Each release has a long description: the source, the channel, the broadcast date
 
 ## Shops
 
-| Country | Search address | Access (checked 2026-12-22) |
+| Country | Search address | Access (checked 2026-12) |
 | --- | --- | --- |
 | Russia | Avito, `https://www.avito.ru/all?q=vhs` | Refuses a script (HTTP 429): use a browser |
 | Russia, auctions for collectors | Meshok, `https://meshok.net/` | Refuses a script and a browser with a check: give the user the link |

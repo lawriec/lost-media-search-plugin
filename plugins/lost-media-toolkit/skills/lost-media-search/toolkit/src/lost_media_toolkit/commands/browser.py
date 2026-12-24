@@ -94,7 +94,7 @@ def browser(**options: Unpack[BrowserOptions]) -> Result:
     The text of a frame is not in the file: open its link.
     status is the status of the first answer, and it is no proof: read the text.
     A sign-in wall and an error page of the site come back as a normal page.
-    A check that the command does not know also does.
+    So does a check that the command does not know.
 
     The code page_refused means that a check for a person stays on the page. The
     files show it, and the page goes to the user.
@@ -113,7 +113,8 @@ def browser(**options: Unpack[BrowserOptions]) -> Result:
     data, text = _data(url, saved), _text(saved)
     paths = [path for path in (saved.path, saved.picture_path) if path is not None]
     if saved.check_seen:
-        message = f"a check for a person stays on the page: '{saved.page.title}'."
+        name = saved.page.title or saved.page.final_url
+        message = f"a check for a person stays on the page: '{name}'."
         raise ServiceRefusedError(
             message,
             not_done="the command did not get the content of the page.",

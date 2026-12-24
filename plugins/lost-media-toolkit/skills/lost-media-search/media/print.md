@@ -141,9 +141,11 @@ A catalogue or a checklist proves that a product existed, and gives its name and
   Its list loads with scripts, so use a browser.
 - **Toy catalogues of the 1970s**: `https://www.plaidstallions.com/`.
 - **Sticker albums and trading cards**: `https://www.laststicker.com/search/?q=<words>` gives the publisher, the year and the count of each set.
-  A second list, `https://www.tcdb.com/`, gives a script and a browser a check for a person (checked 2026-12), so give the user the link.
+  A second list, `https://www.tcdb.com/`, gives a script and a browser a check for a person (checked 2026-12).
+  So give the user the link.
 - **Role-playing games**: search inside the Internet Archive collection `role-playing-gamebooks` for a rule book, a module or a magazine.
-  The database `https://rpggeek.com/` gives a script and a browser a check for a person (checked 2026-12), so give the user the link.
+  The database `https://rpggeek.com/` gives a script and a browser a check for a person (checked 2026-12).
+  So give the user the link.
 
 ## Copies for sale
 

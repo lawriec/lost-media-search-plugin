@@ -55,7 +55,8 @@ Each address below answered a script (checked 2026-12), if its entry does not sa
 
 - **A trade between collectors.**
   Look at the trading board of Sitcoms Online for home recordings of TV.
-  `sitcomsonline.com` gives a script and a browser a check for a person (checked 2026-12), so give the user the link.
+  `sitcomsonline.com` gives a script and a browser a check for a person (checked 2026-12).
+  So give the user the link.
 - **Film cans outside archives.**
   When the archives have nothing, ask junk shops, sellers of decoration and closed cinemas.
   Ask also families with an earlier link to cinema.
@@ -275,7 +276,8 @@ curl -sG -A "lost-media-toolkit" https://api.gdeltproject.org/api/v2/tv/tv --dat
 - **The daily logs of NBC.**
   The NBC Television Master Books (1936 to 1991) have programme logs, scripts and texts of commercials, on microfilm.
   They can prove what aired on a day when no recording exists.
-  The guide at `https://findingaids.loc.gov/repositories/5/resources/337` gives a script and a browser a check for a person (checked 2026-12), so give the user the link.
+  The guide at `https://findingaids.loc.gov/repositories/5/resources/337` gives a script and a browser a check for a person (checked 2026-12).
+  So give the user the link.
   A visitor reads them at the Moving Image Research Center.
 - **The public file of a US station.**
   `https://publicfiles.fcc.gov/` has the documents that each station must file.

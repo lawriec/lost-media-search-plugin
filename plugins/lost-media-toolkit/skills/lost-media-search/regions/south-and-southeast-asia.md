@@ -91,8 +91,9 @@ Each address below answered a script in 2026-12, if its entry does not say somet
 - **A programme that Doordarshan does not have.**
   Ask the director and the production company, and ask the NFAI if it received a film print.
 - **A community**: r/IndiaNostalgia, where people share old commercials and programmes.
-- **The streaming service of Prasar Bharati**: `https://www.wavespb.com/` refuses a script (HTTP 403), so use a browser.
-  Its first page asks for a language with a click, so `lmt browser` cannot go on.
+- **The streaming service of Prasar Bharati**: `https://www.wavespb.com/` refuses a script (HTTP 403).
+  Its first page asks for a click on a language (checked 2026-12).
+  So use a browser that can click, or give the user the link.
 
 ## Pakistan
 
@@ -100,7 +101,8 @@ Each address below answered a script in 2026-12, if its entry does not say somet
   `https://www.pakmag.net/film/db/history.php?gid=1975` gives the films of one year.
   For a title, use `lmt search '<title>' --site pakmag.net`.
 - **Posters and booklets**: the Pakistani Film Ephemera Collection of Princeton, `https://dpul.princeton.edu/pakistani-film`, with about 3,000 posters.
-  Trap: its search gives a script and a browser a check for a person (checked 2026-12), so give the user the link.
+  Trap: its search gives a script and a browser a check for a person (checked 2026-12).
+  So give the user the link.
 
 ## Sri Lanka
 
@@ -163,7 +165,8 @@ Each address below answered a script in 2026-12, if its entry does not say somet
   Old titles use the old spelling, such as "Achlak" for "Akhlak", so search both.
 - **Popular music, from the 1920s to the 2000s**: Irama Nusantara, `https://www.iramanusantara.org/release?search=<words>`, by release, label and artist.
   The results load with scripts, so use a browser.
-  Trap: this address showed the full list in a browser (checked 2026-12), so type the words in the search field.
+  Trap: this address showed the full list in a browser (checked 2026-12).
+  So type the words in its search field with the harness browser, or give the user the link.
   To play a song, the user needs a free account.
 - **Commercials**: the channel Museum Iklan Indonesia, `https://www.youtube.com/@museumiklanindo`.
 - **Communities**: r/indolostmedia, r/indonesia, and the forum Kaskus, `https://www.kaskus.co.id/search?q=<words>`.
@@ -213,7 +216,8 @@ The file about libraries and records tells how to open an issue by its date.
 
 These sources gave a script no usable page (checked 2026-12-22).
 The table tells what a visible browser got.
-Where the page does not open, read a web archive, then give the user the link.
+Where the page does not open, read a web archive.
+If the archive has nothing, give the user the link.
 
 | Country | Source | In a browser (checked 2026-12-24) |
 | --- | --- | --- |

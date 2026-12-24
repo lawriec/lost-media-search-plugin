@@ -150,13 +150,14 @@ Search the production company, the studio and the artist, and not only the title
   The JSON data in the page gives the title (`title`), the sale price (`salePrice`) and the date (`saleStartTs`, in seconds from 1970-01-01) of each lot.
   A sale price of 0 usually means that the lot did not sell.
   Trap: a lot page refuses a script with a bot check (checked 2026-12), so use a browser.
-  The browser shows the lot and hides its price, so take the price from the search page.
+  The page shows the lot but hides its price, so take `salePrice` from the data of the search page.
 - **Invaluable**: past lots of many houses, with production cels, also of commercials.
   Search `site:invaluable.com` with the words, and read the lot page, which answers a script (checked 2026-12).
   Trap: its own search page loads the results with scripts, and the sale price needs an account.
 - **Heritage Auctions**: a large archive of animation art and film and TV material.
   Search `site:ha.com` with the title, the studio or the production company.
-  Trap: it gives a script and a browser a check for a person (checked 2026-12), so give the user the link.
+  Trap: it gives a script and a browser a check for a person (checked 2026-12).
+  So give the user the link.
   The sale price needs a free account of the user.
 - **Bonhams**: scripts, designs and puppets from the estates of actors and artists.
   Search `site:bonhams.com` with the words, and read the lot page, which answers a script and gives the sale price (checked 2026-12).

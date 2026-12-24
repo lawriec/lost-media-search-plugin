@@ -151,7 +151,8 @@ Each address below answered a script in 2026-12, if its entry does not say somet
 ## Colombia, Uruguay and Venezuela
 
 - **Señal Memoria** (Colombia), the archive of the public broadcaster RTVC: `https://www.senalmemoria.co/search/resultados?keys=<words>`.
-  Its full catalogue `https://catalogo.senalmemoria.co/` gave a script and a browser no answer (checked 2026-12), so give the user the link.
+  Its full catalogue `https://catalogo.senalmemoria.co/` gave a script and a browser no answer (checked 2026-12).
+  So give the user the link.
   For a copy of an item, see `https://www.senalmemoria.co/servicios`.
 - **Placas TV Uruguay**, home recordings of programmes, commercials and idents: `https://www.youtube.com/@PlacasTVUruguay`.
 - **TVArchivoUY**, recordings of Uruguayan news and entertainment programmes: `https://www.youtube.com/@tvarchivouy`.
@@ -215,7 +216,8 @@ The TV listings give the channel, the date and often the title of the episode.
 
 These sources gave a script no usable page (checked 2026-12-22).
 The table tells what a visible browser got.
-Where the page does not open, read a web archive, then give the user the link.
+Where the page does not open, read a web archive.
+If the archive has nothing, give the user the link.
 
 | Country | Source | In a browser (checked 2026-12-24) |
 | --- | --- | --- |
@@ -225,7 +227,7 @@ Where the page does not open, read a web archive, then give the user the link.
 | Costa Rica | National Library system, `https://www.sinabi.go.cr/` | A check for a person stays |
 | Costa Rica | National Archive, `https://www.archivodigital.go.cr/` | A check for a person stays |
 | Cuba | *Granma*, scans at the Center for Research Libraries, `https://digitalcollections.crl.edu/search?ln=en&p=oclc:555851441` | A check for a person stays |
-| Dominican Republic | *El Caribe*, `https://ufdc.ufl.edu/AA00011611/00004` | Opens |
+| Dominican Republic | *El Caribe*, from 1956 on, `https://www.eastview.com/resources/gpa/crl-el-caribe/` | Not tested. Only member libraries of the Center for Research Libraries give access, so the user asks a library |
 | Mexico | *El Siglo de Torreón*, a regional newspaper, `https://www.elsiglodetorreon.com.mx/` | Opens |
 | Peru | Digital library of the National Library, with periodicals, audio and video, `https://bibliotecadigital.bnp.gob.pe/portal-bnp-web/#/` | No answer |
 | Peru | Archive of the newspaper *La República*, `https://hemeroteca.larepublica.pe/` | Refuses the browser (HTTP 403) |

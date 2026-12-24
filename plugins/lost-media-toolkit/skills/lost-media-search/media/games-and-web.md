@@ -89,8 +89,8 @@ So ask the support of the board about a game that has no page.
   So read an archived copy, or give the user the link.
 - **Magazines, press material and papers of developers.**
   The Video Game History Foundation has a full-text search at `https://archive.gamehistory.org/search?q=<words>`.
-  Trap: a script gets the count of the results, but not their titles.
-  So use a browser.
+  Trap: a script and `lmt browser` get the count of the results, but not their titles (checked 2026-12).
+  So type the words in the page with the harness browser, or give the user the link.
 - **Press discs.**
   They hold screenshots and clips of early builds, and of games that never came out.
   The foundation has 751 discs of the magazine *GamePro* from about 1995 to 2004, with disc images for download: `https://library.gamehistory.org/repositories/2/resources/219`.
@@ -216,8 +216,8 @@ curl -sL --compressed -A "lost-media-toolkit" "https://stuffed18.github.io/ipa-a
   The line below searches the Java games.
   The lists `Phoneky-J2ME-Apps-list.txt`, `Phoneky-Symbian-Games.csv` and `Phoneky-Symbian-Apps.csv` hold the other parts.
   Trap: the archive with the games has 63 GB.
-  So take the number of the game from the list, for its page `https://phoneky.com/games/?id=j1j<number>`.
-  The page refuses a script and a browser (HTTP 403, checked 2026-12).
+  So take the number of the game from the list.
+  Its page is `https://phoneky.com/games/?id=j1j<number>`, which refuses a script and a browser (HTTP 403, checked 2026-12).
   Its archived copy has the description: `lmt archive get "https://phoneky.com/games/?id=j1j<number>" --text`.
 
 ```bash
@@ -359,7 +359,8 @@ uvx --from internetarchive ia search 'identifier:gmod_addons_2937574904_*'
 - **A demo, an intro, a disk magazine or its music.**
   Search the demoscene database at `https://www.pouet.net/search.php?what=<title>&type=prod`, and get one entry as JSON from `https://api.pouet.net/v1/prod/?id=<number>`.
   Search the files of parties and groups at `https://files.scene.org/search/?q=<name>`.
-  A second database, `demozoo.org`, gives a script and a browser a check for a person (checked 2026-12), so give the user the link.
+  A second database, `demozoo.org`, gives a script and a browser a check for a person (checked 2026-12).
+  So give the user the link.
 
 ## Files that the user runs
 

@@ -174,7 +174,7 @@ Put the full address of the lost page after the address of the list.
 | UK Government Web Archive | `https://webarchive.nationalarchives.gov.uk/ukgwa/timemap/link/<address>` | Open the address in the list. |
 | Arquivo.pt: Portugal, and pages from many countries | `https://arquivo.pt/wayback/timemap/link/<address>` | Open `https://arquivo.pt/noFrame/replay/<timestamp>id_/<address>`. |
 | Library and Archives Canada | `https://webarchiveweb.wayback.bac-lac.canada.ca/web/timemap/link/<address>` | Open the address in the list. |
-| BAnQ: Québec | `https://waext.banq.qc.ca/wayback/timemap/link/<address>` | It can give a script a challenge page with status 200: then try later, because a browser gets a download and no page. |
+| BAnQ: Québec | `https://waext.banq.qc.ca/wayback/timemap/link/<address>` | It can give a script a challenge page with status 200: then try later, or give the user the address, which downloads the list. |
 | archive.today: single pages that people saved, often social posts and news | `http://archive.today/timemap/<address>` | A captcha for a script: give the user `https://archive.ph/newest/<address>`, which opens the newest copy. |
 
 ```bash

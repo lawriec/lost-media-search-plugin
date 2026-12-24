@@ -58,7 +58,8 @@ Add these words to the title.
 - **Europeana**, for the digital collections of many libraries, archives and museums: `https://www.europeana.eu/en/search?query=<words>&qf=TYPE:"VIDEO"`.
   Use `TYPE:"SOUND"` for sound.
 - **The European Film Gateway**, for the collections of film archives: `https://www.europeanfilmgateway.eu/`.
-  Trap: its search refuses a script and a browser (HTTP 403, checked 2026-12), so give the user the link.
+  Trap: its search refuses a script and a browser (HTTP 403, checked 2026-12).
+  So give the user the link.
 - **EUscreen**, for thousands of programmes from the archives of European broadcasters: `https://euscreen.eu/collections/`.
   Its results load with scripts.
 
@@ -170,11 +171,11 @@ Add these words to the title.
 
 ## The Nordic countries
 
-- **DR-arkivet, Denmark**, for the TV and radio of DR from 1950 on, open to all: `https://www.kb.dk/find-materiale/dr-arkivet/find?q=<words>`.
+- **DR-arkivet, Denmark**, for the TV and radio of DR from 1950 on, open to all until 2026-12-31: `https://www.kb.dk/find-materiale/dr-arkivet/find?q=<words>`.
   It loads with scripts.
-  Trap: from 2027-01-01, the recordings play only in Mediestream, at the locations of the Royal Danish Library, such as Copenhagen and Aarhus.
   The search reads the title, the channel, the time and the description, and it finds only the exact form of a word.
   So use `?` for one letter and `*` for more letters, also before a word.
+  Trap: from 2027-01-01, the recordings play only in Mediestream, at the locations of the Royal Danish Library, such as Copenhagen and Aarhus.
 
 - **Mediestream, Denmark**, for broadcasts of all Danish channels from 2006, some older ones, newspapers and cinema commercials: `https://www2.statsbiblioteket.dk/mediestream/tv/search/<words>`.
   It loads with scripts, and a large part of it is not open online.
@@ -206,7 +207,8 @@ Add these words to the title.
 
 - **The radio and TV archive RTVA of KAVI, Finland**, for Finnish broadcasts that are not online: `https://rtva.kavi.fi/`.
   A person watches them at workstations in university libraries and the national library.
-  The catalogue gave a script and a browser no answer (checked 2026-12), so give the user the link.
+  The catalogue gave a script and a browser no answer (checked 2026-12).
+  So give the user the link.
 
 - **Elonet, Finland**, for Finnish films: `https://elonet.finna.fi/`.
   It refuses a script with a Cloudflare challenge, so search with `site:elonet.finna.fi`.
@@ -261,7 +263,8 @@ Add these words to the title.
 
 These sources gave a script no usable page (checked 2026-12-22).
 The table tells what a visible browser got.
-Where the page does not open, read a web archive or search with `site:`, then give the user the link.
+Where the page does not open, read a web archive or search with `site:`.
+If these give nothing, give the user the link.
 
 | Country | Source | In a browser (checked 2026-12-24) |
 | --- | --- | --- |
@@ -295,7 +298,7 @@ The subreddit pages give a script and a browser a check for a person (checked 20
 ## Shops that refuse a script
 
 These shops refuse a script (HTTP 403), so use a browser.
-Where the check stays, give the user the link.
+Where the page does not open, give the user the link.
 
 | Country | Search address | In a browser (checked 2026-12-24) |
 | --- | --- | --- |
@@ -303,7 +306,7 @@ Where the check stays, give the user the link.
 | Estonia | `https://www.osta.ee/?fuseaction=search.search&q[q]=<words>` | Opens |
 | Hungary | `https://www.vatera.hu/listings/index.php?q=<words>` | Opens |
 | Italy | `https://www.subito.it/annunci-italia/vendita/usato/?q=<words>` | Opens |
-| Poland | `https://allegro.pl/listing?string=<words>` | A check for a person stays |
+| Poland | `https://allegro.pl/listing?string=<words>` | Blocks the browser |
 | Serbia | `https://www.kupujemprodajem.com/` | Opens, but its search asks for a sign-in |
 | Spain | `https://es.wallapop.com/search?keywords=<words>` | Opens |
 | Switzerland | `https://www.ricardo.ch/de/s/<words>/` | Opens |

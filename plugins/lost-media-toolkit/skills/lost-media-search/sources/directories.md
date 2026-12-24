@@ -141,19 +141,21 @@ Change `vhs` to the title or to the local words.
 | Spain | `https://www.todocoleccion.net/buscador?bu=vhs` |
 | Sweden | `https://www.tradera.com/search?q=vhs` |
 
-These refuse a script (HTTP 403, checked 2026-12-22), so use a browser for the first two:
+These refuse a script (HTTP 403, checked 2026-12-22), so use a browser:
 
 - `https://www.auction.co.kr/n/search?keyword=vhs`, an open market of South Korea.
 - `https://www.catawiki.com/en/s?q=vhs`, European auctions of collector items.
-- `https://www.cdandlp.com/`, records from sellers in France and other European countries.
-  It gives a browser a captcha (checked 2026-12), so give the user the link.
+
+For records from sellers in France and other European countries, give the user `https://www.cdandlp.com/`.
+It gives a script and a browser a captcha (checked 2026-12).
 
 ## Search over many markets
 
-- **All eBay sites in one search**: `https://ekkiy.com/`, and as a second choice `https://eworldsearch.com/?q=vhs` for 13 countries.
+- **All eBay sites in one search**: `https://ekkiy.com/`, and as a second choice `https://eworldsearch.com/?q=vhs&market=ALL` for 13 countries.
   Their pages answer a script, but the search runs only in a browser (checked 2026-12-22).
 - **Small auction houses, and their past results**: `https://www.barnebys.com/realized-prices/search?q=vhs`, strong for Scandinavia.
-  Its results load with scripts (checked 2026-12-22), so use a browser.
+  Trap: a browser showed all results and not those for the words (checked 2026-12).
+  So type the words in the page with the harness browser, or give the user the link.
 
 ## Discord servers, Telegram channels and subreddits
 
@@ -161,7 +163,8 @@ There is no good list, so search by a word of the subject.
 
 - **A Discord server**: `https://disboard.org/search?keyword=lost+media` answers a script (checked 2026-12-22).
   The user joins the server and asks.
-- **A Telegram channel**: `https://tgstat.com/` gives a script and a browser a check for a person (checked 2026-12), so give the user the link.
+- **A Telegram channel**: `https://tgstat.com/` gives a script and a browser a check for a person (checked 2026-12).
+  So give the user the link.
 - **Small subreddits near a known one**: `https://anvaka.github.io/map-of-reddit/`, a map for a person with a browser (checked 2026-12-22).
 
 ## Other sites by kind

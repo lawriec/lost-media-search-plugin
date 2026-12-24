@@ -172,9 +172,9 @@ tr '\r' '\n' < files/logs-2016-01.csv | LC_ALL=C awk -F'|' '$2 == 3894 {print $3
 - **Library and Archives Canada (LAC).**
   It can hold the only copy of a Canadian film or programme.
   Its search, `https://recherche-collection-search.bac-lac.gc.ca/eng/Home/Index`, refuses a script (HTTP 403).
-  Trap: the form opens in a browser, but the results gave it a check for a person (checked 2026-12).
+  Trap: the form opens in a browser, but the results show a check for a person (checked 2026-12).
   So give the user the link and the words.
-  Search in English and in French, in "Film, video and sound", with a date in the form `1979-08-17` or `1979-08-*`.
+  Give words in English and in French, in "Film, video and sound", with a date in the form `1979-08-17` or `1979-08-*`.
   Note the item number (ISN), and search again for the accession or the fonds of a good result.
   Trap: the search for archives does not have the published videos, which are in the library catalogue Aurora.
 
@@ -194,7 +194,8 @@ tr '\r' '\n' < files/logs-2016-01.csv | LC_ALL=C awk -F'|' '$2 == 3894 {print $3
 
 - **A provincial archive, for local news and local programmes.**
   Search for `"<call sign>" fonds`, because Canadian catalogues call a collection a "fonds".
-  `https://archivescanada.accesstomemory.ca/` searches many archives, but it refuses a script and an automated browser (checked 2026-12), so give the user the link.
+  `https://archivescanada.accesstomemory.ca/` searches many archives, but it refuses a script and a browser (checked 2026-12).
+  So give the user the link.
 
 - **Saskatchewan.**
   The Provincial Archives hold several thousand news items of CFQC Saskatoon, CKCK Regina and CBKT Regina, 1956 to 1979.
@@ -232,7 +233,7 @@ tr '\r' '\n' < files/logs-2016-01.csv | LC_ALL=C awk -F'|' '$2 == 3894 {print $3
 - **The history and the owners of a station.**
   The History of Canadian Broadcasting has a page for each station and for many programmes.
   York University holds it now, at `https://broadcasting-history.apps01.yorku.ca/`.
-  It was offline in a browser too (checked 2026-12-24).
+  It gave a browser the text "Service Temporarily Unavailable" (checked 2026-12-24).
   So list its old pages with `lmt archive list broadcasting-history.ca --match domain --collapse urlkey`.
 - **Retrontario, a collector of Ontario TV.**
   It has station recordings, commercials and idents at `https://retrontario.com/` and `https://www.youtube.com/user/retrontario`.
@@ -351,7 +352,8 @@ Many Pacific recordings are in archives of other countries.
 - **American Samoa.**
   The American Archive of Public Broadcasting holds more than 6,000 tapes of the station KVZK.
   Its page `https://americanarchive.org/participating-orgs/NCSG55132` answers a script.
-  The collection page, `https://americanarchive.org/special_collections/kvzk-collection`, gives a script and a browser a check for a person (checked 2026-12), so give the user the link.
+  The collection page, `https://americanarchive.org/special_collections/kvzk-collection`, gives a script and a browser a check for a person (checked 2026-12).
+  So give the user the link.
 - **Tuvalu**: the University of Auckland has the catalogue "Tuvalu Media Corporation recordings", at `https://archives.library.auckland.ac.nz/resources/tuvalu_media_corporation_recordings`.
   It gave HTTP 502 in 2026-12, so try it again later.
   The Archive of Māori and Pacific Sound of the same university is a contact for the recordings.
@@ -383,4 +385,5 @@ The file about libraries and records tells how to open an issue by its date.
 - **New Zealand**: Trade Me, `https://www.trademe.co.nz/a/search?search_string=vhs`.
   The page needs scripts, so use a browser.
 - **Australia**: Gumtree, `https://www.gumtree.com.au/s-vhs/k0`.
-  It refuses a script and a browser (HTTP 403, checked 2026-12), so give the user the link.
+  It refuses a script and a browser (HTTP 403, checked 2026-12).
+  So give the user the link.

@@ -93,14 +93,15 @@ Each address below answered a script in 2026-12, if its entry does not say somet
 - **Baidu Baike**, `https://baike.baidu.com/item/<title>`, an encyclopedia with pages for many TV programmes.
   It refuses a script (HTTP 403), so use the web archive.
 - **The index of Chinese newspapers and periodicals (全国报刊索引)**, `https://www.cnbksy.com/`.
-  It gives a script and a browser an empty page (HTTP 412, checked 2026-12), so give the user the link.
+  It gives a script and a browser an empty page (HTTP 412, checked 2026-12).
+  So give the user the link.
 - **Baidu Tieba**, `https://tieba.baidu.com/f?kw=<subject>`, one forum (吧) for each subject.
   Some forums keep closed online games and services, also Japanese ones, and share asset packages and offline copies.
   It gives a script and a browser a check for a person (checked 2026-12).
   So find posts with `site:tieba.baidu.com` in a web search, and give the user the links.
 - **Weibo**: a visitor check stops a script.
   Find posts with `site:weibo.com` in a web search, and give the user the links.
-  A browser shows a profile, but the posts of it ask for a sign-in (checked 2026-12).
+  A browser shows a profile, but its posts need a sign-in (checked 2026-12).
 - **Baidu Wangpan (百度网盘)**, `pan.baidu.com`, a file host.
   Links to it in forum posts often hold files that are nowhere else.
   A download needs a Baidu account with a Chinese phone number.
@@ -272,7 +273,8 @@ List the pages about the actors with `lmt archive list "www.ad.co.kr/ad/adPerfor
   It has 108 papers and a filter for advertisements (광고).
   Its list of results needs a browser.
 - **Korean films**: the Korean Film Archive (`koreafilm.or.kr`) has the database KMDb, `https://www.kmdb.or.kr/db/search/movieSearch?query=<title>`, with credits and release data.
-  Trap: this address gave a browser no results for a known film (checked 2026-12), so type the title in the search field.
+  Trap: this address gave a browser no results for a known film (checked 2026-12).
+  So type the title in its search field with the harness browser, or give the user the link.
   Its YouTube channel `https://www.youtube.com/@KoreanFilm` shows classic films for free.
 - **KBS programmes**: the channel `https://www.youtube.com/@KBSArchive` (옛날티비) shows old programmes.
   Search it before you call a KBS programme lost.

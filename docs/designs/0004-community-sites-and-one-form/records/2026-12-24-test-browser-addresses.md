@@ -8,13 +8,13 @@ The text files and the screenshots of the pages were in a temporary folder, and 
 ## The answer in short
 
 - The test opened 333 addresses of 272 hosts, and each one is a row below.
-- 129 pages work: they show the content that the line of the skill promises.
-- 67 pages open, but their search is a form or their front page only.
+- 112 pages work: they show the content that the line of the skill promises.
+- 81 pages open, but their search is a form or their front page only.
   `lmt browser` cannot type, so the test did not see results there.
-- 30 pages work in part: they give no results, an empty page or a list that ignores the words of the address.
+- 33 pages work in part: they give no results, an empty page or a list that ignores the words of the address.
 - 107 pages do not work: a check for a person, a sign-in wall, a refusal or no answer.
 - The command did not know 21 of these check pages, and gave `check_seen: false` for them.
-  They have 13 different forms, and `services/web_page.py` knows each of them now.
+  The table below has their forms, and `services/web_page.py` knows each of them now.
 - The forum of the Lost Media Wiki gave the browser nothing, Reddit gave a captcha, and the wiki on Fandom works.
 
 ## The conditions
@@ -57,9 +57,8 @@ The text files and the screenshots of the pages were in a temporary folder, and 
 ### Reddit
 
 - `https://www.reddit.com/r/LostwaveItalia/` gave status 200 and the title "Reddit - Prove your humanity".
-- The page has 240 characters: "We're committed to safety and security.
-  But not for bots.
-  Complete the challenge below and let us know you're a real person."
+- The page has 240 characters, and its text starts with "Prove your humanity".
+  Then it asks the visitor to complete a challenge, to show that the visitor is "a real person".
 - The screenshot shows the box "I'm not a robot" of reCAPTCHA.
 - `check_seen` was false in the test, and the command now stops with `page_refused` for this page.
 
@@ -68,12 +67,13 @@ The text files and the screenshots of the pages were in a temporary folder, and 
 | Check | The sign | Seen at |
 | --- | --- | --- |
 | reCAPTCHA of Reddit | "Prove your humanity" | `reddit.com` |
-| Fastly | "Client Challenge", with a captcha of letters | `last.fm`, `jstor.org` |
+| Fastly | "Client Challenge", with "Enter the characters seen in the image" | `last.fm`, `jstor.org` |
 | Anubis | "Making sure you're not a bot!" | `web.archive.org.au` |
 | MirrorWeb, with Turnstile | "Verifying your browser" | `webarchive.nrscotland.gov.uk` |
 | Access to Memory | "Verifying your browser", then "Automated or headless browser detected" | `archivescanada.accesstomemory.ca` |
 | A library page with Turnstile | "Verifying connection" | `americanarchive.org`, `dpul.princeton.edu` |
-| Own pages with Turnstile | "Verify to continue" | `etreedb.org`, `bmac.libs.uga.edu` |
+| Own page with Turnstile | "Please Verify to Continue" | `etreedb.org` |
+| Own page with Turnstile | "help us protect the collection from automated traffic" | `bmac.libs.uga.edu` |
 | The national library of Iceland, with Turnstile | "Öryggisathugun" | `vefsafn.is`, `timarit.is` |
 | Baidu | "百度安全验证", with a slider | `tieba.baidu.com` |
 | CDandLP | "Please enter the 4 digits displayed in the image" | `cdandlp.com` |
@@ -88,6 +88,12 @@ The command gives it as a normal page, like each other refusal of a site.
 
 - A second address of a site with the same answer: `r/polish_lostwave` on Reddit, `https://sat7plus.org/fa/series`, and `https://gpa.eastview.com/crl/mena/`.
 - The results of each search with the result "Opens".
+- The posts of a cafe of Naver or Daum: the test opened only the search pages.
+- One page of a paper in the Google News Archive: the test opened the list of its issues.
+- The search of Ngā Taonga: the test opened one item.
+- The page of a torrent index that refuses `lmt`, because the skill names no fixed address for it.
+- The archive of *Cumhuriyet*: the skill already sends it to the user.
+- The new address for *El Caribe*, which came from a web search after the test.
 - The lines that name another route and no browser, or that say that a browser is refused: eBay, IMDb, Rate Your Music, WorldCat, Filmot, AudioTag, Tumblr, Google Books, BMI, J-WID and Findmypast.
 - The pages that only the user opens, such as Save Page Now, the check of Content Credentials, and the loan of a book at the Internet Archive.
 - The actor locator of SAG-AFTRA: the site gives a check for a person on its front page, and the skill has no address for the locator.
@@ -136,7 +142,7 @@ The rows are in the order of the files of the skill.
 | --- | --- | --- | --- |
 | `https://www.classification.gov.au/` | Opens | The page opens. Its search is a form, which the command cannot fill | 2026-12-24 |
 | `https://www.mobygames.com/search/?q=rayman` | Does not work | Check for a person: Cloudflare | 2026-12-24 |
-| `https://archive.gamehistory.org/search?q=earthbound` | Works | The content of the page | 2026-12-24 |
+| `https://archive.gamehistory.org/search?q=earthbound` | Partly | The page gives a count of 8 and general folders, and it drops the words of the address | 2026-12-24 |
 | `https://www.unseen64.net/?s=rayman` | Works | The content of the page | 2026-12-24 |
 | `https://tcrf.net/Rayman_(PlayStation)` | Does not work | Check for a person: Cloudflare | 2026-12-24 |
 | `https://phoneky.com/games/?id=j1j1000` | Does not work | Refused: HTTP 403 | 2026-12-24 |
@@ -184,7 +190,7 @@ The rows are in the order of the files of the skill.
 | --- | --- | --- | --- |
 | `https://ufdc.ufl.edu/collections/juv` | Works | The content of the page | 2026-12-24 |
 | `https://www.comics.org/searchNew/?q=beano` | Does not work | Check for a person: Cloudflare | 2026-12-24 |
-| `https://inducks.org/` | Works | The content of the page | 2026-12-24 |
+| `https://inducks.org/` | Opens | The front page opens | 2026-12-24 |
 | `https://www.jstor.org/site/reveal-digital/independent-voices/` | Does not work | Captcha: "Client Challenge". `check_seen` was false | 2026-12-24 |
 | `https://christmas.musetechnical.com/` | Works | The content of the page | 2026-12-24 |
 | `https://www.tcdb.com/` | Does not work | Check for a person: Cloudflare | 2026-12-24 |
@@ -196,7 +202,7 @@ The rows are in the order of the files of the skill.
 | Address | Result | What the browser showed | Date |
 | --- | --- | --- | --- |
 | `https://collections.nlm.nih.gov/?q=animated+film` | Works | The content of the page | 2026-12-24 |
-| `https://www.nypl.org/` | Works | The content of the page | 2026-12-24 |
+| `https://www.nypl.org/` | Opens | The front page opens | 2026-12-24 |
 | `https://www.oscars.org/film-archive/collections/showscan-collection` | Works | The content of the page | 2026-12-24 |
 | `https://www.nypl.org/search/theatre%20on%20film%20and%20tape` | Works | The content of the page | 2026-12-24 |
 
@@ -262,7 +268,7 @@ The rows are in the order of the files of the skill.
 | --- | --- | --- | --- |
 | `https://www.europeanfilmgateway.eu/` | Opens | The page opens. Its search is a form, which the command cannot fill | 2026-12-24 |
 | `https://euscreen.eu/collections/` | Works | The content of the page | 2026-12-24 |
-| `https://www.raiplay.it/` | Works | The content of the page | 2026-12-24 |
+| `https://www.raiplay.it/` | Opens | The front page opens | 2026-12-24 |
 | `https://www.lrt.lt/mediateka` | Works | The content of the page | 2026-12-24 |
 | `https://www.stvr.sk/televizia/archiv` | Works | The content of the page | 2026-12-24 |
 | `https://www.rtve.es/play/archivo/` | Works | The content of the page | 2026-12-24 |
@@ -288,10 +294,10 @@ The rows are in the order of the files of the skill.
 | `https://www.fdb.cz/` | Does not work | Check for a person: Cloudflare | 2026-12-24 |
 | `https://www.dabingforum.cz/` | Does not work | Check for a person: Cloudflare | 2026-12-24 |
 | `https://dea.digar.ee/` | Opens | The page opens. Its search is a form, which the command cannot fill | 2026-12-24 |
-| `https://arhiiv.err.ee/` | Works | The content of the page | 2026-12-24 |
+| `https://arhiiv.err.ee/` | Opens | The front page opens | 2026-12-24 |
 | `https://www.wunschliste.de/` | Does not work | Check for a person: Amazon | 2026-12-24 |
 | `https://efimeris.nlg.gr/` | Does not work | No connection: ERR_CONNECTION_REFUSED | 2026-12-24 |
-| `https://adt.arcanum.com/` | Works | The content of the page | 2026-12-24 |
+| `https://adt.arcanum.com/` | Opens | The front page opens | 2026-12-24 |
 | `https://timarit.is/` | Does not work | Check for a person: own page "Öryggisathugun / Security check" with Turnstile. `check_seen` was false | 2026-12-24 |
 | `https://hemerotecadigital.cm-lisboa.pt/` | Does not work | Check for a person: Cloudflare | 2026-12-24 |
 | `https://www.cinemagia.ro/` | Does not work | Check for a person: Cloudflare | 2026-12-24 |
@@ -355,8 +361,8 @@ The rows are in the order of the files of the skill.
 | `https://www.sinabi.go.cr/` | Does not work | Check for a person: Cloudflare | 2026-12-24 |
 | `https://www.archivodigital.go.cr/` | Does not work | Check for a person: Cloudflare | 2026-12-24 |
 | `https://digitalcollections.crl.edu/search?ln=en&p=oclc:555851441` | Does not work | Check for a person: Amazon | 2026-12-24 |
-| `https://ufdc.ufl.edu/AA00011611/00004` | Works | The content of the page | 2026-12-24 |
-| `https://www.elsiglodetorreon.com.mx/` | Works | The content of the page | 2026-12-24 |
+| `https://ufdc.ufl.edu/AA00011611/00004` | Partly | The page opens, but it shows another paper: *Diario de Pernambuco*, Brazil, and not *El Caribe* | 2026-12-24 |
+| `https://www.elsiglodetorreon.com.mx/` | Opens | The front page opens | 2026-12-24 |
 | `https://bibliotecadigital.bnp.gob.pe/portal-bnp-web/#/` | Does not work | No answer in 30 s | 2026-12-24 |
 | `https://hemeroteca.larepublica.pe/` | Does not work | Refused: HTTP 403 | 2026-12-24 |
 | `https://dloc.com/` | Opens | The front page opens | 2026-12-24 |
@@ -366,7 +372,7 @@ The rows are in the order of the files of the skill.
 | `https://www.olx.com.br/` | Opens | The front page opens | 2026-12-24 |
 | `https://www.enjoei.com.br/` | Opens | The front page opens | 2026-12-24 |
 | `https://www.yapo.cl/` | Does not work | Check for a person: Cloudflare | 2026-12-24 |
-| `https://www.revolico.com/` | Works | The content of the page | 2026-12-24 |
+| `https://www.revolico.com/` | Opens | The front page opens | 2026-12-24 |
 
 ### `regions/middle-east-and-africa.md`
 
@@ -377,8 +383,8 @@ The rows are in the order of the files of the skill.
 | `https://www.aparat.com/search/کارتون` | Works | The content of the page | 2026-12-24 |
 | `https://jfc.org.il/en/search/?search=television` | Works | The content of the page | 2026-12-24 |
 | `https://catalogue.jfc.org.il/en/` | Opens | The page opens. Its search is a form, which the command cannot fill | 2026-12-24 |
-| `https://www.kan.org.il/` | Works | The content of the page | 2026-12-24 |
-| `https://www.tvsa.co.za/` | Works | The content of the page | 2026-12-24 |
+| `https://www.kan.org.il/` | Opens | The front page opens | 2026-12-24 |
+| `https://www.tvsa.co.za/` | Opens | The front page opens | 2026-12-24 |
 | `https://www.sahibinden.com/` | Does not work | Sign-in wall | 2026-12-24 |
 | `https://www.nadirkitap.com/` | Does not work | Check for a person: Cloudflare | 2026-12-24 |
 | `https://jiji.ng/` | Does not work | Check for a person: Cloudflare | 2026-12-24 |
@@ -389,10 +395,10 @@ The rows are in the order of the files of the skill.
 | Address | Result | What the browser showed | Date |
 | --- | --- | --- | --- |
 | `https://ok.ru/video` | Works | The content of the page | 2026-12-24 |
-| `https://staroeradio.ru/` | Works | The content of the page | 2026-12-24 |
+| `https://staroeradio.ru/` | Opens | The front page opens | 2026-12-24 |
 | `https://tvp.netcollect.ru/prog_day.php?y=1985&m=12&d=15` | Works | The content of the page | 2026-12-24 |
 | `https://ukrtvr.org/gk/1985` | Works | The content of the page | 2026-12-24 |
-| `https://gtrf.ru/` | Works | The content of the page | 2026-12-24 |
+| `https://gtrf.ru/` | Opens | The front page opens | 2026-12-24 |
 | `http://www.kfdz.kz/Kino` | Opens | The page opens. Its search is a form, which the command cannot fill | 2026-12-24 |
 | `https://www.prlib.ru/` | Opens | The front page opens | 2026-12-24 |
 | `https://rutracker.org/forum/viewtopic.php?t=5779581` | Does not work | Check for a person: Cloudflare | 2026-12-24 |
@@ -412,13 +418,13 @@ The rows are in the order of the files of the skill.
 | `https://www.iramanusantara.org/release?search=koes` | Partly | The page opens, but it drops the words of the address and shows the full list | 2026-12-24 |
 | `https://www.kaskus.co.id/search?q=vhs` | Works | The content of the page | 2026-12-24 |
 | `https://memory.bophana.com/archiveonline` | Works | The content of the page | 2026-12-24 |
-| `https://bfa.gov.bd/` | Works | The content of the page | 2026-12-24 |
+| `https://bfa.gov.bd/` | Opens | The front page opens | 2026-12-24 |
 | `https://khastara.perpusnas.go.id/` | Does not work | Block page of Cloudflare: "Sorry, you have been blocked" (HTTP 403) | 2026-12-24 |
 | `https://www.arkib.gov.my/` | Does not work | No answer in 30 s | 2026-12-24 |
-| `https://www.finas.gov.my/` | Works | The content of the page | 2026-12-24 |
+| `https://www.finas.gov.my/` | Opens | The front page opens | 2026-12-24 |
 | `https://www.nas.gov.sg/archivesonline/` | Opens | The page opens. Its search is a form, which the command cannot fill | 2026-12-24 |
 | `https://www.jstor.org/site/saoa/` | Does not work | Captcha: "Client Challenge". `check_seen` was false | 2026-12-24 |
-| `https://eap.bl.uk/` | Works | The content of the page | 2026-12-24 |
+| `https://eap.bl.uk/` | Opens | The front page opens | 2026-12-24 |
 | `https://www.carousell.sg/` | Does not work | Check for a person: Cloudflare | 2026-12-24 |
 | `https://www.carousell.com.my/` | Does not work | Check for a person: Cloudflare | 2026-12-24 |
 | `https://www.carousell.ph/` | Does not work | Check for a person: Cloudflare | 2026-12-24 |
@@ -455,7 +461,7 @@ The rows are in the order of the files of the skill.
 | `https://www.cdandlp.com/` | Does not work | Captcha: "Please enter the 4 digits displayed in the image". `check_seen` was false | 2026-12-24 |
 | `https://ekkiy.com/` | Opens | The page opens. Its search is a form, which the command cannot fill | 2026-12-24 |
 | `https://eworldsearch.com/` | Opens | The page opens. Its search is a form, which the command cannot fill | 2026-12-24 |
-| `https://www.barnebys.com/realized-prices/search?q=vhs` | Works | The content of the page | 2026-12-24 |
+| `https://www.barnebys.com/realized-prices/search?q=vhs` | Partly | Results show, but the page drops the words of the address | 2026-12-24 |
 | `https://tgstat.com/` | Does not work | Check for a person: Cloudflare | 2026-12-24 |
 | `https://anvaka.github.io/map-of-reddit/` | Works | The content of the page | 2026-12-24 |
 | `https://www.auction.co.kr/n/search?keyword=vhs` | Works | The content of the page | 2026-12-24 |

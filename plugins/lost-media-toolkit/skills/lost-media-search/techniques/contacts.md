@@ -103,13 +103,14 @@ Other routes:
 - **The directory of a guild.**
   `https://www.dga.org/The-Guild/Members` searches the living members of the Directors Guild of America by name (page checked 2026-12-22).
   It shows contact facts only when the member allows it.
-  SAG-AFTRA, `https://www.sagaftra.org/`, gives a script and a browser a check for a person (checked 2026-12), so the user looks for its actor locator.
+  SAG-AFTRA, `https://www.sagaftra.org/`, gives a script and a browser a check for a person (checked 2026-12).
+  So give the user this link for its actor locator.
 - **A video channel with no address.**
   Look at its About panel for an e-mail address, a site or other accounts.
   Look also at archived copies of the channel page.
   If the channel shows no address to you, open it in a browser that can click.
   In Europe, a consent page comes first, and `lmt browser` stays there (checked 2026-12).
-  If it still shows none, give the link to the user.
+  If the channel still shows no address, give the link to the user.
   Search the same user name on other sites.
   A comment on the newest upload is the last route.
   It is a public post, and many owners do not read comments.

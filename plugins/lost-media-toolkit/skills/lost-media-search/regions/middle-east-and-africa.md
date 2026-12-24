@@ -45,7 +45,8 @@ Search them with `lmt wiki search <wiki> "<words>"`, and put one of these names 
 
 - **İzlesene, an old Turkish video site with uploads of users.**
   It had recordings of Turkish TV, such as episodes of *Susam Sokağı*, the Turkish *Sesame Street*.
-  The live site `https://www.izlesene.com/` gave a script and a browser no page (checked 2026-12), so give the user the link.
+  The live site `https://www.izlesene.com/` gave a script and a browser no page (checked 2026-12).
+  So give the user the link.
   The address of a video has the form `izlesene.com/video/<title>/<number>`.
   List the archived pages by the start of the title, with hyphens and with no Turkish letters:
 
@@ -75,7 +76,8 @@ Search them with `lmt wiki search <wiki> "<words>"`, and put one of these names 
 - **Christian satellite channels.**
   They bought or dubbed children's series, dramas and films, and SAT-7 PLUS shows many of them in Arabic and Persian.
   Search with `lmt search '<title>' --site sat7plus.org`, or read the lists `https://sat7plus.org/ar/series` and `https://sat7plus.org/fa/series` in a browser.
-  Trap: a script gets an empty page, and a browser must first click a channel, so `lmt browser` cannot show the list.
+  Trap: a script gets an empty page, and the site first asks for a click on a channel (checked 2026-12).
+  So use a browser that can click, or give the user the link.
   Trap: the same title can be a later dub, so compare the voices with an old recording.
 - **Credits and channels of Arabic works**: elCinema, `https://elcinema.com/en/search/?q=<title>`, with a title in Arabic or in Latin letters.
   Its page `https://elcinema.com/en/tvguide/` gives the current listings of each channel, which show a rerun.

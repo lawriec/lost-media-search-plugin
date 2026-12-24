@@ -47,7 +47,7 @@ Put the title or the file name with the host name: `"mega.nz" "<title>"` or `sit
 | 4shared (`4shared.com`) | `https://www.4shared.com/web/q?query=<words>` | It answers a plain request (checked 2026-12), and `&offset=12` gives the next page. Most results are of low quality. It deletes a free account and its files after 180 days with no log-in. |
 | Webshare (`webshare.cz`), Czech | Its API, below | It answers a plain request (checked 2026-12). |
 | Datoid (`datoid.cz`), Czech and Slovak | `https://datoid.cz/s/<words>` | It answers a plain request with names, sizes and run times (checked 2026-12). A download costs credits. |
-| Přehraj.to (`prehraj.to`), Czech and Slovak | `https://prehraj.to/hledej/<words>` | The page gives a script and an automated browser no results (checked 2026-12), so give the user the link. With no account, a video plays for 5 minutes only. |
+| Přehraj.to (`prehraj.to`), Czech and Slovak | `https://prehraj.to/hledej/<words>` | The page gives a script and a browser no results (checked 2026-12). So give the user the link. With no account, a video plays for 5 minutes only. |
 | Chomikuj (`chomikuj.pl`), Polish | By file name, with a free account that the user makes | Each download costs paid credits, and many files are scams, so tell the user both facts. |
 | Uloz.to (`uloz.to`), Czech | None: it is now a private backup service (checked 2026-12) | An old link still gives the file name. |
 

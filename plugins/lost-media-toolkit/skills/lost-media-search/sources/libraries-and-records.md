@@ -72,8 +72,8 @@ For a country that this table does not have, use the lists of newspapers by coun
 | Elephind, `elephind.com` | One search over many free collections, most of them of the United States | Gives a script and a browser a check for a person: give the user the link |
 | Newspapers.com | Paid papers of the United States and other English-language countries | Refuses a script (HTTP 403). See below |
 | The British Newspaper Archive, `britishnewspaperarchive.com` | Paid papers of the UK, 1700s to 2000s | Gives a script and a browser a check for a person: give the user the link |
-| The Global Press Archive, `https://gpa.eastview.com/crl/sean/` | Free papers of Southeast Asia, 1839 to 1976 | The page answers. Search in a browser, with limits for title, date and language, or open `https://gpa.eastview.com/crl/sean/?a=q&hs=1&r=1&results=1&txq=<words>` there |
-| The Global Press Archive, `https://gpa.eastview.com/crl/mena/` | Free papers of the Middle East and North Africa, 1870 to 2021, most of them in Arabic | The same |
+| The Global Press Archive, `https://gpa.eastview.com/crl/sean/` | Free papers of Southeast Asia, 1839 to 1976 | The page answers. Search in a browser, with limits for title, date and language, or open `https://gpa.eastview.com/crl/sean/?a=q&hs=1&r=1&results=1&txq=<words>&e=-------en-25--1--img-txIN----------` there. A window with a reCAPTCHA error can cover the results, but the text has them |
+| The Global Press Archive, `https://gpa.eastview.com/crl/mena/` | Free papers of the Middle East and North Africa, 1870 to 2021, most of them in Arabic | The same, with `mena` in place of `sean` in the address |
 
 - **An issue in the Google News Archive.**
   The link of a paper in the list holds its code, and `https://news.google.com/newspapers?nid=<code>` opens the paper.

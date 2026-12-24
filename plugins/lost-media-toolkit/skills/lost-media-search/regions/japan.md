@@ -95,7 +95,8 @@ Sellers, uploaders and forum users write these words.
 
 - **A deleted Niconico video.**
   Nicolog keeps a log page of a video: `https://www.nicolog.jp/watch/<contentId>`.
-  It gives a script and a browser a check for a person (checked 2026-12), so give the user the link.
+  It gives a script and a browser a check for a person (checked 2026-12).
+  So give the user the link.
 
 - **Deleted videos of Japanese YouTube channels**: `https://w.atwiki.jp/sakujohakkutsu/`, a wiki with a page for each channel.
 
@@ -140,7 +141,8 @@ Sellers, uploaders and forum users write these words.
   Save the page when you find an item, because its photos and its text are evidence.
 - **Suruga-ya, a second-hand shop.**
   It sells anime, games, VHS, LD, doujinshi and magazines: `https://www.suruga-ya.jp/search?category=&search_word=<words>`.
-  It refuses a script and a browser (HTTP 403, checked 2026-12), so give the user the link.
+  It refuses a script and a browser (HTTP 403, checked 2026-12).
+  So give the user the link.
 - **A seller that sends only inside Japan.**
   A proxy buyer buys and sends for a user outside Japan: `https://buyee.jp/` or `https://www.fromjapan.co.jp/`.
   Both refuse a script (HTTP 403).
@@ -173,7 +175,8 @@ Sellers, uploaders and forum users write these words.
   `https://mediaarts-db.artmuseums.go.jp/` has the same data, but it shows nothing without scripts.
 
 - **TV Drama Database (テレビドラマデータベース)**, for the station, the dates and the staff of Japanese TV dramas: `https://www.tvdrama-db.com/`.
-  It refuses a script and a browser (HTTP 403, checked 2026-12), so give the user the link.
+  It refuses a script and a browser (HTTP 403, checked 2026-12).
+  So give the user the link.
 
 ## Libraries and magazines
 

@@ -26,12 +26,20 @@ def fake(
         ([(403, HTML)], "Just a moment...", "Performing a check"),
         ([(202, HTML)], "", "Let's confirm you are human"),
         ([(200, HTML)], "Reddit - Prove your humanity", "Prove your humanity"),
-        ([(200, HTML)], "Client Challenge", "Enter the characters seen in the image"),
+        (
+            [(200, HTML)],
+            "Client Challenge",
+            "Enter the characters seen in the image below:",
+        ),
         ([(200, HTML)], "Making sure you're not a bot!", "Calculating..."),
         ([(200, HTML)], "Verifying your browser", "Complete the check below"),
         ([(200, HTML)], "Verifying connection", "One moment while we verify"),
         ([(200, HTML)], "etreedb.org", "Please Verify to Continue"),
-        ([(200, HTML)], "Verification", "VERIFY TO CONTINUE"),
+        (
+            [(200, HTML)],
+            "Verification",
+            "Protect the collection from AUTOMATED TRAFFIC",
+        ),
         ([(403, HTML)], "Öryggisathugun", "Security check"),
         ([(403, HTML)], "百度安全验证", "请完成下方验证后继续操作"),
         ([(200, HTML)], "", "Please enter the 4 digits displayed in the image."),
@@ -101,3 +109,28 @@ def test_a_long_page_about_a_check_is_no_check(fake: FakeBrowser) -> None:
     fake.shown["text"] = "Just a moment... " + "word " * 300
 
     assert envelope_of(URL)["ok"]
+
+
+@pytest.mark.parametrize(
+    ("text", "link"),
+    [
+        ("Enter your e-mail address. Verify to continue.", "https://a.test/"),
+        ("A list.", "https://geo.captcha-delivery.com/interstitial/"),
+    ],
+    ids=["sign-in", "link"],
+)
+def test_a_short_page_with_no_check_is_a_page(
+    fake: FakeBrowser, text: str, link: str
+) -> None:
+    """A sign-in page has words like a check, and a page can link to a check."""
+    fake.shown |= {"title": "Sign in", "text": text, "links": [[link, ""]]}
+
+    assert envelope_of(URL)["ok"]
+
+
+def test_a_check_with_no_title_is_named_by_its_address(fake: FakeBrowser) -> None:
+    """The message tells which page it is."""
+    fake.answers = [(202, CHALLENGE)]
+    fake.shown |= {"title": "", "text": ""}
+
+    assert "'https://example.org/shown'" in envelope_of(URL)["error"]["message"]
