@@ -14,7 +14,6 @@ from lost_media_toolkit.commands.archive_options import (
     IN,
     LANGUAGE,
     MAX_CRAWLS,
-    PERIOD,
     RESUME,
     ChangesOptions,
     GetOptions,
@@ -24,7 +23,7 @@ from lost_media_toolkit.commands.archive_options import (
     start_of,
     with_options,
 )
-from lost_media_toolkit.commands.params import CAPTURE_TIME
+from lost_media_toolkit.commands.params import CAPTURE_TIME, period_options
 from lost_media_toolkit.models.captures import (
     TITLES,
     WAYBACK,
@@ -236,7 +235,7 @@ def _counts(name: str, part: archives.Part, most: int | None) -> dict[str, objec
 @click.argument("url")
 @with_options(
     IN,
-    *PERIOD,
+    period_options,
     click.option(
         "--limit",
         type=click.IntRange(min=2),

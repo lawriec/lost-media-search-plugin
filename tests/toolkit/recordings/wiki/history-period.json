@@ -1,0 +1,15 @@
+{
+  "service": "Wikis",
+  "recorded": "2026-12-24",
+  "request": {
+    "method": "GET",
+    "url": "https://en.wikipedia.org/w/api.php?action=query&titles=The+Day+the+Clown+Cried&rvdir=older&rvstart=2006-12-31T23%3A59%3A59Z&rvend=2006-01-01T00%3A00%3A00Z&prop=revisions%7Cinfo&rvprop=ids%7Ctimestamp%7Cuser%7Ccomment%7Csize&rvlimit=3&format=json&formatversion=2"
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json; charset=utf-8"
+    },
+    "text": "{\"continue\":{\"rvcontinue\":\"20061010195432|80674367\",\"continue\":\"||info\"},\"query\":{\"pages\":[{\"pageid\":2448004,\"ns\":0,\"title\":\"The Day the Clown Cried\",\"revisions\":[{\"revid\":90383446,\"parentid\":88314003,\"user\":\"***\",\"timestamp\":\"2006-11-27T06:10:30Z\",\"size\":3576,\"comment\":\"\"},{\"revid\":88314003,\"parentid\":80674615,\"user\":\"***\",\"timestamp\":\"2006-11-16T23:56:14Z\",\"size\":3548,\"comment\":\"/* Plot */\"},{\"revid\":80674615,\"parentid\":80674367,\"user\":\"***\",\"timestamp\":\"2006-10-10T19:56:02Z\",\"size\":3209,\"comment\":\"\"}],\"contentmodel\":\"wikitext\",\"pagelanguage\":\"en\",\"pagelanguagehtmlcode\":\"en\",\"pagelanguagedir\":\"ltr\",\"touched\":\"2026-12-21T03:51:58Z\",\"lastrevid\":1387424138,\"length\":44745}]}}"
+  }
+}

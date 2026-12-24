@@ -1,0 +1,15 @@
+{
+  "service": "Wikis",
+  "recorded": "2026-12-24",
+  "request": {
+    "method": "GET",
+    "url": "https://en.wikipedia.org/w/api.php?action=query&titles=The+Day+the+Clown+Cried&rvdir=newer&rvstart=1990-01-01T00%3A00%3A00Z&rvend=1990-06-30T23%3A59%3A59Z&prop=revisions%7Cinfo&rvprop=ids%7Ctimestamp%7Cuser%7Ccomment%7Csize&rvlimit=3&format=json&formatversion=2"
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json; charset=utf-8"
+    },
+    "text": "{\"batchcomplete\":true,\"query\":{\"pages\":[{\"pageid\":2448004,\"ns\":0,\"title\":\"The Day the Clown Cried\",\"contentmodel\":\"wikitext\",\"pagelanguage\":\"en\",\"pagelanguagehtmlcode\":\"en\",\"pagelanguagedir\":\"ltr\",\"touched\":\"2026-12-21T03:51:58Z\",\"lastrevid\":1387424138,\"length\":44745}]}}"
+  }
+}
