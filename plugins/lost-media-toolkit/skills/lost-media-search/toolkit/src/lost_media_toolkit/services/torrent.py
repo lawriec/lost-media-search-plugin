@@ -118,9 +118,13 @@ def earlier_attempts(dest: Path, infohash: str) -> list[str]:
     record = state.read_json(dest / STATE_FILE)
     if isinstance(record, dict) and record.get("infohash") == infohash:
         return [str(date) for date in record.get("attempts", [])]
-    if dest.exists() and not dest.is_dir():
-        raise _not_writable(dest, "it is a file")
-    if dest.is_dir() and any(dest.iterdir()):
+    try:
+        has_files = any(dest.iterdir())
+    except FileNotFoundError:
+        has_files = False
+    except OSError as error:
+        raise _not_writable(dest, str(error.strerror)) from error
+    if has_files:
         message = f"the folder {dest} holds other files."
         raise InvalidInputError(
             message,

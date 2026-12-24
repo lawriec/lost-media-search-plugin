@@ -104,6 +104,7 @@ def check_stop(**options: Unpack[CheckStopOptions]) -> Result:
         options["investigation"], not_done="the command checked nothing."
     )
     entry = folder / files.ENTRY_FILE
+    files.require_file(entry, not_done="the command checked nothing.")
     found = stop_check.read(entry)
     count = len(found.points)
     if not found.brief:

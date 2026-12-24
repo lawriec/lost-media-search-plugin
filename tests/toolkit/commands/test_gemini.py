@@ -107,7 +107,7 @@ def test_a_youtube_video_goes_to_the_service_with_no_upload(
     result = result_of(run(url, "What is it?"))
 
     facts = (result["source"], result["kind"], result["duration"])
-    assert facts == (VIDEO, "video", None)
+    assert facts == (url, "video", None)
     assert sent(web)["input"][0] == {
         "type": "video",
         "uri": VIDEO,

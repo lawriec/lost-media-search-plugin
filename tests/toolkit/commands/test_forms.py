@@ -109,6 +109,7 @@ def test_an_investigation_folder_that_does_not_exist_has_one_code(
         (("captions", "locked/a.srt"), "no_file"),
         (("torrent", "info", " magnet:?xt=urn:btih:" + "a" * 300), "no_file"),
         (("check-stop", "--investigation", "locked/case"), "no_investigation"),
+        (("check-stop",), "no_investigation"),
     ],
 )
 def test_a_path_that_the_system_does_not_examine_is_no_defect(
@@ -163,17 +164,22 @@ def test_a_folder_in_place_of_a_file_is_no_file(
     assert (exit_code, error["code"]) == (InvalidInputError.exit_code, "no_file")
 
 
+@pytest.mark.parametrize(
+    ("name", "args"),
+    [("a.vtt", ("captions", "a.vtt")), ("INVESTIGATION.md", ("check-stop",))],
+)
 def test_a_file_that_is_locked_names_the_permission(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, name: str, args: tuple[str, ...]
 ) -> None:
     """The file is there, so the message does not say that it is missing."""
-    (tmp_path / "a.vtt").write_text("WEBVTT", encoding="utf-8")
+    (tmp_path / name).write_text("WEBVTT", encoding="utf-8")
     monkeypatch.setattr(os, "access", lambda _path, _mode: False)
 
-    exit_code, error = error_of("captions", "a.vtt")
+    exit_code, error = error_of(*args)
 
     assert (exit_code, error["code"]) == (InvalidInputError.exit_code, "no_file")
-    assert "permission to read the file a.vtt" in str(error["message"])
+    assert "permission to read the file" in str(error["message"])
+    assert name in str(error["message"])
 
 
 @pytest.mark.parametrize(

@@ -87,7 +87,7 @@ def check_uv() -> Check:
     try:
         done = process.run(["uv", "--version"], timeout=VERSION_WAIT)
     except ToolkitError as error:
-        return Check("uv", "fail", error.message, UV_REMEDY)
+        return Check("uv", "fail", error.message, _remedy(error, UV_REMEDY))
     return Check("uv", "ok", _first_line(done.stdout))
 
 
@@ -98,13 +98,19 @@ def check_ffmpeg() -> Check:
             [imageio_ffmpeg.get_ffmpeg_exe(), "-version"], timeout=VERSION_WAIT
         )
     except ToolkitError as error:
-        return Check(
-            "ffmpeg", "fail", f"ffmpeg does not run: {error.message}", FFMPEG_REMEDY
-        )
+        detail = f"ffmpeg does not run: {error.message}"
+        return Check("ffmpeg", "fail", detail, _remedy(error, FFMPEG_REMEDY))
     except RuntimeError as error:
         return Check("ffmpeg", "fail", f"ffmpeg does not run: {error}", FFMPEG_REMEDY)
     version = _first_line(done.stdout).removeprefix("ffmpeg version ").split(" ")[0]
     return Check("ffmpeg", "ok", f"ffmpeg {version}")
+
+
+def _remedy(error: ToolkitError, usual: str) -> str:
+    """Give the remedy of the program, or that of a place that cannot be written."""
+    if isinstance(error, InvalidInputError):
+        return sentence(error.next_step)
+    return usual
 
 
 def _uvx_tool(name: str, command: tuple[str, ...]) -> Check:
@@ -112,7 +118,8 @@ def _uvx_tool(name: str, command: tuple[str, ...]) -> Check:
         done = process.run(command, timeout=UVX_WAIT)
     except ToolkitError as error:
         missing = isinstance(error, SetupMissingError)
-        return Check(name, "fail", error.message, UV_REMEDY if missing else PYPI_REMEDY)
+        remedy = _remedy(error, UV_REMEDY if missing else PYPI_REMEDY)
+        return Check(name, "fail", error.message, remedy)
     return Check(name, "ok", f"{name} {_first_line(done.stdout)}")
 
 

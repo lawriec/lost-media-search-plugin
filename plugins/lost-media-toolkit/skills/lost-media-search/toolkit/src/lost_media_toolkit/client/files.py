@@ -26,6 +26,14 @@ def now() -> datetime:
     return datetime.now().astimezone()
 
 
+def _is_file(path: Path, *, or_pipe: bool = False) -> bool:
+    """Tell if a file is there, also when the system does not permit the question."""
+    try:
+        return path.is_file() or (or_pipe and path.is_fifo())
+    except OSError:
+        return False
+
+
 def find_investigation(start: Path | None = None) -> Path | None:
     """Give the nearest folder upward that holds INVESTIGATION.md, or None.
 
@@ -33,7 +41,7 @@ def find_investigation(start: Path | None = None) -> Path | None:
     """
     first = (start or Path.cwd()).resolve()
     return next(
-        (each for each in (first, *first.parents) if (each / ENTRY_FILE).is_file()),
+        (each for each in (first, *first.parents) if _is_file(each / ENTRY_FILE)),
         None,
     )
 
@@ -41,14 +49,6 @@ def find_investigation(start: Path | None = None) -> Path | None:
 def investigation_folder(start: Path | None = None) -> Path:
     """Give the investigation folder, or else the start folder."""
     return find_investigation(start) or (start or Path.cwd()).resolve()
-
-
-def _is_file(path: Path, *, or_pipe: bool = False) -> bool:
-    """Tell if a file is there, also when the system does not permit the question."""
-    try:
-        return path.is_file() or (or_pipe and path.is_fifo())
-    except OSError:
-        return False
 
 
 def require_investigation(folder: Path | None, *, not_done: str) -> Path:

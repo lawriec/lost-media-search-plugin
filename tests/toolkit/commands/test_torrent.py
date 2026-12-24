@@ -1,5 +1,6 @@
 """The command `lmt torrent info`, the import of libtorrent, and the doctor check."""
 
+import errno
 import importlib
 import importlib.abc
 import json
@@ -12,7 +13,7 @@ from pathlib import Path
 import libtorrent as lt
 import pytest
 from click.testing import CliRunner, Result
-from lost_media_toolkit.client import bittorrent
+from lost_media_toolkit.client import bittorrent, state
 from lost_media_toolkit.commands.cli import main
 from lost_media_toolkit.models import torrent_files
 from lost_media_toolkit.models.errors import (
@@ -483,3 +484,23 @@ def test_a_file_in_place_of_the_folder_of_a_download_is_refused(tmp_path: Path) 
 
     assert json.loads(result.stdout)["error"]["code"] == "not_writable"
     assert out.read_text(encoding="utf-8") == "mine"
+
+
+def test_a_folder_of_a_download_that_cannot_be_made_is_refused(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """The first file in the folder is the one with the attempts."""
+    made = make_torrent(tmp_path, {"a.txt": b"a" * 100})
+    out = tmp_path / "out"
+
+    def refuse(_path: Path, _data: object) -> None:
+        raise PermissionError(errno.EACCES, "Permission denied")
+
+    monkeypatch.setattr(state, "write_json", refuse)
+    args = ["torrent", "get", str(made.path), "--files", "0", "--out", str(out)]
+
+    result = CliRunner().invoke(main, [*args, "--json"])
+
+    error = json.loads(result.stdout)["error"]
+    assert error["code"] == "not_writable"
+    assert "Permission denied" in error["message"]

@@ -150,7 +150,8 @@ def transcribe(job: Job, ledger: Ledger) -> Transcript:
             _continue(job, service, place, made)
     except ToolkitError as error:
         if made.done:
-            error.partial = _partial(made, error)
+            is_kept = len(_saved(record).done) == len(made.done)
+            error.partial = _partial(made, error, is_kept=is_kept)
         raise
     record.unlink(missing_ok=True)
     return made
@@ -179,13 +180,15 @@ def _continue(job: Job, service: ModelService, place: Place, made: Transcript) -
                 error.next_step = _after_recitation(job, start, end)
             raise
         # The part is paid, so a failure of a file or of the ledger does not stop the
-        # other one. The record gets the part before the file, which can fail.
+        # other ones. The record gets the part before the file, which can fail.
         try:
             if answer.text and answer.complete:
                 _add(made, answer, start)
-                state.write_json(place.record, _as_record(made))
-                _write(made, job, place.ledger.folder)
-                state.write_json(place.record, _as_record(made))
+                try:
+                    _keep(place.record, made)
+                finally:
+                    _write(made, job, place.ledger.folder)
+                _keep(place.record, made)
         finally:
             place.ledger.add(prices.gemini(job.model, answer.tokens))
         model_service.check_text(answer)
@@ -295,10 +298,11 @@ def _write(made: Transcript, job: Job, investigation: Path) -> None:
         ) from error
 
 
-def _partial(made: Transcript, error: ToolkitError) -> Partial:
+def _partial(made: Transcript, error: ToolkitError, *, is_kept: bool) -> Partial:
     done = f"{len(made.done)} of {made.total} parts are done."
     where = f" They are in {made.path}." if made.path else ""
-    again = "" if error.code == model_service.RECITATION else CONTINUES
+    continues = is_kept and error.code != model_service.RECITATION
+    again = CONTINUES if continues else ""
     return Partial(
         result=made.as_dict(),
         files=[made.path] if made.path else [],
@@ -321,6 +325,21 @@ def _as_record(made: Transcript) -> dict[str, object]:
         "done": made.done,
         "model": made.model,
     }
+
+
+def _keep(record: Path, made: Transcript) -> None:
+    try:
+        state.write_json(record, _as_record(made))
+    except OSError as error:
+        message = f"the record {record} cannot be written: {error.strerror}."
+        raise InvalidInputError(
+            message,
+            not_done="the parts after this one did not go to the service. "
+            "A new run pays again for each part that is not in the record.",
+            next_step=f"{state.STATE_REMEDY} Then transcribe the parts that are "
+            "left with --start.",
+            code="not_writable",
+        ) from error
 
 
 def _saved(record: Path) -> Transcript:

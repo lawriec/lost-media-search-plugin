@@ -120,6 +120,7 @@ Wikidata has none, because its interface runs on the same system as the one of W
   It does not read automatic captions.
   YouTube gives the captions from a different address than the data, with a different limit, so the one can work without the other.
   When YouTube refuses the data, yt-dlp does not ask for the captions, and the two checks have the same state.
+- With no folder for temporary files, no program starts, and the remedy of each program tells about `TMPDIR`.
 - When uvx cannot get yt-dlp, each site has the state `skip`, and the check yt-dlp has the remedy.
 - When the error of yt-dlp has "not a bot", YouTube asks for a sign-in.
   The remedy gives, in this order, a try with no VPN, `lmt ask` or `lmt transcribe`, and the cookies file of a second account.

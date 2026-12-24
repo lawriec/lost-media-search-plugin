@@ -197,7 +197,7 @@ A record that does not exist or does not parse reads as `None`.
 - With `out=PATH` from the option `--out`, it gives that path with no number, so the user can replace a file.
 - A path of `--out` that cannot be written gives the code `not_writable` with exit code 2.
   A command that sends a request calls `files.check_out` before the first one, so no answer, and no paid answer, is lost.
-  Only `torrent get` checks its folder later, as `docs/torrent.md` tells.
+  Only `torrent get` makes its folder later, as `docs/torrent.md` tells.
   The check makes the folder of the path, and the folder must accept a new file.
   It does not change a file that is there, and a file that is read-only also gives this code.
 - A slug keeps the letters, the digits and the combining marks of each script in lower case, with hyphens, to 60 characters and 120 bytes.

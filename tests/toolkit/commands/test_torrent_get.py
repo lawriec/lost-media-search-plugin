@@ -429,18 +429,6 @@ def test_an_archive_magnet_gives_the_http_url_after_the_metadata(
     assert seeder.blocks_sent() == 0
 
 
-def test_a_folder_that_cannot_be_made_is_refused(tmp_path: Path) -> None:
-    """A folder that cannot be made is a problem of the input."""
-    seeder = Seeder(make_torrent(tmp_path, FILES))
-    in_the_way = tmp_path / "file"
-    in_the_way.touch()
-
-    result = run_get(seeder.magnet, "0", in_the_way / "dest")
-
-    assert envelope_of(result)["error"]["code"] == "not_writable"
-    assert result.exit_code == InvalidInputError.exit_code
-
-
 def test_a_file_that_cannot_be_written_stops_with_the_cause(
     tmp_path: Path, tracker: Tracker
 ) -> None:

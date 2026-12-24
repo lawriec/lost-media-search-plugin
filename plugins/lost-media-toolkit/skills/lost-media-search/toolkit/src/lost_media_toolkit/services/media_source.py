@@ -59,13 +59,17 @@ NOTHING_SENT = "nothing went to the model service."
 
 @dataclass(frozen=True)
 class Source:
-    """One media file or one YouTube video. `duration` is None when it is unknown."""
+    """One media file or one YouTube video. `duration` is None when it is unknown.
+
+    `given` is the path or the address as the user gave it.
+    """
 
     kind: str
     duration: float | None = None
     path: Path | None = None
     url: str = ""
     has_audio: bool = True
+    given: str = ""
 
     @property
     def name(self) -> str:
@@ -79,8 +83,7 @@ class Source:
 
     def as_dict(self) -> dict[str, object]:
         """Give the fields of the source for the JSON result."""
-        source = str(self.path) if self.path else self.url
-        return {"source": source, "kind": self.kind, "duration": self.duration}
+        return {"source": self.given, "kind": self.kind, "duration": self.duration}
 
 
 @dataclass(frozen=True)
@@ -113,13 +116,17 @@ class Span:
 def resolve(text: str) -> Source:
     """Give the source that a command line names, or stop when it is not usable."""
     if "://" in text:
-        return Source(kind=VIDEO, url=_youtube(text))
+        return Source(kind=VIDEO, url=_youtube(text), given=text)
     path = Path(text).resolve()
     files.require_file(path, not_done=NOTHING_SENT)
     media = ffmpeg.probe(path)
     kind = VIDEO if media.has_video else AUDIO
     return Source(
-        kind=kind, duration=media.duration, path=path, has_audio=media.has_audio
+        kind=kind,
+        duration=media.duration,
+        path=path,
+        has_audio=media.has_audio,
+        given=text,
     )
 
 

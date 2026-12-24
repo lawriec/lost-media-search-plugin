@@ -87,6 +87,7 @@ The library makes the start of each command slower, and it does its own retries 
 - The length of a YouTube video is unknown to the command, so it needs `--end`.
 - The requests are 13 s apart, which stays below 5 in each minute.
 - After each part, the command writes the file again and keeps the part in `transcripts/` of the state folder.
+  When this folder cannot be written, the command still writes the file, and it stops with `not_writable`, because a new run would pay again for the part.
   When it stops at a limit or an error, the same command continues with the part that has no answer.
   A command never skips a part, because a reader cannot see the gap.
   The state folder gets each part before the file, so a file that cannot be written (`not_writable`, 2) loses no paid part.

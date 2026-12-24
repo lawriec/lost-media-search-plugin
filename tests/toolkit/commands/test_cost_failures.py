@@ -124,7 +124,10 @@ def test_a_state_folder_that_fails_still_counts_the_part(
 
     stopped = run("transcribe", VIDEO, "--end", "60")
 
-    assert json.loads(stopped.stdout)["ok"] is False
+    assert error_of(stopped)["code"] == "not_writable"
+    partial = json.loads(stopped.stdout)["result"]
+    assert "One." in Path(partial["path"]).read_text(encoding="utf-8")
+    assert "The same command continues" not in stopped.stderr
     assert lines_of(ledger)[0]["usd"] > 0
 
 
@@ -191,5 +194,6 @@ def test_a_ledger_that_cannot_be_used_stops_before_the_service(
     error = error_of(run("ask", VIDEO, "x"))
 
     assert (error["code"], error["exit"]) == ("bad_ledger", SETUP)
+    assert error["next"] == "make this file a file that you can read and write."
     assert error["not_done"] == "nothing went to the service."
     assert not web.requests
