@@ -3,6 +3,7 @@
 `lmt archive` is a group of commands of the toolkit `lmt`, for the Wayback Machine and Common Crawl.
 `docs/toolkit.md` tells how the toolkit works: the start command, the output contract, the shared core and the tests.
 This file tells how the archive commands work, and it is the home of the facts about the two services.
+It also tells how the toolkit makes the text of a page, for these commands and for `lmt text`.
 
 ## The commands
 
@@ -178,7 +179,7 @@ With no capture, `path` is null, and `archives` tells what the command asked.
 The bytes go to a hidden file first, so no capture and no error leave a file, and a file at `--out` changes only when a capture arrives.
 A path that cannot be written gives `not_writable`, before the first request.
 The name of a file holds the archive and the address.
-With `--text`, `pages.py` decodes the body with the charset of the header, then of a meta element, then of detection, and writes the text next to it.
+With `--text`, the command also writes the text of the page, as "The text of a page" tells.
 A binary capture gives a warning and no text file.
 
 ## The changes of a page
@@ -195,12 +196,56 @@ A binary capture gives a warning and no text file.
   A capture of ASCII bytes does not tell its charset, so the command keeps the earlier one.
   UTF-16 and ISO-8859-1 decode almost each page, also a page in another charset.
   So the command does not use UTF-16 for the next capture, and it refuses an earlier charset that gives control characters.
-- A link is the address of an `a` or `area` element, a frame, a player, an audio or a video.
+- A line of the text is a line that a browser shows, so other markup or other line ends in the HTML are no change.
+- The links are those of "The text of a page".
 - Each version gives up to 5 examples of each kind, and `diff_path` names a file with the full difference, the links first.
 - The result gives the longest period with captures that are left out, for the next call.
   A page can change and change back in it, also when the two captures at its ends have no difference.
 - A truncated body gives a warning, because its end looks like links that went away.
   An address that is not text gives its versions with no comparison.
+
+## The text of a page
+
+`lmt archive get --text`, `lmt archive changes` and `lmt text` use one code: `pages.py` for the charset, and `html_page.py` for the HTML.
+
+- **The charset.**
+  The charset of the header comes first, then a byte order mark, then a meta element, then UTF-8, then detection with `chardet`.
+  A declared charset with more than 10% of damaged characters is wrong, and the next one follows.
+  - Many old pages name a small charset, and use characters of the larger one that holds it.
+    So `iso-8859-1` also tries `windows-1252`, and `shift_jis` also tries `cp932`, as a browser does.
+  - The detection looks only for the charsets of the web, because others, such as `cp852`, fit a short text too easily.
+  - Trap: some words with an accent can give a wrong charset, so `--charset` of `lmt text` wins over all.
+- **The lines.**
+  A block element, such as a `p`, a `br` or a row of a table, starts a new line, and an inline element, such as a `b`, does not.
+  Thus a search for a phrase finds it.
+  A tab is between two cells of a row, and a `pre` element keeps its lines.
+- **What the text has.**
+  It has all the text of the page, also at the side, in a menu, in `noscript` and in `noframes`.
+  Many old pages have their headings and their menu in pictures, so the `alt` text of a picture is there in brackets.
+  A script, a style and a comment are not in the text.
+- **The links.**
+  A link is the address of an `a` or `area` element, a frame, a player, an audio, a video, or the page of a refresh.
+  An image, a script or a style is no link.
+- Trap: the HTML parser of some versions of Python gives the content of `noframes`, `noembed` and `iframe` as one text with its markup.
+  So `html_page.py` reads this text again as HTML.
+
+## lmt text
+
+`lmt text FILE...` gives the text of a page that is in a file, for example from `curl` or from "Save as" of a browser.
+
+- The text file has the title, the addresses of the frames, the text, and each link with its address and its name.
+  This is the form of the file of `lmt browser`.
+- `pages` has for each page `source`, `title`, `charset`, `characters`, `link_count`, `frames` and `path`.
+  The links are only in the file, because a page can have hundreds.
+- A file has no address, so a relative link stays relative, if the page has no `base` element.
+- The text of a frame is not in the file, and a warning names `lmt archive get` for each frame.
+- The bytes tell the type of a file, and not its extension, because people save pages as `.asp`, `.txt` or with no extension.
+  A file with no element of HTML is plain text.
+- A file that is empty, binary, MHTML or a web archive of Safari is in `skipped` with its reason, and does not stop the others.
+  When no file is a page, the command stops with `unsupported_format`.
+- An unknown charset, a missing file, a file of more than 20 MB or a wrong place for the text stops the command before its work.
+- With more than one file, `--out` is a folder.
+  Each text has the name of its page with `.txt`, and a number when the name is in use by a source or by another text.
 
 ## The modules
 
@@ -216,7 +261,9 @@ A binary capture gives a warning and no text file.
 | `services/crawl_reader.py` | The loop over the crawls, with its limits and its place |
 | `services/crawl_index.py` | The search in the files of one crawl, and the kept keys |
 | `services/crawls.py`, `services/url_keys.py` | The list of crawls. The URL keys and their ranges |
-| `services/records.py`, `services/pages.py` | One ARC or WARC record. The extension, the charset, the text and the links of a page |
+| `services/records.py` | One ARC or WARC record |
+| `services/pages.py`, `services/html_page.py` | The extension and the charset of a page. The text and the links of its HTML |
+| `commands/text.py`, `services/saved_page.py` | `lmt text`: its options and its result, and the reader of saved pages |
 | `models/captures.py` | The question, the row, the answer of one archive, the filters and the counts |
 | `models/timestamps.py` | A timestamp of 4 to 14 digits, its period, its form in a result, and the distance between a capture and a period |
 

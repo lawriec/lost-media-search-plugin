@@ -308,7 +308,10 @@ def changes(**options: Unpack[ChangesOptions]) -> Result:
     IN,
     CRAWL,
     click.option(
-        "--text", is_flag=True, help="Also write the text of the page to a file."
+        "--text",
+        is_flag=True,
+        help="Also write the text of the page to a file. The text has no links: "
+        "`lmt text` gives them for the saved page.",
     ),
     click.option(
         "--out",

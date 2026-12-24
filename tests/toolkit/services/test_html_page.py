@@ -1,0 +1,110 @@
+"""The text and the links of an HTML page."""
+
+import pytest
+from lost_media_toolkit.services import html_page
+
+
+@pytest.mark.parametrize(
+    ("markup", "text"),
+    [
+        ("Happy <b>Days</b>, <i>mo</i>re!", "Happy Days, more!"),
+        ("Produced\nby\n  your pal", "Produced by your pal"),
+        ("one<br>two<p>three<p>four<li>five", "one\ntwo\nthree\nfour\nfive"),
+        ("<div>a</div>b", "a\nb"),
+        ("<pre>line 1\nline <b>2</b></pre>", "line 1\nline 2"),
+        ("a<!-- hidden -->b", "ab"),
+        ("a<script>var b;</script>c", "ac"),
+        ("<noscript>Get the player</noscript>", "Get the player"),
+    ],
+)
+def test_the_lines_are_the_lines_of_a_browser(markup: str, text: str) -> None:
+    """A search for a phrase finds it, also with markup in the phrase."""
+    assert html_page.read(markup).text == text
+
+
+def test_a_row_of_a_table_is_one_line() -> None:
+    """The title of an episode stays with its date."""
+    rows = "<tr><th>Title<th>Date</tr><tr><td>Pilot</td><td></td><td>1987</td></tr>"
+
+    page = html_page.read(f"<table>\n{rows}\n</table>")
+
+    assert page.text == "Title\tDate\nPilot\t1987"
+
+
+@pytest.mark.parametrize(
+    ("alt", "text"),
+    [
+        ("Lost  Kids Shows", "[Lost Kids Shows] here"),
+        ("[new]", "[new] here"),
+        ("", "here"),
+        ("*", "here"),
+    ],
+)
+def test_the_name_of_a_picture_is_in_the_text(alt: str, text: str) -> None:
+    """Many old pages have their headings and their menu in pictures."""
+    assert html_page.read(f'<img alt="{alt}">here').text == text
+
+
+def test_the_text_for_a_browser_with_no_frames_has_no_markup() -> None:
+    """Some versions of the parser give the content of `noframes` as raw text."""
+    page = html_page.read(
+        "<title>The Lineup</title><frameset><frame name=main src=lineup.html>"
+        "<frame src=lineup.html><noframes><body>You &amp; I: "
+        "<a href=no.html>click here.</a></noframes></frameset>"
+        "<iframe src=ad.html></iframe>"
+    )
+
+    assert page.title == "The Lineup"
+    assert page.text == "You & I: click here."
+    assert page.links == {
+        "lineup.html": "main",
+        "no.html": "click here.",
+        "ad.html": "",
+    }
+    assert page.frames == ["lineup.html", "ad.html"]
+
+
+def test_each_link_has_its_name() -> None:
+    """The name is the text, the name of the picture or the title of the link."""
+    page = html_page.read(
+        "<a href=a><!-- 1 --><b>The</b> pilot</a><a href=b><img alt=Reel></a>"
+        "<map><area href=c alt=Clips></map><a href=d title=Tapes></a>"
+        "<a href=e>one<a href=f>two</a><a name=top>x</a><a href='javascript:go()'>y</a>"
+        "<a href=a>again</a>",
+        "http://a.com/x/",
+    )
+
+    assert page.links == {
+        "http://a.com/x/a": "The pilot",
+        "http://a.com/x/b": "Reel",
+        "http://a.com/x/c": "Clips",
+        "http://a.com/x/d": "Tapes",
+        "http://a.com/x/e": "one",
+        "http://a.com/x/f": "two",
+    }
+
+
+@pytest.mark.parametrize(
+    ("markup", "links"),
+    [
+        (
+            '<META HTTP-EQUIV="Refresh" CONTENT="0;URL=jp/index.html">',
+            ["jp/index.html"],
+        ),
+        ("<meta http-equiv=refresh content=\"5; url='new.html'\">", ["new.html"]),
+        ("<meta http-equiv=refresh content=300>", []),
+        ("<meta name=refresh content='0;url=x'>", []),
+    ],
+)
+def test_a_refresh_to_another_page_is_a_link(markup: str, links: list[str]) -> None:
+    """The first page of an old site can have no other content."""
+    assert list(html_page.read(markup).links) == links
+
+
+def test_a_page_with_thousands_of_open_elements_gives_its_text() -> None:
+    """Broken HTML must not reach the limit of the depth of calls."""
+    depth = 5000
+
+    page = html_page.read("<font><a href=x>tape " * depth)
+
+    assert page.text.count("tape") == depth

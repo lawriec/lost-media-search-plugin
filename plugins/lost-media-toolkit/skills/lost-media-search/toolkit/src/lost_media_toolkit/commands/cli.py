@@ -22,6 +22,7 @@ from lost_media_toolkit.commands import (
     output,
     search,
     sheet,
+    text,
     torrent,
     wiki,
 )
@@ -51,6 +52,7 @@ for each in (
     wiki.group,
     forum.group,
     browser.browser,
+    text.text,
     gemini.ask,
     gemini.transcribe,
     media.frame,

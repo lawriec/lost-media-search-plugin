@@ -1,4 +1,4 @@
-"""The bytes of an archived page: the file extension, the charset and the text."""
+"""The bytes of a page: the file extension, the charset and the text."""
 
 import pytest
 from lost_media_toolkit.services import pages
@@ -65,18 +65,103 @@ def test_a_charset_that_python_does_not_know_falls_back_to_detection() -> None:
     assert text == "plain text"
 
 
+@pytest.mark.parametrize(
+    ("name", "larger", "text"),
+    [
+        ("iso-8859-1", "windows-1252", "The show\u2019s \u201clost\u201d tape"),
+        ("shift_jis", "cp932", "第①話"),
+        ("x-sjis", "cp932", "第①話 アニメ"),
+        ("euc-kr", "cp949", "똠방각하"),
+        ("gb2312", "gb18030", "朱镕基"),
+    ],
+)
+def test_a_page_can_use_more_characters_than_the_charset_that_it_names(
+    name: str, larger: str, text: str
+) -> None:
+    """A browser reads such a page in the larger charset."""
+    body = f'<meta charset="{name}"><p>{text}</p>'.encode(larger)
+
+    found, charset = pages.decode(body, None)
+
+    assert text in found
+    assert charset == larger
+
+
+def test_a_page_that_names_the_wrong_charset_gets_the_right_one() -> None:
+    """UTF-8 decodes almost no byte of this page."""
+    body = '<meta charset="utf-8"><p>Утраченные серии мультфильмов</p>'
+    text, charset = pages.decode(body.encode("windows-1251"), None)
+
+    assert "Утраченные серии" in text
+    assert charset == "windows-1251"
+
+
+def test_one_damaged_character_does_not_change_the_charset() -> None:
+    """A server can cut a character of a long page."""
+    page = '<meta charset="utf-8"><p>Försvunna avsnitt från åttiotalet, på svenska. ö'
+    text, charset = pages.decode(page.encode()[:-1], None)
+
+    assert "Försvunna avsnitt från åttiotalet" in text
+    assert charset == "utf-8"
+
+
+def test_a_page_that_is_readable_as_ascii_is_not_in_utf_16() -> None:
+    """A page can keep a wrong meta element after a change of its charset."""
+    text, charset = pages.decode(b'<meta charset="utf-16"><p>tape</p>', None)
+
+    assert text.endswith("<p>tape</p>")
+    assert charset == "ascii"
+
+
+@pytest.mark.parametrize(
+    ("charset", "text"),
+    [
+        ("windows-1252", "Försvunna avsnitt av barnprogram från åttiotalet"),
+        ("windows-1250", "Zaginione odcinki: książki, taśmy i wspomnienia widzów"),
+        ("windows-1251", "Утраченные серии советских мультфильмов"),
+        ("koi8-r", "Утраченные серии советских мультфильмов"),
+        ("cp932", "失われたアニメのエピソードを探しています"),
+        ("iso-2022-jp", "失われたアニメのエピソードを探しています"),
+        ("cp949", "잃어버린 한국 만화 영화를 찾습니다"),
+        ("utf-16-le", "Lost episodes, Pokémon"),
+    ],
+)
+def test_the_detection_reads_a_page_that_names_no_charset(
+    charset: str, text: str
+) -> None:
+    """Many pages of the 1990s name no charset."""
+    found, _charset = pages.decode(f"<p>{text}</p>".encode(charset), None)
+
+    assert found == f"<p>{text}</p>"
+
+
+def test_a_nul_character_is_no_part_of_the_text() -> None:
+    """A few of them are damage, and do not make the page UTF-16."""
+    text, _charset = pages.decode("<p>Les \0émissions perdues</p>".encode(), None)
+
+    assert text == "<p>Les émissions perdues</p>"
+
+
+@pytest.mark.parametrize("name", ["x-no-such-charset", "hex", "a\0b"])
+def test_a_name_that_decodes_no_text_is_no_charset(name: str) -> None:
+    """Python has codecs that are for other data."""
+    assert not pages.is_charset(name)
+    assert pages.is_charset("Shift_JIS")
+    assert pages.is_charset("windows-874")
+
+
 def test_the_text_of_an_html_page_has_no_script_and_no_markup() -> None:
     """The text keeps the words of the page, one block on each line."""
     body = (
         b"<html><head><title>Show</title><style>p{}</style>"
         b"<script>var a = 1;</script></head>"
-        b"<body><h1>Episode 1</h1>\n\n<p>Aired   in 1987.</p><noscript>x</noscript>"
-        b"</body></html>"
+        b"<body><h1>Episode 1</h1>\n\n<p>Aired   in 1987.</p><noscript>Click here"
+        b"</noscript></body></html>"
     )
 
     text = pages.page_text(body, "text/html", None)
 
-    assert text == "Show\nEpisode 1\nAired in 1987."
+    assert text == "Show\nEpisode 1\nAired in 1987.\nClick here"
 
 
 def test_the_text_of_a_plain_text_page_is_the_decoded_body() -> None:

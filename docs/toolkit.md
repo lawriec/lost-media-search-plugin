@@ -42,6 +42,7 @@ The toolkit runs on Linux, macOS and Windows.
 | `lmt archive list`, `summary`, `changes`, `get`, `crawls` | `archive.py` | The captures of a page or a site in the Wayback Machine and Common Crawl | `docs/archives.md` |
 | `lmt wiki search`, `page`, `comments`, `history`, `log`, `category`, `item` | `wiki.py` | The pages and the lists of a MediaWiki site, and the items of Wikidata | `docs/wiki.md` |
 | `lmt forum list`, `thread` | `forum.py` | The boards and the threads of the community sites | `docs/community.md` |
+| `lmt text` | `text.py` | The text, the title and the links of a saved web page | `docs/archives.md` |
 | `lmt ask`, `lmt transcribe` | `gemini.py` | A question to the model service about audio or video, and a transcript with times, in parts | `docs/model-service.md` |
 | `lmt frame` | `media.py` | Full-size frames at exact times or at an interval | `docs/media.md` |
 | `lmt sheet` | `sheet.py` | The preview frames of an item of the Internet Archive on one picture | `docs/media.md` |
@@ -56,7 +57,7 @@ The toolkit runs on Linux, macOS and Windows.
 | `lmt check-stop` | `investigation.py` | What in `INVESTIGATION.md` does not agree with a stop, its open leads and entries, and its search log | `docs/investigation.md` |
 | `lmt doctor` | `doctor.py` | One real call for each tool and service, or for one of them with `--only` | `docs/doctor.md` |
 
-`lmt <command> --help` gives the options of each command, and for `search`, `archive`, `browser`, `check-stop`, `log`, `wiki`, `forum`, `sheet`, `find-clip`, `game-names` and `torrent` also the result fields and the error codes that need a decision, and the skill does not repeat them.
+`lmt <command> --help` gives the options of each command, and for `search`, `archive`, `browser`, `text`, `check-stop`, `log`, `wiki`, `forum`, `sheet`, `find-clip`, `game-names` and `torrent` also the result fields and the error codes that need a decision, and the skill does not repeat them.
 
 ## How a command is made
 
@@ -94,7 +95,7 @@ A layer imports only the layers below it.
 | Layer | Role | Modules |
 | --- | --- | --- |
 | `commands` | The options and the result of each command | `cli.py`, a module for each command in the table above, `archive_options.py`, `archive_text.py`, `forum_text.py`, `search_options.py`, `torrent_text.py`, `wiki_comments.py`, `wiki_options.py`, `wiki_text.py`, `output.py`, `log_rules.py` and `params.py` |
-| `services` | The logic for one external service or one job | `archives.py`, `archived_page.py`, `page_changes.py`, `wayback_machine.py`, `common_crawl.py`, `crawl_reader.py`, `crawl_index.py`, `crawls.py`, `url_keys.py`, `pages.py`, `records.py`, `wiki.py`, `wikidata.py`, `wiki_pages.py`, `wiki_comments.py`, `wiki_api.py`, `community.py`, `proboards.py`, `proboards_page.py`, `fandom_discussions.py`, `fandom_api.py`, `frames.py`, `preview_frames.py`, `captions.py`, `clip_match.py`, `game_names.py`, `torrent.py`, `investigation.py`, `stop_check.py`, `open_steps.py`, `entry_file.py`, `local_setup.py`, `video_sites.py`, `web_services.py`, `web_page.py`, `gemini.py`, `transcription.py`, `media_source.py`, `model_service.py`, `kagi.py`, `ledger.py`, `search_log.py`, `torrent_indexes.py` and `torrent_rows.py` |
+| `services` | The logic for one external service or one job | `archives.py`, `archived_page.py`, `page_changes.py`, `wayback_machine.py`, `common_crawl.py`, `crawl_reader.py`, `crawl_index.py`, `crawls.py`, `url_keys.py`, `pages.py`, `html_page.py`, `saved_page.py`, `records.py`, `wiki.py`, `wikidata.py`, `wiki_pages.py`, `wiki_comments.py`, `wiki_api.py`, `community.py`, `proboards.py`, `proboards_page.py`, `fandom_discussions.py`, `fandom_api.py`, `frames.py`, `preview_frames.py`, `captions.py`, `clip_match.py`, `game_names.py`, `torrent.py`, `investigation.py`, `stop_check.py`, `open_steps.py`, `entry_file.py`, `local_setup.py`, `video_sites.py`, `web_services.py`, `web_page.py`, `gemini.py`, `transcription.py`, `media_source.py`, `model_service.py`, `kagi.py`, `ledger.py`, `search_log.py`, `torrent_indexes.py` and `torrent_rows.py` |
 | `client` | Each boundary to the outside | `http.py`, `policies.py` (the rules for each host), `network.py` (the proxy and the certificates), `ports.py` (a TCP check, and a free port), `process.py`, `ffmpeg.py`, `state.py`, `bittorrent.py` (libtorrent and the swarm), `browser.py` (Playwright and Chromium), `video.py` (PyAV), `contact_sheet.py` (a sheet of pictures with text), `web_file.py` (a video at a URL), `files.py` (the investigation folder) and `terminal.py` (stdin, stdout and stderr) |
 | `models` | The data types, the errors and the configuration | `results.py`, `captures.py`, `timestamps.py`, `codes.py`, `errors.py`, `config.py`, `clean_text.py`, `torrent_files.py`, `media.py`, `prices.py`, `search.py`, `site_sets.py`, `threads.py` and `transcript.py` |
 
@@ -115,9 +116,9 @@ The contracts of `[tool.importlinter]` in the `pyproject.toml` at the repo root 
   `archive_options.py` and `archive_text.py` are parts of `archive.py`, `forum_text.py` is a part of `forum.py`, `search_options.py` is a part of `search.py`, `torrent_text.py` is a part of `torrent.py`, and `wiki_comments.py`, `wiki_options.py` and `wiki_text.py` are parts of `wiki.py`, because of the file length.
 - The services do not import each other, apart from the modules below them.
   `archives.py`, `archived_page.py` and `page_changes.py` are above the two archive services, because they ask the two.
-  `pages.py` is the format of an archived page, and `url_keys.py` makes the URL key, which the two archive services share.
+  `pages.py` is the format of a page with its part `html_page.py`, and `url_keys.py` makes the URL key, which the two archive services share.
   `crawl_reader.py`, `crawl_index.py`, `crawls.py` and `records.py` are parts of the Common Crawl service, because of the file length.
-  No other service uses these six modules.
+  No other service uses these seven modules, but `saved_page.py` uses the format of a page.
   `wiki_api.py` has the calls of the API of a wiki, and `wiki_pages.py` above it reads the pages, and only the wiki services and the readers of Fandom use them.
   `community.py` is above the readers of the community sites, `proboards_page.py` is the parser of `proboards.py`, which also asks `wayback_machine.py`, and `fandom_api.py` is below the two that read Fandom.
   `model_service.py` and `media_source.py` are the calls of the model service and the media of a question, and no service other than `gemini.py` and `transcription.py` uses them.
@@ -146,7 +147,7 @@ The commands and the services use these modules for each task that two of them s
 | `client/process.py` | `run`: the one place that starts a process, as `docs/processes.md` tells |
 | `client/ffmpeg.py` | `probe`, the length and the streams of a file, `extract_audio`, `extract_samples` and `cut` |
 | `commands/output.py` | `command`, `usage_error`, `partial`, a result with an error, `count_text`, and `saved` for the lines of a saved file and its text |
-| `services/pages.py` | The extension, the charset and the text of an archived page, and `write_text` |
+| `services/pages.py` | The extension, the charset and the text of a page, and `write_text` |
 
 ### The environment
 

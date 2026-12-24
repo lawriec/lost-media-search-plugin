@@ -95,8 +95,10 @@ def test_the_versions_of_a_real_page_give_the_links_first(web: FakeWeb) -> None:
         in (last["links_added"]["examples"])
     )
     assert last["links_removed"] == {"count": 0, "examples": []}
-    assert last["lines_added"]["count"] > len(last["lines_added"]["examples"])
-    assert len(last["lines_added"]["examples"]) == EXAMPLES
+    assert (
+        "[Levitating, Meditating, Flue-playing Gnu] [ English | Romanian ]"
+        in (last["lines_added"]["examples"])
+    )
     difference = Path(last["diff_path"]).read_text(encoding="utf-8")
     assert f"from {iso(FIRST_VERSION)} to {iso(LAST_VERSION)}" in difference
     assert difference.index("+ http://") < difference.index("lines added: ")
@@ -108,6 +110,27 @@ def test_the_versions_of_a_real_page_give_the_links_first(web: FakeWeb) -> None:
     assert params["filter"] == "statuscode:200"
     assert params["to"] == "2004"
     assert f"id_/{CHANGED_URL}" in web.to(PLAYBACK)[1].url.path
+
+
+def test_a_version_gives_only_some_examples(web: FakeWeb) -> None:
+    """The file with the difference has all of them."""
+    lines = [f"tape {number}" for number in range(EXAMPLES + 1)]
+    add_captures(web, ["x", "x" + "".join(f"<p>{line}</p>" for line in lines)])
+
+    _first, last = passed("changes", "a.com", *ONLY)["versions"]
+
+    assert last["lines_added"] == {"count": len(lines), "examples": lines[:EXAMPLES]}
+    difference = Path(last["diff_path"]).read_text(encoding="utf-8")
+    assert all(f"+ {line}\n" in difference for line in lines)
+
+
+def test_other_markup_for_the_same_text_is_no_change(web: FakeWeb) -> None:
+    """A program can write the lines of the HTML and a tag in another way."""
+    add_captures(web, ["<p>a lost\nepisode</p>", "<p>a <b>lost</b> episode</p>"])
+
+    envelope = passed("changes", "a.com", *ONLY)
+
+    assert envelope["no_difference"] == 1
 
 
 def test_the_text_gives_each_version_and_the_longest_gap(web: FakeWeb) -> None:
@@ -429,7 +452,7 @@ def test_a_page_with_no_charset_has_no_false_change(
 
     A page of ASCII between the two does not tell its charset.
     """
-    more = FRENCH + b"<p>news of the day</p>"
+    more = FRENCH + b"<p>The lost episodes</p>"
     assert pages.charset_of(FRENCH, "text/html") != pages.charset_of(more, "text/html")
     add_captures(web, [raw_page(body) for body in (FRENCH, *between, more)])
 
@@ -441,7 +464,7 @@ def test_a_page_with_no_charset_has_no_false_change(
         [line] = [line for line in text.splitlines() if "plage" in line]
         assert line == f"+ {FRENCH_AS_READ}"
     else:
-        assert last["lines_added"] == {"count": 1, "examples": ["news of the day"]}
+        assert last["lines_added"] == {"count": 1, "examples": ["The lost episodes"]}
         assert last["lines_removed"]["count"] == 0
 
 
@@ -464,10 +487,9 @@ def test_a_page_can_change_its_charset(
 
 
 def test_the_first_capture_also_gets_utf_8_first(web: FakeWeb) -> None:
-    """Trap: detection finds another charset in a page with one soft hyphen."""
+    """Trap: the bytes of one soft hyphen are also two characters of windows-1252."""
     text = "Kinder\N{SOFT HYPHEN}programm"
     before = f"<p>{text}</p>".encode()
-    assert pages.charset_of(before, "text/html") != "utf-8"
     add_captures(web, [raw_page(before), raw_page(b"<p>news of the day</p>")])
 
     _first, last = passed("changes", "a.com", *ONLY)["versions"]

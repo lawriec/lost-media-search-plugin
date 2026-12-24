@@ -19,6 +19,7 @@ COMMANDS = (
     "wiki",
     "forum",
     "browser",
+    "text",
     "ask",
     "transcribe",
     "frame",

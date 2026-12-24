@@ -36,6 +36,7 @@ RULES: dict[str, Rule | None] = {
     "transcribe": _not_a_dry_run,
     "frame": _with_an_address,
     "sheet": _always,
+    "text": None,
     "captions": None,
     "find-clip": None,
     "game-names": None,
