@@ -1,4 +1,4 @@
-"""The terminal: plain text on stdout and stderr, with each secret as ***.
+"""The terminal: stdin, and plain text on stdout and stderr with each secret as ***.
 
 Each warning also stays in a list, for the `warnings` field of the JSON envelope.
 """
@@ -29,6 +29,11 @@ def use_utf_8() -> None:
             cast("io.TextIOWrapper", stream).reconfigure(
                 encoding="utf-8", errors="backslashreplace"
             )
+
+
+def read_input() -> bytes:
+    """Give all bytes of the standard input."""
+    return sys.stdin.buffer.read()
 
 
 def echo(text: str, *, err: bool = False) -> None:

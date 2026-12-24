@@ -2,14 +2,18 @@
 
 import html
 import re
-import unicodedata
 from collections.abc import Iterator, Sequence
 from dataclasses import dataclass, field
+from itertools import chain
 from typing import Any
 from urllib.parse import quote
 
 from lost_media_toolkit.client import http
-from lost_media_toolkit.models.errors import ToolkitError
+from lost_media_toolkit.models.errors import (
+    ServiceFailedError,
+    ServiceRefusedError,
+    ToolkitError,
+)
 from lost_media_toolkit.services import wiki_api
 from lost_media_toolkit.services.wiki_api import Wiki
 
@@ -17,6 +21,8 @@ from lost_media_toolkit.services.wiki_api import Wiki
 PAGES = 50
 # A server can refuse an address of more than about 8,000 characters.
 TITLE_CHARACTERS = 6000
+# After so many failed requests in a row, the wiki gets no more of them.
+FAILURES = 3
 MISSING = "missingtitle"
 TAG = re.compile(r"<[^>]*>")
 
@@ -41,14 +47,15 @@ class Texts:
 class Pages:
     """The pages that `lmt wiki page` read.
 
-    `failure` is the error that stopped it, and `not_read` has the titles after it.
+    `failure` is the last error. `not_read` has each title with no answer, with the code
+    of its error.
     """
 
     rows: list[Row] = field(default_factory=list)
     texts: Texts = field(default_factory=Texts)
     has_plain: bool = True
     failure: ToolkitError | None = None
-    not_read: list[str] = field(default_factory=list)
+    not_read: list[Row] = field(default_factory=list)
 
 
 @dataclass
@@ -113,38 +120,58 @@ def read(
 def pages(client: http.Client, wiki: Wiki, titles: Sequence[str]) -> Pages:
     """Give the texts of several pages, at most 50 with each request.
 
-    There is one row for each title, in the same order. An error after the first
-    request keeps the pages so far.
+    There is one row for each title that the wiki answered, in the same order. After an
+    error, the next titles still get their request, but not after an error that each
+    later request also gets, or after several errors in a row.
     """
     found = Pages()
-    typed = list(dict.fromkeys(unicodedata.normalize("NFC", each) for each in titles))
-    for batch in _batches(typed):
+    batches = list(_batches(titles))
+    failures = 0
+    for number, batch in enumerate(batches):
         wanted = {"titles": "|".join(batch), "redirects": "1"}
         try:
             got = read(client, wiki, wanted, text=True)
         except ToolkitError as error:
-            if not found.rows:
-                raise
             found.failure = error
-            found.not_read = typed[len(found.rows) :]
-            return found
-        for each in batch:
-            usual = got.normal.get(each, each)
-            title = got.end_of(usual)
-            newest = got.pages.get(title, {}).get("revisions", [None])[0]
-            text = "" if newest is None else text_of(newest)
-            found.rows.append(
-                {
-                    **_page_row(wiki, title),
-                    "redirected_from": None if title == usual else usual,
-                    "missing": newest is None,
-                    "revision": newest and newest["revid"],
-                    "characters": len(text),
-                }
-            )
-            if newest is not None:
-                found.texts.of[title] = text
+            failures += 1
+            stops = failures == FAILURES or not _is_of_one_request(error)
+            left = chain(*batches[number:]) if stops else batch
+            found.not_read += [{"title": each, "code": error.code} for each in left]
+            if stops:
+                break
+        else:
+            failures = 0
+            _add(found, wiki, batch, got)
+    if found.failure is not None and not found.rows:
+        raise found.failure
     return found
+
+
+def _is_of_one_request(error: ToolkitError) -> bool:
+    """Tell if the next request can get an answer, and if the wiki still permits it."""
+    return isinstance(error, ServiceFailedError) and not isinstance(
+        error, ServiceRefusedError
+    )
+
+
+def _add(found: Pages, wiki: Wiki, batch: Sequence[str], got: Batch) -> None:
+    """Add the row and the text of each title of a request."""
+    for each in batch:
+        usual = got.normal.get(each, each)
+        title = got.end_of(usual)
+        newest = got.pages.get(title, {}).get("revisions", [None])[0]
+        text = "" if newest is None else text_of(newest)
+        found.rows.append(
+            {
+                **_page_row(wiki, title),
+                "redirected_from": None if title == usual else usual,
+                "missing": newest is None,
+                "revision": newest and newest["revid"],
+                "characters": len(text),
+            }
+        )
+        if newest is not None:
+            found.texts.of[title] = text
 
 
 def _batches(titles: Sequence[str]) -> Iterator[list[str]]:

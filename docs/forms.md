@@ -22,6 +22,7 @@ The table has each option for a thing that more than one command can have, and t
 | `--every T`, `--part T`, `--timeout T`, `--idle-timeout T`, `--wait T` | A length of time | `frame`, `transcribe`, `torrent info`, `torrent get`, `browser` | `TimeType(least=..., most=...)` |
 | `--max-size SIZE` | A size | `torrent get` | `SIZE` |
 | `--resume KEY` | The place where a list continues | `archive list`, `wiki` | `state.keep_next_part` and `state.next_part` |
+| `--titles-file PATH` | A text file in UTF-8 with one value on each line. `-` reads the standard input | `wiki page` | `files.require_file`, and `terminal.read_input` for `-` |
 | `--investigation DIR` | The investigation folder | `ask`, `check-stop`, `cost`, `search`, `transcribe` | `investigation_option` or `folder_option` |
 | `--only`, `--index`, `--crawl`, `--site`, `--not-site`, `--ext`, `--files`, and `--at` of `frame` | One value or more | See the help | `ListType` with `multiple=True` and `callback=join` |
 | `--json` | The result as one JSON object | Each command | `output.command` |
@@ -54,6 +55,7 @@ The table has each option for a thing that more than one command can have, and t
 | `path` | The main file or folder of a result, or of one row | Each command that writes a file | None |
 | `seconds` | How long a call to a service took | `ask` | None |
 | `stopped_reason` | `complete`, or the code of the error that stopped the work | `torrent get` | None |
+| `not_read` | What the command could not read: `title` and `code`, the code of the error, in `wiki page`, and `line` and `text` in `check-stop` | `wiki page`, `check-stop` | None |
 | `text_path`, `screenshot_path`, `diff_path` | A second file of the same result or row, with its kind before `_path` | `archive get`, `browser`, `archive changes` | None |
 | `size` | A size in bytes | `archive get`, `torrent`, `wiki` | None |
 | `resume_key` | The value for `--resume`, or null at the end | `archive list`, `wiki` | `state.keep_next_part` |

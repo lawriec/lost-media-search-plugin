@@ -11,7 +11,7 @@ The command costs nothing and needs no key.
 | Command | What it reads |
 | --- | --- |
 | `lmt wiki search WIKI WORDS` | A search in the text of the articles, in the titles, or for the start of a title |
-| `lmt wiki page WIKI TITLE...` | The text of one page, with its sections, its external links and its titles in other languages, or the texts of many pages |
+| `lmt wiki page WIKI [TITLE...]` | The text of one page, with its sections, its external links and its titles in other languages, or the texts of many pages. `--titles-file` gives titles from a file |
 | `lmt wiki history WIKI TITLE` | The revisions of a page, also of one period |
 | `lmt wiki log WIKI TITLE` | The logs of a title, for example its deletion, also of one period |
 | `lmt wiki category WIKI NAME` | The pages of a category |
@@ -20,7 +20,7 @@ The command costs nothing and needs no key.
 | Module | Role |
 | --- | --- |
 | `commands/wiki.py` | The six commands, with their JSON result |
-| `commands/wiki_options.py`, `commands/wiki_text.py` | Parts of `wiki.py`: the options, and the results with their lines of plain text |
+| `commands/wiki_options.py`, `commands/wiki_text.py` | Parts of `wiki.py`: the options with the titles of `page`, and the results with their lines of plain text |
 | `services/wiki.py` | The search, the category, the history, the logs, and the checks of `lmt doctor` |
 | `services/wikidata.py` | The item |
 | `services/wiki_pages.py` | The text of pages, for `page` and for the option `--text` of a list |
@@ -101,7 +101,7 @@ The command costs nothing and needs no key.
   stdout shows at most 25 rows of each list, and a file has the full ones.
 - `page` with several titles sends 50 of them in one request, or fewer when the address becomes too long, and it gives only the texts.
   Each title has its row, in the same order, also when two titles redirect to one page.
-  After an error, `not_read` has the other titles.
+  One file has all the texts, each one below a line with its title and its address.
 - `--plain` asks for the text with no markup.
   Fandom does not have it, and some pages of other wikis have none, so the file then has wikitext, with a warning.
 - With `--section`, the wiki numbers the sections again from 1, and the command gives the numbers of the full page.
@@ -112,6 +112,32 @@ The command costs nothing and needs no key.
   `change` is null when the revision before is not in the list.
 - `moved_to` in an entry of `log` is the new title after a move.
 - `category` takes a name with the word `Category:`, or with that word in the language of the wiki, or with no word.
+
+## The titles of many pages
+
+`page` takes titles as arguments, from the file of `--titles-file`, or from the two.
+
+- The file has one title on each line, and `-` reads the standard input.
+  A byte order mark, a CR LF, the spaces at the ends of a line and an empty line do not count.
+- The titles of the arguments come first, and a repeated title counts one time.
+- The number of titles decides the form of the result, and not their source.
+  So one title from a file gives the lists of the page, and it goes with `--section`, `--revision` and `--plain`.
+- These inputs stop with `invalid_input` before a request: no title, a file that is not UTF-8, and a title with the character `|`.
+  The API reads `|` as the end of a title, and a line of a list of `lmt` has it between the title and the address.
+- Another character that no title can have, such as `[`, does not stop the request, and the page of that title is missing (checked 2026-12-24).
+
+`not_read` is a list of the titles that got no answer, each one with `title` and `code`, the code of its error.
+
+- After an error of one request, such as `wiki_error`, `no_answer` or a status 500, the command continues with the next 50 titles.
+- After an error that each later request also gets, or that asks the program to stop, it sends no more requests.
+  These are `rate_limited`, a refusal with the status 401 or 403 or with a challenge, and an error of the proxy or of a certificate.
+- It also stops after three requests in a row that fail, because the client already sent each one up to 5 times.
+- The titles after a stop are in `not_read` with the code of that stop.
+- The command gives the partial result with the last error, which is the error of the stop when there was one.
+  Its exit code is the one of that error, and `next` tells to give only the titles in `not_read`.
+- When no request got an answer, there is no partial result, and the same command starts again.
+- With more than 25 titles in `not_read`, stdout shows 25 rows of each list, and a file has the full ones.
+- The command writes the texts at the end of its work, so a command that the user or the harness stops keeps none.
 
 ## The item
 
@@ -129,7 +155,8 @@ The command costs nothing and needs no key.
 | `no_wiki_api` | 2 | The text is not an address, or the paths give no API |
 | `title_search_off` | 2 | The wiki refuses `--titles` |
 | `resume_not_found` | 2 | The key is not from this list, or it is too old |
-| `invalid_input` | 2 | `--text` with a list of categories, options of `page` that do not go together, or an `item` from a wiki that is not of Wikimedia |
+| `invalid_input` | 2 | `--text` with a list of categories, options of `page` that do not go together, titles that it cannot use, or an `item` from a wiki that is not of Wikimedia |
+| `no_file` | 2 | The file of `--titles-file` does not exist, or it is locked |
 | `wiki_error` | 4 | Another error of the API, or a temporary one after the retries. The message has the code and the text of the wiki |
 | `http_status` | 4 | The wiki refuses the program |
 | `rate_limited` | 5 | The limit of the wiki, with the partial result when a part was complete |

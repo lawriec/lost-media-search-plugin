@@ -145,11 +145,21 @@ The package does the research before it writes the command, and its record is `r
 `lmt wiki page WIKI [TITLE...] [--titles-file PATH]`
 
 - `--titles-file` takes a file with one title on each line, and `-` reads the standard input.
-  An empty line does not count.
-- The command reads 50 titles in a request, with the pace of the wiki, and writes the text of each page to a file, as now.
+  An empty line does not count, and a repeated title counts one time.
+- The titles of the arguments come first, and then those of the file.
+  The number of titles decides the form of the result, so one title from a file gives the same result as one argument.
+- A title with the character `|` stops the command before a request, because the API reads it as the end of a title.
+- The command reads 50 titles in a request, with the pace of the wiki.
+  It writes the texts of all pages into one file, each one below a line with its title and its address, as now.
 - When a request fails, the command continues with the next titles.
-  `not_read` names each title that failed, with the code of its error, and the result is partial.
-- The help gives the task of the evidence as an example: the pages of a category into text files, and then a search in the files with the tools of the harness.
+  `not_read` names each title that failed, with the code of its error (`title` and `code`), and the result is partial.
+  - The command stops at an error that each later request also gets, or that asks the program to stop: a rate limit, a refusal, and an error of the proxy or of a certificate.
+    It also stops after three requests in a row that fail.
+    The other titles are then in `not_read` with the code of that error.
+  - The error and the exit code are those of the last error.
+  - When no request got an answer, there is no partial result.
+- The help gives the task of the evidence as an example: the titles of a part of a category into a file, their texts into one file, and then a search in that file with the tools of the harness.
+  For all pages of a category, the help names `lmt wiki category --text`.
 - `history`, `log` and `item` do not change.
 
 ## The examples in the help (#207)

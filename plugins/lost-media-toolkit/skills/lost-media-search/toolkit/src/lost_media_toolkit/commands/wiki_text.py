@@ -8,6 +8,7 @@ from lost_media_toolkit.models.results import Result, Shown
 from lost_media_toolkit.models.timestamps import iso
 from lost_media_toolkit.services.wiki import History, Logs, facts_of
 from lost_media_toolkit.services.wiki_api import Found
+from lost_media_toolkit.services.wiki_pages import Pages
 
 DAY = len("2026-12-23")
 # The most rows of one list on stdout. A file has the full lists.
@@ -91,6 +92,30 @@ def page_line(row: Row) -> str:
     old = row["redirected_from"]
     moved = f" | redirected from {old}" if old else ""
     return f"{row['title']} | {row['url']} | {row['characters']} characters{moved}"
+
+
+def some(titles: list[str]) -> str:
+    """Give titles for one line, and only the number of the others in a long list."""
+    more = len(titles) - SHOWN
+    return ", ".join(titles[:SHOWN]) + (f" and {more} more" if more > 0 else "")
+
+
+def many_pages(found: Pages, data: Row) -> Result:
+    """Give the result of several pages, the titles with no answer first."""
+    left = found.not_read
+    lines = [f"not read ({each['code']}): {each['title']}" for each in left]
+    lines += [page_line(row) for row in found.rows]
+    unread = f", and {count_text(len(left), 'title')} not read" if left else ""
+    result = Result(
+        f"{count_text(len(found.texts.of), 'page')} of {data['wiki']}{unread}",
+        data={**data, "pages": found.rows},
+        items=lines,
+        items_field="pages",
+    )
+    if len(left) > SHOWN:
+        short = {"pages": found.rows[:SHOWN], "not_read": left[:SHOWN]}
+        result.shown = Shown(lines[:SHOWN], {**data, **short}, FULL)
+    return result
 
 
 def _cut(lines: list[str]) -> list[str]:
@@ -184,5 +209,6 @@ def add_path(result: Result, path: Path | None) -> None:
     result.text = "\n".join([heading, line, *rest])
     result.data = {**(result.data or {}), "path": path and str(path)}
     if result.shown is not None:
-        result.shown.lines.insert(1, line)
         result.shown.data["path"] = path and str(path)
+        if result.items is None:
+            result.shown.lines.insert(1, line)
