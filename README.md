@@ -192,7 +192,7 @@ When a run stops, or stops too early as in our tests, write "Continue the invest
 
 - The full text of most Reddit threads, and the search of X, Instagram, TikTok and Facebook.
 - Discord, private chats, and forums that only members can read.
-- The forum of the Lost Media Wiki, which refuses a program.
+- The search page of the forum of the Lost Media Wiki, which asks for a captcha.
 - **A search by picture.**
   The agent cannot search by a picture.
   We examined some services for this.
