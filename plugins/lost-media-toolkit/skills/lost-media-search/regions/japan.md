@@ -95,7 +95,7 @@ Sellers, uploaders and forum users write these words.
 
 - **A deleted Niconico video.**
   Nicolog keeps a log page of a video: `https://www.nicolog.jp/watch/<contentId>`.
-  It refuses a script with a Cloudflare challenge, so use a browser.
+  It gives a script and a browser a check for a person (checked 2026-12), so give the user the link.
 
 - **Deleted videos of Japanese YouTube channels**: `https://w.atwiki.jp/sakujohakkutsu/`, a wiki with a page for each channel.
 
@@ -127,19 +127,20 @@ Sellers, uploaders and forum users write these words.
   Until 2023-11-01 the name was ヤフオク!, and many people still write it, so search both names on the web.
 - **Older closed auctions of Yahoo.**
   Two sites keep items with the price and the photos.
-  Search the web for the auction ID or the title, and open the pages in a browser.
+  Search the web for the auction ID or the title.
+  Both sites gave a browser no page (checked 2026-12-24), so give the user the links.
   - Aucfan: `https://aucfan.com/search1/q-<words>/s-ya`, with the item pages `https://aucview.com/yahoo/<ID>/`.
     It gives HTTP 503 with a notice of emergency maintenance, and old results need a paid account.
     The web archives have some items: `lmt archive list "aucview.com/yahoo/<ID>/"`.
   - Aucfree: `https://aucfree.com/items/<ID>`.
-    It refuses a script (HTTP 403).
+    It refuses a script and a browser (HTTP 403).
 - **Mercari, a flea market.**
   `https://jp.mercari.com/search?keyword=<words>&status=sold_out` gives the sold items, which stay until the seller deletes them.
   The results load with scripts, so use a browser.
   Save the page when you find an item, because its photos and its text are evidence.
 - **Suruga-ya, a second-hand shop.**
   It sells anime, games, VHS, LD, doujinshi and magazines: `https://www.suruga-ya.jp/search?category=&search_word=<words>`.
-  It refuses a script with a Cloudflare challenge, so use a browser.
+  It refuses a script and a browser (HTTP 403, checked 2026-12), so give the user the link.
 - **A seller that sends only inside Japan.**
   A proxy buyer buys and sends for a user outside Japan: `https://buyee.jp/` or `https://www.fromjapan.co.jp/`.
   Both refuse a script (HTTP 403).
@@ -172,7 +173,7 @@ Sellers, uploaders and forum users write these words.
   `https://mediaarts-db.artmuseums.go.jp/` has the same data, but it shows nothing without scripts.
 
 - **TV Drama Database (テレビドラマデータベース)**, for the station, the dates and the staff of Japanese TV dramas: `https://www.tvdrama-db.com/`.
-  It refuses a script (HTTP 403, checked 2026-12), so use a browser.
+  It refuses a script and a browser (HTTP 403, checked 2026-12), so give the user the link.
 
 ## Libraries and magazines
 
@@ -190,7 +191,8 @@ The National Diet Library (NDL) receives a copy of each publication of Japan, wi
 
 - **The NDL Digital Collections, scans with a full-text search.**
   `https://dl.ndl.go.jp/search/searchResult?keyword=<words>` searches books, magazines and old sound recordings (歴史的音源).
-  The results load with scripts, so use a browser.
+  The results load with scripts.
+  Trap: `lmt browser` got no results from it (checked 2026-12), so use the harness browser, or give the user the link.
   Trap: only a scan with ログインなしで閲覧可能 is open to all.
   送信サービスで閲覧可能 needs a registered user who lives in Japan, and 国立国会図書館内限定 needs a visit.
   For these, give the user the record and its level.

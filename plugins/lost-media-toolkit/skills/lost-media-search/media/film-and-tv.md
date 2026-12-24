@@ -55,7 +55,7 @@ Each address below answered a script (checked 2026-12), if its entry does not sa
 
 - **A trade between collectors.**
   Look at the trading board of Sitcoms Online for home recordings of TV.
-  `sitcomsonline.com` refuses a script (a challenge page, checked 2026-12), so use a browser.
+  `sitcomsonline.com` gives a script and a browser a check for a person (checked 2026-12), so give the user the link.
 - **Film cans outside archives.**
   When the archives have nothing, ask junk shops, sellers of decoration and closed cinemas.
   Ask also families with an earlier link to cinema.
@@ -143,7 +143,7 @@ Each address below answered a script (checked 2026-12), if its entry does not sa
   So find each award that the programme entered, and ask who keeps the entries, and not only the winners.
   The largest collection is the Peabody Awards Collection, with radio from 1940 and TV from 1948.
   Its search starts at `https://www.libs.uga.edu/bmac`.
-  The result pages refuse a script (HTTP 403, checked 2026-12), so use a browser.
+  The result pages give a script and a browser a check for a person (checked 2026-12), so the user searches there.
   The user clicks "Request Item" and logs in.
   The archive then makes a digital copy to watch at home, which takes some weeks.
 - **Entries for a festival.**
@@ -184,7 +184,7 @@ uvx --from internetarchive ia search 'collection:cdrompresskits AND title:heartb
 - **The script, when no recording exists.**
   The library of the Writers Guild Foundation in Los Angeles, `https://www.wgfoundation.org/library`, has more than 50,000 produced film and TV scripts.
   A visitor reads them on site, by appointment.
-  Its catalogue gave a script no answer (checked 2026-12), so open it from that page in a browser.
+  Its catalogue, `https://librarycatalog.wgfoundation.org/Presto/home/home.aspx`, gave a script no answer (checked 2026-12), so open it in a browser.
   For game shows, ask the National Archives of Game Show History, `https://www.museumofplay.org/collections/national-archives-of-game-show-history/`, for scripts, run-downs, pitch papers and staff.
   Trap: its page does not say that it has episodes.
 
@@ -196,9 +196,9 @@ Give the user the entry and the access rule.
 | Archive | What it holds | Search | Access |
 | --- | --- | --- | --- |
 | Moving Image Research Center, Library of Congress | TV films, series, pilots and films, many from copyright deposits | The catalogue of the Library of Congress: the file about libraries and records gives the search line and the form for a question | Free viewing in Washington, DC. Answers can be slow |
-| UCLA Film & Television Archive | Films, TV programmes, newsreels, news film of KTLA | `https://search.library.ucla.edu/discovery/search?vid=01UCS_LAL:UCLA&mode=advanced` runs in a browser | Viewing in Los Angeles only, with no copies. The user sends titles and inventory numbers to the address at `https://www.cinema.ucla.edu/archive-research-study-center/` |
+| UCLA Film & Television Archive | Films, TV programmes, newsreels, news film of KTLA | `https://search.library.ucla.edu/discovery/search?query=any,contains,<word>&tab=LibraryCatalog&search_scope=MyInstitution&vid=01UCS_LAL:UCLA` in a browser | Viewing in Los Angeles only, with no copies. The user sends titles and inventory numbers to the address at `https://www.cinema.ucla.edu/archive-research-study-center/` |
 | Paley Center for Media | More than 160,000 TV and radio programmes and advertisements | `https://www.paleycenter.org/collection-2/CollectionSearchForm?Query=<words>&Category=all&Field=all&action_doSearch=Search` | Viewing at the museum in New York and at the public library of Beverly Hills |
-| Vanderbilt Television News Archive | Evening news of ABC, CBS and NBC from 1968, CNN from 1994, Fox News from 2004 | `https://tvnews.vanderbilt.edu/` runs in a browser, with free abstracts of the stories | A loan, or a visit |
+| Vanderbilt Television News Archive | Evening news of ABC, CBS and NBC from 1968, CNN from 1994, Fox News from 2004 | `https://tvnews.vanderbilt.edu/` has free abstracts of the stories. `lmt browser` got an empty page (checked 2026-12), so use the harness browser, or give the user the link | A loan, or a visit |
 | American Archive of Public Broadcasting | Programmes of US public stations | Its search gives a script a challenge (checked 2026-12): use `site:americanarchive.org/catalog <words>` | About 30% plays online, only in the United States. All of it: Boston and Washington, by the rules at `https://americanarchive.org/on-location` |
 | Wisconsin Center for Film and Theater Research | 2,300 episodes of Ziv TV (1948 to 1962), kinescopes, and papers of TV writers and producers | `https://wcftr.commarts.wisc.edu/index.php/access-materials/archive-search/` tells how | Viewing in Madison. It also has a scanning service |
 
@@ -275,7 +275,7 @@ curl -sG -A "lost-media-toolkit" https://api.gdeltproject.org/api/v2/tv/tv --dat
 - **The daily logs of NBC.**
   The NBC Television Master Books (1936 to 1991) have programme logs, scripts and texts of commercials, on microfilm.
   They can prove what aired on a day when no recording exists.
-  The guide at `https://findingaids.loc.gov/repositories/5/resources/337` refuses a script (HTTP 403, checked 2026-12), so use a browser.
+  The guide at `https://findingaids.loc.gov/repositories/5/resources/337` gives a script and a browser a check for a person (checked 2026-12), so give the user the link.
   A visitor reads them at the Moving Image Research Center.
 - **The public file of a US station.**
   `https://publicfiles.fcc.gov/` has the documents that each station must file.

@@ -64,7 +64,8 @@ uvx --from internetarchive ia search 'title:"TV Times" AND mediatype:texts' -f t
 ```
 
 - **A page of BBC Genome.**
-  Read it with `lmt archive get`, find it with a web search with `site:genome.ch.bbc.co.uk`, or use a browser.
+  Read it with `lmt archive get`, or find it with a web search with `site:genome.ch.bbc.co.uk`.
+  The live page gives a script and a browser a check for a person (checked 2026-12), so give the user its link.
 - **A listing gives the plan, and not the broadcast.**
   A strike, a sports event or a news event changed the schedule.
   *TV Times* also has gaps and emergency editions from print strikes, from the late 1950s to the early 1980s.
@@ -117,7 +118,8 @@ uvx --from internetarchive ia search 'title:"TV Times" AND mediatype:texts' -f t
   The rules are at `https://www.bbc.co.uk/archiveservices/archive-access-for-non-commercial-use`.
 - **The sound collection of the British Library.**
   It has radio recorded from the air since 1963, and BBC recordings.
-  The catalogue is at `http://sami.bl.uk/`, and it needs cookies, so use a browser.
+  The catalogue is at `http://sami.bl.uk/`, and it needs cookies.
+  Its first page asks for a click on "OK" (checked 2026-12), so use a browser that can click, or give the user the link.
   A person listens in the reading room, by appointment.
   Trap: since the cyber-attack of 2023, some items are not available.
   Examples are video, and national radio with a shelfmark that starts with BNR, BNT or NRA.
@@ -175,7 +177,7 @@ The regional archives also hold local BBC news, amateur films and the films of l
 | Area | Archive | Holdings and access |
 | --- | --- | --- |
 | Midlands | MACE, `https://www.macearchive.org/` | More than 75,000 titles. The search on the site needs a browser. |
-| Yorkshire and the North East | Yorkshire and North East Film Archives, `https://www.yfanefa.com/search/results?query=<words>` | Also regional BBC news, 1957 to 1991. The results load with scripts, so use a browser. |
+| Yorkshire and the North East | Yorkshire and North East Film Archives, `https://www.yfanefa.com/search/results?query=<words>` | Also regional BBC news, 1957 to 1991. The results load with scripts, so use a browser. Trap: a browser drops the words of this address (checked 2026-12), so type them in the page. |
 | North West | North West Film Archive, `https://www.mmu.ac.uk/north-west-film-archive/search-the-catalogues` | BBC North West from 1966 to 1986: more than 15,000 news items and almost 700 documentaries. The catalogues open only inside the university, so the user asks the archive. |
 | East of England | East Anglian Film Archive, `https://eafa.org.uk/` | Anglia. It gives a script a human check (HTTP 405). |
 | South West | The Box, `https://theboxplymouth.com/collections/moving-image/` | Westward and TSW. Trap: `swfta.co.uk`, the old address, is a domain for sale. |
@@ -222,7 +224,7 @@ Use them also to find a person who has more of the same tape.
   Trap: most of it is not digitised, and UTV gives the cost of a transfer.
 - **A programme that RTÉ does not have**: ask PRONI for it too, because the UTV archive can hold a copy.
 - **Irish newspapers**: `https://www.irishnewsarchive.com/`, paid.
-  It gives a script a block page, so use a browser.
+  It gives a script and a browser a check for a person (checked 2026-12), so give the user the link.
 - **Search in Irish too**: "clár" (programme), "fógra" (commercial), "cartlann" (archive), and the titles of TG4 and Raidió na Gaeltachta.
 
 ## Collectors and communities
@@ -243,7 +245,7 @@ Use them also to find a person who has more of the same tape.
 | Site | Access |
 | --- | --- |
 | Gumtree, `https://www.gumtree.com/search?q=<words>` | It answers a script. |
-| Adverts.ie, `https://www.adverts.ie/for-sale/q_<words>/` | It refuses a script (HTTP 403), so use a browser. |
+| Adverts.ie, `https://www.adverts.ie/for-sale/q_<words>/` | It gives a script and a browser a check for a person (checked 2026-12), so give the user the link. |
 | DoneDeal, Ireland, `https://www.donedeal.ie/all?words=<words>` | It gives a script a security check (HTTP 403), so use a browser. |
 
 ## Terms

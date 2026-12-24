@@ -94,6 +94,7 @@ def browser(**options: Unpack[BrowserOptions]) -> Result:
     The text of a frame is not in the file: open its link.
     status is the status of the first answer, and it is no proof: read the text.
     A sign-in wall and an error page of the site come back as a normal page.
+    A check that the command does not know also does.
 
     The code page_refused means that a check for a person stays on the page. The
     files show it, and the page goes to the user.

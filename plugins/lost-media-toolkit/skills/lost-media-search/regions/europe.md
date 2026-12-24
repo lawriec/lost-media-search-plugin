@@ -58,7 +58,7 @@ Add these words to the title.
 - **Europeana**, for the digital collections of many libraries, archives and museums: `https://www.europeana.eu/en/search?query=<words>&qf=TYPE:"VIDEO"`.
   Use `TYPE:"SOUND"` for sound.
 - **The European Film Gateway**, for the collections of film archives: `https://www.europeanfilmgateway.eu/`.
-  Trap: its search refuses a script (HTTP 403), so use a browser.
+  Trap: its search refuses a script and a browser (HTTP 403, checked 2026-12), so give the user the link.
 - **EUscreen**, for thousands of programmes from the archives of European broadcasters: `https://euscreen.eu/collections/`.
   Its results load with scripts.
 
@@ -128,7 +128,7 @@ Add these words to the title.
   The GDR press needs a free log-in.
   Open each other paper from the list of titles (Digitalisierte Zeitungstitel).
 - **The Österreichische Mediathek**, for Austrian sound and video recordings: `https://www.mediathek.at/`.
-- **Memobase**, for the audiovisual heritage of Switzerland: `https://memobase.ch/`.
+- **Memobase**, for the audiovisual heritage of Switzerland: `https://memobase.ch/de/search?term=<words>`.
   It refuses a script (HTTP 403), so use a browser.
 - **Newspapers of French Switzerland**: `https://www.letempsarchives.ch/recherche?q=<words>` holds the Journal de Genève, the Gazette de Lausanne and Le Nouveau Quotidien.
   These papers can also have the programmes of French channels.
@@ -148,7 +148,7 @@ Add these words to the title.
   That address gives the text of the article.
   Trap: a date range without its parentheses can give 0 results.
 
-- **Beeld & Geluid**, the archive of Dutch broadcasting: `https://www.beeldengeluid.nl/`.
+- **Beeld & Geluid**, the archive of Dutch broadcasting: `https://schatkamer.beeldengeluid.nl/zoeken?q=<words>`.
   Its catalogue search gives a script no answer, so use a browser.
 
 - **The wiki of Beeld & Geluid**, with about 21,000 articles on Dutch programmes, makers and episodes:
@@ -172,10 +172,11 @@ Add these words to the title.
 
 - **DR-arkivet, Denmark**, for the TV and radio of DR from 1950 on, open to all: `https://www.kb.dk/find-materiale/dr-arkivet/find?q=<words>`.
   It loads with scripts.
+  Trap: from 2027-01-01, the recordings play only in Mediestream, at the locations of the Royal Danish Library, such as Copenhagen and Aarhus.
   The search reads the title, the channel, the time and the description, and it finds only the exact form of a word.
   So use `?` for one letter and `*` for more letters, also before a word.
 
-- **Mediestream, Denmark**, for broadcasts of all Danish channels from 2006, some older ones, newspapers and cinema commercials: `https://www2.statsbiblioteket.dk/mediestream/`.
+- **Mediestream, Denmark**, for broadcasts of all Danish channels from 2006, some older ones, newspapers and cinema commercials: `https://www2.statsbiblioteket.dk/mediestream/tv/search/<words>`.
   It loads with scripts, and a large part of it is not open online.
 
 - **Order a Danish TV programme from before 2006**: the library puts it in Mediestream for a registered user.
@@ -205,7 +206,7 @@ Add these words to the title.
 
 - **The radio and TV archive RTVA of KAVI, Finland**, for Finnish broadcasts that are not online: `https://rtva.kavi.fi/`.
   A person watches them at workstations in university libraries and the national library.
-  The catalogue gives a script no answer, so use a browser.
+  The catalogue gave a script and a browser no answer (checked 2026-12), so give the user the link.
 
 - **Elonet, Finland**, for Finnish films: `https://elonet.finna.fi/`.
   It refuses a script with a Cloudflare challenge, so search with `site:elonet.finna.fi`.
@@ -259,33 +260,34 @@ Add these words to the title.
 ## Sources that refuse a script
 
 These sources gave a script no usable page (checked 2026-12-22).
-Read them in a web archive, search them with `site:`, or use a browser.
+The table tells what a visible browser got.
+Where the page does not open, read a web archive or search with `site:`, then give the user the link.
 
-| Country | Source | State |
+| Country | Source | In a browser (checked 2026-12-24) |
 | --- | --- | --- |
-| Croatia | Digital collections of the national library, with newspapers and magazines, `https://digitalna.nsk.hr/` | Cloudflare challenge |
-| Czechia | Filmový přehled, a database of Czech films by the national film archive, `https://www.filmovyprehled.cz/` | Cloudflare challenge |
-| Czechia | FDB, a database of films and TV series, `https://www.fdb.cz/` | Cloudflare challenge |
-| Czechia | Dabingforum, a forum with the casts of Czech dubs, `https://www.dabingforum.cz/` | Cloudflare challenge |
-| Estonia | DIGAR, the digitised Estonian newspapers, `https://dea.digar.ee/` | Cloudflare challenge |
-| Estonia | The TV and radio archive of the broadcaster ERR, `https://arhiiv.err.ee/` | Cloudflare challenge |
-| Germany | Wunschliste, for broadcast dates and news of TV series, `https://www.wunschliste.de/` | Empty answer (HTTP 202) |
+| Croatia | Digital collections of the national library, with newspapers and magazines, `https://digitalna.nsk.hr/` | A check for a person stays |
+| Czechia | Filmový přehled, a database of Czech films by the national film archive, `https://www.filmovyprehled.cz/` | A check for a person stays |
+| Czechia | FDB, a database of films and TV series, `https://www.fdb.cz/` | A check for a person stays |
+| Czechia | Dabingforum, a forum with the casts of Czech dubs, `https://www.dabingforum.cz/` | A check for a person stays |
+| Estonia | DIGAR, the digitised Estonian newspapers, `https://dea.digar.ee/` | Opens. Search with `https://dea.digar.ee/?a=q&txq=<words>&r=1&results=1` |
+| Estonia | The TV and radio archive of the broadcaster ERR, `https://arhiiv.err.ee/` | Opens |
+| Germany | Wunschliste, for broadcast dates and news of TV series, `https://www.wunschliste.de/` | A check for a person stays |
 | Greece | The digitised newspapers of the national library, `https://efimeris.nlg.gr/` | No answer |
-| Hungary and its neighbours | Arcanum, scans of newspapers and magazines, `https://adt.arcanum.com/` | HTTP 403 |
-| Iceland | Timarit.is, newspapers and magazines, `https://timarit.is/` | Bot check |
-| Portugal | Hemeroteca Digital of Lisbon, newspapers and magazines, `https://hemerotecadigital.cm-lisboa.pt/` | Cloudflare challenge |
-| Romania | Cinemagia, a database of films, series and TV programmes, `https://www.cinemagia.ro/` | Cloudflare challenge |
-| Spain | Hemeroteca Digital of the national library, newspapers and magazines, `https://hemerotecadigital.bne.es/` | Bot check |
-| Spain | Biblioteca Virtual de Prensa Histórica, old and regional newspapers, `https://prensahistorica.mcu.es/` | HTTP 403 |
-| Sweden | Svensk Filmdatabas, for films shown in Sweden, `https://www.svenskfilmdatabas.se/` | Bot check |
+| Hungary and its neighbours | Arcanum, scans of newspapers and magazines, `https://adt.arcanum.com/` | Opens. The search `https://adt.arcanum.com/en/search/results/?query=<words>` shows short passages, and a full page needs a subscription |
+| Iceland | Timarit.is, newspapers and magazines, `https://timarit.is/` | A check for a person stays |
+| Portugal | Hemeroteca Digital of Lisbon, newspapers and magazines, `https://hemerotecadigital.cm-lisboa.pt/` | A check for a person stays |
+| Romania | Cinemagia, a database of films, series and TV programmes, `https://www.cinemagia.ro/` | A check for a person stays |
+| Spain | Hemeroteca Digital of the national library, newspapers and magazines, `https://hemerotecadigital.bne.es/` | Opens |
+| Spain | Biblioteca Virtual de Prensa Histórica, old and regional newspapers, `https://prensahistorica.mcu.es/` | Refuses the browser (HTTP 429) |
+| Sweden | Svensk Filmdatabas, for films shown in Sweden, `https://www.svenskfilmdatabas.se/` | `lmt browser` cannot read it: use the harness browser, or give the user the link |
 | Sweden | Filmarkivet, free shorts, newsreels and commercials, `https://www.filmarkivet.se/` | No answer |
-| Switzerland | e-newspaperarchives.ch, Swiss newspapers, `https://www.e-newspaperarchives.ch/` | Cloudflare challenge |
+| Switzerland | e-newspaperarchives.ch, Swiss newspapers, `https://www.e-newspaperarchives.ch/` | A check for a person stays |
 
 ## Communities that identify songs
 
 These communities look for unidentified songs in one language, and their users also know the local tapes and radio stations.
 The user joins and asks.
-The subreddit pages give a script a challenge.
+The subreddit pages give a script and a browser a check for a person (checked 2026-12).
 
 - **Lostwave Italia**: `https://discord.gg/jhpypG3aen` and `https://www.reddit.com/r/LostwaveItalia/`.
 - **Polish Lostwave**: `https://discord.gg/HVMcZ3tnMr` and `https://www.reddit.com/r/polish_lostwave/`.
@@ -293,14 +295,15 @@ The subreddit pages give a script a challenge.
 ## Shops that refuse a script
 
 These shops refuse a script (HTTP 403), so use a browser.
+Where the check stays, give the user the link.
 
-| Country | Search address |
-| --- | --- |
-| France | `https://www.leboncoin.fr/recherche?text=<words>` |
-| Estonia | `https://www.osta.ee/` |
-| Hungary | `https://www.vatera.hu/` |
-| Italy | `https://www.subito.it/annunci-italia/vendita/usato/?q=<words>` |
-| Poland | `https://allegro.pl/listing?string=<words>` |
-| Serbia | `https://www.kupujemprodajem.com/` |
-| Spain | `https://es.wallapop.com/search?keywords=<words>` |
-| Switzerland | `https://www.ricardo.ch/de/s/<words>/` |
+| Country | Search address | In a browser (checked 2026-12-24) |
+| --- | --- | --- |
+| France | `https://www.leboncoin.fr/recherche?text=<words>` | A check for a person stays |
+| Estonia | `https://www.osta.ee/?fuseaction=search.search&q[q]=<words>` | Opens |
+| Hungary | `https://www.vatera.hu/listings/index.php?q=<words>` | Opens |
+| Italy | `https://www.subito.it/annunci-italia/vendita/usato/?q=<words>` | Opens |
+| Poland | `https://allegro.pl/listing?string=<words>` | A check for a person stays |
+| Serbia | `https://www.kupujemprodajem.com/` | Opens, but its search asks for a sign-in |
+| Spain | `https://es.wallapop.com/search?keywords=<words>` | Opens |
+| Switzerland | `https://www.ricardo.ch/de/s/<words>/` | Opens |

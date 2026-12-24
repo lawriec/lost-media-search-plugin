@@ -59,7 +59,7 @@ Do these steps in this order.
 
 5. **The listening history of a person with the same taste.**
    A Last.fm profile that played several identified songs of the uploader can show the title of the unidentified one.
-   `https://www.last.fm/user/<name>/library` gives a script a browser challenge (checked 2026-12), so use a browser.
+   `https://www.last.fm/user/<name>/library` gives a script and a browser a captcha (checked 2026-12), so give the user the link.
 
 6. **A title from the chorus.**
    The line that the singer repeats is often the title.
@@ -75,8 +75,9 @@ Do these steps in this order.
 9. **Libraries of stock and production music.**
    Use them for a song from a film, a TV programme, a shop, a fitness tape or a video.
    A library sells its songs to producers, so a store often does not have them.
-   Search a title or a line of the chorus in `https://www.apmmusic.com/search/<words>` and `https://www.extrememusic.com/search?query=<words>`.
-   Their results load with scripts, so use a browser.
+   Search a title or a line of the chorus in `https://www.extrememusic.com/search?query=<words>`.
+   Its results load with scripts, so use a browser.
+   `https://www.apmmusic.com/search` takes no words in its address (checked 2026-12), so type them in the page.
    `https://www.universalproductionmusic.com/` can refuse a script (HTTP 403, checked 2026-12): then use a browser.
    For old library records, read the forum `https://librarymusicthemes.com/`.
 
@@ -123,14 +124,14 @@ Trap: many works have the same title, so an entry is a candidate until a writer,
 | GEMA, Germany | `https://portal.gema.de/app/repertoiresuche/werksuche` | It needs a browser |
 | J-WID of JASRAC, Japan | `https://www2.jasrac.or.jp/eJwid/` | It answers, and its first page asks people not to search with a script. The user searches |
 | The MLC, United States | `https://portal.themlc.com/search` | It needs a browser |
-| ISWC, works of all countries by title, writer or code | `https://iswcnet.cisac.org/` | It needs a browser |
+| ISWC, works of all countries by title, writer or code | `https://iswcnet.cisac.org/` | A captcha comes before the search, so the user searches |
 | BMI, United States | `https://repertoire.bmi.com/` | It gives a script a captcha |
 | ASCAP, United States | `https://www.ascap.com/repertory` | It refuses a script (HTTP 403) |
 | SACEM, France | `https://repertoire.sacem.fr/` | It refuses a script (HTTP 403) |
 
 Use a browser for a page that needs one, and for a form.
 Use one also for ASCAP and SACEM.
-For BMI and J-WID, give the user the link and the title.
+For BMI, ISWC and J-WID, give the user the link and the title.
 
 ## Where a recording survives
 
@@ -365,7 +366,7 @@ curl -sG -A "lost-media-toolkit" https://api.kexp.org/v2/plays/ --data-urlencode
   For shortwave pirates, search the Internet Archive for "shortwave pirate" with the name of the station.
   The item `ShortwavePirateRadio` has 53 GB, so list its files first.
   For the ships and forts off the coast of Europe, read `https://www.offshoreradio.co.uk/`.
-  `https://www.thepiratearchive.net/` refuses a script (HTTP 403, checked 2026-12), so use a browser.
+  `https://www.thepiratearchive.net/` gives a script and a browser a check for a person (checked 2026-12), so give the user the link.
 - **Jingles.**
   `https://www.jinglesamplers.com/` has free montages of jingles by PAMS and other companies.
   So a station jingle can lead to the company that made it.
@@ -406,7 +407,8 @@ lmt archive list "feeds.gimletmedia.com/hearreplyall" --collapse digest
 - **Live concerts.**
   Search the collection `etree` of the Internet Archive by artist, date and place.
   `https://etreedb.org/` also lists tapes with no download, and `https://www.setlist.fm/` tells on which dates a band played a song.
-  Both give a script a challenge (checked 2026-12), so use a browser.
+  Both give a script a challenge (checked 2026-12), so use a browser for setlist.fm.
+  A check for a person stays on etreedb.org in a browser too, so give the user its link.
 - **DJ mixes.**
   Find the track list in MixesDB, in the table of the logs above.
 - **78 rpm records.**
@@ -415,7 +417,7 @@ lmt archive list "feeds.gimletmedia.com/hearreplyall" --collapse digest
   The Discography of American Historical Recordings, `https://adp.library.ucsb.edu/`, gives the sessions and the matrix numbers.
   It gives a script a human check (checked 2026-12), so give the user the link.
   The National Jukebox of the Library of Congress, `https://www.loc.gov/collections/national-jukebox/`, plays early records.
-  It refuses a script (HTTP 403, checked 2026-12), so use a browser.
+  It gives a script and a browser a check for a person (checked 2026-12), so give the user the link.
 - **Popular music in a library.**
   The ARChive of Contemporary Music in New York has more than three million recordings.
   Its catalogue is at `https://arcmusic.org/catalogs/recordings/` (checked 2026-12).

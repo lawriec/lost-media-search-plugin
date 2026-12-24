@@ -174,7 +174,7 @@ Put the full address of the lost page after the address of the list.
 | UK Government Web Archive | `https://webarchive.nationalarchives.gov.uk/ukgwa/timemap/link/<address>` | Open the address in the list. |
 | Arquivo.pt: Portugal, and pages from many countries | `https://arquivo.pt/wayback/timemap/link/<address>` | Open `https://arquivo.pt/noFrame/replay/<timestamp>id_/<address>`. |
 | Library and Archives Canada | `https://webarchiveweb.wayback.bac-lac.canada.ca/web/timemap/link/<address>` | Open the address in the list. |
-| BAnQ: Québec | `https://waext.banq.qc.ca/wayback/timemap/link/<address>` | It can give a script a challenge page with status 200: then use a browser. |
+| BAnQ: Québec | `https://waext.banq.qc.ca/wayback/timemap/link/<address>` | It can give a script a challenge page with status 200: then try later, because a browser gets a download and no page. |
 | archive.today: single pages that people saved, often social posts and news | `http://archive.today/timemap/<address>` | A captcha for a script: give the user `https://archive.ph/newest/<address>`, which opens the newest copy. |
 
 ```bash
@@ -188,7 +188,7 @@ curl -sL -m 120 -A "lost-media-toolkit" "https://wayback.archive-it.org/all/time
 - Trap: the front page of a large site can give a list of 50 MB or more, so ask for the exact page.
 - **More archives with such a list**: `https://raw.githubusercontent.com/oduwsdl/MemGator/master/docs/archives.json` gives the address `timemap` of each.
   Trap: many refuse a script, such as those of Iceland, Australia, Scotland, Israel and the Library of Congress (checked 2026-12).
-  Use a browser for them.
+  Those five also gave a browser a check for a person, so give the user the address.
 
 **A full-text search** finds a page when you do not know its address.
 The Wayback Machine has none, but Arquivo.pt has one, also for pages that are not Portuguese:
@@ -213,7 +213,7 @@ Each address answers a script, if its row does not say something else (checked 2
 | Catalonia | `https://padicat.cat/` | Open copies, with a search by address or word |
 | Slovenia | `https://arhiv.nuk.uni-lj.si/` | Open copies, with a search by domain, by subject and in the text |
 | Estonia | `https://veebiarhiiv.digar.ee/` | Open copies only for public bodies and for sites that gave permission |
-| Iceland | `https://vefsafn.is/` | Open copies, but its list of captures refuses a script (HTTP 403): use a browser |
+| Iceland | `https://vefsafn.is/` | Open copies, but its list of captures gives a script and a browser a check for a person: give the user the link |
 | Austria | `https://webarchiv.onb.ac.at/` | A search by address and in the text; the copies are in the reading rooms |
 | Switzerland | `https://www.e-helvetica.nb.admin.ch/` | A search that needs a browser; the copies are in the reading rooms |
 | Norway | `https://www.nb.no/samlingen/nettarkivet/` | Sites under `.no`; ask the library for access |

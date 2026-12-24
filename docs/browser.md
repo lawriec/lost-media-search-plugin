@@ -44,6 +44,8 @@ No option changes a rule.
   The script gives one text in JSON, so that the read of the result does not go to the page again.
   It hides each `toJSON` that a library of the page adds, such as the one of Prototype.js 1.6.
 - The script reads the title and the body through the prototype of the document, because an element with the name `title` or `body` hides them.
+- Playwright needs the `Map` of the page.
+  A page that puts its own object in that place, such as `https://www.svenskfilmdatabas.se/`, gives `page_failed` with the text "Map is not a constructor".
 - The text file has the title, the address, the visible text and the links.
   The result and the messages give at most 200 characters of the title.
   Each link is there one time, with its full address and its text.
@@ -60,11 +62,18 @@ The result has `url`, `final_url`, `title`, `status`, `client` (the User-Agent),
 
 `check_seen` is true when two things are true at the end:
 
-- The last document had the header of a check (`cf-mitigated` or `x-amzn-waf-action`), or the page shows the words "Just a moment..." or "Let's confirm you are human".
+- The page shows one of the marks of a check in the table below.
 - The page has at most 1,000 characters of text, because an article can hold these words.
 
+| Mark | Where it is | Check |
+| --- | --- | --- |
+| `cf-mitigated`, `x-amzn-waf-action` | A header of the last document | Cloudflare, and the firewall of Amazon |
+| The words of `CHECKS` in `services/web_page.py` | The title or the text | Cloudflare, Amazon, Reddit, Fastly, Anubis, Baidu, and the own check pages of some archives and shops |
+| The addresses of `CHECK_FRAMES` in `services/web_page.py` | The address of a frame | DataDome and Imperva, whose check is in a frame, so the page has no text |
+
 The command then stops with `page_refused`, and the files are a partial result.
-A sign-in wall and an error page of the site come back as a normal page.
+A sign-in wall, a consent page, a page that blocks the visitor with no check, and an error page of the site come back as a normal page.
+A site can also have a check that the command does not know, so the agent reads the text or the screenshot.
 
 | Code | Exit code | When |
 | --- | --- | --- |
@@ -128,7 +137,7 @@ The workflow `Systems` runs this command on Ubuntu and adds the folder of its te
 
 | Test | How to run it | What it proves |
 | --- | --- | --- |
-| `test_browser.py` | `uv run task test` | Each result and each error, with the false Playwright of `tests/toolkit/fake_browser.py` |
+| `test_browser.py`, `test_browser_checks.py` | `uv run task test` | Each result and each error, with the false Playwright of `tests/toolkit/fake_browser.py` |
 | `test_start_browser.py` | `uv run task start-browser`, with a display. The workflow `Systems` runs it on Linux with `xvfb-run`, and on Windows | The real Chromium opens a page of a server on 127.0.0.1: the text, the links, the PNG, the true client name, and no cookie of the first run in the second one |
 | `test_live_browser.py` | A person starts it: `uv run --locked pytest tests/toolkit/commands/test_live_browser.py -m live --no-cov` | How many of 15 difficult pages open. It is a count and not a gate |
 

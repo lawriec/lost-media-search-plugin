@@ -78,14 +78,15 @@ curl -sL --compressed -A "lost-media-toolkit" "https://adb.arcadeitalia.net/serv
 | PEGI, Europe | `https://pegi.info/search-pegi?q=<title>` |
 | USK, Germany | `https://usk.de/?s=<title>` |
 | CERO, Japan, from April 2004 | `https://www.cero.biz/search/search.cgi?name=<title>`, in the character set EUC-JP |
-| Australia | `https://www.classification.gov.au/` gave a script no answer (checked 2026-12), so use a browser. |
+| Australia | `https://www.classification.gov.au/search/title?search=<title>` in a browser, because it gave a script no answer (checked 2026-12) |
 
 Trap: a site does not show each old rating.
 So ask the support of the board about a game that has no page.
 
 - **The credits and the releases by region.**
   MobyGames, `mobygames.com`, names the developers, who are contacts.
-  It refuses a script (checked 2026-12), so read an archived copy, or use a browser.
+  It gives a script and a browser a check for a person (checked 2026-12).
+  So read an archived copy, or give the user the link.
 - **Magazines, press material and papers of developers.**
   The Video Game History Foundation has a full-text search at `https://archive.gamehistory.org/search?q=<words>`.
   Trap: a script gets the count of the results, but not their titles.
@@ -155,7 +156,7 @@ curl -sL -A "lost-media-toolkit" --data-urlencode "fnombre=gaelco" "https://www.
 | Unseen64, `unseen64.net` | Cancelled games, beta versions and removed content, with pictures and videos, mainly for consoles up to the seventh generation: `https://www.unseen64.net/?s=<title>`. The search refuses a script (HTTP 403, checked 2026-12): search the web with `site:unseen64.net`, or use a browser. |
 | Games That Weren't, `gamesthatwerent.com` | Cancelled games for home computers such as the Commodore 64, the Amiga and the Atari ST. Each entry tells if a download exists: `https://www.gamesthatwerent.com/?s=<title>` |
 | Lost Levels, `lostlevels.org` | Articles and a forum about games that were never sold, with no news after 2015 (checked 2026-12) |
-| The Cutting Room Floor, `tcrf.net` | Unused content, debug menus, and the differences between prototypes and releases. It refuses a script (HTTP 403, checked 2026-12): read an archived copy, or use a browser. |
+| The Cutting Room Floor, `tcrf.net` | Unused content, debug menus, and the differences between prototypes and releases. It gives a script and a browser a check for a person (checked 2026-12): read an archived copy, or give the user the link. |
 
 - **The person who found a prototype.**
   The page of a prototype names the person or the group.
@@ -215,8 +216,8 @@ curl -sL --compressed -A "lost-media-toolkit" "https://stuffed18.github.io/ipa-a
   The line below searches the Java games.
   The lists `Phoneky-J2ME-Apps-list.txt`, `Phoneky-Symbian-Games.csv` and `Phoneky-Symbian-Apps.csv` hold the other parts.
   Trap: the archive with the games has 63 GB.
-  So take the number of the game from the list, and open its page `https://phoneky.com/games/?id=j1j<number>` in a browser.
-  The page gives a script a browser check (checked 2026-12).
+  So take the number of the game from the list, for its page `https://phoneky.com/games/?id=j1j<number>`.
+  The page refuses a script and a browser (HTTP 403, checked 2026-12).
   Its archived copy has the description: `lmt archive get "https://phoneky.com/games/?id=j1j<number>" --text`.
 
 ```bash
@@ -260,8 +261,8 @@ Use this order:
 1. Search Flashpoint Archive, `https://flashpointarchive.org/search?query=<title>`.
    It has Flash, Shockwave, Unity, Java, HTML5 and many other formats.
    It hides adult entries until the option "Show NSFW Entries" is on.
-   For a game that it does not have, open its wiki `https://flashpointarchive.org/datahub/Main_Page` in a browser.
-   Trap: the wiki refuses a script (HTTP 403, checked 2026-12).
+   For a game that it does not have, give the user its wiki, `https://flashpointarchive.org/datahub/Main_Page`.
+   Trap: the wiki gives a script and a browser a check for a person (checked 2026-12).
    It has the list of wanted games, and the request form for the user.
 2. Search Newgrounds, `newgrounds.com`.
    It still hosts its Flash games and movies, and plays most of them in the browser.
@@ -357,7 +358,7 @@ uvx --from internetarchive ia search 'identifier:gmod_addons_2937574904_*'
 - **A demo, an intro, a disk magazine or its music.**
   Search the demoscene database at `https://www.pouet.net/search.php?what=<title>&type=prod`, and get one entry as JSON from `https://api.pouet.net/v1/prod/?id=<number>`.
   Search the files of parties and groups at `https://files.scene.org/search/?q=<name>`.
-  A second database, `demozoo.org`, refuses a script (HTTP 403, checked 2026-12), so use a browser.
+  A second database, `demozoo.org`, gives a script and a browser a check for a person (checked 2026-12), so give the user the link.
 
 ## Files that the user runs
 
