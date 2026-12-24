@@ -35,8 +35,8 @@ def shared_state(tmp_path_factory: pytest.TempPathFactory) -> Path:
 def pace_between_the_tests(shared_state: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     """Keep the pace of each site also from one test to the next one.
 
-    The time of the last request is in the state folder, and each test of the toolkit
-    has its own one.
+    The time of the last request is in the state folder, and each test in the
+    other files has its own one.
     """
     monkeypatch.setenv("LMT_HOME", str(shared_state))
 
