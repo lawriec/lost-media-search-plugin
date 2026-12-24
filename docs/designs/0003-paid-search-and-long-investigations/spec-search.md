@@ -1,6 +1,6 @@
 # 0003: Paid search and long investigations, technical specification of search and money
 
-Status: Active
+Status: Complete
 
 For [PRD 0003](prd.md).
 

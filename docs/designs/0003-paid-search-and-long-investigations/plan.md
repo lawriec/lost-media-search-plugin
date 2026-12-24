@@ -1,6 +1,6 @@
 # 0003: Paid search and long investigations, implementation plan
 
-Status: Active
+Status: Complete
 
 For [PRD 0003](prd.md).
 
@@ -193,6 +193,11 @@ Done when:
   At its stop, `INVESTIGATION.md` had the correct state of each avenue, it stopped only for a true reason of the stop rule, and each dead end has its method.
   Its report names the blind spots that stay open, and gives the total cost one time.
 - The README of the plugin records the results.
+
+The maintainer released version 3.0.0 on 2026-12-24 with one point of this package not done.
+No long run stopped only for a true reason of the stop rule: three runs in Claude Code failed, and the run in Codex is not complete.
+No run tested the last corrections.
+The README of the plugin gives these results.
 
 ### Package G: the release
 
