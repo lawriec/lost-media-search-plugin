@@ -279,7 +279,7 @@ lmt torrent info "magnet:?xt=urn:btih:08ada5a7a6183aae1e09d831df6748d566095a10&d
    Put the date and the source in the name of the folder:
 
    ```bash
-   lmt torrent get "magnet:?xt=urn:btih:08ada5a7a6183aae1e09d831df6748d566095a10&dn=Sintel" --files 1 --dest "files/<date>-torrent-sintel" --json
+   lmt torrent get "magnet:?xt=urn:btih:08ada5a7a6183aae1e09d831df6748d566095a10&dn=Sintel" --files 1 --out "files/<date>-torrent-sintel" --json
    ```
 
 - Give a higher `--max-size` only after the user approves the size, or when a standing approval covers it.
@@ -290,7 +290,7 @@ A torrent of obscure media often has one or two seeds, who are online only at so
 So a download can stop for days and then complete.
 
 1. After `no_metadata`, run `lmt torrent info` again on different days and at different hours.
-2. After `no_peers`, run `lmt torrent get` again with the same `--dest`, on different days and at different hours.
+2. After `no_peers`, run `lmt torrent get` again with the same `--out`, on different days and at different hours.
 3. Call the torrent a dead end only after attempts over at least 7 days.
    Write the info hash, the dates of the attempts and the best progress in the dead end.
    Another person can then try again later.

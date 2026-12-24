@@ -10,6 +10,7 @@ import click
 from lost_media_toolkit.commands.params import (
     NAMES,
     check_period,
+    join,
     period_options,
     refuse,
 )
@@ -44,7 +45,7 @@ class ListOptions(Selection):
 
     url: str | None
     match: str | None
-    extensions: tuple[str, ...] | None
+    extensions: tuple[str, ...]
     word: str | None
     mime: str | None
     status: int | None
@@ -81,10 +82,11 @@ IN = click.option(
 )
 CRAWL = click.option(
     "--crawl",
+    type=NAMES,
     multiple=True,
-    metavar="ID",
-    help="With --in commoncrawl: read only this crawl, such as CC-MAIN-2016-50. "
-    "Repeat the option for more crawls.",
+    callback=join,
+    metavar="ID[,ID...]",
+    help="With --in commoncrawl: read only these crawls, such as CC-MAIN-2016-50.",
 )
 MAX_CRAWLS = click.option(
     "--max-crawls",
@@ -106,6 +108,8 @@ FILTERS = (
         "--ext",
         "extensions",
         type=NAMES,
+        multiple=True,
+        callback=join,
         metavar="EXT[,EXT...]",
         help="Only addresses with one of these file extensions, such as swf,flv.",
     ),
@@ -187,7 +191,10 @@ def refuse_pattern(url: str, next_step: str) -> None:
         return
     message = f"'{url}' is a pattern, and not a URL."
     raise InvalidInputError(
-        message, not_done="the command sent no request.", next_step=next_step
+        message,
+        not_done="the command sent no request.",
+        next_step=next_step,
+        code="not_a_page",
     )
 
 
@@ -205,6 +212,7 @@ def start_of(
             message,
             not_done="the command sent no request.",
             next_step=f"run `lmt archive {kind} <url>`, or give --resume.",
+            code="invalid_input",
         )
     refuse_pattern(
         url,
@@ -217,9 +225,7 @@ def start_of(
         match=options["match"] or usual,
         since=options.get("since"),
         until=options.get("until"),
-        extensions=tuple(
-            name.lstrip(".").lower() for name in options["extensions"] or ()
-        ),
+        extensions=tuple(name.lstrip(".").lower() for name in options["extensions"]),
         word=options["word"],
         mime=options["mime"],
         status=options["status"],

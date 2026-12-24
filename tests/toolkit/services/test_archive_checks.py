@@ -80,7 +80,9 @@ def test_a_wayback_machine_that_is_down_gets_no_second_request(web: FakeWeb) -> 
 
 def test_a_dead_proxy_gives_its_own_remedy(web: FakeWeb) -> None:
     """Access to the hosts of the archives does not help here."""
-    dead = NetworkBlockedError("x.", not_done="x.", next_step="start the proxy.")
+    dead = NetworkBlockedError(
+        "x.", not_done="x.", next_step="start the proxy.", code="dead_proxy"
+    )
     web.add(AVAILABLE, dead)
     web.add(COLLINFO, dead)
     web.add(DATA, dead)

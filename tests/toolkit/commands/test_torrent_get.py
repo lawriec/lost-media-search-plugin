@@ -54,7 +54,7 @@ def run_get(source: str, files: str, dest: Path, *args: str) -> Result:
             source,
             "--files",
             files,
-            "--dest",
+            "--out",
             str(dest),
             *args,
             "--json",
@@ -172,7 +172,7 @@ def test_with_no_peers_the_download_stops_and_a_new_attempt_resumes(
     assert first.exit_code == ServiceFailedError.exit_code
     error = envelope_of(first)["error"]
     assert error["code"] == "no_peers"
-    assert "try again later with the same --dest" in error["next"]
+    assert "try again later with the same --out" in error["next"]
     assert "attempts over 7 days" in error["next"]
     assert (dest / bittorrent.RESUME_FILE).is_file()
     first_attempts = record_of(dest)["attempts"]
@@ -262,7 +262,7 @@ def test_the_plain_text_gives_each_file_and_the_folder(tmp_path: Path) -> None:
     dest = tmp_path / "dest"
 
     result = CliRunner().invoke(
-        main, ["torrent", "get", seeder.magnet, "--files", "2", "--dest", str(dest)]
+        main, ["torrent", "get", seeder.magnet, "--files", "2", "--out", str(dest)]
     )
 
     lines = result.stdout.splitlines()
@@ -279,7 +279,7 @@ def test_a_folder_with_other_files_is_refused(tmp_path: Path) -> None:
 
     result = run_get(str(made.path), "0", dest)
 
-    assert envelope_of(result)["error"]["code"] == "dest_in_use"
+    assert envelope_of(result)["error"]["code"] == "folder_exists"
     assert result.exit_code == InvalidInputError.exit_code
 
 
@@ -293,7 +293,7 @@ def test_the_folder_of_another_torrent_is_refused(tmp_path: Path) -> None:
 
     result = run_get(str(made.path), "0", dest)
 
-    assert envelope_of(result)["error"]["code"] == "dest_in_use"
+    assert envelope_of(result)["error"]["code"] == "folder_exists"
 
 
 @pytest.mark.parametrize(
@@ -301,7 +301,7 @@ def test_the_folder_of_another_torrent_is_refused(tmp_path: Path) -> None:
     [
         ("3", (), "invalid_index"),
         ("1", (), "invalid_index"),
-        ("0", ("--max-size", "0.00001"), "too_large"),
+        ("0", ("--max-size", "10KB"), "too_large"),
     ],
     ids=["no such index", "pad file", "too large"],
 )
@@ -346,7 +346,7 @@ def test_the_selection_of_a_magnet_is_checked_after_the_metadata(
     seeder = Seeder(make_torrent(tmp_path, FILES))
     dest = tmp_path / "dest"
 
-    result = run_get(seeder.magnet, "0", dest, "--max-size", "0.00001")
+    result = run_get(seeder.magnet, "0", dest, "--max-size", "10KB")
 
     assert envelope_of(result)["error"]["code"] == "too_large"
     assert seeder.blocks_sent() == 0
@@ -429,18 +429,6 @@ def test_an_archive_magnet_gives_the_http_url_after_the_metadata(
     assert seeder.blocks_sent() == 0
 
 
-def test_a_folder_that_cannot_be_made_is_refused(tmp_path: Path) -> None:
-    """A folder that cannot be made is a problem of the input."""
-    seeder = Seeder(make_torrent(tmp_path, FILES))
-    in_the_way = tmp_path / "file"
-    in_the_way.touch()
-
-    result = run_get(seeder.magnet, "0", in_the_way / "dest")
-
-    assert envelope_of(result)["error"]["code"] == "dest_not_writable"
-    assert result.exit_code == InvalidInputError.exit_code
-
-
 def test_a_file_that_cannot_be_written_stops_with_the_cause(
     tmp_path: Path, tracker: Tracker
 ) -> None:
@@ -456,7 +444,7 @@ def test_a_file_that_cannot_be_written_stops_with_the_cause(
 
     result = run_get(str(made.path), "0", dest, "--idle-timeout", "5")
 
-    assert envelope_of(result)["error"]["code"] == "dest_not_writable"
+    assert envelope_of(result)["error"]["code"] == "not_writable"
     assert result.exit_code == InvalidInputError.exit_code
 
 
@@ -470,7 +458,7 @@ def test_a_disk_error_after_the_last_piece_is_not_a_success(
     result = run_get(seeder.magnet, "0", tmp_path / "dest")
 
     assert result.exit_code == InvalidInputError.exit_code
-    assert envelope_of(result)["error"]["code"] == "dest_not_writable"
+    assert envelope_of(result)["error"]["code"] == "not_writable"
 
 
 @pytest.mark.usefixtures("no_swarm")

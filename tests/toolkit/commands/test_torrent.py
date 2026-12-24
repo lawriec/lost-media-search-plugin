@@ -1,5 +1,6 @@
 """The command `lmt torrent info`, the import of libtorrent, and the doctor check."""
 
+import errno
 import importlib
 import importlib.abc
 import json
@@ -12,7 +13,7 @@ from pathlib import Path
 import libtorrent as lt
 import pytest
 from click.testing import CliRunner, Result
-from lost_media_toolkit.client import bittorrent
+from lost_media_toolkit.client import bittorrent, state
 from lost_media_toolkit.commands.cli import main
 from lost_media_toolkit.models import torrent_files
 from lost_media_toolkit.models.errors import (
@@ -208,7 +209,7 @@ def test_an_archive_magnet_gets_no_scrape(tmp_path: Path, tracker: Tracker) -> N
 
 @pytest.mark.parametrize(
     "command",
-    [["info"], ["get", "--files", "0", "--dest", "dest"]],
+    [["info"], ["get", "--files", "0", "--out", "dest"]],
     ids=["info", "get"],
 )
 def test_the_metadata_step_asks_no_web_seed(
@@ -257,9 +258,11 @@ def test_the_plain_text_gives_one_line_for_each_file(tmp_path: Path) -> None:
     ]
 
 
-@pytest.mark.parametrize("source", ["missing.torrent", "magnet:?xt=urn:btih:zz"])
+@pytest.mark.parametrize(
+    "source", ["https://example.com/a.torrent", "magnet:?xt=urn:btih:zz"]
+)
 def test_a_source_that_is_not_a_torrent_is_a_usage_error(source: str) -> None:
-    """A wrong path or a damaged magnet stops before the swarm."""
+    """A web address or a damaged magnet stops before the swarm."""
     envelope = run_info(source)
 
     assert envelope["error"]["code"] == "invalid_source"
@@ -405,7 +408,7 @@ def test_a_libtorrent_that_does_not_load_gives_the_remedy_of_the_system(
 )
 @pytest.mark.parametrize(
     "args",
-    [("info", "x.torrent"), ("get", "x.torrent", "--files", "0", "--dest", "out")],
+    [("info", "x.torrent"), ("get", "x.torrent", "--files", "0", "--out", "out")],
     ids=["info", "get"],
 )
 def test_with_no_libtorrent_each_command_stops_with_exit_code_3(
@@ -467,4 +470,37 @@ def test_with_no_temporary_folder_the_error_tells_what_to_set(
 
     error = run_info(f"magnet:?xt=urn:btih:{'a' * 40}")["error"]
 
-    assert (error["code"], error["exit"]) == ("no_temporary_folder", 3)
+    assert (error["code"], error["exit"]) == ("not_writable", 2)
+
+
+def test_a_file_in_place_of_the_folder_of_a_download_is_refused(tmp_path: Path) -> None:
+    """The download needs a folder, and it keeps the file of the user."""
+    made = make_torrent(tmp_path, {"a.txt": b"a" * 100})
+    out = tmp_path / "out"
+    out.write_text("mine", encoding="utf-8")
+    args = ["torrent", "get", str(made.path), "--files", "0", "--out", str(out)]
+
+    result = CliRunner().invoke(main, [*args, "--json"])
+
+    assert json.loads(result.stdout)["error"]["code"] == "not_writable"
+    assert out.read_text(encoding="utf-8") == "mine"
+
+
+def test_a_folder_of_a_download_that_cannot_be_made_is_refused(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """The first file in the folder is the one with the attempts."""
+    made = make_torrent(tmp_path, {"a.txt": b"a" * 100})
+    out = tmp_path / "out"
+
+    def refuse(_path: Path, _data: object) -> None:
+        raise PermissionError(errno.EACCES, "Permission denied")
+
+    monkeypatch.setattr(state, "write_json", refuse)
+    args = ["torrent", "get", str(made.path), "--files", "0", "--out", str(out)]
+
+    result = CliRunner().invoke(main, [*args, "--json"])
+
+    error = json.loads(result.stdout)["error"]
+    assert error["code"] == "not_writable"
+    assert "Permission denied" in error["message"]

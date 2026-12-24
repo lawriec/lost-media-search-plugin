@@ -14,7 +14,12 @@ import click
 from lost_media_toolkit.client import terminal
 from lost_media_toolkit.client.files import result_path
 from lost_media_toolkit.models.config import VERSION, redact, redact_data
-from lost_media_toolkit.models.errors import InvalidInputError, Partial, ToolkitError
+from lost_media_toolkit.models.errors import (
+    DefectError,
+    InvalidInputError,
+    Partial,
+    ToolkitError,
+)
 from lost_media_toolkit.models.results import Result
 
 MAX_CHARACTERS = 4000
@@ -97,11 +102,12 @@ def _run(name: str, *, json_output: bool, call: Callable[[], Result]) -> None:
     except ToolkitError as error:
         raise _fail(name, error, json_output=json_output) from error
     except Exception as error:
-        defect = ToolkitError(
+        defect = DefectError(
             f"an unexpected error: {type(error).__name__}: {error}",
             not_done="the command stopped before its end.",
             next_step="run 'lmt doctor'. If each check passes, "
             "report this message to the maintainer of the toolkit.",
+            code="defect",
         )
         raise _fail(name, defect, json_output=json_output) from error
     else:

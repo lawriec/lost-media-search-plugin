@@ -16,7 +16,7 @@ from lost_media_toolkit.models.errors import (
     RateLimitedError,
     ServiceFailedError,
 )
-from lost_media_toolkit.models.timestamps import distance, in_period
+from lost_media_toolkit.models.timestamps import distance, in_period, iso
 from lost_media_toolkit.services import archives, common_crawl, pages, wayback_machine
 
 FIELDS = (
@@ -54,7 +54,13 @@ class Got:
         """Give the shared fields, then the fields of the archive."""
         text_path = None if self.text_path is None else str(self.text_path)
         data = {name: getattr(self, name) for name in FIELDS}
-        return {**data, "path": str(self.path), "text_path": text_path, **self.extra}
+        return {
+            **data,
+            "timestamp": iso(self.timestamp),
+            "path": str(self.path),
+            "text_path": text_path,
+            **self.extra,
+        }
 
 
 @dataclass(frozen=True)
@@ -99,12 +105,12 @@ def _write_record(row: Capture, part: Path) -> _Facts:
     part.write_bytes(record.body)
     if row.extra["redirect"]:
         terminal.warn(
-            f"the capture at {row.timestamp} is a redirect to {row.extra['redirect']}, "
-            "and the file is not the page of that address."
+            f"the capture at {iso(row.timestamp)} is a redirect to "
+            f"{row.extra['redirect']}, and the file is not the page of that address."
         )
     if record.truncated:
         terminal.warn(
-            f"the crawler kept only the start of the body at {row.timestamp}."
+            f"the crawler kept only the start of the body at {iso(row.timestamp)}."
         )
     return _Facts(
         row.timestamp,
@@ -125,7 +131,7 @@ def _record_or(
     except (NetworkBlockedError, RateLimitedError, ServiceFailedError) as error:
         if saved is None:
             raise
-        terminal.warn(f"the record at {row.timestamp} failed: {error.message}")
+        terminal.warn(f"the record at {iso(row.timestamp)} failed: {error.message}")
         return None
 
 
@@ -209,7 +215,7 @@ def get(
                 terminal.warn(saved.note)
     if got is not None and not in_period(got.timestamp, requested):
         terminal.warn(
-            f"the capture at {got.timestamp} is not at the requested time "
-            f"{requested}: the distance is {distance(got.timestamp, requested)}."
+            f"the capture at {iso(got.timestamp)} is not at the requested time "
+            f"{iso(requested)}: the distance is {distance(got.timestamp, requested)}."
         )
     return got, {name: asked.get(name) or Answer("not_asked") for name in TITLES}

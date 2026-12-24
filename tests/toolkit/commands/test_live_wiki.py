@@ -15,7 +15,7 @@ def test_a_page_of_the_lost_media_wiki_comes_through_its_api() -> None:
     [page] = result["pages"]
     assert page["missing"] is False
     assert page["redirected_from"] == OLD_TITLE
-    assert FILM in read(result["text_path"])
+    assert FILM in read(result["path"])
 
 
 def test_a_page_of_a_fandom_wiki_comes_through_its_old_address() -> None:
@@ -23,7 +23,7 @@ def test_a_page_of_a_fandom_wiki_comes_through_its_old_address() -> None:
     result = passed("page", "lostmedia.fandom.com", FANDOM_PAGE)
 
     assert result["wiki"] == FANDOM
-    assert read(result["text_path"])
+    assert read(result["path"])
 
 
 def test_the_history_and_the_log_of_one_period() -> None:

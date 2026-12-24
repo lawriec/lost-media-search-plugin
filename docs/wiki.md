@@ -63,6 +63,7 @@ The command costs nothing and needs no key.
 - When an error stops the list after the first part, the partial result has the rows, the texts and a `resume_key`.
   An error in the first part gives no partial result, so the same command starts again.
 - `--text` writes the text of each page into one file, each one below a line with its title and its address.
+  `path` in the result names the file.
 
 ## A period
 
@@ -74,10 +75,10 @@ The command costs nothing and needs no key.
   So `log`, and `history` with `--newest`, send the end of the period as the start.
 - For a period with no revision, the API gives the page and leaves out its list of revisions.
   Only a page with no `pageid` is missing, so an empty period gives no warning.
-- `since` and `until` in the result are the two times, and the summary names them.
+- `since` and `until` in the result are the two times in the form of ISO 8601, and the summary names them.
   A `resume_key` continues only the list of the same period.
 - `change` of the oldest revision in a period is null, unless it is the first one of the page.
-- `--from` after `--to` stops with `invalid_input`, and the command sends no request.
+- `--from` after `--to` stops with `bad_range`, and the command sends no request.
 
 ## The search
 
@@ -128,7 +129,7 @@ The command costs nothing and needs no key.
 | `no_wiki_api` | 2 | The text is not an address, or the paths give no API |
 | `title_search_off` | 2 | The wiki refuses `--titles` |
 | `resume_not_found` | 2 | The key is not from this list, or it is too old |
-| `invalid_input` | 2 | `--text` with a list of categories, a `--from` after the `--to`, options of `page` that do not go together, or an `item` from a wiki that is not of Wikimedia |
+| `invalid_input` | 2 | `--text` with a list of categories, options of `page` that do not go together, or an `item` from a wiki that is not of Wikimedia |
 | `wiki_error` | 4 | Another error of the API, or a temporary one after the retries. The message has the code and the text of the wiki |
 | `http_status` | 4 | The wiki refuses the program |
 | `rate_limited` | 5 | The limit of the wiki, with the partial result when a part was complete |

@@ -82,7 +82,7 @@ Wikidata has none, because its interface runs on the same system as the one of W
 `lmt doctor --only <name>` sends the requests of one check, and a service that already refuses gets no other request.
 
 - The name is the one that the doctor prints, such as `YouTube captions`, or the same name in small letters with hyphens, such as `youtube-captions`.
-  The option can repeat.
+  The option takes one name or more with commas, and it can repeat.
 - A name that no check has gives the code `unknown_check` with exit code 2, and the next step gives all the names.
 - The result has only the checks with these names, and it has no line `network`, because that state comes from many checks.
   So `network` is not a name for `--only`.
@@ -120,6 +120,7 @@ Wikidata has none, because its interface runs on the same system as the one of W
   It does not read automatic captions.
   YouTube gives the captions from a different address than the data, with a different limit, so the one can work without the other.
   When YouTube refuses the data, yt-dlp does not ask for the captions, and the two checks have the same state.
+- With no folder for temporary files, no program starts, and the remedy of each program tells about `TMPDIR`.
 - When uvx cannot get yt-dlp, each site has the state `skip`, and the check yt-dlp has the remedy.
 - When the error of yt-dlp has "not a bot", YouTube asks for a sign-in.
   The remedy gives, in this order, a try with no VPN, `lmt ask` or `lmt transcribe`, and the cookies file of a second account.

@@ -11,6 +11,7 @@ from lost_media_toolkit.models.captures import (
     Counts,
     Question,
 )
+from lost_media_toolkit.models.timestamps import iso
 from lost_media_toolkit.services.page_changes import KINDS, Changes
 
 SHOWN_VALUES = 20
@@ -32,15 +33,27 @@ REASONS = {
 PLURALS = {"mime": "types", "status": "statuses"}
 
 
+def capture_data(row: Capture) -> dict[str, object]:
+    """Give the fields of one capture for the JSON result."""
+    return {**row.as_data(), "timestamp": iso(row.timestamp)}
+
+
+def counts_data(counts: Counts, most: int | None) -> dict[str, object]:
+    """Give the counts of one archive for the JSON result."""
+    first, last = counts.first, counts.last
+    edges = {"first": first and iso(first), "last": last and iso(last)}
+    return {**counts.as_data(most), **edges}
+
+
 def subject(question: Question) -> str:
     """Give the address with the match type and the period."""
     parts = [question.url]
     if question.match != "exact":
         parts.append(f"with --match {question.match}")
     if question.since is not None:
-        parts.append(f"from {question.since}")
+        parts.append(f"from {iso(question.since)}")
     if question.until is not None:
-        parts.append(f"to {question.until}")
+        parts.append(f"to {iso(question.until)}")
     return " ".join(parts)
 
 
@@ -90,17 +103,18 @@ def capture_line(row: Capture) -> str:
     """Give one line of a list: time, archive, status, type and address."""
     crawl = row.extra.get("crawl")
     name = row.archive if crawl is None else f"{row.archive}:{crawl}"
-    return f"{row.timestamp} {name} {row.status or '-'} {row.mime or '-'} {row.url}"
+    kind = f"{row.status or '-'} {row.mime or '-'}"
+    return f"{iso(row.timestamp)} {name} {kind} {row.url}"
 
 
 def counts_lines(name: str, counts: Counts) -> list[str]:
     """Give the counts of one archive, with the largest values of each count."""
-    if not counts.captures:
+    if counts.first is None or counts.last is None:
         return []
     head = (
         f"{TITLES[name]}: {count_text(counts.captures, 'capture')} of "
         f"{count_text(len(counts.addresses), 'address')}, "
-        f"from {counts.first} to {counts.last}."
+        f"from {iso(counts.first)} to {iso(counts.last)}."
     )
     lines = [head]
     if name == COMMON_CRAWL:
@@ -132,10 +146,10 @@ def changes_lines(changes: Changes) -> list[str]:
             f"{changes.no_difference} with no difference."
         )
     if changes.longest_gap is not None:
-        first, last = changes.longest_gap
+        gap = changes.longest_gap
         lines.append(
             "The longest time with captures that are left out: "
-            f"--from {first} --to {last}"
+            f"--from {gap['since']} --to {gap['until']}"
         )
     for version in changes.versions:
         crawl = f":{version['crawl']}" if version["crawl"] else ""

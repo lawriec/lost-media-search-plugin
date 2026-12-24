@@ -62,7 +62,7 @@ def test_the_list_gives_each_capture_with_its_playback_url(web: FakeWeb) -> None
     assert result["archives"]["commoncrawl"]["state"] == "not_asked"
     assert result["captures"][1] == {
         "archive": "wayback",
-        "timestamp": "20050601233318",
+        "timestamp": "2005-06-01T23:33:18Z",
         "url": "http://example.com:80/",
         "mime": "text/html",
         "status": 200,
@@ -86,11 +86,11 @@ def test_the_plain_text_gives_the_state_and_one_line_for_each_capture(
     lines, _errors = text_of("list", "example.com", *ONLY, "--from", "20050601")
 
     assert lines == [
-        "2 captures of example.com from 20050601.",
+        "2 captures of example.com from 2005-06-01.",
         "Wayback Machine: 2 captures, complete.",
         "Common Crawl: not asked.",
-        "20050601005450 wayback 200 text/html http://example.com:80/",
-        "20050601233318 wayback 200 text/html http://example.com:80/",
+        "2005-06-01T00:54:50Z wayback 200 text/html http://example.com:80/",
+        "2005-06-01T23:33:18Z wayback 200 text/html http://example.com:80/",
     ]
 
 
@@ -380,23 +380,48 @@ def test_a_short_retry_after_is_obeyed(web: FakeWeb) -> None:
     assert web.waits == [30.0]
 
 
+def test_a_period_that_starts_after_its_end_sends_no_request(web: FakeWeb) -> None:
+    """The error names the two times in the form of the result."""
+    code, envelope = run("list", "a.com", "--from", "2006", "--to", "20050601")
+
+    assert code == InvalidInputError.exit_code
+    assert envelope["error"]["code"] == "bad_range"
+    assert "2006 is after the last time 2005-06-01" in envelope["error"]["message"]
+    assert web.requests == []
+
+
+@pytest.mark.parametrize(
+    "args",
+    [
+        ("list", "a.com/*"),
+        ("summary", "*.a.com"),
+        ("list", "http://*.a.com/"),
+        ("changes", "a.com/*"),
+        ("get", "a.com/*"),
+    ],
+)
+def test_an_address_with_a_star_is_not_a_page(
+    web: FakeWeb, args: tuple[str, ...]
+) -> None:
+    """The option --match gives more than one address, and not a star."""
+    code, envelope = run(*args)
+
+    assert code == InvalidInputError.exit_code
+    assert envelope["error"]["code"] == "not_a_page"
+    assert web.requests == []
+
+
 @pytest.mark.parametrize(
     "args",
     [
         ("list",),
         ("summary",),
-        ("list", "a.com", "--from", "2006", "--to", "2005"),
         ("list", "a.com", "--crawl", "CC-MAIN-2016-50"),
         ("list", "a.com", "--in", "wayback", "--language", "jpn"),
         ("summary", "a.com", "--max-crawls", "3"),
         ("changes", "a.com", "--max-crawls", "3"),
         ("get", "a.com", "--crawl", "CC-MAIN-2016-50"),
         ("list", "a.com", "--resume", "0123abcd"),
-        ("list", "a.com/*"),
-        ("summary", "*.a.com"),
-        ("list", "http://*.a.com/"),
-        ("changes", "a.com/*"),
-        ("get", "a.com/*"),
         ("list", "--resume", "0123abcd", "--match", "host"),
         ("summary", "--resume", "0123abcd", "--in", "wayback"),
         (

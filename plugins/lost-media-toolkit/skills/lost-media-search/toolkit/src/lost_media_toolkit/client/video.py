@@ -16,8 +16,8 @@ from av.video.stream import VideoStream
 
 from lost_media_toolkit.client import network, web_file
 from lost_media_toolkit.models.errors import (
+    InvalidInputError,
     ServiceFailedError,
-    SetupMissingError,
     ToolkitError,
 )
 
@@ -135,13 +135,13 @@ class Video:
             return self._failures[0]
         return self._unreadable(str(error.strerror))
 
-    def _unreadable(self, reason: str) -> ServiceFailedError:
+    def _unreadable(self, reason: str) -> InvalidInputError | ServiceFailedError:
         if is_url(self._source):
             return web_file.unreadable(self._source, reason)
         message = f"the video in {self._source} cannot be read: {reason}."
-        return ServiceFailedError(
+        return InvalidInputError(
             message,
-            code="video_not_read",
+            code="not_media",
             not_done=web_file.NOT_DONE,
             next_step="convert the file first, for example with "
             "`ffmpeg -i <file> -c:v libx264 -crf 16 converted.mp4`, "
@@ -177,7 +177,7 @@ class Video:
         ]
         if not videos:
             message = f"{self._source} has no video stream."
-            raise SetupMissingError(
+            raise InvalidInputError(
                 message,
                 code="no_video",
                 not_done="the command wrote no frame.",

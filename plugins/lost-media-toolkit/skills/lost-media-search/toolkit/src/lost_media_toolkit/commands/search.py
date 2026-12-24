@@ -20,6 +20,7 @@ from lost_media_toolkit.models import config
 from lost_media_toolkit.models.results import Result, Shown, sentence
 from lost_media_toolkit.models.search import NEWS, Found, Query, Row
 from lost_media_toolkit.models.site_sets import SITE_SETS
+from lost_media_toolkit.models.timestamps import clock, iso
 from lost_media_toolkit.services import kagi, ledger
 
 SHOWN_ROWS = 20
@@ -67,7 +68,8 @@ def search(**options: Unpack[SearchOptions]) -> Result:
     snippet. The file that it names has all of them, with the full snippets.
 
     results gives the title, url, snippet, date and language of each page.
-    A video also has its duration, channel and views, and a podcast its duration.
+    A video also has its duration in seconds, its channel and its views, and a podcast
+    its duration.
     An image has no snippet: image gives the address and the size of a copy, and
     the page in url has the original.
     With --kind web, videos and archived give the videos and the archived pages
@@ -133,11 +135,12 @@ def _cut(snippet: str) -> str:
 
 def _line(row: Row, *, full: bool) -> str:
     snippet = " ".join((row.snippet or "").split())
+    duration = row.facts.get("duration")
     parts = (
         " ".join(row.title.split()),
         row.url,
         (row.date or "")[:DATE_CHARACTERS],
-        row.facts.get("duration"),
+        clock(duration) if isinstance(duration, float) else None,
         row.facts.get("channel"),
         snippet if full else _cut(snippet),
     )
@@ -206,12 +209,11 @@ def _result(query: Query, options: SearchOptions, found: Found) -> Result:
         "query": query.text,
         "kind": query.kind,
         "region": query.region,
-        "from": query.first_day and query.first_day.isoformat(),
-        "to": query.last_day and query.last_day.isoformat(),
+        "since": options["since"] and iso(options["since"]),
+        "until": options["until"] and iso(options["until"]),
         "site": list(given(options)),
         "not_site": list(dict.fromkeys(options["not_sites"])),
         "filetype": query.file_type,
-        "sites": options["sites"],
         "page": query.page,
         "service": found.service,
     }

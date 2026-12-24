@@ -12,6 +12,7 @@ from lost_media_toolkit.client import process
 from lost_media_toolkit.commands import doctor, output
 from lost_media_toolkit.commands.cli import main
 from lost_media_toolkit.models.errors import (
+    InvalidInputError,
     NetworkBlockedError,
     ServiceFailedError,
     SetupMissingError,
@@ -150,6 +151,12 @@ MISSING = SetupMissingError(
     code="program_missing",
 )
 TIMEOUT = "program_timeout"
+NO_PLACE = InvalidInputError(
+    "the folder for temporary files cannot be written: No space left on device.",
+    not_done="x.",
+    next_step="set TMPDIR to a folder that you can write.",
+    code="not_writable",
+)
 FAILED = ServiceFailedError(
     "'uvx --from internetarchive ia --version' stopped with exit code 2: "
     "error: Failed to fetch: https://pypi.org/simple/internetarchive/",
@@ -320,7 +327,7 @@ def test_a_state_folder_that_is_not_writable_fails(
     check = local_setup.check_state_folder()
 
     assert check.state == "fail"
-    assert check.remedy.startswith("Set LMT_HOME to a folder that you can write")
+    assert check.remedy.startswith("Correct the set-up: set LMT_HOME to a folder")
 
 
 @pytest.mark.parametrize("error", [MISSING, FAILED])
@@ -375,6 +382,27 @@ def test_a_tool_that_uvx_cannot_get_fails_with_the_pypi_remedy(
     assert result.remedy == "Allow access to pypi.org."
 
 
+@pytest.mark.parametrize(
+    "check",
+    [
+        local_setup.check_ffmpeg,
+        local_setup.check_ia,
+        local_setup.check_uv,
+        local_setup.check_yt_dlp,
+    ],
+)
+def test_with_no_temporary_folder_each_program_has_its_remedy(
+    monkeypatch: pytest.MonkeyPatch, check: Callable[[], Check]
+) -> None:
+    """A new install of the program does not help."""
+    monkeypatch.setattr(local_setup.process, "run", fail_with(NO_PLACE))
+
+    result = check()
+
+    assert result.state == "fail"
+    assert result.remedy == "Set TMPDIR to a folder that you can write."
+
+
 @pytest.mark.parametrize("error", [MISSING, NOT_STARTED])
 @pytest.mark.parametrize("check", [local_setup.check_yt_dlp, local_setup.check_ia])
 def test_a_tool_with_no_uvx_that_runs_fails_with_the_uv_remedy(
@@ -399,7 +427,9 @@ def test_a_check_that_raises_a_toolkit_error_is_a_failure() -> None:
 
     def ask() -> Check:
         message = "web.archive.org did not answer."
-        raise ServiceFailedError(message, not_done="x.", next_step="allow access.")
+        raise ServiceFailedError(
+            message, not_done="x.", next_step="allow access.", code="no_answer"
+        )
 
     assert doctor.run_check(DoctorCheck(("Wayback", "Captures"), ask)) == [
         Check(name, "fail", "web.archive.org did not answer.", "Allow access.")
@@ -471,7 +501,9 @@ def test_a_dead_proxy_is_no_answer_of_the_web(tools: Calls) -> None:
     """Each web service then has the state `fail`, and none of them answered."""
     closed = ServiceFailedError("x", not_done="x.", next_step="x.", code=TIMEOUT)
     tools.sites.ends = {site.name: closed for site in SITES}
-    dead = NetworkBlockedError("x.", not_done="x.", next_step="start the proxy.")
+    dead = NetworkBlockedError(
+        "x.", not_done="x.", next_step="start the proxy.", code="dead_proxy"
+    )
     for route in [*tools.web.routes, DATA]:
         tools.web.routes[route] = [dead]
 

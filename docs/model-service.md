@@ -67,6 +67,7 @@ The library makes the start of each command slower, and it does its own retries 
   A lower count shows that the length in the file is wrong, so it gives no warning.
   In the mode `auto`, a low count is usual, so the command gives no warning there.
 - A file of more than 2 GB needs `--start` and `--end`, and then only a cut of that range goes out.
+  Without them, the command stops with `too_large` (2), and media that is too long for the model gives the same code.
   The cut has no new encoding, so a video starts at the key picture before the range.
 - A video with no range uses the mode `auto`, where the model loads only the parts that it needs.
   The request must name this mode: with no mode, the service loads the full video.
@@ -80,19 +81,20 @@ The library makes the start of each command slower, and it does its own retries 
 ## Transcripts
 
 - The command sends only the sound: a FLAC file with one channel, or the audio layer of a YouTube video.
-- A part has `--part-minutes`, with 10 as the default, and the next part starts 5 s before the end of the part.
+- A part has the length `--part`, which is `10:00` by default and at least `1:00`, and the next part starts 5 s before the end of the part.
   A rest of up to half a part goes with the part before it.
   `transcript.join` removes the lines that two parts share.
 - The length of a YouTube video is unknown to the command, so it needs `--end`.
 - The requests are 13 s apart, which stays below 5 in each minute.
 - After each part, the command writes the file again and keeps the part in `transcripts/` of the state folder.
+  When this folder cannot be written, the command still writes the file, and it stops with `not_writable`, because a new run would pay again for the part.
   When it stops at a limit or an error, the same command continues with the part that has no answer.
   A command never skips a part, because a reader cannot see the gap.
-  The state folder gets each part before the file, so a file that cannot be written (`file_not_written`, 2) loses no paid part.
+  The state folder gets each part before the file, so a file that cannot be written (`not_writable`, 2) loses no paid part.
   A path of `--out` that cannot be written stops the command before the first request (`not_writable`, 2).
-- An answer that stopped before its end gives `part_not_complete` (4), and a smaller `--part-minutes` corrects it.
+- An answer that stopped before its end gives `part_not_complete` (4), and a smaller `--part` corrects it.
 - After a `recitation` refusal, the same command often gets the same refusal.
-  The message thus gives the range from the refused part to the end, with `--part-minutes 1`.
+  The message thus gives the range from the refused part to the end, with `--part 1:00`.
   The finished parts are not in this range, so the user does not pay for them again.
   When parts of 1 minute do not divide the refused part, the message says to try again, and then gives the ranges of two halves.
 - The numbers of the speakers can change from one part to the next.

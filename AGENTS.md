@@ -54,6 +54,7 @@ Read `docs/principles.md` before you propose a command, a tool, a key, a rule fo
   - `docs/principles.md`: the eight principles of the product, which are its opinions on knowledge, evidence, tools, keys and risk.
   - `docs/plugin.md`: the plugin layer, which is the manifest, the marketplace, the versions, the install, and the facts of each harness.
   - `docs/toolkit.md`: the toolkit `lmt`, which is its commands, its output contract, its start command, and how its tests run.
+  - `docs/forms.md`: the one form of each option, each field of a result and each error code of the toolkit, with the helpers for a new command.
   - `docs/doctor.md`: the command `lmt doctor` of the toolkit, which is its checks, their states, and what each check proves.
   - `docs/investigation.md`: the commands `lmt init` and `lmt check-stop` of the toolkit, and what they write and read in `INVESTIGATION.md`.
   - `docs/search.md`: the command `lmt search` of the toolkit, with its requests to Kagi, its result, its errors and the sets of sites.

@@ -36,6 +36,7 @@ from lost_media_toolkit.models.search import (
     Query,
     Row,
 )
+from lost_media_toolkit.models.timestamps import seconds_of
 from lost_media_toolkit.services.ledger import Ledger
 
 SERVICE = "kagi"
@@ -308,6 +309,8 @@ def _facts(data: object, names: Mapping[str, str]) -> dict[str, object]:
 
 def _row(data: Mapping[str, Any], url: str, kind: str) -> Row:
     facts = _facts(data.get("props"), FACTS)
+    length = facts["duration"]
+    facts["duration"] = seconds_of(length) if isinstance(length, str) else None
     if isinstance(data.get("image"), dict):
         facts["image"] = _facts(data["image"], IMAGE_FACTS)
     return Row(

@@ -40,7 +40,7 @@ from lost_media_toolkit.services.url_keys import (
 
 BLOCKS_IN_A_CALL = 256
 # After these errors, the next crawl can still answer.
-DAMAGED = frozenset({"no_file", "bad_answer"})
+DAMAGED = frozenset({"crawl_file_missing", "bad_answer"})
 
 
 def _capture(crawl: Crawl, line: IndexLine) -> Capture:

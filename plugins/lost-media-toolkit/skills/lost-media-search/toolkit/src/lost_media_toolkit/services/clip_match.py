@@ -13,7 +13,7 @@ from pathlib import Path
 
 import numpy as np
 
-from lost_media_toolkit.client import ffmpeg, process, terminal
+from lost_media_toolkit.client import ffmpeg, files, process, terminal
 from lost_media_toolkit.models.errors import InvalidInputError, ServiceFailedError
 from lost_media_toolkit.models.timestamps import clock
 
@@ -40,6 +40,7 @@ WEAK = 0.12
 SHORTEST, LONGEST = 10, 30
 # A shorter clip gives too few marks at the slowest speed.
 LEAST_SECONDS = 1
+NOTHING_COMPARED = "the command compared no sound."
 
 
 @dataclass(frozen=True)
@@ -67,7 +68,7 @@ class Comparison:
     """The places in all recordings, with the highest score first."""
 
     clip: str
-    clip_seconds: float
+    duration: float
     matches: list[Match] = field(default_factory=list)
     skipped: list[Skipped] = field(default_factory=list)
 
@@ -194,7 +195,7 @@ def _warn_of_the_speed(best: Match, speeds: tuple[float, float]) -> None:
 def _no_sound(message: str, next_step: str) -> InvalidInputError:
     return InvalidInputError(
         message,
-        not_done="the command compared no sound.",
+        not_done=NOTHING_COMPARED,
         next_step=next_step,
         code="no_sound",
     )
@@ -216,8 +217,9 @@ def _read_clip(path: Path, folder: Path, speeds: tuple[float, float]) -> Clip:
         message = f"{path.name} is shorter than {LEAST_SECONDS} s."
         raise InvalidInputError(
             message,
-            not_done="the command compared no sound.",
+            not_done=NOTHING_COMPARED,
             next_step=f"give a clip of {SHORTEST} to {LONGEST} s.",
+            code="invalid_input",
         )
     if seconds < SHORTEST:
         terminal.warn(
@@ -251,9 +253,11 @@ def compare(
     recordings: Sequence[Path],
     *,
     speeds: tuple[float, float],
-    places: int,
+    limit: int,
 ) -> Comparison:
-    """Search each recording for the clip, and give the best places."""
+    """Search each recording for the clip, and give at most `limit` places in each."""
+    for path in (clip_path, *recordings):
+        files.require_file(path, not_done=NOTHING_COMPARED)
     # A wrong file stops the command here, before the long work.
     with_sound = {path: ffmpeg.probe(path).has_audio for path in recordings}
     with process.temporary_folder() as name:
@@ -262,7 +266,7 @@ def compare(
         result = Comparison(str(clip_path), round(len(clip.sound) / RATE, 1))
         for number, (path, has_sound) in enumerate(with_sound.items(), start=1):
             terminal.progress(f"recording {number} of {len(with_sound)}: {path.name}")
-            used = _use(path, clip, folder, places) if has_sound else "it has no sound."
+            used = _use(path, clip, folder, limit) if has_sound else "it has no sound."
             if isinstance(used, str):
                 result.skipped.append(Skipped(str(path), used))
                 continue

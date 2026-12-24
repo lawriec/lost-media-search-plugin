@@ -6,8 +6,10 @@ from dataclasses import dataclass
 from pathlib import Path
 from urllib.parse import parse_qs, urlsplit
 
-from lost_media_toolkit.client import ffmpeg
+from lost_media_toolkit.client import ffmpeg, files
+from lost_media_toolkit.models.codes import InputCode
 from lost_media_toolkit.models.errors import InvalidInputError
+from lost_media_toolkit.models.timestamps import media_time
 
 AUDIO, VIDEO = "audio", "video"
 # The service takes these formats. It also takes Matroska, which its docs do not say.
@@ -57,13 +59,17 @@ NOTHING_SENT = "nothing went to the model service."
 
 @dataclass(frozen=True)
 class Source:
-    """One media file or one YouTube video. `duration` is None when it is unknown."""
+    """One media file or one YouTube video. `duration` is None when it is unknown.
+
+    `given` is the path or the address as the user gave it.
+    """
 
     kind: str
     duration: float | None = None
     path: Path | None = None
     url: str = ""
     has_audio: bool = True
+    given: str = ""
 
     @property
     def name(self) -> str:
@@ -77,8 +83,7 @@ class Source:
 
     def as_dict(self) -> dict[str, object]:
         """Give the fields of the source for the JSON result."""
-        place = {"path": str(self.path)} if self.path else {"url": self.url}
-        return {**place, "kind": self.kind, "duration": self.duration}
+        return {"source": self.given, "kind": self.kind, "duration": self.duration}
 
 
 @dataclass(frozen=True)
@@ -92,9 +97,15 @@ class Span:
         """Tell if the span is only a part of the media."""
         return self.start is not None or self.end is not None
 
-    def as_dict(self) -> dict[str, float | None] | None:
-        """Give the fields of the span for the JSON result."""
-        return {"start": self.start, "end": self.end} if self else None
+    def as_dict(self) -> dict[str, object] | None:
+        """Give the two times of the span for the JSON result."""
+        if not self:
+            return None
+        edges = {"start": self.start, "end": self.end}
+        return {
+            name: None if edge is None else media_time(edge)
+            for name, edge in edges.items()
+        }
 
     def seconds(self, duration: float | None) -> float | None:
         """Give the length of the span, or None when it is unknown."""
@@ -105,15 +116,17 @@ class Span:
 def resolve(text: str) -> Source:
     """Give the source that a command line names, or stop when it is not usable."""
     if "://" in text:
-        return Source(kind=VIDEO, url=_youtube(text))
+        return Source(kind=VIDEO, url=_youtube(text), given=text)
     path = Path(text).resolve()
-    if not path.is_file():
-        message = f"there is no file {text}."
-        raise _unusable(message, "check the path of the file.", "no_file")
+    files.require_file(path, not_done=NOTHING_SENT)
     media = ffmpeg.probe(path)
     kind = VIDEO if media.has_video else AUDIO
     return Source(
-        kind=kind, duration=media.duration, path=path, has_audio=media.has_audio
+        kind=kind,
+        duration=media.duration,
+        path=path,
+        has_audio=media.has_audio,
+        given=text,
     )
 
 
@@ -197,7 +210,7 @@ def _youtube(url: str) -> str:
     return f"https://www.youtube.com/watch?v={found}"
 
 
-def _unusable(message: str, next_step: str, code: str) -> InvalidInputError:
+def _unusable(message: str, next_step: str, code: InputCode) -> InvalidInputError:
     return InvalidInputError(
         message, not_done=NOTHING_SENT, next_step=next_step, code=code
     )

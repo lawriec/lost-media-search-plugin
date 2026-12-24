@@ -15,20 +15,27 @@ from pathlib import Path
 
 from lost_media_toolkit.client import files, state
 from lost_media_toolkit.models.errors import (
+    InvalidInputError,
     RateLimitedError,
     SetupMissingError,
 )
 from lost_media_toolkit.models.prices import DEFAULT_LIMIT, DIGITS, Charge
+from lost_media_toolkit.models.timestamps import iso_time
 
 FILE = "ledger.jsonl"
 CALL, LIMIT = "call", "limit"
 NOTHING_SENT = "nothing went to the service."
+READABLE = "make this file a file that you can read and write."
 
 
 @dataclass(frozen=True)
 class _Sums:
     total: float
     limit: float
+
+
+class _UnreadableError(Exception):
+    """The system does not give the content of the ledger."""
 
 
 @dataclass(frozen=True)
@@ -101,7 +108,7 @@ class Ledger:
         try:
             with state.held(f"ledger-{name}"):
                 yield from self._guarded(not_done)
-        except SetupMissingError as error:
+        except (InvalidInputError, SetupMissingError) as error:
             # The lock can stay busy, also after the service answered.
             error.not_done = not_done
             raise
@@ -110,9 +117,16 @@ class Ledger:
         try:
             yield
         except OSError as error:
-            message = f"the ledger {self.path} cannot be used: {error.strerror}."
-            next_step = "make this file a file that you can read and write."
-            raise _bad(message, not_done, next_step) from error
+            message = f"the ledger {self.path} cannot be written: {error.strerror}."
+            raise InvalidInputError(
+                message,
+                not_done=not_done,
+                next_step=READABLE,
+                code="not_writable",
+            ) from error
+        except _UnreadableError as error:
+            message = f"the ledger {self.path} cannot be read: {error}."
+            raise _bad(message, not_done, READABLE) from error
         except ValueError as error:
             message = f"the ledger {self.path} is damaged: {error}."
             next_step = "correct this line. Each line is one JSON object."
@@ -123,6 +137,8 @@ class Ledger:
             lines = self.path.read_text(encoding="utf-8").splitlines()
         except FileNotFoundError:
             lines = []
+        except OSError as error:
+            raise _UnreadableError(error.strerror) from error
         costs, limit = [], DEFAULT_LIMIT
         for number, text in enumerate(lines, 1):
             if not text.strip():
@@ -135,7 +151,7 @@ class Ledger:
         return _Sums(round(math.fsum(costs), DIGITS), limit)
 
     def _append(self, line: dict[str, object]) -> None:
-        time = datetime.now(UTC).isoformat(timespec="seconds")
+        time = iso_time(datetime.now(UTC))
         text = json.dumps({"time": time, **line})
         with self.path.open("a+b") as file:
             # An editor can remove the end of the last line.

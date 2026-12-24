@@ -41,7 +41,7 @@ def test_get_downloads_one_small_file_and_stops(tmp_path: Path) -> None:
     dest = tmp_path / "dest"
 
     envelope = envelope_of(
-        "get", SINTEL, "--files", str(row["index"]), "--dest", str(dest)
+        "get", SINTEL, "--files", str(row["index"]), "--out", str(dest)
     )
 
     assert envelope["ok"], envelope["error"]

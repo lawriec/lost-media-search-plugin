@@ -245,14 +245,18 @@ def _keep(key: str, record: dict[str, Any]) -> None:
 
 def check_size(file: Path) -> None:
     """Stop at a file that is too large for the service."""
-    if file.stat().st_size > MAX_FILE:
-        message = f"{file.name} has more than 2 GB, the limit for one file."
-        raise SetupMissingError(
+    size = file.stat().st_size
+    if size > MAX_FILE:
+        message = (
+            f"{file.name} has {size:,} bytes, and the limit for one file is "
+            f"{MAX_FILE:,} bytes."
+        )
+        raise InvalidInputError(
             message,
             not_done="nothing went to the model service.",
             next_step="give a shorter range with --start and --end, or cut the file: "
             f"ffmpeg -ss <start> -i {file.name} -t <seconds> -c copy part{file.suffix}",
-            code="file_too_large",
+            code="too_large",
         )
 
 

@@ -95,7 +95,7 @@ def test_the_help_of_transcribe_tells_how_the_parts_work(fact: str) -> None:
     ],
 )
 def test_the_help_of_frame_tells_how_to_continue_after_the_limit(fact: str) -> None:
-    """The command stops at --max, and a searcher must not miss the remainder."""
+    """The command stops at --limit, and a searcher must not miss the remainder."""
     assert fact in help_of("frame")
 
 

@@ -36,7 +36,7 @@ No option changes a rule.
 2. It waits for the rest of the 5 s since its last visit to the host.
    `state.pace` also keeps the requests of the HTTP client to a host with an interval.
 3. It runs the install of Chromium, which downloads only what is missing, and starts Chromium.
-4. It waits up to 30 s for the document, and then `--wait` seconds (0 to 60, and 5 by default) for the scripts.
+4. It waits up to 30 s for the document, and then the time of `--wait` (0 to 60 s, and 5 s by default) for the scripts.
 5. It reads the page, makes the screenshot, closes the browser and writes the files.
 
 - One script reads the page through `wait_for_function`, because this call has a time limit.

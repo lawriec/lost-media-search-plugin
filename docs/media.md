@@ -7,7 +7,7 @@ They use no model and no key.
 
 ## lmt frame
 
-`lmt frame <FILE|URL> (--at T[,T...] | --every SECONDS [--start T] [--end T]) [--max 200] [--format png|jpg] [--out DIR]` writes full-size frames.
+`lmt frame <FILE|URL> (--at T[,T...] | --every T [--start T] [--end T]) [--limit 200] [--format png|jpg] [--out DIR]` writes full-size frames.
 `commands/media.py` holds the options, and `services/frames.py` holds the times and the files.
 `client/video.py` holds each call to PyAV: the seek, the decode and the image encoders.
 `client/web_file.py` holds the requests for a URL.
@@ -23,7 +23,7 @@ They use no model and no key.
 - `--every` gives a frame at each interval from `--start` to `--end`, and always one more frame at the end.
   With no `--end`, that is the last picture of the file.
   The smallest interval is 0.001 s.
-- `--max` keeps the first times.
+- `--limit` keeps the first times.
   A warning gives the number of frames that are left out and the first time of them, so the agent can continue from there.
 - When the header has no length, the command reads the pts of each packet to find the length.
 - When the last picture ends more than 1 s before a time, that time gets the last picture, and the later times get no frame.
@@ -75,22 +75,25 @@ They use no model and no key.
 
 ### The result and the errors
 
-The result has `source`, `duration` and `frames` (`requested`, `actual`, `path`, `width`, `height`), and the envelope `files` give the images.
+The result has `source`, `duration` and `frames` (`at`, `time`, `picture`, `path`, `width`, `height`), and the envelope `files` give the images.
+`at` and `time` are the time that the user asked for, and `picture` has the `at` and the `time` of the picture that the video shows.
 A frame goes to `files/` of the investigation folder with the subject `<HH-MM-SS-mmm> <name of the source>`.
 With `--out DIR`, its name is `<HH-MM-SS-mmm>-<name of the source>.<format>`, and it replaces an older file with that name.
 
 | Code | Exit code | When |
 | --- | --- | --- |
-| `invalid_input` | 2 | Not one of `--at` and `--every`, `--start` or `--end` with no `--every`, a time after the end, or `--start` after `--end` |
+| `invalid_input` | 2 | Not one of `--at` and `--every`, `--start` or `--end` with no `--every` |
+| `bad_range` | 2 | A time after the end, or `--start` after `--end` |
 | `no_file` | 2 | The file does not exist |
 | `not_writable` | 2 | The folder of `--out` or the folder `files/` cannot be written, and the command stops before it reads the video. Or a file cannot be written, for example on a full disk |
-| `no_video` | 3 | The file has no video stream, or only a cover picture |
+| `no_video` | 2 | The file has no video stream, or only a cover picture |
+| `not_media` | 2 | PyAV cannot open or decode a file on this computer, or the pictures have no times |
 | `bad_proxy`, `proxy_not_supported`, `bad_certificate_file` | 3 | The set-up of the network is wrong, as `docs/http.md` tells |
 | `dead_proxy`, `certificate_not_trusted` | 4 | The way to the server of a URL is blocked, as `docs/http.md` tells |
-| `video_not_read` | 4 | PyAV cannot open or decode the file, or the pictures have no times |
+| `video_not_read` | 4 | PyAV cannot open or decode the video at a URL, or the pictures have no times |
 | `rate_limited` | 5 | The server of a URL limits the requests |
 
-- For a file, the `next` text of `video_not_read` tells the agent to convert it with ffmpeg first.
+- The `next` text of `not_media` tells the agent to convert it with ffmpeg first.
   ffmpeg reads some files that PyAV cannot, such as some RealMedia files, and it gives a time to each picture of a raw stream.
 - An error after the first frame holds the frames that are complete.
 
@@ -115,15 +118,15 @@ With `--out DIR`, its name is `<HH-MM-SS-mmm>-<name of the source>.<format>`, an
   So speech that a person repeats stays, and in a file that does not roll each cue stays.
 - The text always goes to a file, also when it is empty.
   The result has `source`, `format`, `lines` (the number of lines) and `path`.
-- An unknown extension gives `unknown_format` with exit code 2.
-  A file that does not parse, or that is not UTF-8, gives `captions_not_read` with exit code 4.
+- An unknown extension gives `unsupported_format` with exit code 2, and a file that does not exist gives `no_file`.
+  A file that does not parse, or that is not UTF-8, gives `captions_not_read` with exit code 2.
 
 `json3` is the better input, because its events do not roll.
 yt-dlp writes it with `--sub-format json3`.
 
 ## lmt find-clip
 
-`lmt find-clip CLIP RECORDING... [--speeds 0.90-1.10] [--places 3]` finds a short sound in one or more long recordings.
+`lmt find-clip CLIP RECORDING... [--speeds 0.90-1.10] [--limit 3]` finds a short sound in one or more long recordings.
 `commands/find_clip.py` holds the options, and `services/clip_match.py` holds the comparison, with `numpy`.
 The import of `numpy` makes the start of each command of `lmt` about 75 ms longer, on a computer where the start takes 320 ms without it.
 
@@ -144,7 +147,7 @@ The import of `numpy` makes the start of each command of `lmt` about 75 ms longe
 
 ### The result of lmt find-clip
 
-- The result has `clip`, `clip_seconds`, `matches` (`recording`, `at`, `time`, `score`, `speed`, `verdict`) and `skipped` (`recording`, `reason`).
+- The result has `clip`, `duration` (the length of the clip in seconds), `matches` (`recording`, `at`, `time`, `score`, `speed`, `verdict`) and `skipped` (`recording`, `reason`).
 - `matches` has the places of all recordings, with the highest score first, because stdout gives only the first 5 rows of a long list.
   Each usable recording has one row or more, also when nothing agrees.
 - `verdict` is `match` for a score of 0.25 or more, `weak` from 0.12, and `none` below 0.12.
@@ -157,6 +160,7 @@ The import of `numpy` makes the start of each command of `lmt` about 75 ms longe
 | Code | Exit code | When |
 | --- | --- | --- |
 | `no_sound` | 2 | The clip has no sound or holds only silence, or no recording is usable |
+| `no_file` | 2 | The clip or a recording does not exist |
 | `not_media` | 2 | A file is not media. The command examines the head of each file before the comparison starts |
 | `invalid_input` | 2 | The clip is shorter than 1 s |
 
@@ -176,6 +180,7 @@ The command reads each file as data and does not run it.
   A Flash file can have a length byte directly after a name, and the command misses the name when this byte is a letter or a digit.
 - The result has `files` (`file`, `format`, `complete`) and `names` (`name`, `kind`, `file`).
   `kind` is `address` or `file`, and each name is there one time for each file.
+- A file that does not exist gives `no_file` with exit code 2, and the command then reads no file.
 - A file whose end is missing, or whose data is damaged, gives the names up to that point.
 - The command stops at 200 MB of unpacked data for each file, because a small file can fill the memory.
 - `complete` is false, with a warning, at this limit, when a stream is damaged, or when the file has less data than the size in its head.

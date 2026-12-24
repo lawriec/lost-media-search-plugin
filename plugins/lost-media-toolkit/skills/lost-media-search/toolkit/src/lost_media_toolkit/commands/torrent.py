@@ -3,14 +3,20 @@
 from __future__ import annotations
 
 from dataclasses import asdict
-from pathlib import Path
 from typing import TYPE_CHECKING, Any, TypedDict, Unpack
 
 import click
 
 from lost_media_toolkit.client import terminal
 from lost_media_toolkit.commands import output
-from lost_media_toolkit.commands.params import INDEXES
+from lost_media_toolkit.commands.params import (
+    INDEXES,
+    NAMES,
+    PATH,
+    SIZE,
+    TimeType,
+    join,
+)
 from lost_media_toolkit.commands.torrent_text import (
     index_lines,
     more_lines,
@@ -27,11 +33,13 @@ from lost_media_toolkit.models.torrent_files import Facts, FileRow, size_text
 from lost_media_toolkit.services import torrent, torrent_indexes
 
 if TYPE_CHECKING:
+    from pathlib import Path
+
     from lost_media_toolkit.services.torrent import Download
 
 STOP_MESSAGES = {
-    "no metadata": "no metadata arrived in {limit} s.",
-    "no peers": "no data arrived in {limit} s.",
+    "no_metadata": "no metadata arrived in {limit:g} s.",
+    "no_peers": "no data arrived in {limit:g} s.",
 }
 MAGNET_FORM = (
     "Give a hash to `lmt torrent info` in this form: magnet:?xt=urn:btih:<hash>"
@@ -99,15 +107,17 @@ class SearchOptions(TypedDict):
 @click.argument("words")
 @click.option(
     "--index",
+    type=NAMES,
     multiple=True,
-    metavar="NAME",
-    help="Ask only this index. Give the option again for one more.",
+    callback=join,
+    help="Ask only these indexes.",
 )
 @click.option(
     "--pages",
     type=click.IntRange(1, torrent_indexes.MOST_PAGES),
     default=1,
     show_default=True,
+    metavar="N",
     help="Read at most this number of pages of bitsearch and of filemood.",
 )
 def search(**options: Unpack[SearchOptions]) -> Result:
@@ -193,7 +203,7 @@ class InfoOptions(TypedDict):
     """The options of `lmt torrent info`."""
 
     source: str
-    timeout: int
+    timeout: float
 
 
 class GetOptions(TypedDict):
@@ -201,9 +211,9 @@ class GetOptions(TypedDict):
 
     source: str
     files: tuple[int, ...]
-    dest: Path
-    idle_timeout: int
-    max_size: float
+    out: Path
+    idle_timeout: float
+    max_size: int
 
 
 @click.group("torrent", short_help="Find a torrent, examine it, or download its files.")
@@ -220,11 +230,11 @@ def group() -> None:
 @click.argument("source", metavar="FILE.torrent|MAGNET")
 @click.option(
     "--timeout",
-    type=click.IntRange(min=1),
-    default=90,
+    type=TimeType(least=1),
+    default="1:30",
     show_default=True,
-    metavar="SECONDS",
-    help="Stop when the metadata does not arrive in this time.",
+    help="Stop when the metadata does not arrive in this time. T is seconds, MM:SS or "
+    "HH:MM:SS.",
 )
 def info(**options: Unpack[InfoOptions]) -> Result:
     """Give the file list and the health of a torrent, with no download of content.
@@ -273,7 +283,7 @@ def get_data(done: Download) -> dict[str, object]:
     wanted = sum(attempt.files[index]["size"] for index in chosen if attempt.files)
     got = sum(attempt.progress[index] for index in chosen if attempt.files)
     return {
-        "dest": str(done.dest),
+        "path": str(done.dest),
         "files": rows,
         "progress": got / wanted if wanted else float(attempt.reason == "complete"),
         "complete": attempt.reason == "complete",
@@ -293,7 +303,7 @@ def get_text(done: Download, data: dict[str, object]) -> str:
         if attempt.files
         for row in (attempt.files[index],)
     ]
-    lines.append(f"Folder: {data['dest']}. Attempts: {data['attempts']}.")
+    lines.append(f"Folder: {data['path']}. Attempts: {data['attempts']}.")
     return "\n".join(lines)
 
 
@@ -304,31 +314,32 @@ def get_text(done: Download, data: dict[str, object]) -> str:
 @click.option(
     "--files",
     type=INDEXES,
+    multiple=True,
+    callback=join,
     required=True,
     help="The indexes of the files to get, that lmt torrent info gives.",
 )
 @click.option(
-    "--dest",
-    type=click.Path(file_okay=False, path_type=Path),
+    "--out",
+    type=PATH,
     required=True,
     metavar="DIR",
     help="A new folder, or the folder of an earlier attempt for this torrent.",
 )
 @click.option(
     "--idle-timeout",
-    type=click.IntRange(min=1),
-    default=600,
+    type=TimeType(least=1),
+    default="10:00",
     show_default=True,
-    metavar="SECONDS",
-    help="Stop when no data arrives in this time.",
+    help="Stop when no data arrives in this time. T is seconds, MM:SS or HH:MM:SS.",
 )
 @click.option(
     "--max-size",
-    type=click.FloatRange(min=0, min_open=True),
-    default=10,
+    type=SIZE,
+    default="10GB",
     show_default=True,
-    metavar="GB",
-    help="Stop before the download when the files are larger.",
+    help="Stop before the download when the files are larger, such as 500MB. A number "
+    "with no unit is in GB.",
 )
 def get(**options: Unpack[GetOptions]) -> Result:
     """Download the selected files of a torrent, and stop with no seeding.
@@ -341,13 +352,13 @@ def get(**options: Unpack[GetOptions]) -> Result:
     flag pad or unsafe path.
     The code use_http means that the torrent comes from the Internet Archive, and
     the message gives the address of each file.
-    The folder keeps the state, and the same line with the same --dest continues
+    The folder keeps the state, and the same line with the same --out continues
     the download.
     The file .lmt-torrent.json in the folder keeps the date of each attempt.
     """
     done = torrent.download(
         options["source"],
-        options["dest"],
+        options["out"],
         options["files"],
         idle_timeout=options["idle_timeout"],
         max_size=options["max_size"],
@@ -360,9 +371,9 @@ def get(**options: Unpack[GetOptions]) -> Result:
             STOP_MESSAGES[reason].format(limit=options["idle_timeout"]),
             not_done=f"the download is not complete: {data['progress']:.0%}. "
             f"The folder {dest} keeps what arrived.",
-            next_step="no peers now, try again later with the same --dest. "
+            next_step="no peers now, try again later with the same --out. "
             "Call the torrent dead only after attempts over 7 days.",
-            code=reason.replace(" ", "_"),
+            code=reason,
             partial=Partial(result=data, text=text),
         )
     return Result(

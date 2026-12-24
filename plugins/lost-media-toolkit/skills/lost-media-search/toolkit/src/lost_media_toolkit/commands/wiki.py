@@ -8,7 +8,7 @@ import click
 from lost_media_toolkit.client import files, http, terminal
 from lost_media_toolkit.commands import output, wiki_text
 from lost_media_toolkit.commands.output import count_text
-from lost_media_toolkit.commands.params import period_options, refuse
+from lost_media_toolkit.commands.params import PATH, period_options, refuse
 from lost_media_toolkit.commands.wiki_options import (
     RESUME,
     TEXT,
@@ -41,7 +41,7 @@ def group() -> None:
     or lostmedia.fandom.com/es, or the full address of its api.php.
 
     In the result, wiki is the host that answered. A text is wikitext, and it goes to
-    the file in text_path. resume_key continues a list, and it is null at the end.
+    the file in path. resume_key continues a list, and it is null at the end.
 
     Error codes: no_wiki_api (give the full address of api.php), title_search_off (use
     --prefix), wiki_error (the message has the error of the wiki), rate_limited (wait,
@@ -74,7 +74,7 @@ def _list_result(
     lines = [f"{result.summary}{':' if found.rows else '.'}"]
     if texts is not None:
         path = _write(command, subject, *texts) if texts[0].of else None
-        data["text_path"] = None if path is None else str(path)
+        data["path"] = path and str(path)
         if path is not None:
             result.files = [path]
             lines.append(f"The text of {count_text(len(texts[0].of), 'page')}: {path}")
@@ -188,7 +188,7 @@ def search(**options: Unpack[SearchOptions]) -> Result:
 )
 @click.option(
     "--out",
-    type=click.Path(dir_okay=False, path_type=Path),
+    type=PATH,
     metavar="PATH",
     help="Write the text to this file and not to files/.",
 )
@@ -214,6 +214,7 @@ def page(**options: Unpack[PageOptions]) -> Result:
             not_done=NOTHING_SENT,
             next_step="give one title with these options, and --plain with no other "
             "one of them.",
+            code="invalid_input",
         )
     files.check_out(options["out"])
     with http.Client() as client:
@@ -274,8 +275,8 @@ def history(**options: Unpack[HistoryOptions]) -> Result:
     have that revision.
 
     --from and --to take a year, a month, a day or a time, such as 2005, 2005-06,
-    2005-06-01 or 20050601120000, in UTC. The list includes the full year, month or day,
-    and one of the two options is enough.
+    2005-06-01 or 2005-06-01T12:00:00Z, in UTC. The list includes the full year, month
+    or day, and one of the two options is enough.
 
     The command does not follow a redirect: is_redirect tells that the title is one
     now, and its history still has the old text of a merged article.
@@ -312,8 +313,8 @@ def log(**options: Unpack[LogOptions]) -> Result:
     of the discussion.
 
     --from and --to take a year, a month, a day or a time, such as 2005, 2005-06,
-    2005-06-01 or 20050601120000, in UTC. The list includes the full year, month or day,
-    and one of the two options is enough.
+    2005-06-01 or 2005-06-01T12:00:00Z, in UTC. The list includes the full year, month
+    or day, and one of the two options is enough.
     """
     title = options["title"]
     asked = wiki.Logs(title, period_of(options), options["kind"])

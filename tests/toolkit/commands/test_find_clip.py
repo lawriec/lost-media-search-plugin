@@ -94,7 +94,7 @@ def test_a_noisy_clip_at_another_speed_is_found(tape: np.ndarray, speed: float) 
 
     best = result["matches"][0]
     assert result["clip"] == "clip.wav"
-    assert result["clip_seconds"] == pytest.approx(15 / speed, abs=0.1)
+    assert result["duration"] == pytest.approx(15 / speed, abs=0.1)
     assert best["score"] >= IN_THE_RECORDING
     assert (best["at"], best["speed"]) == (pytest.approx(70, abs=0.2), speed)
     assert best["time"] == clock(best["at"])
@@ -119,7 +119,7 @@ def test_a_clip_with_loud_noise_gets_the_verdict_weak(tape: np.ndarray) -> None:
     clip = tape[70 * RATE : 85 * RATE]
     save("clip", clip + np.random.default_rng(2).normal(size=len(clip)) * 2)
 
-    shown = run("clip.wav", "tape.wav", "--places", "1").stdout
+    shown = run("clip.wav", "tape.wav", "--limit", "1").stdout
 
     assert "clip.wav (15.0 s) has only a weak match in 1 of 1 recording" in shown
     assert re.search(r"^weak   score 0\.\d\d  at 00:01:10 ", shown, re.MULTILINE)
@@ -132,7 +132,7 @@ def test_the_places_of_all_recordings_have_the_highest_score_first(
     save("clip", tape[70 * RATE : 85 * RATE])
     save("other", notes(60, seed=5))
 
-    shown = run("clip.wav", "other.wav", "tape.wav", "--places", "2").stdout
+    shown = run("clip.wav", "other.wav", "tape.wav", "--limit", "2").stdout
 
     heading, first, *others = shown.splitlines()
     assert "clip.wav (15.0 s) has a match in 1 of 2 recordings" in heading
@@ -213,7 +213,7 @@ def test_a_faster_copy_of_the_clip_alone_is_a_match(tape: np.ndarray) -> None:
     save("clip", tape[: 30 * RATE])
     save("copy", at_speed(tape[: 30 * RATE], 1.04))
 
-    match = finds("clip.wav", "copy.wav", "--places", "1")["matches"][0]
+    match = finds("clip.wav", "copy.wav", "--limit", "1")["matches"][0]
 
     assert (match["at"], match["speed"]) == (pytest.approx(0, abs=0.1), 0.96)
     assert match["verdict"] == "match"

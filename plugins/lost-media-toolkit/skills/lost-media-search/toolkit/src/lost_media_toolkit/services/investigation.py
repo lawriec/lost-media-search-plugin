@@ -63,7 +63,7 @@ def make(name: str, parent: Path) -> tuple[Path, str]:
             message,
             not_done="the command made no folder.",
             next_step="give --in with a folder that you can write.",
-            code="folder_not_made",
+            code="not_writable",
         ) from error
     entry = folder / files.ENTRY_FILE
     entry.write_text(entry_text(name, files.now().date()), encoding="utf-8")

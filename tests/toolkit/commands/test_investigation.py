@@ -346,4 +346,4 @@ def test_a_folder_that_cannot_be_made_is_a_usage_error(tmp_path: Path) -> None:
         parent.chmod(0o700)
 
     assert result.exit_code == click.UsageError.exit_code
-    assert json.loads(result.stdout)["error"]["code"] == "folder_not_made"
+    assert json.loads(result.stdout)["error"]["code"] == "not_writable"

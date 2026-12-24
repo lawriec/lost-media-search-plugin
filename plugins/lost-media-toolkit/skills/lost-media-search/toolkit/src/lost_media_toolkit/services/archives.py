@@ -261,15 +261,17 @@ def failure_of(asked: dict[str, Answer], *, only: bool) -> ToolkitError | None:
     causes = list(errors.values())
     if len(causes) == 1:
         return causes[0]
-    is_limit = any(isinstance(cause, RateLimitedError) for cause in causes)
-    return (RateLimitedError if is_limit else ServiceFailedError)(
-        "each archive failed. "
-        + " ".join(
-            f"{TITLES[name]}: {cause.message}" for name, cause in errors.items()
-        ),
-        not_done="the command got no captures.",
-        next_step=" ".join(
-            f"{TITLES[name]}: {cause.next_step}" for name, cause in errors.items()
-        ),
-        code="each_archive_failed",
+    message = "each archive failed. " + " ".join(
+        f"{TITLES[name]}: {cause.message}" for name, cause in errors.items()
+    )
+    not_done = "the command got no captures."
+    next_step = " ".join(
+        f"{TITLES[name]}: {cause.next_step}" for name, cause in errors.items()
+    )
+    if all(isinstance(cause, RateLimitedError) for cause in causes):
+        return RateLimitedError(
+            message, not_done=not_done, next_step=next_step, code="rate_limited"
+        )
+    return ServiceFailedError(
+        message, not_done=not_done, next_step=next_step, code="each_archive_failed"
     )

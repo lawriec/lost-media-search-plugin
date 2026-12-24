@@ -1,5 +1,6 @@
 """The investigation folder, and the result files that commands write in it."""
 
+import os
 import unicodedata
 import uuid
 from collections.abc import Generator
@@ -25,6 +26,14 @@ def now() -> datetime:
     return datetime.now().astimezone()
 
 
+def _is_file(path: Path, *, or_pipe: bool = False) -> bool:
+    """Tell if a file is there, also when the system does not permit the question."""
+    try:
+        return path.is_file() or (or_pipe and path.is_fifo())
+    except OSError:
+        return False
+
+
 def find_investigation(start: Path | None = None) -> Path | None:
     """Give the nearest folder upward that holds INVESTIGATION.md, or None.
 
@@ -32,7 +41,7 @@ def find_investigation(start: Path | None = None) -> Path | None:
     """
     first = (start or Path.cwd()).resolve()
     return next(
-        (each for each in (first, *first.parents) if (each / ENTRY_FILE).is_file()),
+        (each for each in (first, *first.parents) if _is_file(each / ENTRY_FILE)),
         None,
     )
 
@@ -49,7 +58,7 @@ def require_investigation(folder: Path | None, *, not_done: str) -> Path:
         message = "the current folder is not in an investigation folder: "
         message += f"no folder upward has the file {ENTRY_FILE}."
     else:
-        found = folder.resolve() if (folder / ENTRY_FILE).is_file() else None
+        found = folder.resolve() if _is_file(folder / ENTRY_FILE) else None
         message = f"{folder} is no investigation folder: it has no {ENTRY_FILE}."
     if found is None:
         raise InvalidInputError(
@@ -76,6 +85,28 @@ def slugify(text: str) -> str:
     slug = "-".join(words)[:MAX_SLUG]
     slug = slug.encode()[:MAX_SLUG_BYTES].decode(errors="ignore").strip("-")
     return f"{slug}-1" if slug in RESERVED_NAMES else slug
+
+
+def require_file(
+    path: Path,
+    *,
+    not_done: str,
+    next_step: str = "check the path of the file.",
+    or_pipe: bool = False,
+) -> None:
+    """Stop when the user names a path that is no file, or a file that is locked.
+
+    `or_pipe` also permits a pipe, for a command that reads its file only one time.
+    """
+    if not _is_file(path, or_pipe=or_pipe):
+        message = f"there is no file {path}."
+    elif not os.access(path, os.R_OK):
+        message = f"you do not have the permission to read the file {path}."
+    else:
+        return
+    raise InvalidInputError(
+        message, not_done=not_done, next_step=next_step, code="no_file"
+    )
 
 
 def result_path(

@@ -145,6 +145,7 @@ def test_an_error_can_keep_a_partial_result(in_tmp: Path) -> None:
             message,
             not_done="parts 3 to 6.",
             next_step="run the same command tomorrow.",
+            code="daily_limit",
             partial=Partial(
                 result={"parts_done": 2},
                 files=[Path("files/t.txt")],

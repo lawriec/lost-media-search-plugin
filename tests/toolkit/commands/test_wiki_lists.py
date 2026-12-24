@@ -55,7 +55,7 @@ def test_a_search_reads_the_text_of_the_articles(web: FakeWeb) -> None:
     assert params(web)["srlimit"] == "3"
     assert (result["wiki"], result["searched"]) == (LOST, "text")
     assert result["total"] > len(result["pages"])
-    assert result["text_path"] is None
+    assert result["path"] is None
     first = result["pages"][0]
     assert first["title"] == TITLE
     assert first["url"].startswith(f"{ADDRESS}The_Day_the_Clown_Cried_(partially")
@@ -164,7 +164,7 @@ def test_a_prefix_gives_each_title_that_starts_with_the_words(web: FakeWeb) -> N
     assert [row["size"] for row in result["pages"]] == [9, None]
     address = "https://lostmediaarchive.fandom.com/wiki/Chuckles_The_Clown"
     expected = f"===== Chuckles The Clown | {address} =====\nThe text."
-    assert read(result["text_path"]) == expected
+    assert read(result["path"]) == expected
 
 
 def test_a_prefix_of_a_category_finds_also_one_with_no_page(web: FakeWeb) -> None:
@@ -178,7 +178,7 @@ def test_a_prefix_of_a_category_finds_also_one_with_no_page(web: FakeWeb) -> Non
         "Category:Lost Mandarin Chinese dubs",
         "Category:Lost Mandarin dubs",
     ]
-    assert result["text_path"] is None
+    assert result["path"] is None
 
 
 def test_a_list_of_categories_has_no_texts(web: FakeWeb) -> None:
@@ -311,8 +311,8 @@ def test_a_rate_limit_keeps_the_rows_and_the_key(web: FakeWeb) -> None:
     assert (code, envelope["error"]["code"]) == (5, "rate_limited")
     result = envelope["result"]
     assert len(result["pages"]) == PART
-    assert "0-sen Hayato" in read(result["text_path"])
-    assert envelope["files"] == [result["text_path"]]
+    assert "0-sen Hayato" in read(result["path"])
+    assert envelope["files"] == [result["path"]]
     assert params(web, 1)["cmtype"] == "page"
     run("category", LOST, STATUS, "--text", "--resume", result["resume_key"])
     assert "cmcontinue" in params(web, 4)

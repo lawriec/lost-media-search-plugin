@@ -31,7 +31,7 @@ Thus a process that continues after the program does not hold the result, and wh
 | Event | Error class | Code |
 | --- | --- | --- |
 | The program is not on PATH, or its path does not exist | `SetupMissingError` (3) | `program_missing` |
-| The system has no folder for temporary files | `SetupMissingError` (3) | `no_temporary_folder` |
+| The system has no folder for temporary files | `InvalidInputError` (2) | `not_writable` |
 | The system does not start the program, for example with no permission to run | `SetupMissingError` (3) | `program_not_started` |
 | The exit code is not 0 and not in `allow` | `ServiceFailedError` (4) | `program_failed` |
 | The program does not end in `timeout` seconds | `ServiceFailedError` (4) | `program_timeout` |

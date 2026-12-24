@@ -306,7 +306,10 @@ def _problem(answer: Answer) -> ToolkitError | None:
         return answer.error
     message = f"{answer.index} found nothing for '{CHECK_WORDS}'."
     return ServiceFailedError(
-        message, not_done="the check got no data.", next_step="open its search page."
+        message,
+        not_done="the check got no data.",
+        next_step="open its search page.",
+        code="bad_answer",
     )
 
 

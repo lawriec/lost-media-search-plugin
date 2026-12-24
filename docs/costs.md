@@ -23,9 +23,9 @@ The ledger is `ledger.jsonl` in the investigation folder, so one investigation h
 - `lmt search` and `lmt ask` write one line for each paid call, and `lmt transcribe` writes one for each part.
 
 ```json
-{"time": "2026-12-23T14:05:11+00:00", "type": "call", "command": "search", "service": "kagi", "requests": 1, "price": {"request": 0.012}, "usd": 0.012}
-{"time": "2026-12-23T14:09:40+00:00", "type": "call", "command": "ask", "service": "gemini", "model": "gemini-helium", "tokens": {"input": 15430, "cached": 0, "output": 3012}, "price": {"input": 1.5, "cached": 0.075, "output": 7.5}, "usd": 0.045735}
-{"time": "2026-12-23T14:20:02+00:00", "type": "limit", "usd": 20.0}
+{"time": "2026-12-23T14:05:11Z", "type": "call", "command": "search", "service": "kagi", "requests": 1, "price": {"request": 0.012}, "usd": 0.012}
+{"time": "2026-12-23T14:09:40Z", "type": "call", "command": "ask", "service": "gemini", "model": "gemini-helium", "tokens": {"input": 15430, "cached": 0, "output": 3012}, "price": {"input": 1.5, "cached": 0.075, "output": 7.5}, "usd": 0.045735}
+{"time": "2026-12-23T14:20:02Z", "type": "limit", "usd": 20.0}
 ```
 
 - The price of tokens is for 1 million tokens.
@@ -34,7 +34,8 @@ The ledger is `ledger.jsonl` in the investigation folder, so one investigation h
   A request with an error writes no line.
   A request with no answer in its time limit goes out again, and only the answer has a line.
 - A lock of the state folder covers each read and each write, so processes that write at the same time keep each line.
-- A line that is not a call or a limit, or a file that the command cannot read or write, stops the command with `bad_ledger` (3).
+- A line that is not a call or a limit, or a file that the command cannot read, stops the command with `bad_ledger` (3).
+  A file that the command cannot write gives `not_writable` (2).
   The check before a call finds this, so nothing goes to the service.
   When the file fails after the answer, the call has no line, but the output or the state folder keeps the paid text.
 

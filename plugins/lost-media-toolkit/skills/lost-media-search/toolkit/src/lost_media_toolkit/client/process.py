@@ -17,7 +17,11 @@ from pathlib import Path
 import psutil
 
 from lost_media_toolkit.models.config import redact
-from lost_media_toolkit.models.errors import ServiceFailedError, SetupMissingError
+from lost_media_toolkit.models.errors import (
+    InvalidInputError,
+    ServiceFailedError,
+    SetupMissingError,
+)
 
 Args = Sequence[str | os.PathLike[str]]
 
@@ -116,12 +120,12 @@ def temporary_folder() -> tempfile.TemporaryDirectory[str]:
     try:
         return tempfile.TemporaryDirectory(ignore_cleanup_errors=True)
     except OSError as error:
-        message = f"there is no folder for temporary files: {error.strerror}."
-        raise SetupMissingError(
+        message = f"the folder for temporary files cannot be written: {error.strerror}."
+        raise InvalidInputError(
             message,
             not_done="the command did not start its work.",
-            next_step="set TMPDIR to a folder that you can write.",
-            code="no_temporary_folder",
+            next_step="correct the set-up: set TMPDIR to a folder that you can write.",
+            code="not_writable",
         ) from error
 
 

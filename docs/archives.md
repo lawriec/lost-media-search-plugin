@@ -19,7 +19,9 @@ This file tells how the archive commands work, and it is the home of the facts a
 - An option that only Common Crawl has (`--crawl`, `--language`, `--max-crawls`) needs `--in commoncrawl`.
   Without it, the command stops with `invalid_input`, so the Wayback Machine does not go out of the search with no notice.
 - `--crawl` does not go with `--from` and `--to`.
-- A time of `--from`, `--to` and `--at` has 4 to 14 digits, and a month or a day can also have hyphens, such as `2003-06-01`.
+- A time of `--from`, `--to` and `--at`, and each time of a result, has the form that `docs/forms.md` gives.
+  The archives take and give digits, such as `20030601120000`, so `playback_url` and the files of `--resume` keep them.
+  A digit time that is not a real time, such as the day 30 of February, gets the nearest real one in the result.
 - `services/archives.py` tests each row again with the filters of the question, so a filter works in the same way for the two archives.
   `--ext` agrees with the end of the path or of the full address.
   `--word` is plain text in the path or in the query, and the name of the host does not count.
@@ -64,7 +66,7 @@ For Common Crawl, `crawls_read` gives each crawl with its number of captures and
 - The command never changes the file of a key, so the same key gives the same part again.
   It deletes a file after 30 days, and a key with no file or a damaged file gives `resume_not_found`.
 - A continued `summary` adds its counts to the parts before.
-- A URL that starts with `*.` or ends with `*` stops with `invalid_input`, because only the CDX server knows this form, and `--match` gives the same.
+- A URL that starts with `*.` or ends with `*` stops with `not_a_page`, because only the CDX server knows this form, and `--match` gives the same.
 - `changes` and `get` have no `--resume`: a shorter period, `--at` or `--crawl` gives more.
 
 ### The errors
@@ -74,7 +76,7 @@ For Common Crawl, `crawls_read` gives each crawl with its number of captures and
 | One archive failed, refused or hides the site, and the other one answered | 0, with a warning and the state |
 | Common Crawl refused, and it is the only selected archive | 5, `rate_limited`, with the rows before the refusal and the key of the next part. `changes` gives no rows. `get` gives a capture that it found before the refusal, with a warning |
 | The site is excluded, and the Wayback Machine is the only selected archive | 4, `site_excluded` |
-| The two archives failed | 4, or 5 when one cause is a rate limit, with `each_archive_failed` |
+| The two archives failed | 4, `each_archive_failed`. When the two causes are a rate limit, 5, `rate_limited` |
 | Each selected crawl failed, and the question has one part | 4, `each_crawl_failed` |
 | Each selected crawl is too large, and the question has one part | 2, `too_large` |
 
@@ -216,7 +218,7 @@ A binary capture gives a warning and no text file.
 | `services/crawls.py`, `services/url_keys.py` | The list of crawls. The URL keys and their ranges |
 | `services/records.py`, `services/pages.py` | One ARC or WARC record. The extension, the charset, the text and the links of a page |
 | `models/captures.py` | The question, the row, the answer of one archive, the filters and the counts |
-| `models/timestamps.py` | A timestamp of 4 to 14 digits, its period, and the distance between a capture and a period |
+| `models/timestamps.py` | A timestamp of 4 to 14 digits, its period, its form in a result, and the distance between a capture and a period |
 
 `docs/http.md` gives the time limits, the pace and the retries of each host.
 

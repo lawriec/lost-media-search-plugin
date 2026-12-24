@@ -82,7 +82,7 @@ def test_version_gives_the_package_version() -> None:
     [
         ("search", "x", "--region", "jpn"),
         ("frame", "film.mp4", "--at", "soon"),
-        ("torrent", "get", "a.torrent", "--dest", "out"),
+        ("torrent", "get", "a.torrent", "--out", "out"),
     ],
     ids=" ".join,
 )

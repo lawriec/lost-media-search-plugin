@@ -7,6 +7,7 @@ import pytest
 from click.testing import CliRunner
 from lost_media_toolkit.commands.cli import main
 from lost_media_toolkit.models.errors import InvalidInputError, ServiceFailedError
+from lost_media_toolkit.models.timestamps import iso
 
 from tests.toolkit.commands.archive_run import (
     AVAILABLE,
@@ -83,8 +84,8 @@ def test_get_writes_the_original_bytes_of_the_nearest_capture(web: FakeWeb) -> N
     assert archives["commoncrawl"]["state"] == "not_asked"
     assert result == {
         "archive": "wayback",
-        "requested": DAY,
-        "timestamp": "20050601233318",
+        "requested": iso(DAY),
+        "timestamp": "2005-06-01T23:33:18Z",
         "url": "http://example.com/",
         "status": 200,
         "mime": "text/html",
@@ -126,7 +127,7 @@ def test_the_cdx_query_asks_for_the_closest_capture(web: FakeWeb) -> None:
     code, envelope = run("get", "example.com", *ONLY, "--at", "20050601")
 
     assert code == 0
-    assert envelope["result"]["timestamp"] == TIME
+    assert envelope["result"]["timestamp"] == iso(TIME)
     params = web.to(CDX)[0].url.params
     assert params["sort"] == "closest"
     assert params["closest"] == "20050601"
@@ -164,10 +165,10 @@ def test_when_the_cdx_finds_nothing_the_capture_of_the_api_stays(
 
     lines, errors = text_of("get", GEOCITIES, *ONLY, "--at", REDIRECT_TIME)
 
-    assert f"at {OLD_TIME}" in lines[0]
+    assert f"at {iso(OLD_TIME)}" in lines[0]
     assert (
-        f"warning: the capture at {OLD_TIME} is not at the requested time "
-        f"{REDIRECT_TIME}: the distance is 403 days, 15:38:07." in errors
+        f"warning: the capture at {iso(OLD_TIME)} is not at the requested time "
+        f"{iso(REDIRECT_TIME)}: the distance is 403 days, 15:38:07." in errors
     )
 
 
@@ -267,7 +268,7 @@ def test_when_each_list_fails_the_playback_url_is_the_last_route(
 
     assert code == 0
     result = envelope["result"]
-    assert result["timestamp"] == "20060101064348"
+    assert result["timestamp"] == "2006-01-01T06:43:48Z"
     assert result["url"] == "http://www.example.com/"
     assert "CDX" in str(envelope["warnings"])
 
@@ -283,12 +284,12 @@ def test_a_redirect_capture_gives_a_warning_with_its_target(web: FakeWeb) -> Non
     assert code == 0
     assert envelope["result"]["url"] == YAHOO
     redirect_warning = (
-        f"the capture of {WWW} at {REDIRECT_TIME} is a redirect with status 301, "
-        f"so the file holds the capture of {YAHOO} at {YAHOO_TIME}."
+        f"the capture of {WWW} at {iso(REDIRECT_TIME)} is a redirect with status 301, "
+        f"so the file holds the capture of {YAHOO} at {iso(YAHOO_TIME)}."
     )
     distance_warning = (
-        f"the capture at {YAHOO_TIME} is not at the requested time "
-        f"{REDIRECT_TIME}: the distance is 0:01:46."
+        f"the capture at {iso(YAHOO_TIME)} is not at the requested time "
+        f"{iso(REDIRECT_TIME)}: the distance is 0:01:46."
     )
     assert envelope["warnings"] == [redirect_warning, distance_warning]
 
@@ -308,7 +309,7 @@ def test_a_redirect_capture_with_no_capture_of_its_target_names_the_target(
     assert code == 0
     assert envelope["result"]["path"] is None
     warning = (
-        f"the capture of {WWW} at {REDIRECT_TIME} is a redirect with status 301 "
+        f"the capture of {WWW} at {iso(REDIRECT_TIME)} is a redirect with status 301 "
         f"to {YAHOO}, and the archive has no capture of that address. "
         f"Search for {YAHOO} in other archives."
     )
@@ -320,7 +321,7 @@ def test_a_redirect_capture_with_no_capture_of_its_target_names_the_target(
     [
         ("2016", "20170301000000", "59 days, 0:00:01"),
         ("201605", "20160408000000", "23 days, 0:00:00"),
-        ("2016022", "20160301000000", "0:00:01"),
+        ("201602", "20160301000000", "0:00:01"),
     ],
 )
 def test_the_distance_goes_to_the_nearer_edge_of_the_requested_period(
@@ -338,8 +339,8 @@ def test_the_distance_goes_to_the_nearer_edge_of_the_requested_period(
     _code, envelope = run("get", "example.com", *ONLY, "--at", requested)
 
     warning = (
-        f"the capture at {timestamp} is not at the requested time {requested}: "
-        f"the distance is {distance}."
+        f"the capture at {iso(timestamp)} is not at the requested time "
+        f"{iso(requested)}: the distance is {distance}."
     )
     assert envelope["warnings"] == [warning]
 
@@ -481,7 +482,7 @@ def test_the_plain_text_of_get_names_the_capture_and_the_file(web: FakeWeb) -> N
     lines, _errors = text_of("get", "example.com", *ONLY, "--at", DAY)
 
     assert lines[0] == (
-        "The capture of example.com in the Wayback Machine at 20050601233318 "
+        "The capture of example.com in the Wayback Machine at 2005-06-01T23:33:18Z "
         "(status 200, text/html, "
         f"{len(PAGE)} bytes) is in:"
     )
@@ -548,5 +549,5 @@ def test_a_time_that_does_not_exist_is_a_usage_error(
     result = CliRunner().invoke(main, ["archive", "get", "a.com", "--at", requested])
 
     assert result.exit_code == InvalidInputError.exit_code
-    assert "is not a real date and time" in result.stderr
+    assert "is not a real date or time" in result.stderr
     assert web.requests == []
