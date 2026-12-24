@@ -551,6 +551,26 @@ def test_when_each_archive_fails_the_error_names_the_two(
     assert "Common Crawl: " in error["message"]
 
 
+def test_when_each_archive_has_a_rate_limit_the_code_is_rate_limited(
+    crawls: FakeCrawls,
+) -> None:
+    """The agent waits, because no archive failed in another way.
+
+    The test makes the two answers by hand, because a recording must not cause a
+    refusal.
+    """
+    crawls.web.add(CDX, *[html_answer(429)] * 5)
+    refuse_from(crawls, OLD, html_answer(403))
+
+    code, envelope = run("list", "a.com", "--from", "2008", "--to", "2008")
+
+    assert code == RateLimitedError.exit_code
+    error = envelope["error"]
+    assert error["code"] == "rate_limited"
+    assert "Wayback Machine: " in error["message"]
+    assert "Common Crawl: " in error["message"]
+
+
 def test_a_dead_proxy_stops_at_the_first_crawl(crawls: FakeCrawls) -> None:
     """The next crawl cannot answer either.
 

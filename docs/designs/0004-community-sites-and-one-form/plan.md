@@ -121,7 +121,7 @@ After L1, the packages L2, L4, L6, L7 and L8 can run, four at the same time.
 L3 follows L2, and L5 follows L4.
 
 - **L1.**
-  Done when: each thing of the table "The one form" has one form in all commands, `docs/toolkit.md` has the table of the codes with a test, and the docs, the skill and the help texts use the new forms.
+  Done when: each thing of the table "The one form" has one form in all commands, `docs/forms.md` has the table of the codes with a test, and the docs, the skill and the help texts use the new forms.
 - **L2** makes the model, the command `lmt forum` with `list` and `thread` for the forum and for Fandom, and `lmt wiki comments`.
   Done when: one call reads a full thread from each of the two sites and names the missing pages, the tests use saved pages, and each route has a live test that passes from the computer of the build.
 - **L3.**

@@ -40,7 +40,7 @@ The types and the shared options are in `commands/params.py`.
 
 | Field | What it holds | Commands | Helper |
 | --- | --- | --- | --- |
-| `at` and `time` | A time in media, as a number of seconds and as `HH:MM:SS`. An object that has more than one time has one object with the two fields for each | `find-clip`, `frame` (`picture` is the time of the picture), `ask` and `transcribe` (`start` and `end` of `range`) | `timestamps.media_time` |
+| `at` and `time` | A time in media, as a number of seconds and as `HH:MM:SS`. An object that has more than one time has one object with the two fields for each | `find-clip`, `frame` (`picture` is the time of the picture), `ask` (`start` and `end` of `range`) | `timestamps.media_time` |
 | `duration` | The length of media, as a number of seconds | `ask`, `find-clip`, `frame`, `search` | None |
 | `timestamp`, `first`, `last`, `date`, `time` of a cost or of an attempt | A date and time in UTC in the form of ISO 8601, such as `2026-12-24T19:53:39Z` | `archive`, `wiki`, `search`, `torrent get`, and the ledger of the costs | `timestamps.iso` for digits, and `timestamps.iso_time` for a `datetime` |
 | `since`, `until` | The period that the user gave, or the period of a gap, in the same form. A year is `2005` and a month is `2005-06` | `archive`, `search`, `wiki history`, `wiki log` | `timestamps.iso` |

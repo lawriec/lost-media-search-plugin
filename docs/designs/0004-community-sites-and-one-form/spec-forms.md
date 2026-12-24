@@ -21,25 +21,46 @@ The counts are from `main` at `8a09ee2`.
 | --- | --- | --- |
 | The file or the folder of a result | `--out` in `frame`, `captions`, `transcribe`, `wiki`, `archive get`, `browser`. `--dest` in `torrent get` | `--out`. `lmt torrent get --dest` becomes `--out` |
 | The most results | `--limit` in `wiki` and `archive`. `--max` in `frame` | `--limit`. `lmt frame --max` becomes `--limit` |
-| A length of time | `lmt frame --every SECONDS`, `lmt transcribe --part-minutes N`, `lmt torrent get --idle-timeout SECONDS`, `lmt torrent info --timeout SECONDS`, `lmt browser --wait SECONDS` | Proposed: each one takes the type `TIME` of `commands/params.py`, which is seconds, `MM:SS` or `HH:MM:SS`. `--part-minutes` becomes `--part`, with the default `10:00`. The other four keep their names |
+| A length of time | `lmt frame --every SECONDS`, `lmt transcribe --part-minutes N`, `lmt torrent get --idle-timeout SECONDS`, `lmt torrent info --timeout SECONDS`, `lmt browser --wait SECONDS` | Each one takes the type `TIME` of `commands/params.py`, which is seconds, `MM:SS` or `HH:MM:SS`. `--part-minutes` becomes `--part`, with the default `10:00`. The other four keep their names |
 | A time in media | `--start`, `--end` and `--at` have the type `TIME` | No change of the options |
 | A period of dates | `--from` and `--to` in `search` and `archive` | The same names and the same date forms in each new option for a period |
 | The most results | `lmt find-clip --places N` | `--limit` |
+| One set of sites | `lmt search --site NAME`, and the hidden second name `--sites NAME` | `--site` |
+| More than one value | `--site`, `--not-site`, `--index`, `--crawl` and `lmt doctor --only` repeat. `--ext`, `--files` and `lmt frame --at` take a list with commas | Each one takes a list with commas, and the user can also repeat it |
+| A date and time | `--from`, `--to` and `--at` of `lmt archive` and `lmt wiki` take 4 to 14 digits, and hyphens only in a day | They also take the form of a result, such as `2003-06-01T12:30:00Z`. A number of digits that is not even is no time |
 | The investigation folder | `--investigation DIR` | No change. Each command that writes to the search log gets it, in package L4 |
 
 - An option that limits the work, and not the results, keeps its own name: `--max-size` of `lmt torrent get`, `--max-crawls` of `lmt archive`, and `--pages`.
 - `--pages N` is the most pages to read, in `lmt torrent search` and in `lmt forum`.
   `--page N` is the first page.
-- Proposed: a size takes a number with a unit, such as `500MB` or `2GB`, and a number with no unit is in GB, as now.
+- A size takes a number with a unit, such as `500MB` or `2GB`, and a number with no unit is in GB, as before.
 - Each new command of this design uses these forms.
-- The build reads each option of each command, and adds each other option that has two forms to this table.
+- `--in` keeps its two uses: the archive in `lmt archive`, and the parent folder in `lmt init`.
+  `--wiki` of `lmt wiki item` stays, because the other wiki commands take the wiki as an argument and `item` takes a title.
+- `docs/forms.md` has the table of all options, with the helper that a new command uses for each one.
+  `tests/toolkit/commands/test_forms.py` reads each option of each command and stops a second name, a hidden option, and a list that does not take commas and repeats.
 
 ### The fields of a result
 
 - A time in media has the field `at` in seconds and the field `time` as `HH:MM:SS`.
-  The build finds each result of `lmt ask`, `lmt frame`, `lmt captions`, `lmt transcribe` and `lmt find-clip` that has another form, and corrects it.
 - A date and time of a page, a post or a capture is ISO 8601 in UTC, such as `2026-12-24T19:53:39Z`.
 - The path of a result file is `path`, and a list of them is `files`.
+- `docs/forms.md` has the table of the fields.
+  The build found these fields with another form:
+
+| Command | Now | The one form |
+| --- | --- | --- |
+| `lmt frame`, each row of `frames` | `requested` and `actual`, in seconds | `at` and `time` for the time of the user, and `picture` with the `at` and the `time` of the picture |
+| `lmt find-clip` | `clip_seconds` | `duration` |
+| `lmt ask`: `range` | `start` and `end` as numbers | `start` and `end`, each one with `at` and `time` |
+| `lmt archive`: `timestamp`, `first`, `last`, `since`, `until`, `requested` | 4 to 14 digits | ISO 8601 |
+| `lmt archive changes`: `longest_gap` | A list of two times | An object with `since` and `until` |
+| `lmt wiki history` and `log`: `since`, `until` | Digits | ISO 8601 |
+| `lmt search`: `from`, `to`, `sites` | Two days, and the set of `--sites` | `since` and `until`, as in the other commands. `sites` goes, because `site` has the set |
+| `lmt search`: `duration` of a row | A text, such as `45:02` | A number of seconds, as in the other commands |
+| `lmt wiki page`, and the wiki lists with `--text` | `text_path` | `path`, because it is the only text file of the result |
+| `lmt torrent get` | `dest` | `path` |
+| `attempts` of `lmt torrent get`, and `time` of the ledger | The end `+00:00` | The end `Z` |
 
 ### Error codes
 
@@ -49,14 +70,24 @@ The facts of the column "Now" are from the code at `8a09ee2`.
 | --- | --- | --- |
 | A file or a folder cannot be written | Five codes: `not_writable`, `file_not_written`, `dest_not_writable`, `folder_not_made`, `state_not_writable` | `not_writable`, with exit code 2. The message names the path and the cause. For the state folder, the next step names the set-up |
 | An input is larger or longer than a limit | Three codes: `too_large`, `file_too_large`, `too_long`, and two of them have two meanings or two exit codes | `too_large`, with exit code 2. The message names the limit and the measured value |
-| The archives failed | `each_archive_failed` has exit code 4, and 5 when one cause is a rate limit | Proposed: `each_archive_failed` with exit code 4. When each cause is a rate limit, the code is the one of a rate limit, with exit code 5 |
-| A file does not exist | `no_file` has two meanings: a path of the user that does not exist, with exit code 2, and a file of a Common Crawl crawl that does not exist, with exit code 4 | Proposed: `no_file` for the path of the user, and `crawl_file_missing` for the file of a crawl |
+| The archives failed | `each_archive_failed` has exit code 4, and 5 when one cause is a rate limit | `each_archive_failed` with exit code 4. When each cause is a rate limit, the code is the one of a rate limit, with exit code 5 |
+| A file does not exist | `no_file` has two meanings: a path of the user that does not exist, with exit code 2, and a file of a Common Crawl crawl that does not exist, with exit code 4 | `no_file` for the path of the user, also for `lmt captions`, `find-clip`, `game-names` and `torrent`, where click gave `usage` or the code was `invalid_source`, and `crawl_file_missing` for the file of a crawl |
 | A file has no picture | `no_video`, with exit code 3 | `no_video`, with exit code 2, because the remedy is another input |
 | A damaged caption file | Exit code 4 | The same code, with exit code 2 |
+| A video that cannot be read | `video_not_read`, with exit code 4, for a file of the user and for a URL | `not_media` (2) for a file, and `video_not_read` (4) for a URL |
+| A type of file that a command does not read | `unknown_format` and `unsupported_format` | `unsupported_format` |
+| A folder that is in use | `dest_in_use` and `folder_exists` | `folder_exists` |
+| A range that is empty or starts after its end | `bad_range` and `invalid_input` | `bad_range`, for times in media and for dates |
+| An address with a `*` that is no page | `invalid_input` and `not_a_page` | `not_a_page` |
+| An answer of a service in an unknown form | `bad_answer`, `no_file` and the default code `service_failed` | `bad_answer`, or the more exact code of the table |
+| A folder of `--investigation` that does not exist | `usage` | `no_investigation` |
+| An error with no code of its own | The default codes `setup_missing`, `service_failed`, `network_blocked`, and `defect` for a wrong input | No default: each error names its code |
 
 - An address that no archive has is an empty result with exit code 0, as now, and it is no error.
-- The build lists each code of the toolkit with its exit code, and finds each other code with two meanings or two exit codes.
-  `docs/toolkit.md` gets this list as a table, and a test fails when a code is not in the table.
+- `bad_ledger` stays the one code for a ledger of the costs that is damaged or that cannot be read or written, because the remedy is the same: the user repairs this file.
+- `models/codes.py` lists each code with one type for each exit code, and `docs/forms.md` has the table with the meanings.
+  A test fails when a code is in only one of the two, and when no module uses it.
+  ty refuses a code that is not in the list.
 - A code has one meaning and one exit code in all commands.
 
 ### lmt doctor --only
@@ -128,5 +159,6 @@ The lines on Reddit and on the forum in "What the agent cannot read" change in v
 
 ## Open points
 
-- The full list of the error codes with two meanings comes from the build.
-- Proposed: the default of `--part` stays 10 minutes, and a value that is not a full minute is permitted.
+None.
+The table "Error codes" has each code with two meanings that the build found.
+The default of `--part` stays 10 minutes, a value that is not a full minute is permitted, and the least value is 1 minute, so that `--part 10` does not mean 10 seconds.
