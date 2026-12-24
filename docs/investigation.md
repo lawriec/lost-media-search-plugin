@@ -117,7 +117,7 @@ Neither of them comes when the reason of the stop is a full or a probable find o
   A browser that nobody tried, such as "a browser: not tried", counts as no browser.
   With no line `Tried`, or with `none` in it, the entry counts only when its text tells that the page refused a program, such as "refuses a script" or "HTTP 403".
   An entry that names `lmt browser` or the harness then does not count.
-  The heading must tell of a page, so a message, a purchase, a visit or a decision does not count.
+  The heading must tell of a page, or the entry must give an address to open, so a message, a purchase, a visit or a decision does not count.
   An entry that names a captcha, a proof of a person or a sign-in does not count, because the agent must never do such a step.
 - **The lead** names no `U<n>`, and no entry names the lead.
   An entry that is `done` also counts, because the lead can wait for a reply.

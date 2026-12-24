@@ -147,7 +147,7 @@ The build keeps the words of each text close to this file, and it can make a tex
 - **Where:** a warning of each paid command.
   The check is in `services/ledger.py`, which each paid command calls, so `lmt forum search` gets it with no code of its own.
 - **Condition:** the last 10 paid calls in `ledger.jsonl` are all newer than the last change of `INVESTIGATION.md`.
-  The warning comes when the count of the calls after that change reaches or passes 10, 20 and 30, and not at each call.
+  The warning comes when the count of the calls after that change reaches 10, 20 and 30, and not at each call.
   The check runs after each call and not after each command, so no command can pass a number.
   After 30, the warning does not come again before a change of the file.
 - **Text:** "INVESTIGATION.md did not change in the last 10 paid calls.

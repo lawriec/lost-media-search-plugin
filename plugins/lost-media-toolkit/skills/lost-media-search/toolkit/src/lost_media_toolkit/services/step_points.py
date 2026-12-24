@@ -30,8 +30,9 @@ BROWSER = re.compile(r"browser|playwright|chrom(?:e|ium)\b|firefox", re.IGNORECA
 # These words name a browser that opened no page.
 NO_BROWSER = re.compile(
     r"\bno (?:\w+ )?browser|\bwithout (?:an? |the )?browser"
-    r"|\bnot (?:yet )?(?:tried|opened|used|read)\b[^;.\n]{0,30}browser"
-    r"|browser`?\W{0,3}(?:was |is )?(?:not|never) (?:yet )?(?:tried|opened|used)"
+    r"|\bnot (?:yet )?(?:tried|opened|used|read)\b[^;:,.\n]{0,30}browser"
+    r"|\bnot tried: (?:an? |the )?(?:\w+ )?browser"
+    r"|browser`?\W{0,3}(?:was |is )?(?:not|never) (?:yet )?(?:tried|used)"
     r"|browser\W+user[- ]agent",
     re.IGNORECASE,
 )
@@ -56,16 +57,18 @@ PERSON_ONLY = re.compile(
     r"|\bverify\b[^.|\n]{0,15}\bhuman\b"
     r"|\bsign(?:ed|ing|s)?[\s-]?(?:in|up)\b(?!\s+\d)"
     r"|\blog(?:ged|ging)?[\s-]?in\b(?!\s+(?:the|an?)\b)"
-    r"|\b(?:needs?|requires?|your|free|paid|an)\s+(?:\w+\s+){0,2}accounts?\b(?! of\b)"
+    r"|\b(?:needs?|requires?|your|free|paid|an)\s+(?!no\b)"
+    r"(?:\w+\s+){0,2}accounts?\b(?! of\b)"
     r"|\bpassword\b|\bpaywall|\bsubscri(?:ption|ber)|\bdiscord\b"
     r"|\bmembers only\b|\bonly (?:for )?members\b|\b(?:private|closed) group\b"
     r"|\bjoin\s+(?:the|a|its|this)\b[^.|\n]{0,30}\b(?:group|server)\b",
     re.IGNORECASE,
 )
+# The words before such a step that tell that it is not necessary.
 NOT_NECESSARY = re.compile(
-    r"\b(?:no|needs? no|not (?:need|require|ask for)|n't (?:need|require|ask for)"
-    r"|(?<!not open )(?<!nothing )without)\b[^.;|\n]{0,25}$"
-    r"|(?:\bnot|n't) $",
+    r"\bno (?:\w+ (?:or|and) )?(?:an? )?(?:\w+ )?$"
+    r"|(?:\bnot|n't) (?:(?:need|require|ask for)\b[^.;,|\n]{0,25})?$"
+    r"|\b(?:opens|works|shows|gives|loads|reads)\b[^.;,|\n]{0,20}\bwithout (?:an? )?$",
     re.IGNORECASE,
 )
 BEFORE = 60
@@ -78,6 +81,7 @@ PAGE = re.compile(
     r"https?://|\b(?:page|site|website|catalogue|database|search|thread|forum)s?\b",
     re.IGNORECASE,
 )
+ADDRESS = re.compile(r"https?://|\bwww\.", re.IGNORECASE)
 OTHER_STEP = re.compile(
     START + r"(?:write|send|e-?mail|mail|phone|call|message|contact|reply|answer|ask"
     r"|post|approve|permit|decide|give|raise|confirm|visit|buy|order|pay|fill|submit"
@@ -91,12 +95,12 @@ def unopened_pages(entries: list[Item]) -> list[Note]:
     points = []
     for entry in entries:
         heading = entry.fields[0]
-        is_page = PAGE_STEP.match(heading) or (
-            PAGE.search(heading) and not OTHER_STEP.match(heading)
-        )
-        if not is_page or _needs_person(entry.text):
+        tried, rest = _tried(entry.text)
+        # A step such as "Read the tapes" is for a page only when it gives the address.
+        is_step = PAGE_STEP.match(heading) and ADDRESS.search(rest)
+        is_page = is_step or PAGE.search(heading)
+        if not is_page or OTHER_STEP.match(heading) or _needs_person(entry.text):
             continue
-        tried = _tried(entry.text)
         if not tried or NO_ROUTE.match(tried):
             is_refused = PROGRAM_REFUSED.search(entry.text) is not None
             is_forgotten = is_refused and not OPENED.search(entry.text)
@@ -121,17 +125,18 @@ def _needs_person(text: str) -> bool:
     )
 
 
-def _tried(text: str) -> str:
-    """Give the line `Tried` of an entry with the lines that continue it."""
-    kept, is_tried = [], False
+def _tried(text: str) -> tuple[str, str]:
+    """Give the line `Tried` with the lines that continue it, and the other text."""
+    kept: list[str] = []
+    others: list[str] = []
+    is_tried = False
     for part in PART_END.split(text):
         if TRIED.match(part):
             is_tried = True
         elif OTHER_LINE.match(part):
             is_tried = False
-        if is_tried:
-            kept.append(part.strip())
-    return "\n".join(kept)
+        (kept if is_tried else others).append(part.strip())
+    return "\n".join(kept), "\n".join(others)
 
 
 def forgotten_leads(

@@ -59,6 +59,8 @@ def with_leads(tmp_path: Path, *leads: str, depth: str = "all avenues") -> Path:
         "a plain request, 403\n- Link: https://e.org, open it in your browser",
         "a plain request, 403\n- Not tried: the browser of the harness",
         "a plain request: 403. The page does not need an account or a sign-in",
+        "a plain request: 403; not tried: a browser",
+        "a plain request: 403. It needs no account or sign-in",
         "a plain request: 403. The Internet Archive opens it without an account",
         "a plain request: 403. The tape is logged in the register",
     ],
@@ -80,6 +82,12 @@ def test_a_page_that_nobody_opened_in_a_browser_is_a_point(
     [
         "a plain request, 403; `lmt browser`: an empty page",
         "\n  - a plain request: 403\n  - the browser of the harness: refused",
+        "`lmt browser`: not opened, HTTP 403",
+        "a plain request: page not opened, `lmt browser`: an empty page",
+        "not read by curl, the browser shows an empty page",
+        "a plain request: no answer, then a captcha",
+        "a plain request: the scans cannot be read without an account",
+        "a plain request: no result without a login",
         "a plain request (403)\n- Tried on 2026-12-24: Playwright, an empty page",
         "a plain request, 403, and then a captcha",
         "a plain request: the page shows a check for a person",
@@ -165,13 +173,23 @@ def test_a_line_tried_with_no_route_is_the_same_as_no_line(
         "Give the approval for a torrent download",
         "Listen to the clip, and confirm the title",
         "The tapes at the Paley Center",
+        "Check your old VHS tapes for the episode",
+        "Read the microfilm at the library",
     ],
 )
 def test_a_step_that_is_no_page_is_no_point(
     tmp_path: Path, what: str, tried: str
 ) -> None:
     """The user sends a message, buys a thing, visits a place or decides."""
-    assert told(long_run(tmp_path, entries=entry(tried, what))) == []
+    text = entry(tried, what).replace("https://example.org/", "the list")
+    assert told(long_run(tmp_path, entries=text)) == []
+
+
+def test_a_step_with_an_address_is_a_page(tmp_path: Path) -> None:
+    """The heading does not have to name a page."""
+    text = entry("the Internet Archive: no copy", "Read the programme guides")
+
+    assert told(long_run(tmp_path, entries=text)) == [NO_BROWSER]
 
 
 def test_a_closed_entry_is_no_point(tmp_path: Path) -> None:
@@ -318,6 +336,15 @@ BLIND = "- Discord, `clown`, 2026-12-24: blind spot, it needs an account\n"
             "### BNA\n\n- Query: x\n- Date: y\n\n### BBC\n\n- Method: z",
             "2 dead ends",
         ),
+        ("", "### BNA\n\n- Method: x\n- Reasoning: y\n- Confidence: low", "1 dead end"),
+        ("", "### BNA\n\n- Searched: x\n- Found: y", "1 dead end"),
+        (
+            "",
+            "**Searches**\n\n- BNA: 0\n- BBC: 0\n\n**Blind spots**\n\n- Discord",
+            "2 dead ends",
+        ),
+        ("", "- BNA: 0\n\nBlind spots:\n\n- Discord, private", "1 dead end"),
+        ("", "1. BNA: 0\n2. Blind spot: Discord", "1 dead end"),
         (
             "",
             "### Papers\n\n- BNA: 0\n  - Method: x\n- BBC: 0\n\n### Shops\n\n- eBay: 0",
@@ -364,6 +391,9 @@ def test_with_a_point_the_next_step_has_no_count(tmp_path: Path) -> None:
 def test_with_nothing_to_count_the_next_step_has_no_count(tmp_path: Path) -> None:
     """The sections can be empty or missing, or their form can be unclear."""
     path = with_results(tmp_path, "Nothing.", "No copy in the papers.")
+    assert "The report" not in check(path)["next"]
+
+    change(path, "No copy in the papers.", "### BNA\n\nNo copy.\n\n### BBC\n\n- a")
     assert "The report" not in check(path)["next"]
 
     change(path, "## Findings\n", "## Results\n")
