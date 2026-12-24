@@ -179,7 +179,7 @@ The good windows of the two cameras had a worst 5% of 0.28 for the sound and 0.6
 Two rules came from tests with made material, after a review of the first version:
 
 - Two different sounds with a beep each second got a `match` with 0.30, and two different films of one light got 0.70 and 0.80.
-  So a part that keeps 0.70 of its score after a shift of 1 s to 30 s is `weak`, when its score is below 0.90.
+  So a part is `weak` when its score is below 0.90, and when each of five tested minutes keeps 0.70 of its score after a shift of 1 s to 30 s.
 - A scene that is black in one copy must be in `only_in`.
   But a dark scene of `cam2` has only the noise of the camera in the copy, for 5 s.
   So content in only one of the two files divides a part after 10 s, and different content in the two files after 3 s.
@@ -214,6 +214,8 @@ I did not test clips shorter than 10 s, which `lmt compare` refuses, or recordin
 | Apollo 11 | Two matches and one `weak` part by the sound. The picture is upside down in a part of the tape, and the command does not find it |
 
 - The start of `cam` and `cam2` misses 1 s, because the sound of the first second is silent and the noise of the room covers it.
+- `only_in` of `cam` and `cam2` also has the first 7 s, and for `cam` 13 s near the end, although the copy is complete.
+  Only one of the two streams agrees there, so a person must look at the part.
 - A pair of 29 minutes needed about 50 s and 1.0 GB.
 
 The pair of 2 hours holds the films and the shows in another order, and each file has material that the other one does not have.
