@@ -133,8 +133,8 @@ The text file has all comments, and `total` counts the comments with no replies.
 - The newest revision has the name of the last editor.
   So an edited comment needs one more request for its first author.
 - The oldest comment is first, and a reply has no replies.
-- The semantic data can name a comment that has no page, and a warning gives the count of these.
-  When no comment has a page, the code is `form_changed`.
+- The semantic data can name a comment that somebody deleted, and a warning gives the count of these and of their replies.
+  A comment that has a page and no text gives `form_changed`.
 
 **Fandom** gives the comments through `wikia.php`, as `docs/community.md` tells.
 

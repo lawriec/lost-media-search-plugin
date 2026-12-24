@@ -233,6 +233,8 @@ def _end(reading: ThreadReading, number: int, read: int) -> None:
     last = reading.pages[-1].posts[-1].created
     reading.thread = replace(reading.thread, last_post=last)
     total = reading.thread.replies or 0
+    if read == 0 and total > PAGE:
+        raise form_changed(reading.thread.url, f"it has no reply, and counts {total}")
     if read < total:
         terminal.warn(
             f"the wiki counts {total} replies and gave {read}. It leaves out a removed "

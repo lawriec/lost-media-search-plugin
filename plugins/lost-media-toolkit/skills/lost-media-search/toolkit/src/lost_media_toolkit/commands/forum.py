@@ -167,7 +167,8 @@ def thread(**options: Unpack[ThreadOptions]) -> Result:
         subject=title,
     )
     if reading.failure is not None:
-        first = reading.missing[0].number
+        absent_numbers = [each.number for each in reading.missing]
+        first = min(absent_numbers, default=reading.pages[-1].number + 1)
         reading.failure.continue_with(f"run the command with --page {first}")
         reading.failure.partial = output.partial("forum thread", result)
         raise reading.failure

@@ -84,6 +84,9 @@ def content(address: str, post: Data, attachments: Data) -> Content:
         answers = [f"- {each['text']} ({each['votes']})" for each in poll["answers"]]
         lines = [found.text, f"Poll: {poll['question']}", *answers]
         found.text = "\n".join(line for line in lines if line)
+    # A cut text can end with half of a character, which no output can write.
+    halves = found.text.encode("utf-16", "surrogatepass")
+    found.text = halves.decode("utf-16", "replace")
     found.links += [each["url"] for each in attachments["openGraphs"]]
     found.links = list(dict.fromkeys(link for link in found.links if link))
     return found

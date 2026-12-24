@@ -371,9 +371,41 @@ def test_a_thread_ends_when_no_source_has_a_later_page(web: FakeWeb) -> None:
     web.add(CDX, json_answer(rows))
     web.add(PLAYBACK, old)
 
+    code, envelope = run("thread", RULES_ADDRESS)
+
+    result = envelope["result"]
+    assert code == 0
+    assert (result["page_count"], result["missing_pages"]) == (1, [])
+    assert "so the thread can have more pages" in " ".join(envelope["warnings"])
+
+
+def test_a_rate_limit_for_the_next_page_is_not_silent(web: FakeWeb) -> None:
+    """The captured page can be older than the thread, so the read is not complete."""
+    old = changed_page("capture-1", ("?page=2", "?page=1"))
+    limit = [httpx.Response(429, text="Too many") for _ in range(3)]
+    web.add(f"{FORUM}{RULES}", *broken(), *limit)
+    rows = [row for row in page("captures").json() if "page=2" not in row[2]]
+    web.add(CDX, json_answer(rows))
+    web.add(PLAYBACK, old)
+
+    envelope = failed("thread", RULES_ADDRESS)
+
+    assert envelope["error"]["code"] == "rate_limited"
+    assert "--page 2" in envelope["error"]["next"]
+    assert len(envelope["result"]["pages"]) == 1
+
+
+def test_a_capture_does_not_change_the_count_of_the_forum(web: FakeWeb) -> None:
+    """The thread had more pages at the time of the capture."""
+    web.add(f"{FORUM}{RULES}", page("capture-1"), httpx.Response(403, text="no"))
+    rows = page("captures").json()
+    rows[1][2] += "a-title?page=5"
+    web.add(CDX, json_answer(rows))
+    web.add(PLAYBACK, page("capture-2"))
+
     result = passed("thread", RULES_ADDRESS)
 
-    assert (result["page_count"], result["missing_pages"]) == (1, [])
+    assert (result["page_count"], result["missing_pages"]) == (2, [])
 
 
 def test_a_capture_with_a_large_page_number_adds_no_pages(web: FakeWeb) -> None:
@@ -386,7 +418,11 @@ def test_a_capture_with_a_large_page_number_adds_no_pages(web: FakeWeb) -> None:
     web.add(CDX, json_answer(rows))
     web.add(PLAYBACK, page("capture-1"), page("capture-2"))
 
-    assert passed("thread", RULES_ADDRESS)["page_count"] == RULES_PAGES
+    code, envelope = run("thread", RULES_ADDRESS)
+
+    assert code == 0
+    assert envelope["result"]["page_count"] == RULES_PAGES
+    assert "captures of page 999" in " ".join(envelope["warnings"])
 
 
 @pytest.mark.parametrize(("status", "exit_code"), [(403, 0), (429, 5)])
@@ -440,3 +476,14 @@ def test_a_link_in_a_quote_stays_with_the_quote(web: FakeWeb) -> None:
     text = read(passed("thread", ADDRESS, *ONE_PAGE))
 
     assert "\n> Links:\n> - https://a.org/tape\n" in text
+
+
+def test_a_capture_of_a_later_page_adds_to_the_count(web: FakeWeb) -> None:
+    """The capture of the first page is from a time with one page."""
+    old = changed_page("capture-1", ("?page=2", "?page=1"))
+    web.add(f"{FORUM}{RULES}", page("thread-missing"))
+    archived(web, old, page("capture-2"))
+
+    result = passed("thread", RULES_ADDRESS)
+
+    assert [row["number"] for row in result["pages"]] == [1, 2]

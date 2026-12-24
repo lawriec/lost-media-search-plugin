@@ -279,7 +279,7 @@ def test_an_account_with_no_name_and_half_a_character(web: FakeWeb) -> None:
     text = read(passed("thread", ADDRESS))
 
     assert "--- #1 | no name | " in text
-    assert "Half \\ud83d of it" in text
+    assert "Half \N{REPLACEMENT CHARACTER} of it" in text
 
 
 def test_a_full_part_with_no_count_of_more_can_have_a_next_page(web: FakeWeb) -> None:
@@ -296,3 +296,15 @@ def test_a_full_part_with_no_count_of_more_can_have_a_next_page(web: FakeWeb) ->
     result = passed("thread", ADDRESS, "--pages", "1")
 
     assert (result["page_count"], result["more"]) == (2, True)
+
+
+def test_a_long_thread_with_no_reply_is_an_error(web: FakeWeb) -> None:
+    """A thread with 524 replies does not lose all of them, so the form changed."""
+
+    def rename(data: Data) -> None:
+        data["_embedded"]["posts"] = data["_embedded"].pop("doc:posts")
+
+    long_thread(web, talk("thread-long-end"))
+    web.routes[f"{SCROLLS}{SCRIPT}"][0] = changed_talk("thread-long", rename)
+
+    assert failed("thread", LONG)["error"]["code"] == "form_changed"

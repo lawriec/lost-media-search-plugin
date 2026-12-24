@@ -162,6 +162,7 @@ def _comment_streams(client: http.Client, wiki: Wiki, article: Article) -> None:
     texts = _revisions(client, wiki, list(found)) if found else {}
     # The semantic data can still name a comment that somebody deleted.
     kept = {name: facts for name, facts in found.items() if name in texts}
+    placed = 0
     with known_form(wiki.api):
         made = {
             name: _comment(client, wiki, texts[name], facts)
@@ -171,15 +172,15 @@ def _comment_streams(client: http.Client, wiki: Wiki, article: Article) -> None:
             parents = [made.get(each["fulltext"]) for each in facts["Reply to"]]
             if parents and parents[0] is not None:
                 parents[0].replies.append(_reply(made[name]))
+                placed += 1
         article.comments = [
             asdict(made[name]) for name, facts in kept.items() if not facts["Reply to"]
         ]
-    if found and not kept:
-        raise form_changed(wiki.api, f"it names {len(found)} comments with no text")
-    if len(kept) < len(found):
+    left_out = len(found) - placed - len(article.comments)
+    if left_out:
         terminal.warn(
-            f"{article.title} has {len(found) - len(kept)} comments or replies with "
-            "no text, so they are not in the result."
+            f"the wiki names {left_out} comments or replies of {article.title} that it "
+            "does not have, so they are not in the result."
         )
     article.total = len(article.comments)
 
@@ -192,8 +193,12 @@ def _reply(comment: Comment) -> Data:
 
 
 def _revisions(client: http.Client, wiki: Wiki, names: list[str]) -> dict[str, Data]:
-    """Give the newest revision of the page of each comment."""
+    """Give the newest revision of the page of each comment.
+
+    A comment that somebody deleted has no page, and each other one has a text.
+    """
     texts = {}
+    gone = set()
     for batch in wiki_pages.batches(names):
         params = {
             "action": "query",
@@ -208,7 +213,11 @@ def _revisions(client: http.Client, wiki: Wiki, names: list[str]) -> dict[str, D
             for page in data["query"]["pages"]:
                 if "revisions" in page:
                     texts[page["title"]] = page
+                elif "missing" in page:
+                    gone.add(page["title"])
             place = wiki_api.next_place(data)
+    if unread := set(names) - gone - set(texts):
+        raise form_changed(wiki.api, f"it gives no text for {min(unread)}")
     return texts
 
 

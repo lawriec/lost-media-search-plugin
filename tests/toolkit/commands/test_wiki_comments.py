@@ -95,9 +95,17 @@ def test_the_comments_of_an_article_have_their_replies(web: FakeWeb) -> None:
 def test_an_edited_comment_keeps_its_first_author(web: FakeWeb) -> None:
     """The newest revision has the last editor, so one more request gives the author.
 
-    The wiki has no page for the other comments of the list, so they are left out.
+    The recorded texts have the first two comments, so the test leaves out the others.
     """
-    lost(web, "edited-title", "edited-pages", "edited-texts", "edited-author")
+
+    def shorten(data: Data) -> None:
+        texts = {each["title"] for each in got("edited-texts").json()["query"]["pages"]}
+        data["query"]["results"] = [
+            row for row in data["query"]["results"] if set(row) <= texts
+        ]
+
+    pages = changed("edited-pages", shorten)
+    lost(web, "edited-title", pages, "edited-texts", "edited-author")
 
     result = passed("comments", LOST, EDITED)
 
@@ -349,6 +357,7 @@ def test_a_reply_whose_comment_is_gone_is_left_out(web: FakeWeb) -> None:
         for each in data["query"]["pages"]:
             if "heads up" in str(each):
                 del each["revisions"]
+                each["missing"] = True
 
     lost(web, "titles", "pages", changed("texts", remove))
 
@@ -358,17 +367,39 @@ def test_a_reply_whose_comment_is_gone_is_left_out(web: FakeWeb) -> None:
     article = envelope["result"]["pages"][0]
     assert article["total"] == ANIME_COMMENTS - 1
     assert "completely broke" not in str(article)
-    assert "1 comments or replies with no text" in " ".join(envelope["warnings"])
+    assert "the wiki names 5 comments or replies" in " ".join(envelope["warnings"])
 
 
-def test_comments_with_no_text_at_all_are_an_error(web: FakeWeb) -> None:
-    """The article must not look like one with no comments."""
-    lost(web, "titles", "pages", json_answer({"query": {"pages": []}}))
+def test_a_comment_with_a_page_and_no_text_is_an_error(web: FakeWeb) -> None:
+    """The article must not look like one with fewer comments."""
+
+    def remove(data: Data) -> None:
+        del data["query"]["pages"][0]["revisions"]
+
+    lost(web, "titles", "pages", changed("texts", remove))
 
     code, envelope = run("comments", LOST, ANIME)
 
     assert code != 0
     assert envelope["error"]["code"] == "form_changed"
+
+
+def test_an_article_whose_comments_are_deleted_has_an_empty_list(
+    web: FakeWeb,
+) -> None:
+    """The semantic data still names them, and a warning tells it."""
+
+    def remove(data: Data) -> None:
+        for each in data["query"]["pages"]:
+            del each["revisions"]
+            each["missing"] = True
+
+    lost(web, "titles", "pages", changed("texts", remove))
+
+    lines, stderr = text_of("comments", LOST, ANIME)
+
+    assert lines[1] == "no comments"
+    assert "the wiki names 9 comments or replies" in stderr
 
 
 def test_an_error_keeps_the_comments_before_it(web: FakeWeb) -> None:

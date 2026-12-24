@@ -217,6 +217,15 @@ class _Reader:
                 count = number
         return count
 
+    def warn_of_later(self, count: int) -> None:
+        """Name the captures of page numbers that are far after the known pages."""
+        later = [number for number in sorted(self._captures or {}) if number > count]
+        if later:
+            terminal.warn(
+                f"the archive also has captures of page {', '.join(map(str, later))}. "
+                "Read one with --page, but the number can be wrong."
+            )
+
     def missing(self, number: int) -> MissingPage:
         """Give the reason why a page is missing."""
         reasons = [] if self.problem is None else [self.problem.message]
@@ -234,7 +243,7 @@ def thread(client: http.Client, url: httpx.URL, span: Span) -> ThreadReading:
         raise _wrong_address(url, "/thread/<number>")
     reader = _Reader(client, parts["id"], archive=span.archive)
     reading = ThreadReading(Thread(SITE, parts["id"], reader.address, ""), 0)
-    _read_pages(reader, reading, span)
+    is_sure = _read_pages(reader, reading, span)
     if not reading.pages:
         raise (
             reading.failure
@@ -242,7 +251,13 @@ def thread(client: http.Client, url: httpx.URL, span: Span) -> ThreadReading:
             or after_the_end(reader.address, span.first, reading.page_count)
         )
     reading.pages = _with_quoted_posts(reading.pages)
-    if reading.missing and reading.failure is None:
+    if not is_sure:
+        terminal.warn(
+            "the forum did not give the number of the pages. page_count comes from "
+            "captures, so the thread can have more pages."
+        )
+        reader.warn_of_later(reading.page_count)
+    if reading.failure is None and (reading.missing or not is_sure):
         reading.failure = reader.limit
     if reader.problem is not None:
         message = reader.problem.message
@@ -250,11 +265,12 @@ def thread(client: http.Client, url: httpx.URL, span: Span) -> ThreadReading:
     return reading
 
 
-def _read_pages(reader: _Reader, reading: ThreadReading, span: Span) -> None:
+def _read_pages(reader: _Reader, reading: ThreadReading, span: Span) -> bool:
     """Read each page of the span, up to the last one of the thread.
 
     A capture can be older than the newest pages, so its count of the pages ends the
-    read only when the forum gives nothing more.
+    read only when the forum gives nothing more. The answer tells if the number of
+    the pages is from the forum.
     """
     is_sure = False
     for number in range(span.first, span.last + 1):
@@ -269,7 +285,7 @@ def _read_pages(reader: _Reader, reading: ThreadReading, span: Span) -> None:
         if got is None and is_known:
             break
         if got is None:
-            count = reader.count_with_captures(number)
+            count = number if is_sure else reader.count_with_captures(number)
             has_more = count > number or bool(reading.pages)
             reading.missing.append(reader.missing(number))
             reading.page_count = max(reading.page_count, count)
@@ -281,12 +297,16 @@ def _read_pages(reader: _Reader, reading: ThreadReading, span: Span) -> None:
             reading.page_count, is_sure = page.number, True
             break
         if time is None:
-            count, source, is_sure = page.count, "live", True
+            source, is_sure = "live", True
+            reading.page_count = page.count
         else:
-            count, source = reader.count_with_captures(page.count), "wayback"
-        reading.page_count = max(reading.page_count, count)
+            source = "wayback"
+        if not is_sure:
+            count = reader.count_with_captures(page.count)
+            reading.page_count = max(reading.page_count, count)
         reading.pages.append(ThreadPage(number, page.posts, source, time))
         reading.thread = _with(reading, page)
+    return is_sure
 
 
 def _with_quoted_posts(pages: list[ThreadPage]) -> list[ThreadPage]:

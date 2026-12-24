@@ -96,6 +96,7 @@ When a page of a thread does not open, the reader takes its newest good capture 
   So the reader tries at most 5 captures of a page, with larger steps to the older ones.
 - A capture can be older than the last pages of a thread.
   So its count of the pages ends the read only when the forum gives nothing more, and the captures of later pages add to the count.
+  A warning tells when the count is not from the forum, and it names captures of much larger page numbers.
 - After a refusal, a rate limit or a thread that is gone, the reader sends the forum no more requests in this call.
   Two failures in a row have the same effect.
   A refusal or a rate limit of the archive also ends its requests.
@@ -114,6 +115,7 @@ A wiki with no Discussions gives the status 404, and the command gives `not_foun
 - The wiki leaves out a removed post, and the numbers of the posts then have a gap.
   The reader stops when it has as many replies as the wiki counts, or at an empty answer.
   A warning tells when the wiki counts more replies than it gave.
+  No reply at all for a count of more than 100 gives `form_changed`.
 - The text comes from `jsonModel`.
   An old post has it empty, and then the text comes from `rawContent`.
 - `modificationDate` also changes at a vote, so the time of an edit comes from the newest revision.
