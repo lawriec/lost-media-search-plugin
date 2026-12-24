@@ -64,7 +64,8 @@ The set-up needs no secret.
    A maintainer reviews the pull request and merges it.
 
 `main` is the only long branch.
-The merge is a squash merge, and a ruleset on `main` stops a direct push and requires CI.
+The merge is a squash merge, and a ruleset on `main` stops a direct push.
+It requires each job of the workflows `CI` and `Systems`.
 
 ## Code
 
