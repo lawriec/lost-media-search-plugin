@@ -92,17 +92,17 @@ def _fits(entry: Entry, options: LogOptions) -> bool:
 def _check_own(out: Path, folder: Path) -> None:
     """Stop when the file of --out is not a file that this command wrote."""
     message = f"the file {out} exists, and `lmt log` did not write it."
+    start = b""
     try:
-        with out.open("rb") as file:
-            # An editor can put the line ends of Windows into the file.
-            start = file.read(2 * len(START)).replace(b"\r\n", b"\n")
-    except FileNotFoundError:
-        if out.resolve() != folder / search_log.FILE:
+        if out.resolve() == folder / search_log.FILE:
+            message = f"the file {out} is the search log itself."
+        elif not out.exists():
             return
-        start = b""
-        message = f"the file {out} is the search log itself."
+        elif out.is_file():
+            with out.open("rb") as file:
+                # An editor can put the line ends of Windows into the file.
+                start = file.read(2 * len(START)).replace(b"\r\n", b"\n")
     except OSError as error:
-        start = b""
         message = f"the file {out} cannot be written: {error.strerror}."
     if start.startswith(START.encode()):
         return

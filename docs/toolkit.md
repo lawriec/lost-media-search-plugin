@@ -95,7 +95,7 @@ A layer imports only the layers below it.
 | `commands` | The options and the result of each command | `cli.py`, a module for each command in the table above, `archive_options.py`, `archive_text.py`, `search_options.py`, `torrent_text.py`, `wiki_options.py`, `wiki_text.py`, `output.py`, `log_rules.py` and `params.py` |
 | `services` | The logic for one external service or one job | `archives.py`, `archived_page.py`, `page_changes.py`, `wayback_machine.py`, `common_crawl.py`, `crawl_reader.py`, `crawl_index.py`, `crawls.py`, `url_keys.py`, `pages.py`, `records.py`, `wiki.py`, `wikidata.py`, `wiki_pages.py`, `wiki_api.py`, `frames.py`, `captions.py`, `clip_match.py`, `game_names.py`, `torrent.py`, `investigation.py`, `stop_check.py`, `open_steps.py`, `entry_file.py`, `local_setup.py`, `video_sites.py`, `web_services.py`, `web_page.py`, `gemini.py`, `transcription.py`, `media_source.py`, `model_service.py`, `kagi.py`, `ledger.py`, `search_log.py`, `torrent_indexes.py` and `torrent_rows.py` |
 | `client` | Each boundary to the outside | `http.py`, `policies.py` (the rules for each host), `network.py` (the proxy and the certificates), `ports.py` (a TCP check, and a free port), `process.py`, `ffmpeg.py`, `state.py`, `bittorrent.py` (libtorrent and the swarm), `browser.py` (Playwright and Chromium), `video.py` (PyAV), `web_file.py` (a video at a URL), `files.py` (the investigation folder) and `terminal.py` (stdout and stderr) |
-| `models` | The data types, the errors and the configuration | `results.py`, `captures.py`, `timestamps.py`, `codes.py`, `errors.py`, `config.py`, `torrent_files.py`, `media.py`, `prices.py`, `search.py`, `site_sets.py` and `transcript.py` |
+| `models` | The data types, the errors and the configuration | `results.py`, `captures.py`, `timestamps.py`, `codes.py`, `errors.py`, `config.py`, `clean_text.py`, `torrent_files.py`, `media.py`, `prices.py`, `search.py`, `site_sets.py` and `transcript.py` |
 
 Where a new module goes:
 
@@ -122,7 +122,7 @@ The contracts of `[tool.importlinter]` in the `pyproject.toml` at the repo root 
   `torrent_rows.py` is a part of `torrent_indexes.py`, because of the file length.
   `ledger.py` and `search_log.py` are files of the investigation, and they are below the services that use them.
 - In `client`, `ports.py`, `state.py` and `terminal.py` are the lowest modules, then `network.py`, `policies.py`, `process.py` and `web_file.py`, and then the others.
-- In `models`, `transcript.py` is above the other data types, and those are above `config.py`, `config.py` is above `errors.py`, and `errors.py` is above `codes.py`.
+- In `models`, `transcript.py` is above the other data types, and those are above `clean_text.py`, which is above `config.py`, `config.py` is above `errors.py`, and `errors.py` is above `codes.py`.
 
 ### The shared core
 
@@ -130,7 +130,8 @@ The commands and the services use these modules for each task that two of them s
 
 | Module | Use |
 | --- | --- |
-| `models/config.py` | `VERSION`, `gemini_key()`, `require_gemini_key()`, `kagi_key()`, `require_kagi_key()`, `model()`, `mask(url)`, `redact(text)`, `redact_data(data)`, `clean(text)` (a word of a command line for a file), `KEY_VARIABLES`, `gemini_remedy()`, `kagi_remedy()` and `YT_DLP`, the start command of yt-dlp |
+| `models/clean_text.py` | `clean(text)`, which gives a word of a command line with no key, no password and no sign-in, for a line or a name of a file |
+| `models/config.py` | `VERSION`, `gemini_key()`, `require_gemini_key()`, `kagi_key()`, `require_kagi_key()`, `model()`, `mask(url)`, `redact(text)`, `redact_data(data)`, `KEY_VARIABLES`, `gemini_remedy()`, `kagi_remedy()` and `YT_DLP`, the start command of yt-dlp |
 | `models/errors.py`, `models/codes.py` | The error classes, `Partial` for what a command saved before it stopped, and each code |
 | `models/results.py` | `Result`, `Shown`, `Check`, `service_problem` and `sentence` |
 | `models/prices.py`, `services/ledger.py` | The cost of a paid call, and the ledger with the check before the call, as `docs/costs.md` tells |

@@ -18,7 +18,8 @@ import click
 from lost_media_toolkit.client import files, terminal
 from lost_media_toolkit.commands import log_rules
 from lost_media_toolkit.commands.params import folder_option
-from lost_media_toolkit.models.config import VERSION, clean, redact, redact_data
+from lost_media_toolkit.models.clean_text import clean
+from lost_media_toolkit.models.config import VERSION, redact, redact_data
 from lost_media_toolkit.models.errors import (
     DefectError,
     InvalidInputError,

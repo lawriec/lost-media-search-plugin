@@ -2,6 +2,7 @@
 
 import json
 import os
+import sys
 from pathlib import Path
 
 import click
@@ -237,13 +238,22 @@ def test_out_never_writes_over_a_file_of_another_writer(
     assert path.read_text(encoding="utf-8") == text
 
 
-def test_out_that_names_a_folder_has_the_usual_code(folder: Path) -> None:
-    """The system refuses to open the path, and that is no defect."""
+@pytest.mark.parametrize("out", ["files", "x" * 5000])
+def test_out_that_is_no_file_has_the_usual_code(folder: Path, out: str) -> None:
+    """The system refuses the path, and that is no defect."""
     write(folder, FOUND)
 
-    error = envelope("log", "--out", "files")["error"]
+    error = envelope("log", "--out", out)["error"]
 
     assert (error["code"], error["exit"]) == ("not_writable", USAGE)
+
+
+@pytest.mark.skipif(sys.platform == "win32", reason="Windows has no such pipe")
+def test_out_that_names_a_pipe_does_not_wait(folder: Path) -> None:
+    """A read from a pipe with no writer has no end."""
+    os.mkfifo(folder / "pipe")
+
+    assert envelope("log", "--out", "pipe")["error"]["code"] == "not_writable"
 
 
 def test_add_writes_a_line_of_the_agent(folder: Path) -> None:

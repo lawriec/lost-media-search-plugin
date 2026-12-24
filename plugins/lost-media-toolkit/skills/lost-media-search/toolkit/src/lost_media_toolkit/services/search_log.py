@@ -11,7 +11,8 @@ from datetime import UTC, datetime
 from pathlib import Path
 
 from lost_media_toolkit.client import files, state
-from lost_media_toolkit.models.config import clean
+from lost_media_toolkit.models.clean_text import clean
+from lost_media_toolkit.models.config import redact
 from lost_media_toolkit.models.errors import InvalidInputError, ToolkitError
 from lost_media_toolkit.models.timestamps import iso_time
 
@@ -101,7 +102,7 @@ def add(folder: Path, entry: Entry) -> None:
         **asdict(entry),
         "command": clean(entry.command),
         "input": clean(entry.input),
-        "files": [clean(name) for name in entry.files],
+        "files": [redact(name) for name in entry.files],
         "note": None if entry.note is None else clean(entry.note),
     }
     # An argument can have a byte that is not UTF-8, which Python keeps as a character

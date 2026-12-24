@@ -7,7 +7,7 @@ from pathlib import Path
 from urllib.parse import unquote, urlsplit
 
 from lost_media_toolkit.client import files, terminal, video
-from lost_media_toolkit.models.config import clean
+from lost_media_toolkit.models.clean_text import clean
 from lost_media_toolkit.models.errors import InvalidInputError, Partial, ToolkitError
 from lost_media_toolkit.models.timestamps import clock, media_time
 

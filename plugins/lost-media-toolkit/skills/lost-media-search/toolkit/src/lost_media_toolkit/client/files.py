@@ -10,7 +10,7 @@ from datetime import UTC, datetime
 from pathlib import Path
 
 from lost_media_toolkit.client import state
-from lost_media_toolkit.models.config import clean
+from lost_media_toolkit.models.clean_text import clean
 from lost_media_toolkit.models.errors import InvalidInputError
 
 ENTRY_FILE = "INVESTIGATION.md"

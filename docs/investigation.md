@@ -57,7 +57,7 @@ Each command that sends a request to a service for the investigation adds its ow
   A command waits at most 10 seconds for the lock, because it has its result.
 - A log that cannot be written gives a warning, and the command still gives its result.
 - No line holds a secret.
-  `config.clean` changes these to `***`: each key of the environment and of the `.env` file, each proxy password, a field of an address such as `api_key=`, `key=` or `token=`, and the key in the address of a torrent tracker.
+  `clean` of `models/clean_text.py` changes these to `***`: each key of the environment and of the `.env` file, each proxy password, a field of an address such as `api_key=`, `key=` or `token=`, and the key in the address of a torrent tracker.
   It removes the user name and the password of an address.
   It also reads an address with percent encoding inside another address, such as a tracker of a magnet link.
   An ID in a field with the name `key` or `token` is thus not in the log, because no program can tell it from a secret.

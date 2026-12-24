@@ -373,12 +373,14 @@ def test_no_line_and_no_name_of_a_file_holds_a_key(
     """A key can be in an argument, in an option, in the environment or in a field."""
     monkeypatch.setenv("HTTPS_PROXY", "http://me:proxy-word@127.0.0.1:9")
     web.add(SEARCH, *(answer("kagi/web") for _ in range(2)))
+    web.add(CDX, answer("wayback-machine/cdx-one"))
 
     run("search", f"{KAGI_KEY} it's {KEY}")
     run("search", "a proxy-word", "--site", "a.org")
     run("ask", VIDEO, "Who?", "--model", KEY)
     run("browser", SIGNED)
-    run("browser", "https://example.org/a?api_key=field-1&b=2")
+    field = "https://example.org/a?api_key=field-1&b=2"
+    run("archive", "list", field, "--in", "wayback")
 
     raw = (folder / FILE).read_text(encoding="utf-8")
     names = " ".join(path.name for path in (folder / "files").iterdir())
@@ -388,7 +390,8 @@ def test_no_line_and_no_name_of_a_file_holds_a_key(
     inputs = [each["input"] for each in lines_of(folder)]
     assert inputs[2].endswith("--model '***'")
     assert inputs[3] == "https://example.org/a"
-    assert inputs[4] == "'https://example.org/a?api_key=***&b=2'"
+    hidden = "'https://example.org/a?api_key=***&b=2'"
+    assert inputs[4] == f"{hidden} --in wayback"
 
 
 def test_a_word_of_another_script_is_readable_in_the_file(
