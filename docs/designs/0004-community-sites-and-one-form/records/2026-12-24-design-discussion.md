@@ -24,6 +24,7 @@ The maintainer went through the 28 open issues and gave this view.
 - The README must say that a VPN keeps the address of the user from the torrent peers.
 - #157: "a bit open-ended", is anything worth a look there?
 - #142 and #123 stay open.
+- On the sessions of the build: "This session will stay in Fable and those other sessions will be in Opus High."
 - On the build: "I'll then just get you to work autonomously through all of the work and only stop if there's a major blocker.
   Then just come back to me at the end with anything I need to know, anything open that I need to decide, or anything that I should know about what happened during the build."
 
@@ -50,7 +51,7 @@ Two agents then did the research of the two other records in this folder.
 | Q4 | The build uses the uncommitted work | "Yes." |
 | Q5 | `search-log.jsonl` is the one log, `lmt log` prints it, `lmt log add` adds a step, and `lmt check-stop` prints a summary | "Yes." |
 | Q6 | #189 is a hard break in version 4.0.0, and the form that most commands use wins | "Yes that's fine." |
-| Q7 | Two releases, 3.2.0 and 4.0.0. No agent merges into `main`. At most four build sessions at the same time | "Yes. I guess that's fine." |
+| Q7 | Two releases, 3.2.0 and 4.0.0. No agent merges into `main`: at the end the maintainer approves three pull requests, and the agent then makes the two releases. At most four build sessions at the same time | "Yes. I guess that's fine." |
 | Q8 | The research for #195 has six more techniques, and the build selects the technique alone | "Yeah that's fine." |
 | Q9 | Chromium windows open on the screen of the maintainer during the build | "Yes that's fine." |
 | Q10 | At most 2 USD of Kagi and 2 USD of Gemini. The short acceptance scenarios run one time in Claude Code | "Yes that's fine." |
@@ -68,7 +69,7 @@ Two agents then did the research of the two other records in this folder.
 | Q22 | The correction of `lmt browser` for an unknown check page goes into the package of #198 | "Yes." |
 | Q23 | The names `lmt forum`, `lmt wiki comments`, `lmt log`, `lmt compare`, `lmt sheet` and `lmt text` | "23, yes." |
 | Q24 | The specification decides the details of #196, #199, #201, #207 and #209 | "24, yes." |
-| Q25 | The build stops for the maintainer only for four things | "25, yes." |
+| Q25 | The build stops for the maintainer only for four things: money above a limit, a step that needs the hands of the maintainer, the limit of the plan of the maintainer, and a decision of the session that the build shows to be wrong and that stops each package. Each other point goes onto the list for the end | "25, yes." |
 | Q26 | The glossary gets "community site", "search log", "copy" and "shared part" | "26, yes." |
 | Q27 | The search of the three sites | See below |
 | Q28 | The search log at a stop | See below |

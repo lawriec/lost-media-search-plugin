@@ -114,6 +114,10 @@ The package does the research before it writes the command, and its record is `r
   If so, the skill gets the line for `yt-dlp`, and the command takes the downloaded pictures as a local folder.
   If not, the report of the package says so, and nothing is built.
 - Proposed: the command makes the picture with the ffmpeg of the toolkit, so that it needs no new dependency.
+  The package finds a way to write the labels that works on Linux, macOS and Windows with no font of the system.
+  If there is none, it adds Pillow, which principle 4 permits.
+- With one item, `--out` is the file of the sheet.
+  With more items, it is a folder.
 - `sources/internet-archive.md` tells to use the command before a download of a long tape.
 - `docs/media.md` gets the command.
 
@@ -122,6 +126,8 @@ The package does the research before it writes the command, and its record is `r
 `lmt text FILE... [--out PATH] [--charset NAME]`
 
 - It gives the readable text of a saved HTML page, with its title and its links, as `lmt archive get --text` gives it for a capture.
+- With one file, `--out` is the text file.
+  With more files, it is a folder.
 - The package first compares the code of `services/pages.py`, which uses Beautiful Soup, with the large libraries for this job, on a set of old pages.
   - The set has pages with frames, with tables for the layout, with a charset that the page does not declare, and with text in a `noscript` or a `noframes` part.
   - The measure is how much of the visible text each one keeps.
@@ -143,7 +149,6 @@ The package does the research before it writes the command, and its record is `r
 - The command reads 50 titles in a request, with the pace of the wiki, and writes the text of each page to a file, as now.
 - When a request fails, the command continues with the next titles.
   `not_read` names each title that failed, with the code of its error, and the result is partial.
-- Proposed: the lists of `lmt wiki category` and `lmt wiki search` get `--titles-only`, which prints one title on each line, so that one pipe joins the two commands.
 - The help gives the task of the evidence as an example: the pages of a category into text files, and then a search in the files with the tools of the harness.
 - `history`, `log` and `item` do not change.
 

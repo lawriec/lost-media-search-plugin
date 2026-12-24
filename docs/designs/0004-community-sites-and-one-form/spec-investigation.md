@@ -44,13 +44,16 @@ The rules for each new command are in [spec-forms.md](spec-forms.md).
 
 | Writes a line | Writes no line |
 | --- | --- |
-| `search`, `forum`, `archive`, `wiki`, `torrent search`, `torrent info`, `torrent get`, `browser`, `captions`, `ask`, `transcribe`, and `frame`, `sheet` and `compare` with an address | `doctor`, `init`, `check-stop`, `cost`, `log`, `text`, `game-names`, `find-clip`, and each command with only local files |
+| `search`, `forum`, `archive`, `wiki`, `torrent search`, `torrent info`, `torrent get`, `browser`, `sheet`, `ask` and `transcribe` also for a local file, and `frame` with an address | `doctor`, `init`, `check-stop`, `cost`, `log`, `text`, `game-names`, `find-clip`, `compare`, `captions`, and `frame` with a local file |
+
+The rule: a command writes a line when it sends a request to a service for the investigation.
+Each command of the left column has `--investigation DIR`, and this package adds the option where it is missing.
 
 Proposed: `commands/output.py` writes the line for each command of the left column, so that a new command gets it with no code of its own.
 
 ### lmt log
 
-`lmt log [--investigation DIR] [--since TIME] [--errors] [--empty] [--out PATH]`
+`lmt log [--investigation DIR] [--from DATE] [--to DATE] [--errors] [--empty] [--out PATH]`
 
 - It prints the log as a Markdown list, one line for each entry, in the order of the time: `- <time> | <command> | <input> | <results or error> | <files>`
 - `--errors` keeps the entries with an error, and `--empty` keeps the entries with no result.
@@ -70,7 +73,9 @@ Proposed: `commands/output.py` writes the line for each command of the left colu
 - The skill tells the agent to read the log with `lmt log` when it continues an investigation in a new session.
 - An investigation folder of an older version keeps its `search-log.md`.
   The commands do not read it and do not change it.
-- `acceptance/` and `docs/investigation.md` get the new facts, and PRD 0003 gets a note at its decision on the log.
+- `acceptance/` and `docs/investigation.md` get the new facts.
+- These places also name `search-log.md` or the present check, and the package corrects them: the condition of the avenue of the directories in `templates/INVESTIGATION.md`, the improvement review in `CONTRIBUTING.md`, and the text `DECIDE` of `commands/investigation.py`, which says that the command does not read the search log.
+- The design folders 0002 and 0003 are complete, and nobody changes them.
 
 ### The log at a stop
 
@@ -118,9 +123,11 @@ The build keeps the words of each text close to this file, and it can make a tex
 
 ### 4. Many paid calls with no record
 
-- **Where:** a warning of `lmt search`, `lmt forum search`, `lmt ask` and `lmt transcribe`.
+- **Where:** a warning of each paid command.
+  The check is in `services/ledger.py`, which each paid command calls, so `lmt forum search` gets it with no code of its own.
 - **Condition:** the last 10 paid calls in `ledger.jsonl` are all newer than the last change of `INVESTIGATION.md`.
-  The warning comes at the calls 10, 20 and 30 after that change, and not at each call.
+  The warning comes when the count of the calls after that change reaches or passes 10, 20 and 30, and not at each call.
+  One command can make three paid calls, so the count can pass a number and not stop at it.
 - **Text:** "INVESTIGATION.md did not change in the last 10 paid calls.
   Write the findings, the leads and the dead ends now, because a later session reads only the files."
 - The number 10 is a proposal and not a measurement.

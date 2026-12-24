@@ -21,14 +21,18 @@ The counts are from `main` at `8a09ee2`.
 | --- | --- | --- |
 | The file or the folder of a result | `--out` in `frame`, `captions`, `transcribe`, `wiki`, `archive get`, `browser`. `--dest` in `torrent get` | `--out`. `lmt torrent get --dest` becomes `--out` |
 | The most results | `--limit` in `wiki` and `archive`. `--max` in `frame` | `--limit`. `lmt frame --max` becomes `--limit` |
-| A length of time | `lmt frame --every SECONDS`. `lmt transcribe --part-minutes N`. `lmt torrent get --idle-timeout SECONDS` | Proposed: the type `TIME` of `commands/params.py`, which takes seconds, `MM:SS` or `HH:MM:SS`. `--part-minutes` becomes `--part`, with the default `10:00`. `--every` and `--idle-timeout` keep their names |
+| A length of time | `lmt frame --every SECONDS`, `lmt transcribe --part-minutes N`, `lmt torrent get --idle-timeout SECONDS`, `lmt torrent info --timeout SECONDS`, `lmt browser --wait SECONDS` | Proposed: each one takes the type `TIME` of `commands/params.py`, which is seconds, `MM:SS` or `HH:MM:SS`. `--part-minutes` becomes `--part`, with the default `10:00`. The other four keep their names |
 | A time in media | `--start`, `--end` and `--at` have the type `TIME` | No change of the options |
 | A period of dates | `--from` and `--to` in `search` and `archive` | The same names and the same date forms in each new option for a period |
-| The investigation folder | `--investigation DIR` | No change. Each command that writes to the search log gets it |
+| The most results | `lmt find-clip --places N` | `--limit` |
+| The investigation folder | `--investigation DIR` | No change. Each command that writes to the search log gets it, in package L4 |
 
-- `--max-size` of `lmt torrent get` is a size and not a number of results, so it stays.
+- An option that limits the work, and not the results, keeps its own name: `--max-size` of `lmt torrent get`, `--max-crawls` of `lmt archive`, and `--pages`.
+- `--pages N` is the most pages to read, in `lmt torrent search` and in `lmt forum`.
+  `--page N` is the first page.
 - Proposed: a size takes a number with a unit, such as `500MB` or `2GB`, and a number with no unit is in GB, as now.
 - Each new command of this design uses these forms.
+- The build reads each option of each command, and adds each other option that has two forms to this table.
 
 ### The fields of a result
 
@@ -39,21 +43,21 @@ The counts are from `main` at `8a09ee2`.
 
 ### Error codes
 
-| Meaning | Codes now | The one code | Exit code |
-| --- | --- | --- | --- |
-| A file or a folder cannot be written | `not_writable`, `file_not_written`, `dest_not_writable`, `folder_not_made`, `state_not_writable` | `not_writable`. The message names the path and the cause | 2 for a path of the user, 3 for the state folder |
-| An input is larger or longer than a limit | `too_large`, `file_too_large`, `too_long` | `too_large`. The message names the limit and the measured value | 2 |
-| Each archive failed | `each_archive_failed`, with two meanings | Proposed: `each_archive_failed` for a failure of the services, and `not_in_archives` for "no archive has this address" | 4 and 0 with an empty result |
-| No file | `no_file`, with two meanings | Proposed: `no_file` for a path that does not exist, and `no_media` for a source with no file to read | 2 |
-| No picture | `no_video`, with two exit codes | `no_video`, with one exit code | 2 |
-| A damaged caption file | Exit code 4 | The same code | 2 |
-| A file with no picture | Exit code 3 | The same code | 2 |
+The facts of the column "Now" are from the code at `8a09ee2`.
 
-- Proposed: the state folder keeps the exit code 3, because the remedy is in the set-up and not in the command line.
-  The code is still `not_writable`.
-- The build lists each code of the toolkit with its exit code, and finds each other code with two meanings.
+| Meaning | Now | The one form |
+| --- | --- | --- |
+| A file or a folder cannot be written | Five codes: `not_writable`, `file_not_written`, `dest_not_writable`, `folder_not_made`, `state_not_writable` | `not_writable`, with exit code 2. The message names the path and the cause. For the state folder, the next step names the set-up |
+| An input is larger or longer than a limit | Three codes: `too_large`, `file_too_large`, `too_long`, and two of them have two meanings or two exit codes | `too_large`, with exit code 2. The message names the limit and the measured value |
+| The archives failed | `each_archive_failed` has exit code 4, and 5 when one cause is a rate limit | Proposed: `each_archive_failed` with exit code 4. When each cause is a rate limit, the code is the one of a rate limit, with exit code 5 |
+| A file does not exist | `no_file` has two meanings: a path of the user that does not exist, with exit code 2, and a file of a Common Crawl crawl that does not exist, with exit code 4 | Proposed: `no_file` for the path of the user, and `crawl_file_missing` for the file of a crawl |
+| A file has no picture | `no_video`, with exit code 3 | `no_video`, with exit code 2, because the remedy is another input |
+| A damaged caption file | Exit code 4 | The same code, with exit code 2 |
+
+- An address that no archive has is an empty result with exit code 0, as now, and it is no error.
+- The build lists each code of the toolkit with its exit code, and finds each other code with two meanings or two exit codes.
   `docs/toolkit.md` gets this list as a table, and a test fails when a code is not in the table.
-- A code with one meaning has one exit code in all commands.
+- A code has one meaning and one exit code in all commands.
 
 ### lmt doctor --only
 
@@ -69,7 +73,7 @@ The work in progress on the branch `feat/small-lmt-corrections` has this change.
 ## Rules for each new command
 
 - The output contract, the investigation folder, the result files and the HTTP client stay as `docs/toolkit.md` and `docs/http.md` give them.
-- A command that sends a request keeps the pace of its host in `client/policies.py`.
+- A command that sends a request keeps the pace of its host.
 - A command that searches or gets a page writes one line to the search log ([spec-investigation.md](spec-investigation.md)).
 - No command runs a text or a file that it reads.
 - The help of a new command is complete alone, and it ends with two or three example lines.
@@ -92,6 +96,7 @@ The package moves it to the new base, compares it with each issue, and completes
 | #209 | `lmt wiki history` and `lmt wiki log` get `--from` and `--to`, with the date forms of `lmt archive` and `lmt search` | One call gives the revisions, or the log entries, of one period |
 | #210 | No filter. The issue closes with the evidence of (2026-12-24-research-messages.md), section 4 | The pull request names the decision |
 | #191 | The lines on Arctic Shift in `sources/lost-media-community.md` say that the service can be down, and they name the capture in the Wayback Machine and the data files | The skill agrees with the state of the service on the day of the package |
+| None | `sources/lost-media-community.md` and the row "Forums with a block for scripts" of `sources/blind-spots.md` lose the two wrong sentences on the forum of the Lost Media Wiki. The new text says that a plain request reads its threads and its boards, with the date of the test | The skill agrees with the record of the research. Package L3 writes the text for the new commands |
 | #198 | See below | Each line has a result with its date |
 
 ### The test of the addresses with a browser (#198)

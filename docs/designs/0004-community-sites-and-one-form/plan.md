@@ -12,7 +12,7 @@ This plan gives the work packages, their order, and the test that shows when eac
 ## How the work runs
 
 - One pull request holds the PRD, the specifications, this plan and the records.
-  The maintainer approves it before the build starts.
+  The maintainer approves it before the build starts, and the approval changes the status of the PRD to `Accepted` in that pull request.
 - Each release has a candidate branch.
   - `feat/small-corrections` is the candidate of version 3.2.0, off `main`.
   - `feat/community-sites-and-one-form` is the candidate of version 4.0.0, off the candidate of version 3.2.0.
@@ -22,12 +22,14 @@ This plan gives the work packages, their order, and the test that shows when eac
   The agent merges a package when CI passes and its review is done.
 - One draft pull request goes from each candidate to `main`.
   Its text has one box for each package, and it waits for the maintainer.
-  No agent merges into `main`.
+  No agent merges into `main` before the maintainer approves the pull request.
 - After the maintainer approves a candidate, the agent merges it and makes the release with `uv run task release`.
+  The release pull request also waits for the maintainer.
+  The final pull request of a candidate closes each issue of its packages, and #189 and #217 close with version 4.0.0.
   Version 3.2.0 comes first.
   Then the agent merges `main` into the second candidate, before its approval.
 - One session orchestrates the build.
-  Each package has its own session, with Opus at high effort, in its own worktree below `.claude/worktrees/`.
+  Each package has its own session, with Opus at high effort as the maintainer asked, in its own worktree below `.claude/worktrees/`.
   A session can use subagents.
   At most four package sessions run at the same time, because of the limit of the plan of the maintainer.
 - Each session writes its report to `.claude/worktrees/build-reports/0004/<package>.md`, which git ignores.
@@ -81,7 +83,7 @@ A package that adds text to `SKILL.md` removes other text, or puts its text into
 | S1 | The corrections in progress | #187, #188, #190, and `lmt doctor --only` of #189 | spec-forms.md | Nothing |
 | S2 | The local shellcheck, and a period for the history and the log of a wiki page | #194, #209 | spec-forms.md | Nothing |
 | S3 | The test of the addresses with a browser | #198 | spec-forms.md | Nothing |
-| S4 | The facts of the skill, and the README texts | #191, #210, #160 | spec-forms.md | S3, for the lines that the two packages change |
+| S4 | The facts of the skill on Arctic Shift and on the forum, and the README texts | #191, #210, #160 | spec-forms.md | S3, for the lines that the two packages change |
 | S5 | The release of version 3.2.0 | None | None | S1 to S4, and the maintainer |
 
 S1, S2 and S3 can run at the same time.
@@ -107,7 +109,7 @@ S1, S2 and S3 can run at the same time.
 | L2 | The readers of the forum and of Fandom, and the comments of an article | #217 | spec-community-sites.md | L1 |
 | L3 | Reddit, `lmt forum search`, the checks of the doctor, the weekly run, the principle and the README | #217, #157 | spec-community-sites.md | L2 |
 | L4 | The search log | #193 | spec-investigation.md | L1 |
-| L5 | The six messages | #208 | spec-investigation.md | L4 |
+| L5 | The six messages | #208 | spec-investigation.md | L4. The warning for the paid calls is in the ledger, so `lmt forum search` of L3 gets it with no code |
 | L6 | `lmt compare` | #195 | spec-media.md | L1 |
 | L7 | Several sources for `lmt ask` | #196 | spec-media.md | L1 |
 | L8 | `lmt sheet`, `lmt text`, and the titles from a file | #199, #201, #200 | spec-media.md | L1 |
@@ -127,12 +129,13 @@ L3 follows L2, and L5 follows L4.
   - `lmt forum thread` gives a capture of a Reddit thread with its date, and the Arctic Shift parts are built or the report proposes an issue.
   - `lmt forum search` gives the three groups for a paid search, and its cost is in the ledger.
   - `lmt doctor` has the three checks.
-  - The workflow `Live` has its weekly run, and the report says which sites a runner can reach.
+  - The workflow of the weekly run exists, and the report says which sites a runner can reach, or that only the first runs after the release can tell.
   - `docs/principles.md` has the exception, and the README, the skill and the help have the facts on Reddit and on the terms.
   - The final pull request of the candidate closes #217 and #157, and a comment on #157 answers each of its questions.
 - **L4.**
   Done when: each command of the table in spec-investigation.md writes its line, `lmt log` and `lmt log add` work, `lmt check-stop` prints the section with the reminder, and `lmt init` makes no `search-log.md`.
   A new command of another package gets its line with no code of its own.
+  L4 also gives `--investigation` to each command that writes to the log, the present ones and the new ones.
 - **L5.**
   Done when: each of the six messages has a test for its condition and a test for the case where it must not print.
 - **L6.**

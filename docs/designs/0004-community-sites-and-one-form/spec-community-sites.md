@@ -54,14 +54,16 @@ A subcommand that a site does not have gives the code `not_for_this_site`, exit 
 
 ## lmt forum thread
 
-`lmt forum thread <URL> [--pages A-B] [--out PATH] [--no-archive]`
+`lmt forum thread <URL> [--page N] [--pages N] [--out PATH] [--no-archive]`
 
 - The command reads each page of the thread and writes one text file.
   The file has the title, the address, and each post with its number, author, date, text, quotes and links.
 - The result has `thread`, `pages` (for each page: `number`, `source`, `capture_time`, `posts`), `missing_pages`, `post_count` and `path`.
   `source` is `live` or `wayback`.
-- Proposed: one call reads at most 50 pages.
-  With more pages, the result tells the range that it read, and `--pages 51-100` reads the next ones.
+- Proposed: `--page` is the first page to read, and `--pages` is the most pages for one call, as in `lmt torrent search`.
+  The default is 50 pages, which is also the most.
+  With more pages, the result tells which pages it read, and `--page 51` reads the next ones.
+- `--no-archive` reads only the live site, and a page that does not open goes into `missing_pages`.
 
 ### The forum of the Lost Media Wiki
 
@@ -107,14 +109,15 @@ A subcommand that a site does not have gives the code `not_for_this_site`, exit 
 
 ## lmt forum list
 
-`lmt forum list <board URL> [--match WORDS] [--limit N] [--from DATE] [--to DATE] [--page N]`
+`lmt forum list <board URL> [--match WORDS] [--limit N] [--from DATE] [--to DATE] [--page N] [--pages N]`
 
 - The result has `board`, `threads`, `pages_read` and `more`.
 - **The forum.**
   The request is `https://forums.lostmediawiki.com/board/<id>/<name>?page=<n>`, with 30 threads for each page and the last activity first.
   A thread is a row `tr` with the ID `thread-<id>`, and the record, section 2.3, gives its cells.
   `first_words` comes from the attribute `title` of `td.main`.
-  One call reads at most 5 pages, and `--page` gives the first one.
+  `--page` gives the first page, and `--pages` the most pages for one call, from 1 to 5.
+  Proposed: the default is 1 page, and 5 pages with `--match`.
   With no board, the command gives the four boards that the skill names.
 - **Fandom.**
   The request is `controller=DiscussionThread&method=getThreads&limit=100&sortKey=creation_date`, or `controller=DiscussionForum&method=getForum&forumId=<id>` for one category.
@@ -160,11 +163,12 @@ A subcommand that a site does not have gives the code `not_for_this_site`, exit 
 | Host | Interval | Other limit |
 | --- | --- | --- |
 | `forums.lostmediawiki.com` | 10 s | 5 pages of a board for one call, 50 pages of a thread for one call |
-| `*.fandom.com`, `wikia.php` | 5 s | None |
+| Each wiki of Fandom, `wikia.php` | 5 s, from the policy of the wikis | None |
 | `lostmediawiki.com`, `/w/api.php` | The interval that `lmt wiki` has now | None |
 | `web.archive.org` | The interval that `lmt archive` has now | None |
 
-`client/policies.py` holds these intervals.
+`client/policies.py` gets the interval of the forum, for its exact host.
+The requests to Fandom use `POLICY` of `services/wiki_api.py`, which has 5 s now, because `client/policies.py` finds only an exact host.
 `/api.php` of `lostmediawiki.com` gives a check, and `/w/api.php` works, as `lmt wiki` already knows.
 
 ## The tests
@@ -182,8 +186,10 @@ A subcommand that a site does not have gives the code `not_for_this_site`, exit 
   It gets three checks: `LMW forum`, `Fandom Discussions` and `Reddit captures`.
   Each one sends the smallest request of its route.
 - **The weekly run.**
-  `.github/workflows/live.yml` gets a schedule, one time each week, for the live tests of the readers only.
-  The first runs show which sites refuse the address of a runner.
+  A new workflow, `Live readers`, runs the live tests of the readers on an Ubuntu runner, one time each week and when a person starts it.
+  The present workflow `Live on Windows` does not change.
+  GitHub runs a schedule only from the default branch, so the package tests the routes from a runner one time with a temporary job in its pull request, and removes the job before the merge.
+  If that is not possible, the first runs after the release show which sites refuse the address of a runner, and the list for the maintainer says so.
   Such a test gets a mark that keeps it out of the schedule, and `CONTRIBUTING.md` tells a person to run it before each release.
 
 ## The docs, the skill and the README
@@ -193,6 +199,7 @@ A subcommand that a site does not have gives the code `not_for_this_site`, exit 
 - `docs/principles.md`, principle 3, gets the exception of the PRD.
 - `sources/lost-media-community.md` of the skill tells how to use the commands, and it loses the sentence that the forum refuses a script.
 - `sources/blind-spots.md` says that Reddit reads only through the Wayback Machine.
+  Its row "Forums with a block for scripts" no longer gives the forum of the Lost Media Wiki as an example.
 - `README.md`:
   - "What the agent cannot read": the forum goes out of the list, and the line on Reddit says "only old captures of a thread".
   - "Responsibility": the terms of the three sites forbid automated access, and the risk is the risk of the user.
