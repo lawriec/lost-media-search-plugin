@@ -287,7 +287,7 @@ A small correction of a source or a technique in the skill also helps.
 To set up the repo for development, or to let your agent do it:
 
 1. Install [uv](https://docs.astral.sh/uv/getting-started/installation/) and git.
-2. Optional, for the plugin commands: install Claude Code and Node.js.
+2. Optional, to load the plugin from your checkout: install Claude Code.
 3. Clone the repo, and in its folder run `uv run task install`.
    You can run it again with no damage.
 4. Check that the set-up works: `uv run task check` and `uv run task test`.

@@ -106,12 +106,12 @@ The option `--plugin-dir` loads the plugin from a checkout or a worktree, for on
 - **In the repo.**
   `claude --plugin-dir plugins/lost-media-toolkit` in the folder of the repo also reads `AGENTS.md`, so it is a developer session.
   After you edit the plugin, run `/reload-plugins` in the session.
-- **For your own searches,** install the plugin from GitHub, as the README tells.
-  In a session with `--plugin-dir`, the plugin of the checkout replaces the installed one.
+
+In such a session, the plugin of the checkout replaces an installed one.
+For your own searches, install the plugin from GitHub, as `README.md` tells.
 
 Do not register a checkout as a marketplace.
 Claude Code keeps one source for each marketplace name on the computer, so the checkout then replaces GitHub in each project.
-`uv run task install` does not change Claude Code.
 
 ## The licence
 

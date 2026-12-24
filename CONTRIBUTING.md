@@ -31,7 +31,7 @@ A fixed task of this repo, such as a release or an improvement review, has a pro
 ## Set up
 
 You need `uv` and `git`.
-For the plugin commands, you also need Claude Code and Node.js.
+To load the plugin from your checkout, you also need Claude Code.
 
 ```bash
 uv run task install
