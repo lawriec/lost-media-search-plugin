@@ -118,7 +118,7 @@ The research reports, the probes and the design discussion go into `records/` of
 - The command has its own sets of sites for lost media, such as the wikis, the forums and the old free hosts.
   It uses no lens of Kagi.
 - The output shows the first 20 results, and a file holds all of them.
-- A date filter gives a warning, because it removes each page with no known date.
+- A date filter gives a warning, because it can remove a page with no known date.
   An empty list names its usual causes, because Kagi gives no reason.
 - The toolkit keeps no cache of results, and the tests record answers of Kagi as they record each other service.
 - For the engines that go with SearXNG, the skill gets tables: video sites, music sites, image sites, country engines and the small web.
