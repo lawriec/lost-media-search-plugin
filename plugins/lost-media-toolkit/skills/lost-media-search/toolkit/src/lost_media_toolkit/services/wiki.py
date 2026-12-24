@@ -4,6 +4,7 @@ import functools
 import itertools
 from collections.abc import Iterable
 from dataclasses import dataclass
+from datetime import datetime
 from typing import Any, Literal
 
 import httpx
@@ -15,6 +16,7 @@ from lost_media_toolkit.models.errors import (
     ToolkitError,
 )
 from lost_media_toolkit.models.results import Check, DoctorCheck, service_problem
+from lost_media_toolkit.models.timestamps import first_second, last_second
 from lost_media_toolkit.services import wiki_api
 from lost_media_toolkit.services.wiki_api import CATEGORIES, Found, Listing, Part, Wiki
 from lost_media_toolkit.services.wiki_pages import (
@@ -208,6 +210,50 @@ def category(
     return wiki_api.read_list(client, listing, wanted), texts
 
 
+@dataclass(frozen=True)
+class Period:
+    """The first and the last time of a list, as timestamps of 4 to 14 digits."""
+
+    since: str | None
+    until: str | None
+
+    def __str__(self) -> str:
+        """Give the period as words for the summary, or no text for all times."""
+        first = f" from {self.since}" if self.since else ""
+        last = f" up to {self.until}" if self.until else ""
+        return first + last
+
+    def params(self, prefix: str, *, newest: bool) -> dict[str, str]:
+        """Give the parameters `start` and `end` of a list, in the order of its rows."""
+        first = _api_time(first_second(self.since)) if self.since else None
+        last = _api_time(last_second(self.until)) if self.until else None
+        start, end = (last, first) if newest else (first, last)
+        edges = {f"{prefix}start": start, f"{prefix}end": end}
+        return {name: value for name, value in edges.items() if value is not None}
+
+
+@dataclass(frozen=True)
+class History:
+    """The question of `lmt wiki history`."""
+
+    title: str
+    period: Period
+    newest: bool
+
+
+@dataclass(frozen=True)
+class Logs:
+    """The question of `lmt wiki log`."""
+
+    title: str
+    period: Period
+    kind: str | None
+
+
+def _api_time(time: datetime) -> str:
+    return time.isoformat().replace("+00:00", "Z")
+
+
 def facts_of(answer: Row) -> Row:
     """Give the facts of the page of a history. A title of another wiki has none."""
     return next(iter(answer["query"].get("pages", [])), {})
@@ -216,24 +262,23 @@ def facts_of(answer: Row) -> Row:
 def history(
     client: http.Client,
     wiki: Wiki,
-    title: str,
+    asked: History,
     wanted: Part,
-    *,
-    newest: bool,
 ) -> Found:
     """Give the revisions of a title, also when the title is a redirect."""
     params = {
-        "titles": title,
+        "titles": asked.title,
         "rvprop": "ids|timestamp|user|comment|size",
-        "rvdir": "older" if newest else "newer",
+        "rvdir": "older" if asked.newest else "newer",
     }
+    times = asked.period.params("rv", newest=asked.newest)
     listing = Listing(
         wiki=wiki,
-        params={"action": "query", "prop": "revisions|info", **params},
+        params={"action": "query", "prop": "revisions|info", **params, **times},
         size="rvlimit",
         rows_of=lambda data: facts_of(data).get("revisions", []),
         most=ROWS,
-        about=("history", *params.values()),
+        about=("history", *params.values(), *itertools.chain(*times.items())),
     )
     found = wiki_api.read_list(client, listing, wanted)
     sizes = {row["revid"]: row["size"] for row in found.rows} | {0: 0}
@@ -256,18 +301,18 @@ def history(
 def log(
     client: http.Client,
     wiki: Wiki,
-    title: str,
-    kind: str | None,
+    asked: Logs,
     wanted: Part,
 ) -> Found:
     """Give the entries of the logs for a title, the newest first."""
-    params = {"letitle": title, "leprop": "type|timestamp|user|comment|details"}
-    if kind is not None:
-        params["letype"] = kind
+    params = {"letitle": asked.title, "leprop": "type|timestamp|user|comment|details"}
+    if asked.kind is not None:
+        params["letype"] = asked.kind
+    times = asked.period.params("le", newest=True)
     names = ("type", "action", "timestamp", "user", "comment")
     listing = Listing(
         wiki=wiki,
-        params={"action": "query", "list": "logevents", **params},
+        params={"action": "query", "list": "logevents", **params, **times},
         size="lelimit",
         rows_of=lambda data: [
             {name: entry.get(name) for name in names}
@@ -275,7 +320,7 @@ def log(
             for entry in data["query"]["logevents"]
         ],
         most=ROWS,
-        about=("log", *params.values()),
+        about=("log", *params.values(), *itertools.chain(*times.items())),
     )
     return wiki_api.read_list(client, listing, wanted)
 

@@ -42,6 +42,11 @@ def first_second(timestamp: str) -> datetime:
     return _edge(timestamp, "0")
 
 
+def last_second(timestamp: str) -> datetime:
+    """Give the UTC time at the end of a timestamp, such as the end of a year."""
+    return _edge(timestamp, "9")
+
+
 def first_day(period: str) -> date:
     """Give the first day of a period, such as a year or a month."""
     return _edge(period, "0").date()

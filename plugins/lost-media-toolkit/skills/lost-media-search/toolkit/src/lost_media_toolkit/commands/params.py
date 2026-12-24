@@ -1,7 +1,7 @@
 """The click parameters that several commands share.
 
-They are the parameter types, the option of the investigation folder, and the check of
-options that do not go together.
+They are the parameter types, the options of a period, the option of the investigation
+folder, and the check of options that do not go together.
 """
 
 import math
@@ -14,7 +14,7 @@ from click.core import ParameterSource
 
 from lost_media_toolkit.models.errors import InvalidInputError
 from lost_media_toolkit.models.results import Result
-from lost_media_toolkit.models.timestamps import LATEST, valid_timestamp
+from lost_media_toolkit.models.timestamps import LATEST, after, valid_timestamp
 
 SECONDS_IN_A_MINUTE = 60
 MAX_PARTS = 3
@@ -156,6 +156,34 @@ NAMES = ListType(NameType(), "NAME[,NAME...]")
 TIMESTAMP = TimestampType()
 DAY = DayType()
 CAPTURE_TIME = TimestampType(latest=True)
+
+
+def period_options[F: Callable[..., Result]](func: F) -> F:
+    """Add the options --from and --to, whose values are `since` and `until`."""
+    last = click.option(
+        "--to",
+        "until",
+        type=TIMESTAMP,
+        help="The last time, such as 1999, 2003-06 or 200306.",
+    )
+    first = click.option(
+        "--from",
+        "since",
+        type=TIMESTAMP,
+        help="The first time, such as 1999, 2003-06 or 200306.",
+    )
+    return first(last(func))
+
+
+def check_period(since: str | None, until: str | None) -> None:
+    """Stop when a period starts after its end."""
+    if since is not None and until is not None and after(since, until):
+        message = f"the first time {since} is after the last time {until}."
+        raise InvalidInputError(
+            message,
+            not_done="the command sent no request.",
+            next_step="give a --from that is before the --to.",
+        )
 
 
 def folder_option[F: Callable[..., Result]](use: str) -> Callable[[F], F]:

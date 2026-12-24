@@ -1,0 +1,15 @@
+{
+  "service": "Wikis",
+  "recorded": "2026-12-24",
+  "request": {
+    "method": "GET",
+    "url": "https://en.wikipedia.org/w/api.php?action=query&list=logevents&letitle=Heat+Melts+Cube&leprop=type%7Ctimestamp%7Cuser%7Ccomment%7Cdetails&lestart=2024-11-01T23%3A59%3A59Z&leend=2024-11-01T00%3A00%3A00Z&lelimit=50&format=json&formatversion=2"
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json; charset=utf-8"
+    },
+    "text": "{\"batchcomplete\":true,\"query\":{\"logevents\":[{\"params\":{},\"type\":\"pagetriage-curation\",\"action\":\"reviewed-article\",\"user\":\"***\",\"timestamp\":\"2024-11-01T00:40:44Z\",\"comment\":\"\"},{\"params\":{\"curid\":1254623402,\"previd\":0,\"auto\":false},\"type\":\"patrol\",\"action\":\"patrol\",\"user\":\"***\",\"timestamp\":\"2024-11-01T00:40:44Z\",\"comment\":\"\"}]}}"
+  }
+}
