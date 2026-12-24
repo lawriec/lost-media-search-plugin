@@ -53,7 +53,10 @@ A test with Claude Code 2.1.355 and Codex CLI 0.177.3 installed the plugin from 
 - Codex gives a command each variable of the shell, also one with `KEY` in its name.
   A test of version 0.177.3 with an invented value showed this.
   With `ignore_default_excludes = false` in its configuration, Codex removes such a variable.
-- The documentation of Claude chat, of Cowork and of ChatGPT Work gives no place for a variable of the user.
+- Claude Code, Codex CLI and a local chat of the ChatGPT desktop app read the `.env` file of the toolkit in a test on 2026-12-24, also in the sandbox of Codex.
+- The documentation of Claude chat, of Cowork and of ChatGPT Work gives no place for a variable of the user, and their cloud computer does not have the home folder of the user.
+  A new Cowork task of a Pro, Max or Ultra plan always starts in the cloud ([documentation](https://claude.com/docs/cowork/surfaces)).
+- The setting `userConfig` of a plugin does not give a key to `lmt`: Claude Code gives a secret value only to hooks and servers ([documentation](https://code.claude.com/docs/en/plugins-reference)).
 
 **The skill in the context.**
 
