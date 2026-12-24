@@ -93,13 +93,15 @@ Each address below answered a script in 2026-12, if its entry does not say somet
 - **Baidu Baike**, `https://baike.baidu.com/item/<title>`, an encyclopedia with pages for many TV programmes.
   It refuses a script (HTTP 403), so use the web archive.
 - **The index of Chinese newspapers and periodicals (全国报刊索引)**, `https://www.cnbksy.com/`.
-  It refuses a script (HTTP 412), so use a browser.
+  It gives a script and a browser an empty page (HTTP 412, checked 2026-12).
+  So give the user the link.
 - **Baidu Tieba**, `https://tieba.baidu.com/f?kw=<subject>`, one forum (吧) for each subject.
   Some forums keep closed online games and services, also Japanese ones, and share asset packages and offline copies.
-  It refuses a script (HTTP 403).
-  Find posts with `site:tieba.baidu.com` in a web search, and open them in a browser.
+  It gives a script and a browser a check for a person (checked 2026-12).
+  So find posts with `site:tieba.baidu.com` in a web search, and give the user the links.
 - **Weibo**: a visitor check stops a script.
-  Find posts with `site:weibo.com` in a web search, and open them in a browser.
+  Find posts with `site:weibo.com` in a web search, and give the user the links.
+  A browser shows a profile, but its posts need a sign-in (checked 2026-12).
 - **Baidu Wangpan (百度网盘)**, `pan.baidu.com`, a file host.
   Links to it in forum posts often hold files that are nowhere else.
   A download needs a Baidu account with a Chinese phone number.
@@ -127,6 +129,8 @@ Each address below answered a script in 2026-12, if its entry does not say somet
 - **Films, TV and radio of Taiwan.**
   The Taiwan Film and Audiovisual Institute (國家電影及視聽文化中心) has a catalogue of its collection at `https://collections-search.tfai.org.tw/guide`.
   It gives a script a challenge (HTTP 403), so use a browser.
+  Trap: the guide opens in `lmt browser`, but a search there gave an empty page (checked 2026-12).
+  So search in the harness browser, or give the user the link.
   Trap: the catalogue shows only a part of the collection, so ask the institute too.
 - **Newspapers of Taiwan**: the database 台灣新聞智慧網, an index of more than ten papers, with *China Times* from 1950 and *United Daily News* from 1951.
   Libraries of Taiwan give access to it, so the user asks a library.
@@ -142,7 +146,7 @@ A seller often gives no exact title.
 - **Kongfz (孔夫子旧书网)**: `https://search.kongfz.com/product/?keyword=<words>`, old books, magazines, discs and tapes.
 - **Xianyu (闲鱼)**: `https://www.goofish.com/search?q=<words>`, the second-hand market, where people also sell files.
 
-Trap: both pages show a script no list, so use a browser.
+Trap: both searches need a sign-in, also in a browser (checked 2026-12), so give the user the links.
 
 ## Korean terms
 
@@ -170,7 +174,7 @@ So a viewer can remember a Japanese cartoon as Korean.
 - **`lmt search` with the Korean title**: search with no region first, and then with `--region kr`.
 - **Naver Blog, Naver Cafe and Naver Knowledge iN (지식iN)** hold most Korean discussion of old media.
   The file about web search has the addresses for the blogs and the cafes in its table of country engines.
-- **Daum**, `https://search.daum.net/search?w=cafe&q=<words>`, for the cafes of Daum.
+- **Daum**, `https://search.daum.net/search?w=fusion&col=cafe&q=<words>`, for the cafes of Daum.
   Its search needs a browser.
 - **A cafe of Naver or Daum** is a forum.
   Read it in a browser, and give the user the link of a post that only members can see.
@@ -269,7 +273,8 @@ List the pages about the actors with `lmt archive list "www.ad.co.kr/ad/adPerfor
   It has 108 papers and a filter for advertisements (광고).
   Its list of results needs a browser.
 - **Korean films**: the Korean Film Archive (`koreafilm.or.kr`) has the database KMDb, `https://www.kmdb.or.kr/db/search/movieSearch?query=<title>`, with credits and release data.
-  Its search shows a script no results, so use a browser.
+  Trap: this address gave a browser no results for a known film (checked 2026-12).
+  So type the title in its search field with the harness browser, or give the user the link.
   Its YouTube channel `https://www.youtube.com/@KoreanFilm` shows classic films for free.
 - **KBS programmes**: the channel `https://www.youtube.com/@KBSArchive` (옛날티비) shows old programmes.
   Search it before you call a KBS programme lost.
@@ -279,7 +284,8 @@ List the pages about the actors with `lmt archive list "www.ad.co.kr/ad/adPerfor
   The file about libraries and records gives the search line that a script can use.
 - **Media of North Korea.**
   The state owns all media, and most copies outside the country came from defectors, so look for contacts among them.
-- **Korean songs and records**: maniadb, `http://www.maniadb.com/`, a music database.
+- **Korean songs and records**: maniadb, `https://www.maniadb.com/search/?q=<words>`, a music database.
   It refuses a script (HTTP 403), so use a browser.
-- **Shops**: `https://www.gmarket.co.kr/n/search?keyword=<words>`, and the second-hand market `https://web.joongna.com/`.
-  Both refuse a script (HTTP 403), so use a browser.
+- **Shops**: `https://www.gmarket.co.kr/n/search?keyword=<words>`, and the second-hand market `https://web.joongna.com/search/<words>`.
+  Both refuse a script (HTTP 403), so use a browser for Joongna.
+  Gmarket also gives a browser a check for a person (checked 2026-12), so give the user its link.

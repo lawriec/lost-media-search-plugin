@@ -74,7 +74,8 @@ Each address below answered a script in 2026-12, if its entry does not say somet
   For a full list, use `lmt wiki category lostmedia.fandom.com/es "Material encontrado"`, or the category `Doblajes perdidos`.
 
 - **Fan forums for one programme**, such as the Fórum Chaves for *El Chavo del Ocho* and *El Chapulín Colorado*.
-  `https://www.forumchaves.com.br/` gives a Cloudflare challenge, so read it in a web archive or use a browser.
+  `https://www.forumchaves.com.br/` also gives a browser a check for a person (checked 2026-12).
+  So read it in a web archive, or give the user the link.
 
 - **Taringa!**, a large Argentine forum that closed on 2024-03-24.
   Its posts held many links to old media, so list them with `lmt archive list "taringa.net/posts/" --match prefix --collapse urlkey`.
@@ -150,7 +151,8 @@ Each address below answered a script in 2026-12, if its entry does not say somet
 ## Colombia, Uruguay and Venezuela
 
 - **Señal Memoria** (Colombia), the archive of the public broadcaster RTVC: `https://www.senalmemoria.co/search/resultados?keys=<words>`.
-  Its full catalogue `https://catalogo.senalmemoria.co/` gave a script no answer, so use a browser.
+  Its full catalogue `https://catalogo.senalmemoria.co/` gave a script and a browser no answer (checked 2026-12).
+  So give the user the link.
   For a copy of an item, see `https://www.senalmemoria.co/servicios`.
 - **Placas TV Uruguay**, home recordings of programmes, commercials and idents: `https://www.youtube.com/@PlacasTVUruguay`.
 - **TVArchivoUY**, recordings of Uruguayan news and entertainment programmes: `https://www.youtube.com/@tvarchivouy`.
@@ -213,35 +215,38 @@ The TV listings give the channel, the date and often the title of the episode.
 ## Sources that refuse a script
 
 These sources gave a script no usable page (checked 2026-12-22).
-Read them in a web archive, or use a browser.
+The table tells what a visible browser got.
+Where the page does not open, read a web archive.
+If the archive has nothing, give the user the link.
 
-| Country | Source | State |
+| Country | Source | In a browser (checked 2026-12-24) |
 | --- | --- | --- |
-| Brazil | Teledossiê, on TV history, `https://teledossie.com.br/` | Cloudflare challenge |
+| Brazil | Teledossiê, on TV history, `https://teledossie.com.br/` | A check for a person stays |
 | Chile | Cineteca Virtual of the Universidad de Chile, `https://cinetecavirtual.uchile.cl/` | No answer |
-| Colombia | National Library, `https://bibliotecanacional.gov.co/` | HTTP 403 |
-| Costa Rica | National Library system, `https://www.sinabi.go.cr/` | Cloudflare challenge |
-| Costa Rica | National Archive, `https://www.archivodigital.go.cr/` | Cloudflare challenge |
-| Cuba | *Granma*, scans at the Center for Research Libraries, `https://digitalcollections.crl.edu/search?ln=en&p=oclc:555851441` | Empty answer (HTTP 202) |
-| Dominican Republic | *El Caribe*, `https://ufdc.ufl.edu/AA00011611/00004` | Needs a browser with scripts |
-| Mexico | *El Siglo de Torreón*, a regional newspaper, `https://www.elsiglodetorreon.com.mx/` | Cloudflare challenge |
+| Colombia | National Library, `https://bibliotecanacional.gov.co/` | Refuses the browser (HTTP 403) |
+| Costa Rica | National Library system, `https://www.sinabi.go.cr/` | A check for a person stays |
+| Costa Rica | National Archive, `https://www.archivodigital.go.cr/` | A check for a person stays |
+| Cuba | *Granma*, scans at the Center for Research Libraries, `https://digitalcollections.crl.edu/search?ln=en&p=oclc:555851441` | A check for a person stays |
+| Dominican Republic | *El Caribe*, from 1956 on, `https://www.eastview.com/resources/gpa/crl-el-caribe/` | Not tested. Only member libraries of the Center for Research Libraries give access, so the user asks a library |
+| Mexico | *El Siglo de Torreón*, a regional newspaper, `https://www.elsiglodetorreon.com.mx/` | Opens |
 | Peru | Digital library of the National Library, with periodicals, audio and video, `https://bibliotecadigital.bnp.gob.pe/portal-bnp-web/#/` | No answer |
-| Peru | Archive of the newspaper *La República*, `https://hemeroteca.larepublica.pe/` | HTTP 403 |
-| The Caribbean | Digital Library of the Caribbean, `https://dloc.com/` | Needs a browser with scripts |
-| Uruguay | Centro de Fotografía de Montevideo, `https://cdf.montevideo.gub.uy/` | HTTP 403, a limit by country |
+| Peru | Archive of the newspaper *La República*, `https://hemeroteca.larepublica.pe/` | Refuses the browser (HTTP 403) |
+| The Caribbean | Digital Library of the Caribbean, `https://dloc.com/` | Opens |
+| Uruguay | Centro de Fotografía de Montevideo, `https://cdf.montevideo.gub.uy/` | Refuses the browser (HTTP 403), with a limit by country |
 
 ## Shops
 
 These sites refuse a script, so find listings with a web search, or use a browser.
+Where the page does not open in a browser, give the user the link.
 
-| Site | Countries | Address | State (checked 2026-12-22) |
+| Site | Countries | Address | In a browser (checked 2026-12-24) |
 | --- | --- | --- | --- |
-| Mercado Libre | One site for each country | `https://listado.mercadolibre.com.mx/<words>` | Account check |
-| Mercado Livre | Brazil | `https://lista.mercadolivre.com.br/<words>` | Account check |
-| OLX | Brazil | `https://www.olx.com.br/` | HTTP 403 |
-| Enjoei | Brazil | `https://www.enjoei.com.br/` | HTTP 403 |
-| Yapo | Chile | `https://www.yapo.cl/` | Cloudflare challenge |
-| Revolico | Cuba | `https://www.revolico.com/` | Cloudflare challenge |
+| Mercado Libre | One site for each country | `https://listado.mercadolibre.com.mx/<words>` | Asks for a sign-in |
+| Mercado Livre | Brazil | `https://lista.mercadolivre.com.br/<words>` | Asks for a sign-in |
+| OLX | Brazil | `https://www.olx.com.br/` | Opens |
+| Enjoei | Brazil | `https://www.enjoei.com.br/` | Opens |
+| Yapo | Chile | `https://www.yapo.cl/` | A check for a person stays |
+| Revolico | Cuba | `https://www.revolico.com/` | Opens |
 
 - **Mercado Libre by country.**
   Search the site of the country of origin, and of each country where the programme aired.
