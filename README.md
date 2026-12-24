@@ -63,6 +63,7 @@ The agent runs the commands of the toolkit for you:
 | `lmt torrent` | Searches five torrent indexes, shows the files of a torrent, and downloads the ones that you select | No |
 | `lmt browser` | Opens one page in a browser window on your screen, when your app has no browser | No |
 | `lmt cost` | Sets the cost limit of an investigation, and gives the total of its paid calls | No |
+| `lmt log` | Gives the list of the searches of an investigation, and adds a search that the agent did with another tool | No |
 | `lmt init`, `lmt check-stop` | Makes the folder of an investigation, and compares its records with the stop rule before the agent stops | No |
 | `lmt doctor` | Tells which tools and services work from your computer | No |
 

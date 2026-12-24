@@ -64,9 +64,9 @@ def unknown_options(text: str) -> list[str]:
         name, rest = match.groups()
         command = main.get_command(context, name)
         label = f"lmt {name}"
-        if isinstance(command, click.Group):
-            word, _, rest = rest.strip().partition(" ")
-            command = command.get_command(context, word)
+        word, _, after = rest.strip().partition(" ")
+        if isinstance(command, click.Group) and not word.startswith("--"):
+            command, rest = command.get_command(context, word), after
             label = f"{label} {word}"
         if command is None:
             continue

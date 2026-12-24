@@ -143,7 +143,7 @@ def item_result(name: str, found: Row) -> Result:
         count = count_text(len(lines), "possible item")
         summary = f"no item for the title {name}, and {count} for the name"
         text = "\n".join([f"{summary}{':' if lines else '.'}", *lines])
-        return Result(summary, text=text, data=found, subject=name)
+        return Result(summary, text=text, data=found, subject=name, count=len(lines))
     summary = f"{found['id']} {found['label']}: {found['description']}"
     forms: dict[str, list[str]] = {}
     for each in found["names"]:
@@ -165,6 +165,7 @@ def item_result(name: str, found: Row) -> Result:
         data=found,
         items_field="external_ids",
         subject=name,
+        count=1,
     )
     if len(names) > SHOWN or len(ids) > SHOWN:
         firsts = {each["value"]: each for each in reversed(found["names"])}

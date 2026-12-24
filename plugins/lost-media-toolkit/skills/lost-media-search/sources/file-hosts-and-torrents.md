@@ -47,7 +47,7 @@ Put the title or the file name with the host name: `"mega.nz" "<title>"` or `sit
 | 4shared (`4shared.com`) | `https://www.4shared.com/web/q?query=<words>` | It answers a plain request (checked 2026-12), and `&offset=12` gives the next page. Most results are of low quality. It deletes a free account and its files after 180 days with no log-in. |
 | Webshare (`webshare.cz`), Czech | Its API, below | It answers a plain request (checked 2026-12). |
 | Datoid (`datoid.cz`), Czech and Slovak | `https://datoid.cz/s/<words>` | It answers a plain request with names, sizes and run times (checked 2026-12). A download costs credits. |
-| Přehraj.to (`prehraj.to`), Czech and Slovak | `https://prehraj.to/hledej/<words>` | The page gives a script no results (checked 2026-12), so use a browser. With no account, a video plays for 5 minutes only. |
+| Přehraj.to (`prehraj.to`), Czech and Slovak | `https://prehraj.to/hledej/<words>` | The page gives a script and a browser no results (checked 2026-12). So give the user the link. With no account, a video plays for 5 minutes only. |
 | Chomikuj (`chomikuj.pl`), Polish | By file name, with a free account that the user makes | Each download costs paid credits, and many files are scams, so tell the user both facts. |
 | Uloz.to (`uloz.to`), Czech | None: it is now a private backup service (checked 2026-12) | An old link still gives the file name. |
 
@@ -121,8 +121,8 @@ Universities, companies and people put files on FTP servers with an anonymous lo
 | Search | Address | State (checked 2026-12) |
 | --- | --- | --- |
 | Mamont | `https://www.mmnt.ru/int/get?st=<words>` | It answers a plain request. After some requests it can stop for minutes, so send few, and try again later. |
-| NAPALM FTP Indexer | `https://www.searchftps.net/` | It refuses a script with a Cloudflare challenge, so use a browser. |
-| FileSearching | `http://www.filesearching.com/cgi-bin/s?q=<words>&t=f&w=a` | It refuses a script (HTTP 403), so use a browser. |
+| NAPALM FTP Indexer | `https://www.searchftps.net/` | It blocks a script and a browser, so give the user the link. |
+| FileSearching | `http://www.filesearching.com/cgi-bin/s?q=<words>&t=f&w=a` | It refuses a script and a browser (HTTP 403), so give the user the link. |
 
 - **Mamont.**
   It matches the words in the path and in the file name.
@@ -258,8 +258,8 @@ lmt torrent info "magnet:?xt=urn:btih:08ada5a7a6183aae1e09d831df6748d566095a10&d
   Get its files over HTTP from the item.
 - **The torrent comes from a private tracker** (`private: true`).
   Only the members of the tracker get its peers, so tell the user its name and its file list.
-- **The log.**
-  Write each torrent in the search log, with its info hash, its name and the result.
+- **The record.**
+  Write each torrent that you examined into `INVESTIGATION.md`, with its info hash, its name and the result.
 
 | Flag of a file | What to do |
 | --- | --- |

@@ -394,4 +394,4 @@ lmt compare "upload1.mp4" "upload2.webm" "tape.mkv"
 - An era from the sound or the picture is an estimate.
   A copyright line, a phone number or a product on the screen is better evidence.
 - When the daily limit stops a command, a second try on the same day does not help.
-  Continue with captions, frames and searches, and write the open questions into the search log.
+  Continue with captions, frames and searches, and write the open questions into `INVESTIGATION.md`.

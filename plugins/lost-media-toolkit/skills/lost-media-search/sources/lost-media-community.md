@@ -7,6 +7,7 @@ This file tells how to find what other people found and tried, on the wikis, the
 - The leads inside an article
 - What the communities do not call lost
 - The forum of the Lost Media Wiki
+- The Discussions and the comments of the wikis
 - Reddit through Arctic Shift
 - Traps of Arctic Shift
 - When Arctic Shift is down
@@ -68,8 +69,14 @@ Use these as a test before the plan:
 ## The forum of the Lost Media Wiki
 
 The forum is at `https://forums.lostmediawiki.com/`.
-It refuses a script (HTTP 406), and it gave a browser no answer (checked 2026-12), so the user opens its boards and its threads.
-A thread address has the form `forums.lostmediawiki.com/thread/<number>/<words>`, and `?page=2` gives the second page.
+`lmt forum` reads its boards and its threads.
+
+- `lmt forum list` with the address of a board gives the threads with the newest posts.
+  `--match 'claymation commercial'` keeps the threads with these words in the title or the start, from the first 5 pages.
+- `lmt forum thread` with the address of a thread writes all of its posts to one file.
+  Search the file for a name, a year or a link, and read the last posts for the newest facts.
+  It reads 6 pages in one minute, so read a long thread in parts with `--pages`.
+- A page that does not open comes from the web archive, and the result tells which pages are missing.
 
 | Board | Address |
 | --- | --- |
@@ -82,10 +89,19 @@ The search page of the forum asks for a captcha (checked 2026-12), so find a thr
 
 1. A search engine: `lmt search 'claymation commercial' --site forums.lostmediawiki.com`.
    It finds only a part of the threads, so also search with other words.
-2. An archived copy of the thread, or of the list of threads of the board that fits the media, in the web archives.
-   Look for each `?page=` address, because each page of a long thread has its own copy.
+2. `lmt forum list` with `--match`, for a thread with new posts.
+   An empty list tells only about the pages that it read.
 3. The user: give the link of the board and the words for its search page.
    Ask for the text of the results.
+
+## The Discussions and the comments of the wikis
+
+- **The Discussions of a wiki of Fandom.**
+  `lmt forum list lostmediaarchive.fandom.com/f` gives the newest threads and the categories, and `lmt forum thread` reads one thread.
+  The two commands also read the wiki of a franchise.
+- **The comments below an article.**
+  `lmt wiki comments lostmediawiki.com '<title>'` gives them, and the command also reads the wikis of Fandom.
+  A comment often tells of a find, a copy or a dead link before somebody corrects the article.
 
 ## Reddit through Arctic Shift
 
@@ -201,7 +217,7 @@ When it is down, it gives HTTP 530, HTTP 404 for a correct address, or HTTP 500 
   4. Give the link to the user, and ask for the text.
   5. For a large search of one subreddit, use the Reddit data set by subreddit, which is a torrent.
      The file about file hosts and torrents tells how.
-- **Later**, do the search again, and write in the search log that it waits.
+- **Later**, do the search again, and write in `INVESTIGATION.md` that it waits.
 
 ## Other communities
 

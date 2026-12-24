@@ -1,0 +1,15 @@
+{
+  "service": "The comments of wiki articles",
+  "recorded": "2026-12-24",
+  "request": {
+    "method": "GET",
+    "url": "https://lostmediawiki.com/w/api.php?action=query&prop=revisions&rvprop=user&rvdir=newer&rvlimit=1&titles=CommentStreams%3A1ac90ba041be5146888606c0d6d731c0&format=json&formatversion=2"
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json; charset=utf-8"
+    },
+    "text": "{\"continue\": {\"rvcontinue\": \"20180131223844|71335\", \"continue\": \"||\"}, \"query\": {\"pages\": [{\"pageid\": 19095, \"ns\": 844, \"title\": \"CommentStreams:1ac90ba041be5146888606c0d6d731c0\", \"revisions\": [{\"user\": \"member-5\"}]}]}}"
+  }
+}

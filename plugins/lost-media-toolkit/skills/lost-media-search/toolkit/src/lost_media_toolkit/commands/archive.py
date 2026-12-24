@@ -219,6 +219,7 @@ def summary(**options: Unpack[ListOptions]) -> Result:
         files=[path],
         subject=question.url,
         whole=True,
+        count=total,
     )
     return _finish("summary", part, result)
 
@@ -345,6 +346,7 @@ def get(**options: Unpack[GetOptions]) -> Result:
             text,
             text="\n".join(lines),
             data={**nothing, "requested": requested, "archives": states},
+            count=0,
         )
     lines, paths = output.saved(got.path, got.text_path)
     place = f"{TITLES[got.archive]} at {iso(got.timestamp)}"

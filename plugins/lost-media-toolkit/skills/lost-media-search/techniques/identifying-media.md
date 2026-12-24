@@ -64,7 +64,7 @@ This file tells how to name unidentified media from a memory, a frame, a sound o
    An engine matches the full composition, so each crop can find a different match.
 3. Search each crop in Google Lens, Yandex Images and TinEye, because each engine has a different index.
    In TinEye, sort the results by the oldest, to find the first appearance of the image.
-4. Record each engine, each crop and each result in the search log.
+4. Record each engine, each crop and each result with `lmt log add`.
 
 These engines need an upload or a public address of the image.
 
@@ -79,7 +79,7 @@ https://tineye.com/search?url=<image URL>
 ```
 
 - Do not open the Google Lens address yourself: give it to the user.
-- TinEye refuses a script (HTTP 403, checked 2026-12), so open its address in a browser.
+- TinEye gives a script and a browser a check for a person (checked 2026-12), so give its address to the user too.
 - **An address for the image.**
   Use one that exists already.
   It can be a frame of an Internet Archive item or the image address of the source page.

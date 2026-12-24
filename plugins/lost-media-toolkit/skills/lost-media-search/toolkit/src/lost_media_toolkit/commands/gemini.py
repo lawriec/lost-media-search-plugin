@@ -231,4 +231,5 @@ def transcribe(**options: Unpack[TranscribeOptions]) -> Result:
         files=[path],
         subject=job.source.name,
         folder=book.folder,
+        count=None if lines else 0,
     )

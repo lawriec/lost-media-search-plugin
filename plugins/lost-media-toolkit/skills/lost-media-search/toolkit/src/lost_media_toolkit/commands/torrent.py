@@ -267,7 +267,7 @@ def info(**options: Unpack[InfoOptions]) -> Result:
     )
 
 
-def get_data(done: Download) -> dict[str, object]:
+def get_data(done: Download) -> dict[str, Any]:
     """Give the result of `lmt torrent get`."""
     attempt, chosen = done.attempt, done.chosen
     rows = [
@@ -366,6 +366,8 @@ def get(**options: Unpack[GetOptions]) -> Result:
     data = get_data(done)
     text = get_text(done, data)
     reason, dest = done.attempt.reason, done.dest
+    rows = data["files"]
+    saved = [dest / row["path"] for row in rows if row["done"] == row["size"]]
     if reason != "complete":
         raise ServiceFailedError(
             STOP_MESSAGES[reason].format(limit=options["idle_timeout"]),
@@ -374,13 +376,13 @@ def get(**options: Unpack[GetOptions]) -> Result:
             next_step="no peers now, try again later with the same --out. "
             "Call the torrent dead only after attempts over 7 days.",
             code=reason,
-            partial=Partial(result=data, text=text),
+            partial=Partial(result=data, files=saved, text=text),
         )
     return Result(
         summary=f"{output.count_text(len(done.chosen), 'file')} complete in {dest}",
         text=text,
         data=data,
-        files=[dest / done.attempt.files[index]["path"] for index in done.chosen],
+        files=saved,
     )
 
 

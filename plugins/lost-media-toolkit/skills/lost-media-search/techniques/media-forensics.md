@@ -141,7 +141,8 @@ A normal video file, a download and a cropped copy do not have them.
 
 - **A street address** on a tape, a box or a label leads to a shop, a rental store or a studio.
   Street View in Google Maps has "See more dates", which shows older pictures of a building, back to 2007 in some places (checked 2026-12).
-  Use a browser.
+  Use a browser that can click, or give the user the link.
+  `lmt browser` shows only a consent page in Europe (checked 2026-12).
 - **The coordinates of a place** in a Wikipedia article link to GeoHack, which opens the place in many map services (checked 2026-12).
 - **Sun and shadow**: with a date, a time and a rough place, `https://www.suncalc.org/` gives the direction and the length of a shadow.
   Compare them with the frame, to find the direction of the camera and to remove false places.

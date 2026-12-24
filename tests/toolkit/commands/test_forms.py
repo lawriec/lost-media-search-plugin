@@ -19,6 +19,9 @@ def options_of(
 ) -> Iterator[tuple[str, click.Option]]:
     """Give each option of each command below `command`, with the command line."""
     if isinstance(command, click.Group):
+        for param in command.params:
+            if isinstance(param, click.Option) and param.name != "version":
+                yield path, param
         for name, child in command.commands.items():
             yield from options_of(child, f"{path} {name}".strip())
         return

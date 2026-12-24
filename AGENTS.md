@@ -56,10 +56,11 @@ Read `docs/principles.md` before you propose a command, a tool, a key, a rule fo
   - `docs/toolkit.md`: the toolkit `lmt`, which is its commands, its output contract, its start command, and how its tests run.
   - `docs/forms.md`: the one form of each option, each field of a result and each error code of the toolkit, with the helpers for a new command.
   - `docs/doctor.md`: the command `lmt doctor` of the toolkit, which is its checks, their states, and what each check proves.
-  - `docs/investigation.md`: the commands `lmt init` and `lmt check-stop` of the toolkit, and what they write and read in `INVESTIGATION.md`.
+  - `docs/investigation.md`: the search log, and the commands `lmt init`, `lmt log` and `lmt check-stop` of the toolkit.
   - `docs/search.md`: the command `lmt search` of the toolkit, with its requests to Kagi, its result, its errors and the sets of sites.
   - `docs/archives.md`: the archive commands `lmt archive` of the toolkit, and the facts about the Wayback Machine and Common Crawl.
   - `docs/wiki.md`: the wiki commands `lmt wiki` of the toolkit, and the facts about the API of MediaWiki, Fandom and Wikidata.
+  - `docs/community.md`: the command `lmt forum` of the toolkit, with the readers of the community sites and the facts about each site.
   - `docs/torrent.md`: the torrent commands `lmt torrent search`, `lmt torrent info` and `lmt torrent get` of the toolkit.
   - `docs/browser.md`: the command `lmt browser` of the toolkit, with its rules, the download of Chromium, and where Chromium starts.
   - `docs/media.md`: the commands `lmt frame`, `lmt captions`, `lmt find-clip`, `lmt compare` and `lmt game-names` of the toolkit.

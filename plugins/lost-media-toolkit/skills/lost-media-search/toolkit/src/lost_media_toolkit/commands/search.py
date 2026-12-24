@@ -246,4 +246,5 @@ def _result(query: Query, options: SearchOptions, found: Found) -> Result:
         shown=shown if any(groups.values()) else None,
         more=more,
         subject=query.text,
+        count=sum(map(len, groups.values())),
     )

@@ -17,6 +17,7 @@ COMMANDS = (
     "search",
     "archive",
     "wiki",
+    "forum",
     "browser",
     "ask",
     "transcribe",
@@ -28,6 +29,7 @@ COMMANDS = (
     "torrent",
     "cost",
     "init",
+    "log",
     "check-stop",
     "doctor",
 )

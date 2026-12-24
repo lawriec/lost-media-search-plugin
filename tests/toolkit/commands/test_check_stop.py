@@ -261,10 +261,11 @@ def test_the_plain_text_gives_the_points_the_unread_parts_and_the_next_step(
     assert re.fullmatch(r"- line \d+: A1 \(high\) is `open`, .+", lines[1])
     assert lines[2] == "The command could not read these parts:"
     assert re.fullmatch(r"- line \d+: The line of A2 is not in the form .+", lines[3])
-    assert lines[4].startswith("next: ")
-    assert "You decide" in lines[4]
-    assert "Do not change a line only to make this list empty." in lines[4]
-    assert "a probable find" in lines[4]
+    assert lines[4] == "The search log:"
+    assert lines[-1].startswith("next: ")
+    assert "You decide" in lines[-1]
+    assert "Do not change a line only to make this list empty." in lines[-1]
+    assert "a probable find" in lines[-1]
 
 
 def test_a_long_list_stays_on_stdout(tmp_path: Path) -> None:

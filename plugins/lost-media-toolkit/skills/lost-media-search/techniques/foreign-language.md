@@ -52,7 +52,8 @@ curl -sL -A "lost-media-toolkit" -H "Accept: application/json" https://viaf.org/
   Trap: without the `Accept` header, the two addresses give an HTML page.
 
 Record each form of the title in the known facts, with its source.
-Write each query in the search log in its exact script.
+The search log keeps each query of `lmt` as you gave it.
+Give each other query to `lmt log add` in its exact script.
 
 ## Translate the terms
 

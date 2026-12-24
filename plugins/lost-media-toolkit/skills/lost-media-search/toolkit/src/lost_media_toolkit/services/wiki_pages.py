@@ -118,7 +118,7 @@ def pages(client: http.Client, wiki: Wiki, titles: Sequence[str]) -> Pages:
     """
     found = Pages()
     typed = list(dict.fromkeys(unicodedata.normalize("NFC", each) for each in titles))
-    for batch in _batches(typed):
+    for batch in batches(typed):
         wanted = {"titles": "|".join(batch), "redirects": "1"}
         try:
             got = read(client, wiki, wanted, text=True)
@@ -147,7 +147,8 @@ def pages(client: http.Client, wiki: Wiki, titles: Sequence[str]) -> Pages:
     return found
 
 
-def _batches(titles: Sequence[str]) -> Iterator[list[str]]:
+def batches(titles: Sequence[str]) -> Iterator[list[str]]:
+    """Give the titles in parts that one request can hold."""
     batch: list[str] = []
     length = 0
     for title in titles:

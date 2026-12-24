@@ -65,15 +65,15 @@ For a country that this table does not have, use the lists of newspapers by coun
 
 | Archive | What it holds | Access (checked 2026-12) |
 | --- | --- | --- |
-| Chronicling America, `loc.gov/collections/chronicling-america` | Free papers of the United States, 1756 to 1963 | Refuses a script (HTTP 403): search with `site:loc.gov`, or use a browser |
+| Chronicling America, `loc.gov/collections/chronicling-america` | Free papers of the United States, 1756 to 1963 | Gives a script and a browser a check for a person: search with `site:loc.gov`, or give the user the link |
 | The Google News Archive, `news.google.com/newspapers` | Free scans of about 2,400 papers of many countries | The list answers a script. Find the paper in the list, then open the issue by its date. See below |
 | Fulton History, `fultonhistory.com` | Free scans of more than 1,000 papers of New York State, and some of other states and Canada | The front page answers. Search in a browser |
-| The California Digital Newspaper Collection, `cdnc.ucr.edu` | Free papers of California | Refuses a script (HTTP 403): use a browser |
-| Elephind, `elephind.com` | One search over many free collections, most of them of the United States | Refuses a script (HTTP 403): use a browser |
+| The California Digital Newspaper Collection, `cdnc.ucr.edu` | Free papers of California | Gives a script and a browser a check for a person: give the user the link |
+| Elephind, `elephind.com` | One search over many free collections, most of them of the United States | Gives a script and a browser a check for a person: give the user the link |
 | Newspapers.com | Paid papers of the United States and other English-language countries | Refuses a script (HTTP 403). See below |
-| The British Newspaper Archive, `britishnewspaperarchive.com` | Paid papers of the UK, 1700s to 2000s | Refuses a script (HTTP 403): use a browser |
-| The Global Press Archive, `https://gpa.eastview.com/crl/sean/` | Free papers of Southeast Asia, 1839 to 1976 | The page answers. Search in a browser, with limits for title, date and language |
-| The Global Press Archive, `https://gpa.eastview.com/crl/mena/` | Free papers of the Middle East and North Africa, 1870 to 2021, most of them in Arabic | The same |
+| The British Newspaper Archive, `britishnewspaperarchive.com` | Paid papers of the UK, 1700s to 2000s | Gives a script and a browser a check for a person: give the user the link |
+| The Global Press Archive, `https://gpa.eastview.com/crl/sean/` | Free papers of Southeast Asia, 1839 to 1976 | The page answers. Search in a browser, with limits for title, date and language, or open `https://gpa.eastview.com/crl/sean/?a=q&hs=1&r=1&results=1&txq=<words>&e=-------en-25--1--img-txIN----------` there. A window with a reCAPTCHA error can cover the results, but the text has them |
+| The Global Press Archive, `https://gpa.eastview.com/crl/mena/` | Free papers of the Middle East and North Africa, 1870 to 2021, most of them in Arabic | The same, with `mena` in place of `sean` in the address |
 
 - **An issue in the Google News Archive.**
   The link of a paper in the list holds its code, and `https://news.google.com/newspapers?nid=<code>` opens the paper.
@@ -149,7 +149,8 @@ curl -sG -A "lost-media-toolkit" https://lantern.mediahist.org/catalog --data-ur
   The pages and the PDF files answer a script (checked 2026-12).
   So open the page of the paper, get the issue, and read it with `pdftotext`.
   To search in the text of all issues, use `site:worldradiohistory.com` with the words.
-  Trap: its own text search gave a script no answer in 60 s (checked 2026-12), so open `https://www.worldradiohistory.com/IDX2/search.cgi` in a browser.
+  Trap: its own text search gave a script no answer in 60 s (checked 2026-12), so open `https://www.worldradiohistory.com/IDX2/search.cgi?zoom_query=<words>&zoom_per_page=10&zoom_and=1` in a browser.
+  With `lmt browser`, use `--wait 60`.
   Its other search form reads only the web pages, and not the issues.
 
 ## Books
@@ -181,7 +182,7 @@ Find that line with a full-text search, then identify the book, then get the pag
   - In `usRightsString`, "Full view" means that anyone can read the scan, and "Limited (search-only)" means that nobody can read it online.
   - A search inside a search-only book gives the page numbers of a term, with no text.
     Do it in a browser, and the user then asks for those pages through interlibrary loan.
-  - Trap: the full-text search at `babel.hathitrust.org` refuses a script (HTTP 403, checked 2026-12), so use a browser.
+  - Trap: the full-text search refuses a script (HTTP 403, checked 2026-12), so open this address in a browser: `https://babel.hathitrust.org/cgi/ls?a=srchls&anyall1=phrase&q1=<words>&lmt=all`.
 
 - **Google Books.**
   A search inside a book in copyright gives up to three short passages.
@@ -381,7 +382,8 @@ A maker often registers a pilot before a sale, so a copy of a pilot that never a
   From 1912, the applicant sent a synopsis, a pressbook or a cutting continuity with the film.
   The Library returned many of the films, but it kept the paper, which describes the released version.
   Thousands of these descriptions are online, most of them for 1917 to 1925.
-  Search with `site:loc.gov "copyright descriptions"` and the title, or search the title on `loc.gov` in a browser.
+  Search with `site:loc.gov "copyright descriptions"` and the title.
+  `loc.gov` itself gives a script and a browser a check for a person (checked 2026-12), so the user searches there.
   For another film or year, ask the Moving Image Research Center.
 
 ## Film licence files

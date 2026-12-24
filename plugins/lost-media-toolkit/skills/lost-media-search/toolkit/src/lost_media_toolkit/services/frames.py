@@ -7,6 +7,7 @@ from pathlib import Path
 from urllib.parse import unquote, urlsplit
 
 from lost_media_toolkit.client import files, terminal, video
+from lost_media_toolkit.models.clean_text import clean
 from lost_media_toolkit.models.errors import InvalidInputError, Partial, ToolkitError
 from lost_media_toolkit.models.timestamps import clock, media_time
 
@@ -146,7 +147,7 @@ def _write_frame(job: Job, time: float, opened: video.Video) -> Frame:
     shot = opened.shot(time)
     image = video.image_file(shot, job.image_format)
     subject = f"{clock(time)}.{round(time * 1000) % 1000:03} {name_of(job.source)}"
-    name = f"{files.slugify(subject)}.{job.image_format}"
+    name = f"{files.slugify(clean(subject))}.{job.image_format}"
     out = None if job.folder is None else job.folder / name
     path = files.write_result("frame", subject, job.image_format, image.data, out=out)
     return Frame(time, shot.now.time, path, image.width, image.height)

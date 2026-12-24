@@ -170,3 +170,14 @@ def test_a_result_path_below_a_file_cannot_be_written(tmp_path: Path) -> None:
         files.write_result(
             "frame", "film", "png", b"", out=tmp_path / "film.mp4" / "a.png"
         )
+
+
+def test_a_selected_folder_is_the_investigation_for_a_block(tmp_path: Path) -> None:
+    """The option --investigation is for each file that the command writes."""
+    before = files.investigation_folder()
+
+    with files.selected(tmp_path / "other"):
+        assert files.investigation_folder() == tmp_path / "other"
+        assert files.result_path("a", "b", "txt").parent == tmp_path / "other/files"
+
+    assert files.investigation_folder() == before
