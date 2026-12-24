@@ -3,7 +3,7 @@
 This guide is for an agent that installs the toolkit for a user.
 A person can also follow it.
 
-The repository is `lawriec/lost-media-toolkit` on GitHub.
+The repository is `mooseplant/lost-media-toolkit` on GitHub.
 In this guide, `<repository>` stands for that name.
 
 ## Before you start

@@ -112,7 +112,7 @@ The two keys are optional, and the section "The keys" tells what each one adds.
 1. In a session, install the plugin:
 
    ```text
-   /plugin marketplace add lawriec/lost-media-toolkit
+   /plugin marketplace add mooseplant/lost-media-toolkit
    /plugin install lost-media-toolkit@lost-media-toolkit
    ```
 
@@ -127,7 +127,7 @@ The two keys are optional, and the section "The keys" tells what each one adds.
 **Each other agent**: give it this sentence.
 
 ```text
-Read https://raw.githubusercontent.com/lawriec/lost-media-toolkit/main/INSTALL.md and follow it to install the Lost Media Toolkit.
+Read https://raw.githubusercontent.com/mooseplant/lost-media-toolkit/main/INSTALL.md and follow it to install the Lost Media Toolkit.
 ```
 
 Similar steps work for another app, when its agent has the abilities above: install the skill, permit the internet for its commands, and select the mode in which a model checks each action.
