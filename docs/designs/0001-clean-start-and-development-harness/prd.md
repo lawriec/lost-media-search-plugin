@@ -41,7 +41,7 @@ Version 1.2.1 of the plugin came from a time when agents and models could do les
 ### The tools
 
 - The latest stable Python and tools, locked through `uv` in `pyproject.toml`.
-- Task is the one command runner: `install`, `check`, `test`, `upgrade`, `release`, `try` and `legacy`.
+- Task is the one command runner: `install`, `check`, `test`, `upgrade`, `release` and `try`.
 - A linter for each file type.
   ruff has all rules on, and a rule goes off only when it conflicts with another rule or tool.
 - prek runs the hooks on each commit, commit message and push.
@@ -57,31 +57,30 @@ Version 1.2.1 of the plugin came from a time when agents and models could do les
   Each change is a branch and a pull request with a squash merge.
 - A ruleset on `main` stops a direct push and requires CI.
   It requires no reviewer.
-- CI is one workflow: all checks, the tests, the title as a Conventional Commit, and the sections of the pull request body.
+- The workflow `CI` runs all checks, the tests, the title as a Conventional Commit, and the sections of the pull request body.
+  The workflow `Systems` runs the tests and a start of the toolkit on Linux and on Windows, and its jobs are required checks also.
   No AI tool runs in CI.
-- The agent that writes a change reviews its own diff before the pull request.
-  A reminder on each push and a rule in `AGENTS.md` support this.
-- An agent merges its own pull request when CI passes.
-  A pull request that adds or changes a PRD waits for the maintainer.
+- An agent does an independent review of the diff before the pull request.
+  A reminder on each push and a rule in `AGENTS.md` and `CONTRIBUTING.md` support this.
+- An agent merges nothing into `main` before the maintainer approves it.
 - We add a gate only when there is evidence of a problem that the current gates did not stop.
   A proposal for a new gate is a GitHub issue.
 
 ### Designs, issues and contributors
 
 These decisions came later on the same day, and they replace answers 4, 5, 16 and 20 of the record.
+PRD 0003 changed two of them: when a PRD is necessary, and the usual sequence of the maintainer.
 
 - The design folders in `docs/designs/` are the design history, and each one holds a PRD.
   There are no separate decision records.
 - A PRD goes with the change that it describes, or comes before it in its own pull request.
-  No rule or gate says when a PRD is necessary.
+  A large change has a PRD, and a pull request that adds or changes a PRD waits for the maintainer.
 - GitHub issues hold project-level work that the maintainer selected.
   An agent proposes an issue and creates it only after approval.
   There are no triage labels for agents, and no issue for each step of a piece of work.
 - GitHub Discussions are for informal design conversations.
-- The maintainer's usual sequence for a significant change is a design interview, then a PRD, then a review, then the work from one main agent session.
-  It is optional, and `CONTRIBUTING.md` gives the usual GitHub path for each contributor.
-- The pull request template has four sections: `Summary`, `Changes`, `Testing` and `Docs`.
-  CI does not check a `Review` section.
+- The pull request template has five sections: `Summary`, `Changes`, `Testing`, `Docs` and `Review`.
+  CI checks that each one has text.
 - CI checks the branch name only for a branch of this repo, so a fork can use any name.
 - `GLOSSARY.md` at the repo root holds the words of the lost media domain.
   It starts when the first word is settled.
@@ -95,7 +94,7 @@ These decisions came later on the same day, and they replace answers 4, 5, 16 an
 - **A gate guard**, which holds each change to a gate for the maintainer's approval.
   We trust the agent until there is evidence against this.
 - **A review by an AI tool in CI.**
-  It adds friction, and the agent that wrote the code can do the review.
+  It adds friction, and an agent of the contributor does the review.
 - **Specs and tickets as GitHub issues with child issues.**
   This makes many issues and needs a special workflow.
 - **A decision map of tickets before the product design.**

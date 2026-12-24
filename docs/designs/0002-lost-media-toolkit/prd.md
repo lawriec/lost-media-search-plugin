@@ -198,7 +198,7 @@ The benchmark data is in [benchmarks/](benchmarks/), and the questions are in `t
   A GitHub Discussion holds an idea or a conversation that has no fixed result.
 - `CONTRIBUTING.md` gives the procedure for an improvement review.
   A review runs on demand, each proposal needs evidence, and "no change" is a valid result.
-- The `legacy` task goes at the release.
+- The `legacy` task is gone.
 
 ## Evidence
 

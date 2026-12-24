@@ -4,6 +4,22 @@ Contributions are welcome: bug reports, ideas, research and code.
 You can use any editor and any workflow, with or without an AI tool.
 `AGENTS.md` holds instructions for coding agents, and you do not need an agent to contribute.
 
+## The standard and your way of work
+
+This repo sets a standard for the result, and not for your way of work.
+A standard is a property of a contribution that a gate or a reviewer can check.
+They check it in the code, the tests, the docs and the pull request.
+Your way of work is yours: the editor, the agent, its skills, the number of sessions, worktrees, and the order of your steps.
+A rule about a way of work does not go into this repo.
+Put it into your own settings.
+
+The test for a new rule: can a gate or a reviewer check it on the pull request?
+If not, it is a way of work.
+
+A fixed task of this repo, such as a release or an improvement review, has a procedure, and a procedure can fix its steps.
+`AGENTS.md` also holds the limits on what an agent does to the issues, the merges, the releases and the gates.
+`docs/principles.md` gives the principles of the product.
+
 ## Issues, Discussions and pull requests
 
 - A GitHub issue is a clear piece of work that somebody wants done and that is not done yet.
@@ -37,10 +53,14 @@ The set-up needs no secret.
    The git hooks run the same checks when you commit and push.
    After you change a web address in the skill, also run `uv run task links`.
    It calls real sites, so no hook and no CI job runs it, and `docs/skill.md` tells how to read its report.
-4. Review your diff, then open a pull request, and write text in each section of the template.
-   The `Review` section gives each finding of your review and what you changed for it.
+4. Before you open a pull request, get an independent review of the diff from an agent.
+   Use a code review skill or command when your harness has one.
+   The review compares the change with the rules of this repo, and with the PRD or the issue that the change is for.
+   If you have no agent, write "no agent review" in the `Review` section, and the maintainer starts one.
+5. Open a pull request, and write text in each section of the template.
+   The `Review` section says who did the review, each finding, and what you changed for it.
    The title is a Conventional Commit, for example `fix: read the archive date correctly`, because the squash merge uses it as the commit message.
-5. CI runs the checks and the tests.
+6. CI runs the checks and the tests.
    A maintainer reviews the pull request and merges it.
 
 `main` is the only long branch.
@@ -66,8 +86,6 @@ A review checks the diff against them.
 
 ### Tests
 
-- Write each test before its code, and see it fail one time for the correct reason.
-  The pull request says how each new test failed.
 - A test replaces a thing only at a boundary: HTTP, a TCP port, a process, the clock, the file system, libtorrent, the torrent swarm or the name of the platform.
   The name of the platform is in the list because a test on one system has no other way to be on another system.
   A test does not replace a function of our own code, because then the test checks the replacement and not the code.
@@ -91,8 +109,8 @@ A review checks the diff against them.
 | --- | --- |
 | Each commit | The checks in `prek.toml`: lint, format, types, unused code, import layers, file length, the word count of `SKILL.md`, the sentence length of the skill, Markdown, YAML, workflows, TOML, secrets, plugin contents, plugin manifests, the copy of the licence, suppression comments, line-end comments, the skill structure, the design history in a live file, the package limits of the toolkit, and the versions |
 | Each commit message | Conventional Commits, with commitizen |
-| Each push | The branch name, the tests, and a reminder to review your diff |
-| Each pull request | CI runs all checks on all files and the tests, and the tests and a start of the toolkit on Windows. It also checks the title and the sections of the body, and the branch name for a branch of this repo |
+| Each push | The branch name, the tests, and a reminder of the review |
+| Each pull request | CI runs all checks on all files and the tests, and the tests and a start of the toolkit on Linux and on Windows. It also checks the title and the sections of the body, and the branch name for a branch of this repo |
 
 The limits:
 
@@ -117,13 +135,14 @@ If you find such a problem, open an issue with the evidence.
 
 ## Writing
 
-The docs and the skills use ASD-STE100 Simplified Technical English: short sentences, one meaning for each word, and the active voice.
+All text uses ASD-STE100 Simplified Technical English: short sentences, one meaning for each word, and the active voice.
+The rule is for each contributor, and it covers the docs, the skills, the comments, the commit messages and the pull requests.
+It is no condition for an issue or a Discussion.
 Do your best, and a maintainer helps with the style in the review.
 
 `GLOSSARY.md` at the repo root holds the words of the lost media domain.
 Use its words in docs, skills, tests and code.
 When you need a word that it does not have, add the word in your pull request.
-The file starts when the first word is settled.
 
 ## Docs
 
@@ -145,8 +164,11 @@ Other files can name the history, such as `AGENTS.md`, this file, the pull reque
 
 A PRD records a design: the problem, the alternatives and the decisions made.
 It is the file `prd.md` in a folder of `docs/designs/`.
+A large change has a PRD.
+A large change is a new capability or a change of structure, and the maintainer decides a case that is not clear.
 Add or update a PRD in the same pull request as the change.
 For a large design, you can first open a pull request that holds only the PRD, so the review of the design comes before the code.
+A pull request that adds or changes a `prd.md` waits for the maintainer's approval.
 `docs/designs/README.md` gives the convention.
 A GitHub issue holds one piece of work.
 The steps of that work stay in the pull request, not in more issues.
@@ -156,7 +178,16 @@ The steps of that work stay in the pull request, not in more issues.
 An improvement review searches for sources, techniques and tools that the skill does not have, and for errors in the skill.
 A person starts it, and no schedule does.
 
-1. The main agent gives each dimension to one subagent, in one batch.
+1. The person supplies the folders of real investigations, which are the first input.
+   When there is no folder, the review says so and continues.
+   Put no personal detail from a folder in a row.
+   The main agent reads `INVESTIGATION.md` and `search-log.md` of each folder, and it searches for possible gaps.
+   It gives each gap to the subagent of its dimension:
+   - each dead end
+   - each blind spot that stayed open
+   - each step that waits for the user
+   - each place where the agent went around `lmt` or the skill
+2. The main agent gives each dimension to one subagent, in one batch.
    Each kind of media and each group of regions is a dimension of its own:
    - the documented finds, and the route that led to each one
    - the practice of the communities: what they advise, and what they warn against
@@ -167,19 +198,26 @@ A person starts it, and no schedule does.
    - the lists and directories of other people
    - the tools
    - the sites that the skill does not name
-2. Each subagent reads the skill files for its dimension first, and it obeys the rules of `SKILL.md` for blocked pages.
-   Then it searches the web, and it reads the sources of this list that fit its dimension:
-   - the Lost Media and Research Handbook by Ziggy Cashmere, which the person supplies, because it is not in the repo
-   - the Lost Media Wiki and its forum
-   - the lost media wikis of other languages
-   - Lostwave's Finest, the wiki of the community that identifies unknown songs
-   - the Reddit communities, such as r/lostmedia, r/tipofmytongue and r/Lostwave
-   - the YouTube videos that explain an investigation, with `lmt ask` on the address of the video.
-     This costs money, so the person first sets one limit for the full review.
-   - the investigations that users did, which the person supplies.
-     Put no personal detail from them in a row.
-3. The subagent reports only what is not in the skill, or is there with too little detail.
+3. Each subagent does these things, in this order:
+   - It reads the skill files for its dimension, and it obeys the rules of `SKILL.md` for blocked pages.
+   - It reads the rows of its dimension in `docs/refused-candidates.md`.
+     It reports such a candidate again only when the change of the last column occurred, and it gives the evidence.
+   - It checks the 10 entries of its skill files that have the oldest "checked" dates, with one live request for each.
+     `uv run task links` tells if an address answers, and this check tells if the text of the entry is true.
+     A correct entry gets the new date, in the pull request of the review.
+     An entry that is wrong, or whose place is gone, is a row in the errors of the skill, with the evidence.
+     When the place gives no answer, the entry is "not checked" with the reason, and the old date stays.
+   - It searches the web, and it reads the sources of this list that fit its dimension:
+     - the Lost Media and Research Handbook by Ziggy Cashmere, which the person supplies, because it is not in the repo
+     - the Lost Media Wiki and its forum
+     - the lost media wikis of other languages
+     - Lostwave's Finest, the wiki of the community that identifies unknown songs
+     - the Reddit communities, such as r/lostmedia, r/tipofmytongue and r/Lostwave
+     - the YouTube videos that explain an investigation, with `lmt ask` on the address of the video.
+       This costs money, so the person first sets one limit for the full review.
+4. The subagent reports only what is not in the skill, or is there with too little detail.
    An error in the skill is one row, with the file and the incorrect text.
+   Each of the 10 oldest entries is one row, with the result and the date of its check.
    Each candidate is one row:
    - an ID
    - what it is
@@ -187,13 +225,14 @@ A person starts it, and no schedule does.
    - the result and the date of one live request
    - the skill file where it fits, or "new file"
    - its value: high, medium or low
-4. A second agent, which did not do the research, compares a sample of the rows of each subagent with their sources.
-5. The main agent joins the rows that say the same thing, and gives the person:
+5. A second agent, which did not do the research, compares a sample of the rows of each subagent with their sources.
+6. The main agent joins the rows that say the same thing, and gives the person:
    - the errors in the skill
    - the candidates in order of value
    - the kinds of search that the skill has no answer for
-6. The person decides on each proposal.
+7. The person decides on each proposal, with the principles of `docs/principles.md`.
    An accepted proposal becomes a pull request, an issue or a Discussion.
+   A refused candidate becomes a row of `docs/refused-candidates.md`, in the pull request of the review.
    "No change" is a valid result.
    A new entry in the skill follows the rules for the text in `docs/skill.md`.
 
@@ -238,24 +277,3 @@ A new package needs its two limits by hand, and the hook `package limits` fails 
 
 New ruff rules can fail after an upgrade.
 Correct the code.
-
-## The old plugin
-
-`uv run task legacy` opens tag `v1.2.1` at `.claude/worktrees/legacy-v1.2.1`, as source material for the new plugin.
-Git ignores the folder, and nothing in it goes to `main`.
-
-To remove the folder:
-
-```bash
-git worktree remove .claude/worktrees/legacy-v1.2.1
-```
-
-Remove the `legacy` command when the new plugin has all that it needs from the old one.
-The release of version 2.0.0 is a good time.
-In one pull request:
-
-- Delete the `legacy` task in `Taskfile.yml`.
-- Delete this section, and the line about the old plugin in `AGENTS.md`.
-- Update the list of tasks in PRD 0001.
-
-Tag `v1.2.1` stays, so the old plugin is always available with `git checkout v1.2.1`.

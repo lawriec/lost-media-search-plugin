@@ -8,7 +8,7 @@
 
 ## Testing
 
-<!-- The commands that you ran, and the new tests. Say how each new test failed one time for the correct reason before the code. -->
+<!-- The commands that you ran, and the new tests. -->
 
 ## Docs
 
@@ -16,4 +16,4 @@
 
 ## Review
 
-<!-- Each finding of the review of your diff, and what you changed for it. If there was no finding, say who did the review. -->
+<!-- Who did the review, each finding, and what you changed for it. Or "no agent review", and the maintainer starts one. -->

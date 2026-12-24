@@ -94,10 +94,3 @@ tasks:
         sh: mktemp -d
     cmds:
       - claude --plugin-dir "{{.ROOT_DIR}}/plugins/lost-media-toolkit"
-
-  legacy:
-    desc: Open the old plugin (tag v1.2.1) as a read-only source at .claude/worktrees/legacy-v1.2.1.
-    status:
-      - test -d .claude/worktrees/legacy-v1.2.1
-    cmds:
-      - git worktree add --detach .claude/worktrees/legacy-v1.2.1 v1.2.1
