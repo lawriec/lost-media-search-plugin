@@ -1,0 +1,159 @@
+# 0004: Community sites, the search log and one form, technical specification of the search log and the messages
+
+Status: Active
+
+For [PRD 0004](prd.md).
+
+This file gives the structure of the search log (issue #193) and of the six messages (issue #208).
+The PRD holds the decisions, and this file does not change them.
+The mark "Proposed:" shows a detail that neither the PRD nor a record decides.
+Such a detail is binding for the build, and the build can change it with a reason.
+The evidence for each message is in the record `records/2026-12-24-research-messages.md`, which this file calls "the record".
+The rules for each new command are in [spec-forms.md](spec-forms.md).
+
+## The search log
+
+### The file
+
+- The file is `search-log.jsonl` in the investigation folder, beside `ledger.jsonl`.
+
+- `docs/toolkit.md` gives the rule for the investigation folder: the nearest folder upward that holds `INVESTIGATION.md`.
+  With no such folder, a command writes no line, and it gives no warning for that.
+
+- Proposed: a line has these fields.
+
+  | Field | Content |
+  | --- | --- |
+  | `time` | The start of the command, ISO 8601 in UTC |
+  | `command` | The command and its subcommand, such as `archive list` |
+  | `input` | The arguments and the options, as the agent gave them |
+  | `results` | The number of results, or `null` when the command has none |
+  | `error` | The code of the error, or `null` |
+  | `files` | The paths of the result files, relative to the investigation folder |
+  | `note` | The text of `lmt log add`, or `null` |
+  | `by` | `lmt`, or `agent` for a line of `lmt log add` |
+
+- No line holds a key, a password, or the value of an option that holds one.
+  An address with a user name and a password goes into the log with the two parts removed.
+
+- The write is one append with a lock, as for the ledger, so that commands that run at the same time lose no line.
+
+- A failure to write the log is a warning, and the command still gives its result.
+
+### Which commands write a line
+
+| Writes a line | Writes no line |
+| --- | --- |
+| `search`, `forum`, `archive`, `wiki`, `torrent search`, `torrent info`, `torrent get`, `browser`, `captions`, `ask`, `transcribe`, and `frame`, `sheet` and `compare` with an address | `doctor`, `init`, `check-stop`, `cost`, `log`, `text`, `game-names`, `find-clip`, and each command with only local files |
+
+Proposed: `commands/output.py` writes the line for each command of the left column, so that a new command gets it with no code of its own.
+
+### lmt log
+
+`lmt log [--investigation DIR] [--since TIME] [--errors] [--empty] [--out PATH]`
+
+- It prints the log as a Markdown list, one line for each entry, in the order of the time: `- <time> | <command> | <input> | <results or error> | <files>`
+- `--errors` keeps the entries with an error, and `--empty` keeps the entries with no result.
+- `--out` writes the Markdown to a file.
+  The command never writes over a `search-log.md` that a person or an agent wrote.
+
+`lmt log add <tool or site> <query or address> --result TEXT [--file PATH]...`
+
+- It adds one line with `by: agent`, for a step that `lmt` does not see.
+- The help names the cases: a search in a browser, a search with `yt-dlp`, the web search of the harness, and a page that the user opened.
+
+### What changes in the method
+
+- `lmt init` makes no `search-log.md`, and its result no longer gives the form of a line.
+  The template `templates/search-log.md` goes.
+- `SKILL.md` and `techniques/intake-and-records.md` say that `lmt` writes the log, and that the agent uses `lmt log add` for each other search.
+- The skill tells the agent to read the log with `lmt log` when it continues an investigation in a new session.
+- An investigation folder of an older version keeps its `search-log.md`.
+  The commands do not read it and do not change it.
+- `acceptance/` and `docs/investigation.md` get the new facts, and PRD 0003 gets a note at its decision on the log.
+
+### The log at a stop
+
+`lmt check-stop` prints a section "The search log", after the points and the open steps.
+
+- Proposed: the section has the number of entries, the number of entries after the last change of `INVESTIGATION.md`, the entries with an error, and the entries with no result.
+  It shows at most 10 entries of each kind, and it names `lmt log` for the full list.
+- The section ends with this reminder: "Compare the search log with INVESTIGATION.md, and update the file before you stop: each result that you used, each dead end, and each place that gave an error."
+- The section is no point, and it does not change the exit code.
+- With an empty log, the section has one sentence: the log is empty, and each search goes into it with `lmt log add`.
+
+## The six messages
+
+Each message has a condition, and it prints only when the condition is true.
+The build keeps the words of each text close to this file, and it can make a text shorter.
+
+### 1. A page for the user that nobody opened in a browser
+
+- **Where:** a point of `lmt check-stop`.
+- **Condition:** an open entry of `## For the user` has a line `Tried`, and that line does not have the word "browser".
+  An entry with no line `Tried` also counts when it has the words "refuse", "script" or "403".
+  An entry that names a captcha, a proof of a person or a sign-in does not count.
+- **Text:** "U8 gives a page to the user, and its line `Tried` names no browser.
+  Open the page in the browser of the harness, or with `lmt browser`, before the stop."
+- **Evidence:** 3 of 3 runs (the record, M2).
+
+### 2. An open lead with no entry
+
+- **Where:** a point of `lmt check-stop`.
+- **Condition:** the brief is approved, a lead is open, and its line names no entry `U<n>`.
+  With the depth `plan only` there is no point.
+  With `plan and leads`, only a lead of high or medium priority counts.
+- **Text:** "L26 (high) is open, and its line names no entry `U<n>`.
+  Do its next action, or write the entry for the user."
+- **Evidence:** 2 of 3 runs, and no false point on the file of the third run (the record, M1).
+
+### 3. The count for the report
+
+- **Where:** the next step of `lmt check-stop`.
+- **Condition:** the brief is approved, and the command found no point.
+- **Text:** "INVESTIGATION.md has 17 findings (F1 to F17) and 14 dead ends.
+  The report gives a line for each one, with its method, and the status word."
+- The package makes the present texts `DECIDE` and `LOOK_FURTHER` of `commands/investigation.py` shorter in the same change, so that the points stay easy to see.
+- **Evidence:** 3 of 3 runs (the record, M4).
+
+### 4. Many paid calls with no record
+
+- **Where:** a warning of `lmt search`, `lmt forum search`, `lmt ask` and `lmt transcribe`.
+- **Condition:** the last 10 paid calls in `ledger.jsonl` are all newer than the last change of `INVESTIGATION.md`.
+  The warning comes at the calls 10, 20 and 30 after that change, and not at each call.
+- **Text:** "INVESTIGATION.md did not change in the last 10 paid calls.
+  Write the findings, the leads and the dead ends now, because a later session reads only the files."
+- The number 10 is a proposal and not a measurement.
+- **Evidence:** 2 of 3 runs, and one real folder (the record, M5).
+
+### 5. The line with the file, at the start
+
+- **Where:** the first line of each list of a result, in `commands/output.py`.
+- **Condition:** the file has more rows than the output shows, as now.
+- **Text:** "34 results for '...'.
+  The first 20 are here, and all are in `<file>`."
+  The line is no longer at the end.
+- **Evidence:** 3 of 3 runs (the record, M6).
+
+### 6. An operator that a wiki does not know
+
+- **Where:** the result of `lmt wiki search`.
+- **Condition:** the result is empty, the words have `intitle:` or `insource:`, and `is_wikimedia` of `services/wiki_api.py` is false.
+- **Text:** "lostmediawiki.com does not know `intitle:` and then gives an empty list.
+  Search with no operator."
+- **Evidence:** the trap is a fact of the service (`docs/wiki.md`).
+  No run shows the error of an agent (the record, M10).
+
+### Rules for the messages
+
+- A point of `lmt check-stop` does not come for a stop because the full target is found, as for the present points.
+- Each message has a test for its condition and a test for the case where it must not print.
+- The tests of `lmt check-stop` make their files from the template, as now.
+- `docs/investigation.md` and `docs/toolkit.md` tell each message with its condition.
+- The skill does not repeat the messages.
+
+## Open points
+
+- The threshold of message 4.
+- Whether `lmt check-stop` reads a hand-written `search-log.md` of an older folder for its section.
+  Proposed: no.
