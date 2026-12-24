@@ -113,17 +113,19 @@ The build keeps the words of each text close to this file, and it can make a tex
 - **Condition:** an open entry of `## For the user` has a line `Tried`, and that line does not have the word "browser".
   An entry with no line `Tried` also counts when it has the words "refuse", "script" or "403".
   In an entry with no line `Tried`, the words must tell that a page refused a program, because a script is also a part of a film and a person can also refuse.
-  An entry that names a captcha, a proof of a person or a sign-in does not count, and neither does an entry for a message.
+  An entry that names a captcha, a proof of a person or a sign-in does not count, and neither does an entry whose heading tells of no page, such as a message, a purchase or a visit.
+  A browser that the line calls not tried is no browser.
 - **Text:** "U8 gives a page to the user, and its line `Tried` names no browser.
   Open the page in the browser of the harness, or with `lmt browser`, before the stop."
-  With no such line, the text is "and it has no line `Tried`".
+  With no such line, the text is "and it has no line `Tried` with a route".
 - **Evidence:** 3 of 3 runs (the record, M2).
 
 ### 2. An open lead with no entry
 
 - **Where:** a point of `lmt check-stop`.
 - **Condition:** the brief is approved, a lead is open, and its line names no entry `U<n>`.
-  A lead that an open entry names has an owner, for example in the line `For`, so it gives no point.
+  A lead that an entry names has an owner, for example in the line `For`, so it gives no point.
+  This is also true for an entry that is done, because the lead can wait for a reply.
   With the depth `plan only` there is no point.
   With `plan and leads`, only a lead of high or medium priority counts.
 - **Text:** "L26 (high) is open, and its line names no entry `U<n>`.
@@ -134,7 +136,7 @@ The build keeps the words of each text close to this file, and it can make a tex
 
 - **Where:** the next step of `lmt check-stop`.
 - **Condition:** the brief is approved, and the command found no point.
-  A section with no finding or no dead end gives no number, and a blind spot is no dead end.
+  A section with no finding or no dead end, or with a form that is not clear, gives no number, and a blind spot is no dead end.
 - **Text:** "INVESTIGATION.md has 17 findings (F1 to F17) and 14 dead ends.
   The report gives a line for each one, with its method, and the status word."
 - The package makes the present texts `DECIDE` and `LOOK_FURTHER` of `commands/investigation.py` shorter in the same change, so that the points stay easy to see.
@@ -158,7 +160,8 @@ The build keeps the words of each text close to this file, and it can make a tex
 - **Where:** the first line of each list of a result, in `commands/output.py`.
 - **Condition:** the file has more rows than the output shows, as now.
 - **Text:** "34 results for '...'.
-  The first 20 are here, and all are in `<file>`."
+  The first 20 are here, and all 34 are in `<file>`."
+  The second number is there because the summary can also give a larger number, which the service has.
   The line is no longer at the end.
 - When the file has no more rows, the line does not tell of more rows.
   It gives the path with "The full text is in", because the file of `lmt search` has the full snippets.

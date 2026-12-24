@@ -275,7 +275,8 @@ def test_the_plain_text_gives_the_hash_and_the_form_of_a_magnet(web: FakeWeb) ->
     assert " | 548.9 MB | " in short[2]
     assert short[2].endswith(" | 2014-06-24 | nyaa")
     assert re.match(
-        r"\d+ torrents for 'sintel'\. The first 5 are here, and all are in ", large[0]
+        r"\d+ torrents for 'sintel'\. The first 5 are here, and all \d+ are in ",
+        large[0],
     )
     assert any(" | files: Sintel.de.srt, " in line for line in large)
     for lines in (short, large):

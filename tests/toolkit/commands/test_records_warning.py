@@ -5,6 +5,7 @@ import os
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
+import click
 import pytest
 from click.testing import CliRunner
 from lost_media_toolkit.commands.cli import main
@@ -103,6 +104,23 @@ def test_a_line_with_no_time_does_not_count(web: FakeWeb, ledger: Path) -> None:
     ledger.write_text('{"type": "call", "usd": 0.01}\n' * 9, encoding="utf-8")
 
     assert warnings(web) == []
+
+
+def test_a_closed_stderr_does_not_lose_the_paid_answer(
+    web: FakeWeb, ledger: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """The warning is then only in the JSON output."""
+    add_calls(ledger, 9, NOW)
+    echo = click.echo
+
+    def closed(message: str, *, err: bool = False) -> None:
+        if err:
+            raise BrokenPipeError
+        echo(message)
+
+    monkeypatch.setattr(click, "echo", closed)
+
+    assert warnings(web) == [WARNING.format(10)]
 
 
 def test_a_file_that_goes_away_during_the_call_gives_no_warning(

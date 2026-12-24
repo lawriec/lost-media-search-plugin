@@ -7,7 +7,7 @@ before anything goes to the service, and `add` as soon as the answer arrives.
 import json
 import math
 from collections.abc import Generator
-from contextlib import contextmanager
+from contextlib import contextmanager, suppress
 from dataclasses import dataclass
 from datetime import UTC, datetime
 from pathlib import Path
@@ -106,11 +106,13 @@ class Ledger:
             count = self._calls_with_no_record()
         # Each call adds one, so each of these numbers comes one time.
         if count in MANY_CALLS:
-            terminal.warn(
-                f"{files.ENTRY_FILE} did not change in the last {count} paid calls. "
-                "Write the findings, the leads and the dead ends now, because a later "
-                "session reads only the files."
-            )
+            # The answer is paid, so a closed stderr must not stop the command.
+            with suppress(OSError):
+                terminal.warn(
+                    f"{files.ENTRY_FILE} did not change in the last {count} paid "
+                    "calls. Write the findings, the leads and the dead ends now, "
+                    "because a later session reads only the files."
+                )
 
     def _calls_with_no_record(self) -> int:
         """Count the paid calls after the last change of the entry file.

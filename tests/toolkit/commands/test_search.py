@@ -253,7 +253,7 @@ def test_the_videos_and_the_archived_pages_of_a_web_search_stay(web: FakeWeb) ->
     assert "infobox" not in result
     first = plain.splitlines()[0]
     assert f"and {len(videos)} videos and 1 archived page. The first 20 are" in first
-    assert "and all of them and the other lists are in " in first
+    assert "and all 30 and the other lists are in " in first
     path = Path(first.rsplit(" are in ", 1)[1].removesuffix("."))
     text = path.read_text(encoding="utf-8")
     assert f"\nArchived pages:\nA page | {old['url']}\n" in text
@@ -429,7 +429,7 @@ def test_the_plain_text_has_one_line_for_each_of_the_first_20_rows(
     lines = CliRunner().invoke(main, ["search", "x"]).stdout.splitlines()
     envelope = json.loads(run("x").stdout)
 
-    start = "21 results for 'x'. The first 20 are here, and all are in "
+    start = "21 results for 'x'. The first 20 are here, and all 21 are in "
     assert lines[0].startswith(start)
     assert len(lines) == SHOWN_ROWS + 1
     text = Path(lines[0].removeprefix(start).removesuffix(".")).read_text("utf-8")

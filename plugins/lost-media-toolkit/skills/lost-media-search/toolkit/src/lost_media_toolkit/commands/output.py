@@ -249,7 +249,8 @@ def _note(result: Result, shown: int, total: int, unit: str, path: Path) -> str:
     if result.shown is not None and result.shown.note:
         return f"{result.shown.note} {path}."
     if shown < total:
-        every = "all of them and the other lists" if result.more else "all"
+        # The summary can also give a larger number, which the service has.
+        every = f"all {total}{' and the other lists' if result.more else ''}"
         return f"The first {shown}{unit} are here, and {every} are in {path}."
     if not result.more:
         return f"The full text is in {path}."
@@ -303,7 +304,7 @@ def _plain(name: str, result: Result, *, large: bool) -> tuple[str, list[Path]]:
     if path is None:
         return text, []
     shown = _shown_lines(result, body)
-    unit = f" of {len(body)} lines" if result.items is None else ""
+    unit = " lines" if result.items is None else ""
     note = _note(result, len(shown), len(body), unit, path)
     return "\n".join([*_with_note(result, [*heading, *shown], note), *last]), [path]
 

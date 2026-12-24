@@ -96,7 +96,7 @@ def test_a_result_with_more_than_25_items_goes_to_a_file(in_tmp: Path) -> None:
     path = in_tmp / "files" / "20261221-090507-demo-q.txt"
     assert path.read_text(encoding="utf-8").splitlines()[-1] == "- item 25"
     assert result.stdout.splitlines() == [
-        f"26 results. The first 5 are here, and all are in {path}.",
+        f"26 results. The first 5 are here, and all 26 are in {path}.",
         "26 results for q:",
         *[f"- item {n}" for n in range(5)],
     ]
@@ -109,7 +109,7 @@ def test_the_first_line_takes_the_place_of_the_heading() -> None:
 
     lines = run(large).stdout.splitlines()
 
-    assert lines[0].startswith("26 results. The first 5 are here, and all are in ")
+    assert lines[0].startswith("26 results. The first 5 are here, and all 26 are in ")
     assert lines[1:3] == ["A note.", "- item 0"]
 
 
@@ -131,7 +131,7 @@ def test_a_result_with_more_than_4000_characters_goes_to_a_file(in_tmp: Path) ->
 
     assert (in_tmp / "files" / "20261221-090507-demo.txt").exists()
     first, *lines = result.stdout.splitlines()
-    assert first.startswith("The first 5 of 41 lines are here, and all are in ")
+    assert first.startswith("The first 5 lines are here, and all 41 are in ")
     assert lines == ["x" * 100] * 5
 
 
@@ -145,7 +145,7 @@ def test_a_large_json_result_keeps_5_items_and_names_the_file(in_tmp: Path) -> N
     assert envelope["files"] == [str(path)]
     assert (
         envelope["summary"]
-        == f"30 results. The first 5 are here, and all are in {path}."
+        == f"30 results. The first 5 are here, and all 30 are in {path}."
     )
     assert json.loads(path.read_text(encoding="utf-8")) == items(30).data
 
@@ -257,7 +257,7 @@ def test_the_json_summary_counts_the_list_of_the_data() -> None:
     envelope = json.loads(run(large, "--json").stdout)
 
     assert envelope["summary"].startswith(
-        "30 rows. The first 5 are here, and all are in "
+        "30 rows. The first 5 are here, and all 30 are in "
     )
     assert len(envelope["result"]["rows"]) == output.SHOWN_ITEMS
 

@@ -337,7 +337,7 @@ def test_a_category_can_have_the_word_of_its_wiki(
     assert params(web)["cmtitle"] == asked
 
 
-EMPTY = {"query": {"searchinfo": {"totalhits": 0}, "search": []}}
+OPERATORS = {LOST: "search-operator", FANDOM: "search-operator-fandom"}
 
 
 @pytest.mark.parametrize("host", [LOST, FANDOM])
@@ -347,7 +347,7 @@ def test_an_empty_list_for_an_operator_tells_the_cause(
 ) -> None:
     """Trap: these wikis give an empty list and no error."""
     words = f"cartoon {operator}clown"
-    add(web, host, json_answer(EMPTY), json_answer(EMPTY))
+    add(web, host, OPERATORS[host], OPERATORS[host])
     cause = f"{host} probably does not know `{operator}`, and such a wiki gives an "
     cause += "empty list. Search with no operator"
 
@@ -363,14 +363,14 @@ def test_an_empty_list_for_an_operator_tells_the_cause(
 @pytest.mark.parametrize(
     ("host", "words", "answer"),
     [
-        (WIKIPEDIA, "intitle:clown", json_answer(EMPTY)),
-        (LOST, "clown", json_answer(EMPTY)),
-        (LOST, "the word intitle", json_answer(EMPTY)),
+        (WIKIPEDIA, "intitle:clown", "search-operator"),
+        (LOST, "clown", "search-operator"),
+        (LOST, "the word intitle", "search-operator"),
         (LOST, "intitle:clown", "search-text"),
     ],
 )
 def test_another_search_does_not_name_the_operator(
-    web: FakeWeb, host: str, words: str, answer: str | httpx.Response
+    web: FakeWeb, host: str, words: str, answer: str
 ) -> None:
     """The wiki knows the operator, the words have none, or the list has rows."""
     add(web, host, answer)

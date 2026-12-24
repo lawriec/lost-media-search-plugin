@@ -48,7 +48,7 @@ An agent can otherwise do the work of hours with its results only in its context
   So each paid command has the warning with no code of its own.
 - The warning comes at the 10th, the 20th and the 30th call, and not at the calls between them.
   After the 30th call it does not come again before a change of the file.
-- The call is paid at that time, so a file that cannot be read gives no warning and no error.
+- The call is paid at that time, so a file that cannot be read gives no warning and no error, and a closed stderr does not stop the command.
 
 ## The prices
 

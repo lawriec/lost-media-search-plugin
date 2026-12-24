@@ -8,14 +8,12 @@ import re
 from dataclasses import dataclass, field
 from pathlib import Path
 
-from lost_media_toolkit.services import open_steps
+from lost_media_toolkit.services import open_steps, step_points
 from lost_media_toolkit.services.entry_file import (
     AVENUE,
     ENTRY_START,
     FIELD_END,
     HEADING,
-    MARKS,
-    NEW_ITEM,
     Note,
     Section,
     no_section,
@@ -68,10 +66,6 @@ APPROVED = re.compile(
 )
 INTAKE = re.compile(r"intake\b(?!.*\b(?:working|stopped|complete|done)\b)")
 POWERS = "kmgt"
-FINDING = re.compile(MARKS + r"(?:finding\s+)?F(\d+)\b", re.IGNORECASE)
-METHOD = re.compile(r"[\W_]*method\b[^\w:]*:", re.IGNORECASE)
-TABLE_LINE = re.compile(r"\s*\|?(?:\s*:?-+:?\s*\|)+(?:\s*:?-+:?)?\s*")
-BLIND_SPOT = "blind spot"
 
 
 @dataclass
@@ -107,57 +101,22 @@ def read(path: Path) -> StopCheck:
     leads = open_steps.leads(lines, check.not_read)
     entries = open_steps.entries(lines, check.not_read)
     if not is_find:
-        check.points += open_steps.unopened_pages(entries)
-        check.points += open_steps.forgotten_leads(leads, entries, _depth(lines))
+        check.points += step_points.unopened_pages(entries)
+        for_the_user = section(lines, "For the user")
+        check.points += step_points.forgotten_leads(leads, for_the_user, _depth(lines))
     check.open_leads = [each.shown() for each in leads]
     check.open_entries = [each.shown() for each in entries]
     return check
 
 
-def report_counts(path: Path) -> tuple[set[int], int]:
-    """Give the numbers of the findings, and the count of the dead ends."""
-    lines = numbered_lines(path)
-    findings, dead_ends = section(lines, "Findings"), section(lines, "Dead ends")
-    starts = (
-        [] if findings is None else [FINDING.match(row) for _, row in findings.lines]
-    )
-    numbers = {int(start[1]) for start in starts if start}
-    return numbers, 0 if dead_ends is None else _count_dead_ends(dead_ends)
-
-
-def _count_dead_ends(found: Section) -> int:
-    """Count the items of the section that are no blind spot."""
-    texts = [text for _, text in found.lines]
-    # Below a heading for each dead end, the list items are its parts.
-    by_heading = any(map(METHOD.match, texts)) and any(map(HEADING.match, texts))
-    rows = []
-    heading = ""
-    for index, text in enumerate(texts):
-        is_heading = HEADING.match(text) is not None
-        if is_heading:
-            heading = text
-        is_line = TABLE_LINE.fullmatch(text) is not None
-        if is_line and rows:
-            rows.pop()
-        elif not is_line and NEW_ITEM.match(text) and is_heading == by_heading:
-            full = " ".join([heading, *found.parts(index, items=True)])
-            rows.append((len(text) - len(text.lstrip()), full.casefold()))
-    top = min((indent for indent, _ in rows), default=0)
-    return sum(
-        indent == top and BLIND_SPOT not in text and plain(text).strip("-+ ") != "none"
-        for indent, text in rows
-    )
-
-
 def _depth(lines: list[tuple[int, str]]) -> str:
-    """Give the depth of the approved brief, or the default when no word names it."""
-    texts = [
-        found.own_text()
-        for title in ("Depth", "Brief")
-        if (found := section(lines, title)) is not None
-    ]
-    named = DEPTH.search("\n".join(texts))
-    return open_steps.PLAN_AND_LEADS if named is None else named[0].casefold()
+    """Give the depth of the approved brief, or the default when it is not clear."""
+    depth, brief = section(lines, "Depth"), section(lines, "Brief")
+    text = "" if depth is None else depth.text()
+    if not text and brief is not None:
+        text = brief.own_text()
+    named = {each.casefold() for each in DEPTH.findall(text)}
+    return named.pop() if len(named) == 1 else step_points.PLAN_AND_LEADS
 
 
 def _has_brief(

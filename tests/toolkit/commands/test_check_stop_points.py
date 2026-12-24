@@ -18,7 +18,7 @@ NO_BROWSER = (
     "page in the browser of the harness, or with `lmt browser`, before the stop."
 )
 NO_TRIED = NO_BROWSER.replace(
-    "its line `Tried` names no browser", "it has no line `Tried`"
+    "its line `Tried` names no browser", "it has no line `Tried` with a route"
 )
 NO_ENTRY = (
     "is open, and its line names no entry `U<n>`. "
@@ -52,6 +52,15 @@ def with_leads(tmp_path: Path, *leads: str, depth: str = "all avenues") -> Path:
         "a plain request: refused; an archived copy: none",
         "\n  - a plain request: 403\n  - the API: none",
         "nothing",
+        "a plain request: 403; a browser: not tried",
+        "a plain request: 403. Not opened in a browser yet",
+        "a plain request: 403; no browser was tried",
+        "curl with a browser User-Agent: 403",
+        "a plain request, 403\n- Link: https://e.org, open it in your browser",
+        "a plain request, 403\n- Not tried: the browser of the harness",
+        "a plain request: 403. The page does not need an account or a sign-in",
+        "a plain request: 403. The Internet Archive opens it without an account",
+        "a plain request: 403. The tape is logged in the register",
     ],
 )
 def test_a_page_that_nobody_opened_in_a_browser_is_a_point(
@@ -76,6 +85,11 @@ def test_a_page_that_nobody_opened_in_a_browser_is_a_point(
         "a plain request: the page shows a check for a person",
         "the search needs an account",
         "a plain request: the site asks for a sign-in",
+        "a plain request: the page does not open without a sign-in",
+        "a plain request: only members can read it",
+        "a plain request: Verify you are human",
+        "a plain request: a Cloudflare check",
+        "a plain request: a Turnstile challenge",
     ],
 )
 def test_a_page_with_a_browser_or_a_step_of_a_person_is_no_point(
@@ -101,7 +115,7 @@ def test_a_refusal_with_no_line_tried_is_a_point(tmp_path: Path, more: str) -> N
 
 
 def test_the_heading_can_tell_the_refusal(tmp_path: Path) -> None:
-    """An agent wrote this heading for two pages that opened in a browser."""
+    """The heading alone can tell that a page refused a program."""
     text = entry(None, "Search two catalogues that refuse the agent")
 
     assert told(long_run(tmp_path, entries=text)) == [NO_TRIED]
@@ -115,6 +129,7 @@ def test_the_heading_can_tell_the_refusal(tmp_path: Path) -> None:
         ("Visit the station", "The station refuses to lend a tape."),
         (PAGE, "It refuses a script, and `lmt browser` shows an empty page."),
         (PAGE, "It refuses a script and shows a captcha."),
+        (PAGE, ""),
     ],
 )
 def test_an_entry_with_no_line_tried_and_no_refusal_is_no_point(
@@ -124,12 +139,38 @@ def test_an_entry_with_no_line_tried_and_no_refusal_is_no_point(
     assert told(long_run(tmp_path, entries=entry(None, what, more))) == []
 
 
-@pytest.mark.parametrize("tried", ["none", "an e-mail on 2026-12-01, no answer"])
+@pytest.mark.parametrize("tried", ["-", "none, because this is no page"])
+def test_a_line_tried_with_no_route_is_the_same_as_no_line(
+    tmp_path: Path, tried: str
+) -> None:
+    """Only the words of a refusal then make a point."""
+    path = long_run(tmp_path, entries=entry(tried))
+    assert told(path) == []
+
+    change(path, "- For: A10", "- For: A10, whose page refuses a script")
+    assert told(path) == [NO_TRIED]
+
+
+@pytest.mark.parametrize("tried", ["none", "the online catalogue: no copy"])
 @pytest.mark.parametrize(
-    "what", ["Write to CDCB2", "Possible breakthrough: send the letter to the lab"]
+    "what",
+    [
+        "Write to CDCB2",
+        "Please write to the site",
+        "Possible breakthrough: send the letter to the lab",
+        "Fill in the request form on the site of the BFI",
+        "Buy the tape on the site of eBay",
+        "Visit the library of the BFI",
+        "Raise the limit of the downloads",
+        "Give the approval for a torrent download",
+        "Listen to the clip, and confirm the title",
+        "The tapes at the Paley Center",
+    ],
 )
-def test_a_message_is_no_page(tmp_path: Path, what: str, tried: str) -> None:
-    """The entry gives a message to the user."""
+def test_a_step_that_is_no_page_is_no_point(
+    tmp_path: Path, what: str, tried: str
+) -> None:
+    """The user sends a message, buys a thing, visits a place or decides."""
     assert told(long_run(tmp_path, entries=entry(tried, what))) == []
 
 
@@ -154,6 +195,8 @@ def test_an_open_lead_with_no_entry_is_a_point(tmp_path: Path) -> None:
         "- L27 | medium | a station | F8 | ask in U2",
         "### L28: A film\n\n- Priority: medium\n- Next: read the catalogue\n",
         "- L29 | high | a reel | F9 | closed",
+        "- L30 | high | done | a memo | F9 | the text is in F9",
+        "- L31 | a book | medium | read it",
     )
     path = with_leads(tmp_path, *leads, depth="Plan and leads, approved")
     points = check(path)["points"]
@@ -163,6 +206,7 @@ def test_an_open_lead_with_no_entry_is_a_point(tmp_path: Path) -> None:
     assert [point["text"] for point in points] == [
         f"L26 (high) {NO_ENTRY}",
         f"L28 (medium) {NO_ENTRY}",
+        f"L31 (medium) {NO_ENTRY}",
     ]
 
 
@@ -172,6 +216,7 @@ def test_an_open_lead_with_no_entry_is_a_point(tmp_path: Path) -> None:
         ("all avenues", ["L1", "L2"]),
         ("plan and leads", []),
         ("as you propose", []),
+        ("Not all avenues: plan only", []),
         ("Plan only.", []),
     ],
 )
@@ -201,19 +246,23 @@ def test_the_depth_can_stand_at_the_top_of_the_brief(tmp_path: Path) -> None:
     assert told(path) == []
 
 
-def test_an_open_entry_that_names_the_lead_is_its_entry(tmp_path: Path) -> None:
-    """The form of an entry names the lead in its line `For`."""
-    lead = "- L1 | high | a tape | F8 | wait for the answer"
-    path = with_leads(tmp_path, lead)
+@pytest.mark.parametrize("state", ["open", "done"])
+@pytest.mark.parametrize("names", ["L2", "A4, L1 to L3", "L1-L2", "l2"])
+def test_an_entry_that_names_the_lead_is_its_entry(
+    tmp_path: Path, state: str, names: str
+) -> None:
+    """After the user sent the letter, the lead waits for the reply."""
+    path = with_leads(tmp_path, "- L2 | high | a tape | F8 | wait for the answer")
     change(
         path,
         "## For the user\n",
-        "## For the user\n\n### U3: Write to the lab\n\n- For: L1\n- State: open\n",
+        f"## For the user\n\n### U3: Write to the lab\n\n- For: {names}\n"
+        f"- State: {state}\n",
     )
 
     assert told(path) == []
-    change(path, "- State: open\n", "- State: done\n")
-    assert told(path) == [f"L1 (high) {NO_ENTRY}"]
+    change(path, f"- For: {names}\n", "- For: L1, L3\n")
+    assert told(path) == [f"L2 (high) {NO_ENTRY}"]
 
 
 @pytest.mark.parametrize("reason", [FULL_FIND, PROBABLE_FIND])
@@ -252,6 +301,13 @@ BLIND = "- Discord, `clown`, 2026-12-24: blind spot, it needs an account\n"
         ("- F4 | a tape", "", "1 finding (F4)"),
         ("- F1 | a tape\n- F3 | a film", "- none", "2 findings"),
         ("", "1. YouTube: 0\n2. BNA: 0\n\n### Blind spots\n\n- Discord", "2 dead ends"),
+        ("", " 9. YouTube: 0\n10. BNA: 0", "2 dead ends"),
+        ("", "- YouTube: 0\n\n---\n\n- BNA: 0", "2 dead ends"),
+        (
+            "",
+            "- YouTube: 0. Blind spot: the comments\n- Discord (blind spot)",
+            "1 dead end",
+        ),
         (
             "",
             "| Tool | Query |\n| --- | :-: |\n| BNA | x |\n| BBC | y |",
@@ -259,8 +315,28 @@ BLIND = "- Discord, `clown`, 2026-12-24: blind spot, it needs an account\n"
         ),
         (
             "",
-            "### BNA\n\n- Method: x\n- Date: y\n\n### BBC\n\n- Method: z",
+            "### BNA\n\n- Query: x\n- Date: y\n\n### BBC\n\n- Method: z",
             "2 dead ends",
+        ),
+        (
+            "",
+            "### Papers\n\n- BNA: 0\n  - Method: x\n- BBC: 0\n\n### Shops\n\n- eBay: 0",
+            "3 dead ends",
+        ),
+        (
+            "",
+            "### Searches\n\n#### BNA\n\n- Method: x\n\n#### BBC\n\n- Method: y",
+            "2 dead ends",
+        ),
+        (
+            "",
+            "- BNA: 0\n\n### Blind spots\n\n#### Discord\n\n- Method: x",
+            "1 dead end",
+        ),
+        (
+            "",
+            "- BNA: 0\n\n### Discord\n\n- Method: x\n- Kind: blind spot",
+            "1 dead end",
         ),
     ],
 )
@@ -286,8 +362,8 @@ def test_with_a_point_the_next_step_has_no_count(tmp_path: Path) -> None:
 
 
 def test_with_nothing_to_count_the_next_step_has_no_count(tmp_path: Path) -> None:
-    """The sections can be empty, or they can be missing."""
-    path = long_run(tmp_path)
+    """The sections can be empty or missing, or their form can be unclear."""
+    path = with_results(tmp_path, "Nothing.", "No copy in the papers.")
     assert "The report" not in check(path)["next"]
 
     change(path, "## Findings\n", "## Results\n")

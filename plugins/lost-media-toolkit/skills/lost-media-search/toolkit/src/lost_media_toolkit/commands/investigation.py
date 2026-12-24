@@ -10,25 +10,32 @@ from lost_media_toolkit.client import files
 from lost_media_toolkit.commands import output
 from lost_media_toolkit.commands.params import PATH, folder_option
 from lost_media_toolkit.models.results import Result
-from lost_media_toolkit.services import investigation, search_log, stop_check
+from lost_media_toolkit.services import (
+    investigation,
+    report_count,
+    search_log,
+    stop_check,
+)
 from lost_media_toolkit.services.search_log import Entry
 
 DECIDE = (
     "do each open part that you can do alone, and then write the true state. Do not "
-    "change a line only to make this list empty. When you continue the work, make the "
+    "change a line only to make this list empty. An avenue that is done in part is "
+    "`working`. When you continue the work, make the "
     "line `Reason of the stop` empty again. An open avenue agrees with a stop for the "
     "full target or for a probable find, or when the depth leaves the avenue out. You "
     "decide, because the command does not know if the reason is true. It does not read "
     "the plan."
 )
 LOOK_FURTHER = (
-    "make sure that the reason is true, that no avenue or lead has an open part, and "
-    "that each step of the plan is done. The total of the downloads counts each byte "
-    "of a media file, also of a stream and of a sample."
+    "make sure that the reason is true. With no find, make sure also that you can do "
+    "no open part of an avenue or a lead alone, and look at each step of the plan, "
+    "which this command does not read. The total of the downloads counts each byte of "
+    "a media file from the network, also of a stream and of a sample."
 )
 OPEN_STEPS = (
     "For each open lead and each open entry below, make sure that you cannot do the "
-    "step alone by another route. This is a list to read, and no point:"
+    "step alone by another route. This is a list to read, and it adds no point:"
 )
 LOG_REMINDER = (
     f"Compare the search log with {files.ENTRY_FILE}, and update the file before you "
@@ -106,7 +113,7 @@ def _last(entries: list[Entry], kind: str) -> list[str]:
 
 def _for_the_report(entry: Path) -> str:
     """Give the number of the findings and of the dead ends, or no text."""
-    findings, dead_ends = stop_check.report_counts(entry)
+    findings, dead_ends = report_count.read(entry)
     parts = []
     if findings:
         first, last = min(findings), max(findings)

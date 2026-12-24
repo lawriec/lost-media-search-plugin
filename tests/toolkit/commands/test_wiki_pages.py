@@ -126,7 +126,7 @@ def test_a_long_text_shows_the_path_of_the_page(web: FakeWeb) -> None:
 
     lines, _errors = text_of("page", LOST, "A")
 
-    assert lines[0].startswith("The first 5 of ")
+    assert lines[0].startswith("The first 5 lines are here, and all ")
     assert lines[2].startswith("The text: ")
 
 
