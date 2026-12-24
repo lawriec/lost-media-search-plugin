@@ -397,12 +397,14 @@ def test_the_history_of_a_title_of_another_wiki_is_empty(web: FakeWeb) -> None:
 def test_a_hidden_user_and_an_unknown_revision_before_are_null(web: FakeWeb) -> None:
     """An administrator can hide a user. The test makes the answer by hand."""
     revision = {"revid": 7, "parentid": 6, "size": 5, "timestamp": "2020-01-01T00:00Z"}
-    pages = [{"title": "A", "revisions": [{**revision, "userhidden": True}]}]
+    revisions = [{**revision, "userhidden": True}]
+    pages = [{"pageid": 1, "title": "A", "revisions": revisions}]
     add(web, LOST, json_answer({"query": {"pages": pages}}))
 
-    lines, _errors = text_of("history", LOST, "A")
+    lines, errors = text_of("history", LOST, "A")
 
     assert lines[1] == "7 2020-01-01T00:00Z 5 a hidden user"
+    assert errors == ""
 
 
 def test_the_history_of_a_deleted_article_names_the_log(web: FakeWeb) -> None:

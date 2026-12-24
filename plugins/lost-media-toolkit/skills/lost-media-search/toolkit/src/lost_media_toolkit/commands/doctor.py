@@ -122,7 +122,8 @@ def run_named_checks(only: Collection[str]) -> list[Check]:
         for check in _checks_of([local_setup.doctor_checks, *WEB, *OTHERS])
         for name in check.names
     ]
-    unknown = [name for name in only if name not in names]
+    wanted = {option_name(name) for name in only}
+    unknown = [name for name in only if option_name(name) not in names]
     if unknown:
         message = f"no check has the name {', '.join(unknown)}."
         raise InvalidInputError(
@@ -132,9 +133,9 @@ def run_named_checks(only: Collection[str]) -> list[Check]:
             code="unknown_check",
         )
     found = _in_two_steps(
-        lambda check: any(option_name(name) in only for name in check.names)
+        lambda check: any(option_name(name) in wanted for name in check.names)
     )
-    return [check for check in found if option_name(check.name) in only]
+    return [check for check in found if option_name(check.name) in wanted]
 
 
 def _line(check: Check) -> str:
@@ -170,8 +171,8 @@ def _services(results: list[Check], *, local: bool, only: bool) -> str:
     "--only",
     multiple=True,
     metavar="NAME",
-    help="Run only this check. Give its name in small letters with hyphens, such as "
-    "youtube-captions. You can repeat the option.",
+    help="Run only this check, such as youtube-captions or 'YouTube captions'. You can "
+    "repeat the option.",
 )
 def doctor(*, local: bool, only: tuple[str, ...]) -> Result:
     """Check each tool and service with one real call, and give each remedy.
@@ -183,7 +184,7 @@ def doctor(*, local: bool, only: tuple[str, ...]) -> Result:
     if only:
         refuse(("local",), "cannot go with --only")
         results = run_named_checks(only)
-        command = " ".join([command, *(f"--only {name}" for name in only)])
+        command = " ".join([command, *(f"--only {option_name(name)}" for name in only)])
     elif local:
         results = run_local_checks()
         command = "lmt doctor --local"

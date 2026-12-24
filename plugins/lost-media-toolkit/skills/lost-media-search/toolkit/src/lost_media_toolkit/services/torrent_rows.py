@@ -65,6 +65,14 @@ class Row:
     trackers: list[str] = field(default_factory=list)
 
 
+@dataclass(frozen=True)
+class Listing:
+    """One page of an index: its torrents, and how many the index has in all."""
+
+    rows: list[Row]
+    total: int | None = None
+
+
 def _size(text: str, unit: int) -> Size | None:
     """Read a size such as `284.19 MB`, whose units are powers of `unit`."""
     found = SIZE.fullmatch(text.strip())
@@ -94,13 +102,13 @@ def _us_day(text: str) -> str | None:
     return date(year, month, day).isoformat()
 
 
-def piratebay(response: httpx.Response) -> list[Row]:
+def piratebay(response: httpx.Response) -> Listing:
     """Read the JSON of The Pirate Bay."""
     rows = http.json_body(response)
     if not isinstance(rows, list):
         message = "the answer is not a list."
         raise TypeError(message)
-    return [
+    listed = [
         Row(
             infohash=row["info_hash"].lower(),
             name=row["name"],
@@ -115,6 +123,7 @@ def piratebay(response: httpx.Response) -> list[Row]:
         # An answer with no result has one false row, with the ID 0.
         if row["id"] != "0"
     ]
+    return Listing(listed)
 
 
 def _feed(response: httpx.Response) -> list[dict[str, str]]:
@@ -138,7 +147,7 @@ def _of_magnet(link: str) -> tuple[str, list[str]]:
     return infohash, query.get("tr", [])
 
 
-def bt4g(response: httpx.Response) -> list[Row]:
+def bt4g(response: httpx.Response) -> Listing:
     """Read the RSS of BT4G, which gives a magnet link and no seeds."""
     rows = []
     for item in _feed(response):
@@ -155,12 +164,12 @@ def bt4g(response: httpx.Response) -> list[Row]:
                 trackers=trackers,
             )
         )
-    return rows
+    return Listing(rows)
 
 
-def nyaa(response: httpx.Response) -> list[Row]:
+def nyaa(response: httpx.Response) -> Listing:
     """Read the RSS of Nyaa."""
-    return [
+    rows = [
         Row(
             infohash=item[f"{NYAA}infoHash"].lower(),
             name=item["title"],
@@ -173,6 +182,7 @@ def nyaa(response: httpx.Response) -> list[Row]:
         )
         for item in _feed(response)
     ]
+    return Listing(rows)
 
 
 def _part(tag: Tag, selector: str) -> Tag:
@@ -190,8 +200,8 @@ def _text(tag: Tag) -> str:
 
 def _results(
     response: httpx.Response, total: re.Pattern[str], selector: str
-) -> list[Tag]:
-    """Give the results of an HTML page, whose text tells how many there are.
+) -> tuple[list[Tag], int]:
+    """Give the results of an HTML page, and how many its text says there are.
 
     A page with no such text, or with a number and no results, has another form. It
     does not show that the index has no torrent.
@@ -202,7 +212,7 @@ def _results(
     if found is None or (_number(found[1]) and not results):
         message = "the page has no list of results."
         raise ValueError(message)
-    return list(results)
+    return list(results), _number(found[1])
 
 
 def _file_url(path: str) -> str:
@@ -210,10 +220,11 @@ def _file_url(path: str) -> str:
     return urljoin(BITSEARCH, quote(path, safe="/?=&%"))
 
 
-def bitsearch(response: httpx.Response) -> list[Row]:
+def bitsearch(response: httpx.Response) -> Listing:
     """Read the page of Bitsearch."""
     rows = []
-    for card in _results(response, BITSEARCH_TOTAL, ".torrent-result-card"):
+    cards, count = _results(response, BITSEARCH_TOTAL, ".torrent-result-card")
+    for card in cards:
         title = _part(card, "h3 a")
         # Each result has two equal magnet links.
         magnet = str(_part(card, 'a[href^="magnet:"]')["href"])
@@ -234,13 +245,13 @@ def bitsearch(response: httpx.Response) -> list[Row]:
                 trackers=trackers,
             )
         )
-    return rows
+    return Listing(rows, count)
 
 
-def filemood(response: httpx.Response) -> list[Row]:
+def filemood(response: httpx.Response) -> Listing:
     """Read the page of Filemood, which searches the files inside a torrent."""
     rows = []
-    tables = _results(response, FILEMOOD_TOTAL, "#result-main-center table")
+    tables, count = _results(response, FILEMOOD_TOTAL, "#result-main-center table")
     # The table after the one of a torrent has the files whose names match.
     for torrent, files in batched(tables, 2, strict=True):
         title = _part(torrent, ".dn-title a")
@@ -261,4 +272,4 @@ def filemood(response: httpx.Response) -> list[Row]:
                 ],
             )
         )
-    return rows
+    return Listing(rows, count)

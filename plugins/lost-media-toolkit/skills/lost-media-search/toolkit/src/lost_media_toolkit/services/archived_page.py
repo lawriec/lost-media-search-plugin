@@ -48,6 +48,7 @@ class Got:
     path: Path
     text_path: Path | None
     extra: dict[str, object]
+    declares_charset: bool
 
     def as_data(self) -> dict[str, object]:
         """Give the shared fields, then the fields of the archive."""
@@ -149,6 +150,7 @@ def _finish(archive: str, part: Path, facts: _Facts, target: Target) -> Got:
         path=path,
         text_path=text_path,
         extra=facts.extra,
+        declares_charset=pages.declares_charset(body, kind),
     )
 
 

@@ -6,7 +6,7 @@ This file tells how the three torrent commands work.
 
 ## The commands
 
-`commands/torrent.py` holds the options and the results of the three commands.
+`commands/torrent.py` holds the options and the results of the three commands, and `commands/torrent_text.py` holds the plain text of the search.
 `services/torrent_indexes.py` and `services/torrent_rows.py` hold the search, as the section "The search" tells.
 `services/torrent.py` holds the jobs of `info` and `get`: the checks before a download, the attempts, the lock and the end of a download.
 `client/bittorrent.py` holds each call to libtorrent.
@@ -87,7 +87,7 @@ This file tells how the three torrent commands work.
 
 ## The search
 
-`lmt torrent search WORDS [--index NAME]...` asks each torrent index at the same time, and joins the rows by info hash.
+`lmt torrent search WORDS [--index NAME]... [--pages N]` asks each torrent index at the same time, and joins the rows by info hash.
 It works in the base install with no libtorrent.
 It sends nothing to a swarm, so no peer sees the IP address of the user.
 `services/torrent_indexes.py` holds the table of the indexes, the questions, the join and the check of `lmt doctor`.
@@ -97,10 +97,20 @@ It sends nothing to a swarm, so no peer sees the IP address of the user.
 | --- | --- | --- | --- |
 | `piratebay` | `https://apibay.org/q.php?q=<words>&cat=0` | JSON, up to 100 rows | With no result it gives one false row, with the ID 0 and a hash of zeros |
 | `bt4g` | `https://bt4gprx.com/search?q=<words>&page=rss` | RSS with a magnet, 15 rows | It gives no seeds, and the size is a text in the description. `&p=2` gives the same rows |
-| `bitsearch` | `https://bitsearch.eu/search?q=<words>` | HTML with a magnet, 20 rows | Each result has two equal magnet links. The date is month, day, year. `&page=2` gives new rows, and the command does not read them |
-| `nyaa` | `https://nyaa.si/?page=rss&q=<words>` | RSS with a hash, up to 75 rows | Japanese media |
-| `filemood` | `https://filemood.com/result?q=<words>` | HTML, 20 rows | It searches the names of the files inside a torrent. The hash is the end of the address of the page. It redirects a query with a hyphen or a quotation mark to one with only the words, and it left out the word "no" |
+| `bitsearch` | `https://bitsearch.eu/search?q=<words>` | HTML with a magnet, 20 rows | Each result has two equal magnet links. The date is month, day, year. `&page=2` gives the next page |
+| `nyaa` | `https://nyaa.si/?page=rss&q=<words>` | RSS with a hash, up to 75 rows | Japanese media. `&p=2` gives the same rows |
+| `filemood` | `https://filemood.com/result?q=<words>` | HTML, 20 rows | It searches the names of the files inside a torrent. The hash is the end of the address of the page. It redirects a query with a hyphen or a quotation mark to one with only the words, and it left out the word "no". `&f=20` gives the next page |
 
+- **The pages.**
+  `--pages` is 1 to 10, with 1 as the default, and it changes only Bitsearch and Filemood.
+  Each of the two gives 20 torrents on a full page, and the text of the page gives the number of results.
+  The command calculates the last page from this number, because a page after the last one has another form.
+  `total` gives the number of results, and `more` tells if the index has pages that the command did not read.
+  They are null for the other indexes, which do not give the number.
+  Bitsearch gives at most 20 pages, also when its number is larger.
+  Filemood says "about", and a common word gives a round number such as 5,000.
+  `count` has each torrent of an index one time, because a list can change between two requests.
+  When page 2 or later fails, the rows of the earlier pages stay, the state is `ok`, and `reason` and a warning tell the failure.
 - **The size.**
   The Pirate Bay gives bytes.
   BT4G, Bitsearch and Nyaa count in units of 1,024, also when they write MB, and Filemood counts in units of 1,000.
@@ -128,7 +138,7 @@ It sends nothing to a swarm, so no peer sees the IP address of the user.
   A rate limit of each index also gives `indexes_failed`, because the next step is to open the search pages in a browser.
   A certificate that is not trusted is a failure of one index, because one site can have a wrong certificate.
   When each index has it, the command stops with `certificate_not_trusted` and its next step.
-  A dead proxy stops the command, because each index has the same cause.
+  A dead proxy at the first page stops the command, because each index has the same cause.
 - **The pace.**
   Each host gets one request in 5 s and one retry, as `docs/http.md` tells.
   Filemood gives 429 at some second requests, with `Retry-After: 0`.

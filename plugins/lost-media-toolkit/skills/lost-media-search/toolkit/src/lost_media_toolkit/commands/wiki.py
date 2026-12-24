@@ -8,13 +8,16 @@ import click
 from lost_media_toolkit.client import files, http, terminal
 from lost_media_toolkit.commands import output, wiki_text
 from lost_media_toolkit.commands.output import count_text
-from lost_media_toolkit.commands.params import refuse
+from lost_media_toolkit.commands.params import period_options, refuse
 from lost_media_toolkit.commands.wiki_options import (
     RESUME,
     TEXT,
+    HistoryOptions,
+    LogOptions,
     PageOptions,
     SearchOptions,
     limit_option,
+    period_of,
 )
 from lost_media_toolkit.models.errors import InvalidInputError, ToolkitError
 from lost_media_toolkit.models.results import Result
@@ -260,41 +263,32 @@ def page(**options: Unpack[PageOptions]) -> Result:
 @click.option(
     "--newest", is_flag=True, help="Start with the newest revision and not the first."
 )
+@period_options
 @limit_option(str(DEFAULT_LIMIT))
 @RESUME
-def history(
-    title: str, *, newest: bool, limit: int | None, resume: str | None, **names: str
-) -> Result:
+def history(**options: Unpack[HistoryOptions]) -> Result:
     """List the revisions of a page, the first one first.
 
     revisions has revision, timestamp, user, comment, size and change. change is the
     difference in bytes to the revision before, and it is null when the list does not
     have that revision.
 
+    --from and --to take a year, a month, a day or a time, such as 2005, 2005-06,
+    2005-06-01 or 20050601120000, in UTC. The list includes the full year, month or day,
+    and one of the two options is enough.
+
     The command does not follow a redirect: is_redirect tells that the title is one
     now, and its history still has the old text of a merged article.
     """
+    title = options["title"]
+    asked = wiki.History(title, period_of(options), options["newest"])
+    wanted = Part(options["limit"] or DEFAULT_LIMIT, options["resume"])
     with http.Client() as client:
-        site = wiki_api.open_wiki(client, names["wiki"])
-        wanted = Part(limit or DEFAULT_LIMIT, resume)
-        found = wiki.history(client, site, title, wanted, newest=newest)
-    facts = wiki.facts_of(found.first)
-    is_redirect = facts.get("redirect", False)
-    if "revisions" not in facts:
+        site = wiki_api.open_wiki(client, options["wiki"])
+        found = wiki.history(client, site, asked, wanted)
+    if "pageid" not in wiki.facts_of(found.first):
         terminal.warn(f"{site.name} does not have {title}. {DELETED}")
-    count = count_text(len(found.rows), "revision")
-    now = ", which is a redirect now" if is_redirect else ""
-    result = Result(
-        f"{count} of {title}{now}, on {site.name}",
-        data={
-            "wiki": site.name,
-            "title": title,
-            "is_redirect": is_redirect,
-            "revisions": found.rows,
-        },
-        items=[wiki_text.revision_line(row) for row in found.rows],
-        items_field="revisions",
-    )
+    result = wiki_text.history_result(site.name, asked, found)
     return _list_result("wiki history", title, found, result, None)
 
 
@@ -307,28 +301,27 @@ def history(
     metavar="TYPE",
     help="Only one log, such as delete, move or create.",
 )
+@period_options
 @limit_option(str(DEFAULT_LIMIT))
 @RESUME
-def log(
-    title: str, kind: str | None, limit: int | None, resume: str | None, **names: str
-) -> Result:
+def log(**options: Unpack[LogOptions]) -> Result:
     """List the entries of the logs for a title, the newest first.
 
     entries has type, action, timestamp, user, comment and moved_to, the new title in
     an entry of a move. The comment of a deletion gives its reason, and often the title
     of the discussion.
+
+    --from and --to take a year, a month, a day or a time, such as 2005, 2005-06,
+    2005-06-01 or 20050601120000, in UTC. The list includes the full year, month or day,
+    and one of the two options is enough.
     """
+    title = options["title"]
+    asked = wiki.Logs(title, period_of(options), options["kind"])
+    wanted = Part(options["limit"] or DEFAULT_LIMIT, options["resume"])
     with http.Client() as client:
-        site = wiki_api.open_wiki(client, names["wiki"])
-        wanted = Part(limit or DEFAULT_LIMIT, resume)
-        found = wiki.log(client, site, title, kind, wanted)
-    count = count_text(len(found.rows), "entry")
-    result = Result(
-        f"{count} in the logs for {title}, on {site.name}",
-        data={"wiki": site.name, "title": title, "entries": found.rows},
-        items=[wiki_text.log_line(row) for row in found.rows],
-        items_field="entries",
-    )
+        site = wiki_api.open_wiki(client, options["wiki"])
+        found = wiki.log(client, site, asked, wanted)
+    result = wiki_text.log_result(site.name, asked, found)
     return _list_result("wiki log", title, found, result, None)
 
 

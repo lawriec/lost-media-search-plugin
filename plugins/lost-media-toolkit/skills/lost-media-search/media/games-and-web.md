@@ -341,6 +341,7 @@ lmt game-names "files/game.swf"
 Trap: a game can make a name from parts, such as `CNCFMain11` and `.dcr`, or `level` and a number.
 The command does not give such a name.
 Trap: a name can have one wrong character at its start or its end.
+Trap: in a Flash file, the command can miss a name that ends with `.wav`, `.au` or `.mid`.
 Trap: for a name with a space, such as `my song.mp3`, the command gives only `song.mp3`.
 
 ## Levels, mods and demos
