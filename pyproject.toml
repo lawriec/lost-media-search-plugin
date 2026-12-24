@@ -175,7 +175,7 @@ type = "layers"
 containers = ["lost_media_toolkit.commands"]
 layers = [
   "cli",
-  "archive | browser | captions | cost | doctor | find_clip | game_names | gemini | investigation | media | search | torrent | wiki",
+  "archive | browser | captions | compare | cost | doctor | find_clip | game_names | gemini | investigation | media | search | torrent | wiki",
   "archive_options | archive_text | search_options | torrent_text | wiki_options | wiki_text",
   "output | params",
 ]
@@ -192,6 +192,9 @@ layers = [
 # of the file length.
 # The reader of the leads and the entries, and the reader of the lines of the entry file,
 # are parts of the check of a stop, because of the file length.
+# The search for the parts that two recordings share, and the reader of a recording, are
+# parts of the comparison of recordings, because of the file length. The search for a clip
+# and the comparison share the marks of a sound.
 # The ledger is below the paid services, because each of them uses it.
 # The two wiki services share the API of a wiki, and the text of its pages is a part of
 # the wiki service in its own module, because the service is too long for one module.
@@ -202,10 +205,10 @@ layers = [
   "page_changes",
   "archived_page",
   "archives",
-  "captions | clip_match | common_crawl | frames | game_names | gemini | investigation | kagi | local_setup | stop_check | torrent | torrent_indexes | transcription | video_sites | wayback_machine | web_page | web_services | wiki | wikidata",
-  "crawl_reader | media_source | model_service | open_steps | pages | records | torrent_rows | wiki_pages",
-  "crawl_index | crawls | entry_file | ledger | wiki_api",
-  "url_keys",
+  "captions | clip_match | common_crawl | compare | frames | game_names | gemini | investigation | kagi | local_setup | stop_check | torrent | torrent_indexes | transcription | video_sites | wayback_machine | web_page | web_services | wiki | wikidata",
+  "crawl_reader | media_source | model_service | open_steps | pages | records | shared_parts | torrent_rows | wiki_pages",
+  "crawl_index | crawls | entry_file | ledger | recording_rows | wiki_api",
+  "sound_marks | url_keys",
 ]
 
 [[tool.importlinter.contracts]]

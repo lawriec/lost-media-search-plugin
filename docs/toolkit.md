@@ -46,6 +46,7 @@ The toolkit runs on Linux, macOS and Windows.
 | `lmt frame` | `media.py` | Full-size frames at exact times or at an interval | `docs/media.md` |
 | `lmt captions` | `captions.py` | Downloaded captions as clean text with times | `docs/media.md` |
 | `lmt find-clip` | `find_clip.py` | The places of a short sound in long recordings | `docs/media.md` |
+| `lmt compare` | `compare.py` | The parts that recordings share, by their sound and picture | `docs/media.md` |
 | `lmt game-names` | `game_names.py` | The addresses and the file names in a game file | `docs/media.md` |
 | `lmt torrent search`, `info`, `get` | `torrent.py` | A search in five torrent indexes, the file list of a torrent, and a download with no seeding | `docs/torrent.md` |
 | `lmt browser` | `browser.py` | One page in a visible Chromium, as text, links and a screenshot | `docs/browser.md` |
@@ -54,7 +55,7 @@ The toolkit runs on Linux, macOS and Windows.
 | `lmt check-stop` | `investigation.py` | What in `INVESTIGATION.md` does not agree with a stop, and its open leads and entries | `docs/investigation.md` |
 | `lmt doctor` | `doctor.py` | One real call for each tool and service, or for one of them with `--only` | `docs/doctor.md` |
 
-`lmt <command> --help` gives the options of each command, and for `search`, `archive`, `browser`, `check-stop`, `wiki`, `find-clip`, `game-names` and `torrent` also the result fields and the error codes that need a decision, and the skill does not repeat them.
+`lmt <command> --help` gives the options of each command, and for `search`, `archive`, `browser`, `check-stop`, `wiki`, `find-clip`, `compare`, `game-names` and `torrent` also the result fields and the error codes that need a decision, and the skill does not repeat them.
 
 ## How a command is made
 
@@ -91,7 +92,7 @@ A layer imports only the layers below it.
 | Layer | Role | Modules |
 | --- | --- | --- |
 | `commands` | The options and the result of each command | `cli.py`, a module for each command in the table above, `archive_options.py`, `archive_text.py`, `search_options.py`, `torrent_text.py`, `wiki_options.py`, `wiki_text.py`, `output.py` and `params.py` |
-| `services` | The logic for one external service or one job | `archives.py`, `archived_page.py`, `page_changes.py`, `wayback_machine.py`, `common_crawl.py`, `crawl_reader.py`, `crawl_index.py`, `crawls.py`, `url_keys.py`, `pages.py`, `records.py`, `wiki.py`, `wikidata.py`, `wiki_pages.py`, `wiki_api.py`, `frames.py`, `captions.py`, `clip_match.py`, `game_names.py`, `torrent.py`, `investigation.py`, `stop_check.py`, `open_steps.py`, `entry_file.py`, `local_setup.py`, `video_sites.py`, `web_services.py`, `web_page.py`, `gemini.py`, `transcription.py`, `media_source.py`, `model_service.py`, `kagi.py`, `ledger.py`, `torrent_indexes.py` and `torrent_rows.py` |
+| `services` | The logic for one external service or one job | `archives.py`, `archived_page.py`, `page_changes.py`, `wayback_machine.py`, `common_crawl.py`, `crawl_reader.py`, `crawl_index.py`, `crawls.py`, `url_keys.py`, `pages.py`, `records.py`, `wiki.py`, `wikidata.py`, `wiki_pages.py`, `wiki_api.py`, `frames.py`, `captions.py`, `clip_match.py`, `compare.py`, `shared_parts.py`, `recording_rows.py`, `sound_marks.py`, `game_names.py`, `torrent.py`, `investigation.py`, `stop_check.py`, `open_steps.py`, `entry_file.py`, `local_setup.py`, `video_sites.py`, `web_services.py`, `web_page.py`, `gemini.py`, `transcription.py`, `media_source.py`, `model_service.py`, `kagi.py`, `ledger.py`, `torrent_indexes.py` and `torrent_rows.py` |
 | `client` | Each boundary to the outside | `http.py`, `policies.py` (the rules for each host), `network.py` (the proxy and the certificates), `ports.py` (a TCP check, and a free port), `process.py`, `ffmpeg.py`, `state.py`, `bittorrent.py` (libtorrent and the swarm), `browser.py` (Playwright and Chromium), `video.py` (PyAV), `web_file.py` (a video at a URL), `files.py` (the investigation folder) and `terminal.py` (stdout and stderr) |
 | `models` | The data types, the errors and the configuration | `results.py`, `captures.py`, `timestamps.py`, `codes.py`, `errors.py`, `config.py`, `torrent_files.py`, `media.py`, `prices.py`, `search.py`, `site_sets.py` and `transcript.py` |
 

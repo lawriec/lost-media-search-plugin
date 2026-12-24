@@ -82,6 +82,34 @@ def extract_samples(source: Path, target: Path, *, rate: int) -> None:
     _write(target, "-i", str(source), "-map", "0:a:0", *form)
 
 
+def extract_for_comparison(
+    source: Path, media: Media, folder: Path, *, rate: int, small: tuple[int, int]
+) -> tuple[Path, Path]:
+    """Write the first sound as raw samples, and small grey pictures as raw bytes.
+
+    `small` is the number of pictures for each second, and the pixels of a side. One run
+    gives the two files, because the decode is most of the work. They start at the start
+    of the media, also when a stream starts later.
+    """
+    samples, pictures = folder / "samples", folder / "pictures"
+    outputs: list[str] = []
+    if media.has_audio:
+        from_the_start = ("-af", "aresample=async=1:first_pts=0")
+        form = ("-ac", "1", "-ar", str(rate), "-f", "s16le")
+        outputs += ["-map", "0:a:0", *from_the_start, *form, str(samples)]
+    if media.has_video:
+        each_second, side = small
+        shrink = (
+            f"fps={each_second}:start_time=0,scale={side}:{side}:flags=area,format=gray"
+        )
+        outputs += ["-map", "0:V:0", "-vf", shrink, "-f", "rawvideo", str(pictures)]
+    process.run(
+        [program(), "-v", "error", "-y", "-i", str(source), *outputs],
+        timeout=WORK_WAIT,
+    )
+    return samples, pictures
+
+
 def cut(source: Path, target: Path, *, start: float, end: float | None) -> None:
     """Copy one part of a file, or the rest of it, with no new encoding.
 

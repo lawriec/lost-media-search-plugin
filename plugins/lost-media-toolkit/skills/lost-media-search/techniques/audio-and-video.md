@@ -354,6 +354,35 @@ lmt find-clip "clip.wav" "tape.mp4" "show.mp3"
   So cut 10 to 30 seconds from it.
 - Trap: it finds the same recording, and not another performance of the same song, so compare another performance by ear.
 
+## Compare many uploads
+
+Many uploads with similar titles can be one recording, two different copies or two different episodes.
+Compare them before you watch more, and before you download more of them.
+Give two or more files on your computer:
+
+```bash
+lmt compare "upload1.mp4" "upload2.webm" "tape.mkv"
+```
+
+- It finds the parts of about 10 seconds or more that the files share, by the sound and by the picture.
+  A small picture, a cut border, another sound, a camera in front of a television and a speed error of 10% do not stop it.
+- `only_in` gives the parts that only one file has.
+  Examine these parts first: a scene, a commercial break or an ending that the other copies do not have.
+- To save data, download a small version of each upload for the comparison, and a good one of the upload that you keep.
+
+| Result | Meaning |
+| --- | --- |
+| `match` for almost the full length | The files are copies of one recording. Compare their quality to select one. |
+| `match` for the start or the end only | Different episodes can share an opening or an ending. |
+| `match` by `picture` only | One file has another sound, such as a dub, or no sound. |
+| `match` by `sound` only | One file has no picture, or its picture is another one, such as a still. Shows can also share music. |
+| `weak` | Watch or listen to the two places. Shared music under different voices also gives this verdict. |
+| No shared part | The files are different, or a limit below applies. |
+
+- Trap: a match does not tell which copy is older, and it does not prove a claim about the source of a copy.
+- Trap: by the picture, it does not find a copy that is mirrored, turned or very poor, or a picture that is still.
+- Trap: a black or silent end can be in `only_in` although the other copy also has it.
+
 ## Traps
 
 - The model answers only about the media, and it does not search the web.
