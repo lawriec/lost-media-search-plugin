@@ -1,6 +1,6 @@
 [project]
 name = "lost-media-toolkit"
-version = "2.0.0"
+version = "3.0.0"
 description = "The command-line toolkit of the lost-media-search skill."
 license = "MIT"
 requires-python = ">=3.13,<3.14"

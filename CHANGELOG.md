@@ -1,5 +1,98 @@
 # Changelog
 
+## v3.0.0 (2026-12-24)
+
+Version 3.0.0 adds a paid search and one command for the web archives.
+It also adds a method for long investigations, in which the agent works alone.
+
+### The new key
+
+- `KAGI_API_KEY`, from <https://kagi.com/api/keys>, for `lmt search`.
+  One search costs 0.012 USD, and there is no free part.
+  With no key, `lmt search` stops with the code `no_key`, and the agent uses the web search of its harness.
+- `GEMINI_API_KEY` does not change.
+- One cost limit for each investigation, 5 USD by default, stops a paid call before it goes to the service.
+  The limit counts the list price, also when a free part of the service makes the call free.
+
+### Commands and options that changed from version 2.0.0
+
+`--help` of each command gives its full list of options.
+
+| Command | State | What changed |
+| --- | --- | --- |
+| `lmt search` | changed | The search uses Kagi and needs a key. New: `--kind web\|images\|videos\|podcasts\|news`, `--sites wikis\|forums\|old-hosts`, `--investigation`. `--region` takes each code of two letters, and `--page` takes 1 to 10. Gone: `--category`, `--engines`, `--time-range`, `--limit`, `--stop`. The fields of the `--json` result changed: for example, `content` is now `snippet`, and `engines` is gone |
+| `lmt wayback` | gone | `lmt archive list --in wayback`, and `lmt archive get --in wayback --at TS` in place of `--get TS` |
+| `lmt commoncrawl` | gone | `lmt archive list --in commoncrawl`, and `lmt archive get --in commoncrawl --at TS` in place of `--get TS` |
+| `lmt archive list\|get\|summary\|changes\|crawls` | new | The Wayback Machine and Common Crawl in one command. With no `--in`, `list` asks the two archives, and `get` asks the Wayback Machine first. Options, not each one for each subcommand: `--in`, `--match`, `--from`, `--to`, `--at`, `--status`, `--mime`, `--ext`, `--word`, `--language`, `--crawl`, `--max-crawls`, `--collapse`, `--limit`, `--resume`, `--text`, `--out` |
+| `lmt wiki search\|page\|history\|log\|category\|item` | new | A wiki through its API, and Wikidata |
+| `lmt torrent search` | new | Five torrent indexes, with `--index`. It needs no extra |
+| `lmt torrent info`, `lmt torrent get` | same options | |
+| `lmt browser` | new | One page in a visible Chromium, with the extra `browser`: `--wait`, `--screenshot`, `--full-page`, `--out`. The command refuses an address with a user name or a password |
+| `lmt find-clip` | new | Finds a clip in long recordings: `--places`, `--speeds` |
+| `lmt game-names` | new | The file names and the addresses in a Flash file, a Shockwave file or a Java `.class` file |
+| `lmt cost limit`, `lmt cost total` | new | The cost limit of an investigation, and its total, with `--investigation` |
+| `lmt check-stop` | new | Shows the parts of `INVESTIGATION.md` that do not agree with a stop, with `--investigation`. It changes no file and sends no request |
+| `lmt ask`, `lmt transcribe` | changed | New: `--investigation`. `--dry-run` also gives `estimated_usd`. A paid call needs an investigation folder, and stops at the cost limit. Gone: `usage` in the `--json` result. `ledger.jsonl` has the tokens of each call |
+| `lmt doctor` | changed | New: `--only NAME`, and checks for the Kagi key, the torrent indexes and the browser. Gone: the checks `SearXNG` and `contact address` |
+| `lmt init` | same options | The template of `INVESTIGATION.md` has new headings: `Depth`, `Cost limit`, `Stop rule`, `Standing approvals`, `Forms of the target`, `Avenues` and `For the user`. Gone: `Lenses`, `Stop conditions` and `Needs` |
+| `lmt frame`, `lmt captions` | same options | |
+| each command | changed | With `--json`, an option error also gives the envelope, with the code `usage`. When a command cannot write to the path of `--out`, it stops with `not_writable` before the first request |
+
+The environment variables `LMT_PROXY_<REGION>` and `LMT_CONTACT` are gone.
+The base install has two more packages: `defusedxml` and `numpy`.
+
+### The method of the skill
+
+- The agent starts with a scout.
+  Then you and the agent agree on one brief.
+  The brief gives the target, the avenues, the depth, the cost limit and the approvals.
+- After you approve the brief, the skill tells the agent to work alone until the stop rule permits a stop.
+  "Known limits" tells what the tests showed.
+- The skill names the blind spots: the places that the agent cannot see.
+
+### Steps for a user of version 2
+
+1. Before the update, tell the agent to run `lmt search --stop`.
+   The new version cannot stop the old search service.
+   If you updated first, the old service can run until the computer starts again.
+2. Update the plugin.
+3. Delete the folder `searxng/` in the state folder.
+   `lmt doctor --local` gives the path.
+4. To use `lmt search`, set `KAGI_API_KEY`, and set a spending cap in the account at Kagi.
+5. Remove `LMT_PROXY_<REGION>` and `LMT_CONTACT` from the environment.
+6. In your own scripts, replace `lmt wayback` with `lmt archive list --in wayback`, and `lmt commoncrawl` with `lmt archive list --in commoncrawl`.
+   Replace `--get TS` with `lmt archive get --at TS`, with the same `--in`.
+   The names of the fields in the `--json` result also changed.
+7. You can continue an investigation folder of version 2.
+   The first paid call makes the file `ledger.jsonl` in it.
+
+### Known limits
+
+- In three test runs in Claude Code, the agent stopped a long run while it could still work alone.
+  To continue, write "Continue the investigation in this folder" in a new session.
+  The agent can stop too early again.
+  No run shows yet that the agent stops only for a reason of the stop rule.
+- In one of these runs, the agent did not count the sound that it streamed.
+  The total was above the approved limit of 2 GB.
+- This version has corrections for the early stop and for the download count.
+  No run tested the last corrections.
+- The usage limit of the plan stopped the long run in Codex CLI, so its result is not known.
+- The README of the plugin gives the result of each acceptance scenario.
+
+### BREAKING CHANGE
+
+- `lmt search` needs `KAGI_API_KEY`, and the local SearXNG service is gone.
+  `lmt archive` replaces `lmt wayback` and `lmt commoncrawl`.
+  A paid call needs an investigation folder.
+
+### Feat
+
+- add paid search, the archive command and long investigations (#167)
+
+### Fix
+
+- take the release notes from the changelog, because the tag does not exist yet (#154)
+
 ## v2.0.0 (2026-12-22)
 
 ### BREAKING CHANGE
