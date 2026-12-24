@@ -31,17 +31,18 @@ A fixed task of this repo, such as a release or an improvement review, has a pro
 ## Set up
 
 You need `uv` and `git`.
-For the plugin commands, you also need Claude Code and Node.js.
+To load the plugin from your checkout, you also need Claude Code.
 
 ```bash
 uv run task install
 ```
 
 The repo is one uv workspace: the harness at the root, and the toolkit as its member.
-The command installs the locked Python, packages and tools, installs the git hooks, and loads the plugin from this checkout in Claude Code.
+The command installs the locked Python, packages and tools, and installs the git hooks.
+It does not change Claude Code.
 You can run it again with no damage.
 The set-up needs no secret.
-`docs/plugin.md` tells how the plugin loads.
+`docs/plugin.md` tells how to load the plugin from your checkout.
 
 ## Make a change
 
