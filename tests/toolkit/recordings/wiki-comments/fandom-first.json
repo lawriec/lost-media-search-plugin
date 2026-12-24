@@ -1,0 +1,15 @@
+{
+  "service": "The comments of wiki articles",
+  "recorded": "2026-12-24",
+  "request": {
+    "method": "GET",
+    "url": "https://spongebob.fandom.com/wikia.php?controller=ArticleCommentsController&method=getComments&title=SpongeBob+SquarePants+%28character%29&namespace=0&hideDeleted=true&page=0"
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json; charset=utf-8"
+    },
+    "text": "{\"links\": {\"next\": \"https://spongebob.fandom.com/wikia.php?controller=Fandom%5CArticleComments%5CApi%5CArticleCommentsController&method=getComments&namespace=0&title=SpongeBob%20SquarePants%20%28character%29&page=1\"}, \"threads\": [{\"id\": \"4400000000000616294\", \"creationDate\": {\"epochSecond\": 1798110802, \"nano\": 0}, \"postId\": \"4400000000003057828\", \"followed\": false, \"containerId\": \"157685\", \"firstPost\": {\"id\": \"4400000000003057828\", \"creationDate\": {\"epochSecond\": 1798110801, \"nano\": 0}, \"upvoteCount\": 0, \"jsonModel\": \"{\\\"type\\\":\\\"doc\\\",\\\"content\\\":[{\\\"type\\\":\\\"paragraph\\\",\\\"content\\\":[{\\\"type\\\":\\\"text\\\",\\\"text\\\":\\\" soge bod\\\"}]}]}\", \"attachments\": {\"openGraphs\": [], \"contentImages\": [], \"polls\": [], \"quizzes\": [], \"atMentions\": []}, \"createdBy\": {\"id\": \"6\", \"name\": \"member-18\"}}, \"posts\": []}, {\"id\": \"4400000000000615875\", \"creationDate\": {\"epochSecond\": 1797665746, \"nano\": 0}, \"postId\": \"4400000000003056128\", \"followed\": false, \"containerId\": \"157685\", \"firstPost\": {\"id\": \"4400000000003056128\", \"creationDate\": {\"epochSecond\": 1797665746, \"nano\": 0}, \"upvoteCount\": 0, \"jsonModel\": \"{\\\"type\\\":\\\"doc\\\",\\\"content\\\":[{\\\"type\\\":\\\"image\\\",\\\"attrs\\\":{\\\"id\\\":0}},{\\\"type\\\":\\\"paragraph\\\"}]}\", \"attachments\": {\"openGraphs\": [], \"contentImages\": [{\"id\": 491266, \"position\": 0, \"url\": \"https://static.wikia.nocookie.net/d55b7fa1-24db-42b4-873a-730c5a5269ee\", \"width\": 970, \"height\": 667}], \"polls\": [], \"quizzes\": [], \"atMentions\": []}, \"createdBy\": {\"id\": \"7\", \"name\": \"member-19\"}}, \"posts\": [{\"id\": \"4400000000003057826\", \"creationDate\": {\"epochSecond\": 1798110735, \"nano\": 0}, \"upvoteCount\": 0, \"jsonModel\": \"{\\\"type\\\":\\\"doc\\\",\\\"content\\\":[{\\\"type\\\":\\\"paragraph\\\",\\\"content\\\":[{\\\"type\\\":\\\"text\\\",\\\"text\\\":\\\"You you mak fun of taigggi I get MAD 😡 😡 😡 😡 🤬🤬\\\"}]}]}\", \"attachments\": {\"openGraphs\": [], \"contentImages\": [], \"polls\": [], \"quizzes\": [], \"atMentions\": []}, \"createdBy\": {\"id\": \"6\", \"name\": \"member-18\"}}]}], \"totalCount\": 977, \"readOnlyMode\": false}"
+  }
+}

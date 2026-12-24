@@ -5,7 +5,7 @@ This file tells how the recorder gets the answers of the real services, and how 
 The recorder is `tests/toolkit/record.py`, and `tests/toolkit/recorded.py` reads its files.
 
 - A fake answer of a service is a recorded answer of the real service.
-  The tests of the Wayback Machine, of Common Crawl, of the search service, of the wikis, of the model service, of the torrent indexes and of the web services of `lmt doctor` use recorded answers.
+  The tests of the Wayback Machine, of Common Crawl, of the search service, of the wikis, of the community sites, of the model service, of the torrent indexes and of the web services of `lmt doctor` use recorded answers.
   The good answer of the Reddit archive is made by hand, because the service is often down.
   The index of a crawl for the edges of the search is made by hand in `tests/toolkit/fake_crawls.py`, because no real answer has each edge.
   Each key of it is in the test, so the key function does not test itself.
@@ -24,6 +24,10 @@ The recorder is `tests/toolkit/record.py`, and `tests/toolkit/recorded.py` reads
   `policy` gives the pace of a host that is not in `POLICIES`, such as a wiki.
   A `Request` with a `body` is a POST, and another one is a GET.
   A parameter with a list of values goes out one time for each value.
+  `trim` of a `Request` keeps only a part of the answer.
+  The pages of a community site hold much text of other people, so each recorder of such a site uses a function of `tests/toolkit/trimmed.py`.
+  It keeps the rows that a test reads, gives each person an invented name, and removes the profile and the signature.
+  Read the text of each new file, and leave out a row that tells something bad about a person.
   A step can also be a function that makes the request from the answers before it, for example for the address of an upload.
 - A test gets a recorded answer with `recorded.answer("<folder>/<name>")`, also for a request with other parameters when it does not check the parts that are different.
   A test reads a value that a new recording can change, such as the newest capture, with `recorded.json_of`.

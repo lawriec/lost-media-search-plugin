@@ -12,6 +12,7 @@ The command costs nothing and needs no key.
 | --- | --- |
 | `lmt wiki search WIKI WORDS` | A search in the text of the articles, in the titles, or for the start of a title |
 | `lmt wiki page WIKI TITLE...` | The text of one page, with its sections, its external links and its titles in other languages, or the texts of many pages |
+| `lmt wiki comments WIKI TITLE...` | The comments below the articles of the Lost Media Wiki or of a wiki of Fandom |
 | `lmt wiki history WIKI TITLE` | The revisions of a page, also of one period |
 | `lmt wiki log WIKI TITLE` | The logs of a title, for example its deletion, also of one period |
 | `lmt wiki category WIKI NAME` | The pages of a category |
@@ -19,11 +20,13 @@ The command costs nothing and needs no key.
 
 | Module | Role |
 | --- | --- |
-| `commands/wiki.py` | The six commands, with their JSON result |
+| `commands/wiki.py` | The commands, with their JSON result |
+| `commands/wiki_comments.py` | The command `comments`, with its text file |
 | `commands/wiki_options.py`, `commands/wiki_text.py` | Parts of `wiki.py`: the options, and the results with their lines of plain text |
 | `services/wiki.py` | The search, the category, the history, the logs, and the checks of `lmt doctor` |
 | `services/wikidata.py` | The item |
 | `services/wiki_pages.py` | The text of pages, for `page` and for the option `--text` of a list |
+| `services/wiki_comments.py` | The comments, for each of the two kinds of wiki |
 | `services/wiki_api.py` | The address of the API, the pace, the errors, and the lists that come in parts |
 
 ## The address of a wiki
@@ -113,6 +116,38 @@ The command costs nothing and needs no key.
 - `moved_to` in an entry of `log` is the new title after a move.
 - `category` takes a name with the word `Category:`, or with that word in the language of the wiki, or with no word.
 
+## The comments
+
+`comments` reads the articles that the titles name, and follows a redirect.
+Only an article has comments, so another page goes into `not_read` with a warning.
+A title that does not exist has `missing: true`, as in `page`, because the wiki gives the same empty answer for it and for an article with no comments.
+The text file has all comments, and `total` counts the comments with no replies.
+
+**The Lost Media Wiki** uses the extension CommentStreams (checked 2026-12-24).
+
+- Each comment and each reply is a page in the namespace 844.
+  The semantic data of the wiki tells the article of a comment, and the comment of a reply.
+- One request with `action=ask` gives the comments and the replies of an article: `[[Comment on::<title>]] OR [[Reply to.Comment on::<title>]]`.
+  `query-continue-offset` starts the next part.
+- The texts come with `prop=revisions`, and the command removes the hidden title at the end of a text.
+- The newest revision has the name of the last editor.
+  So an edited comment needs one more request for its first author.
+- The oldest comment is first, and a reply has no replies.
+- The semantic data can name a comment that has no page, and a warning gives the count of these.
+  When no comment has a page, the code is `form_changed`.
+
+**Fandom** gives the comments through `wikia.php`, as `docs/community.md` tells.
+
+- A page has 20 comments with their replies, the newest comment first, and the numbers of the pages start at 0.
+  The command reads at most 50 pages of an article.
+- `more` is true when the article has comments that the command did not read.
+  An error after the first page keeps the comments so far, and the title is also in `not_read`.
+- The answer has no fact about an edit, so `edited` is null.
+- An old comment has only `renderedContent`, which is HTML.
+- A count with no comment gives `form_changed`.
+
+Each other wiki gives `no_comments_interface`, and the talk page has its discussion.
+
 ## The item
 
 - `item` finds the item from the title of an article on a wiki of Wikimedia, or from a Q number.
@@ -128,6 +163,8 @@ The command costs nothing and needs no key.
 | --- | --- | --- |
 | `no_wiki_api` | 2 | The text is not an address, or the paths give no API |
 | `title_search_off` | 2 | The wiki refuses `--titles` |
+| `no_comments_interface` | 2 | `comments` with a wiki that is not the Lost Media Wiki and not of Fandom |
+| `form_changed` | 4 | `comments` got an answer with an unknown form |
 | `resume_not_found` | 2 | The key is not from this list, or it is too old |
 | `invalid_input` | 2 | `--text` with a list of categories, options of `page` that do not go together, or an `item` from a wiki that is not of Wikimedia |
 | `wiki_error` | 4 | Another error of the API, or a temporary one after the retries. The message has the code and the text of the wiki |

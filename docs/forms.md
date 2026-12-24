@@ -12,11 +12,11 @@ The table has each option for a thing that more than one command can have, and t
 
 | Option | What it takes | Commands | Helper |
 | --- | --- | --- | --- |
-| `--out PATH` | The file or the folder of the result | `archive get`, `browser`, `captions`, `frame`, `torrent get`, `transcribe`, `wiki page` | `files.check_out` before the first request, and `files.result_path`. `torrent get` makes its folder only after the check of the selection |
-| `--limit N` | The most results, from 1, and from 2 for `archive changes` | `archive list`, `archive changes`, `find-clip`, `frame`, `wiki` | `click.IntRange(min=1)` |
-| `--pages N` | The most pages to read | `torrent search` | `click.IntRange` |
-| `--page N` | The page of the results to give | `search` | `click.IntRange` |
-| `--from DATE`, `--to DATE` | A period of dates | `archive`, `search`, `wiki history`, `wiki log` | `period_options`, and `check_period`. `search` has the type `DAY` |
+| `--out PATH` | The file or the folder of the result | `archive get`, `browser`, `captions`, `frame`, `torrent get`, `transcribe`, `wiki page`, `wiki comments`, `forum thread` | `files.check_out` before the first request, and `files.result_path`. `torrent get` makes its folder only after the check of the selection |
+| `--limit N` | The most results, from 1, and from 2 for `archive changes` | `archive list`, `archive changes`, `find-clip`, `frame`, `forum list`, `wiki` | `click.IntRange(min=1)` |
+| `--pages N` | The most pages to read | `forum`, `torrent search` | `click.IntRange` |
+| `--page N` | The page of the results to give, or the first page to read | `forum`, `search` | `click.IntRange` |
+| `--from DATE`, `--to DATE` | A period of dates | `archive`, `forum list`, `search`, `wiki history`, `wiki log` | `period_options`, and `check_period`. `search` has the type `DAY` |
 | `--at` | A time: of a capture in `archive get`, and in the media in `frame` | `archive get`, `frame` | `CAPTURE_TIME`, `TIMES` |
 | `--start T`, `--end T` | A range in media | `ask`, `frame`, `transcribe` | `TIME` |
 | `--every T`, `--part T`, `--timeout T`, `--idle-timeout T`, `--wait T` | A length of time | `frame`, `transcribe`, `torrent info`, `torrent get`, `browser` | `TimeType(least=..., most=...)` |
@@ -48,9 +48,12 @@ The table has each option for a thing that more than one command can have, and t
 | --- | --- | --- | --- |
 | `at` and `time` | A time in media, as a number of seconds and as `HH:MM:SS`. An object that has more than one time has one object with the two fields for each | `find-clip`, `frame` (`picture` is the time of the picture), `ask` (`start` and `end` of `range`) | `timestamps.media_time` |
 | `duration` | The length of media, as a number of seconds | `ask`, `find-clip`, `frame`, `search`, `transcribe --dry-run` | None |
-| `timestamp`, `first`, `last`, `date`, `requested`, `attempts`, and `time` in the ledger | A date and time in UTC in the form of ISO 8601, such as `2026-12-24T19:53:39Z`. A date with no known time is a day, such as `2026-12-24`, and `requested` can be `latest` | `archive`, `wiki`, `search`, `torrent get`, `torrent search`, and the ledger of the costs | `timestamps.iso` for digits, and `timestamps.iso_time` for a `datetime` |
-| `since`, `until` | The period that the user gave, or the period of a gap, in the same form. A year is `2005` and a month is `2005-06` | `archive`, `search`, `wiki history`, `wiki log` | `timestamps.iso` |
+| `timestamp`, `first`, `last`, `date`, `created`, `edited`, `last_post`, `capture_time`, `requested`, `attempts`, and `time` in the ledger | A date and time in UTC in the form of ISO 8601, such as `2026-12-24T19:53:39Z`. A date with no known time is a day, such as `2026-12-24`, and `requested` can be `latest` | `archive`, `forum`, `wiki`, `search`, `torrent get`, `torrent search`, and the ledger of the costs | `timestamps.iso` for digits, and `timestamps.iso_time` for a `datetime` |
+| `since`, `until` | The period that the user gave, or the period of a gap, in the same form. A year is `2005` and a month is `2005-06` | `archive`, `forum list`, `search`, `wiki history`, `wiki log` | `timestamps.iso` |
 | `source` | The file or the address that the user gave, as a text | `ask`, `captions`, `frame`, `transcribe --dry-run` | None |
+| `source` of a row in `pages` | The place that gave the page: `live` or `wayback` | `forum thread` | None |
+| `more` | True when the site has more rows that the command did not read | `forum`, `wiki comments` | None |
+| `not_read` | The names that the command did not read | `wiki comments`, `wiki page` | None |
 | `path` | The main file or folder of a result, or of one row | Each command that writes a file | None |
 | `seconds` | How long a call to a service took | `ask` | None |
 | `stopped_reason` | `complete`, or the code of the error that stopped the work | `torrent get` | None |
@@ -79,7 +82,7 @@ A new code goes into `models/codes.py` and into the table below.
 | 1 | `DefectError` | A defect of the toolkit |
 | 2 | click usage error, `InvalidInputError` | The caller corrects an option, an argument, or a file or folder that the command names |
 | 3 | `SetupMissingError` | The computer or the set-up misses something, such as a key, a program or a display |
-| 4 | `ServiceFailedError`, `NetworkBlockedError` | A service failed after the retries, or the network stops the request. `ServiceRefusedError` is a subclass of `ServiceFailedError` for a refusal that a retry does not change: the status 401 or 403, a challenge for a browser, and `request_refused` |
+| 4 | `ServiceFailedError`, `NetworkBlockedError` | A service failed after the retries, or the network stops the request. `ServiceRefusedError` is a subclass of `ServiceFailedError` for a refusal that a retry does not change: the status 401 or 403, a challenge for a browser, a message of a forum in place of a page, and `request_refused` |
 | 5 | `RateLimitedError` | A rate limit, a daily limit or the cost limit of the investigation, with the partial result saved |
 
 | Code | Exit code | Meaning |
@@ -93,6 +96,7 @@ A new code goes into `models/codes.py` and into the table below.
 | `invalid_input` | 2 | Options or arguments that do not go together, or an argument that the command cannot use and that has no code of its own |
 | `invalid_name` | 2 | The name of an investigation has no letters or digits |
 | `invalid_source` | 2 | The source is not a `.torrent` file and not a magnet link |
+| `no_comments_interface` | 2 | The wiki has no comments that the command can read |
 | `no_file` | 2 | The path is not a file that the command can read: it does not exist, it is a folder, or it is locked |
 | `no_investigation` | 2 | No folder upward holds `INVESTIGATION.md`, or `--investigation` names a folder that does not |
 | `no_length` | 2 | The length of the media is not known, so the command needs `--end` |
@@ -101,6 +105,8 @@ A new code goes into `models/codes.py` and into the table below.
 | `no_video` | 2 | The file has no video, or only a cover picture |
 | `no_wiki_api` | 2 | The address is not a wiki with an API |
 | `not_a_page` | 2 | The address is not the address of one web page: another scheme, a user name, a `*`, or a file |
+| `not_for_this_site` | 2 | The community site has no such command. The next step names another way |
+| `not_found` | 2 | The site does not have the thread, the board or the category |
 | `not_media` | 2 | A file on this computer that is not audio or video that the command can read |
 | `not_writable` | 2 | A file or a folder cannot be written. The message gives the path and the cause |
 | `not_youtube` | 2 | The address is not a public video on YouTube |
@@ -114,6 +120,7 @@ A new code goes into `models/codes.py` and into the table below.
 | `unknown_check` | 2 | `--only` names no check of `lmt doctor` |
 | `unknown_index` | 2 | `--index` names no torrent index |
 | `unknown_model` | 2 | The model service has no model with this name |
+| `unknown_site` | 2 | No reader reads the site of the address |
 | `unsupported_format` | 2 | The command does not read this type of file |
 | `usage` | 2 | Click refuses the command line |
 | `use_http` | 2 | The torrent is an item of the Internet Archive, and its files come faster by HTTP |
@@ -135,11 +142,12 @@ A new code goes into `models/codes.py` and into the table below.
 | `proxy_not_supported` | 3 | The proxy has a type that the command cannot use |
 | `state_locked` | 3 | Another `lmt` process keeps a lock of the state folder |
 | `address_refused` | 4 | The search service does not permit the IP address of this computer |
-| `bad_answer` | 4 | A service gave an answer with a form that the command does not know |
+| `bad_answer` | 4 | A service gave an answer with a form that the command does not know, or a message in place of the page |
 | `crawl_file_missing` | 4 | A crawl of Common Crawl does not have a file of its index |
 | `each_archive_failed` | 4 | The two archives failed, and one cause or more is not a rate limit |
 | `each_crawl_failed` | 4 | Each crawl that the command read failed |
 | `file_not_ready` | 4 | The model service did not prepare an upload |
+| `form_changed` | 4 | A page of a community site or of the comments opened, and the reader does not know its form |
 | `http_status` | 4 | A service gave a status of an error |
 | `indexes_failed` | 4 | Each torrent index failed |
 | `no_answer` | 4 | A service gave no answer in the time limit, or closed the connection |

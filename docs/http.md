@@ -11,7 +11,7 @@ Chromium sends the requests of `lmt browser`, as `docs/browser.md` tells.
 
 - The User-Agent is `lost-media-toolkit/<version>`.
 - `HostPolicy` in `client/policies.py` gives the rules for one host: the connect time limit, the read time limit, the minimum interval, the number of tries, the first wait, the shortest wait, the statuses that mean a rate limit, and the temporary errors in a good answer.
-  `POLICIES` holds the archive hosts, the search service and the torrent indexes, and a caller can give its own policy.
+  `POLICIES` holds the archive hosts, the search service, the torrent indexes and the forum of the Lost Media Wiki, and a caller can give its own policy.
 - Before each request to a host with an interval, `state.pace` waits for the rest of the interval.
   The time of the last request is in a file of the state folder, under a lock, so the pacing works across processes.
 - The client sends a request again after 429, 500, 502, 503, 504, a network error, a protocol error of the server, or a time-out, also while the body arrives.
@@ -51,6 +51,7 @@ The rules of each host:
 | `data.commoncrawl.org` | 0.5 s | 3, 10 s, and never less than 10 s | 403, 429 and 503 |
 | `kagi.com` | 0.6 s | 5, 2 s | 429 |
 | `apibay.org`, `bt4gprx.com`, `bitsearch.eu`, `nyaa.si`, `filemood.com` | 5 s | 2, 7 s, and never less than 7 s | 429 |
+| `forums.lostmediawiki.com` | 10 s | 3, 10 s | 429 |
 | Each wiki, also Wikidata, with the policy of `wiki_api.py` | 5 s | 5, 2 s | 429, and the temporary errors that `docs/wiki.md` names |
 | Another host | None | 5, 2 s | 429 |
 | Each host of `lmt browser` | 5 s between two pages | 1 | None |
