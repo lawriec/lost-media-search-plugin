@@ -126,6 +126,11 @@ The package does the research before it writes the command, and its record is `r
 `lmt text FILE... [--out PATH] [--charset NAME]`
 
 - It gives the readable text of a saved HTML page, with its title and its links, as `lmt archive get --text` gives it for a capture.
+  - The text file has the form of the file of `lmt browser`: the title, the text, and then each link with its address and its name.
+  - `pages` of the result has `source`, `title`, `charset`, `characters`, `link_count`, `frames` and `path` for each page, and `skipped` names each file that is no page.
+  - The links are only in the file, because a page can have hundreds.
+- A file that is empty, binary, MHTML or a web archive of Safari does not stop the others.
+  A missing file, a file of more than 20 MB, an unknown charset or a wrong place of `--out` stops the command before its work.
 - With one file, `--out` is the text file.
   With more files, it is a folder.
 - The package first compares the code of `services/pages.py`, which uses Beautiful Soup, with the large libraries for this job, on a set of old pages.
@@ -133,12 +138,16 @@ The package does the research before it writes the command, and its record is `r
   - The measure is how much of the visible text each one keeps.
     A lost media search needs all the text of a page, also the text at the side, so a library that keeps only the main article loses.
   - A library comes in only if it gives more of the text, and if principle 4 permits it.
-- Then the package chooses one of two ways: a small command that uses the selected code, or a line in the skill for an existing tool.
-  The PRD expects the command.
+- The result: no library gives more of the text, so the command uses Beautiful Soup, with corrections to the shared code.
+  - A line of the text is a line that a browser shows, so markup in a phrase does not break it.
+  - The text has the parts `noscript` and `noframes`, and the `alt` text of each picture.
+  - These corrections also change the text of `lmt archive get --text` and the lines of `lmt archive changes`.
 - The command uses the charset rules of `lmt archive`, with the correction of issue #190.
+  The package adds `chardet`, because Beautiful Soup detects no charset with only the packages of a user.
+  A page can also use the characters of the larger charset that holds the one that it names.
 - For a page with frames, the result names the address of each frame.
-- The record of the comparison is `records/<date>-compare-page-text.md`.
-- `docs/archives.md` or a new part of `docs/toolkit.md` tells how the text is made, and the skill names the command where it now tells the agent to write a script.
+- The record of the comparison is `records/2026-12-24-compare-page-text.md`.
+- `docs/archives.md` tells how the text is made, and the skill names the command where it now tells the agent to write a script.
 
 ## The titles from a file for lmt wiki page (#200)
 

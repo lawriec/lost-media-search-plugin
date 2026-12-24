@@ -58,7 +58,7 @@ Read `docs/principles.md` before you propose a command, a tool, a key, a rule fo
   - `docs/doctor.md`: the command `lmt doctor` of the toolkit, which is its checks, their states, and what each check proves.
   - `docs/investigation.md`: the commands `lmt init` and `lmt check-stop` of the toolkit, and what they write and read in `INVESTIGATION.md`.
   - `docs/search.md`: the command `lmt search` of the toolkit, with its requests to Kagi, its result, its errors and the sets of sites.
-  - `docs/archives.md`: the archive commands `lmt archive` of the toolkit, and the facts about the Wayback Machine and Common Crawl.
+  - `docs/archives.md`: the archive commands `lmt archive` and the command `lmt text` of the toolkit, and the facts about the Wayback Machine and Common Crawl.
   - `docs/wiki.md`: the wiki commands `lmt wiki` of the toolkit, and the facts about the API of MediaWiki, Fandom and Wikidata.
   - `docs/torrent.md`: the torrent commands `lmt torrent search`, `lmt torrent info` and `lmt torrent get` of the toolkit.
   - `docs/browser.md`: the command `lmt browser` of the toolkit, with its rules, the download of Chromium, and where Chromium starts.

@@ -175,7 +175,7 @@ type = "layers"
 containers = ["lost_media_toolkit.commands"]
 layers = [
   "cli",
-  "archive | browser | captions | cost | doctor | find_clip | game_names | gemini | investigation | media | search | torrent | wiki",
+  "archive | browser | captions | cost | doctor | find_clip | game_names | gemini | investigation | media | search | text | torrent | wiki",
   "archive_options | archive_text | search_options | torrent_text | wiki_options | wiki_text",
   "output | params",
 ]
@@ -183,7 +183,8 @@ layers = [
 [[tool.importlinter.contracts]]
 # The two archive services share only the format of an archived page and the URL key.
 # The modules above them ask the two services: for a list, for one capture and for the
-# changes of a page.
+# changes of a page. The reader of saved pages is not an archive service, but a saved page
+# has the same format, and the reader of HTML is a part of this format in its own module.
 # The loop over the crawls, the search in an index, the list of crawls and the format of a
 # crawl record are parts of the Common Crawl service in their own modules, because the
 # service is too long for one module.
@@ -202,14 +203,14 @@ layers = [
   "page_changes",
   "archived_page",
   "archives",
-  "captions | clip_match | common_crawl | frames | game_names | gemini | investigation | kagi | local_setup | stop_check | torrent | torrent_indexes | transcription | video_sites | wayback_machine | web_page | web_services | wiki | wikidata",
+  "captions | clip_match | common_crawl | frames | game_names | gemini | investigation | kagi | local_setup | saved_page | stop_check | torrent | torrent_indexes | transcription | video_sites | wayback_machine | web_page | web_services | wiki | wikidata",
   "crawl_reader | media_source | model_service | open_steps | pages | records | torrent_rows | wiki_pages",
-  "crawl_index | crawls | entry_file | ledger | wiki_api",
+  "crawl_index | crawls | entry_file | html_page | ledger | wiki_api",
   "url_keys",
 ]
 
 [[tool.importlinter.contracts]]
-name = "Only the archive services use the shared archive modules"
+name = "Only the archive services use the shared archive modules, and saved_page uses the format of a page"
 type = "forbidden"
 source_modules = [
   "lost_media_toolkit.services.captions",
@@ -240,6 +241,7 @@ forbidden_modules = [
   "lost_media_toolkit.services.crawl_index",
   "lost_media_toolkit.services.crawl_reader",
   "lost_media_toolkit.services.crawls",
+  "lost_media_toolkit.services.html_page",
   "lost_media_toolkit.services.pages",
   "lost_media_toolkit.services.records",
   "lost_media_toolkit.services.url_keys",
@@ -263,6 +265,7 @@ source_modules = [
   "lost_media_toolkit.services.local_setup",
   "lost_media_toolkit.services.open_steps",
   "lost_media_toolkit.services.page_changes",
+  "lost_media_toolkit.services.saved_page",
   "lost_media_toolkit.services.stop_check",
   "lost_media_toolkit.services.torrent",
   "lost_media_toolkit.services.torrent_indexes",
@@ -296,6 +299,7 @@ source_modules = [
   "lost_media_toolkit.services.frames",
   "lost_media_toolkit.services.game_names",
   "lost_media_toolkit.services.gemini",
+  "lost_media_toolkit.services.html_page",
   "lost_media_toolkit.services.investigation",
   "lost_media_toolkit.services.kagi",
   "lost_media_toolkit.services.ledger",
@@ -306,6 +310,7 @@ source_modules = [
   "lost_media_toolkit.services.page_changes",
   "lost_media_toolkit.services.pages",
   "lost_media_toolkit.services.records",
+  "lost_media_toolkit.services.saved_page",
   "lost_media_toolkit.services.stop_check",
   "lost_media_toolkit.services.torrent",
   "lost_media_toolkit.services.torrent_indexes",
