@@ -23,18 +23,23 @@ It changes no file and sends no request.
 
 - an avenue whose state is not one of the five states of the form, or that has no state;
 - an avenue that is `open` or `working`;
-- an avenue that is `done` while its line says that a part is not done, such as "not read", "not measured" or "try again";
+- an avenue that is `done` while its line says that a part is not done, such as "not read", "not measured" or "try again" (the reader knows only some words);
 - an avenue with `needs the user` whose line names no entry `U<n>`, or an entry that is not in the file;
 - a line `Reason of the stop` that is missing, is empty or is not one of the four reasons;
-- a total of the downloads that is missing or has no unit, or that is above the limit of its line.
+- a total of the downloads that is missing, has no unit, is still the text of the template, or is above its limit.
 
 The command is an aid, and the agent decides.
 A stop for a find is correct with open avenues, so `next` says when an open avenue agrees with a stop.
+It puts the open work before the correction of the file, because an agent can also change a line only to make the list empty.
 It also names what the command does not check: if the reason is true, the leads, the plan and the search log.
 With points, the exit code is also 0, because the command did its work.
+With no `INVESTIGATION.md`, the command gives `no_investigation` with exit code 2.
 
-The agent writes the file freely, so the reader accepts other markers of a list, a table or a strong text, and a line that continues below.
+The agent writes the file freely, so the reader accepts a list, a table, a heading, a checkbox or a strong text.
+A line can also continue on the next one.
 A section or a line that it cannot read goes into `not_read`, and it is no point.
+An example is a line of the downloads with three sizes, because the reader does not guess which one is the total.
 With an empty `### Depth`, or with the state `intake`, the file has no approved brief.
+When the text at the top of the brief gives a depth or an approval, the empty depth is a part of `not_read`.
 Then `brief` is false, and the command checks nothing else, because a short task is no long run.
 `tests/toolkit/commands/test_check_stop.py` makes its files from the template, so it fails when the template and the reader do not agree.

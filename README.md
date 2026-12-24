@@ -23,7 +23,7 @@ It does not promise a find.
 - **It hears and watches.**
   With a Gemini key, the agent asks questions about a recording and gets a transcript.
 - **It works alone.**
-  You select how deep it goes and approve one brief, and then it needs no message from you until a reason of the stop rule.
+  You select how deep it goes and approve one brief, and then it works with no message from you.
   A step that needs you goes into a list, and the agent continues with other work.
 - **It keeps records.**
   Each investigation is a folder on your computer, so you can continue it on another day.
@@ -179,7 +179,7 @@ The agent does not ask for it.
 
 ## A long run
 
-After you approve the brief, the agent works alone, with no message from you, until one of the four reasons of the stop rule in the brief.
+After you approve the brief, the agent works alone, with no message from you, until a reason of the stop rule in the brief.
 Use the mode in which a model checks each action, so that the app does not ask you each time.
 These steps are from the documentation of each product, on 2026-12-23.
 
@@ -200,7 +200,7 @@ These steps are from the documentation of each product, on 2026-12-23.
 - **Do not use the mode that turns off all checks.**
   The agent reads pages of unknown people, and such a page can try to give it instructions.
 
-When a run stops, start a new session in the same folder and write "Continue the investigation in this folder".
+When a run stops, or stops too early as in our tests, write "Continue the investigation in this folder" in a new session in that folder.
 
 ## What the agent cannot read
 

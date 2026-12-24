@@ -85,7 +85,8 @@ In the scenario "A long run", the agent in Claude Code stopped because its best 
 In a new session, it did some of these steps and found one more probable owner of a lost recording.
 It sent no message, stayed in the cost limit and kept its method after two compactions.
 It did not measure its downloads, which came to about the limit of 2 GB.
-In Codex CLI, the agent stopped in another run on the same day for a lead that needed a message, which the stop rule of that run permitted.
+In Codex CLI, the agent stopped in another run on the same day for a lead that needed a message.
+The stop rule of that run permitted this stop.
 No run shows yet that the agent stops only for a reason of the stop rule.
 The skill got small corrections after some of these runs.
 The same scenario can have a different result in a new run, because an agent does not work the same way each time.

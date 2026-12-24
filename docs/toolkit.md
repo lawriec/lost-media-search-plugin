@@ -54,7 +54,7 @@ The toolkit runs on Linux, macOS and Windows.
 | `lmt check-stop` | `investigation.py` | What in `INVESTIGATION.md` does not agree with a stop | `docs/investigation.md` |
 | `lmt doctor` | `doctor.py` | One real call for each tool and service, or for one of them with `--only` | `docs/doctor.md` |
 
-`lmt <command> --help` gives the options of each command, and for `search`, `archive`, `browser`, `wiki`, `find-clip`, `game-names` and `torrent` also the result fields and the error codes that need a decision, and the skill does not repeat them.
+`lmt <command> --help` gives the options of each command, and for `search`, `archive`, `browser`, `check-stop`, `wiki`, `find-clip`, `game-names` and `torrent` also the result fields and the error codes that need a decision, and the skill does not repeat them.
 
 ## How a command is made
 
@@ -79,7 +79,8 @@ def captions(**options: Unpack[CaptionsOptions]) -> Result:
 - The options arrive as keyword arguments, and a `TypedDict` gives their types.
   An option whose name is a Python keyword, such as `--from`, has a different Python name, such as `since`.
 - `commands/params.py` holds the parameter types that several commands share: `TIME` (seconds, `MM:SS` or `HH:MM:SS`), `TIMES`, `INDEXES`, `NAMES`, `TIMESTAMP` and `CAPTURE_TIME`.
-  It also holds `investigation_option` for the paid commands, and `refuse`, which stops a command when the command line gives options that do not go together.
+  It also holds `folder_option` for the investigation folder, and `investigation_option`, which is the same option for the paid commands.
+  The last one is `refuse`, which stops a command when the command line gives options that do not go together.
 
 ## The layers
 
@@ -180,7 +181,7 @@ A record that does not exist or does not parse reads as `None`.
 ### Result files
 
 - The investigation folder is the nearest folder, from the current folder upward, that holds `INVESTIGATION.md`, or else the current folder.
-  A paid command needs this folder, and its option `--investigation` can name it.
+  A paid command and `lmt check-stop` need this folder, and their option `--investigation` can name it.
 - `files.result_path(command, subject, extension)` gives `<investigation folder>/files/<YYYYMMDD-HHMMSS>-<command>-<slug>.<extension>`, and makes the folder.
   It makes the file empty at once, and adds `-2`, `-3` and so on, so that two processes never get one name.
 - With `out=PATH` from the option `--out`, it gives that path with no number, so the user can replace a file.
@@ -193,7 +194,7 @@ A record that does not exist or does not parse reads as `None`.
 - A command that gives a list sets `items` (one line of plain text for each item), `items_field` (the name of the list in `data`) and `subject`.
   When the plain text has more than 4,000 characters or more than 25 items, the full text goes to a `.txt` file, and stdout gives the heading, the first 5 items and the path.
   With `--json`, the full result goes to a `.json` file, the list in `result` keeps the first 5 items, `files` names the file, and `summary` gives the count and the path.
-  A command that sets `whole` keeps its text on stdout: `lmt doctor`, because the agent needs each check, and `lmt archive summary`, which writes its own file.
+  A command that sets `whole` keeps its text on stdout: `lmt doctor` and `lmt check-stop`, because the agent needs each check and each point, and `lmt archive summary`, which writes its own file.
   A command that sets `shown` always writes the file, and stdout gives the lines and the data of `shown`: `lmt search` with 20 rows and short snippets, and `lmt wiki page` and `lmt wiki item` when a list has more than 25 rows.
   `note` of `shown` is the text before the path of the file, and `more` holds lines that follow the items in the text file.
   `last_line` ends the plain text on stdout, also when the items go to a file.

@@ -133,7 +133,7 @@ A lead that needs a message or an approval does not stop the work while the agen
 - When you find no copy, look for facts that lead to one, such as listings, reviews, advertisements and credits.
 - Before each stop, fill the line `Reason of the stop`, and run `lmt check-stop` to see what in `INVESTIGATION.md` does not agree with it.
   Without a find or probable find of the full target, look also at each open lead and plan step.
-  Stop only when no avenue, lead or plan step has a step of the depth that you can do alone.
+  Without such a find, stop only when no step of the depth is left that you can do alone.
 - You can use subagents in an investigation.
 
 ### Resume

@@ -8,20 +8,23 @@ import click
 
 from lost_media_toolkit.client import files
 from lost_media_toolkit.commands import output
+from lost_media_toolkit.commands.params import folder_option
 from lost_media_toolkit.models.results import Result
 from lost_media_toolkit.services import investigation, stop_check
 
 DECIDE = (
-    "correct each line that is wrong, and do each step that you can do alone. An open "
-    "avenue agrees with a stop when you found the full target, when only the user can "
-    "confirm a probable find, or when the depth leaves the avenue out. You decide, "
-    "because this command does not know if the reason is true, and it does not read "
-    "the leads, the plan and the search log. When you continue the work, make the "
-    "line `Reason of the stop` empty again."
+    "do each open part that you can do alone, and then write the true state. Do not "
+    "change a line only to make this list empty. An avenue that is done in part is "
+    "`working`. When you continue the work, make the line `Reason of the stop` empty "
+    "again. An open avenue agrees with a stop for the full target or for a probable "
+    "find. It also agrees when the depth leaves the avenue out. You decide, because "
+    "this command does not know if the reason is true. It does not read the leads, "
+    "the plan and the search log."
 )
 LOOK_FURTHER = (
-    "make sure that the reason is true. Look also at each open lead and each step of "
-    "the plan, because this command does not check them."
+    "make sure that the reason is true, and that no avenue has an open part, because "
+    "this command knows only some words for it. Look also at each open lead and each "
+    "step of the plan, which it does not check."
 )
 NO_LONG_RUN = (
     "with no brief, give the report. When the user approved a brief, write its depth "
@@ -77,13 +80,7 @@ class CheckStopOptions(TypedDict):
 
 
 @output.command("check-stop", short_help="Compare INVESTIGATION.md with a stop.")
-@click.option(
-    "--investigation",
-    type=click.Path(exists=True, file_okay=False, path_type=Path),
-    metavar="DIR",
-    help="The investigation folder, which holds INVESTIGATION.md. The default is the "
-    "nearest one from the current folder upward.",
-)
+@folder_option("")
 def check_stop(**options: Unpack[CheckStopOptions]) -> Result:
     """Name what in INVESTIGATION.md does not agree with a stop of the work alone.
 

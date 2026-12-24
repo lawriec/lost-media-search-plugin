@@ -190,7 +190,7 @@ Done when:
 
 - Each scenario passes in the two harnesses, or its failure is a finding with a correction.
 - Each long run kept the method.
-  At its stop, `INVESTIGATION.md` had the correct state of each avenue, it stopped only for one of the four reasons, which was true, and each dead end has its method.
+  At its stop, `INVESTIGATION.md` had the correct state of each avenue, it stopped only for a true reason of the stop rule, and each dead end has its method.
   Its report names the blind spots that stay open, and gives the total cost one time.
 - The README of the plugin records the results.
 

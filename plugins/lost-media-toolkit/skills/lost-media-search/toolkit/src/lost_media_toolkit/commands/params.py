@@ -126,16 +126,21 @@ TIMESTAMP = TimestampType()
 CAPTURE_TIME = TimestampType(latest=True)
 
 
-def investigation_option[F: Callable[..., Result]](func: F) -> F:
-    """Add the option that names the investigation folder of a paid command."""
+def folder_option[F: Callable[..., Result]](use: str) -> Callable[[F], F]:
+    """Give the option that names the investigation folder, with its use as the help."""
     return click.option(
         "--investigation",
         type=click.Path(exists=True, file_okay=False, path_type=Path),
         metavar="DIR",
-        help="The investigation folder, which holds INVESTIGATION.md and gets the "
-        "ledger of the paid calls and the result files. The default is the nearest "
-        "one from the current folder upward.",
-    )(func)
+        help=f"The investigation folder, which holds INVESTIGATION.md{use}. The "
+        "default is the nearest one from the current folder upward.",
+    )
+
+
+def investigation_option[F: Callable[..., Result]](func: F) -> F:
+    """Add the option that names the investigation folder of a paid command."""
+    use = " and gets the ledger of the paid calls and the result files"
+    return folder_option(use)(func)
 
 
 def refuse(names: Iterable[str], reason: str) -> None:

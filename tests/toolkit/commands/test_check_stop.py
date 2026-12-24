@@ -137,8 +137,9 @@ def test_the_new_file_has_each_part_that_the_command_reads(tmp_path: Path) -> No
     path = change(new_file(tmp_path), DEPTH, "plan and leads")
     result = check(change(path, STATE, STATE.replace("intake", "working")))
 
-    assert [point["text"] for point in result["points"]] == [
-        "The line `Reason of the stop` is empty."
+    assert [point["text"].partition("`: write")[0] for point in result["points"]] == [
+        "The line `Reason of the stop` is empty.",
+        "The line `Total of the downloads` is `0 MB, with no limit yet",
     ]
     assert [each["text"] for each in result["not_read"]] == [
         "The section `## Avenues` has no line in the form `A<n> | priority | state`."
@@ -174,7 +175,7 @@ def test_an_open_part_of_an_avenue_that_is_done_is_a_point(tmp_path: Path) -> No
         tmp_path,
         "- A1 | high | done | the tapes | none | Not measured in full: one file",
         "- A2 | low | done | newspapers | none | the site is down, try it again",
-        "- A3 | low | done | shops | none | not\n  yet opened",
+        "- A3 | low | done | shops | none | not\nyet opened",
         "- A4 | low | done | clubs | none | nothing, and they do not read letters",
     )
     points = told(path)
@@ -211,8 +212,26 @@ def test_an_avenue_for_the_user_names_its_entry(tmp_path: Path) -> None:
 
 
 @pytest.mark.parametrize(
+    "words",
+    ["not searched yet", "not fully read", "still unread", "not listened to"],
+)
+def test_the_usual_words_for_an_open_part_are_known(tmp_path: Path, words: str) -> None:
+    """These words are the ones of a search."""
+    path = long_run(tmp_path, f"- A1 | high | done | the web | none | 3 lists {words}")
+
+    assert len(told(path)) == 1
+
+
+@pytest.mark.parametrize(
     "entries",
-    ["## U1: The letter", "**U1** The letter", "- U1 | the letter", "#### U1 letter"],
+    [
+        "## U1: The letter",
+        "**U1** The letter",
+        "- U1 | the letter",
+        "- [x] U1: the letter",
+        "### 1. U1: the letter",
+        "### Possible breakthrough: U1: the letter",
+    ],
 )
 def test_an_entry_can_have_another_form(tmp_path: Path, entries: str) -> None:
     """The agent writes the entry freely, also with a heading of another level."""
@@ -228,6 +247,11 @@ def test_an_entry_can_have_another_form(tmp_path: Path, entries: str) -> None:
         "* **A1** | high | **Open** | the web | none | go on",
         "| A1 | high | `open` | the web | none | go on |",
         "1. A1 | high | open. | the web | none | go on",
+        "- [ ] A1 | high | open | the web | none | go on",
+        "- [x] **A1** | high | open | the web | none | go on",
+        "• [A1] | high | open | the web | none | go on",
+        "- Avenue A1 | high | open | the web | none | go on",
+        "### A1 | high | open | the web | none | go on",
     ],
 )
 def test_an_avenue_can_have_another_form(tmp_path: Path, line: str) -> None:
@@ -247,6 +271,7 @@ def test_a_line_that_the_command_cannot_read_is_named(tmp_path: Path) -> None:
         "A1 and A2. The same recording can occur many times.",
         "- A2: the tapes, still open",
         "- A3 | open",
+        "### A4: The clubs\n\n- State: open",
     )
     result = check(path)
 
@@ -255,6 +280,7 @@ def test_a_line_that_the_command_cannot_read_is_named(tmp_path: Path) -> None:
     assert [text[each["line"] - 1][:4] for each in result["not_read"]] == [
         "- A2",
         "- A3",
+        "### ",
     ]
     assert result["not_read"][0]["text"] == (
         "The line of A2 is not in the form `A<n> | priority | state`."
@@ -281,11 +307,34 @@ def test_another_reason_is_a_point(tmp_path: Path, reason: str) -> None:
 
 @pytest.mark.parametrize(
     "reason",
-    ["The depth is done.", "**the depth is done**", "\n  the depth\n  is done"],
+    [
+        "The depth is done.",
+        "**the depth is done**",
+        "“the depth is done”",
+        "\n  the depth\n  is done",
+        "\n  - the depth is done",
+        "the depth\nis done",
+        "the depth is done\n  - 12 avenues are done",
+    ],
 )
 def test_a_reason_can_have_another_form(tmp_path: Path, reason: str) -> None:
     """A capital letter, a full stop, a strong text or a new line changes nothing."""
     assert told(long_run(tmp_path, reason=reason)) == []
+
+
+@pytest.mark.parametrize(
+    "line",
+    [
+        "| Reason of the stop | the depth is done |",
+        "- **Reason of the stop** (2026-12-24): the depth is done",
+        "Reason for the stop: the depth is done",
+    ],
+)
+def test_the_line_of_the_reason_can_have_another_form(
+    tmp_path: Path, line: str
+) -> None:
+    """The agent can write the state as a table, or add a date."""
+    assert told(change(long_run(tmp_path), f"{REASON} the depth is done", line)) == []
 
 
 def test_a_state_with_no_line_for_the_reason_or_the_total(tmp_path: Path) -> None:
@@ -308,6 +357,9 @@ def test_a_state_with_no_line_for_the_reason_or_the_total(tmp_path: Path) -> Non
         "2,100 MB, limit: 2 GB",
         "the limit is 2 GB, and the total is 2.1 GB",
         "about 0.1 TB of at most 2 GB",
+        "2 GB limit, 3 GB used",
+        "the limit of 2 GB, a total of 2.5 GB",
+        "2 100 MB of 2 GB",
     ],
 )
 def test_a_total_above_the_limit_is_a_point(tmp_path: Path, total: str) -> None:
@@ -322,8 +374,9 @@ def test_a_total_above_the_limit_is_a_point(tmp_path: Path, total: str) -> None:
     [
         "2 GB of 2 GB",
         "1,900 MB of 2 GB",
-        "0 MB, with no limit yet",
-        "12 KB",
+        "a total of 640 MB of 2 GB",
+        "2 GB limit, 640 MB used",
+        "0 MB, with no limit",
         "900 MB, with no limit",
         "512 bytes of 1 kB",
     ],
@@ -346,15 +399,33 @@ def test_a_line_with_no_total_is_a_point(tmp_path: Path, total: str) -> None:
     ]
 
 
-def test_a_total_with_no_limit_is_named_as_not_read(tmp_path: Path) -> None:
-    """The command does not guess which limit the brief gives."""
-    result = check(long_run(tmp_path, total="640 MB"))
+def test_the_total_of_the_template_is_a_point(tmp_path: Path) -> None:
+    """An agent that never counts its downloads leaves this line."""
+    total = TOTAL.partition(": ")[2]
+
+    assert told(long_run(tmp_path, total=total)) == [
+        (
+            f"The line `Total of the downloads` is `{total}`: write the measured "
+            "total and the limit of the brief."
+        )
+    ]
+
+
+@pytest.mark.parametrize(
+    "total",
+    ["640 MB", "1.5 GB + 0.9 GB of 2 GB", "640 MB today, 2.5 GB in all", "1 GB, 2 GB"],
+)
+def test_a_total_with_no_clear_limit_is_named_as_not_read(
+    tmp_path: Path, total: str
+) -> None:
+    """The command does not guess which size is the total and which one the limit."""
+    result = check(long_run(tmp_path, total=total))
 
     assert result["points"] == []
     assert [each["text"] for each in result["not_read"]] == [
         (
-            "The line `Total of the downloads` gives no limit, so the command did not "
-            "compare the two."
+            "The line `Total of the downloads` is not in the form `640 MB of 2 GB`, "
+            "so the command did not compare the total with the limit."
         ),
     ]
 
@@ -375,6 +446,29 @@ def test_a_brief_that_waits_for_its_approval_is_no_long_run(tmp_path: Path) -> N
 
     assert result["brief"] is False
     assert result["points"] == []
+
+
+def test_a_run_with_more_text_after_intake_is_a_long_run(tmp_path: Path) -> None:
+    """Only the state `intake` itself tells that the approval is not there."""
+    path = long_run(tmp_path)
+    change(path, STATE.replace("intake", "stopped"), f"{STATE} complete, working")
+
+    assert check(path)["brief"] is True
+
+
+def test_a_depth_at_another_place_of_the_brief_is_named(tmp_path: Path) -> None:
+    """An approved brief with an empty depth is a long run."""
+    path = change(
+        long_run(tmp_path, reason=""), "### Depth\n\nall avenues\n", "### Depth\n"
+    )
+    change(path, "## Brief\n", "## Brief\n\n- Depth: all avenues\n")
+    result = check(path)
+
+    assert result["brief"] is True
+    assert len(result["points"]) == 1
+    assert [each["text"] for each in result["not_read"]] == [
+        "The section `### Depth` is empty."
+    ]
 
 
 def test_a_file_with_no_brief_at_all_is_no_long_run(tmp_path: Path) -> None:
@@ -439,6 +533,7 @@ def test_the_plain_text_gives_the_points_the_unread_parts_and_the_next_step(
     assert re.fullmatch(r"- line \d+: The line of A2 is not in the form .+", lines[3])
     assert lines[4].startswith("next: ")
     assert "You decide" in lines[4]
+    assert "Do not change a line only to make this list empty." in lines[4]
     assert "a probable find" in lines[4]
 
 
@@ -482,3 +577,11 @@ def test_a_byte_that_is_not_utf_8_does_not_stop_the_command(tmp_path: Path) -> N
     path.write_bytes(b"\xef\xbb\xbf" + path.read_bytes() + b"\r\nCaf\xe9\r\n")
 
     assert check(path)["points"] == []
+
+
+def test_a_file_in_utf_16_is_read(tmp_path: Path) -> None:
+    """The redirection of an old PowerShell writes this encoding."""
+    path = long_run(tmp_path, "- A1 | high | open | the web | none | go on")
+    path.write_bytes(path.read_text(encoding="utf-8").encode("utf-16"))
+
+    assert len(told(path)) == 1

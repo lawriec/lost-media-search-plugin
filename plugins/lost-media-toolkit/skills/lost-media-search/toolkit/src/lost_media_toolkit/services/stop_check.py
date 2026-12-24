@@ -4,6 +4,8 @@ The agent writes the file freely, so the reader permits another form where the m
 is clear. It names each part that it cannot read, and it does not guess.
 """
 
+import codecs
+import itertools
 import re
 import textwrap
 from dataclasses import dataclass, field
@@ -26,26 +28,32 @@ MAX_QUOTE = 160
 
 COMMENT = re.compile(r"<!--.*?-->", re.DOTALL)
 HEADING = re.compile(r" {0,3}(#{2,6})\s+(.+)")
-AVENUE = re.compile(r"[\s|>*+_`-]*(?:\d+[.)]\s+)?[*_`]*(A\d+[a-z]?)\b[*_`]*\s*(\|)?")
-FIELD_END = re.compile(r"(?<!\\)\|")
+# The marks of a list, a table, a heading or a checkbox can stand before a name.
+MARKS = r"[\W_]*(?:x\][\W_]*)?(?:\d+[.)]\s*)?[\W_]*"
+AVENUE = re.compile(MARKS + r"(?:avenue\s+)?(A\d+[a-z]?)\b[^\w|]*(\|)?", re.IGNORECASE)
+ENTRY_START = re.compile(
+    MARKS + r"(?:possible breakthrough\W*)?(U\d+)\b", re.IGNORECASE
+)
 ENTRY = re.compile(r"\bU\d+\b")
-ENTRY_START = re.compile(r"[\W_]*(U\d+)\b")
+FIELD_END = re.compile(r"(?<!\\)\|")
+NEW_ITEM = re.compile(r"\s*(?:[-*+•#|]|\d+[.)]\s|[\w ]{1,40}:\s)")
 # "They do not read letters" tells what other people do, and not an open part.
 OPEN_PART = re.compile(
-    r"(?<!\bdo )(?<!\bdoes )\bnot (?:yet )?"
-    r"(?:started|opened|read|measured|compared|checked|tried|in the count)\b"
-    r"|\btry (?:\w+ )?again\b",
+    r"(?<!\bdo )(?<!\bdoes )\bnot (?:yet |fully )?"
+    r"(?:started|opened|read|viewed|watched|listened to|downloaded|measured|compared"
+    r"|examined|searched|checked|tried|complete|finished|in the count)\b"
+    r"|\bunread\b|\btry (?:\w+ )?(?:again|later)\b",
     re.IGNORECASE,
 )
-SIZE = (
-    r"(?<![\d.,])(\d{1,3}(?:,\d{3})+(?:\.\d+)?|\d+(?:[.,]\d+)?)\s*(bytes?|[kmgt]i?b)\b"
-)
-TOTAL = re.compile(SIZE, re.IGNORECASE)
-LIMIT = re.compile(
-    r"(?:/|\bof (?:the |at most |a limit of |the limit of )?|\blimit\b\D{0,12}?)\s*"
-    + SIZE,
+SIZE = re.compile(
+    r"(?<![\d.,-])(\d{1,3}(?:[ ,]\d{3})+(?:\.\d+)?|\d+(?:[.,]\d+)?)"
+    r"\s*(bytes?|[kmgt]i?b)\b",
     re.IGNORECASE,
 )
+LIMIT_BEFORE = re.compile(r"\blimit(?: is| of)?:?\s*$", re.IGNORECASE)
+LIMIT_AFTER = re.compile(r"\s*limit\b", re.IGNORECASE)
+OF_BEFORE = re.compile(r"(?:/|\bof(?: the| at most)?)\s*$", re.IGNORECASE)
+APPROVED = re.compile(r"\bapproved\b.* on \d|\bdepth\W*:", re.IGNORECASE)
 POWERS = "kmgt"
 
 
@@ -87,12 +95,25 @@ class _Section:
             text for _, text in self.lines if text.strip() and not HEADING.match(text)
         )
 
-    def full(self, index: int) -> str:
-        """Give a line, joined with the lines below it that are further to the right."""
+    def own_text(self) -> str:
+        """Give the text before the first heading in the section."""
+        texts = [text for _, text in self.lines]
+        return "\n".join(
+            itertools.takewhile(lambda text: not HEADING.match(text), texts)
+        )
+
+    def full(self, index: int, *, items: bool = True) -> str:
+        """Give a line, joined with the lines that continue it.
+
+        With `items`, the list items below it that are further to the right also
+        belong to it.
+        """
         first = self.lines[index][1]
         parts = [first.strip()]
         for _, text in self.lines[index + 1 :]:
-            if not text.strip() or _indent(text) <= _indent(first):
+            is_item = bool(NEW_ITEM.match(text) or AVENUE.match(text))
+            is_below = items and _indent(text) > _indent(first)
+            if not text.strip() or (is_item and not is_below):
                 break
             parts.append(text.strip().lstrip("-*+ "))
         return " ".join(parts)
@@ -100,16 +121,23 @@ class _Section:
     def value(self, label: str) -> tuple[int, str] | None:
         """Give the number and the value of a line of the state, or None."""
         words = label.replace(" of ", " (?:of|for) ")
-        form = re.compile(rf"[\W_]*{words}[^\w:]*:[\s*_`]*", re.IGNORECASE)
+        form = re.compile(
+            rf"[\W_]*{words}[^\w:|]*(?:\([^)]*\)[^\w:|]*)?[:|][\s*_`]*", re.IGNORECASE
+        )
         for index, (number, text) in enumerate(self.lines):
             if form.match(text):
-                return number, form.sub("", self.full(index), count=1)
+                line = self.full(index, items=False)
+                if not form.sub("", line, count=1):
+                    line = self.full(index)
+                return number, form.sub("", line, count=1).rstrip("| ")
         return None
 
 
 def read(path: Path) -> StopCheck:
     """Read the entry file, and name what does not agree with a stop."""
-    text = path.read_text(encoding="utf-8-sig", errors="replace")
+    data = path.read_bytes()
+    is_utf_16 = data.startswith((codecs.BOM_UTF16_LE, codecs.BOM_UTF16_BE))
+    text = data.decode("utf-16" if is_utf_16 else "utf-8-sig", errors="replace")
     shown = COMMENT.sub(lambda note: "\n" * note[0].count("\n"), text)
     lines = list(enumerate(shown.splitlines(), 1))
     check = StopCheck()
@@ -131,7 +159,7 @@ def _indent(text: str) -> int:
 
 def _plain(text: str) -> str:
     """Give a text for a comparison: small letters, with no marks around it."""
-    return " ".join(text.split()).strip(" .*_`\"'").casefold()
+    return " ".join(text.split()).strip(" .|*_`\"'“”").casefold()
 
 
 def _quote(text: str) -> str:
@@ -161,14 +189,16 @@ def _has_brief(
 ) -> bool:
     """Tell if the file has a brief with a depth that the user approved."""
     kept = None if state is None else state.value("State of the investigation")
-    if kept is not None and _plain(kept[1]).startswith("intake"):
+    if kept is not None and _plain(kept[1]).partition(" (")[0] == "intake":
         return False
-    depth = _section(lines, "Depth")
-    if depth is not None:
-        return bool(depth.text())
-    check.not_read.append(_no_section("### Depth"))
-    brief = _section(lines, "Brief")
-    return brief is not None and bool(brief.text())
+    depth, brief = _section(lines, "Depth"), _section(lines, "Brief")
+    if depth is not None and depth.text():
+        return True
+    if depth is None:
+        check.not_read.append(_no_section("### Depth"))
+        return brief is not None and bool(brief.text())
+    check.not_read.append(Note(depth.line, "The section `### Depth` is empty."))
+    return brief is not None and APPROVED.search(brief.own_text()) is not None
 
 
 def _check_reason(state: _Section, check: StopCheck) -> None:
@@ -193,27 +223,45 @@ def _check_downloads(state: _Section, check: StopCheck) -> None:
         check.points.append(Note(state.line, text))
         return
     number, value = found
-    limit = LIMIT.search(value)
-    total = TOTAL.search(LIMIT.sub(" ", value, count=1))
-    if total is None:
+    sizes = list(SIZE.finditer(value))
+    limit = _limit(sizes, value)
+    totals = [size for size in sizes if size is not limit]
+    if "no limit yet" in value.casefold():
+        text = (
+            f"The line `{TOTAL_LINE}` is `{_quote(value)}`: write the measured total "
+        )
+        check.points.append(Note(number, text + "and the limit of the brief."))
+    elif not totals:
         text = f"The line `{TOTAL_LINE}` gives no total with its unit, "
-        text += "such as `640 MB of 2 GB`."
-        check.points.append(Note(number, text))
-    elif limit is None:
-        if _size(total) > 0 and "no limit" not in value.casefold():
-            text = f"The line `{TOTAL_LINE}` gives no limit, "
-            text += "so the command did not compare the two."
-            check.not_read.append(Note(number, text))
-    elif _size(total) > _size(limit):
+        check.points.append(Note(number, text + "such as `640 MB of 2 GB`."))
+    elif len(totals) > 1 or (limit is None and "no limit" not in value.casefold()):
+        text = f"The line `{TOTAL_LINE}` is not in the form `640 MB of 2 GB`, "
+        text += "so the command did not compare the total with the limit."
+        check.not_read.append(Note(number, text))
+    elif limit is not None and _bytes(totals[0]) > _bytes(limit):
         text = f"The total of the downloads is above its limit: `{_quote(value)}`."
         check.points.append(Note(number, text))
 
 
-def _size(found: re.Match[str]) -> float:
+def _limit(sizes: list[re.Match[str]], value: str) -> re.Match[str] | None:
+    """Give the size that the words around it call the limit, or None."""
+    named = [
+        size
+        for size in sizes
+        if LIMIT_BEFORE.search(value[: size.start()])
+        or LIMIT_AFTER.match(value[size.end() :])
+    ]
+    after_of = [size for size in sizes if OF_BEFORE.search(value[: size.start()])]
+    if named:
+        return named[0]
+    return after_of[-1] if after_of and len(sizes) > 1 else None
+
+
+def _bytes(found: re.Match[str]) -> float:
     """Give the bytes of a size, for example of "1,900 MB" or "1,9 GB"."""
     number, unit = found[1], found[2].casefold()
-    is_thousands = re.fullmatch(r"\d{1,3}(,\d{3})+(\.\d+)?", number)
-    amount = float(number.replace(",", "" if is_thousands else "."))
+    is_thousands = re.fullmatch(r"\d{1,3}([ ,]\d{3})+(\.\d+)?", number)
+    amount = float(re.sub("[ ,]", "" if is_thousands else ".", number))
     power = POWERS.find(unit[0]) + 1
     return amount * (1024 if "i" in unit else 1000) ** power
 

@@ -109,7 +109,7 @@ The template of `INVESTIGATION.md` and the skill hold the words of the PRD:
 - An entry gets the mark "possible breakthrough" when there is evidence that a named person or place has the target or new information about it.
 - A service that refuses or is down, a proof of a person, and a limit for cost or downloads close only the steps that need them, and are no reason to stop.
   The agent does the other steps first, tries the service one time more, and writes what is left as an entry, such as a higher limit, or as a blind spot in `## Dead ends`.
-- Proposed: before a stop, the agent writes the reason into the line `Reason of the stop` and runs `lmt check-stop`, and with no find or probable find of the full target, it makes sure that no avenue, open lead or step of the plan has a step of the depth that it can do alone.
+- Proposed: before a stop, the agent fills the line `Reason of the stop`, runs `lmt check-stop`, and, with no such find, makes sure that no step of the depth is left that it can do alone.
 
 ## The standing approvals
 
