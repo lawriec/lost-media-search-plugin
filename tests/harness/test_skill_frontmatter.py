@@ -105,7 +105,7 @@ def test_each_field_of_the_standard_at_its_limit_passes(tmp_path: Path) -> None:
             f"description: {'x' * 1024}\n"
             "license: MIT\n"
             f"compatibility: {'x' * 500}\n"
-            "metadata:\n  author: lawriec\n"
+            "metadata:\n  author: mooseplant\n"
             "allowed-tools: Bash Read\n"
             "---\n"
         ),
