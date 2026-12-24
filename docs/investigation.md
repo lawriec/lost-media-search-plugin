@@ -40,6 +40,6 @@ A line can also continue on the next one.
 A section or a line that it cannot read goes into `not_read`, and it is no point.
 An example is a line of the downloads with three sizes, because the reader does not guess which one is the total.
 With an empty `### Depth`, or with the state `intake`, the file has no approved brief.
-When the text at the top of the brief gives a depth or an approval, the empty depth is a part of `not_read`.
 Then `brief` is false, and the command checks nothing else, because a short task is no long run.
-`tests/toolkit/commands/test_check_stop.py` makes its files from the template, so it fails when the template and the reader do not agree.
+But when the text at the top of the brief gives a depth or an approval, the command does its checks, and the empty depth is a part of `not_read`.
+The tests of the command make their files from the template, so they fail when the template and the reader do not agree.

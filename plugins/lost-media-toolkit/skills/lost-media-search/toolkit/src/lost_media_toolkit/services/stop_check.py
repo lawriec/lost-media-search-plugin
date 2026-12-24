@@ -29,20 +29,21 @@ MAX_QUOTE = 160
 COMMENT = re.compile(r"<!--.*?-->", re.DOTALL)
 HEADING = re.compile(r" {0,3}(#{2,6})\s+(.+)")
 # The marks of a list, a table, a heading or a checkbox can stand before a name.
-MARKS = r"[\W_]*(?:x\][\W_]*)?(?:\d+[.)]\s*)?[\W_]*"
+MARKS = r"[\W_]*(?:x\][\W_]*)?(?:\d+[.)|\s]\s*)?[\W_]*"
 AVENUE = re.compile(MARKS + r"(?:avenue\s+)?(A\d+[a-z]?)\b[^\w|]*(\|)?", re.IGNORECASE)
 ENTRY_START = re.compile(
     MARKS + r"(?:possible breakthrough\W*)?(U\d+)\b", re.IGNORECASE
 )
 ENTRY = re.compile(r"\bU\d+\b")
 FIELD_END = re.compile(r"(?<!\\)\|")
-NEW_ITEM = re.compile(r"\s*(?:[-*+•#|]|\d+[.)]\s|[\w ]{1,40}:\s)")
+NEW_ITEM = re.compile(r"\s*(?:[-*+•#|]|\d+[.)]\s)")
+LABEL = re.compile(r"\s*[\w ()]{1,40}:(?:\s|$)")
 # "They do not read letters" tells what other people do, and not an open part.
 OPEN_PART = re.compile(
     r"(?<!\bdo )(?<!\bdoes )\bnot (?:yet |fully )?"
     r"(?:started|opened|read|viewed|watched|listened to|downloaded|measured|compared"
-    r"|examined|searched|checked|tried|complete|finished|in the count)\b"
-    r"|\bunread\b|\btry (?:\w+ )?(?:again|later)\b",
+    r"|examined|searched|checked|tried|in the count)\b"
+    r"|\bunread\b|\btry (?:\w+ )?(?:again|later)\b(?! \w)",
     re.IGNORECASE,
 )
 SIZE = re.compile(
@@ -51,9 +52,14 @@ SIZE = re.compile(
     re.IGNORECASE,
 )
 LIMIT_BEFORE = re.compile(r"\blimit(?: is| of)?:?\s*$", re.IGNORECASE)
-LIMIT_AFTER = re.compile(r"\s*limit\b", re.IGNORECASE)
-OF_BEFORE = re.compile(r"(?:/|\bof(?: the| at most)?)\s*$", re.IGNORECASE)
-APPROVED = re.compile(r"\bapproved\b.* on \d|\bdepth\W*:", re.IGNORECASE)
+LIMIT_AFTER = re.compile(r"\s*limit\b(?!:?\s*\d)", re.IGNORECASE)
+OF_BEFORE = re.compile(
+    SIZE.pattern + r"\s*(?:/|of(?: the| at most)?)\s*$", re.IGNORECASE
+)
+APPROVED = re.compile(
+    r"^\W*(?:approved\b.*\d{4}|depth\W*:\s*\S)", re.IGNORECASE | re.MULTILINE
+)
+INTAKE = re.compile(r"intake\b(?!.*\b(?:working|stopped|complete|done)\b)")
 POWERS = "kmgt"
 
 
@@ -102,34 +108,34 @@ class _Section:
             itertools.takewhile(lambda text: not HEADING.match(text), texts)
         )
 
-    def full(self, index: int, *, items: bool = True) -> str:
-        """Give a line, joined with the lines that continue it.
+    def parts(self, index: int, *, items: bool) -> list[str]:
+        """Give a line and the lines that continue it.
 
         With `items`, the list items below it that are further to the right also
-        belong to it.
+        belong to it. Without them, a line that starts with a label ends it.
         """
         first = self.lines[index][1]
         parts = [first.strip()]
         for _, text in self.lines[index + 1 :]:
             is_item = bool(NEW_ITEM.match(text) or AVENUE.match(text))
             is_below = items and _indent(text) > _indent(first)
-            if not text.strip() or (is_item and not is_below):
+            is_label = not items and LABEL.match(text) is not None
+            if not text.strip() or is_label or (is_item and not is_below):
                 break
             parts.append(text.strip().lstrip("-*+ "))
-        return " ".join(parts)
+        return parts
 
-    def value(self, label: str) -> tuple[int, str] | None:
-        """Give the number and the value of a line of the state, or None."""
+    def value(self, label: str) -> tuple[int, list[str]] | None:
+        """Give the number and the parts of the value of a line, or None."""
         words = label.replace(" of ", " (?:of|for) ")
         form = re.compile(
             rf"[\W_]*{words}[^\w:|]*(?:\([^)]*\)[^\w:|]*)?[:|][\s*_`]*", re.IGNORECASE
         )
         for index, (number, text) in enumerate(self.lines):
             if form.match(text):
-                line = self.full(index, items=False)
-                if not form.sub("", line, count=1):
-                    line = self.full(index)
-                return number, form.sub("", line, count=1).rstrip("| ")
+                first = form.sub("", text.strip(), count=1).rstrip("| ")
+                rest = self.parts(index, items=not first)[1:]
+                return number, [first, *rest] if first else rest
         return None
 
 
@@ -189,7 +195,7 @@ def _has_brief(
 ) -> bool:
     """Tell if the file has a brief with a depth that the user approved."""
     kept = None if state is None else state.value("State of the investigation")
-    if kept is not None and _plain(kept[1]).partition(" (")[0] == "intake":
+    if kept is not None and INTAKE.match(_plain(" ".join(kept[1]))):
         return False
     depth, brief = _section(lines, "Depth"), _section(lines, "Brief")
     if depth is not None and depth.text():
@@ -207,11 +213,13 @@ def _check_reason(state: _Section, check: StopCheck) -> None:
         text = f"The state has no line `{REASON_LINE}`."
         check.points.append(Note(state.line, text))
         return
-    number, reason = found
-    if not _plain(reason):
+    number, parts = found
+    # A line below a correct reason can be a remark with no mark of its own.
+    starts = [_plain(" ".join(parts[:end])) for end in range(1, len(parts) + 1)]
+    if not any(starts):
         check.points.append(Note(number, f"The line `{REASON_LINE}` is empty."))
-    elif _plain(reason) not in REASONS:
-        text = f"The reason of the stop is `{_quote(reason)}`, "
+    elif not set(starts) & set(REASONS):
+        text = f"The reason of the stop is `{_quote(' '.join(parts))}`, "
         text += f"which is not one of the four reasons: {'; '.join(REASONS)}."
         check.points.append(Note(number, text))
 
@@ -222,7 +230,7 @@ def _check_downloads(state: _Section, check: StopCheck) -> None:
         text = f"The state has no line `{TOTAL_LINE}`."
         check.points.append(Note(state.line, text))
         return
-    number, value = found
+    number, value = found[0], " ".join(found[1])
     sizes = list(SIZE.finditer(value))
     limit = _limit(sizes, value)
     totals = [size for size in sizes if size is not limit]
@@ -254,7 +262,7 @@ def _limit(sizes: list[re.Match[str]], value: str) -> re.Match[str] | None:
     after_of = [size for size in sizes if OF_BEFORE.search(value[: size.start()])]
     if named:
         return named[0]
-    return after_of[-1] if after_of and len(sizes) > 1 else None
+    return after_of[-1] if after_of else None
 
 
 def _bytes(found: re.Match[str]) -> float:
@@ -277,9 +285,10 @@ def _check_avenues(lines: list[tuple[int, str]], check: StopCheck) -> None:
         start = AVENUE.match(text)
         if start is None:
             continue
-        name, full = start[1], avenues.full(index)
-        fields = [each.strip() for each in FIELD_END.split(full.lstrip("| "))]
-        if start[2] is None or len(fields) < len(FORM.split("|")):
+        name, full = start[1], " ".join(avenues.parts(index, items=True))
+        after = AVENUE.sub("", full, count=1)
+        fields = [each.strip() for each in FIELD_END.split(after)]
+        if start[2] is None or len(fields) < len(("priority", "state")):
             unread.append((name, number))
             continue
         names.add(name)
@@ -309,12 +318,12 @@ def _entries(lines: list[tuple[int, str]], check: StopCheck) -> set[str] | None:
 
 def _point(name: str, fields: list[str], entries: set[str] | None) -> str:
     """Give what does not agree with a stop in the line of one avenue, or no text."""
-    who = f"{name} ({_plain(fields[1])})"
-    state, rest = _plain(fields[2]), " | ".join(fields[3:])
+    who = f"{name} ({_plain(fields[0])})"
+    state, rest = _plain(fields[1]), " | ".join(fields[2:])
     if not state:
         point = "has no state."
     elif state not in STATES:
-        point = f"has the state `{_quote(fields[2])}`, which is not one of the five "
+        point = f"has the state `{_quote(fields[1])}`, which is not one of the five "
         point += f"states: {', '.join(STATES)}."
     elif state in OPEN_STATES:
         point = f"is `{state}`, so the work on it is not complete."
