@@ -128,14 +128,12 @@ A lead that needs a message or an approval does not stop the work while the agen
 - In each place of an avenue with high or medium priority, search with each form and each kind of search.
   The avenue is `done` only after this.
   No avenue is `done` while its line names a part that you did not measure or read, or must try again.
-  Such a part keeps it `working`, or `needs the user` when only the user can do it.
-  A blind spot in `## Dead ends` does not keep it open.
 - When the evidence shows a better avenue, change the plan and write the reason in the state.
 - Before you call media lost, look where search engines do not: file hosts, FTP servers, torrents, comments, unlinked pages.
 - When you find no copy, look for facts that lead to one, such as listings, reviews, advertisements and credits.
-- Without a find or probable find of the full target, look at each avenue, open lead and plan step before you stop.
-  Stop only when none of them has a step of the depth that you can do alone.
-  In `## State`, the line `Reason of the stop` is empty until a stop, and then holds one of the four reasons.
+- Before each stop, fill the line `Reason of the stop`, and run `lmt check-stop` to see what in `INVESTIGATION.md` does not agree with it.
+  Without a find or probable find of the full target, look also at each open lead and plan step.
+  Without such a find, stop only when no step of the depth is left that you can do alone.
 - You can use subagents in an investigation.
 
 ### Resume

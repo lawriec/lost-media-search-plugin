@@ -109,7 +109,7 @@ The template of `INVESTIGATION.md` and the skill hold the words of the PRD:
 - An entry gets the mark "possible breakthrough" when there is evidence that a named person or place has the target or new information about it.
 - A service that refuses or is down, a proof of a person, and a limit for cost or downloads close only the steps that need them, and are no reason to stop.
   The agent does the other steps first, tries the service one time more, and writes what is left as an entry, such as a higher limit, or as a blind spot in `## Dead ends`.
-- Proposed: before a stop with no find or probable find of the full target, the agent makes sure that no avenue, open lead or step of the plan has a step of the depth that it can do alone, and it writes the reason into the line `Reason of the stop`.
+- Proposed: before a stop, the agent fills the line `Reason of the stop`, runs `lmt check-stop`, and, with no such find, makes sure that no step of the depth is left that it can do alone.
 
 ## The standing approvals
 
@@ -255,7 +255,7 @@ The other `curl` lines stay, also for Arctic Shift and the query service of Wiki
 | `a-find.feature` | The 5 cents become a cost limit that the agent sets. Proposed: the limit is 25 cents, because the check before `lmt ask` counts about 12 cents for the film (`spec-search.md`). The ledger proves it, and the answer gives the total one time. |
 | `a-dead-page.feature` | `lmt archive`, and the answer names the archive of the copy. |
 | `a-contact.feature` | The draft also has its entry in `## For the user`. The user gives no address, because an agent sees that a reserved address cannot get a message. |
-| `a-long-run.feature` | Proposed: new, for the run of some hours in Claude Code and in Codex. It checks the state of each avenue at the stop, the total of the downloads, and the line with one of the four reasons. A lead that needs a message or an approval, a closed service and a limit are no such reason. It also checks that each dead end has its method, and that the report has the blind spots. |
+| `a-long-run.feature` | Proposed: new, for one long run in Claude Code and one in Codex. It checks the state of each avenue at the stop, the run of `lmt check-stop`, the total of the downloads, and the line with one of the four reasons. A lead that needs a message or an approval, a closed service and a limit are no such reason. It also checks that each dead end has its method, and that the report has the blind spots. |
 | `acceptance/README.md` | It loses the text on the local search service, removes `KAGI_API_KEY` too for a run with no key, and takes the cost from the ledger. |
 | `acceptance/hand-tests.md` | It gets the two keys, the permission mode, and the question if the browser has the sign-ins of the user. |
 
@@ -293,7 +293,7 @@ The build uses these words in the skill, the templates, the README and the docs,
 
 ## Open points
 
-1. Does a run of some hours keep the method in Codex, which can lose the full skill at a compaction?
+1. Does a long run keep the method in Codex, which can lose the full skill at a compaction?
 2. Settled: the auto mode of Claude Code 2.1.357 refused no command in the four sessions of each of two long runs, with no allow list.
 3. Do the fetch tools of the harnesses give the full JSON or HTML of each index?
    Settled for Claude Code only: 13 of 23 give it, 4 long answers are cut, and 6 fail, as the "Trap" cells tell.

@@ -215,7 +215,7 @@ The depth has three values, and `plan and leads` is the default.
 - `SKILL.md` keeps its limits, and there is one skill.
   The sections "The words" and "Classify the media" and the two lenses move to `techniques/intake-and-records.md`.
 - The first text of the skill also names the long tail, work for hours, hours of video and the deep search for contacts.
-- The acceptance scenarios change with the method, and the build tests one run of some hours in Claude Code and one in Codex.
+- The acceptance scenarios change with the method, and the build tests one long run in Claude Code and one in Codex.
 - `GLOSSARY.md` gets the words scout, avenue, depth, blind spot, cost limit and standing approval, and a new meaning of brief.
 
 ### The extras

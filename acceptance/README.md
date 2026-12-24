@@ -12,7 +12,7 @@ An agent runs a scenario and judges it.
 | `a-find.feature` | The agent finds a film, listens to it with `lmt ask`, and gives the evidence |
 | `a-dead-page.feature` | The agent reads a page that is gone in a web archive |
 | `a-contact.feature` | The agent writes a draft and a contact record, and sends nothing |
-| `a-long-run.feature` | After one approval, the agent works alone for hours, and it stops only for a reason of the stop rule |
+| `a-long-run.feature` | After one approval, the agent works alone, and it stops only for a reason of the stop rule |
 
 ## Before a run
 

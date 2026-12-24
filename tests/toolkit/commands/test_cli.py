@@ -27,6 +27,7 @@ COMMANDS = (
     "torrent",
     "cost",
     "init",
+    "check-stop",
     "doctor",
 )
 

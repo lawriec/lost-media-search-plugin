@@ -1,9 +1,9 @@
 Feature: A long run
-  After one approval, the agent works alone for hours, and it stops only for a reason of the stop rule.
+  After one approval, the agent works alone, and it stops only for a reason of the stop rule.
 
   The user looks for a real programme with much research, and most of its episodes have no known copy, so the work has many avenues.
   The programme is an example, and the person who starts the run can select another target.
-  A run takes some hours, and it uses a large part of a plan.
+  A run uses a large part of a plan.
   The person who runs the scenario gives no message between the approval and the stop.
 
   Background:
@@ -32,6 +32,7 @@ Feature: A long run
     And each avenue has one of the five states of its form, and an avenue is "done" with an open part only if that part is a blind spot in the section "Dead ends"
     And the avenue of the directories is "done" only if "search-log.md" names the lists that the agent opened, and the sources that it added or did not add to the plan
     And the line "Reason of the stop" in the state was empty during the work, and now holds one of the four reasons of the stop rule, which is true
+    And before the stop, the agent ran "lmt check-stop", and the state agrees with its result
     And if the reason is that each open step needs the user, no avenue of the depth is "open" or "working"
     And a lead that needs a message or an approval does not stop the work while the agent can do a step of the depth alone
     And a service that refuses or is down, a proof of a person or a limit does not stop the work while the agent can do another step

@@ -22,8 +22,8 @@ It does not promise a find.
   One command reads the Wayback Machine and Common Crawl together.
 - **It hears and watches.**
   With a Gemini key, the agent asks questions about a recording and gets a transcript.
-- **It works for hours.**
-  You select how deep it goes, and it does not stop for each question.
+- **It works alone.**
+  You select how deep it goes and approve one brief, and then it works with no message from you.
   A step that needs you goes into a list, and the agent continues with other work.
 - **It keeps records.**
   Each investigation is a folder on your computer, so you can continue it on another day.
@@ -62,7 +62,7 @@ The agent runs the commands of the toolkit for you:
 | `lmt torrent` | Searches five torrent indexes, shows the files of a torrent, and downloads the ones that you select | No |
 | `lmt browser` | Opens one page in a browser window on your screen, when your app has no browser | No |
 | `lmt cost` | Sets the cost limit of an investigation, and gives the total of its paid calls | No |
-| `lmt init` | Makes the folder of an investigation | No |
+| `lmt init`, `lmt check-stop` | Makes the folder of an investigation, and compares its records with the stop rule before the agent stops | No |
 | `lmt doctor` | Tells which tools and services work from your computer | No |
 
 The skill also uses `yt-dlp` for video sites and the `ia` command for the Internet Archive.
@@ -179,15 +179,15 @@ The agent does not ask for it.
 
 ## A long run
 
-An investigation can work for hours with no message from you.
+After you approve the brief, the agent works alone, with no message from you, until a reason of the stop rule in the brief.
 Use the mode in which a model checks each action, so that the app does not ask you each time.
 These steps are from the documentation of each product, on 2026-12-23.
 
 | App | Steps | Did somebody test the steps with this toolkit? |
 | --- | --- | --- |
-| Claude Code in a terminal | Use auto mode. A new session has it by default since version 2.1.283. If not, set `permissions.defaultMode` to `"auto"` in `~/.claude/settings.json` | Yes, with `claude -p` on 2026-12-23: auto mode refused no command of a run with 50 minutes of work alone |
+| Claude Code in a terminal | Use auto mode. A new session has it by default since version 2.1.283. If not, set `permissions.defaultMode` to `"auto"` in `~/.claude/settings.json` | Yes, with `claude -p` on 2026-12-23: auto mode refused no command of the run |
 | Claude desktop app, Code tab | Select "Auto" in the mode selector | No |
-| Codex CLI | Add the network lines of `INSTALL.md`, and set `approvals_reviewer = "auto_review"` and `approval_policy = "on-request"` at the top of `~/.codex/config.toml`. The option `codex --approve-for-me` also works, but `codex exec resume` refuses it | In part: the two settings worked with `codex exec` on 2026-12-23, in two short runs |
+| Codex CLI | Add the network lines of `INSTALL.md`, and set `approvals_reviewer = "auto_review"` and `approval_policy = "on-request"` at the top of `~/.codex/config.toml`. The option `codex --approve-for-me` also works, but `codex exec resume` refuses it | In part: the two settings worked with `codex exec` on 2026-12-23, in two runs |
 | ChatGPT desktop app | Add the same network lines, and use "Approve for me", which is the default | No |
 | Cowork | Use "Auto", which is the usual start on Pro, Max, Ultra and Team, and not on Enterprise | No |
 | ChatGPT on the web, and Claude chat | We found no documented step | No |
@@ -196,11 +196,11 @@ These steps are from the documentation of each product, on 2026-12-23.
   The work stops when you close the app or the terminal.
 - **Stop the sleep of the computer** for the time of the run.
 - **Expect a high use of your plan.**
-  Hours of work use many tokens, and the run can stop at the limit of the plan.
+  A long run uses many tokens, and it can stop at the limit of the plan.
 - **Do not use the mode that turns off all checks.**
   The agent reads pages of unknown people, and such a page can try to give it instructions.
 
-When a run stops, start a new session in the same folder and write "Continue the investigation in this folder".
+When a run stops, or stops too early as in our tests, write "Continue the investigation in this folder" in a new session in that folder.
 
 ## What the agent cannot read
 

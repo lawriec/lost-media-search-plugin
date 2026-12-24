@@ -42,6 +42,26 @@ def investigation_folder(start: Path | None = None) -> Path:
     return find_investigation(start) or (start or Path.cwd()).resolve()
 
 
+def require_investigation(folder: Path | None, *, not_done: str) -> Path:
+    """Give the investigation in `folder`, or the current one, or stop the command."""
+    if folder is None:
+        found = find_investigation()
+        message = "the current folder is not in an investigation folder: "
+        message += f"no folder upward has the file {ENTRY_FILE}."
+    else:
+        found = folder.resolve() if (folder / ENTRY_FILE).is_file() else None
+        message = f"{folder} is no investigation folder: it has no {ENTRY_FILE}."
+    if found is None:
+        raise InvalidInputError(
+            message,
+            not_done=not_done,
+            next_step="run the command in the investigation folder, or give "
+            "`--investigation DIR`. `lmt init <name>` makes a new folder.",
+            code="no_investigation",
+        )
+    return found
+
+
 def _kept(char: str) -> bool:
     return char.isalnum() or unicodedata.category(char).startswith("M")
 

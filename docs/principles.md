@@ -87,7 +87,7 @@ It adds a function, and nothing breaks without it.
 One alignment, one approval, and then the agent works alone.
 
 - **The reason.**
-  An investigation can take hours, and an agent that waits for an answer does no work.
+  An investigation has many steps, and an agent that waits for an answer does no work.
 - **The set-up** has the same rule: few accounts, and no cookie file where possible.
 
 ## 7. Risk

@@ -318,6 +318,7 @@ Update these two lines of the state during the work:
   When the depth is done, or each open step of it needs the user, no avenue of the depth is `open` or `working`.
   Each one is then `done` or `left out`, or it is `needs the user` and names its entry.
   Also no open lead has a step of the depth that you can do alone.
+  `lmt check-stop` compares the state and the avenues with these rules, so keep the forms of this file.
 
 A gap in the timeline, such as a year with no broadcast, is often a lead.
 
