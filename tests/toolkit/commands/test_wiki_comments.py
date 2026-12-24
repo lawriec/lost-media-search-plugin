@@ -20,6 +20,7 @@ from tests.toolkit.commands.wiki_run import (
     wiki,
 )
 from tests.toolkit.fake_web import FakeWeb, html_answer, json_answer
+from tests.toolkit.log_run import case, lines_of
 from tests.toolkit.recorded import answer
 from tests.toolkit.recorders.wiki_comments import ANIME, DUBS, EDITED, NO_ARTICLE
 
@@ -64,6 +65,18 @@ def fandom(web: FakeWeb, *answers: str | httpx.Response) -> None:
     web.add(f"{FANDOM}/api.php", wiki(APIS[FANDOM][1]), got("fandom-titles"))
     made = [got(each) if isinstance(each, str) else each for each in answers]
     web.add(SCRIPT, *made)
+
+
+def test_the_search_log_has_the_number_of_the_comments(
+    web: FakeWeb, tmp_path: Path
+) -> None:
+    """An article with no comment is a search that found nothing."""
+    folder = case(tmp_path)
+    lost(web, "titles", "pages", "texts")
+
+    passed("comments", LOST, ANIME, "--investigation", str(folder))
+
+    assert lines_of(folder)[0]["results"] == ANIME_COMMENTS
 
 
 def test_the_comments_of_an_article_have_their_replies(web: FakeWeb) -> None:

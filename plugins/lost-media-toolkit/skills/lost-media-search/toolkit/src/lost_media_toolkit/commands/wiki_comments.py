@@ -134,6 +134,7 @@ def comments(wiki: str, titles: tuple[str, ...], out: Path | None) -> Result:
         files=[] if path is None else [path],
         items_field="pages",
         subject=titles[0],
+        count=count,
     )
     if any(len(row["comments"]) > SHOWN for row in rows):
         short = [{**row, "comments": row["comments"][:SHOWN]} for row in rows]

@@ -4,7 +4,6 @@ A command that costs money gets its ledger with `of_investigation`. It calls `ch
 before anything goes to the service, and `add` as soon as the answer arrives.
 """
 
-import hashlib
 import json
 import math
 from collections.abc import Generator
@@ -104,9 +103,8 @@ class Ledger:
     @contextmanager
     def _held(self, *, not_done: str) -> Generator[None]:
         """Keep the lock of this ledger, and give each failure of the file its error."""
-        name = hashlib.sha256(str(self.path).encode()).hexdigest()[:32]
         try:
-            with state.held(f"ledger-{name}"):
+            with state.held(files.lock_name("ledger", self.path)):
                 yield from self._guarded(not_done)
         except (InvalidInputError, SetupMissingError) as error:
             # The lock can stay busy, also after the service answered.
@@ -152,12 +150,7 @@ class Ledger:
 
     def _append(self, line: dict[str, object]) -> None:
         time = iso_time(datetime.now(UTC))
-        text = json.dumps({"time": time, **line})
-        with self.path.open("a+b") as file:
-            # An editor can remove the end of the last line.
-            file.seek(max(0, file.tell() - 1))
-            start = b"" if file.read() in {b"", b"\n"} else b"\n"
-            file.write(start + text.encode() + b"\n")
+        files.append_line(self.path, json.dumps({"time": time, **line}).encode())
 
 
 def of_investigation(command: str, folder: Path | None) -> Ledger:

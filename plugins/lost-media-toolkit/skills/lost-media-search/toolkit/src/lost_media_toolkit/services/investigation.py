@@ -9,26 +9,13 @@ from lost_media_toolkit.client import files
 from lost_media_toolkit.models.errors import InvalidInputError
 
 FOLDERS = ("contacts", "posts", "files")
-LOG_FILE = "search-log.md"
 
 
 def entry_text(title: str, today: date) -> str:
     """Give the text of INVESTIGATION.md from the template of the package."""
-    return Template(_template(files.ENTRY_FILE)).substitute(
-        title=title, date=today.isoformat()
-    )
-
-
-def log_form() -> str:
-    """Give the form of a line of the search log, from its template."""
-    lines = _template(LOG_FILE).splitlines()
-    return next(line for line in lines if line.startswith("- <date>"))
-
-
-def _template(name: str) -> str:
-    """Give the text of a template of the package."""
     folder = resources.files("lost_media_toolkit").joinpath("templates")
-    return folder.joinpath(name).read_text(encoding="utf-8")
+    text = folder.joinpath(files.ENTRY_FILE).read_text(encoding="utf-8")
+    return Template(text).substitute(title=title, date=today.isoformat())
 
 
 def make(name: str, parent: Path) -> tuple[Path, str]:
@@ -67,7 +54,6 @@ def make(name: str, parent: Path) -> tuple[Path, str]:
         ) from error
     entry = folder / files.ENTRY_FILE
     entry.write_text(entry_text(name, files.now().date()), encoding="utf-8")
-    (folder / LOG_FILE).write_text(_template(LOG_FILE), encoding="utf-8")
     for each in FOLDERS:
         (folder / each).mkdir()
     return folder, slug

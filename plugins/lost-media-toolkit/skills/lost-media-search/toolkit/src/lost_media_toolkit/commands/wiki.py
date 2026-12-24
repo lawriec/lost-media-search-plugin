@@ -246,6 +246,7 @@ def page(**options: Unpack[PageOptions]) -> Result:
             items=[wiki_text.page_line(row) for row in found.rows],
             items_field="pages",
             subject=titles[0],
+            count=len(found.texts.of),
         )
         text = found.texts.joined(site)
     path = None

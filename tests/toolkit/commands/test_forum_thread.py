@@ -20,6 +20,7 @@ from tests.toolkit.commands.forum_run import (
     run,
 )
 from tests.toolkit.fake_web import Answer, FakeWeb, html_answer, json_answer
+from tests.toolkit.log_run import case, lines_of
 
 ADDRESS = f"https://{FORUM}{OLD}"
 RULES_ADDRESS = f"https://{FORUM}{RULES}"
@@ -68,6 +69,20 @@ def test_a_page_gives_each_post_with_its_author_and_its_edit(web: FakeWeb) -> No
         {"number": 1, "source": "live", "capture_time": None, "posts": 3}
     ]
     assert (result["page_count"], result["more"]) == (15, True)
+
+
+def test_the_search_log_has_the_number_of_the_posts(
+    web: FakeWeb, tmp_path: Path
+) -> None:
+    """A thread is one result file, and the posts are what the search found."""
+    folder = case(tmp_path)
+    web.add(f"{FORUM}{OLD}", page("thread-first"))
+
+    result = passed("thread", ADDRESS, *ONE_PAGE, "--investigation", str(folder))
+
+    [written] = lines_of(folder)
+    assert (written["command"], written["results"]) == ("forum thread", 3)
+    assert folder / written["files"][0] == Path(result["path"])
 
 
 def test_a_quote_is_apart_from_the_text_and_names_its_post(web: FakeWeb) -> None:

@@ -235,7 +235,9 @@ def check_period(since: str | None, until: str | None) -> None:
         )
 
 
-def folder_option[F: Callable[..., Result]](use: str) -> Callable[[F], F]:
+def folder_option[F: Callable[..., Result] | click.Command](
+    use: str,
+) -> Callable[[F], F]:
     """Give the option that names the investigation folder, with its use as the help."""
     return click.option(
         "--investigation",
@@ -248,7 +250,7 @@ def folder_option[F: Callable[..., Result]](use: str) -> Callable[[F], F]:
 
 def investigation_option[F: Callable[..., Result]](func: F) -> F:
     """Add the option that names the investigation folder of a paid command."""
-    use = " and gets the ledger of the paid calls and the result files"
+    use = " and gets the ledger of the paid calls, the search log and the result files"
     return folder_option(use)(func)
 
 
