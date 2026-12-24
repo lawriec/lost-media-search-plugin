@@ -13,8 +13,7 @@ from pathlib import Path
 import click
 import pytest
 from click.testing import CliRunner
-from filelock import FileLock
-from lost_media_toolkit.client import state
+from lost_media_toolkit.client import files, state
 from lost_media_toolkit.commands import log_rules, output
 from lost_media_toolkit.commands.cli import main
 from lost_media_toolkit.models.results import Result
@@ -431,16 +430,13 @@ def test_a_lock_that_stays_busy_is_only_a_warning(
     """The command has its result, so it does not wait for a long time."""
     monkeypatch.setattr(search_log, "LOCK_SECONDS", 0.1)
     web.add(CDX, answer("wayback-machine/cdx-one"))
-    run(*ONE)
-    [lock] = state.ensure("locks").glob("search-log-*")
-    web.add(CDX, answer("wayback-machine/cdx-one"))
 
-    with FileLock(lock):
+    with state.held(files.lock_name("search-log", folder.resolve() / FILE)):
         result = run(*ONE)
 
     assert result.exit_code == 0
     assert "stayed busy" in result.stderr
-    assert len(lines_of(folder)) == 1
+    assert not (folder / FILE).exists()
 
 
 @pytest.mark.skipif(sys.platform != "linux", reason="Only Linux permits these folders")
