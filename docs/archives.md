@@ -186,6 +186,10 @@ A binary capture gives a warning and no text file.
 - It compares each capture with the one before: first the set of links, and then the set of text lines.
   The order does not count, and neither does the scheme, `www.` or the default port of a link.
   A capture with no difference goes out of the list, because a page can have a new digest at each visit.
+- When a capture declares no charset, the command tries UTF-8 and then the charset of the capture before it.
+  The header, a byte order mark or the page can declare the charset.
+  Detection comes last, because it can give two charsets for two captures of one text, and each line with an accent then looks like a change.
+  A capture of ASCII bytes does not tell its charset, so the command keeps the earlier one.
 - A link is the address of an `a` or `area` element, a frame, a player, an audio or a video.
 - Each version gives up to 5 examples of each kind, and `diff_path` names a file with the full difference, the links first.
 - The result gives the longest period with captures that are left out, for the next call.

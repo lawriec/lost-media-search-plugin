@@ -171,6 +171,7 @@ The command reads each file as data and does not run it.
   In each other file, the command unpacks each zlib stream that it finds, because a Shockwave file holds many of them.
 - An address starts with `http://` or `https://`.
   A file name ends with one of the extensions in `services/game_names.py`, and a space ends the name.
+  For the extensions of a Java game, which are `.class`, `.jar`, `.wav`, `.au` and `.mid`, a longer word such as `ui.audio` or `java.class.path` is no name.
 - The result has `files` (`file`, `format`, `complete`) and `names` (`name`, `kind`, `file`).
   `kind` is `address` or `file`, and each name is there one time for each file.
 - A file whose end is missing, or whose data is damaged, gives the names up to that point.

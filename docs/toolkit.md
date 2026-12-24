@@ -89,7 +89,7 @@ A layer imports only the layers below it.
 
 | Layer | Role | Modules |
 | --- | --- | --- |
-| `commands` | The options and the result of each command | `cli.py`, a module for each command in the table above, `archive_options.py`, `archive_text.py`, `search_options.py`, `wiki_options.py`, `wiki_text.py`, `output.py` and `params.py` |
+| `commands` | The options and the result of each command | `cli.py`, a module for each command in the table above, `archive_options.py`, `archive_text.py`, `search_options.py`, `torrent_text.py`, `wiki_options.py`, `wiki_text.py`, `output.py` and `params.py` |
 | `services` | The logic for one external service or one job | `archives.py`, `archived_page.py`, `page_changes.py`, `wayback_machine.py`, `common_crawl.py`, `crawl_reader.py`, `crawl_index.py`, `crawls.py`, `url_keys.py`, `pages.py`, `records.py`, `wiki.py`, `wikidata.py`, `wiki_pages.py`, `wiki_api.py`, `frames.py`, `captions.py`, `clip_match.py`, `game_names.py`, `torrent.py`, `investigation.py`, `stop_check.py`, `open_steps.py`, `entry_file.py`, `local_setup.py`, `video_sites.py`, `web_services.py`, `web_page.py`, `gemini.py`, `transcription.py`, `media_source.py`, `model_service.py`, `kagi.py`, `ledger.py`, `torrent_indexes.py` and `torrent_rows.py` |
 | `client` | Each boundary to the outside | `http.py`, `policies.py` (the rules for each host), `network.py` (the proxy and the certificates), `ports.py` (a TCP check, and a free port), `process.py`, `ffmpeg.py`, `state.py`, `bittorrent.py` (libtorrent and the swarm), `browser.py` (Playwright and Chromium), `video.py` (PyAV), `web_file.py` (a video at a URL), `files.py` (the investigation folder) and `terminal.py` (stdout and stderr) |
 | `models` | The data types, the errors and the configuration | `results.py`, `captures.py`, `timestamps.py`, `errors.py`, `config.py`, `torrent_files.py`, `media.py`, `prices.py`, `search.py`, `site_sets.py` and `transcript.py` |
@@ -108,7 +108,7 @@ The contracts of `[tool.importlinter]` in the `pyproject.toml` at the repo root 
 
 - The modules of `commands` do not import each other.
   `cli.py` is above them, and `output.py` and `params.py` are below them.
-  `archive_options.py` and `archive_text.py` are parts of `archive.py`, `search_options.py` is a part of `search.py`, and `wiki_options.py` and `wiki_text.py` are parts of `wiki.py`, because of the file length.
+  `archive_options.py` and `archive_text.py` are parts of `archive.py`, `search_options.py` is a part of `search.py`, `torrent_text.py` is a part of `torrent.py`, and `wiki_options.py` and `wiki_text.py` are parts of `wiki.py`, because of the file length.
 - The services do not import each other, apart from the modules below them.
   `archives.py`, `archived_page.py` and `page_changes.py` are above the two archive services, because they ask the two.
   `pages.py` is the format of an archived page, and `url_keys.py` makes the URL key, which the two archive services share.

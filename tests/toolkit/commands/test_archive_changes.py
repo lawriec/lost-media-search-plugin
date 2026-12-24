@@ -402,3 +402,78 @@ def test_the_links_of_a_page_with_no_base_or_a_bad_one() -> None:
     assert pages.links(b"<a href=b>", "http://a.com/x/", None) == {"http://a.com/x/b"}
     bad = b"<base href='http://[bad'><a href=b>"
     assert pages.links(bad, "http://a.com/x/", None) == {"http://a.com/x/b"}
+
+
+FRENCH = "<p>Été à la plage, déjà vu</p>".encode("cp1252")
+IN_UTF_8 = "<p>café</p>".encode()
+FRENCH_AS_READ = pages.page_text(FRENCH, "text/html", None)
+
+
+def raw_page(body: bytes) -> httpx.Response:
+    """Give a page whose header names no charset, as an old server does."""
+    return httpx.Response(200, content=body, headers={"Content-Type": "text/html"})
+
+
+@pytest.mark.parametrize("between", [[], [b"<p>plain</p>"]], ids=["next", "later"])
+def test_a_page_with_no_charset_has_no_false_change(
+    web: FakeWeb, between: list[bytes]
+) -> None:
+    """Trap: detection gives another charset when a line comes to the same text.
+
+    A page of ASCII between the two does not tell its charset.
+    """
+    more = FRENCH + b"<p>news of the day</p>"
+    assert pages.charset_of(FRENCH, "text/html") != pages.charset_of(more, "text/html")
+    add_captures(web, [raw_page(body) for body in (FRENCH, *between, more)])
+
+    first, *_plain, last = passed("changes", "a.com", *ONLY)["versions"]
+
+    assert first["path"] is not None
+    if between:
+        text = Path(last["diff_path"]).read_text(encoding="utf-8")
+        [line] = [line for line in text.splitlines() if "plage" in line]
+        assert line == f"+ {FRENCH_AS_READ}"
+    else:
+        assert last["lines_added"] == {"count": 1, "examples": ["news of the day"]}
+        assert last["lines_removed"]["count"] == 0
+
+
+@pytest.mark.parametrize(
+    ("before", "after", "line"),
+    [(FRENCH, IN_UTF_8, "café"), (IN_UTF_8, FRENCH, "plage")],
+    ids=["to UTF-8", "from UTF-8"],
+)
+def test_a_page_can_change_its_charset(
+    web: FakeWeb, before: bytes, after: bytes, line: str
+) -> None:
+    """The charset of the capture before it is only the first one to try."""
+    add_captures(web, [raw_page(before), raw_page(after)])
+
+    _first, last = passed("changes", "a.com", *ONLY)["versions"]
+
+    [added] = last["lines_added"]["examples"]
+    assert line in added
+    assert "Ã" not in added
+
+
+def test_the_first_capture_also_gets_utf_8_first(web: FakeWeb) -> None:
+    """Trap: detection finds another charset in a page with one soft hyphen."""
+    before = "<p>Kinder\N{SOFT HYPHEN}programm</p>".encode()
+    after = before + b"<p>news of the day</p>"
+    assert pages.charset_of(before, "text/html") != "utf-8"
+    add_captures(web, [raw_page(before), raw_page(after)])
+
+    _first, last = passed("changes", "a.com", *ONLY)["versions"]
+
+    assert last["lines_added"] == {"count": 1, "examples": ["news of the day"]}
+    assert last["lines_removed"]["count"] == 0
+
+
+def test_a_byte_order_mark_declares_the_charset(web: FakeWeb) -> None:
+    """The charset of the capture before it also decodes these bytes, to noise."""
+    marked = "<p>Été à la mer</p>".encode("utf-16")
+    add_captures(web, [raw_page(FRENCH), raw_page(marked)])
+
+    _first, last = passed("changes", "a.com", *ONLY)["versions"]
+
+    assert last["lines_added"]["examples"] == ["Été à la mer"]

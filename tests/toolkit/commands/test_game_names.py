@@ -98,6 +98,17 @@ def test_the_names_come_from_the_plain_text_of_a_class_file() -> None:
     assert shown.splitlines() == ["2 names in Game.class:", "HELP.GIF", "level.dat"]
 
 
+def test_the_names_of_the_files_of_a_java_game_are_there() -> None:
+    """A word such as "ui.audio" or "java.class.path" is no name of a file."""
+    names = ["Ship.class", "game.jar", "snd/a.wav", "snd/b.au", "snd/c.MID"]
+    text = "\0".join([*names, "ui.audio", "a.middle", "java.class.path"])
+    Path("Game.class").write_bytes(b"\xca\xfe\xba\xbe" + text.encode() + b"\0")
+
+    result = envelope_of("Game.class")["result"]
+
+    assert [row["name"] for row in result["names"]] == names
+
+
 @pytest.mark.parametrize("kind", ["CWS", "ZWS", "Shockwave"])
 def test_the_names_before_damaged_data_are_there(kind: str) -> None:
     """The file is not complete, because the data after the damage is not read."""

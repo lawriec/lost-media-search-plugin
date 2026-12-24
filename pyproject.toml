@@ -175,7 +175,7 @@ containers = ["lost_media_toolkit.commands"]
 layers = [
   "cli",
   "archive | browser | captions | cost | doctor | find_clip | game_names | gemini | investigation | media | search | torrent | wiki",
-  "archive_options | archive_text | search_options | wiki_options | wiki_text",
+  "archive_options | archive_text | search_options | torrent_text | wiki_options | wiki_text",
   "output | params",
 ]
 

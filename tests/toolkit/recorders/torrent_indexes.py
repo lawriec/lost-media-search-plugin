@@ -1,4 +1,4 @@
-"""The requests of `lmt torrent search`, two for each index.
+"""The requests of `lmt torrent search`: two for each index, and page 2 of two.
 
 The subject is the free film Sintel of the Blender Foundation. The other word is in no
 torrent, and it is one word, because Filemood changes a word with a hyphen.
@@ -20,6 +20,13 @@ RECORDER = Recorder(
         Request(f"{index.name}-{name}", index.url, {**index.params, "q": words})
         for name, words in (("film", FILM), ("nothing", NOTHING))
         for index in INDEXES.values()
+    )
+    + tuple(
+        Request(
+            f"{index.name}-film-2", index.url, {**index.params, "q": FILM, **turn(2)}
+        )
+        for index in INDEXES.values()
+        if (turn := index.turn)
     ),
     hidden=(
         # The person who uploaded a torrent, in the answer of The Pirate Bay.

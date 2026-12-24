@@ -81,7 +81,7 @@ Wikidata has none, because its interface runs on the same system as the one of W
 
 `lmt doctor --only <name>` sends the requests of one check, and a service that already refuses gets no other request.
 
-- The name is the one that the doctor prints, in small letters with hyphens, such as `youtube-captions`.
+- The name is the one that the doctor prints, such as `YouTube captions`, or the same name in small letters with hyphens, such as `youtube-captions`.
   The option can repeat.
 - A name that no check has gives the code `unknown_check` with exit code 2, and the next step gives all the names.
 - The result has only the checks with these names, and it has no line `network`, because that state comes from many checks.

@@ -11,6 +11,13 @@ import click
 from lost_media_toolkit.client import terminal
 from lost_media_toolkit.commands import output
 from lost_media_toolkit.commands.params import INDEXES
+from lost_media_toolkit.commands.torrent_text import (
+    MOST_PAGES,
+    index_lines,
+    more_lines,
+    stopped_lines,
+    torrent_line,
+)
 from lost_media_toolkit.models.errors import (
     InvalidInputError,
     Partial,
@@ -22,7 +29,6 @@ from lost_media_toolkit.services import torrent, torrent_indexes
 
 if TYPE_CHECKING:
     from lost_media_toolkit.services.torrent import Download
-    from lost_media_toolkit.services.torrent_indexes import Answer
 
 STOP_MESSAGES = {
     "no metadata": "no metadata arrived in {limit} s.",
@@ -87,39 +93,7 @@ class SearchOptions(TypedDict):
 
     words: str
     index: tuple[str, ...]
-
-
-def torrent_line(row: dict[str, Any]) -> str:
-    """Give one line of the search result, with the parts that the indexes gave."""
-    files = ", ".join(row["matched_files"])
-    parts = (
-        row["infohash"],
-        row["name"],
-        None if row["size"] is None else size_text(row["size"]),
-        None if row["seeders"] is None else output.count_text(row["seeders"], "seed"),
-        row["date"],
-        ", ".join(row["indexes"]),
-        files and f"files: {files}",
-    )
-    return " | ".join(part for part in parts if part)
-
-
-def index_lines(answers: list[Answer]) -> list[str]:
-    """Give one line for the indexes that answered, and one for each other index."""
-    good = ", ".join(
-        f"{answer.index} ({len(answer.rows) or 'none'})"
-        for answer in answers
-        if answer.error is None
-    )
-    return [
-        *([f"Indexes that answered: {good}."] if good else []),
-        *(
-            f"{answer.index} {answer.state}: {answer.error} "
-            f"Its search page: {answer.link}"
-            for answer in answers
-            if answer.error is not None
-        ),
-    ]
+    pages: int
 
 
 @output.command("torrent search")
@@ -129,6 +103,13 @@ def index_lines(answers: list[Answer]) -> list[str]:
     multiple=True,
     metavar="NAME",
     help="Ask only this index. Give the option again for one more.",
+)
+@click.option(
+    "--pages",
+    type=click.IntRange(1, MOST_PAGES),
+    default=1,
+    show_default=True,
+    help="Read at most this number of pages of bitsearch and of filemood.",
 )
 def search(**options: Unpack[SearchOptions]) -> Result:
     """Search the torrent indexes, and join their results by info hash.
@@ -140,7 +121,8 @@ def search(**options: Unpack[SearchOptions]) -> Result:
     filemood searches the names of the files inside a torrent, and matched_files
     gives at most the first five that match: lmt torrent info gives all files. The
     others search the name of the torrent.
-    Each index gives only its first page, which is 15 to 100 torrents.
+    The first page of an index is 15 to 100 torrents. Only bitsearch and filemood give
+    more pages, with 20 torrents each, and each page takes about 5 seconds.
 
     torrents gives infohash, name, size (in bytes), file_count, seeders, leechers,
     date, indexes, matched_files, torrent_url, pages and magnet.
@@ -155,6 +137,8 @@ def search(**options: Unpack[SearchOptions]) -> Result:
 
     indexes gives the state of each index: ok, empty, refused or failed. link is its
     search page for a browser, and reason tells why it refused or failed.
+    total is the number of torrents that the index says it has. more is true when the
+    command did not read them all, and null when the index does not tell.
     The code indexes_failed means that no index answered.
     """
     words = options["words"].strip()
@@ -167,7 +151,7 @@ def search(**options: Unpack[SearchOptions]) -> Result:
             "`lmt torrent search sintel`.",
             code="no_query",
         )
-    answers = torrent_indexes.search(words, options["index"])
+    answers = torrent_indexes.search(words, options["index"], options["pages"])
     rows = torrent_indexes.join(answers)
     data: dict[str, Any] = {
         "query": words,
@@ -181,13 +165,16 @@ def search(**options: Unpack[SearchOptions]) -> Result:
         raise torrent_indexes.no_answer(
             answers, Partial(result=data, text="\n".join(lines))
         )
-    for line in index_lines(problems):
+    stopped = stopped_lines(answers)
+    for line in [*index_lines(problems), *stopped]:
         terminal.warn(line)
     count = output.count_text(len(rows), "torrent") if rows else "no torrents"
     summary = f"{count} for '{words}'"
     heading = [
         f"{summary}{':' if rows else '.'}",
         *lines,
+        *stopped,
+        *more_lines(answers, options["pages"]),
         *([] if rows else [NO_PROOF]),
     ]
     return Result(

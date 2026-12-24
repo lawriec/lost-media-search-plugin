@@ -9,7 +9,7 @@ from pathlib import Path
 import pytest
 from click.testing import CliRunner
 from lost_media_toolkit.commands.cli import main
-from lost_media_toolkit.services import torrent
+from lost_media_toolkit.services import torrent, torrent_indexes
 
 pytestmark = pytest.mark.live
 
@@ -68,3 +68,14 @@ def test_search_gives_a_magnet_that_info_takes_with_no_change() -> None:
     assert facts["ok"], facts["error"]
     assert facts["result"]["metadata"] is True
     assert facts["result"]["infohash"] == best["infohash"]
+
+
+def test_search_reads_the_second_page_of_an_index() -> None:
+    """Bitsearch has many torrents of the film, and its page 2 gives new ones."""
+    envelope = envelope_of("search", "sintel", "--index", "bitsearch", "--pages", "2")
+
+    assert envelope["ok"], envelope["error"]
+    [index] = envelope["result"]["indexes"]
+    assert index["reason"] is None
+    assert index["total"] > index["count"] > torrent_indexes.PAGE_ROWS
+    assert index["more"] is True

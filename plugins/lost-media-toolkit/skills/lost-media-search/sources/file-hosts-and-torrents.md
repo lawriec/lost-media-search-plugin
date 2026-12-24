@@ -198,7 +198,8 @@ Use it early, because a web search shows few torrents.
   Open its `link` in a browser, or run the command again later with `--index <name>`.
   Record the index as "not checked", and not as a dead end.
 - **Many results.**
-  Add a year, a format or a group name, because an index gives only its first page.
+  When `more` is true for an index, read more with `--pages 5`, or add a year, a format or a group name.
+  Only Bitsearch and Filemood have more pages.
 - **Results that do not fit.**
   Filemood finds a part of a word, such as "sintel" in "macosintel".
   It reads a hyphen as a space, ignores quotation marks, and can leave out a short word such as "no".
