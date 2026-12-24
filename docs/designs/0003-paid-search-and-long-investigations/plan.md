@@ -1,6 +1,6 @@
 # 0003: Paid search and long investigations, implementation plan
 
-Status: Active
+Status: Complete
 
 For [PRD 0003](prd.md).
 
@@ -149,7 +149,7 @@ Done when:
 - `sources/blind-spots.md` and each table of indexes exist, with their rows in the routing table.
   Principle 8 of `docs/principles.md` names `sources/blind-spots.md`.
 - Each address of a table answered one time during the work, and the pull request says so.
-- No text of the skill gives a price or a rule to save paid calls, and no text names `/goal`.
+- No text of the skill gives a price of a paid call of the toolkit or a rule to save paid calls, and no text names `/goal`.
 - The README has the sections of the specification.
   It says for each app if somebody tested the permission steps.
 - The scenario files in `acceptance/` have the changes of the specification.
@@ -181,17 +181,23 @@ The scenarios are the Gherkin files in `acceptance/`.
 An agent runs each scenario in Claude Code and in Codex CLI, with the plugin as a user gets it.
 CI does not run them.
 
-The PRD asks for one run of some hours in Claude Code and one in Codex.
-Proposed: the maintainer selects the target and starts each run, because a run uses hours of the plan of the maintainer.
+The PRD asks for one long run in Claude Code and one in Codex.
+The length of a run is no measure: the measure is that the agent stops only for a true reason of the stop rule.
+Proposed: the maintainer selects the target and starts each run, because a run uses a large part of the plan of the maintainer.
 Proposed: each long run has a cost limit of 5 USD and the depth `all avenues`.
 
 Done when:
 
 - Each scenario passes in the two harnesses, or its failure is a finding with a correction.
 - Each long run kept the method.
-  It wrote the state after each avenue, it stopped only for one of the four reasons, and each dead end has its method.
+  At its stop, `INVESTIGATION.md` had the correct state of each avenue, it stopped only for a true reason of the stop rule, and each dead end has its method.
   Its report names the blind spots that stay open, and gives the total cost one time.
 - The README of the plugin records the results.
+
+The maintainer released version 3.0.0 on 2026-12-24 with one point of this package not done.
+No long run stopped only for a true reason of the stop rule: three runs in Claude Code failed, and the run in Codex is not complete.
+No run tested the last corrections.
+The README of the plugin gives these results.
 
 ### Package G: the release
 
@@ -210,20 +216,21 @@ The others are in the "Open points" of a specification, and a package waits for 
 
 | Question | Waits |
 | --- | --- |
-| Is the candidate branch with one final pull request correct, or does each package go into `main` with its own approval? | B1 and C |
-| Is the limit of 2 USD of Kagi credit and 1 USD of Gemini correct for the build? | B1 |
+| Is the candidate branch with one final pull request correct, or does each package go into `main` with its own approval? Answer: the candidate branch | B1 and C |
+| Is the limit of 2 USD of Kagi credit and 1 USD of Gemini correct for the build? Answer: yes | B1 |
 | The specifications propose four more files at the root of `docs/`: `refused-candidates.md`, `costs.md`, `wiki.md` and `browser.md`. Are they correct? Answer: yes | A, B1, E1, E3 |
 | Does the maintainer select the target and start each long run, or does the agent do it? | F |
 | Is principle 4 the correct place for the rule that the plugin needs no other plugin? Answer: yes | A |
 | Does the language rule also apply to an issue and a Discussion? Answer: no | A |
-| Is it correct that a paid call stops outside an investigation folder, also for a search by hand? | B1 |
-| Is it correct that `lmt archive get` asks Common Crawl only when the Wayback Machine has no capture in the period? | C |
-| Is the new command `lmt archive crawls` correct for the list of the crawls? | C |
-| Is it correct that `lmt archive changes` has no `--resume`, and continues with a shorter period? | C |
-| Can the agent use `lmt torrent info` with no question, after one warning about the IP address at the alignment? | D |
-| Can the first run of `lmt browser` download Chromium with no question, or does the agent ask first? | E3 |
-| Is `defusedxml` acceptable as a new base package? | E2 |
-| Do the long lines for the constant tones and for the closed captions stay in the skill? | E4 |
+| Is it correct that a paid call stops outside an investigation folder, also for a search by hand? Answer: yes | B1 |
+| Is it correct that `lmt archive get` asks Common Crawl only when the Wayback Machine has no capture in the period? Answer: yes | C |
+| Is the new command `lmt archive crawls` correct for the list of the crawls? Answer: yes | C |
+| Is it correct that `lmt archive changes` has no `--resume`, and continues with a shorter period? Answer: yes | C |
+| Can the agent use `lmt torrent info` with no question, after one warning about the IP address at the alignment? Answer: yes | D |
+| Can the first run of `lmt browser` download Chromium with no question, or does the agent ask first? Answer: with no question | E3 |
+| Does the sandbox of Chromium stay on where Chromium does not start with it: in the sandbox of Codex CLI, and on Ubuntu with its default until the user adds a profile? The build keeps it on | E3 |
+| Is `defusedxml` acceptable as a new base package? Answer: yes | E2 |
+| Do the long lines for the constant tones and for the closed captions stay in the skill? Answer: yes | E4 |
 
 ## Facts that the build settles
 
@@ -233,13 +240,15 @@ These facts can change a package.
 | Fact | Package |
 | --- | --- |
 | If `uv run task start` passes on a Linux runner of GitHub. Answer: yes | A |
-| If a 429 answer of Kagi tells the rate limit from the spending cap, and if a request with an error costs money | B2 |
-| If a set of sites works for news and podcasts, and with more than 15 sites | B2 |
-| If the CDX server accepts a filter on the URL key, and gives 50,000 lines in one answer | C |
-| What `data.commoncrawl.org` gives at a rate limit, which no test met | C |
-| If the fetch tools of the harnesses give the full answer of each index of the tables | D |
-| If Fandom counts the requests to all its wikis together | E1 |
-| If Chromium starts with its sandbox on: on Ubuntu, on Windows and in the sandbox of Codex CLI | E3 |
-| If `numpy` makes the start of each command slower | E4 |
-| If the auto mode of Claude Code permits the start line of the toolkit each time | F |
-| If a run of some hours keeps the method in Codex after a compaction | F |
+| If a 429 answer of Kagi tells the rate limit from the spending cap, and if a request with an error costs money. Not settled: no test met a 429, and only the billing page shows the cost of an error | B2 |
+| If a set of sites works for news and podcasts, and with more than 15 sites. Answer: yes | B2 |
+| If the CDX server accepts a filter on the URL key, and gives 50,000 lines in one answer. Answer: yes | C |
+| What `data.commoncrawl.org` gives at a rate limit, which no test met. Answer: the build met none, and a missing file gives 404 | C |
+| If the fetch tools of the harnesses give the full answer of each index of the tables. Answer for Claude Code: yes for most, and the traps in the tables name the others. Codex and the desktop apps have no test | D |
+| If Fandom counts the requests to all its wikis together. Not settled: 30 requests to one wiki in 6 s, and then one to a second wiki, met no limit. So one pace for each wiki is sufficient | E1 |
+| If Chromium starts with its sandbox on: on Ubuntu, on Windows and in the sandbox of Codex CLI. Answer: yes on Windows, on Ubuntu only when the system permits user namespaces, and no in the sandbox of Codex CLI | E3 |
+| If `numpy` makes the start of each command slower. Answer: yes, by about 75 ms, from 318 ms to 393 ms for `lmt --help` | E4 |
+| If the auto mode of Claude Code permits the start line of the toolkit each time. Answer: yes, also for `lmt browser`: 0 refused commands in each session of three long runs with no allow list | F |
+| If the work alone in Claude Code keeps the method after a compaction. Answer: yes, in two runs: after two automatic compactions in the work alone of the second run, and after one in that of the third. In the second run, the agent read `INVESTIGATION.md` again each time, and lost only the start line for `yt-dlp`. In each run, it kept the stop rule, the limits and the ban on messages | F |
+| If a long run stops only for a true reason of the stop rule. Not proved: three runs in Claude Code stopped while the agent could still work alone. The agent ran `lmt check-stop` before the stops of the third run, and it gave the user steps that another route does. The command now lists the open leads and entries | F |
+| If a long run keeps the method in Codex after a compaction. Open: the usage limit of the plan stopped the run too early to show it | F |

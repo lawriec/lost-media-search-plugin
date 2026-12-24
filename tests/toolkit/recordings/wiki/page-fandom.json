@@ -1,0 +1,15 @@
+{
+  "service": "Wikis",
+  "recorded": "2026-12-23",
+  "request": {
+    "method": "GET",
+    "url": "https://lostmediaarchive.fandom.com/api.php?action=parse&page=Chuckles+The+Clown&prop=wikitext%7Csections%7Cexternallinks%7Clanglinks%7Crevid&format=json&formatversion=2"
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json; charset=utf-8"
+    },
+    "text": "{\"parse\":{\"title\":\"Chuckles The Clown\",\"pageid\":122331,\"revid\":307121,\"langlinks\":[],\"externallinks\":[],\"sections\":[],\"showtoc\":false,\"wikitext\":\"[[File:Chuckles The Clown.png|thumb]]\\nChuckles The Clown is an animated short film created by Nancy Snyder that aired on Spike And Mike's Sick And Twisted Festival Of Animation in 1993. The film is about a clown that is very psychotic to everyone around him, especially to people who guest star on his own TV show, even showing him doing magic tricks that involves him killing people in the end and just being very insane and creepy as the kids watch on in horror while Chuckles is doing these very shocking stuff to these very nice people that was guest starring on his TV show. The Film is very gory and violent and it only aired once on the Sick And Twisted part of the Spike and Mike Festival and it never appeared again. Nothing can be found of the film and there's little to no information about the film online, It wasn't even mentioned on Outlaw Animation a book about the Spike And Mike Festivals and they're films. All the can be found of the film is one screenshot taken from the 1993 Spike And Mike's Sick And Twisted Festival Of Animation flyer.\\n[[Category:Lost Short films]]\\n[[Category:Lost Animation]]\\n[[Category:Lost Movies]]\"}}"
+  }
+}

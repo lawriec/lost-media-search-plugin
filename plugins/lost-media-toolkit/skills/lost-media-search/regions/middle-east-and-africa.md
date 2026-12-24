@@ -18,15 +18,13 @@ Each address below answered a script in 2026-12, if its entry does not say somet
 
 ## Web search
 
-- **`lmt search` with a region**: `--region tr` is for Turkey, and `--region za` is for South Africa.
-  There is no region for an Arabic country, Iran, Israel or another African country.
-  So write the query in the language of the country.
+- **`lmt search` with a region**: use the code of the country, such as `eg` for Egypt, `ir` for Iran, `il` for Israel or `ng` for Nigeria.
+  A region does not translate, so write the query in the language of the country.
   Trap: `--region ar` is Argentina, and not Arabic.
 
 ## Lost media wikis
 
-The file about wikis gives the search line for a Fandom wiki.
-Put one of these addresses in the place of `<wiki>`:
+Search them with `lmt wiki search <wiki> "<words>"`, and put one of these names in the place of `<wiki>`:
 
 | Wiki | `<wiki>` | It gives |
 | --- | --- | --- |
@@ -35,10 +33,9 @@ Put one of these addresses in the place of `<wiki>`:
 | Spacetoon Wiki (English) | `spacetoon.fandom.com` | About 370 articles on the Arabic children's channel, its programmes and its dub studio, Venus Centre. It is not a list of lost media |
 
 - **All articles for one channel, format or distributor.**
-  Use the categories of the Turkish wiki: `Kategori:Cine5`, `Kategori:Show TV`, `Kategori:TRT 1`, `Kategori:VCD`, `Kategori:DVD` or `Kategori:FİLMA LTD.`.
-  In the search line for a Fandom wiki, replace `list=search`, `srwhat`, `srlimit` and `srsearch` with `list=categorymembers`, `cmlimit=500` and `cmtitle=<category>`.
-  Then read `.query.categorymembers[].title`.
-- **All lost dubs on the Arabic wiki**: the category `تصنيف:دبلجات مفقودة`.
+  Use the categories of the Turkish wiki: `Cine5`, `Show TV`, `TRT 1`, `VCD`, `DVD` or `FİLMA LTD.`.
+  List one with `lmt wiki category kayipmedyawiki.fandom.com/tr "Cine5"`.
+- **All lost dubs on the Arabic wiki**: the category `دبلجات مفقودة`.
 - **No wiki for the country**: no lost media wiki is known for Iran, Israel or an African country.
   Use the English wikis and the local terms.
 
@@ -48,12 +45,12 @@ Put one of these addresses in the place of `<wiki>`:
 
 - **İzlesene, an old Turkish video site with uploads of users.**
   It had recordings of Turkish TV, such as episodes of *Susam Sokağı*, the Turkish *Sesame Street*.
-  The live site gives a script no page (TLS error, checked 2026-12), so give `https://www.izlesene.com/` to the user.
+  The live site gives a script no page (TLS error, checked 2026-12), so open `https://www.izlesene.com/` in a browser.
   The address of a video has the form `izlesene.com/video/<title>/<number>`.
   List the archived pages by the start of the title, with hyphens and with no Turkish letters:
 
   ```bash
-  lmt wayback "izlesene.com/video/susam-sokagi" --match prefix --collapse urlkey
+  lmt archive list "izlesene.com/video/susam-sokagi" --match prefix --collapse urlkey
   ```
 
   Trap: an archived page can give only the player and the number of the video, and not the address of the file.
@@ -77,12 +74,12 @@ Put one of these addresses in the place of `<wiki>`:
 - **The archive channel of Egyptian state TV**, Maspero Zaman: `https://www.youtube.com/@MasperoZaman/search?query=<words>` searches in the channel.
 - **Christian satellite channels.**
   They bought or dubbed children's series, dramas and films, and SAT-7 PLUS shows many of them in Arabic and Persian.
-  Search with `lmt search 'site:sat7plus.org <title>'`, or read the lists `https://sat7plus.org/ar/series` and `https://sat7plus.org/fa/series` in the browser of the harness.
+  Search with `lmt search 'site:sat7plus.org <title>'`, or read the lists `https://sat7plus.org/ar/series` and `https://sat7plus.org/fa/series` in a browser.
   Trap: a script gets an empty page, because the site needs scripts.
   Trap: the same title can be a later dub, so compare the voices with an old recording.
 - **Credits and channels of Arabic works**: elCinema, `https://elcinema.com/en/search/?q=<title>`, with a title in Arabic or in Latin letters.
   Its page `https://elcinema.com/en/tvguide/` gives the current listings of each channel, which show a rerun.
-  Trap: it has no old listings there, so look for an archived copy of a past date with `lmt wayback`.
+  Trap: it has no old listings there, so look for an archived copy of a past date with `lmt archive list`.
 
 ## Iran
 
@@ -91,8 +88,8 @@ Put one of these addresses in the place of `<wiki>`:
   Write `%20` for each space in the words.
   It gives at most 10 videos, so change the words to see more.
   Trap: the page with the terms of this API does not answer (HTTP 503, checked 2026-12).
-  If the search refuses a request, stop its use, and give the user the link `https://www.aparat.com/search/<words>`.
-  Trap: `yt-dlp` cannot read a video page of Aparat (checked 2026-12), so give the user the link to the video.
+  If the search refuses a request, stop its use, and open `https://www.aparat.com/search/<words>` in a browser.
+  Trap: `yt-dlp` cannot read a video page of Aparat (checked 2026-12), so open the page in a browser.
 
   ```bash
   curl -sL -A "lost-media-toolkit" "https://www.aparat.com/etc/api/videoBySearch/text/<words>/perpage/10" | jq -r '.videobysearch[] | "\(.create_date) \(.uid) \(.title)"'
@@ -109,8 +106,8 @@ Put one of these addresses in the place of `<wiki>`:
   Open the tab "Archive" of the results, because it can hold many more items than the tab "Movies".
   The catalogue `https://catalogue.jfc.org.il/en/` searches by title and by director.
   Trap: the results of both load with scripts.
-  So use the browser of the harness, or give the link to the user.
-- **Programmes of the public broadcaster**: `https://www.kan.org.il/` refuses a script (HTTP 403, checked 2026-12), so give the link to the user.
+  So use a browser.
+- **Programmes of the public broadcaster**: `https://www.kan.org.il/` refuses a script (HTTP 403, checked 2026-12), so use a browser.
 
 ## Africa
 
@@ -141,7 +138,7 @@ Put one of these addresses in the place of `<wiki>`:
   Trap: its API gives an error (HTTP 500, checked 2026-12).
 
 - **Seasons and dates of South African and pan-African TV**: `https://www.tvsa.co.za/`.
-  It refuses a script (HTTP 403, checked 2026-12), so give the link to the user.
+  It refuses a script (HTTP 403, checked 2026-12), so use a browser.
 
 - **State broadcasters**: ask the broadcaster, because its site shows the current programmes and no old ones.
   NTA (Nigeria), `https://www.nta.ng/`, still airs a programme "From the Archives", so it holds old recordings.
@@ -154,18 +151,18 @@ Put one of these addresses in the place of `<wiki>`:
   The user reads the pages with a free account, and searches a word with `https://gazetearsivi.milliyet.com.tr/liste?basitArama=<word>`.
   Trap: the word search gave an error (HTTP 504, checked 2026-12), so go by the date.
   Trap: worn pages are missing, and the site does not let a person save a page.
-- ***Cumhuriyet* (Turkey)**: `https://www.cumhuriyetarsivi.com/` has a certificate that is not correct (checked 2026-12), so give the link to the user.
+- ***Cumhuriyet* (Turkey)**: `https://www.cumhuriyetarsivi.com/` has the certificate of another site (checked 2026-12), so a browser stops too: give the link to the user.
 - **Newspapers of Israel and of the Jewish communities**: `https://www.nli.org.il/en/newspapers/`.
   It refuses a script with a captcha (checked 2026-12), so give the link to the user.
 - ***Daily Graphic* (Ghana) on Google Books.**
   Each issue is one entry with a preview, and its title has the date: "Daily Graphic: Issue 7516 December 10 1974".
   Find an issue with `lmt search 'site:books.google.com "Daily Graphic" "December 10 1974"'`, with the date in this form.
-  Then give the user `https://books.google.com/books?id=<ID>&q=<word>`, which searches in that issue.
+  Then give the user `https://books.google.com/books?id=<ID>&q=<word>`, which searches in that issue, because the site gives a script a captcha.
   The same publisher, Graphic Communications Group, also has *The Mirror* and the entertainment paper *Graphic Showbiz* there.
 
 ## Shops
 
-Each of these refuses a script (HTTP 403 with a challenge, checked 2026-12), so give the link to the user.
+Each of these refuses a script (HTTP 403 with a challenge, checked 2026-12), so use a browser.
 
 | Country | Site | It sells |
 | --- | --- | --- |

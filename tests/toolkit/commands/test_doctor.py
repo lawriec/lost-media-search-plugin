@@ -8,7 +8,7 @@ from pathlib import Path
 import httpx
 import pytest
 from click.testing import CliRunner
-from lost_media_toolkit.client import ports, process
+from lost_media_toolkit.client import process
 from lost_media_toolkit.commands import doctor, output
 from lost_media_toolkit.commands.cli import main
 from lost_media_toolkit.models.errors import (
@@ -16,22 +16,15 @@ from lost_media_toolkit.models.errors import (
     ServiceFailedError,
     SetupMissingError,
 )
-from lost_media_toolkit.models.results import Check
+from lost_media_toolkit.models.results import Check, DoctorCheck
 from lost_media_toolkit.services import local_setup
 
-from tests.toolkit.commands.test_commoncrawl import COLLINFO, index
-from tests.toolkit.commands.test_search import CONFIG, SEARCH
-from tests.toolkit.commands.test_wayback import AVAILABLE, CDX, wayback
-from tests.toolkit.fake_searxng import FakePrograms
+from tests.toolkit.commands import test_torrent_search
+from tests.toolkit.commands.archive_run import AVAILABLE, CDX, wayback
+from tests.toolkit.fake_browser import FakeBrowser
+from tests.toolkit.fake_crawls import COLLINFO, DATA, FakeCrawls
 from tests.toolkit.fake_web import FakeWeb
 from tests.toolkit.recorded import answer
-from tests.toolkit.services.test_archive_checks import (
-    check_answers,
-    crawl_list,
-    newest_crawl,
-)
-from tests.toolkit.services.test_searxng_checks import indexes
-from tests.toolkit.services.test_searxng_server import ARCHIVE, source_archive
 from tests.toolkit.services.test_video_sites import (
     BAD_GATEWAY,
     SIGN_IN,
@@ -39,6 +32,7 @@ from tests.toolkit.services.test_video_sites import (
     YtDlp,
 )
 from tests.toolkit.services.test_web_services import add_answers
+from tests.toolkit.services.test_wiki_checks import add_wikis
 
 CHECKS = [
     "state folder",
@@ -55,19 +49,20 @@ CHECKS = [
     "Niconico",
     "Bilibili",
     "Internet Archive search",
+    "Reddit archive",
     "Wikipedia",
     "Lost Media Wiki",
     "Lost Media Archive",
-    "Reddit archive",
     "Wayback",
     "Common Crawl",
-    "SearXNG",
-    "contact address",
+    "torrent indexes",
+    "Kagi key",
     "Gemini key",
     "Gemini model",
     "torrent",
+    "browser",
 ]
-LOCAL_CHECKS = [*CHECKS[:6], "contact address", "Gemini key", "torrent"]
+LOCAL_CHECKS = [*CHECKS[:6], "Kagi key", "Gemini key", "torrent", "browser"]
 MODELS = "generativelanguage.googleapis.com/v1/models"
 
 ANSWERS = {
@@ -85,28 +80,21 @@ ANSWERS = {
 
 
 class Calls:
-    """The commands of the programs that the doctor runs, with an answer for each one.
+    """The programs that the doctor runs, with an answer for each one."""
 
-    yt-dlp reads each video, and the fake programs of SearXNG answer each other
-    command.
-    """
-
-    def __init__(self, programs: FakePrograms, web: FakeWeb) -> None:
+    def __init__(self, web: FakeWeb) -> None:
         """Start with no calls."""
         self.calls: list[tuple[str, ...]] = []
-        self.programs = programs
         self.web = web
         self.sites = YtDlp()
 
     def run(
-        self, args: Sequence[str], *, timeout: float, **options: object
+        self, args: Sequence[str], *, timeout: float, **_options: object
     ) -> process.Completed:
         """Give the answer of the program, with no real process."""
         command = tuple(args)
-        if command not in ANSWERS and str(command[-1]).startswith("https://"):
-            return self.sites.run(args, timeout=timeout, allow=range(256))
         if command not in ANSWERS:
-            return self.programs.run(args, timeout=timeout, **options)
+            return self.sites.run(args, timeout=timeout, allow=range(256))
         self.calls.append(command)
         assert timeout > 0
         return process.Completed(command, 0, ANSWERS[command], "")
@@ -120,20 +108,20 @@ def tools(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> Calls:
     """
     web = FakeWeb.install(monkeypatch, tmp_path / "state")
     web.add(MODELS, answer("model-service/model"), answer("model-service/models"))
-    web.add(ARCHIVE, source_archive())
-    web.add(CONFIG, answer("searxng/config"))
-    web.add(SEARCH, indexes("google cse", "yahoo", "yandex"))
     web.add(AVAILABLE, wayback("available-latest"))
     web.add(CDX, wayback("cdx-one"))
-    web.add(COLLINFO, crawl_list())
-    web.add(index(newest_crawl()), *check_answers())
+    FakeCrawls.install(web)
     add_answers(web)
-    calls = Calls(FakePrograms.install(monkeypatch), web)
+    FakeBrowser.install(monkeypatch, tmp_path)
+    add_wikis(web)
+    test_torrent_search.add_answers(web)
+    calls = Calls(web)
     monkeypatch.setattr(local_setup.process, "run", calls.run)
     monkeypatch.setattr(
         local_setup.imageio_ffmpeg, "get_ffmpeg_exe", lambda: "/bin/ffmpeg"
     )
     monkeypatch.setenv("GEMINI_API_KEY", "k-1")
+    monkeypatch.setenv("KAGI_API_KEY", "s-1")
     monkeypatch.delenv("GOOGLE_API_KEY", raising=False)
     monkeypatch.delenv("LMT_GEMINI_MODEL", raising=False)
     return calls
@@ -205,7 +193,6 @@ def test_the_local_form_sends_no_request(tools: Calls) -> None:
     assert set(tools.calls) == set(ANSWERS)
     assert tools.web.requests == []
     assert tools.sites.commands == []
-    assert tools.programs.alive == set()
 
 
 def test_the_local_form_checks_the_variables_of_the_network(
@@ -224,17 +211,48 @@ def test_the_local_form_checks_the_variables_of_the_network(
 def test_with_no_key_the_doctor_passes_and_tells_how_to_get_one(
     monkeypatch: pytest.MonkeyPatch, form: list[str]
 ) -> None:
-    """The key is optional, because only ask and transcribe need it."""
+    """The keys are optional, and each check tells what its key adds."""
     monkeypatch.delenv("GEMINI_API_KEY")
+    monkeypatch.delenv("KAGI_API_KEY")
 
     result = CliRunner().invoke(main, ["doctor", *form])
 
     assert result.exit_code == 0
     assert "skip    Gemini key: GEMINI_API_KEY is not set." in result.stdout
+    assert "The key adds `lmt ask` and `lmt transcribe`." in result.stdout
     assert "https://aistudio.google.com/apikey" in result.stdout
+    assert "skip    Kagi key: KAGI_API_KEY is not set." in result.stdout
+    assert "The key adds `lmt search`: searches with operators" in result.stdout
+    assert "a spending cap at https://kagi.com/api/billing" in result.stdout
+    assert "https://kagi.com/api/keys" in result.stdout
+    assert "export KAGI_API_KEY=<key>" in result.stdout
     assert "Do not give the key in the conversation" in result.stdout
     assert "On Windows" in result.stdout
     assert "ok      ffmpeg: ffmpeg 9.0" in result.stdout
+
+
+def test_the_check_of_the_kagi_key_sends_no_request(tools: Calls) -> None:
+    """A search costs money, so the check says that it did not test the key."""
+    checks = by_name(doctor.run_checks())
+
+    assert checks["Kagi key"].state == "ok"
+    assert "does not test the key" in checks["Kagi key"].detail
+    assert tools.web.to("kagi.com") == []
+
+
+@pytest.mark.usefixtures("tools")
+def test_a_kagi_key_that_no_header_can_hold_is_a_failure(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """A copy can hold a line break, and the check does not show the key."""
+    monkeypatch.setenv("KAGI_API_KEY", "s-one\ns-two")
+
+    check = by_name(doctor.run_checks())["Kagi key"]
+
+    assert check.state == "fail"
+    assert "a line break" in check.detail
+    assert "copy the key again" in check.remedy
+    assert "s-one" not in check.detail
 
 
 def test_a_failure_names_the_form_to_run_again(
@@ -376,15 +394,16 @@ def test_a_tool_with_no_uvx_that_runs_fails_with_the_uv_remedy(
 def test_a_check_that_raises_a_toolkit_error_is_a_failure() -> None:
     """A check that stops with an error does not stop the doctor.
 
-    The name of the failure comes from the name of the function.
+    Each check of the call fails, because none of them has a result.
     """
 
-    def check_wayback() -> Check:
+    def ask() -> Check:
         message = "web.archive.org did not answer."
         raise ServiceFailedError(message, not_done="x.", next_step="allow access.")
 
-    assert doctor.run_check(check_wayback) == [
-        Check("wayback", "fail", "web.archive.org did not answer.", "Allow access.")
+    assert doctor.run_check(DoctorCheck(("Wayback", "Captures"), ask)) == [
+        Check(name, "fail", "web.archive.org did not answer.", "Allow access.")
+        for name in ("Wayback", "Captures")
     ]
 
 
@@ -415,9 +434,10 @@ def test_a_long_report_is_on_stdout_and_in_no_file(
 ) -> None:
     """The agent needs each check, and the current folder is no investigation."""
     monkeypatch.delenv("GEMINI_API_KEY")
+    monkeypatch.delenv("KAGI_API_KEY")
     late = ServiceFailedError("x", not_done="x.", next_step="x.", code=TIMEOUT)
     tools.sites.ends = {site.name: late for site in SITES}
-    for route in (AVAILABLE, COLLINFO):
+    for route in (AVAILABLE, COLLINFO, DATA):
         tools.web.routes[route] = [httpx.ConnectError("refused")]
 
     result = CliRunner().invoke(main, ["doctor"])
@@ -430,15 +450,11 @@ def test_a_long_report_is_on_stdout_and_in_no_file(
 
 
 def test_a_closed_network_is_a_defect_of_the_set_up(tools: Calls) -> None:
-    """When no service on the web answers, the cause is the network.
-
-    The install of SearXNG sends its request five times.
-    """
+    """When no service on the web answers, the cause is the network."""
     closed = ServiceFailedError("x", not_done="x.", next_step="x.", code=TIMEOUT)
     tools.sites.ends = {site.name: closed for site in SITES}
-    for route in tools.web.routes:
-        if not route.startswith(ports.LOCAL):
-            tools.web.routes[route] = [httpx.ConnectError("refused")] * 5
+    for route in [*tools.web.routes, DATA]:
+        tools.web.routes[route] = [httpx.ConnectError("refused")] * 5
 
     result = CliRunner().invoke(main, ["doctor", "--json"])
 
@@ -456,9 +472,8 @@ def test_a_dead_proxy_is_no_answer_of_the_web(tools: Calls) -> None:
     closed = ServiceFailedError("x", not_done="x.", next_step="x.", code=TIMEOUT)
     tools.sites.ends = {site.name: closed for site in SITES}
     dead = NetworkBlockedError("x.", not_done="x.", next_step="start the proxy.")
-    for route in tools.web.routes:
-        if not route.startswith(ports.LOCAL):
-            tools.web.routes[route] = [dead]
+    for route in [*tools.web.routes, DATA]:
+        tools.web.routes[route] = [dead]
 
     checks = by_name(doctor.run_checks())
 

@@ -76,6 +76,12 @@ def extract_audio(source: Path, target: Path) -> None:
     _write(target, "-i", str(source), "-map", "0:a:0", "-vn", *ONE_CHANNEL)
 
 
+def extract_samples(source: Path, target: Path, *, rate: int) -> None:
+    """Write the first sound of a file as raw samples of 16 bits, in one channel."""
+    form = ("-ac", "1", "-ar", str(rate), "-f", "s16le")
+    _write(target, "-i", str(source), "-map", "0:a:0", *form)
+
+
 def cut(source: Path, target: Path, *, start: float, end: float | None) -> None:
     """Copy one part of a file, or the rest of it, with no new encoding.
 

@@ -5,6 +5,7 @@ import importlib.abc
 import json
 import socket
 import sys
+import tempfile
 from collections.abc import Callable, Iterator
 from pathlib import Path
 
@@ -12,7 +13,6 @@ import libtorrent as lt
 import pytest
 from click.testing import CliRunner, Result
 from lost_media_toolkit.client import bittorrent
-from lost_media_toolkit.commands import torrent as torrent_command
 from lost_media_toolkit.commands.cli import main
 from lost_media_toolkit.models import torrent_files
 from lost_media_toolkit.models.errors import (
@@ -440,7 +440,7 @@ def test_the_torrent_check_skips_with_no_extra(monkeypatch: pytest.MonkeyPatch) 
     assert isinstance(bittorrent.LOAD_ERROR, ModuleNotFoundError)
     assert (check.state, check.remedy) == (
         "skip",
-        "Start the torrent commands with toolkit[torrent].",
+        "Start `lmt torrent info` and `get` with toolkit[torrent].",
     )
 
 
@@ -459,7 +459,12 @@ def test_a_libtorrent_that_does_not_load_fails(monkeypatch: pytest.MonkeyPatch) 
     assert BROKEN in check.detail
 
 
-@pytest.mark.parametrize(("count", "expected"), [(1, "1 file"), (3, "3 files")])
-def test_a_count_has_the_correct_noun(count: int, expected: str) -> None:
-    """One file is singular, and each other count is plural."""
-    assert torrent_command.count_text(count, "file") == expected
+def test_with_no_temporary_folder_the_error_tells_what_to_set(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    """The metadata of a magnet goes to a temporary folder."""
+    monkeypatch.setattr(tempfile, "tempdir", str(tmp_path / "none"))
+
+    error = run_info(f"magnet:?xt=urn:btih:{'a' * 40}")["error"]
+
+    assert (error["code"], error["exit"]) == ("no_temporary_folder", 3)

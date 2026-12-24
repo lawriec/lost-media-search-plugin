@@ -12,7 +12,7 @@ The plugin has no MCP server, no hooks and no folder `bin/`: Claude chat and Cow
 ## How a user gets the plugin
 
 - `README.md` is for a person: what the product is, what each app can do, and the choices of the user.
-- `INSTALL.md` is for an agent that installs the plugin: the steps for each harness, the check with `lmt doctor`, the key and the optional settings.
+- `INSTALL.md` is for an agent that installs the plugin: the steps for each harness, the check with `lmt doctor`, the two keys and the optional settings.
 - `plugins/lost-media-toolkit/README.md` ships with the plugin.
   It is for a user who has the plugin, and it holds the results of the acceptance tests.
 - The address of the repository is in `README.md` and one time in `INSTALL.md`, and in no other live file.
@@ -67,6 +67,14 @@ A test with Claude Code 2.1.355 and Codex CLI 0.177.3 installed the plugin from 
   Claude Code asks the user again for a command that sets a variable, or that joins `lmt` with another command, such as `cd`.
   It also asks before the agent reads a reference file of the skill, which is outside the folder of the user.
 - In a session with nobody to answer, such a command stops, and the agent then runs single commands.
+- The permission modes for a long run, from the documentation of each product (2026-12-23):
+  - Claude Code: auto mode, which a new session in a terminal has by default since version 2.1.283.
+  - Codex CLI: `approvals_reviewer = "auto_review"`, with `approval_policy = "on-request"`.
+    These keys work for a new session and for one that continues.
+    `codex`, `codex resume` and `codex exec` have the option `--approve-for-me`, and `codex exec resume` refuses it (version 0.177.3).
+    `codex exec` ran the toolkit with these keys on 2026-12-23.
+  - No test shows if one of these modes permits the start command of the toolkit each time.
+- The browsers of Claude refuse Reddit (2026-12-23).
 
 **A temporary configuration folder.**
 

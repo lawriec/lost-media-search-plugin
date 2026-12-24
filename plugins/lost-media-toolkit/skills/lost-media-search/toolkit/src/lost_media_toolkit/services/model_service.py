@@ -1,7 +1,7 @@
 """The Gemini API: the key, the upload of a file, and one question with its retries."""
 
 import hashlib
-import tempfile
+import re
 import time
 from collections.abc import Callable
 from dataclasses import dataclass
@@ -10,7 +10,7 @@ from typing import Any
 
 import httpx
 
-from lost_media_toolkit.client import ffmpeg, http, state, terminal
+from lost_media_toolkit.client import ffmpeg, http, process, state, terminal
 from lost_media_toolkit.models import config
 from lost_media_toolkit.models.errors import (
     InvalidInputError,
@@ -20,6 +20,7 @@ from lost_media_toolkit.models.errors import (
     SetupMissingError,
     ToolkitError,
 )
+from lost_media_toolkit.models.prices import Tokens
 
 SITE = "https://generativelanguage.googleapis.com"
 TIME_LIMITS = http.HostPolicy(connect=10, read=120)
@@ -32,8 +33,13 @@ UPLOAD_LIFE = 47 * 3600
 READY_POLL = 2.0
 READY_POLLS = 300
 UPLOADS = "uploads.json"
+REFUSED = "the model service refused the request"
 NO_ANSWER = "the model service gave no answer."
 RECITATION = "recitation"
+BILLING_PAGE = "https://aistudio.google.com/billing"
+# The service gives such a message with the status 402 or 429, and no wait helps.
+NO_MONEY = re.compile(r"credits are depleted|spending cap", re.IGNORECASE)
+ADDRESS = re.compile(r"https://[^\s\"'<>()]+")
 
 
 @dataclass(frozen=True)
@@ -49,23 +55,30 @@ class Upload:
 class Answer:
     """What the model answered, and what it used.
 
-    `complete` is false for a cut text. `media_tokens` is the input without the text.
+    `media_tokens` is the input without the text.
     """
 
     text: str
     model: str
-    complete: bool
-    usage: dict[str, int]
+    status: str
+    tokens: Tokens
     media_tokens: int
     seconds: float
     attempts: int
+
+    @property
+    def complete(self) -> bool:
+        """Tell if the answer reached its end."""
+        return self.status == "completed"
 
 
 class ModelService:
     """The calls of the Gemini API with the key of the user."""
 
     def __init__(
-        self, client: http.Client, policy: http.HostPolicy = TIME_LIMITS
+        self,
+        client: http.Client,
+        policy: http.HostPolicy = TIME_LIMITS,
     ) -> None:
         """Keep the client, and stop when there is no key."""
         self._client = client
@@ -79,7 +92,11 @@ class ModelService:
         media: dict[str, object] | None,
         text: str,
     ) -> Answer:
-        """Send one question, with a media part when there is one."""
+        """Send one question, with a media part when there is one.
+
+        The text of the answer can be empty. `check_text` stops at such an answer,
+        after the caller counted its cost.
+        """
         body = {
             "model": model,
             "system_instruction": instruction,
@@ -92,20 +109,10 @@ class ModelService:
             body=body,
             headers=self._headers,
             policy=self._policy,
-            refused=_daily_limit,
+            refused=_long_limit,
         )
         data = _data(response)
-        answer = _answer(data, model, time.monotonic() - started, response)
-        if not answer.text:
-            message = f"the answer has no text. Its status is '{data.get('status')}'."
-            raise ServiceFailedError(
-                message,
-                not_done=NO_ANSWER,
-                next_step="ask in other words, or for a shorter range. "
-                "The service can refuse some content, for example a full song text.",
-                code="no_answer_text",
-            )
-        return answer
+        return _answer(data, model, time.monotonic() - started, response)
 
     def models(self) -> set[str]:
         """Give the name of each model that the key can use."""
@@ -129,7 +136,7 @@ class ModelService:
             saved = _records().get(key)
             if saved and saved["until"] > time.time() and self._has(saved["name"]):
                 return Upload(saved["uri"], saved["mime"], saved["duration"])
-            with tempfile.TemporaryDirectory() as folder:
+            with process.temporary_folder() as folder:
                 file = make(Path(folder))
                 check_size(file)
                 duration = ffmpeg.probe(file).duration
@@ -170,7 +177,7 @@ class ModelService:
                 "X-Goog-Upload-Header-Content-Type": mime,
             },
             policy=TIME_LIMITS,
-            refused=_daily_limit,
+            refused=_long_limit,
         )
         _check(started)
         finished = self._client.post(
@@ -181,6 +188,7 @@ class ModelService:
                 "X-Goog-Upload-Offset": "0",
             },
             policy=TIME_LIMITS,
+            refused=_long_limit,
         )
         return _data(finished)["file"]
 
@@ -201,6 +209,19 @@ class ModelService:
                 code="file_not_ready",
             )
         return file
+
+
+def check_text(answer: Answer) -> None:
+    """Stop at an answer with no text."""
+    if not answer.text:
+        message = f"the answer has no text. Its status is '{answer.status}'."
+        raise ServiceFailedError(
+            message,
+            not_done=NO_ANSWER,
+            next_step="ask in other words, or for a shorter range. "
+            "The service can refuse some content, for example a full song text.",
+            code="no_answer_text",
+        )
 
 
 def file_key(path: Path) -> str:
@@ -244,18 +265,23 @@ def _error_of(response: httpx.Response) -> dict[str, Any]:
     return error if isinstance(error, dict) else {}
 
 
-def _daily_limit(response: httpx.Response) -> None:
-    """Stop at the limit for each day. The other limits end after a short wait."""
-    code = _error_of(response).get("code")
+def _long_limit(response: httpx.Response) -> None:
+    """Stop at a limit that does not end after a short wait.
+
+    These limits are the one for each day, and the money of the project.
+    """
+    error = _error_of(response)
+    code, told = error.get("code"), str(error.get("message"))
+    if NO_MONEY.search(told):
+        raise _billing(told)
     if code != "quota_exceeded" and "PerDay" not in response.text:
         return
     message = "the daily limit of the model service for this key is used up."
     raise RateLimitedError(
         message,
         not_done="the command stopped at this request.",
-        next_step="run the same command again tomorrow. Billing on the key removes "
-        "the limit, and an audio question then costs about half a cent, "
-        "and a video question 2 to 9 cents.",
+        next_step="run the same command again tomorrow. Billing on the key, at "
+        f"{BILLING_PAGE}, removes the limit.",
         code="daily_limit",
     )
 
@@ -283,8 +309,26 @@ def _check(response: httpx.Response) -> None:
             code=RECITATION,
         )
     told = error.get("message") or f"{response.status_code} {response.reason_phrase}"
-    message = f"the model service refused the request: {told}"
+    unpaid = response.status_code == httpx.codes.PAYMENT_REQUIRED
+    if unpaid or "billing" in told.lower():
+        raise _billing(told)
+    message = f"{REFUSED}: {told}"
     raise _refusal(response, error)(message)
+
+
+def _billing(told: str) -> ServiceRefusedError:
+    """Give the error of a project that needs money, credit or a higher cap."""
+    page = ADDRESS.search(told)
+    address = page[0].rstrip(".,") if page else BILLING_PAGE
+    message = f"{REFUSED}: {told}"
+    return ServiceRefusedError(
+        message,
+        not_done=NO_ANSWER,
+        next_step=f"the user corrects the billing of the project at {address}, for "
+        "example with more credit or a higher spending cap. Then run the same command "
+        "again.",
+        code="request_refused",
+    )
 
 
 def _refusal(
@@ -294,7 +338,7 @@ def _refusal(
         return lambda message: SetupMissingError(
             message,
             not_done=NO_ANSWER,
-            next_step=config.KEY_REMEDY,
+            next_step=config.GEMINI_REMEDY,
             code="bad_key",
         )
     if response.status_code == httpx.codes.NOT_FOUND:
@@ -334,13 +378,13 @@ def _answer(
     return Answer(
         text="".join(texts).strip(),
         model=data.get("model", model),
-        complete=data.get("status") == "completed",
-        usage={
-            "input": loaded,
-            "cached": used.get("total_cached_tokens", 0),
-            "thought": used.get("total_thought_tokens", 0),
-            "output": used.get("total_output_tokens", 0),
-        },
+        status=str(data.get("status")),
+        tokens=Tokens(
+            input=loaded,
+            cached=used.get("total_cached_tokens", 0),
+            output=used.get("total_thought_tokens", 0)
+            + used.get("total_output_tokens", 0),
+        ),
         media_tokens=sum(media),
         seconds=round(seconds, 1),
         attempts=http.attempts(response),

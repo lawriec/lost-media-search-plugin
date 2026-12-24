@@ -1,0 +1,15 @@
+{
+  "service": "Wikis",
+  "recorded": "2026-12-23",
+  "request": {
+    "method": "GET",
+    "url": "https://lostmediawiki.com/w/api.php?action=query&list=search&srsearch=%22existence+unconfirmed%22+commercial&srwhat=title&srnamespace=0&srprop=size%7Ctimestamp%7Csnippet%7Credirecttitle&srlimit=5&format=json&formatversion=2"
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json; charset=utf-8"
+    },
+    "text": "{\"batchcomplete\":true,\"continue\":{\"sroffset\":5,\"continue\":\"-||\"},\"query\":{\"searchinfo\":{\"totalhits\":15},\"search\":[{\"ns\":0,\"title\":\"\\\"Hitogata\\\" (lost Japanese commercial; existence unconfirmed; 1996-2003)\",\"pageid\":35830,\"size\":9785,\"snippet\":\"|status=&lt;span style=color:gray;&gt;&#039;&#039;&#039;<span class=\\\"searchmatch\\\">Existence Unconfirmed</span>&#039;&#039;&#039;\\n...these two white, featureless figures. Despite numerous search efforts, the <span class=\\\"searchmatch\\\">commercial</span> has not been found and still remains an urban legend.\\n\",\"timestamp\":\"2026-02-21T14:01:42Z\"},{\"ns\":0,\"title\":\"Hitogata (lost Japanese commercial; existence unconfirmed; 1996-2003)\",\"pageid\":35836,\"size\":85,\"snippet\":\"#REDIRECT [[&quot;Hitogata&quot; (lost Japanese <span class=\\\"searchmatch\\\">commercial</span>; <span class=\\\"searchmatch\\\">existence unconfirmed</span>; 1996-2003)]]\\n\",\"timestamp\":\"2023-02-26T11:19:08Z\"},{\"ns\":0,\"title\":\"\\\"Hitogata\\\", aka \\\"White Shadow People\\\" (lost Japanese commercial; existence unconfirmed; 1996-2003)\",\"pageid\":35837,\"size\":85,\"snippet\":\"#REDIRECT [[&quot;Hitogata&quot; (lost Japanese <span class=\\\"searchmatch\\\">commercial</span>; <span class=\\\"searchmatch\\\">existence unconfirmed</span>; 1996-2003)]]\\n\",\"timestamp\":\"2020-10-06T14:44:16Z\"},{\"ns\":0,\"title\":\"Subway \\\"Perfection\\\" advertisement (lost locally produced commercial from sandwich franchise; existence unconfirmed; mid-1990s)\",\"pageid\":41226,\"size\":104,\"snippet\":\"#REDIRECT [[Subway &quot;Perfection&quot; (found locally produced <span class=\\\"searchmatch\\\">commercial</span> from sandwich franchise; mid-1990s)]]\\n\",\"timestamp\":\"2026-08-19T05:45:39Z\"},{\"ns\":0,\"title\":\"Got Milk? Drink Talent Show (lost California Milk Processor Board TV commercial; existence unconfirmed; 2006-2012)\",\"pageid\":46968,\"size\":117,\"snippet\":\"...lk? The Super Breakfast Auditions (found America&#039;s Milk Processor Board TV <span class=\\\"searchmatch\\\">commercial</span>; 2011-2013)]]\\n\",\"timestamp\":\"2023-03-30T15:25:07Z\"}]}}"
+  }
+}

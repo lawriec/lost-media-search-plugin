@@ -2,6 +2,7 @@
 
 import functools
 import json
+from collections.abc import Callable
 from pathlib import Path
 from typing import Self
 
@@ -16,12 +17,14 @@ class FakeWeb:
     """Routes each request to the answers of its host and path, and records it.
 
     A route is `host/path`, and the longest route that starts the request wins.
-    Each answer goes out one time, in order.
+    Each answer goes out one time, in order. A server answers each request to its
+    host that has no route.
     """
 
     def __init__(self) -> None:
         """Start with no routes and no requests."""
         self.routes: dict[str, list[Answer]] = {}
+        self.servers: dict[str, Callable[[httpx.Request], httpx.Response]] = {}
         self.requests: list[httpx.Request] = []
         self.waits: list[float] = []
         self.paced: list[tuple[str, float]] = []
@@ -48,11 +51,19 @@ class FakeWeb:
         """Add answers to a route such as `web.archive.org/cdx/search/cdx`."""
         self.routes.setdefault(route, []).extend(answers)
 
+    def serve(
+        self, host: str, server: Callable[[httpx.Request], httpx.Response]
+    ) -> None:
+        """Answer each request to a host with a function."""
+        self.servers[host] = server
+
     def handle(self, request: httpx.Request) -> httpx.Response:
         """Give the next answer of the longest route that matches the request."""
         self.requests.append(request)
         target = f"{request.url.host}{request.url.raw_path.decode()}"
         routes = [route for route in self.routes if target.startswith(route)]
+        if not routes and request.url.host in self.servers:
+            return self.servers[request.url.host](request)
         if not routes:
             message = f"no fake answer for {target}"
             raise AssertionError(message)
@@ -80,7 +91,9 @@ def json_answer(data: object, status: int = 200) -> httpx.Response:
     )
 
 
-def html_answer(status: int, body: str = "<html>Temporarily Offline</html>") -> Answer:
+def html_answer(
+    status: int, body: str = "<html>Temporarily Offline</html>"
+) -> httpx.Response:
     """Give an HTML response, as the archives give for an error."""
     return httpx.Response(
         status, content=body.encode(), headers={"Content-Type": "text/html"}

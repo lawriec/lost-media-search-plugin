@@ -18,11 +18,9 @@ def in_a_temporary_folder(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> No
 
     Thus no test writes into the repo or into the state folder of the user,
     and two test runs at the same time do not share a lock.
-    The contact address of the user goes to no service.
     """
     monkeypatch.chdir(tmp_path)
     monkeypatch.setenv("LMT_HOME", str(tmp_path / "lmt-state"))
-    monkeypatch.delenv("LMT_CONTACT", raising=False)
 
 
 @pytest.fixture

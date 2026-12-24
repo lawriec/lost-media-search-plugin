@@ -17,7 +17,9 @@ class CaptionsOptions(TypedDict):
     out: Path | None
 
 
-@output.command("captions")
+@output.command(
+    "captions", short_help="Change a captions file to clean text with times."
+)
 @click.argument("file", type=click.Path(exists=True, dir_okay=False, path_type=Path))
 @click.option(
     "--out",
@@ -33,8 +35,8 @@ def captions(**options: Unpack[CaptionsOptions]) -> Result:
     """
     source = options["file"]
     made = service.convert(source, out=options["out"])
-    noun = "line" if len(made.lines) == 1 else "lines"
-    summary = f"{len(made.lines)} {noun} of captions from {source.name}"
+    count = output.count_text(len(made.lines), "line")
+    summary = f"{count} of captions from {source.name}"
     return Result(
         f"{summary} are in {made.path}",
         text="\n".join([f"{summary} are in:", str(made.path)]),

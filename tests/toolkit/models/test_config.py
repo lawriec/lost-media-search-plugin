@@ -1,6 +1,4 @@
-"""The configuration: the environment variables, the key, the model and the proxies."""
-
-import os
+"""The configuration: the environment variables, the keys, the model and the secrets."""
 
 import pytest
 from lost_media_toolkit.models import config
@@ -10,15 +8,12 @@ from lost_media_toolkit.models.errors import SetupMissingError
 @pytest.fixture(autouse=True)
 def clean(monkeypatch: pytest.MonkeyPatch) -> None:
     """Start each test with no variable of the toolkit."""
-    for name in ("GEMINI_API_KEY", "GOOGLE_API_KEY", "LMT_GEMINI_MODEL"):
+    for name in (*config.KEY_VARIABLES, "LMT_GEMINI_MODEL", *config.PROXY_VARIABLES):
         monkeypatch.delenv(name, raising=False)
-    for name in list(os.environ):
-        if name.startswith("LMT_PROXY_"):
-            monkeypatch.delenv(name)
 
 
 def test_the_key_comes_from_gemini_api_key(monkeypatch: pytest.MonkeyPatch) -> None:
-    """GEMINI_API_KEY is the one key."""
+    """GEMINI_API_KEY is the key of the model service."""
     monkeypatch.setenv("GEMINI_API_KEY", " k-123 ")
 
     assert config.gemini_key() == "k-123"
@@ -43,6 +38,17 @@ def test_with_no_key_the_command_stops_with_the_remedy(
     assert '"env": {"GEMINI_API_KEY": "<key>"}' in caught.value.next_step
 
 
+def test_the_kagi_key_comes_from_its_variable(monkeypatch: pytest.MonkeyPatch) -> None:
+    """With no key, the error names the search of the harness, and not the key."""
+    with pytest.raises(SetupMissingError) as caught:
+        config.require_kagi_key()
+    monkeypatch.setenv("KAGI_API_KEY", " s-1 ")
+
+    assert config.require_kagi_key() == "s-1"
+    assert caught.value.code == "no_key"
+    assert "web search of the harness" in caught.value.next_step
+
+
 def test_google_api_key_is_only_seen(monkeypatch: pytest.MonkeyPatch) -> None:
     """The toolkit does not read GOOGLE_API_KEY as its key."""
     monkeypatch.setenv("GOOGLE_API_KEY", "g-1")
@@ -59,22 +65,6 @@ def test_the_model_is_the_default_or_lmt_gemini_model(
     monkeypatch.setenv("LMT_GEMINI_MODEL", "gemini-other")
 
     assert config.model() == "gemini-other"
-
-
-def test_the_proxies_come_from_lmt_proxy_variables(
-    monkeypatch: pytest.MonkeyPatch,
-) -> None:
-    """Each region code is in lower case, and socks5 becomes socks5h."""
-    monkeypatch.setenv("LMT_PROXY_JP", "socks5://user:pass@host:1080")
-    monkeypatch.setenv("LMT_PROXY_US", "http://host:3128")
-    monkeypatch.setenv("LMT_PROXY_DE", " ")
-
-    assert config.proxies() == {
-        "jp": "socks5h://user:pass@host:1080",
-        "us": "http://host:3128",
-    }
-    assert config.proxy("jp") == "socks5h://user:pass@host:1080"
-    assert config.proxy("de") is None
 
 
 @pytest.mark.parametrize(
@@ -99,13 +89,14 @@ def test_redact_hides_each_key_and_proxy_password(
     """The text shows none of these values, also not in its decoded form."""
     monkeypatch.setenv("GEMINI_API_KEY", "k-123")
     monkeypatch.setenv("GOOGLE_API_KEY", "g-456")
-    monkeypatch.setenv("LMT_PROXY_JP", "socks5://user:p%40ss@host:1080")
-    monkeypatch.setenv("LMT_PROXY_US", "http://host:3128")
+    monkeypatch.setenv("KAGI_API_KEY", "s-000")
+    monkeypatch.setenv("ALL_PROXY", "http://user:p%40ss@host:1080")
+    monkeypatch.setenv("HTTP_PROXY", "http://host:3128")
     monkeypatch.setenv("https_proxy", "user:p-789@host:3128")
 
-    text = config.redact("k-123 g-456 p%40ss p@ss p-789 user host")
+    text = config.redact("k-123 g-456 s-000 p%40ss p@ss p-789 user host")
 
-    assert text == "*** *** *** *** *** user host"
+    assert text == "*** *** *** *** *** *** user host"
 
 
 def test_redact_hides_the_longest_value_first(monkeypatch: pytest.MonkeyPatch) -> None:
@@ -116,6 +107,15 @@ def test_redact_hides_the_longest_value_first(monkeypatch: pytest.MonkeyPatch) -
     assert config.redact("k-123-456 k-123") == "*** ***"
 
 
+def test_redact_hides_a_value_whose_line_break_shows_as_two_characters(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """The message of a library can hold the value in this form."""
+    monkeypatch.setenv("GEMINI_API_KEY", "k-1\nk-2")
+
+    assert config.redact(f"wrong value {'k-1\nk-2'!r}") == ("wrong value '***'")
+
+
 @pytest.mark.parametrize(
     "url", ["socks5://user:12#pass@host:1080", "socks5://user:12#pass@[::1:1080"]
 )
@@ -123,6 +123,6 @@ def test_redact_hides_the_password_of_a_damaged_address(
     monkeypatch: pytest.MonkeyPatch, url: str
 ) -> None:
     """A password can have a character that ends the host in a URL."""
-    monkeypatch.setenv("LMT_PROXY_JP", url)
+    monkeypatch.setenv("ALL_PROXY", url)
 
     assert config.redact(f"{url} user") == f"{url.replace('12#pass', '***')} user"

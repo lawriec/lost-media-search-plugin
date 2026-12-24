@@ -1,9 +1,9 @@
 # Wikis
 
-This file tells how to search and read Wikipedia, the Lost Media Wiki, Fandom wikis and Wikidata through the MediaWiki API.
+This file tells how to search and read Wikipedia, the Lost Media Wiki, Fandom wikis and Wikidata with `lmt wiki`.
 It covers also the edit history, deleted articles and dead wikis.
 
-- The API of each wiki
+- The wikis
 - Search
 - Page text
 - Edit history and old revisions
@@ -12,80 +12,68 @@ It covers also the edit history, deleted articles and dead wikis.
 - Fandom wikis
 - Dead wikis
 - Wikidata: authority IDs
-- Pace, limits and traps
 
-## The API of each wiki
+## The wikis
 
-These wikis use one API, so each line below works on each wiki: change only the address of `api.php`.
-Use the API and not the HTML pages.
+`lmt wiki` reads each wiki that runs on MediaWiki, through its API.
+Use it, and not the HTML pages.
 Some wikis refuse a script on their pages and answer it on the API.
 
-| Wiki | API address |
+| Wiki | Name for the command |
 | --- | --- |
-| Wikipedia | `https://en.wikipedia.org/w/api.php` (change `en` for another language) |
-| Lost Media Wiki | `https://lostmediawiki.com/w/api.php` |
-| Lost Media Archive | `https://lostmediaarchive.fandom.com/api.php` (`lostmedia.fandom.com` redirects to it) |
-| Other Fandom wikis | `https://<name>.fandom.com/api.php`, or `https://<name>.fandom.com/<language>/api.php` |
-| EverybodyWiki | `https://en.everybodywiki.com/api.php` |
-| Wikidata | `https://www.wikidata.org/w/api.php` |
-
-For another wiki, try `/w/api.php` and then `/api.php`, and the correct address gives JSON:
-
-```bash
-curl -sL -A "lost-media-toolkit" "https://lostmediawiki.com/w/api.php?action=query&meta=siteinfo&format=json&formatversion=2"
-```
+| Wikipedia | `en.wikipedia.org` (change `en` for another language) |
+| Wikimedia Commons, for pictures, sound and video | `commons.wikimedia.org`, with `--namespace 6` for its files |
+| Lost Media Wiki | `lostmediawiki.com` |
+| Lost Media Archive | `lostmediaarchive.fandom.com`, to which `lostmedia.fandom.com` redirects |
+| Other Fandom wikis | `<name>.fandom.com`, or `<name>.fandom.com/<language>` |
+| EverybodyWiki | `en.everybodywiki.com` |
 
 ## Search
 
 ```bash
-curl -sG -A "lost-media-toolkit" https://en.wikipedia.org/w/api.php --data-urlencode action=query --data-urlencode list=search --data-urlencode 'srsearch="unfinished film" "Jerry Lewis"' --data-urlencode srlimit=20 --data-urlencode format=json --data-urlencode formatversion=2
+lmt wiki search en.wikipedia.org '"unfinished film" "Jerry Lewis"'
 ```
 
+- **The text or the titles.**
+  The command searches the text of the articles, and `--titles` searches only the titles.
+  Wikipedia and Fandom refuse `--titles`, so use `--prefix` there with the start of the title.
 - **Operators.**
-  Wikipedia accepts `intitle:` and `insource:` in `srsearch`.
-  Trap: the Lost Media Wiki and Fandom do not accept them.
-- **The text of the articles on the Lost Media Wiki.**
-  Add `srwhat=text`.
-  Trap: with no `srwhat`, this wiki searches only the titles (checked 2026-12).
-  So an empty result does not prove that it has nothing on a name.
+  Wikipedia accepts `intitle:` and `insource:`.
+  Trap: the Lost Media Wiki and Fandom do not accept them, and give an empty list (checked 2026-12).
+- **A busy search.**
+  The search of Wikimedia Commons often gives the error `cirrussearch-too-busy-error` (checked 2026-12).
+  The command tries it again, and after its last try, repeat the search some minutes later.
 
 ## Page text
 
 ```bash
-curl -sG -A "lost-media-toolkit" https://en.wikipedia.org/w/api.php --data-urlencode action=parse --data-urlencode "page=The Day the Clown Cried" --data-urlencode redirects=1 --data-urlencode "prop=wikitext|externallinks" --data-urlencode format=json --data-urlencode formatversion=2
+lmt wiki page en.wikipedia.org "The Day the Clown Cried"
 ```
 
 - **The sources of a page.**
-  `externallinks` gives each source address, and a dead address can have an archived copy.
+  `external_links` gives each source address, and a dead address can have an archived copy.
 - **The talk page.**
   Read the title `Talk:<title>`, because editors link sources there that the article does not keep.
-- **Plain text with no markup.**
-  Use `action=query&prop=extracts&explaintext=1&titles=<title>`.
-  Wikipedia and the Lost Media Wiki have it, and Fandom does not (checked 2026-12).
-  Trap: it gives the full text of only one page for each request.
-- **Many pages in one request.**
-  Put up to 50 titles in `titles=`, with `|` between them:
-
-```bash
-curl -sG -A "lost-media-toolkit" https://en.wikipedia.org/w/api.php --data-urlencode action=query --data-urlencode prop=revisions --data-urlencode rvprop=content --data-urlencode rvslots=main --data-urlencode redirects=1 --data-urlencode "titles=The Day the Clown Cried|Jim Henson" --data-urlencode format=json --data-urlencode formatversion=2 | jq -r '.query.pages[] | "== \(.title)\n\(.revisions[0].slots.main.content)"' > files/wiki-pages.txt
-```
+- **The titles in other languages.**
+  `languages` gives them, for a search in the language of the media.
+  A long list is only in full in the file that the output names.
+- **Text with no markup.**
+  Add `--plain` for one page of Wikipedia or the Lost Media Wiki, because Fandom does not have it.
+- **Many pages.**
+  Give all the titles in one command, because one request reads 50 of them.
 
 ## Edit history and old revisions
 
 Old revisions can hold names, claims and links that later edits removed.
 
 ```bash
-curl -sG -A "lost-media-toolkit" https://en.wikipedia.org/w/api.php --data-urlencode action=query --data-urlencode prop=revisions --data-urlencode "titles=The Day the Clown Cried" --data-urlencode "rvprop=ids|timestamp|user|comment|size" --data-urlencode rvlimit=50 --data-urlencode rvdir=newer --data-urlencode format=json --data-urlencode formatversion=2
+lmt wiki history en.wikipedia.org "The Day the Clown Cried" --limit 500
+lmt wiki page en.wikipedia.org "The Day the Clown Cried" --revision 20954246
 ```
 
 - **The revisions to read.**
-  `rvdir=newer` starts with the first revision, and a large change of `size` shows where an edit removed or added much text.
-- **One old revision.**
-  Read it with its `revid`:
-
-```bash
-curl -sG -A "lost-media-toolkit" https://en.wikipedia.org/w/api.php --data-urlencode action=parse --data-urlencode oldid=20954246 --data-urlencode "prop=wikitext|externallinks" --data-urlencode format=json --data-urlencode formatversion=2
-```
+  Read the first ones.
+  Then read each one before or after a large `change`, where an edit removed or added much text.
 
 ## Deleted Wikipedia articles
 
@@ -94,30 +82,30 @@ Use these routes in this order:
 
 1. **A redirect or a merge.**
    If the old title is now a redirect, its history is still there.
-   Run the history line on the old title without `redirects=1`, and read the last full revision with its `revid`.
-   Its `size` falls to some tens of bytes at the redirect.
+   Run `lmt wiki history` on the old title, and read the last full revision with `--revision`.
+   The size falls to some tens of bytes at the redirect.
 2. **The logs.**
    They give the date and the reason of the deletion, the link to its discussion, and sometimes the user who made the article:
 
 ```bash
-curl -sG -A "lost-media-toolkit" https://en.wikipedia.org/w/api.php --data-urlencode action=query --data-urlencode list=logevents --data-urlencode "letitle=Heat Melts Cube" --data-urlencode "leprop=type|title|timestamp|user|comment" --data-urlencode format=json --data-urlencode formatversion=2
+lmt wiki log en.wikipedia.org "Heat Melts Cube"
 ```
 
 3. **The deletion discussion.**
-   Read it with the page text line and the title `Wikipedia:Articles for deletion/<title>`.
+   Read the page `Wikipedia:Articles for deletion/<title>`.
    It gives what the editors found, the sources that they named, and the people who knew the subject.
    The title of a later nomination ends with `(2nd nomination)`.
 4. **The talk page.**
-   Try it with the page text line, because some stay after the deletion.
+   Try it, because some stay after the deletion.
 5. **An archived copy** of `en.wikipedia.org/wiki/<title>` in the Wayback Machine.
 6. **EverybodyWiki.**
-   It copied some articles before their deletion (checked 2026-12), so run the search line on its API.
+   It copied some articles before their deletion (checked 2026-12), so search it.
 7. **A request for the text.**
    The user can ask at "Wikipedia:Requests for undeletion" for the text as a draft or by e-mail, with an account.
 
 ## The Lost Media Wiki
 
-The HTML pages give a Cloudflare challenge, but the API works (checked 2026-12).
+The HTML pages give a Cloudflare challenge, but `lmt wiki` reads them (checked 2026-12).
 The title of an article has the form "Title (status and short description; year)".
 An example is "The Day the Clown Cried (partially found unreleased Jerry Lewis drama film; 1972)".
 
@@ -125,65 +113,48 @@ An example is "The Day the Clown Cried (partially found unreleased Jerry Lewis d
   Search the titles for a status word and a kind of media:
 
   ```bash
-  curl -sG -A "lost-media-toolkit" https://lostmediawiki.com/w/api.php --data-urlencode action=query --data-urlencode generator=search --data-urlencode 'gsrsearch="existence unconfirmed" commercial' --data-urlencode gsrwhat=title --data-urlencode gsrlimit=50 --data-urlencode redirects=1 --data-urlencode format=json --data-urlencode formatversion=2
+  lmt wiki search lostmediawiki.com '"existence unconfirmed" commercial' --titles
   ```
 
-  Trap: when the status changes, editors rename the article and the old title becomes a redirect.
-  So some results have a new status: read the current title of each result.
+  Trap: when the status changes, editors rename the article, and the search also finds the old title.
+  So read `title`, which has the present status, and not `found_as`.
 
 - **Articles of one country.**
   Search the titles for the nationality word, such as "Filipino" and not "Philippines", because the short descriptions use it.
   Then search also for the name of the country, for its channels.
 
 - **A name or a word in the text.**
-  Set `gsrwhat` to `text`:
-
-```bash
-curl -sG -A "lost-media-toolkit" https://lostmediawiki.com/w/api.php --data-urlencode action=query --data-urlencode generator=search --data-urlencode gsrsearch=obituary --data-urlencode gsrwhat=text --data-urlencode gsrlimit=50 --data-urlencode redirects=1 --data-urlencode format=json --data-urlencode formatversion=2
-```
+  Search the text for a person, a company or a channel, because the title seldom names them.
 
 - **All articles with one status.**
   The categories are `Completely lost media`, `Partially found media`, `Partially lost media`, `Found media`, `Existence unconfirmed` and `Non-existence confirmed` (checked 2026-12):
 
 ```bash
-curl -sG -A "lost-media-toolkit" https://lostmediawiki.com/w/api.php --data-urlencode action=query --data-urlencode list=categorymembers --data-urlencode "cmtitle=Category:Existence unconfirmed" --data-urlencode cmlimit=500 --data-urlencode format=json --data-urlencode formatversion=2
+lmt wiki category lostmediawiki.com "Existence unconfirmed"
 ```
 
 - **How other people found media of the same kind.**
-  Read the found articles in bulk, 50 full articles in each request, and look for the route of each find.
-  These lines get 50 articles, about 700 KB, and write their text to a file:
+  Read the found articles in bulk, and look for the route of each find.
+  The first line gets the text of 50 found articles, and the second one gets found articles of one kind of media:
 
   ```bash
-  curl -sG -A "lost-media-toolkit" https://lostmediawiki.com/w/api.php --data-urlencode action=query --data-urlencode generator=categorymembers --data-urlencode "gcmtitle=Category:Found media" --data-urlencode gcmtype=page --data-urlencode gcmlimit=50 --data-urlencode prop=revisions --data-urlencode rvprop=content --data-urlencode rvslots=main --data-urlencode format=json --data-urlencode formatversion=2 > files/found-articles-1.json
-  jq -r '.query.pages[] | "== \(.title)\n\(.revisions[0].slots.main.content)"' files/found-articles-1.json > files/found-articles-1.txt
-  jq -r .continue.gcmcontinue files/found-articles-1.json
+  lmt wiki category lostmediawiki.com "Found media" --text
+  lmt wiki search lostmediawiki.com '"found" commercial' --titles --text
   ```
 
-  For the next 50, add `gcmcontinue=<the value of the last line>`.
-  For one kind of media, use the search of the titles as the generator.
-  Put `generator=search`, `gsrsearch="found" commercial`, `gsrwhat=title`, `gsrlimit=50` and `redirects=1` in place of `generator=categorymembers` and the `gcm` parameters.
-  Then the next part is `gsroffset`.
+  Use `--resume` for the next 50.
 
 ## Fandom wikis
 
-The pages of the Lost Media Archive and the other Fandom wikis refuse a script with a challenge, but their API works (checked 2026-12).
-Use `curl -sL`, because an old address of a Fandom wiki redirects to the new one:
-
-```bash
-curl -sGL -A "lost-media-toolkit" https://lostmediaarchive.fandom.com/api.php --data-urlencode action=query --data-urlencode prop=revisions --data-urlencode "titles=Chuckles The Clown (Found 80's Premium Rate Telephone Service Ad)" --data-urlencode "rvprop=ids|timestamp|user|comment|size" --data-urlencode rvlimit=50 --data-urlencode format=json --data-urlencode formatversion=2
-```
+The pages of the Lost Media Archive and the other Fandom wikis refuse a script with a challenge, but `lmt wiki` reads them (checked 2026-12).
 
 - **A title that you know in part.**
-  Use `list=allpages` with `apprefix=<start of the title>`.
+  Use `lmt wiki search <wiki> "<start of the title>" --prefix`.
 - **The search of Fandom.**
-  It is a different engine: it gives no snippets, it refuses `srwhat=title`, and its results are often weak.
-  Trap: it sometimes gives the error `FailedToCallUnifiedSearch`, so wait some seconds and send it again (checked 2026-12).
-- **A search in the text of one Fandom wiki.**
-  Put the host in the place of `<wiki>`, with its language part when it has one, such as `doblaje.fandom.com/es`:
-
-```bash
-curl -sGL -A "lost-media-toolkit" "https://<wiki>/api.php" -d action=query -d list=search -d srwhat=text -d srlimit=50 -d format=json --data-urlencode "srsearch=<words>" | jq -r '.query.search[].title'
-```
+  Its results are often weak, and it gives no snippets.
+  So search with several different words, and read each page to see why it matches.
+- **A wiki in another language.**
+  Give the language part too, such as `doblaje.fandom.com/es`.
 
 ## Dead wikis
 
@@ -206,7 +177,7 @@ When a wiki is gone, find what it held:
    Read each capture, because one feed holds only the last changes before its date:
 
 ```bash
-lmt wayback "lostmedia.wikia.com/wiki/Special:RecentChanges" --match prefix
+lmt archive list "lostmedia.wikia.com/wiki/Special:RecentChanges" --match prefix
 ```
 
 4. **A dump of the wiki on the Internet Archive.**
@@ -218,30 +189,23 @@ lmt wayback "lostmedia.wikia.com/wiki/Special:RecentChanges" --match prefix
 
 A Wikidata item links a person or a work to the records of libraries and databases, which a web search often does not show.
 
-- **The main IDs of a person.**
-  This line gets them from the title of the Wikipedia article.
-  They are the IDs of VIAF, MusicBrainz, GND, IMDb and Discogs.
-  They are also the IDs of the Library of Congress (LCNAF), the National Diet Library (NDL) and the Bibliothèque nationale de France (BnF):
-
 ```bash
-curl -sG -A "lost-media-toolkit" https://www.wikidata.org/w/api.php --data-urlencode action=wbgetentities --data-urlencode sites=enwiki --data-urlencode "titles=Jim Henson" --data-urlencode props=claims --data-urlencode format=json | jq -c '.entities[] | {id, ids: (.claims | {VIAF: .P214, LCNAF: .P244, MusicBrainz: .P434, GND: .P227, NDL: .P349, BnF: .P268, IMDb: .P345, Discogs: .P1953} | map_values([.[]?.mainsnak.datavalue.value]))}'
+lmt wiki item "Jim Henson"
 ```
 
-- **All external IDs, for a work.**
-  A work has other ID properties, and the page `https://www.wikidata.org/wiki/Property:<number>` names each property:
+- **The databases.**
+  `external_ids` gives the IDs of a person at VIAF, MusicBrainz, GND, IMDb and Discogs.
+  It also gives the records of national libraries, such as the Library of Congress, the National Diet Library and the BnF.
+  A work has other databases.
+  The output shows 25 of the IDs, and the file that it names has all of them.
 
-```bash
-curl -sG -A "lost-media-toolkit" https://www.wikidata.org/w/api.php --data-urlencode action=wbgetentities --data-urlencode sites=enwiki --data-urlencode "titles=The Day the Clown Cried" --data-urlencode props=claims --data-urlencode format=json | jq -r '.entities[] | .id as $q | .claims[][] | select(.mainsnak.datatype == "external-id") | "\($q) \(.mainsnak.property) \(.mainsnak.datavalue.value)"'
-```
+- **The address of a record.**
+  The page `https://www.wikidata.org/wiki/Property:<number>` gives the form of the address for each ID.
 
 - **A person or a work with no Wikipedia article.**
-  Find the item with a search, then use `ids=<Q number>` in place of `sites` and `titles`:
+  `matches` gives the items with that name, and the command also takes a Q number.
 
-```bash
-curl -sG -A "lost-media-toolkit" https://www.wikidata.org/w/api.php --data-urlencode action=wbsearchentities --data-urlencode "search=Jim Henson" --data-urlencode language=en --data-urlencode limit=5 --data-urlencode format=json
-```
-
-- **A search that these lines cannot do.**
+- **A search that the command cannot do.**
   The query service at `https://query.wikidata.org/sparql` answers a simple query (checked 2026-12).
   This line finds the item with the IMDb ID `nm0001402`:
 
@@ -250,18 +214,3 @@ curl -sG -A "lost-media-toolkit" https://www.wikidata.org/w/api.php --data-urlen
   ```
 
   Trap: a large query can get no answer in 60 s, so make the query small.
-
-## Pace, limits and traps
-
-- **The pace.**
-  Send one request at a time, and wait 5 s between requests.
-  Trap: after about 10 fast requests, Wikipedia gives HTTP 429 and no JSON (checked 2026-12), so put many titles in one request.
-- **A long series of requests to Wikipedia.**
-  Add `maxlag=5`, and when the error is `maxlag`, wait and send the request again.
-- **The User-Agent.**
-  Keep the one of these lines, because Wikipedia refuses a request without one with HTTP 403 (checked 2026-12).
-- **The limits for a reader with no account.**
-  One request gives 500 revisions without their text, 50 with their text, and 500 search results (checked 2026-12).
-  The `continue` object gives the next part.
-- **A wrong path of `api.php`.**
-  It gives HTTP 403 on the Lost Media Wiki, and a redirect to a page that refuses you on Fandom (checked 2026-12).

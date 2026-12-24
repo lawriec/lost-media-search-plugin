@@ -46,16 +46,15 @@ Russian was the common language of TV and press there for many years.
 
 ## Web and video search
 
-- **Yandex, through the toolkit.**
-  `lmt search '<words>' --region ru` and `lmt search '<words>' --region ua` ask Yandex with the other engines, and set the language and the country.
-  For Yandex alone, add `--engines yandex`.
-  Trap: the search page of `yandex.ru` gives a script a captcha, so do not open it yourself.
+- **`lmt search` with the Russian or the Ukrainian title.**
+  Search with no region first, and then with `--region ru`, `--region ua` or the code of another country.
+  Trap: the web search page of `yandex.ru` gives a script a captcha, so do not open it yourself.
 
-- **Old forum posts and blogs**, from before the media became popular: `lmt search 'помогите вспомнить передачу date:<20120101' --engines yandex --region ru`.
+- **Old forum posts and blogs**, from before the media became popular: `lmt search 'помогите вспомнить передачу before:2012-01-01' --region ru`.
 
 - **Yandex Video.**
   Use it as the first video search, because it shows videos of VK, OK, Rutube and YouTube in one list.
-  `lmt search` with `--category videos` does not ask it, so read its page:
+  `lmt search` does not ask it, so read its page:
 
   ```bash
   curl -sG -A "lost-media-toolkit" https://yandex.ru/video/search --data-urlencode "text=утренняя почта 1985" | sed -E 's/video_ext\.php\?[^" ]*[&;]id=([0-9]+)[^" ]*oid=(-?[0-9]+)/video\2_\1/g' | grep -oE '(ok\.ru/video/|rutube\.ru/video/|vkvideo\.ru/video|youtube\.com/watch\?v=)[-_0-9A-Za-z]+' | sort -u
@@ -68,7 +67,7 @@ Russian was the common language of TV and press there for many years.
 | --- | --- | --- |
 | VK Video, `https://vkvideo.ru/` | Old TV, films and cartoons that other sites removed, and private collections | The site sends a script into a loop of redirects. yt-dlp reads a public video from its address |
 | Rutube, `https://rutube.ru/` | Russian TV and films | yt-dlp reads a video from its address |
-| OK (Odnoklassniki), `https://ok.ru/video` | Many old TV recordings | yt-dlp failed on two videos: use the browser, or give the link to the user |
+| OK (Odnoklassniki), `https://ok.ru/video` | Many old TV recordings | yt-dlp failed on two videos: use a browser |
 | Dzen, `dzen.ru` | TV clips and blogs | The site sends a script to a log-in page: find its pages with `site:dzen.ru` |
 
 - **Ukrainian uploads on Russian sites.**
@@ -78,18 +77,18 @@ Russian was the common language of TV and press there for many years.
 ## Lost media wikis and channels
 
 - **The Russian lost media wiki on Fandom (Утерянные медиа Вики).**
-  Read it through its API, `https://lostmedia.fandom.com/ru/api.php`.
+  Read it with `lmt wiki` and the name `lostmedia.fandom.com/ru`.
   Useful categories are `Дубляжи`, `Телепередачи`, `Частично найдено` and `Не найденное`.
   Its pages with the prefix `Список` list lost cartoons, lost books, unidentified songs and cancelled Ukrainian programmes.
 - **The separate Russian wiki, `lostmediawiki.ru`.**
   It has the same name, but other and later pages, so search both.
   The site answers only some requests of a script (checked 2026-12-22).
-  If it closes the connection, search with `site:lostmediawiki.ru`, and read its pages with `lmt wayback`.
+  If it closes the connection, search with `site:lostmediawiki.ru`, and read its pages with `lmt archive get`.
 - **The channel of that wiki on Telegram.**
   `https://t.me/s/lmwru` gives recent finds, searches with no article, and the link of its Discord server.
 - **The Ukrainian lost media wiki (Вікі втрачених медіа).**
   It covers programmes, films, dubs, songs and commercials.
-  Its API is `https://lostmedia.wiki/w/api.php`.
+  Read it with `lmt wiki` and the name `lostmedia.wiki`.
   Trap: a search with two or three words can give nothing.
   So search one word, such as `дубляж`, or read a category, such as `Знайдені медіа` or `Телепередачі України`.
 - **The loan word.**
@@ -109,7 +108,7 @@ Russian was the common language of TV and press there for many years.
 
 - **Telepedia (Телепедия).**
   Use it to date a clip by its logo or ident, and to find the old name of a channel.
-  Search its API, `https://telepedia.fandom.com/ru/api.php`, for the channel with the word `Оформление` (graphics) or `Архив программ` (old programmes).
+  Search it with `lmt wiki search telepedia.fandom.com/ru` for the channel with the word `Оформление` (graphics) or `Архив программ` (old programmes).
 
 - **The Ukrainian site on broadcasts, `https://ukrtvr.org/`.**
   Its forum has a long topic of recordings from the air (Записи з ефіру), at `https://forum.ukrtvr.org/index.php?topic=1902.0`.
@@ -117,7 +116,7 @@ Russian was the common language of TV and press there for many years.
 
 - **Старое радио, `https://staroeradio.ru/`.**
   Radio plays, programmes and songs, most of them Soviet.
-  It gave a script no answer on 2026-12-22, so search with `site:staroeradio.ru` or give the link to the user.
+  It gave a script no answer on 2026-12-22, so search with `site:staroeradio.ru` or use a browser.
 
 - **The Soviet TV collection of the Library of Congress.**
   Several thousand videotapes, recorded from satellite from 1986: news, children's programmes, concerts, films, and local Russian and Ukrainian TV of the early 1990s.
@@ -137,8 +136,8 @@ Russian was the common language of TV and press there for many years.
   Schedules of TV and radio from 1924 to now, by day, channel, region and newspaper, also for Ukraine, Belarus, Kazakhstan and the Baltic states.
   Use it to prove a broadcast and to find its channel.
   The address of a day is `https://tvp.netcollect.ru/prog_day.php?y=1985&m=12&d=15`.
-  Trap: a day page shows a script a browser check, so give the link to the user.
-  You can also try `lmt wayback "tvp.netcollect.ru/prog_day.php?y=1985&m=12&d=15"`, but the archive has only some days.
+  Trap: a day page shows a script a browser check, so use a browser.
+  You can also try `lmt archive list "tvp.netcollect.ru/prog_day.php?y=1985&m=12&d=15"`, but the archive has only some days.
   Trap: users add the schedules, and the search of the site misses titles, so an empty result proves nothing.
 - **The link catalogue of the same site, `https://tvp.netcollect.ru/links.php`.**
   About 500 links to scans of local newspapers, and to the national libraries of Belarus, Moldova, Ukraine, Armenia, Azerbaijan, Georgia, Kazakhstan, Kyrgyzstan and Uzbekistan.
@@ -149,7 +148,7 @@ Russian was the common language of TV and press there for many years.
 - **Ukrainian radio and TV guides, 1957 to 2004.**
   `https://ukrtvr.org/gk/<year>` has scans of "Говорить Київ" and the papers that followed it.
   Trap: the page loads its scans with scripts.
-  So use the browser of the harness, or give the link to the user.
+  So use a browser.
 - **ICTV of Ukraine, 1992 to 2000.**
   `https://vintagemoviesclub.github.io/ictv-program/` has scans of its schedules by day and city.
 - **Georgian newspapers and magazines.**
@@ -157,7 +156,7 @@ Russian was the common language of TV and press there for many years.
   Trap: its search refuses a script (HTTP 410), so go through the lists.
   Trap: some collections open only in the library.
 - **Listings of other sites**: `https://www.vsetv.com/` for Ukraine and `https://epg.by/` for Belarus.
-  Both gave a script no answer (checked 2026-12-22), so look for an old date with `lmt wayback`.
+  Both gave a script no answer (checked 2026-12-22), so look for an old date with `lmt archive list`.
 
 ## State archives
 
@@ -169,12 +168,12 @@ Russian was the common language of TV and press there for many years.
   Such a list can be free, and it can come in some days.
   To order a copy, the user fills in the form at `https://gtrf.ru/sales/index`, which is a paid service.
   Trap: the site often gives a script no answer (checked 2026-12).
-  Try it again later, or give the links to the user.
+  Try it again later, or use a browser.
 - **Госфильмофонд, the state film archive.**
   `https://gosfilmofond.ru/films/` has a page for each film.
   A page there is evidence that a copy of a "lost" film exists.
   Search with `lmt search 'site:gosfilmofond.ru <title>' --region ru`.
-  Trap: the site gave a script no answer on 2026-12-22, and `lmt wayback "gosfilmofond.ru/films/" --match prefix` lists many of its pages.
+  Trap: the site gave a script no answer on 2026-12-22, and `lmt archive list "gosfilmofond.ru/films/" --match prefix` lists many of its pages.
 - **A Soviet film of a republic.**
   Ask Госфильмофонд and also the archive of the republic, because Госфильмофонд returned copies to Georgia and Kazakhstan.
 
@@ -187,7 +186,7 @@ Russian was the common language of TV and press there for many years.
 | ЦДАЕА, once ЦДКФФА (Ukraine) | The state archive of films, photos and sound | `https://tsdaea.archives.gov.ua/`: refuses a script with a challenge |
 
 - **The Presidential Library of Russia**, with digitised papers and newsreels: `https://www.prlib.ru/`.
-  It often gives a script a security check or no answer (checked 2026-12), so give the link to the user.
+  It often gives a script a security check or no answer (checked 2026-12), so use a browser.
 
 ## Films and animation
 
@@ -245,7 +244,7 @@ Russian was the common language of TV and press there for many years.
 - **The translator of a VHS tape.**
   There is no database that identifies these voices by sound.
   The topic "актёры -> фильмы -> переводы", at `https://rutracker.org/forum/viewtopic.php?t=5779581`, lists films with all their known translations.
-  The site refuses a script, so give the link to the user.
+  The site refuses a script, so use a browser.
 
 ## Music
 
@@ -266,8 +265,8 @@ Each release has a long description: the source, the channel, the broadcast date
 - **A release with no seeds.**
   Its description is still evidence that a copy exists, and its uploader is a contact.
 - **To find a topic.**
-  Use `lmt search 'site:rutracker.org <title>' --region ru`, and read the text that the engines give.
-  Trap: the topic pages refuse a script with a Cloudflare challenge (checked 2026-12-22), so give the links to the user.
+  Use `lmt search 'site:rutracker.org <title>' --region ru`, and read the text of each result.
+  Trap: the topic pages refuse a script with a Cloudflare challenge (checked 2026-12-22), so use a browser.
 - **The voice-over of a release.**
   Read the list of the sound tracks, because an old voice-over from a VHS tape can survive only there.
 
@@ -276,20 +275,20 @@ Each release has a long description: the source, the channel, the broadcast date
 - **Pikabu (`https://pikabu.ru/`).**
   People ask others there to name an old programme.
   Search with `lmt search 'site:pikabu.ru помогите вспомнить передачу' --region ru`, and add what the user remembers.
-- **Old question sites, forums and LiveJournal**: use the same words with `date:<20120101`, as in the section on web search.
+- **Old question sites, forums and LiveJournal**: use the same words with `before:2012-01-01`, as in the section on web search.
 
 ## Shops
 
 | Country | Search address | Access (checked 2026-12-22) |
 | --- | --- | --- |
-| Russia | Avito, `https://www.avito.ru/all?q=vhs` | Refuses a script (HTTP 429): give the link to the user |
-| Russia, auctions for collectors | Meshok, `https://meshok.net/` | Refuses a script with a challenge: give the link to the user |
+| Russia | Avito, `https://www.avito.ru/all?q=vhs` | Refuses a script (HTTP 429): use a browser |
+| Russia, auctions for collectors | Meshok, `https://meshok.net/` | Refuses a script with a challenge: use a browser |
 | Ukraine | `https://www.olx.ua/uk/list/q-vhs/` | Answers |
-| Ukraine, auctions for collectors | Violity, `https://auction.violity.com/search?query=vhs` | Refuses a script with a challenge: give the link to the user |
+| Ukraine, auctions for collectors | Violity, `https://auction.violity.com/search?query=vhs` | Refuses a script with a challenge: use a browser |
 | Kazakhstan | `https://www.olx.kz/list/q-vhs/` | Answers, but can refuse (HTTP 403) |
 | Uzbekistan | `https://www.olx.uz/list/q-vhs/` | Answers, but can refuse (HTTP 403) |
-| Belarus | Kufar, `https://www.kufar.by/l?query=vhs` | Refuses a script (HTTP 403): give the link to the user |
-| Armenia | `https://www.list.am/category?q=vhs` | Refuses a script with a challenge: give the link to the user |
+| Belarus | Kufar, `https://www.kufar.by/l?query=vhs` | Refuses a script (HTTP 403): use a browser |
+| Armenia | `https://www.list.am/category?q=vhs` | Refuses a script with a challenge: use a browser |
 
 - **Words for a search in a shop**: `видеокассета`, `VHS`, `запись с ТВ`, and in Ukrainian `відеокасета`.
   A tape with home recordings (`с записями`) can hold a broadcast that its seller does not name.

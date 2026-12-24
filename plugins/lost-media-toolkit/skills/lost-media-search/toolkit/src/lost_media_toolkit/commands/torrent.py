@@ -1,32 +1,40 @@
-"""The commands `lmt torrent info` and `lmt torrent get`, and their result text."""
+"""The commands `lmt torrent search`, `info` and `get`, and their result text."""
 
 from __future__ import annotations
 
 from dataclasses import asdict
 from pathlib import Path
-from typing import TYPE_CHECKING, TypedDict, Unpack
+from typing import TYPE_CHECKING, Any, TypedDict, Unpack
 
 import click
 
+from lost_media_toolkit.client import terminal
 from lost_media_toolkit.commands import output
 from lost_media_toolkit.commands.params import INDEXES
-from lost_media_toolkit.models.errors import Partial, ServiceFailedError
+from lost_media_toolkit.models.errors import (
+    InvalidInputError,
+    Partial,
+    ServiceFailedError,
+)
 from lost_media_toolkit.models.results import Result
 from lost_media_toolkit.models.torrent_files import Facts, FileRow, size_text
-from lost_media_toolkit.services import torrent
+from lost_media_toolkit.services import torrent, torrent_indexes
 
 if TYPE_CHECKING:
     from lost_media_toolkit.services.torrent import Download
+    from lost_media_toolkit.services.torrent_indexes import Answer
 
 STOP_MESSAGES = {
     "no metadata": "no metadata arrived in {limit} s.",
     "no peers": "no data arrived in {limit} s.",
 }
-
-
-def count_text(count: int, noun: str) -> str:
-    """Give a count with its noun, for example "1 file" or "3 files"."""
-    return f"{count} {noun}" if count == 1 else f"{count} {noun}s"
+MAGNET_FORM = (
+    "Give a hash to `lmt torrent info` in this form: magnet:?xt=urn:btih:<hash>"
+)
+NO_PROOF = (
+    "An empty list does not prove that no torrent exists. Search also with a file "
+    "name, with fewer words, and with another form of the title."
+)
 
 
 def file_line(row: FileRow) -> str:
@@ -49,7 +57,7 @@ def info_text(facts: Facts) -> str:
     """Give the plain text above the file list."""
     lines = [
         (
-            f"{facts.name}: {count_text(len(facts.files), 'file')}, "
+            f"{facts.name}: {output.count_text(len(facts.files), 'file')}, "
             f"{size_text(facts.total_size or 0)}, infohash {facts.infohash}."
         ),
         (
@@ -74,6 +82,125 @@ def info_text(facts: Facts) -> str:
     return "\n".join(lines)
 
 
+class SearchOptions(TypedDict):
+    """The options of `lmt torrent search`."""
+
+    words: str
+    index: tuple[str, ...]
+
+
+def torrent_line(row: dict[str, Any]) -> str:
+    """Give one line of the search result, with the parts that the indexes gave."""
+    files = ", ".join(row["matched_files"])
+    parts = (
+        row["infohash"],
+        row["name"],
+        None if row["size"] is None else size_text(row["size"]),
+        None if row["seeders"] is None else output.count_text(row["seeders"], "seed"),
+        row["date"],
+        ", ".join(row["indexes"]),
+        files and f"files: {files}",
+    )
+    return " | ".join(part for part in parts if part)
+
+
+def index_lines(answers: list[Answer]) -> list[str]:
+    """Give one line for the indexes that answered, and one for each other index."""
+    good = ", ".join(
+        f"{answer.index} ({len(answer.rows) or 'none'})"
+        for answer in answers
+        if answer.error is None
+    )
+    return [
+        *([f"Indexes that answered: {good}."] if good else []),
+        *(
+            f"{answer.index} {answer.state}: {answer.error} "
+            f"Its search page: {answer.link}"
+            for answer in answers
+            if answer.error is not None
+        ),
+    ]
+
+
+@output.command("torrent search")
+@click.argument("words")
+@click.option(
+    "--index",
+    multiple=True,
+    metavar="NAME",
+    help="Ask only this index. Give the option again for one more.",
+)
+def search(**options: Unpack[SearchOptions]) -> Result:
+    """Search the torrent indexes, and join their results by info hash.
+
+    The command asks web pages and no peer, so no peer sees the IP address of this
+    computer. It needs no extra.
+
+    The indexes are piratebay, bt4g, bitsearch, nyaa (Japanese media) and filemood.
+    filemood searches the names of the files inside a torrent, and matched_files
+    gives at most the first five that match: lmt torrent info gives all files. The
+    others search the name of the torrent.
+    Each index gives only its first page, which is 15 to 100 torrents.
+
+    torrents gives infohash, name, size (in bytes), file_count, seeders, leechers,
+    date, indexes, matched_files, torrent_url, pages and magnet.
+    A value that no index gives is null.
+    size is exact when piratebay has the torrent, and rounded in the other rows.
+    date is the oldest day that an index gives for the torrent, and not the date of
+    the media.
+    seeders is the highest count of the indexes, which is no proof of a live torrent.
+    torrent_url is the address of the .torrent file.
+    pages gives the page of the torrent in each index.
+    Give magnet to lmt torrent info with no change.
+
+    indexes gives the state of each index: ok, empty, refused or failed. link is its
+    search page for a browser, and reason tells why it refused or failed.
+    The code indexes_failed means that no index answered.
+    """
+    words = options["words"].strip()
+    if not words:
+        message = "the search has no words."
+        raise InvalidInputError(
+            message,
+            not_done=torrent_indexes.NOTHING_SENT,
+            next_step="give a title or a file name, for example "
+            "`lmt torrent search sintel`.",
+            code="no_query",
+        )
+    answers = torrent_indexes.search(words, options["index"])
+    rows = torrent_indexes.join(answers)
+    data: dict[str, Any] = {
+        "query": words,
+        "count": len(rows),
+        "torrents": rows,
+        "indexes": [answer.as_dict() for answer in answers],
+    }
+    problems = [answer for answer in answers if answer.error is not None]
+    lines = index_lines(answers)
+    if len(problems) == len(answers):
+        raise torrent_indexes.no_answer(
+            answers, Partial(result=data, text="\n".join(lines))
+        )
+    for line in index_lines(problems):
+        terminal.warn(line)
+    count = output.count_text(len(rows), "torrent") if rows else "no torrents"
+    summary = f"{count} for '{words}'"
+    heading = [
+        f"{summary}{':' if rows else '.'}",
+        *lines,
+        *([] if rows else [NO_PROOF]),
+    ]
+    return Result(
+        summary=summary,
+        text="\n".join(heading),
+        data=data,
+        items=[torrent_line(row) for row in rows],
+        items_field="torrents",
+        last_line=MAGNET_FORM if rows else None,
+        subject=words,
+    )
+
+
 class InfoOptions(TypedDict):
     """The options of `lmt torrent info`."""
 
@@ -91,15 +218,17 @@ class GetOptions(TypedDict):
     max_size: float
 
 
-@click.group("torrent")
+@click.group("torrent", short_help="Find a torrent, examine it, or download its files.")
 def group() -> None:
-    """Examine a torrent, or download selected files with no seeding.
+    """Find a torrent, examine it, or download selected files with no seeding.
 
-    These commands need the extra torrent.
+    info and get need the extra torrent, and search works with no extra.
     """
 
 
-@output.command("torrent info")
+@output.command(
+    "torrent info", short_help="Give the file list and the health of a torrent."
+)
 @click.argument("source", metavar="FILE.torrent|MAGNET")
 @click.option(
     "--timeout",
@@ -130,7 +259,7 @@ def info(**options: Unpack[InfoOptions]) -> Result:
     """
     facts = torrent.examine(options["source"], options["timeout"])
     return Result(
-        summary=f"{facts.name}: {count_text(len(facts.files), 'file')}, "
+        summary=f"{facts.name}: {output.count_text(len(facts.files), 'file')}, "
         f"{size_text(facts.total_size or 0)}",
         text=info_text(facts),
         data=asdict(facts),
@@ -180,7 +309,9 @@ def get_text(done: Download, data: dict[str, object]) -> str:
     return "\n".join(lines)
 
 
-@output.command("torrent get")
+@output.command(
+    "torrent get", short_help="Download selected files, and stop with no seeding."
+)
 @click.argument("source", metavar="FILE.torrent|MAGNET")
 @click.option(
     "--files",
@@ -247,12 +378,13 @@ def get(**options: Unpack[GetOptions]) -> Result:
             partial=Partial(result=data, text=text),
         )
     return Result(
-        summary=f"{count_text(len(done.chosen), 'file')} complete in {dest}",
+        summary=f"{output.count_text(len(done.chosen), 'file')} complete in {dest}",
         text=text,
         data=data,
         files=[dest / done.attempt.files[index]["path"] for index in done.chosen],
     )
 
 
+group.add_command(search)
 group.add_command(info)
 group.add_command(get)

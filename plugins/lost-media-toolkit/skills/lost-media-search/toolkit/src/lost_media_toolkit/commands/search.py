@@ -1,188 +1,274 @@
-"""The command `lmt search`: a web search through a local SearXNG process."""
+"""The command `lmt search`: a paid web search for one query."""
 
-from typing import Any, TypedDict, Unpack
+from pathlib import Path
+from typing import TypedDict, Unpack
 
 import click
 
+from lost_media_toolkit.client import terminal
 from lost_media_toolkit.commands import output
-from lost_media_toolkit.commands.params import NAMES, REGION, refuse
-from lost_media_toolkit.models.config import REGIONS
+from lost_media_toolkit.commands.params import investigation_option
+from lost_media_toolkit.models import config
 from lost_media_toolkit.models.errors import InvalidInputError
-from lost_media_toolkit.models.results import Result, sentence
-from lost_media_toolkit.services import searxng, searxng_server
+from lost_media_toolkit.models.results import Result, Shown, sentence
+from lost_media_toolkit.models.search import KINDS, NEWS, WEB, Found, Query, Row
+from lost_media_toolkit.models.site_sets import SITE_SETS
+from lost_media_toolkit.services import kagi, ledger
 
-CATEGORIES = ("general", "videos", "files", "images", "news", "music")
-TIME_RANGES = ("day", "week", "month", "year")
+SHOWN_ROWS = 20
+SHORT_SNIPPET = 300
+MAX_PAGE = 10
 DATE_CHARACTERS = len("2026-12-21")
-NOT_WITH_STOP = (
-    "query",
-    "region",
-    "category",
-    "engines",
-    "time_range",
-    "page",
-    "limit",
+DATES = {"before", "after"}
+REGION_CHARACTERS = 2
+NO_PROOF = (
+    "The service gives no reason, so an empty list does not prove that no page exists."
 )
+
+
+class RegionType(click.ParamType):
+    """The code of a country in ISO 3166-1, with two letters, as capital letters."""
+
+    name = "CODE"
+
+    def convert(
+        self, value: str, param: click.Parameter | None, ctx: click.Context | None
+    ) -> str:
+        """Give the code, or stop with a usage error."""
+        code = value.upper()
+        if code == "UK":
+            self.fail("the code of the United Kingdom is gb.", param, ctx)
+        if len(code) != REGION_CHARACTERS or not (code.isascii() and code.isalpha()):
+            message = f"'{value}' is not a country code of two letters, such as jp."
+            self.fail(message, param, ctx)
+        return code
 
 
 class SearchOptions(TypedDict):
     """The options of `lmt search`."""
 
-    query: str | None
+    query: str
+    kind: str
     region: str | None
-    category: str
-    engines: tuple[str, ...] | None
-    time_range: str | None
     page: int
-    limit: int | None
-    stop: bool
+    sites: str | None
+    investigation: Path | None
 
 
-@output.command("search")
-@click.argument("query", required=False)
+def _with_sets[F](func: F) -> F:
+    """Add each set of sites with its hosts to the help."""
+    sets = "\n\n".join(
+        f"{name}, {each.description}: {', '.join(each.hosts)}."
+        for name, each in SITE_SETS.items()
+    )
+    func.__doc__ = f"{func.__doc__}\n{sets}\n"
+    return func
+
+
+@output.command("search", short_help="Search the web with operators. It costs money.")
+@click.argument("query")
+@click.option(
+    "--kind",
+    type=click.Choice(KINDS),
+    default=WEB,
+    show_default=True,
+    help="The kind of result.",
+)
 @click.option(
     "--region",
-    type=REGION,
-    metavar="CODE",
-    help=f"Search in the language of a region: {', '.join(REGIONS)}.",
-)
-@click.option(
-    "--category",
-    type=click.Choice(CATEGORIES),
-    default="general",
-    show_default=True,
-    help="The kind of result. Each category asks other engines.",
-)
-@click.option(
-    "--engines",
-    type=NAMES,
-    help="Ask only these engines, for example --engines 'google cse,yahoo'. It "
-    "does not go with --category.",
-)
-@click.option(
-    "--time-range", type=click.Choice(TIME_RANGES), help="Only results of this period."
+    type=RegionType(),
+    help="Prefer one country, by its ISO 3166-1 code of two letters, such as jp.",
 )
 @click.option(
     "--page",
-    type=click.IntRange(min=1),
+    type=click.IntRange(1, MAX_PAGE),
     default=1,
     show_default=True,
     metavar="N",
-    help="The page of results.",
+    help=f"The page of results, from 1 to {MAX_PAGE}. Each page is one more paid call.",
 )
 @click.option(
-    "--limit", type=click.IntRange(min=1), metavar="N", help="The most results to give."
+    "--sites",
+    type=click.Choice(tuple(SITE_SETS)),
+    help="Search only in one set of sites.",
 )
-@click.option(
-    "--stop", is_flag=True, help="End each SearXNG process that the toolkit started."
-)
+@investigation_option
+@_with_sets
 def search(**options: Unpack[SearchOptions]) -> Result:
-    """Search the web through a local SearXNG process.
-
-    The process runs on this computer and asks the search engines, with the
-    operators of your query.
-    It runs on after the search, so that the next search is fast, and --stop
-    ends it.
-    The first run downloads about 150 MB.
+    """Search the web with the operators of your query.
 
     Put QUERY in single quotation marks, because the double ones are a part of
     the query.
 
-    results gives the title, the url, the content and the engines of each result,
-    and magnet is the link of a torrent.
-    unresponsive_engines gives each engine that did not answer, with its reason.
-    empty_engines gives each engine that answered with no result.
-    suggestions gives the searches that an engine proposes.
+    The output has the first 20 results, with at most 300 characters of each
+    snippet. The file that it names has all of them, with the full snippets.
 
-    --region gives the language and the country to each engine that can use them,
-    and adds the engines of the region.
-    It does not translate the query.
+    results gives the title, url, snippet, date and language of each page.
+    A video also has its duration, channel and views, and a podcast its duration.
+    An image has no snippet: image gives the address and the size of a copy, and
+    the page in url has the original.
+    With --kind web, videos and archived give the videos and the archived pages
+    that the search also found. channels gives the channels for videos, and the
+    shows for podcasts.
+    date is the day when the page was made or changed, and it can be null.
 
-    LMT_PROXY_JP can hold a proxy in Japan for --region jp, and each region has
-    such a variable.
-    Its form is socks5h://user:password@host:port.
+    --region is a weak preference and not a filter, and it does not translate the
+    query.
 
-    LMT_CONTACT can hold an e-mail address or a web page of the user.
-    It turns on the engines wikipedia, wikidata and openstreetmap, and it goes to
-    these and to some other engines.
+    The command needs KAGI_API_KEY. With no key it stops with no_key: use the web
+    search of the harness.
+    kagi_limit is the rate limit of the service or the spending cap of the account.
+
+    The command costs money, so it needs an investigation folder, whose ledger gets
+    the cost. At the cost limit of the investigation, it stops with cost_limit.
+
+    --sites takes one of these sets, and a host covers its subdomains:
     """
-    if options["stop"]:
-        refuse(NOT_WITH_STOP, "cannot go with --stop")
-        return stop_result(searxng_server.stop())
-    text = (options["query"] or "").strip()
+    query = _query(options)
+    config.require_kagi_key()
+    book = ledger.of_investigation("search", options["investigation"])
+    found = kagi.search(query, book)
+    if query.operators & DATES:
+        terminal.warn(
+            "a date filter can remove pages with no known date, and the media can "
+            "have another date than its page. Search also with no date."
+        )
+    result = _result(query, options["sites"], found)
+    result.folder = book.folder
+    return result
+
+
+def _query(options: SearchOptions) -> Query:
+    """Give the query, or stop when its parts do not go together."""
+    text = options["query"].strip()
     if not text:
-        message = "the query is missing."
+        message = "the query is empty."
         raise InvalidInputError(
             message,
-            not_done=searxng_server.NOT_DONE,
-            next_step='give a query, for example `lmt search "lost media"`.',
+            not_done=ledger.NOTHING_SENT,
+            next_step="give a query, for example `lmt search 'lost media'`.",
+            code="no_query",
         )
-    if options["engines"]:
-        refuse(("category",), "cannot go with --engines")
-    query = searxng.Query(
+    name = options["sites"]
+    query = Query(
         text=text,
+        kind=options["kind"],
         region=options["region"],
-        category=options["category"],
-        engines=options["engines"] or (),
-        time_range=options["time_range"],
         page=options["page"],
+        sites=SITE_SETS[name].hosts if name else (),
     )
-    return search_result(query, searxng.search(query), options["limit"])
+    if name and "site" in query.operators:
+        message = f"the query has site:, and --sites {name} is a second limit."
+        raise InvalidInputError(
+            message,
+            not_done=ledger.NOTHING_SENT,
+            next_step="use one of the two, because the service obeys only the set.",
+            code="two_site_filters",
+        )
+    return query
 
 
-def stop_result(names: list[str]) -> Result:
-    """Give the names of the processes that the command stopped."""
-    summary = (
-        f"stopped each SearXNG process: {', '.join(names)}"
-        if names
-        else "no SearXNG process ran"
+def _short(row: Row) -> dict[str, object]:
+    """Give the fields of a row with a snippet that is not too long for stdout."""
+    fields = row.as_dict()
+    if row.snippet and "snippet" in fields:
+        fields["snippet"] = _cut(row.snippet)
+    return fields
+
+
+def _cut(snippet: str) -> str:
+    if len(snippet) <= SHORT_SNIPPET:
+        return snippet
+    return f"{snippet[: SHORT_SNIPPET - 1].rstrip()}…"
+
+
+def _line(row: Row, *, full: bool) -> str:
+    snippet = " ".join((row.snippet or "").split())
+    parts = (
+        " ".join(row.title.split()),
+        row.url,
+        (row.date or "")[:DATE_CHARACTERS],
+        row.facts.get("duration"),
+        row.facts.get("channel"),
+        snippet if full else _cut(snippet),
     )
-    return Result(summary, text=f"{sentence(summary)}.", data={"stopped": names})
+    return " | ".join(str(part) for part in parts if part)
 
 
-def _line(row: dict[str, Any]) -> str:
-    published = row["published"]
-    parts = [row["title"], row["url"], ", ".join(row["engines"])]
-    parts += [published[:DATE_CHARACTERS]] if published else []
-    parts += [row["magnet"]] if row["magnet"] else []
-    return " | ".join(parts)
+def _causes(query: Query) -> list[str]:
+    """Give each cause of an empty list that fits the query."""
+    operators = query.operators
+    causes = {
+        "No page in the index has these exact words. Use fewer words, or another form "
+        "of the title.": query.has_phrase,
+        "The site is gone, or the index does not have it. Look in the web archives "
+        "with `lmt archive`.": bool(query.sites) or "site" in operators,
+        "The date filter can remove a page with no known date. Search with no date.": (
+            bool(operators & DATES)
+        ),
+        "inurl: and intitle: make a very short list. Put the word into the query with "
+        "no operator.": bool(operators & {"inurl", "intitle"}),
+        "The kind news gave few results in the tests. Use --kind web.": (
+            query.kind == NEWS
+        ),
+        "The page before this one was the last one.": query.page > 1,
+    }
+    return [
+        *(cause for cause, fits in causes.items() if fits),
+        NO_PROOF,
+    ]
 
 
-def search_result(
-    query: searxng.Query, found: searxng.Found, limit: int | None
-) -> Result:
-    """Give the results, the engines that did not answer, and the suggestions."""
-    rows = found.results[:limit]
-    failed = [{"name": name, "reason": reason} for name, reason in found.failed.items()]
-    noun = "result" if len(rows) == 1 else "results"
-    summary = f"{len(rows) or 'no'} {noun} for '{query.text}'"
-    if query.region is not None:
-        summary = f"{summary} in the region {query.region} ({found.language})"
-    heading = [f"{summary}{':' if rows else '.'}"]
-    if failed:
-        heading.append(f"No answer from: {searxng.reasons(found.failed)}.")
-    # Some sites refuse with a page that SearXNG reads as an empty answer.
-    with_results = {name for row in found.results for name in row["engines"]}
-    empty = [name for name in found.answered if name not in with_results]
-    if empty:
-        heading.append(f"An answer with no result from: {', '.join(empty)}.")
-    if found.suggestions:
-        heading.append(f"Suggestions: {' | '.join(found.suggestions)}")
+def _count(number: int, noun: str) -> str:
+    return f"{number or 'no'} {noun}{'' if number == 1 else 's'}"
+
+
+def _result(query: Query, sites: str | None, found: Found) -> Result:
+    """Give the first rows for stdout, and all rows for the file."""
+    others = {
+        "videos": ("video", found.videos),
+        "archived": ("archived page", found.archived),
+        "channels": ("channel", found.channels),
+    }
+    summary = f"{_count(len(found.results), 'result')} for '{query.text}'"
+    also = [_count(len(rows), noun) for noun, rows in others.values() if rows]
+    if also:
+        summary = f"{summary}, and {' and '.join(also)}"
+    facts = {
+        "query": query.text,
+        "kind": query.kind,
+        "region": query.region,
+        "sites": sites,
+        "page": query.page,
+        "service": found.service,
+    }
+    heading, more = [f"{summary}:"], []
+    if not found.results:
+        heading = [f"{sentence(summary)}.", "Possible causes:"]
+        heading += [f"- {cause}" for cause in _causes(query)]
+    for noun, rows in others.values():
+        if rows:
+            more += ["", f"{noun.capitalize()}s:", *(_line(r, full=True) for r in rows)]
+    first = found.results[:SHOWN_ROWS]
+    groups = {"results": found.results, **{name: r for name, (_, r) in others.items()}}
+    shown = Shown(
+        lines=[_line(row, full=False) for row in first],
+        data={
+            **facts,
+            **{name: [_short(row) for row in rows] for name, rows in groups.items()},
+            "results": [_short(row) for row in first],
+        },
+    )
     return Result(
         summary,
         text="\n".join(heading),
         data={
-            "query": query.text,
-            "region": query.region,
-            "language": found.language,
-            "proxy": found.proxy,
-            "results": rows,
-            "answered_engines": found.answered,
-            "empty_engines": empty,
-            "unresponsive_engines": failed,
-            "suggestions": found.suggestions,
+            **facts,
+            **{name: [row.as_dict() for row in rows] for name, rows in groups.items()},
         },
-        items=[_line(row) for row in rows],
+        items=[_line(row, full=True) for row in found.results],
         items_field="results",
+        shown=shown if any(groups.values()) else None,
+        more=more,
         subject=query.text,
     )

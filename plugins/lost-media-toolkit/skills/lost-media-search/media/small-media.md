@@ -88,7 +88,7 @@ A filmstrip is a roll of still pictures, often with its sound on a separate reco
 - **The National Library of Medicine of the United States.**
   Its page `https://www.nlm.nih.gov/hmd/collections/films-about.html` tells how to search its films and how to get a copy.
   The digital films are at `https://collections.nlm.nih.gov/`, which gives a script an empty page (HTTP 202, checked 2026-12).
-  Search with `site:collections.nlm.nih.gov`, or give the link to the user.
+  Search with `site:collections.nlm.nih.gov`, or use a browser.
   `https://medicineonscreen.nlm.nih.gov/` gives a selection of the films, with essays.
   Trap: the older page "Medical Movies on the Web" is closed and sends you there.
 - **The Wellcome Collection in London.**
@@ -122,7 +122,7 @@ Do these steps in this order.
 
    | Archive | What it has | How to search it |
    | --- | --- | --- |
-   | Theatre on Film and Tape Archive, New York Public Library | Broadway, off-Broadway and some regional shows from 1970 | `nypl.org` refuses a script (checked 2026-12). Search with `site:nypl.org "Theatre on Film and Tape Archive" "<title>"`, or give the link to the user. |
+   | Theatre on Film and Tape Archive, New York Public Library | Broadway, off-Broadway and some regional shows from 1970 | `nypl.org` refuses a script (checked 2026-12). Search with `site:nypl.org "Theatre on Film and Tape Archive" "<title>"`, or use a browser. |
    | Washington Area Performing Arts Video Archive | Shows in Washington, D.C. | The list at `https://www.wapava.org/index.php/search-data-base/` |
    | National Video Archive of Performance, V&A, London | Shows in the UK from 1992 | `https://www.vam.ac.uk/info/theatre-performance-archives` links the search and the appointments. |
    | Museum of Performance + Design, San Francisco | Records of the performing arts | `https://www.mpdsf.org/`. It is closed for a move (checked 2026-12), so ask it by letter or e-mail. |
@@ -177,7 +177,7 @@ A ride film is a short film for a motion simulator or a special cinema.
   `https://in70mm.com/presents/1984_showscan/film/index.htm` lists the films in Showscan, with the year, the length and notes about each one.
 - **The holder.**
   The Academy Film Archive has the Showscan Collection, `https://www.oscars.org/film-archive/collections/showscan-collection`, with negatives and sound elements.
-  The page refuses a script (HTTP 403, checked 2026-12), so give the link to the user.
+  The page refuses a script (HTTP 403, checked 2026-12), so use a browser.
   For another film, ask the maker, or SimEx-Iwerks, which has a library of ride films.
 - **The copies.**
   Search with the title of the film, and also with the name of each venue and its years.

@@ -8,6 +8,7 @@ from pathlib import Path
 import httpx
 import pytest
 from lost_media_toolkit.client import http
+from lost_media_toolkit.client.policies import DEFAULT_POLICY
 from lost_media_toolkit.models.config import VERSION
 from lost_media_toolkit.models.errors import RateLimitedError, ServiceFailedError
 
@@ -89,7 +90,7 @@ def test_the_time_limits_come_from_the_host() -> None:
         "write": 70.0,
         "pool": 70.0,
     }
-    assert seen[1].extensions["timeout"]["read"] == http.DEFAULT_POLICY.read
+    assert seen[1].extensions["timeout"]["read"] == DEFAULT_POLICY.read
 
 
 def test_a_host_with_an_interval_is_paced_before_each_request() -> None:
@@ -105,7 +106,7 @@ def test_a_host_with_an_interval_is_paced_before_each_request() -> None:
 
 
 def test_a_policy_of_the_caller_replaces_the_policy_of_the_host() -> None:
-    """A command can give its own limits, for example for the local SearXNG."""
+    """A command can give its own limits, for example for an upload."""
     recorder = Recorder()
     policy = http.HostPolicy(connect=5, read=120, interval=2)
 
@@ -160,7 +161,7 @@ def test_a_service_that_fails_after_the_retries_stops_with_exit_code_4() -> None
     ):
         session.get("https://example.org/")
 
-    assert len(recorder.waits) == http.MAX_RETRIES
+    assert len(recorder.waits) == DEFAULT_POLICY.tries - 1
     assert caught.value.message == "example.org gave 502 Bad Gateway after 4 retries."
 
 
@@ -516,21 +517,74 @@ def test_a_response_tells_how_many_attempts_it_took() -> None:
     assert http.attempts(response) == 1 + 1
 
 
-def test_a_temporary_error_of_a_host_is_sent_again() -> None:
-    """A host can give a temporary error with a status such as 400.
+DATA_FILE = "https://data.commoncrawl.org/cc-index/cluster.idx"
 
-    Only the text of the policy is a temporary error, and the body of another
-    answer with the same status still comes to the caller.
-    """
+
+def test_a_host_with_its_own_rules_gets_fewer_and_later_tries() -> None:
+    """Common Crawl asks for 10 s or more after a 503."""
     recorder = Recorder()
-    handler = answers(
-        httpx.Response(400, text="Error: closed"), httpx.Response(400, text="bad query")
-    )
 
-    with client(handler, recorder) as session:
-        response = session.get(
-            "https://example.com/", policy=http.HostPolicy(temporary=(400, b"closed"))
-        )
+    with (
+        client(answers(*[httpx.Response(503)] * 3), recorder) as session,
+        pytest.raises(RateLimitedError) as caught,
+    ):
+        session.get(DATA_FILE)
 
-    assert response.text == "bad query"
-    assert recorder.waits == [2.0]
+    assert recorder.waits == [10.0, 20.0]
+    assert "after 2 retries" in caught.value.message
+
+
+def test_a_host_with_a_least_wait_gets_no_request_before_it() -> None:
+    """A Retry-After can be shorter than the rule of the host."""
+    recorder = Recorder()
+    early = httpx.Response(503, headers={"Retry-After": "1"})
+
+    with client(answers(early, httpx.Response(206)), recorder) as session:
+        session.get(DATA_FILE)
+
+    assert recorder.waits == [10.0]
+
+
+def test_a_403_of_the_data_host_is_a_rate_limit_with_no_retry() -> None:
+    """The network of the host blocks a client that asks too much."""
+    recorder = Recorder()
+
+    with (
+        client(answers(httpx.Response(403)), recorder) as session,
+        pytest.raises(RateLimitedError) as caught,
+    ):
+        session.get(DATA_FILE)
+
+    assert recorder.waits == []
+    assert "gave 403 Forbidden for too many requests" in caught.value.message
+
+
+def test_a_part_of_a_file_comes_with_a_range_request() -> None:
+    """The two ends of the range are in the part."""
+    seen: list[httpx.Request] = []
+
+    def handle(request: httpx.Request) -> httpx.Response:
+        seen.append(request)
+        return httpx.Response(206, content=b"part")
+
+    with client(handle, Recorder()) as session:
+        response = session.get_part(DATA_FILE, 10, 13)
+
+    assert response.content == b"part"
+    assert seen[0].headers["Range"] == "bytes=10-13"
+
+
+def test_a_full_file_in_place_of_a_part_is_not_read() -> None:
+    """A proxy can take the range out, and the file can have gigabytes."""
+
+    def endless() -> Iterator[bytes]:
+        raise AssertionError
+        yield b""
+
+    with (
+        client(answers(httpx.Response(200, content=endless())), Recorder()) as session,
+        pytest.raises(ServiceFailedError) as caught,
+    ):
+        session.get_part(DATA_FILE, 0, 9)
+
+    assert caught.value.code == "no_range"

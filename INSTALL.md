@@ -11,7 +11,7 @@ In this guide, `<repository>` stands for that name.
 - Tell the user what you will install, and in which folders.
   The skill goes into the folder of the harness.
   uv puts the packages and Python into its own folders, and the toolkit keeps its data in a state folder.
-  All of this needs about 700 MB.
+  All of this needs about 650 MB, and the first run of `lmt browser` needs about 600 MB more.
 - Never ask for a key, a password or cookies in the conversation.
   The user puts a secret into the environment.
 - Ask the user before you change a settings file or install a program.
@@ -20,8 +20,8 @@ In this guide, `<repository>` stands for that name.
 The toolkit needs these things:
 
 - **A shell with network access.**
-  At the first run, it gets packages from pypi.org, and a search service and possibly Python from github.com.
-  Later, it calls the sites that it searches.
+  At the first run, it gets packages from pypi.org, and possibly Python from github.com.
+  Later, it calls the services and the sites that it searches.
 - **uv.**
   Check it with `uv --version`.
   If uv is missing, give the user the command for their system from <https://docs.astral.sh/uv/getting-started/installation/>, and run it only when the user agrees.
@@ -79,6 +79,8 @@ writable_roots = ["<home>/.cache/uv", "<home>/.local/share/uv", "<home>/.local/s
 - The three folders are the ones on Linux.
   On another system, `uv cache dir` gives the first one, and `uv tool dir` and `uv python dir` give the two parts of the second one.
   The line `state folder` of `lmt doctor` gives the third one.
+- `lmt browser` does not start in this sandbox, because Chromium needs a sandbox of its own.
+  Codex then asks for an approval to run the command outside it.
 - The user then starts a new Codex session, and you continue there with step 2.
 
 ### Another agent
@@ -105,7 +107,6 @@ uvx --python 3.13 --from "<skill folder>/toolkit" lmt doctor
 
 The first run takes about one minute, or more on a slow connection, because it gets all the parts.
 The exit code is 0 when the set-up is correct.
-The local search service continues after the command, for the next search, and `lmt search --stop` stops it.
 
 | State | What you do |
 | --- | --- |
@@ -116,34 +117,43 @@ The local search service continues after the command, for the next search, and `
 
 These parts are optional:
 
+- `Kagi key`: the command `lmt search`, with operators, a region, dates and sets of sites.
 - `Gemini key`: the commands that hear and watch a recording.
-  Step 3 tells how to set it.
   With no key, `Gemini model` also has the state `skip`.
-- `contact address`: more search engines.
-  Step 4 tells about it.
-- `torrent`: the torrent commands.
+- `torrent`: the commands that examine or download a torrent.
   There is nothing to install now, because the agent starts these commands with one more package when an investigation needs them.
+  The search for torrents works with no extra part.
+- `browser`: the command `lmt browser`, which opens a page in a window for a harness that has no browser.
+  There is nothing to install now: its first run downloads Chromium, which has 200 to 330 MB.
 
-## Step 3: the Gemini key
+Step 3 tells how to set the two keys.
 
-The key is optional.
-It opens `lmt ask` and `lmt transcribe`, with which the agent can hear and watch a recording.
-Each other command works with no key.
+## Step 3: the two keys
 
-Ask the user one time if they want the key.
-If not, go to step 4.
-If yes, tell the user these steps, and let the user do them:
+Each key is optional, and each other command works with no key.
 
-1. Get a key at <https://aistudio.google.com/apikey>.
-   It needs a Google account.
+| Key | What it opens | Where the user gets it |
+| --- | --- | --- |
+| `KAGI_API_KEY` | `lmt search`. With no key, the agent uses the web search of the harness | Make an account at <https://kagi.com>. Add a payment method and a spending cap at <https://kagi.com/api/billing>. Copy the key from <https://kagi.com/api/keys> |
+| `GEMINI_API_KEY` | `lmt ask` and `lmt transcribe`, with which the agent can hear and watch a recording | <https://aistudio.google.com/apikey>, with a Google account |
 
-2. Put the key into the environment, with one of these ways:
+Each search with the Kagi key costs 0.012 USD, and there is no free part.
+`README.md` of the repository gives the costs of the Gemini key.
+
+Ask the user one time which keys they want.
+If they want none, go to step 4.
+If they want one, tell the user these steps, and let the user do them:
+
+1. Get the key.
+
+2. Put the key into the environment, with one of these ways.
+   The lines show the Gemini key, and the Kagi key goes there in the same way:
 
    | Where | What |
    | --- | --- |
    | Claude Code on each system | Add `"env": {"GEMINI_API_KEY": "<key>"}` to `~/.claude/settings.json`, or add the key to the `env` that is there |
    | Linux and macOS | Add the line `export GEMINI_API_KEY="<key>"` to `~/.bashrc` or `~/.zshrc` |
-   | Windows | Open "Edit environment variables for your account" from the Start menu, and add `GEMINI_API_KEY` |
+   | Windows | Open "Edit environment variables for your account" from the Start menu, and add the variable |
 
 3. Close the harness and the terminal, and start them again.
 
@@ -153,12 +163,6 @@ If Codex does not see the key, look for `ignore_default_excludes = false` in `~/
 ## Step 4: optional settings
 
 Do this step only when the user needs one of these.
-
-**The address for Wikipedia and other services.**
-Set `LMT_CONTACT` to an e-mail address or a web page of the user.
-It turns on the search engines `wikipedia`, `wikidata` and `openstreetmap`.
-Each plain search then sends the address to Wikipedia, Wikidata, Keenable, Mwmbl and Reader Funded.
-Some other engines also get it when a search names them.
 
 **A proxy.**
 In a network that needs a proxy, set `HTTPS_PROXY` and `HTTP_PROXY` to an address that starts with `http://` or `https://`.
@@ -170,7 +174,15 @@ Some networks decrypt each connection with their own certificate.
 Set `SSL_CERT_FILE` to a PEM file with the certificate of the proxy and the public certificates.
 This file replaces the default list, so it must hold them all.
 `ia` reads `REQUESTS_CA_BUNDLE` in its place.
+`lmt browser` reads the certificates of the system, and `NODE_EXTRA_CA_CERTS` for the download of Chromium.
 `yt-dlp` reads `SSL_CERT_FILE` only with the line `--compat-options no-certifi` in its configuration file.
+
+**When Chromium finds "No usable sandbox".**
+Ubuntu 23.10 and later stop a part of the system that the sandbox of Chromium needs, and `lmt browser` then does not start.
+The error of `lmt browser` then gives one command, which adds an AppArmor profile for the Chromium in the state folder.
+A program that can write a file at the path of this profile also gets the permission, so the user decides.
+The command needs the password of the user, so the user runs it.
+In the sandbox of Codex, the approval of step 1 is also necessary.
 
 **When YouTube asks for a sign-in.**
 YouTube can refuse `yt-dlp` with "Sign in to confirm you're not a bot".
@@ -209,9 +221,7 @@ The path of the skill folder can change with the version, so do not save it for 
 
 ## Remove
 
-1. Use the start command of step 2 for two commands:
-   - `lmt doctor --local` gives the path of the state folder.
-   - `lmt search --stop` stops the search service, which otherwise continues without the plugin.
+1. Use the start command of step 2 for `lmt doctor --local`, which gives the path of the state folder.
 2. Remove the plugin and its marketplace:
    - Claude Code: `claude plugin uninstall lost-media-toolkit@lost-media-toolkit`, then `claude plugin marketplace remove lost-media-toolkit`.
    - Codex CLI: `codex plugin remove lost-media-toolkit@lost-media-toolkit`, then `codex plugin marketplace remove lost-media-toolkit`.
@@ -219,7 +229,7 @@ The path of the skill folder can change with the version, so do not save it for 
 3. Delete the state folder.
 4. Tell the user what stays:
    - The folders of the investigations.
-   - The packages and Python in the folders of uv, about 550 MB.
+   - The packages and Python in the folders of uv, about 650 MB.
      Other programs can use them.
      `uv cache clean` empties the cache for all programs, and uv then downloads again what they need.
-   - The key and the other settings that the user made.
+   - The keys and the other settings that the user made, such as the file `/etc/apparmor.d/lmt-browser`.

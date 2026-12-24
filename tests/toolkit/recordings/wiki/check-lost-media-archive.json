@@ -1,0 +1,15 @@
+{
+  "service": "Wikis",
+  "recorded": "2026-12-23",
+  "request": {
+    "method": "GET",
+    "url": "https://lostmediaarchive.fandom.com/api.php?action=query&list=search&srsearch=cartoon&srlimit=1&srprop=&format=json&formatversion=2"
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json; charset=utf-8"
+    },
+    "text": "{\"batchcomplete\":true,\"continue\":{\"sroffset\":1,\"continue\":\"-||\"},\"query\":{\"search\":[{\"ns\":0,\"title\":\"The Moxy Show (partially found 1993-1995 Cartoon Network CGI anthology series)\",\"pageid\":4050}]}}"
+  }
+}

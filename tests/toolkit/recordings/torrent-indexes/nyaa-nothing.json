@@ -1,0 +1,15 @@
+{
+  "service": "Torrent indexes",
+  "recorded": "2026-12-23",
+  "request": {
+    "method": "GET",
+    "url": "https://nyaa.si/?page=rss&q=lmtnoresult9f3b1c7d2a"
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/xml"
+    },
+    "text": "<rss xmlns:atom=\"http://www.w3.org/2005/Atom\" xmlns:nyaa=\"https://nyaa.si/xmlns/nyaa\" version=\"2.0\">\n\t<channel>\n\t\t<title>Nyaa - &#34;lmtnoresult9f3b1c7d2a&#34; - Torrent File RSS</title>\n\t\t<description>RSS Feed for &#34;lmtnoresult9f3b1c7d2a&#34;</description>\n\t\t<link>https://nyaa.si/</link>\n\t\t<atom:link href=\"https://nyaa.si/?page=rss\" rel=\"self\" type=\"application/rss+xml\" />\n\t</channel>\n</rss>"
+  }
+}

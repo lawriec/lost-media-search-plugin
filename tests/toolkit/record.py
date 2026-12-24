@@ -20,20 +20,25 @@ from pathlib import Path
 import click
 import httpx
 from lost_media_toolkit.client import http
-from lost_media_toolkit.models.errors import ServiceFailedError
+from lost_media_toolkit.client.policies import HostPolicy
+from lost_media_toolkit.models.errors import ServiceFailedError, SetupMissingError
 
 from tests.toolkit import recorders
 from tests.toolkit.recorded import RECORDINGS, Recorder, Request, as_record, write
 
 
-def _send(client: http.Client, request: Request, address: str) -> httpx.Response:
-    url = f"{address}{request.url}"
+def _send(
+    client: http.Client, request: Request, policy: HostPolicy | None
+) -> httpx.Response:
     if request.body is not None:
-        return client.post(url, body=request.body, headers=request.headers)
+        return client.post(
+            request.url, body=request.body, headers=request.headers, policy=policy
+        )
     return client.get(
-        url,
+        request.url,
         params=request.params,
         headers=request.headers,
+        policy=policy,
         follow_redirects=False,
     )
 
@@ -52,24 +57,29 @@ def record(
     """
     paths = []
     failed = []
-    address = recorder.start() if recorder.start is not None else ""
     got: dict[str, httpx.Response] = {}
     for step in recorder.requests:
         try:
             request = step if isinstance(step, Request) else step(got)
+        except SetupMissingError as error:
+            failed.append(f"{recorder.folder}: {error.message}")
+            continue
         except KeyError as error:
             message = f"a step has no answer of an earlier step: {error}"
             failed.append(f"{recorder.folder}: {message}")
             continue
         name = f"{recorder.folder}/{request.name}"
         try:
-            response = _send(client, request, address)
+            response = _send(client, request, recorder.policy)
         except ServiceFailedError as error:
             failed.append(f"{name}: {error.message}")
             continue
         got[request.name] = response
         path = folder / f"{name}.json"
-        write(path, as_record(recorder.service, response, today))
+        write(
+            path,
+            as_record(recorder.service, response, today, hidden=recorder.hidden),
+        )
         paths.append(path)
     return paths, failed
 

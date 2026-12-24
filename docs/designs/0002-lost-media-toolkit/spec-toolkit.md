@@ -62,7 +62,7 @@ uvx --python 3.13 --from "<skill folder>/toolkit[torrent]" lmt torrent <info|get
 - Proposed: `requires-python = ">=3.13,<3.14"`, the build backend is `uv_build` as in the repo, and the second cache key is `src/**/*`, so that a change to a template also causes a new build.
 - Proposed: the base packages are `click`, `httpx`, `warcio` (ARC and WARC), `beautifulsoup4` (charset and page text), `imageio-ffmpeg` (ffmpeg, no ffprobe), `av` (the frames of `lmt frame`), `certifi` (the CA bundle), `platformdirs`, `filelock` (a lock across processes for the pacing) and `psutil` (the start time, the children and the stop of a long process, by its pid); the `torrent` extra holds only `libtorrent`, which also reads a `.torrent` file; the calls of the model service go through `client/http.py` and not through `google-genai`, which adds 1.1 s to the start of each command and does its own retries in silence.
   The maintainer confirmed `psutil`.
-- The toolkit downloads no model and no binary at run time, and it writes nothing into the plugin folder: results go to the investigation folder, and state goes to the state folder.
+- The toolkit downloads no model at run time, and the optional browser is the one program that the driver of a PyPI package downloads (PRD 0003); it writes nothing into the plugin folder: results go to the investigation folder, and state goes to the state folder.
 
 Proposed: the state folder is `$LMT_HOME`, or else `platformdirs.user_state_dir("lost-media-toolkit")`, with this content.
 

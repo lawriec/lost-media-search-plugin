@@ -1,0 +1,15 @@
+{
+  "service": "Wikis",
+  "recorded": "2026-12-23",
+  "request": {
+    "method": "GET",
+    "url": "https://lostmediawiki.com/w/api.php?action=query&list=search&srsearch=cartoon&srlimit=1&srprop=&format=json&formatversion=2"
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json; charset=utf-8"
+    },
+    "text": "{\"batchcomplete\":true,\"continue\":{\"sroffset\":1,\"continue\":\"-||\"},\"query\":{\"searchinfo\":{\"totalhits\":427},\"search\":[{\"ns\":0,\"title\":\"Cartoon Cartoon Fridays (partially found interstitials from Cartoon Network channel block; 1999–2003)\",\"pageid\":2517}]}}"
+  }
+}

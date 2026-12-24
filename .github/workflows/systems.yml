@@ -43,3 +43,26 @@ jobs:
       - name: Start of the toolkit as a user gets it
         if: ${{ !cancelled() }}
         run: uv run task start
+
+      # Ubuntu stops the user namespaces that the sandbox of Chromium needs.
+      # The error gives a command for the user, and the tests have other state folders.
+      - name: Permit the sandbox of Chromium as the error tells, on Linux
+        if: ${{ !cancelled() && runner.os == 'Linux' }}
+        env:
+          LMT_HOME: /tmp/lmt
+        run: |
+          xvfb-run --auto-servernum uv run lmt browser http://127.0.0.1:9/ --json > answer.json || true
+          jq --raw-output .error.message answer.json
+          jq --raw-output .error.next answer.json | grep --only-matching "echo 'abi.*/etc/apparmor.d/lmt-browser" \
+            | sed 's#/tmp/lmt/#/tmp/{lmt,pytest-of-*/**}/#' > permit.sh
+          cat permit.sh
+          bash permit.sh
+
+      # The jobs of GitHub on Linux have no display, and `lmt browser` opens a window.
+      - name: A page in the real Chromium, on Linux
+        if: ${{ !cancelled() && runner.os == 'Linux' }}
+        run: xvfb-run --auto-servernum uv run task start-browser
+
+      - name: A page in the real Chromium, on Windows
+        if: ${{ !cancelled() && runner.os == 'Windows' }}
+        run: uv run task start-browser

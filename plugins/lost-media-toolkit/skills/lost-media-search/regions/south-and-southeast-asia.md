@@ -21,8 +21,8 @@ Each address below answered a script in 2026-12, if its entry does not say somet
 
 ## Web and video search
 
-- **`lmt search` with a region**: `--region in`, `--region id`, `--region th` and `--region vn`.
-  The other countries have no region, so write the query in the local language.
+- **`lmt search` with a region**: use the code of the country, such as `in`, `pk`, `id`, `th`, `vn` or `ph`.
+  A region does not translate, so write the query in the local language.
 
 - **Dailymotion**, for old serials, films and commercials of PTV, Doordarshan, BTV and the channels of Southeast Asia.
   Search each term of the last section, with the name of the channel.
@@ -91,7 +91,7 @@ Each address below answered a script in 2026-12, if its entry does not say somet
 - **A programme that Doordarshan does not have.**
   Ask the director and the production company, and ask the NFAI if it received a film print.
 - **A community**: r/IndiaNostalgia, where people share old commercials and programmes.
-- **The streaming service of Prasar Bharati**: `https://www.wavespb.com/` refuses a script (HTTP 403), so give the link to the user.
+- **The streaming service of Prasar Bharati**: `https://www.wavespb.com/` refuses a script (HTTP 403), so use a browser.
 
 ## Pakistan
 
@@ -99,7 +99,7 @@ Each address below answered a script in 2026-12, if its entry does not say somet
   `https://www.pakmag.net/film/db/history.php?gid=1975` gives the films of one year.
   For a title, use `lmt search 'site:pakmag.net <title>'`.
 - **Posters and booklets**: the Pakistani Film Ephemera Collection of Princeton, `https://dpul.princeton.edu/pakistani-film`, with about 3,000 posters.
-  Trap: its search gives a script a bot check, so give the link to the user.
+  Trap: its search gives a script a bot check, so use a browser.
 
 ## Sri Lanka
 
@@ -123,18 +123,17 @@ Each address below answered a script in 2026-12, if its entry does not say somet
   - Philippine Television Archives: `https://www.facebook.com/PhilippineTelevisionArchivesOFFICIAL/`.
 
 - **Lost Media Philippines Wiki**, with about 66 articles, most of them on TV programmes and commercials.
-  Its API answers.
 
   ```bash
-  curl -sG -A "lost-media-toolkit" https://lostmediaphilippines.fandom.com/api.php --data-urlencode action=query --data-urlencode list=search --data-urlencode "srsearch=commercial" --data-urlencode srwhat=text --data-urlencode srlimit=50 --data-urlencode format=json | jq -r '.query.search[].title'
+  lmt wiki search lostmediaphilippines.fandom.com "commercial"
   ```
 
 - **PinoyExchange**, a large forum on TV, films and music that gives an error (HTTP 530).
-  List its threads with `lmt wayback "pinoyexchange.com" --match domain`, and the links in lost media articles give single threads.
+  List its threads with `lmt archive list "pinoyexchange.com" --match domain`, and the links in lost media articles give single threads.
 
 - **The Philippine Film Archive**, with a catalogue of its films at `https://philippinefilmarchive.ph/catalogue`.
   The site gave HTTP 500 in 2026-12.
-  Then read the old address in a web archive: `lmt wayback "philippinefilmarchive.fdcp.ph/catalogue" --match prefix`.
+  Then read the old address in a web archive: `lmt archive list "philippinefilmarchive.fdcp.ph/catalogue" --match prefix`.
 
 ## Singapore and Malaysia
 
@@ -154,7 +153,7 @@ Each address below answered a script in 2026-12, if its entry does not say somet
 
 - **NewspaperSG**, Singapore papers from 1827 on, with listings and advertisements.
   It gives a script an empty page (HTTP 202).
-  Give the user this link, with the title and the dates: `https://eresources.nlb.gov.sg/newspapers/search?q=<title>&df=2003-01-01&dt=2004-12-31`.
+  Open this address in a browser, with the title and the dates: `https://eresources.nlb.gov.sg/newspapers/search?q=<title>&df=2003-01-01&dt=2004-12-31`.
   Trap: a person can read many issues after 1989 only in the library.
 
 ## Indonesia
@@ -162,11 +161,11 @@ Each address below answered a script in 2026-12, if its entry does not say somet
 - **Films**: `https://filmindonesia.or.id/pencarian?q=<title>` searches a catalogue with credits, dates and posters.
   Old titles use the old spelling, such as "Achlak" for "Akhlak", so search both.
 - **Popular music, from the 1920s to the 2000s**: Irama Nusantara, `https://www.iramanusantara.org/release?search=<words>`, by release, label and artist.
-  The results load with scripts, so use the browser of the harness.
+  The results load with scripts, so use a browser.
   To play a song, the user needs a free account.
 - **Commercials**: the channel Museum Iklan Indonesia, `https://www.youtube.com/@museumiklanindo`.
 - **Communities**: r/indolostmedia, r/indonesia, and the forum Kaskus, `https://www.kaskus.co.id/search?q=<words>`.
-  The results of Kaskus load with scripts, so use the browser of the harness.
+  The results of Kaskus load with scripts, so use a browser.
 
 ## Thailand
 
@@ -191,7 +190,7 @@ Each address below answered a script in 2026-12, if its entry does not say somet
 ## Cambodia
 
 - **Films, TV, radio and photographs**: the catalogue of the Bophana Center, `https://memory.bophana.com/archiveonline`.
-  It loads with scripts, so use the browser of the harness, or give the link to the user.
+  It loads with scripts, so use a browser.
 
 ## Newspapers
 
@@ -211,7 +210,7 @@ The file about libraries and records tells how to open an issue by its date.
 ## Sources that refuse a script
 
 These sources gave a script no usable page (checked 2026-12-22).
-Read them in a web archive, or give the link to the user.
+Read them in a web archive, or use a browser.
 
 | Country | Source | State |
 | --- | --- | --- |
@@ -229,9 +228,9 @@ Read them in a web archive, or give the link to the user.
 | --- | --- | --- |
 | Malaysia | `https://www.mudah.my/malaysia/for-sale?q=vcd` | Answers a script |
 | Sri Lanka | `https://ikman.lk/en/ads?query=vcd` | Answers a script |
-| Singapore, Malaysia, the Philippines | `https://www.carousell.sg/`, `https://www.carousell.com.my/`, `https://www.carousell.ph/` | Refuses a script with a challenge (HTTP 403): give the link to the user |
-| India | `https://www.olx.in/` | Refuses a script (HTTP 403): give the link to the user |
-| Indonesia | `https://www.tokopedia.com/search?q=vcd` | Gives a script no answer: give the link to the user |
+| Singapore, Malaysia, the Philippines | `https://www.carousell.sg/`, `https://www.carousell.com.my/`, `https://www.carousell.ph/` | Refuses a script with a challenge (HTTP 403): use a browser |
+| India | `https://www.olx.in/` | Refuses a script (HTTP 403): use a browser |
+| Indonesia | `https://www.tokopedia.com/search?q=vcd` | Gives a script no answer: use a browser |
 
 ## Terms
 

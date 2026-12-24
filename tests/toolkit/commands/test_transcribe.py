@@ -21,6 +21,8 @@ from tests.toolkit.model_web import (
     add_upload,
     answer_with,
     error_of,
+    fill_disk,
+    investigation,
     model_web,
     result_of,
     sent,
@@ -34,7 +36,8 @@ LONG = ("--end", "20:00")
 
 @pytest.fixture
 def web(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> FakeWeb:
-    """Give the fake model service."""
+    """Give the fake model service, in an investigation folder."""
+    investigation(tmp_path)
     return model_web(monkeypatch, tmp_path / "state")
 
 
@@ -67,7 +70,7 @@ def test_a_transcript_goes_to_a_file_with_one_line_for_each_utterance(
     assert result["complete"] is True
     assert (result["parts_done"], result["parts_total"]) == (1, 1)
     assert result["model"] == "gemini-helium"
-    assert result["usage"]["input"] == recorded["usage"]["total_input_tokens"]
+    assert set(result) == {"path", "parts_done", "parts_total", "complete", "model"}
 
 
 def test_a_youtube_video_sends_only_its_sound(web: FakeWeb) -> None:
@@ -147,7 +150,6 @@ def test_at_the_daily_limit_the_same_command_continues_later(web: FakeWeb) -> No
     assert len(web.to(ASK)) == 1 + 1 + 1
     assert sent(web, 2)["input"][0]["processing"]["start_offset"] == "600.0s"
     assert path.read_text(encoding="utf-8").endswith("[00:10:30] A: Two.\n")
-    assert result["usage"]["input"] == 2 * partial["usage"]["input"]
 
 
 def test_a_limit_before_the_first_part_leaves_no_file(web: FakeWeb) -> None:
@@ -335,15 +337,17 @@ def test_a_new_out_gets_the_parts_that_are_done(web: FakeWeb, tmp_path: Path) ->
 
 
 def test_a_file_that_cannot_be_written_keeps_the_paid_part(
-    web: FakeWeb, tmp_path: Path
+    web: FakeWeb, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    """The same command with another path sends no question again."""
-    web.add(ASK, answer_with("[00:05] A: One."))
-    blocker = tmp_path / "file"
-    blocker.write_text("", encoding="utf-8")
-    path = tmp_path / "good.txt"
+    """The disk can be full after the check of --out.
 
-    error = error_of(run(VIDEO, "--end", "60", "--out", str(blocker / "x.txt")))
+    The same command with another path sends no question again.
+    """
+    web.add(ASK, answer_with("[00:05] A: One."))
+    full, path = tmp_path / "full.txt", tmp_path / "good.txt"
+    fill_disk(monkeypatch, full)
+
+    error = error_of(run(VIDEO, "--end", "60", "--out", str(full)))
     result = result_of(run(VIDEO, "--end", "60", "--out", str(path)))
 
     assert (error["code"], error["exit"]) == ("file_not_written", USAGE)
@@ -401,7 +405,8 @@ def test_a_dry_run_gives_the_parts_and_the_tokens(web: FakeWeb) -> None:
     """The estimate is for the cost of a long recording."""
     result = result_of(run(VIDEO, *LONG, "--dry-run"))
 
-    assert result["estimated_input_tokens"] == pytest.approx(36000, rel=0.02)
+    assert result["estimated_input_tokens"] == pytest.approx(36150)
+    assert result["estimated_usd"] == pytest.approx(0.1446)
     assert result["parts_total"] == 1 + 1
     assert not web.requests
 

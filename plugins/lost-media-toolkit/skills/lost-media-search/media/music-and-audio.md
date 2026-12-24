@@ -5,6 +5,7 @@ This file tells how to work on an unidentified song, and where songs, albums, ra
 - An unidentified song
 - Registries of songwriters
 - Where a recording survives
+- Music and radio indexes
 - Dead music sites
 - Archived streams
 - Music databases
@@ -26,17 +27,16 @@ Do these steps in this order.
    Search it also for the placeholder name, which is the name that people gave the song:
 
    ```bash
-   curl -sG -A "lost-media-toolkit" https://lostwaves-finest.fandom.com/api.php --data-urlencode action=query --data-urlencode list=search --data-urlencode 'srsearch="check it in check it out"' --data-urlencode srwhat=text --data-urlencode srlimit=20 --data-urlencode format=json | jq -r '.query.search[].title'
+   lmt wiki search lostwaves-finest.fandom.com '"check it in check it out"'
    ```
 
-   Then read each page that fits, and change the title in `page`:
+   Then read each page that fits:
 
    ```bash
-   curl -sG -A "lost-media-toolkit" https://lostwaves-finest.fandom.com/api.php --data-urlencode action=parse --data-urlencode "page=Subways Of Your Mind" --data-urlencode prop=wikitext --data-urlencode format=json --data-urlencode formatversion=2 | jq -r .parse.wikitext
+   lmt wiki page lostwaves-finest.fandom.com "Subways Of Your Mind"
    ```
 
-   Trap: the search gives titles with an empty `snippet`, so only the page shows why it matches.
-   It sometimes gives no list, and `jq` then shows an error, so send the request again.
+   Trap: the search gives no snippets, so only the page shows why it matches.
    The page of an identified song has the real title, so search the text and not the titles.
 
 2. **The first post of the snippet.**
@@ -59,7 +59,7 @@ Do these steps in this order.
 
 5. **The listening history of a person with the same taste.**
    A Last.fm profile that played several identified songs of the uploader can show the title of the unidentified one.
-   `https://www.last.fm/user/<name>/library` gives a script a browser challenge (checked 2026-12), so give the user the link.
+   `https://www.last.fm/user/<name>/library` gives a script a browser challenge (checked 2026-12), so use a browser.
 
 6. **A title from the chorus.**
    The line that the singer repeats is often the title.
@@ -76,8 +76,8 @@ Do these steps in this order.
    Use them for a song from a film, a TV programme, a shop, a fitness tape or a video.
    A library sells its songs to producers, so a store often does not have them.
    Search a title or a line of the chorus in `https://www.apmmusic.com/search/<words>` and `https://www.extrememusic.com/search?query=<words>`.
-   Their results load with scripts, so use the browser of the harness.
-   `https://www.universalproductionmusic.com/` can refuse a script (HTTP 403, checked 2026-12): then give the link to the user.
+   Their results load with scripts, so use a browser.
+   `https://www.universalproductionmusic.com/` can refuse a script (HTTP 403, checked 2026-12): then use a browser.
    For old library records, read the forum `https://librarymusicthemes.com/`.
 
 10. **The track length.**
@@ -85,7 +85,7 @@ Do these steps in this order.
     Remove the silence at the two ends of the full song, then compare its length to the second.
     MusicBrainz searches by length in milliseconds, such as `dur:[298000 TO 300000]` together with `artist:`, in the recording search of the section "MusicBrainz".
     `https://gnudb.org/` has track lengths of many small CDs, but it gives a script a browser check (checked 2026-12).
-    So the user searches it for the artist.
+    So search it for the artist in a browser.
     Trap: a snippet, or a tape at a wrong speed, does not have the correct length.
 
 11. **Songs that sound similar.**
@@ -128,8 +128,9 @@ Trap: many works have the same title, so an entry is a candidate until a writer,
 | ASCAP, United States | `https://www.ascap.com/repertory` | It refuses a script (HTTP 403) |
 | SACEM, France | `https://repertoire.sacem.fr/` | It refuses a script (HTTP 403) |
 
-Use the browser of the harness for a page that needs one.
-For the others, give the user the link and the title.
+Use a browser for a page that needs one, and for a form.
+Use one also for ASCAP and SACEM.
+For BMI and J-WID, give the user the link and the title.
 
 ## Where a recording survives
 
@@ -138,11 +139,24 @@ A recording often survives inside other media, so look for each of these.
 - **A physical copy**: a record, a tape, a CD, or a promotional copy for radio stations.
 - **An archived page of a streaming service or a dead music site**, with a preview or the full track.
 - **SoundCloud and Bandcamp**: uploads of artists and fans, and late releases of lost music by the artist.
-  Search with `site:soundcloud.com` and `site:bandcamp.com`.
+  The table in the next section gives their searches.
 - **A video that used the song**: a fan upload, a TV performance, a commercial, or a slideshow with the song as background.
 - **A sample, a cover or a remix**, which can hold a part of the recording and confirms that it existed.
 - **A file of a rhythm game** that holds the song.
 - **A recording of a radio programme, a concert or a DJ mix** that played the song.
+
+## Music and radio indexes
+
+Select the indexes of this table that fit the media.
+In a web address, write the words in URL form.
+
+| Index | Address | Answer | Trap | Checked |
+| --- | --- | --- | --- | --- |
+| SoundCloud: uploads of artists and fans | `scsearch10:<words>`, for yt-dlp with `--flat-playlist` | Titles with the artist and the length | New songs with the same title come first. | 2026-12-23 |
+| Mixcloud: recordings of old radio stations, and DJ mixes | `https://api.mixcloud.com/search/?q=<words>&type=cloudcast&limit=10` | JSON, with the title, the address and the length. `&offset=10` gives the next results. | A larger list can cut the answer in a fetch tool. | 2026-12-23 |
+| Wikimedia Commons: old recordings, speeches and radio with a free licence | `lmt wiki search commons.wikimedia.org 'filetype:audio <words>' --namespace 6` | The title and the page of each file | The search can be too busy, with the error `cirrussearch-too-busy-error`: repeat it later. | 2026-12-23 |
+| Bandcamp: late releases of lost music by the artist | `site:bandcamp.com <words>`, for `lmt search` | The results of the web search | The site has no search address for a script. | 2026-12-23 |
+| Genius: lyrics, also of unreleased songs | `site:genius.com <words>`, for `lmt search` | The results of the web search | The site refuses a script (HTTP 403), and the web search of a harness can refuse it too. | 2026-12-23 |
 
 ## Dead music sites
 
@@ -199,7 +213,7 @@ A page can give the track list, the cover art and the address of the sound.
    So list the captures of the address without that end:
 
 ```bash
-lmt wayback "t4.bcbits.com/stream/47e8ca6f43a58712422862a1d9afad35/mp3-128/3232383425" --match prefix --json
+lmt archive list "t4.bcbits.com/stream/47e8ca6f43a58712422862a1d9afad35/mp3-128/3232383425" --match prefix --in wayback --json
 ```
 
 4. Get the capture from its `playback_url`, and copy that address with no change.
@@ -262,7 +276,7 @@ An entry can have the label, the catalogue number, the text in the run-out groov
   `https://www.discogs.com/release/stats/<release id>` lists the members who have the release in their collection (checked 2026-12).
   A message to a member goes from the Discogs account of the user, and the member is a contact.
 - Discogs refuses a script, and its API needs authentication for release data (checked 2026-12).
-  So read archived copies, or give the links to the user.
+  So read archived copies, or use a browser.
 - **The facts of an entry.**
   Members write the entries, so check each fact against the photos.
 
@@ -280,8 +294,8 @@ Use them to tell a first pressing from a later one.
 
 | Database | What it gives | Access (checked 2026-12) |
 | --- | --- | --- |
-| RateYourMusic, `rateyourmusic.com` | Cover art and data of self-released and small releases that other databases do not have | It refuses a script: read archived copies, or give the link to the user |
-| WhoSampled, `whosampled.com` | Samples, covers and remixes | It refuses a script: read archived copies, or give the link to the user |
+| RateYourMusic, `rateyourmusic.com` | Cover art and data of self-released and small releases that other databases do not have | It refuses a script and a browser with no sign-in: read archived copies, or give the link to the user |
+| WhoSampled, `whosampled.com` | Samples, covers and remixes | It refuses a script: read archived copies, or use a browser |
 | VocaDB, `vocadb.net` | Songs of Vocaloid, UTAU and other voice synthesizers, with the producer and each video of the song | It answers a script |
 
 - VocaDB gives the service, the date and the type of each video, and tells an original upload from a reprint.
@@ -337,8 +351,8 @@ Compare the length and the pitch with the facts about the original.
 | WFMU, `https://wfmu.org/playlists/` | Playlists and archived audio of a US free-form station, mostly from 2002 on | The form `https://wfmu.org/search.php` told a script that it "cannot run searches at this time" (checked 2026-12). Use `site:wfmu.org/playlists`, or open the page of a disc jockey |
 | KEXP, `https://api.kexp.org/v2/plays/` | Each song of a Seattle station with its time, artist, album and label | The line below |
 | Spinitron, `https://spinitron.com/` | Logs of many US college and community stations | Open the page of the station |
-| The John Peel Wiki, `https://peel.fandom.com/api.php` | Track lists of the BBC shows of John Peel, with links to the tapes of listeners | `list=search` with `srwhat=text`, as for Lostwave's Finest |
-| MixesDB, `https://www.mixesdb.com/w/api.php` | Track lists of DJ mixes and radio mix shows | `list=search` with `srwhat=text` |
+| The John Peel Wiki, `peel.fandom.com` | Track lists of the BBC shows of John Peel, with links to the tapes of listeners | `lmt wiki search`, as for Lostwave's Finest |
+| MixesDB, `www.mixesdb.com` | Track lists of DJ mixes and radio mix shows | `lmt wiki search` |
 
 ```bash
 curl -sG -A "lost-media-toolkit" https://api.kexp.org/v2/plays/ --data-urlencode "airdate_after=2005-01-01T20:00:00Z" --data-urlencode "airdate_before=2005-01-01T21:00:00Z" --data-urlencode limit=50 | jq -r '.results[] | "\(.airdate) \(.artist) - \(.song)"'
@@ -351,7 +365,7 @@ curl -sG -A "lost-media-toolkit" https://api.kexp.org/v2/plays/ --data-urlencode
   For shortwave pirates, search the Internet Archive for "shortwave pirate" with the name of the station.
   The item `ShortwavePirateRadio` has 53 GB, so list its files first.
   For the ships and forts off the coast of Europe, read `https://www.offshoreradio.co.uk/`.
-  `https://www.thepiratearchive.net/` refuses a script (HTTP 403, checked 2026-12), so give the link to the user.
+  `https://www.thepiratearchive.net/` refuses a script (HTTP 403, checked 2026-12), so use a browser.
 - **Jingles.**
   `https://www.jinglesamplers.com/` has free montages of jingles by PAMS and other companies.
   So a station jingle can lead to the company that made it.
@@ -379,7 +393,7 @@ curl -sG -A "lost-media-toolkit" https://itunes.apple.com/search --data-urlencod
    A feed often names only its newest episodes, so get several captures:
 
 ```bash
-lmt wayback "feeds.gimletmedia.com/hearreplyall" --collapse digest
+lmt archive list "feeds.gimletmedia.com/hearreplyall" --collapse digest
 ```
 
 4. Take the address of the sound from the `url` of each `enclosure`.
@@ -392,7 +406,7 @@ lmt wayback "feeds.gimletmedia.com/hearreplyall" --collapse digest
 - **Live concerts.**
   Search the collection `etree` of the Internet Archive by artist, date and place.
   `https://etreedb.org/` also lists tapes with no download, and `https://www.setlist.fm/` tells on which dates a band played a song.
-  Both give a script a challenge (checked 2026-12), so give the user the links.
+  Both give a script a challenge (checked 2026-12), so use a browser.
 - **DJ mixes.**
   Find the track list in MixesDB, in the table of the logs above.
 - **78 rpm records.**
@@ -401,7 +415,7 @@ lmt wayback "feeds.gimletmedia.com/hearreplyall" --collapse digest
   The Discography of American Historical Recordings, `https://adp.library.ucsb.edu/`, gives the sessions and the matrix numbers.
   It gives a script a human check (checked 2026-12), so give the user the link.
   The National Jukebox of the Library of Congress, `https://www.loc.gov/collections/national-jukebox/`, plays early records.
-  It refuses a script (HTTP 403, checked 2026-12), so give the user the link.
+  It refuses a script (HTTP 403, checked 2026-12), so use a browser.
 - **Popular music in a library.**
   The ARChive of Contemporary Music in New York has more than three million recordings.
   Its catalogue is at `https://arcmusic.org/catalogs/recordings/` (checked 2026-12).

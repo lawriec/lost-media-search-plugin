@@ -33,6 +33,9 @@ uvx --from "yt-dlp[default,deno,curl-cffi]" yt-dlp --config-locations "<skill fo
   They set the names in `files/` and the waits, and they prevent an overwrite.
   They also save the data file, the description and the picture next to each download.
   A value in the command line replaces the value of the file, but a new `-o` does not move the captions.
+- Send the yt-dlp requests to YouTube one after the other, with this start line.
+  The waits of the options file work only inside one command.
+  Trap: requests in parallel can bring the question for a sign-in, and YouTube then closes the data of each video.
 - Do not run yt-dlp with `-J`, `-j`, `--dump-json` or `--dump-single-json`.
   The user can have a cookies file in the configuration of yt-dlp, and these options then print the cookies into the conversation.
   Read the data of a video with `--print` and the names of fields.
@@ -99,8 +102,7 @@ yt-dlp --skip-download --write-comments --extractor-args "youtube:max_comments=2
 
 ## Captions
 
-Read the captions of a video before you pay for an analysis.
-They are free, and you can search them.
+Read the captions of a video first, because they give the words with their times, and you can search them.
 
 ```bash
 yt-dlp --skip-download --write-auto-subs --sub-langs "en-orig" --sub-format json3 "https://www.youtube.com/watch?v=<id>"
@@ -118,7 +120,7 @@ lmt captions "files/<date>-youtube-<id>.en-orig.json3"
   Use `json3`, because the `vtt` file of automatic captions has each line two times.
 - **No captions.**
   Get a transcript from `lmt transcribe` with the address of the video and `--end`.
-  It needs no YouTube account, and with billing on the key it costs money.
+  It needs no YouTube account.
 
 ## Download a video
 
@@ -129,20 +131,34 @@ To examine a video, a copy with 480 lines is sufficient:
 yt-dlp -S "res:480" -f "b[ext=mp4]/b" "https://www.dailymotion.com/video/x8vqf5a"
 ```
 
+- **Only the sound**, for a transcript or for samples.
+  This line gets the smallest file with only the sound, or the smallest copy of the video when the site has no such file (checked 2026-12):
+
+  ```bash
+  yt-dlp -f "ba/b" -S "+size,+br" "https://www.youtube.com/watch?v=<id>"
+  ```
+
+  It also reads an item of the Internet Archive, with the address `https://archive.org/details/<identifier>`.
+
 - **The best copy.**
   Keep it for a video that can be the lost media, because this copy can become the only one.
   Remove `-S` and `-f`, and add `--ffmpeg-location` with the path of ffmpeg, which joins the picture and the sound.
   The Python package `imageio-ffmpeg` gives this path.
+
 - **A part of a long recording.**
   Add `--download-sections "*1:10:00-1:15:00"`, which also needs ffmpeg.
   Trap: the cut starts and ends at key pictures, so take some seconds more on each side.
+
 - **A list of videos.**
   yt-dlp waits 10 to 20 seconds before each file to prevent a block.
   The picture and the sound can be two files.
+
 - **"Has already been downloaded"** means that yt-dlp saved nothing new.
   Trap: two sites can use one name for a media file, such as `video.mp4`.
   So give your own name with `-o` for the address of a media file.
+
 - **An address with `&list=`** gives the full playlist, and `--no-playlist` gives only its one video.
+
 - **An error about a fragment** can mean that a part of the video is missing on the server.
   Try again later first.
   When the video has no other copy, add `--skip-unavailable-fragments` to keep the other parts.
@@ -162,12 +178,12 @@ So this message does not tell that the video is gone.
    The user can try with no VPN.
 
 3. Give a public video directly to `lmt ask` or `lmt transcribe`, because the model service reads YouTube with no account.
-   With billing on the key, a question about a video costs some cents.
    The list of a search gives the length, which a transcript needs.
 
-4. Try one video again after some hours, and send only one at a time from then on.
-   If it fails, open the page in a browser, when the harness has one.
-   Or give the user the link, and ask for the date, the description or a download.
+4. Do the other steps of the work first, because the block can last some hours.
+   Then try one video again.
+   If it fails, open the page in the harness browser, or with `lmt browser` when the harness has none.
+   If this fails too, give the user the link, and ask for the date, the description or a download.
 
 5. Tell the user about the cookies file of yt-dlp only for a download, comments or data that need yt-dlp itself.
    Only the user sets this file:
@@ -219,11 +235,11 @@ The ID is the 11 characters after `v=`.
    Get it with the year of its capture:
 
    ```bash
-   lmt wayback "http://wayback-fakeurl.archive.org/yt/<id>"
-   lmt wayback "http://wayback-fakeurl.archive.org/yt/<id>" --get 2011
+   lmt archive list "http://wayback-fakeurl.archive.org/yt/<id>" --in wayback
+   lmt archive get "http://wayback-fakeurl.archive.org/yt/<id>" --in wayback --at 2011
    ```
 
-3. **The page in the Wayback Machine**: `lmt wayback "youtube.com/watch?v=<id>" --match prefix --status 200`.
+3. **The page in a web archive**: `lmt archive list "youtube.com/watch?v=<id>" --match prefix --status 200`.
    Old links have more after the ID, such as `&feature=related`, and `--match prefix` also finds their copies.
    The page gives the title, the channel, the date and the description, also when no file exists.
 
@@ -250,7 +266,7 @@ The ID is the 11 characters after `v=`.
    When you have only a title, search the identifiers that start with `youtube-`:
 
    ```bash
-   curl -sG -A "lost-media-toolkit" https://archive.org/advancedsearch.php --data-urlencode 'q=identifier:youtube-* AND mediatype:movies AND title:(<words>)' -d 'fl[]=identifier' -d 'fl[]=title' -d rows=100 -d output=json | jq -r '.response.docs[] | "\(.identifier) \(.title)"'
+   uvx --from internetarchive ia search 'identifier:youtube-* AND mediatype:movies AND title:(<words>)' -f title -p rows:100 -p page:1
    ```
 
 7. **Re-uploads**: search the exact title on YouTube and on the sites in "Other video sites".
@@ -266,7 +282,7 @@ The directories have lists of tools for deleted videos, which name more finders.
   Trap: the site shows a captcha to a script, so the user opens it (checked 2026-12).
 
 - **Archived pages of the channel.**
-  List them with `lmt wayback "youtube.com/user/<name>" --match prefix`, and also under `/channel/<channel_id>` and `/@<handle>`.
+  List them with `lmt archive list "youtube.com/user/<name>" --match prefix`, and also under `/channel/<channel_id>` and `/@<handle>`.
 
 - **The favourites of other people.**
   Old pages of friends, fans and commenters can show the lost video in their favourites, with its title and its ID.
@@ -274,7 +290,7 @@ The directories have lists of tools for deleted videos, which name more finders.
   Such pages are mostly from 2007 and the years after it.
 
   ```bash
-  lmt wayback "youtube.com/profile_favorites?user=<name>" --get latest
+  lmt archive get "youtube.com/profile_favorites?user=<name>"
   ```
 
 - **Archived search pages of YouTube.**
@@ -283,7 +299,7 @@ The directories have lists of tools for deleted videos, which name more finders.
   The archive holds only the searches that somebody saved.
 
   ```bash
-  lmt wayback "youtube.com/results?search_query=commercial" --match prefix --status 200 --collapse urlkey
+  lmt archive list "youtube.com/results?search_query=commercial" --match prefix --status 200 --collapse urlkey
   ```
 
 - **Playlists of fans.**
@@ -295,7 +311,8 @@ The directories have lists of tools for deleted videos, which name more finders.
   Search for "YouTube metadata dataset" together with the year, then look for the title in the list.
 
 - **A playlist with deleted videos.**
-  Give the user the link `https://quiteaplaylist.com`, which looks for the titles of the deleted videos in a playlist.
+  Open `https://quiteaplaylist.com` in a browser.
+  The site looks for the titles of the deleted videos in a playlist.
   For the playlists of the user's own account, `https://www.recovermy.video` does the same for YouTube and Dailymotion.
   Trap: the second site needs a free account and access to the channel of the user (checked 2026-12).
 
@@ -324,39 +341,39 @@ uvx --from internetarchive ia search 'mediatype:movies AND title:(CES AND 1994)'
 ## Other video sites
 
 A video that YouTube removed can still be on another site.
-Search the title in the original language with `lmt search "<title>" --category videos`, then read each result with yt-dlp.
+Search the title in the original language with `lmt search '"<title>" -site:youtube.com' --kind videos`.
+Without `-site:youtube.com`, almost all of the results are from YouTube.
+
+Select the indexes of this table that fit the media.
+In a web address, write the words in URL form.
+Read each result with yt-dlp.
+
+| Index | Address | Answer | Trap | Checked |
+| --- | --- | --- | --- | --- |
+| YouTube | `ytsearch20:<words>`, for yt-dlp | IDs with the title, the channel and the length | The list has no dates. | 2026-12-23 |
+| Dailymotion: French and other television, and videos that YouTube removed | `https://api.dailymotion.com/videos?search=<words>&fields=id,title,created_time,duration,owner.screenname,url&limit=20` | JSON, with the address of each video. `&sort=old` gives the oldest uploads first. | A `created_time` from before 2005 is older than the site, so it is not the date of the upload. | 2026-12-23 |
+| Odysee: copies of YouTube channels, and tapes | `https://lighthouse.odysee.tv/search?s=<words>&size=20&from=0&include=channel,title,duration,release_time&mediaType=video` | JSON. The page of a video is `https://odysee.com/<name>:<claimId>`. | Later results have no relation to the words. | 2026-12-23 |
+| Sepia Search: all PeerTube servers, with uploads of tapes on small independent sites | `https://sepiasearch.org/api/v1/search/videos?search=<words>&count=5` | JSON, with the total. `&start=5` gives the next results. | The entries are long, so a larger `count` can cut the answer in a fetch tool. | 2026-12-23 |
+| Bilibili, China: also Japanese and other media that YouTube or Niconico deleted | `https://search.bilibili.com/all?keyword=<words>` | HTML, with about 40 videos and their IDs (`BV...`) | It redirects a script to `/zh-Hans/all`. Its API can refuse with 412. | 2026-12-23 |
+| Niconico, Japan: old clips, commercials and anime openings from 2007 on | `https://snapshot.search.nicovideo.jp/api/v2/snapshot/video/contents/search?q=<words>&targets=title,description,tags&fields=contentId,title,startTime&_sort=%2BstartTime&_limit=20&_context=lost-media-search` | JSON, with the total and the oldest uploads first. The page of a video is `https://www.nicovideo.jp/watch/<contentId>`. | The prefix `nicosearch` of yt-dlp gives 0 results and no error. | 2026-12-23 |
+| AcFun, China | `https://www.acfun.cn/search?keyword=<words>` | HTML, with links in the form `/v/ac<number>` | The results are in a script, so read the source of the page. A fetch tool that gives only the text shows none. | 2026-12-23 |
+| iQIYI, China: films and series, and short videos | `https://mesh.if.iqiyi.com/portal/lw/search/homePageV3?key=<words>&pageNum=1&pageSize=25` | JSON, with titles and addresses | Some addresses lead to another site. | 2026-12-23 |
+| MediathekViewWeb, Germany, Austria and Switzerland: the public broadcasters | `https://mediathekviewweb.de/feed?query=<words>` | RSS, with the address of each video file | It has only programmes that are online now. | 2026-12-23 |
+| INA, France: television and radio | `https://www.ina.fr/recherche?q=<words>` | HTML, with a count and the first articles | The page shows only some of the results, so search also with `site:ina.fr`. | 2026-12-23 |
+
+These sites are not in the table.
+Search Vimeo and TikTok with `site:`, and read each page with yt-dlp:
 
 | Site | Use | With yt-dlp (checked 2026-12) |
 | --- | --- | --- |
-| Internet Archive | Films, television recordings and copies of YouTube videos | Works |
-| Dailymotion | French and other television, and videos that YouTube removed | A video works, and its search does not |
-| Bilibili | Chinese and Japanese videos, and copies of deleted ones | Can refuse with 412 |
+| Internet Archive | Films, television recordings and copies of YouTube videos. The `ia` command searches it. | Works |
 | Vimeo | Reels, short films and music videos | Can refuse with 403 |
 | TikTok | Parts of old tapes: search `site:tiktok.com` with the title | Some posts refuse the network address |
-| Odysee | Copies of YouTube channels | Works |
-| PeerTube servers | Uploads of tapes on many small independent sites | A video works |
 
-The file for the region has the video sites of one country, such as VK Video, Rutube, OK.ru, Niconico and Aparat.
+The file for the region has more video sites of one country, such as Youku, VK Video, Rutube, OK.ru and Aparat.
 
 - **Vimeo, Bilibili and TikTok** refuse many VPN and hosting addresses, so tell this fact to a user with a VPN.
   Trap: a refusal of this kind tells nothing about the video.
-
-- **Dailymotion** has an official search API that needs no key.
-  In this line, `sort=old` gives the oldest uploads first:
-
-  ```bash
-  curl -sG -A "lost-media-toolkit" "https://api.dailymotion.com/videos" --data-urlencode "search=lost commercial" --data-urlencode "fields=id,title,created_time,duration,owner.screenname,url" --data-urlencode "sort=old" --data-urlencode "limit=20"
-  ```
-
-  Trap: a `created_time` from before 2005 is older than the site, so it is not the date of the upload.
-
-- **All PeerTube servers at once**: Sepia Search has an API that needs no key.
-  Add `start=20` for the next results.
-
-```bash
-curl -sG -A "lost-media-toolkit" "https://sepiasearch.org/api/v1/search/videos" --data-urlencode "search=vhs commercials" --data-urlencode "count=20" | jq -r '.data[] | "\(.publishedAt[:10]) \(.duration)s \(.name) \(.url)"'
-```
-
 - **Another site** that yt-dlp cannot search: use the built-in web search with `site:` and the title.
 - **A streaming service of another country.**
   A film or a series that is lost at home can be on a service in another country.
@@ -368,7 +385,7 @@ curl -sG -A "lost-media-toolkit" "https://sepiasearch.org/api/v1/search/videos" 
 A video of a closed site can still be in the Wayback Machine, because Archive Team saved many of these sites before they closed.
 
 1. Find the old address of the video in a forum post, a blog with the embedded player, or a wiki.
-2. List its captures with the address form of the table: `lmt wayback "<address>" --match prefix`.
+2. List its captures with the address form of the table: `lmt archive list "<address>" --match prefix`.
 3. Read the capture for the title, the uploader and the date, and for the address of the media file.
    List the captures of that address too, because the archive can have the page and not the file.
 
@@ -406,8 +423,8 @@ curl -s -A "lost-media-toolkit" https://thazman.github.io/bliptv-index/jsdata/ch
 ```
 
 - Write the show in lower case and with no spaces.
-- Put each result after `blip.tv/file/get/`, for example `lmt wayback "blip.tv/file/get/smosh-smoshaprilfools391.flv"`.
-  List also the pages of the show: `lmt wayback "blip.tv/<show>/" --match prefix --collapse urlkey`.
+- Put each result after `blip.tv/file/get/`, for example `lmt archive list "blip.tv/file/get/smosh-smoshaprilfools391.flv"`.
+  List also the pages of the show: `lmt archive list "blip.tv/<show>/" --match prefix --collapse urlkey`.
 - Trap: a result of the index is not proof that the file survives, because the capture can have the status 410.
   A capture with the status 302 leads to the file at `<host>.blip.tv/<number>/<file name>`, so list that address.
 
@@ -416,10 +433,10 @@ curl -s -A "lost-media-toolkit" https://thazman.github.io/bliptv-index/jsdata/ch
 The archived page of a video has no content, but its data file does:
 
 ```bash
-lmt wayback "veoh.com/watch/getVideo/<id>" --get latest
+lmt archive get "veoh.com/watch/getVideo/<id>"
 ```
 
 - The ID starts with `v`, and it is the last part of the address `veoh.com/watch/<id>`.
 - The data file gives the title, the description, the uploader, the length and the address of the file.
   Trap: the capture of the file address can be only a redirect.
-- `lmt wayback "veoh.com/users/<name>" --match prefix` lists the pages of an uploader.
+- `lmt archive list "veoh.com/users/<name>" --match prefix` lists the pages of an uploader.

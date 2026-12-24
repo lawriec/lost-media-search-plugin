@@ -66,7 +66,7 @@ The addresses answered a script in 2026-12, if the entry does not say something 
   Search for the name of the company with "video library", "film archive" or "heritage".
   For example, `https://www.bpvideolibrary.com/` holds films and commercials of BP and its old brands.
   It has a guest entry and needs JavaScript.
-  So use the browser of the harness, or give the link to the user.
+  So use a browser.
 - **The papers of the sponsor in a museum or a library.**
   An advertiser often gave its films and tapes with its company records.
   Search the finding aids for the name of the advertiser and of its agency.
@@ -92,7 +92,7 @@ Many hold the national version only, and a regional version needs a home recordi
 | --- | --- | --- |
 | Clio Awards Collection of Indiana University | US commercials from 1959 to 1991, and entries from other countries from 1975. Some records have a stream | The first command below |
 | AdViews of Duke University | US commercials of the agency Benton & Bowles and its successor, 1950s to 1980s | The Internet Archive collection `adviews`, with the second command below. The site of Duke gave a script no answer |
-| Mobius Awards records at Duke University | The records of an international advertising award, with a finding aid | `https://archives.lib.duke.edu/` gave a script no answer, so give the link to the user |
+| Mobius Awards records at Duke University | The records of an international advertising award, with a finding aid | `https://archives.lib.duke.edu/` gave a script no answer, so use a browser |
 | Retro Junk, `https://www.retrojunk.com/commercials` | Commercials, promos, bumpers and public service announcements, by decade and category | The filters need a browser. A script can use `site:retrojunk.com` in a web search |
 | iSpot, `ispot.tv` | North American TV commercials, mainly from the late 2000s on | An ad page can give its last airing date |
 | CulturePub, `culturepub.fr` | French and international commercials | Pages for each brand and each year |
@@ -115,7 +115,7 @@ uvx --from internetarchive ia search 'collection:adviews AND title:cereal' -f ti
 
 - **The AVID wiki**, `avid.wiki`: logos, idents, bumpers and sound logos, by company, region and year.
   It also shows prototypes and versions that nobody used.
-  Its MediaWiki API is at `https://www.avid.wiki/w/api.php`.
+  Read it with `lmt wiki` and the name `www.avid.wiki`.
 - **Bumpworthy**, `bumpworthy.com`: the bumps of Adult Swim and Toonami, with the music of each bump.
 
 ## Regulators, national archives and public information films
@@ -130,7 +130,7 @@ uvx --from internetarchive ia search 'collection:adviews AND title:cereal' -f ti
   Trap: the text file has no links, so take the number from the HTML file.
   For the numbers 951 to 955, remove `.html` from the address.
 - **The later rulings of the Advertising Standards Authority (UK).**
-  The address of a ruling starts with the name of the advertiser, with hyphens, so list the archived rulings by that name: `lmt wayback "asa.org.uk/rulings/<name>" --match prefix --collapse urlkey --status 200`.
+  The address of a ruling starts with the name of the advertiser, with hyphens, so list the archived rulings by that name: `lmt archive list "asa.org.uk/rulings/<name>" --match prefix --collapse urlkey --status 200`.
   Trap: the search of the live site gave no ruling from before 2022 (checked 2026-12).
 - **National film and sound archives.**
   They also log commercials, and some hold copies.
@@ -138,13 +138,13 @@ uvx --from internetarchive ia search 'collection:adviews AND title:cereal' -f ti
   The user can ask for access.
 - **Public information films of the UK.**
   The National Archives list the films of the Central Office of Information in the series `INF 32`, and the BFI keeps the films.
-  The online exhibition of these films is gone (HTTP 410, checked 2026-12), so read the archived list of its films: `lmt wayback "nationalarchives.gov.uk/films/view_all_films.htm" --get latest --text`.
+  The online exhibition of these films is gone (HTTP 410, checked 2026-12), so read the archived list of its films: `lmt archive get "nationalarchives.gov.uk/films/view_all_films.htm" --text`.
 - **Public service announcements of the United States.**
   The Advertising Council Archives of the University of Illinois hold the print, radio and TV campaigns of the council from 1942 on.
   The page `https://archives.library.illinois.edu/about-us/program-areas/association-archives/advertising-council-archives/` links the finding aids (checked 2026-12).
   Trap: the user can see the material only in the reading room, and must request recordings long before the visit.
 
 ```bash
-lmt wayback "http://www.ofcom.org.uk/static/archive/itc/itc_publications/complaints_reports/advertising_complaints/complaints_report.asp-type=complete.html" --get latest --text
-lmt wayback "http://www.ofcom.org.uk/static/archive/itc/itc_publications/complaints_reports/advertising_complaints/show_complaint.asp-ad_complaint_id=747.html" --get latest --text
+lmt archive get "http://www.ofcom.org.uk/static/archive/itc/itc_publications/complaints_reports/advertising_complaints/complaints_report.asp-type=complete.html" --text
+lmt archive get "http://www.ofcom.org.uk/static/archive/itc/itc_publications/complaints_reports/advertising_complaints/show_complaint.asp-ad_complaint_id=747.html" --text
 ```

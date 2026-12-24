@@ -1,23 +1,39 @@
 """The command `lmt`: the group that holds each command of the toolkit."""
 
+import itertools
+import sys
+
 import click
 
 from lost_media_toolkit.client import terminal
 from lost_media_toolkit.commands import (
+    archive,
+    browser,
     captions,
-    commoncrawl,
+    cost,
     doctor,
+    find_clip,
+    game_names,
     gemini,
     investigation,
     media,
+    output,
     search,
     torrent,
-    wayback,
+    wiki,
 )
 from lost_media_toolkit.models.config import VERSION
 
 
-@click.group()
+class InOrder(click.Group):
+    """A group whose help gives the commands in the order of their addition."""
+
+    def list_commands(self, ctx: click.Context) -> list[str]:
+        """Give the names in the order of `add_command`, and not of the alphabet."""
+        return sorted(super().list_commands(ctx), key=list(self.commands).index)
+
+
+@click.group(cls=InOrder)
 @click.version_option(VERSION, prog_name="lmt")
 def main() -> None:
     """Find and examine lost media with the Lost Media Toolkit.
@@ -28,21 +44,44 @@ def main() -> None:
 
 for each in (
     search.search,
-    wayback.wayback,
-    commoncrawl.commoncrawl,
+    archive.group,
+    wiki.group,
+    browser.browser,
     gemini.ask,
     gemini.transcribe,
     media.frame,
     captions.captions,
+    find_clip.find_clip,
+    game_names.game_names,
     torrent.group,
+    cost.group,
     investigation.init,
+    investigation.check_stop,
     doctor.doctor,
 ):
     main.add_command(each)
 
 
 def start() -> None:
-    """Start `lmt` from the command line of the system."""
+    """Start `lmt` from the command line of the system.
+
+    With --json, an error that click finds gives the envelope and not the text of
+    click, also for a command that does not exist.
+    """
     terminal.use_utf_8()
-    # On Windows, click changes `*` and `$NAME` in each argument, also in quotes.
-    main(prog_name="lmt", windows_expand_args=False)
+    # After `--`, each word is an argument, also `--json`.
+    options = itertools.takewhile(lambda word: word != "--", sys.argv)
+    json_output = "--json" in options
+    try:
+        # On Windows, click changes `*` and `$NAME` in each argument, also in quotes.
+        ended = main(
+            prog_name="lmt",
+            windows_expand_args=False,
+            standalone_mode=not json_output,
+        )
+    except click.ClickException as error:
+        raise output.usage_error(error) from error
+    except click.Abort:
+        terminal.echo("Aborted!", err=True)
+        sys.exit(1)
+    sys.exit(ended or 0)

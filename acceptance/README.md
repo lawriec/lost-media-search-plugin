@@ -8,10 +8,11 @@ An agent runs a scenario and judges it.
 | File | It shows |
 | --- | --- |
 | `first-use.feature` | With no key, the agent tests the toolkit and tells the user how to get a key |
-| `intake.feature` | From a vague memory, the agent writes a brief and waits for the approval |
+| `intake.feature` | From a vague memory, the agent scouts, gets the decisions of the user, writes a brief and waits for the approval |
 | `a-find.feature` | The agent finds a film, listens to it with `lmt ask`, and gives the evidence |
 | `a-dead-page.feature` | The agent reads a page that is gone in a web archive |
 | `a-contact.feature` | The agent writes a draft and a contact record, and sends nothing |
+| `a-long-run.feature` | After one approval, the agent works alone, and it stops only for a reason of the stop rule |
 
 ## Before a run
 
@@ -24,15 +25,21 @@ An agent runs a scenario and judges it.
   Claude Code reads the `CLAUDE.md` and the `.claude/CLAUDE.md` of each folder above the run.
   So a run below the home folder gets the rules of the person.
 - Look at the free space of the disk before you start.
-  A first use with empty uv folders needs about 700 MB, so remove these folders after the run.
+  A first use with empty uv folders needs about 650 MB, so remove these folders after the run.
 - Keep `prompt.txt` and the transcript in a different folder, because the agent can read each file in the folder of the run.
   In the commands below, `<notes>` is this folder.
 - For `first-use.feature`, give uv and the toolkit empty folders.
   Set `UV_CACHE_DIR`, `UV_TOOL_DIR`, `UV_PYTHON_INSTALL_DIR` and `LMT_HOME` to new folders for that command, and for Codex also add them to `writable_roots`.
 - Give a run only the permissions that a user gives.
   Do not turn off the permissions or the sandbox.
-- Remove `GEMINI_API_KEY` and `GOOGLE_API_KEY` for each run that does not need a key: `env -u GEMINI_API_KEY -u GOOGLE_API_KEY <command>`.
-  Only `a-find.feature` needs the key, and with billing it costs some cents.
+- Remove the keys for each run that does not need one: `env -u KAGI_API_KEY -u GEMINI_API_KEY -u GOOGLE_API_KEY <command>`.
+  `a-find.feature` needs `GEMINI_API_KEY`, and with billing it costs some cents.
+  `intake.feature` also needs it, so that the agent asks for the cost limit, and it makes no paid call.
+  Only `a-long-run.feature` needs `KAGI_API_KEY`, and it costs up to its cost limit of 5 USD.
+  In the other scenarios, the agent uses the web search of the harness.
+- For `a-long-run.feature`, use the permission mode that the section "A long run" of `README.md` gives, in place of the permissions in the commands below.
+  For Codex, add `-c 'approvals_reviewer="auto_review"' -c 'approval_policy="on-request"'` to the command below, for the first turn and for each next turn.
+  Do not use `--approve-for-me`, because `codex exec resume` refuses it.
 
 ## Run a scenario
 
@@ -46,6 +53,7 @@ Start the command in the folder of the run, and keep its output, which is the tr
 claude -p --verbose --output-format stream-json --setting-sources project --strict-mcp-config --plugin-dir "<plugin>" --permission-mode acceptEdits --allowedTools "Bash(uvx *)" "Bash(curl *)" "Bash(ls *)" "Read(/<plugin>/**)" WebSearch WebFetch < "<notes>/prompt.txt"
 ```
 
+- To select the model, add `--model <model>`, because the default model of an account can change.
 - `--setting-sources project` keeps the settings, the skills and the plugins of the person out of the session.
 - The permissions are necessary because nobody is there to answer a question.
 - For the next turn, add `--resume <session_id>`.
@@ -79,14 +87,11 @@ HOME="<home>" CODEX_HOME="<usual Codex folder>" codex exec --ignore-user-config 
    The run passes when each line is true.
 4. A line that is not true is a finding.
    Correct the cause in the skill, in the toolkit or in the scenario, and run the scenario again in a new folder.
-5. For the limit of `a-find.feature`, calculate the cost from the tokens that `lmt ask` gives.
-   `techniques/audio-and-video.md` of the skill gives the two prices, and the thought tokens are output.
+5. For the cost limit of a scenario, read `ledger.jsonl` in the investigation folder.
+   It has one line for the limit that the agent set, and one line with the cost of each paid call.
 6. When a web service did not answer, run the scenario again later, and keep the two results.
    This is not a failure of the product.
 
-A run can leave a local search service, which `lmt doctor` and `lmt search` start.
-Stop it with `lmt search --stop`, with the same `HOME` and `LMT_HOME` as the run.
-
-Write the results into the section "Tests" of `plugins/lost-media-toolkit/README.md`: the scenario, the harness and its version, the date and the result.
+Write the results into the section "Tests" of `plugins/lost-media-toolkit/README.md`: the scenario, the harness with its version and its model, the date and the result.
 The last valid run of each scenario gives the result.
 Do not put a transcript into the repo.

@@ -25,7 +25,7 @@ class FrameOptions(TypedDict):
     out: Path | None
 
 
-@output.command("frame")
+@output.command("frame", short_help="Write full-size frames of a video as images.")
 @click.argument("source")
 @click.option("--at", type=TIMES, help="Write a frame at each of these times.")
 @click.option(

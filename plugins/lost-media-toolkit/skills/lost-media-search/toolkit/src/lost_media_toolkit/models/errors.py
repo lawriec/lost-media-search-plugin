@@ -6,6 +6,8 @@ Each error has a code, an exit code and a message in three parts.
 from dataclasses import dataclass, field
 from pathlib import Path
 
+SAME_COMMAND = "run the same command again"
+
 
 @dataclass
 class Partial:
@@ -43,6 +45,10 @@ class ToolkitError(Exception):
         if code is not None:
             self.code = code
         self.partial = partial or Partial()
+
+    def continue_with(self, command: str) -> None:
+        """Name the command for the next part, and not the same command again."""
+        self.next_step = self.next_step.replace(SAME_COMMAND, command)
 
 
 class InvalidInputError(ToolkitError):

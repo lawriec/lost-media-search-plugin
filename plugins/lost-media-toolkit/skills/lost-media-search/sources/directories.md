@@ -24,13 +24,14 @@ Some lists are very large.
 To read a part of a list on Wikipedia, first get the numbers of its sections:
 
 ```bash
-curl -sG -A "lost-media-toolkit" https://en.wikipedia.org/w/api.php --data-urlencode action=parse --data-urlencode "page=Wikipedia:List of online newspaper archives" --data-urlencode prop=sections --data-urlencode format=json --data-urlencode formatversion=2 | jq -r '.parse.sections[] | "\(.index) \(.line)"'
+lmt wiki page en.wikipedia.org "Wikipedia:List of online newspaper archives"
 ```
 
-Then get one section by its number, here 130 for Mexico:
+The last line of the output names the file with all sections.
+Search it for the country, and then get that section by its number, here 130 for Mexico:
 
 ```bash
-curl -sG -A "lost-media-toolkit" https://en.wikipedia.org/w/api.php --data-urlencode action=parse --data-urlencode "page=Wikipedia:List of online newspaper archives" --data-urlencode section=130 --data-urlencode prop=wikitext --data-urlencode format=json --data-urlencode formatversion=2 | jq -r .parse.wikitext
+lmt wiki page en.wikipedia.org "Wikipedia:List of online newspaper archives" --section 130
 ```
 
 - Get the numbers again for each search, because an edit of the page changes them.
@@ -63,7 +64,7 @@ curl -sG -m 60 -A "lost-media-toolkit" -H "Accept: text/csv" https://query.wikid
 ```
 
 - **Any archive or library, with filters for film, video and audio**: `https://www.newsjunkie.net/memory-institutions`.
-  The filters need scripts, so use the browser of the harness, or give the link to the user.
+  The filters need scripts, so use a browser.
 - **Radio archives**: there is no good list.
   Use the query for sound archives, `List of sound archives` on Wikipedia, and the archive of the broadcaster.
 
@@ -87,13 +88,13 @@ These pages are on Wikipedia, and each row has its sources.
   This line gets the page:
 
 ```bash
-curl -sG -A "lost-media-toolkit" https://wiki.musicbrainz.org/api.php --data-urlencode action=query --data-urlencode "titles=Other Databases Relationship Type/Whitelist" --data-urlencode prop=revisions --data-urlencode rvprop=content --data-urlencode rvslots=main --data-urlencode format=json --data-urlencode formatversion=2 | jq -r '.query.pages[0].revisions[0].slots.main.content' > files/music-databases.txt
+lmt wiki page wiki.musicbrainz.org "Other Databases Relationship Type/Whitelist"
 ```
 
 - **Scans of game magazines, by platform and language**: `Wikipedia:WikiProject Video games/Reference library` on Wikipedia.
   A sub-page has archived copies of dead game sites.
 - **Archives of commercials**: the post "Search resources + tools" of r/LostCommercials, at `reddit.com/comments/1anprhf`, from 2024-02.
-  Reddit refuses a script, so read it through the Reddit archive, or give the link to the user.
+  Reddit refuses a script, so use the routes for Reddit.
 
 ## Video sites
 
@@ -140,7 +141,7 @@ Change `vhs` to the title or to the local words.
 | Spain | `https://www.todocoleccion.net/buscador?bu=vhs` |
 | Sweden | `https://www.tradera.com/search?q=vhs` |
 
-These refuse a script (HTTP 403, checked 2026-12-22), so give the link to the user:
+These refuse a script (HTTP 403, checked 2026-12-22), so use a browser:
 
 - `https://www.auction.co.kr/`, an open market of South Korea.
 - `https://www.catawiki.com/`, European auctions of collector items.
@@ -149,9 +150,9 @@ These refuse a script (HTTP 403, checked 2026-12-22), so give the link to the us
 ## Search over many markets
 
 - **All eBay sites in one search**: `https://ekkiy.com/`, and as a second choice `https://eworldsearch.com/` for 13 countries.
-  Their pages answer a script, but the search runs in a browser (checked 2026-12-22), so give the link to the user.
+  Their pages answer a script, but the search runs only in a browser (checked 2026-12-22).
 - **Small auction houses, and their past results**: `https://www.barnebys.com/realized-prices/search?q=vhs`, strong for Scandinavia.
-  Its results load with scripts (checked 2026-12-22), so give the link to the user.
+  Its results load with scripts (checked 2026-12-22), so use a browser.
 
 ## Discord servers, Telegram channels and subreddits
 
@@ -159,7 +160,7 @@ There is no good list, so search by a word of the subject.
 
 - **A Discord server**: `https://disboard.org/search?keyword=lost+media` answers a script (checked 2026-12-22).
   The user joins the server and asks.
-- **A Telegram channel**: `https://tgstat.com/` refuses a script (HTTP 403, checked 2026-12-22), so give the link to the user.
+- **A Telegram channel**: `https://tgstat.com/` refuses a script (HTTP 403, checked 2026-12-22), so use a browser.
 - **Small subreddits near a known one**: `https://anvaka.github.io/map-of-reddit/`, a map for a person with a browser (checked 2026-12-22).
 
 ## Other sites by kind
@@ -169,11 +170,8 @@ Each of these is a second choice for its kind.
 | Kind | Site | Access (checked 2026-12-22) |
 | --- | --- | --- |
 | Print, books and listings of Russia | The Russian State Library, `https://search.rsl.ru/` | It answered on 2026-12-21, and gave no answer in two tries on 2026-12-22 |
-| Copies of pictures whose first page is gone | `https://www.pinterest.com/` | The front page answers; search with `site:pinterest.com` |
 | Drawn art and anime pictures, by image | `https://iqdb.org/` | A bot check: the user uploads the picture. Some of its boards hold adult pictures |
-| Lyrics, also of unreleased songs | `https://genius.com/` | Refuses a script (HTTP 403): search with `site:genius.com` |
 | The name of a full music file with no tags | `https://acoustid.org/` | The pages answer; the API needs a key, so it is a step of the user |
-| Torrents by name | `https://bitsearch.eu/search?q=<words>` | Answers. Warn the user before you give the link, because its advertisements can be harmful |
 | Small old forums, also those of Yuku | `https://www.tapatalk.com/groups/` | Refuses a script (HTTP 403): search with `site:tapatalk.com` |
-| *Pokémon* in all media | `https://bulbapedia.bulbagarden.net/w/api.php` | The wiki API answers |
-| *Mario* in all media | `https://www.mariowiki.com/api.php` | The wiki API answers |
+| *Pokémon* in all media | `bulbapedia.bulbagarden.net` | Use `lmt wiki` |
+| *Mario* in all media | `www.mariowiki.com` | Use `lmt wiki` |

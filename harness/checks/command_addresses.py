@@ -19,7 +19,7 @@ from harness.models.address import Address
 
 CURL = re.compile(r"\bcurl\s")
 OPERATORS = ";|&"
-ARCHIVE_COMMAND = re.compile(r"\blmt (?:wayback|commoncrawl)\s")
+ARCHIVE_COMMAND = re.compile(r"\blmt archive (?:list|summary|changes|get)\s")
 
 NOT_READ = "the check cannot read the line"
 SENDS_DATA = "the line sends data, and the check sends none"

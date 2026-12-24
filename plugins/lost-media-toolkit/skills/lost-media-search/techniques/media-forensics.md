@@ -121,9 +121,8 @@ A normal video file, a download and a cropped copy do not have them.
 ## Dates in the picture
 
 - **The station logo**: each graphics package of a channel lasts a few years, so the logo gives a range of years.
-  Logopedia (`https://logos.fandom.com/api.php`) holds dated logo histories of many channels.
-  Its pages refuse a script with a challenge, and its MediaWiki API answers (checked 2026-12).
-  So search and read its articles through the API.
+  Logopedia (`logos.fandom.com`) holds dated logo histories of many channels.
+  Its pages refuse a script with a challenge, so search and read its articles with `lmt wiki` (checked 2026-12).
   For channels of Russia and its neighbours, use Telepedia in the same way.
   The file for Russia gives its address.
 - **The TV rating icon of the United States** in the top corner started in 1997.
@@ -142,7 +141,7 @@ A normal video file, a download and a cropped copy do not have them.
 
 - **A street address** on a tape, a box or a label leads to a shop, a rental store or a studio.
   Street View in Google Maps has "See more dates", which shows older pictures of a building, back to 2007 in some places (checked 2026-12).
-  Use the browser of the harness, or ask the user to look.
+  Use a browser.
 - **The coordinates of a place** in a Wikipedia article link to GeoHack, which opens the place in many map services (checked 2026-12).
 - **Sun and shadow**: with a date, a time and a rough place, `https://www.suncalc.org/` gives the direction and the length of a shadow.
   Compare them with the frame, to find the direction of the camera and to remove false places.

@@ -4,12 +4,14 @@ Results go to the investigation folder, and state goes here.
 The toolkit writes nothing into the plugin folder.
 """
 
+import contextlib
 import json
 import os
 import re
+import secrets
 import tempfile
 import time
-from collections.abc import Callable, Generator
+from collections.abc import Callable, Generator, Iterator
 from contextlib import contextmanager
 from pathlib import Path
 
@@ -27,6 +29,9 @@ STATE_REMEDY = (
     "set LMT_HOME to a folder that you can write, "
     'for example `export LMT_HOME="$PWD/.lmt"`.'
 )
+NEXT_PART_SECONDS = 30 * 24 * 3600
+KEY = re.compile(r"[0-9a-f]{8}")
+KEY_BYTES = 4
 UNSAFE_IN_A_NAME = re.compile(r"[^A-Za-z0-9.-]")
 
 
@@ -61,13 +66,7 @@ def check_writable() -> Path:
         with tempfile.NamedTemporaryFile(dir=folder):
             pass
     except OSError as error:
-        message = f"the state folder {folder} is not writable: {error.strerror}."
-        raise SetupMissingError(
-            message,
-            not_done="the command did not start.",
-            next_step=STATE_REMEDY,
-            code="state_not_writable",
-        ) from error
+        raise _not_writable(folder, error) from error
     return folder
 
 
@@ -81,14 +80,27 @@ def lock(name: str) -> FileLock:
     return FileLock(ensure("locks") / f"{safe_name(name)}.lock", timeout=LOCK_TIMEOUT)
 
 
+def _not_writable(folder: Path, error: OSError) -> SetupMissingError:
+    return SetupMissingError(
+        f"the state folder {folder} is not writable: {error.strerror}.",
+        not_done="the command did not start.",
+        next_step=STATE_REMEDY,
+        code="state_not_writable",
+    )
+
+
 @contextmanager
-def held(name: str) -> Generator[None]:
-    """Keep the lock of one name for a `with` block, across processes."""
+def held(name: str, *, timeout: float | None = None) -> Generator[None]:
+    """Keep the lock of one name for a `with` block, across processes.
+
+    `timeout` is the longest wait for the lock, or None for `LOCK_TIMEOUT`.
+    """
+    limit = LOCK_TIMEOUT if timeout is None else timeout
     file_lock = lock(name)
     try:
-        file_lock.acquire()
+        file_lock.acquire(timeout=limit)
     except Timeout as error:
-        message = f"the lock {file_lock.lock_file} stayed busy for {LOCK_TIMEOUT} s."
+        message = f"the lock {file_lock.lock_file} stayed busy for {limit:g} s."
         raise SetupMissingError(
             message,
             not_done="the command did not send its request.",
@@ -96,6 +108,8 @@ def held(name: str) -> Generator[None]:
             "or wait and run the command again.",
             code="state_locked",
         ) from error
+    except OSError as error:
+        raise _not_writable(state_dir(), error) from error
     try:
         yield
     finally:
@@ -123,7 +137,10 @@ def pace(
             wait = last + interval - clock()
             if wait > 0:
                 sleep(wait)
-        path.write_text(repr(clock()), encoding="utf-8")
+        try:
+            path.write_text(repr(clock()), encoding="utf-8")
+        except OSError as error:
+            raise _not_writable(state_dir(), error) from error
 
 
 def replace(temporary: Path, path: Path) -> None:
@@ -195,3 +212,51 @@ def read_cache(
         return path.read_bytes()
     except OSError:
         return None
+
+
+def drop_oldest(folder: Path, most_bytes: int) -> None:
+    """Delete the oldest files of a folder until it has at most `most_bytes`."""
+    total = 0
+    for _time, size, path in sorted(_kept(folder), reverse=True):
+        total += size
+        if total > most_bytes:
+            path.unlink(missing_ok=True)
+
+
+def drop_older(
+    folder: Path, max_age: float, *, clock: Callable[[], float] = time.time
+) -> None:
+    """Delete the files of a folder that are older than `max_age` seconds."""
+    for changed, _size, path in _kept(folder):
+        if clock() - changed > max_age:
+            path.unlink(missing_ok=True)
+
+
+def keep_next_part(folder_name: str, data: object) -> str:
+    """Keep the place of the next part of a list, and give its key.
+
+    The older ones of the same folder go away after 30 days.
+    """
+    folder = ensure(folder_name)
+    drop_older(folder, NEXT_PART_SECONDS)
+    key = secrets.token_hex(KEY_BYTES)
+    write_json(folder / f"{key}.json", data)
+    return key
+
+
+def next_part(folder_name: str, key: str) -> object | None:
+    """Give the place that a key names, or None when there is none."""
+    if KEY.fullmatch(key) is None:
+        return None
+    return read_json(state_dir() / folder_name / f"{key}.json")
+
+
+def _kept(folder: Path) -> Iterator[tuple[float, int, Path]]:
+    """Give the time, the size and the path of each file of a folder.
+
+    Another command can delete a file at the same time.
+    """
+    for path in folder.glob("*.json"):
+        with contextlib.suppress(FileNotFoundError):
+            facts = path.stat()
+            yield facts.st_mtime, facts.st_size, path

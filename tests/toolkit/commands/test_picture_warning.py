@@ -11,14 +11,22 @@ from lost_media_toolkit.commands.cli import main
 
 from tests.toolkit.fake_web import FakeWeb
 from tests.toolkit.make_media import PICTURE, TONE, make
-from tests.toolkit.model_web import ASK, VIDEO, add_upload, answer_with, model_web
+from tests.toolkit.model_web import (
+    ASK,
+    VIDEO,
+    add_upload,
+    answer_with,
+    investigation,
+    model_web,
+)
 
 RANGE = ("--start", "1", "--end", "11")
 
 
 @pytest.fixture
 def web(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> FakeWeb:
-    """Give the fake model service."""
+    """Give the fake model service, in an investigation folder."""
+    investigation(tmp_path)
     return model_web(monkeypatch, tmp_path / "state")
 
 

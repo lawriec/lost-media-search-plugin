@@ -64,7 +64,8 @@ The set-up needs no secret.
    A maintainer reviews the pull request and merges it.
 
 `main` is the only long branch.
-The merge is a squash merge, and a ruleset on `main` stops a direct push and requires CI.
+The merge is a squash merge, and a ruleset on `main` stops a direct push.
+It requires each job of the workflows `CI` and `Systems`.
 
 ## Code
 
@@ -86,11 +87,11 @@ A review checks the diff against them.
 
 ### Tests
 
-- A test replaces a thing only at a boundary: HTTP, a TCP port, a process, the clock, the file system, libtorrent, the torrent swarm or the name of the platform.
+- A test replaces a thing only at a boundary: HTTP, a TCP port, a process, the clock, the file system, libtorrent, the torrent swarm, Playwright or the name of the platform.
   The name of the platform is in the list because a test on one system has no other way to be on another system.
   A test does not replace a function of our own code, because then the test checks the replacement and not the code.
   The import system is not a boundary.
-  The one exception is the test of a `torrent` extra that is missing or does not load, because the import of libtorrent must fail there.
+  The one exception is the test of an extra that is missing or does not load, because the import of libtorrent or of Playwright must fail there.
 - One task records the answers of each real service into files, and a fake answer is one of these recorded answers.
   Thus a test and the code cannot agree on a form that the service never gives.
 
@@ -181,6 +182,9 @@ A person starts it, and no schedule does.
 1. The person supplies the folders of real investigations, which are the first input.
    When there is no folder, the review says so and continues.
    Put no personal detail from a folder in a row.
+   The person also sets one cost limit for the full review, and it covers each paid command.
+   The main agent makes one folder for the review with `lmt init`, and sets the limit there with `lmt cost limit`.
+   Each paid command of the review names this folder with `--investigation`.
    The main agent reads `INVESTIGATION.md` and `search-log.md` of each folder, and it searches for possible gaps.
    It gives each gap to the subagent of its dimension:
    - each dead end
@@ -199,7 +203,7 @@ A person starts it, and no schedule does.
    - the tools
    - the sites that the skill does not name
 3. Each subagent does these things, in this order:
-   - It reads the skill files for its dimension, and it obeys the rules of `SKILL.md` for blocked pages.
+   - It reads the skill files for its dimension, and it obeys the section "Pages and web content" of `SKILL.md`.
    - It reads the rows of its dimension in `docs/refused-candidates.md`.
      It reports such a candidate again only when the change of the last column occurred, and it gives the evidence.
    - It checks the 10 entries of its skill files that have the oldest "checked" dates, with one live request for each.
@@ -211,10 +215,9 @@ A person starts it, and no schedule does.
      - the Lost Media and Research Handbook by Ziggy Cashmere, which the person supplies, because it is not in the repo
      - the Lost Media Wiki and its forum
      - the lost media wikis of other languages
-     - Lostwave's Finest, the wiki of the community that identifies unknown songs
+     - Lostwave's Finest, the wiki of the community that names unidentified songs
      - the Reddit communities, such as r/lostmedia, r/tipofmytongue and r/Lostwave
      - the YouTube videos that explain an investigation, with `lmt ask` on the address of the video.
-       This costs money, so the person first sets one limit for the full review.
 4. The subagent reports only what is not in the skill, or is there with too little detail.
    An error in the skill is one row, with the file and the incorrect text.
    Each of the 10 oldest entries is one row, with the result and the date of its check.
@@ -257,7 +260,7 @@ When its pull request is on `main`, the release workflow makes the tag and the G
 
 `uv run task upgrade` upgrades Python patch versions, the locked tools and the hook revisions, then runs all checks and tests.
 The harness and the toolkit run on one minor version of Python.
-The task tries the next minor version with `harness next-python`: Python must have a stable release of it, and each package of the toolkit and of its extra must have a build for it on Linux, macOS and Windows.
+The task tries the next minor version with `harness next-python`: Python must have a stable release of it, and each package of the toolkit and of its extras must have a build for it on Linux, macOS and Windows.
 
 - If a package has no build, the version stays, and the task names that package.
   The message of uv above it gives the reason.
@@ -267,7 +270,6 @@ The task tries the next minor version with `harness next-python`: Python must ha
   When the specification of a design has `Status: Active`, correct the version there by hand.
 
 CI reads the version from `.python-version`.
-The version of Python for the local SearXNG is not a part of this: `docs/search.md` tells about it.
 
 Then the task raises the limits of each package of the toolkit with `harness raise-limits`, because a user gets the newest version that the limits permit.
 The lower limit becomes the newest version, and the tests run on that version.

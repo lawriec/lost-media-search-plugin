@@ -1,5 +1,6 @@
 """The result of a command, and the result of one check of `lmt doctor`."""
 
+from collections.abc import Callable
 from dataclasses import asdict, dataclass, field
 from pathlib import Path
 from typing import Any, Literal
@@ -18,6 +19,20 @@ type State = Literal["ok", "fail", "refused", "down", "skip"]
 
 
 @dataclass
+class Shown:
+    """What stdout gives of a result whose full form always goes to a file.
+
+    `lines` takes the place of `items`, and `data` takes the place of `data`.
+    `note` is the text before the path of the file, when a count of the items does
+    not tell what is missing.
+    """
+
+    lines: list[str]
+    data: dict[str, Any]
+    note: str = ""
+
+
+@dataclass
 class Result:
     """What a command gives when it did its work, also when the result is empty.
 
@@ -25,6 +40,10 @@ class Result:
     `items` holds one line of plain text for each item of the list `items_field`
     in `data`, so that a large list can go to a file.
     `subject` is the query, the URL or the file, for the name of a result file.
+    With `shown`, stdout gives only that part, and a file gets the full result.
+    `more` holds the lines that come after `items` in this file.
+    `last_line` ends the plain text on stdout, also when the items go to a file.
+    `folder` is the investigation folder of the command, or None for the nearest one.
     With `whole`, the plain text stays on stdout, also when it is large.
     """
 
@@ -34,7 +53,11 @@ class Result:
     files: list[Path] = field(default_factory=list)
     items: list[str] | None = None
     items_field: str | None = None
+    shown: Shown | None = None
+    more: list[str] = field(default_factory=list)
+    last_line: str | None = None
     subject: str = ""
+    folder: Path | None = None
     whole: bool = False
 
 
@@ -54,6 +77,18 @@ class Check:
     def as_dict(self) -> dict[str, str]:
         """Give the fields of the check for the JSON result."""
         return asdict(self)
+
+
+@dataclass(frozen=True)
+class DoctorCheck:
+    """One call of `lmt doctor`, with the name of each check that it gives.
+
+    `local` marks a call that sends no request to a service.
+    """
+
+    names: tuple[str, ...]
+    run: Callable[[], Check | list[Check]]
+    local: bool = False
 
 
 def sentence(text: str) -> str:

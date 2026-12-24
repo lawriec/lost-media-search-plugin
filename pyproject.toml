@@ -32,8 +32,7 @@ dev = [
   "cryptography>=51.0.1",
   "go-task-bin>=3.55.0",
   "import-linter>=2.18",
-  "lost-media-toolkit[torrent]",
-  "numpy>=2.5.5",
+  "lost-media-toolkit[browser,torrent]",
   "prek>=0.6.1",
   "pytest>=9.2.0",
   "pytest-cov>=7.1.0",
@@ -170,30 +169,42 @@ layers = [
 ]
 
 [[tool.importlinter.contracts]]
-name = "The commands do not import each other: cli is above them, and output and params are below them"
+name = "The commands do not import each other: cli is above them, and the shared modules are below them"
 type = "layers"
 containers = ["lost_media_toolkit.commands"]
 layers = [
   "cli",
-  "captions | commoncrawl | doctor | gemini | investigation | media | search | torrent | wayback",
+  "archive | browser | captions | cost | doctor | find_clip | game_names | gemini | investigation | media | search | torrent | wiki",
+  "archive_options | archive_text | wiki_options | wiki_text",
   "output | params",
 ]
 
 [[tool.importlinter.contracts]]
-# Two services share only the format of an archived page.
-# The list of crawls and the format of a crawl record are parts of the Common Crawl
-# service in their own modules, because the service is too long for one module.
-# The processes of SearXNG, its settings, its results and its checks are parts of the search
-# service in their own modules, for the same reason.
+# The two archive services share only the format of an archived page and the URL key.
+# The modules above them ask the two services: for a list, for one capture and for the
+# changes of a page.
+# The loop over the crawls, the search in an index, the list of crawls and the format of a
+# crawl record are parts of the Common Crawl service in their own modules, because the
+# service is too long for one module.
 # The two commands of the model service share the service and the source of the media.
+# The readers of the answers of the torrent indexes are a part of their service, because
+# of the file length.
+# The reader of the leads and the entries, and the reader of the lines of the entry file,
+# are parts of the check of a stop, because of the file length.
+# The ledger is below the paid services, because each of them uses it.
+# The two wiki services share the API of a wiki, and the text of its pages is a part of
+# the wiki service in its own module, because the service is too long for one module.
 name = "The services do not import each other, apart from the shared modules and the parts of a service"
 type = "layers"
 containers = ["lost_media_toolkit.services"]
 layers = [
-  "captions | common_crawl | frames | gemini | investigation | local_setup | searxng_checks | torrent | transcription | video_sites | wayback_machine | web_services",
-  "crawls | media_source | model_service | pages | records | searxng",
-  "searxng_google | searxng_results | searxng_server",
-  "searxng_settings",
+  "page_changes",
+  "archived_page",
+  "archives",
+  "captions | clip_match | common_crawl | frames | game_names | gemini | investigation | kagi | local_setup | stop_check | torrent | torrent_indexes | transcription | video_sites | wayback_machine | web_page | web_services | wiki | wikidata",
+  "crawl_reader | media_source | model_service | open_steps | pages | records | torrent_rows | wiki_pages",
+  "crawl_index | crawls | entry_file | ledger | wiki_api",
+  "url_keys",
 ]
 
 [[tool.importlinter.contracts]]
@@ -201,46 +212,67 @@ name = "Only the archive services use the shared archive modules"
 type = "forbidden"
 source_modules = [
   "lost_media_toolkit.services.captions",
+  "lost_media_toolkit.services.clip_match",
+  "lost_media_toolkit.services.entry_file",
   "lost_media_toolkit.services.frames",
+  "lost_media_toolkit.services.game_names",
   "lost_media_toolkit.services.gemini",
   "lost_media_toolkit.services.investigation",
+  "lost_media_toolkit.services.kagi",
+  "lost_media_toolkit.services.ledger",
   "lost_media_toolkit.services.local_setup",
-  "lost_media_toolkit.services.searxng",
-  "lost_media_toolkit.services.searxng_checks",
-  "lost_media_toolkit.services.searxng_google",
-  "lost_media_toolkit.services.searxng_results",
-  "lost_media_toolkit.services.searxng_server",
-  "lost_media_toolkit.services.searxng_settings",
+  "lost_media_toolkit.services.open_steps",
+  "lost_media_toolkit.services.stop_check",
   "lost_media_toolkit.services.torrent",
+  "lost_media_toolkit.services.torrent_indexes",
+  "lost_media_toolkit.services.torrent_rows",
   "lost_media_toolkit.services.transcription",
   "lost_media_toolkit.services.video_sites",
+  "lost_media_toolkit.services.web_page",
   "lost_media_toolkit.services.web_services",
+  "lost_media_toolkit.services.wiki",
+  "lost_media_toolkit.services.wiki_api",
+  "lost_media_toolkit.services.wiki_pages",
+  "lost_media_toolkit.services.wikidata",
 ]
 forbidden_modules = [
+  "lost_media_toolkit.services.crawl_index",
+  "lost_media_toolkit.services.crawl_reader",
   "lost_media_toolkit.services.crawls",
   "lost_media_toolkit.services.pages",
   "lost_media_toolkit.services.records",
+  "lost_media_toolkit.services.url_keys",
 ]
 
 [[tool.importlinter.contracts]]
 name = "Only ask and transcribe use the model service"
 type = "forbidden"
 source_modules = [
+  "lost_media_toolkit.services.archived_page",
+  "lost_media_toolkit.services.archives",
   "lost_media_toolkit.services.captions",
+  "lost_media_toolkit.services.clip_match",
   "lost_media_toolkit.services.common_crawl",
+  "lost_media_toolkit.services.entry_file",
   "lost_media_toolkit.services.frames",
+  "lost_media_toolkit.services.game_names",
   "lost_media_toolkit.services.investigation",
+  "lost_media_toolkit.services.kagi",
+  "lost_media_toolkit.services.ledger",
   "lost_media_toolkit.services.local_setup",
-  "lost_media_toolkit.services.searxng",
-  "lost_media_toolkit.services.searxng_checks",
-  "lost_media_toolkit.services.searxng_google",
-  "lost_media_toolkit.services.searxng_results",
-  "lost_media_toolkit.services.searxng_server",
-  "lost_media_toolkit.services.searxng_settings",
+  "lost_media_toolkit.services.open_steps",
+  "lost_media_toolkit.services.page_changes",
+  "lost_media_toolkit.services.stop_check",
   "lost_media_toolkit.services.torrent",
+  "lost_media_toolkit.services.torrent_indexes",
   "lost_media_toolkit.services.video_sites",
   "lost_media_toolkit.services.wayback_machine",
+  "lost_media_toolkit.services.web_page",
   "lost_media_toolkit.services.web_services",
+  "lost_media_toolkit.services.wiki",
+  "lost_media_toolkit.services.wiki_api",
+  "lost_media_toolkit.services.wiki_pages",
+  "lost_media_toolkit.services.wikidata",
 ]
 forbidden_modules = [
   "lost_media_toolkit.services.media_source",
@@ -248,27 +280,45 @@ forbidden_modules = [
 ]
 
 [[tool.importlinter.contracts]]
-name = "Only the search service uses SearXNG, its processes and its settings"
+name = "Only the wiki services use the API of a wiki"
 type = "forbidden"
 source_modules = [
+  "lost_media_toolkit.services.archived_page",
+  "lost_media_toolkit.services.archives",
   "lost_media_toolkit.services.captions",
+  "lost_media_toolkit.services.clip_match",
   "lost_media_toolkit.services.common_crawl",
+  "lost_media_toolkit.services.crawl_index",
+  "lost_media_toolkit.services.crawl_reader",
+  "lost_media_toolkit.services.crawls",
+  "lost_media_toolkit.services.entry_file",
   "lost_media_toolkit.services.frames",
+  "lost_media_toolkit.services.game_names",
   "lost_media_toolkit.services.gemini",
   "lost_media_toolkit.services.investigation",
+  "lost_media_toolkit.services.kagi",
+  "lost_media_toolkit.services.ledger",
   "lost_media_toolkit.services.local_setup",
+  "lost_media_toolkit.services.media_source",
+  "lost_media_toolkit.services.model_service",
+  "lost_media_toolkit.services.open_steps",
+  "lost_media_toolkit.services.page_changes",
+  "lost_media_toolkit.services.pages",
+  "lost_media_toolkit.services.records",
+  "lost_media_toolkit.services.stop_check",
   "lost_media_toolkit.services.torrent",
+  "lost_media_toolkit.services.torrent_indexes",
+  "lost_media_toolkit.services.torrent_rows",
   "lost_media_toolkit.services.transcription",
+  "lost_media_toolkit.services.url_keys",
   "lost_media_toolkit.services.video_sites",
   "lost_media_toolkit.services.wayback_machine",
+  "lost_media_toolkit.services.web_page",
   "lost_media_toolkit.services.web_services",
 ]
 forbidden_modules = [
-  "lost_media_toolkit.services.searxng",
-  "lost_media_toolkit.services.searxng_google",
-  "lost_media_toolkit.services.searxng_results",
-  "lost_media_toolkit.services.searxng_server",
-  "lost_media_toolkit.services.searxng_settings",
+  "lost_media_toolkit.services.wiki_api",
+  "lost_media_toolkit.services.wiki_pages",
 ]
 
 [[tool.importlinter.contracts]]
@@ -276,8 +326,8 @@ name = "The boundaries keep their order: ffmpeg starts a process, and the state 
 type = "layers"
 containers = ["lost_media_toolkit.client"]
 layers = [
-  "bittorrent | ffmpeg | files | http | video",
-  "network | process | web_file",
+  "bittorrent | browser | ffmpeg | files | http | video",
+  "network | policies | process | web_file",
   "ports | state | terminal",
 ]
 
@@ -287,7 +337,7 @@ type = "layers"
 containers = ["lost_media_toolkit.models"]
 layers = [
   "transcript",
-  "media | results | timestamps | torrent_files",
+  "captures | media | prices | results | search | site_sets | timestamps | torrent_files",
   "config",
   "errors",
 ]

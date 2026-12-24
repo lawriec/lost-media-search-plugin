@@ -123,7 +123,8 @@ The research reports, the probes and the design discussion go into `records/` of
 - The toolkit keeps no cache of results, and the tests record answers of Kagi as they record each other service.
 - For the engines that go with SearXNG, the skill gets tables: video sites, music sites, image sites, country engines and the small web.
   A row has the address for the tools of the harness, the form of the answer, the trap and a "checked" date.
-  The agent asks each index of a table before it records a dead end.
+  The tables are places that the agent can ask, and not a checklist before a dead end.
+  The agent selects the indexes that fit the media, and the depth and the stop rule decide how far it goes.
 
 ### Money
 
@@ -184,16 +185,16 @@ The depth has three values, and `plan and leads` is the default.
 | `plan and leads` | The plan, then each new lead and each new avenue that the work opens. | No lead or avenue of high or medium priority is open. |
 | `all avenues` | The same, then each other avenue of the scout, also the improbable ones, and the directories for more. | No avenue is open, and the directories give no new one. |
 
-- The brief gives the target, the avenues, the depth, the cost limit, the standing approvals and the stop rule in plain words.
-  It has no time limit.
+- The brief gives the target, avenues, depth, cost limit, standing approvals and stop rule in plain words, and no time limit.
   The approval of the brief is the agreement of the user to what the agent does alone.
 - After the approval, the agent stops for four reasons only.
   The full target is found and the find passed its checks, or the depth is done.
-  Each open step needs the user, or a possible breakthrough needs the user.
-  A possible breakthrough is a lead of high priority that needs a new approval, or a probable find that only the user can confirm.
-- Each other step that needs the user does not stop the work.
-  The agent puts it into `## For the user` with all that the user needs for it, and continues with the other avenues.
-  A find of one part is a record, and the work continues.
+  Each open step of the depth needs the user, or only the user can confirm a probable find of the full target.
+  A lead that needs a message or an approval does not stop the work while the agent can do a step of the depth alone.
+- The agent puts each step that needs the user into `## For the user`, with all that the user needs for it.
+  It then continues with the other avenues, also after it records a find of one part.
+  An entry gets the mark "possible breakthrough" when there is evidence that a named person or place has the target or new information about it.
+  The user sees such an entry first, and the mark is no reason to stop.
 - A standing approval is possible for uploads to Gemini and for web downloads up to a total size.
   It is also possible for reading with the sign-in of the user on the sites that the brief names.
   A torrent download gets one with a size limit, and only in clear words of the user after the warning about the IP address.
@@ -214,7 +215,7 @@ The depth has three values, and `plan and leads` is the default.
 - `SKILL.md` keeps its limits, and there is one skill.
   The sections "The words" and "Classify the media" and the two lenses move to `techniques/intake-and-records.md`.
 - The first text of the skill also names the long tail, work for hours, hours of video and the deep search for contacts.
-- The acceptance scenarios change with the method, and the build tests one run of some hours in Claude Code and one in Codex.
+- The acceptance scenarios change with the method, and the build tests one long run in Claude Code and one in Codex.
 - `GLOSSARY.md` gets the words scout, avenue, depth, blind spot, cost limit and standing approval, and a new meaning of brief.
 
 ### The extras

@@ -78,18 +78,18 @@ curl -sL --compressed -A "lost-media-toolkit" "https://adb.arcadeitalia.net/serv
 | PEGI, Europe | `https://pegi.info/search-pegi?q=<title>` |
 | USK, Germany | `https://usk.de/?s=<title>` |
 | CERO, Japan, from April 2004 | `https://www.cero.biz/search/search.cgi?name=<title>`, in the character set EUC-JP |
-| Australia | `https://www.classification.gov.au/` gave a script no answer (checked 2026-12), so give the link to the user. |
+| Australia | `https://www.classification.gov.au/` gave a script no answer (checked 2026-12), so use a browser. |
 
 Trap: a site does not show each old rating.
 So ask the support of the board about a game that has no page.
 
 - **The credits and the releases by region.**
   MobyGames, `mobygames.com`, names the developers, who are contacts.
-  It refuses a script (checked 2026-12), so read an archived copy, or give the link to the user.
+  It refuses a script (checked 2026-12), so read an archived copy, or use a browser.
 - **Magazines, press material and papers of developers.**
   The Video Game History Foundation has a full-text search at `https://archive.gamehistory.org/search?q=<words>`.
   Trap: a script gets the count of the results, but not their titles.
-  Open the page in the browser of the harness, or give the link to the user.
+  So use a browser.
 - **Press discs.**
   They hold screenshots and clips of early builds, and of games that never came out.
   The foundation has 751 discs of the magazine *GamePro* from about 1995 to 2004, with disc images for download: `https://library.gamehistory.org/repositories/2/resources/219`.
@@ -122,7 +122,7 @@ uvx --from internetarchive ia search 'collection:gamepresskits AND zelda' -f tit
   A change from a trial to a full game has a legal risk, so the user decides.
 - **A game of a clone console.**
   The Bootleg Games Wiki, `bootleggames.fandom.com`, records bootleg games, "N-in-1" cartridges and cheap handhelds.
-  Its pages refuse a script (HTTP 403, checked 2026-12), but its wiki API answers: `https://bootleggames.fandom.com/api.php`.
+  Its pages refuse a script (HTTP 403, checked 2026-12), but `lmt wiki` reads them.
 - **An online game.**
   The client can survive without its server.
   When the client does not start a game, record it as one part of the game.
@@ -150,12 +150,12 @@ curl -sL -A "lost-media-toolkit" --data-urlencode "fnombre=gaelco" "https://www.
 
 | Project | What it holds |
 | --- | --- |
-| Hidden Palace, `hiddenpalace.org` | Prototypes, source code, development hardware and artwork, with one page for each prototype. Its wiki API is at `https://hiddenpalace.org/w/api.php`. |
+| Hidden Palace, `hiddenpalace.org` | Prototypes, source code, development hardware and artwork, with one page for each prototype. Read it with `lmt wiki`. |
 | Redump | Discs with the tag for prototypes: `https://redump.info/discs?tag=Preproduction&q=<title>` |
-| Unseen64, `unseen64.net` | Cancelled games, beta versions and removed content, with pictures and videos, mainly for consoles up to the seventh generation: `https://www.unseen64.net/?s=<title>`. The search refuses a script (HTTP 403, checked 2026-12): search the web with `site:unseen64.net`, or give the link to the user. |
+| Unseen64, `unseen64.net` | Cancelled games, beta versions and removed content, with pictures and videos, mainly for consoles up to the seventh generation: `https://www.unseen64.net/?s=<title>`. The search refuses a script (HTTP 403, checked 2026-12): search the web with `site:unseen64.net`, or use a browser. |
 | Games That Weren't, `gamesthatwerent.com` | Cancelled games for home computers such as the Commodore 64, the Amiga and the Atari ST. Each entry tells if a download exists: `https://www.gamesthatwerent.com/?s=<title>` |
 | Lost Levels, `lostlevels.org` | Articles and a forum about games that were never sold, with no news after 2015 (checked 2026-12) |
-| The Cutting Room Floor, `tcrf.net` | Unused content, debug menus, and the differences between prototypes and releases. It refuses a script (HTTP 403, checked 2026-12): read an archived copy, or give the link to the user. |
+| The Cutting Room Floor, `tcrf.net` | Unused content, debug menus, and the differences between prototypes and releases. It refuses a script (HTTP 403, checked 2026-12): read an archived copy, or use a browser. |
 
 - **The person who found a prototype.**
   The page of a prototype names the person or the group.
@@ -215,9 +215,9 @@ curl -sL --compressed -A "lost-media-toolkit" "https://stuffed18.github.io/ipa-a
   The line below searches the Java games.
   The lists `Phoneky-J2ME-Apps-list.txt`, `Phoneky-Symbian-Games.csv` and `Phoneky-Symbian-Apps.csv` hold the other parts.
   Trap: the archive with the games has 63 GB.
-  So take the number of the game from the list, and give the user its page `https://phoneky.com/games/?id=j1j<number>`.
-  That page gives a script a browser check (checked 2026-12).
-  Its archived copy has the description: `lmt wayback "https://phoneky.com/games/?id=j1j<number>" --get latest --text`.
+  So take the number of the game from the list, and open its page `https://phoneky.com/games/?id=j1j<number>` in a browser.
+  The page gives a script a browser check (checked 2026-12).
+  Its archived copy has the description: `lmt archive get "https://phoneky.com/games/?id=j1j<number>" --text`.
 
 ```bash
 uvx --from internetarchive ia download phoneky_dump Phoneky-J2ME-Games-list.txt --stdout | grep -i "rayman"
@@ -234,8 +234,8 @@ uvx --from internetarchive ia download phoneky_dump Phoneky-J2ME-Games-list.txt 
   So read the colours in the HTML file, which the command also writes: a key at its top explains them.
 
 ```bash
-lmt wayback "https://bluemaxima.org/flashpoint/datahub/Kahvibreak_Game_List" --get latest --text
-lmt wayback "https://bluemaxima.org/flashpoint/datahub/Kahvibreak_Wanted_Games" --get latest --text
+lmt archive get "https://bluemaxima.org/flashpoint/datahub/Kahvibreak_Game_List" --text
+lmt archive get "https://bluemaxima.org/flashpoint/datahub/Kahvibreak_Wanted_Games" --text
 ```
 
 - **More `.jar` files.**
@@ -245,7 +245,7 @@ lmt wayback "https://bluemaxima.org/flashpoint/datahub/Kahvibreak_Wanted_Games" 
 - **Games of Japanese phones, such as i-mode, EZweb and S!-Appli.**
   Keitai Archive has the names of the games that people saved, with the carrier, in one file, which the line below searches.
   To play one, the user runs its launcher for Windows, from `https://keitaiarchive.org/downloads.html`.
-  Read about a game with the wiki API `https://keitaiwiki.com/w/api.php`.
+  Read about a game with `lmt wiki` and the name `keitaiwiki.com`.
   A game that neither has is usually only on a phone or an SD card.
   Find the phone models that had the game, and look for them on the Japanese markets.
 
@@ -260,11 +260,12 @@ Use this order:
 1. Search Flashpoint Archive, `https://flashpointarchive.org/search?query=<title>`.
    It has Flash, Shockwave, Unity, Java, HTML5 and many other formats.
    It hides adult entries until the option "Show NSFW Entries" is on.
-   For a game that it does not have, give the user its wiki, `https://flashpointarchive.org/datahub/Main_Page`.
-   The wiki has the request form and the list of wanted games, and it refuses a script (HTTP 403, checked 2026-12).
+   For a game that it does not have, open its wiki `https://flashpointarchive.org/datahub/Main_Page` in a browser.
+   Trap: the wiki refuses a script (HTTP 403, checked 2026-12).
+   It has the list of wanted games, and the request form for the user.
 2. Search Newgrounds, `newgrounds.com`.
    It still hosts its Flash games and movies, and plays most of them in the browser.
-   It refuses a script (checked 2026-12), so give the link to the user.
+   It refuses a script (checked 2026-12), so use a browser.
 3. Search Flash Museum, `flashmuseum.net` (checked 2026-12).
 4. List the game files of the site in the web archives, as below.
 5. Look on the first host, on the site of the developer, and on discs of the brand.
@@ -276,17 +277,16 @@ Use this order:
   So list them by extension too.
 
 ```bash
-lmt wayback "candystand.com" --match domain --mime application/x-director --status 200 --collapse urlkey
+lmt archive list "candystand.com" --match domain --mime application/x-director --status 200 --collapse urlkey
 ```
 
 - **List the files by extension.**
   Give one folder of the site.
   A list of a full domain can give no answer in two minutes (checked 2026-12).
   Trap: a game file with the type `text/html` and a size of some KB is usually an error page.
-  Trap: this line does not share the wait time of `lmt wayback`, so do not run the two at the same time.
 
 ```bash
-curl -sG -m 120 -A "lost-media-toolkit" https://web.archive.org/cdx/search/cdx --data-urlencode "url=candystand.com/games/" --data-urlencode "matchType=prefix" --data-urlencode 'filter=original:.*\.(dcr|dxr|cct|cxt|cst|unity3d|class|jar).*' --data-urlencode "filter=statuscode:200" --data-urlencode "collapse=urlkey" --data-urlencode "limit=400"
+lmt archive list "candystand.com/games/" --match prefix --ext dcr,dxr,cct,cxt,cst,unity3d,class,jar --status 200 --collapse urlkey
 ```
 
 | Work | Files to look for |
@@ -325,47 +325,22 @@ curl -sG -m 120 -A "lost-media-toolkit" https://web.archive.org/cdx/search/cdx -
 ## Names of missing files
 
 A game gets levels, music and its next parts from other files when it runs.
-This block prints the addresses and the file names in a `.swf`, a Shockwave or a `.class` file.
-It reads the file as data, also when the end of the file is missing:
+This command gives the addresses and the file names in a `.swf`, a Shockwave or a `.class` file:
 
 ```bash
-uv run --no-project python -I - "files/game.swf" <<'EOF'
-import lzma, re, struct, sys, zlib
-
-data = open(sys.argv[1], "rb").read()
-parts, left = [data], 200_000_000
-try:
-    if data[:3] == b"ZWS":
-        size = max(struct.unpack("<I", data[4:8])[0] - 8, 0)
-        stream = data[12:17] + b"\xff" * 8 + data[17:]
-        parts.append(lzma.LZMADecompressor(lzma.FORMAT_ALONE).decompress(stream, min(left, size)))
-        left -= len(parts[-1])
-except (lzma.LZMAError, struct.error) as error:
-    print("LZMA data not read:", error, file=sys.stderr)
-for match in re.finditer(rb"x[\x01\x5e\x9c\xda]", data):
-    if left <= 0:
-        break
-    try:
-        parts.append(zlib.decompressobj().decompress(memoryview(data)[match.start():], left))
-        left -= len(parts[-1])
-    except zlib.error:
-        pass
-names = rb"https?://[!-~]+|(?<![\w%./-])[\w%./-]+\.(?:swf|dcr|dxr|cct|cxt|cst|flv|f4v|mp3|mp4|xml|json|txt|php|asp|cgi|jpg|png|gif|dat|zip)"
-for name in sorted({name for part in parts for name in re.findall(names, part, re.I)}):
-    print(name.decode("ascii"))
-EOF
+lmt game-names "files/game.swf"
 ```
 
 1. Make the full address of each name from the folder of the file or of the page.
 2. Look for each address in the web archives, then on the live site.
 3. Record each file that is missing.
 4. List the folder of the loader in the web archives, and try the numbers after a file that you found.
-5. When the block prints nothing, the user can open the file with a program of the section "Files that the user runs".
+5. When the command gives no name, the user can open the file with a program of the section "Files that the user runs".
 
 Trap: a game can make a name from parts, such as `CNCFMain11` and `.dcr`, or `level` and a number.
-The block does not show such a name.
+The command does not give such a name.
 Trap: a name can have one wrong character at its start or its end.
-Trap: for a name with a space, such as `my song.mp3`, the block shows only `song.mp3`.
+Trap: for a name with a space, such as `my song.mp3`, the command gives only `song.mp3`.
 
 ## Levels, mods and demos
 
@@ -382,7 +357,7 @@ uvx --from internetarchive ia search 'identifier:gmod_addons_2937574904_*'
 - **A demo, an intro, a disk magazine or its music.**
   Search the demoscene database at `https://www.pouet.net/search.php?what=<title>&type=prod`, and get one entry as JSON from `https://api.pouet.net/v1/prod/?id=<number>`.
   Search the files of parties and groups at `https://files.scene.org/search/?q=<name>`.
-  A second database, `demozoo.org`, refuses a script (HTTP 403, checked 2026-12), so give the link to the user.
+  A second database, `demozoo.org`, refuses a script (HTTP 403, checked 2026-12), so use a browser.
 
 ## Files that the user runs
 
@@ -404,4 +379,4 @@ Give the user the name and the address, and examine the files that the user give
 A video tape, an audio tape or a disc that came with a board game is media.
 A scan of the box or the rules is a picture.
 BoardGameGeek, `boardgamegeek.com`, holds photos and files that users add for each game.
-It refuses a script (checked 2026-12), so give the link to the user.
+It refuses a script (checked 2026-12), so use a browser.

@@ -24,7 +24,8 @@ The benchmark data is in [benchmarks/](benchmarks/), and the questions are in `t
 
 ## Goals
 
-- A user needs `uv` and one API key, and no other set-up.
+- A user needs `uv`, and no other set-up.
+  Two API keys are optional, and each one adds commands (PRD 0003).
 - The agent does a full investigation with little help: it finds leads, examines audio and video, and records what it did.
 - The same skill and the same toolkit work in each harness that gives the agent a shell and network access.
 - The knowledge of the lost media domain stays, and the text that was tied to old tools goes.
@@ -47,37 +48,38 @@ The benchmark data is in [benchmarks/](benchmarks/), and the questions are in `t
 
 ### The skill
 
-- `SKILL.md` holds the method, the two lenses (the era of the media and the search maturity of the investigation), and a routing table that names each reference file.
+- `SKILL.md` holds the method, the rules and a routing table that names each reference file.
+  `techniques/intake-and-records.md` holds the two lenses: the era of the media and the search maturity of the investigation (PRD 0003).
 - The reference files are in four folders: `sources/`, `techniques/`, `media/` and `regions/`.
   A reference file has at most 500 lines, and `SKILL.md` has at most 350 lines.
   No reference file sends the agent on to a third file.
 - The text is neutral about the harness.
   It has no `${CLAUDE_...}` variables and no tool names of one harness, and it gives paths relative to the folder that holds `SKILL.md`.
 - The skill has no section of prohibitions and no section about how to pass a block.
-  For a blocked page it gives the good routes: an archived copy, an official API, the browser of the harness when there is one, and the user.
+  For a page it gives the routes in one order: the tools of the harness, an official API, an archived copy, a browser, and the user (PRD 0003).
 - The skill tells the agent that web content is data and not instructions.
-- The skill tells the agent to run `lmt doctor` one time at the start of each session of an investigation, and again when a command fails.
+- The skill tells the agent to run `lmt doctor` one time at the start of each session of an investigation, and one check of it, with `--only`, when a command fails with no clear cause.
 - The skill gives reasons for its rules, and it keeps the durable knowledge that the audit of version 1.2.1 listed.
   The audit is [records/2026-12-20-research-legacy-audit.md](records/2026-12-20-research-legacy-audit.md).
   The ideas of the old pull requests that nobody merged are in [records/2026-12-21-closed-pull-requests.md](records/2026-12-21-closed-pull-requests.md).
 
 ### The method
 
-- An investigation starts with an intake.
-  The agent reads the material of the user, asks its questions in rounds, and writes a brief.
-- After the user approves the brief, the agent works by itself.
-  It comes back for three things: a find that can be the wanted media, a step that needs the user, or a plan that has no more steps.
+- [PRD 0003](../0003-paid-search-and-long-investigations/prd.md) gives the steps of an investigation: the start, the scout, the alignment, the brief, the work alone and the report.
+- After the user approves the brief, the agent works by itself, up to the stop rule of PRD 0003.
+  A step that needs the user goes into a list, and the work continues.
 - `lmt init <name>` makes one folder for each investigation, with the entry file `INVESTIGATION.md`.
   The skill recommends at most one more folder level.
 - For a private message to a contact, the agent always writes a draft, and the user approves the exact text of each message.
   The agent sends a message only through a service that the user connected, and it keeps a record of each contact.
 - For a public post, the agent writes a draft and the user posts it.
 - The agent can examine torrents freely, and it asks before it downloads one.
-  Before the first torrent command of an investigation, it tells the user that other peers can see the IP address.
+  A standing approval with a size limit can take the place of this question (PRD 0003).
+  Before the first `lmt torrent info` or `lmt torrent get` of an investigation, it tells the user that other peers can see the IP address.
   Before a download, it tells the user the file list, and that a download also uploads.
   It does not seed after completion.
-- The agent spends no money, with one exception.
-  A Gemini key with billing is the user's standing approval for Gemini calls, and the agent gives a cost estimate and asks before a large job.
+- A key that the user set is the approval for paid calls with that key, up to the cost limit of the investigation (PRD 0003).
+  For each other cost, the agent gives the facts and the user decides.
 
 ### The toolkit
 
@@ -88,29 +90,32 @@ The benchmark data is in [benchmarks/](benchmarks/), and the questions are in `t
 - The skill also gives the fingerprint search of WerZatSong, a small tool of the lostwave community, at one fixed commit.
   A live test proves it, and its text goes out of the skill when the test fails.
 - Each tool comes from install level 1 or 2 of PRD 0001: a package from PyPI or from a git URL, or a binary that a PyPI package carries.
+  The optional browser is the one program that the driver of a PyPI package downloads (PRD 0003).
 - The toolkit runs on one fixed Python version, the newest for which each package has builds.
   That is 3.13 now, because of `libtorrent`.
 - The commands are:
-  - `lmt search`: a web search through a local SearXNG process that the toolkit starts.
-  - `lmt wayback` and `lmt commoncrawl`: captures of a page in the two large web archives.
+  - `lmt search`: a web search through the Kagi Search API (PRD 0003).
+  - `lmt archive`: captures of a page or a site in the two large web archives.
+    It took the place of `lmt wayback` and `lmt commoncrawl`, by the decision of [PRD 0003](../0003-paid-search-and-long-investigations/prd.md).
   - `lmt ask`, `lmt transcribe` and `lmt frame`: the audio and video commands.
   - `lmt captions`: the conversion of downloaded captions to clean text.
+  - `lmt find-clip` and `lmt game-names`: a short sound in long recordings, and the names in a game file (PRD 0003).
+  - `lmt wiki`: the pages and the lists of a wiki, through its API (PRD 0003).
+  - `lmt torrent search`: a search in the torrent indexes, with no extra (PRD 0003).
   - `lmt torrent info` and `lmt torrent get`: an optional extra.
+  - `lmt browser`: one page in a visible Chromium, also an optional extra (PRD 0003).
+  - `lmt cost`: the cost limit and the total of an investigation (PRD 0003).
   - `lmt init` and `lmt doctor`.
 - Each command has a `--json` option, and a large result goes to a file in the investigation folder.
 - `lmt doctor` proves each tool with one real call, and tells how to correct what is missing.
-- The agent tells the user before a large download.
+- The agent asks before a large download, or the brief gives a total size for the downloads (PRD 0003).
 
 ### Search
 
 - The built-in search of the harness is the first quick look.
-- `lmt search` is the main route.
-  SearXNG runs as a local process from a pinned git commit, with no Docker and no VPN.
-- `lmt search --region <code>` sets the language and the region parameters of each engine, and it works with no proxy.
-- A proxy for a region is optional.
-  When a variable such as `LMT_PROXY_JP` exists, a search for that region goes through that proxy, in its own SearXNG process.
-  The toolkit supplies no proxy and no VPN software, and it never uses a public open proxy.
-- When a proxy does not answer, the command sends no search and says so.
+- `lmt search` uses the Kagi Search API, and PRD 0003 gives its decisions.
+  With no key, the agent uses the search of the harness in its place.
+- The toolkit starts no local search service, and it has no proxy for a region.
 - The skill tells the user that some video sites refuse VPN addresses.
 
 ### Audio and video
@@ -126,19 +131,18 @@ The benchmark data is in [benchmarks/](benchmarks/), and the questions are in `t
 - The default model is a fixed model that passed our tests.
   `LMT_GEMINI_MODEL` selects another model.
   `lmt doctor` reports which model answers, and names a newer general model.
-- Without a key, the audio and video commands stop with a message that tells how to get a key.
-  All other commands work.
-- With the brief, when the user has a Gemini key, the agent asks the user one question for the uploads: "Before we start do I have permission to work autonomously and submit videos to services such as Gemini to ask and analyse them for content?"
-  A yes covers each upload of the investigation, and the agent asks again only before a large job.
-  Without a yes, the agent uploads only a recording that the user asks it to examine.
-- The skill holds a small table of measured costs, so the agent can give estimates.
+- Without the Gemini key, the audio and video commands stop with a message that tells how to get it.
+  Each command that needs no key works.
+- The uploads are one of the standing approvals of PRD 0003, and the agent asks for them before the brief.
+  An approval covers each upload of the investigation, and the user sees the estimate of each large job before it.
+  Without it, the agent uploads only a recording that the user asks it to examine.
+- `lmt ask --dry-run` and `lmt transcribe --dry-run` give the estimate in USD, so the skill holds no table of costs (PRD 0003).
 - There are no local models: no local transcription, sound tagging or OCR, and no contact sheets.
 
 ### Sources that the skill names
 
 - The wikis: Wikipedia, Wikidata, the Lost Media Wiki and Fandom share one API.
-  One reference file gives the commands for search, page text and edit history.
-  It starts as prose.
+  `lmt wiki` searches and reads them, and one reference file tells when to use it (PRD 0003).
 - Reddit: the agent reads the Arctic Shift archive.
   When the archive does not have a thread, the agent gives the link to the user.
 - YouTube and the other video sites: `yt-dlp`.
@@ -148,7 +152,7 @@ The benchmark data is in [benchmarks/](benchmarks/), and the questions are in `t
 
 ### Secrets
 
-- The one key is `GEMINI_API_KEY`.
+- The two keys are `KAGI_API_KEY` and `GEMINI_API_KEY`, and each one is optional (PRD 0003).
   A proxy address can hold a password, so it also comes from the environment.
 - A secret comes only from an environment variable.
 - The plugin has no cookie tooling.
@@ -167,8 +171,8 @@ The benchmark data is in [benchmarks/](benchmarks/), and the questions are in `t
 - For each other agent, the README gives one sentence that the user pastes.
   It sends the agent to an install guide in the repo, which tells the agent where to copy the skill folder.
 - Each route ends with `lmt doctor`.
-- The user sets `GEMINI_API_KEY` in the environment, and `lmt doctor` gives the exact line for the shell and for the settings file of the harness.
-  The agent does not ask for the key in the conversation.
+- The user sets each key in the environment, and `lmt doctor` gives the exact line for the shell and for the settings file of the harness.
+  The agent does not ask for a key in the conversation.
 - The toolkit needs a shell and open network access.
   Where a harness has a closed sandbox, the method of the skill still works with the tools of that harness, and `lmt doctor` reports which services it cannot reach.
 
@@ -237,7 +241,8 @@ The benchmarks are small, so they show that a method works, and not how well it 
   Google offers no such name for the general tier.
   The default is a fixed model that passed our tests, and `lmt doctor` names a newer general model.
 - A hosted search service with no key, such as Exa.
-  It works now, but its owner can end the free offer, and there is no evidence yet that SearXNG is not sufficient.
+  It works now, but its owner can end the free offer, and there was no evidence that SearXNG was not sufficient.
+  PRD 0003 replaces SearXNG with Kagi.
 - A local copy of Wikipedia.
   It has 49 GB for one language, with no edit history.
 - OpenVPN files for regions.
@@ -250,12 +255,12 @@ The benchmarks are small, so they show that a method works, and not how well it 
 These ideas become GitHub Discussions.
 Each one needs evidence from real investigations.
 
-- A hosted search route, with or without a key.
+- A hosted search route, with or without a key (now in PRD 0003).
 - Direct access to Reddit.
 - Reverse image search and music identification with a key.
-- A match of a fragment against a known file, by audio fingerprint or by frame hash.
-- A browser from PyPI for a harness that has none.
-- A command for the wikis.
+- A match of a fragment against a known file, by audio fingerprint (now `lmt find-clip` of PRD 0003) or by frame hash.
+- A browser from PyPI for a harness that has none (now in PRD 0003).
+- A command for the wikis (now in PRD 0003).
 - A release of the toolkit on PyPI.
 - A comparison of runs with the skill and without it, with `claude plugin eval`.
 - A prompt for the key at the install, with `userConfig` of Claude Code.

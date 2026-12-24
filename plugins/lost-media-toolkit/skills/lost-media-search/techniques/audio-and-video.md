@@ -1,14 +1,14 @@
 # Audio and video
 
 This file tells how to ask questions about audio and video, and how to get transcripts, captions and frames.
-It gives the costs, and it has each ffmpeg line for the examination of a file.
+It has each ffmpeg line for the examination of a file.
 
 - The order of work
 - The facts of an upload
-- Costs
 - Ask a question
 - Get a transcript
 - Get frames
+- Sample a remote recording
 - ffmpeg
 - Cut and convert
 - See and measure the sound
@@ -18,12 +18,14 @@ It gives the costs, and it has each ffmpeg line for the examination of a file.
 - Traps
 
 `lmt ask` and `lmt transcribe` send the media to Gemini, a model service of Google, and need `GEMINI_API_KEY`.
+They also need an investigation folder, whose `ledger.jsonl` gets each paid call.
+In another folder, name it with `--investigation`.
 All other commands here work on this computer, with no key and no cost.
 
 ## The order of work
 
 1. Read the text that already exists: the captions, the description, the comments, or a transcript on the page.
-   This text is free, and you can search it.
+   It has the words with their times, and you can search it.
    Change a caption file to clean text with times: `lmt captions "files/film.en.vtt"`.
 2. Look at frames yourself with `lmt frame`, when a picture answers the question.
    Examples are a title card, a logo and a date.
@@ -38,40 +40,20 @@ All other commands here work on this computer, with no key and no cost.
 Give these facts when the user asks what Google does with a recording:
 
 - A file that `lmt ask` or `lmt transcribe` examines goes to Google, which keeps an uploaded file for 48 hours.
-- The free tier has a low limit for each day.
+- The free tier has a low limit of requests for each day.
   It was 20 requests a day for the default model (checked 2026-12).
   The documentation gives no number, and the user can see the limit at `https://aistudio.google.com/rate-limit`.
 - On the free tier, people at Google can read the content, and Google can use it to improve its products.
   In the EEA (the EU, Iceland, Liechtenstein and Norway), the UK and Switzerland, Google treats the content of the free tier as it treats paid content (checked 2026-12).
 
-Ask the user before a job whose cost can go above a limit of the user.
-
-With no key, use captions and frames, and tell the user which questions stay open.
-
-## Costs
-
-These are measured prices of the default model with billing (checked 2026-12).
-On the free tier the same requests cost nothing, but they use the daily limit.
-
-| Work | Cost |
-| --- | --- |
-| A question about 30 to 45 seconds of audio | About half a cent, and up to 3 cents for a question with many parts |
-| A question about a film of 9 minutes | 2 to 9 cents, usually 4 |
-| A question in high detail about 8 seconds of video | About 1 cent |
-| A transcript of 9 minutes of speech | About 7 cents |
-| A transcript of an hour of speech | About 45 cents, calculated from the 9 minutes |
-
-- A question about something that is not in the film costs the most, because the model looks through more of it.
-- Make an estimate before a large job, such as ten films or some hours of speech.
-  Get the input tokens with `--dry-run`:
+At the alignment, get the estimate of each large job of the plan.
+Ten films or some hours of speech are a large job:
 
 ```bash
 lmt ask "film.mp4" "Which company names are on the screen?" --dry-run
 ```
 
-- 1 million input tokens cost 1.50 USD, and 1 million output tokens cost 7.50 USD.
-  The thinking of the model is output, and it can cost more than the media.
-- For a transcript, use the price of an hour, because most of its cost is the output.
+With no key, use captions and frames, and tell the user which questions stay open.
 
 ## Ask a question
 
@@ -87,8 +69,7 @@ lmt ask "film.mp4" "Which company names are on the screen or in the speech, and 
 - To identify a recording, ask about its language, accents, era, kind of programme and music.
   Ask also about each name in the speech.
 - For a small detail, such as small text, give a short range and high detail.
-  A range of up to 3 minutes makes the question cheaper and the answer more exact.
-  Trap: a long range can cost more than no range, because the model then reads all of it:
+  A range of up to 3 minutes makes the answer more exact:
 
 ```bash
 lmt ask "film.mp4" "What does the title card say, word for word?" --start 0:44 --end 0:52 --high-detail
@@ -145,6 +126,31 @@ uv run --no-project --with imagehash python -c "import sys, imagehash; from PIL 
   Between them, look at the two pictures.
 - Trap: black bars, a crop or a mirrored picture can also give 10 or more, so remove the bars first.
 - Trap: two frames with no detail, such as a black one and a white one, also give 0 to 8.
+
+## Sample a remote recording
+
+Each byte that comes from the network for a media file counts in the total of the downloads.
+Trap: a sample of 30 seconds of sound also reads the picture between the sound, so many samples can read more than the full file.
+In one film of 9 minutes, such a sample read 3 MB, and the full sound was a file of 4 MB (checked 2026-12).
+
+1. Read the captions or a transcript, which are small.
+2. Get the file with only the sound, and cut each sample from it on this computer.
+   The file about video sites gives the line of yt-dlp for it.
+   Some items of the Internet Archive have an `.mp3` file.
+3. With no such file, get the smallest copy of the video.
+4. Read a sample from the address only when you need few samples of a long recording.
+
+- **The count of a saved file** is its size on the disk.
+- **The count of a sample from an address.**
+  With `-loglevel verbose`, ffmpeg gives one line `bytes read` for each address that it reads, so add these numbers.
+  The section "ffmpeg" sets the variable `FFMPEG`.
+  Trap: no such line means that ffmpeg failed, so run it again without `grep`:
+
+```bash
+"$FFMPEG" -hide_banner -loglevel verbose -nostdin -n -ss 240 -t 30 -i "https://archive.org/download/DuckandC1951/DuckandC1951.mp3" -vn "files/20261221-duck-240s.flac" 2>&1 | grep "bytes read"
+```
+
+- **A tool that gives no count**, such as `lmt frame` with an address: get the smallest copy first, and use the file.
 
 ## ffmpeg
 
@@ -327,57 +333,25 @@ A new size, a crop or a deinterlaced copy removes what they look for.
 
 Use it to find a clip, a jingle or a part of a song in a longer recording.
 The recording can be a full tape, a radio show or a film.
-It prints the three best places, so it also finds a commercial that a tape has more than one time.
-Save this as `find_clip.py` in the investigation folder:
-
-```python
-import subprocess, sys
-import numpy as np
-from imageio_ffmpeg import get_ffmpeg_exe
-def read(path):
-    line = [get_ffmpeg_exe(), "-v", "error", "-i", path, "-ac", "1", "-ar", "8000", "-f", "s16le", "-"]
-    return np.frombuffer(subprocess.run(line, stdout=subprocess.PIPE, check=True).stdout, "<i2").astype("f4")
-def marks(sound):
-    frames = np.lib.stride_tricks.sliding_window_view(sound, 2048)[::256]
-    edges = (np.geomspace(300, 3000, 34) * 2048 / 8000).astype(int)
-    power = [np.add.reduceat(abs(np.fft.rfft(block * np.hanning(2048))) ** 2, edges, axis=1)[:, :-1] for block in np.array_split(frames, len(frames) // 4096 + 1)]
-    return np.sign(np.diff(np.diff(np.log(np.concatenate(power) + 1), axis=1), axis=0)).astype("f4")
-clip = read(sys.argv[1])
-for path in sys.argv[2:]:
-    long = marks(read(path))
-    size, score, speeds = 2 * 2 ** len(long).bit_length(), np.zeros(len(long)), np.ones(len(long))
-    spectrum = np.fft.rfft(long, size, axis=0)
-    for speed in np.arange(0.90, 1.105, 0.01):
-        part = marks(np.interp(np.arange(0, len(clip), 1 / speed), np.arange(len(clip)), clip))
-        match = np.fft.irfft((spectrum * np.fft.rfft(part, size, axis=0).conj()).sum(axis=1))[:len(long)] / part.size
-        better = match > score
-        score[better], speeds[better] = match[better], speed
-    for best in (score.argmax() for _ in range(3)):
-        print(f"{path}: score {score[best]:.2f} at {best * 0.032:.1f} s, clip speed {speeds[best]:.2f}")
-        score[max(0, best - 60):best + 60] = 0
-```
-
+It also finds a commercial that a tape has more than one time.
 Give a clip of 10 to 30 seconds first, and then one or more recordings that hold all of it:
 
 ```bash
-uv run --no-project --with numpy --with imageio-ffmpeg python find_clip.py "clip.wav" "tape.mp4" "show.mp3"
+lmt find-clip "clip.wav" "tape.mp4" "show.mp3"
 ```
 
-| Best score, for a clip of 10 to 30 seconds | Meaning |
+| Verdict | Meaning |
 | --- | --- |
-| 0.25 or more | The clip, or a part of the same song, is in the recording. Listen to both. A good copy usually gives 0.5 or more. |
-| 0.12 to 0.25 | Weak: a noisy copy, a different part of the same song, or music with the same beat. Listen to both. |
-| Below 0.12, with three scores that are almost equal | The clip is not in the recording, or its noise is as loud as its sound. |
+| `match` | The clip, or a part of the same song, is in the recording. Listen to both. A good copy usually gives a score of 0.5 or more. |
+| `weak` | A noisy copy, a different part of the same song, or music with the same beat. Listen to both. |
+| `none`, with scores that are almost equal | The clip is not in the recording, or its noise is as loud as its sound. |
 
-- It tries each speed from 0.90 to 1.10, so it also finds a copy that plays too fast or too slow.
-  `clip speed 1.04` means that the clip plays 4% faster than the recording.
-  When it gives 0.90 or 1.10, the error can be larger, so change the two numbers in `np.arange`.
+- It also finds a copy that plays up to 10% too fast or too slow.
+  For a larger error, give a wider range, such as `--speeds 0.80-1.20`.
 - Some equal high scores at different times show that the recording has the clip more than one time, or music that repeats.
-- A recording of 3 hours takes about 30 seconds and 1 GB of memory.
 - Trap: a clip of 3 to 5 seconds gives up to 0.30 with no match.
-- Trap: a clip of a minute or more can give less than 0.12 for a correct match, when its speed is between two steps.
+- Trap: a clip of a minute or more can give the verdict `none` for a correct match, when its speed is between two steps.
   So cut 10 to 30 seconds from it.
-- Trap: a file with no sound stream stops the script, and the recordings after it get no score.
 - Trap: it finds the same recording, and not another performance of the same song, so compare another performance by ear.
 
 ## Traps

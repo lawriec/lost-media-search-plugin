@@ -55,7 +55,7 @@ Each address below answered a script (checked 2026-12), if its entry does not sa
 
 - **A trade between collectors.**
   Look at the trading board of Sitcoms Online for home recordings of TV.
-  `sitcomsonline.com` refuses a script (a challenge page, checked 2026-12), so give the user the link.
+  `sitcomsonline.com` refuses a script (a challenge page, checked 2026-12), so use a browser.
 - **Film cans outside archives.**
   When the archives have nothing, ask junk shops, sellers of decoration and closed cinemas.
   Ask also families with an earlier link to cinema.
@@ -127,7 +127,7 @@ Each address below answered a script (checked 2026-12), if its entry does not sa
   `https://www.footage.net/` searches many firms, and its "Zap Request" sends one free message to more than 50 of them.
   The user sends that message.
   Another firm is Historic Films, with a search at `https://www.historicfilms.com/search/?q=<words>`.
-  Its results load with scripts (checked 2026-12), so give the link to the user.
+  Its results load with scripts (checked 2026-12), so use a browser.
 - **The sponsor.**
   A sponsor paid for early TV, and often kept film of it.
   Search the finding aids of museums for the name of the sponsor, and not only for the programme.
@@ -143,7 +143,7 @@ Each address below answered a script (checked 2026-12), if its entry does not sa
   So find each award that the programme entered, and ask who keeps the entries, and not only the winners.
   The largest collection is the Peabody Awards Collection, with radio from 1940 and TV from 1948.
   Its search starts at `https://www.libs.uga.edu/bmac`.
-  The result pages refuse a script (HTTP 403, checked 2026-12), so give the user the link.
+  The result pages refuse a script (HTTP 403, checked 2026-12), so use a browser.
   The user clicks "Request Item" and logs in.
   The archive then makes a digital copy to watch at home, which takes some weeks.
 - **Entries for a festival.**
@@ -156,7 +156,7 @@ Each address below answered a script (checked 2026-12), if its entry does not sa
   Trap: the address of a film page has a code and no title, so read the pages one by one.
 
 ```bash
-lmt wayback "annecy.org/about/archives/1999/" --match prefix --status 200 --collapse urlkey
+lmt archive list "annecy.org/about/archives/1999/" --match prefix --status 200 --collapse urlkey
 ```
 
 - **Tapes for buyers and the press.**
@@ -184,7 +184,7 @@ uvx --from internetarchive ia search 'collection:cdrompresskits AND title:heartb
 - **The script, when no recording exists.**
   The library of the Writers Guild Foundation in Los Angeles, `https://www.wgfoundation.org/library`, has more than 50,000 produced film and TV scripts.
   A visitor reads them on site, by appointment.
-  Its catalogue gave a script no answer (checked 2026-12), so the user opens it from that page.
+  Its catalogue gave a script no answer (checked 2026-12), so open it from that page in a browser.
   For game shows, ask the National Archives of Game Show History, `https://www.museumofplay.org/collections/national-archives-of-game-show-history/`, for scripts, run-downs, pitch papers and staff.
   Trap: its page does not say that it has episodes.
 
@@ -227,7 +227,7 @@ Its archived pages can give episode titles, descriptions and air times that the 
 3. Read the pattern of the dates in the addresses, and ask for the other days in that form.
 
 ```bash
-lmt wayback "animax-southasia.com/schedule/" --match prefix --status 200 --collapse urlkey
+lmt archive list "animax-southasia.com/schedule/" --match prefix --status 200 --collapse urlkey
 ```
 
 - **One page for each day.**
@@ -248,12 +248,12 @@ lmt wayback "animax-southasia.com/schedule/" --match prefix --status 200 --colla
   For example, `nick.com/tv/schedule` gives programme names and no times, so use printed listings for such a channel.
 - **Disney Channel, day by day.**
   The wiki Disney Channel Broadcast Archives has a page for each day, with the times, the programmes, the episodes and its sources.
-  For a title, use the search line for a Fandom wiki, from the file about wikis, with the host `dcba.fandom.com`.
+  For a title, use `lmt wiki search dcba.fandom.com "<title>"`.
   The line below reads one day (checked 2026-12).
   Trap: fans write it, so confirm an important date with a source that the page names.
 
 ```bash
-curl -sGL -A "lost-media-toolkit" https://dcba.fandom.com/api.php --data-urlencode action=parse --data-urlencode "page=December 11, 1999" --data-urlencode prop=wikitext --data-urlencode format=json --data-urlencode formatversion=2 | jq -r .parse.wikitext
+lmt wiki page dcba.fandom.com "December 11, 1999"
 ```
 
 ## Captions, logs and official files
@@ -275,7 +275,7 @@ curl -sG -A "lost-media-toolkit" https://api.gdeltproject.org/api/v2/tv/tv --dat
 - **The daily logs of NBC.**
   The NBC Television Master Books (1936 to 1991) have programme logs, scripts and texts of commercials, on microfilm.
   They can prove what aired on a day when no recording exists.
-  The guide at `https://findingaids.loc.gov/repositories/5/resources/337` refuses a script (HTTP 403, checked 2026-12), so give the user the link.
+  The guide at `https://findingaids.loc.gov/repositories/5/resources/337` refuses a script (HTTP 403, checked 2026-12), so use a browser.
   A visitor reads them at the Moving Image Research Center.
 - **The public file of a US station.**
   `https://publicfiles.fcc.gov/` has the documents that each station must file.
@@ -300,7 +300,7 @@ curl -sG -A "lost-media-toolkit" https://api.gdeltproject.org/api/v2/tv/tv --dat
 | Lost Films, `https://www.lost-films.eu/` | More than 3,500 films that are believed lost, with surviving documents, from European film archives. Trap: it works only with `www.` |
 | Missing Movies, `https://www.missingmovies.org/film-fans/list-of-missing-movies` | Films that the public cannot get, with the old release of each. The group also helps to find materials and rights |
 | Television Obscurities, `https://www.tvobscurities.com/lost/` | Status guides with the surviving episodes of some US network series, recovered programmes, and unidentified programmes. Trap: it covers few series |
-| Classic TV Archive, `https://ctva.biz/index.htm` | Episode guides of old US series. Trap: some old addresses are gone, so start at this page. It can refuse a script (HTTP 429, checked 2026-12): then read an archived copy, or give the link to the user |
+| Classic TV Archive, `https://ctva.biz/index.htm` | Episode guides of old US series. Trap: some old addresses are gone, so start at this page. It can refuse a script (HTTP 429, checked 2026-12): then read an archived copy, or use a browser |
 | Television Academy Interviews, `https://interviews.televisionacademy.com/search?q=<name>` | Long interviews with makers of US TV, for facts and names of crew. Trap: memories can be wrong, and the search gives loose matches |
 
 - **Unidentified film in an archive.**

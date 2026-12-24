@@ -1,598 +1,390 @@
-"""The command `lmt search`, with recorded answers of the local SearXNG."""
+"""The command `lmt search`: the request, the result, the output and the errors."""
 
 import json
-import re
 from pathlib import Path
 
 import httpx
 import pytest
-from click.testing import CliRunner, Result
-from lost_media_toolkit.client import state
+from click.testing import CliRunner
 from lost_media_toolkit.commands.cli import main
-from lost_media_toolkit.models import config
-from lost_media_toolkit.models.errors import (
-    InvalidInputError,
-    ServiceFailedError,
+from lost_media_toolkit.commands.search import SHORT_SNIPPET, SHOWN_ROWS
+from lost_media_toolkit.models.site_sets import SITE_SETS
+
+from tests.toolkit.fake_web import FakeWeb, html_answer
+from tests.toolkit.kagi_web import (
+    KEY,
+    QUERY,
+    SEARCH,
+    SERVICE,
+    group,
+    groups,
+    run,
+    saved,
+    sent,
 )
-from lost_media_toolkit.services import searxng_server
+from tests.toolkit.model_web import error_of, investigation, lines_of, result_of
+from tests.toolkit.recorded import answer
 
-from tests.toolkit.fake_searxng import FakePrograms
-from tests.toolkit.fake_web import FakeWeb, json_answer
-from tests.toolkit.recorded import answer, json_of
-from tests.toolkit.services.test_searxng_server import ARCHIVE, source_archive
-
-CONFIG = "127.0.0.1/config"
-SEARCH = "127.0.0.1/search"
-QUERY = "Doctor Who missing episodes"
-DEAD_PROXY = "socks5://me:s3cret@127.0.0.1:1080"
+PRICE = 0.012
+MAX_SITES = 15
+COMMON = {"title", "url", "snippet", "date", "language"}
+VIDEO = COMMON | {"duration", "channel", "views"}
 
 
-@pytest.fixture(autouse=True)
-def programs(monkeypatch: pytest.MonkeyPatch) -> FakePrograms:
-    """Give fake programs, with no real process."""
-    return FakePrograms.install(monkeypatch)
-
-
-@pytest.fixture(autouse=True)
+@pytest.fixture
 def web(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> FakeWeb:
-    """Give a fake web that has the source of SearXNG and its list of engines."""
-    web = FakeWeb.install(monkeypatch, tmp_path / "state")
-    web.add(ARCHIVE, source_archive())
-    web.add(CONFIG, answer("searxng/config"))
-    return web
+    """Give a fake web and a key."""
+    monkeypatch.setenv("KAGI_API_KEY", KEY)
+    return FakeWeb.install(monkeypatch, tmp_path / "state")
 
 
-def lmt(*args: str) -> Result:
-    """Run `lmt search`."""
-    return CliRunner().invoke(main, ["search", *args])
+@pytest.fixture
+def ledger(tmp_path: Path) -> Path:
+    """Make the current folder an investigation folder, and give its ledger."""
+    return investigation(tmp_path)
 
 
-def envelope_of(result: Result) -> dict:
-    """Give the JSON envelope of a run with --json."""
-    return json.loads(result.stdout)
+@pytest.mark.usefixtures("ledger")
+def test_a_plain_search_sends_only_the_query_the_kind_and_safe_search_off(
+    web: FakeWeb,
+) -> None:
+    """The default of the service also hides pages that are not adult pages."""
+    web.add(SEARCH, answer("kagi/web"))
 
+    result_of(run('"Clock Man" -clock (site:a.org OR site:b.org)'))
 
-def error_of(*args: str, exit_code: int) -> dict:
-    """Run a search that fails, and give its error."""
-    result = lmt(*args, "--json")
-    assert result.exit_code == exit_code, result.output
-    return envelope_of(result)["error"]
-
-
-def recorded(name: str) -> dict:
-    """Give the JSON body of a recorded answer."""
-    body = json_of(f"searxng/{name}")
-    assert isinstance(body, dict)
-    return body
-
-
-def answered(name: str) -> list[str]:
-    """Give the engines that answered, which SearXNG names in `Server-Timing`."""
-    timing = answer(f"searxng/{name}").headers["server-timing"]
-    return sorted(re.findall(r"total_\d+_([^;]+);", timing))
-
-
-def refused(*engines: str, reason: str) -> dict:
-    """Give an answer with no result, where each engine gives one reason.
-
-    The test makes the answer by hand, because an engine fails only at times.
-    The form is the one of the recorded answer `refused`.
-    """
-    failed = [[engine, reason] for engine in engines]
-    return {**recorded("refused"), "unresponsive_engines": failed}
-
-
-def changed(body: dict, *engines: str) -> httpx.Response:
-    """Give an answer with a body that the test changed, from these engines."""
-    names = (f"total_{at}_{engine};dur=8.2" for at, engine in enumerate(engines))
-    return httpx.Response(200, json=body, headers={"server-timing": ", ".join(names)})
-
-
-def test_a_search_gives_each_result_with_its_engines(web: FakeWeb) -> None:
-    """The result has the fields that the agent needs, and no other field."""
-    web.add(SEARCH, answer("searxng/general"))
-
-    result = lmt(QUERY, "--json")
-
-    assert result.exit_code == 0, result.output
-    given = envelope_of(result)["result"]
-    first = recorded("general")["results"][0]
-    assert given["query"] == QUERY
-    assert (given["region"], given["language"], given["proxy"]) == (None, "all", None)
-    assert given["results"][0] == {
-        "title": first["title"],
-        "url": first["url"],
-        "content": first["content"],
-        "engines": sorted(first["engines"]),
-        "published": first["publishedDate"],
-        "magnet": None,
+    assert sent(web) == {
+        "query": '"Clock Man" -clock (site:a.org OR site:b.org)',
+        "workflow": "search",
+        "filters": {"safe_search": False},
     }
-    assert given["answered_engines"] == answered("general")
-    assert given["answered_engines"]
-    assert given["suggestions"] == recorded("general")["suggestions"]
-    assert given["unresponsive_engines"] == [
-        {"name": name, "reason": reason}
-        for name, reason in recorded("general")["unresponsive_engines"]
-    ]
+    [request] = web.requests
+    assert request.method == "POST"
+    assert request.headers["Authorization"] == f"Bearer {KEY}"
+    assert web.paced == [("kagi.com", 0.6)]
 
 
-def test_a_search_sends_the_query_the_category_and_the_page(web: FakeWeb) -> None:
-    """Each option goes to SearXNG, and each search waits for its interval."""
-    web.add(CONFIG, answer("searxng/config"))
-    web.add(SEARCH, answer("searxng/general"), answer("searxng/general"))
-
-    result = lmt(QUERY, "--category", "general")
-    lmt(QUERY, "--engines", "yahoo", "--page", "2", "--time-range", "month")
-
-    assert result.exit_code == 0, result.output
-    sent = {"q": QUERY, "format": "json", "language": "all"}
-    assert [dict(request.url.params) for request in web.to(SEARCH)] == [
-        {**sent, "pageno": "1", "categories": "general"},
-        {**sent, "pageno": "2", "engines": "yahoo", "time_range": "month"},
-    ]
-    assert ("127.0.0.1", 2) in web.paced
-
-
-def test_named_engines_go_out_with_no_category(web: FakeWeb) -> None:
-    """With a category, SearXNG adds the engines of the category."""
-    web.add(SEARCH, answer("searxng/empty"))
-
-    result = lmt("lmt-no-result-9f3b1c7d2a", "--engines", "wikicommons.files", "--json")
-
-    assert result.exit_code == 0, result.output
-    sent = web.to(SEARCH)[0].url.params
-    assert sent["engines"] == "wikicommons.files"
-    assert "categories" not in sent
-    given = envelope_of(result)
-    assert given["result"]["results"] == []
-    assert given["result"]["answered_engines"] == ["wikicommons.files"]
-    assert given["result"]["empty_engines"] == ["wikicommons.files"]
-    assert given["summary"] == "no results for 'lmt-no-result-9f3b1c7d2a'"
-
-
-def test_an_unknown_engine_stops_the_command(web: FakeWeb) -> None:
-    """SearXNG gives the results of its default engines for an unknown name."""
-    error = error_of(
-        QUERY, "--engines", "yahooo,yandex", exit_code=InvalidInputError.exit_code
-    )
-
-    assert error["code"] == "unknown_engine"
-    assert "'yahooo'" in error["message"]
-    assert "yandex" not in error["message"]
-    assert "yahoo" in error["next"]
-    assert web.to(SEARCH) == []
-
-
-def test_an_unknown_engine_with_no_near_name_gives_the_engines_that_are_on() -> None:
-    """The agent then selects one of the engines of the category."""
-    error = error_of(QUERY, "--engines", "zzz", exit_code=InvalidInputError.exit_code)
-
-    assert "duckduckgo, encyclosearch, fynd, google cse, keenable" in error["next"]
-
-
-def test_an_engine_with_no_pages_is_named_with_its_reason(web: FakeWeb) -> None:
-    """SearXNG leaves such an engine out and says nothing."""
-    web.add(SEARCH, answer("searxng/general"))
-
-    result = lmt(
-        QUERY,
-        "--engines",
-        "bing,piratebay,yahoo",
-        "--page",
-        "2",
-        "--time-range",
-        "month",
-        "--json",
-    )
-
-    failed = envelope_of(result)["result"]["unresponsive_engines"]
-    assert {"name": "bing", "reason": "it has no second page"} in failed
-    assert {"name": "piratebay", "reason": "it has no second page"} in failed
-
-
-def test_an_engine_with_no_time_range_cannot_answer(web: FakeWeb) -> None:
-    """When no engine can do the search, the command sends no search."""
-    error = error_of(
-        QUERY,
-        "--engines",
-        "bing",
-        "--time-range",
-        "year",
-        exit_code=InvalidInputError.exit_code,
-    )
-
-    assert error["code"] == "option_without_engine"
-    assert "bing (it has no time range)" in error["message"]
-    assert error["not_done"] == "no search was sent."
-    assert web.to(SEARCH) == []
-
-
-def test_yahoo_has_no_filter_for_a_year(web: FakeWeb) -> None:
-    """SearXNG lists a time range for Yahoo, but its engine leaves out the year."""
-    error = error_of(
-        *(QUERY, "--engines", "yahoo", "--time-range", "year"),
-        exit_code=InvalidInputError.exit_code,
-    )
-
-    assert "yahoo (it has no filter for a year)" in error["message"]
-    assert web.to(SEARCH) == []
-
-
-def test_an_engine_that_cannot_do_the_search_is_not_asked(web: FakeWeb) -> None:
-    """The results of Yahoo would have any date."""
-    web.add(SEARCH, answer("searxng/general"))
-
-    result = lmt(QUERY, "--time-range", "year", "--json")
-
-    sent = web.to(SEARCH)[0].url.params
-    assert {"duckduckgo", "google cse"} <= set(sent["engines"].split(","))
-    assert not {"yahoo", "wiby"} & set(sent["engines"].split(","))
-    assert "categories" not in sent
-    failed = envelope_of(result)["result"]["unresponsive_engines"]
-    assert {"name": "wiby", "reason": "it has no time range"} in failed
-    assert {"name": "yahoo", "reason": "it has no filter for a year"} in failed
-
-
-def test_the_help_gives_each_region_code() -> None:
-    """The check of a proxy variable sends the user to this list."""
-    words = lmt("--help").stdout.replace(",", " ").replace(".", " ").split()
-
-    assert set(config.REGIONS) <= set(words)
-
-
-def test_a_page_after_the_last_page_of_an_engine_is_an_error(web: FakeWeb) -> None:
-    """The list of engines does not give this limit, and SearXNG says nothing."""
-    web.add(SEARCH, answer("searxng/left_out"))
-
-    error = error_of(
-        QUERY,
-        "--engines",
-        "google cse",
-        "--page",
-        "6",
-        exit_code=InvalidInputError.exit_code,
-    )
-
-    assert error["code"] == "option_without_engine"
-    assert "google cse (SearXNG did not ask it for page 6)" in error["message"]
-
-
-def test_an_engine_that_searxng_left_out_is_named(web: FakeWeb) -> None:
-    """An engine that does not load can still be in the list of engines."""
-    web.add(SEARCH, answer("searxng/empty"))
-
-    engines = "wikicommons.files,yahoo"
-    given = envelope_of(lmt("x", "--engines", engines, "--json"))["result"]
-
-    assert given["unresponsive_engines"] == [
-        {"name": "yahoo", "reason": "SearXNG did not ask it"}
-    ]
-
-
-def test_no_answer_from_an_engine_that_searxng_left_out_is_a_failure(
-    web: FakeWeb,
+@pytest.mark.usefixtures("ledger")
+@pytest.mark.parametrize(
+    ("args", "field", "value"),
+    [
+        (("--kind", "images"), "workflow", "images"),
+        (("--region", "jp"), "filters", {"safe_search": False, "region": "JP"}),
+        (("--page", "2"), "page", 2),
+        (
+            ("--sites", "wikis"),
+            "lens",
+            {"sites_included": list(SITE_SETS["wikis"].hosts)},
+        ),
+    ],
+)
+def test_each_option_is_one_field_of_the_request(
+    web: FakeWeb, args: tuple[str, ...], field: str, value: object
 ) -> None:
-    """An empty result would be false, because no engine did the search."""
-    web.add(SEARCH, answer("searxng/left_out"))
+    """An option is only for a thing that the query cannot say."""
+    web.add(SEARCH, answer("kagi/empty"))
 
-    error = error_of(
-        QUERY, "--engines", "google cse", exit_code=ServiceFailedError.exit_code
+    result_of(run(QUERY, *args))
+
+    assert sent(web)[field] == value
+
+
+@pytest.mark.usefixtures("ledger")
+@pytest.mark.parametrize(
+    ("kind", "key", "channels", "fields"),
+    [
+        ("web", "search", None, COMMON),
+        ("images", "image", None, COMMON - {"snippet"} | {"image"}),
+        ("videos", "video", "video_creator", VIDEO),
+        ("podcasts", "podcast", "podcast_creator", COMMON | {"duration"}),
+        ("news", "news", None, COMMON),
+    ],
+)
+def test_each_kind_gives_its_rows_with_their_fields(
+    web: FakeWeb, kind: str, key: str, channels: str | None, fields: set[str]
+) -> None:
+    """The order is the order of the service, and the file has all rows."""
+    web.add(SEARCH, answer(f"kagi/{kind}"))
+
+    envelope = json.loads(run(QUERY, "--kind", kind).stdout)
+
+    result = envelope["result"]
+    rows = group(kind, key)
+    assert [row["url"] for row in result["results"]] == [
+        row["url"] for row in rows[:SHOWN_ROWS]
+    ]
+    assert [row["url"] for row in saved(envelope)["results"]] == [
+        row["url"] for row in rows
+    ]
+    assert set(result["results"][0]) == fields
+    urls = [row["url"] for row in group(kind, channels)] if channels else []
+    assert [row["url"] for row in result["channels"]] == urls
+    assert {name: result[name] for name in ("query", "kind", "region", "sites")} == {
+        "query": QUERY,
+        "kind": kind,
+        "region": None,
+        "sites": None,
+    }
+    assert (result["page"], result["service"]) == (1, "kagi")
+
+
+@pytest.mark.usefixtures("ledger")
+def test_the_shows_of_a_podcast_search_are_channels(web: FakeWeb) -> None:
+    """The recorded answer has the shows in their own group."""
+    web.add(SEARCH, answer("kagi/podcasts"))
+
+    result = result_of(run(QUERY, "--kind", "podcasts"))
+
+    shows = group("podcasts", "podcast_creator")
+    assert [set(row) for row in result["channels"]] == [{"title", "url", "date"}] * len(
+        shows
+    )
+    assert (
+        result["results"][0]["duration"]
+        == (group("podcasts", "podcast")[0]["props"]["duration"])
     )
 
-    assert error["code"] == "engines_failed"
-    assert "google cse (SearXNG did not ask it)" in error["message"]
 
+@pytest.mark.usefixtures("ledger")
+def test_a_video_and_an_image_have_their_own_facts(web: FakeWeb) -> None:
+    """The values come from `props` and from `image` of the answer."""
+    web.add(SEARCH, answer("kagi/videos"), answer("kagi/images"))
 
-def test_each_engine_that_fails_gives_exit_code_4(web: FakeWeb) -> None:
-    """No result from engines that refused is not an empty result."""
-    web.add(SEARCH, answer("searxng/refused"))
+    [video, *_] = result_of(run(QUERY, "--kind", "videos"))["results"]
+    [image, *_] = result_of(run(QUERY, "--kind", "images"))["results"]
 
-    error = error_of(
-        QUERY, "--engines", "qwant", exit_code=ServiceFailedError.exit_code
+    props = group("videos", "video")[0]["props"]
+    assert (video["duration"], video["channel"], video["views"]) == (
+        props["duration"],
+        props["creator_name"],
+        props["view_count"],
     )
-
-    assert error["code"] == "engines_failed"
-    reason = recorded("refused")["unresponsive_engines"][0][1]
-    assert f"qwant ({reason})" in error["message"]
+    assert image["image"] == group("images", "image")[0]["image"]
 
 
-def test_an_empty_result_names_the_engines_behind_it(web: FakeWeb) -> None:
-    """One engine answered, so the empty result is true for that engine only.
+@pytest.mark.usefixtures("ledger")
+def test_the_videos_and_the_archived_pages_of_a_web_search_stay(web: FakeWeb) -> None:
+    """The other groups go away: they are noise or an encyclopedia article.
 
-    The engines with one reason stand together.
+    The group of archived pages is rare, so its row here is made by hand.
     """
-    body = refused("duckduckgo", "yahoo", reason="CAPTCHA")
-    body["unresponsive_engines"].append(["qwant", "access denied"])
-    web.add(SEARCH, changed(body, "yandex"))
-
-    result = lmt(QUERY, "--engines", "duckduckgo,yahoo,qwant,yandex")
-
-    assert result.exit_code == 0
-    assert result.stdout == (
-        "no results for 'Doctor Who missing episodes'.\n"
-        "No answer from: duckduckgo, yahoo (CAPTCHA); qwant (access denied).\n"
-        "An answer with no result from: yandex.\n"
-    )
-
-
-def test_an_empty_answer_of_the_small_indexes_is_not_an_empty_result(
-    web: FakeWeb,
-) -> None:
-    """A small index has few pages, so its empty answer tells nothing of the web."""
-    body = refused("duckduckgo", "google cse", "qwant", reason="access denied")
-    web.add(SEARCH, changed(body, "wiby", "neocities"))
-
-    error = error_of(QUERY, exit_code=ServiceFailedError.exit_code)
-
-    assert error["code"] == "engines_failed"
-    assert error["message"] == (
-        "each large index of the web failed: duckduckgo, google cse, qwant "
-        "(access denied); yahoo, yandex (SearXNG did not ask it)."
-    )
-
-
-def test_an_empty_answer_of_one_large_index_is_an_empty_result(web: FakeWeb) -> None:
-    """The result names the large indexes that refused."""
-    body = refused("duckduckgo", "yahoo", reason="access denied")
-    web.add(SEARCH, changed(body, "wiby", "yandex"))
-
-    given = envelope_of(lmt(QUERY, "--json"))["result"]
-
-    assert given["results"] == []
-    assert given["empty_engines"] == ["wiby", "yandex"]
-    assert {"name": "yahoo", "reason": "access denied"} in given["unresponsive_engines"]
-
-
-def test_a_page_after_the_last_page_of_the_large_indexes_is_an_error(
-    web: FakeWeb,
-) -> None:
-    """The refusal of a small index does not change this cause."""
-    body = refused("unobtanium", reason="HTTP error")
-    web.add(SEARCH, changed(body, "wiby", "neocities"))
-
-    error = error_of(QUERY, "--page", "6", exit_code=InvalidInputError.exit_code)
-
-    assert error["code"] == "option_without_engine"
-    assert error["message"].startswith("no large index of the web can do this search")
-    assert "unobtanium" not in error["message"]
-    assert error["not_done"] == "there are no results from this search."
-
-
-def test_a_query_that_searxng_computes_is_refused(web: FakeWeb) -> None:
-    """SearXNG gives the sum of the numbers, and asks no engine."""
-    web.add(SEARCH, answer("searxng/computed"))
-
-    error = error_of("sum 41", exit_code=InvalidInputError.exit_code)
-
-    assert error["code"] == "query_is_a_command"
-    assert "quotation marks" in error["next"]
-
-
-def test_a_result_with_no_host_is_left_out_with_a_warning(web: FakeWeb) -> None:
-    """The engine brave gives addresses that start with `http:///`."""
-    web.add(SEARCH, answer("searxng/brave"))
-
-    envelope = envelope_of(lmt(QUERY, "--engines", "brave", "--json"))
-
-    broken = sum("http:///" in row["url"] for row in recorded("brave")["results"])
-    assert broken
-    count = len(recorded("brave")["results"]) - broken
-    assert len(envelope["result"]["results"]) == count
-    (warning,) = envelope["warnings"]
-    assert warning == (
-        "The list leaves out each result that has no host in its address: "
-        f"{broken} from brave."
-    )
-
-
-def test_a_torrent_result_has_its_magnet_link(web: FakeWeb) -> None:
-    """`lmt torrent info` reads the magnet link, and the page can refuse a reader."""
-    body = recorded("files")
-    row = next(row for row in body["results"] if row.get("magnetlink"))
-    web.add(SEARCH, changed({**body, "results": [row]}, *row["engines"]))
-
-    given = envelope_of(lmt(QUERY, "--category", "files", "--json"))["result"]
-
-    assert given["results"][0]["magnet"] == row["magnetlink"]
-    assert row["magnetlink"].startswith("magnet:?")
-
-
-def found(*pages: tuple[str, dict[str, int]], **fields: object) -> httpx.Response:
-    """Give an answer with these addresses, each with its engines and positions.
-
-    The test makes the rows from one recorded row, because the order must be known.
-    `fields` go into the last row.
-    """
-    body = recorded("general")
-    rows = [
-        {
-            **body["results"][0],
-            "url": url,
-            "engines": list(places),
-            "positions": list(places.values()),
-            "publishedDate": None,
-        }
-        for url, places in pages
-    ]
-    rows[-1] |= fields
-    names = {name for _, places in pages for name in places}
-    return changed({**body, "results": rows}, *names)
-
-
-def addresses(*args: str) -> list[str]:
-    """Give the address of each result, in its order."""
-    given = envelope_of(lmt(QUERY, *args, "--json"))["result"]["results"]
-    return [row["url"] for row in given]
-
-
-def test_limit_gives_the_best_results(web: FakeWeb) -> None:
-    """SearXNG puts the results of one kind together, so the best is not the first."""
-    third, second, first = (f"https://{name}.example.org/" for name in "abc")
+    old = {"url": "https://web.archive.org/web/2003/http://a.org/", "title": "A page"}
+    videos = group("web-page-2", "video")
     web.add(
         SEARCH,
-        found((third, {"yahoo": 9}), (second, {"yahoo": 2}), (first, {"yahoo": 1})),
-    )
-
-    assert addresses("--limit", "2") == [first, second]
-
-
-def test_a_page_of_a_large_index_comes_before_a_page_of_a_small_one(
-    web: FakeWeb,
-) -> None:
-    """A small index also gives pages that have only one word of the query."""
-    small, normal, large = (f"https://{name}.example.org/" for name in "abc")
-    web.add(
-        SEARCH,
-        found((small, {"wiby": 1}), (normal, {"keenable": 1}), (large, {"yahoo": 1})),
-    )
-
-    assert addresses() == [large, normal, small]
-
-
-def test_a_page_that_a_small_index_also_found_does_not_go_down(web: FakeWeb) -> None:
-    """The second engine confirms the page."""
-    alone, confirmed = "https://a.example.org/", "https://b.example.org/"
-    web.add(
-        SEARCH,
-        found((alone, {"yahoo": 1}), (confirmed, {"google cse": 1, "wiby": 30})),
-    )
-
-    assert addresses() == [confirmed, alone]
-
-
-def test_one_page_with_two_forms_of_its_address_is_one_result(web: FakeWeb) -> None:
-    """The result has the engines of the two rows, and a date that only one has."""
-    web.add(
-        SEARCH,
-        found(
-            ("https://b.example.org/show?id=1", {"yahoo": 1}),
-            ("https://www.a.example.org/show/", {"yahoo": 2}),
-            ("https://b.example.org/show?id=2", {"yahoo": 5}),
-            ("http://a.example.org/show", {"google cse": 2}),
-            publishedDate="1980-01-02T00:00:00",
+        groups(
+            search=group("web", "search"),
+            video=videos,
+            web_archive=[old],
+            infobox=group("web", "infobox"),
+        ),
+        groups(
+            search=group("web", "search"),
+            video=videos,
+            web_archive=[old],
+            infobox=group("web", "infobox"),
         ),
     )
 
-    given = envelope_of(lmt(QUERY, "--json"))["result"]["results"]
+    envelope = json.loads(run(QUERY).stdout)
+    plain = CliRunner().invoke(main, ["search", QUERY]).stdout
 
-    assert [(row["url"], row["engines"]) for row in given] == [
-        ("https://www.a.example.org/show/", ["google cse", "yahoo"]),
-        ("https://b.example.org/show?id=1", ["yahoo"]),
-        ("https://b.example.org/show?id=2", ["yahoo"]),
-    ]
-    assert given[0]["published"] == "1980-01-02T00:00:00"
-
-
-def test_the_plain_text_gives_one_line_for_each_result(web: FakeWeb) -> None:
-    """The text names the region, the failed engines and the suggestions."""
-    body = recorded("region")
-    body["unresponsive_engines"] = [["duckduckgo", "access denied"]]
-    first = body["results"][0]
-    body["results"] = [first]
-    web.add(SEARCH, changed(body, *first["engines"]))
-
-    asked = ",".join([*first["engines"], "duckduckgo"])
-    lines = lmt("大予言", "--region", "jp", "--engines", asked).stdout.splitlines()
-
-    engines = ", ".join(sorted(first["engines"]))
-    assert lines == [
-        "1 result for '大予言' in the region jp (ja-JP):",
-        "No answer from: duckduckgo (access denied).",
-        f"Suggestions: {' | '.join(body['suggestions'])}",
-        f"{first['title']} | {first['url']} | {engines}",
-    ]
+    result = envelope["result"]
+    assert [row["url"] for row in result["archived"]] == [old["url"]]
+    assert set(result["videos"][0]) == VIDEO
+    assert len(result["videos"]) == len(videos)
+    assert "infobox" not in result
+    assert f"and {len(videos)} videos and 1 archived page:" in plain.splitlines()[0]
+    path = Path(plain.rsplit(" are in ", 1)[1].strip().removesuffix("."))
+    text = path.read_text(encoding="utf-8")
+    assert f"\nArchived pages:\nA page | {old['url']}\n" in text
+    assert "\nVideos:\n" in text
 
 
-def test_a_date_and_a_magnet_link_are_in_the_line_of_a_result(web: FakeWeb) -> None:
-    """The date helps to select a result."""
-    body = recorded("files")
-    row = next(row for row in body["results"] if row.get("magnetlink"))
-    web.add(SEARCH, json_answer({**body, "results": [row]}))
-
-    lines = lmt(QUERY, "--category", "files").stdout.splitlines()
-
-    assert row["publishedDate"][:10] in lines[-1]
-    assert lines[-1].endswith(row["magnetlink"])
-
-
-@pytest.mark.parametrize("word", ["!!w", "!!", "!bing", ":fr", ":english", "<3"])
-def test_a_command_of_searxng_in_the_query_is_refused(web: FakeWeb, word: str) -> None:
-    """Such a word changes the site, the engines, the language or the time limit."""
-    error = error_of(f"Doctor {word} Who", exit_code=InvalidInputError.exit_code)
-
-    assert error["code"] == "query_is_a_command"
-    assert f"'{word}'" in error["message"]
-    assert web.requests == []
-
-
-@pytest.mark.parametrize("query", ['"!bing" x', "a:b wow! 3<5", "x : y ! <a"])
-def test_a_mark_that_is_no_command_goes_to_searxng(web: FakeWeb, query: str) -> None:
-    """SearXNG reads only the start of a word, and quotation marks change it."""
-    web.add(SEARCH, answer("searxng/general"))
-
-    assert lmt(query).exit_code == 0
-    assert web.to(SEARCH)[0].url.params["q"] == query
-
-
-@pytest.mark.parametrize("body", [["a list"], {"results": "none"}])
-def test_an_answer_with_another_form_is_a_failure(web: FakeWeb, body: object) -> None:
-    """Another program can use the port. The test makes the answer by hand."""
-    web.add(SEARCH, json_answer(body))
-
-    error = error_of(QUERY, exit_code=ServiceFailedError.exit_code)
-
-    assert error["code"] == "bad_answer"
-    assert "`lmt search --stop`" in error["next"]
-
-
-@pytest.mark.parametrize("args", [(), ("  ",)])
-def test_a_search_needs_a_query(args: tuple[str, ...]) -> None:
-    """An empty query is a usage error."""
-    error = error_of(*args, exit_code=InvalidInputError.exit_code)
-
-    assert error["message"] == "the query is missing."
-
-
-def test_engines_and_a_category_do_not_go_together() -> None:
-    """The engines replace the category."""
-    error = error_of(
-        QUERY,
-        "--engines",
-        "yahoo",
-        "--category",
-        "news",
-        exit_code=InvalidInputError.exit_code,
+@pytest.mark.usefixtures("ledger")
+def test_a_region_a_set_and_a_page_are_in_the_result(web: FakeWeb) -> None:
+    """The answers are the recorded ones for the region, the set and page 2."""
+    web.add(
+        SEARCH, answer("kagi/region"), answer("kagi/sites"), answer("kagi/web-page-2")
     )
 
-    assert error["message"] == "--category cannot go with --engines."
+    region = result_of(run("黄金バット", "--region", "JP"))
+    sites = result_of(run(QUERY, "--sites", "wikis"))
+    page = result_of(run(QUERY, "--page", "2"))
+
+    assert (region["region"], sites["sites"], page["page"]) == ("JP", "wikis", 2)
+    assert "ja" in {row["language"] for row in region["results"]}
+    hosts = {httpx.URL(row["url"]).host for row in sites["results"]}
+    assert all(host.endswith(SITE_SETS["wikis"].hosts) for host in hosts)
+    first = {row["url"] for row in group("web", "search")}
+    assert {row["url"] for row in page["results"]} - first
 
 
-def test_stop_names_each_process_that_it_ended(web: FakeWeb) -> None:
-    """The command ends the processes, and a second run finds none."""
-    web.add(SEARCH, answer("searxng/general"))
-    lmt(QUERY)
+@pytest.mark.usefixtures("ledger")
+def test_a_title_and_a_snippet_have_no_html(web: FakeWeb) -> None:
+    """A row can have no title, no snippet and no date, and it then has its address."""
+    row = {
+        "url": "https://a.org/",
+        "title": "The <strong>Clock</strong> &amp; Man",
+        "snippet": '<a href="https://b.org">It&#39;s</a> 1 &lt; 2\n\n...',
+    }
+    web.add(SEARCH, groups(search=[row, {"url": "https://c.org/"}]))
 
-    first, second = lmt("--stop"), lmt("--stop", "--json")
+    [first, second] = result_of(run("x"))["results"]
 
-    assert first.stdout == "Stopped each SearXNG process: default.\n"
-    assert envelope_of(second)["result"] == {"stopped": []}
-    assert envelope_of(second)["summary"] == "no SearXNG process ran"
-
-
-def test_stop_takes_no_query_and_no_other_option() -> None:
-    """A search and a stop in one command is an error."""
-    error = error_of("--stop", "--page", "2", exit_code=InvalidInputError.exit_code)
-    assert error["message"] == "--page cannot go with --stop."
-
-    error = error_of(QUERY, "--stop", exit_code=InvalidInputError.exit_code)
-    assert "query cannot go with --stop" in error["message"]
+    assert first["title"] == "The Clock & Man"
+    assert first["snippet"] == "It's 1 < 2\n\n..."
+    assert second == {
+        "title": "https://c.org/",
+        "url": "https://c.org/",
+        "snippet": None,
+        "date": None,
+        "language": None,
+    }
 
 
-def test_the_state_of_searxng_is_in_the_state_folder(web: FakeWeb) -> None:
-    """The command writes nothing into the current folder for a small result."""
-    web.add(SEARCH, answer("searxng/empty"))
+@pytest.mark.usefixtures("ledger")
+def test_the_plain_text_has_one_line_for_each_of_the_first_20_rows(
+    web: FakeWeb,
+) -> None:
+    """A long snippet is cut on stdout, and the file has all of it."""
+    rows = [
+        {
+            "url": f"https://a.org/{n}",
+            "title": f"Page\n{n}",
+            "time": "2026-03-13T00:00:00Z",
+            "snippet": "word " * 200,
+        }
+        for n in range(SHOWN_ROWS + 1)
+    ]
+    web.add(SEARCH, groups(search=rows), groups(search=rows))
 
-    lmt("x", "--engines", "wikicommons.files")
+    lines = CliRunner().invoke(main, ["search", "x"]).stdout.splitlines()
+    envelope = json.loads(run("x").stdout)
 
-    source = state.state_dir() / "searxng" / "src" / searxng_server.COMMIT
-    assert source.is_dir()
+    assert lines[0] == "21 results for 'x':"
+    assert len(lines) == SHOWN_ROWS + 2
+    start = "Page 0 | https://a.org/0 | 2026-03-13 | "
+    assert lines[1].startswith(start)
+    assert lines[1].endswith("…")
+    assert len(lines[1]) <= len(start) + SHORT_SNIPPET
+    assert lines[-1].startswith("These are 20 of 21 items. All of them are in ")
+    text = Path(lines[-1].rsplit(" are in ", 1)[1].removesuffix(".")).read_text("utf-8")
+    assert text.splitlines()[-1].endswith("word word")
+    assert len(envelope["result"]["results"][0]["snippet"]) <= SHORT_SNIPPET
+    assert saved(envelope)["results"][0]["snippet"] == ("word " * 200).strip()
+
+
+def test_a_short_list_also_goes_to_a_file_in_the_folder_of_the_option(
+    web: FakeWeb, tmp_path: Path
+) -> None:
+    """The user paid for the list. The option also names the folder of the ledger."""
+    ledger = investigation(tmp_path / "case")
+    web.add(SEARCH, answer("kagi/news"))
+
+    envelope = json.loads(
+        run(QUERY, "--kind", "news", "--investigation", str(ledger.parent)).stdout
+    )
+
+    [path] = envelope["files"]
+    assert Path(path).parent == ledger.parent / "files"
+    assert len(saved(envelope)["results"]) == len(group("news", "news"))
+    assert len(lines_of(ledger)) == 1
+
+
+def test_a_search_writes_its_line_and_shows_no_cost(web: FakeWeb, ledger: Path) -> None:
+    """An empty list is an answer, so it costs the same."""
+    web.add(SEARCH, answer("kagi/web"), answer("kagi/empty"))
+
+    full, empty = run(QUERY), run("x")
+
+    for line in lines_of(ledger):
+        assert line.pop("time")
+        assert line == {
+            "type": "call",
+            "command": "search",
+            "service": "kagi",
+            "requests": 1,
+            "price": {"request": PRICE},
+            "usd": PRICE,
+        }
+    assert len(lines_of(ledger)) == len(web.requests)
+    for result in (full, empty):
+        assert not {"usd", "cost", "price"} & set(result_of(result))
+
+
+def test_an_answer_that_is_not_readable_also_counts(web: FakeWeb, ledger: Path) -> None:
+    """The service did the search, so it can take the money."""
+    web.add(SEARCH, html_answer(200))
+
+    error = error_of(run(QUERY))
+
+    assert (error["code"], error["exit"]) == ("not_json", SERVICE)
+    assert "web search of the harness" in error["next"]
+    assert len(lines_of(ledger)) == 1
+
+
+@pytest.mark.usefixtures("ledger")
+@pytest.mark.parametrize("query", ["cat before:2010-01-01", "cat After:2026-01-01"])
+def test_a_date_filter_gives_a_warning(web: FakeWeb, query: str) -> None:
+    """The filter can remove pages with no known date."""
+    web.add(SEARCH, answer("kagi/web"), answer("kagi/web"))
+
+    [warning] = json.loads(run(query).stdout)["warnings"]
+    none = json.loads(run('"before:the" beginning').stdout)["warnings"]
+
+    assert "no known date" in warning
+    assert none == []
+
+
+@pytest.mark.usefixtures("ledger")
+@pytest.mark.parametrize(
+    ("args", "words"),
+    [
+        (('"no such phrase"',), ["these exact words"]),
+        (("site:a.org x",), ["`lmt archive`"]),
+        (("x", "--sites", "old-hosts"), ["`lmt archive`"]),
+        (("x before:2001-01-01",), ["can remove a page with no known date"]),
+        (("inurl:x",), ["make a very short list"]),
+        (("intitle:x",), ["make a very short list"]),
+        (("x", "--kind", "news"), ["Use --kind web"]),
+        (("x", "--page", "3"), ["was the last one"]),
+        (('"a b" site:c.org',), ["these exact words", "`lmt archive`"]),
+        (('x "" -site:a.org',), []),
+    ],
+)
+def test_an_empty_list_names_the_causes_that_fit(
+    web: FakeWeb, args: tuple[str, ...], words: list[str]
+) -> None:
+    """The service gives no reason, so the exit code is 0 and there is no file."""
+    web.add(SEARCH, answer("kagi/empty"))
+
+    result = CliRunner().invoke(main, ["search", *args])
+
+    assert result.exit_code == 0
+    lines = result.stdout.splitlines()
+    assert lines[:2] == [f"No results for '{args[0]}'.", "Possible causes:"]
+    assert len(lines) == len(words) + 3
+    assert all(word in line for word, line in zip(words, lines[2:], strict=False))
+    assert "does not prove that no page exists" in lines[-1]
+    assert not Path("files").exists()
+
+
+@pytest.mark.usefixtures("ledger")
+def test_a_list_with_only_videos_goes_to_a_file(web: FakeWeb) -> None:
+    """The main list is empty, and the paid rows stay."""
+    web.add(SEARCH, groups(video=group("web-page-2", "video")))
+
+    envelope = json.loads(run("x").stdout)
+
+    assert envelope["result"]["results"] == []
+    assert len(saved(envelope)["videos"]) == len(group("web-page-2", "video"))
+    assert "All of them, and the other lists, are in" in envelope["summary"]
+
+
+def test_each_set_has_at_most_15_different_hosts() -> None:
+    """The help lists the sets, and each host is a plain name in small letters."""
+    for name, each in SITE_SETS.items():
+        assert 0 < len(each.hosts) <= MAX_SITES, name
+        assert len(set(each.hosts)) == len(each.hosts)
+        assert all(host == host.lower() and "/" not in host for host in each.hosts)

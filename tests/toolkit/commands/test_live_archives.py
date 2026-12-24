@@ -1,30 +1,28 @@
-"""The archive commands against the real Wayback Machine and Common Crawl."""
+"""`lmt archive` against the real Wayback Machine and the real Common Crawl."""
 
-import io
 import json
-import zlib
 from pathlib import Path
+from typing import Any
 
 import httpx
 import pytest
 from click.testing import CliRunner
-from lost_media_toolkit.client import http
 from lost_media_toolkit.commands.cli import main
 from lost_media_toolkit.models.errors import ServiceFailedError
-from lost_media_toolkit.services import common_crawl
-from warcio.archiveiterator import ArchiveIterator
 
-from tests.toolkit.fake_web import rows_of
+from tests.toolkit.commands.archive_run import passed, read, run, times
+from tests.toolkit.recorders.common_crawl import GNU, GNU_TIME, OLD
 
 pytestmark = pytest.mark.live
 
+IN_WAYBACK = ("--in", "wayback")
+IN_CRAWLS = ("--in", "commoncrawl")
 WAYBACK_CAPTURE = "20050601233318"
-OLDEST_CRAWL = "CC-MAIN-2008-2009"
-WARC_PATHS = "crawl-data/CC-MAIN-2016-07/warc.paths.gz"
-START = "bytes=0-1000000"
 NEVER_CAPTURED = "lost-media-toolkit.invalid/never-captured"
 EXCLUDED_SITE = "dramafever.com"
 REDIRECT_CAPTURE = "20090108185234"
+MANY = 1000
+CHANGED = "www.gnu.org/graphics/meditate.html"
 
 
 @pytest.fixture(autouse=True)
@@ -33,157 +31,100 @@ def state_folder(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
     monkeypatch.setenv("LMT_HOME", str(tmp_path / "state"))
 
 
-def lmt(*args: str) -> dict[str, object]:
-    """Run a command with --json, check that it passed, and give its result."""
-    result = CliRunner().invoke(main, [*args, "--json"])
-    envelope = json.loads(result.stdout)
-    assert result.exit_code == 0, envelope["error"]
-    return envelope
-
-
-def result_of(envelope: dict[str, object]) -> dict[str, object]:
-    """Give the result of an envelope."""
-    result = envelope["result"]
-    assert isinstance(result, dict)
-    return result
-
-
-def text_of(result: dict[str, object]) -> str:
+def text_file(result: dict[str, Any]) -> str:
     """Give the text file of a capture."""
-    return Path(str(result["text_path"])).read_text(encoding="utf-8")
+    return Path(result["text_path"]).read_text(encoding="utf-8")
 
 
-def test_wayback_lists_and_gets_a_known_capture_of_example_com() -> None:
+def test_the_wayback_machine_lists_and_gets_a_known_capture() -> None:
     """The capture of 2005-06-01 is in the list, and its text is the old page."""
-    listed = lmt("wayback", "example.com", "--from", "20050601", "--to", "20050602")
-    timestamps = [row["timestamp"] for row in rows_of(listed, "captures")]
-    assert WAYBACK_CAPTURE in timestamps
+    period = ("--from", "20050601", "--to", "20050602")
+    assert WAYBACK_CAPTURE in times(passed("list", "example.com", *IN_WAYBACK, *period))
 
-    got = result_of(lmt("wayback", "example.com", "--get", WAYBACK_CAPTURE, "--text"))
+    got = passed("get", "example.com", *IN_WAYBACK, "--at", WAYBACK_CAPTURE, "--text")
 
     assert got["timestamp"] == WAYBACK_CAPTURE
-    assert got["statuscode"] == httpx.codes.OK
-    assert "You have reached this web page" in text_of(got)
+    assert got["status"] == httpx.codes.OK
+    assert "You have reached this web page" in text_file(got)
 
 
-def test_wayback_gives_an_empty_result_for_a_page_with_no_capture() -> None:
-    """No capture is a result with exit code 0."""
-    listed = lmt("wayback", NEVER_CAPTURED)
-    got = lmt("wayback", NEVER_CAPTURED, "--get", "2005")
+def test_common_crawl_lists_and_gets_an_arc_record_of_2008() -> None:
+    """The oldest crawl has the French page of GNU."""
+    listed = passed("list", GNU, *IN_CRAWLS, "--crawl", OLD)
+    assert GNU_TIME in times(listed)
 
-    assert result_of(listed)["captures"] == []
-    assert got["result"] is None
+    got = passed("get", GNU, *IN_CRAWLS, "--at", GNU_TIME, "--text")
 
-
-def test_wayback_stops_with_site_excluded_for_an_excluded_site() -> None:
-    """The Wayback Machine excludes dramafever.com, and a retry does not help."""
-    result = CliRunner().invoke(main, ["wayback", EXCLUDED_SITE, "--json"])
-    error = json.loads(result.stdout)["error"]
-
-    assert result.exit_code == ServiceFailedError.exit_code
-    assert error["code"] == "site_excluded"
+    assert got["format"] == "arc"
+    assert got["timestamp"] == GNU_TIME
+    assert "GNU" in text_file(got)
 
 
-def test_wayback_names_the_redirect_capture_of_geocities() -> None:
-    """The capture of geocities.com at this time is a 301 to geocities.yahoo.com."""
-    got = lmt("wayback", "geocities.com", "--get", REDIRECT_CAPTURE)
-
-    assert result_of(got)["original"] == "http://geocities.yahoo.com/"
-    assert f"at {REDIRECT_CAPTURE} is a redirect with status 301" in str(
-        got["warnings"]
-    )
-
-
-def test_commoncrawl_finds_and_gets_a_capture_of_a_dead_site() -> None:
+def test_common_crawl_lists_and_gets_a_warc_record_of_a_dead_site() -> None:
     """vine.co closed in 2017, and the crawls of 2016 still hold it."""
-    listed = lmt(
-        "commoncrawl", "vine.co/", "--from", "2016", "--to", "2016", "--limit", "1"
-    )
-    capture = rows_of(listed, "captures")[0]
+    crawl = ("--crawl", "CC-MAIN-2016-07")
+    [capture] = passed("list", "vine.co", *IN_CRAWLS, *crawl, "--limit", "1")[
+        "captures"
+    ]
 
-    got = result_of(
-        lmt(
-            "commoncrawl",
-            "vine.co/",
-            "--get",
-            str(capture["timestamp"]),
-            "--crawl",
-            str(capture["crawl"]),
-            "--text",
-        )
-    )
+    got = passed("get", "vine.co", *IN_CRAWLS, "--at", capture["timestamp"], "--text")
 
     assert got["format"] == "warc"
     assert got["timestamp"] == capture["timestamp"]
-    assert "Vine" in text_of(got)
+    assert "Vine" in text_file(got)
 
 
-def test_commoncrawl_reads_an_arc_record_of_2008() -> None:
-    """The oldest crawl holds GeoCities in ARC records."""
-    listed = lmt(
-        "commoncrawl",
-        "geocities.com",
-        "--match",
-        "domain",
-        "--crawl",
-        OLDEST_CRAWL,
-        "--status",
-        "200",
-        "--mime",
-        "text/html",
-        "--limit",
-        "1",
-    )
-    capture = rows_of(listed, "captures")[0]
-
-    got = result_of(
-        lmt(
-            "commoncrawl",
-            str(capture["url"]),
-            "--get",
-            str(capture["timestamp"]),
-            "--crawl",
-            OLDEST_CRAWL,
-            "--text",
-        )
-    )
-
-    assert got["format"] == "arc"
-    assert got["status"] == httpx.codes.OK
-    assert text_of(got)
-
-
-def test_commoncrawl_gives_an_empty_result_for_a_page_with_no_capture() -> None:
+def test_an_address_with_no_capture_names_what_each_archive_covered() -> None:
     """No capture is a result with exit code 0."""
-    listed = lmt("commoncrawl", NEVER_CAPTURED, "--from", "2026")
+    listed = passed("list", NEVER_CAPTURED, "--from", "2008", "--to", "2012")
+    got = passed("get", NEVER_CAPTURED, "--at", "2009")
 
-    assert result_of(listed)["captures"] == []
+    assert listed["captures"] == []
+    assert listed["archives"]["wayback"]["state"] == "complete"
+    assert read(listed) == [OLD, "CC-MAIN-2009-2010", "CC-MAIN-2012"]
+    assert got["path"] is None
 
 
-def first_response(client: http.Client) -> dict[str, object]:
-    """Give the place of the first response record of the first file of a crawl."""
-    paths = client.get(f"{common_crawl.DATA_URL}{WARC_PATHS}", headers={"Range": START})
-    filename = zlib.decompressobj(wbits=31).decompress(paths.content).split(b"\n")[0]
-    start = client.get(
-        f"{common_crawl.DATA_URL}{filename.decode()}", headers={"Range": START}
+def test_an_excluded_site_has_its_own_code() -> None:
+    """The Wayback Machine excludes dramafever.com, and a retry does not help."""
+    code, envelope = run("list", EXCLUDED_SITE, *IN_WAYBACK)
+
+    assert code == ServiceFailedError.exit_code
+    assert envelope["error"]["code"] == "site_excluded"
+
+
+def test_the_redirect_capture_of_geocities_is_named() -> None:
+    """The capture of geocities.com at this time is a 301 to geocities.yahoo.com."""
+    code, envelope = run("get", "geocities.com", *IN_WAYBACK, "--at", REDIRECT_CAPTURE)
+
+    assert code == 0
+    assert envelope["result"]["url"] == "http://geocities.yahoo.com/"
+    assert f"at {REDIRECT_CAPTURE} is a redirect with status 301" in str(
+        envelope["warnings"]
     )
-    records = ArchiveIterator(io.BytesIO(start.content))
-    for record in records:
-        offset = records.get_record_offset()
-        records.read_to_end(record)
-        if record.rec_type == "response":
-            length = records.get_record_length()
-            return {"filename": filename.decode(), "offset": offset, "length": length}
-    message = "the start of the file has no response record"
-    raise AssertionError(message)
 
 
-def test_commoncrawl_reads_a_real_warc_record_with_a_range_request() -> None:
-    """The record fetch works on the data host, also when the index does not answer."""
-    with http.Client() as client:
-        capture = first_response(client)
-        record = common_crawl.fetch(client, capture)
+def test_the_summary_of_a_folder_of_geocities() -> None:
+    """The counts are the start of a large list, so the command needs no limit."""
+    result = passed("summary", "geocities.com/Area51/", *IN_CRAWLS, "--crawl", OLD)
 
-    assert record.format == "warc"
-    assert isinstance(record.status, int)
-    assert record.body
+    counts = result["counts"]["commoncrawl"]
+    assert counts["captures"] > MANY
+    assert counts["by_year"].keys() <= {"2008", "2009"}
+
+
+def test_the_changes_of_a_page() -> None:
+    """The page of 2004 has a link that the page of 2001 has not."""
+    result = passed("changes", CHANGED, *IN_WAYBACK, "--to", "2004", "--limit", "2")
+
+    assert result["compared"] == len(result["versions"])
+    assert result["versions"][-1]["links_added"]["count"] > 0
+
+
+def test_the_crawls_have_the_oldest_one_first() -> None:
+    """The index server gives the list."""
+    result = CliRunner().invoke(main, ["archive", "crawls", "--json"])
+
+    envelope = json.loads(result.stdout)
+    assert envelope["warnings"] == []
+    assert envelope["result"]["crawls"][0]["id"] == OLD

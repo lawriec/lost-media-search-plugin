@@ -1,0 +1,176 @@
+"""The ledger of an investigation: each paid call, the total and the cost limit.
+
+A command that costs money gets its ledger with `of_investigation`. It calls `check`
+before anything goes to the service, and `add` as soon as the answer arrives.
+"""
+
+import hashlib
+import json
+import math
+from collections.abc import Generator
+from contextlib import contextmanager
+from dataclasses import dataclass
+from datetime import UTC, datetime
+from pathlib import Path
+
+from lost_media_toolkit.client import files, state
+from lost_media_toolkit.models.errors import (
+    RateLimitedError,
+    SetupMissingError,
+)
+from lost_media_toolkit.models.prices import DEFAULT_LIMIT, DIGITS, Charge
+
+FILE = "ledger.jsonl"
+CALL, LIMIT = "call", "limit"
+NOTHING_SENT = "nothing went to the service."
+
+
+@dataclass(frozen=True)
+class _Sums:
+    total: float
+    limit: float
+
+
+@dataclass(frozen=True)
+class Ledger:
+    """The ledger in the folder of one investigation, for one command."""
+
+    folder: Path
+    command: str
+
+    @property
+    def path(self) -> Path:
+        """Give the path of the ledger, which can be missing before the first line."""
+        return self.folder / FILE
+
+    def total(self) -> float:
+        """Give the cost of all paid calls in USD."""
+        with self._held(not_done="the command gives no total."):
+            return self._read().total
+
+    def set_limit(self, usd: float) -> None:
+        """Put a new cost limit in force."""
+        with self._held(not_done="the limit did not change."):
+            self._read()
+            self._append({"type": LIMIT, "usd": usd})
+
+    def check(self, usd: float, *, not_done: str = NOTHING_SENT) -> None:
+        """Stop when a call that costs about `usd` goes above the cost limit.
+
+        This also stops when the ledger cannot get the line of the call.
+        """
+        with self._held(not_done=not_done):
+            sums = self._read()
+            with self.path.open("ab"):
+                pass
+        if round(sums.total + usd, DIGITS) > sums.limit:
+            message = (
+                "the cost limit of this investigation stops this call: the paid calls "
+                f"cost {dollars(sums.total)}, the limit is {dollars(sums.limit)}, "
+                f"and this call costs about {dollars(usd)}."
+            )
+            raise RateLimitedError(
+                message,
+                not_done=not_done,
+                next_step="ask the user for a higher limit, then run "
+                "`lmt cost limit <USD>`. When the user is away, put the question into "
+                f'"## For the user" of {files.ENTRY_FILE}, and continue with the work '
+                "that costs nothing.",
+                code="cost_limit",
+            )
+
+    def add(self, charge: Charge) -> None:
+        """Write the line of one paid call."""
+        line = {
+            "type": CALL,
+            "command": self.command,
+            "service": charge.service,
+            **charge.facts,
+            "usd": charge.usd,
+        }
+        with self._held(
+            not_done="the service answered, but the ledger does not have the line of "
+            "this paid call."
+        ):
+            self._append(line)
+
+    @contextmanager
+    def _held(self, *, not_done: str) -> Generator[None]:
+        """Keep the lock of this ledger, and give each failure of the file its error."""
+        name = hashlib.sha256(str(self.path).encode()).hexdigest()[:32]
+        try:
+            with state.held(f"ledger-{name}"):
+                yield from self._guarded(not_done)
+        except SetupMissingError as error:
+            # The lock can stay busy, also after the service answered.
+            error.not_done = not_done
+            raise
+
+    def _guarded(self, not_done: str) -> Generator[None]:
+        try:
+            yield
+        except OSError as error:
+            message = f"the ledger {self.path} cannot be used: {error.strerror}."
+            next_step = "make this file a file that you can read and write."
+            raise _bad(message, not_done, next_step) from error
+        except ValueError as error:
+            message = f"the ledger {self.path} is damaged: {error}."
+            next_step = "correct this line. Each line is one JSON object."
+            raise _bad(message, not_done, next_step) from error
+
+    def _read(self) -> _Sums:
+        try:
+            lines = self.path.read_text(encoding="utf-8").splitlines()
+        except FileNotFoundError:
+            lines = []
+        costs, limit = [], DEFAULT_LIMIT
+        for number, text in enumerate(lines, 1):
+            if not text.strip():
+                continue
+            kind, usd = _parsed(text, number)
+            if kind == LIMIT:
+                limit = usd
+            else:
+                costs.append(usd)
+        return _Sums(round(math.fsum(costs), DIGITS), limit)
+
+    def _append(self, line: dict[str, object]) -> None:
+        time = datetime.now(UTC).isoformat(timespec="seconds")
+        text = json.dumps({"time": time, **line})
+        with self.path.open("a+b") as file:
+            # An editor can remove the end of the last line.
+            file.seek(max(0, file.tell() - 1))
+            start = b"" if file.read() in {b"", b"\n"} else b"\n"
+            file.write(start + text.encode() + b"\n")
+
+
+def of_investigation(command: str, folder: Path | None) -> Ledger:
+    """Give the ledger of the investigation in `folder`, or of the current one."""
+    return Ledger(files.require_investigation(folder, not_done=NOTHING_SENT), command)
+
+
+def dollars(usd: float) -> str:
+    """Give an amount with two decimals, or two digits when it is below 10 cents."""
+    digits = 1 - math.floor(math.log10(usd)) if usd > 0 else 2
+    return f"{usd:.{max(2, digits)}f} USD"
+
+
+def _parsed(text: str, number: int) -> tuple[str, float]:
+    """Give the type and the amount of a line, or raise ValueError."""
+    message = f"line {number} is not a call or a limit with its USD"
+    try:
+        line = json.loads(text)
+        kind, usd = line["type"], line["usd"]
+    except (ValueError, KeyError, TypeError) as error:
+        raise ValueError(message) from error
+    # A value that is not a number, or not finite, would turn the limit off.
+    number_given = isinstance(usd, int | float) and not isinstance(usd, bool)
+    if kind not in {CALL, LIMIT} or not number_given or not 0 <= usd < math.inf:
+        raise ValueError(message)
+    return kind, usd
+
+
+def _bad(message: str, not_done: str, next_step: str) -> SetupMissingError:
+    return SetupMissingError(
+        message, not_done=not_done, next_step=next_step, code="bad_ledger"
+    )

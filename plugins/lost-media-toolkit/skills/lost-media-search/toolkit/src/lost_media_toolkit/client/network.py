@@ -5,6 +5,7 @@ request, also after a redirect, and names the variable when one of them is the c
 of a failure.
 """
 
+import ipaddress
 import ssl
 import urllib.request
 from dataclasses import dataclass
@@ -71,12 +72,42 @@ def _proxies() -> dict[str, Proxy]:
     return {name: _proxy(name, value) for name, value in values.items() if value}
 
 
+def _no_proxy() -> list[str]:
+    """Give each entry of NO_PROXY, with no scheme."""
+    names = urllib.request.getproxies().get("no", "").lower().split(",")
+    entries = filter(None, map(str.strip, names))
+    return [entry.rpartition("://")[2].strip("[]") for entry in entries]
+
+
+def _is_ipv6(name: str) -> bool:
+    try:
+        ipaddress.IPv6Address(name)
+    except ValueError:
+        return False
+    return True
+
+
+def direct_hosts() -> list[str]:
+    """Give the hosts of NO_PROXY in the form of Chromium.
+
+    There, a name is only for one host, and a name with a dot before it is for its
+    subdomains. An IPv6 address has brackets.
+    """
+    hosts: list[str] = []
+    for name in _no_proxy():
+        if _is_ipv6(name):
+            hosts.append(f"[{name}]")
+        elif name.startswith((".", "*")) or name[-1:].isdigit() or "/" in name:
+            hosts.append(name)
+        else:
+            hosts += [name, f".{name}"]
+    return hosts
+
+
 def _is_direct(url: httpx.URL) -> bool:
     """Tell if NO_PROXY names the host, or if the host is this computer."""
     hosts = (url.host, url.netloc.decode())
-    names = urllib.request.getproxies().get("no", "").lower().split(",")
-    for entry in filter(None, map(str.strip, names)):
-        name = entry.rpartition("://")[2].strip("[]")
+    for name in _no_proxy():
         domain = f".{name.removeprefix('*').removeprefix('.')}"
         if name in ("*", *hosts) or any(host.endswith(domain) for host in hosts):
             return True

@@ -6,7 +6,6 @@ video. YouTube also gives the captions of its video.
 
 import functools
 import re
-from collections.abc import Callable
 from dataclasses import dataclass
 from pathlib import Path
 from urllib.parse import urlsplit
@@ -14,7 +13,7 @@ from urllib.parse import urlsplit
 from lost_media_toolkit.client import process
 from lost_media_toolkit.models.config import YT_DLP
 from lost_media_toolkit.models.errors import SetupMissingError, ToolkitError
-from lost_media_toolkit.models.results import Check, State, closed_network
+from lost_media_toolkit.models.results import Check, DoctorCheck, State, closed_network
 
 WAIT = 30
 ONE_ATTEMPT = ("--retries", "0", "--extractor-retries", "0")
@@ -66,9 +65,10 @@ SIGN_IN_REMEDY = (
 )
 YOUTUBE_INSTEAD = f"{MODEL_ROUTE}Or wait some hours, then read one video at a time."
 SITE_INSTEAD = (
-    "Open the page in a browser, when the harness has one, or give the link to the "
-    "user. The site can refuse the address of a VPN or of a data centre, so this "
-    "state tells nothing about the videos."
+    "Open the page in the harness browser, or with `lmt browser` when the harness "
+    "has none. If this fails too, give the link to the user. The site can refuse the "
+    "address of a VPN or of a data centre, so this state tells nothing about the "
+    "videos."
 )
 OLD_VERSION_REMEDY = (
     "Run a yt-dlp command one time with 'uvx --refresh' in place of 'uvx', because "
@@ -107,6 +107,7 @@ YOUTUBE = Site(
     "jNQXAC9IVRw",
     YOUTUBE_INSTEAD,
 )
+CAPTIONS_CHECK = f"{YOUTUBE.name} captions"
 OTHER_SITES = (
     Site(
         "Dailymotion",
@@ -190,28 +191,27 @@ def _read(site: Site, *options: str) -> tuple[Check, str]:
 
 
 def _captions(video: Check, messages: str, folder: Path) -> Check:
-    name = f"{YOUTUBE.name} captions"
     if video.state in {"fail", "skip"}:
         detail = "yt-dlp did not read the video, so it did not ask for the captions."
-        return Check(name, "skip", detail)
+        return Check(CAPTIONS_CHECK, "skip", detail)
     if video.state != "ok":
         detail = "With no data of the video, yt-dlp did not ask for the captions."
-        return Check(name, video.state, detail, MODEL_ROUTE.strip())
+        return Check(CAPTIONS_CHECK, video.state, detail, MODEL_ROUTE.strip())
     if any(folder.glob("*.json3")):
         detail = (
             "yt-dlp downloads the captions that a person made. "
             "The check does not read automatic captions."
         )
-        return Check(name, "ok", detail)
+        return Check(CAPTIONS_CHECK, "ok", detail)
     error = CAPTIONS_ERROR.search(messages)
     if error is None:
         detail = "yt-dlp reads the video, and gives no captions file and no error."
-        return Check(name, "down", detail, MODEL_ROUTE.strip())
+        return Check(CAPTIONS_CHECK, "down", detail, MODEL_ROUTE.strip())
     status = STATUS.search(error[0])
     state: State = "refused" if REFUSAL.search(error[0]) else "down"
     answer = status[0] if status else "no answer"
     detail = f"yt-dlp reads the video, and its captions give {answer}."
-    return Check(name, state, detail, MODEL_ROUTE.strip())
+    return Check(CAPTIONS_CHECK, state, detail, MODEL_ROUTE.strip())
 
 
 def check_youtube() -> list[Check]:
@@ -227,9 +227,12 @@ def check_site(site: Site) -> Check:
     return _read(site, *DATA_ONLY)[0]
 
 
-def doctor_checks() -> list[Callable[[], Check | list[Check]]]:
+def doctor_checks() -> list[DoctorCheck]:
     """Give the checks of YouTube and of each other site for `lmt doctor`."""
     return [
-        check_youtube,
-        *(functools.partial(check_site, site) for site in OTHER_SITES),
+        DoctorCheck((YOUTUBE.name, CAPTIONS_CHECK), check_youtube),
+        *(
+            DoctorCheck((site.name,), functools.partial(check_site, site))
+            for site in OTHER_SITES
+        ),
     ]

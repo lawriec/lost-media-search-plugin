@@ -15,11 +15,12 @@ from collections.abc import Iterator
 from pathlib import Path
 
 import pytest
+from lost_media_toolkit.models import config
 from lost_media_toolkit.models.errors import SetupMissingError
 
 from tests.toolkit.commands.test_cli import COMMANDS, listed_commands
 from tests.toolkit.commands.test_doctor import LOCAL_CHECKS
-from tests.toolkit.commands.test_investigation import SECTIONS
+from tests.toolkit.commands.test_investigation import SECTIONS, headings
 
 SKILL = Path(__file__).parents[3] / (
     "plugins/lost-media-toolkit/skills/lost-media-search"
@@ -35,16 +36,18 @@ def start(
     cwd: Path,
     env: dict[str, str] | None = None,
     torrent: bool = False,
+    browser: bool = False,
 ) -> subprocess.CompletedProcess[str]:
     """Run `lmt` with the start command that the text of the skill gives.
 
-    The text gives one command for the base install and one with the torrent extra.
+    The text gives one command for the base install, and one for each extra.
     """
+    extra = "[torrent]" if torrent else "[browser]" if browser else 'toolkit"'
     text = (skill / "SKILL.md").read_text(encoding="utf-8")
     [command] = [
         line.replace("<skill folder>", str(skill))
         for line in START.findall(text)
-        if ("[torrent]" in line) == torrent
+        if extra in line
     ]
     return subprocess.run(
         [*shlex.split(command), *args],
@@ -95,7 +98,7 @@ def test_help_names_each_command(skill: Path, tmp_path: Path) -> None:
     result = start(skill, "--help", cwd=tmp_path)
 
     assert result.returncode == 0, result.stderr
-    assert listed_commands(result.stdout) == set(COMMANDS)
+    assert listed_commands(result.stdout) == list(COMMANDS)
     assert files_in(skill) == before
 
 
@@ -114,8 +117,7 @@ def without_keys(state: Path) -> dict[str, str]:
     env = {
         name: value
         for name, value in os.environ.items()
-        if name not in {"GEMINI_API_KEY", "GOOGLE_API_KEY"}
-        and not name.startswith("LMT_")
+        if name not in config.KEY_VARIABLES and not name.startswith("LMT_")
     }
     env["LMT_HOME"] = str(state)
     return env
@@ -136,14 +138,17 @@ def test_init_and_doctor_write_nothing_in_the_skill_folder(
 
     assert made.returncode == 0, made.stderr
     entry = (tmp_path / "test-case" / "INVESTIGATION.md").read_text(encoding="utf-8")
-    assert [line for line in entry.splitlines() if line.startswith("##")] == SECTIONS
+    assert headings(entry) == SECTIONS
     envelope = json.loads(doctor.stdout)
     assert doctor.returncode == 0, doctor.stderr
     checks = {check["name"]: check for check in envelope["result"]["checks"]}
     assert list(checks) == LOCAL_CHECKS
     assert checks["Gemini key"]["state"] == "skip"
     assert "https://aistudio.google.com/apikey" in checks["Gemini key"]["remedy"]
+    assert checks["Kagi key"]["state"] == "skip"
+    assert "https://kagi.com/api/keys" in checks["Kagi key"]["remedy"]
     assert checks["torrent"]["state"] == "skip"
+    assert checks["browser"]["state"] == "skip"
     programs = [
         checks[name] for name in ("state folder", "uv", "ffmpeg", "yt-dlp", "ia")
     ]
@@ -182,3 +187,27 @@ def test_the_base_install_has_no_libtorrent_and_says_so(
     assert result.returncode == SetupMissingError.exit_code, result.stderr
     assert envelope["error"]["code"] == "extra_missing"
     assert "toolkit[torrent]" in envelope["error"]["next"]
+
+
+def test_the_base_install_has_no_playwright_and_says_so(
+    skill: Path, tmp_path: Path
+) -> None:
+    """With no extra, `lmt browser` gives exit code 3 and the start command."""
+    result = start(skill, "browser", "http://127.0.0.1:9/", "--json", cwd=tmp_path)
+
+    envelope = json.loads(result.stdout)
+    assert result.returncode == SetupMissingError.exit_code, result.stderr
+    assert envelope["error"]["code"] == "extra_missing"
+    assert "toolkit[browser]" in envelope["error"]["next"]
+
+
+def test_the_search_of_the_indexes_starts_in_the_base_install(
+    skill: Path, tmp_path: Path
+) -> None:
+    """It needs no libtorrent. A wrong name stops it before the first request."""
+    args = ("torrent", "search", "x", "--index", "no-index", "--json")
+
+    result = start(skill, *args, cwd=tmp_path)
+
+    envelope = json.loads(result.stdout)
+    assert envelope["error"]["code"] == "unknown_index", result.stderr

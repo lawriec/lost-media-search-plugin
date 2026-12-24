@@ -8,17 +8,19 @@ from functools import partial
 from pathlib import Path
 
 from lost_media_toolkit.client import ffmpeg, http, state, terminal
-from lost_media_toolkit.client.files import result_path
-from lost_media_toolkit.models import config, transcript
+from lost_media_toolkit.client.files import check_out, result_path
+from lost_media_toolkit.models import config, prices, transcript
 from lost_media_toolkit.models.errors import (
     InvalidInputError,
     Partial,
     ServiceFailedError,
     ToolkitError,
 )
+from lost_media_toolkit.models.prices import Tokens
 from lost_media_toolkit.models.timestamps import clock
 from lost_media_toolkit.models.transcript import OVERLAP, Line
 from lost_media_toolkit.services import media_source, model_service
+from lost_media_toolkit.services.ledger import Ledger
 from lost_media_toolkit.services.media_source import Source, Span
 from lost_media_toolkit.services.model_service import Answer, ModelService
 
@@ -35,6 +37,8 @@ INSTRUCTION = (
 REQUEST = "Write the transcript."
 FLAC = "audio/flac"
 FOLDER = "transcripts"
+# The output tokens for each second of speech, with the thought tokens.
+TEXT_RATE = 10
 MINUTE = 60
 CONTINUES = " The same command continues with the next part."
 
@@ -52,13 +56,12 @@ class Job:
 
 @dataclass
 class Transcript:
-    """The transcript so far, with the usage of its finished parts."""
+    """The transcript so far, with its finished parts."""
 
     path: Path | None = None
     total: int = 0
     starts: list[float] = field(default_factory=list)
     done: list[list[Line]] = field(default_factory=list)
-    usage: dict[str, int] = field(default_factory=dict)
     model: str = ""
 
     def as_dict(self) -> dict[str, object]:
@@ -69,8 +72,16 @@ class Transcript:
             "parts_total": self.total,
             "complete": len(self.done) == self.total,
             "model": self.model,
-            "usage": self.usage,
         }
+
+
+@dataclass(frozen=True)
+class Place:
+    """Where a job keeps its work: the ledger, the record, and the key of its media."""
+
+    ledger: Ledger
+    record: Path
+    identity: str
 
 
 def parts(start: float, end: float, length: float) -> list[tuple[float, float]]:
@@ -85,8 +96,8 @@ def parts(start: float, end: float, length: float) -> list[tuple[float, float]]:
     return [*found, (start, end)]
 
 
-def estimate(job: Job) -> tuple[int, int]:
-    """Give the estimated input tokens and the number of parts, or stop."""
+def estimate(job: Job) -> tuple[Tokens, int]:
+    """Give the estimated tokens and the number of parts, or stop."""
     if not job.source.has_audio:
         message = f"{job.source.name} has no sound."
         raise _unusable(message, "use lmt ask for a silent film.", "no_sound")
@@ -100,25 +111,42 @@ def estimate(job: Job) -> tuple[int, int]:
         )
         raise _unusable(message, next_step, "no_length")
     found = _parts(job, job.source.duration)
+    return _tokens(found), len(found)
+
+
+def _tokens(ranges: list[tuple[float, float]]) -> Tokens:
     # The overlap of the parts also costs tokens.
-    heard = sum(end - start for start, end in found)
-    return round(heard * media_source.AUDIO_RATE), len(found)
+    heard = sum(end - start for start, end in ranges)
+    return Tokens(
+        input=round(heard * media_source.AUDIO_RATE),
+        cached=0,
+        output=round(heard * TEXT_RATE),
+    )
 
 
-def transcribe(job: Job) -> Transcript:
-    """Write the transcript, and continue one that stopped before its end."""
+def transcribe(job: Job, ledger: Ledger) -> Transcript:
+    """Write the transcript, and continue one that stopped before its end.
+
+    The cost limit is checked for all parts that remain, before the upload.
+    """
     _, total = estimate(job)
+    if job.out is not None:
+        check_out(job.out)
     path = job.source.path
     identity = model_service.file_key(path) if path else job.source.url
     record = state.ensure(FOLDER) / f"{_key(job, identity)}.json"
+    place = Place(ledger, record, identity)
     made = _saved(record)
     made.total = total
     try:
         if made.done:
-            _write(made, job)
+            _write(made, job, ledger.folder)
         with http.Client() as client:
             service = ModelService(client, model_service.PACED)
-            _continue(job, service, identity, made, record)
+            rest = _parts(job, job.source.duration)[len(made.done) :]
+            if rest:
+                ledger.check(prices.gemini(job.model, _tokens(rest)).usd)
+            _continue(job, service, place, made)
     except ToolkitError as error:
         if made.done:
             error.partial = _partial(made, error)
@@ -127,32 +155,40 @@ def transcribe(job: Job) -> Transcript:
     return made
 
 
-def _continue(
-    job: Job, service: ModelService, identity: str, made: Transcript, record: Path
-) -> None:
-    place, duration = _place(job, service, identity)
+def _continue(job: Job, service: ModelService, place: Place, made: Transcript) -> None:
+    media, duration = _media(job, service, place.identity)
     ranges = _parts(job, duration)
     made.total = len(ranges)
     for number, (start, end) in enumerate(ranges, 1):
         if number <= len(made.done):
             continue
+        place.ledger.check(
+            prices.gemini(job.model, _tokens([(start, end)])).usd,
+            not_done=f"part {number} and the parts after it did not go to the service.",
+        )
         terminal.progress(
             f"part {number} of {len(ranges)}: {clock(start)} to {clock(end)}"
         )
         try:
             answer = service.ask(
-                job.model, INSTRUCTION, _sound(place, start, end), REQUEST
+                job.model, INSTRUCTION, _sound(media, start, end), REQUEST
             )
         except ServiceFailedError as error:
             if error.code == model_service.RECITATION:
                 error.next_step = _after_recitation(job, start, end)
             raise
+        # The part is paid, so a failure of a file or of the ledger does not stop the
+        # other one. The record gets the part before the file, which can fail.
+        try:
+            if answer.text and answer.complete:
+                _add(made, answer, start)
+                state.write_json(place.record, _as_record(made))
+                _write(made, job, place.ledger.folder)
+                state.write_json(place.record, _as_record(made))
+        finally:
+            place.ledger.add(prices.gemini(job.model, answer.tokens))
+        model_service.check_text(answer)
         _check_complete(answer, number)
-        _add(made, answer, start)
-        # The part is paid, so the record gets it before the file, which can fail.
-        state.write_json(record, _as_record(made))
-        _write(made, job)
-        state.write_json(record, _as_record(made))
 
 
 def _parts(job: Job, duration: float | None) -> list[tuple[float, float]]:
@@ -160,7 +196,7 @@ def _parts(job: Job, duration: float | None) -> list[tuple[float, float]]:
     return parts(job.span.start or 0, min(ends), job.part_minutes * MINUTE)
 
 
-def _place(
+def _media(
     job: Job, service: ModelService, identity: str
 ) -> tuple[dict[str, object], float | None]:
     """Give the media part with no range, and its length."""
@@ -180,11 +216,11 @@ def _flac(path: Path, folder: Path) -> Path:
     return target
 
 
-def _sound(place: dict[str, object], start: float, end: float) -> dict[str, object]:
+def _sound(media: dict[str, object], start: float, end: float) -> dict[str, object]:
     processing = media_source.static(Span(start, end))
-    if place["type"] == media_source.VIDEO:
+    if media["type"] == media_source.VIDEO:
         processing["content_layers"] = ["audio"]
-    return {**place, "processing": processing}
+    return {**media, "processing": processing}
 
 
 def _check_complete(answer: Answer, number: int) -> None:
@@ -224,18 +260,26 @@ def _add(made: Transcript, answer: Answer, start: float) -> None:
     made.done.append(transcript.parse(answer.text, start))
     made.starts.append(start)
     made.model = answer.model
-    made.usage = {
-        name: made.usage.get(name, 0) + count for name, count in answer.usage.items()
-    }
 
 
-def _write(made: Transcript, job: Job) -> None:
+def _write(made: Transcript, job: Job, investigation: Path) -> None:
     lines: list[Line] = []
     for start, new in zip(made.starts, made.done, strict=True):
         lines = transcript.join(lines, new, start=start)
     try:
-        if made.path is None or job.out is not None:
-            made.path = result_path("transcribe", job.source.name, "txt", out=job.out)
+        # The first parts can have their file in the folder of another investigation.
+        if (
+            made.path is None
+            or job.out is not None
+            or investigation not in made.path.parents
+        ):
+            made.path = result_path(
+                "transcribe",
+                job.source.name,
+                "txt",
+                out=job.out,
+                investigation=investigation,
+            )
         made.path.parent.mkdir(parents=True, exist_ok=True)
         made.path.write_text(config.redact(transcript.render(lines)), encoding="utf-8")
     except OSError as error:
@@ -271,7 +315,6 @@ def _as_record(made: Transcript) -> dict[str, object]:
         "path": str(made.path) if made.path else None,
         "starts": made.starts,
         "done": made.done,
-        "usage": made.usage,
         "model": made.model,
     }
 
@@ -284,7 +327,6 @@ def _saved(record: Path) -> Transcript:
         path=Path(data["path"]) if data["path"] else None,
         starts=data["starts"],
         done=[[Line(*line) for line in part] for part in data["done"]],
-        usage=data["usage"],
         model=data["model"],
     )
 

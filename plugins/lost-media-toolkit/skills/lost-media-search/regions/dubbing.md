@@ -21,7 +21,7 @@ Each address below answered a script in 2026-12, if its entry does not say somet
   Wikipedia in other languages and the alternative titles of IMDb also give foreign broadcasts.
 - **The sales list of the distributor.**
   A distributor can publish a PDF with the countries and the channels that bought a series, often with "sales to date" in its name.
-  Look on its site, then list the archived PDF files with `lmt wayback "<site of the distributor>" --match domain --mime application/pdf --collapse urlkey`.
+  Look on its site, then list the archived PDF files with `lmt archive list "<site of the distributor>" --match domain --mime application/pdf --collapse urlkey`.
   Search each country and channel of the list.
 - **The local title.**
   Search the title of each dub on the video sites, the auction sites and the forums of that country.
@@ -95,35 +95,33 @@ Each database gives the voices of the dubs, and many also give the studio and th
 
 | Language | Database | Access (checked 2026-12) |
 | --- | --- | --- |
-| Many languages | The Dubbing Database, `dubdb.fandom.com` | Wiki API |
-| Arabic, Cantonese, Hebrew, Thai and many more | Lost Dubbing Wiki, `lostdubbing.fandom.com` | Wiki API |
-| Chinese (Taiwan) | 台灣配音維基, `vocustaiwan.fandom.com/zh-tw` | Wiki API |
-| English | Dubbing Wikia, `dubbing.fandom.com`: English dubs of foreign media, with the studios | Wiki API |
+| Many languages | The Dubbing Database, `dubdb.fandom.com` | `lmt wiki` |
+| Arabic, Cantonese, Hebrew, Thai and many more | Lost Dubbing Wiki, `lostdubbing.fandom.com` | `lmt wiki` |
+| Chinese (Taiwan) | 台灣配音維基, `vocustaiwan.fandom.com/zh-tw` | `lmt wiki` |
+| English | Dubbing Wikia, `dubbing.fandom.com`: English dubs of foreign media, with the studios | `lmt wiki` |
 | French (France) | RS Doublage, `https://www.rsdoublage.com/dessins-animes-a.html` | Lists by letter; `films-a`, `series-a` and the other kinds have the same form |
 | French (Quebec) | Doublage Québec, `https://www.doublagequebec.com/` | The titles are free, but the casts and the search need a paid access |
 | German | Deutsche Synchronkartei, `https://www.synchronkartei.de/suche?q=<words>` | The search also finds roles, episodes, dub studios, the dialogue writer (Dialogbuch) and the dialogue director (Dialogregie) |
-| Hindi | Hindi Dubbing Wiki, `hindi-dubbing.fandom.com` | Wiki API |
+| Hindi | Hindi Dubbing Wiki, `hindi-dubbing.fandom.com` | `lmt wiki` |
 | Hungarian, cinema films | ISzDb, `https://iszdb.hu/?oldal=ker_eredmeny&holkeres=3&mitkeres=<title>` | Answers. It numbers each Hungarian dub of a film ("1. magyar változat") |
 | Hungarian, also series and cartoons | Szinkronok.hu, `https://szinkronok.hu/?module=movies&action=list&category=rajzfilmsorozat` | Lists by letter; `sorozat` gives the live series |
 | Italian | Il mondo dei doppiatori, `https://www.antoniogenna.net/doppiaggio/anim.htm` | Lists by letter; `film.htm` and `telefilm.htm` give films and series |
-| Polish | Dubbingpedia, `https://dubbingpedia.pl/w/api.php` | Wiki API. It gives the cast, the studio, the director and the TV station |
-| Portuguese (Brazil) | Dublapédia, `dublagem.fandom.com` | Wiki API |
-| Spanish (Latin America) | Doblaje Wiki, `doblaje.fandom.com/es` | Wiki API |
+| Polish | Dubbingpedia, `dubbingpedia.pl` | `lmt wiki`. It gives the cast, the studio, the director and the TV station |
+| Portuguese (Brazil) | Dublapédia, `dublagem.fandom.com` | `lmt wiki` |
+| Spanish (Latin America) | Doblaje Wiki, `doblaje.fandom.com/es` | `lmt wiki` |
 | Spanish (Spain) | eldoblaje, `https://www.eldoblaje.com/` | Its name gave a DNS error; see below |
 | Swedish, and some Norwegian | Dubbningshemsidan, `https://www.dubbningshemsidan.se/` | It refuses a script (HTTP 403); see below |
-| Turkish | Dublaj Wikia, `dublaj.fandom.com/tr`: a small wiki | Wiki API |
+| Turkish | Dublaj Wikia, `dublaj.fandom.com/tr`: a small wiki | `lmt wiki` |
 
-- **"Wiki API" in the table.**
-  The file about wikis gives the search line for a Fandom wiki.
-  Put the host of the table, with its language part, in the place of `<wiki>`.
-  For Dubbingpedia, use the address in the table.
+- **`lmt wiki` in the table.**
+  Search the wiki with `lmt wiki search <host> "<words>"`, and give the host with its language part.
 
 - **eldoblaje.**
   Each dub has a page with a number, so search the web for `eldoblaje.com <Spanish title>` to get the number.
-  If the site does not answer, read the page with `lmt wayback "www.eldoblaje.com/datos/FichaPelicula.asp?id=<number>" --get latest --text`.
+  If the site does not answer, read the page with `lmt archive get "www.eldoblaje.com/datos/FichaPelicula.asp?id=<number>" --text`.
 
 - **Dubbningshemsidan.**
-  List its archived credits with `lmt wayback www.dubbningshemsidan.se/credits/ --match prefix --collapse urlkey`, and read a page with `--get latest --text`.
+  List its archived credits with `lmt archive list www.dubbningshemsidan.se/credits/ --match prefix --collapse urlkey`, and read a page with `lmt archive get "<address>" --text`.
 
 - **French dubs.**
   The dubs from France, Quebec and Belgium are different dubs, so check each French database.
@@ -135,12 +133,12 @@ Each database gives the voices of the dubs, and many also give the studio and th
   This line lists one category:
 
   ```bash
-  curl -sGL -A "lost-media-toolkit" https://lostdubbing.fandom.com/api.php --data-urlencode action=query --data-urlencode list=categorymembers --data-urlencode "cmtitle=Category:Lost Arabic dubs" --data-urlencode cmlimit=500 --data-urlencode format=json --data-urlencode formatversion=2
+  lmt wiki category lostdubbing.fandom.com "Lost Arabic dubs"
   ```
 
 - **All the categories of that wiki.**
   One language can have more than one category, such as "Lost Mandarin dubs" and "Lost Taiwanese Mandarin dubs".
-  To see all their names, use `list=allcategories` with `acprefix=Lost` and `aclimit=500`.
+  To see all their names, run `lmt wiki search lostdubbing.fandom.com "Lost" --prefix --namespace 14 --limit 500`.
 
 - **Dubs with few known facts**: the pages `Unknown dubs/<language>` of the Dubbing Database, such as `Unknown dubs/Thai`, list them with the network.
 
@@ -152,7 +150,7 @@ Many dubs on VHS and in early broadcasts have no dub credits.
 2. Compare the voice with the actors that the database of that language lists for the same studio and period.
 3. Ask the community of that language to identify the voice.
    The users of the dub databases do this, for example on the forum of Il mondo dei doppiatori, `https://www.tapatalk.com/groups/altriforum/doppiaggio-f21/`.
-   Tapatalk refuses a script (HTTP 403, checked 2026-12), so give the link to the user.
+   Tapatalk refuses a script (HTTP 403, checked 2026-12), so use a browser.
 
 ## From a voice to a studio
 

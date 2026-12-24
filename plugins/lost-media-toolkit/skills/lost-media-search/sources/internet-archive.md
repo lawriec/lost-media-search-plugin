@@ -153,7 +153,7 @@ uvx --from internetarchive ia download DuckandC1951 --glob='*.thumbs/*' --destdi
 ## Download
 
 - **One file of an item.**
-  Before a large download, get the sizes with `ia list -c name,size`, and tell the user the size.
+  Before a large download, get the sizes with `ia list -c name,size`.
   Add `--dry-run` to see the addresses of the files that a line selects.
   Trap: a large download is often slow, and it can stop.
   Run the same line again: `ia` continues a partial file, and it skips each complete file (checked 2026-12).

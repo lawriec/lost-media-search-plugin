@@ -40,9 +40,9 @@ def test_an_empty_lmt_home_is_the_same_as_none(monkeypatch: pytest.MonkeyPatch) 
 
 def test_ensure_makes_the_folder_and_its_parents(home: Path) -> None:
     """A part of the state folder is made when a command needs it."""
-    folder = state.ensure("searxng", "src")
+    folder = state.ensure("transcripts", "parts")
 
-    assert folder == home / "searxng" / "src"
+    assert folder == home / "transcripts" / "parts"
     assert folder.is_dir()
 
 
@@ -65,6 +65,20 @@ def test_check_writable_writes_and_deletes_a_file(home: Path) -> None:
     """The doctor check leaves no file behind."""
     assert state.check_writable() == home
     assert list(home.iterdir()) == []
+
+
+@pytest.mark.parametrize("name", ["locks/pace-example.org.lock", "pace/example.org"])
+def test_a_file_of_the_state_that_cannot_be_written_names_the_folder(
+    home: Path, name: str
+) -> None:
+    """The folder exists, but its files are read-only or of another user."""
+    (home / name).mkdir(parents=True)
+
+    with pytest.raises(SetupMissingError) as caught:
+        state.pace("example.org", 1.0, sleep=lambda _: None)
+
+    assert caught.value.code == "state_not_writable"
+    assert "LMT_HOME" in caught.value.next_step
 
 
 @pytest.mark.usefixtures("home")
@@ -118,7 +132,7 @@ def test_pace_reads_a_damaged_file_as_no_earlier_request(home: Path) -> None:
 def test_write_private_makes_a_file_that_only_the_user_can_read(
     tmp_path: Path,
 ) -> None:
-    """Settings with a proxy password have mode 0600."""
+    """A file with a private value has mode 0600."""
     path = tmp_path / "a" / "settings.yml"
 
     state.write_private(path, "secret: x\n")
@@ -301,3 +315,42 @@ def test_a_failed_private_write_leaves_no_temporary_file(
         state.write_private(tmp_path / "a" / "settings.yml", "x")
 
     assert list((tmp_path / "a").iterdir()) == []
+
+
+def add_file(folder: Path, name: str, size: int, changed: float) -> Path:
+    """Write a file with a size and a time."""
+    folder.mkdir(parents=True, exist_ok=True)
+    path = folder / name
+    path.write_bytes(b"x" * size)
+    os.utime(path, (changed, changed))
+    return path
+
+
+def test_the_oldest_files_go_when_a_folder_is_too_large(home: Path) -> None:
+    """The newest files stay, and a file of another type stays too."""
+    old, middle, new = (add_file(home, f"{n}.json", 40, n) for n in (1, 2, 3))
+    lock = add_file(home, "x.lock", 400, 0)
+
+    state.drop_oldest(home, 100)
+
+    assert not old.exists()
+    assert all(path.exists() for path in (middle, new, lock))
+
+
+def test_the_files_that_are_too_old_go(home: Path) -> None:
+    """The age is the time since the last write."""
+    old, new = (add_file(home, f"{changed}.json", 1, changed) for changed in (10, 20))
+
+    state.drop_older(home, 15, clock=lambda: 30.0)
+
+    assert not old.exists()
+    assert new.exists()
+
+
+def test_a_file_that_another_command_deleted_is_not_an_error(home: Path) -> None:
+    """A link with no target stands for a file that goes during the read."""
+    home.mkdir()
+    (home / "gone.json").symlink_to(home / "nothing")
+
+    state.drop_older(home, 0)
+    state.drop_oldest(home, 0)

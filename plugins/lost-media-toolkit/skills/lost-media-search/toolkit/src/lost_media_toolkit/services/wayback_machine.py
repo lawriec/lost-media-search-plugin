@@ -1,64 +1,67 @@
 """The Wayback Machine: the CDX list of captures, and the bytes of one capture."""
 
-import calendar
 import re
-from collections.abc import Callable
-from dataclasses import dataclass, replace
+from dataclasses import dataclass
 from datetime import UTC, datetime
 from pathlib import Path
+from typing import Any
+from urllib.parse import quote
 
 import httpx
 
-from lost_media_toolkit.client import files, http, terminal
-from lost_media_toolkit.models.errors import ServiceFailedError, ToolkitError
-from lost_media_toolkit.models.results import Check, service_problem
-from lost_media_toolkit.models.timestamps import moment
-from lost_media_toolkit.services import pages
+from lost_media_toolkit.client import http, terminal
+from lost_media_toolkit.models.captures import (
+    BY_ADDRESS,
+    WAYBACK,
+    Answer,
+    Capture,
+    Collector,
+    Question,
+    State,
+)
+from lost_media_toolkit.models.errors import (
+    NetworkBlockedError,
+    RateLimitedError,
+    ServiceFailedError,
+    ToolkitError,
+)
+from lost_media_toolkit.models.results import Check, DoctorCheck, service_problem
+from lost_media_toolkit.models.timestamps import LATEST, in_period
 
 CDX_URL = "https://web.archive.org/cdx/search/cdx"
 AVAILABLE_URL = "https://archive.org/wayback/available"
-FIELDS = ("timestamp", "original", "mimetype", "statuscode", "digest", "length")
-LATEST = "latest"
+FIELDS = (
+    "urlkey",
+    "timestamp",
+    "original",
+    "mimetype",
+    "statuscode",
+    "digest",
+    "length",
+)
 SERVED = re.compile(r"/web/([0-9]{14})id_/(.+)$")
 RESUME_ROWS = 2
 NOT_FOUND = 404
 ARCHIVED_STATUSES = tuple(range(400, 500))
-TIMESTAMP_DIGITS = 14
-CLOCK = ((8, 23), (10, 59), (12, 59))
+NO_VALUE = "-"
 RUNTIME_ERROR = "x-archive-wayback-runtime-error"
 BLOCKED_SITE = "Blocked Site Error"
 SITE_EXCLUDED = "site_excluded"
 CHECK_URL = "example.com"
 HOSTS = "archive.org and web.archive.org"
-INSTEAD = "Use `lmt commoncrawl`, which has other captures."
-LATER = "Try `lmt wayback` again after some minutes."
+INSTEAD = "Use `lmt archive` with `--in commoncrawl`, which has other captures."
+LATER = "Try `lmt archive` again after some minutes."
 
 
 @dataclass(frozen=True)
-class Query:
-    """The options of one CDX list."""
-
-    url: str
-    since: str | None = None
-    until: str | None = None
-    match: str = "exact"
-    mime: str | None = None
-    status: int | None = None
-    collapse: str | None = None
-    limit: int = 1000
-    resume: str | None = None
-
-
-@dataclass(frozen=True)
-class Capture:
-    """The bytes of one capture, written to `path`."""
+class Saved:
+    """The facts of one capture in a file. `note` is a warning for its user."""
 
     timestamp: str
-    original: str
-    statuscode: int
+    url: str
+    status: int
     content_type: str
-    length: int
-    path: Path
+    note: str | None
 
 
 def playback_url(timestamp: str, original: str) -> str:
@@ -81,10 +84,10 @@ def _excluded(url: str) -> ServiceFailedError:
         f"web.archive.org gave '{BLOCKED_SITE}'.",
         not_done="the command got no captures, because the archive shows no "
         "capture of an excluded site.",
-        next_step=f"a retry does not help. Search Common Crawl with "
-        f"'lmt commoncrawl {url}', then the other web archives that list captures, "
-        "such as the UK Web Archive, Archive-It, Arquivo.pt, and Library and "
-        "Archives Canada, and then archive.today for single pages.",
+        next_step="a retry does not help. Common Crawl can have captures: "
+        f'`lmt archive list "{url}" --in commoncrawl`. So can the other web archives '
+        "that list captures, such as the UK Web Archive, Archive-It, Arquivo.pt, "
+        "and Library and Archives Canada, and archive.today for single pages.",
         code=SITE_EXCLUDED,
     )
 
@@ -119,45 +122,103 @@ def _rows(data: object) -> tuple[list[dict[str, str]], str | None]:
     if not table:
         return [], resume
     header, *rows = table
-    return [dict(zip(header, row, strict=False)) for row in rows], resume
+    if any(len(row) != len(header) for row in rows):
+        detail = "a row has another number of cells"
+        raise _bad_answer(detail)
+    return [dict(zip(header, row, strict=True)) for row in rows], resume
+
+
+def _number(text: str) -> int | None:
+    return int(text) if text.isdigit() else None
+
+
+def _capture(row: dict[str, str]) -> Capture:
+    timestamp, url = row["timestamp"], row["original"]
+    return Capture(
+        archive=WAYBACK,
+        key=row["urlkey"],
+        timestamp=timestamp,
+        url=url,
+        mime=row["mimetype"],
+        status=_number(row["statuscode"]),
+        digest=None if row["digest"] == NO_VALUE else row["digest"],
+        record_size=_number(row["length"]),
+        extra={"playback_url": playback_url(timestamp, url)},
+    )
+
+
+def _filters(question: Question) -> list[str]:
+    """Give the filters of the CDX server, which are patterns for the full field.
+
+    The URL key has small letters, and its parameters are in another order than in
+    the address, so a parameter can come after the extension.
+    """
+    filters = []
+    if question.mime is not None:
+        filters.append(f"mimetype:{re.escape(question.mime)}")
+    if question.status is not None:
+        filters.append(f"statuscode:{question.status}")
+    if question.extensions:
+        either = "|".join(map(re.escape, question.extensions))
+        filters.append(rf"urlkey:.*\.({either})([?&].*)?")
+    if question.word is not None:
+        word = question.word.lower()
+        forms = {re.escape(word), re.escape(quote(word).lower())}
+        filters.append(rf"urlkey:[^)]*\).*({'|'.join(sorted(forms))}).*")
+    return filters
 
 
 def list_captures(
-    client: http.Client, query: Query
-) -> tuple[list[dict[str, str]], str | None]:
-    """Give the captures of a CDX query, and the resume key when there are more."""
+    client: http.Client, question: Question, lines: int, resume: str | None = None
+) -> tuple[list[Capture], str | None]:
+    """Give the captures of one CDX query, and the resume key when there are more."""
     params: dict[str, str | int | list[str]] = {
-        "url": query.url,
+        "url": question.url,
         "output": "json",
         "fl": ",".join(FIELDS),
-        "limit": query.limit,
+        "limit": lines,
         "showResumeKey": "true",
     }
+    # The server compares only the digests of lines that are next to each other, and
+    # these can be different addresses when the match is not exact.
+    is_exact = question.match == "exact"
+    collapses = is_exact or question.collapse == BY_ADDRESS
     optional = {
-        "matchType": None if query.match == "exact" else query.match,
-        "from": query.since,
-        "to": query.until,
-        "collapse": query.collapse,
-        "resumeKey": query.resume,
+        "matchType": None if is_exact else question.match,
+        "from": question.since,
+        "to": question.until,
+        "collapse": question.collapse if collapses else None,
+        "resumeKey": resume,
     }
     params.update({key: value for key, value in optional.items() if value})
-    filters = [
-        f"{name}:{value}"
-        for name, value in (("mimetype", query.mime), ("statuscode", query.status))
-        if value is not None
-    ]
+    filters = _filters(question)
     if filters:
         params["filter"] = filters
-    rows, resume = _rows(_cdx(client, query.url, params))
+    rows, more = _rows(_cdx(client, question.url, params))
+    return [_capture(row) for row in rows], more
+
+
+def ask(
+    question: Question,
+    collector: Collector,
+    place: dict[str, Any] | None,
+    lines: int,
+) -> Answer:
+    """Read one part of the captures, which starts at the resume key in `place`."""
+    resume = place["resume"] if place is not None else None
+    try:
+        with http.Client() as client:
+            rows, more = list_captures(client, question, lines, resume)
+    except (NetworkBlockedError, RateLimitedError, ServiceFailedError) as error:
+        answer = _failed(error)
+        if answer.state == "failed":
+            answer.place = {"resume": resume}
+        return answer
     for row in rows:
-        row["playback_url"] = playback_url(row["timestamp"], row["original"])
-    return rows, resume
-
-
-def captures(query: Query) -> tuple[list[dict[str, str]], str | None]:
-    """Give the captures of a CDX query, and the resume key when there are more."""
-    with http.Client() as client:
-        return list_captures(client, query)
+        collector.offer(row)
+    if more is None:
+        return Answer(count=collector.count)
+    return Answer("more", count=collector.count, place={"resume": more})
 
 
 def _dig(data: object, *keys: str) -> object:
@@ -197,10 +258,6 @@ def _closest(client: http.Client, url: str, requested: str) -> str | None:
     return rows[0].get("timestamp") if rows else None
 
 
-def _inside(timestamp: str, requested: str) -> bool:
-    return requested == LATEST or timestamp.startswith(requested)
-
-
 def find(client: http.Client, url: str, requested: str) -> str | None:
     """Give the timestamp of the capture nearest to `requested`, or None.
 
@@ -210,36 +267,12 @@ def find(client: http.Client, url: str, requested: str) -> str | None:
     The API gives only captures with status 200, and the nearest capture can be
     a redirect.
     So the CDX query also comes when the capture of the API is outside the
-    requested time.
+    requested period.
     """
     found = _available(client, url, requested)
-    if found is not None and _inside(found, requested):
+    if found is not None and in_period(found, requested):
         return found
     return _closest(client, url, requested) or found
-
-
-def _edge(requested: str, fill: str) -> datetime:
-    """Give the first second (fill "0") or the last second (fill "9") of a period.
-
-    The digits of a loose timestamp are a period, such as a year or a month.
-    """
-    digits = requested.ljust(TIMESTAMP_DIGITS, fill)
-    year = int(digits[:4])
-    month = min(max(int(digits[4:6]), 1), 12)
-    day = min(max(int(digits[6:8]), 1), calendar.monthrange(year, month)[1])
-    hour, minute, second = (min(int(digits[at : at + 2]), top) for at, top in CLOCK)
-    return datetime(year, month, day, hour, minute, second, tzinfo=UTC)
-
-
-def _warn_far(requested: str, timestamp: str) -> None:
-    if not _inside(timestamp, requested):
-        first, last = _edge(requested, "0"), _edge(requested, "9")
-        time = moment(timestamp)
-        distance = first - time if time < first else time - last
-        terminal.warn(
-            f"the capture at {timestamp} is not at the requested time "
-            f"{requested}: the distance is {distance}."
-        )
 
 
 def _redirect(response: httpx.Response) -> str | None:
@@ -259,95 +292,87 @@ def _redirect(response: httpx.Response) -> str | None:
     return None
 
 
-def get(client: http.Client, url: str, requested: str, path: Path) -> Capture | None:
-    """Write the original bytes of the capture nearest to `requested` to `path`.
+def download(client: http.Client, url: str, time: str, path: Path) -> Saved | None:
+    """Write the original bytes of the capture at `time` to `path`.
 
-    When the availability API and the CDX query fail, the playback URL with the
-    requested time is the last step, because the archive redirects it to the
-    nearest capture.
-    A warning names a capture outside the requested time, and a redirect
-    capture that the playback followed to another address, also when that
-    address has no capture.
-    Give None when there is no capture.
+    The archive goes to the nearest capture when there is none at that time. The
+    notes name a redirect capture that the playback followed to another address.
+    Give None when there is no capture, and a warning when the reason is a redirect
+    to an address with no capture.
     """
-    try:
-        timestamp = find(client, url, requested)
-    except ServiceFailedError as error:
-        if error.code == SITE_EXCLUDED:
-            raise
-        terminal.warn(
-            f"the CDX server failed, so the command asks for the capture "
-            f"directly: {error.message}"
-        )
-        timestamp = (
-            datetime.now(UTC).strftime("%Y%m%d%H%M%S")
-            if requested == LATEST
-            else requested
-        )
-    if timestamp is None:
-        return None
-    response = client.download(
-        playback_url(timestamp, url), path, allow=ARCHIVED_STATUSES
-    )
+    response = client.download(playback_url(time, url), path, allow=ARCHIVED_STATUSES)
     served = SERVED.search(response.url.raw_path.decode())
-    timestamp, original = served.groups() if served else (timestamp, url)
+    timestamp, original = served.groups() if served else (time, url)
     redirect = _redirect(response)
-    if response.status_code == NOT_FOUND and "Memento-Datetime" not in response.headers:
-        path.unlink()
+    if response.is_client_error and "Memento-Datetime" not in response.headers:
+        if BLOCKED_SITE in response.headers.get(RUNTIME_ERROR, ""):
+            raise _excluded(original)
+        http.check_ok(response, allow=(NOT_FOUND,))
         if redirect is not None:
             terminal.warn(
                 f"{redirect} to {original}, and the archive has no capture of that "
                 f"address. Search for {original} in other archives."
             )
         return None
-    if redirect is not None:
-        terminal.warn(
-            f"{redirect}, so the file holds the capture of {original} at {timestamp}."
-        )
-    _warn_far(requested, timestamp)
-    return Capture(
-        timestamp=timestamp,
-        original=original,
-        statuscode=response.status_code,
-        content_type=response.headers.get("Content-Type", ""),
-        length=path.stat().st_size,
-        path=path,
-    )
-
-
-def save(
-    url: str, requested: str, *, text: bool, out: Path | None
-) -> tuple[Capture, Path | None] | None:
-    """Write the capture nearest to `requested` to a file, and its text when asked.
-
-    The bytes go to a temporary file first, so that no capture and no error
-    leave a file, and a file at `out` changes only when a capture arrives.
-    Give the capture at its final path and the path of its text, or None when
-    there is no capture.
-    """
-    if out is None:
-        target = files.result_path("wayback", url, "part")
-    else:
-        out = out.resolve()
-        out.parent.mkdir(parents=True, exist_ok=True)
-        target = out.with_name(f".{out.name}.part")
-    try:
-        with http.Client() as client:
-            got = get(client, url, requested, target)
-    except BaseException:
-        target.unlink(missing_ok=True)
-        raise
-    if got is None:
-        target.unlink(missing_ok=True)
-        return None
-    path = out or files.result_path("wayback", url, pages.extension(got.content_type))
-    target.replace(path)
-    text_path = (
-        pages.write_text("wayback", url, path, got.content_type, out=out)
-        if text
+    note = (
+        f"{redirect}, so the file holds the capture of {original} at {timestamp}."
+        if redirect is not None
         else None
     )
-    return replace(got, path=path), text_path
+    return Saved(
+        timestamp=timestamp,
+        url=original,
+        status=response.status_code,
+        content_type=response.headers.get("Content-Type", ""),
+        note=note,
+    )
+
+
+def _get(url: str, requested: str, path: Path) -> Saved | None:
+    """Write the original bytes of the capture nearest to `requested` to `path`.
+
+    When the availability API and the CDX query fail, the playback URL with the
+    requested time is the last step, because the archive redirects it to the
+    nearest capture. Give None when there is no capture.
+    """
+    with http.Client() as client:
+        try:
+            timestamp = find(client, url, requested)
+        except ServiceFailedError as error:
+            if error.code == SITE_EXCLUDED:
+                raise
+            terminal.warn(
+                f"the CDX server failed, so the command asks for the capture "
+                f"directly: {error.message}"
+            )
+            timestamp = (
+                datetime.now(UTC).strftime("%Y%m%d%H%M%S")
+                if requested == LATEST
+                else requested
+            )
+        if timestamp is None:
+            return None
+        return download(client, url, timestamp, path)
+
+
+def _failed(error: ToolkitError) -> Answer:
+    state: State = "excluded" if error.code == SITE_EXCLUDED else "failed"
+    return Answer(state, error=error, nothing=True)
+
+
+def nearest(url: str, requested: str, path: Path) -> tuple[Saved | None, Answer]:
+    """Write the capture nearest to a time to `path`, and tell what the archive did."""
+    try:
+        saved = _get(url, requested, path)
+    except (NetworkBlockedError, RateLimitedError, ServiceFailedError) as error:
+        return None, _failed(error)
+    return saved, Answer(count=0 if saved is None else 1)
+
+
+def body(row: Capture, path: Path) -> Saved | None:
+    """Write the original bytes of one capture of a list to `path`."""
+    with http.Client() as client:
+        return download(client, row.url, row.timestamp, path)
 
 
 def check_wayback() -> Check:
@@ -355,7 +380,7 @@ def check_wayback() -> Check:
     try:
         with http.Client(probe=True) as client:
             http.json_body(client.get(AVAILABLE_URL, params={"url": CHECK_URL}))
-            list_captures(client, Query(url=CHECK_URL, limit=1))
+            list_captures(client, Question(CHECK_URL), 1)
     except ToolkitError as error:
         return service_problem(
             "Wayback", error, hosts=HOSTS, instead=INSTEAD, later=LATER
@@ -363,6 +388,6 @@ def check_wayback() -> Check:
     return Check("Wayback", "ok", "the availability API and the CDX server answer.")
 
 
-def doctor_checks() -> list[Callable[[], Check]]:
+def doctor_checks() -> list[DoctorCheck]:
     """Give the check of the Wayback Machine for `lmt doctor`."""
-    return [check_wayback]
+    return [DoctorCheck(("Wayback",), check_wayback)]

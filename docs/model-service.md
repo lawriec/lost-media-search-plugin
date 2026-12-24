@@ -2,6 +2,7 @@
 
 The commands `lmt ask` and `lmt transcribe` send audio and video to the Gemini API of Google.
 `docs/toolkit.md` tells how the toolkit works: the start command, the output contract, the shared core and the tests.
+`docs/costs.md` tells about the money: the ledger, the prices, the estimate and the cost limit.
 This file tells how the two commands use the service, and how the benchmark tests a model.
 
 | Module | Role |
@@ -31,8 +32,12 @@ The library makes the start of each command slower, and it does its own retries 
 - Each request has a time limit of 120 s, and `store: false`.
 - A daily limit stops the command at once with exit code 5 and the code `daily_limit`, because a retry cannot help.
   The code of the error is `quota_exceeded`, or the body names a quota with `PerDay`.
-  Another 429 gets the usual retries.
+  Another 429 gets the usual retries, apart from a refusal about money.
+- A refusal about money, for a question or an upload, gives `request_refused` (4) with no retry, and the next step sends the user to the page that the message of the service names.
+  A project with no credit gives 402, and a project at its spending cap gives 429.
+  When the message names no page, the next step gives the billing page of AI Studio.
 - A bad key gives `bad_key` (3), a model that does not exist gives `unknown_model` (2), and another refusal gives `request_refused` (4) with the message of the service.
+- The result gives no token count, and the ledger has the tokens of each answer.
 - When the answer is near to a published text, the service gives 400 with the code `recitation`, and the command gives `recitation` (4).
   The refusal is not the same each time.
   Of one reading of a novel, the service refused 176 s in 8 of 9 requests, 88 s in 1 of 6, and 44 s in 0 of 8.
@@ -69,8 +74,8 @@ The library makes the start of each command slower, and it does its own retries 
   `--high-detail` also uses it, and then the model loads the full range or the full video.
 - The times in an answer count from the start of the full media, also with offsets.
   For a cut, the instruction tells the model where the cut starts, and the length of the cut gives that time.
-- `--dry-run` sends nothing, and gives the tokens from the length: 30 for each second of audio, 100 of video, and 310 with `--high-detail`.
-  It is the upper limit for a video in the mode `auto`.
+- `--dry-run` sends nothing, and gives the tokens and the cost from the length: 30 tokens for each second of audio, 100 of video, and 310 with `--high-detail`.
+  For a video in the mode `auto`, the number is at most 85,000.
 
 ## Transcripts
 
@@ -84,6 +89,7 @@ The library makes the start of each command slower, and it does its own retries 
   When it stops at a limit or an error, the same command continues with the part that has no answer.
   A command never skips a part, because a reader cannot see the gap.
   The state folder gets each part before the file, so a file that cannot be written (`file_not_written`, 2) loses no paid part.
+  A path of `--out` that cannot be written stops the command before the first request (`not_writable`, 2).
 - An answer that stopped before its end gives `part_not_complete` (4), and a smaller `--part-minutes` corrects it.
 - After a `recitation` refusal, the same command often gets the same refusal.
   The message thus gives the range from the refused part to the end, with `--part-minutes 1`.
@@ -98,6 +104,7 @@ It is in `tests/toolkit/benchmark/`, and its `README.md` tells what each file ho
 
 `uv run task bench` asks each question with the code of `lmt ask`.
 Then a fixed judge model marks each answer against the correct one.
+It has no ledger, so no cost limit stops it.
 The task needs `GEMINI_API_KEY`, it costs about 0.80 USD with the marks of the judge, and CI does not run it.
 
 - `-- --model NAME` tests another model, and `-- --interval 0` is for a key with billing.

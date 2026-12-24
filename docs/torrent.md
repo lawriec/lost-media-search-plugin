@@ -1,19 +1,20 @@
 # The torrent commands
 
-`lmt torrent info` and `lmt torrent get` are commands of the toolkit `lmt`.
+`lmt torrent search`, `lmt torrent info` and `lmt torrent get` are commands of the toolkit `lmt`.
 `docs/toolkit.md` tells how the toolkit works: the start command, the output contract, the shared core and the tests.
-This file tells how the two torrent commands work.
+This file tells how the three torrent commands work.
 
 ## The commands
 
-`commands/torrent.py` holds the options and the results of the two commands.
-`services/torrent.py` holds the jobs: the checks before a download, the attempts, the lock and the end of a download.
+`commands/torrent.py` holds the options and the results of the three commands.
+`services/torrent_indexes.py` and `services/torrent_rows.py` hold the search, as the section "The search" tells.
+`services/torrent.py` holds the jobs of `info` and `get`: the checks before a download, the attempts, the lock and the end of a download.
 `client/bittorrent.py` holds each call to libtorrent.
 `models/torrent_files.py` holds the file list, the flags and the sizes, with no libtorrent.
 
 - `libtorrent` comes from the extra `torrent`.
   `bittorrent.py` imports it at the top of the module in a `try` block and keeps the `ImportError` in `LOAD_ERROR`, so each other command works in the base install.
-- With no libtorrent, a torrent command stops with exit code 3, and the code `extra_missing` gives the start command with the extra.
+- With no libtorrent, `info` and `get` stop with exit code 3, and the code `extra_missing` gives the start command with the extra.
   The code `libtorrent_not_loaded` is for a library that does not load on the platform, for example when `MSVCP140.dll` is missing on Windows.
   The wheel does not hold this file, so the remedy on Windows is the install of the Microsoft Visual C++ Redistributable.
 - `load_torrent_file` reads a `.torrent` file, and `parse_magnet_uri` reads a magnet.
@@ -58,7 +59,7 @@ This file tells how the two torrent commands work.
 - `DIR` is a new folder, or the folder of an earlier attempt for the same torrent.
   A folder with other files gives `dest_in_use`.
 - The command checks the selection before the download.
-  An index that is not in the list, or a pad file, gives `invalid_index`.
+  An index that is not in the list, a pad file, or a file with the flag `unsafe path` gives `invalid_index`.
   A torrent of the Internet Archive gives `use_http` with the HTTP URL of each selected file, because its web seeds stop a download of selected files at 96 to 98%.
   More than `--max-size` GB (10^9 bytes) gives `too_large`.
   Each of these has exit code 2.
@@ -80,6 +81,59 @@ This file tells how the two torrent commands work.
   Then it removes the executable bits of each downloaded file, because libtorrent sets them for a file that the torrent marks as executable.
   It deletes the `.parts` file, which holds the bytes of the edge pieces of the other files, and the resume file.
   It never runs or extracts a file.
-- Both commands announce to the trackers and the DHT, so other peers can see the IP address, and during a download the client also uploads.
+- `info` and `get` announce to the trackers and the DHT, so other peers can see the IP address, and during a download the client also uploads.
   A progress line goes to stderr each 10 s.
 - The result has `dest`, `files` (`index`, `path`, `size`, `done`), `progress`, `complete`, `attempts` and `stopped_reason` (`complete`, `no peers` or `no metadata`), and the envelope `files` give the absolute paths.
+
+## The search
+
+`lmt torrent search WORDS [--index NAME]...` asks each torrent index at the same time, and joins the rows by info hash.
+It works in the base install with no libtorrent.
+It sends nothing to a swarm, so no peer sees the IP address of the user.
+`services/torrent_indexes.py` holds the table of the indexes, the questions, the join and the check of `lmt doctor`.
+`services/torrent_rows.py` holds one reader for the answer of each index.
+
+| Index | Address | Form | Trap |
+| --- | --- | --- | --- |
+| `piratebay` | `https://apibay.org/q.php?q=<words>&cat=0` | JSON, up to 100 rows | With no result it gives one false row, with the ID 0 and a hash of zeros |
+| `bt4g` | `https://bt4gprx.com/search?q=<words>&page=rss` | RSS with a magnet, 15 rows | It gives no seeds, and the size is a text in the description. `&p=2` gives the same rows |
+| `bitsearch` | `https://bitsearch.eu/search?q=<words>` | HTML with a magnet, 20 rows | Each result has two equal magnet links. The date is month, day, year. `&page=2` gives new rows, and the command does not read them |
+| `nyaa` | `https://nyaa.si/?page=rss&q=<words>` | RSS with a hash, up to 75 rows | Japanese media |
+| `filemood` | `https://filemood.com/result?q=<words>` | HTML, 20 rows | It searches the names of the files inside a torrent. The hash is the end of the address of the page. It redirects a query with a hyphen or a quotation mark to one with only the words, and it left out the word "no" |
+
+- **The size.**
+  The Pirate Bay gives bytes.
+  BT4G, Bitsearch and Nyaa count in units of 1,024, also when they write MB, and Filemood counts in units of 1,000.
+  A row takes the size with the most exact last digit.
+- **Different values.**
+  The row takes the highest count of seeds and of leechers, and the oldest date.
+  The name, the number of files and the address of the `.torrent` file come from the first index that has them.
+  A value that no index gives is null.
+- **The date** is the day when an index got the torrent.
+- **The order.**
+  The first row of each index comes first, then the second ones, because stdout shows only five rows of a long list.
+  The order does not use the seeds: BT4G gives none, and a count of seeds is no proof.
+- **`torrent_url`** comes from Nyaa and from Bitsearch, and the two give the file to a plain request.
+- **`matched_files`** has at most five names, because the page of Filemood shows no more for one torrent.
+- **`magnet`** has the hash, the name and each tracker that the indexes gave.
+  Plain text shows the hash, and its last line gives the short form of a magnet link.
+- **The state of an index** is `ok`, `empty`, `refused` or `failed`.
+  A page with another form is `failed` and not `empty`, because an agent would otherwise record a false dead end.
+  So a reader of HTML looks for the text that gives the number of results.
+  A warning names each index that refused or failed with its `link`, the search page for a browser.
+- **The errors.**
+  An index that fails does not stop the others.
+  `indexes_failed` with exit code 4 means that no index answered, and its partial result has `indexes`.
+  `unknown_index` has exit code 2 and gives the names.
+  A rate limit of each index also gives `indexes_failed`, because the next step is to open the search pages in a browser.
+  A certificate that is not trusted is a failure of one index, because one site can have a wrong certificate.
+  When each index has it, the command stops with `certificate_not_trusted` and its next step.
+  A dead proxy stops the command, because each index has the same cause.
+- **The pace.**
+  Each host gets one request in 5 s and one retry, as `docs/http.md` tells.
+  Filemood gives 429 at some second requests, with `Retry-After: 0`.
+  The same request got its answer 7 s later in most tests, so the retry waits 7 s.
+  In one test, the retry got a 429 too, and the index is then `refused`.
+- **RSS** goes through `defusedxml`, because the XML comes from an unknown site.
+- **Knaben** is not in the list.
+  Its interface `https://api.knaben.org/v2/search` gave only rows of The Pirate Bay, Nyaa and YTS for two free films, and none of Rutracker or 1337x.

@@ -44,14 +44,12 @@ Each address below answered a script in 2026-12, if its entry does not say somet
 
 ## Search the Chinese web
 
-- **All engines in one search.**
-  `lmt search "<words>" --region cn` also asks Baidu, Sogou, Quark and 360search, and so do `--region hk` and `--region tw`.
-  Add `--category videos` with `cn` for Chinese video sites, such as Bilibili, AcFun and iQIYI.
-  Some of these engines often fail, as the file about web search tells.
-  So read `unresponsive_engines` in the `--json` result before you record a dead end.
-- **Baidu, when it is in that list.**
-  Give the user the link `https://www.baidu.com/s?wd=<words>`, because Baidu finds forum posts that other engines miss.
-  It gives a script a captcha.
+- **`lmt search` with the Chinese title.**
+  Search with no region first, and then with `--region cn`, `--region hk` or `--region tw`.
+  Search the simplified and the traditional characters.
+- **360 Search and Baidu**, two Chinese engines with their own index.
+  Baidu finds forum posts that other engines miss.
+  The file about web search has their addresses in its table of country engines.
 
 ## Chinese lost media communities
 
@@ -68,16 +66,17 @@ Each address below answered a script in 2026-12, if its entry does not say somet
 
 - **Bilibili.**
   Search it for Chinese media, and for Japanese and international media that YouTube or Niconico deleted.
-  `https://search.bilibili.com/all?keyword=<words>` gives the video IDs (`BV...`) with no log-in.
+  The table in the file about video sites gives the address of its search, which needs no log-in.
   Search the Chinese title, the original title and each of them with 搬运 or 录像带.
   The description of a re-upload often names its source (来源), which can lead to an older copy.
   Trap: a video page answers a script, but an article page (`/opus/` or `/read/`) gives it a captcha.
 - **Youku, iQIYI and Sohu Video.**
   Their programme pages list the episodes of a series, so they can prove that an episode existed.
   Youku also has uploads of users, with parts of old films and TV programmes.
-  Search them with `lmt search "<title>" --region cn --category videos`.
+  Search them with `lmt search '<title>' --region cn --kind videos`, or with `site:youku.com`, `site:iqiyi.com` or `site:tv.sohu.com`.
   Trap: the search pages of Youku and iQIYI show a script no results.
-- **AcFun**: `https://www.acfun.cn/search?keyword=<words>` needs a browser, and `lmt search` with `--category videos` and `--region cn` asks it for you.
+  The table in the file about video sites has another address for iQIYI, which answers.
+- **AcFun**: the same table gives the address of its search, and `lmt search 'site:acfun.cn <words>'` also finds its videos.
 
 ## Chinese databases and files
 
@@ -90,17 +89,17 @@ Each address below answered a script in 2026-12, if its entry does not say somet
   It has Chinese media that no English database lists.
   `https://www.douban.com/search?cat=1002&q=<words>` gives films and series with the year and the names of the crew.
   Trap: the page of one film gives a script a security check.
-  So read the search result, or give the link to the user.
+  So read the search result, or use a browser.
 - **Baidu Baike**, `https://baike.baidu.com/item/<title>`, an encyclopedia with pages for many TV programmes.
   It refuses a script (HTTP 403), so use the web archive.
 - **The index of Chinese newspapers and periodicals (全国报刊索引)**, `https://www.cnbksy.com/`.
-  It refuses a script (HTTP 412), so give the link to the user.
+  It refuses a script (HTTP 412), so use a browser.
 - **Baidu Tieba**, `https://tieba.baidu.com/f?kw=<subject>`, one forum (吧) for each subject.
   Some forums keep closed online games and services, also Japanese ones, and share asset packages and offline copies.
   It refuses a script (HTTP 403).
-  Find posts with `site:tieba.baidu.com` in a web search, and give the links to the user.
+  Find posts with `site:tieba.baidu.com` in a web search, and open them in a browser.
 - **Weibo**: a visitor check stops a script.
-  Find posts with `site:weibo.com` in a web search, and give the links to the user.
+  Find posts with `site:weibo.com` in a web search, and open them in a browser.
 - **Baidu Wangpan (百度网盘)**, `pan.baidu.com`, a file host.
   Links to it in forum posts often hold files that are nowhere else.
   A download needs a Baidu account with a Chinese phone number.
@@ -111,7 +110,7 @@ Each address below answered a script in 2026-12, if its entry does not say somet
 - **VCRBase (香港民間電視片段資料庫)**, collectors of home recordings of Hong Kong TV since 2004: commercials, news, cartoons and openings.
   - Their page is `https://www.facebook.com/VCRBase/`, and it is the place to ask for a recording.
   - Their YouTube channels VCRCommercial, VCRClassic and VCRBase are gone.
-    List what they had with `lmt wayback "https://www.youtube.com/user/VCRCommercial"`, and change the name for the other two.
+    List what they had with `lmt archive list "https://www.youtube.com/user/VCRCommercial"`, and change the name for the other two.
   - Search Bilibili and YouTube for the title of the clip and the word `VCRBase`.
     Other people uploaded the clips again.
 - **Commercials of Hong Kong**:
@@ -124,15 +123,15 @@ Each address below answered a script in 2026-12, if its entry does not say somet
   Trap: the database refuses a script (HTTP 403), and a reader possibly needs a university account.
   So the user asks the library.
 - **Old newspapers of Hong Kong**: `https://sls.hkpl.gov.hk/digital-collection/tc/collection_old-hk-newspapers.html` of the public libraries.
-  A script gets only a waiting page, so give the link to the user.
+  A script gets only a waiting page, so use a browser.
 - **Films, TV and radio of Taiwan.**
   The Taiwan Film and Audiovisual Institute (國家電影及視聽文化中心) has a catalogue of its collection at `https://collections-search.tfai.org.tw/guide`.
-  It gives a script a challenge (HTTP 403), so give the link to the user.
+  It gives a script a challenge (HTTP 403), so use a browser.
   Trap: the catalogue shows only a part of the collection, so ask the institute too.
 - **Newspapers of Taiwan**: the database 台灣新聞智慧網, an index of more than ten papers, with *China Times* from 1950 and *United Daily News* from 1951.
   Libraries of Taiwan give access to it, so the user asks a library.
 - **Photographs, objects and memories of Taiwan**: the national cultural memory bank (國家文化記憶庫), `https://tcmb.culture.tw/zh-tw/datasearch?keyword=<words>`.
-  Its results load with scripts, so use the browser of the harness, or give the link to the user.
+  Its results load with scripts, so use a browser.
 
 ## Chinese shops
 
@@ -143,7 +142,7 @@ A seller often gives no exact title.
 - **Kongfz (孔夫子旧书网)**: `https://search.kongfz.com/product/?keyword=<words>`, old books, magazines, discs and tapes.
 - **Xianyu (闲鱼)**: `https://www.goofish.com/search?q=<words>`, the second-hand market, where people also sell files.
 
-Trap: both pages show a script no list, so give the link to the user.
+Trap: both pages show a script no list, so use a browser.
 
 ## Korean terms
 
@@ -168,14 +167,13 @@ So a viewer can remember a Japanese cartoon as Korean.
 
 ## Search the Korean web
 
-- **All engines in one search.**
-  `lmt search "<words>" --region kr` also asks Naver.
+- **`lmt search` with the Korean title**: search with no region first, and then with `--region kr`.
 - **Naver Blog, Naver Cafe and Naver Knowledge iN (지식iN)** hold most Korean discussion of old media.
-  `https://search.naver.com/search.naver?where=blog&query=<words>` searches the blogs.
+  The file about web search has the addresses for the blogs and the cafes in its table of country engines.
 - **Daum**, `https://search.daum.net/search?w=cafe&q=<words>`, for the cafes of Daum.
   Its search needs a browser.
 - **A cafe of Naver or Daum** is a forum.
-  It can show a post only to its members, so give the link to the user.
+  Read it in a browser, and give the user the link of a post that only members can see.
 
 ## Korean lost media communities
 
@@ -200,11 +198,11 @@ Each advertisement has a number, the `ukey`, and a higher number is usually a la
    Read an archived search page for the brand, the product or the actor in Korean:
 
    ```bash
-   lmt wayback "https://www.adic.or.kr/search/search.cjsp?keyword=현대자동차" --get latest --text
+   lmt archive get "https://www.adic.or.kr/search/search.cjsp?keyword=현대자동차" --text
    ```
 
    - The numbers are in the links of the HTML file (`ukey=`), and an archived page shows only the first results.
-   - `lmt wayback "www.adic.or.kr/search/search.cjsp" --match prefix --collapse urlkey` lists the archived searches, about 940.
+   - `lmt archive list "www.adic.or.kr/search/search.cjsp" --match prefix --collapse urlkey` lists the archived searches, about 940.
      Read the list for other names of the brand.
    - A web search with `site:adic.or.kr` can still give the title and the number.
 
@@ -213,13 +211,13 @@ Each advertisement has a number, the `ukey`, and a higher number is usually a la
    It also gives the actor, the music and the name of the video file.
 
    ```bash
-   lmt wayback "https://www.adic.or.kr/ad/tv/show.cjsp?ukey=2531720&oid=" --get latest --text
+   lmt archive get "https://www.adic.or.kr/ad/tv/show.cjsp?ukey=2531720&oid=" --text
    ```
 
    - For the other kinds, change `tv` to `cinema`, `radio`, `print`, `outdoor` or `newtype`.
    - Trap: the archive keeps each form of the address apart, and a page can have a capture in only one form.
      So try the address with `&oid=` and without it, and with `show.cjsp?` and `show.do?`.
-   - `lmt wayback "www.adic.or.kr/ad/tv/show" --match prefix --collapse urlkey` lists the archived pages, more than 5,000 for TV.
+   - `lmt archive list "www.adic.or.kr/ad/tv/show" --match prefix --collapse urlkey` lists the archived pages, more than 5,000 for TV.
      Search the list for the number.
 
 3. **Get the pictures.**
@@ -233,8 +231,8 @@ Each advertisement has a number, the `ukey`, and a higher number is usually a la
    For TV, the picture is a small frame, and for print, it is the advertisement:
 
    ```bash
-   lmt wayback "https://thumb.ad.co.kr/ad/t/54/32/85/88/t/l/2531720.jpg" --get latest
-   lmt wayback "https://thumb.ad.co.kr/ad/p/54/0b/ea/26/i/l/1574.jpg" --get latest
+   lmt archive get "https://thumb.ad.co.kr/ad/t/54/32/85/88/t/l/2531720.jpg"
+   lmt archive get "https://thumb.ad.co.kr/ad/p/54/0b/ea/26/i/l/1574.jpg"
    ```
 
    When there is no capture, try `.png`.
@@ -244,34 +242,34 @@ Each advertisement has a number, the `ukey`, and a higher number is usually a la
    The number at the end is the length in seconds, such as 15, 20 or 30:
 
    ```bash
-   lmt wayback "https://data.ad.co.kr/ad/t/54/0b/ec/53/v/2131-30.mp4" --json
-   lmt wayback "https://data.ad.co.kr/ad/t/54/0b/ec/53/v/2131-30.mp4" --get 20180225130458
+   lmt archive list "https://data.ad.co.kr/ad/t/54/0b/ec/53/v/2131-30.mp4" --json
+   lmt archive get "https://data.ad.co.kr/ad/t/54/0b/ec/53/v/2131-30.mp4" --at 20180225130458
    ```
 
    - A radio file has the form `/ad/r/<folder>/o/<number>-20.mp3` on the same host.
    - Old videos have the form `/ad/t/old/wmv300/<YYYYMM>/<name>.mp4`.
-   - `lmt wayback "data.ad.co.kr/ad/t/" --match prefix --collapse urlkey` lists the archived videos, about 3,300.
+   - `lmt archive list "data.ad.co.kr/ad/t/" --match prefix --collapse urlkey` lists the archived videos, about 3,300.
    - Trap: most captures hold only a part of the video (status 206).
-     Get the capture with the largest `length`: a full video has some megabytes.
+     Get the capture with the largest `record_size`: a full video has some megabytes.
      Do not select it by the status, because a capture with the status 200 can also hold only a part.
    - When the video is not there, search YouTube and Naver with the title, the year and the actor.
 
 The pages of the database from 2000 to 2002 are at an older domain.
-List them with `lmt wayback "www.adic.co.kr/ads/" --match prefix --collapse urlkey`.
-List the pages about the actors with `lmt wayback "www.ad.co.kr/ad/adPerformer/" --match prefix --collapse urlkey`.
+List them with `lmt archive list "www.adic.co.kr/ads/" --match prefix --collapse urlkey`.
+List the pages about the actors with `lmt archive list "www.ad.co.kr/ad/adPerformer/" --match prefix --collapse urlkey`.
 
 ## Korean archives, newspapers and video
 
 - **Newspapers from 1920 to 1999**: the Naver News Library, with scans of full pages.
   A daily paper can print the TV and radio listings of the day.
-  Give the user the page of the date: `https://newslibrary.naver.com/viewer/index.naver?publishDate=1985-05-04&officeId=00032&pageNo=1`.
+  Open the page of the date: `https://newslibrary.naver.com/viewer/index.naver?publishDate=1985-05-04&officeId=00032&pageNo=1`.
   The `officeId` is `00032` for Kyunghyang (경향신문), `00020` for Dong-A (동아일보), `00023` for Chosun (조선일보), `00009` for Maeil Business (매일경제) and `00028` for Hankyoreh (한겨레).
-  Trap: the pages load with scripts, so use the browser of the harness, or give the link to the user.
+  Trap: the pages load with scripts, so use a browser.
 - **Newspapers from 1883 to the 1960s**: the newspaper archive of the National Library, `https://nl.go.kr/newspaper/keyword_search.do?search_keyword=<words>`.
   It has 108 papers and a filter for advertisements (광고).
   Its list of results needs a browser.
 - **Korean films**: the Korean Film Archive (`koreafilm.or.kr`) has the database KMDb, `https://www.kmdb.or.kr/db/search/movieSearch?query=<title>`, with credits and release data.
-  Its search shows a script no results, so give the link to the user.
+  Its search shows a script no results, so use a browser.
   Its YouTube channel `https://www.youtube.com/@KoreanFilm` shows classic films for free.
 - **KBS programmes**: the channel `https://www.youtube.com/@KBSArchive` (옛날티비) shows old programmes.
   Search it before you call a KBS programme lost.
@@ -282,6 +280,6 @@ List the pages about the actors with `lmt wayback "www.ad.co.kr/ad/adPerformer/"
 - **Media of North Korea.**
   The state owns all media, and most copies outside the country came from defectors, so look for contacts among them.
 - **Korean songs and records**: maniadb, `http://www.maniadb.com/`, a music database.
-  It refuses a script (HTTP 403), so give the link to the user.
+  It refuses a script (HTTP 403), so use a browser.
 - **Shops**: `https://www.gmarket.co.kr/n/search?keyword=<words>`, and the second-hand market `https://web.joongna.com/`.
-  Both refuse a script (HTTP 403), so give the link to the user.
+  Both refuse a script (HTTP 403), so use a browser.

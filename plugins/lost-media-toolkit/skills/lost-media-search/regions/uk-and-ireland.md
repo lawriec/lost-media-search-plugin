@@ -26,7 +26,7 @@ Each address answered a script in 2026-12, if its entry does not say something e
 4. Search the catalogue of the BFI, then the regional archive.
 5. Ask the collectors, and look at the countries that bought the programme.
 
-For a web search from the country, use `lmt search` with `--region gb` or `--region ie`.
+For a web search, use `lmt search` with no region first, and then with `--region gb` or `--region ie`, which prefers pages of the country.
 
 ## Missing programmes
 
@@ -64,7 +64,7 @@ uvx --from internetarchive ia search 'title:"TV Times" AND mediatype:texts' -f t
 ```
 
 - **A page of BBC Genome.**
-  Read it with `lmt wayback`, find it with a web search with `site:genome.ch.bbc.co.uk`, or give the link to the user.
+  Read it with `lmt archive get`, find it with a web search with `site:genome.ch.bbc.co.uk`, or use a browser.
 - **A listing gives the plan, and not the broadcast.**
   A strike, a sports event or a news event changed the schedule.
   *TV Times* also has gaps and emergency editions from print strikes, from the late 1950s to the early 1980s.
@@ -84,7 +84,7 @@ uvx --from internetarchive ia search 'title:"TV Times" AND mediatype:texts' -f t
 
 - **The catalogue.**
   Start at `https://collections-search.bfi.org.uk/web`, and search in "Film and Television Works".
-  The search is a form, so use the browser of the harness, or give the link to the user.
+  The search is a form, so use a browser.
   Trap: the address without `/web` shows an empty server page.
   Trap: less than half of the titles are in the collection, so a result does not prove that the BFI has a copy.
   Read the symbols of the record.
@@ -222,7 +222,7 @@ Use them also to find a person who has more of the same tape.
   Trap: most of it is not digitised, and UTV gives the cost of a transfer.
 - **A programme that RTÉ does not have**: ask PRONI for it too, because the UTV archive can hold a copy.
 - **Irish newspapers**: `https://www.irishnewsarchive.com/`, paid.
-  It gives a script a block page, so give the link to the user.
+  It gives a script a block page, so use a browser.
 - **Search in Irish too**: "clár" (programme), "fógra" (commercial), "cartlann" (archive), and the titles of TG4 and Raidió na Gaeltachta.
 
 ## Collectors and communities
@@ -243,8 +243,8 @@ Use them also to find a person who has more of the same tape.
 | Site | Access |
 | --- | --- |
 | Gumtree, `https://www.gumtree.com/search?q=<words>` | It answers a script. |
-| Adverts.ie, `https://www.adverts.ie/for-sale/q_<words>/` | It refuses a script (HTTP 403), so give the link to the user. |
-| DoneDeal, Ireland, `https://www.donedeal.ie/all?words=<words>` | It gives a script a security check (HTTP 403), so give the link to the user. |
+| Adverts.ie, `https://www.adverts.ie/for-sale/q_<words>/` | It refuses a script (HTTP 403), so use a browser. |
+| DoneDeal, Ireland, `https://www.donedeal.ie/all?words=<words>` | It gives a script a security check (HTTP 403), so use a browser. |
 
 ## Terms
 

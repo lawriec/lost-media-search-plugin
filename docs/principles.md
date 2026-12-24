@@ -80,14 +80,14 @@ It adds a function, and nothing breaks without it.
 - **The user knows the price.**
   `lmt doctor` and the README must say what each key adds, and the README must also say what it costs.
 
-`docs/model-service.md` tells how the toolkit uses the Gemini key.
+`docs/model-service.md` tells how the toolkit uses the Gemini key, and `docs/search.md` tells how it uses the Kagi key.
 
 ## 6. Low friction
 
 One alignment, one approval, and then the agent works alone.
 
 - **The reason.**
-  An investigation can take hours, and an agent that waits for an answer does no work.
+  An investigation has many steps, and an agent that waits for an answer does no work.
 - **The set-up** has the same rule: few accounts, and no cookie file where possible.
 
 ## 7. Risk
@@ -113,3 +113,5 @@ The skill and each report say which places the agent cannot read.
 - **The reason.**
   "Not found" is true only for the places that somebody examined.
   A user who knows the other places can look there, or can ask a person who has access.
+
+`sources/blind-spots.md` in the skill folder holds the table of these places.

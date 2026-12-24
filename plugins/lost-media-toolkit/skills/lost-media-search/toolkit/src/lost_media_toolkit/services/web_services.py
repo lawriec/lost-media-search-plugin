@@ -1,23 +1,18 @@
 """The services that the skill reads with one plain request, for `lmt doctor`.
 
-They are the search of the Internet Archive, the interface of three wikis and the
-archive of Reddit. No other command of the toolkit uses them.
+They are the search of the Internet Archive and the archive of Reddit. No other
+command of the toolkit uses them.
 """
 
 import functools
-from collections.abc import Callable, Mapping
+from collections.abc import Mapping
 from dataclasses import dataclass
 
 import httpx
 
 from lost_media_toolkit.client import http
 from lost_media_toolkit.models.errors import ServiceFailedError, ToolkitError
-from lost_media_toolkit.models.results import Check, service_problem
-
-READ_A_COPY = (
-    "Read an archived copy of the page with `lmt wayback`, open the page in a "
-    "browser, when the harness has one, or give the link to the user."
-)
+from lost_media_toolkit.models.results import Check, DoctorCheck, service_problem
 
 
 @dataclass(frozen=True)
@@ -28,20 +23,7 @@ class Service:
     url: str
     params: Mapping[str, str]
     result: str
-    instead: str = READ_A_COPY
-
-
-def _wiki(name: str, url: str) -> Service:
-    params = {
-        "action": "query",
-        "list": "search",
-        "srsearch": "cartoon",
-        "srlimit": "1",
-        "srprop": "",
-        "format": "json",
-        "formatversion": "2",
-    }
-    return Service(name, url, params, "query")
+    instead: str
 
 
 SERVICES = (
@@ -55,11 +37,9 @@ SERVICES = (
             "output": "json",
         },
         "response",
-        'Search with `lmt search "site:archive.org <words>"`, and try `ia` later.',
+        "Search with `lmt search 'site:archive.org <words>'` or with the web search of "
+        "the harness, and try `ia` later.",
     ),
-    _wiki("Wikipedia", "https://en.wikipedia.org/w/api.php"),
-    _wiki("Lost Media Wiki", "https://lostmediawiki.com/w/api.php"),
-    _wiki("Lost Media Archive", "https://lostmediaarchive.fandom.com/api.php"),
     Service(
         "Reddit archive",
         "https://arctic-shift.photon-reddit.com/api/posts/search",
@@ -70,7 +50,9 @@ SERVICES = (
             "fields": "id,created_utc",
         },
         "data",
-        "Give the link of the thread to the user, and ask for its text. "
+        "Search with `lmt search 'site:reddit.com <words>'`, and read a capture of the "
+        "thread with `lmt archive`. If this fails too, give the link of the thread to "
+        "the user, and ask for its text. "
         "https://status.arctic-shift.photon-reddit.com shows the state of the service.",
     ),
 )
@@ -96,6 +78,9 @@ def check_service(service: Service) -> Check:
     return Check(service.name, "ok", f"{host} gives a result.")
 
 
-def doctor_checks() -> list[Callable[[], Check]]:
+def doctor_checks() -> list[DoctorCheck]:
     """Give the check of each service for `lmt doctor`."""
-    return [functools.partial(check_service, service) for service in SERVICES]
+    return [
+        DoctorCheck((service.name,), functools.partial(check_service, service))
+        for service in SERVICES
+    ]

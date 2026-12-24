@@ -47,7 +47,7 @@ Put the title or the file name with the host name: `"mega.nz" "<title>"` or `sit
 | 4shared (`4shared.com`) | `https://www.4shared.com/web/q?query=<words>` | It answers a plain request (checked 2026-12), and `&offset=12` gives the next page. Most results are of low quality. It deletes a free account and its files after 180 days with no log-in. |
 | Webshare (`webshare.cz`), Czech | Its API, below | It answers a plain request (checked 2026-12). |
 | Datoid (`datoid.cz`), Czech and Slovak | `https://datoid.cz/s/<words>` | It answers a plain request with names, sizes and run times (checked 2026-12). A download costs credits. |
-| Přehraj.to (`prehraj.to`), Czech and Slovak | `https://prehraj.to/hledej/<words>` | The page gives a script no results (checked 2026-12), so give the user the link. With no account, a video plays for 5 minutes only. |
+| Přehraj.to (`prehraj.to`), Czech and Slovak | `https://prehraj.to/hledej/<words>` | The page gives a script no results (checked 2026-12), so use a browser. With no account, a video plays for 5 minutes only. |
 | Chomikuj (`chomikuj.pl`), Polish | By file name, with a free account that the user makes | Each download costs paid credits, and many files are scams, so tell the user both facts. |
 | Uloz.to (`uloz.to`), Czech | None: it is now a private backup service (checked 2026-12) | An old link still gives the file name. |
 
@@ -102,16 +102,16 @@ Put the title or the file name with the host name: `"mega.nz" "<title>"` or `sit
 
 - **ODCrawler.**
   `https://odcrawler.xyz/search/<words>` searches the file names in open web folders.
-  The page needs scripts (checked 2026-12), so use the browser of the harness, or give the link to the user.
+  The page needs scripts (checked 2026-12), so use a browser.
 
 - **The folder above a found file.**
   Remove the file name from the address and open the folder, because a server often lists the other files.
 
-- **Folders in the index of Google.**
+- **Folders in the index of a search engine.**
   They have the words "index of" in their title, so add a file name or a file type that you expect:
 
   ```bash
-  lmt search 'intitle:"index of" "nickelodeon" mp4' --engines 'google cse'
+  lmt search 'intitle:"index of" "nickelodeon" mp4'
   ```
 
 ## FTP servers
@@ -121,8 +121,8 @@ Universities, companies and people put files on FTP servers with an anonymous lo
 | Search | Address | State (checked 2026-12) |
 | --- | --- | --- |
 | Mamont | `https://www.mmnt.ru/int/get?st=<words>` | It answers a plain request. After some requests it can stop for minutes, so send few, and try again later. |
-| NAPALM FTP Indexer | `https://www.searchftps.net/` | It refuses a script with a Cloudflare challenge, so give the user the link. |
-| FileSearching | `http://www.filesearching.com/cgi-bin/s?q=<words>&t=f&w=a` | It refuses a script (HTTP 403), so give the user the link. |
+| NAPALM FTP Indexer | `https://www.searchftps.net/` | It refuses a script with a Cloudflare challenge, so use a browser. |
+| FileSearching | `http://www.filesearching.com/cgi-bin/s?q=<words>&t=f&w=a` | It refuses a script (HTTP 403), so use a browser. |
 
 - **Mamont.**
   It matches the words in the path and in the file name.
@@ -142,7 +142,7 @@ Universities, companies and people put files on FTP servers with an anonymous lo
   Developers, studios and distributors put builds, trailers and press pictures on their own FTP servers.
   Search forums, Usenet and old press pages for `"ftp://ftp.<company>"` or `"ftp.<company>.com"`, and keep each path and file name.
   Try the address, then look for the server in the dead FTP servers below, and search each file name everywhere.
-  `lmt wayback "ftp.idsoftware.com" --match host` lists the web pages that such a host name also had.
+  `lmt archive list "ftp.idsoftware.com" --match host` lists the web pages that such a host name also had.
 
 ## Dead FTP servers
 
@@ -178,33 +178,39 @@ The file about the Internet Archive tells how, and that search also reads FTP im
 
 ## Find a torrent
 
-The default route is a web search with the title or the file name and the word "torrent" or "magnet".
-Then use `lmt search '<title>' --category files`, which asks torrent indexes.
+```bash
+lmt torrent search "sintel" --json
+```
 
-- **Filemood** (`filemood.com`) searches the names of the files inside a torrent.
+The command asks The Pirate Bay, BT4G, Bitsearch, Nyaa and Filemood at the same time, and gives one row for each info hash.
+Use it early, because a web search shows few torrents.
+
+- **The words.**
+  Search with the title, then with each known file name, and with fewer words after an empty list.
+- **A file inside a collection.**
+  Filemood reads the names of the files inside a torrent.
   This helps most for lost media, because the torrent can have the name of a collection.
-  `https://filemood.com/result?q=<words>` answers a plain request (checked 2026-12), and the address of each result ends with the info hash.
-  Trap: it can also answer with a challenge page or HTTP 429, and then give the user the link.
-
-- **BT4G** (`bt4gprx.com`) collects names and sizes from the DHT, so it shows torrents that no tracker site lists.
-  It refuses a script with a Cloudflare challenge (checked 2026-12), so give the user the link `https://bt4gprx.com/search?q=<words>`.
-
-- **Nyaa** (`nyaa.si`) is a public tracker for Japanese anime, music, games and live action.
-  Wait 5 s between requests.
-  Its RSS search answers a plain request (checked 2026-12):
-
-  ```bash
-  curl -sG -A "lost-media-toolkit" "https://nyaa.si/" --data-urlencode "page=rss" --data-urlencode "q=sintel"
-  ```
-
-  Each result gives the seeds, the info hash and, in its `link`, the address of the `.torrent` file.
-
+  Trap: it shows only the first files that match, so get the full list with `lmt torrent info`.
+- **Japanese media.**
+  Nyaa has anime, music, games and live action.
+  Search also with the title in Japanese script.
+- **An index that refused or failed.**
+  Open its `link` in a browser, or run the command again later with `--index <name>`.
+  Record the index as "not checked", and not as a dead end.
+- **Many results.**
+  Add a year, a format or a group name, because an index gives only its first page.
+- **Results that do not fit.**
+  Filemood finds a part of a word, such as "sintel" in "macosintel".
+  It reads a hyphen as a space, ignores quotation marks, and can leave out a short word such as "no".
+- **A tracker that these indexes do not cover.**
+  Do a web search with the title or the file name and the word "torrent" or "magnet".
+- **Advertisements.**
+  The pages of these indexes can have harmful ones, so warn the user before you give a link.
 - **The form of the torrent.**
-  Use the `.torrent` file when its site gives it to a plain request.
+  Use the `.torrent` file when its site gives it to a plain request, for example the one in `torrent_url`.
   The file list then does not wait for other peers.
-
-- **A site that does not answer.**
-  Record a dead end for that date.
+- **Another torrent site that does not answer.**
+  Record the site as "not checked" for that date.
   A site can be blocked in the country of the user.
   Do not look for another address of it, and give the user the facts.
   Do not use a mirror of unknown origin.
@@ -264,17 +270,17 @@ lmt torrent info "magnet:?xt=urn:btih:08ada5a7a6183aae1e09d831df6748d566095a10&d
 
 1. Select only the files that you need.
 
-2. With the file list, give the user the size and the folder.
+2. With no standing approval, give the user the file list, the size and the folder in an entry of `## For the user`.
    Say that the internet provider can see which files the computer downloads.
 
-3. When the user agrees, get the files into a new folder in `files/`.
+3. With the approval, get the files into a new folder in `files/`.
    Put the date and the source in the name of the folder:
 
    ```bash
    lmt torrent get "magnet:?xt=urn:btih:08ada5a7a6183aae1e09d831df6748d566095a10&dn=Sintel" --files 1 --dest "files/<date>-torrent-sintel" --json
    ```
 
-- Give a higher `--max-size` only after the user approves the size.
+- Give a higher `--max-size` only after the user approves the size, or when a standing approval covers it.
 
 ## When a torrent has no seeds
 
@@ -329,6 +335,7 @@ Give the user each route that matches the media, with the facts below.
 
 ## Traps
 
+- **A free file site that asks for card details** is usually a scam, so tell the user.
 - **"Direct Download" on a torrent site** is usually an advertisement for a scam or for malware.
   Use only the magnet link or the `.torrent` file.
 - **Adult advertisements** are common on torrent sites and file hosts, so tell the user before you give such a link.

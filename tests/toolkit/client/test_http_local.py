@@ -9,6 +9,7 @@ from urllib.parse import urlsplit
 import httpx
 import pytest
 from lost_media_toolkit.client import http, ports
+from lost_media_toolkit.client.policies import DEFAULT_POLICY
 from lost_media_toolkit.models.errors import (
     NetworkBlockedError,
     ServiceFailedError,
@@ -204,7 +205,7 @@ def test_a_connection_that_fails_behind_the_proxy_is_sent_again(
         get(f"https://{NAME}/")
 
     assert caught.value.code == "no_answer"
-    assert len(waits) == http.MAX_RETRIES
+    assert len(waits) == DEFAULT_POLICY.tries - 1
 
 
 def test_a_certificate_that_is_not_trusted_stops_at_once(

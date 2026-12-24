@@ -14,7 +14,7 @@ import click
 from lost_media_toolkit.client import terminal
 from lost_media_toolkit.client.files import result_path
 from lost_media_toolkit.models.config import VERSION, redact, redact_data
-from lost_media_toolkit.models.errors import ToolkitError
+from lost_media_toolkit.models.errors import InvalidInputError, Partial, ToolkitError
 from lost_media_toolkit.models.results import Result
 
 MAX_CHARACTERS = 4000
@@ -26,6 +26,15 @@ def _dumps(data: object, *, indent: int | None = None) -> str:
     return json.dumps(redact_data(data), ensure_ascii=False, indent=indent)
 
 
+def count_text(number: int, noun: str) -> str:
+    """Give a count with its noun, for example "1 page" or "3 entries"."""
+    if number == 1:
+        return f"1 {noun}"
+    if noun.endswith("y"):
+        return f"{number} {noun[:-1]}ies"
+    return f"{number} {noun}{'es' if noun.endswith('s') else 's'}"
+
+
 def saved(path: Path, text_path: Path | None) -> tuple[list[str], list[Path]]:
     """Give the plain-text lines and the files of a saved file and its text."""
     if text_path is None:
@@ -33,12 +42,16 @@ def saved(path: Path, text_path: Path | None) -> tuple[list[str], list[Path]]:
     return [str(path), "Its text is in:", str(text_path)], [path, text_path]
 
 
-def command(name: str) -> Callable[[Callable[..., Result]], click.Command]:
+def command(
+    name: str, *, short_help: str | None = None
+) -> Callable[[Callable[..., Result]], click.Command]:
     """Make a click command from a function that returns a Result.
 
     The command gets the option --json, and each toolkit error gives its exit code.
     `name` is the full name, for example "torrent info".
     The click name is its last word.
+    `short_help` is the line in the list of the commands, for a command whose help
+    starts with a sentence that is too long for it.
     """
 
     def decorate(func: Callable[..., Result]) -> click.Command:
@@ -46,7 +59,7 @@ def command(name: str) -> Callable[[Callable[..., Result]], click.Command]:
         def run(*, json_output: bool, **options: object) -> None:
             _run(name, json_output=json_output, call=lambda: func(**options))
 
-        made = click.command(name.rsplit(maxsplit=1)[-1])(run)
+        made = click.command(name.rsplit(maxsplit=1)[-1], short_help=short_help)(run)
         made.params.append(
             click.Option(
                 ["--json", "json_output"],
@@ -57,6 +70,22 @@ def command(name: str) -> Callable[[Callable[..., Result]], click.Command]:
         return made
 
     return decorate
+
+
+def usage_error(error: click.ClickException) -> SystemExit:
+    """Write the envelope of an error that click found, and give the exit code.
+
+    Click finds such an error before the body of the command starts.
+    """
+    context = getattr(error, "ctx", None)
+    line = "lmt" if context is None else context.command_path
+    failure = InvalidInputError(
+        error.format_message(),
+        not_done="the command did not start.",
+        next_step=f"correct the command line. '{line} --help' gives the options.",
+        code="usage",
+    )
+    return _fail(line.removeprefix("lmt "), failure, json_output=True)
 
 
 def _run(name: str, *, json_output: bool, call: Callable[[], Result]) -> None:
@@ -85,6 +114,10 @@ def _plain_lines(result: Result) -> tuple[list[str], list[str]]:
     return heading, body
 
 
+def _shown_lines(result: Result, body: list[str]) -> list[str]:
+    return body[:SHOWN_ITEMS] if result.shown is None else result.shown.lines
+
+
 def _item_count(result: Result) -> int:
     if result.items is not None:
         return len(result.items)
@@ -96,19 +129,26 @@ def _item_count(result: Result) -> int:
 def _is_large(result: Result) -> bool:
     if result.whole:
         return False
+    if result.shown is not None:
+        return True
     heading, body = _plain_lines(result)
     characters = len("\n".join([*heading, *body]))
     return characters > MAX_CHARACTERS or _item_count(result) > MAX_ITEMS
 
 
-def _note(shown: int, total: int, kind: str, path: Path) -> str:
-    return f"These are {shown} of {total} {kind}. All of them are in {path}."
+def _note(result: Result, shown: int, total: int, kind: str, path: Path) -> str:
+    if result.shown is not None and result.shown.note:
+        return f"{result.shown.note} {path}."
+    others = ", and the other lists," if result.more else ""
+    return f"These are {shown} of {total} {kind}. All of them{others} are in {path}."
 
 
 def _write(name: str, result: Result, extension: str, text: str) -> Path | None:
     try:
-        path = result_path(name, result.subject, extension)
-        path.write_text(text, encoding="utf-8")
+        path = result_path(name, result.subject, extension, investigation=result.folder)
+        # A file name can have a byte that is not UTF-8, which Python keeps as a
+        # character that UTF-8 cannot write.
+        path.write_text(text, encoding="utf-8", errors="backslashreplace")
     except OSError as error:
         terminal.warn(
             f"the result file cannot be written ({error.strerror}), "
@@ -121,32 +161,51 @@ def _write(name: str, result: Result, extension: str, text: str) -> Path | None:
 def _succeed(name: str, result: Result, *, json_output: bool) -> None:
     large = _is_large(result)
     if json_output:
-        _succeed_json(name, result, large=large)
+        short = _short(name, result, large=large)
+        click.echo(_envelope(name, summary=short.summary, result=short, error=None))
         return
+    terminal.echo(_plain(name, result, large=large) or result.summary)
+
+
+def _plain(name: str, result: Result, *, large: bool) -> str:
+    """Give the plain text, or its start when all of it goes to a file."""
     heading, body = _plain_lines(result)
-    text = "\n".join([*heading, *body])
+    last = [] if result.last_line is None else [result.last_line]
+    text = "\n".join([*heading, *body, *result.more, *last])
     path = _write(name, result, "txt", redact(text) + "\n") if large else None
     if path is None:
-        terminal.echo(text or result.summary)
-        return
+        return text
     kind = "items" if result.items is not None else "lines"
-    note = _note(min(SHOWN_ITEMS, len(body)), len(body), kind, path)
-    terminal.echo("\n".join([*heading, *body[:SHOWN_ITEMS], note]))
+    shown = _shown_lines(result, body)
+    note = _note(result, len(shown), len(body), kind, path)
+    return "\n".join([*heading, *shown, note, *last])
 
 
-def _succeed_json(name: str, result: Result, *, large: bool) -> None:
+def partial(name: str, result: Result) -> Partial:
+    """Give the result of a command that a service stopped, for its error."""
+    large = _is_large(result)
+    short = _short(name, result, large=large)
+    text = _plain(name, result, large=large)
+    return Partial(result=short.data, files=short.files, text=text)
+
+
+def _short(name: str, result: Result, *, large: bool) -> Result:
+    """Give the result, or its first items when all of them go to a file."""
     data, field_name = result.data, result.items_field
     if large and data is not None and field_name is not None:
         path = _write(name, result, "json", _dumps(data, indent=2))
         if path is not None:
-            rows = data[field_name]
-            note = _note(min(SHOWN_ITEMS, len(rows)), len(rows), "items", path)
-            result = Result(
+            count = len(data[field_name])
+            kept = {**data, field_name: data[field_name][:SHOWN_ITEMS]}
+            if result.shown is not None:
+                kept = result.shown.data
+            note = _note(result, len(kept[field_name]), count, "items", path)
+            return Result(
                 summary=f"{result.summary}. {note}",
-                data={**data, field_name: rows[:SHOWN_ITEMS]},
+                data=kept,
                 files=[*result.files, path],
             )
-    click.echo(_envelope(name, summary=result.summary, result=result, error=None))
+    return result
 
 
 def _envelope(

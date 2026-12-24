@@ -31,7 +31,12 @@ tasks:
   start:
     desc: Start the toolkit and yt-dlp with uvx from a copy of the skill folder, as a user gets them.
     cmds:
-      - uv run --locked pytest -m start --no-cov
+      - uv run --locked pytest -m start --no-cov --ignore=tests/toolkit/commands/test_start_browser.py
+
+  start-browser:
+    desc: Open a local page with lmt browser in the real Chromium, as a user gets it. It needs a display.
+    cmds:
+      - uv run --locked pytest tests/toolkit/commands/test_start_browser.py -m start --no-cov
 
   live:
     desc: Run the tests of the toolkit that call real services. CI does not run them.
@@ -44,14 +49,14 @@ tasks:
       - uv run --locked harness links plugins/lost-media-toolkit/skills/lost-media-search {{.CLI_ARGS}}
 
   record:
-    desc: Record the answers of the real services into tests/toolkit/recordings/. CI does not run it.
+    desc: Record the answers of the real services. With no module, it also calls the paid ones. CI does not run it.
     cmds:
       - uv run --locked python -m tests.toolkit.record {{.CLI_ARGS}}
 
-  survey:
-    desc: Ask the search engines of SearXNG one time, and write what it did to a file. CI does not run it.
+  crawls:
+    desc: Put the newest list of the Common Crawl crawls into the toolkit. CI does not run it.
     cmds:
-      - uv run --locked python -m tests.toolkit.survey {{.CLI_ARGS}}
+      - uv run --locked python -m tests.toolkit.crawl_list
 
   bench:
     desc: Run the audio and the video benchmark of a model. It costs money, and CI does not run it.
@@ -70,6 +75,7 @@ tasks:
       - uv lock --upgrade
       - uv sync
       - uv run prek auto-update
+      - task: crawls
       - task: check
       - task: test
 

@@ -347,4 +347,4 @@ def test_a_file_that_does_not_parse_stops_with_exit_code_4(
 
     assert result.exit_code == ServiceFailedError.exit_code
     assert error_of(result)["code"] == "captions_not_read"
-    assert not (tmp_path / "files").exists()
+    assert list(tmp_path.glob("files/*")) == []

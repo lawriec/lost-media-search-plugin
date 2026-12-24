@@ -20,8 +20,7 @@ It does not have the UK, Ireland, Russia, Ukraine, Belarus and Moldova.
 
 Each address below answered a script on 2026-12-22, if its entry does not say something else.
 "Loads with scripts" means that the page answers, but it shows its results only in a browser.
-For such a page, use the browser of the harness or do a web search with `site:`.
-If these give nothing, give the link to the user.
+For such a page, use a browser or do a web search with `site:`.
 
 ## The method for Europe
 
@@ -59,7 +58,7 @@ Add these words to the title.
 - **Europeana**, for the digital collections of many libraries, archives and museums: `https://www.europeana.eu/en/search?query=<words>&qf=TYPE:"VIDEO"`.
   Use `TYPE:"SOUND"` for sound.
 - **The European Film Gateway**, for the collections of film archives: `https://www.europeanfilmgateway.eu/`.
-  Trap: its search refuses a script (HTTP 403), so give the link to the user.
+  Trap: its search refuses a script (HTTP 403), so use a browser.
 - **EUscreen**, for thousands of programmes from the archives of European broadcasters: `https://euscreen.eu/collections/`.
   Its results load with scripts.
 
@@ -70,8 +69,8 @@ Add these words to the title.
 | Austria | ORF: `https://on.orf.at/archiv` | Collections that the editors selected, such as "Vintage Videos". |
 | Belgium, French | Sonuma, with RTBF programmes: `https://www.sonuma.be/search?q=<words>` | Gives the programme, the year and the run time. |
 | Finland | Yle Elävä arkisto: `https://yle.fi/elavaarkisto` | Programmes and clips. |
-| France | INA: `https://www.ina.fr/recherche?q=<words>` | Clips, commercials and articles. |
-| Germany | ARD Retro: `https://www.ardmediathek.de/retro` | Mostly the 1950s and 1960s. The search `https://www.ardmediathek.de/suche/<words>` covers all of the Mediathek. |
+| France | INA, in the table of the file about video sites | Clips, commercials and articles. |
+| Germany | ARD Retro: `https://www.ardmediathek.de/retro` | Mostly the 1950s and 1960s. The search `https://www.ardmediathek.de/suche/<words>` covers all of the Mediathek. MediathekViewWeb, in the table of the file about video sites, covers all public broadcasters. |
 | Greece | ERT: `https://archive.ert.gr/?s=<words>` | Search in Greek. |
 | Italy | RaiPlay: `https://www.raiplay.it/`, and Rai Teche: `https://www.teche.rai.it/` | The search of RaiPlay loads with scripts. Rai Teche tells which old programmes came online. |
 | Lithuania | LRT: `https://www.lrt.lt/mediateka` | The search loads with scripts. |
@@ -91,7 +90,7 @@ Add these words to the title.
   Trap: some fields are hidden, so a record can match a word that it does not show.
 - **The INAthèque**, to watch or hear an item of that catalogue: `https://inatheque.ina.fr/`.
   It has 7 centres of its own and 50 partner places, for a person with a research project and an accreditation.
-- **Search INA with the toolkit**: `lmt search '<words>' --region fr --category videos` asks INA together with the other engines.
+- **The videos of INA**: `lmt search 'site:ina.fr <words>'` finds the pages that the public can watch.
 - **Télé 70**, for TV plays, series and serials of 1970 to 1979: `https://www.tele70.com/search/<words>/`.
   It gives the first broadcast date, the hour, the channel, the cast and the story.
 - **Gallica**, for newspapers and magazines with TV listings: `https://gallica.bnf.fr/`.
@@ -100,7 +99,7 @@ Add these words to the title.
   Search with `site:lemonde.fr` for the names of the makers and the channel.
 - **Dailymotion**, for uploads of old TV, cartoon openings and commercials.
   Search it with French words.
-  The file about video sites gives the line for its search API.
+  The file about video sites gives the address of its search.
 
 ## Germany, Austria and Switzerland
 
@@ -114,7 +113,7 @@ Add these words to the title.
 - **The ARD Hörspieldatenbank**, for radio plays, also of the Weimar Republic and the GDR: `https://hoerspiele.dra.de/`.
   It gives the content, the production, the broadcasts and notes on recordings that survive.
   The filter "nur hörbare Einträge" shows only the plays that a person can hear.
-  The search is a form, so use the browser of the harness, or give the link to the user.
+  The search is a form, so use a browser.
 - **The recording service of WDR**, for a copy of a WDR programme from the 1950s on: `https://wdr-mediagroup.com/en/business-segments/recordings-and-archive-service/recording-service-for-private-use`.
   A TV programme costs 29 to 75 EUR, by its length.
   Trap: ZDF makes such copies only for commercial use, as its page `https://www.zdf.de/unternehmen/dein-zdf/kontakt-700.html` tells.
@@ -123,18 +122,18 @@ Add these words to the title.
   Trap: that page is from 2024-03, and the general licence page of OneGate refuses private use.
   So ask first if the service still exists.
 - **The Deutsche Digitale Bibliothek**, for German libraries and archives, and its newspaper portal: `https://www.deutsche-digitale-bibliothek.de/` and `https://www.deutsche-digitale-bibliothek.de/newspaper`.
-  Both searches give a script a bot check, so give the link to the user.
+  Both searches give a script a bot check, so use a browser.
 - **ZEFYS, the newspapers of the Berlin State Library**, with free scans of papers to about 1945: `https://zefys.staatsbibliothek-berlin.de/`.
   Its full-text search covers only the official press of Prussia and the press of the GDR.
   The GDR press needs a free log-in.
   Open each other paper from the list of titles (Digitalisierte Zeitungstitel).
 - **The Österreichische Mediathek**, for Austrian sound and video recordings: `https://www.mediathek.at/`.
 - **Memobase**, for the audiovisual heritage of Switzerland: `https://memobase.ch/`.
-  It refuses a script (HTTP 403), so give the link to the user.
+  It refuses a script (HTTP 403), so use a browser.
 - **Newspapers of French Switzerland**: `https://www.letempsarchives.ch/recherche?q=<words>` holds the Journal de Genève, the Gazette de Lausanne and Le Nouveau Quotidien.
   These papers can also have the programmes of French channels.
   Its results load with scripts, and its page images refuse a script (HTTP 403).
-  Give the user the page of a date, in the form `https://www.letempsarchives.ch/page/JDG_1978_07_22/12` (paper, date, page).
+  Open the page of a date in a browser, in the form `https://www.letempsarchives.ch/page/JDG_1978_07_22/12` (paper, date, page).
 
 ## The Netherlands, Belgium and Luxembourg
 
@@ -150,12 +149,12 @@ Add these words to the title.
   Trap: a date range without its parentheses can give 0 results.
 
 - **Beeld & Geluid**, the archive of Dutch broadcasting: `https://www.beeldengeluid.nl/`.
-  Its catalogue search gives a script no answer, so give the link to the user.
+  Its catalogue search gives a script no answer, so use a browser.
 
-- **The wiki of Beeld & Geluid**, with about 21,000 articles on Dutch programmes, makers and episodes: this wiki API needs no key.
+- **The wiki of Beeld & Geluid**, with about 21,000 articles on Dutch programmes, makers and episodes:
 
   ```bash
-  curl -sG -m 40 -A "lost-media-toolkit" "https://wiki.beeldengeluid.nl/api.php" --data-urlencode action=query --data-urlencode list=search --data-urlencode "srsearch=hamelen" --data-urlencode format=json | jq -r '.query.search[].title'
+  lmt wiki search wiki.beeldengeluid.nl "hamelen"
   ```
 
 - **hetarchief.be**, for tapes, films and newspapers of 160 organisations in Flanders, with the broadcaster VRT: `https://hetarchief.be/zoeken?zoekterm=<words>`.
@@ -181,7 +180,7 @@ Add these words to the title.
 
 - **Order a Danish TV programme from before 2006**: the library puts it in Mediestream for a registered user.
   The order needs the channel, the title, the date and the hour, and `https://www.kb.dk/en/find-materials/guides/how-find-danish-radio-and-tv-programmes` gives the steps.
-  Trap: that page can give a script HTTP 503 (checked 2026-12), so read it then with `lmt wayback`.
+  Trap: that page can give a script HTTP 503 (checked 2026-12), so read it then with `lmt archive get`.
 
 - **Danish schedules**: DR has its old schedules at `https://www.dr.dk/alletidersprogramoversigter/`, which loads with scripts.
   The reading room of the library in Aarhus has printed schedules to 2005: DR1 from 1964, TV2 and TV3 from 1988, DR2 from 1996.
@@ -206,7 +205,7 @@ Add these words to the title.
 
 - **The radio and TV archive RTVA of KAVI, Finland**, for Finnish broadcasts that are not online: `https://rtva.kavi.fi/`.
   A person watches them at workstations in university libraries and the national library.
-  The catalogue gives a script no answer, so give the link to the user.
+  The catalogue gives a script no answer, so use a browser.
 
 - **Elonet, Finland**, for Finnish films: `https://elonet.finna.fi/`.
   It refuses a script with a Cloudflare challenge, so search with `site:elonet.finna.fi`.
@@ -244,7 +243,8 @@ Add these words to the title.
 
 ## Central and Eastern Europe
 
-- **Seznam**, a Czech search engine with its own index: `lmt search '<words>' --region cz` asks it together with the other engines.
+- **Seznam**, a Czech search engine with its own index.
+  The file about web search has its address in the table of country engines.
 - **CDA, Poland**, a video site with films, series and TV that are not on YouTube: `https://www.cda.pl/video/show/<words>`.
 - **Polona, Poland**, for the digitised books, magazines and newspapers of the national library: `https://polona.pl/`.
   Its search loads with scripts.
@@ -259,7 +259,7 @@ Add these words to the title.
 ## Sources that refuse a script
 
 These sources gave a script no usable page (checked 2026-12-22).
-Read them in a web archive, search them with `site:`, or give the link to the user.
+Read them in a web archive, search them with `site:`, or use a browser.
 
 | Country | Source | State |
 | --- | --- | --- |
@@ -292,7 +292,7 @@ The subreddit pages give a script a challenge.
 
 ## Shops that refuse a script
 
-These shops refuse a script (HTTP 403), so give the search link to the user.
+These shops refuse a script (HTTP 403), so use a browser.
 
 | Country | Search address |
 | --- | --- |

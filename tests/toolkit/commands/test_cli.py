@@ -15,37 +15,59 @@ from lost_media_toolkit.models.config import VERSION
 
 COMMANDS = (
     "search",
-    "wayback",
-    "commoncrawl",
+    "archive",
+    "wiki",
+    "browser",
     "ask",
     "transcribe",
     "frame",
     "captions",
+    "find-clip",
+    "game-names",
     "torrent",
+    "cost",
     "init",
+    "check-stop",
     "doctor",
 )
 
 
-def listed_commands(help_text: str) -> set[str]:
-    """Give the names in the Commands section of a help text."""
+GROUPS = [name for name in COMMANDS if isinstance(main.commands[name], click.Group)]
+
+
+def listed_commands(help_text: str) -> list[str]:
+    """Give the names in the Commands section of a help text, in their order."""
     section = help_text.split("Commands:")[1]
-    return {line.split()[0] for line in section.splitlines() if line.strip()}
+    return [line.split()[0] for line in section.splitlines() if line.strip()]
 
 
-def test_help_names_each_command() -> None:
-    """`lmt --help` shows each command of the toolkit."""
+def test_help_names_each_command_in_the_order_of_the_work() -> None:
+    """`lmt --help` starts with the search and ends with the set-up."""
     result = CliRunner().invoke(main, ["--help"])
 
     assert result.exit_code == 0
-    assert listed_commands(result.output) == set(COMMANDS)
+    assert listed_commands(result.output) == list(COMMANDS)
 
 
-def test_torrent_help_names_info_and_get() -> None:
-    """The torrent commands are a group with two commands."""
+@pytest.mark.parametrize("group", [None, *GROUPS])
+def test_each_command_has_one_full_line_in_the_list(group: str | None) -> None:
+    """The list is the first thing that an agent reads, so no line is cut."""
+    args = ["--help"] if group is None else [group, "--help"]
+    result = CliRunner().invoke(main, args)
+
+    lines = result.output.split("Commands:\n")[1].splitlines()
+    owner = main if group is None else main.commands[group]
+    assert isinstance(owner, click.Group)
+    assert {line.split()[0] for line in lines} == set(owner.commands)
+    assert len(lines) == len(owner.commands)
+    assert [line for line in lines if not line.endswith(".") or "..." in line] == []
+
+
+def test_torrent_help_names_each_command() -> None:
+    """The torrent commands are a group with three commands."""
     result = CliRunner().invoke(main, ["torrent", "--help"])
 
-    assert listed_commands(result.output) == {"info", "get"}
+    assert set(listed_commands(result.output)) == {"search", "info", "get"}
 
 
 def test_version_gives_the_package_version() -> None:
@@ -58,7 +80,7 @@ def test_version_gives_the_package_version() -> None:
 @pytest.mark.parametrize(
     "args",
     [
-        ("search", "x", "--region", "xx"),
+        ("search", "x", "--region", "jpn"),
         ("frame", "film.mp4", "--at", "soon"),
         ("torrent", "get", "a.torrent", "--dest", "out"),
     ],

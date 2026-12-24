@@ -3,12 +3,12 @@
 import click
 import pytest
 from lost_media_toolkit.commands.params import (
+    CAPTURE_TIME,
     INDEXES,
     NAMES,
-    REGION,
     TIME,
     TIMES,
-    WAYBACK_TIMESTAMP,
+    TIMESTAMP,
 )
 
 
@@ -59,14 +59,6 @@ def test_an_index_list_that_is_not_valid_is_a_usage_error(text: str) -> None:
         INDEXES.convert(text, None, None)
 
 
-def test_a_name_list_has_one_name_for_each_comma() -> None:
-    """The option --engines takes a,b."""
-    assert NAMES.convert("google cse, wikipedia", None, None) == (
-        "google cse",
-        "wikipedia",
-    )
-
-
 @pytest.mark.parametrize("text", ["", ",", "a,,b"])
 def test_a_name_list_with_an_empty_name_is_a_usage_error(text: str) -> None:
     """Each name of the list has text."""
@@ -75,35 +67,31 @@ def test_a_name_list_with_an_empty_name_is_a_usage_error(text: str) -> None:
 
 
 @pytest.mark.parametrize("text", ["2005", "20051231235959"])
-def test_a_wayback_timestamp_has_4_to_14_digits(text: str) -> None:
-    """The Wayback Machine takes a timestamp of 4 to 14 digits."""
-    assert WAYBACK_TIMESTAMP.convert(text, None, None) == text
+def test_a_timestamp_has_4_to_14_digits(text: str) -> None:
+    """The archives take a timestamp of 4 to 14 digits."""
+    assert TIMESTAMP.convert(text, None, None) == text
 
 
-@pytest.mark.parametrize("text", ["200", "2005-12-31", "200512312359590"])
-def test_a_wayback_timestamp_that_is_not_valid_is_a_usage_error(text: str) -> None:
-    """A date with hyphens or with too many digits is not a timestamp."""
+@pytest.mark.parametrize(
+    "text", ["200", "2005-12-31", "200512312359590", "20050231", "latest"]
+)
+def test_a_timestamp_that_is_not_valid_is_a_usage_error(text: str) -> None:
+    """A date with hyphens, with too many digits or not in the calendar is wrong."""
     with pytest.raises(click.BadParameter):
-        WAYBACK_TIMESTAMP.convert(text, None, None)
+        TIMESTAMP.convert(text, None, None)
 
 
-def test_a_region_is_a_lower_case_code_of_the_table() -> None:
-    """The option --region takes a code such as jp."""
-    assert REGION.convert("jp", None, None) == "jp"
-
-
-@pytest.mark.parametrize("text", ["JP", "xx"])
-def test_a_region_that_is_not_in_the_table_is_a_usage_error(text: str) -> None:
-    """An unknown code is a usage error."""
-    with pytest.raises(click.BadParameter):
-        REGION.convert(text, None, None)
+def test_the_time_of_a_capture_can_be_the_newest_one() -> None:
+    """Only `lmt archive get` takes the word latest."""
+    assert CAPTURE_TIME.convert("latest", None, None) == "latest"
+    with pytest.raises(click.BadParameter, match="or 'latest'"):
+        CAPTURE_TIME.convert("newest", None, None)
 
 
 def test_a_param_type_names_its_form_in_the_help() -> None:
     """The help of an option shows the form of its value."""
-    assert (TIME.name, TIMES.name, INDEXES.name, NAMES.name) == (
+    assert (TIME.name, TIMES.name, INDEXES.name) == (
         "T",
         "T[,T...]",
         "N[,N...]",
-        "NAME[,NAME...]",
     )
