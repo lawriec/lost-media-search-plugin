@@ -115,7 +115,7 @@ def index_lines(answers: list[Answer]) -> list[str]:
         *([f"Indexes that answered: {good}."] if good else []),
         *(
             f"{answer.index} {answer.state}: {answer.error} "
-            f"Its search page for the user: {answer.link}"
+            f"Its search page: {answer.link}"
             for answer in answers
             if answer.error is not None
         ),
@@ -154,7 +154,7 @@ def search(**options: Unpack[SearchOptions]) -> Result:
     Give magnet to lmt torrent info with no change.
 
     indexes gives the state of each index: ok, empty, refused or failed. link is its
-    search page for the user, and reason tells why it refused or failed.
+    search page for a browser, and reason tells why it refused or failed.
     The code indexes_failed means that no index answered.
     """
     words = options["words"].strip()

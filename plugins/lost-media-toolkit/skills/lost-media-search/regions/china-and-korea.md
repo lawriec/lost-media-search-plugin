@@ -89,17 +89,17 @@ Each address below answered a script in 2026-12, if its entry does not say somet
   It has Chinese media that no English database lists.
   `https://www.douban.com/search?cat=1002&q=<words>` gives films and series with the year and the names of the crew.
   Trap: the page of one film gives a script a security check.
-  So read the search result, or give the link to the user.
+  So read the search result, or use a browser.
 - **Baidu Baike**, `https://baike.baidu.com/item/<title>`, an encyclopedia with pages for many TV programmes.
   It refuses a script (HTTP 403), so use the web archive.
 - **The index of Chinese newspapers and periodicals (全国报刊索引)**, `https://www.cnbksy.com/`.
-  It refuses a script (HTTP 412), so give the link to the user.
+  It refuses a script (HTTP 412), so use a browser.
 - **Baidu Tieba**, `https://tieba.baidu.com/f?kw=<subject>`, one forum (吧) for each subject.
   Some forums keep closed online games and services, also Japanese ones, and share asset packages and offline copies.
   It refuses a script (HTTP 403).
-  Find posts with `site:tieba.baidu.com` in a web search, and give the links to the user.
+  Find posts with `site:tieba.baidu.com` in a web search, and open them in a browser.
 - **Weibo**: a visitor check stops a script.
-  Find posts with `site:weibo.com` in a web search, and give the links to the user.
+  Find posts with `site:weibo.com` in a web search, and open them in a browser.
 - **Baidu Wangpan (百度网盘)**, `pan.baidu.com`, a file host.
   Links to it in forum posts often hold files that are nowhere else.
   A download needs a Baidu account with a Chinese phone number.
@@ -123,15 +123,15 @@ Each address below answered a script in 2026-12, if its entry does not say somet
   Trap: the database refuses a script (HTTP 403), and a reader possibly needs a university account.
   So the user asks the library.
 - **Old newspapers of Hong Kong**: `https://sls.hkpl.gov.hk/digital-collection/tc/collection_old-hk-newspapers.html` of the public libraries.
-  A script gets only a waiting page, so give the link to the user.
+  A script gets only a waiting page, so use a browser.
 - **Films, TV and radio of Taiwan.**
   The Taiwan Film and Audiovisual Institute (國家電影及視聽文化中心) has a catalogue of its collection at `https://collections-search.tfai.org.tw/guide`.
-  It gives a script a challenge (HTTP 403), so give the link to the user.
+  It gives a script a challenge (HTTP 403), so use a browser.
   Trap: the catalogue shows only a part of the collection, so ask the institute too.
 - **Newspapers of Taiwan**: the database 台灣新聞智慧網, an index of more than ten papers, with *China Times* from 1950 and *United Daily News* from 1951.
   Libraries of Taiwan give access to it, so the user asks a library.
 - **Photographs, objects and memories of Taiwan**: the national cultural memory bank (國家文化記憶庫), `https://tcmb.culture.tw/zh-tw/datasearch?keyword=<words>`.
-  Its results load with scripts, so use a browser, or give the link to the user.
+  Its results load with scripts, so use a browser.
 
 ## Chinese shops
 
@@ -142,7 +142,7 @@ A seller often gives no exact title.
 - **Kongfz (孔夫子旧书网)**: `https://search.kongfz.com/product/?keyword=<words>`, old books, magazines, discs and tapes.
 - **Xianyu (闲鱼)**: `https://www.goofish.com/search?q=<words>`, the second-hand market, where people also sell files.
 
-Trap: both pages show a script no list, so give the link to the user.
+Trap: both pages show a script no list, so use a browser.
 
 ## Korean terms
 
@@ -173,7 +173,7 @@ So a viewer can remember a Japanese cartoon as Korean.
 - **Daum**, `https://search.daum.net/search?w=cafe&q=<words>`, for the cafes of Daum.
   Its search needs a browser.
 - **A cafe of Naver or Daum** is a forum.
-  It can show a post only to its members, so give the link to the user.
+  Read it in a browser, and give the user the link of a post that only members can see.
 
 ## Korean lost media communities
 
@@ -262,14 +262,14 @@ List the pages about the actors with `lmt archive list "www.ad.co.kr/ad/adPerfor
 
 - **Newspapers from 1920 to 1999**: the Naver News Library, with scans of full pages.
   A daily paper can print the TV and radio listings of the day.
-  Give the user the page of the date: `https://newslibrary.naver.com/viewer/index.naver?publishDate=1985-05-04&officeId=00032&pageNo=1`.
+  Open the page of the date: `https://newslibrary.naver.com/viewer/index.naver?publishDate=1985-05-04&officeId=00032&pageNo=1`.
   The `officeId` is `00032` for Kyunghyang (경향신문), `00020` for Dong-A (동아일보), `00023` for Chosun (조선일보), `00009` for Maeil Business (매일경제) and `00028` for Hankyoreh (한겨레).
-  Trap: the pages load with scripts, so use a browser, or give the link to the user.
+  Trap: the pages load with scripts, so use a browser.
 - **Newspapers from 1883 to the 1960s**: the newspaper archive of the National Library, `https://nl.go.kr/newspaper/keyword_search.do?search_keyword=<words>`.
   It has 108 papers and a filter for advertisements (광고).
   Its list of results needs a browser.
 - **Korean films**: the Korean Film Archive (`koreafilm.or.kr`) has the database KMDb, `https://www.kmdb.or.kr/db/search/movieSearch?query=<title>`, with credits and release data.
-  Its search shows a script no results, so give the link to the user.
+  Its search shows a script no results, so use a browser.
   Its YouTube channel `https://www.youtube.com/@KoreanFilm` shows classic films for free.
 - **KBS programmes**: the channel `https://www.youtube.com/@KBSArchive` (옛날티비) shows old programmes.
   Search it before you call a KBS programme lost.
@@ -280,6 +280,6 @@ List the pages about the actors with `lmt archive list "www.ad.co.kr/ad/adPerfor
 - **Media of North Korea.**
   The state owns all media, and most copies outside the country came from defectors, so look for contacts among them.
 - **Korean songs and records**: maniadb, `http://www.maniadb.com/`, a music database.
-  It refuses a script (HTTP 403), so give the link to the user.
+  It refuses a script (HTTP 403), so use a browser.
 - **Shops**: `https://www.gmarket.co.kr/n/search?keyword=<words>`, and the second-hand market `https://web.joongna.com/`.
-  Both refuse a script (HTTP 403), so give the link to the user.
+  Both refuse a script (HTTP 403), so use a browser.

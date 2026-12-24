@@ -118,7 +118,7 @@ Write the words in the language of the country, and in URL form.
 
 | Index | Address | Answer | Trap | Checked |
 | --- | --- | --- | --- | --- |
-| Naver cafes, Korea: forums, with most Korean talk about old media | `https://search.naver.com/search.naver?ssc=tab.cafe.all&query=<words>` | HTML, with about 30 posts | A fetch tool can refuse the site: use `site:cafe.naver.com`, or give the user the link. Some cafes show a post only to members. | 2026-12-23 |
+| Naver cafes, Korea: forums, with most Korean talk about old media | `https://search.naver.com/search.naver?ssc=tab.cafe.all&query=<words>` | HTML, with about 30 posts | A fetch tool can refuse the site: use `site:cafe.naver.com` or a browser. Some cafes show a post only to members. | 2026-12-23 |
 | Naver blogs, Korea | `https://search.naver.com/search.naver?ssc=tab.blog.all&query=<words>` | HTML, with about 30 posts | As for the cafes, with `site:blog.naver.com` | 2026-12-23 |
 | 360 Search, China | `https://www.so.com/s?q=<words>` | HTML, with few pages, and their addresses in `data-mdurl` | It redirects a client with no cookies again and again, so a fetch tool can fail. | 2026-12-23 |
 | Seznam, the Czech Republic: also Slovak pages | `https://search.seznam.cz/?q=<words>&noredirect=1` | HTML, with about 10 pages | A page of a film site can come two times. | 2026-12-23 |
@@ -136,7 +136,7 @@ Write the words in URL form.
 | Wiby: hand-made pages in the style of the 1990s web | `https://wiby.me/json/?q=<words>` | JSON, with the title, the address and a part of the text | It has few pages, so use one or two words. | 2026-12-23 |
 | Neocities: personal sites of today, also about old channels | `https://neocities.org/search?q=<words>` | HTML, with about 10 pages | It searches only sites on Neocities. | 2026-12-23 |
 | RawWeb: blogs and other sites with a feed | `https://api.rawweb.org/api/search?keyword=<words>&page=1&lang=*` | JSON, with the total and 10 pages | Some results have only a part of the words. | 2026-12-23 |
-| Marginalia: small sites with much text, most of them in English | `https://marginalia-search.com/search?query=<words>`, as a link for the user | HTML, but often only a waiting page | The waiting page looks like an answer with no results. | 2026-12-23 |
+| Marginalia: small sites with much text, most of them in English | `https://marginalia-search.com/search?query=<words>`, in a browser | HTML, but often only a waiting page | The waiting page looks like an answer with no results. | 2026-12-23 |
 
 ## Sets of sites
 

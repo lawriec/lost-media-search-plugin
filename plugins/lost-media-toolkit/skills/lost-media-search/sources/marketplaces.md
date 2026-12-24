@@ -75,7 +75,7 @@ lmt search 'site:worthpoint.com/worthopedia "playhouse" vhs' --json
 ## Current listings
 
 - **eBay.**
-  It refuses a script (HTTP 403, checked 2026-12), so search `site:ebay.com` or the site of the country through a search engine.
+  It refuses a script and a browser (checked 2026-12), so search `site:ebay.com` or the site of the country through a search engine.
   For the full list, give the user a link in this form: `https://www.ebay.com/sch/i.html?_nkw=pee-wee+playhouse+vhs`.
 - **Craigslist.**
   It holds the items of private people in one city of the United States or Canada.
@@ -89,10 +89,10 @@ lmt search 'site:worthpoint.com/worthopedia "playhouse" vhs' --json
   Search `site:estatesales.net` with the city and the format, for example "tapes" or "reels".
   Search also with the origin, for example "worked at" with the name of the station.
   Its sale pages stay in the index after the sale, so they also give the company that sold the items, which is a contact.
-  Trap: a box of tapes often has no text, so look at the photos, or give the link to the user.
+  Trap: a box of tapes often has no text, so look at the photos.
 - **ShopGoodwill** (`https://shopgoodwill.com/`).
   It sells the goods of charity shops in the United States by auction.
-  Give the user a link in this form: `https://shopgoodwill.com/categories/listing?st=vhs`.
+  Open an address of this form in a browser: `https://shopgoodwill.com/categories/listing?st=vhs`.
   Trap: its results load with scripts (checked 2026-12), so a plain request gives an empty list.
   Wait 120 s between requests.
 - **Local shops, house clearances and flea markets.**
@@ -118,7 +118,7 @@ lmt search 'site:worthpoint.com/worthopedia "playhouse" vhs' --json
 ## Sold and expired listings
 
 - **eBay, about the last 90 days** (checked 2026-12).
-  Give the user the link with the sold filter: `https://www.ebay.com/sch/i.html?_nkw=pee-wee+playhouse+vhs&LH_Sold=1&LH_Complete=1`.
+  It refuses a browser too, so give the user the link with the sold filter: `https://www.ebay.com/sch/i.html?_nkw=pee-wee+playhouse+vhs&LH_Sold=1&LH_Complete=1`.
 - **eBay, about the last 3 years** (checked 2026-12).
   Product research of eBay is free, but it needs a seller account with at least one sale, so it is a step of the user.
 - **WorthPoint: sold items of eBay and of auction houses, for many years.**
@@ -128,7 +128,7 @@ lmt search 'site:worthpoint.com/worthopedia "playhouse" vhs' --json
   Use it to prove that a pressing, a test pressing or an acetate exists.
   The site closed the connection of a script (checked 2026-12).
   So search `site:popsike.com` with the artist, the title or the label number.
-  Give the user the link `https://www.popsike.com/php/quicksearch.php?searchtext=<words>`.
+  For its own search, open `https://www.popsike.com/php/quicksearch.php?searchtext=<words>` in a browser.
   Trap: it has only sales of about 20 USD or more, and no lots and no tapes.
   A guest has a daily limit, and a reader waits 10 to 60 s between requests.
 - **An ended auction in a search engine.**
@@ -148,13 +148,14 @@ Search the production company, the studio and the artist, and not only the title
   Its search page answers a script (checked 2026-12): `https://www.liveauctioneers.com/search/?keyword=pee-wee%27s+playhouse&status=archive`.
   The JSON data in the page gives the title (`title`), the sale price (`salePrice`) and the date (`saleStartTs`, in seconds from 1970-01-01) of each lot.
   A sale price of 0 usually means that the lot did not sell.
-  Trap: a lot page refuses a script with a bot check (checked 2026-12), so give the lot links to the user.
+  Trap: a lot page refuses a script with a bot check (checked 2026-12), so use a browser.
 - **Invaluable**: past lots of many houses, with production cels, also of commercials.
   Search `site:invaluable.com` with the words, and read the lot page, which answers a script (checked 2026-12).
   Trap: its own search page loads the results with scripts, and the sale price needs an account.
 - **Heritage Auctions**: a large archive of animation art and film and TV material.
   Search `site:ha.com` with the title, the studio or the production company.
-  Trap: it refuses a script (HTTP 403, checked 2026-12), so give the lot links to the user, who sees the sale price with a free account.
+  Trap: it refuses a script (HTTP 403, checked 2026-12), so use a browser.
+  The sale price needs a free account of the user.
 - **Bonhams**: scripts, designs and puppets from the estates of actors and artists.
   Search `site:bonhams.com` with the words, and read the lot page, which answers a script and gives the sale price (checked 2026-12).
 - **eMoviePoster**: sold posters, stills, lobby cards and promotional items, with the date of the sale.

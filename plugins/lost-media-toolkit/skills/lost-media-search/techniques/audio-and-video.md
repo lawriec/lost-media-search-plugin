@@ -8,6 +8,7 @@ It has each ffmpeg line for the examination of a file.
 - Ask a question
 - Get a transcript
 - Get frames
+- Sample a remote recording
 - ffmpeg
 - Cut and convert
 - See and measure the sound
@@ -125,6 +126,31 @@ uv run --no-project --with imagehash python -c "import sys, imagehash; from PIL 
   Between them, look at the two pictures.
 - Trap: black bars, a crop or a mirrored picture can also give 10 or more, so remove the bars first.
 - Trap: two frames with no detail, such as a black one and a white one, also give 0 to 8.
+
+## Sample a remote recording
+
+Each byte that comes from the network for a media file counts in the total of the downloads.
+Trap: a sample of 30 seconds of sound also reads the picture between the sound, so many samples can read more than the full file.
+In one film of 9 minutes, such a sample read 3 MB, and the full sound was a file of 4 MB (checked 2026-12).
+
+1. Read the captions or a transcript, which are small.
+2. Get the file with only the sound, and cut each sample from it on this computer.
+   The file about video sites gives the line of yt-dlp for it.
+   Some items of the Internet Archive have an `.mp3` file.
+3. With no such file, get the smallest copy of the video.
+4. Read a sample from the address only when you need few samples of a long recording.
+
+- **The count of a saved file** is its size on the disk.
+- **The count of a sample from an address.**
+  With `-loglevel verbose`, ffmpeg gives one line `bytes read` for each address that it reads, so add these numbers.
+  The section "ffmpeg" sets the variable `FFMPEG`.
+  Trap: no such line means that ffmpeg failed, so run it again without `grep`:
+
+```bash
+"$FFMPEG" -hide_banner -loglevel verbose -nostdin -n -ss 240 -t 30 -i "https://archive.org/download/DuckandC1951/DuckandC1951.mp3" -vn "files/20261221-duck-240s.flac" 2>&1 | grep "bytes read"
+```
+
+- **A tool that gives no count**, such as `lmt frame` with an address: get the smallest copy first, and use the file.
 
 ## ffmpeg
 

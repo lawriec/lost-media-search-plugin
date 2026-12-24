@@ -74,7 +74,7 @@ Each address below answered a script in 2026-12, if its entry does not say somet
   For a full list, use `lmt wiki category lostmedia.fandom.com/es "Material encontrado"`, or the category `Doblajes perdidos`.
 
 - **Fan forums for one programme**, such as the Fórum Chaves for *El Chavo del Ocho* and *El Chapulín Colorado*.
-  `https://www.forumchaves.com.br/` gives a Cloudflare challenge, so read it in a web archive or give the link to the user.
+  `https://www.forumchaves.com.br/` gives a Cloudflare challenge, so read it in a web archive or use a browser.
 
 - **Taringa!**, a large Argentine forum that closed on 2024-03-24.
   Its posts held many links to old media, so list them with `lmt archive list "taringa.net/posts/" --match prefix --collapse urlkey`.
@@ -125,7 +125,7 @@ Each address below answered a script in 2026-12, if its entry does not say somet
 - **Fan scans of the magazine Tele Guía**, for the plots and dates of episodes.
   Search "teleguía" with the title and the year, as web pages and as images.
   The forum `recordaresvivir` on Tapatalk has threads by year.
-  It gives a script a Cloudflare challenge, so search with `site:tapatalk.com recordaresvivir teleguia` and give the links to the user.
+  It gives a script a Cloudflare challenge, so search with `site:tapatalk.com recordaresvivir teleguia`, and open the threads in a browser.
 
 ## Argentina
 
@@ -150,7 +150,7 @@ Each address below answered a script in 2026-12, if its entry does not say somet
 ## Colombia, Uruguay and Venezuela
 
 - **Señal Memoria** (Colombia), the archive of the public broadcaster RTVC: `https://www.senalmemoria.co/search/resultados?keys=<words>`.
-  Its full catalogue `https://catalogo.senalmemoria.co/` gave a script no answer, so give the link to the user.
+  Its full catalogue `https://catalogo.senalmemoria.co/` gave a script no answer, so use a browser.
   For a copy of an item, see `https://www.senalmemoria.co/servicios`.
 - **Placas TV Uruguay**, home recordings of programmes, commercials and idents: `https://www.youtube.com/@PlacasTVUruguay`.
 - **TVArchivoUY**, recordings of Uruguayan news and entertainment programmes: `https://www.youtube.com/@tvarchivouy`.
@@ -213,7 +213,7 @@ The TV listings give the channel, the date and often the title of the episode.
 ## Sources that refuse a script
 
 These sources gave a script no usable page (checked 2026-12-22).
-Read them in a web archive, or give the link to the user.
+Read them in a web archive, or use a browser.
 
 | Country | Source | State |
 | --- | --- | --- |
@@ -232,7 +232,7 @@ Read them in a web archive, or give the link to the user.
 
 ## Shops
 
-These sites refuse a script, so find listings with a web search, or give the link to the user.
+These sites refuse a script, so find listings with a web search, or use a browser.
 
 | Site | Countries | Address | State (checked 2026-12-22) |
 | --- | --- | --- | --- |

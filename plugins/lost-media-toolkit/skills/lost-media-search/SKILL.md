@@ -41,15 +41,13 @@ uvx --python 3.13 --from "<skill folder>/toolkit[browser]" lmt browser <URL>
 - Run `lmt` from the investigation folder, because it writes large results to its `files/`.
 - Read at least the first 20 results of each `lmt search`: a deep page is often at place 11 to 20.
 - After an error, do its `next:` step before you try again.
-- Run `lmt doctor` one time at the start of each session.
+- Run `lmt doctor` at the start of each session.
   When a tool or service fails with no clear cause, run its check, such as `lmt doctor --only youtube`.
   - `fail` is a defect of the set-up: do its remedy.
-  - `refused` and `down`: the service does not work from here now, so use the route in the remedy.
-  - `skip` is an optional part that is not set up.
-    For each unset key, tell the user what it adds, its variable, and where to get it.
+  - `refused` and `down`: the service does not work from here now, so plan with the route in the remedy.
+  - `skip` is an optional part: for each unset key, tell the user what it adds, its variable, and where to get it.
     With no Kagi key, use the web search of the harness.
-  - Plan with the routes that work.
-- With no `uvx`, tell the user to install uv from `https://docs.astral.sh/uv/`.
+- With no `uvx`, tell the user to install uv: `https://docs.astral.sh/uv/`.
 - With no writable uv cache, set `UV_CACHE_DIR` and `UV_TOOL_DIR` to temporary folders outside the investigation.
 - If uv cannot get packages, tell the user to let the harness reach pypi.org and github.com.
 
@@ -58,8 +56,7 @@ uvx --python 3.13 --from "<skill folder>/toolkit[browser]" lmt browser <URL>
 ### The start
 
 1. Run `lmt init "<title>"` before the first search, in the folder of the session or one that the user names.
-   Do not use a temporary folder, because the user keeps the investigation.
-   Tell the user the path.
+   Use no temporary folder, and tell the user the path.
    When the user already gave a cost limit, set it with `lmt cost limit <USD>`.
 2. Read each link, file, note and comment of the user.
 3. When the user remembers the media, ask the first questions of `techniques/intake-and-records.md`: the free story, the place and the date.
@@ -71,9 +68,10 @@ uvx --python 3.13 --from "<skill folder>/toolkit[browser]" lmt browser <URL>
 The scout only reads, so it needs no approval.
 
 1. Before the first search, send the user this message with no question, and add what you look for: "I now do a first scan, which only reads public pages, and paid calls stop at <the cost limit> USD."
-2. Do a quick check that the media is not only obscure.
-   Look in the web search, the streaming services, official channels and stores.
-   When the public can get it, show the user where, and write no brief.
+2. Check that the media is not only obscure.
+   Look in the web search, the streaming services, official channels and stores, and show the user what the public can get.
+   Only a target that the public can get now, or a request for one step such as one page, needs no brief.
+   Each other search gets the scout and the alignment, also when the user asks for long work.
 3. Scan broadly, with `sources/lost-media-community.md`, `sources/blind-spots.md`, and the files for the media and the region.
    Write in `INVESTIGATION.md`:
    - each avenue, with its need: a key, an approval, a sign-in, a person or nothing
@@ -83,13 +81,12 @@ The scout only reads, so it needs no approval.
 
 Open an avenue only far enough to know that it exists and what it needs.
 In the scout, upload nothing, make no large download, write to no person, and use no sign-in.
-Of the torrent commands, use only `lmt torrent search`, because no peer sees it.
+Of the torrent commands, use only `lmt torrent search`.
 
 ### The alignment
 
-1. Open the section "The alignment" of `techniques/intake-and-records.md`.
-2. Send one message in its form, with each heading.
-3. Stop, and write the brief only after the answers.
+1. Send one message in the form of "The alignment" in `techniques/intake-and-records.md`, with each heading.
+2. Stop, and write the brief only after the answers.
 
 | Depth | The agent does | The work is done when |
 | --- | --- | --- |
@@ -124,16 +121,18 @@ A lead that needs a message or an approval does not stop the work while the agen
   They close only the steps that need them, so do the other steps first.
   Then try the service one time more, with its start line, but never a proof of a person.
   Write what is left as an entry, such as a higher limit, or as a blind spot in `## Dead ends`.
-- After each avenue, update its state, the leads and `## State` in `INVESTIGATION.md`.
+- After each avenue, update its state, the leads and `## State`.
 - In each place of an avenue with high or medium priority, search with each form and each kind of search.
   The avenue is `done` only after this.
   No avenue is `done` while its line names a part that you did not measure or read, or must try again.
 - When the evidence shows a better avenue, change the plan and write the reason in the state.
 - Before you call media lost, look where search engines do not: file hosts, FTP servers, torrents, comments, unlinked pages.
-- When you find no copy, look for facts that lead to one, such as listings, reviews, advertisements and credits.
-- Before each stop, fill the line `Reason of the stop`, and run `lmt check-stop` to see what in `INVESTIGATION.md` does not agree with it.
-  Without a find or probable find of the full target, look also at each open lead and plan step.
-  Without such a find, stop only when no step of the depth is left that you can do alone.
+- With no copy, look for facts that lead to one, such as listings, reviews, advertisements and credits.
+- Before each stop, wait for each job that you started, and read its result.
+  Report no result that you did not read.
+  Then fill the line `Reason of the stop`, and run `lmt check-stop`.
+  Without a find or probable find of the full target, stop only when you can do no step of the depth alone.
+  Look for such a step in each open lead, open entry and plan step.
 - You can use subagents in an investigation.
 
 ### Resume
@@ -143,7 +142,7 @@ Resume when the user asks to continue, or when this folder or one above holds `I
 1. Read the dead ends of `INVESTIGATION.md`.
    Then read the state, the brief, the answers in `## For the user`, the forms, avenues, leads and contacts.
 2. Before the first search, send the user the state and the next step.
-   Then continue the approved plan.
+   Then make the line `Reason of the stop` empty, and continue the approved plan.
 
 ## Where to read
 
@@ -163,16 +162,16 @@ Read a file when its row matches the next step, before the first search of that 
 | You need newspapers, TV listings, books, library catalogues or official registers. | `sources/libraries-and-records.md` | Newspaper archives, trademark and copyright records. |
 | A copy can be for sale, now or in the past. | `sources/marketplaces.md` | Current, sold and expired listings, alerts. |
 | The named sources are used up, or no file covers the country. | `sources/directories.md` | Lists of archives, newspapers, databases, markets and communities. |
-| You start, align, write the brief or a record, or resume. | `techniques/intake-and-records.md` | Questions, the words, the classes of media, the alignment, the brief, the file forms. |
+| You start, align, write the brief or a record, or resume. | `techniques/intake-and-records.md` | Questions, media classes, the alignment, the brief, file forms. |
 | You must hear or watch a clip or a recording. | `techniques/audio-and-video.md` | `lmt ask`, `lmt transcribe`, `lmt frame`, `lmt find-clip`, ffmpeg, speed errors. |
 | Technical traits can tell the source or the era of a copy. | `techniques/media-forensics.md` | Frame rates, tape traits, film edge codes, logos, hum. |
 | You must name media from a memory, a frame or a sound. | `techniques/identifying-media.md` | Image and music search, song fingerprints, what aired on a date. |
 | The media comes from another language, or the English searches are done. | `techniques/foreign-language.md` | Terms, scripts, romanization, old encodings, title changes. |
-| A person or an organisation can have the media, or knowledge of it. | `techniques/contacts.md` | Who to ask, how, when to stop, and deleted disks. |
+| A person or an organisation can have the media, or knowledge of it. | `techniques/contacts.md` | Who to ask, how, when to stop, deleted disks. |
 | A police force, a court or another public body can hold a recording. | `techniques/records-requests.md` | Freedom of information requests, court files. |
-| The user wants a community post or a pitch. | `techniques/public-posts.md` | The form of a post, the rules of each community. |
+| The user wants a community post or a pitch. | `techniques/public-posts.md` | Post forms, community rules. |
 | You must judge if a claim, a find or a memory is genuine. | `techniques/hoaxes.md` | Signs of a hoax, AI works, recreations. |
-| You found the media, or a site with it closes soon. | `techniques/preservation-and-copyright.md` | Steps after a find, the copy of a tape, rights, sharing. |
+| You found the media, or a site with it closes soon. | `techniques/preservation-and-copyright.md` | Steps after a find, tape copies, rights, sharing. |
 | Film or TV. | `media/film-and-tv.md` | Holders of film and TV, prints abroad, schedules, captions. |
 | A commercial, a promo, a bumper or an ident. | `media/commercials-and-bumpers.md` | Collections, makers, promo formats. |
 | A song, an album, radio, a podcast or another recording. | `media/music-and-audio.md` | Unidentified songs, music and radio indexes, registries, dead sites. |
@@ -198,7 +197,7 @@ Read each page by these routes in order:
 2. The official API of the site, such as `lmt wiki page` for a wiki, also when a plain request gets a refusal.
 3. An archived copy, with `lmt archive` and `sources/web-archives.md`.
 4. The harness browser, or `lmt browser` when the harness has none.
-5. The user, with an entry in `## For the user`.
+5. The user, only after these routes: the entry names each route with its result.
 
 - **A refusal.**
   Record it and take the next route.
@@ -226,7 +225,7 @@ Without it, the step waits as an entry in `## For the user`.
   Read `techniques/contacts.md` first.
   Write the draft into the contact record in `contacts/`, and put its path and the facts into `## For the user`.
   Show the exact text to the user, who approves it: in the work alone, do this in the report and continue.
-  Send it only through a service that the user connected; if there is none, the user sends it.
+  Send it only through a service that the user connected; with none, the user sends it.
   The user also sends each request form.
 - **Public posts: the same.**
   Write a draft in `posts/`, with an entry in `## For the user`, and the user posts it.
@@ -243,10 +242,11 @@ Without it, the step waits as an entry in `## For the user`.
 - **Web downloads.**
   A standing approval covers them up to the total size in the brief.
   Without it, put the size of a large download and its folder into the entry.
-  After each download, update the total in `## State`.
+  The total in `## State` counts each byte of a media file from the network, also of a stream or a sample.
+  `techniques/audio-and-video.md` gives the cheap ways and the count.
+  Write the true total also above the limit, with an entry.
 - **Downloaded files.**
-  Do not run a program that an investigation found, and open no unknown document.
-  The commands of this skill are permitted.
+  Run no program that an investigation found, and open an unknown document only with the commands of this skill.
 - **Money.**
   A key that the user set is the approval for paid calls, up to the cost limit, which only the user raises.
   A purchase, paid archive or subscription gets no standing approval: put the facts into `## For the user`.
@@ -269,12 +269,9 @@ Keep these also for a short task.
 Give a report each time the work stops:
 
 - each find, with its title, year, maker and address;
-- one short line for each finding, with its method and confidence;
-- one short line for each dead end, with its method;
-- the path of `INVESTIGATION.md`, for the detail;
-- the status word, with its reason;
-- the open entries of `## For the user`;
-- the blind spots that stay open;
+- one short line for each finding, with its method and confidence, and for each dead end, with its method;
+- the status word, with its reason, and the path of `INVESTIGATION.md`;
+- the open entries of `## For the user`, and the blind spots that stay open;
 - the total of `lmt cost total`, one time, after a paid call.
 
 Say clearly when you found nothing, and give no guess as a find.

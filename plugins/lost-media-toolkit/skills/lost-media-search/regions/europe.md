@@ -21,7 +21,6 @@ It does not have the UK, Ireland, Russia, Ukraine, Belarus and Moldova.
 Each address below answered a script on 2026-12-22, if its entry does not say something else.
 "Loads with scripts" means that the page answers, but it shows its results only in a browser.
 For such a page, use a browser or do a web search with `site:`.
-If these give nothing, give the link to the user.
 
 ## The method for Europe
 
@@ -59,7 +58,7 @@ Add these words to the title.
 - **Europeana**, for the digital collections of many libraries, archives and museums: `https://www.europeana.eu/en/search?query=<words>&qf=TYPE:"VIDEO"`.
   Use `TYPE:"SOUND"` for sound.
 - **The European Film Gateway**, for the collections of film archives: `https://www.europeanfilmgateway.eu/`.
-  Trap: its search refuses a script (HTTP 403), so give the link to the user.
+  Trap: its search refuses a script (HTTP 403), so use a browser.
 - **EUscreen**, for thousands of programmes from the archives of European broadcasters: `https://euscreen.eu/collections/`.
   Its results load with scripts.
 
@@ -114,7 +113,7 @@ Add these words to the title.
 - **The ARD Hörspieldatenbank**, for radio plays, also of the Weimar Republic and the GDR: `https://hoerspiele.dra.de/`.
   It gives the content, the production, the broadcasts and notes on recordings that survive.
   The filter "nur hörbare Einträge" shows only the plays that a person can hear.
-  The search is a form, so use the browser of the harness, or give the link to the user.
+  The search is a form, so use a browser.
 - **The recording service of WDR**, for a copy of a WDR programme from the 1950s on: `https://wdr-mediagroup.com/en/business-segments/recordings-and-archive-service/recording-service-for-private-use`.
   A TV programme costs 29 to 75 EUR, by its length.
   Trap: ZDF makes such copies only for commercial use, as its page `https://www.zdf.de/unternehmen/dein-zdf/kontakt-700.html` tells.
@@ -123,18 +122,18 @@ Add these words to the title.
   Trap: that page is from 2024-03, and the general licence page of OneGate refuses private use.
   So ask first if the service still exists.
 - **The Deutsche Digitale Bibliothek**, for German libraries and archives, and its newspaper portal: `https://www.deutsche-digitale-bibliothek.de/` and `https://www.deutsche-digitale-bibliothek.de/newspaper`.
-  Both searches give a script a bot check, so give the link to the user.
+  Both searches give a script a bot check, so use a browser.
 - **ZEFYS, the newspapers of the Berlin State Library**, with free scans of papers to about 1945: `https://zefys.staatsbibliothek-berlin.de/`.
   Its full-text search covers only the official press of Prussia and the press of the GDR.
   The GDR press needs a free log-in.
   Open each other paper from the list of titles (Digitalisierte Zeitungstitel).
 - **The Österreichische Mediathek**, for Austrian sound and video recordings: `https://www.mediathek.at/`.
 - **Memobase**, for the audiovisual heritage of Switzerland: `https://memobase.ch/`.
-  It refuses a script (HTTP 403), so give the link to the user.
+  It refuses a script (HTTP 403), so use a browser.
 - **Newspapers of French Switzerland**: `https://www.letempsarchives.ch/recherche?q=<words>` holds the Journal de Genève, the Gazette de Lausanne and Le Nouveau Quotidien.
   These papers can also have the programmes of French channels.
   Its results load with scripts, and its page images refuse a script (HTTP 403).
-  Give the user the page of a date, in the form `https://www.letempsarchives.ch/page/JDG_1978_07_22/12` (paper, date, page).
+  Open the page of a date in a browser, in the form `https://www.letempsarchives.ch/page/JDG_1978_07_22/12` (paper, date, page).
 
 ## The Netherlands, Belgium and Luxembourg
 
@@ -150,7 +149,7 @@ Add these words to the title.
   Trap: a date range without its parentheses can give 0 results.
 
 - **Beeld & Geluid**, the archive of Dutch broadcasting: `https://www.beeldengeluid.nl/`.
-  Its catalogue search gives a script no answer, so give the link to the user.
+  Its catalogue search gives a script no answer, so use a browser.
 
 - **The wiki of Beeld & Geluid**, with about 21,000 articles on Dutch programmes, makers and episodes:
 
@@ -206,7 +205,7 @@ Add these words to the title.
 
 - **The radio and TV archive RTVA of KAVI, Finland**, for Finnish broadcasts that are not online: `https://rtva.kavi.fi/`.
   A person watches them at workstations in university libraries and the national library.
-  The catalogue gives a script no answer, so give the link to the user.
+  The catalogue gives a script no answer, so use a browser.
 
 - **Elonet, Finland**, for Finnish films: `https://elonet.finna.fi/`.
   It refuses a script with a Cloudflare challenge, so search with `site:elonet.finna.fi`.
@@ -260,7 +259,7 @@ Add these words to the title.
 ## Sources that refuse a script
 
 These sources gave a script no usable page (checked 2026-12-22).
-Read them in a web archive, search them with `site:`, or give the link to the user.
+Read them in a web archive, search them with `site:`, or use a browser.
 
 | Country | Source | State |
 | --- | --- | --- |
@@ -293,7 +292,7 @@ The subreddit pages give a script a challenge.
 
 ## Shops that refuse a script
 
-These shops refuse a script (HTTP 403), so give the search link to the user.
+These shops refuse a script (HTTP 403), so use a browser.
 
 | Country | Search address |
 | --- | --- |

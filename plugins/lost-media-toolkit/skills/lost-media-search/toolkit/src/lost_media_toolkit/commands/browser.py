@@ -86,7 +86,8 @@ def browser(**options: Unpack[BrowserOptions]) -> Result:
 
     It needs the extra browser and a display. The first run downloads Chromium,
     200 to 330 MB. Each run has a new empty profile with no cookies.
-    The command does not click, type, scroll or sign in.
+    The command does not click, type, scroll or sign in. A form that has no address
+    for its results needs a browser of the harness, or the user.
 
     path is a text file with the title, the address, the visible text, and each link
     with its full address. A frame, an audio and a video are also links.

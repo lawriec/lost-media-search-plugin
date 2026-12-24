@@ -111,12 +111,16 @@ def test_a_state_with_no_line_for_the_reason_or_the_total(tmp_path: Path) -> Non
         "the limit of 2 GB, a total of 2.5 GB",
         "2 100 MB of 2 GB",
         "3 GB limit 2 GB",
+        "about 8 GB of 2 GB, most of it samples that ffmpeg read",
     ],
 )
 def test_a_total_above_the_limit_is_a_point(tmp_path: Path, total: str) -> None:
     """The units can be different, and the limit can stand first."""
     assert told(long_run(tmp_path, total=total)) == [
-        f"The total of the downloads is above its limit: `{total}`."
+        (
+            f"The total of the downloads is above its limit: `{total}`. "
+            "Keep the true total, and write an entry for the user about it."
+        )
     ]
 
 
@@ -131,6 +135,10 @@ def test_a_total_above_the_limit_is_a_point(tmp_path: Path, total: str) -> None:
         "0 MB, with no limit",
         "900 MB, with no limit",
         "512 bytes of 1 kB",
+        "415 MB of 2 GB, with the streamed samples",
+        "415 MB of 2 GB, 300 MB of it are samples",
+        "about 415 MB of 2 GB (the browser of the toolkit has 330 MB)",
+        "415 MB of the limit of 2 GB. The user can permit 5 GB",
     ],
 )
 def test_a_total_inside_the_limit_is_no_point(tmp_path: Path, total: str) -> None:
@@ -170,6 +178,10 @@ def test_the_total_of_the_template_is_a_point(tmp_path: Path) -> None:
         "1.5 GB + 0.9 GB of 2 GB",
         "640 MB today, 2.5 GB in all",
         "a total of 640 MB; the brief permits 2 GB",
+        "640 MB of 2 GB, plus 1.9 GB of streams",
+        "640 MB / 2 GB (+ 1.9 GB streamed)",
+        "640 MB of 2 GB. Correction: 2.6 GB",
+        "200 MB of 2.4 GB are samples, limit 2 GB",
     ],
 )
 def test_a_total_with_no_clear_limit_is_named_as_not_read(
@@ -182,7 +194,8 @@ def test_a_total_with_no_clear_limit_is_named_as_not_read(
     assert [each["text"] for each in result["not_read"]] == [
         (
             "The line `Total of the downloads` is not in the form `640 MB of 2 GB`, "
-            "so the command did not compare the total with the limit."
+            "so the command did not compare the total with the limit. "
+            "Add each part to the total first, and write a note after the limit."
         ),
     ]
 

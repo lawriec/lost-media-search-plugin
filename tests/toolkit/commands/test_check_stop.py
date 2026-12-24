@@ -30,7 +30,8 @@ def test_a_file_that_agrees_with_a_stop_gives_no_point(tmp_path: Path) -> None:
     assert result["points"] == []
     assert result["not_read"] == []
     assert result["brief"] is True
-    assert "each open lead" in result["next"]
+    assert "each step of the plan" in result["next"]
+    assert "each byte of a media file" in result["next"]
     assert "the reason is true" in result["next"]
 
 
@@ -245,7 +246,10 @@ def test_the_plain_text_gives_the_points_the_unread_parts_and_the_next_step(
 ) -> None:
     """A stop for a find is correct with an open avenue, and the agent decides."""
     path = long_run(
-        tmp_path, "- A1 | high | open | the web | none | go on", "- A2: a tape"
+        tmp_path,
+        "- A1 | high | open | the web | none | go on",
+        "- A2: a tape",
+        entries="",
     )
     monkeypatch.chdir(path.parent / "files")
     result = CliRunner().invoke(main, ["check-stop"])

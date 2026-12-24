@@ -28,12 +28,12 @@ A row with a date can change fast, so look one time if the place is open now.
 | AudioTag | Nothing: its upload page refuses a script (checked 2026-12) | The name of a released recording from its sound | Upload the sound, and send the answer |
 | Google Books | Pages that a search with `site:books.google.com` finds | The search inside the books: a captcha (checked 2026-12) | Open the ready link with the words |
 | IMDb, Rate Your Music, WorldCat, eBay | What a web search and other catalogues show | The live pages and searches (checked 2026-12) | Do the search, and send the record |
-| Forums with a block for scripts, such as the forum of the Lost Media Wiki | Threads that a web search shows, and copies in the web archives | The live boards and new threads (checked 2026-12) | Open the link, and paste the text |
+| Forums with a block for scripts, such as the forum of the Lost Media Wiki | Threads that a web search shows, and copies in the web archives | The live boards and new threads, which gave a browser no answer (checked 2026-12) | Open the link, and paste the text |
 | Private forums and private trackers | The name of the forum, and sometimes the titles of its boards | Threads and files for members | Make an account if the rules permit it, and search or ask |
 | Paid newspaper archives, such as Newspapers.com, the British Newspaper Archive and ProQuest | The titles of clippings and some page numbers, in a web search | The scans and the full search | Use the card of a library, because many libraries give free access, and send the page |
 | Scientific papers and books with a limit | The catalogue data and the free parts | The full text | Ask a library for a scan or a loan |
 | Streaming catalogues | Lists of titles for each country, such as JustWatch | The video, its extras and its end credits, and titles that only one country can see | Play it, read the credits, and tell you the country |
-| Library and archive catalogues with a check for robots | Some records, through other catalogues | The live search | Do the search, and send the record |
+| Library and archive catalogues with a check for robots | The live search, when it opens in a browser. Some records, through other catalogues. | The live search, when the check stays | Do the search, and send the record |
 | Tapes, films and paper that nobody scanned | A catalogue entry, when there is one | The item | Ask the archive, or visit it |
 | Private collections | Old trade lists and posts | What the collector has now | Send your draft to the person |
 | Sound and pictures inside a long video | Captions, single frames, and the parts that you examine | A thing that no words describe, in a part that nobody marked | Tell you the time in the video |

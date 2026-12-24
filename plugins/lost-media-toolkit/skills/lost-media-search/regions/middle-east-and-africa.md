@@ -45,7 +45,7 @@ Search them with `lmt wiki search <wiki> "<words>"`, and put one of these names 
 
 - **İzlesene, an old Turkish video site with uploads of users.**
   It had recordings of Turkish TV, such as episodes of *Susam Sokağı*, the Turkish *Sesame Street*.
-  The live site gives a script no page (TLS error, checked 2026-12), so give `https://www.izlesene.com/` to the user.
+  The live site gives a script no page (TLS error, checked 2026-12), so open `https://www.izlesene.com/` in a browser.
   The address of a video has the form `izlesene.com/video/<title>/<number>`.
   List the archived pages by the start of the title, with hyphens and with no Turkish letters:
 
@@ -88,8 +88,8 @@ Search them with `lmt wiki search <wiki> "<words>"`, and put one of these names 
   Write `%20` for each space in the words.
   It gives at most 10 videos, so change the words to see more.
   Trap: the page with the terms of this API does not answer (HTTP 503, checked 2026-12).
-  If the search refuses a request, stop its use, and give the user the link `https://www.aparat.com/search/<words>`.
-  Trap: `yt-dlp` cannot read a video page of Aparat (checked 2026-12), so give the user the link to the video.
+  If the search refuses a request, stop its use, and open `https://www.aparat.com/search/<words>` in a browser.
+  Trap: `yt-dlp` cannot read a video page of Aparat (checked 2026-12), so open the page in a browser.
 
   ```bash
   curl -sL -A "lost-media-toolkit" "https://www.aparat.com/etc/api/videoBySearch/text/<words>/perpage/10" | jq -r '.videobysearch[] | "\(.create_date) \(.uid) \(.title)"'
@@ -106,8 +106,8 @@ Search them with `lmt wiki search <wiki> "<words>"`, and put one of these names 
   Open the tab "Archive" of the results, because it can hold many more items than the tab "Movies".
   The catalogue `https://catalogue.jfc.org.il/en/` searches by title and by director.
   Trap: the results of both load with scripts.
-  So use a browser, or give the link to the user.
-- **Programmes of the public broadcaster**: `https://www.kan.org.il/` refuses a script (HTTP 403, checked 2026-12), so give the link to the user.
+  So use a browser.
+- **Programmes of the public broadcaster**: `https://www.kan.org.il/` refuses a script (HTTP 403, checked 2026-12), so use a browser.
 
 ## Africa
 
@@ -138,7 +138,7 @@ Search them with `lmt wiki search <wiki> "<words>"`, and put one of these names 
   Trap: its API gives an error (HTTP 500, checked 2026-12).
 
 - **Seasons and dates of South African and pan-African TV**: `https://www.tvsa.co.za/`.
-  It refuses a script (HTTP 403, checked 2026-12), so give the link to the user.
+  It refuses a script (HTTP 403, checked 2026-12), so use a browser.
 
 - **State broadcasters**: ask the broadcaster, because its site shows the current programmes and no old ones.
   NTA (Nigeria), `https://www.nta.ng/`, still airs a programme "From the Archives", so it holds old recordings.
@@ -151,18 +151,18 @@ Search them with `lmt wiki search <wiki> "<words>"`, and put one of these names 
   The user reads the pages with a free account, and searches a word with `https://gazetearsivi.milliyet.com.tr/liste?basitArama=<word>`.
   Trap: the word search gave an error (HTTP 504, checked 2026-12), so go by the date.
   Trap: worn pages are missing, and the site does not let a person save a page.
-- ***Cumhuriyet* (Turkey)**: `https://www.cumhuriyetarsivi.com/` has a certificate that is not correct (checked 2026-12), so give the link to the user.
+- ***Cumhuriyet* (Turkey)**: `https://www.cumhuriyetarsivi.com/` has the certificate of another site (checked 2026-12), so a browser stops too: give the link to the user.
 - **Newspapers of Israel and of the Jewish communities**: `https://www.nli.org.il/en/newspapers/`.
   It refuses a script with a captcha (checked 2026-12), so give the link to the user.
 - ***Daily Graphic* (Ghana) on Google Books.**
   Each issue is one entry with a preview, and its title has the date: "Daily Graphic: Issue 7516 December 10 1974".
   Find an issue with `lmt search 'site:books.google.com "Daily Graphic" "December 10 1974"'`, with the date in this form.
-  Then give the user `https://books.google.com/books?id=<ID>&q=<word>`, which searches in that issue.
+  Then give the user `https://books.google.com/books?id=<ID>&q=<word>`, which searches in that issue, because the site gives a script a captcha.
   The same publisher, Graphic Communications Group, also has *The Mirror* and the entertainment paper *Graphic Showbiz* there.
 
 ## Shops
 
-Each of these refuses a script (HTTP 403 with a challenge, checked 2026-12), so give the link to the user.
+Each of these refuses a script (HTTP 403 with a challenge, checked 2026-12), so use a browser.
 
 | Country | Site | It sells |
 | --- | --- | --- |

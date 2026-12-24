@@ -59,7 +59,7 @@ Do these steps in this order.
 
 5. **The listening history of a person with the same taste.**
    A Last.fm profile that played several identified songs of the uploader can show the title of the unidentified one.
-   `https://www.last.fm/user/<name>/library` gives a script a browser challenge (checked 2026-12), so give the user the link.
+   `https://www.last.fm/user/<name>/library` gives a script a browser challenge (checked 2026-12), so use a browser.
 
 6. **A title from the chorus.**
    The line that the singer repeats is often the title.
@@ -77,7 +77,7 @@ Do these steps in this order.
    A library sells its songs to producers, so a store often does not have them.
    Search a title or a line of the chorus in `https://www.apmmusic.com/search/<words>` and `https://www.extrememusic.com/search?query=<words>`.
    Their results load with scripts, so use a browser.
-   `https://www.universalproductionmusic.com/` can refuse a script (HTTP 403, checked 2026-12): then give the link to the user.
+   `https://www.universalproductionmusic.com/` can refuse a script (HTTP 403, checked 2026-12): then use a browser.
    For old library records, read the forum `https://librarymusicthemes.com/`.
 
 10. **The track length.**
@@ -85,7 +85,7 @@ Do these steps in this order.
     Remove the silence at the two ends of the full song, then compare its length to the second.
     MusicBrainz searches by length in milliseconds, such as `dur:[298000 TO 300000]` together with `artist:`, in the recording search of the section "MusicBrainz".
     `https://gnudb.org/` has track lengths of many small CDs, but it gives a script a browser check (checked 2026-12).
-    So the user searches it for the artist.
+    So search it for the artist in a browser.
     Trap: a snippet, or a tape at a wrong speed, does not have the correct length.
 
 11. **Songs that sound similar.**
@@ -128,8 +128,9 @@ Trap: many works have the same title, so an entry is a candidate until a writer,
 | ASCAP, United States | `https://www.ascap.com/repertory` | It refuses a script (HTTP 403) |
 | SACEM, France | `https://repertoire.sacem.fr/` | It refuses a script (HTTP 403) |
 
-Use a browser for a page that needs one.
-For the others, give the user the link and the title.
+Use a browser for a page that needs one, and for a form.
+Use one also for ASCAP and SACEM.
+For BMI and J-WID, give the user the link and the title.
 
 ## Where a recording survives
 
@@ -275,7 +276,7 @@ An entry can have the label, the catalogue number, the text in the run-out groov
   `https://www.discogs.com/release/stats/<release id>` lists the members who have the release in their collection (checked 2026-12).
   A message to a member goes from the Discogs account of the user, and the member is a contact.
 - Discogs refuses a script, and its API needs authentication for release data (checked 2026-12).
-  So read archived copies, or give the links to the user.
+  So read archived copies, or use a browser.
 - **The facts of an entry.**
   Members write the entries, so check each fact against the photos.
 
@@ -293,8 +294,8 @@ Use them to tell a first pressing from a later one.
 
 | Database | What it gives | Access (checked 2026-12) |
 | --- | --- | --- |
-| RateYourMusic, `rateyourmusic.com` | Cover art and data of self-released and small releases that other databases do not have | It refuses a script: read archived copies, or give the link to the user |
-| WhoSampled, `whosampled.com` | Samples, covers and remixes | It refuses a script: read archived copies, or give the link to the user |
+| RateYourMusic, `rateyourmusic.com` | Cover art and data of self-released and small releases that other databases do not have | It refuses a script and a browser with no sign-in: read archived copies, or give the link to the user |
+| WhoSampled, `whosampled.com` | Samples, covers and remixes | It refuses a script: read archived copies, or use a browser |
 | VocaDB, `vocadb.net` | Songs of Vocaloid, UTAU and other voice synthesizers, with the producer and each video of the song | It answers a script |
 
 - VocaDB gives the service, the date and the type of each video, and tells an original upload from a reprint.
@@ -364,7 +365,7 @@ curl -sG -A "lost-media-toolkit" https://api.kexp.org/v2/plays/ --data-urlencode
   For shortwave pirates, search the Internet Archive for "shortwave pirate" with the name of the station.
   The item `ShortwavePirateRadio` has 53 GB, so list its files first.
   For the ships and forts off the coast of Europe, read `https://www.offshoreradio.co.uk/`.
-  `https://www.thepiratearchive.net/` refuses a script (HTTP 403, checked 2026-12), so give the link to the user.
+  `https://www.thepiratearchive.net/` refuses a script (HTTP 403, checked 2026-12), so use a browser.
 - **Jingles.**
   `https://www.jinglesamplers.com/` has free montages of jingles by PAMS and other companies.
   So a station jingle can lead to the company that made it.
@@ -405,7 +406,7 @@ lmt archive list "feeds.gimletmedia.com/hearreplyall" --collapse digest
 - **Live concerts.**
   Search the collection `etree` of the Internet Archive by artist, date and place.
   `https://etreedb.org/` also lists tapes with no download, and `https://www.setlist.fm/` tells on which dates a band played a song.
-  Both give a script a challenge (checked 2026-12), so give the user the links.
+  Both give a script a challenge (checked 2026-12), so use a browser.
 - **DJ mixes.**
   Find the track list in MixesDB, in the table of the logs above.
 - **78 rpm records.**
@@ -414,7 +415,7 @@ lmt archive list "feeds.gimletmedia.com/hearreplyall" --collapse digest
   The Discography of American Historical Recordings, `https://adp.library.ucsb.edu/`, gives the sessions and the matrix numbers.
   It gives a script a human check (checked 2026-12), so give the user the link.
   The National Jukebox of the Library of Congress, `https://www.loc.gov/collections/national-jukebox/`, plays early records.
-  It refuses a script (HTTP 403, checked 2026-12), so give the user the link.
+  It refuses a script (HTTP 403, checked 2026-12), so use a browser.
 - **Popular music in a library.**
   The ARChive of Contemporary Music in New York has more than three million recordings.
   Its catalogue is at `https://arcmusic.org/catalogs/recordings/` (checked 2026-12).

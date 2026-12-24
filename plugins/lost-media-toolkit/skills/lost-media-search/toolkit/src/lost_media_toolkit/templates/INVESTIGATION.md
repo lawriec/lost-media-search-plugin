@@ -14,9 +14,14 @@
 
 <!-- The state of the investigation is one of these: intake, approved, working, waiting for the user, stopped.
 It is intake until the user approves the brief.
-A task with no brief is working, and at its end it is stopped or waiting for the user.
+A task for one step, such as one page to read, needs no brief, and a request to find media is no such task.
+It is working, and at its end it is stopped or waiting for the user.
 
-The total of the downloads stands next to the limit of the brief. Update it after each download.
+The total of the downloads stands next to the limit of the brief, such as 640 MB of 2 GB.
+A note can follow the limit.
+It counts each byte of a media file from the network, also of a stream.
+It also counts each sample that ffmpeg or yt-dlp reads from a remote file.
+Update it after each one. Above the limit, write the true total, and an entry for the user.
 
 The reason of the stop is empty while the work continues. At a stop with a brief, it is one of these four:
 - the full target is found and the find passed its checks
@@ -26,7 +31,8 @@ The reason of the stop is empty while the work continues. At a stop with a brief
 With the second or the third reason, no avenue of the depth is open or working.
 Each one is done or left out, or it needs the user and names its entry.
 Also no open lead has a step of the depth that you can do alone.
-Before the stop, run lmt check-stop: it names what in this file does not agree with it. -->
+Before the stop, wait for each job that you started, and read its result.
+Then run lmt check-stop: it names what in this file does not agree with the stop. -->
 
 ## Brief
 
@@ -98,10 +104,12 @@ Write one line for each avenue, and update its state when you worked on it:
 <!-- Write each step that needs the user, also for each blind spot that matters, and continue with the other avenues.
 A possible breakthrough is evidence that a named person or place has the target or new information about it.
 Start the text of its heading with "Possible breakthrough:", put the entry first in this section, and continue.
-Each step has this form, with its four lines:
+A page that refuses a script is a step for the user only after the other routes.
+Each step has this form, with its lines:
 ### U<n>: <what the user does>
 
 - For: <the avenue, the lead or the blind spot>
+- Tried: <for a page or a search, each route that you tried with its result: a plain request, an API, an archived copy, a browser>
 - Ready: <the link, the exact words, the path of the draft, the file list or the size>
 - Give back: <what the user gives to you>
 - State: <open, done or refused> on <date>

@@ -65,13 +65,13 @@ For a country that this table does not have, use the lists of newspapers by coun
 
 | Archive | What it holds | Access (checked 2026-12) |
 | --- | --- | --- |
-| Chronicling America, `loc.gov/collections/chronicling-america` | Free papers of the United States, 1756 to 1963 | Refuses a script (HTTP 403): search with `site:loc.gov`, or give the link to the user |
+| Chronicling America, `loc.gov/collections/chronicling-america` | Free papers of the United States, 1756 to 1963 | Refuses a script (HTTP 403): search with `site:loc.gov`, or use a browser |
 | The Google News Archive, `news.google.com/newspapers` | Free scans of about 2,400 papers of many countries | The list answers a script. Find the paper in the list, then open the issue by its date. See below |
 | Fulton History, `fultonhistory.com` | Free scans of more than 1,000 papers of New York State, and some of other states and Canada | The front page answers. Search in a browser |
-| The California Digital Newspaper Collection, `cdnc.ucr.edu` | Free papers of California | Refuses a script (HTTP 403): give the link to the user |
-| Elephind, `elephind.com` | One search over many free collections, most of them of the United States | Refuses a script (HTTP 403): give the link to the user |
+| The California Digital Newspaper Collection, `cdnc.ucr.edu` | Free papers of California | Refuses a script (HTTP 403): use a browser |
+| Elephind, `elephind.com` | One search over many free collections, most of them of the United States | Refuses a script (HTTP 403): use a browser |
 | Newspapers.com | Paid papers of the United States and other English-language countries | Refuses a script (HTTP 403). See below |
-| The British Newspaper Archive, `britishnewspaperarchive.com` | Paid papers of the UK, 1700s to 2000s | Refuses a script (HTTP 403): give the link to the user |
+| The British Newspaper Archive, `britishnewspaperarchive.com` | Paid papers of the UK, 1700s to 2000s | Refuses a script (HTTP 403): use a browser |
 | The Global Press Archive, `https://gpa.eastview.com/crl/sean/` | Free papers of Southeast Asia, 1839 to 1976 | The page answers. Search in a browser, with limits for title, date and language |
 | The Global Press Archive, `https://gpa.eastview.com/crl/mena/` | Free papers of the Middle East and North Africa, 1870 to 2021, most of them in Arabic | The same |
 
@@ -85,7 +85,7 @@ For a country that this table does not have, use the lists of newspapers by coun
 
   Then open `https://news.google.com/newspapers?nid=<code>&dat=<YYYYMMDD>&printsec=frontpage&hl=en`.
   The pages are pictures with no text search.
-  So read the TV page in a browser, or give the link to the user.
+  So read the TV page in a browser.
   Trap: a date with no issue gives HTTP 404, and some papers have no issues for full years.
 
 - **The Google News Archive for other regions.**
@@ -127,7 +127,7 @@ For a country that this table does not have, use the lists of newspapers by coun
   Use it for productions that never came out, sales of pilots, distributors and advertisements.
   This line gives the volume, the scanned page and the text near the words.
   Trap: the site answers some requests of a script, and then gives HTTP 403 (checked 2026-12).
-  So send few, and then give the link to the user.
+  So send few, and then use a browser.
 
 ```bash
 curl -sG -A "lost-media-toolkit" https://lantern.mediahist.org/catalog --data-urlencode 'q="unsold pilot"' --data-urlencode "range[year][begin]=1955" --data-urlencode "range[year][end]=1965" --data-urlencode per_page=50 | sed 's#</*em>##g' | grep -oE 'itemprop="name" href="[^"]*">[^<]*|http://[^"]*/stream/[^"]*#page/n[0-9]+/"|blacklight-body">[^<]*'
@@ -149,7 +149,7 @@ curl -sG -A "lost-media-toolkit" https://lantern.mediahist.org/catalog --data-ur
   The pages and the PDF files answer a script (checked 2026-12).
   So open the page of the paper, get the issue, and read it with `pdftotext`.
   To search in the text of all issues, use `site:worldradiohistory.com` with the words.
-  Trap: its own text search gave a script no answer in 60 s (checked 2026-12), so give the user `https://www.worldradiohistory.com/IDX2/search.cgi`.
+  Trap: its own text search gave a script no answer in 60 s (checked 2026-12), so open `https://www.worldradiohistory.com/IDX2/search.cgi` in a browser.
   Its other search form reads only the web pages, and not the issues.
 
 ## Books
@@ -180,8 +180,8 @@ Find that line with a full-text search, then identify the book, then get the pag
 
   - In `usRightsString`, "Full view" means that anyone can read the scan, and "Limited (search-only)" means that nobody can read it online.
   - A search inside a search-only book gives the page numbers of a term, with no text.
-    The user does it in a browser, and then asks for those pages through interlibrary loan.
-  - Trap: the full-text search at `babel.hathitrust.org` refuses a script (HTTP 403, checked 2026-12), so give the link to the user.
+    Do it in a browser, and the user then asks for those pages through interlibrary loan.
+  - Trap: the full-text search at `babel.hathitrust.org` refuses a script (HTTP 403, checked 2026-12), so use a browser.
 
 - **Google Books.**
   A search inside a book in copyright gives up to three short passages.
@@ -200,7 +200,7 @@ Find that line with a full-text search, then identify the book, then get the pag
 | Library Hub Discover, `https://discover.libraryhub.jisc.ac.uk/` | The research libraries of the UK | Refuses a script (HTTP 403) |
 
 - **The search.**
-  The user does the search in all four, so give the link and the exact fields.
+  Use a browser for all but WorldCat, whose log-in makes it a step for the user.
   Use the advanced search with each known fact: the title, the year, the company and the people.
   Add the format, such as "Archival material" or "Video" in WorldCat.
 - **After a hit.**
@@ -264,10 +264,10 @@ Its specimens can be the only copy of an early logo, a package or an advertiseme
    Trap: the date of a document can be the date of its scan, so use the filing date and the dates of first use.
 
 - Both sites give a script no results, and the API of TSDR needs a key (checked 2026-12).
-  Use the browser of the harness, or give the steps to the user.
+  So use a browser.
 - **Other countries.**
   The Global Brand Database, `https://branddb.wipo.int/`, searches more than 80 national and regional offices (checked 2026-12).
-  It gives a script a challenge, so use a browser, or give the link to the user.
+  It gives a script a challenge, so use a browser.
 
 ## Patents
 
@@ -276,8 +276,8 @@ Its drawings can show the screens, the parts or the packaging.
 
 - **You do not know the number.**
   Search by the company, the inventor and the years, and look at the drawings of each patent.
-  Give the user a link in this form: `https://patents.google.com/?assignee=Kenner&before=priority:19900101&after=priority:19800101`.
-  Trap: the search page gives a script no results, so use `site:patents.google.com` and the company name for your own search.
+  Open an address of this form in a browser: `https://patents.google.com/?assignee=Kenner&before=priority:19900101&after=priority:19800101`.
+  Trap: the page gives a script no results, but a web search with `site:patents.google.com` and the company name finds some.
 - **You know the number.**
   This line gives the title, the filing date, the issue date, the inventor, the assignee and the PDF (checked 2026-12):
 
@@ -293,7 +293,15 @@ Trap: registration is voluntary, so no record proves nothing.
 
 - **From 1978 to now.**
   `https://publicrecords.copyright.gov/` also has some records from 1898 to 1945 (checked 2026-12).
-  The page gives a script no records, so use a browser, or give the link to the user.
+  The page gives a script no records, but its public interface does (checked 2026-12-24):
+
+  ```bash
+  curl -sG -A "lost-media-toolkit" "https://api.publicrecords.copyright.gov/search_service_external/simple_search_dsl" --data-urlencode "query=sesame street" -d "field_type=title" -d "type_of_work=motion_picture" -d "records_per_page=100" -d "page_number=1" -d "sort_order=asc"
+  ```
+
+  `field_type` is `title`, `name` (a claimant or an author) or `keyword`, and `type_of_work` is optional.
+  In the JSON, `hit_count` gives the number of records, and `hit` in each item of `data` holds one record, with `title_concatenated`.
+  Trap: a record must have each word of the search, so also search with fewer words.
 
 - **Films and TV films, 1912 to 1978, as plain text.**
   Project Gutenberg has the film volumes of the Catalog of Copyright Entries, with the claimant, the length, the date and the registration number.
@@ -373,7 +381,7 @@ A maker often registers a pilot before a sale, so a copy of a pilot that never a
   From 1912, the applicant sent a synopsis, a pressbook or a cutting continuity with the film.
   The Library returned many of the films, but it kept the paper, which describes the released version.
   Thousands of these descriptions are online, most of them for 1917 to 1925.
-  Search with `site:loc.gov "copyright descriptions"` and the title, or give the user the title to search on `loc.gov`.
+  Search with `site:loc.gov "copyright descriptions"` and the title, or search the title on `loc.gov` in a browser.
   For another film or year, ask the Moving Image Research Center.
 
 ## Film licence files

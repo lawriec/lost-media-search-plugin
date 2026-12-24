@@ -95,7 +95,7 @@ Sellers, uploaders and forum users write these words.
 
 - **A deleted Niconico video.**
   Nicolog keeps a log page of a video: `https://www.nicolog.jp/watch/<contentId>`.
-  It refuses a script with a Cloudflare challenge, so give the link to the user.
+  It refuses a script with a Cloudflare challenge, so use a browser.
 
 - **Deleted videos of Japanese YouTube channels**: `https://w.atwiki.jp/sakujohakkutsu/`, a wiki with a page for each channel.
 
@@ -127,7 +127,7 @@ Sellers, uploaders and forum users write these words.
   Until 2023-11-01 the name was ヤフオク!, and many people still write it, so search both names on the web.
 - **Older closed auctions of Yahoo.**
   Two sites keep items with the price and the photos.
-  Search the web for the auction ID or the title, and give the links to the user.
+  Search the web for the auction ID or the title, and open the pages in a browser.
   - Aucfan: `https://aucfan.com/search1/q-<words>/s-ya`, with the item pages `https://aucview.com/yahoo/<ID>/`.
     It gives HTTP 503 with a notice of emergency maintenance, and old results need a paid account.
     The web archives have some items: `lmt archive list "aucview.com/yahoo/<ID>/"`.
@@ -135,11 +135,11 @@ Sellers, uploaders and forum users write these words.
     It refuses a script (HTTP 403).
 - **Mercari, a flea market.**
   `https://jp.mercari.com/search?keyword=<words>&status=sold_out` gives the sold items, which stay until the seller deletes them.
-  The results load with scripts, so use a browser, or give the link to the user.
+  The results load with scripts, so use a browser.
   Save the page when you find an item, because its photos and its text are evidence.
 - **Suruga-ya, a second-hand shop.**
   It sells anime, games, VHS, LD, doujinshi and magazines: `https://www.suruga-ya.jp/search?category=&search_word=<words>`.
-  It refuses a script with a Cloudflare challenge, so give the link to the user.
+  It refuses a script with a Cloudflare challenge, so use a browser.
 - **A seller that sends only inside Japan.**
   A proxy buyer buys and sends for a user outside Japan: `https://buyee.jp/` or `https://www.fromjapan.co.jp/`.
   Both refuse a script (HTTP 403).
@@ -151,7 +151,7 @@ Sellers, uploaders and forum users write these words.
   By title or person: `https://www.nhk.or.jp/archives/chronicle/search/?keyword=<words>`.
   By date: `https://www.nhk.or.jp/archives/chronicle/timetable/?date=<YYYY-MM-DD>&channel=0`, where 0 is General TV and 1 is Educational TV.
   Trap: the results load with scripts, and a browser with no window gets no page.
-  So give the link to the user.
+  So use a browser with a window.
   Trap: it has only the schedules of Tokyo.
 
 - **The data set of the Media Arts Database (メディア芸術データベース).**
@@ -172,7 +172,7 @@ Sellers, uploaders and forum users write these words.
   `https://mediaarts-db.artmuseums.go.jp/` has the same data, but it shows nothing without scripts.
 
 - **TV Drama Database (テレビドラマデータベース)**, for the station, the dates and the staff of Japanese TV dramas: `https://www.tvdrama-db.com/`.
-  It refuses a script (HTTP 403, checked 2026-12), so give the link to the user.
+  It refuses a script (HTTP 403, checked 2026-12), so use a browser.
 
 ## Libraries and magazines
 
@@ -190,7 +190,7 @@ The National Diet Library (NDL) receives a copy of each publication of Japan, wi
 
 - **The NDL Digital Collections, scans with a full-text search.**
   `https://dl.ndl.go.jp/search/searchResult?keyword=<words>` searches books, magazines and old sound recordings (歴史的音源).
-  The results load with scripts, so use a browser, or give the link to the user.
+  The results load with scripts, so use a browser.
   Trap: only a scan with ログインなしで閲覧可能 is open to all.
   送信サービスで閲覧可能 needs a registered user who lives in Japan, and 国立国会図書館内限定 needs a visit.
   For these, give the user the record and its level.
@@ -220,13 +220,13 @@ The National Diet Library (NDL) receives a copy of each publication of Japan, wi
   Search it before you call a Japanese programme lost: `https://www.bpcj.or.jp/program/search/`.
   For a commercial, search the advertiser, the agency or the production company.
   Trap: the results load with scripts, and a plain request always shows 0 件.
-  Open `https://members.bpcj.or.jp/iframe/program/search?word=<words>` in a browser, or give the link to the user.
+  Open `https://members.bpcj.or.jp/iframe/program/search?word=<words>` in a browser.
 - **The NHK project for lost programmes (番組発掘プロジェクト).**
   It collects home recordings of NHK programmes that the NHK archive does not hold.
   Read its list of finds before you call an NHK programme lost: `https://www.nhk.or.jp/archives/hakkutsu/news/`.
   The list has filters for the genre and the year.
   Trap: the list loads with scripts, and a browser with no window gets no page.
-  So give the link to the user.
+  So use a browser with a window.
   A user with an old recording of an NHK programme can offer it to the project.
 - **Japanese Animated Film Classics, early animation of the national film archive.**
   `https://animation.filmarchives.jp/works` lists the films by year and by title, free to watch.

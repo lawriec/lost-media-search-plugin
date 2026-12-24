@@ -189,6 +189,8 @@ layers = [
 # The two commands of the model service share the service and the source of the media.
 # The readers of the answers of the torrent indexes are a part of their service, because
 # of the file length.
+# The reader of the leads and the entries, and the reader of the lines of the entry file,
+# are parts of the check of a stop, because of the file length.
 # The ledger is below the paid services, because each of them uses it.
 # The two wiki services share the API of a wiki, and the text of its pages is a part of
 # the wiki service in its own module, because the service is too long for one module.
@@ -200,8 +202,8 @@ layers = [
   "archived_page",
   "archives",
   "captions | clip_match | common_crawl | frames | game_names | gemini | investigation | kagi | local_setup | stop_check | torrent | torrent_indexes | transcription | video_sites | wayback_machine | web_page | web_services | wiki | wikidata",
-  "crawl_reader | media_source | model_service | pages | records | torrent_rows | wiki_pages",
-  "crawl_index | crawls | ledger | wiki_api",
+  "crawl_reader | media_source | model_service | open_steps | pages | records | torrent_rows | wiki_pages",
+  "crawl_index | crawls | entry_file | ledger | wiki_api",
   "url_keys",
 ]
 
@@ -211,6 +213,7 @@ type = "forbidden"
 source_modules = [
   "lost_media_toolkit.services.captions",
   "lost_media_toolkit.services.clip_match",
+  "lost_media_toolkit.services.entry_file",
   "lost_media_toolkit.services.frames",
   "lost_media_toolkit.services.game_names",
   "lost_media_toolkit.services.gemini",
@@ -218,6 +221,7 @@ source_modules = [
   "lost_media_toolkit.services.kagi",
   "lost_media_toolkit.services.ledger",
   "lost_media_toolkit.services.local_setup",
+  "lost_media_toolkit.services.open_steps",
   "lost_media_toolkit.services.stop_check",
   "lost_media_toolkit.services.torrent",
   "lost_media_toolkit.services.torrent_indexes",
@@ -249,12 +253,14 @@ source_modules = [
   "lost_media_toolkit.services.captions",
   "lost_media_toolkit.services.clip_match",
   "lost_media_toolkit.services.common_crawl",
+  "lost_media_toolkit.services.entry_file",
   "lost_media_toolkit.services.frames",
   "lost_media_toolkit.services.game_names",
   "lost_media_toolkit.services.investigation",
   "lost_media_toolkit.services.kagi",
   "lost_media_toolkit.services.ledger",
   "lost_media_toolkit.services.local_setup",
+  "lost_media_toolkit.services.open_steps",
   "lost_media_toolkit.services.page_changes",
   "lost_media_toolkit.services.stop_check",
   "lost_media_toolkit.services.torrent",
@@ -285,6 +291,7 @@ source_modules = [
   "lost_media_toolkit.services.crawl_index",
   "lost_media_toolkit.services.crawl_reader",
   "lost_media_toolkit.services.crawls",
+  "lost_media_toolkit.services.entry_file",
   "lost_media_toolkit.services.frames",
   "lost_media_toolkit.services.game_names",
   "lost_media_toolkit.services.gemini",
@@ -294,6 +301,7 @@ source_modules = [
   "lost_media_toolkit.services.local_setup",
   "lost_media_toolkit.services.media_source",
   "lost_media_toolkit.services.model_service",
+  "lost_media_toolkit.services.open_steps",
   "lost_media_toolkit.services.page_changes",
   "lost_media_toolkit.services.pages",
   "lost_media_toolkit.services.records",

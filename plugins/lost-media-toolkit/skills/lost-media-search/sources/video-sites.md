@@ -131,20 +131,34 @@ To examine a video, a copy with 480 lines is sufficient:
 yt-dlp -S "res:480" -f "b[ext=mp4]/b" "https://www.dailymotion.com/video/x8vqf5a"
 ```
 
+- **Only the sound**, for a transcript or for samples.
+  This line gets the smallest file with only the sound, or the smallest copy of the video when the site has no such file (checked 2026-12):
+
+  ```bash
+  yt-dlp -f "ba/b" -S "+size,+br" "https://www.youtube.com/watch?v=<id>"
+  ```
+
+  It also reads an item of the Internet Archive, with the address `https://archive.org/details/<identifier>`.
+
 - **The best copy.**
   Keep it for a video that can be the lost media, because this copy can become the only one.
   Remove `-S` and `-f`, and add `--ffmpeg-location` with the path of ffmpeg, which joins the picture and the sound.
   The Python package `imageio-ffmpeg` gives this path.
+
 - **A part of a long recording.**
   Add `--download-sections "*1:10:00-1:15:00"`, which also needs ffmpeg.
   Trap: the cut starts and ends at key pictures, so take some seconds more on each side.
+
 - **A list of videos.**
   yt-dlp waits 10 to 20 seconds before each file to prevent a block.
   The picture and the sound can be two files.
+
 - **"Has already been downloaded"** means that yt-dlp saved nothing new.
   Trap: two sites can use one name for a media file, such as `video.mp4`.
   So give your own name with `-o` for the address of a media file.
+
 - **An address with `&list=`** gives the full playlist, and `--no-playlist` gives only its one video.
+
 - **An error about a fragment** can mean that a part of the video is missing on the server.
   Try again later first.
   When the video has no other copy, add `--skip-unavailable-fragments` to keep the other parts.
@@ -169,7 +183,7 @@ So this message does not tell that the video is gone.
 4. Do the other steps of the work first, because the block can last some hours.
    Then try one video again.
    If it fails, open the page in the harness browser, or with `lmt browser` when the harness has none.
-   Or give the user the link, and ask for the date, the description or a download.
+   If this fails too, give the user the link, and ask for the date, the description or a download.
 
 5. Tell the user about the cookies file of yt-dlp only for a download, comments or data that need yt-dlp itself.
    Only the user sets this file:
@@ -297,7 +311,8 @@ The directories have lists of tools for deleted videos, which name more finders.
   Search for "YouTube metadata dataset" together with the year, then look for the title in the list.
 
 - **A playlist with deleted videos.**
-  Give the user the link `https://quiteaplaylist.com`, which looks for the titles of the deleted videos in a playlist.
+  Open `https://quiteaplaylist.com` in a browser.
+  The site looks for the titles of the deleted videos in a playlist.
   For the playlists of the user's own account, `https://www.recovermy.video` does the same for YouTube and Dailymotion.
   Trap: the second site needs a free account and access to the channel of the user (checked 2026-12).
 
