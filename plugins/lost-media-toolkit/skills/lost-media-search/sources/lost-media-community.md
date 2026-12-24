@@ -217,7 +217,7 @@ When it is down, it gives HTTP 530, HTTP 404 for a correct address, or HTTP 500 
   4. Give the link to the user, and ask for the text.
   5. For a large search of one subreddit, use the Reddit data set by subreddit, which is a torrent.
      The file about file hosts and torrents tells how.
-- **Later**, do the search again, and write in the search log that it waits.
+- **Later**, do the search again, and write in `INVESTIGATION.md` that it waits.
 
 ## Other communities
 

@@ -165,6 +165,7 @@ def thread(**options: Unpack[ThreadOptions]) -> Result:
         },
         files=[path],
         subject=title,
+        count=count,
     )
     if reading.failure is not None:
         absent_numbers = [each.number for each in reading.missing]

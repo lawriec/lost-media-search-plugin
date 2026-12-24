@@ -10,7 +10,8 @@ from lost_media_toolkit.client import files
 from lost_media_toolkit.commands import output
 from lost_media_toolkit.commands.params import PATH, folder_option
 from lost_media_toolkit.models.results import Result
-from lost_media_toolkit.services import investigation, stop_check
+from lost_media_toolkit.services import investigation, search_log, stop_check
+from lost_media_toolkit.services.search_log import Entry
 
 DECIDE = (
     "do each open part that you can do alone, and then write the true state. Do not "
@@ -19,7 +20,7 @@ DECIDE = (
     "again. An open avenue agrees with a stop for the full target or for a probable "
     "find. It also agrees when the depth leaves the avenue out. You decide, because "
     "this command does not know if the reason is true. It does not judge the leads, "
-    "and it does not read the plan and the search log."
+    "and it does not read the plan."
 )
 LOOK_FURTHER = (
     "make sure that the reason is true, and that no avenue has an open part, because "
@@ -31,6 +32,16 @@ OPEN_STEPS = (
     "For each open lead and each open entry below, make sure that you cannot do the "
     "step alone by another route. This is a list to read, and no point:"
 )
+LOG_REMINDER = (
+    f"Compare the search log with {files.ENTRY_FILE}, and update the file before you "
+    "stop: each result that you used, each dead end, and each place that gave an error."
+)
+EMPTY_LOG = (
+    "The search log is empty: `lmt` writes its own searches there, and each other "
+    "search goes into it with `lmt log add`."
+)
+MOST_ENTRIES = 10
+MOST_CHARACTERS = 300
 NO_LONG_RUN = (
     "when the user looks for media that the public cannot get now, send the message "
     "of the alignment, and give no report before the brief. Give the report only for a "
@@ -68,9 +79,9 @@ def init(**options: Unpack[InitOptions]) -> Result:
         f"of its state. Run each lmt command in {folder}.\n"
         "Keep records also when there is no brief. Write each finding, each contact "
         f"and each step for the user into {files.ENTRY_FILE}. "
-        f"Write one line into {investigation.LOG_FILE} for each search and each "
-        "command that gets a page, in this form:\n"
-        f"{investigation.log_form()}"
+        f"Each lmt command that searches or gets a page writes its own line into "
+        f"{search_log.FILE}. Use `lmt log add` for each other search and page, also "
+        "when you found nothing."
     )
     return Result(
         summary=f"made the investigation folder {folder}",
@@ -78,6 +89,53 @@ def init(**options: Unpack[InitOptions]) -> Result:
         data={"path": str(folder), "slug": slug, "next": next_step},
         files=[entry],
     )
+
+
+def _last(entries: list[Entry], kind: str) -> list[str]:
+    """Give the last entries of one kind, each one on a line that is not too long."""
+    if not entries:
+        return []
+    count = f"{output.count_text(len(entries), 'entry')} with {kind}"
+    if len(entries) > MOST_ENTRIES:
+        count = f"{count}, and these are the last {MOST_ENTRIES}"
+    lines = [entry.text() for entry in entries[-MOST_ENTRIES:]]
+    short = [
+        line if len(line) <= MOST_CHARACTERS else f"{line[: MOST_CHARACTERS - 1]}…"
+        for line in lines
+    ]
+    return [f"{count}:", *short]
+
+
+def _search_log(folder: Path) -> tuple[list[str], dict[str, object]]:
+    """Give the section on the search log, as lines and as data."""
+    log = search_log.read(folder)
+    changed = files.changed(folder / files.ENTRY_FILE)
+    later = [entry for entry in log.entries if entry.moment > changed]
+    errors = [entry for entry in log.entries if entry.error is not None]
+    empty = [entry for entry in log.entries if entry.is_empty]
+    problems = log.problems()
+    lines = [EMPTY_LOG]
+    if log.entries or problems:
+        count = output.count_text(len(log.entries), "entry")
+        count = f"{count}, and {len(later)} after the last change of {files.ENTRY_FILE}"
+        lines = [
+            f"{count}. `lmt log` gives the full list.",
+            *problems,
+            *_last(errors, "an error"),
+            *_last(empty, "no result"),
+            LOG_REMINDER,
+        ]
+    data = {
+        "entry_count": len(log.entries),
+        "after_last_change": len(later),
+        "error_count": len(errors),
+        "errors": [asdict(entry) for entry in errors[-MOST_ENTRIES:]],
+        "empty_count": len(empty),
+        "empty": [asdict(entry) for entry in empty[-MOST_ENTRIES:]],
+        "problems": problems,
+        "reminder": lines[-1],
+    }
+    return ["The search log:", *lines], data
 
 
 class CheckStopOptions(TypedDict):
@@ -99,6 +157,10 @@ def check_stop(**options: Unpack[CheckStopOptions]) -> Result:
     checks nothing. points, not_read, open_leads and open_entries have line and text.
     not_read names the parts that the command could not read. open_leads and
     open_entries are a list to read, and no point. With points, the exit code is also 0.
+
+    search_log gives entry_count, after_last_change (the number of entries after the
+    last change of INVESTIGATION.md), error_count, empty_count, and the last 10 entries
+    of the two kinds in errors and empty. It is no point.
     """
     folder = files.require_investigation(
         options["investigation"], not_done="the command checked nothing."
@@ -120,15 +182,17 @@ def check_stop(**options: Unpack[CheckStopOptions]) -> Result:
         next_step = LOOK_FURTHER
     unread = [f"- {each}" for each in found.not_read]
     steps = [f"- {each}" for each in (*found.open_leads, *found.open_entries)]
+    log_lines, log_data = _search_log(folder)
     return Result(
         summary=summary,
         text=f"{summary}{':' if count else '.'}",
-        data={**asdict(found), "next": next_step},
+        data={**asdict(found), "search_log": log_data, "next": next_step},
         items=[f"- {point}" for point in found.points],
         items_field="points",
         more=[
             *(["The command could not read these parts:", *unread] if unread else []),
             *([OPEN_STEPS, *steps] if steps else []),
+            *log_lines,
         ],
         last_line=f"next: {next_step}",
         whole=True,

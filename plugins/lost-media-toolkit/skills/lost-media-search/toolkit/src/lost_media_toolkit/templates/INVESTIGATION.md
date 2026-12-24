@@ -93,7 +93,7 @@ The user is responsible for what they approve here.
 An avenue has only the five states of the form.
 With a part that is not done, its state is "working". When only the user can do the part, its state is "needs the user".
 When only a blind spot is left, its state is "done", and the section "Dead ends" holds the blind spot.
-The avenue of the directories is done only when you opened the lists that fit, and search-log.md has a line for each one.
+The avenue of the directories is done only when you opened the lists that fit, and the search log has a line for each one.
 The line names the sources that you looked at, and tells which ones you added to the plan.
 Write one line for each avenue, and update its state when you worked on it:
 - A<n> | <high, medium or low> | <open, working, done, needs the user or left out> | <the way to look, with its method> | <the need, with U<n> when the avenue waits for the user, or none> | <the next action, or the reason of the end>

@@ -52,10 +52,11 @@ The toolkit runs on Linux, macOS and Windows.
 | `lmt browser` | `browser.py` | One page in a visible Chromium, as text, links and a screenshot | `docs/browser.md` |
 | `lmt cost limit`, `lmt cost total` | `cost.py` | The cost limit of an investigation, and the total of its paid calls | `docs/costs.md` |
 | `lmt init` | `investigation.py` | The folder of a new investigation | `docs/investigation.md` |
-| `lmt check-stop` | `investigation.py` | What in `INVESTIGATION.md` does not agree with a stop, and its open leads and entries | `docs/investigation.md` |
+| `lmt log`, `lmt log add` | `log.py` | The search log of an investigation, and a step that `lmt` does not see | `docs/investigation.md` |
+| `lmt check-stop` | `investigation.py` | What in `INVESTIGATION.md` does not agree with a stop, its open leads and entries, and its search log | `docs/investigation.md` |
 | `lmt doctor` | `doctor.py` | One real call for each tool and service, or for one of them with `--only` | `docs/doctor.md` |
 
-`lmt <command> --help` gives the options of each command, and for `search`, `archive`, `browser`, `check-stop`, `wiki`, `forum`, `find-clip`, `game-names` and `torrent` also the result fields and the error codes that need a decision, and the skill does not repeat them.
+`lmt <command> --help` gives the options of each command, and for `search`, `archive`, `browser`, `check-stop`, `log`, `wiki`, `forum`, `find-clip`, `game-names` and `torrent` also the result fields and the error codes that need a decision, and the skill does not repeat them.
 
 ## How a command is made
 
@@ -74,6 +75,7 @@ def captions(**options: Unpack[CaptionsOptions]) -> Result:
 ```
 
 - `output.command` adds `--json`, runs the body, and changes each error into its output and its exit code.
+  A new command also gets one entry in the table of `log_rules.py`, which tells if it writes a line into the search log, as `docs/investigation.md` tells.
 - `short_help` of `output.command` and of a group is the line in the list of `lmt --help`.
   Click cuts the first sentence of the help when it is too long for this line, so such a command needs a `short_help`.
 - The body calls a service, and returns a `Result` of `models/results.py`, or raises an error of `models/errors.py`.
@@ -91,10 +93,10 @@ A layer imports only the layers below it.
 
 | Layer | Role | Modules |
 | --- | --- | --- |
-| `commands` | The options and the result of each command | `cli.py`, a module for each command in the table above, `archive_options.py`, `archive_text.py`, `forum_text.py`, `search_options.py`, `torrent_text.py`, `wiki_comments.py`, `wiki_options.py`, `wiki_text.py`, `output.py` and `params.py` |
-| `services` | The logic for one external service or one job | `archives.py`, `archived_page.py`, `page_changes.py`, `wayback_machine.py`, `common_crawl.py`, `crawl_reader.py`, `crawl_index.py`, `crawls.py`, `url_keys.py`, `pages.py`, `records.py`, `wiki.py`, `wikidata.py`, `wiki_pages.py`, `wiki_comments.py`, `wiki_api.py`, `community.py`, `proboards.py`, `proboards_page.py`, `fandom_discussions.py`, `fandom_api.py`, `frames.py`, `captions.py`, `clip_match.py`, `game_names.py`, `torrent.py`, `investigation.py`, `stop_check.py`, `open_steps.py`, `entry_file.py`, `local_setup.py`, `video_sites.py`, `web_services.py`, `web_page.py`, `gemini.py`, `transcription.py`, `media_source.py`, `model_service.py`, `kagi.py`, `ledger.py`, `torrent_indexes.py` and `torrent_rows.py` |
+| `commands` | The options and the result of each command | `cli.py`, a module for each command in the table above, `archive_options.py`, `archive_text.py`, `forum_text.py`, `search_options.py`, `torrent_text.py`, `wiki_comments.py`, `wiki_options.py`, `wiki_text.py`, `output.py`, `log_rules.py` and `params.py` |
+| `services` | The logic for one external service or one job | `archives.py`, `archived_page.py`, `page_changes.py`, `wayback_machine.py`, `common_crawl.py`, `crawl_reader.py`, `crawl_index.py`, `crawls.py`, `url_keys.py`, `pages.py`, `records.py`, `wiki.py`, `wikidata.py`, `wiki_pages.py`, `wiki_comments.py`, `wiki_api.py`, `community.py`, `proboards.py`, `proboards_page.py`, `fandom_discussions.py`, `fandom_api.py`, `frames.py`, `captions.py`, `clip_match.py`, `game_names.py`, `torrent.py`, `investigation.py`, `stop_check.py`, `open_steps.py`, `entry_file.py`, `local_setup.py`, `video_sites.py`, `web_services.py`, `web_page.py`, `gemini.py`, `transcription.py`, `media_source.py`, `model_service.py`, `kagi.py`, `ledger.py`, `search_log.py`, `torrent_indexes.py` and `torrent_rows.py` |
 | `client` | Each boundary to the outside | `http.py`, `policies.py` (the rules for each host), `network.py` (the proxy and the certificates), `ports.py` (a TCP check, and a free port), `process.py`, `ffmpeg.py`, `state.py`, `bittorrent.py` (libtorrent and the swarm), `browser.py` (Playwright and Chromium), `video.py` (PyAV), `web_file.py` (a video at a URL), `files.py` (the investigation folder) and `terminal.py` (stdout and stderr) |
-| `models` | The data types, the errors and the configuration | `results.py`, `captures.py`, `timestamps.py`, `codes.py`, `errors.py`, `config.py`, `torrent_files.py`, `media.py`, `prices.py`, `search.py`, `site_sets.py`, `threads.py` and `transcript.py` |
+| `models` | The data types, the errors and the configuration | `results.py`, `captures.py`, `timestamps.py`, `codes.py`, `errors.py`, `config.py`, `clean_text.py`, `torrent_files.py`, `media.py`, `prices.py`, `search.py`, `site_sets.py`, `threads.py` and `transcript.py` |
 
 Where a new module goes:
 
@@ -109,7 +111,7 @@ Where a new module goes:
 The contracts of `[tool.importlinter]` in the `pyproject.toml` at the repo root check these rules in each layer:
 
 - The modules of `commands` do not import each other.
-  `cli.py` is above them, and `output.py` and `params.py` are below them.
+  `cli.py` is above them, `output.py` is below them, and `log_rules.py` and `params.py` are below `output.py`.
   `archive_options.py` and `archive_text.py` are parts of `archive.py`, `forum_text.py` is a part of `forum.py`, `search_options.py` is a part of `search.py`, `torrent_text.py` is a part of `torrent.py`, and `wiki_comments.py`, `wiki_options.py` and `wiki_text.py` are parts of `wiki.py`, because of the file length.
 - The services do not import each other, apart from the modules below them.
   `archives.py`, `archived_page.py` and `page_changes.py` are above the two archive services, because they ask the two.
@@ -120,9 +122,9 @@ The contracts of `[tool.importlinter]` in the `pyproject.toml` at the repo root 
   `community.py` is above the readers of the community sites, `proboards_page.py` is the parser of `proboards.py`, which also asks `wayback_machine.py`, and `fandom_api.py` is below the two that read Fandom.
   `model_service.py` and `media_source.py` are the calls of the model service and the media of a question, and no service other than `gemini.py` and `transcription.py` uses them.
   `torrent_rows.py` is a part of `torrent_indexes.py`, because of the file length.
-  `ledger.py` is the lowest module, because each paid service uses it.
+  `ledger.py` and `search_log.py` are files of the investigation, and they are below the services that use them.
 - In `client`, `ports.py`, `state.py` and `terminal.py` are the lowest modules, then `network.py`, `policies.py`, `process.py` and `web_file.py`, and then the others.
-- In `models`, `transcript.py` and `threads.py` are above the other data types, and those are above `config.py`, `config.py` is above `errors.py`, and `errors.py` is above `codes.py`.
+- In `models`, `transcript.py` and `threads.py` are above the other data types, and those are above `clean_text.py`, which is above `config.py`, `config.py` is above `errors.py`, and `errors.py` is above `codes.py`.
 
 ### The shared core
 
@@ -130,13 +132,13 @@ The commands and the services use these modules for each task that two of them s
 
 | Module | Use |
 | --- | --- |
-| `models/config.py` | `VERSION`, `gemini_key()`, `require_gemini_key()`, `kagi_key()`, `require_kagi_key()`, `model()`, `mask(url)`, `redact(text)`, `redact_data(data)`, `KEY_VARIABLES`, `gemini_remedy()`, `kagi_remedy()` and `YT_DLP`, the start command of yt-dlp |
+| `models/config.py`, `clean_text.py` | `VERSION`, `gemini_key()`, `require_gemini_key()`, `kagi_key()`, `require_kagi_key()`, `model()`, `mask(url)`, `redact(text)`, `redact_data(data)`, `clean(text)` (a text with no secret, for a file), `KEY_VARIABLES`, `gemini_remedy()`, `kagi_remedy()` and `YT_DLP`, the start command of yt-dlp |
 | `models/errors.py`, `models/codes.py` | The error classes, `Partial` for what a command saved before it stopped, and each code |
 | `models/results.py` | `Result`, `Shown`, `Check`, `service_problem` and `sentence` |
 | `models/prices.py`, `services/ledger.py` | The cost of a paid call, and the ledger with the check before the call, as `docs/costs.md` tells |
 | `models/timestamps.py` | `moment`, the time of a timestamp of 4 to 14 digits, `valid_timestamp`, `in_period`, `distance`, `first_second`, `last_second`, `first_day` and `last_day` of a period, `iso` and `iso_time`, a time as ISO 8601, and for a time in media `clock`, `seconds_of` and `media_time` |
 | `client/state.py` | `state_dir`, `ensure`, `held`, `lock`, `pace`, `write_private`, `write_json`, `read_json`, `write_cache`, `read_cache`, `drop_oldest`, `drop_older`, `keep_next_part` and `next_part` (the place of a list that `--resume` continues), and `replace`, which waits up to 1 s while another process has the file open |
-| `client/files.py` | `find_investigation`, `require_investigation` (which stops the command when there is none), `investigation_folder`, `result_path`, `check_out` (the check of the place of a result file), `require_file` (the check of a file that the user names), `write_result` (a file in one step), `part_file` (a hidden file for the bytes that arrive), `slugify` and `now` |
+| `client/files.py` | `find_investigation`, `selected` (the folder of `--investigation` for all files of a command), `require_investigation` (which stops the command when there is none), `investigation_folder`, `append_line`, `lock_name`, `changed`, `result_path`, `check_out` (the check of the place of a result file), `require_file` (the check of a file that the user names), `write_result` (a file in one step), `part_file` (a hidden file for the bytes that arrive), `slugify` and `now` |
 | `client/terminal.py` | `warn`, `progress`, `echo` and `use_utf_8` |
 | `client/http.py` | `Client` with `get`, `get_part`, `post` and `download`, `check_ok`, `json_body` and `retry_after`: the one client for the services of the web, as `docs/http.md` tells |
 | `client/policies.py` | `HostPolicy`, the time limits, the pace, the retries and the temporary errors of one host, and `policy_of` |
@@ -193,7 +195,8 @@ A record that does not exist or does not parse reads as `None`.
 ### Result files
 
 - The investigation folder is the nearest folder, from the current folder upward, that holds `INVESTIGATION.md`, or else the current folder.
-  A paid command and `lmt check-stop` need this folder, and their option `--investigation` can name it.
+  The option `--investigation` can name it, and each file of the command then goes there.
+  A paid command, `lmt log` and `lmt check-stop` need this folder.
 - `files.result_path(command, subject, extension)` gives `<investigation folder>/files/<YYYYMMDD-HHMMSS>-<command>-<slug>.<extension>`, and makes the folder.
   It makes the file empty at once, and adds `-2`, `-3` and so on, so that two processes never get one name.
 - With `out=PATH` from the option `--out`, it gives that path with no number, so the user can replace a file.
@@ -207,8 +210,8 @@ A record that does not exist or does not parse reads as `None`.
 - A command that gives a list sets `items` (one line of plain text for each item), `items_field` (the name of the list in `data`) and `subject`.
   When the plain text has more than 4,000 characters or more than 25 items, the full text goes to a `.txt` file, and stdout gives the heading, the first 5 items and the path.
   With `--json`, the full result goes to a `.json` file, the list in `result` keeps the first 5 items, `files` names the file, and `summary` gives the count and the path.
-  A command that sets `whole` keeps its text on stdout: `lmt doctor` and `lmt check-stop`, because the agent needs each check and each point, and `lmt archive summary`, which writes its own file.
-  A command that sets `shown` always writes the file, and stdout gives the lines and the data of `shown`: `lmt search` with 20 rows and short snippets, and `lmt wiki page`, `item` and `comments` when a list has more than 25 rows.
+  A command that sets `whole` keeps its text on stdout: `lmt doctor` and `lmt check-stop`, because the agent needs each check and each point, `lmt log` with at most 25 entries, and `lmt archive summary`, which writes its own file.
+  A command that sets `shown` always writes the file, and stdout gives the lines and the data of `shown`: `lmt search` with 20 rows and short snippets, `lmt log` with the last 25 of more entries, and `lmt wiki page`, `item` and `comments` when a list has more than 25 rows.
   `note` of `shown` is the text before the path of the file, and `more` holds lines that follow the items in the text file.
   `last_line` ends the plain text on stdout, also when the items go to a file.
 - When the file cannot be written, for example in a read-only folder, stdout holds the full result, with a warning.
@@ -265,7 +268,7 @@ Each test runs in a temporary folder with its own `LMT_HOME`.
 Thus a test writes nothing into the state folder of the user, and two test runs at the same time do not share a lock.
 
 - The tests are in four folders of `tests/toolkit/`, one for each layer.
-  The shared helpers are at the top: `conftest.py`, `fake_web.py`, `fake_browser.py`, `fake_crawls.py`, `kagi_web.py`, `crawl_list.py`, `make_media.py`, `count_film.py`, `media_server.py`, `local_proxy.py`, `model_web.py`, `recorded.py`, `record.py`, `trimmed.py` and `swarm.py`, with tests in `test_recorded.py`, `test_trimmed.py` and `test_crawl_list.py`.
+  The shared helpers are at the top: `conftest.py`, `fake_web.py`, `fake_browser.py`, `fake_crawls.py`, `kagi_web.py`, `log_run.py`, `crawl_list.py`, `make_media.py`, `count_film.py`, `media_server.py`, `local_proxy.py`, `model_web.py`, `recorded.py`, `record.py`, `trimmed.py` and `swarm.py`, with tests in `test_recorded.py`, `test_trimmed.py` and `test_crawl_list.py`.
   The folder `recorders/` holds one recorder module for each service.
   The folder `benchmark/` holds the benchmark of the model service, with its tests in `test_benchmark.py`.
   A test of a command goes through the command line, so it is in `commands/`.

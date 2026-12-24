@@ -175,9 +175,10 @@ type = "layers"
 containers = ["lost_media_toolkit.commands"]
 layers = [
   "cli",
-  "archive | browser | captions | cost | doctor | find_clip | forum | game_names | gemini | investigation | media | search | torrent | wiki",
+  "archive | browser | captions | cost | doctor | find_clip | forum | game_names | gemini | investigation | log | media | search | torrent | wiki",
   "archive_options | archive_text | forum_text | search_options | torrent_text | wiki_comments | wiki_options | wiki_text",
-  "output | params",
+  "output",
+  "log_rules | params",
 ]
 
 [[tool.importlinter.contracts]]
@@ -192,7 +193,8 @@ layers = [
 # of the file length.
 # The reader of the leads and the entries, and the reader of the lines of the entry file,
 # are parts of the check of a stop, because of the file length.
-# The ledger is below the paid services, because each of them uses it.
+# The ledger is below the paid services, because each of them uses it. The search log is
+# beside it, because it is a file of the investigation that uses no service.
 # The two wiki services share the API of a wiki, and the text of its pages is a part of
 # the wiki service in its own module, because the service is too long for one module.
 # The community sites are above their readers, and one reader does not import another.
@@ -209,7 +211,7 @@ layers = [
   "fandom_discussions | proboards | wiki_comments",
   "captions | clip_match | common_crawl | frames | game_names | gemini | investigation | kagi | local_setup | stop_check | torrent | torrent_indexes | transcription | video_sites | wayback_machine | web_page | web_services | wiki | wikidata",
   "crawl_reader | fandom_api | media_source | model_service | open_steps | pages | proboards_page | records | torrent_rows | wiki_pages",
-  "crawl_index | crawls | entry_file | ledger | wiki_api",
+  "crawl_index | crawls | entry_file | ledger | search_log | wiki_api",
   "url_keys",
 ]
 
@@ -233,6 +235,7 @@ source_modules = [
   "lost_media_toolkit.services.open_steps",
   "lost_media_toolkit.services.proboards",
   "lost_media_toolkit.services.proboards_page",
+  "lost_media_toolkit.services.search_log",
   "lost_media_toolkit.services.stop_check",
   "lost_media_toolkit.services.torrent",
   "lost_media_toolkit.services.torrent_indexes",
@@ -279,6 +282,7 @@ source_modules = [
   "lost_media_toolkit.services.page_changes",
   "lost_media_toolkit.services.proboards",
   "lost_media_toolkit.services.proboards_page",
+  "lost_media_toolkit.services.search_log",
   "lost_media_toolkit.services.stop_check",
   "lost_media_toolkit.services.torrent",
   "lost_media_toolkit.services.torrent_indexes",
@@ -325,6 +329,7 @@ source_modules = [
   "lost_media_toolkit.services.proboards",
   "lost_media_toolkit.services.proboards_page",
   "lost_media_toolkit.services.records",
+  "lost_media_toolkit.services.search_log",
   "lost_media_toolkit.services.stop_check",
   "lost_media_toolkit.services.torrent",
   "lost_media_toolkit.services.torrent_indexes",
@@ -358,6 +363,7 @@ containers = ["lost_media_toolkit.models"]
 layers = [
   "threads | transcript",
   "captures | media | prices | results | search | site_sets | timestamps | torrent_files",
+  "clean_text",
   "config",
   "errors",
   "codes",
