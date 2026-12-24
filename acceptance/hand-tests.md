@@ -74,7 +74,7 @@ Do these steps in the same order, and write "yes", "no" or the exact message for
    When the app has no browser, does the agent open such a page with `lmt browser`?
 10. **The permission mode.**
     Which mode does a new chat have?
-    Set the mode for a long run that `README.md` gives: is it there, and what is its name?
+    Set the permission mode that step 5 of `INSTALL.md` gives: is it there, and what is its name?
     In this mode, does the app ask before `lmt doctor`, before `lmt search` and before a page?
     Do not test the mode that turns off all checks.
 11. **The files.**

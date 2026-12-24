@@ -31,13 +31,14 @@ Another session can continue from this folder.
 The depth is `plan only`, `plan and leads` or `all avenues`.
 The agent sends no message without your approval of the exact text, and it makes no public post.
 It downloads a torrent only when you agree, or when the brief permits downloads up to a size.
-The README of the repository tells how to prepare your app for a long run.
+`INSTALL.md` of the repository gives the permission mode for your app, so that it does not ask you before each command.
 
 ## The toolkit
 
 The toolkit needs [uv](https://docs.astral.sh/uv/getting-started/installation/) and open network access.
-It works in Claude Code, Codex CLI, the ChatGPT desktop app, and chat and Cowork in the Claude desktop app, which we tested on 2026-12-24.
-Except in Claude Code, you permit the internet for the commands of the agent, and the README of the repository gives the steps.
+We develop and test it with Claude Code.
+It also worked in our tests in other apps, such as Codex CLI and ChatGPT, but each environment needs its own settings to work well.
+`INSTALL.md` of the repository has the settings that we know.
 The agent starts it with this command, and you can also do it yourself:
 
 ```text
@@ -56,8 +57,7 @@ With no key, the agent uses the web search of your app.
 `lmt ask` and `lmt transcribe` hear and watch a recording, and they need the key `GEMINI_API_KEY`.
 All other commands work with no key.
 The keys go into the file `~/.config/lost-media-toolkit/.env`, or into the environment.
-An app that runs commands on a cloud computer does not see this file, and its documentation gives no place for a key.
-This is usual in Claude chat and Cowork, and in ChatGPT on the web.
+An agent that runs its commands on a cloud computer does not see this file.
 `lmt doctor` tells how to get each key.
 Never put a key into the chat.
 

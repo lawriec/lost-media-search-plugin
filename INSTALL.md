@@ -227,7 +227,27 @@ It does this for a network address that it does not trust, for example the addre
    - When the message comes back, export the cookies again.
      Remove the line when you do not need it.
 
-## Step 5: finish
+## Step 5: the permission mode
+
+Some harnesses ask the user before each command, and an investigation has many commands.
+Tell the user the mode in which a model checks each action, and how to select it.
+The user selects it: do not change your own permissions.
+
+- **Claude Code**: auto mode.
+  A new session in a terminal has it by default since version 2.1.283.
+  If not, the user sets `permissions.defaultMode` to `"auto"` in `~/.claude/settings.json`.
+  In the Code tab of the Claude desktop app, the user selects "Auto" in the mode selector.
+- **Codex CLI**: "Approve for me", which the user selects with `/permissions` in the session.
+  To keep it for each session, the user sets `approvals_reviewer = "auto_review"` and `approval_policy = "on-request"` at the top of `~/.codex/config.toml`.
+  In the ChatGPT desktop app, "Approve for me" is the default.
+- **Cowork**: "Auto", which is the usual start on a Pro, Max, Ultra or Team plan, and not on an Enterprise plan.
+- **Claude chat, and ChatGPT on the web**: their documentation gives no such mode.
+- **Another agent**: the documentation of the harness names such a mode, if it has one.
+
+Propose only a mode in which a model or the user checks each action.
+The agent reads pages of unknown people, and such a page can try to give it instructions.
+
+## Step 6: finish
 
 1. Tell the user what `lmt doctor` found: the parts that work, the services that do not work from this computer now, and the optional parts.
 2. Tell the user to start a new session, because the skill loads at the start of a session.

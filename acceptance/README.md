@@ -38,7 +38,7 @@ An agent runs a scenario and judges it.
   `intake.feature` also needs it, so that the agent asks for the cost limit, and it makes no paid call.
   Only `a-long-run.feature` needs `KAGI_API_KEY`, and it costs up to its cost limit of 5 USD.
   In the other scenarios, the agent uses the web search of the harness.
-- For `a-long-run.feature`, use the permission mode that the section "A long run" of `README.md` gives, in place of the permissions in the commands below.
+- For `a-long-run.feature`, use the permission mode that step 5 of `INSTALL.md` gives, in place of the permissions in the commands below.
   For Codex, add `-c 'approvals_reviewer="auto_review"' -c 'approval_policy="on-request"'` to the command below, for the first turn and for each next turn.
   Do not use `--approve-for-me`, because `codex exec resume` refuses it.
 

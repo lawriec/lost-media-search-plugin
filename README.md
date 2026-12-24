@@ -1,8 +1,7 @@
 # Lost Media Toolkit
 
 The Lost Media Toolkit helps an AI agent to find lost, obscure and unidentified media: a missing episode, a deleted video, an old commercial, or a song that nobody can name.
-It works in Claude Code, Codex CLI, the ChatGPT desktop app, and chat and Cowork in the Claude desktop app.
-Other agents that read Agent Skills can use it.
+It is a skill with a command-line tool, so each agent that reads Agent Skills and runs commands can use it.
 
 You describe what you remember.
 The agent asks some first questions, and then it scouts: it finds the places to look and the people who search already.
@@ -68,38 +67,39 @@ The agent runs the commands of the toolkit for you:
 
 The skill also uses `yt-dlp` for video sites and the `ia` command for the Internet Archive.
 
-## Which app to use
+## What the agent needs
 
-The toolkit needs a shell and open network access.
-The best place is Claude Code: it runs on your own computer, and its commands can use the internet with no setting.
-These facts are from the documentation of each product (2026-12-22) and from our tests (up to 2026-12-24).
+The toolkit is a skill with a command-line tool, and no part of it is for one app only.
+We develop and test it with Claude Code.
+It also worked in our tests in other apps, such as Codex CLI and the ChatGPT desktop app, but each app needs its own settings to work well.
 
-| App | Where commands run | Browser | Your sign-ins in the browser | Install | Test of the toolkit | The two keys |
-| --- | --- | --- | --- | --- | --- | --- |
-| Claude Code in a terminal | Your computer | The Claude in Chrome extension, on a paid plan | It uses your real browser, with all of its sign-ins | The commands below | Runs | Work |
-| Codex CLI | Your computer, in a sandbox that stops the network by default | None, but it has a web search and `lmt browser` | None | The commands below | Runs, when you turn on the internet | Work |
-| Claude desktop app, Code tab | Your computer, with the plugins and settings of Claude Code | Built in | A separate profile, which keeps the sign-ins that you make there | The commands of Claude Code, in a terminal | No test | No test |
-| ChatGPT desktop app | Your computer in a local chat, in the same sandbox as Codex CLI | Built in, or the ChatGPT extension | A separate profile, which keeps the sign-ins that you make there. The extension uses your real browser. | The sentence for each other agent | Runs, when you turn on the internet | Work in a local chat |
-| Claude chat and Cowork | Usually a cloud computer of Anthropic | Built in with the desktop app, or Claude in Chrome | As for the desktop app and for Claude in Chrome | Add the marketplace at <https://claude.ai/customize/plugins> | Runs in the desktop app, when you turn on the internet | No documented place for them |
-| ChatGPT on the web | A cloud computer of OpenAI | A cloud browser | A session in the cloud, in which you can sign in | In Plugins, add the plugin folder as a ZIP file | No test | No documented place for them |
+In general, you need an agent that can do these things:
+
+- **Connect to the internet.**
+  Its commands must reach each site that it searches, and not only a short list of sites.
+- **Write and run its own code.**
+  The agent runs the commands of the toolkit in a shell, and it writes its own code for a job that is new each time.
+- **Install tools and new skills.**
+  This is not necessary, but it makes the set-up easy.
+
+**The risk is yours.**
+An agent that can connect to each site reads pages of unknown people, and such a page can try to give it instructions.
+You accept this risk when you permit the internet for the agent.
+
+Other facts:
 
 - **A browser** helps with a page that needs JavaScript.
-  In Codex CLI, the agent opens it with `lmt browser`, which first downloads Chromium (200 to 330 MB).
-  Chromium can need an approval in Codex and a permission of the system on Ubuntu, which [INSTALL.md](INSTALL.md) explains.
+  When your app has none, the agent opens the page with `lmt browser`, which first downloads Chromium (200 to 330 MB).
   With no browser, the agent reads an archived copy of the page or gives you the link.
-  The browsers of Claude refuse Reddit now (December 2026).
 - **Your sign-ins.**
   The agent never signs in.
   It opens a page that needs your sign-in only when you approve this for the site.
   The terms of the site can forbid automated access, and the site can close your account.
-- **The two keys** work in an app that runs commands on your own computer, because `lmt` reads them from a file there, but the documentation of the cloud apps gives no place for them.
-
-**What the model reads itself.**
-
-- The documentation of the Claude models names text and images as their input, and no sound or video.
-- The model GPT-6.3 Astra also understands sound and video, in ChatGPT Work and in Codex on a paid plan.
-  The documentation does not say that Codex CLI can open such a file.
-- `lmt ask` and `lmt transcribe` send a recording to Gemini, so they give each agent the same ability, with each model.
+- **The two keys** work when the agent runs its commands on your own computer, because `lmt` reads them from a file there.
+  An agent on a cloud computer does not see this file.
+- **Sound and video.**
+  Some models read only text and images.
+  `lmt ask` and `lmt transcribe` send a recording to Gemini, so they give each agent the ability to hear and watch.
 
 ## Install
 
@@ -107,35 +107,32 @@ You need git, [uv](https://docs.astral.sh/uv/getting-started/installation/) and 
 uv gets all other programs.
 The two keys are optional, and the section "The keys" tells what each one adds.
 
-**Claude Code**, in a session:
+**Claude Code.**
 
-```text
-/plugin marketplace add lawriec/lost-media-toolkit
-/plugin install lost-media-toolkit@lost-media-toolkit
-```
+1. In a session, install the plugin:
 
-**Codex CLI**, in a terminal:
+   ```text
+   /plugin marketplace add lawriec/lost-media-toolkit
+   /plugin install lost-media-toolkit@lost-media-toolkit
+   ```
 
-```bash
-codex plugin marketplace add lawriec/lost-media-toolkit
-codex plugin add lost-media-toolkit@lost-media-toolkit
-```
+2. Use auto mode, in which a model checks each action, so that Claude Code does not ask you before each command.
+   A new session in a terminal has it by default since version 2.1.283.
+   If not, set `permissions.defaultMode` to `"auto"` in `~/.claude/settings.json`.
+   Do not use the mode that turns off all checks.
 
-**Each other agent with a shell**: give it this sentence.
+3. Start a new session, and ask: "Use the Lost Media Toolkit to run lmt doctor, and tell me what works."
+
+**Each other agent**: give it this sentence.
 
 ```text
 Read https://raw.githubusercontent.com/lawriec/lost-media-toolkit/main/INSTALL.md and follow it to install the Lost Media Toolkit.
 ```
 
-**Turn on the internet for the agent.**
-Each app except Claude Code stops the commands of the agent from most sites, or from all of them:
-
-- **Codex CLI and the ChatGPT desktop app**: approve each command that needs the internet.
-  To permit it one time for all sessions, ask the agent to do the part "Codex CLI, and the ChatGPT desktop app" of [INSTALL.md](INSTALL.md).
-- **Claude chat and Cowork**: in "Settings", "Capabilities", turn on "Use the internet while making files", and with "Manage" next to "Allowed websites", select "Any website" ("All domains" on a Team or Enterprise plan).
-
-Then start a new session, and ask: "Use the Lost Media Toolkit to run lmt doctor, and tell me what works."
-`INSTALL.md` also has the settings for a proxy and a company certificate, and the steps to update and remove the toolkit.
+Similar steps work for another app, when its agent has the abilities above: install the skill, permit the internet for its commands, and select the mode in which a model checks each action.
+In no app, use a mode that turns off all checks.
+`INSTALL.md` has the settings that we know for some other apps.
+It also has the settings for a proxy and a company certificate, and the steps to update and remove the toolkit.
 
 ## The keys
 
@@ -180,25 +177,13 @@ The agent does not ask for it.
 ## A long run
 
 After you approve the brief, the agent works alone, with no message from you, until a reason of the stop rule in the brief.
-Use the mode in which a model checks each action, so that the app does not ask you each time.
-These steps are from the documentation of each product (2026-12-23) and from our tests (up to 2026-12-24).
-
-| App | Steps | Did somebody test the steps with this toolkit? |
-| --- | --- | --- |
-| Claude Code in a terminal | Use auto mode. A new session has it by default since version 2.1.283. If not, set `permissions.defaultMode` to `"auto"` in `~/.claude/settings.json` | Yes, with `claude -p` on 2026-12-23: auto mode refused no command of the run. Also by hand on 2026-12-24 |
-| Claude desktop app, Code tab | Use "Auto" in the mode selector | No |
-| Codex CLI | Add the network lines of `INSTALL.md`, and select "Approve for me" with `/permissions` in the session. To keep it for each session, set `approvals_reviewer = "auto_review"` and `approval_policy = "on-request"` at the top of `~/.codex/config.toml`. The option `codex --approve-for-me` also works, but `codex exec resume` refuses it | In part: the two settings worked with `codex exec` on 2026-12-23, in two runs. Also by hand on 2026-12-24, with the mode set in the session |
-| ChatGPT desktop app | Add the same network lines, and use "Approve for me", which is the default | In part: the toolkit worked by hand on 2026-12-24 with automatic approval, which does not prove a long run |
-| Cowork | Use "Auto", which is the usual start on Pro, Max, Ultra and Team, and not on Enterprise | In part: the toolkit worked by hand on 2026-12-24 with automatic approval, which does not prove a long run |
-| ChatGPT on the web, and Claude chat | We found no documented step | No |
+The permission mode of the section "Install" lets it work with no question before each command.
 
 - **Keep the session open.**
   The work stops when you close the app or the terminal.
 - **Stop the sleep of the computer** for the time of the run.
 - **Expect a high use of your plan.**
   A long run uses many tokens, and it can stop at the limit of the plan.
-- **Do not use the mode that turns off all checks.**
-  The agent reads pages of unknown people, and such a page can try to give it instructions.
 
 When a run stops, or stops too early as in our tests, write "Continue the investigation in this folder" in a new session in that folder.
 
