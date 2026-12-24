@@ -175,7 +175,7 @@ type = "layers"
 containers = ["lost_media_toolkit.commands"]
 layers = [
   "cli",
-  "archive | browser | captions | cost | doctor | find_clip | forum | game_names | gemini | investigation | log | media | search | torrent | wiki",
+  "archive | browser | captions | cost | doctor | find_clip | forum | game_names | gemini | investigation | log | media | search | sheet | torrent | wiki",
   "archive_options | archive_text | forum_text | search_options | torrent_text | wiki_comments | wiki_options | wiki_text",
   "output",
   "log_rules | params",
@@ -209,7 +209,7 @@ layers = [
   "archived_page",
   "archives | community",
   "fandom_discussions | proboards | wiki_comments",
-  "captions | clip_match | common_crawl | frames | game_names | gemini | investigation | kagi | local_setup | stop_check | torrent | torrent_indexes | transcription | video_sites | wayback_machine | web_page | web_services | wiki | wikidata",
+  "captions | clip_match | common_crawl | frames | game_names | gemini | investigation | kagi | local_setup | preview_frames | stop_check | torrent | torrent_indexes | transcription | video_sites | wayback_machine | web_page | web_services | wiki | wikidata",
   "crawl_reader | fandom_api | media_source | model_service | open_steps | pages | proboards_page | records | torrent_rows | wiki_pages",
   "crawl_index | crawls | entry_file | ledger | search_log | wiki_api",
   "url_keys",
@@ -233,6 +233,7 @@ source_modules = [
   "lost_media_toolkit.services.ledger",
   "lost_media_toolkit.services.local_setup",
   "lost_media_toolkit.services.open_steps",
+  "lost_media_toolkit.services.preview_frames",
   "lost_media_toolkit.services.proboards",
   "lost_media_toolkit.services.proboards_page",
   "lost_media_toolkit.services.search_log",
@@ -280,6 +281,7 @@ source_modules = [
   "lost_media_toolkit.services.local_setup",
   "lost_media_toolkit.services.open_steps",
   "lost_media_toolkit.services.page_changes",
+  "lost_media_toolkit.services.preview_frames",
   "lost_media_toolkit.services.proboards",
   "lost_media_toolkit.services.proboards_page",
   "lost_media_toolkit.services.search_log",
@@ -326,6 +328,7 @@ source_modules = [
   "lost_media_toolkit.services.open_steps",
   "lost_media_toolkit.services.page_changes",
   "lost_media_toolkit.services.pages",
+  "lost_media_toolkit.services.preview_frames",
   "lost_media_toolkit.services.proboards",
   "lost_media_toolkit.services.proboards_page",
   "lost_media_toolkit.services.records",
@@ -347,10 +350,11 @@ forbidden_modules = [
 ]
 
 [[tool.importlinter.contracts]]
-name = "The boundaries keep their order: ffmpeg starts a process, and the state folder, the terminal and the ports are below the others"
+name = "The boundaries keep their order: a sheet uses the image encoder, ffmpeg starts a process, and the state folder, the terminal and the ports are below the others"
 type = "layers"
 containers = ["lost_media_toolkit.client"]
 layers = [
+  "contact_sheet",
   "bittorrent | browser | ffmpeg | files | http | video",
   "network | policies | process | web_file",
   "ports | state | terminal",

@@ -12,8 +12,8 @@ The table has each option for a thing that more than one command can have, and t
 
 | Option | What it takes | Commands | Helper |
 | --- | --- | --- | --- |
-| `--out PATH` | The file or the folder of the result | `archive get`, `browser`, `captions`, `frame`, `log`, `torrent get`, `transcribe`, `wiki page`, `wiki comments`, `forum thread` | `files.check_out` before the first request, and `files.result_path`. `torrent get` makes its folder only after the check of the selection. `log` writes only over a file that it wrote itself |
-| `--limit N` | The most results, from 1, and from 2 for `archive changes` | `archive list`, `archive changes`, `find-clip`, `frame`, `forum list`, `wiki` | `click.IntRange(min=1)` |
+| `--out PATH` | The file or the folder of the result | `archive get`, `browser`, `captions`, `frame`, `log`, `sheet`, `torrent get`, `transcribe`, `wiki page`, `wiki comments`, `forum thread` | `files.check_out` before the first request, and `files.result_path`. `torrent get` makes its folder only after the check of the selection. `log` writes only over a file that it wrote itself |
+| `--limit N` | The most results, from 1, from 2 for `archive changes`, and from 2 to 300 for `sheet` | `archive list`, `archive changes`, `find-clip`, `frame`, `forum list`, `sheet`, `wiki` | `click.IntRange(min=1)` |
 | `--pages N` | The most pages to read | `forum`, `torrent search` | `click.IntRange` |
 | `--page N` | The page of the results to give, or the first page to read | `forum`, `search` | `click.IntRange` |
 | `--from DATE`, `--to DATE` | A period of dates | `archive`, `forum list`, `log`, `search`, `wiki history`, `wiki log` | `period_options`, and `check_period`. `search` has the type `DAY` |
@@ -54,6 +54,7 @@ The table has each option for a thing that more than one command can have, and t
 | `source` | The file or the address that the user gave, as a text | `ask`, `captions`, `frame`, `transcribe --dry-run` | None |
 | `source` of a row in `pages` | The place that gave the page: `live` or `wayback` | `forum thread` | None |
 | `more` | True when the site has more rows that the command did not read | `forum`, `wiki comments` | None |
+| `skipped` | Each input that the command cannot use, with its `reason`. The other inputs still give a result | `find-clip`, `sheet` | None |
 | `path` | The main file or folder of a result, or of one row | Each command that writes a file | None |
 | `seconds` | How long a call to a service took | `ask` | None |
 | `stopped_reason` | `complete`, or the code of the error that stopped the work | `torrent get` | None |

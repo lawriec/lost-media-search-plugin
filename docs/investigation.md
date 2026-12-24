@@ -42,7 +42,7 @@ Each command that sends a request to a service for the investigation adds its ow
   A command sets `count` of its `Result` when this number is not correct, for example 0 for an address that no archive has.
 - The table `RULES` in `commands/log_rules.py` has one entry for each command, or for each group of commands.
   The entry gives the rule that tells if a run of the command writes a line, or `None` for a command that never writes one.
-  - `search`, `archive`, `wiki`, `forum`, `browser` and `torrent` always write a line.
+  - `search`, `archive`, `wiki`, `forum`, `browser`, `sheet` and `torrent` always write a line.
   - `ask` and `transcribe` write one with no `--dry-run`, also for a file of this computer, because the file goes to a service.
   - `frame` writes one only for an address.
 - A new command gets one entry in this table, and a test fails for a command that is not there.

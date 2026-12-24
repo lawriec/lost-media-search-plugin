@@ -1,0 +1,15 @@
+{
+  "service": "Internet Archive",
+  "recorded": "2026-12-24",
+  "request": {
+    "method": "GET",
+    "url": "https://archive.org/metadata/lmt-no-such-item-9f3b1c7d2a"
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "text": "{}"
+  }
+}

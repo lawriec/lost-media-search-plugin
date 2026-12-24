@@ -75,7 +75,7 @@ Put the query of the table in the search line above (all checked 2026-12).
 | `yahoovideo_rewind` | About 24,000 videos of Yahoo Video | A word of the title. The number at the start of the title seems to be the user, so try `title:(<number>)` for more of their videos | The files are closed. The title is evidence, and words for a search on other sites |
 
 The frames of a broadcast are 30 seconds apart.
-To look at them, use the line for `*.thumbs/*` in the section "Read an item".
+To look at them, use `lmt sheet`, as the section "Read an item" tells.
 
 ## Find a collection
 
@@ -140,14 +140,17 @@ uvx --from internetarchive ia download --search 'collection:prelinger AND title:
 ```
 
 - **The frames of a video.**
-  Many video items have a folder `<identifier>.thumbs/` with frames that are 160 pixels wide, and the file name gives the time in seconds.
-  Look at them to check the content before a large download.
-  A short video has a frame for each 30 seconds, and a long video that a user uploaded has about 60 frames in total (checked 2026-12).
-  Trap: a short item in a long tape can be between two frames.
-  So for an exact time, download the video and extract the frame.
+  `lmt sheet` puts the small frames of a video item on one picture, each with its time, and it does not download the video.
+  Look at this sheet before you download a long tape, and before you leave out an item with a poor title.
+  Give more than one item to examine the results of a search.
+  The distance between two frames is from 5 seconds to some minutes, and it is larger in a long video (checked 2026-12).
+  To see more detail in the frames, use fewer columns.
+  Trap: a commercial or a bumper can be between two frames, so its absence on a sheet is no dead end.
+  Trap: the picture can be some seconds before its time, so extract an exact frame from the video.
 
 ```bash
-uvx --from internetarchive ia download DuckandC1951 --glob='*.thumbs/*' --destdir files
+lmt sheet DuckandC1951
+lmt sheet <identifier> <identifier> --columns 5
 ```
 
 ## Download

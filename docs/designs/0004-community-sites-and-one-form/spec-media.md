@@ -104,18 +104,36 @@ The package does the research before it writes the command, and its record is `r
 - `ITEM` is an identifier of archive.org or the address of an item.
 - The command reads the list of the files of the item, and gets the frames in `<identifier>.thumbs/`.
   The file name of a frame gives its time in seconds.
+  The picture can be from up to 3 s before this time, and the help tells it.
+- One request gives all frames: `https://archive.org/compress/<identifier>/formats=THUMBNAIL` is a zip file, with no sign-in.
+  The blog of the Internet Archive documents this address.
+  An item with 302 frames gave 13 MB in 9 s.
+  Single downloads are not in the command, because 120 of them need 5 minutes at the pace of the archive.
+  An item with more than 500 MB of frames is skipped.
 - It writes one PNG for each item, with the time below each frame and the identifier at the top.
-  Proposed: with more than 120 frames, it takes frames at equal distances, and `--limit` changes the number.
-- The result has `sheets` (`item`, `frames`, `of`, `path`) and `no_frames`, which names each item with no folder of frames.
+  With more than 120 frames, it takes frames at equal distances, and always the first and the last one.
+  `--limit` changes the number, from 2 to 300.
+- `--columns` goes from 2 to 12, and the default is 10.
+  Ten frames of 160 pixels fill a sheet of 1,640 pixels, and the labels stay readable when a program makes the sheet smaller.
+- When an item has more than one video, each frame also has the number of its video, such as `#2`.
+  A group with a heading for each video made a sheet of 10,000 pixels for an item with 61 videos.
+- The result has `sheets` (`item`, `frames`, `of`, `videos`, `path`), `no_frames`, which names each item with no preview frames, and `skipped` (`item`, `reason`).
+  `videos` gives the `number` and the `name` of each video on the sheet.
 - An item that fails does not stop the others.
+  An item that does not exist, a dark item and an item with closed frames are in `skipped`.
+  When each item is skipped, the command stops with the error of the service, or with `invalid_input`.
 - The requests go through the HTTP client of the toolkit, with the pace of `archive.org`.
 - **YouTube.**
-  The package tests if `yt-dlp` gives the preview pictures of a video with a documented format, with no new code.
-  If so, the skill gets the line for `yt-dlp`, and the command takes the downloaded pictures as a local folder.
-  If not, the report of the package says so, and nothing is built.
-- Proposed: the command makes the picture with the ffmpeg of the toolkit, so that it needs no new dependency.
-  The package finds a way to write the labels that works on Linux, macOS and Windows with no font of the system.
-  If there is none, it adds Pillow, which principle 4 permits.
+  Nothing is built, and the skill gets no line.
+  On 2026-12-24, `yt-dlp -f sb0` gave the preview pictures of a public video as one `.mhtml` file.
+  But the README and the FAQ of yt-dlp do not name these formats or this file, and an agent needs its own code or a browser to look at the pictures.
+- The command makes the picture with PyAV and `numpy`, so it needs no new dependency and no process.
+  The decoder `ansi` of ffmpeg, which PyAV has, writes the labels: it has a font of 8x16 in its code, so no font of the system is necessary.
+  - The filter `drawtext` needs a font file, and the ffmpeg of `imageio-ffmpeg` has no `fontconfig` to find one.
+  - The demuxer `tty` uses the same decoder, but it needs a process and a text file for each label, or one filter graph for all of them.
+  - Pillow would be a new dependency.
+  - A text that fills the last line of this decoder moves out of the picture, so the picture has one more line.
+    A control character is a command for the decoder, so the command replaces it.
 - With one item, `--out` is the file of the sheet.
   With more items, it is a folder.
 - `sources/internet-archive.md` tells to use the command before a download of a long tape.
@@ -177,6 +195,6 @@ The package does the research before it writes the command, and its record is `r
 
 - The selected technique of `lmt compare`, and its thresholds.
 - The limits of the model service for several sources.
-- If `yt-dlp` gives the preview pictures of YouTube.
+- If `yt-dlp` gives the preview pictures of YouTube: settled, and the section "lmt sheet" gives the answer.
 - The form of `--source` when a file name holds the character `@`.
   Proposed: the last `@` with two valid times after it is the mark.

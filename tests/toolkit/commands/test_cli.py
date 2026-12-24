@@ -22,6 +22,7 @@ COMMANDS = (
     "ask",
     "transcribe",
     "frame",
+    "sheet",
     "captions",
     "find-clip",
     "game-names",
