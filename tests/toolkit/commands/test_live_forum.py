@@ -5,6 +5,8 @@ article, so the test needs another one. A failure with the code form_changed, or
 later check, means that the site changed its form, so the reader needs a correction.
 """
 
+from pathlib import Path
+
 import pytest
 from lost_media_toolkit.models.threads import not_found
 from lost_media_toolkit.services import proboards
@@ -21,7 +23,22 @@ FIRST_PAGE = 15
 FIRST_REPLIES = 101
 BOARD_ROWS = 30
 LONG_REPLIES = 400
-EVENING = "2026-11-15T19"
+
+
+@pytest.fixture(scope="module")
+def shared_state(tmp_path_factory: pytest.TempPathFactory) -> Path:
+    """Give one state folder for all the tests of this file."""
+    return tmp_path_factory.mktemp("lmt-state")
+
+
+@pytest.fixture(autouse=True)
+def pace_between_the_tests(shared_state: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """Keep the pace of each site also from one test to the next one.
+
+    The time of the last request is in the state folder, and each test of the toolkit
+    has its own one.
+    """
+    monkeypatch.setenv("LMT_HOME", str(shared_state))
 
 
 def live(*args: str) -> Data:
