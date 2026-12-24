@@ -66,7 +66,7 @@ Give the user the listing, its price, its end date and the reason that it matter
 Use this route for a site that refuses a script, and for listings that ended:
 
 ```bash
-lmt search 'site:worthpoint.com/worthopedia "playhouse" vhs' --json
+lmt search '"playhouse" vhs' --site worthpoint.com/worthopedia --json
 ```
 
 - The built-in web search is a second route.
@@ -122,7 +122,7 @@ lmt search 'site:worthpoint.com/worthopedia "playhouse" vhs' --json
 - **eBay, about the last 3 years** (checked 2026-12).
   Product research of eBay is free, but it needs a seller account with at least one sale, so it is a step of the user.
 - **WorthPoint: sold items of eBay and of auction houses, for many years.**
-  Search `site:worthpoint.com/worthopedia "<title>"` with the route above, which gives the title and a part of the description (checked 2026-12).
+  Search `"<title>"` with `--site worthpoint.com/worthopedia`, as in the route above, which gives the title and a part of the description (checked 2026-12).
   Trap: the site refuses a script (HTTP 403, checked 2026-12), and it shows its full data only to subscribers.
 - **Popsike: sold records of eBay from 2004.**
   Use it to prove that a pressing, a test pressing or an acetate exists.

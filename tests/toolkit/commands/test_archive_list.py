@@ -112,7 +112,7 @@ def test_the_options_go_to_the_cdx_query(web: FakeWeb) -> None:
     web.add(CDX, wayback("cdx-empty"))
     options = {
         "--from": "2005",
-        "--to": "2006",
+        "--to": "2006-11-30",
         "--match": "prefix",
         "--collapse": "urlkey",
         "--limit": "50",
@@ -126,7 +126,7 @@ def test_the_options_go_to_the_cdx_query(web: FakeWeb) -> None:
 
     params = web.to(CDX)[0].url.params
     assert params["from"] == "2005"
-    assert params["to"] == "2006"
+    assert params["to"] == "20061130"
     assert params["matchType"] == "prefix"
     assert params["collapse"] == "urlkey"
     assert params["limit"] == "50"

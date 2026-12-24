@@ -1,9 +1,15 @@
 """The times of the toolkit as text."""
 
-from datetime import UTC, datetime, timedelta
+from datetime import UTC, date, datetime, timedelta
 
 import pytest
-from lost_media_toolkit.models.timestamps import clock, distance, first_second
+from lost_media_toolkit.models.timestamps import (
+    clock,
+    distance,
+    first_day,
+    first_second,
+    last_day,
+)
 
 
 @pytest.mark.parametrize(
@@ -29,6 +35,21 @@ def test_a_timestamp_that_is_no_real_date_gets_the_nearest_one(
 ) -> None:
     """One strange row of an archive does not stop a command."""
     assert first_second(timestamp) == datetime(*date, tzinfo=UTC)
+
+
+@pytest.mark.parametrize(
+    ("period", "first", "last"),
+    [
+        ("2005", (2005, 1, 1), (2005, 12, 31)),
+        ("200402", (2004, 2, 1), (2004, 2, 29)),
+        ("20050601", (2005, 6, 1), (2005, 6, 1)),
+    ],
+)
+def test_a_period_has_a_first_and_a_last_day(
+    period: str, first: tuple[int, int, int], last: tuple[int, int, int]
+) -> None:
+    """A year and a month are complete, to the last day of the calendar."""
+    assert (first_day(period), last_day(period)) == (date(*first), date(*last))
 
 
 def test_the_distance_of_a_strange_timestamp() -> None:

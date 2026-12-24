@@ -2,6 +2,7 @@
 
 import re
 from dataclasses import dataclass, field
+from datetime import date
 
 WEB, IMAGES, VIDEOS, PODCASTS, NEWS = "web", "images", "videos", "podcasts", "news"
 KINDS = (WEB, IMAGES, VIDEOS, PODCASTS, NEWS)
@@ -22,19 +23,27 @@ PHRASE = re.compile(r'"[^"]*"')
 REMOVED_PHRASE = re.compile(r'(?<!\S)-"[^"]*"')
 REMOVED_GROUP = re.compile(r"(?<!\S)-\([^)]*\)")
 OPERATOR = re.compile(
-    r"(?<![\w-])(site|before|after|inurl|intitle):(?=\S)", re.IGNORECASE
+    r"(?<![\w-])(site|before|after|inurl|intitle|filetype):(?=\S)", re.IGNORECASE
 )
 
 
 @dataclass(frozen=True)
 class Query:
-    """One search. `sites` holds the hosts of a set of sites."""
+    """One search.
+
+    `sites` and `not_sites` hold hosts, and parts of a site such as `a.org/films`.
+    The period includes `first_day` and `last_day`.
+    """
 
     text: str
     kind: str = WEB
     region: str | None = None
     page: int = 1
     sites: tuple[str, ...] = ()
+    not_sites: tuple[str, ...] = ()
+    file_type: str | None = None
+    first_day: date | None = None
+    last_day: date | None = None
 
     @property
     def has_phrase(self) -> bool:

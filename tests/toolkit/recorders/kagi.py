@@ -1,14 +1,17 @@
 """The requests of `lmt search`, as the command sends them.
 
 The subjects are the missing episodes of Doctor Who, and the Japanese cartoon
-`黄金バット` for the region. The word of the empty list is on no page. The requests for
-images and podcasts have the field `limit`, which the command does not send: the first
-gives about 280 rows, and the texts of the second hold mail addresses of people.
-One recording costs about 0.13 USD. The key comes from KAGI_API_KEY.
+`黄金バット` for the region. The word of the empty list is on no page. The period is the
+year 2023, and the type of file is PDF. The parts of a site are two sections of the
+BBC, and one section of a magazine that the request removes. The requests for images
+and podcasts have the field `limit`, which the command does not send: the first gives
+about 280 rows, and the texts of the second hold mail addresses of people. One
+recording costs about 0.17 USD. The key comes from KAGI_API_KEY.
 """
 
 import dataclasses
 from collections.abc import Mapping
+from datetime import date
 
 import httpx
 from lost_media_toolkit.models import config
@@ -21,6 +24,9 @@ from tests.toolkit.recorded import Recorder, Request, Step
 EPISODES = Query("Doctor Who missing episodes")
 NO_PAGE = Query('"lmt-no-result-9f3b1c7d2a"')
 IMAGE_ROWS, PODCAST_ROWS = 25, 5
+FIRST_DAY, LAST_DAY = date(2023, 1, 1), date(2023, 12, 31)
+SITES = ("bbc.co.uk/programmes", "bbc.co.uk/sounds", "radiotimes.com")
+NOT_SITE = "radiotimes.com/tv/sci-fi"
 
 
 def _request(name: str, query: Query, key: str | None = None, **more: object) -> Step:
@@ -50,6 +56,9 @@ RECORDER = Recorder(
         _request("news", _episodes(kind=NEWS)),
         _request("region", Query("黄金バット", region="JP")),
         _request("sites", _episodes(sites=SITE_SETS["wikis"].hosts)),
+        _request("period", _episodes(first_day=FIRST_DAY, last_day=LAST_DAY)),
+        _request("site-part", _episodes(sites=SITES, not_sites=(NOT_SITE,))),
+        _request("file-type", _episodes(file_type="pdf")),
         _request("empty", NO_PAGE),
         _request("bad-region", _episodes(region="ZZ")),
         _request("bad-key", EPISODES, key="lmt-wrong-key"),

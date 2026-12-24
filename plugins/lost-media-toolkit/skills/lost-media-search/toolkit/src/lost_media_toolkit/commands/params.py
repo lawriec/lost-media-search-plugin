@@ -18,6 +18,12 @@ from lost_media_toolkit.models.timestamps import LATEST, valid_timestamp
 
 SECONDS_IN_A_MINUTE = 60
 MAX_PARTS = 3
+WITH_HYPHENS = re.compile(r"[0-9]{4}(-[0-9]{2}){1,2}")
+
+
+def _digits(value: str) -> str:
+    """Give a year, a month or a day with hyphens as digits only."""
+    return value.replace("-", "") if WITH_HYPHENS.fullmatch(value) else value
 
 
 class TimeType(click.ParamType):
@@ -93,7 +99,10 @@ class NameType(click.ParamType):
 
 
 class TimestampType(click.ParamType):
-    """A timestamp of a web archive: 4 to 14 digits, from YYYY to YYYYMMDDhhmmss."""
+    """A timestamp of a web archive: 4 to 14 digits, from YYYY to YYYYMMDDhhmmss.
+
+    A month and a day can also have hyphens, such as 2003-06-01.
+    """
 
     pattern = re.compile(r"[0-9]{4,14}")
 
@@ -108,14 +117,36 @@ class TimestampType(click.ParamType):
         """Give the timestamp, or stop with a usage error."""
         if self.latest and value == LATEST:
             return value
-        if not self.pattern.fullmatch(value) or not valid_timestamp(value):
-            also = " or 'latest'" if self.latest else ""
+        digits = _digits(value)
+        if not self.pattern.fullmatch(digits) or not valid_timestamp(digits):
+            also = ", or 'latest'" if self.latest else ""
             message = (
                 f"'{value}' is not a real date and time: use 4 to 14 digits, "
-                f"from YYYY to YYYYMMDDhhmmss{also}."
+                f"from YYYY to YYYYMMDDhhmmss, or a month or a day with hyphens, "
+                f"such as 2003-06-01{also}."
             )
             self.fail(message, param, ctx)
-        return value
+        return digits
+
+
+class DayType(click.ParamType):
+    """A year, a month or a day, with or without hyphens, as 4, 6 or 8 digits."""
+
+    name = "DATE"
+    pattern = re.compile(r"[0-9]{4}([0-9]{2}){0,2}")
+
+    def convert(
+        self, value: str, param: click.Parameter | None, ctx: click.Context | None
+    ) -> str:
+        """Give the digits, or stop with a usage error."""
+        digits = _digits(value)
+        if not self.pattern.fullmatch(digits) or not valid_timestamp(digits):
+            message = (
+                f"'{value}' is not a real date: use a year, a month or a day, such "
+                "as 2005, 2005-06 or 2005-06-01."
+            )
+            self.fail(message, param, ctx)
+        return digits
 
 
 TIME = TimeType()
@@ -123,6 +154,7 @@ TIMES = ListType(TIME, "T[,T...]")
 INDEXES = ListType(IndexType(), "N[,N...]")
 NAMES = ListType(NameType(), "NAME[,NAME...]")
 TIMESTAMP = TimestampType()
+DAY = DayType()
 CAPTURE_TIME = TimestampType(latest=True)
 
 

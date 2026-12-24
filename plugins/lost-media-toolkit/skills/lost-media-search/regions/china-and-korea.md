@@ -73,10 +73,10 @@ Each address below answered a script in 2026-12, if its entry does not say somet
 - **Youku, iQIYI and Sohu Video.**
   Their programme pages list the episodes of a series, so they can prove that an episode existed.
   Youku also has uploads of users, with parts of old films and TV programmes.
-  Search them with `lmt search '<title>' --region cn --kind videos`, or with `site:youku.com`, `site:iqiyi.com` or `site:tv.sohu.com`.
+  Search them with `lmt search '<title>' --region cn --kind videos`, or with `--site` for `youku.com`, `iqiyi.com` or `tv.sohu.com`.
   Trap: the search pages of Youku and iQIYI show a script no results.
   The table in the file about video sites has another address for iQIYI, which answers.
-- **AcFun**: the same table gives the address of its search, and `lmt search 'site:acfun.cn <words>'` also finds its videos.
+- **AcFun**: the same table gives the address of its search, and `lmt search '<words>' --site acfun.cn` also finds its videos.
 
 ## Chinese databases and files
 

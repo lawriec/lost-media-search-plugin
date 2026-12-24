@@ -75,6 +75,8 @@ The command costs nothing and needs no key.
   The command then stops with `title_search_off` and names `--prefix`, and for a site of Wikimedia also `intitle:`.
 - `--prefix` in the namespace 14 reads the list of all categories, because a category can have members and no page.
   For the same reason, it does not go with `--text`.
+- A wiki of Wikimedia takes `intitle:` and `insource:` in the words of a search.
+  The Lost Media Wiki and Fandom give an empty list for them, and the help of the command tells it.
 - Fandom has a different search engine, which gives no snippets and no total.
 
 ## A page

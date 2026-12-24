@@ -38,7 +38,7 @@ The toolkit runs on Linux, macOS and Windows.
 
 | Command | Command module | What it does | How it works |
 | --- | --- | --- | --- |
-| `lmt search` | `search.py` | A paid web search with operators, a region, a set of sites and five kinds | `docs/search.md` |
+| `lmt search` | `search.py` | A paid web search with operators, a period, sites, a type of file, a region and five kinds | `docs/search.md` |
 | `lmt archive list`, `summary`, `changes`, `get`, `crawls` | `archive.py` | The captures of a page or a site in the Wayback Machine and Common Crawl | `docs/archives.md` |
 | `lmt wiki search`, `page`, `history`, `log`, `category`, `item` | `wiki.py` | The pages and the lists of a MediaWiki site, and the items of Wikidata | `docs/wiki.md` |
 | `lmt ask` | `gemini.py` | A question to the model service about audio or video | `docs/model-service.md` |
@@ -78,7 +78,7 @@ def captions(**options: Unpack[CaptionsOptions]) -> Result:
 - The body calls a service, and returns a `Result` of `models/results.py`, or raises an error of `models/errors.py`.
 - The options arrive as keyword arguments, and a `TypedDict` gives their types.
   An option whose name is a Python keyword, such as `--from`, has a different Python name, such as `since`.
-- `commands/params.py` holds the parameter types that several commands share: `TIME` (seconds, `MM:SS` or `HH:MM:SS`), `TIMES`, `INDEXES`, `NAMES`, `TIMESTAMP` and `CAPTURE_TIME`.
+- `commands/params.py` holds the parameter types that several commands share: `TIME` (seconds, `MM:SS` or `HH:MM:SS`), `TIMES`, `INDEXES`, `NAMES`, `TIMESTAMP`, `CAPTURE_TIME` and `DAY` (a year, a month or a day).
   It also holds `folder_option` for the investigation folder, and `investigation_option`, which is the same option for the paid commands.
   The last one is `refuse`, which stops a command when the command line gives options that do not go together.
 
@@ -89,7 +89,7 @@ A layer imports only the layers below it.
 
 | Layer | Role | Modules |
 | --- | --- | --- |
-| `commands` | The options and the result of each command | `cli.py`, a module for each command in the table above, `archive_options.py`, `archive_text.py`, `wiki_options.py`, `wiki_text.py`, `output.py` and `params.py` |
+| `commands` | The options and the result of each command | `cli.py`, a module for each command in the table above, `archive_options.py`, `archive_text.py`, `search_options.py`, `wiki_options.py`, `wiki_text.py`, `output.py` and `params.py` |
 | `services` | The logic for one external service or one job | `archives.py`, `archived_page.py`, `page_changes.py`, `wayback_machine.py`, `common_crawl.py`, `crawl_reader.py`, `crawl_index.py`, `crawls.py`, `url_keys.py`, `pages.py`, `records.py`, `wiki.py`, `wikidata.py`, `wiki_pages.py`, `wiki_api.py`, `frames.py`, `captions.py`, `clip_match.py`, `game_names.py`, `torrent.py`, `investigation.py`, `stop_check.py`, `open_steps.py`, `entry_file.py`, `local_setup.py`, `video_sites.py`, `web_services.py`, `web_page.py`, `gemini.py`, `transcription.py`, `media_source.py`, `model_service.py`, `kagi.py`, `ledger.py`, `torrent_indexes.py` and `torrent_rows.py` |
 | `client` | Each boundary to the outside | `http.py`, `policies.py` (the rules for each host), `network.py` (the proxy and the certificates), `ports.py` (a TCP check, and a free port), `process.py`, `ffmpeg.py`, `state.py`, `bittorrent.py` (libtorrent and the swarm), `browser.py` (Playwright and Chromium), `video.py` (PyAV), `web_file.py` (a video at a URL), `files.py` (the investigation folder) and `terminal.py` (stdout and stderr) |
 | `models` | The data types, the errors and the configuration | `results.py`, `captures.py`, `timestamps.py`, `errors.py`, `config.py`, `torrent_files.py`, `media.py`, `prices.py`, `search.py`, `site_sets.py` and `transcript.py` |
@@ -108,7 +108,7 @@ The contracts of `[tool.importlinter]` in the `pyproject.toml` at the repo root 
 
 - The modules of `commands` do not import each other.
   `cli.py` is above them, and `output.py` and `params.py` are below them.
-  `archive_options.py` and `archive_text.py` are parts of `archive.py`, and `wiki_options.py` and `wiki_text.py` are parts of `wiki.py`, because of the file length.
+  `archive_options.py` and `archive_text.py` are parts of `archive.py`, `search_options.py` is a part of `search.py`, and `wiki_options.py` and `wiki_text.py` are parts of `wiki.py`, because of the file length.
 - The services do not import each other, apart from the modules below them.
   `archives.py`, `archived_page.py` and `page_changes.py` are above the two archive services, because they ask the two.
   `pages.py` is the format of an archived page, and `url_keys.py` makes the URL key, which the two archive services share.
@@ -131,7 +131,7 @@ The commands and the services use these modules for each task that two of them s
 | `models/errors.py` | The error classes, and `Partial` for what a command saved before it stopped |
 | `models/results.py` | `Result`, `Shown`, `Check`, `service_problem` and `sentence` |
 | `models/prices.py`, `services/ledger.py` | The cost of a paid call, and the ledger with the check before the call, as `docs/costs.md` tells |
-| `models/timestamps.py` | `moment`, the time of an archive timestamp of 4 to 14 digits, `valid_timestamp`, `in_period`, `distance`, and `clock`, a time in media as `HH:MM:SS` |
+| `models/timestamps.py` | `moment`, the time of an archive timestamp of 4 to 14 digits, `valid_timestamp`, `in_period`, `distance`, `first_day` and `last_day` of a period, and `clock`, a time in media as `HH:MM:SS` |
 | `client/state.py` | `state_dir`, `ensure`, `held`, `lock`, `pace`, `write_private`, `write_json`, `read_json`, `write_cache`, `read_cache`, `drop_oldest`, `drop_older`, `keep_next_part` and `next_part` (the place of a list that `--resume` continues), and `replace`, which waits up to 1 s while another process has the file open |
 | `client/files.py` | `find_investigation`, `require_investigation` (which stops the command when there is none), `investigation_folder`, `result_path`, `check_out` (the check of the place of a result file), `write_result` (a file in one step), `part_file` (a hidden file for the bytes that arrive), `slugify` and `now` |
 | `client/terminal.py` | `warn`, `progress`, `echo` and `use_utf_8` |

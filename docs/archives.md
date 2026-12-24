@@ -19,6 +19,7 @@ This file tells how the archive commands work, and it is the home of the facts a
 - An option that only Common Crawl has (`--crawl`, `--language`, `--max-crawls`) needs `--in commoncrawl`.
   Without it, the command stops with `invalid_input`, so the Wayback Machine does not go out of the search with no notice.
 - `--crawl` does not go with `--from` and `--to`.
+- A time of `--from`, `--to` and `--at` has 4 to 14 digits, and a month or a day can also have hyphens, such as `2003-06-01`.
 - `services/archives.py` tests each row again with the filters of the question, so a filter works in the same way for the two archives.
   `--ext` agrees with the end of the path or of the full address.
   `--word` is plain text in the path or in the query, and the name of the host does not count.

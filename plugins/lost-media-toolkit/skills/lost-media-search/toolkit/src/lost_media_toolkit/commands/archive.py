@@ -45,7 +45,7 @@ def group() -> None:
     """Search the Wayback Machine and Common Crawl for old copies of pages.
 
     Give URL with no http:// and no www. A timestamp has 4 to 14 digits, from YYYY
-    to YYYYMMDDhhmmss.
+    to YYYYMMDDhhmmss, and a month or a day can also have hyphens, such as 2003-06-01.
 
     In the result, archives gives the state of each archive: complete, more (a limit
     stopped the read, or a crawl is too large or damaged), stopped (it refused after

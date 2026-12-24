@@ -1,104 +1,67 @@
 """The command `lmt search`: a paid web search for one query."""
 
-from pathlib import Path
-from typing import TypedDict, Unpack
+import inspect
+from typing import Unpack
 
 import click
 
 from lost_media_toolkit.client import terminal
 from lost_media_toolkit.commands import output
 from lost_media_toolkit.commands.params import investigation_option
+from lost_media_toolkit.commands.search_options import (
+    DATES,
+    SearchOptions,
+    given,
+    has_period,
+    question,
+    with_options,
+)
 from lost_media_toolkit.models import config
-from lost_media_toolkit.models.errors import InvalidInputError
 from lost_media_toolkit.models.results import Result, Shown, sentence
-from lost_media_toolkit.models.search import KINDS, NEWS, WEB, Found, Query, Row
+from lost_media_toolkit.models.search import NEWS, Found, Query, Row
 from lost_media_toolkit.models.site_sets import SITE_SETS
 from lost_media_toolkit.services import kagi, ledger
 
 SHOWN_ROWS = 20
 SHORT_SNIPPET = 300
-MAX_PAGE = 10
 DATE_CHARACTERS = len("2026-12-21")
-DATES = {"before", "after"}
-REGION_CHARACTERS = 2
+# The option for each date operator, which the service does not document in a query.
+IN_ITS_PLACE = {"before": "--to", "after": "--from"}
+EXAMPLES = (
+    """lmt search '"Pinwheel" Nickelodeon' --to 2011""",
+    "lmt search 'clockman' --site reddit.com/r/lostmedia",
+    """lmt search '"Nickelodeon" schedule' --filetype pdf --from 2005 --to 2010""",
+)
 NO_PROOF = (
     "The service gives no reason, so an empty list does not prove that no page exists."
 )
 
 
-class RegionType(click.ParamType):
-    """The code of a country in ISO 3166-1, with two letters, as capital letters."""
-
-    name = "CODE"
-
-    def convert(
-        self, value: str, param: click.Parameter | None, ctx: click.Context | None
-    ) -> str:
-        """Give the code, or stop with a usage error."""
-        code = value.upper()
-        if code == "UK":
-            self.fail("the code of the United Kingdom is gb.", param, ctx)
-        if len(code) != REGION_CHARACTERS or not (code.isascii() and code.isalpha()):
-            message = f"'{value}' is not a country code of two letters, such as jp."
-            self.fail(message, param, ctx)
-        return code
-
-
-class SearchOptions(TypedDict):
-    """The options of `lmt search`."""
-
-    query: str
-    kind: str
-    region: str | None
-    page: int
-    sites: str | None
-    investigation: Path | None
-
-
-def _with_sets[F](func: F) -> F:
-    """Add each set of sites with its hosts to the help."""
-    sets = "\n\n".join(
+def _with_examples_and_sets[F](func: F) -> F:
+    """Put the examples after the paragraph on the query, and the sets at the end."""
+    parts = inspect.cleandoc(func.__doc__ or "").split("\n\n")
+    lines = "\n".join(f"  {example}" for example in EXAMPLES)
+    examples = f"Examples:\n\n\b\n{lines}"
+    sets = [
         f"{name}, {each.description}: {', '.join(each.hosts)}."
         for name, each in SITE_SETS.items()
-    )
-    func.__doc__ = f"{func.__doc__}\n{sets}\n"
+    ]
+    func.__doc__ = "\n\n".join([*parts[:2], examples, *parts[2:], *sets])
     return func
 
 
-@output.command("search", short_help="Search the web with operators. It costs money.")
+@output.command("search", short_help="Search the web with filters. It costs money.")
 @click.argument("query")
-@click.option(
-    "--kind",
-    type=click.Choice(KINDS),
-    default=WEB,
-    show_default=True,
-    help="The kind of result.",
-)
-@click.option(
-    "--region",
-    type=RegionType(),
-    help="Prefer one country, by its ISO 3166-1 code of two letters, such as jp.",
-)
-@click.option(
-    "--page",
-    type=click.IntRange(1, MAX_PAGE),
-    default=1,
-    show_default=True,
-    metavar="N",
-    help=f"The page of results, from 1 to {MAX_PAGE}. Each page is one more paid call.",
-)
-@click.option(
-    "--sites",
-    type=click.Choice(tuple(SITE_SETS)),
-    help="Search only in one set of sites.",
-)
+@with_options
 @investigation_option
-@_with_sets
+@_with_examples_and_sets
 def search(**options: Unpack[SearchOptions]) -> Result:
-    """Search the web with the operators of your query.
+    """Search the web.
 
     Put QUERY in single quotation marks, because the double ones are a part of
-    the query.
+    the query. In QUERY, "exact phrase" keeps the words together, -word removes
+    each page with the word, and intitle:word wants the word in the title. Each
+    other filter is an option.
 
     The output has the first 20 results, with at most 300 characters of each
     snippet. The file that it names has all of them, with the full snippets.
@@ -112,6 +75,9 @@ def search(**options: Unpack[SearchOptions]) -> Result:
     shows for podcasts.
     date is the day when the page was made or changed, and it can be null.
 
+    --from and --to include their year, month or day. They use the date of the page,
+    and not of the media, and they can remove a page with no known date.
+
     --region is a weak preference and not a filter, and it does not translate the
     query.
 
@@ -122,50 +88,33 @@ def search(**options: Unpack[SearchOptions]) -> Result:
     The command costs money, so it needs an investigation folder, whose ledger gets
     the cost. At the cost limit of the investigation, it stops with cost_limit.
 
-    --sites takes one of these sets, and a host covers its subdomains:
+    --site and --not-site take a host, which covers its subdomains, a part of a
+    site, or a set. The service documents only a host for them, and a part of a site
+    works. The sets:
     """
-    query = _query(options)
+    query = question(options)
     config.require_kagi_key()
     book = ledger.of_investigation("search", options["investigation"])
     found = kagi.search(query, book)
-    if query.operators & DATES:
-        terminal.warn(
-            "a date filter can remove pages with no known date, and the media can "
-            "have another date than its page. Search also with no date."
-        )
-    result = _result(query, options["sites"], found)
+    _warn(query)
+    result = _result(query, options, found)
     result.folder = book.folder
     return result
 
 
-def _query(options: SearchOptions) -> Query:
-    """Give the query, or stop when its parts do not go together."""
-    text = options["query"].strip()
-    if not text:
-        message = "the query is empty."
-        raise InvalidInputError(
-            message,
-            not_done=ledger.NOTHING_SENT,
-            next_step="give a query, for example `lmt search 'lost media'`.",
-            code="no_query",
+def _warn(query: Query) -> None:
+    """Give the warnings for a date filter."""
+    for operator in sorted(query.operators & DATES):
+        terminal.warn(
+            f"the search service does not document {operator}: in a query, so it can "
+            f"stop working with no sign. Use {IN_ITS_PLACE[operator]} in its place, "
+            "which also includes the day that you give."
         )
-    name = options["sites"]
-    query = Query(
-        text=text,
-        kind=options["kind"],
-        region=options["region"],
-        page=options["page"],
-        sites=SITE_SETS[name].hosts if name else (),
-    )
-    if name and "site" in query.operators:
-        message = f"the query has site:, and --sites {name} is a second limit."
-        raise InvalidInputError(
-            message,
-            not_done=ledger.NOTHING_SENT,
-            next_step="use one of the two, because the service obeys only the set.",
-            code="two_site_filters",
+    if has_period(query):
+        terminal.warn(
+            "a date filter can remove pages with no known date, and the media can "
+            "have another date than its page. Search also with no date."
         )
-    return query
 
 
 def _short(row: Row) -> dict[str, object]:
@@ -204,7 +153,7 @@ def _causes(query: Query) -> list[str]:
         "The site is gone, or the index does not have it. Look in the web archives "
         "with `lmt archive`.": bool(query.sites) or "site" in operators,
         "The date filter can remove a page with no known date. Search with no date.": (
-            bool(operators & DATES)
+            has_period(query)
         ),
         "inurl: and intitle: make a very short list. Put the word into the query with "
         "no operator.": bool(operators & {"inurl", "intitle"}),
@@ -223,7 +172,25 @@ def _count(number: int, noun: str) -> str:
     return f"{number or 'no'} {noun}{'' if number == 1 else 's'}"
 
 
-def _result(query: Query, sites: str | None, found: Found) -> Result:
+def _filters(query: Query, options: SearchOptions) -> str:
+    """Give the filters of the options as text for the summary."""
+    period = [
+        f"{word} {day}"
+        for word, day in (("from", query.first_day), ("to", query.last_day))
+        if day is not None
+    ]
+    parts = {
+        " ".join(period): bool(period),
+        f"on {', '.join(given(options))}": bool(query.sites),
+        f"not on {', '.join(dict.fromkeys(options['not_sites']))}": bool(
+            query.not_sites
+        ),
+        f"of the type {query.file_type}": query.file_type is not None,
+    }
+    return "".join(f", {part}" for part, used in parts.items() if used)
+
+
+def _result(query: Query, options: SearchOptions, found: Found) -> Result:
     """Give the first rows for stdout, and all rows for the file."""
     others = {
         "videos": ("video", found.videos),
@@ -231,6 +198,7 @@ def _result(query: Query, sites: str | None, found: Found) -> Result:
         "channels": ("channel", found.channels),
     }
     summary = f"{_count(len(found.results), 'result')} for '{query.text}'"
+    summary = f"{summary}{_filters(query, options)}"
     also = [_count(len(rows), noun) for noun, rows in others.values() if rows]
     if also:
         summary = f"{summary}, and {' and '.join(also)}"
@@ -238,7 +206,12 @@ def _result(query: Query, sites: str | None, found: Found) -> Result:
         "query": query.text,
         "kind": query.kind,
         "region": query.region,
-        "sites": sites,
+        "from": query.first_day and query.first_day.isoformat(),
+        "to": query.last_day and query.last_day.isoformat(),
+        "site": list(given(options)),
+        "not_site": list(dict.fromkeys(options["not_sites"])),
+        "filetype": query.file_type,
+        "sites": options["sites"],
         "page": query.page,
         "service": found.service,
     }

@@ -46,6 +46,23 @@ A command wraps a service, and its code holds the pace, the limits, the traps, t
 - The plugin has no MCP server.
   An agent runs a command quickly, and it can use the output in its own code.
 
+The interface of a command:
+
+- **An option uses a documented interface.**
+  An option sends only what the service documents.
+  A thing that works, but that the service does not document, can be in the help in plain words.
+- **An option or syntax.**
+  A filter for the full request is an option.
+  A thing that applies to one word of a query is syntax in the text of the query.
+- **The help is complete alone.**
+  An agent that reads only `--help` can use each function of the command.
+- **One form.**
+  The same thing has the same name and the same form in each command.
+- **A message at the moment of use.**
+  A message of a command can apply a rule of the skill at the time and the place where the agent needs it.
+  It is a teaching tool that keeps the agent on the method, and it does not replace the skill.
+  `lmt` has a small set of these messages, each one selected with care, for a moment where the agent needs the reminder.
+
 The questions for a new need, in this order:
 
 1. Does the harness have it?

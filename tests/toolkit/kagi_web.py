@@ -27,6 +27,11 @@ def sent(web: FakeWeb) -> dict:
     return json.loads(request.content)
 
 
+def sent_all(web: FakeWeb) -> list[dict]:
+    """Give the body of each request, in their order."""
+    return [json.loads(request.content) for request in web.to(SEARCH)]
+
+
 def group(name: str, key: str) -> list[dict]:
     """Give one group of a recorded answer."""
     data = json_of(f"kagi/{name}")

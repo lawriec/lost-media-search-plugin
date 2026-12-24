@@ -123,7 +123,9 @@ def search(**options: Unpack[SearchOptions]) -> Result:
     """Search the text of the articles of a wiki.
 
     Put WORDS in single quotation marks, because the double ones are a part of the
-    search.
+    search. A wiki of Wikimedia, such as Wikipedia, also takes intitle:word and
+    insource:word in WORDS. The Lost Media Wiki and Fandom do not, and they give an
+    empty list for them.
 
     pages has title, url, found_as, snippet, size and timestamp. found_as is an old
     title that the search found, and title is then the current one, because a wiki

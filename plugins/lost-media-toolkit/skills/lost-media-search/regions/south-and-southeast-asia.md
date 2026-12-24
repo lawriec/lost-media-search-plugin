@@ -97,7 +97,7 @@ Each address below answered a script in 2026-12, if its entry does not say somet
 
 - **Pakistan Film Magazine**, a database of Pakistani films with dates, credits and songs.
   `https://www.pakmag.net/film/db/history.php?gid=1975` gives the films of one year.
-  For a title, use `lmt search 'site:pakmag.net <title>'`.
+  For a title, use `lmt search '<title>' --site pakmag.net`.
 - **Posters and booklets**: the Pakistani Film Ephemera Collection of Princeton, `https://dpul.princeton.edu/pakistani-film`, with about 3,000 posters.
   Trap: its search gives a script a bot check, so use a browser.
 

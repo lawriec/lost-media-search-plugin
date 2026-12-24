@@ -1,11 +1,11 @@
 # Web search
 
 This file tells how to search the web with the web search of the harness and with `lmt search`.
-It gives the operators, the date filters, the region searches, the sets of sites and the kinds of results.
+It gives the operators, the filters for sites and dates, the region searches, the sets of sites and the kinds of results.
 
 - Select the search
 - Search with lmt search
-- Operators
+- Operators and filters
 - Dates
 - Languages and regions, with a table of country engines
 - The small web
@@ -25,7 +25,7 @@ It gives the operators, the date filters, the region searches, the sets of sites
   So limit it to a site with that setting, when it has one.
 - **`lmt search`.**
   Use it as the main route when its key is set.
-  It obeys operators, a region, dates and a set of sites, and it gives the full list of addresses.
+  It has options for sites, a period, a type of file and a region, and it gives the full list of addresses.
   It searches the web, images, videos, podcasts or news, and it also finds threads of Reddit.
 - **The indexes of the tables below.**
   The country engines and the small web have pages that the two searches above do not show.
@@ -45,21 +45,37 @@ lmt search '"About Dressy Sally" Pinwheel'
   A web search can also give a short list of each, at the end of the file.
   Read them too, because they can have an address that the main list does not have.
 - **Reddit.**
-  Limit the search to one subreddit: `lmt search 'site:reddit.com/r/lostmedia clockman'`.
+  Limit the search to one subreddit: `lmt search 'clockman' --site reddit.com/r/lostmedia`.
 
-## Operators
+## Operators and filters
+
+An operator is a part of the query.
 
 | Operator | Use | Example |
 | --- | --- | --- |
 | `"..."` | The exact phrase. Use two or more phrases to make the search narrow. | `"Clockman" "Nickelodeon"` |
-| `-word`, `-site:` | Remove a word or a site that fills the list. | `"About Dressy Sally" -site:youtube.com` |
-| `site:` | One site with its subdomains, one part of a site, or one country domain. | `site:reddit.com/r/lostmedia clockman` |
-| `(site: OR site:)` | Two or more sites in one search. Write `OR` in capitals. | `(site:lostmediawiki.com OR site:avid.wiki) pinwheel` |
+| `-word` | Remove a word that fills the list. | `"About Dressy Sally" -doll` |
 | `intitle:` | The word is in the title of the page. | `intitle:"clockman" pinwheel` |
+| `site:`, `-site:` | One site, or all sites but one. | `site:avid.wiki pinwheel` |
 | `filetype:` | One type of file, such as `pdf`, `doc` or `xls`. | `"Nickelodeon" filetype:pdf` |
-| `before:`, `after:` | Pages with a date before or after a day. | `"Pinwheel" before:2012-01-01` |
 
 `lmt search` obeyed each operator of this table (checked 2026-12).
+For a site, a type of file and a period, `lmt search` has options, which are the safe way:
+
+| Option | Use | Example |
+| --- | --- | --- |
+| `--site` | One site with its subdomains, one part of a site, or a set of sites. Give it again for one more site. | `--site reddit.com/r/lostmedia` |
+| `--not-site` | Remove a site that fills the list. | `--not-site youtube.com` |
+| `--filetype` | One type of file, such as `pdf`, `doc` or `xls`. | `--filetype pdf` |
+| `--from`, `--to` | Pages with a date in a period. | `--from 2005 --to 2010` |
+
+```bash
+lmt search '"Nickelodeon" schedule' --filetype pdf --from 2005 --to 2010
+lmt search 'pinwheel' --site lostmediawiki.com --site avid.wiki
+```
+
+An option and its operator in one query stop the command, so use one of the two.
+`site:` in the query also does not go with `--not-site` or `--filetype`.
 
 - **`OR` between words.**
   Trap: it lets general pages in.
@@ -75,21 +91,22 @@ lmt search '"About Dressy Sally" Pinwheel'
 
 ## Dates
 
-`before:YYYY-MM-DD` and `after:YYYY-MM-DD` filter by the date of the page, and not by the date of the media.
+`--from` and `--to` of `lmt search` filter by the date of the page, and not by the date of the media.
+Each one takes a year, a month or a day, such as `2005`, `2005-06` or `2005-06-01`, and the period includes it.
 
 - **Search also without the filter.**
   The filter can remove a page with no known date.
   The date can also be the last change, so an old page that changed can be missing.
 - **Old media.**
   Put the year in the query as a word: `"Pinwheel" Nickelodeon 1980`.
-  Trap: a scan of a newspaper from 1960 that came online in 2015 has a date of 2015, so `before:1970-01-01` does not find it.
+  Trap: a scan of a newspaper from 1960 that came online in 2015 has a date of 2015, so `--to 1969` does not find it.
 - **Media that became popular.**
-  To get the older forum posts, use `before:` with the date of the find or of the first article.
+  To get the older forum posts, use `--to` with the day before the find or the first article.
 - **News since the last entry in the search log.**
-  Use `after:` with the date of the entry.
+  Use `--from` with the date of the entry.
 
 ```bash
-lmt search 'lost media found after:2026-11-01'
+lmt search 'lost media found' --from 2026-11-01
 ```
 
 ## Languages and regions
@@ -106,7 +123,7 @@ lmt search 'ルパン三世 CM ペプシ' --region jp
 
 - `--region` takes the ISO code of each country with two letters, such as `jp`, `br` or `gb`.
 - Trap: a region is not a filter, so many of the results come from other countries.
-  For pages of one country domain only, use `site:`, for example `site:cz`.
+  For pages of one country domain only, write `site:` in the query, for example `site:cz`.
 - Trap: a region does not translate the query.
   An English title with `--region jp` stays an English search.
 
@@ -140,7 +157,7 @@ Write the words in URL form.
 
 ## Sets of sites
 
-`--sites` searches only in a set of sites that hold much about lost media.
+`--site` also takes the name of a set of sites that hold much about lost media.
 The help of the command lists the sites of each set.
 
 | Set | When it helps |
@@ -150,13 +167,12 @@ The help of the command lists the sites of each set.
 | `old-hosts` | You need an old personal site: episode lists, scans, fan pages and trade lists. |
 
 ```bash
-lmt search '"Clockman"' --sites old-hosts
+lmt search '"Clockman"' --site old-hosts
 ```
 
 - Trap: `angelfire.com` and `tripod.com` are gone, but the index still gives their addresses.
   Read these pages in a web archive.
-- A set and `site:` do not go together, so use one of the two.
-  `-site:` works with a set, and it removes one site of the set.
+- `--not-site` removes one site of a set.
 
 ## Kinds of results
 
@@ -164,7 +180,7 @@ lmt search '"Clockman"' --sites old-hosts
 | --- | --- |
 | `web` | The default |
 | `images` | A frame, a cover, an advertisement or a scan. |
-| `videos` | A clip, a broadcast or a re-upload. Trap: almost all results are from YouTube, so search also with `-site:youtube.com`. |
+| `videos` | A clip, a broadcast or a re-upload. Trap: almost all results are from YouTube, so search also with `--not-site youtube.com`. |
 | `podcasts` | An episode about the media, or an interview with a person who made it. |
 | `news` | A report of a find. Trap: it often gives few results or none, so search also the web. |
 
@@ -174,13 +190,13 @@ lmt search 'Pinwheel Nickelodeon 1980' --kind videos
 
 ## Searches that find lost media
 
-- **Old personal sites**: the title in quotation marks with `--sites old-hosts`.
+- **Old personal sites**: the title in quotation marks with `--site old-hosts`.
 - **A common title.**
   Add a second fact in quotation marks, such as the creator, a character or the channel.
   Remove a remake with `-word`.
-- **Company reports, school newspapers and press kits**: the title with `filetype:pdf`.
+- **Company reports, school newspapers and press kits**: the title with `--filetype pdf`.
 - **People who worked on the media**: the name in quotation marks with `resume`, `credits` or `"worked on"`.
-- **Discussions outside the large sites**: the title with `-site:reddit.com -site:youtube.com -site:fandom.com`.
+- **Discussions outside the large sites**: the title with `--not-site` for `reddit.com`, `youtube.com` and `fandom.com`.
 - **New words.**
   Read the titles of the results for a nickname, another spelling, or a title in another language.
   Search for each one, and stop when a round gives no new word.
@@ -191,7 +207,7 @@ An empty list does not prove that no page exists.
 The command names the usual causes for your query.
 These steps can still find a page, so do the ones that fit:
 
-1. Remove one operator at a time: first the date, then `inurl:` or `intitle:`, then the quotation marks.
+1. Remove one filter at a time: first the period, then `inurl:` or `intitle:`, then the quotation marks.
 2. Change the words: another title, the creator, a character, a line of the dialogue, or a description.
 3. Search in the language of the media, and then with its region.
 4. When you limited the search to one site, look for the site in the web archives, because it can be gone.

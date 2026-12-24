@@ -155,8 +155,8 @@ In a web address, write the words in URL form.
 | SoundCloud: uploads of artists and fans | `scsearch10:<words>`, for yt-dlp with `--flat-playlist` | Titles with the artist and the length | New songs with the same title come first. | 2026-12-23 |
 | Mixcloud: recordings of old radio stations, and DJ mixes | `https://api.mixcloud.com/search/?q=<words>&type=cloudcast&limit=10` | JSON, with the title, the address and the length. `&offset=10` gives the next results. | A larger list can cut the answer in a fetch tool. | 2026-12-23 |
 | Wikimedia Commons: old recordings, speeches and radio with a free licence | `lmt wiki search commons.wikimedia.org 'filetype:audio <words>' --namespace 6` | The title and the page of each file | The search can be too busy, with the error `cirrussearch-too-busy-error`: repeat it later. | 2026-12-23 |
-| Bandcamp: late releases of lost music by the artist | `site:bandcamp.com <words>`, for `lmt search` | The results of the web search | The site has no search address for a script. | 2026-12-23 |
-| Genius: lyrics, also of unreleased songs | `site:genius.com <words>`, for `lmt search` | The results of the web search | The site refuses a script (HTTP 403), and the web search of a harness can refuse it too. | 2026-12-23 |
+| Bandcamp: late releases of lost music by the artist | `lmt search '<words>' --site bandcamp.com` | The results of the web search | The site has no search address for a script. | 2026-12-23 |
+| Genius: lyrics, also of unreleased songs | `lmt search '<words>' --site genius.com` | The results of the web search | The site refuses a script (HTTP 403), and the web search of a harness can refuse it too. | 2026-12-23 |
 
 ## Dead music sites
 

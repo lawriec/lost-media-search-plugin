@@ -50,7 +50,7 @@ Russian was the common language of TV and press there for many years.
   Search with no region first, and then with `--region ru`, `--region ua` or the code of another country.
   Trap: the web search page of `yandex.ru` gives a script a captcha, so do not open it yourself.
 
-- **Old forum posts and blogs**, from before the media became popular: `lmt search 'помогите вспомнить передачу before:2012-01-01' --region ru`.
+- **Old forum posts and blogs**, from before the media became popular: `lmt search 'помогите вспомнить передачу' --to 2011 --region ru`.
 
 - **Yandex Video.**
   Use it as the first video search, because it shows videos of VK, OK, Rutube and YouTube in one list.
@@ -172,7 +172,7 @@ Russian was the common language of TV and press there for many years.
 - **Госфильмофонд, the state film archive.**
   `https://gosfilmofond.ru/films/` has a page for each film.
   A page there is evidence that a copy of a "lost" film exists.
-  Search with `lmt search 'site:gosfilmofond.ru <title>' --region ru`.
+  Search with `lmt search '<title>' --site gosfilmofond.ru --region ru`.
   Trap: the site gave a script no answer on 2026-12-22, and `lmt archive list "gosfilmofond.ru/films/" --match prefix` lists many of its pages.
 - **A Soviet film of a republic.**
   Ask Госфильмофонд and also the archive of the republic, because Госфильмофонд returned copies to Georgia and Kazakhstan.
@@ -265,7 +265,7 @@ Each release has a long description: the source, the channel, the broadcast date
 - **A release with no seeds.**
   Its description is still evidence that a copy exists, and its uploader is a contact.
 - **To find a topic.**
-  Use `lmt search 'site:rutracker.org <title>' --region ru`, and read the text of each result.
+  Use `lmt search '<title>' --site rutracker.org --region ru`, and read the text of each result.
   Trap: the topic pages refuse a script with a Cloudflare challenge (checked 2026-12-22), so use a browser.
 - **The voice-over of a release.**
   Read the list of the sound tracks, because an old voice-over from a VHS tape can survive only there.
@@ -274,8 +274,8 @@ Each release has a long description: the source, the channel, the broadcast date
 
 - **Pikabu (`https://pikabu.ru/`).**
   People ask others there to name an old programme.
-  Search with `lmt search 'site:pikabu.ru помогите вспомнить передачу' --region ru`, and add what the user remembers.
-- **Old question sites, forums and LiveJournal**: use the same words with `before:2012-01-01`, as in the section on web search.
+  Search with `lmt search 'помогите вспомнить передачу' --site pikabu.ru --region ru`, and add what the user remembers.
+- **Old question sites, forums and LiveJournal**: use the same words with `--to 2011`, as in the section on web search.
 
 ## Shops
 

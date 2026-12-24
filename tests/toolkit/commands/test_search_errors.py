@@ -85,7 +85,14 @@ def test_at_the_cost_limit_the_command_sends_nothing(
     [
         (("  ",), "no_query"),
         (("site:a.org cat", "--sites", "wikis"), "two_site_filters"),
-        (("(SITE:a.org OR cat)", "--sites", "wikis"), "two_site_filters"),
+        (("(SITE:a.org OR cat)", "--site", "b.org"), "two_site_filters"),
+        (("cat after:2001-01-01", "--to", "2005"), "two_date_filters"),
+        (("cat before:2001-01-01", "--from", "1999"), "two_date_filters"),
+        (("cat filetype:pdf", "--filetype", "doc"), "two_type_filters"),
+        (("site:cz cat", "--filetype", "pdf"), "two_site_filters"),
+        (("site:a.org cat", "--not-site", "b.org"), "two_site_filters"),
+        (("cat", "--site", "wikis", "--not-site", "tcrf.net"), "invalid_input"),
+        (("cat", "--from", "2011", "--to", "2010-12"), "invalid_input"),
     ],
 )
 def test_a_query_that_cannot_work_is_a_usage_error(
@@ -117,6 +124,19 @@ def test_a_set_goes_with_a_site_that_the_query_removes(web: FakeWeb) -> None:
         (("--region", "éa"), "'éa' is not a country code"),
         (("--page", "11"), "11"),
         (("--sites", "blogs"), "blogs"),
+        (("--site", "blogs"), "'blogs' is not a site, such as reddit.com"),
+        (("--site", "blogs"), "one of the sets wikis, forums, old-hosts"),
+        (("--not-site", "a b.org"), "'a b.org' is not a site"),
+        (("--site", "a.org/b c"), "'a.org/b c' is not a site"),
+        (("--site", "a.com,b.com"), "Give the option again for each site."),
+        (("--site", "site:a.org"), "'site:a.org' is not a site"),
+        (("--site", "*.a.org"), "'*.a.org' is not a site"),
+        (("--not-site", "-a.org"), "'-a.org' is not a site"),
+        (("--site", "a..org"), "'a..org' is not a site"),
+        (("--site", "a@b.org"), "'a@b.org' is not a site"),
+        (("--filetype", "p/df"), "'p/df' is not a type of file, such as pdf"),
+        (("--from", "2005-13"), "'2005-13' is not a real date"),
+        (("--to", "20051"), "use a year, a month or a day"),
     ],
 )
 def test_a_bad_option_names_the_correct_form(

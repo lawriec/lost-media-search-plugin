@@ -80,10 +80,13 @@ PERIOD = (
         "--from",
         "since",
         type=TIMESTAMP,
-        help="The first time, such as 1999 or 200306.",
+        help="The first time, such as 1999, 2003-06 or 200306.",
     ),
     click.option(
-        "--to", "until", type=TIMESTAMP, help="The last time, such as 1999 or 200306."
+        "--to",
+        "until",
+        type=TIMESTAMP,
+        help="The last time, such as 1999, 2003-06 or 200306.",
     ),
 )
 CRAWL = click.option(

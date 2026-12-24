@@ -149,6 +149,12 @@ def answer(name: str, *, folder: Path = RECORDINGS) -> httpx.Response:
     return httpx.Response(kept["status"], headers=kept["headers"], content=body)
 
 
+def sent_body(name: str, *, folder: Path = RECORDINGS) -> object:
+    """Give the body of the request that got a recorded answer."""
+    record = json.loads((folder / f"{name}.json").read_text(encoding="utf-8"))
+    return record["request"]["body"]
+
+
 def json_of(name: str) -> object:
     """Give the JSON body of a recorded answer, for the values that a test expects."""
     return json.loads(answer(name).content)
