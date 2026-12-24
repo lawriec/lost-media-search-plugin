@@ -31,6 +31,8 @@ Another session can continue from this folder.
 The depth is `plan only`, `plan and leads` or `all avenues`.
 The agent sends no message without your approval of the exact text, and it makes no public post.
 It downloads a torrent only when you agree, or when the brief permits downloads up to a size.
+When it examines or downloads a torrent, other peers can see your network address.
+A VPN hides your address from the peers.
 `INSTALL.md` of the repository gives the permission mode for your app, so that it does not ask you before each command.
 
 ## The toolkit

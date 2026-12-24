@@ -68,8 +68,10 @@ Use these as a test before the plan:
 ## The forum of the Lost Media Wiki
 
 The forum is at `https://forums.lostmediawiki.com/`.
-It refuses a script (HTTP 406), and it gave a browser no answer (checked 2026-12), so the user opens its boards and its threads.
-A thread address has the form `forums.lostmediawiki.com/thread/<number>/<words>`, and `?page=2` gives the second page.
+A plain request reads its boards and its threads (checked 2026-12-24).
+A browser can fail: `lmt browser` got no page in 30 seconds on that day.
+A thread address has the form `forums.lostmediawiki.com/thread/<number>/<words>`, and `?page=2` gives the second page of a thread or a board.
+Trap: a page number that is too high gives the last page and no error, so look for the last number in the page links.
 
 | Board | Address |
 | --- | --- |
@@ -80,20 +82,22 @@ A thread address has the form `forums.lostmediawiki.com/thread/<number>/<words>`
 
 The search page of the forum asks for a captcha (checked 2026-12), so find a thread with these routes:
 
-1. A search engine: `lmt search 'claymation commercial' --site forums.lostmediawiki.com`.
+1. The first pages of the board that fits the media, for a thread with a new post.
+   Each page has 30 threads.
+2. A search engine: `lmt search 'claymation commercial' --site forums.lostmediawiki.com`.
    It finds only a part of the threads, so also search with other words.
-2. An archived copy of the thread, or of the list of threads of the board that fits the media, in the web archives.
+3. An archived copy of a thread that is gone or that changed, in the web archives.
    Look for each `?page=` address, because each page of a long thread has its own copy.
-3. The user: give the link of the board and the words for its search page.
+4. The user: give the link of the board and the words for its search page.
    Ask for the text of the results.
 
 ## Reddit through Arctic Shift
 
 Reddit refuses a script (HTTP 403, checked 2026-12).
 Arctic Shift (`arctic-shift.photon-reddit.com`) is a free archive of Reddit with a public API, and it needs no key.
-**It is down (HTTP 500, checked 2026-12-22), and it has no posts after 2026-12-17.**
+**The service can be down for days: it was down on 2026-12-24, with no posts after 2026-12-17.**
 Send one of the lines below one time.
-When it fails, use the routes of the section "When Arctic Shift is down".
+When it fails, use the section "When Arctic Shift is down", with the captures in the Wayback Machine and the data files.
 The ID of a post is the part after `/comments/` in its address: `reddit.com/r/lostmedia/comments/102vn86/` has the ID `102vn86`.
 
 **Search the titles of one subreddit**, with a date range of one year or less.
@@ -186,6 +190,7 @@ The field `created_utc` is a time in seconds from 1970-01-01, in UTC.
 
 Its owner writes the state of the service at `https://github.com/ArthurHeitmann/arctic_shift/issues`.
 When it is down, it gives HTTP 530, HTTP 404 for a correct address, or HTTP 500 with `"data": null` and the error "Technical difficulties".
+It can also give HTTP 301 to the same address.
 
 - **Do not record a dead end**, because such an answer does not mean that the archive has no results.
 - **A line that works does not show that the service is up.**
@@ -193,14 +198,18 @@ When it is down, it gives HTTP 530, HTTP 404 for a correct address, or HTTP 500 
   Send `-D -` with the request: `cf-cache-status: STALE` and a large `age` show a stored answer.
 - **The routes that stay:**
   1. Search the web with a limit to the site, which gives the title and the link of threads: `lmt search 'lostmedia claymation commercial' --site reddit.com`.
-  2. Look for a capture of the thread in the web archives, also at its `old.reddit.com` address.
-     Trap: some threads have no capture.
+  2. Look for a capture of the thread in the Wayback Machine, also at its `old.reddit.com` address.
+     Use `lmt archive list "https://www.reddit.com/r/<subreddit>/comments/<id>" --in wayback --match prefix`.
+     Trap: some threads have no capture, and some captures do not show the comments.
   3. For a thread whose address you know, get the title, the author and the subreddit from its oEmbed address.
      It is `https://www.reddit.com/oembed?url=<address of the thread>` (checked 2026-12).
      Trap: it gives no text and no comments.
   4. Give the link to the user, and ask for the text.
-  5. For a large search of one subreddit, use the Reddit data set by subreddit, which is a torrent.
-     The file about file hosts and torrents tells how.
+  5. For a large search, use the data files, which are torrents.
+     The data set by subreddit goes up to 2025-12.
+     The files for each month go up to 2026-11, and each month has all of Reddit (72 GB for 2026-11, checked 2026-12-24).
+     The list of the files is at `https://github.com/ArthurHeitmann/arctic_shift/blob/master/download_links.md`.
+     The file about file hosts and torrents tells how to read them.
 - **Later**, do the search again, and write in the search log that it waits.
 
 ## Other communities
