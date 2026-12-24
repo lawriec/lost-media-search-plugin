@@ -103,11 +103,11 @@ Other routes:
 - **The directory of a guild.**
   `https://www.dga.org/The-Guild/Members` searches the living members of the Directors Guild of America by name (page checked 2026-12-22).
   It shows contact facts only when the member allows it.
-  The actor locator of SAG-AFTRA refuses a script (HTTP 403, checked 2026-12-21), so the user opens it.
+  The actor locator of SAG-AFTRA refuses a script (HTTP 403, checked 2026-12-21), so use a browser.
 - **A video channel with no address.**
   Look at its About panel for an e-mail address, a site or other accounts.
   Look also at archived copies of the channel page.
-  If the channel shows no address to you, give the link to the user.
+  If the channel shows no address to you, open it in a browser, and then give the link to the user.
   Search the same user name on other sites.
   A comment on the newest upload is the last route.
   It is a public post, and many owners do not read comments.
@@ -127,7 +127,7 @@ A small studio often had a parent company, was sold, or changed its name.
 
 - **The owners, in the United States.**
   The full-text search of EDGAR, `https://www.sec.gov/edgar/search/`, reads company filings from 2001 on.
-  It refuses a script (HTTP 403, checked 2026-12-22), so use a browser, or give the link to the user.
+  It refuses a script (HTTP 403, checked 2026-12-22), so use a browser.
 - **The owners, in the UK.**
   Companies House finds a company also by an old name: `https://find-and-update.company-information.service.gov.uk/search/companies?q=<name>` (it answers a script, checked 2026-12-22).
   Add `/officers` to the address of a company for its directors and their correspondence addresses.

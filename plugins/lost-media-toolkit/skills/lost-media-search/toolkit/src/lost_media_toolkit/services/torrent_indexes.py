@@ -36,14 +36,14 @@ NOTHING_SENT = "the command sent no request."
 REFUSALS = (ServiceRefusedError, RateLimitedError)
 CHECK_WORDS = "sintel"
 INSTEAD = (
-    "Search with `lmt search`, or give the user the search pages that "
-    "`lmt torrent search` names."
+    "Search with `lmt search`, or open the search pages that `lmt torrent search` "
+    "names in a browser."
 )
 
 
 @dataclass(frozen=True)
 class Index:
-    """One index: its request, the reader of its answer, and its page for the user."""
+    """One index: its request, the reader of its answer, and its search page."""
 
     name: str
     url: str
@@ -198,7 +198,7 @@ def no_answer(answers: list[Answer], partial: Partial) -> ToolkitError:
     return ServiceFailedError(
         "no torrent index answered.",
         not_done="the command got no torrents.",
-        next_step="give the user the search page of each index, or try later.",
+        next_step="open the search page of each index in a browser, or try later.",
         code="indexes_failed",
         partial=partial,
     )

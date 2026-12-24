@@ -33,7 +33,7 @@ A row with a date can change fast, so look one time if the place is open now.
 | Paid newspaper archives, such as Newspapers.com, the British Newspaper Archive and ProQuest | The titles of clippings and some page numbers, in a web search | The scans and the full search | Use the card of a library, because many libraries give free access, and send the page |
 | Scientific papers and books with a limit | The catalogue data and the free parts | The full text | Ask a library for a scan or a loan |
 | Streaming catalogues | Lists of titles for each country, such as JustWatch | The video, its extras and its end credits, and titles that only one country can see | Play it, read the credits, and tell you the country |
-| Library and archive catalogues with a check for robots | Some records, through other catalogues | The live search | Do the search, and send the record |
+| Library and archive catalogues with a check for robots | The live search, when it opens in a browser. Some records, through other catalogues. | The live search, when the check stays | Do the search, and send the record |
 | Tapes, films and paper that nobody scanned | A catalogue entry, when there is one | The item | Ask the archive, or visit it |
 | Private collections | Old trade lists and posts | What the collector has now | Send your draft to the person |
 | Sound and pictures inside a long video | Captions, single frames, and the parts that you examine | A thing that no words describe, in a part that nobody marked | Tell you the time in the video |

@@ -19,7 +19,8 @@ The command never writes over a file: a folder that exists gives the code `folde
 
 `lmt check-stop [--investigation DIR]` reads `INVESTIGATION.md` before the agent stops, and prints each point that does not agree with a stop.
 It changes no file and sends no request.
-`services/stop_check.py` is the reader, and it names these points:
+`services/stop_check.py` checks the file, `services/open_steps.py` gives the open leads and entries, and `services/entry_file.py` reads the lines for both.
+The command names these points:
 
 - an avenue whose state is not one of the five states of the form, or that has no state;
 - an avenue that is `open` or `working`;
@@ -28,17 +29,26 @@ It changes no file and sends no request.
 - a line `Reason of the stop` that is missing, is empty or is not one of the four reasons;
 - a total of the downloads that is missing, has no unit, is still the text of the template, or is above its limit.
 
+Words after the total and its limit are a note, also when they hold a third size.
+The point about a total above its limit asks for the true total and an entry for the user, because an agent could otherwise hide it.
+
+Apart from the points, the command lists each open lead and each open entry of `## For the user`, with its number, its start and its next action.
+One sentence above the list asks the agent to make sure that it cannot do the step alone by another route.
+The list is no point, because the command cannot tell if the user is really necessary.
+The forms of a lead and an entry are free too, so the list leaves out only an item with a clear end, such as `closed` or `done`.
+
 The command is an aid, and the agent decides.
 A stop for a find is correct with open avenues, so `next` says when an open avenue agrees with a stop.
 It puts the open work before the correction of the file, because an agent can also change a line only to make the list empty.
-It also names what the command does not check: if the reason is true, the leads, the plan and the search log.
+It also names what the command does not check: if the reason is true, the steps of the leads, the plan and the search log.
+The toolkit does not count the downloads, so `next` tells which bytes the total holds.
 With points, the exit code is also 0, because the command did its work.
 With no `INVESTIGATION.md`, the command gives `no_investigation` with exit code 2.
 
 The agent writes the file freely, so the reader accepts a list, a table, a heading, a checkbox or a strong text.
 A line can also continue on the next one.
 A section or a line that it cannot read goes into `not_read`, and it is no point.
-An example is a line of the downloads with three sizes, because the reader does not guess which one is the total.
+An example is a line of the downloads with three sizes before the limit, because the reader does not guess which one is the total.
 With an empty `### Depth`, or with the state `intake`, the file has no approved brief.
 Then `brief` is false, and the command checks nothing else, because a short task is no long run.
 But when the text at the top of the brief gives a depth or an approval, the command does its checks, and the empty depth is a part of `not_read`.

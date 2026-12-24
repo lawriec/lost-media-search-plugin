@@ -111,12 +111,16 @@ def test_a_state_with_no_line_for_the_reason_or_the_total(tmp_path: Path) -> Non
         "the limit of 2 GB, a total of 2.5 GB",
         "2 100 MB of 2 GB",
         "3 GB limit 2 GB",
+        "about 8 GB of 2 GB, most of it samples that ffmpeg read",
     ],
 )
 def test_a_total_above_the_limit_is_a_point(tmp_path: Path, total: str) -> None:
     """The units can be different, and the limit can stand first."""
     assert told(long_run(tmp_path, total=total)) == [
-        f"The total of the downloads is above its limit: `{total}`."
+        (
+            f"The total of the downloads is above its limit: `{total}`. "
+            "Keep the true total, and write an entry for the user about it."
+        )
     ]
 
 
@@ -131,6 +135,10 @@ def test_a_total_above_the_limit_is_a_point(tmp_path: Path, total: str) -> None:
         "0 MB, with no limit",
         "900 MB, with no limit",
         "512 bytes of 1 kB",
+        "415 MB of 2 GB, with the streamed samples",
+        "415 MB of 2 GB, and 300 MB of it are samples",
+        "about 415 MB of 2 GB (the browser of the toolkit has 330 MB)",
+        "415 MB of the limit of 2 GB. The user can permit 5 GB",
     ],
 )
 def test_a_total_inside_the_limit_is_no_point(tmp_path: Path, total: str) -> None:

@@ -171,7 +171,7 @@ tr '\r' '\n' < files/logs-2016-01.csv | LC_ALL=C awk -F'|' '$2 == 3894 {print $3
 
 - **Library and Archives Canada (LAC).**
   It can hold the only copy of a Canadian film or programme.
-  Its search, `https://recherche-collection-search.bac-lac.gc.ca/eng/Home/Index`, refuses a script (HTTP 403), so give the link to the user.
+  Its search, `https://recherche-collection-search.bac-lac.gc.ca/eng/Home/Index`, refuses a script (HTTP 403), so use a browser.
   Search in English and in French, in "Film, video and sound", with a date in the form `1979-08-17` or `1979-08-*`.
   Note the item number (ISN), and search again for the accession or the fonds of a good result.
   Trap: the search for archives does not have the published videos, which are in the library catalogue Aurora.
@@ -208,11 +208,11 @@ tr '\r' '\n' < files/logs-2016-01.csv | LC_ALL=C awk -F'|' '$2 == 3894 {print $3
   The Médiathèque Guy-L.-Coté answers questions at `mediatheque@cinematheque.qc.ca`.
 
 - **The National Film Board of Canada (NFB)**: `https://www.nfb.ca/search/?q=<words>` searches its films, and many of them are free to watch.
-  Trap: its results load with scripts, so use a browser, or give the link to the user.
+  Trap: its results load with scripts, so use a browser.
 
 - **Inuit films and TV**: IsumaTV, `https://www.isuma.tv/`, which gave HTTP 504 in 2026-12, so read it in a web archive.
 
-- **Vancouver**: the City of Vancouver Archives, `https://searcharchives.vancouver.ca/`, refuse a script (HTTP 403), so give the link to the user.
+- **Vancouver**: the City of Vancouver Archives, `https://searcharchives.vancouver.ca/`, refuse a script (HTTP 403), so use a browser.
 
 - **CBC**: `https://www.cbc.ca/archives` shows selected clips, and not a catalogue.
   So an empty result there does not prove that a programme is lost.
@@ -230,7 +230,7 @@ tr '\r' '\n' < files/logs-2016-01.csv | LC_ALL=C awk -F'|' '$2 == 3894 {print $3
 - **The history and the owners of a station.**
   The History of Canadian Broadcasting has a page for each station and for many programmes.
   York University holds it now, at `https://broadcasting-history.apps01.yorku.ca/`.
-  Its certificate is not complete, so a script fails: give the link to the user.
+  Its certificate is not complete, so a script fails: use a browser.
   List its pages with `lmt archive list broadcasting-history.ca --match domain --collapse urlkey`.
 - **Retrontario, a collector of Ontario TV.**
   It has station recordings, commercials and idents at `https://retrontario.com/` and `https://www.youtube.com/user/retrontario`.
@@ -246,11 +246,11 @@ So an empty result in one does not end the search.
 - **The National Film and Sound Archive (NFSA).**
   It holds films, TV, radio, commercials and records.
   Its site and its catalogue refuse a script (HTTP 403).
-  Search the web with `site:nfsa.gov.au`, or give the user the link `https://www.collection.nfsa.gov.au/`.
+  Search the web with `site:nfsa.gov.au`, or open `https://www.collection.nfsa.gov.au/` in a browser.
 
 - **The National Archives of Australia.**
   It holds tapes and files of the ABC, of SBS and of government bodies.
-  Its catalogue, RecordSearch, refuses a script (HTTP 403), so give the user the link `https://recordsearch.naa.gov.au/`.
+  Its catalogue, RecordSearch, refuses a script (HTTP 403), so open `https://recordsearch.naa.gov.au/` in a browser.
 
 - **The files of the film censor, at the National Archives of Australia.**
   Use them for a foreign programme or film that Australia bought.
@@ -273,7 +273,7 @@ So an empty result in one does not end the search.
   For the TV era, use *The Canberra Times* (1926 to 1995) and *The Australian Women's Weekly* (1933 to 1982).
   Trove gives a script a bot check.
   Search with `lmt search 'site:trove.nla.gov.au <title> television' --region au`, and read a page with `lmt archive get`.
-  For a full search, give the user the link `https://trove.nla.gov.au/search?keyword=<words>`.
+  For a full search, open `https://trove.nla.gov.au/search?keyword=<words>` in a browser.
   Its API, version 3, needs a free key of the user.
 
 - **The Sydney Morning Herald and The Age**: see the newspaper scans at Google below.
@@ -331,7 +331,7 @@ So an empty result in one does not end the search.
   For the TV era, use *The Press* of Christchurch, to 1995.
   The *New Zealand Listener*, from 1939 to at least 1965, had the radio and TV schedules.
   The site gives a script a challenge page with status 200.
-  Search the web with `site:paperspast.natlib.govt.nz`, read a page with `lmt archive get`, or give the user the link.
+  Search the web with `site:paperspast.natlib.govt.nz`, read a page with `lmt archive get`, or use a browser.
   The address of a day is `https://paperspast.natlib.govt.nz/newspapers/press/1983/06/01`.
 - **KiwiTV, a private site on New Zealand TV.**
   It has a page for each programme and person: `https://www.kiwitv.org.nz/`.
@@ -349,9 +349,9 @@ Many Pacific recordings are in archives of other countries.
 - **American Samoa.**
   The American Archive of Public Broadcasting holds more than 6,000 tapes of the station KVZK.
   Its page `https://americanarchive.org/participating-orgs/NCSG55132` answers a script.
-  The collection page, `https://americanarchive.org/special_collections/kvzk-collection`, gives a browser check, so give the link to the user.
+  The collection page, `https://americanarchive.org/special_collections/kvzk-collection`, gives a browser check, so use a browser.
 - **Tuvalu**: the University of Auckland has the catalogue "Tuvalu Media Corporation recordings", at `https://archives.library.auckland.ac.nz/resources/tuvalu_media_corporation_recordings`.
-  It gave HTTP 502 in 2026-12, so give the link to the user.
+  It gave HTTP 502 in 2026-12, so try it again later.
   The Archive of Māori and Pacific Sound of the same university is a contact for the recordings.
 - **Programmes about the Pacific made in New Zealand**: search for the series *Tagata Pasifika* and the island on Digital Pasifik.
 
@@ -379,6 +379,6 @@ The file about libraries and records tells how to open an issue by its date.
 
 - **Canada**: Kijiji, `https://www.kijiji.ca/b-canada/vhs/k0l0`, which answers a script (checked 2026-12).
 - **New Zealand**: Trade Me, `https://www.trademe.co.nz/a/search?search_string=vhs`.
-  The page needs scripts, so use a browser, or give the link to the user.
+  The page needs scripts, so use a browser.
 - **Australia**: Gumtree, `https://www.gumtree.com.au/s-vhs/k0`.
-  It refuses a script (HTTP 403), so give the link to the user.
+  It refuses a script (HTTP 403), so use a browser.

@@ -23,7 +23,7 @@ You can do more than a person, so use that advantage:
 - **The advanced features of each search**: operators, exact phrases, dates, one site, one file type, one region.
 - **The features of each tool.**
   Explore `lmt`, `yt-dlp`, `ia` and `ffmpeg` with `--help`.
-  A reference file gives the start line of each one, and the options that you must not use.
+  A reference file gives the start line of each one, and the options to avoid.
 - **Finds of the same kind.**
   Read one or two wiki articles, for the method that found them.
 
@@ -48,8 +48,7 @@ uvx --python 3.13 --from "<skill folder>/toolkit[browser]" lmt browser <URL>
   - `skip` is an optional part that is not set up.
     For each unset key, tell the user what it adds, its variable, and where to get it.
     With no Kagi key, use the web search of the harness.
-  - Plan with the routes that work.
-- With no `uvx`, tell the user to install uv from `https://docs.astral.sh/uv/`.
+- With no `uvx`, tell the user to install uv: `https://docs.astral.sh/uv/`.
 - With no writable uv cache, set `UV_CACHE_DIR` and `UV_TOOL_DIR` to temporary folders outside the investigation.
 - If uv cannot get packages, tell the user to let the harness reach pypi.org and github.com.
 
@@ -58,8 +57,7 @@ uvx --python 3.13 --from "<skill folder>/toolkit[browser]" lmt browser <URL>
 ### The start
 
 1. Run `lmt init "<title>"` before the first search, in the folder of the session or one that the user names.
-   Do not use a temporary folder, because the user keeps the investigation.
-   Tell the user the path.
+   Use no temporary folder, and tell the user the path.
    When the user already gave a cost limit, set it with `lmt cost limit <USD>`.
 2. Read each link, file, note and comment of the user.
 3. When the user remembers the media, ask the first questions of `techniques/intake-and-records.md`: the free story, the place and the date.
@@ -71,9 +69,9 @@ uvx --python 3.13 --from "<skill folder>/toolkit[browser]" lmt browser <URL>
 The scout only reads, so it needs no approval.
 
 1. Before the first search, send the user this message with no question, and add what you look for: "I now do a first scan, which only reads public pages, and paid calls stop at <the cost limit> USD."
-2. Do a quick check that the media is not only obscure.
-   Look in the web search, the streaming services, official channels and stores.
-   When the public can get it, show the user where, and write no brief.
+2. Check first that the media is not only obscure: look in the web search, the streaming services, official channels and stores.
+   Only a target that the public can get now needs no brief: show the user where.
+   Each other search gets the full scout and the alignment, also when the user asks for long work.
 3. Scan broadly, with `sources/lost-media-community.md`, `sources/blind-spots.md`, and the files for the media and the region.
    Write in `INVESTIGATION.md`:
    - each avenue, with its need: a key, an approval, a sign-in, a person or nothing
@@ -83,7 +81,7 @@ The scout only reads, so it needs no approval.
 
 Open an avenue only far enough to know that it exists and what it needs.
 In the scout, upload nothing, make no large download, write to no person, and use no sign-in.
-Of the torrent commands, use only `lmt torrent search`, because no peer sees it.
+Of the torrent commands, use only `lmt torrent search`.
 
 ### The alignment
 
@@ -124,16 +122,17 @@ A lead that needs a message or an approval does not stop the work while the agen
   They close only the steps that need them, so do the other steps first.
   Then try the service one time more, with its start line, but never a proof of a person.
   Write what is left as an entry, such as a higher limit, or as a blind spot in `## Dead ends`.
-- After each avenue, update its state, the leads and `## State` in `INVESTIGATION.md`.
+- After each avenue, update its state, the leads and `## State`.
 - In each place of an avenue with high or medium priority, search with each form and each kind of search.
   The avenue is `done` only after this.
   No avenue is `done` while its line names a part that you did not measure or read, or must try again.
 - When the evidence shows a better avenue, change the plan and write the reason in the state.
 - Before you call media lost, look where search engines do not: file hosts, FTP servers, torrents, comments, unlinked pages.
-- When you find no copy, look for facts that lead to one, such as listings, reviews, advertisements and credits.
-- Before each stop, fill the line `Reason of the stop`, and run `lmt check-stop` to see what in `INVESTIGATION.md` does not agree with it.
-  Without a find or probable find of the full target, look also at each open lead and plan step.
-  Without such a find, stop only when no step of the depth is left that you can do alone.
+- With no copy, look for facts that lead to one, such as listings, reviews, advertisements and credits.
+- Before each stop, wait for each job that you started and read its result, and report no result that you did not read.
+  Then fill the line `Reason of the stop`, and run `lmt check-stop`.
+  Without a find or probable find of the full target, stop only when you can do no step of the depth alone.
+  Look for such a step in each open lead, open entry and plan step.
 - You can use subagents in an investigation.
 
 ### Resume
@@ -143,7 +142,7 @@ Resume when the user asks to continue, or when this folder or one above holds `I
 1. Read the dead ends of `INVESTIGATION.md`.
    Then read the state, the brief, the answers in `## For the user`, the forms, avenues, leads and contacts.
 2. Before the first search, send the user the state and the next step.
-   Then continue the approved plan.
+   Then make the line `Reason of the stop` empty, and continue the approved plan.
 
 ## Where to read
 
@@ -198,7 +197,7 @@ Read each page by these routes in order:
 2. The official API of the site, such as `lmt wiki page` for a wiki, also when a plain request gets a refusal.
 3. An archived copy, with `lmt archive` and `sources/web-archives.md`.
 4. The harness browser, or `lmt browser` when the harness has none.
-5. The user, with an entry in `## For the user`.
+5. The user, only after these routes: the entry names each route with its result.
 
 - **A refusal.**
   Record it and take the next route.
@@ -226,7 +225,7 @@ Without it, the step waits as an entry in `## For the user`.
   Read `techniques/contacts.md` first.
   Write the draft into the contact record in `contacts/`, and put its path and the facts into `## For the user`.
   Show the exact text to the user, who approves it: in the work alone, do this in the report and continue.
-  Send it only through a service that the user connected; if there is none, the user sends it.
+  Send it only through a service that the user connected; with none, the user sends it.
   The user also sends each request form.
 - **Public posts: the same.**
   Write a draft in `posts/`, with an entry in `## For the user`, and the user posts it.
@@ -236,16 +235,17 @@ Without it, the step waits as an entry in `## For the user`.
   You open the page, the user signs in by hand, and you continue.
 - **Torrents.**
   At the alignment, when an avenue can need a torrent, tell the user that other peers see their IP address.
-  After this warning, use `lmt torrent info` with no question, unless the user refuses torrents.
-  With no warning, it waits as an entry.
+  Only after this warning, use `lmt torrent info` with no question, unless the user refuses torrents.
   A standing approval for `lmt torrent get` needs a size limit and clear words of the user after the warning.
   Without it, put the file list into the entry, and say that a download also uploads to other peers.
 - **Web downloads.**
   A standing approval covers them up to the total size in the brief.
   Without it, put the size of a large download and its folder into the entry.
-  After each download, update the total in `## State`.
+  The total in `## State` counts each byte of a media file from the network, also of a stream or a sample.
+  `techniques/audio-and-video.md` gives the cheap ways and the count.
+  Write the true total also above the limit, with an entry.
 - **Downloaded files.**
-  Do not run a program that an investigation found, and open no unknown document.
+  Run no program that an investigation found, and open no unknown document.
   The commands of this skill are permitted.
 - **Money.**
   A key that the user set is the approval for paid calls, up to the cost limit, which only the user raises.
@@ -269,12 +269,9 @@ Keep these also for a short task.
 Give a report each time the work stops:
 
 - each find, with its title, year, maker and address;
-- one short line for each finding, with its method and confidence;
-- one short line for each dead end, with its method;
-- the path of `INVESTIGATION.md`, for the detail;
-- the status word, with its reason;
-- the open entries of `## For the user`;
-- the blind spots that stay open;
+- one short line for each finding, with its method and confidence, and for each dead end, with its method;
+- the status word, with its reason, and the path of `INVESTIGATION.md`;
+- the open entries of `## For the user`, and the blind spots that stay open;
 - the total of `lmt cost total`, one time, after a paid call.
 
 Say clearly when you found nothing, and give no guess as a find.

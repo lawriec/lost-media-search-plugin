@@ -78,18 +78,18 @@ curl -sL --compressed -A "lost-media-toolkit" "https://adb.arcadeitalia.net/serv
 | PEGI, Europe | `https://pegi.info/search-pegi?q=<title>` |
 | USK, Germany | `https://usk.de/?s=<title>` |
 | CERO, Japan, from April 2004 | `https://www.cero.biz/search/search.cgi?name=<title>`, in the character set EUC-JP |
-| Australia | `https://www.classification.gov.au/` gave a script no answer (checked 2026-12), so give the link to the user. |
+| Australia | `https://www.classification.gov.au/` gave a script no answer (checked 2026-12), so use a browser. |
 
 Trap: a site does not show each old rating.
 So ask the support of the board about a game that has no page.
 
 - **The credits and the releases by region.**
   MobyGames, `mobygames.com`, names the developers, who are contacts.
-  It refuses a script (checked 2026-12), so read an archived copy, or give the link to the user.
+  It refuses a script (checked 2026-12), so read an archived copy, or use a browser.
 - **Magazines, press material and papers of developers.**
   The Video Game History Foundation has a full-text search at `https://archive.gamehistory.org/search?q=<words>`.
   Trap: a script gets the count of the results, but not their titles.
-  Open the page in a browser, or give the link to the user.
+  So use a browser.
 - **Press discs.**
   They hold screenshots and clips of early builds, and of games that never came out.
   The foundation has 751 discs of the magazine *GamePro* from about 1995 to 2004, with disc images for download: `https://library.gamehistory.org/repositories/2/resources/219`.
@@ -152,10 +152,10 @@ curl -sL -A "lost-media-toolkit" --data-urlencode "fnombre=gaelco" "https://www.
 | --- | --- |
 | Hidden Palace, `hiddenpalace.org` | Prototypes, source code, development hardware and artwork, with one page for each prototype. Read it with `lmt wiki`. |
 | Redump | Discs with the tag for prototypes: `https://redump.info/discs?tag=Preproduction&q=<title>` |
-| Unseen64, `unseen64.net` | Cancelled games, beta versions and removed content, with pictures and videos, mainly for consoles up to the seventh generation: `https://www.unseen64.net/?s=<title>`. The search refuses a script (HTTP 403, checked 2026-12): search the web with `site:unseen64.net`, or give the link to the user. |
+| Unseen64, `unseen64.net` | Cancelled games, beta versions and removed content, with pictures and videos, mainly for consoles up to the seventh generation: `https://www.unseen64.net/?s=<title>`. The search refuses a script (HTTP 403, checked 2026-12): search the web with `site:unseen64.net`, or use a browser. |
 | Games That Weren't, `gamesthatwerent.com` | Cancelled games for home computers such as the Commodore 64, the Amiga and the Atari ST. Each entry tells if a download exists: `https://www.gamesthatwerent.com/?s=<title>` |
 | Lost Levels, `lostlevels.org` | Articles and a forum about games that were never sold, with no news after 2015 (checked 2026-12) |
-| The Cutting Room Floor, `tcrf.net` | Unused content, debug menus, and the differences between prototypes and releases. It refuses a script (HTTP 403, checked 2026-12): read an archived copy, or give the link to the user. |
+| The Cutting Room Floor, `tcrf.net` | Unused content, debug menus, and the differences between prototypes and releases. It refuses a script (HTTP 403, checked 2026-12): read an archived copy, or use a browser. |
 
 - **The person who found a prototype.**
   The page of a prototype names the person or the group.
@@ -215,8 +215,8 @@ curl -sL --compressed -A "lost-media-toolkit" "https://stuffed18.github.io/ipa-a
   The line below searches the Java games.
   The lists `Phoneky-J2ME-Apps-list.txt`, `Phoneky-Symbian-Games.csv` and `Phoneky-Symbian-Apps.csv` hold the other parts.
   Trap: the archive with the games has 63 GB.
-  So take the number of the game from the list, and give the user its page `https://phoneky.com/games/?id=j1j<number>`.
-  That page gives a script a browser check (checked 2026-12).
+  So take the number of the game from the list, and open its page `https://phoneky.com/games/?id=j1j<number>` in a browser.
+  The page gives a script a browser check (checked 2026-12).
   Its archived copy has the description: `lmt archive get "https://phoneky.com/games/?id=j1j<number>" --text`.
 
 ```bash
@@ -260,11 +260,11 @@ Use this order:
 1. Search Flashpoint Archive, `https://flashpointarchive.org/search?query=<title>`.
    It has Flash, Shockwave, Unity, Java, HTML5 and many other formats.
    It hides adult entries until the option "Show NSFW Entries" is on.
-   For a game that it does not have, give the user its wiki, `https://flashpointarchive.org/datahub/Main_Page`.
-   The wiki has the request form and the list of wanted games, and it refuses a script (HTTP 403, checked 2026-12).
+   For a game that it does not have, open its wiki `https://flashpointarchive.org/datahub/Main_Page` in a browser, because the wiki refuses a script (HTTP 403, checked 2026-12).
+   It has the list of wanted games, and the request form for the user.
 2. Search Newgrounds, `newgrounds.com`.
    It still hosts its Flash games and movies, and plays most of them in the browser.
-   It refuses a script (checked 2026-12), so give the link to the user.
+   It refuses a script (checked 2026-12), so use a browser.
 3. Search Flash Museum, `flashmuseum.net` (checked 2026-12).
 4. List the game files of the site in the web archives, as below.
 5. Look on the first host, on the site of the developer, and on discs of the brand.
@@ -356,7 +356,7 @@ uvx --from internetarchive ia search 'identifier:gmod_addons_2937574904_*'
 - **A demo, an intro, a disk magazine or its music.**
   Search the demoscene database at `https://www.pouet.net/search.php?what=<title>&type=prod`, and get one entry as JSON from `https://api.pouet.net/v1/prod/?id=<number>`.
   Search the files of parties and groups at `https://files.scene.org/search/?q=<name>`.
-  A second database, `demozoo.org`, refuses a script (HTTP 403, checked 2026-12), so give the link to the user.
+  A second database, `demozoo.org`, refuses a script (HTTP 403, checked 2026-12), so use a browser.
 
 ## Files that the user runs
 
@@ -378,4 +378,4 @@ Give the user the name and the address, and examine the files that the user give
 A video tape, an audio tape or a disc that came with a board game is media.
 A scan of the box or the rules is a picture.
 BoardGameGeek, `boardgamegeek.com`, holds photos and files that users add for each game.
-It refuses a script (checked 2026-12), so give the link to the user.
+It refuses a script (checked 2026-12), so use a browser.

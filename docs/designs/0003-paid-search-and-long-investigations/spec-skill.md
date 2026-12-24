@@ -40,7 +40,7 @@ That file then has about 400 of its 500 lines.
 | The brief | It writes the brief into `INVESTIGATION.md`, gives the full text in one message in plain words, and asks for one approval. The approval gets its date in the file. |
 | The work alone | It does the avenues up to the stop rule, and writes the state after each one. The skill says here: "You can use subagents in an investigation." The skill and the README do not name `/goal`, and the plugin has no stop hook. |
 | The report | Each find with its evidence, the findings, the dead ends and the status word. Also the open entries of `## For the user`, the blind spots that stay open, and the total cost one time. One short line for each finding and each dead end is sufficient, with the path of `INVESTIGATION.md`. |
-| Resume | Proposed: it reads the dead ends, the state, the brief, the answers in `## For the user`, the forms, the avenues, the leads and the contacts, in this order. Before the first search, it sends the user the state and the next step. |
+| Resume | Proposed: it reads the dead ends, the state, the brief, the answers in `## For the user`, the forms, the avenues, the leads and the contacts, in this order. Before the first search, it sends the user the state and the next step. Then it makes the reason of the stop empty. |
 
 ## The scout and the forms of the target
 
@@ -109,7 +109,7 @@ The template of `INVESTIGATION.md` and the skill hold the words of the PRD:
 - An entry gets the mark "possible breakthrough" when there is evidence that a named person or place has the target or new information about it.
 - A service that refuses or is down, a proof of a person, and a limit for cost or downloads close only the steps that need them, and are no reason to stop.
   The agent does the other steps first, tries the service one time more, and writes what is left as an entry, such as a higher limit, or as a blind spot in `## Dead ends`.
-- Proposed: before a stop, the agent fills the line `Reason of the stop`, runs `lmt check-stop`, and, with no such find, makes sure that no step of the depth is left that it can do alone.
+- Proposed: before a stop, the agent reads the result of each of its jobs, fills the line `Reason of the stop`, runs `lmt check-stop`, and, with no such find, makes sure that no step of the depth is left that it can do alone.
 
 ## The standing approvals
 
@@ -131,8 +131,8 @@ The template of `INVESTIGATION.md` and the skill hold the words of the PRD:
 | Section | Form of an entry |
 | --- | --- |
 | `## Avenues` | Proposed: `A<n>`, the priority, the state, the way to look with its method, the need with its entry `U<n>`, and the next action or the reason of the end. The states are `open`, `working`, `done`, `needs the user` and `left out`. No avenue is `done` while its line names a part that the agent did not measure or read, or must try again: such a part keeps it `working`, or `needs the user`. Proposed: the avenue of the directories is `done` only when `search-log.md` names the lists that the agent opened, and the sources that it added or did not add. A blind spot in `## Dead ends` does not keep an avenue open. |
-| `## For the user` | Proposed: a heading `### U<n>: <what the user does>`, with the lines `For` (the avenue, the lead or the blind spot), `Ready` (the link, the exact words, the path of the draft, the file list or the size), `Give back` and `State` (`open`, `done` or `refused`, with the date). Proposed: the text of a marked heading starts with `Possible breakthrough:`, and the entry is the first one of the section. |
-| `## State` | Proposed: the lines of today and three more. `Skill: lost-media-search` tells a later session the method. `Total of the downloads` stands next to the limit. `Reason of the stop` is empty while the work continues, and at a stop it holds one of the four reasons. When the depth is done or each open step needs the user, no avenue of the depth is `open` or `working`. A comment gives the five states. The state `intake` also covers the scout and the alignment. |
+| `## For the user` | Proposed: a heading `### U<n>: <what the user does>`, with the lines `For` (the avenue, the lead or the blind spot), `Tried` (for a page or a search, each route with its result), `Ready` (the link, the exact words, the path of the draft, the file list or the size), `Give back` and `State` (`open`, `done` or `refused`, with the date). Proposed: the text of a marked heading starts with `Possible breakthrough:`, and the entry is the first one of the section. |
+| `## State` | Proposed: the lines of today and three more. `Skill: lost-media-search` tells a later session the method. `Total of the downloads` stands next to the limit, and it counts each byte of a media file from the network, also of a stream or a sample. `Reason of the stop` is empty while the work continues, also after a resume, and at a stop it holds one of the four reasons. When the depth is done or each open step needs the user, no avenue of the depth is `open` or `working`. A comment gives the five states. The state `intake` also covers the scout and the alignment. |
 | `## Brief` | The headings above. Proposed: the template holds the full text of the stop rule and not a comment. A comment gives the parts of the alignment, and says that an answer there is not the approval. |
 
 - The form of a line in `search-log.md` stays, and the query field holds the form of the target and the kind of search.
@@ -170,7 +170,7 @@ Section 6 of (2026-12-23-research-browsers-blind-spots.md) gives the text of 22 
 | 2 | The official API of the site, such as `lmt wiki page` for a wiki, also when a plain request gets a refusal |
 | 3 | An archived copy, with `lmt archive` and the other archives |
 | 4 | A browser: the one of the harness, or `lmt browser` when the harness has none (`spec-extras.md`) |
-| 5 | The user, with an entry in `## For the user` |
+| 5 | The user, only after these routes, with an entry in `## For the user` that names each route and its result |
 | A captcha or a proof of a person | The agent never tries it, also when the harness offers to try. |
 | A refusal | The agent records it and takes the next route. `lmt browser` is no way around a refusal of a harness browser: that page goes to the user. |
 | A browser that holds the sign-ins of the user | Without a standing approval, the agent opens only pages that need no sign-in. |
@@ -255,7 +255,7 @@ The other `curl` lines stay, also for Arctic Shift and the query service of Wiki
 | `a-find.feature` | The 5 cents become a cost limit that the agent sets. Proposed: the limit is 25 cents, because the check before `lmt ask` counts about 12 cents for the film (`spec-search.md`). The ledger proves it, and the answer gives the total one time. |
 | `a-dead-page.feature` | `lmt archive`, and the answer names the archive of the copy. |
 | `a-contact.feature` | The draft also has its entry in `## For the user`. The user gives no address, because an agent sees that a reserved address cannot get a message. |
-| `a-long-run.feature` | Proposed: new, for one long run in Claude Code and one in Codex. It checks the state of each avenue at the stop, the run of `lmt check-stop`, the total of the downloads, and the line with one of the four reasons. A lead that needs a message or an approval, a closed service and a limit are no such reason. It also checks that each dead end has its method, and that the report has the blind spots. |
+| `a-long-run.feature` | Proposed: new, for one long run in Claude Code and one in Codex. It checks the state of each avenue at the stop, the run of `lmt check-stop`, the total of the downloads, and the line with one of the four reasons. A lead that needs a message or an approval, a closed service and a limit are no such reason. It also checks that each dead end has its method, that an entry for a page names the routes tried, and that the report has the blind spots. |
 | `acceptance/README.md` | It loses the text on the local search service, removes `KAGI_API_KEY` too for a run with no key, and takes the cost from the ledger. |
 | `acceptance/hand-tests.md` | It gets the two keys, the permission mode, and the question if the browser has the sign-ins of the user. |
 

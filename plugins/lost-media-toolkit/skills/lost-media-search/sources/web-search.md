@@ -118,7 +118,7 @@ Write the words in the language of the country, and in URL form.
 
 | Index | Address | Answer | Trap | Checked |
 | --- | --- | --- | --- | --- |
-| Naver cafes, Korea: forums, with most Korean talk about old media | `https://search.naver.com/search.naver?ssc=tab.cafe.all&query=<words>` | HTML, with about 30 posts | A fetch tool can refuse the site: use `site:cafe.naver.com`, or give the user the link. Some cafes show a post only to members. | 2026-12-23 |
+| Naver cafes, Korea: forums, with most Korean talk about old media | `https://search.naver.com/search.naver?ssc=tab.cafe.all&query=<words>` | HTML, with about 30 posts | A fetch tool can refuse the site: use `site:cafe.naver.com` or a browser. Some cafes show a post only to members. | 2026-12-23 |
 | Naver blogs, Korea | `https://search.naver.com/search.naver?ssc=tab.blog.all&query=<words>` | HTML, with about 30 posts | As for the cafes, with `site:blog.naver.com` | 2026-12-23 |
 | 360 Search, China | `https://www.so.com/s?q=<words>` | HTML, with few pages, and their addresses in `data-mdurl` | It redirects a client with no cookies again and again, so a fetch tool can fail. | 2026-12-23 |
 | Seznam, the Czech Republic: also Slovak pages | `https://search.seznam.cz/?q=<words>&noredirect=1` | HTML, with about 10 pages | A page of a film site can come two times. | 2026-12-23 |

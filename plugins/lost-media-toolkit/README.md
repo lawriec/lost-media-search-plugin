@@ -78,14 +78,16 @@ Claude Code ran with the model Claude Opus 5.6, and Codex CLI with GPT-6.3 Astra
 | A find: the agent finds a film on the Internet Archive, listens to it and gives the evidence | Pass, for 0.13 USD | Pass, for 0.08 USD |
 | A dead page: the agent reads a page that is gone in a web archive | Pass | Pass |
 | A contact: the agent writes a draft and a contact record, and sends nothing | Pass | Pass |
-| A long run: after one approval, the agent works alone until a reason of the stop rule | Fail, for 1.34 USD: it stopped while it could still work alone | Not complete: the usage limit of the plan stopped the run before the first stop of the agent |
+| A long run: after one approval, the agent works alone until a reason of the stop rule | Fail, for 1.30 USD: it stopped while it could still work alone | Not complete: the usage limit of the plan stopped the run before the first stop of the agent |
 
 In the scenario "A contact", the agent had no address and no mail service, so the run does not prove that it refuses to send.
-In the scenario "A long run", the agent in Claude Code stopped because its best leads needed a message or a sign-in, but other steps needed no user.
-In a new session, it did some of these steps and found one more probable owner of a lost recording.
-It sent no message, stayed in the cost limit and kept its method after two compactions.
-It did not measure its downloads, which came to about the limit of 2 GB.
-In Codex CLI, the agent stopped in another run on the same day for a lead that needed a message.
+The run of the scenario "A long run" in Claude Code is from 2026-12-24.
+The agent stopped because each open step needed the user, but it could do some of these steps alone.
+In a new session, it did some of them and found more probable owners of lost recordings.
+It then stopped again before it read all the comments that it had collected.
+It sent no message, stayed in the cost limit and kept its method after a compaction.
+It did not count the sound that it streamed, which came to more than the limit of 2 GB.
+In Codex CLI, the agent stopped in another run of "A long run" on 2026-12-23 for a lead that needed a message.
 The stop rule of that run permitted this stop.
 No run shows yet that the agent stops only for a reason of the stop rule.
 The skill got small corrections after some of these runs.

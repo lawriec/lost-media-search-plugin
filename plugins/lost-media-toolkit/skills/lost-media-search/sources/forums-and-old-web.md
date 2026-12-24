@@ -44,7 +44,7 @@ Add one of these marks to the words of the media.
 - **BoardReader (`boardreader.com`).**
   It searches the posts of many forums.
   Trap: it shows its results only in a browser with scripts (checked 2026-12).
-  So use a browser, or give the user the query.
+  So use a browser.
 
 ## Read and recover a forum
 
@@ -180,7 +180,7 @@ Use them for old software, shareware, demos and text files.
   Read the `List-Archive` header of the message, which gives the address.
 
 - **Groups.io.**
-  It sends a script to a check page (checked 2026-12), so search with `site:groups.io`, or give the link to the user.
+  It sends a script to a check page (checked 2026-12), so search with `site:groups.io`, or use a browser.
 
 ## Yahoo Groups
 

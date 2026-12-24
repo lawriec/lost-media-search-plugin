@@ -150,7 +150,7 @@ Many dubs on VHS and in early broadcasts have no dub credits.
 2. Compare the voice with the actors that the database of that language lists for the same studio and period.
 3. Ask the community of that language to identify the voice.
    The users of the dub databases do this, for example on the forum of Il mondo dei doppiatori, `https://www.tapatalk.com/groups/altriforum/doppiaggio-f21/`.
-   Tapatalk refuses a script (HTTP 403, checked 2026-12), so give the link to the user.
+   Tapatalk refuses a script (HTTP 403, checked 2026-12), so use a browser.
 
 ## From a voice to a studio
 

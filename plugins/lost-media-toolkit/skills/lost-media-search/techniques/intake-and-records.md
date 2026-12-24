@@ -308,17 +308,21 @@ The state of the investigation is one of these:
 - approved: the user approved the brief, and the work did not start;
 - working: you do the plan;
 - waiting for the user: only the user can do each open step of the depth, or confirm a probable find of the full target;
-- stopped: the target is found, the depth is done, or a task with no brief is done.
+- stopped: the target is found, the depth is done, or a task with no brief is done, such as one page to read.
 
 Update these two lines of the state during the work:
 
 - `Total of the downloads` stands next to the limit of the brief, for example `640 MB of 2 GB`.
+  Words after the two numbers are a note, such as `640 MB of 2 GB, 200 MB of it samples`.
+  It counts each byte of a media file from the network: a download, a stream, and a sample of a remote file.
+  A total above the limit stays in the line as it is, and an entry in `## For the user` asks for a higher limit.
 - `Reason of the stop` is empty while the work continues, also in a new session.
   At a stop with a brief, it is one of the four reasons of the stop rule.
   When the depth is done, or each open step of it needs the user, no avenue of the depth is `open` or `working`.
   Each one is then `done` or `left out`, or it is `needs the user` and names its entry.
   Also no open lead has a step of the depth that you can do alone.
   `lmt check-stop` compares the state and the avenues with these rules, so keep the forms of this file.
+  It also lists each open lead and each open entry, and you look for a step in them that you can do alone.
 
 A gap in the timeline, such as a year with no broadcast, is often a lead.
 
@@ -366,11 +370,15 @@ The user can do a step at any time, so each entry must be clear without the conv
 ### U<n>: <what the user does>
 
 - For: <the avenue, the lead or the blind spot>
+- Tried: <for a page or a search, each route that you tried with its result: a plain request, an API, an archived copy, a browser>
 - Ready: <the link, the exact words, the path of the draft, the file list or the size>
 - Give back: <what the user gives to you>
 - State: <open, done or refused> on <date>
 ```
 
+- **A page or a search that you could not read** needs the line `Tried`, with the routes of "Pages and web content" of `SKILL.md`.
+  "It refuses a script" is the result of one route, so try the others before you write the entry.
+  An entry of another kind, such as a message, has no such line.
 - **A possible breakthrough**, as `SKILL.md` defines it: start the text of the heading with `Possible breakthrough:`.
 - **A person or a place that can have the target**, with no evidence that it does, gets a normal entry.
 

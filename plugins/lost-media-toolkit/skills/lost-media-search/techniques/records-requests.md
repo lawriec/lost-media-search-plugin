@@ -147,7 +147,7 @@ uvx --from internetarchive ia list gov.uscourts.cacd.952945
 - The title often gives only a case number, so also search for the names of the people.
 - Document 1 is usually the complaint, and the exhibits are often missing.
 - **The same files with a full-text search**: `https://www.courtlistener.com/` refuses a script (HTTP 403, checked 2026-12-21), and its API needs a free token.
-  Give the link to the user.
+  So use a browser.
 - **PACER, for the documents that these do not have**: `https://pacer.uscourts.gov/` needs an account of the user.
   It costs 0.10 USD for each page and at most 3 USD for each document, and nothing below 30 USD in a quarter (checked 2026-12-22).
   An audio file of a hearing costs 2.40 USD.

@@ -54,6 +54,7 @@ The method has a start, a scout, an alignment, a brief, the work alone and a rep
 
 - The scout comes before the decisions of the user, because the user can then decide with real avenues, and not with guesses.
   It only reads, so it needs no approval.
+- Only a target that the public can get now needs no brief, because a long run with no brief has no stop rule and no limits.
 - The first questions come before the scout, because a title that the scout finds can change a memory.
 - One approval covers a long run, so the brief holds each decision: the depth, the cost limit, the stop rule and the standing approvals.
   The user approves the brief itself, because an answer at the alignment comes before the plan is written.
@@ -64,14 +65,20 @@ The method has a start, a scout, an alignment, a brief, the work alone and a rep
   An agent can otherwise say that each open step needs the user, while it can still do some of them alone.
   So it runs `lmt check-stop` before each stop, which compares the state and the avenues in `INVESTIGATION.md` with the stop.
   The command finds an open avenue that the agent overlooked, but it cannot tell if the reason is true.
+  It lists the open leads and entries, because an agent can give the user a step that another route does.
   The state has a line for the reason of the stop, so a stop with no reason is visible in the file.
+  The line is empty again when the work continues, because an old reason would hide the next stop with no reason.
+- Before a stop, the agent waits for its jobs and reads their results, because a job that still runs can hold the next find.
   The line of an avenue shows what is open, so an avenue is not `done` while its line names an open part.
   With the depth `all avenues`, the improbable avenues and the directories have a line too.
   The search log proves the work on the directories, because their line alone does not show which lists the agent opened.
 - A closed service or a limit closes only the steps that need it, so the agent does the other steps first.
   A service can answer again later, so the agent tries it one time more before it writes what is left.
 - The state holds the total of the downloads next to the limit, because the toolkit does not count them.
+  It counts each byte of a media file from the network, because many samples of a stream can read more than the full files.
+  `techniques/audio-and-video.md` gives the cheap ways to take a sample, and how to count it.
 - A step that needs the user goes into `## For the user`, so that one open question does not stop the other avenues.
+  The entry for a page names each route that the agent tried, because a refusal of a plain request tells nothing about the other routes.
   Most investigations soon give a lead that needs a message.
   Such a lead does not stop the work while the agent can do a step of the depth alone.
   The line of an avenue that needs the user names its entry, so that each such step has an entry.
@@ -183,6 +190,8 @@ Its text goes out of the skill when this test fails and the WerZatSong project d
 - Each `curl` line to a web address sends the User-Agent `lost-media-toolkit`, which names the product and no person.
   It has no version, because no check keeps a number in the skill files current.
 - `SKILL.md` gives the order of routes for a page and the rules for a refusal once, and a reference file does not repeat them.
+  A reference file sends a page to the user only for a proof of a person, a sign-in, an account or a step outside the web.
+  For a page that only refuses a script, it names a browser, which is route 4.
   The agent reads each page that it needs, also when `robots.txt` disallows it, and it takes care not to overload a site.
   It does not circumvent a hard block, and it then reads the page in a web archive or in Common Crawl.
   A web archive is a correct route also for a site that the Wayback Machine excludes.
@@ -204,7 +213,7 @@ Its text goes out of the skill when this test fails and the WerZatSong project d
 | The hook `skill sentence length` (`harness sentence-length`) | Each sentence of `SKILL.md` and of a reference file has at most 25 words. The section "How the hook counts a sentence" gives its rules |
 | The toolkit test `test_skill_commands.py` | Each `lmt <command>` in a Markdown file of the skill is a command of the toolkit, each option after it is an option of that command, the template of `INVESTIGATION.md` has the level 2 headings that `techniques/intake-and-records.md` describes, and each `curl` line to a web address sends the User-Agent of the product |
 | The toolkit test `test_investigation.py` | `INVESTIGATION.md` holds the stop rule and the condition of a `done` avenue of `SKILL.md`, the four reasons of a stop in the words of the stop rule, and the forms of an avenue, a form of the target, a step for the user and a finding, and the sections of a contact record, that `techniques/intake-and-records.md` gives, with the states, the mark of a possible breakthrough, the headings of the brief and the line of the search log. The form of the alignment has each depth of `SKILL.md` |
-| The toolkit tests `test_check_stop.py` and `test_check_stop_state.py` | `lmt check-stop` reads the sections, the five states, the lines of the state and the four reasons of the template |
+| The toolkit tests `test_check_stop.py`, `test_check_stop_state.py` and `test_check_stop_open_steps.py` | `lmt check-stop` reads the sections, the five states, the lines of the state, the four reasons and the form of an entry of the template |
 | The toolkit test `test_help.py` | The help of a command holds each fact that the skill leaves to it |
 | The toolkit test `test_skill_scripts.py` | The line for closed captions and the line for an old encoding give the correct result on made samples. Python knows each encoding of the table |
 

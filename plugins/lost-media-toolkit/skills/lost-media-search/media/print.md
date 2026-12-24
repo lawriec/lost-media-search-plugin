@@ -59,7 +59,7 @@ The addresses answered a script in 2026-12, if the entry does not say something 
 - **International Children's Digital Library**: `https://www.childrenslibrary.org/`, with about 4,000 scanned books from many countries.
   Its lists by colour, shape, character, format and language fit a vague memory, for example `https://www.childrenslibrary.org/library/books_by_color.html`.
 - **Baldwin Library of the University of Florida**: scanned children's books in English: `https://ufdc.ufl.edu/collections/juv`.
-  The page needs JavaScript, so use a browser, or give the link to the user.
+  The page needs JavaScript, so use a browser.
 - **International Youth Library in Munich**: children's books in many languages: `https://www.ijb.de/en/online-catalogues/overview` leads to its catalogues.
   The user reads the books on site, and orders them at least two weeks before the visit.
 
@@ -88,14 +88,14 @@ The addresses answered a script in 2026-12, if the entry does not say something 
 
 - **The Grand Comics Database**, `comics.org`, indexes printed comics of many countries, with credits, stories and reprints.
   Use it to find each issue and each reprint of a story.
-  It refuses a script (checked 2026-12), so read an archived copy, or give the link to the user.
+  It refuses a script (checked 2026-12), so read an archived copy, or use a browser.
 - **Reprints and foreign editions.**
   A later collection or an edition in another country can hold a story whose first printing is lost.
   So look up the reprints first.
 - **The Comiclopedia of Lambiek**, `https://www.lambiek.net/comiclopedia.html`, has biographies of comic artists, with their early and local work.
   Its search and its lists by letter load with scripts, so search the web with `site:lambiek.net` and the name.
 - **I.N.D.U.C.K.S.**, `https://inducks.org/`, indexes Disney comics with their reprints and foreign editions.
-  It gives a script a bot check (checked 2026-12), so give the link to the user.
+  It gives a script a bot check (checked 2026-12), so use a browser.
 - **The early work of a comic artist.**
   Many artists printed their first strips in a student newspaper or in the newspaper of their home town.
   Get the school and the town from a biography.
@@ -126,7 +126,7 @@ The addresses answered a script in 2026-12, if the entry does not say something 
 
 - **Independent Voices**: a free collection on JSTOR of alternative newspapers, magazines and journals from the 1960s to the 1980s.
   It covers feminist, GI, campus, Native American, anti-war, Black Power, Hispanic, LGBT and right-wing press, and literary magazines.
-  JSTOR gives a script a challenge page (checked 2026-12), so give the user `https://www.jstor.org/site/reveal-digital/independent-voices/`.
+  JSTOR gives a script a challenge page (checked 2026-12), so open `https://www.jstor.org/site/reveal-digital/independent-voices/` in a browser.
   The archived pages of the first site of the collection list the issues of many titles: `lmt archive list "voices.revealdigital.org" --match host --collapse urlkey --status 200`.
 
 ## Catalogues, cards and game books
@@ -136,12 +136,12 @@ A catalogue or a checklist proves that a product existed, and gives its name and
 - **Catalogues of shops**: search inside the Internet Archive collections `departmentstorecatalogs` and `catalogs`, for example with `collection:departmentstorecatalogs AND title:(christmas)`.
   They show toys, tapes, games and records with their prices.
 - **Christmas catalogues of US department stores**: `https://christmas.musetechnical.com/`, page by page.
-  Its list loads with scripts, so use a browser, or give the link to the user.
+  Its list loads with scripts, so use a browser.
 - **Toy catalogues of the 1970s**: `https://www.plaidstallions.com/`.
 - **Sticker albums and trading cards**: `https://www.laststicker.com/search/?q=<words>` gives the publisher, the year and the count of each set.
-  A second list, `https://www.tcdb.com/`, refuses a script (HTTP 403, checked 2026-12), so give the link to the user.
+  A second list, `https://www.tcdb.com/`, refuses a script (HTTP 403, checked 2026-12), so use a browser.
 - **Role-playing games**: search inside the Internet Archive collection `role-playing-gamebooks` for a rule book, a module or a magazine.
-  The database `https://rpggeek.com/` refuses a script (HTTP 403, checked 2026-12), so give the link to the user.
+  The database `https://rpggeek.com/` refuses a script (HTTP 403, checked 2026-12), so use a browser.
 
 ## Copies for sale
 

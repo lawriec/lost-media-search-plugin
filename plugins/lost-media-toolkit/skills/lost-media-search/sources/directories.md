@@ -64,7 +64,7 @@ curl -sG -m 60 -A "lost-media-toolkit" -H "Accept: text/csv" https://query.wikid
 ```
 
 - **Any archive or library, with filters for film, video and audio**: `https://www.newsjunkie.net/memory-institutions`.
-  The filters need scripts, so use a browser, or give the link to the user.
+  The filters need scripts, so use a browser.
 - **Radio archives**: there is no good list.
   Use the query for sound archives, `List of sound archives` on Wikipedia, and the archive of the broadcaster.
 
@@ -94,7 +94,7 @@ lmt wiki page wiki.musicbrainz.org "Other Databases Relationship Type/Whitelist"
 - **Scans of game magazines, by platform and language**: `Wikipedia:WikiProject Video games/Reference library` on Wikipedia.
   A sub-page has archived copies of dead game sites.
 - **Archives of commercials**: the post "Search resources + tools" of r/LostCommercials, at `reddit.com/comments/1anprhf`, from 2024-02.
-  Reddit refuses a script, so read it through the Reddit archive, or give the link to the user.
+  Reddit refuses a script, so use the routes for Reddit.
 
 ## Video sites
 
@@ -141,7 +141,7 @@ Change `vhs` to the title or to the local words.
 | Spain | `https://www.todocoleccion.net/buscador?bu=vhs` |
 | Sweden | `https://www.tradera.com/search?q=vhs` |
 
-These refuse a script (HTTP 403, checked 2026-12-22), so give the link to the user:
+These refuse a script (HTTP 403, checked 2026-12-22), so use a browser:
 
 - `https://www.auction.co.kr/`, an open market of South Korea.
 - `https://www.catawiki.com/`, European auctions of collector items.
@@ -150,9 +150,9 @@ These refuse a script (HTTP 403, checked 2026-12-22), so give the link to the us
 ## Search over many markets
 
 - **All eBay sites in one search**: `https://ekkiy.com/`, and as a second choice `https://eworldsearch.com/` for 13 countries.
-  Their pages answer a script, but the search runs in a browser (checked 2026-12-22), so give the link to the user.
+  Their pages answer a script, but the search runs only in a browser (checked 2026-12-22).
 - **Small auction houses, and their past results**: `https://www.barnebys.com/realized-prices/search?q=vhs`, strong for Scandinavia.
-  Its results load with scripts (checked 2026-12-22), so give the link to the user.
+  Its results load with scripts (checked 2026-12-22), so use a browser.
 
 ## Discord servers, Telegram channels and subreddits
 
@@ -160,7 +160,7 @@ There is no good list, so search by a word of the subject.
 
 - **A Discord server**: `https://disboard.org/search?keyword=lost+media` answers a script (checked 2026-12-22).
   The user joins the server and asks.
-- **A Telegram channel**: `https://tgstat.com/` refuses a script (HTTP 403, checked 2026-12-22), so give the link to the user.
+- **A Telegram channel**: `https://tgstat.com/` refuses a script (HTTP 403, checked 2026-12-22), so use a browser.
 - **Small subreddits near a known one**: `https://anvaka.github.io/map-of-reddit/`, a map for a person with a browser (checked 2026-12-22).
 
 ## Other sites by kind

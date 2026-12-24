@@ -18,13 +18,18 @@ DECIDE = (
     "`working`. When you continue the work, make the line `Reason of the stop` empty "
     "again. An open avenue agrees with a stop for the full target or for a probable "
     "find. It also agrees when the depth leaves the avenue out. You decide, because "
-    "this command does not know if the reason is true. It does not read the leads, "
-    "the plan and the search log."
+    "this command does not know if the reason is true. It does not judge the leads, "
+    "and it does not read the plan and the search log."
 )
 LOOK_FURTHER = (
     "make sure that the reason is true, and that no avenue has an open part, because "
-    "this command knows only some words for it. Look also at each open lead and each "
-    "step of the plan, which it does not check."
+    "this command knows only some words for it. Look also at each step of the plan, "
+    "which it does not read. The total of the downloads counts each byte of a media "
+    "file from the network, also of a stream and of a sample."
+)
+OPEN_STEPS = (
+    "For each open lead and each open entry below, make sure that you cannot do the "
+    "step alone by another route. This is a list to read, and no point:"
 )
 NO_LONG_RUN = (
     "with no brief, give the report. When the user approved a brief, write its depth "
@@ -89,8 +94,9 @@ def check_stop(**options: Unpack[CheckStopOptions]) -> Result:
     aid: it changes no file, and the agent decides if the stop is correct.
 
     Result: brief is false when the file has no approved depth, and then the command
-    checks nothing. points and not_read have line and text. not_read names the parts
-    that the command could not read. With points, the exit code is also 0.
+    checks nothing. points, not_read, open_leads and open_entries have line and text.
+    not_read names the parts that the command could not read. open_leads and
+    open_entries are a list to read, and no point. With points, the exit code is also 0.
     """
     folder = files.require_investigation(
         options["investigation"], not_done="the command checked nothing."
@@ -110,13 +116,17 @@ def check_stop(**options: Unpack[CheckStopOptions]) -> Result:
         summary = f"the command found nothing in {entry} that is against a stop"
         next_step = LOOK_FURTHER
     unread = [f"- {each}" for each in found.not_read]
+    steps = [f"- {each}" for each in (*found.open_leads, *found.open_entries)]
     return Result(
         summary=summary,
         text=f"{summary}{':' if count else '.'}",
         data={**asdict(found), "next": next_step},
         items=[f"- {point}" for point in found.points],
         items_field="points",
-        more=["The command could not read these parts:", *unread] if unread else [],
+        more=[
+            *(["The command could not read these parts:", *unread] if unread else []),
+            *([OPEN_STEPS, *steps] if steps else []),
+        ],
         last_line=f"next: {next_step}",
         whole=True,
     )

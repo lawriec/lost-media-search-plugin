@@ -143,9 +143,9 @@ lmt archive list "<host>" --match host --collapse urlkey --ext mov,mp4,m4v,flv,f
 - **An embedded Vimeo player.**
   Studios put private clips on Vimeo for their clients, and the player can still work when the page of the video is not public.
   Look in the HTML for `player.vimeo.com/video/<id>`, or for the old form `vimeo.com/moogaloop.swf?clip_id=<id>`.
-  The player refuses a script (HTTP 401, checked 2026-12), so open it in the browser of the harness, or give the link to the user.
+  The player refuses a script (HTTP 401, checked 2026-12), so use a browser.
   `https://vimeo.com/api/oembed.json?url=<video address>` gives the title and the owner of a video that other sites can embed.
-  Trap: `vimeo.com` gives a script a captcha (checked 2026-12), so give this link to the user too.
+  Trap: `vimeo.com` gives a script a captcha (checked 2026-12), so give this link to the user.
 
 ## A site that the Wayback Machine excludes
 
@@ -174,7 +174,7 @@ Put the full address of the lost page after the address of the list.
 | UK Government Web Archive | `https://webarchive.nationalarchives.gov.uk/ukgwa/timemap/link/<address>` | Open the address in the list. |
 | Arquivo.pt: Portugal, and pages from many countries | `https://arquivo.pt/wayback/timemap/link/<address>` | Open `https://arquivo.pt/noFrame/replay/<timestamp>id_/<address>`. |
 | Library and Archives Canada | `https://webarchiveweb.wayback.bac-lac.canada.ca/web/timemap/link/<address>` | Open the address in the list. |
-| BAnQ: Québec | `https://waext.banq.qc.ca/wayback/timemap/link/<address>` | It can give a script a challenge page with status 200: then give the link to the user. |
+| BAnQ: Québec | `https://waext.banq.qc.ca/wayback/timemap/link/<address>` | It can give a script a challenge page with status 200: then use a browser. |
 | archive.today: single pages that people saved, often social posts and news | `http://archive.today/timemap/<address>` | A captcha for a script: give the user `https://archive.ph/newest/<address>`, which opens the newest copy. |
 
 ```bash
@@ -188,7 +188,7 @@ curl -sL -m 120 -A "lost-media-toolkit" "https://wayback.archive-it.org/all/time
 - Trap: the front page of a large site can give a list of 50 MB or more, so ask for the exact page.
 - **More archives with such a list**: `https://raw.githubusercontent.com/oduwsdl/MemGator/master/docs/archives.json` gives the address `timemap` of each.
   Trap: many refuse a script, such as those of Iceland, Australia, Scotland, Israel and the Library of Congress (checked 2026-12).
-  Give the link to the user.
+  Use a browser for them.
 
 **A full-text search** finds a page when you do not know its address.
 The Wayback Machine has none, but Arquivo.pt has one, also for pages that are not Portuguese:
@@ -213,7 +213,7 @@ Each address answers a script, if its row does not say something else (checked 2
 | Catalonia | `https://padicat.cat/` | Open copies, with a search by address or word |
 | Slovenia | `https://arhiv.nuk.uni-lj.si/` | Open copies, with a search by domain, by subject and in the text |
 | Estonia | `https://veebiarhiiv.digar.ee/` | Open copies only for public bodies and for sites that gave permission |
-| Iceland | `https://vefsafn.is/` | Open copies, but its list of captures refuses a script (HTTP 403): give the link to the user |
+| Iceland | `https://vefsafn.is/` | Open copies, but its list of captures refuses a script (HTTP 403): use a browser |
 | Austria | `https://webarchiv.onb.ac.at/` | A search by address and in the text; the copies are in the reading rooms |
 | Switzerland | `https://www.e-helvetica.nb.admin.ch/` | A search that needs a browser; the copies are in the reading rooms |
 | Norway | `https://www.nb.no/samlingen/nettarkivet/` | Sites under `.no`; ask the library for access |
@@ -246,7 +246,7 @@ uvx --from internetarchive ia search 'identifier:perma_cc_* AND description:(tor
 - **Collections of Archive-It**: sites that a library, a university or a station selected on one subject.
   Find a collection by its title.
   The number in the identifier is the number of the collection.
-  Give the user `https://archive-it.org/collections/<number>`, which has a search in the text of the captures.
+  Open `https://archive-it.org/collections/<number>`, which has a search in the text of the captures.
 
 ```bash
 uvx --from internetarchive ia search 'identifier:ArchiveIt-Collection-* AND title:(television OR radio OR film)' -f title

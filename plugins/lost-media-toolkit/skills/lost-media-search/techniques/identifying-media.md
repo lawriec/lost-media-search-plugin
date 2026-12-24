@@ -51,7 +51,7 @@ This file tells how to name unidentified media from a memory, a frame, a sound o
   Search the line in quotes with the word "lyrics".
   Trap: people often hear a lyric wrongly, so also try words that sound the same.
 - **A line of a film**: QuoDB (`www.quodb.com`) searches the lines of films.
-  Its results load with JavaScript, so use a browser, or give the link to the user (checked 2026-12).
+  Its results load with JavaScript, so use a browser (checked 2026-12).
 - **Text in a frame or a picture**: read each title, credit, sign or phone number, and search it.
   It is often more specific than the picture.
 
@@ -231,7 +231,7 @@ PATH="$PWD/bin:$PATH" uv run -q --no-project --python 3.13 --with docopt --with 
   The user plays the notes at `https://www.musipedia.org/js_piano.html`, or taps the rhythm at `https://www.musipedia.org/query_by_tapping.html`.
   When the exact notes are not known, the user enters the contour at `https://www.musipedia.org/melodic_contour.html`.
   The contour has one letter for each next note: `U` for up, `D` for down and `R` for the same note.
-  Trap: the site refuses a script (HTTP 403, checked 2026-12), so give the link to the user.
+  Trap: the site refuses a script (HTTP 403, checked 2026-12), so use a browser.
   Trap: its start page had spam links to casinos and program downloads (checked in a copy of 2025-09).
   So tell the user to use only these three pages, and to download nothing.
 - For a post, the user records the tune on Vocaroo (`vocaroo.com`), or enters the notes in Online Sequencer (`onlinesequencer.net`).
