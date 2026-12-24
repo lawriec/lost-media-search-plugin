@@ -478,7 +478,7 @@ wheels = [
 
 [[package]]
 name = "lost-media-toolkit"
-version = "2.0.0"
+version = "3.0.0"
 source = { directory = "plugins/lost-media-toolkit/skills/lost-media-search/toolkit" }
 dependencies = [
     { name = "av" },
@@ -524,7 +524,7 @@ provides-extras = ["browser", "torrent"]
 
 [[package]]
 name = "lost-media-toolkit-harness"
-version = "2.0.0"
+version = "3.0.0"
 source = { editable = "." }
 dependencies = [
     { name = "click" },
