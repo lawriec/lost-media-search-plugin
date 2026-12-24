@@ -1,6 +1,6 @@
 # 0004: Community sites, the search log and one form
 
-Status: Draft
+Status: Accepted
 
 This PRD gives the design of versions 3.2.0 and 4.0.0.
 It gives the agent a reader for three community sites, a search log that the toolkit writes, and messages at the moment of use.
