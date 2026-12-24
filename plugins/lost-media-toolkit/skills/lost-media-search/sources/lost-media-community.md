@@ -77,7 +77,7 @@ A browser can fail: `lmt browser` got no page in 30 seconds (checked 2026-12-24)
 - `lmt forum thread` with the address of a thread writes all of its posts to one file.
   Search the file for a name, a year or a link, and read the last posts for the newest facts.
   It reads 6 pages in one minute, so read a long thread in parts with `--pages`.
-- A page that does not open comes from the web archive, and the result tells which pages are missing.
+- A page of a thread that does not open comes from the web archive, and the result tells which pages are missing.
 
 | Board | Address |
 | --- | --- |
@@ -92,8 +92,9 @@ The search page of the forum asks for a captcha (checked 2026-12), so find a thr
    An empty list tells only about the pages that it read.
 2. A search engine: `lmt search 'claymation commercial' --site forums.lostmediawiki.com`.
    It finds only a part of the threads, so also search with other words.
-3. An archived copy of a thread that is gone or that changed, in the web archives.
-   Look for each `?page=` address, because each page of a long thread has its own copy.
+3. The web archives, for the older text of a thread that changed: `lmt archive list 'https://forums.lostmediawiki.com/thread/<number>/' --match prefix`.
+   Each page of a long thread has its own copy, at its `?page=` address.
+   For a thread that is gone, `lmt forum thread` reads these copies itself.
 4. The user: give the link of the board and the words for its search page.
    Ask for the text of the results.
 
