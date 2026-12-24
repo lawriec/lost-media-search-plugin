@@ -213,7 +213,7 @@ In a web address, write the words in URL form.
 | Pixiv, Japan: fan drawings | `https://www.pixiv.net/ajax/search/illustrations/<words>?word=<words>&order=date_d&mode=all&p=1&s_mode=s_tag_full` | JSON, with about 60 drawings and the total. The page of a drawing is `https://www.pixiv.net/artworks/<id>`. | It searches full tags, so use the Japanese title. A fetch tool can cut the long answer. | 2026-12-23 |
 | DeviantArt: fan art, and art of people in the industry | `https://www.deviantart.com/search?q=<words>` | HTML, with 24 links | The next page needs an account. | 2026-12-23 |
 | ArtStation: art of cancelled games and films, by the artist | `https://www.artstation.com/api/v2/search/projects.json?query=<words>&page=1&per_page=20` | JSON, with the total and the page of each work | Many results have only one of the words. | 2026-12-23 |
-| Pinterest: copies of pictures whose first page is gone | `site:pinterest.com <words>`, for `lmt search` | The results of the web search | The site refuses a script (HTTP 403). | 2026-12-23 |
+| Pinterest: copies of pictures whose first page is gone | `lmt search '<words>' --site pinterest.com` | The results of the web search | The site refuses a script (HTTP 403). | 2026-12-23 |
 
 - **gallery-dl, for the pictures of a public page.**
   Use it when `yt-dlp` does not read the site.

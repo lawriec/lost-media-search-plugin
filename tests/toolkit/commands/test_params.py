@@ -4,6 +4,7 @@ import click
 import pytest
 from lost_media_toolkit.commands.params import (
     CAPTURE_TIME,
+    DAY,
     INDEXES,
     NAMES,
     TIME,
@@ -73,12 +74,47 @@ def test_a_timestamp_has_4_to_14_digits(text: str) -> None:
 
 
 @pytest.mark.parametrize(
-    "text", ["200", "2005-12-31", "200512312359590", "20050231", "latest"]
+    ("text", "digits"), [("2005-12", "200512"), ("2005-12-31", "20051231")]
+)
+def test_a_month_and_a_day_of_a_timestamp_can_have_hyphens(
+    text: str, digits: str
+) -> None:
+    """The archives get digits only."""
+    assert TIMESTAMP.convert(text, None, None) == digits
+
+
+@pytest.mark.parametrize(
+    "text",
+    ["200", "2005-1", "2005-12-31-10", "200512312359590", "20050231", "latest"],
 )
 def test_a_timestamp_that_is_not_valid_is_a_usage_error(text: str) -> None:
-    """A date with hyphens, with too many digits or not in the calendar is wrong."""
-    with pytest.raises(click.BadParameter):
+    """A date in another form, with too many digits or not in the calendar is wrong."""
+    with pytest.raises(click.BadParameter, match="such as 2003-06-01"):
         TIMESTAMP.convert(text, None, None)
+
+
+@pytest.mark.parametrize(
+    ("text", "digits"),
+    [
+        ("2005", "2005"),
+        ("2005-06", "200506"),
+        ("200506", "200506"),
+        ("2005-06-01", "20050601"),
+        ("20050601", "20050601"),
+    ],
+)
+def test_a_day_is_a_year_a_month_or_a_day(text: str, digits: str) -> None:
+    """A period of a search has the same forms as a period of the archives."""
+    assert DAY.convert(text, None, None) == digits
+
+
+@pytest.mark.parametrize(
+    "text", ["05", "20051", "2005-13", "2005-02-30", "2005060112", "June 2005"]
+)
+def test_a_day_that_is_not_valid_is_a_usage_error(text: str) -> None:
+    """A day has no time, and it is in the calendar."""
+    with pytest.raises(click.BadParameter, match="2005, 2005-06 or 2005-06-01"):
+        DAY.convert(text, None, None)
 
 
 def test_the_time_of_a_capture_can_be_the_newest_one() -> None:

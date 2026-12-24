@@ -90,7 +90,7 @@ Add these words to the title.
   Trap: some fields are hidden, so a record can match a word that it does not show.
 - **The INAthèque**, to watch or hear an item of that catalogue: `https://inatheque.ina.fr/`.
   It has 7 centres of its own and 50 partner places, for a person with a research project and an accreditation.
-- **The videos of INA**: `lmt search 'site:ina.fr <words>'` finds the pages that the public can watch.
+- **The videos of INA**: `lmt search '<words>' --site ina.fr` finds the pages that the public can watch.
 - **Télé 70**, for TV plays, series and serials of 1970 to 1979: `https://www.tele70.com/search/<words>/`.
   It gives the first broadcast date, the hour, the channel, the cast and the story.
 - **Gallica**, for newspapers and magazines with TV listings: `https://gallica.bnf.fr/`.

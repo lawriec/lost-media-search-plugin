@@ -1,7 +1,7 @@
 """The timestamps of the web archives: 4 to 14 digits, from YYYY to YYYYMMDDhhmmss."""
 
 import calendar
-from datetime import UTC, datetime, timedelta
+from datetime import UTC, date, datetime, timedelta
 
 TIMESTAMP_FORMAT = "%Y%m%d%H%M%S"
 TIMESTAMP_PADDING = "00000101000000"
@@ -40,6 +40,16 @@ def first_second(timestamp: str) -> datetime:
     gets the nearest real one.
     """
     return _edge(timestamp, "0")
+
+
+def first_day(period: str) -> date:
+    """Give the first day of a period, such as a year or a month."""
+    return _edge(period, "0").date()
+
+
+def last_day(period: str) -> date:
+    """Give the last day of a period, such as a year or a month."""
+    return _edge(period, "9").date()
 
 
 def in_period(timestamp: str, period: str) -> bool:

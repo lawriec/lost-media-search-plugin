@@ -80,7 +80,7 @@ A thread address has the form `forums.lostmediawiki.com/thread/<number>/<words>`
 
 The search page of the forum asks for a captcha (checked 2026-12), so find a thread with these routes:
 
-1. A search engine: `lmt search 'site:forums.lostmediawiki.com claymation commercial'`.
+1. A search engine: `lmt search 'claymation commercial' --site forums.lostmediawiki.com`.
    It finds only a part of the threads, so also search with other words.
 2. An archived copy of the thread, or of the list of threads of the board that fits the media, in the web archives.
    Look for each `?page=` address, because each page of a long thread has its own copy.
@@ -192,7 +192,7 @@ When it is down, it gives HTTP 530, HTTP 404 for a correct address, or HTTP 500 
   It can give a stored answer to a request that somebody sent before, while a new query fails.
   Send `-D -` with the request: `cf-cache-status: STALE` and a large `age` show a stored answer.
 - **The routes that stay:**
-  1. Search the web with a limit to the site, which gives the title and the link of threads: `lmt search 'site:reddit.com lostmedia claymation commercial'`.
+  1. Search the web with a limit to the site, which gives the title and the link of threads: `lmt search 'lostmedia claymation commercial' --site reddit.com`.
   2. Look for a capture of the thread in the web archives, also at its `old.reddit.com` address.
      Trap: some threads have no capture.
   3. For a thread whose address you know, get the title, the author and the subreddit from its oEmbed address.

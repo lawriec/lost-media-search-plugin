@@ -7,6 +7,7 @@ import contextlib
 import html
 import re
 from collections.abc import Callable, Mapping
+from datetime import date, timedelta
 from typing import Any
 
 import httpx
@@ -62,6 +63,8 @@ FACTS = {
 }
 IMAGE_FACTS = {"url": "url", "width": "width", "height": "height"}
 TOO_MANY = 429
+ONE_DAY = timedelta(days=1)
+DAY_CHARACTERS = len("2026-12-21")
 TAG = re.compile(r"</?[a-zA-Z][^<>]*>")
 
 
@@ -85,9 +88,9 @@ def search(query: Query, ledger: Ledger) -> Found:
                 refused=refusals.append,
             )
         if response.is_success:
-            _count(ledger, charge, query.kind, response)
+            _count(ledger, charge, query, response)
         _check(response)
-        return _found(query.kind, _groups(response))
+        return _found(query, _groups(response))
     except RateLimitedError as error:
         if refusals[-1].status_code == TOO_MANY:
             raise _limit(error, _message(refusals[-1])) from error
@@ -99,13 +102,15 @@ def search(query: Query, ledger: Ledger) -> Found:
         raise
 
 
-def _count(ledger: Ledger, charge: Charge, kind: str, response: httpx.Response) -> None:
+def _count(
+    ledger: Ledger, charge: Charge, query: Query, response: httpx.Response
+) -> None:
     """Put the search into the ledger, or stop with the paid answer in the error."""
     try:
         ledger.add(charge)
     except ToolkitError as error:
         with contextlib.suppress(ServiceFailedError):
-            found = _found(kind, _groups(response))
+            found = _found(query, _groups(response))
             rows = [*found.results, *found.videos, *found.archived, *found.channels]
             error.partial = Partial(
                 result={"results": [row.as_dict() for row in rows]},
@@ -133,6 +138,17 @@ def request_body(query: Query) -> dict[str, object]:
     filters: dict[str, object] = {"safe_search": False}
     if query.region is not None:
         filters["region"] = query.region
+    # The service leaves out the day of each date field: it counts from midnight, and
+    # a page with only a day has the time of midnight.
+    if query.first_day is not None:
+        filters["after"] = _day_before(query.first_day).isoformat()
+    if query.last_day is not None:
+        filters["before"] = _day_after(query.last_day).isoformat()
+    lens = {
+        "sites_included": list(query.sites),
+        "sites_excluded": list(query.not_sites),
+        "file_type": query.file_type,
+    }
     body: dict[str, object] = {
         "query": query.text,
         "workflow": WORKFLOWS.get(query.kind, query.kind),
@@ -140,9 +156,31 @@ def request_body(query: Query) -> dict[str, object]:
     }
     if query.page > 1:
         body["page"] = query.page
-    if query.sites:
-        body["lens"] = {"sites_included": list(query.sites)}
+    if any(lens.values()):
+        body["lens"] = {name: value for name, value in lens.items() if value}
     return body
+
+
+def _day_before(day: date) -> date:
+    return day - ONE_DAY if day > date.min else day
+
+
+def _day_after(day: date) -> date:
+    return day + ONE_DAY if day < date.max else day
+
+
+def _added(row: Row, query: Query) -> bool:
+    """Tell if a row is of the day before the period.
+
+    The request asks for that day, so that the first day of the period is complete.
+    A row of another day stays: the service can know a second date of its page.
+    """
+    first = query.first_day
+    try:
+        day = date.fromisoformat((row.date or "")[:DAY_CHARACTERS])
+    except ValueError:
+        return False
+    return first is not None and _day_before(first) <= day < first
 
 
 def _check(response: httpx.Response) -> None:
@@ -226,7 +264,7 @@ def _limit(error: RateLimitedError, told: str) -> ToolkitError:
     )
 
 
-def _found(kind: str, groups: Mapping[str, Any]) -> Found:
+def _found(query: Query, groups: Mapping[str, Any]) -> Found:
     def rows(name: str | None, kind: str) -> list[Row]:
         listed = groups.get(name or "")
         # One odd row must not lose the rest of a paid answer.
@@ -236,10 +274,11 @@ def _found(kind: str, groups: Mapping[str, Any]) -> Found:
             if isinstance(each, dict) and (url := _text(each.get("url")))
         ]
 
+    kind = query.kind
     web = kind == WEB
     return Found(
         service=SERVICE,
-        results=rows(MAIN[kind], kind),
+        results=[row for row in rows(MAIN[kind], kind) if not _added(row, query)],
         videos=rows("video", VIDEOS) if web else [],
         archived=rows("web_archive", WEB) if web else [],
         channels=rows(CHANNELS.get(kind), CHANNEL),

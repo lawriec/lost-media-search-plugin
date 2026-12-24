@@ -74,7 +74,7 @@ Search them with `lmt wiki search <wiki> "<words>"`, and put one of these names 
 - **The archive channel of Egyptian state TV**, Maspero Zaman: `https://www.youtube.com/@MasperoZaman/search?query=<words>` searches in the channel.
 - **Christian satellite channels.**
   They bought or dubbed children's series, dramas and films, and SAT-7 PLUS shows many of them in Arabic and Persian.
-  Search with `lmt search 'site:sat7plus.org <title>'`, or read the lists `https://sat7plus.org/ar/series` and `https://sat7plus.org/fa/series` in a browser.
+  Search with `lmt search '<title>' --site sat7plus.org`, or read the lists `https://sat7plus.org/ar/series` and `https://sat7plus.org/fa/series` in a browser.
   Trap: a script gets an empty page, because the site needs scripts.
   Trap: the same title can be a later dub, so compare the voices with an old recording.
 - **Credits and channels of Arabic works**: elCinema, `https://elcinema.com/en/search/?q=<title>`, with a title in Arabic or in Latin letters.
@@ -156,7 +156,7 @@ Search them with `lmt wiki search <wiki> "<words>"`, and put one of these names 
   It refuses a script with a captcha (checked 2026-12), so give the link to the user.
 - ***Daily Graphic* (Ghana) on Google Books.**
   Each issue is one entry with a preview, and its title has the date: "Daily Graphic: Issue 7516 December 10 1974".
-  Find an issue with `lmt search 'site:books.google.com "Daily Graphic" "December 10 1974"'`, with the date in this form.
+  Find an issue with `lmt search '"Daily Graphic" "December 10 1974"' --site books.google.com`, with the date in this form.
   Then give the user `https://books.google.com/books?id=<ID>&q=<word>`, which searches in that issue, because the site gives a script a captcha.
   The same publisher, Graphic Communications Group, also has *The Mirror* and the entertainment paper *Graphic Showbiz* there.
 

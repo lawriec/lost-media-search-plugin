@@ -1,13 +1,15 @@
 """The command `lmt search`: the request, the result, the output and the errors."""
 
 import json
+import shlex
+from datetime import date, timedelta
 from pathlib import Path
 
 import httpx
 import pytest
 from click.testing import CliRunner
 from lost_media_toolkit.commands.cli import main
-from lost_media_toolkit.commands.search import SHORT_SNIPPET, SHOWN_ROWS
+from lost_media_toolkit.commands.search import EXAMPLES, SHORT_SNIPPET, SHOWN_ROWS
 from lost_media_toolkit.models.site_sets import SITE_SETS
 
 from tests.toolkit.fake_web import FakeWeb, html_answer
@@ -21,12 +23,39 @@ from tests.toolkit.kagi_web import (
     run,
     saved,
     sent,
+    sent_all,
 )
 from tests.toolkit.model_web import error_of, investigation, lines_of, result_of
-from tests.toolkit.recorded import answer
+from tests.toolkit.recorded import answer, sent_body
 
 PRICE = 0.012
 MAX_SITES = 15
+WIKIS = list(SITE_SETS["wikis"].hosts)
+PARTS = (
+    *("--site", "bbc.co.uk/programmes", "--site", "bbc.co.uk/sounds"),
+    *("--site", "radiotimes.com", "--not-site", "radiotimes.com/tv/sci-fi"),
+)
+FILTERS = {
+    "from": "2005-01-01",
+    "to": "2010-06-30",
+    "site": ["wikis", "a.org"],
+    "not_site": ["b.org/c"],
+    "filetype": "pdf",
+    "sites": None,
+}
+NO_FILTERS = {
+    "from": None,
+    "to": None,
+    "site": [],
+    "not_site": [],
+    "filetype": None,
+    "sites": None,
+}
+FILTER_TEXT = {
+    ("--sites", "old-hosts"): ", on old-hosts",
+    ("--site", "a.org"): ", on a.org",
+    ("--to", "2001"): ", to 2001-12-31",
+}
 COMMON = {"title", "url", "snippet", "date", "language"}
 VIDEO = COMMON | {"duration", "channel", "views"}
 
@@ -71,17 +100,49 @@ def test_a_plain_search_sends_only_the_query_the_kind_and_safe_search_off(
         (("--kind", "images"), "workflow", "images"),
         (("--region", "jp"), "filters", {"safe_search": False, "region": "JP"}),
         (("--page", "2"), "page", 2),
+        (("--site", "wikis"), "lens", {"sites_included": WIKIS}),
+        (("--sites", "wikis"), "lens", {"sites_included": WIKIS}),
         (
-            ("--sites", "wikis"),
+            ("--site", "wikis", "--site", "tvtropes.org", "--site", "a.org/b"),
             "lens",
-            {"sites_included": list(SITE_SETS["wikis"].hosts)},
+            {"sites_included": [*WIKIS, "a.org/b"]},
+        ),
+        (
+            ("--site", "HTTPS://WWW.Reddit.com/r/LostMedia/"),
+            "lens",
+            {"sites_included": ["reddit.com/r/LostMedia"]},
+        ),
+        (
+            ("--site", "web.archive.org/web/2005/http://a.org/b"),
+            "lens",
+            {"sites_included": ["web.archive.org/web/2005/http://a.org/b"]},
+        ),
+        (
+            ("--not-site", "youtube.com", "--not-site", "old-hosts"),
+            "lens",
+            {"sites_excluded": ["youtube.com", *SITE_SETS["old-hosts"].hosts]},
+        ),
+        (("--filetype", ".PDF"), "lens", {"file_type": "pdf"}),
+        (
+            ("--from", "2005", "--to", "2010-06"),
+            "filters",
+            {"safe_search": False, "after": "2004-12-31", "before": "2010-07-01"},
+        ),
+        (
+            ("--from", "0001", "--to", "99991231"),
+            "filters",
+            {"safe_search": False, "after": "0001-01-01", "before": "9999-12-31"},
         ),
     ],
 )
 def test_each_option_is_one_field_of_the_request(
     web: FakeWeb, args: tuple[str, ...], field: str, value: object
 ) -> None:
-    """An option is only for a thing that the query cannot say."""
+    """A filter for the full search goes out in the field that the service documents.
+
+    The service leaves out the day of each date field, so the request asks for one
+    day more on each side. The calendar ends at the years 1 and 9999.
+    """
     web.add(SEARCH, answer("kagi/empty"))
 
     result_of(run(QUERY, *args))
@@ -221,6 +282,115 @@ def test_a_region_a_set_and_a_page_are_in_the_result(web: FakeWeb) -> None:
 
 
 @pytest.mark.usefixtures("ledger")
+@pytest.mark.parametrize(
+    ("name", "args"),
+    [
+        ("period", ("--from", "2023", "--to", "2023")),
+        ("site-part", PARTS),
+        ("file-type", ("--filetype", "pdf")),
+    ],
+)
+def test_the_recorded_request_of_each_filter_is_the_request_of_the_command(
+    web: FakeWeb, name: str, args: tuple[str, ...]
+) -> None:
+    """So each recorded answer shows what the service does with these fields."""
+    web.add(SEARCH, answer(f"kagi/{name}"))
+
+    result = saved(json.loads(run(QUERY, *args).stdout))
+
+    assert sent(web) == sent_body(f"kagi/{name}")
+    recorded = [row["url"] for row in group(name, "search") if not _day_before(row)]
+    assert [row["url"] for row in result["results"]] == recorded
+
+
+def _day_before(row: dict) -> bool:
+    """Tell if a recorded row is of the day before the recorded period."""
+    return (row.get("time") or "").startswith("2022-12-31")
+
+
+def test_the_service_obeys_the_recorded_filters() -> None:
+    """The recorded answers show it: a period, parts of a site and a type of file.
+
+    With the two hosts and no part, the service also gives other sections of the
+    BBC, and the articles of the magazine in the section that this request removes.
+    """
+    days = [(row.get("time") or "")[:10] for row in group("period", "search")]
+    urls = [httpx.URL(row["url"]) for row in group("site-part", "search")]
+    files = [row["url"].lower() for row in group("file-type", "search")]
+
+    assert all("2022-12-31" <= day <= "2023-12-31" for day in days if day)
+    assert {"2023"} <= {day[:4] for day in days}
+    paths = {url.host.removeprefix("www."): set() for url in urls}
+    for url in urls:
+        paths[url.host.removeprefix("www.")].add(url.path.split("/")[1])
+    assert paths["bbc.co.uk"] == {"programmes", "sounds"}
+    assert paths["radiotimes.com"]
+    assert not any(url.path.startswith("/tv/sci-fi") for url in urls)
+    assert sum(".pdf" in url for url in files) > len(files) / 2
+
+
+@pytest.mark.usefixtures("ledger")
+def test_the_first_day_of_a_period_is_complete(web: FakeWeb) -> None:
+    """The request asks for the day before, and the command removes its rows.
+
+    The first day is the day after a recorded page that has a time of day. A row of
+    another day stays, because the service can know a second date of its page.
+    """
+    web.add(SEARCH, answer("kagi/period"))
+    recorded = [row["time"] for row in group("period", "search")]
+    before = min(time[:10] for time in recorded if "T00:00:00" not in time)
+    first = (date.fromisoformat(before) + timedelta(days=1)).isoformat()
+
+    result = saved(json.loads(run(QUERY, "--from", first).stdout))
+
+    dates = [row["date"] for row in result["results"]]
+    assert dates == [time for time in recorded if time[:10] != before]
+    assert len(dates) < len(recorded)
+    assert min(dates) < before
+    assert sent(web)["filters"]["after"] == before
+    assert (result["from"], result["to"]) == (first, None)
+
+
+@pytest.mark.usefixtures("ledger")
+def test_a_row_with_no_date_stays_in_a_period(web: FakeWeb) -> None:
+    """The command cannot tell if such a page is in the period."""
+    web.add(SEARCH, answer("kagi/file-type"))
+    recorded = [row.get("time") for row in group("file-type", "search")]
+
+    result = saved(json.loads(run(QUERY, "--from", "2025").stdout))
+
+    assert [row["date"] for row in result["results"]] == recorded
+    assert None in recorded
+
+
+@pytest.mark.usefixtures("ledger")
+def test_the_filters_are_in_the_summary_and_in_the_result(web: FakeWeb) -> None:
+    """The summary gives the first and the last day, and each site one time."""
+    web.add(SEARCH, answer("kagi/web"), answer("kagi/web"), answer("kagi/web"))
+    args = ("--from", "2005", "--to", "2010-06", "--site", "wikis", "--site", "a.org")
+    more = ("--not-site", "b.org/c", "--not-site", "b.org/c", "--filetype", "pdf")
+
+    envelope = json.loads(run(QUERY, *args, "--site", "a.org", *more).stdout)
+    plain = json.loads(run(QUERY).stdout)
+    one_set = json.loads(run(QUERY, "--sites", "wikis").stdout)
+
+    filters = "from 2005-01-01 to 2010-06-30, on wikis, a.org, not on b.org/c, of the"
+    assert f"for '{QUERY}', {filters} type pdf." in envelope["summary"]
+    assert envelope["result"] | FILTERS == envelope["result"]
+    assert plain["result"] | NO_FILTERS == plain["result"]
+    assert f"for '{QUERY}'." in plain["summary"]
+    assert (one_set["result"]["sites"], one_set["result"]["site"]) == (
+        "wikis",
+        ["wikis"],
+    )
+    assert sent_all(web)[0]["lens"] == {
+        "sites_included": [*WIKIS, "a.org"],
+        "sites_excluded": ["b.org/c"],
+        "file_type": "pdf",
+    }
+
+
+@pytest.mark.usefixtures("ledger")
 def test_a_title_and_a_snippet_have_no_html(web: FakeWeb) -> None:
     """A row can have no title, no snippet and no date, and it then has its address."""
     row = {
@@ -325,16 +495,51 @@ def test_an_answer_that_is_not_readable_also_counts(web: FakeWeb, ledger: Path) 
 
 
 @pytest.mark.usefixtures("ledger")
-@pytest.mark.parametrize("query", ["cat before:2010-01-01", "cat After:2026-01-01"])
-def test_a_date_filter_gives_a_warning(web: FakeWeb, query: str) -> None:
+@pytest.mark.parametrize("args", [("--from", "2010"), ("--to", "2026-01")])
+def test_a_period_gives_a_warning(web: FakeWeb, args: tuple[str, str]) -> None:
     """The filter can remove pages with no known date."""
     web.add(SEARCH, answer("kagi/web"), answer("kagi/web"))
 
-    [warning] = json.loads(run(query).stdout)["warnings"]
+    [warning] = json.loads(run("cat", *args).stdout)["warnings"]
     none = json.loads(run('"before:the" beginning').stdout)["warnings"]
 
     assert "no known date" in warning
     assert none == []
+
+
+@pytest.mark.usefixtures("ledger")
+@pytest.mark.parametrize(
+    ("query", "option"),
+    [("cat before:2010-01-01", "--to"), ("cat After:2026-01-01", "--from")],
+)
+def test_a_date_operator_goes_to_the_service_and_names_its_option(
+    web: FakeWeb, query: str, option: str
+) -> None:
+    """The service does not document the operator, so the option is the safe way."""
+    web.add(SEARCH, answer("kagi/web"))
+
+    envelope = json.loads(run(query).stdout)
+
+    undocumented, no_date = envelope["warnings"]
+    assert "does not document" in undocumented
+    assert f"Use {option} in its place" in undocumented
+    assert "no known date" in no_date
+    assert sent(web)["query"] == query
+    assert envelope["result"]["results"]
+
+
+@pytest.mark.usefixtures("ledger")
+def test_each_example_of_the_help_is_a_command_that_works(web: FakeWeb) -> None:
+    """A reader copies an example, so each one has only options that the command has."""
+    text = CliRunner().invoke(main, ["search", "--help"]).stdout
+    examples = [line.strip() for line in text.splitlines() if "  lmt search " in line]
+    web.add(SEARCH, *(answer("kagi/web") for _ in examples))
+
+    results = [CliRunner().invoke(main, shlex.split(line)[1:]) for line in examples]
+
+    assert examples == list(EXAMPLES)
+    assert [result.exit_code for result in results] == [0] * len(EXAMPLES)
+    assert "--sites" not in text
 
 
 @pytest.mark.usefixtures("ledger")
@@ -344,7 +549,9 @@ def test_a_date_filter_gives_a_warning(web: FakeWeb, query: str) -> None:
         (('"no such phrase"',), ["these exact words"]),
         (("site:a.org x",), ["`lmt archive`"]),
         (("x", "--sites", "old-hosts"), ["`lmt archive`"]),
+        (("x", "--site", "a.org"), ["`lmt archive`"]),
         (("x before:2001-01-01",), ["can remove a page with no known date"]),
+        (("x", "--to", "2001"), ["can remove a page with no known date"]),
         (("inurl:x",), ["make a very short list"]),
         (("intitle:x",), ["make a very short list"]),
         (("x", "--kind", "news"), ["Use --kind web"]),
@@ -363,7 +570,8 @@ def test_an_empty_list_names_the_causes_that_fit(
 
     assert result.exit_code == 0
     lines = result.stdout.splitlines()
-    assert lines[:2] == [f"No results for '{args[0]}'.", "Possible causes:"]
+    filters = FILTER_TEXT.get(args[1:], "")
+    assert lines[:2] == [f"No results for '{args[0]}'{filters}.", "Possible causes:"]
     assert len(lines) == len(words) + 3
     assert all(word in line for word, line in zip(words, lines[2:], strict=False))
     assert "does not prove that no page exists" in lines[-1]

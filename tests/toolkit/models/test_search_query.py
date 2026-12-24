@@ -17,12 +17,13 @@ from lost_media_toolkit.models.search import Query
         ("cat -site:a.org", False, set()),
         ('cat ""', False, set()),
         ("website:a.org site: x", False, set()),
+        ("cat filetype:pdf -filetype:doc", False, {"filetype"}),
     ],
 )
 def test_a_removed_part_is_not_a_phrase_or_an_operator(
     text: str, *, phrase: bool, operators: set[str]
 ) -> None:
-    """The causes of an empty list and the check of two site filters use this."""
+    """The causes of an empty list and the check of a double filter use this."""
     query = Query(text)
 
     assert query.has_phrase is phrase
