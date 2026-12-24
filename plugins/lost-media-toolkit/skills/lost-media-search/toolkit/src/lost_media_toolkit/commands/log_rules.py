@@ -30,6 +30,7 @@ RULES: dict[str, Rule | None] = {
     "search": _always,
     "archive": _always,
     "wiki": _always,
+    "forum": _always,
     "browser": _always,
     "ask": _not_a_dry_run,
     "transcribe": _not_a_dry_run,

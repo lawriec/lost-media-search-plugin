@@ -18,11 +18,12 @@ Proposed:
 | Layer | Module | Content |
 | --- | --- | --- |
 | `commands` | `forum.py`, with `forum_text.py` | The options and the results of `lmt forum` |
-| `commands` | `wiki.py` | The new subcommand `comments` |
+| `commands` | `wiki_comments.py`, a part of `wiki.py` | The new subcommand `comments` |
 | `services` | `community.py` | The site of an address, and the three subcommands for each site |
-| `services` | `proboards.py`, `fandom_discussions.py`, `reddit_captures.py` | One reader for each site: the requests and the parser |
+| `services` | `proboards.py` with `proboards_page.py`, `fandom_discussions.py`, `reddit_captures.py` | One reader for each site: the requests and the parser |
+| `services` | `fandom_api.py` | The call of `wikia.php` and the text of a post, for the Discussions and the comments of an article |
 | `services` | `wiki_comments.py` | The comments of an article, for CommentStreams and for Fandom |
-| `models` | `threads.py` | `Board`, `Thread` and `Post`, which each reader gives |
+| `models` | `threads.py` | `Board`, `Thread`, `Post` and `Quote`, which each reader gives, and the errors that the readers share |
 
 One reader knows one site, and no reader imports another reader.
 
@@ -42,15 +43,17 @@ A subcommand that a site does not have gives the code `not_for_this_site`, exit 
 | Thing | Fields |
 | --- | --- |
 | `Thread` | `site`, `id`, `url`, `title`, `author`, `created`, `last_post`, `replies`, `board`, `first_words`, `sticky` |
-| `Post` | `number`, `id`, `url`, `author`, `created`, `edited`, `text`, `quotes`, `links`, `images` |
-| A quote | `author`, `post_url`, `text` |
+| `Post` | `number`, `id`, `url`, `author`, `created`, `edited`, `text`, `quotes`, `links`, `images`, `removed` |
+| A quote | `author`, `post_url`, `text`, `links`, `images` |
+| `Board` | `site`, `id`, `url`, `name`, `thread_count` |
 
 - A field that a site does not give is `null`.
 - `text` is the new text of the post, with each quote taken out.
 - A date is ISO 8601 in UTC.
-- A reader fails loudly: a page with HTTP 200 and no post, or a post with no author and no date, gives the code `form_changed`, exit code 4.
+- A reader fails loudly: a page with HTTP 200 and no post, or a post with no place for its author or its date, gives the code `form_changed`, exit code 4.
   It is not an empty result.
   The next step names the live test of the route and the archive.
+- A thread, a board or a category that the site does not have gives `not_found`, exit code 2.
 
 ## lmt forum thread
 
@@ -58,11 +61,12 @@ A subcommand that a site does not have gives the code `not_for_this_site`, exit 
 
 - The command reads each page of the thread and writes one text file.
   The file has the title, the address, and each post with its number, author, date, text, quotes and links.
-- The result has `thread`, `pages` (for each page: `number`, `source`, `capture_time`, `posts`), `missing_pages`, `post_count` and `path`.
+- The result has `thread`, `pages` (for each page: `number`, `source`, `capture_time`, `posts`), `missing_pages`, `page_count`, `more`, `post_count` and `path`.
   `source` is `live` or `wayback`.
 - Proposed: `--page` is the first page to read, and `--pages` is the most pages for one call, as in `lmt torrent search`.
   The default is 50 pages, which is also the most.
   With more pages, the result tells which pages it read, and `--page 51` reads the next ones.
+- A rate limit gives exit code 5 with the pages so far as the partial result, and another failed page goes into `missing_pages` with exit code 0.
 - `--no-archive` reads only the live site, and a page that does not open goes into `missing_pages`.
 
 ### The forum of the Lost Media Wiki
@@ -78,8 +82,15 @@ A subcommand that a site does not have gives the code `not_for_this_site`, exit 
   So the reader compares the page that it asked for with the selected page.
 - The address of a post is `/thread/<id>?page=<n>#post-<id>`.
 - The parser is an HTML parser, because the order of the attributes changes from post to post.
-- When a page does not open, the reader takes the newest capture with status 200 from the Wayback Machine, through `services/wayback_machine.py`.
+- A thread that does not exist gives the status 200 with an error page, so a capture can also hold such a page.
+- When a page does not open, the reader takes the newest good capture with status 200 from the Wayback Machine, through `services/wayback_machine.py`.
+  The captures are at the address with the words of the title, `/thread/<id>/<words>?page=<n>`, so one prefix query gives the captures of all pages.
   A page with no capture goes into `missing_pages`.
+- After a refusal or two failures in a row, the reader sends the forum no more requests in this call.
+- A deleted account has the author "Deleted" with no link (thread 19317).
+- An uploaded file is a thumbnail in the message with a link `/attachment/download/<n>`, which a guest cannot open.
+- No test saw a post of a guest, in 4 pages of threads and 90 rows of boards.
+  The author is the first text of `.mini-profile`, with a link or with none.
 
 ### The Discussions of Fandom
 
@@ -88,8 +99,11 @@ A subcommand that a site does not have gives the code `not_for_this_site`, exit 
 - The reader takes the text from `jsonModel` first, because `rawContent` can be empty.
   The links are in the marks of the type `link`, and the pictures are in `_embedded.attachments`.
 - The reader sorts the posts by `position`.
-- For more replies, the reader follows the `next` link of the answer, which pages with `pivot`.
-  The record did not test a thread with more than 100 replies, so the package tests one.
+- For more replies, the reader sends `pivot` with the ID of the newest post that it has.
+  The first answer has no `next` link, also for a thread of 524 replies (thread 2088482692399105275 of the wiki on The Elder Scrolls).
+  The reader stops at the count of the wiki or at an empty answer, because the wiki leaves out a removed post.
+- `edited` comes from `latestRevision`, because `modificationDate` also changes with no edit.
+- An old post has no `jsonModel`, and then the text comes from `rawContent`.
 - A thread of Fandom is a flat list with no quote, so `quotes` is empty.
 - A post with `isDeleted` or `isContentSuppressed` is in the file with that mark and with no text.
 
@@ -111,7 +125,7 @@ A subcommand that a site does not have gives the code `not_for_this_site`, exit 
 
 `lmt forum list <board URL> [--match WORDS] [--limit N] [--from DATE] [--to DATE] [--page N] [--pages N]`
 
-- The result has `board`, `threads`, `pages_read` and `more`.
+- The result has `board`, `threads`, `boards`, `pages_read`, `more`, `since` and `until`.
 - **The forum.**
   The request is `https://forums.lostmediawiki.com/board/<id>/<name>?page=<n>`, with 30 threads for each page and the last activity first.
   A thread is a row `tr` with the ID `thread-<id>`, and the record, section 2.3, gives its cells.
@@ -121,7 +135,7 @@ A subcommand that a site does not have gives the code `not_for_this_site`, exit 
   With no board, the command gives the four boards that the skill names.
 - **Fandom.**
   The request is `controller=DiscussionThread&method=getThreads&limit=100&sortKey=creation_date`, or `controller=DiscussionForum&method=getForum&forumId=<id>` for one category.
-  `controller=DiscussionForum&method=getForums` gives the categories, and the command gives them when the address names no category.
+  The answer of `getThreads` also has the categories, and the command gives them in `boards` when the address names no category.
 - **Reddit.**
   `not_for_this_site`, unless Arctic Shift answers.
 - `--match` keeps a thread when its title or its first words hold each word, with no difference between capital and small letters.
@@ -147,15 +161,19 @@ A subcommand that a site does not have gives the code `not_for_this_site`, exit 
 `lmt wiki comments <wiki> TITLE... [--out PATH]`
 
 - **The Lost Media Wiki** runs CommentStreams 9.1.0, and a comment is a page in the namespace 844.
+  - Step 0: one request of `lmt wiki page` with no text finds the redirects and the titles that do not exist, because the queries give no error for them.
   - Step 1: `action=ask` with the query `[[Comment on::<title>]]` gives the comment pages of one article, and `[[Reply to.Comment on::<title>]]` gives the replies.
-    The record, section 6.1, tested the query for all articles and did not test these two forms, so the package tests them first.
-  - Step 2: `action=query&prop=revisions` gives the text, the author and the date of each page.
+    The two forms work, also in one request with `OR` between them.
+  - Step 2: `action=query&prop=revisions` gives the text and the author of each page.
+    For an edited comment, one more request gives its first author.
   - The reader removes `{{DISPLAYTITLE:...}}` from the end of the text.
 - **Fandom.**
   The request is `wikia.php?controller=ArticleCommentsController&method=getComments&title=<title>&namespace=0&hideDeleted=true`.
-  The reader follows `links.next`, and takes the text from `jsonModel`.
+  A page has 20 comments with their replies, and `page` starts at 0.
+  The reader goes on while the answer has `links.next`, for at most 50 pages.
+  It takes the text from `jsonModel`, and from `renderedContent` for an old comment.
 - Each other wiki gives `no_comments_interface`, exit code 2.
-- The result has, for each title, `comments` with `author`, `created`, `text` and `replies`.
+- The result has, for each title, `missing`, `total`, `more` and `comments`, with `author`, `created`, `edited`, `title`, `text`, `links`, `images` and `replies`.
   A title with no comments gives an empty list, and a title that fails goes into `not_read`.
 
 ## The pace and the limits
@@ -207,8 +225,6 @@ The requests to Fandom use `POLICY` of `services/wiki_api.py`, which has 5 s now
 
 ## Open points
 
-- The structure of a post of a guest, of a deleted account, and of a post with an uploaded file on the forum.
 - The cause of the HTTP 406 that the skill records for the forum.
-  No test of 2026-12-24 gave it.
+  No test of 2026-12-24 gave it, and the build of the readers did not meet it.
 - Which routes a GitHub runner can reach.
-- The page size of the comments of a Fandom article.

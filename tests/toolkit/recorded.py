@@ -44,6 +44,8 @@ class Request:
 
     The task does not follow a redirect, so a redirect and its target are two
     requests of the recorder.
+
+    `trim` keeps only a part of the answer, for a page with much text of other people.
     """
 
     name: str
@@ -51,6 +53,7 @@ class Request:
     params: Mapping[str, str | list[str]] = field(default_factory=dict)
     headers: dict[str, str] = field(default_factory=dict)
     body: object = None
+    trim: Callable[[str], str] | None = None
 
 
 type Step = Request | Callable[[Mapping[str, httpx.Response]], Request]
@@ -92,6 +95,7 @@ def as_record(
     today: date,
     *,
     hidden: tuple[re.Pattern[str], ...] = (),
+    trim: Callable[[str], str] | None = None,
 ) -> dict:
     """Give the file content of one answer, with no secret and no home folder.
 
@@ -107,7 +111,8 @@ def as_record(
         },
     }
     try:
-        text = _hide(response.content.decode("utf-8"))
+        text = response.content.decode("utf-8")
+        text = _hide(trim(text) if trim is not None else text)
         for pattern in (TRACE, *hidden):
             text = pattern.sub(rf"\g<1>{config.HIDDEN}", text)
         answer["text"] = text

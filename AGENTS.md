@@ -60,6 +60,7 @@ Read `docs/principles.md` before you propose a command, a tool, a key, a rule fo
   - `docs/search.md`: the command `lmt search` of the toolkit, with its requests to Kagi, its result, its errors and the sets of sites.
   - `docs/archives.md`: the archive commands `lmt archive` of the toolkit, and the facts about the Wayback Machine and Common Crawl.
   - `docs/wiki.md`: the wiki commands `lmt wiki` of the toolkit, and the facts about the API of MediaWiki, Fandom and Wikidata.
+  - `docs/community.md`: the command `lmt forum` of the toolkit, with the readers of the community sites and the facts about each site.
   - `docs/torrent.md`: the torrent commands `lmt torrent search`, `lmt torrent info` and `lmt torrent get` of the toolkit.
   - `docs/browser.md`: the command `lmt browser` of the toolkit, with its rules, the download of Chromium, and where Chromium starts.
   - `docs/media.md`: the commands `lmt frame`, `lmt captions`, `lmt find-clip` and `lmt game-names` of the toolkit.

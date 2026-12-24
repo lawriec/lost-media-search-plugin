@@ -9,6 +9,7 @@ from lost_media_toolkit.client import files, http, terminal
 from lost_media_toolkit.commands import output, wiki_text
 from lost_media_toolkit.commands.output import count_text
 from lost_media_toolkit.commands.params import PATH, period_options, refuse
+from lost_media_toolkit.commands.wiki_comments import comments
 from lost_media_toolkit.commands.wiki_options import (
     RESUME,
     TEXT,
@@ -389,5 +390,5 @@ def item(name: str, host: str) -> Result:
     return wiki_text.item_result(name, found)
 
 
-for each in (search, page, history, log, category, item):
+for each in (search, page, comments, history, log, category, item):
     group.add_command(each)

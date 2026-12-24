@@ -175,8 +175,8 @@ type = "layers"
 containers = ["lost_media_toolkit.commands"]
 layers = [
   "cli",
-  "archive | browser | captions | cost | doctor | find_clip | game_names | gemini | investigation | log | media | search | torrent | wiki",
-  "archive_options | archive_text | search_options | torrent_text | wiki_options | wiki_text",
+  "archive | browser | captions | cost | doctor | find_clip | forum | game_names | gemini | investigation | log | media | search | torrent | wiki",
+  "archive_options | archive_text | forum_text | search_options | torrent_text | wiki_comments | wiki_options | wiki_text",
   "output",
   "log_rules | params",
 ]
@@ -197,15 +197,20 @@ layers = [
 # beside it, because it is a file of the investigation that uses no service.
 # The two wiki services share the API of a wiki, and the text of its pages is a part of
 # the wiki service in its own module, because the service is too long for one module.
+# The community sites are above their readers, and one reader does not import another.
+# The reader of the forum asks the Wayback Machine for a page that does not open, and its
+# parser is a part of it, because of the file length.
+# The Discussions of Fandom and the comments of its articles share one interface.
 name = "The services do not import each other, apart from the shared modules and the parts of a service"
 type = "layers"
 containers = ["lost_media_toolkit.services"]
 layers = [
   "page_changes",
   "archived_page",
-  "archives",
+  "archives | community",
+  "fandom_discussions | proboards | wiki_comments",
   "captions | clip_match | common_crawl | frames | game_names | gemini | investigation | kagi | local_setup | stop_check | torrent | torrent_indexes | transcription | video_sites | wayback_machine | web_page | web_services | wiki | wikidata",
-  "crawl_reader | media_source | model_service | open_steps | pages | records | torrent_rows | wiki_pages",
+  "crawl_reader | fandom_api | media_source | model_service | open_steps | pages | proboards_page | records | torrent_rows | wiki_pages",
   "crawl_index | crawls | entry_file | ledger | search_log | wiki_api",
   "url_keys",
 ]
@@ -216,7 +221,10 @@ type = "forbidden"
 source_modules = [
   "lost_media_toolkit.services.captions",
   "lost_media_toolkit.services.clip_match",
+  "lost_media_toolkit.services.community",
   "lost_media_toolkit.services.entry_file",
+  "lost_media_toolkit.services.fandom_api",
+  "lost_media_toolkit.services.fandom_discussions",
   "lost_media_toolkit.services.frames",
   "lost_media_toolkit.services.game_names",
   "lost_media_toolkit.services.gemini",
@@ -225,6 +233,8 @@ source_modules = [
   "lost_media_toolkit.services.ledger",
   "lost_media_toolkit.services.local_setup",
   "lost_media_toolkit.services.open_steps",
+  "lost_media_toolkit.services.proboards",
+  "lost_media_toolkit.services.proboards_page",
   "lost_media_toolkit.services.search_log",
   "lost_media_toolkit.services.stop_check",
   "lost_media_toolkit.services.torrent",
@@ -236,6 +246,7 @@ source_modules = [
   "lost_media_toolkit.services.web_services",
   "lost_media_toolkit.services.wiki",
   "lost_media_toolkit.services.wiki_api",
+  "lost_media_toolkit.services.wiki_comments",
   "lost_media_toolkit.services.wiki_pages",
   "lost_media_toolkit.services.wikidata",
 ]
@@ -257,7 +268,10 @@ source_modules = [
   "lost_media_toolkit.services.captions",
   "lost_media_toolkit.services.clip_match",
   "lost_media_toolkit.services.common_crawl",
+  "lost_media_toolkit.services.community",
   "lost_media_toolkit.services.entry_file",
+  "lost_media_toolkit.services.fandom_api",
+  "lost_media_toolkit.services.fandom_discussions",
   "lost_media_toolkit.services.frames",
   "lost_media_toolkit.services.game_names",
   "lost_media_toolkit.services.investigation",
@@ -266,6 +280,8 @@ source_modules = [
   "lost_media_toolkit.services.local_setup",
   "lost_media_toolkit.services.open_steps",
   "lost_media_toolkit.services.page_changes",
+  "lost_media_toolkit.services.proboards",
+  "lost_media_toolkit.services.proboards_page",
   "lost_media_toolkit.services.search_log",
   "lost_media_toolkit.services.stop_check",
   "lost_media_toolkit.services.torrent",
@@ -276,6 +292,7 @@ source_modules = [
   "lost_media_toolkit.services.web_services",
   "lost_media_toolkit.services.wiki",
   "lost_media_toolkit.services.wiki_api",
+  "lost_media_toolkit.services.wiki_comments",
   "lost_media_toolkit.services.wiki_pages",
   "lost_media_toolkit.services.wikidata",
 ]
@@ -285,7 +302,7 @@ forbidden_modules = [
 ]
 
 [[tool.importlinter.contracts]]
-name = "Only the wiki services use the API of a wiki"
+name = "Only the wiki services and the readers of Fandom use the API of a wiki"
 type = "forbidden"
 source_modules = [
   "lost_media_toolkit.services.archived_page",
@@ -309,6 +326,8 @@ source_modules = [
   "lost_media_toolkit.services.open_steps",
   "lost_media_toolkit.services.page_changes",
   "lost_media_toolkit.services.pages",
+  "lost_media_toolkit.services.proboards",
+  "lost_media_toolkit.services.proboards_page",
   "lost_media_toolkit.services.records",
   "lost_media_toolkit.services.search_log",
   "lost_media_toolkit.services.stop_check",
@@ -338,11 +357,11 @@ layers = [
 ]
 
 [[tool.importlinter.contracts]]
-name = "The models keep their order: the transcript, then the results, then the clean text, then the configuration, then the errors, then the codes"
+name = "The models keep their order: the transcript and the threads, then the results, then the configuration, then the errors, then the codes"
 type = "layers"
 containers = ["lost_media_toolkit.models"]
 layers = [
-  "transcript",
+  "threads | transcript",
   "captures | media | prices | results | search | site_sets | timestamps | torrent_files",
   "clean_text",
   "config",

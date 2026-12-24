@@ -156,7 +156,7 @@ Read a file when its row matches the next step, before the first search of that 
 | The media was on a video site, or a video is deleted or private. | `sources/video-sites.md` | `yt-dlp`, video sites, deleted videos, comments, captions. |
 | You read a wiki, its history or its deleted pages. | `sources/wikis.md` | `lmt wiki`, dead wikis, Wikidata. |
 | You scout, or a search found nothing in a place that you cannot read. | `sources/blind-spots.md` | The routes that stay, and what the user can do. |
-| You check what other people found and tried. | `sources/lost-media-community.md` | The lost media wikis, their forum, Reddit. |
+| You check what other people found and tried. | `sources/lost-media-community.md` | The lost media wikis, `lmt forum`, Reddit. |
 | You look in forums, Usenet, mailing lists, picture sites or social posts. | `sources/forums-and-old-web.md` | Addresses, Usenet groups, picture sites. |
 | A file can be on a file host, an FTP server, SoulSeek or a torrent. | `sources/file-hosts-and-torrents.md` | File searches, `lmt torrent`, large data sets, safety. |
 | You need newspapers, TV listings, books, library catalogues or official registers. | `sources/libraries-and-records.md` | Newspaper archives, trademark and copyright records. |

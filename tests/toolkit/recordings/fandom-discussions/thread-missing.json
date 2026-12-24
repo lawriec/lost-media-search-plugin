@@ -1,0 +1,15 @@
+{
+  "service": "The Discussions of Fandom",
+  "recorded": "2026-12-24",
+  "request": {
+    "method": "GET",
+    "url": "https://lostmediaarchive.fandom.com/wikia.php?controller=DiscussionThread&method=getThread&threadId=4400000000000000001&responseGroup=full&limit=100&sortDirection=ascending"
+  },
+  "response": {
+    "status": 404,
+    "headers": {
+      "content-type": "application/json; charset=utf-8"
+    },
+    "text": "{\"title\":\"Thread not found for site id: 646325 and thread id: 4400000000000000001\",\"status\":404,\"instance\":\"http:\\/\\/discussion\\/internal\\/646325\\/threads\\/4400000000000000001?responseGroup=full&limit=100&sortDirection=ascending&canViewHiddenThread=false\"}"
+  }
+}

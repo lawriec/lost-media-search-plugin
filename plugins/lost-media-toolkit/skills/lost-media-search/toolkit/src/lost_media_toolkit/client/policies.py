@@ -44,6 +44,8 @@ ARCHIVE_ORG = HostPolicy(connect=10, read=70, interval=2.5)
 TORRENT_INDEX = HostPolicy(
     connect=10, read=30, interval=5, tries=2, first_wait=7, least_wait=7
 )
+# The terms of the forum do not permit a program, so the pace is slow.
+COMMUNITY_FORUM = HostPolicy(connect=10, read=45, interval=10, tries=3, first_wait=10)
 POLICIES: Mapping[str, HostPolicy] = {
     "web.archive.org": ARCHIVE_ORG,
     "archive.org": ARCHIVE_ORG,
@@ -65,6 +67,7 @@ POLICIES: Mapping[str, HostPolicy] = {
     "bitsearch.eu": TORRENT_INDEX,
     "nyaa.si": TORRENT_INDEX,
     "filemood.com": TORRENT_INDEX,
+    "forums.lostmediawiki.com": COMMUNITY_FORUM,
 }
 DEFAULT_POLICY = HostPolicy()
 

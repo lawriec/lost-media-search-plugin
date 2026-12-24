@@ -78,7 +78,13 @@ def record(
         path = folder / f"{name}.json"
         write(
             path,
-            as_record(recorder.service, response, today, hidden=recorder.hidden),
+            as_record(
+                recorder.service,
+                response,
+                today,
+                hidden=recorder.hidden,
+                trim=request.trim,
+            ),
         )
         paths.append(path)
     return paths, failed
