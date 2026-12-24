@@ -6,7 +6,7 @@ No output shows a secret of these two: `redact` changes each one to ***.
 import os
 import re
 from importlib.metadata import version
-from urllib.parse import unquote
+from urllib.parse import quote, unquote
 
 from lost_media_toolkit.models import env_file
 from lost_media_toolkit.models.errors import SetupMissingError
@@ -36,17 +36,50 @@ CA_FILE_VARIABLE = "SSL_CERT_FILE"
 CA_FOLDER_VARIABLE = "SSL_CERT_DIR"
 HIDDEN = "***"
 DEFAULT_MODEL = "gemini-helium"
+
+
+def _mark(char: str, code: str) -> str:
+    """Give the pattern of a mark of an address, also with percent encoding."""
+    return rf"(?:{char}|%(?:25)*{code})"
+
+
+_SLASH, _COLON, _AT = _mark("/", "2F"), _mark(":", "3A"), _mark("@", "40")
+_END = rf"(?:{_mark('[/?#]', '(?:2F|3F|23)')}|$)"
+_NO_PORT = rf"(?!\d{{1,5}}{_END})"
 # The user name and the password of an address, up to the last @ before its path. The
-# second form is a password with a character such as `#` or `/`, but no port.
+# second form is a password with a character such as `#` or `/`, but no port. Each part
+# has a limit, so that the time for a long text stays short.
 SIGN_IN = re.compile(
-    r"(?<=://)[^\s/?#]*@|(?<=://)[^\s/?#:]+:(?!\d{1,5}(?:/|$))[^\s@]*@"
-)
-# The same, for an address with no scheme, which `lmt archive` takes.
-BARE_SIGN_IN = re.compile(r"^[^\s/?#:@]+:[^\s@/?][^\s@]*@(?=[^\s@/?#]+(?:[/?#]|$))")
-SECRET_FIELD = re.compile(
-    r"([?&;](?:api[_-]?key|(?:access|auth)[_-]?token|client[_-]?secret|passw(?:or)?d)=)"
-    r"[^\s&;#]+",
+    rf"((?:(?:https?|ftp){_COLON}|{_COLON}{_SLASH}|(?<![^\s\"'(]){_SLASH}){_SLASH}+)"
+    rf"(?:(?:(?!{_END})\S){{0,300}}{_AT}"
+    rf"|(?:(?!{_END}|{_COLON})\S){{1,100}}{_COLON}{_NO_PORT}(?:(?!{_AT})\S){{0,200}}"
+    rf"{_AT}(?:(?:(?!{_END}|{_AT})\S){{0,200}}{_AT})*)",
     re.IGNORECASE,
+)
+# The same, for an address with no scheme, which `lmt archive` takes. A search operator
+# or a name of a wiki page can have the same form.
+BARE_SIGN_IN = re.compile(
+    r"(?:(?<![^\s\"'(,|])|(?<=[\d_]/))"
+    r"(?!-?(?:acct|author|category|cc|email|file|from|image|intext|intitle|inurl"
+    r"|mailto|media|site|sip|talk|template|to|xmpp):)"
+    rf"[\w.+~-]{{1,100}}{_COLON}{_NO_PORT}[^\s/?]{{0,200}}{_AT}(?=\w|\[)",
+    re.IGNORECASE,
+)
+_PRIVATE_FIELDS = (
+    r"(?:x[_-])?api[_-]?key|(?:access|auth|id|refresh)[_-]?token|client[_-]?secret"
+    r"|passw(?:or)?d|pwd|passkey|auth[_-]?key|rss[_-]?key|torrent[_-]?pass"
+)
+_FIELD_MARK = _mark("[?&;#]", "(?:3F|26|3B|23)")
+# A word such as `key` is the name of a secret only in an address.
+SECRET_FIELD = re.compile(
+    rf"((?:(?<!\w)(?:{_PRIVATE_FIELDS})"
+    rf"|{_FIELD_MARK}(?:{_PRIVATE_FIELDS}|key|secret|sig|signature|token))"
+    rf"{_mark('=', '3D')})(?:(?!{_FIELD_MARK})[^\s\"'])+",
+    re.IGNORECASE,
+)
+# A private torrent tracker has the key of its user in the path.
+TRACKER_KEY = re.compile(
+    rf"({_SLASH})[0-9a-z]{{16,64}}(?={_SLASH}announce)", re.IGNORECASE
 )
 YT_DLP = ("uvx", "--from", "yt-dlp[default,deno,curl-cffi]", "yt-dlp")
 
@@ -189,7 +222,15 @@ def _secrets() -> list[str]:
             values |= {password, unquote(password)}
     found = {value for value in values if value}
     # An error of a library can show a line break in a value as `\n`.
-    found |= {value.encode("unicode_escape").decode() for value in found}
+    # An address has a value with percent encoding.
+    found |= {
+        form
+        for value in found
+        for form in (
+            value.encode("unicode_escape").decode(),
+            quote(value, safe="", errors="replace"),
+        )
+    }
     return sorted(found, key=len, reverse=True)
 
 
@@ -203,11 +244,12 @@ def redact(text: str) -> str:
 def clean(text: str) -> str:
     """Give a word of a command line as text that a file can hold.
 
-    Each secret of the environment is ***, and so is a key or a password in a field of
-    an address. An address has no user name and no password.
+    Each secret of the environment is ***, and so is a key or a password in an address.
+    An address has no user name and no password. An address inside another one can have
+    percent encoding.
     """
-    text = BARE_SIGN_IN.sub("", SIGN_IN.sub("", text))
-    return redact(SECRET_FIELD.sub(rf"\1{HIDDEN}", text))
+    text = BARE_SIGN_IN.sub("", SIGN_IN.sub(r"\1", redact(text)))
+    return TRACKER_KEY.sub(rf"\1{HIDDEN}", SECRET_FIELD.sub(rf"\1{HIDDEN}", text))
 
 
 def redact_data(data: object) -> object:

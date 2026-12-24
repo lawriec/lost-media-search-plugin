@@ -51,13 +51,16 @@ Each command that sends a request to a service for the investigation adds its ow
   A command that needs the folder itself, for the ledger, declares it with `params.investigation_option`.
 - An error also gives a line, also when the command stopped before its request, because the log then shows that this search did not run.
   A command line that click refuses gives no line, because no command started.
+  A command that the user or the harness interrupts also gives no line, so the agent adds it with `lmt log add`.
 - With no investigation folder, a command writes no line and gives no warning.
 - A lock of the state folder covers each write, and each write is one append, so processes that write at the same time keep each line.
   A command waits at most 10 seconds for the lock, because it has its result.
 - A log that cannot be written gives a warning, and the command still gives its result.
 - No line holds a secret.
-  `config.clean` changes each key of the environment and of the `.env` file, each proxy password, and a field of an address such as `api_key=` to `***`.
+  `config.clean` changes these to `***`: each key of the environment and of the `.env` file, each proxy password, a field of an address such as `api_key=`, `key=` or `token=`, and the key in the address of a torrent tracker.
   It removes the user name and the password of an address.
+  It also reads an address with percent encoding inside another address, such as a tracker of a magnet link.
+  An ID in a field with the name `key` or `token` is thus not in the log, because no program can tell it from a secret.
   No command has an option for a key.
   The name of a result file also comes from the cleaned text.
 
@@ -73,7 +76,8 @@ Each command that sends a request to a service for the investigation adds its ow
 - With more than 25 entries, stdout has the last 25, and a file has all of them, because a later session needs the last searches first.
 - `--errors` and `--empty` together give the entries of the two kinds.
   A step of `lmt log add` has no number of results, so it is not in `--empty`.
-- `--out` writes a Markdown file that starts with a mark.
+- `--out` writes a Markdown file that starts with a mark, and it replaces the full file at the next call.
+  It never writes in the place of `search-log.jsonl`.
   A file with no such mark is the work of a person or an agent, and the command refuses to write over it with `not_writable` (2).
 - A damaged line gives a warning with its number, and the other lines stay.
   A log that cannot be read gives `no_file` (2).
@@ -112,8 +116,9 @@ A wrong line costs less than a missing one.
 After the points and the open steps comes the section "The search log".
 It gives the number of entries, and the number of entries after the last change of `INVESTIGATION.md`.
 It also gives the last 10 entries with an error and the last 10 with no result, each one on a line of at most 300 characters.
-The section always ends with a reminder to compare the log with `INVESTIGATION.md` and to update the file, because the command cannot tell if the file has each result.
-Only an empty log has no reminder: its one sentence names `lmt log add`.
+The section ends with a reminder to compare the log with `INVESTIGATION.md` and to update the file, because the command cannot tell if the file has each result.
+The reminder also comes when no entry has an error.
+For an empty log, the section has only one sentence, which names `lmt log add`.
 The section is no point, and it does not change the exit code.
 A short task with no brief also gets the section, because it keeps the same records.
 

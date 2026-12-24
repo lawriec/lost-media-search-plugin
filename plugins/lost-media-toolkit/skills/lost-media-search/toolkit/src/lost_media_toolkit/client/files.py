@@ -102,7 +102,7 @@ def changed(path: Path) -> datetime:
 
 def lock_name(kind: str, path: Path) -> str:
     """Give the name of the lock of one file, such as the ledger of a folder."""
-    return f"{kind}-{hashlib.sha256(str(path).encode()).hexdigest()[:32]}"
+    return f"{kind}-{hashlib.sha256(os.fsencode(path)).hexdigest()[:32]}"
 
 
 def append_line(path: Path, line: bytes) -> None:

@@ -51,7 +51,7 @@ def test_the_section_gives_the_numbers_and_the_reminder(path: Path) -> None:
         REMINDER,
     ]
     assert check(path)["search_log"] == {
-        "entries": 3,
+        "entry_count": 3,
         "after_last_change": 2,
         "error_count": 0,
         "errors": [],

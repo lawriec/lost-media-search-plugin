@@ -403,7 +403,8 @@ lmt log add 'Google Lens' 'files/frame-12.png' --result 'no match' --file files/
 
 - Write the query with its quotes, its operators and its language, or the full address.
   The query shows the form of the target and the kind of search.
-- Tell in `--result` what the results were, with their count, and name the lead, or say that it is a dead end.
+- Tell in `--result` what the results were, with their count.
+  Name the lead, or say that it is a dead end.
 - Trap: a tool can rewrite the search or give results for another query, so write what the tool did.
 - The log has the number of the results of an `lmt` command, and not what they were.
   Write that into `INVESTIGATION.md`, because a later session reads it first.
@@ -477,6 +478,7 @@ Write the exact text that went out, because a follow-up must agree with it.
 ## Resume
 
 After the sections of `INVESTIGATION.md`, read the last searches with `lmt log`.
+Compare them with `INVESTIGATION.md`, and write each missing result and dead end into it.
 `lmt log --errors` gives the places to try again, and `lmt log --empty` gives the searches that found nothing.
 An older folder can have a `search-log.md` that an agent wrote by hand, so read its end too.
 Tell the user also each follow-up date that is due.

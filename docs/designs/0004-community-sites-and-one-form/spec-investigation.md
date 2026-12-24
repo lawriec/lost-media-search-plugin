@@ -36,6 +36,8 @@ The rules for each new command are in [spec-forms.md](spec-forms.md).
 - No line holds a key, a password, or the value of an option that holds one.
   An address with a user name and a password goes into the log with the two parts removed.
   The name of a result file also comes from the cleaned text, because the log names the file.
+  In an address, a field such as `key=`, `token=` or `passkey=` and the key in the path of a torrent tracker are also `***`, also with percent encoding.
+  The log can then lose an ID with such a name, and this is better than a key in the file.
 
 - The write is one append with a lock, as for the ledger, so that commands that run at the same time lose no line.
   A command has its result at that time, so it waits at most 10 seconds for the lock.
@@ -51,7 +53,7 @@ The rules for each new command are in [spec-forms.md](spec-forms.md).
 The rule: a command writes a line when it sends a request to a service for the investigation.
 So `ask` and `transcribe` write no line with `--dry-run`.
 A command of the left column that stops with an error also writes its line, also when the error came before the request: the log then shows that this search did not run.
-A command line that click refuses writes no line.
+A command line that click refuses writes no line, and neither does a command that is interrupted.
 
 Each command of the left column has `--investigation DIR`, and this package adds the option where it is missing.
 The option is for the log and for the result files of the command, as for a paid command.
@@ -74,6 +76,7 @@ The table is `RULES` in `commands/log_rules.py`, with one entry for each command
 `lmt log add <tool or site> <query or address> --result TEXT [--file PATH[,PATH...]]...`
 
 - It adds one line with `by: agent`, for a step that `lmt` does not see.
+- `--file` takes commas and repeats, as each option that takes several values.
 - The help names the cases: a search in a browser, a search with `yt-dlp`, the web search of the harness, and a page that the user opened.
 
 ### What changes in the method

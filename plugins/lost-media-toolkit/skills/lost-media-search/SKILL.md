@@ -7,10 +7,10 @@ license: MIT
 
 # Lost media search
 
-This is a reference guide to the search for lost media.
+This is a guide to the search for lost media.
 Its toolkit `lmt`, in `toolkit/`, does what a plain web search cannot do.
 
-You can do more than a person, so use that advantage:
+Use your advantages over a person:
 
 - **The long tail.**
   Look in twenty places where a person looks in three, and in the language of the media.
@@ -130,8 +130,7 @@ A lead that needs a message or an approval does not stop the work while the agen
 - With no copy, look for facts that lead to one, such as listings, reviews, advertisements and credits.
 - Before each stop, wait for each job that you started, and read its result.
   Report no result that you did not read.
-  Then fill the line `Reason of the stop`, and run `lmt check-stop`.
-  Compare the search log with `INVESTIGATION.md`, as its output says.
+  Then fill the line `Reason of the stop`, run `lmt check-stop`, and compare the search log with `INVESTIGATION.md`.
   Without a find or probable find of the full target, stop only when you can do no step of the depth alone.
   Look for such a step in each open lead, open entry and plan step.
 - You can use subagents in an investigation.
@@ -141,8 +140,7 @@ A lead that needs a message or an approval does not stop the work while the agen
 Resume when the user asks to continue, or when this folder or one above holds `INVESTIGATION.md` about the same media.
 
 1. Read the dead ends of `INVESTIGATION.md`.
-   Then read the state, the brief, the answers in `## For the user`, the forms, avenues, leads and contacts.
-   Read the last searches with `lmt log`.
+   Then read the state, the brief, the answers in `## For the user`, the forms, avenues, leads and contacts, and `lmt log`.
 2. Before the first search, send the user the state and the next step.
    Then make the line `Reason of the stop` empty, and continue the approved plan.
 
@@ -261,8 +259,8 @@ Without it, the step waits as an entry in `## For the user`.
 
 Keep these also for a short task.
 
-- `lmt` writes each of its searches and pages into the search log.
-  Add each other one at once with `lmt log add`, also when you found nothing: a browser, `yt-dlp`, the web search of the harness.
+- `lmt` writes its own lines into the search log.
+  Add each other search and page at once with `lmt log add`, also when you found nothing.
 - Write each dead end with its exact method.
 - Give each finding its confidence and method chain: the tool, the exact input, the source and your reasoning.
 - Keep downloads, frames and transcripts in `files/`, and a copy of each page that a finding depends on.

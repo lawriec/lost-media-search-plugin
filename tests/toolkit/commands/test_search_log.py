@@ -1,7 +1,9 @@
 """The line that each command writes into the search log of an investigation."""
 
 import json
+import os
 import re
+import sys
 from collections.abc import Iterator
 from concurrent.futures import ProcessPoolExecutor
 from datetime import UTC, datetime
@@ -105,13 +107,10 @@ def test_no_command_has_an_option_for_a_secret(name: str) -> None:
     assert not [option for option in options if secret.search(option)]
 
 
-def test_a_new_command_gets_its_line_with_no_code(
-    folder: Path, monkeypatch: pytest.MonkeyPatch
-) -> None:
-    """One entry in the table is all that a command of a group needs."""
-    monkeypatch.setitem(log_rules.RULES, "club", log_rules.RULES["wiki"])
+def test_a_new_command_gets_its_line_with_no_code(folder: Path) -> None:
+    """The entry of its group in the table is all that the command needs."""
 
-    @output.command("club list")
+    @output.command("wiki club")
     @click.argument("word")
     def club(*, word: str) -> Result:
         return Result("two", data={"rows": [word, word]}, items_field="rows")
@@ -120,7 +119,7 @@ def test_a_new_command_gets_its_line_with_no_code(
 
     assert result.exit_code == 0, result.output
     [written] = lines_of(folder)
-    assert (written["command"], written["results"]) == ("club list", 2)
+    assert (written["command"], written["results"]) == ("wiki club", 2)
 
 
 def test_a_line_has_each_field(web: FakeWeb, folder: Path) -> None:
@@ -439,6 +438,28 @@ def test_a_lock_that_stays_busy_is_only_a_warning(
     assert result.exit_code == 0
     assert "stayed busy" in result.stderr
     assert len(lines_of(folder)) == 1
+
+
+@pytest.mark.skipif(sys.platform != "linux", reason="Only Linux permits these folders")
+def test_a_folder_that_is_gone_or_has_an_odd_name_keeps_the_result(
+    web: FakeWeb, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """The log is not the work of the command."""
+    odd = tmp_path / os.fsdecode(b"clock-\xff")
+    gone = tmp_path / "gone"
+    gone.mkdir()
+    odd.mkdir()
+    (odd / "INVESTIGATION.md").touch()
+    for _ in range(2):
+        web.add(CDX, answer("wayback-machine/cdx-one"))
+
+    in_odd = run(*ONE, "--investigation", str(odd))
+    monkeypatch.chdir(gone)
+    gone.rmdir()
+    in_gone = run(*ONE)
+
+    assert (in_odd.exit_code, in_gone.exit_code) == (0, 0)
+    assert len(lines_of(odd)) == 1
 
 
 def write_lines(folder: Path) -> None:

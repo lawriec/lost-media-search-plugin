@@ -32,6 +32,14 @@ NOT_SHOWN = "the command gives no log."
 FOLDER_USE = " and the search log"
 
 
+def _exists(path: Path) -> bool:
+    """Tell if a path exists. A list of many names can be too long for a path."""
+    try:
+        return path.exists()
+    except OSError:
+        return False
+
+
 class PathsType(ListType):
     """A list of paths with commas. The name of a file can also have a comma."""
 
@@ -39,8 +47,10 @@ class PathsType(ListType):
         self, value: str, param: click.Parameter | None, ctx: click.Context | None
     ) -> tuple[object, ...]:
         """Give one path when a file has this name, or else one for each comma."""
-        if Path(value).exists():
+        if value and _exists(Path(value)):
             return (Path(value),)
+        if not all(map(str.strip, value.split(","))):
+            self.fail("a path is empty.", param, ctx)
         return super().convert(value, param, ctx)
 
 
@@ -79,16 +89,23 @@ def _fits(entry: Entry, options: LogOptions) -> bool:
     )
 
 
-def _check_own(out: Path | None) -> None:
+def _check_own(out: Path, folder: Path) -> None:
     """Stop when the file of --out is not a file that this command wrote."""
-    if out is None or not out.is_file():
-        return
-    with out.open("rb") as file:
-        # An editor can put the line ends of Windows into the file.
-        start = file.read(2 * len(START)).replace(b"\r\n", b"\n")
+    message = f"the file {out} exists, and `lmt log` did not write it."
+    try:
+        with out.open("rb") as file:
+            # An editor can put the line ends of Windows into the file.
+            start = file.read(2 * len(START)).replace(b"\r\n", b"\n")
+    except FileNotFoundError:
+        if out.resolve() != folder / search_log.FILE:
+            return
+        start = b""
+        message = f"the file {out} is the search log itself."
+    except OSError as error:
+        start = b""
+        message = f"the file {out} cannot be written: {error.strerror}."
     if start.startswith(START.encode()):
         return
-    message = f"the file {out} exists, and `lmt log` did not write it."
     raise InvalidInputError(
         message,
         not_done="the command wrote no file, and it did not change this one.",
@@ -112,7 +129,7 @@ def _check_own(out: Path | None) -> None:
     type=PATH,
     metavar="PATH",
     help="Write the log to this Markdown file. The command writes only over a file "
-    "that it wrote itself.",
+    "that it wrote itself, and it replaces each note in that file.",
 )
 def show(**options: Unpack[LogOptions]) -> Result:
     """Print the search log of the investigation, or add a step to it.
@@ -151,7 +168,7 @@ def show(**options: Unpack[LogOptions]) -> Result:
     lines = [entry.text() for entry in found]
     data = {"count": len(found), "entries": [asdict(entry) for entry in found]}
     if options["out"] is not None:
-        return _written(options["out"], summary, lines, len(found))
+        return _written(options["out"], folder, summary, lines)
     result = Result(
         summary,
         text=f"{sentence(summary)}{':' if lines else '.'}",
@@ -171,8 +188,8 @@ def show(**options: Unpack[LogOptions]) -> Result:
     return result
 
 
-def _written(out: Path, summary: str, lines: list[str], count: int) -> Result:
-    _check_own(out)
+def _written(out: Path, folder: Path, summary: str, lines: list[str]) -> Result:
+    _check_own(out, folder)
     files.check_out(out)
     text = "\n".join([START, *lines])
     path = files.write_result(
@@ -182,7 +199,7 @@ def _written(out: Path, summary: str, lines: list[str], count: int) -> Result:
     return Result(
         summary,
         text=sentence(summary),
-        data={"count": count, "path": str(path)},
+        data={"count": len(lines), "path": str(path)},
         files=[path],
     )
 
@@ -217,7 +234,7 @@ def add(**options: Unpack[AddOptions]) -> Result:
     not_done = "the search log did not get this line."
     folder = files.require_investigation(options["investigation"], not_done=not_done)
     for path in options["file"]:
-        if not path.exists():
+        if not _exists(path):
             files.require_file(path, not_done=not_done)
     entry = Entry(
         time=search_log.now(),

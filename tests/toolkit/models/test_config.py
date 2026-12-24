@@ -1,8 +1,12 @@
 """The configuration: the environment variables, the keys, the model and the secrets."""
 
+import time
+
 import pytest
 from lost_media_toolkit.models import config
 from lost_media_toolkit.models.errors import SetupMissingError
+
+SHORT_TIME = 2.0
 
 
 @pytest.fixture(autouse=True)
@@ -143,6 +147,26 @@ def test_redact_hides_the_password_of_a_damaged_address(
             "https://a.org/x?API_KEY=1;b=2&password=3",
             "https://a.org/x?API_KEY=***;b=2&password=***",
         ),
+        ("ann:pass@a.org text", "a.org text"),
+        ("//ann:pass@a.org/b", "//a.org/b"),
+        ("http:/ann:pass@a.org/b", "http:/a.org/b"),
+        ("https://ann:p/a@ss@a.org/b", "https://a.org/b"),
+        ("web.archive.org/web/2005/ann:pass@a.org", "web.archive.org/web/2005/a.org"),
+        ("https%3A%2F%2Fann%3Apass%40a.org%2Fb", "https%3A%2F%2Fa.org%2Fb"),
+        (
+            "magnet:?dn=a&tr=http%3a%2f%2fann%3apw%40a.org%2f%3fpasskey%3d5%26b%3d2",
+            "magnet:?dn=a&tr=http%3a%2f%2fa.org%2f%3fpasskey%3d***%26b%3d2",
+        ),
+        ("https://a.org/#access_token=1&b=2", "https://a.org/#access_token=***&b=2"),
+        (
+            "https://a.org/watch?key=abc&token=1",
+            "https://a.org/watch?key=***&token=***",
+        ),
+        ('found "api_key=abc" there', 'found "api_key=***" there'),
+        (
+            "http://a.org/0123456789abcdef0123/announce",
+            "http://a.org/***/announce",
+        ),
     ],
 )
 def test_a_cleaned_text_has_no_sign_in(text: str, cleaned: str) -> None:
@@ -155,7 +179,15 @@ def test_a_cleaned_text_has_no_sign_in(text: str, cleaned: str) -> None:
     [
         "https://medium.com/@user/a",
         "https://a.org:8080/@user",
-        "https://a.org/watch?key=abc&token=1",
+        "https://a.org:8080?u=@user",
+        "a.org:8080/@user",
+        "www.flickr.com:80/photos/49503@N02/",
+        "site:youtube.com/@user",
+        '"clock man" (author:joe@a.org OR -from:joe@a.org)',
+        "mailto:joe@a.org",
+        "File:Show@Home.jpg",
+        "the music is in key=C",
+        "https://a.org/watch?v=abc#t=1",
         "magnet:?xt=urn:btih:abc&dn=Show@Home",
         "write to ann@a.org",
         '"exact words" site:a.org',
@@ -164,3 +196,23 @@ def test_a_cleaned_text_has_no_sign_in(text: str, cleaned: str) -> None:
 def test_a_cleaned_text_keeps_each_other_word(text: str) -> None:
     """The log must have the exact input."""
     assert config.clean(text) == text
+
+
+def test_a_cleaned_text_has_no_key_in_percent_encoding(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """An address inside another address has this form."""
+    monkeypatch.setenv("GEMINI_API_KEY", "ab+cd/ef")
+
+    assert config.clean("https://a.org/ab%2Bcd%2Fef/b") == "https://a.org/***/b"
+
+
+@pytest.mark.parametrize("part", ["://a:x", "a:x", "%3A%2F%2Fa%3Ax", "?key=", "/a1"])
+def test_a_long_text_is_cleaned_in_a_short_time(part: str) -> None:
+    """Each command cleans its input."""
+    text = part * (100_000 // len(part))
+    start = time.process_time()
+
+    config.clean(text)
+
+    assert time.process_time() - start < SHORT_TIME

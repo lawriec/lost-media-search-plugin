@@ -174,6 +174,27 @@ def test_the_period_must_not_start_after_its_end(folder: Path) -> None:
     assert error["code"] == "bad_range"
 
 
+@pytest.mark.parametrize("line", ["[" * 200_000, json.dumps(FOUND | {"files": "abc"})])
+def test_an_odd_line_is_damaged(folder: Path, line: str) -> None:
+    """Another program can write anything into the file."""
+    write(folder, FOUND)
+    with (folder / FILE).open("a", encoding="utf-8") as file:
+        file.write(line)
+
+    result = envelope("log")
+
+    assert result["warnings"] == [f"These lines of {FILE} are damaged: 2."]
+    assert result["result"]["count"] == 1
+
+
+def test_out_never_names_the_log(folder: Path) -> None:
+    """A Markdown file in the place of the log would damage it."""
+    error = envelope("log", "--out", FILE)["error"]
+
+    assert error["code"] == "not_writable"
+    assert not (folder / FILE).exists()
+
+
 def test_out_writes_the_log_and_can_write_it_again(folder: Path) -> None:
     """The second file has the later entries too."""
     write(folder, FOUND)
@@ -214,6 +235,15 @@ def test_out_never_writes_over_a_file_of_another_writer(
 
     assert (error["code"], error["exit"]) == ("not_writable", USAGE)
     assert path.read_text(encoding="utf-8") == text
+
+
+def test_out_that_names_a_folder_has_the_usual_code(folder: Path) -> None:
+    """The system refuses to open the path, and that is no defect."""
+    write(folder, FOUND)
+
+    error = envelope("log", "--out", "files")["error"]
+
+    assert (error["code"], error["exit"]) == ("not_writable", USAGE)
 
 
 def test_add_writes_a_line_of_the_agent(folder: Path) -> None:
@@ -257,6 +287,30 @@ def test_add_needs_a_file_that_exists(folder: Path) -> None:
     error = envelope("log", "add", "a", "b", "--result", "c", "--file", "d")["error"]
 
     assert error["code"] == "no_file"
+    assert not (folder / FILE).exists()
+
+
+def test_add_takes_a_list_that_is_too_long_for_a_path(folder: Path) -> None:
+    """The system does not examine a name of this length."""
+    names = [f"image-{number}.png" for number in range(MANY)]
+    for name in names:
+        (folder / name).touch()
+
+    result = run(
+        *("log", "add", "a", "b", "--result", "c", "--file", ",".join(names * 20))
+    )
+    error = envelope("log", "add", "a", "b", "--result", "c", "--file", "x" * 5000)
+
+    assert result.exit_code == 0, result.output
+    assert lines_of(folder)[0]["files"] == names
+    assert error["error"]["code"] == "no_file"
+
+
+def test_add_takes_no_empty_path(folder: Path) -> None:
+    """An empty path would be the current folder."""
+    result = run("log", "add", "a", "b", "--result", "c", "--file", "")
+
+    assert result.exit_code == USAGE
     assert not (folder / FILE).exists()
 
 

@@ -126,7 +126,7 @@ def _search_log(folder: Path) -> tuple[list[str], dict[str, object]]:
             LOG_REMINDER,
         ]
     data = {
-        "entries": len(log.entries),
+        "entry_count": len(log.entries),
         "after_last_change": len(later),
         "error_count": len(errors),
         "errors": [asdict(entry) for entry in errors[-MOST_ENTRIES:]],
@@ -158,9 +158,9 @@ def check_stop(**options: Unpack[CheckStopOptions]) -> Result:
     not_read names the parts that the command could not read. open_leads and
     open_entries are a list to read, and no point. With points, the exit code is also 0.
 
-    search_log gives the entries and after_last_change (their number, and those after
-    the last change of INVESTIGATION.md), error_count, empty_count, and the last 10
-    entries of the two kinds in errors and empty. It is no point.
+    search_log gives entry_count, after_last_change (the number of entries after the
+    last change of INVESTIGATION.md), error_count, empty_count, and the last 10 entries
+    of the two kinds in errors and empty. It is no point.
     """
     folder = files.require_investigation(
         options["investigation"], not_done="the command checked nothing."

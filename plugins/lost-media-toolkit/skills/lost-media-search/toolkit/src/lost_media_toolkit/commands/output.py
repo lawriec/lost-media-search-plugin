@@ -68,21 +68,22 @@ class _Run:
             return
         folder, time = self.log
         words = click.get_current_context().meta[WORDS]
-        entry = search_log.Entry(
-            time=time,
-            command=self.name,
-            # The quotation marks of the shell could divide a secret.
-            input=shlex.join(map(clean, words)),
-            results=results,
-            error=error,
-            files=search_log.paths_from(folder, paths),
-        )
         try:
+            entry = search_log.Entry(
+                time=time,
+                command=self.name,
+                # The quotation marks of the shell could divide a secret.
+                input=shlex.join(map(clean, words)),
+                results=results,
+                error=error,
+                files=search_log.paths_from(folder, paths),
+            )
             search_log.add(folder, entry)
-        except ToolkitError as problem:
+        except (ToolkitError, OSError) as problem:
+            reason = getattr(problem, "message", f"{problem}.")
             terminal.warn(
                 "the search log has no line for this command, because "
-                f"{problem.message} Add it with `lmt log add`."
+                f"{reason} Add it with `lmt log add`."
             )
 
 
@@ -182,8 +183,16 @@ def _run(
     except ToolkitError as error:
         raise _fail(run, error) from error
     with files.selected(place):
-        log = files.find_investigation() if logs else None
+        log = _current() if logs else None
         _answer(run if log is None else replace(run, log=(log, time)), call)
+
+
+def _current() -> Path | None:
+    """Give the investigation folder, or None, also when the current folder is gone."""
+    try:
+        return files.find_investigation()
+    except OSError:
+        return None
 
 
 def _answer(run: _Run, call: Callable[[], Result]) -> None:

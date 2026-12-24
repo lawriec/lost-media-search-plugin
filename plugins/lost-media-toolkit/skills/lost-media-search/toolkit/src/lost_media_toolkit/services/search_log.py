@@ -12,7 +12,7 @@ from pathlib import Path
 
 from lost_media_toolkit.client import files, state
 from lost_media_toolkit.models.config import clean
-from lost_media_toolkit.models.errors import InvalidInputError
+from lost_media_toolkit.models.errors import InvalidInputError, ToolkitError
 from lost_media_toolkit.models.timestamps import iso_time
 
 FILE = "search-log.jsonl"
@@ -107,17 +107,25 @@ def add(folder: Path, entry: Entry) -> None:
     # An argument can have a byte that is not UTF-8, which Python keeps as a character
     # that UTF-8 cannot write. Its escape sequence is also correct in JSON.
     data = json.dumps(line, ensure_ascii=False).encode(errors="backslashreplace")
-    with state.held(files.lock_name("search-log", path), timeout=LOCK_SECONDS):
-        try:
-            files.append_line(path, data)
-        except OSError as error:
-            message = f"the search log {path} cannot be written: {error.strerror}."
-            raise InvalidInputError(
-                message,
-                not_done="the search log did not get this line.",
-                next_step="make this file a file that you can read and write.",
-                code="not_writable",
-            ) from error
+    try:
+        with state.held(files.lock_name("search-log", path), timeout=LOCK_SECONDS):
+            _append(path, data)
+    except ToolkitError as error:
+        error.not_done = "the search log did not get this line."
+        raise
+
+
+def _append(path: Path, data: bytes) -> None:
+    try:
+        files.append_line(path, data)
+    except OSError as error:
+        message = f"the search log {path} cannot be written: {error.strerror}."
+        raise InvalidInputError(
+            message,
+            not_done="the line is not saved.",
+            next_step="make this file a file that you can read and write.",
+            code="not_writable",
+        ) from error
 
 
 def now() -> str:
@@ -173,12 +181,13 @@ def _parsed(line: bytes) -> Entry | None:
             by=row["by"],
         )
         is_read = entry.moment.tzinfo is not None
-    except (ValueError, TypeError, KeyError):
+    except (ValueError, TypeError, KeyError, RecursionError):
         return None
     texts = (entry.command, entry.input, entry.by, *entry.files)
     options = (entry.error, entry.note)
     is_read = (
         is_read
+        and isinstance(row["files"], list)
         and all(isinstance(text, str) for text in texts)
         and all(text is None or isinstance(text, str) for text in options)
         and (entry.results is None or type(entry.results) is int)
