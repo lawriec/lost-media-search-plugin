@@ -4,13 +4,23 @@ The programs are uv, ffmpeg, and the tools yt-dlp and ia that the skill starts. 
 last check reads the variables for the proxy and the certificates.
 """
 
+import os
+import stat
+
 import imageio_ffmpeg
 
 from lost_media_toolkit.client import network, process, state
-from lost_media_toolkit.models.config import YT_DLP
+from lost_media_toolkit.models import env_file
+from lost_media_toolkit.models.config import FILE_VARIABLES, YT_DLP
 from lost_media_toolkit.models.errors import SetupMissingError, ToolkitError
 from lost_media_toolkit.models.results import Check, DoctorCheck, sentence
 
+ENV_FILE = "env file"
+ENV_FILE_REMEDY = (
+    "The user corrects the file, with one NAME=value on each line. The names are "
+    f"{', '.join(FILE_VARIABLES)}. Do not read or print the file."
+)
+OTHERS = stat.S_IRGRP | stat.S_IROTH
 UV_REMEDY = "Install uv with the command on https://docs.astral.sh/uv/."
 VARIABLES = "proxy and certificates"
 PYPI_REMEDY = "Allow access to pypi.org."
@@ -32,6 +42,32 @@ def check_state_folder() -> Check:
     except SetupMissingError as error:
         return Check("state folder", "fail", error.message, sentence(error.next_step))
     return Check("state folder", "ok", str(folder))
+
+
+def check_env_file() -> Check:
+    """Tell which variables the `.env` file gives, and never a value or a line."""
+    found = env_file.read()
+    if found.problem is not None:
+        detail = f"the toolkit cannot read {found.path}: {found.problem}."
+        return Check(ENV_FILE, "fail", detail, ENV_FILE_REMEDY)
+    if not found.path.exists():
+        return Check(ENV_FILE, "ok", f"there is no file {found.path}. It is optional.")
+    unknown = sorted(found.values.keys() - set(FILE_VARIABLES))
+    if found.wrong_lines or unknown:
+        parts = [
+            *(f"line {number} is not NAME=value" for number in found.wrong_lines),
+            *(f"the toolkit does not read {name} there" for name in unknown),
+        ]
+        detail = f"{found.path}: {', and '.join(parts)}."
+        return Check(ENV_FILE, "fail", detail, ENV_FILE_REMEDY)
+    given = [name for name in FILE_VARIABLES if found.values.get(name)]
+    detail = f"{found.path} gives {', '.join(given) or 'no value'}."
+    if os.name == "posix" and found.path.stat().st_mode & OTHERS:
+        detail += (
+            " Other users of this computer can read it. To stop this, run "
+            f"`chmod 600 {found.path}`."
+        )
+    return Check(ENV_FILE, "ok", detail)
 
 
 def _first_line(text: str) -> str:
@@ -95,6 +131,7 @@ def doctor_checks() -> list[DoctorCheck]:
     """Give the checks of the state folder and of each program for `lmt doctor`."""
     checks = {
         "state folder": check_state_folder,
+        ENV_FILE: check_env_file,
         "uv": check_uv,
         "ffmpeg": check_ffmpeg,
         "yt-dlp": check_yt_dlp,

@@ -1,12 +1,13 @@
-"""The configuration of the toolkit: the version and the environment.
+"""The configuration of the toolkit: the version, the environment and the `.env` file.
 
-No output shows a secret of the environment: `redact` changes each one to ***.
+No output shows a secret of these two: `redact` changes each one to ***.
 """
 
 import os
 from importlib.metadata import version
 from urllib.parse import unquote
 
+from lost_media_toolkit.models import env_file
 from lost_media_toolkit.models.errors import SetupMissingError
 
 VERSION = version("lost-media-toolkit")
@@ -17,6 +18,14 @@ GOOGLE_KEY_VARIABLE = "GOOGLE_API_KEY"
 KEY_VARIABLES = (GEMINI_KEY_VARIABLE, GOOGLE_KEY_VARIABLE, KAGI_KEY_VARIABLE)
 MODEL_VARIABLE = "LMT_GEMINI_MODEL"
 HOME_VARIABLE = "LMT_HOME"
+# Another program does not read the file, so a variable for all programs, such as a
+# proxy, does not work there.
+FILE_VARIABLES = (
+    KAGI_KEY_VARIABLE,
+    GEMINI_KEY_VARIABLE,
+    MODEL_VARIABLE,
+    HOME_VARIABLE,
+)
 PROXY_VARIABLES = tuple(
     name
     for scheme in ("HTTP", "HTTPS", "ALL")
@@ -33,11 +42,9 @@ def _key_remedy(steps: str, name: str) -> str:
     return (
         f"{steps} "
         "Do not give the key in the conversation. "
-        f"Add the line `export {name}=<key>` to ~/.bashrc or ~/.zshrc, "
-        f'or add `"env": {{"{name}": "<key>"}}` to ~/.claude/settings.json. '
-        f"On Windows, you can also add {name} in "
-        "'Edit environment variables for your account'. "
-        "Then start the session again."
+        f"Add the line `{name}=<key>` to the file {env_file.USUAL_PATH}, which has "
+        "the same place on each system. The next command reads it. "
+        f"Or set {name} as an environment variable, then start the session again."
     )
 
 
@@ -52,8 +59,24 @@ KAGI_REMEDY = _key_remedy(
 
 
 def variable(name: str) -> str | None:
-    """Give the value of an environment variable, or None when it is empty."""
-    return os.environ.get(name, "").strip() or None
+    """Give the value of an environment variable, or None when it is empty.
+
+    For a variable of the toolkit, the `.env` file is the second place.
+    """
+    return os.environ.get(name, "").strip() or _in_file(name)
+
+
+def _in_file(name: str) -> str | None:
+    if name not in FILE_VARIABLES:
+        return None
+    return env_file.read().values.get(name) or None
+
+
+def source(name: str) -> str:
+    """Tell where the value of a variable of the toolkit comes from."""
+    if os.environ.get(name, "").strip():
+        return "the environment"
+    return str(env_file.path())
 
 
 def gemini_key() -> str | None:
@@ -84,7 +107,7 @@ def _usable(key: str, name: str, not_done: str) -> str:
         message,
         not_done=not_done,
         next_step="tell the user to copy the key again, with no other character. "
-        "Then start the session again.",
+        f"It comes from {source(name)}.",
         code="bad_key",
     )
 
@@ -135,7 +158,9 @@ def mask(url: str) -> str:
 def _secrets() -> list[str]:
     # The longest value comes first, so that a value inside another goes last.
     # It is private, so that no caller can print the values.
+    # The file can hold another key than the environment, and the two stay secret.
     values = {variable(name) for name in KEY_VARIABLES}
+    values |= {_in_file(name) for name in KEY_VARIABLES}
     for url in map(variable, PROXY_VARIABLES):
         password = _password(url or "")
         if password:

@@ -293,9 +293,10 @@ def check_key() -> Check:
         config.require_kagi_key()
     except SetupMissingError as error:
         return Check("Kagi key", "fail", sentence(error.message), error.next_step)
+    name = config.KAGI_KEY_VARIABLE
     detail = (
-        f"{config.KAGI_KEY_VARIABLE} is set. {ADDS}. The check does not test the key, "
-        "because a search costs money."
+        f"{name} is set, from {config.source(name)}. {ADDS}. The check does not "
+        "test the key, because a search costs money."
     )
     return Check("Kagi key", "ok", detail)
 

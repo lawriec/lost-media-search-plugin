@@ -288,7 +288,9 @@ def check_key() -> Check:
         config.require_gemini_key()
     except SetupMissingError as error:
         return Check("Gemini key", "fail", sentence(error.message), error.next_step)
-    return Check("Gemini key", "ok", f"GEMINI_API_KEY is set. {ADDS}")
+    place = config.source(config.GEMINI_KEY_VARIABLE)
+    detail = f"GEMINI_API_KEY is set, from {place}. {ADDS}"
+    return Check("Gemini key", "ok", detail)
 
 
 def check_model() -> Check:

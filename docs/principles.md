@@ -76,7 +76,8 @@ It adds a function, and nothing breaks without it.
 
 - **The reason.**
   Each key is work for the user before the first search, so the plugin asks for few keys.
-- **The value** comes from an environment variable.
+- **The value** comes from an environment variable or from one `.env` file in the home folder of the user.
+  The toolkit reads no `.env` file in an investigation folder or a checkout, because such a folder can go to another person with the keys in it.
 - **The user knows the price.**
   `lmt doctor` and the README must say what each key adds, and the README must also say what it costs.
 

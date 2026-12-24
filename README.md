@@ -167,13 +167,12 @@ In the European Economic Area, the UK and Switzerland, the rules for paid use al
 **Set a key:**
 
 1. Get the key at the address in the table.
-2. Put it into the environment with the name in the table.
-   These examples show the Gemini key:
-   - Claude Code: add `"env": {"GEMINI_API_KEY": "<key>"}` to `~/.claude/settings.json`.
-   - Linux and macOS: add `export GEMINI_API_KEY="<key>"` to `~/.bashrc` or `~/.zshrc`.
-   - Windows: open "Edit environment variables for your account" from the Start menu.
-3. Start the app again.
+2. Copy [`.env.example`](.env.example) to `~/.config/lost-media-toolkit/.env`, where `~` is your home folder on Linux, macOS and Windows.
+3. Write the key after its name in the file.
+   On Linux and macOS, also run `chmod 600` on the file, so that only you can read it.
 
+The next command reads the file.
+An environment variable with the same name also works, and it wins over the file.
 Never put a key into the chat.
 The agent does not ask for it.
 

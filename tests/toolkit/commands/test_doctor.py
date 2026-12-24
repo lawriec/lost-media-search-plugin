@@ -36,6 +36,7 @@ from tests.toolkit.services.test_wiki_checks import add_wikis
 
 CHECKS = [
     "state folder",
+    "env file",
     "uv",
     "ffmpeg",
     "yt-dlp",
@@ -62,7 +63,7 @@ CHECKS = [
     "torrent",
     "browser",
 ]
-LOCAL_CHECKS = [*CHECKS[:6], "Kagi key", "Gemini key", "torrent", "browser"]
+LOCAL_CHECKS = [*CHECKS[:7], "Kagi key", "Gemini key", "torrent", "browser"]
 MODELS = "generativelanguage.googleapis.com/v1/models"
 
 ANSWERS = {
@@ -225,9 +226,8 @@ def test_with_no_key_the_doctor_passes_and_tells_how_to_get_one(
     assert "The key adds `lmt search`: searches with operators" in result.stdout
     assert "a spending cap at https://kagi.com/api/billing" in result.stdout
     assert "https://kagi.com/api/keys" in result.stdout
-    assert "export KAGI_API_KEY=<key>" in result.stdout
+    assert "`KAGI_API_KEY=<key>` to the file" in result.stdout
     assert "Do not give the key in the conversation" in result.stdout
-    assert "On Windows" in result.stdout
     assert "ok      ffmpeg: ffmpeg 9.0" in result.stdout
 
 
@@ -277,7 +277,7 @@ def test_the_plain_text_gives_one_line_for_each_check() -> None:
 
     lines = result.stdout.splitlines()
     assert lines[0].startswith("ok      state folder: ")
-    assert lines[1] == "ok      uv: uv 0.14.1 (x86_64-unknown-linux-gnu)"
+    assert lines[2] == "ok      uv: uv 0.14.1 (x86_64-unknown-linux-gnu)"
 
 
 def test_the_json_of_a_failure_holds_each_check(

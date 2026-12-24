@@ -14,13 +14,14 @@ from tests.toolkit.swarm import Clock, SilentTracker, Tracker, local_settings
 
 @pytest.fixture(autouse=True)
 def in_a_temporary_folder(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    """Run each test in a temporary folder, with its own state folder.
+    """Run each test in a temporary folder, with its own state folder and `.env` file.
 
-    Thus no test writes into the repo or into the state folder of the user,
-    and two test runs at the same time do not share a lock.
+    Thus no test reads the keys of the user, or writes into the repo or into the
+    state folder of the user, and two test runs at the same time do not share a lock.
     """
     monkeypatch.chdir(tmp_path)
     monkeypatch.setenv("LMT_HOME", str(tmp_path / "lmt-state"))
+    monkeypatch.setenv("LMT_ENV_FILE", str(tmp_path / "keys.env"))
 
 
 @pytest.fixture

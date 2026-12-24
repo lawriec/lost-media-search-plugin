@@ -146,19 +146,22 @@ If they want one, tell the user these steps, and let the user do them:
 
 1. Get the key.
 
-2. Put the key into the environment, with one of these ways.
-   The lines show the Gemini key, and the Kagi key goes there in the same way:
+2. Make the file `~/.config/lost-media-toolkit/.env`, with one line for each key.
+   The place is the same on Linux, macOS and Windows:
 
-   | Where | What |
-   | --- | --- |
-   | Claude Code on each system | Add `"env": {"GEMINI_API_KEY": "<key>"}` to `~/.claude/settings.json`, or add the key to the `env` that is there |
-   | Linux and macOS | Add the line `export GEMINI_API_KEY="<key>"` to `~/.bashrc` or `~/.zshrc` |
-   | Windows | Open "Edit environment variables for your account" from the Start menu, and add the variable |
+   ```text
+   KAGI_API_KEY=<key>
+   GEMINI_API_KEY=<key>
+   ```
 
-3. Close the harness and the terminal, and start them again.
+3. On Linux and macOS, run `chmod 600 ~/.config/lost-media-toolkit/.env`.
 
-The agent does not write the key into a file, and it does not print the key.
-If Codex does not see the key, look for `ignore_default_excludes = false` in `~/.codex/config.toml`: this line removes each variable with `KEY` in its name.
+The next `lmt` command reads the file, with no new start of the harness.
+If a sandbox refuses access to the file, set each key as an environment variable, and start the harness again.
+An environment variable wins over the file.
+
+The agent does not write the key into a file, it does not print the key, and it does not read the `.env` file.
+If Codex does not see a key of the environment, look for `ignore_default_excludes = false` in `~/.codex/config.toml`: this line removes each variable with `KEY` in its name.
 
 ## Step 4: optional settings
 
