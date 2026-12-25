@@ -395,6 +395,7 @@ So run each command in the investigation folder, or give it `--investigation DIR
 - a search or a page in a browser
 - a search or a download with `yt-dlp`
 - a web search or a page with the tools of the harness
+- a search or a page with `curl`, also through the API of a site
 - a page that the user opened for you
 
 ```bash
@@ -402,6 +403,10 @@ lmt log add 'YouTube' '"ルパン三世 CM ペプシ"' --result '20 results, all
 lmt log add 'Google Lens' 'files/frame-12.png' --result 'no match' --file files/frame-12.png
 ```
 
+- Give each search its own line, also when you send several searches at the same time.
+  One line such as "11 searches with these words" does not show which searches ran.
+  One command can add several lines, with `&&` between the calls of `lmt log add`.
+- Copy the query from the call, and do not write it from memory.
 - Write the query with its quotes, its operators and its language, or the full address.
   The query shows the form of the target and the kind of search.
 - Tell in `--result` what the results were, with their count.

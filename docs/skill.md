@@ -58,6 +58,8 @@ The method has a start, a scout, an alignment, a brief, the work alone and a rep
 - Only a target that the public can get now, or a request for one step such as one page, needs no brief.
   A long run with no brief has no stop rule and no limits.
 - The first questions come before the scout, because a title that the scout finds can change a memory.
+- The scout has its own step for the search log, because an agent sends several searches at the same time and then writes them into one line.
+  Such a line does not show which searches ran.
 - One approval covers a long run, so the brief holds each decision: the depth, the cost limit, the stop rule and the standing approvals.
   The user approves the brief itself, because an answer at the alignment comes before the plan is written.
 - The alignment has a form for its message, because the user cannot decide on a part that the agent leaves out.
