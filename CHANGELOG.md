@@ -1,5 +1,141 @@
 # Changelog
 
+## v4.0.0 (2026-12-25)
+
+Version 4.0.0 reads the community sites of lost media, writes a search log for each investigation, and adds three commands for media and pages: `lmt compare`, `lmt sheet` and `lmt text`.
+It is a breaking version: each option, each field of a result and each error code now has one form, and the old forms are gone with no second name.
+`docs/forms.md` in the repository gives the forms.
+
+### The community sites
+
+- `lmt forum list` lists the threads of the forum of the Lost Media Wiki, and of the Discussions of a wiki of Fandom.
+  `--words WORDS` keeps the threads whose title or first words hold each word.
+- `lmt forum thread` writes the posts of a thread to one text file, at most 50 pages in one call.
+  It reads a thread of the forum, of Fandom, and of Reddit.
+  For Reddit, it reads the newest good capture in the Wayback Machine, and no other route.
+  A capture can miss some comments, and a warning then tells it.
+  When a page of the forum does not open, it takes the page from the Wayback Machine.
+- `lmt forum search` searches the forum of the Lost Media Wiki, the Lost Media Archive and r/lostmedia with one command.
+  It makes one paid search for each site.
+- `lmt wiki comments` writes the comments of articles of `lostmediawiki.com` and of Fandom.
+- `lmt doctor` checks the routes to the three community sites.
+- New error codes: `form_changed`, `no_comments_interface`, `not_for_this_site`, `not_found`, `unknown_site` and `no_capture`.
+
+### The search log
+
+- `lmt` writes each search and each page of an investigation into `search-log.jsonl`.
+  Each command that searches or gets a page has `--investigation DIR`.
+- `lmt log` prints this log, and `lmt log add` adds a step that `lmt` does not see, such as a web search of the app.
+  With no Kagi key, the web searches are of this kind, so the log has them only when the agent adds them.
+- `lmt check-stop` shows the errors and the empty results of the log, with a reminder to compare it with `INVESTIGATION.md`.
+- `lmt check-stop` names a page for the user that nobody opened in a browser, and an open lead with no entry.
+  With no point, it gives the number of the findings and of the dead ends for the report.
+- A paid command warns after 10, 20 and 30 paid calls with no change of `INVESTIGATION.md`.
+- An empty `lmt wiki search` with `intitle:` or `insource:` names the probable cause, on a wiki that is not of Wikimedia.
+- The name of a result file holds no key, no password and no user name of an address.
+
+### Media and pages
+
+- `lmt compare` finds the parts that two or more recordings share, by their sound and by their picture, and the parts that only one of them has.
+  It works on your computer, with no key and no cost.
+- `lmt ask QUESTION --source SOURCE[@START-END]...` asks one question about at most 10 files and YouTube videos.
+  The `--json` result then has `sources`, and too many sources give the code `too_many_sources`.
+- `lmt sheet` puts the preview frames of a video item of the Internet Archive on one picture for each item, with the time of each frame and with no download of the video.
+- `lmt text` gives the readable text and the links of an HTML file on the computer.
+- `lmt wiki page --titles-file` reads the titles from a file or from the standard input.
+- A page that names no charset gets the correct one more often, with the new dependency `chardet`.
+- The help of each `lmt` command ends with two or three examples that you can copy.
+- The help of `lmt ask` and `lmt transcribe` tells what goes to Google when you give a range.
+- `lmt frame --every`, `lmt torrent info --timeout`, `lmt torrent get --idle-timeout` and `lmt browser --wait` also take `MM:SS` and `HH:MM:SS`.
+  `lmt torrent get --max-size` also takes a unit, such as `500MB`.
+
+### Breaking: the options
+
+- `lmt torrent get --dest` is `--out`.
+- `lmt frame --max` and `lmt find-clip --places` are `--limit`.
+- `lmt transcribe --part-minutes 10` is `--part 10:00`, and the least part is `1:00`.
+- `lmt search --sites` is `--site`, which also takes the name of a set.
+- `--site`, `--not-site`, `--index`, `--crawl` and `lmt doctor --only` take a comma as the mark between two values.
+- `--ext`, `--files` and `--at` of `lmt frame` add the values of a repeated option, and do not use only the last one.
+- `--from`, `--to` and `--at` of `lmt archive` and `lmt wiki` refuse a number of digits that is not even, such as `20051`.
+  They also take the time of a result, such as `2005-06-01T23:33:18Z`.
+- A time in media such as `1e3`, `+5` or `1.5:30` is refused.
+- An address with text after an `@` at its end stops `lmt ask` and `lmt transcribe` with `invalid_input`.
+
+### Breaking: the error codes
+
+- `file_not_written`, `dest_not_writable` and `folder_not_made` (exit code 2), and `state_not_writable` and `no_temporary_folder` (3), are `not_writable` (2).
+- `file_too_large` (3) and `too_long` (2) are `too_large` (2).
+- `unknown_format` is `unsupported_format`, and `dest_in_use` is `folder_exists`.
+- `setup_missing`, `service_failed` and `network_blocked` are gone, because each error has a more exact code.
+- `no_video` and `captions_not_read` have exit code 2.
+- `each_archive_failed` has only exit code 4.
+  When each archive stops at a rate limit, the code is `rate_limited` (5).
+- A path that is no file, or a file that is locked, gives `no_file` (2) in each command.
+- A file of a crawl that does not exist gives `crawl_file_missing` (4).
+- A local video that cannot be read gives `not_media` (2), and not `video_not_read` (4).
+- A period or a range that is empty, starts after its end or is not in the media gives `bad_range` (2), and not `invalid_input`.
+- An address that starts with `*.` or ends with `*` gives `not_a_page` (2) in `lmt archive`, and not `invalid_input`.
+- An `--investigation` folder that is no investigation gives `no_investigation` (2), also for `lmt ask` and `lmt transcribe` with `--dry-run`.
+- A place of `--out` or of `lmt init --in` that cannot take the result gives `not_writable` (2), and a ledger that cannot be written also.
+- `lmt find-clip` with no usable recording gives the code of the cause, such as `no_sound`, `not_media` or `invalid_input`, and not always `no_sound`.
+- `lmt wiki page` with no title gives `invalid_input`, and not `usage`.
+
+### Breaking: the fields of a result
+
+- A date and time is ISO 8601 in UTC, such as `2005-06-01T23:33:18Z`: in `lmt archive`, `lmt wiki history`, `lmt wiki log`, `attempts` of `lmt torrent get`, and the ledger.
+  A period keeps its length, such as `2005` or `2005-06`.
+- `lmt frame`: `requested` is `at` and `time`, and `actual` is `picture` with `at` and `time`.
+- `lmt find-clip`: `clip_seconds` is `duration`, and a recording that is no media goes into `skipped`.
+- `lmt ask`: `start` and `end` of `range` are objects with `at` and `time`, and `attempts` is `attempt_count`.
+- `lmt ask` and `lmt transcribe --dry-run`: `source` is a text, and `kind` and `duration` are fields of the result.
+- `lmt archive`: `megabytes` in `crawls_not_read` is `size`, in bytes.
+  In `lmt archive list`, `truncated` is true or null.
+- `lmt archive get`: `charset` names the larger charset that decoded the page, such as `windows-1252` for a page that declares `iso-8859-1`.
+- `lmt archive changes`: `longest_gap` is an object with `since` and `until`.
+- `lmt wiki page`, and the wiki lists with `--text`: `text_path` is `path`.
+  `not_read` of `lmt wiki page` is a list of `{title, code}`.
+- `lmt search`: `from` and `to` are `since` and `until`, and they give the period as you typed it: `2005`, and not `2005-01-01`.
+  `sites` is gone, and `duration` is a number of seconds.
+  `date` is a day, such as `2005-06-01`, when the service gives only a day.
+- `lmt torrent get`: `dest` is `path`, and `stopped_reason` is `complete`, `no_metadata` or `no_peers`.
+- `lmt torrent info`: `seeds` in `scrape` is `seeders`.
+- `lmt torrent search`: `link` in `indexes` is `search_url`.
+
+### Breaking: the behaviour
+
+- `lmt init` makes no `search-log.md`, because `lmt` writes the search log.
+  The commands do not read the `search-log.md` of an earlier investigation, and they do not change it.
+- The first line of a long result names the file with all rows, and the last line does not.
+  A script that reads the path from the last line must change.
+- `lmt wiki page` refuses a title with `|`.
+  After a request that fails, it continues with the next titles.
+  It stops at a limit, at a refusal, at an error of the network set-up, and after three errors in a row.
+  The exit code of the partial result is that of the last error.
+- The text of `lmt archive get --text` and `lmt archive changes` has the lines of a browser, tabs between the cells of a table, the text of `noscript` and `noframes`, and the names of the pictures.
+
+### Other changes
+
+- A time in an answer about a part of a sound file counts from the start of the file.
+  A sound that starts later than the picture keeps its time in `lmt find-clip`, `lmt ask` and `lmt transcribe`.
+- `lmt archive get --text` and `lmt archive changes` read more old charsets correctly.
+- Control characters of a site do not reach the terminal or a text file.
+- A redirect from the Internet Archive or a community site to another site is an error.
+  The Gemini key never follows a redirect, and the Kagi key never goes to another site.
+- `lmt torrent search` reads no more pages of an index that gives the same page again, and tells it.
+- `files` of `lmt torrent get` names the complete files of a download that stopped.
+- An incomplete transcript of an earlier version continues after the update.
+- The skill asks the agent for one line of the search log for each search outside `lmt`, and to tell a user with no key that the other commands need none.
+
+### BREAKING CHANGE
+
+- each option, each field of a result and each error code has one form, and the old forms are gone with no second name. docs/forms.md gives the forms, and CHANGELOG.md gives each change.
+  Examples: lmt torrent get --dest is --out, lmt frame --max and lmt find-clip --places are --limit, lmt search --sites is --site, a date and time in a result is ISO 8601 in UTC, the codes file_not_written and file_too_large are not_writable and too_large, and lmt init makes no search-log.md.
+
+### Feat
+
+- community sites, the search log and one form, for version 4.0.0 (#231)
+
 ## v3.2.0 (2026-12-25)
 
 Version 3.2.0 adds options to `lmt torrent search`, `lmt wiki history` and `lmt wiki log`, and it corrects other commands.
