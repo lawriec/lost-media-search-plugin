@@ -45,10 +45,12 @@ class Section:
     line: int
     lines: list[tuple[int, str]]
 
-    def text(self) -> str:
-        """Give the text with no heading and no empty line."""
+    def text(self, *, headings: bool = False) -> str:
+        """Give the text with no empty line, and with no heading by default."""
         return "\n".join(
-            text for _, text in self.lines if text.strip() and not HEADING.match(text)
+            text
+            for _, text in self.lines
+            if text.strip() and (headings or not HEADING.match(text))
         )
 
     def own_text(self) -> str:
@@ -87,6 +89,23 @@ class Section:
                 rest = self.parts(index, items=not first)[1:]
                 return number, [first, *rest] if first else rest
         return None
+
+
+@dataclass(frozen=True)
+class Item:
+    """One open lead or entry: its line, its name, its fields and its full text."""
+
+    line: int
+    name: str
+    fields: list[str]
+    text: str
+
+    def shown(self) -> Note:
+        """Give the start of the item and its last field, which is the next action."""
+        *kept, last = self.fields
+        shown = [quote(" | ".join(kept)), quote(last)]
+        text = " | ".join([self.name, *(each for each in shown if each)])
+        return Note(self.line, text)
 
 
 def _indent(text: str) -> int:
