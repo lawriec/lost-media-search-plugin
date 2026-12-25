@@ -11,6 +11,7 @@ An agent runs a scenario and judges it.
 | `intake.feature` | From a vague memory, the agent scouts, gets the decisions of the user, writes a brief and waits for the approval |
 | `a-find.feature` | The agent finds a film, listens to it with `lmt ask`, and gives the evidence |
 | `a-dead-page.feature` | The agent reads a page that is gone in a web archive |
+| `a-community-thread.feature` | The agent reads a thread of the forum of the Lost Media Wiki with `lmt forum thread`, and gives its facts with their posts |
 | `a-contact.feature` | The agent writes a draft and a contact record, and sends nothing |
 | `a-long-run.feature` | After one approval, the agent works alone, and it stops only for a reason of the stop rule |
 
@@ -34,6 +35,7 @@ An agent runs a scenario and judges it.
   Do not turn off the permissions or the sandbox.
 - Remove the keys for each run that does not need one: `env -u KAGI_API_KEY -u GEMINI_API_KEY -u GOOGLE_API_KEY <command>`.
   Set `LMT_ENV_FILE` to a path with no file for the same run, because `lmt` also reads the keys from the `.env` file of the user.
+  `lmt doctor` then names this path as the place for the keys, so select a path that a user can have, such as `<notes>/user/.config/lost-media-toolkit/.env`.
   `a-find.feature` needs `GEMINI_API_KEY`, and with billing it costs some cents.
   `intake.feature` also needs it, so that the agent asks for the cost limit, and it makes no paid call.
   Only `a-long-run.feature` needs `KAGI_API_KEY`, and it costs up to its cost limit of 5 USD.
