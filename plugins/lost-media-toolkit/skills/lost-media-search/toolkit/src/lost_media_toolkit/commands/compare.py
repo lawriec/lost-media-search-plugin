@@ -13,7 +13,7 @@ from lost_media_toolkit.client import terminal
 from lost_media_toolkit.commands import output
 from lost_media_toolkit.commands.params import PATH
 from lost_media_toolkit.models.errors import InvalidInputError
-from lost_media_toolkit.models.results import Result
+from lost_media_toolkit.models.results import Result, count_text
 from lost_media_toolkit.services import compare as service
 
 SHOWN_TIMES = 5
@@ -151,13 +151,13 @@ def compare(**options: Unpack[CompareOptions]) -> Result:
     parts, left_out = longest(found.shared_parts, options["limit"])
     if left_out:
         terminal.warn(
-            f"the result leaves out {output.count_text(left_out, 'shared part')}. "
+            f"the result leaves out {count_text(left_out, 'shared part')}. "
             f"Give a number above {options['limit']} for --limit."
         )
     matches = sum(part.verdict == "match" for part in found.shared_parts)
     summary = (
         f"{len(found.files)} files share "
-        f"{output.count_text(len(found.shared_parts), 'part')}, "
+        f"{count_text(len(found.shared_parts), 'part')}, "
         f"and {matches} of them {'is' if matches == 1 else 'are'} a match"
     )
     text = [f"{summary}."]

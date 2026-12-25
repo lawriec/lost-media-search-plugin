@@ -13,7 +13,7 @@ from pathlib import Path
 import libtorrent as lt
 import pytest
 from click.testing import CliRunner, Result
-from lost_media_toolkit.client import bittorrent, state
+from lost_media_toolkit.client import bittorrent
 from lost_media_toolkit.commands.cli import main
 from lost_media_toolkit.models import torrent_files
 from lost_media_toolkit.models.errors import (
@@ -126,7 +126,7 @@ def test_the_scrape_gives_the_seeds_and_the_leechers_of_each_tracker(
     result = invoke("info", str(made.path))
 
     assert result.exit_code == 0, result.output
-    assert f"Scrape of {tracker.url}: 3 seeds, 2 leechers." in result.stdout
+    assert f"Scrape of {tracker.url}: 3 seeders, 2 leechers." in result.stdout
     assert "only metadata proves that a torrent lives" in result.stdout
 
 
@@ -493,10 +493,10 @@ def test_a_folder_of_a_download_that_cannot_be_made_is_refused(
     made = make_torrent(tmp_path, {"a.txt": b"a" * 100})
     out = tmp_path / "out"
 
-    def refuse(_path: Path, _data: object) -> None:
+    def refuse(**_options: object) -> None:
         raise PermissionError(errno.EACCES, "Permission denied")
 
-    monkeypatch.setattr(state, "write_json", refuse)
+    monkeypatch.setattr(tempfile, "mkstemp", refuse)
     args = ["torrent", "get", str(made.path), "--files", "0", "--out", str(out)]
 
     result = CliRunner().invoke(main, [*args, "--json"])

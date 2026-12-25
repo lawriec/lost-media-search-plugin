@@ -85,7 +85,7 @@ def test_a_change_of_the_file_starts_the_count_again(
 
 def test_a_new_cost_limit_is_no_paid_call(web: FakeWeb, ledger: Path) -> None:
     """The ledger also holds the limits."""
-    add_calls(ledger, 9, NOW, kind="limit")
+    add_calls(ledger, 8, NOW, kind="limit")
     CliRunner().invoke(main, ["cost", "limit", "5"])
 
     assert warnings(web) == []

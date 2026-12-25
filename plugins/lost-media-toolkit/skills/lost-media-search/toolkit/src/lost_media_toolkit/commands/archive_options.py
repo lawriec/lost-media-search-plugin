@@ -20,7 +20,7 @@ from lost_media_toolkit.models.captures import (
     Question,
     host_and_path,
 )
-from lost_media_toolkit.models.errors import InvalidInputError
+from lost_media_toolkit.models.errors import NOTHING_SENT, InvalidInputError
 from lost_media_toolkit.models.results import Result
 from lost_media_toolkit.services import archives
 from lost_media_toolkit.services.url_keys import url_key
@@ -192,7 +192,7 @@ def refuse_pattern(url: str, next_step: str) -> None:
     message = f"'{url}' is a pattern, and not a URL."
     raise InvalidInputError(
         message,
-        not_done="the command sent no request.",
+        not_done=NOTHING_SENT,
         next_step=next_step,
         code="not_a_page",
     )
@@ -210,7 +210,7 @@ def start_of(
         message = "there is no URL."
         raise InvalidInputError(
             message,
-            not_done="the command sent no request.",
+            not_done=NOTHING_SENT,
             next_step=f"run `lmt archive {kind} <url>`, or give --resume.",
             code="invalid_input",
         )

@@ -21,6 +21,7 @@ from lost_media_toolkit.commands.params import folder_option
 from lost_media_toolkit.models.clean_text import clean
 from lost_media_toolkit.models.config import VERSION, redact, redact_data
 from lost_media_toolkit.models.errors import (
+    NOTHING_SENT,
     DefectError,
     InvalidInputError,
     Partial,
@@ -90,15 +91,6 @@ class _Run:
 
 def _dumps(data: object, *, indent: int | None = None) -> str:
     return json.dumps(redact_data(data), ensure_ascii=False, indent=indent)
-
-
-def count_text(number: int, noun: str) -> str:
-    """Give a count with its noun, for example "1 page" or "3 entries"."""
-    if number == 1:
-        return f"1 {noun}"
-    if noun.endswith("y"):
-        return f"{number} {noun[:-1]}ies"
-    return f"{number} {noun}{'es' if noun.endswith('s') else 's'}"
 
 
 def saved(path: Path, text_path: Path | None) -> tuple[list[str], list[Path]]:
@@ -178,9 +170,7 @@ def _run(
     terminal.clear_warnings()
     time = search_log.now()
     try:
-        place = folder and files.require_investigation(
-            folder, not_done="the command sent no request."
-        )
+        place = folder and files.require_investigation(folder, not_done=NOTHING_SENT)
     except ToolkitError as error:
         raise _fail(run, error) from error
     with files.selected(place):
@@ -287,11 +277,11 @@ def _succeed(run: _Run, result: Result) -> None:
     count = _item_count(result) if result.count is None else result.count
     if run.json_output:
         short = _short(run.name, result, large=large)
-        run.write_line(short.files, results=count)
+        run.write_line(short.files, results=count, error=result.problem)
         click.echo(_envelope(run.name, summary=short.summary, result=short, error=None))
         return
     text, paths = _plain(run.name, result, large=large)
-    run.write_line([*result.files, *paths], results=count)
+    run.write_line([*result.files, *paths], results=count, error=result.problem)
     terminal.echo(text or result.summary)
 
 

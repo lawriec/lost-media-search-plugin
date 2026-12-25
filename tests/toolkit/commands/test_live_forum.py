@@ -91,7 +91,7 @@ def test_a_page_of_the_forum_from_the_archive(monkeypatch: pytest.MonkeyPatch) -
 
     result = live("thread", ARCHIVED_THREAD)
 
-    sources = [row["source"] for row in result["pages"]]
+    sources = [row["archive"] for row in result["pages"]]
     assert sources == ["wayback", "wayback"], f"{CHANGED} the captures"
     assert "code of conduct" in read(result), f"{CHANGED} the text"
 
@@ -117,7 +117,7 @@ def test_a_thread_of_fandom() -> None:
     first, second = result["pages"]
     assert first["posts"] == FIRST_REPLIES, f"{CHANGED} the first part"
     assert second["posts"], f"{CHANGED} the second part"
-    assert result["thread"]["replies"] > LONG_REPLIES, f"{CHANGED} the count"
+    assert result["thread"]["reply_count"] > LONG_REPLIES, f"{CHANGED} the count"
     assert "popular on many forums" in read(result), f"{CHANGED} the text"
 
 
@@ -126,6 +126,7 @@ def test_the_threads_of_a_wiki_of_fandom() -> None:
     result = live("list", f"{ARCHIVE}/f", "--limit", "5")
 
     assert result["boards"], f"{CHANGED} the categories"
+    assert result["threads"], f"{CHANGED} the list"
     assert all(row["author"] and row["created"] for row in result["threads"]), CHANGED
 
 
@@ -150,8 +151,8 @@ def test_a_thread_of_reddit_from_the_archive() -> None:
 
     text = read(result)
     [captured] = result["pages"]
-    assert captured["source"] == "wayback"
-    assert captured["capture_time"] >= "2025-04-03", f"{CHANGED} the captures"
+    assert captured["archive"] == "wayback"
+    assert captured["timestamp"] >= "2025-04-03", f"{CHANGED} the captures"
     assert result["post_count"] > REDDIT_POSTS, f"{CHANGED} the comments"
     assert result["thread"]["created"] == "2024-03-28T17:41:49Z", f"{CHANGED} the date"
     assert "Very refreshing post and write up." in text, f"{CHANGED} the text"

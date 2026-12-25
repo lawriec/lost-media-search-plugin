@@ -15,19 +15,18 @@ from lost_media_toolkit.commands.forum_text import (
     thread_line,
     thread_text,
 )
-from lost_media_toolkit.commands.output import count_text
+from lost_media_toolkit.commands.log_rules import MAIN_BOARDS
 from lost_media_toolkit.commands.params import (
     PATH,
     check_period,
     period_options,
     refuse,
 )
-from lost_media_toolkit.models.results import Result
+from lost_media_toolkit.models.results import Result, count_text
 from lost_media_toolkit.models.threads import Span
 from lost_media_toolkit.models.timestamps import iso
 from lost_media_toolkit.services import community
 
-FORUM = "forums.lostmediawiki.com"
 MOST_THREAD_PAGES = 50
 MOST_BOARD_PAGES = 5
 
@@ -115,13 +114,14 @@ def thread(**options: Unpack[ThreadOptions]) -> Result:
 
     A page of the forum has 15 posts, and a page of Fandom has 100 replies. A page of
     the forum that does not open comes from its newest capture in the Wayback Machine:
-    source is then wayback, and capture_time is its date. Later posts are not in it.
+    archive is then wayback, and timestamp is the time of the capture. Later posts are
+    not in it.
     missing_pages has the number and the reason of each page that no source gave.
 
     A thread of Reddit is one page, from its newest capture with comments that at most 5
-    tries find. replies is the number that Reddit counts, and post_count is the number
-    in the file. The address needs the subreddit and the ID, so redd.it does not work.
-    --no-archive and a higher --page leave nothing to read, so they give an error.
+    tries find. reply_count is the number that Reddit counts, and post_count is the
+    number in the file. The address needs the subreddit and the ID, so redd.it does not
+    work. --no-archive and a higher --page leave nothing to read, so they give an error.
 
     A long thread needs time: 15 pages of the forum need more than 2 minutes, and 50
     need more than 8. The file comes at the end, so read a long thread in parts with
@@ -140,7 +140,7 @@ def thread(**options: Unpack[ThreadOptions]) -> Result:
     path = files.write_result(
         "forum thread", title, "txt", _bytes(text), out=options["out"]
     )
-    old = [page for page in reading.pages if page.source == "wayback"]
+    old = [page for page in reading.pages if page.archive is not None]
     if old:
         terminal.warn(
             f"{count_text(len(old), 'page')} came from the Wayback Machine, so posts "
@@ -164,8 +164,8 @@ def thread(**options: Unpack[ThreadOptions]) -> Result:
             "pages": [
                 {
                     "number": page.number,
-                    "source": page.source,
-                    "capture_time": page.capture_time,
+                    "archive": page.archive,
+                    "timestamp": page.timestamp,
                     "posts": len(page.posts),
                 }
                 for page in reading.pages
@@ -211,7 +211,7 @@ class ListOptions(TypedDict):
 
 
 @output.command("forum list")
-@click.argument("url", metavar="[BOARD]", default=FORUM)
+@click.argument("url", metavar="[BOARD]", default=MAIN_BOARDS)
 @click.option(
     "--match",
     metavar="WORDS",
@@ -249,9 +249,10 @@ def list_(**options: Unpack[ListOptions]) -> Result:
     (?catId=N). With no BOARD, the command gives the main boards of the forum and
     sends no request. For a wiki of Fandom with no category, boards has its categories.
 
-    threads has title, url, author, created, last_post, replies, board, first_words
-    and sticky, and lmt forum thread takes the url. A field that the site does not give
-    is null: the forum gives no created, and Fandom gives no last_post and no sticky.
+    threads has title, url, author, created, last_post, reply_count, board,
+    first_words and sticky, and lmt forum thread takes the url. A field that the site
+    does not give is null: the forum gives no created, and Fandom gives no last_post
+    and no sticky.
 
     The forum gives the last activity first, with 30 threads on a page. Fandom gives
     the newest thread first, with 100 on a page. --from and --to use the date of the
@@ -282,7 +283,7 @@ def list_(**options: Unpack[ListOptions]) -> Result:
     if found.board is None:
         names = ("match", "limit", "since", "until", "page", "pages")
         refuse(names, "needs the address of a board")
-        summary = f"the {len(boards)} main boards of {FORUM}"
+        summary = f"the {len(boards)} main boards of {MAIN_BOARDS}"
         lines = [f"{summary}:", *boards]
         return Result(summary, text="\n".join(lines), data=data)
     count = count_text(len(found.threads), "thread")

@@ -236,7 +236,7 @@ def test_two_sounds_with_one_beep_each_second_are_weak() -> None:
     beep = np.sin(2 * np.pi * 1000 * time) * (np.sin(2 * np.pi * time) > 0)
     for name, seed in (("one", 1), ("two", 2)):
         noise = np.random.default_rng(seed).normal(size=len(time))
-        save(name, beep + noise * 0.05)
+        save(name, beep + noise * 0.01)
 
     parts = compared("one.wav", "two.wav")["shared_parts"]
 

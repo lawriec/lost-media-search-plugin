@@ -9,9 +9,12 @@ import httpx
 from bs4 import BeautifulSoup
 
 from lost_media_toolkit.client import http, terminal
-from lost_media_toolkit.client.network import NOTHING_SENT
-from lost_media_toolkit.models.captures import Capture
-from lost_media_toolkit.models.errors import InvalidInputError, ServiceFailedError
+from lost_media_toolkit.models.captures import WAYBACK, Capture
+from lost_media_toolkit.models.errors import (
+    NOTHING_SENT,
+    InvalidInputError,
+    ServiceFailedError,
+)
 from lost_media_toolkit.models.threads import (
     Span,
     Thread,
@@ -173,10 +176,10 @@ def _reading(
         author=first.author,
         created=first.created,
         last_post=max(post.created for post in found.posts) if is_complete else None,
-        replies=found.count,
+        reply_count=found.count,
         board=parts["board"],
     )
-    return ThreadReading(facts, 1, [ThreadPage(1, found.posts, "wayback", time)])
+    return ThreadReading(facts, 1, [ThreadPage(1, found.posts, WAYBACK, time)])
 
 
 def _list_command(address: str) -> str:

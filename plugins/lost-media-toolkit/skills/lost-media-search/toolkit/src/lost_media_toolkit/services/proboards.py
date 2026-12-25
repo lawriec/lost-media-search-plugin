@@ -11,8 +11,9 @@ import httpx
 from bs4 import BeautifulSoup
 
 from lost_media_toolkit.client import http, terminal
-from lost_media_toolkit.models.captures import Capture
+from lost_media_toolkit.models.captures import WAYBACK, Capture
 from lost_media_toolkit.models.errors import (
+    NOTHING_SENT,
     InvalidInputError,
     RateLimitedError,
     ServiceFailedError,
@@ -83,7 +84,7 @@ def _wrong_address(url: httpx.URL, example: str) -> InvalidInputError:
     message = f"{url} is not the address that this command needs."
     return InvalidInputError(
         message,
-        not_done="the command sent no request.",
+        not_done=NOTHING_SENT,
         next_step=f"give an address such as {HOME}{example}.",
         code="invalid_input",
     )
@@ -280,14 +281,13 @@ def _read_pages(reader: _Reader, reading: ThreadReading, span: Span) -> bool:
             reading.page_count, is_sure = page.number, True
             break
         if time is None:
-            source, is_sure = "live", True
+            is_sure = True
             reading.page_count = page.count
-        else:
-            source = "wayback"
+        archive = None if time is None else WAYBACK
         if not is_sure:
             count = reader.count_with_captures(page.count)
             reading.page_count = max(reading.page_count, count)
-        reading.pages.append(ThreadPage(number, page.posts, source, time))
+        reading.pages.append(ThreadPage(number, page.posts, archive, time))
         reading.thread = _with(reading, page)
     return is_sure
 
@@ -321,7 +321,7 @@ def _with(reading: ThreadReading, page: ThreadForm) -> Thread:
         facts = replace(facts, author=first.author, created=first.created)
     if page.number == reading.page_count:
         last = page.posts[-1]
-        facts = replace(facts, last_post=last.created, replies=last.number - 1)
+        facts = replace(facts, last_post=last.created, reply_count=last.number - 1)
     return facts
 
 

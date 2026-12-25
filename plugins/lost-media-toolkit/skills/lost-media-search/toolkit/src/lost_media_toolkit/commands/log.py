@@ -18,7 +18,7 @@ from lost_media_toolkit.commands.params import (
     period_options,
 )
 from lost_media_toolkit.models.errors import InvalidInputError
-from lost_media_toolkit.models.results import Result, Shown, sentence
+from lost_media_toolkit.models.results import Result, Shown, count_text, sentence
 from lost_media_toolkit.models.timestamps import first_second, last_second
 from lost_media_toolkit.services import search_log
 from lost_media_toolkit.services.search_log import Entry
@@ -159,7 +159,7 @@ def show(**options: Unpack[LogOptions]) -> Result:
     for problem in log.problems():
         terminal.warn(problem)
     found = [entry for entry in log.entries if _fits(entry, options)]
-    count = output.count_text(len(log.entries), "entry")
+    count = count_text(len(log.entries), "entry")
     if len(found) < len(log.entries):
         count = f"{len(found)} of {count}"
     summary = f"{count} in the search log"

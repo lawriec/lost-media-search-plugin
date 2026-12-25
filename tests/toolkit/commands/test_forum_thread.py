@@ -64,9 +64,9 @@ def test_a_page_gives_each_post_with_its_author_and_its_edit(web: FakeWeb) -> No
     assert thread["author"] == "member-1"
     assert thread["created"] == "2022-08-02T23:49:51Z"
     assert thread["board"] == "Lost media"
-    assert thread["last_post"] is thread["replies"] is None
+    assert thread["last_post"] is thread["reply_count"] is None
     assert result["pages"] == [
-        {"number": 1, "source": "live", "capture_time": None, "posts": 3}
+        {"number": 1, "archive": None, "timestamp": None, "posts": 3}
     ]
     assert (result["page_count"], result["more"]) == (15, True)
 
@@ -150,7 +150,7 @@ def test_the_reader_reads_each_page_with_the_pace_of_the_forum(web: FakeWeb) -> 
     assert set(web.paced) == {(FORUM, 10)}
     assert result["more"] is False
     assert result["thread"]["last_post"] == "2022-09-08T01:14:34Z"
-    assert result["thread"]["replies"] == LAST_POST - 1
+    assert result["thread"]["reply_count"] == LAST_POST - 1
     assert f"--- #{LAST_POST} | " in read(result)
 
 
@@ -201,8 +201,8 @@ def test_a_deleted_thread_comes_from_its_captures(web: FakeWeb) -> None:
 
     result = passed("thread", RULES_ADDRESS)
 
-    assert [row["source"] for row in result["pages"]] == ["wayback", "wayback"]
-    assert result["pages"][0]["capture_time"] == "2026-11-04T09:48:53Z"
+    assert [row["archive"] for row in result["pages"]] == ["wayback", "wayback"]
+    assert result["pages"][0]["timestamp"] == "2026-11-04T09:48:53Z"
     assert len(web.to(FORUM)) == 1
 
 
@@ -216,7 +216,7 @@ def test_a_bad_capture_gives_way_to_an_older_one(web: FakeWeb) -> None:
     addresses = [str(each.url) for each in web.to(PLAYBACK)]
     assert addresses == list(dict.fromkeys(addresses))
     assert addresses[-1].startswith("https://web.archive.org/web/20260929224652id_/")
-    assert result["pages"][0]["source"] == "wayback"
+    assert result["pages"][0]["archive"] == "wayback"
 
 
 def test_another_address_below_the_thread_is_no_capture_of_a_page(
@@ -374,7 +374,7 @@ def test_a_count_from_an_old_capture_does_not_end_a_live_thread(web: FakeWeb) ->
 
     result = passed("thread", RULES_ADDRESS)
 
-    assert [row["source"] for row in result["pages"]] == ["wayback", "live"]
+    assert [row["archive"] for row in result["pages"]] == ["wayback", None]
     assert result["page_count"] == RULES_PAGES
 
 

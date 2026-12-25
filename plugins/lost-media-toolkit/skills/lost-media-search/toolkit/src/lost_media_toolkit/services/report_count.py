@@ -28,17 +28,22 @@ METHOD = re.compile(r"[\W_]*(?:method|query|input|searched)\b[^\w:]*:", re.IGNOR
 LABEL = re.compile(r"[\W_]*\w[\w ]{0,20}[^\w:]*:")
 BLIND_SPOT = "blind spot"
 # "0 results. Blind spot: the scans" is a dead end that also names a blind spot.
-IS_BLIND_SPOT = re.compile(r"(?:^|[:|(])\W*(?:an? |the )?blind spot", re.IGNORECASE)
+IS_BLIND_SPOT = re.compile(
+    r"(?:^|[:|(\u2013\u2014]| - |\b(?:is|was|stays)\b)\W*(?:an? |the )?blind spot",
+    re.IGNORECASE,
+)
 
 
 def read(path: Path) -> tuple[set[int], int]:
     """Give the numbers of the findings, and the count of the dead ends."""
     lines = numbered_lines(path)
     findings, dead_ends = section(lines, "Findings"), section(lines, "Dead ends")
-    starts = (
-        [] if findings is None else [FINDING.match(row) for _, row in findings.lines]
-    )
-    numbers = {int(start[1]) for start in starts if start}
+    rows = [] if findings is None else [text for _, text in findings.lines]
+    starts = [row for row in rows if FINDING.match(row)]
+    # Below a heading, a line can also name another finding.
+    headings = [row for row in starts if HEADING.match(row)]
+    found = map(FINDING.match, headings or starts)
+    numbers = {int(start[1]) for start in found if start}
     return numbers, 0 if dead_ends is None else _count_dead_ends(dead_ends)
 
 

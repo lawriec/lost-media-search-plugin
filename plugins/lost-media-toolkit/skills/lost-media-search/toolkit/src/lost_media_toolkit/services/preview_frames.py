@@ -24,6 +24,7 @@ from lost_media_toolkit.models.errors import (
     ServiceFailedError,
     ToolkitError,
 )
+from lost_media_toolkit.models.results import count_text
 from lost_media_toolkit.models.timestamps import clock
 
 SITE = "https://archive.org"
@@ -114,7 +115,7 @@ class Made:
 
     def heading(self) -> str:
         """Give the number of sheets, and the items that have none."""
-        count = f"{len(self.sheets)} sheet{'' if len(self.sheets) == 1 else 's'}"
+        count = count_text(len(self.sheets), "sheet")
         none = [f"{item} has no preview frames." for item in self.no_frames]
         skipped = [f"Skipped {each.item}: {each.reason}" for each in self.skipped]
         return "\n".join([*none, *skipped, f"{count}{':' if self.sheets else '.'}"])

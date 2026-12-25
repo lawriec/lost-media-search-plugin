@@ -20,7 +20,7 @@ from lost_media_toolkit.commands.params import (
 )
 from lost_media_toolkit.models import config, prices
 from lost_media_toolkit.models.prices import Tokens
-from lost_media_toolkit.models.results import Result
+from lost_media_toolkit.models.results import Result, count_text
 from lost_media_toolkit.services import gemini, ledger, media_source, transcription
 from lost_media_toolkit.services.asked_media import AskedMedia
 from lost_media_toolkit.services.media_source import Span, resolve
@@ -162,7 +162,7 @@ def ask(**options: Unpack[AskOptions]) -> Result:
         ", ".join(filter(None, (f"{each.name}: {each.source.given}", each.range_text)))
         for each in question.media
     ]
-    about = output.count_text(len(names), "source") if several else first.source.name
+    about = count_text(len(names), "source") if several else first.source.name
     return Result(
         summary=f"{answer.model} answered the question about {about}",
         text="\n".join(
@@ -177,7 +177,7 @@ def ask(**options: Unpack[AskOptions]) -> Result:
             "model": answer.model,
             **facts,
             "seconds": answer.seconds,
-            "attempts": answer.attempts,
+            "attempt_count": answer.attempts,
         },
         subject=first.source.name,
         folder=book.folder,

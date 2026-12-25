@@ -7,7 +7,7 @@ import click
 
 from lost_media_toolkit.commands import output
 from lost_media_toolkit.commands.params import PATH
-from lost_media_toolkit.models.results import Result
+from lost_media_toolkit.models.results import Result, count_text
 from lost_media_toolkit.services import saved_page
 
 
@@ -20,12 +20,10 @@ class TextOptions(TypedDict):
 
 
 def _line(page: saved_page.SavedPage) -> str:
-    counts = (
-        f"{page.characters} characters, {output.count_text(page.link_count, 'link')}"
-    )
+    counts = f"{page.characters} characters, {count_text(page.link_count, 'link')}"
     if page.frames:
-        counts += f", {output.count_text(len(page.frames), 'frame')}"
-    title = page.title or page.source
+        counts += f", {count_text(len(page.frames), 'frame')}"
+    title = page.title or page.file
     return f"{page.path}  {title} ({page.charset}, {counts})"
 
 
@@ -54,7 +52,7 @@ def text(**options: Unpack[TextOptions]) -> Result:
     also has the names of pictures in brackets, and it has a tab between two cells of
     a table. A relative link stays relative.
 
-    pages gives for each page its source, title, charset, characters, link_count,
+    pages gives for each page its file, title, charset, characters, link_count,
     frames and path. frames has the address of each frame, and the text of a frame is
     not in the file.
     skipped gives each file that is no page, with the reason.
@@ -69,11 +67,11 @@ def text(**options: Unpack[TextOptions]) -> Result:
     found = saved_page.convert(
         options["files"], out=options["out"], charset=options["charset"]
     )
-    count = output.count_text(len(found.pages), "page")
-    skipped = [f"Skipped {each.source}: {each.reason}" for each in found.skipped]
+    count = count_text(len(found.pages), "page")
+    skipped = [f"Skipped {each.file}: {each.reason}" for each in found.skipped]
     summary = f"the text of {count}"
     if skipped:
-        summary += f", and {output.count_text(len(skipped), 'file')} skipped"
+        summary += f", and {count_text(len(skipped), 'file')} skipped"
     return Result(
         summary,
         text="\n".join([f"The text of {count} is in:", *skipped]),

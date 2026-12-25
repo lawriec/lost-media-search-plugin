@@ -16,14 +16,17 @@ import httpx
 from lost_media_toolkit.client import ports
 from lost_media_toolkit.models import config
 from lost_media_toolkit.models.config import CA_FILE_VARIABLE, CA_FOLDER_VARIABLE
-from lost_media_toolkit.models.errors import NetworkBlockedError, SetupMissingError
+from lost_media_toolkit.models.errors import (
+    NOTHING_SENT,
+    NetworkBlockedError,
+    SetupMissingError,
+)
 
 USER_AGENT = f"lost-media-toolkit/{config.VERSION}"
 SYSTEM_SETTING = "the proxy setting of the system"
 DEFAULT_PORTS = {"http": 80, "https": 443}
 SCHEMES = (*DEFAULT_PORTS, "socks5", "socks5h")
 LAST_PORT = 65535
-NOTHING_SENT = "the command sent no request."
 NO_DATA = "the command got no data from this request."
 
 

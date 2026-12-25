@@ -16,6 +16,7 @@ import httpx
 from lost_media_toolkit.client import http, state
 from lost_media_toolkit.client.policies import HostPolicy
 from lost_media_toolkit.models.errors import (
+    NOTHING_SENT,
     SAME_COMMAND,
     InvalidInputError,
     ServiceFailedError,
@@ -42,7 +43,6 @@ FOLDER = "wiki"
 FORM = {"format": "json", "formatversion": "2"}
 SITE = {"action": "query", "meta": "siteinfo", "siprop": "general|namespaces"}
 CATEGORIES = 14
-NOTHING_SENT = "the command sent no request."
 ADDRESS_ADVICE = (
     "give the host of the wiki, such as lostmediawiki.com or "
     "lostmedia.fandom.com/es, or the full address of its api.php."

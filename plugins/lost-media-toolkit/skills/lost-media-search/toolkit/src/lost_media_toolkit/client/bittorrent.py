@@ -165,7 +165,7 @@ def _scrape(
             if isinstance(alert, lt.scrape_reply_alert):
                 replies[url] = {
                     "tracker": url,
-                    "seeds": alert.complete,
+                    "seeders": alert.complete,
                     "leechers": alert.incomplete,
                 }
             elif isinstance(alert, lt.scrape_failed_alert):

@@ -2,7 +2,7 @@
 
 from collections.abc import Iterator
 
-from lost_media_toolkit.commands.output import count_text
+from lost_media_toolkit.models.results import count_text
 from lost_media_toolkit.models.threads import (
     Board,
     Post,
@@ -49,8 +49,8 @@ def _post_lines(post: Post) -> Iterator[str]:
 
 def _page_lines(page: ThreadPage) -> Iterator[str]:
     source = "live"
-    if page.capture_time is not None:
-        source = f"a capture of the Wayback Machine from {page.capture_time}"
+    if page.archive is not None:
+        source = f"a capture of the Wayback Machine from {page.timestamp}"
     yield f"===== page {page.number}, {source} ====="
     yield ""
     for post in page.posts:
@@ -80,7 +80,8 @@ def missing_lines(reading: ThreadReading) -> list[str]:
 
 def thread_line(thread: Thread) -> str:
     """Give one thread of a list: its title, its address, its facts and its start."""
-    replies = None if thread.replies is None else count_text(thread.replies, "reply")
+    count = thread.reply_count
+    replies = None if count is None else count_text(count, "reply")
     parts = (
         f"{'[fixed] ' if thread.sticky else ''}{thread.title}",
         thread.url,

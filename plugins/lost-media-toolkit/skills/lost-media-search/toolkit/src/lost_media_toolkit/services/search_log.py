@@ -14,6 +14,7 @@ from lost_media_toolkit.client import files, state
 from lost_media_toolkit.models.clean_text import clean
 from lost_media_toolkit.models.config import redact
 from lost_media_toolkit.models.errors import InvalidInputError, ToolkitError
+from lost_media_toolkit.models.results import count_text
 from lost_media_toolkit.models.timestamps import iso_time
 
 FILE = "search-log.jsonl"
@@ -26,7 +27,8 @@ LOCK_SECONDS = 10
 class Entry:
     """One line of the log.
 
-    `results` is None when the command has no number of results. `files` holds paths
+    `results` is None when the command has no number of results. With `results` and
+    `error`, one service answered and another one failed. `files` holds paths
     from the investigation folder. `note` is the result that the agent wrote.
     """
 
@@ -62,13 +64,16 @@ class Entry:
 
     def _result(self) -> str:
         if self.error is not None:
-            return f"error: {self.error}"
+            count = "" if self.results is None else f"{self._count()}, "
+            return f"{count}error: {self.error}"
         if self.note is not None:
             return self.note
         if self.results is None:
             return "done"
-        noun = "result" if self.results == 1 else "results"
-        return f"{self.results or 'no'} {noun}"
+        return self._count()
+
+    def _count(self) -> str:
+        return count_text(self.results, "result") if self.results else "no results"
 
 
 @dataclass(frozen=True)

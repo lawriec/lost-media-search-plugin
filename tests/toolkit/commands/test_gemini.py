@@ -59,13 +59,13 @@ def test_ask_uploads_a_sound_file_and_gives_the_answer(
     assert isinstance(recorded, dict)
     assert result["answer"] == recorded["steps"][-1]["content"][0]["text"]
     assert result["model"] == "gemini-helium"
-    assert result["attempts"] == 1
+    assert result["attempt_count"] == 1
     assert result["range"] is None
     assert (result["source"], result["kind"]) == (str(sound), "audio")
     assert result["duration"] == pytest.approx(3, abs=0.1)
     assert set(result) == {
         *("answer", "model", "source", "kind", "duration", "range", "detail"),
-        *("seconds", "attempts"),
+        *("seconds", "attempt_count"),
     }
     body = sent(web)
     media, question = body["input"]

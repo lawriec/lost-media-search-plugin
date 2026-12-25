@@ -67,7 +67,7 @@ def test_one_call_asks_about_several_sources_with_their_names(
     assert isinstance(recorded, dict)
     assert result["answer"] == recorded["steps"][-1]["content"][0]["text"]
     assert set(result) == {
-        *("answer", "model", "sources", "detail", "seconds", "attempts")
+        *("answer", "model", "sources", "detail", "seconds", "attempt_count")
     }
     first, second = result["sources"]
     assert (first["name"], first["source"]) == ("source 1", str(sound))

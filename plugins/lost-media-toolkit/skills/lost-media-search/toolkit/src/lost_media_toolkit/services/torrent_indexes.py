@@ -14,6 +14,7 @@ import httpx
 
 from lost_media_toolkit.client import http
 from lost_media_toolkit.models.errors import (
+    NOTHING_SENT,
     InvalidInputError,
     NetworkBlockedError,
     Partial,
@@ -33,7 +34,6 @@ from lost_media_toolkit.services.torrent_rows import (
     Row,
 )
 
-NOTHING_SENT = "the command sent no request."
 REFUSALS = (ServiceRefusedError, RateLimitedError)
 CHECK_WORDS = "sintel"
 # Bitsearch and Filemood give this number of torrents on a full page.
@@ -99,7 +99,7 @@ class Answer:
             "total": self.total,
             "more": self.more,
             "reason": None if problem is None else problem.message,
-            "link": self.link,
+            "search_url": self.link,
         }
 
 

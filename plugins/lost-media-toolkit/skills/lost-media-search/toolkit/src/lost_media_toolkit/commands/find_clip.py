@@ -8,7 +8,7 @@ import click
 
 from lost_media_toolkit.commands import output
 from lost_media_toolkit.commands.params import PATH
-from lost_media_toolkit.models.results import Result
+from lost_media_toolkit.models.results import Result, count_text
 from lost_media_toolkit.services import clip_match
 
 VERDICTS = {"match": "a match", "weak": "only a weak match", "none": "no match"}
@@ -104,7 +104,7 @@ def find_clip(**options: Unpack[FindClipOptions]) -> Result:
     alike = {
         match.recording for match in compared.matches if match.verdict == best.verdict
     }
-    count = output.count_text(len(searched), "recording")
+    count = count_text(len(searched), "recording")
     where = count if best.verdict == "none" else f"{len(alike)} of {count}"
     summary = (
         f"{options['clip'].name} ({compared.duration:.1f} s) has "

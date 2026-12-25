@@ -13,7 +13,7 @@ from pathlib import Path
 import click
 from click.core import ParameterSource
 
-from lost_media_toolkit.models.errors import InvalidInputError
+from lost_media_toolkit.models.errors import NOTHING_SENT, InvalidInputError
 from lost_media_toolkit.models.results import Result
 from lost_media_toolkit.models.timestamps import (
     LATEST,
@@ -30,6 +30,8 @@ NO_DIGITS = re.compile(r"[^0-9]")
 WITH_UNIT = re.compile(
     r"([0-9]{1,15}(?:\.[0-9]{1,15})?) ?(KB|MB|GB|TB)?", re.IGNORECASE
 )
+# A longer number is no index, and Python stops at a very long one.
+SHORT_NUMBER = re.compile("[0-9]{1,9}")
 SIZE_UNITS = {"KB": 10**3, "MB": 10**6, "GB": 10**9, "TB": 10**12}
 
 
@@ -124,7 +126,7 @@ class IndexType(click.ParamType):
         self, value: str, param: click.Parameter | None, ctx: click.Context | None
     ) -> int:
         """Give the number, or stop with a usage error."""
-        if not value.isdigit():
+        if not SHORT_NUMBER.fullmatch(value):
             self.fail(f"'{value}' is not a whole number from 0.", param, ctx)
         return int(value)
 
@@ -229,7 +231,7 @@ def check_period(since: str | None, until: str | None) -> None:
         message = f"the first time {iso(since)} is after the last time {iso(until)}."
         raise InvalidInputError(
             message,
-            not_done="the command sent no request.",
+            not_done=NOTHING_SENT,
             next_step="give a --from that is before the --to.",
             code="bad_range",
         )
@@ -266,7 +268,7 @@ def refuse(names: Iterable[str], reason: str) -> None:
         message = f"{', '.join(given)} {reason}."
         raise InvalidInputError(
             message,
-            not_done="the command sent no request.",
+            not_done=NOTHING_SENT,
             next_step="run the command again with options that go together.",
             code="invalid_input",
         )

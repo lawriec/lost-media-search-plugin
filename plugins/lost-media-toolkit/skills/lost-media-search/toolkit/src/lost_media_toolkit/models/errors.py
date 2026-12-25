@@ -18,6 +18,9 @@ from lost_media_toolkit.models.codes import (
 SAME_COMMAND = "run the same command again"
 
 
+NOTHING_SENT = "the command sent no request."
+
+
 @dataclass
 class Partial:
     """What a command saved before it stopped: data, files and plain text."""

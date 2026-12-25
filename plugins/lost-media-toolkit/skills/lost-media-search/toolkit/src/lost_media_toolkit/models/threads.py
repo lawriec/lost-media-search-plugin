@@ -7,7 +7,6 @@ from collections.abc import Generator
 from contextlib import contextmanager
 from dataclasses import dataclass, field
 from datetime import UTC, datetime
-from typing import Literal
 from urllib.parse import urljoin
 
 from lost_media_toolkit.models.errors import (
@@ -19,8 +18,6 @@ from lost_media_toolkit.models.errors import (
 from lost_media_toolkit.models.timestamps import iso_time
 
 FIRST_WORDS = 200
-
-type Source = Literal["live", "wayback"]
 
 
 @dataclass(frozen=True)
@@ -36,7 +33,7 @@ class Board:
 
 @dataclass(frozen=True)
 class Thread:
-    """One thread. `replies` does not count the first post."""
+    """One thread. `reply_count` does not count the first post."""
 
     site: str
     id: str
@@ -45,7 +42,7 @@ class Thread:
     author: str | None = None
     created: str | None = None
     last_post: str | None = None
-    replies: int | None = None
+    reply_count: int | None = None
     board: str | None = None
     first_words: str | None = None
     sticky: bool | None = None
@@ -85,12 +82,15 @@ class Post:
 
 @dataclass(frozen=True)
 class ThreadPage:
-    """One page of a thread that a reader read, and where the page came from."""
+    """One page of a thread that a reader read.
+
+    A page of a capture has the archive and the time of the capture.
+    """
 
     number: int
     posts: tuple[Post, ...]
-    source: Source = "live"
-    capture_time: str | None = None
+    archive: str | None = None
+    timestamp: str | None = None
 
 
 @dataclass(frozen=True)

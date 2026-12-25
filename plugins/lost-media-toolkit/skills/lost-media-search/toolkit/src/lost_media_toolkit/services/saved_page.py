@@ -27,7 +27,7 @@ WEB_ARCHIVE = b"bplist"
 class SavedPage:
     """One page, with the file of its text. `frames` has the address of each frame."""
 
-    source: str
+    file: str
     title: str
     charset: str
     characters: int
@@ -40,7 +40,7 @@ class SavedPage:
 class Skipped:
     """A file that has no text to give, and the reason."""
 
-    source: str
+    file: str
     reason: str
 
 
@@ -103,7 +103,7 @@ def _convert(
     # An entity such as `&#xD800;` gives half of a character, which UTF-8 does not have.
     data = f"{content}\n".encode(errors="replace")
     return SavedPage(
-        source=str(source),
+        file=str(source),
         title=page.title,
         charset=used,
         characters=len(page.text),
@@ -192,7 +192,7 @@ def convert(
             error.partial = Partial(result.data(), paths, done if paths else "")
             raise
     if not result.pages:
-        reasons = " ".join(f"{each.source}: {each.reason}" for each in result.skipped)
+        reasons = " ".join(f"{each.file}: {each.reason}" for each in result.skipped)
         message = f"no file is a page. {reasons}"
         raise InvalidInputError(
             message,

@@ -1,6 +1,5 @@
 """The plain text of the results of `lmt archive`."""
 
-from lost_media_toolkit.commands.output import count_text
 from lost_media_toolkit.models.captures import (
     COMMON_CRAWL,
     COUNT_NAMES,
@@ -11,6 +10,7 @@ from lost_media_toolkit.models.captures import (
     Counts,
     Question,
 )
+from lost_media_toolkit.models.results import count_text
 from lost_media_toolkit.models.timestamps import iso
 from lost_media_toolkit.services.page_changes import KINDS, Changes
 

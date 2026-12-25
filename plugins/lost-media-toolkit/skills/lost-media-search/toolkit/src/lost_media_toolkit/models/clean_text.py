@@ -19,10 +19,13 @@ _TIME = r"\d{1,6}(?::\d\d?){0,2}(?:\.\d{1,6})?"
 # A search operator, the name of a wiki page, a time, a drive of Windows and a file with
 # a range such as film.mp4@0:10-0:40 are no user name, although an address with no
 # scheme can have the same form.
-_NO_USER = (
+_OPERATORS = (
     r"-?(?:acct|allin\w+|author|bcc|category|cc|creator|e-?mail|file|from|image"
     r"|inanchor|intext|intitle|inurl|mailto|media|news|sender|site|sip|talk|template"
-    r"|to|uploader|xmpp):|\d{1,2}:\d\d@|[a-z]:\\"
+    r"|to|uploader|xmpp)"
+)
+_NO_USER = (
+    r"\d{1,2}:\d\d@|[a-z]:\\"
     rf"|[\w.+~%@-]{{1,100}}@{_TIME}-{_TIME}(?=[\s\"',]|$)"
 )
 # The range of a file in seconds, such as 1.5-2.5, is no host.
@@ -59,8 +62,9 @@ def _private_parts(marks: _Marks) -> tuple[tuple[re.Pattern[str], str], ...]:
         rf"(?:(?!{at}|{colon}{slash}{slash})\S){{0,200}}{at}(?:(?:(?!{end}|{at})\S)*{at})*)"
     )
     bare_sign_in = (
-        rf"(?:(?<![^\s\"'(,|=])|(?<=[\d_*]/))(?!{_NO_USER})"
-        rf"[\w.+~%@-]{{1,100}}?{colon}{no_port}(?!{at})[^\s/?&]{{1,200}}{at}(?={_HOST})"
+        rf"(?:(?<![^\s\"'(,|=])|(?<=[\d_*]/))(?!{_OPERATORS}{colon}|{_NO_USER})"
+        rf"[\w.+~%@-]{{1,100}}?{colon}{no_port}(?!{at})"
+        rf"(?:(?!{slash})[^\s/?&]){{1,200}}{at}(?={_HOST})"
     )
     secret_field = (
         rf"((?:(?<!\w)(?:{_PRIVATE_FIELDS})"
@@ -68,12 +72,16 @@ def _private_parts(marks: _Marks) -> tuple[tuple[re.Pattern[str], str], ...]:
         rf"(?:(?!{marks.stop})[^\s\"&])+"
     )
     # A private torrent tracker has the key of its user in the path.
-    tracker_key = rf"({slash})(?=[a-z]*\d)[0-9a-z]{{16,64}}(?={slash}announce(?![a-z]))"
+    key = r"(?=[a-z]*\d)[0-9a-z]{16,64}"
+    page = "(?:announce|scrape)"
+    key_before = rf"({slash}){key}(?={slash}{page}(?![a-z]))"
+    key_after = rf"({slash}{page}{slash}){key}(?![0-9a-z])"
     return (
         (re.compile(sign_in, re.IGNORECASE), r"\1"),
         (re.compile(bare_sign_in, re.IGNORECASE), ""),
         (re.compile(secret_field, re.IGNORECASE), rf"\1{HIDDEN}"),
-        (re.compile(tracker_key, re.IGNORECASE), rf"\1{HIDDEN}"),
+        (re.compile(key_before, re.IGNORECASE), rf"\1{HIDDEN}"),
+        (re.compile(key_after, re.IGNORECASE), rf"\1{HIDDEN}"),
     )
 
 

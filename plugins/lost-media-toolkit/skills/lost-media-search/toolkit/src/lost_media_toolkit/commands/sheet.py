@@ -8,7 +8,7 @@ import click
 from lost_media_toolkit.client.contact_sheet import MOST_COLUMNS
 from lost_media_toolkit.commands import output
 from lost_media_toolkit.commands.params import PATH
-from lost_media_toolkit.models.results import Result
+from lost_media_toolkit.models.results import Result, count_text
 from lost_media_toolkit.services import preview_frames
 
 
@@ -71,12 +71,12 @@ def sheet(**options: Unpack[SheetOptions]) -> Result:
         out=options["out"],
     )
     made = preview_frames.make(job)
-    summary = output.count_text(len(made.sheets), "sheet")
+    summary = count_text(len(made.sheets), "sheet")
     if made.no_frames:
-        count = output.count_text(len(made.no_frames), "item")
+        count = count_text(len(made.no_frames), "item")
         summary += f", {count} with no preview frames"
     if made.skipped:
-        summary += f", {output.count_text(len(made.skipped), 'item')} skipped"
+        summary += f", {count_text(len(made.skipped), 'item')} skipped"
     return Result(
         summary,
         text=made.heading(),

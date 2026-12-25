@@ -24,11 +24,12 @@ from lost_media_toolkit.commands.torrent_text import (
     torrent_line,
 )
 from lost_media_toolkit.models.errors import (
+    NOTHING_SENT,
     InvalidInputError,
     Partial,
     ServiceFailedError,
 )
-from lost_media_toolkit.models.results import Result
+from lost_media_toolkit.models.results import Result, count_text
 from lost_media_toolkit.models.torrent_files import Facts, FileRow, size_text
 from lost_media_toolkit.services import torrent, torrent_indexes
 
@@ -61,7 +62,7 @@ def scrape_line(answer: dict[str, object]) -> str:
     if "error" in answer:
         return f"Scrape of {answer['tracker']}: {answer['error']}."
     return (
-        f"Scrape of {answer['tracker']}: {answer['seeds']} seeds, "
+        f"Scrape of {answer['tracker']}: {answer['seeders']} seeders, "
         f"{answer['leechers']} leechers."
     )
 
@@ -70,7 +71,7 @@ def info_text(facts: Facts) -> str:
     """Give the plain text above the file list."""
     lines = [
         (
-            f"{facts.name}: {output.count_text(len(facts.files), 'file')}, "
+            f"{facts.name}: {count_text(len(facts.files), 'file')}, "
             f"{size_text(facts.total_size or 0)}, infohash {facts.infohash}."
         ),
         (
@@ -157,7 +158,7 @@ def search(**options: Unpack[SearchOptions]) -> Result:
         message = "the search has no words."
         raise InvalidInputError(
             message,
-            not_done=torrent_indexes.NOTHING_SENT,
+            not_done=NOTHING_SENT,
             next_step="give a title or a file name, for example "
             "`lmt torrent search sintel`.",
             code="no_query",
@@ -179,7 +180,8 @@ def search(**options: Unpack[SearchOptions]) -> Result:
     stopped = stopped_lines(answers)
     for line in [*index_lines(problems), *stopped]:
         terminal.warn(line)
-    count = output.count_text(len(rows), "torrent") if rows else "no torrents"
+    failures = (answer.error or answer.stopped for answer in answers)
+    count = count_text(len(rows), "torrent") if rows else "no torrents"
     summary = f"{count} for '{words}'"
     heading = [
         f"{summary}{':' if rows else '.'}",
@@ -196,6 +198,7 @@ def search(**options: Unpack[SearchOptions]) -> Result:
         items_field="torrents",
         last_line=MAGNET_FORM if rows else None,
         subject=words,
+        problem=next((each.code for each in failures if each is not None), None),
     )
 
 
@@ -257,7 +260,7 @@ def info(**options: Unpack[InfoOptions]) -> Result:
     """
     facts = torrent.examine(options["source"], options["timeout"])
     return Result(
-        summary=f"{facts.name}: {output.count_text(len(facts.files), 'file')}, "
+        summary=f"{facts.name}: {count_text(len(facts.files), 'file')}, "
         f"{size_text(facts.total_size or 0)}",
         text=info_text(facts),
         data=asdict(facts),
@@ -379,7 +382,7 @@ def get(**options: Unpack[GetOptions]) -> Result:
             partial=Partial(result=data, files=saved, text=text),
         )
     return Result(
-        summary=f"{output.count_text(len(done.chosen), 'file')} complete in {dest}",
+        summary=f"{count_text(len(done.chosen), 'file')} complete in {dest}",
         text=text,
         data=data,
         files=saved,

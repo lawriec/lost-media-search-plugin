@@ -7,7 +7,6 @@ import click
 
 from lost_media_toolkit.client import files, http, terminal
 from lost_media_toolkit.commands import output, wiki_text
-from lost_media_toolkit.commands.output import count_text
 from lost_media_toolkit.commands.params import PATH, period_options, refuse
 from lost_media_toolkit.commands.wiki_comments import comments
 from lost_media_toolkit.commands.wiki_options import (
@@ -24,7 +23,7 @@ from lost_media_toolkit.commands.wiki_options import (
     with_page_examples,
 )
 from lost_media_toolkit.models.errors import ToolkitError
-from lost_media_toolkit.models.results import Result
+from lost_media_toolkit.models.results import Result, count_text
 from lost_media_toolkit.services import wiki, wiki_api, wiki_pages, wikidata
 from lost_media_toolkit.services.wiki_api import Found, Part, Wiki
 from lost_media_toolkit.services.wiki_pages import Texts

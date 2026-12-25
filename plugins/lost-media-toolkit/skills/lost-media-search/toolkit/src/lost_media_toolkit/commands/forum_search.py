@@ -7,7 +7,6 @@ from typing import Any, TypedDict, Unpack
 import click
 
 from lost_media_toolkit.commands import output
-from lost_media_toolkit.commands.output import count_text
 from lost_media_toolkit.commands.params import (
     DAY,
     ListType,
@@ -23,7 +22,7 @@ from lost_media_toolkit.commands.search_text import (
 )
 from lost_media_toolkit.models import config
 from lost_media_toolkit.models.errors import Partial, SetupMissingError
-from lost_media_toolkit.models.results import Result, Shown
+from lost_media_toolkit.models.results import Result, Shown, count_text
 from lost_media_toolkit.models.search import WEB, Row
 from lost_media_toolkit.models.timestamps import iso
 from lost_media_toolkit.services import community, ledger

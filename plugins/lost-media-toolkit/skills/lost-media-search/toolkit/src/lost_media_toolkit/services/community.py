@@ -11,9 +11,9 @@ from dataclasses import dataclass, field, replace
 import httpx
 
 from lost_media_toolkit.client import http
-from lost_media_toolkit.client.network import NOTHING_SENT
 from lost_media_toolkit.models import prices
 from lost_media_toolkit.models.errors import (
+    NOTHING_SENT,
     InvalidInputError,
     ServiceFailedError,
     ServiceRefusedError,

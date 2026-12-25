@@ -66,6 +66,7 @@ IMAGE_FACTS = {"url": "url", "width": "width", "height": "height"}
 TOO_MANY = 429
 ONE_DAY = timedelta(days=1)
 DAY_CHARACTERS = len("2026-12-21")
+MIDNIGHT = "T00:00:00Z"
 TAG = re.compile(r"</?[a-zA-Z][^<>]*>")
 
 
@@ -318,7 +319,8 @@ def _row(data: Mapping[str, Any], url: str, kind: str) -> Row:
         title=_plain(data.get("title")) or url,
         url=url,
         snippet=_plain(data.get("snippet")),
-        date=_text(data.get("time")),
+        # The service gives a day with no known time as its midnight.
+        date=(_text(data.get("time")) or "").removesuffix(MIDNIGHT) or None,
         facts=facts,
     )
 

@@ -10,10 +10,9 @@ import click
 
 from lost_media_toolkit.client import files, terminal
 from lost_media_toolkit.commands.params import check_period
-from lost_media_toolkit.models.errors import InvalidInputError
+from lost_media_toolkit.models.errors import NOTHING_SENT, InvalidInputError
 from lost_media_toolkit.models.results import Result
 from lost_media_toolkit.services.wiki import Kind, Period
-from lost_media_toolkit.services.wiki_api import NOTHING_SENT
 from lost_media_toolkit.services.wiki_pages import Wanted
 
 STANDARD_INPUT = "-"

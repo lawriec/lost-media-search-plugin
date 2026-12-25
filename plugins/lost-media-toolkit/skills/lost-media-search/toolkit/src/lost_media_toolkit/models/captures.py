@@ -3,7 +3,7 @@
 import hashlib
 import re
 from collections import Counter
-from collections.abc import Callable
+from collections.abc import Callable, Mapping
 from dataclasses import asdict, dataclass, field
 from typing import Any, Literal
 from urllib.parse import unquote
@@ -197,6 +197,12 @@ class Answer:
             data["crawls_read"] = self.crawls_read
             data["crawls_not_read"] = self.crawls_not_read
         return data
+
+
+def problem_of(answers: Mapping[str, Answer]) -> str | None:
+    """Give the code of the first archive that failed, or None."""
+    errors = (answer.error for answer in answers.values())
+    return next((error.code for error in errors if error is not None), None)
 
 
 @dataclass

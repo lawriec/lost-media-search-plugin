@@ -54,7 +54,7 @@ def test_the_file_has_the_title_the_text_and_the_links() -> None:
         "Lost tapes\n\nLost tapes\nThe list\n\nLinks:\nlist.html  The list\n"
     )
     assert page == {
-        "source": "page.asp",
+        "file": "page.asp",
         "title": "Lost tapes",
         "charset": "ascii",
         "characters": len("Lost tapes\nThe list"),
@@ -158,8 +158,8 @@ def test_one_bad_file_does_not_stop_the_others() -> None:
     result = envelope_of(*bad, "page.html")["result"]
     shown = run(*bad, "page.html").stdout
 
-    assert [page["source"] for page in result["pages"]] == ["page.html"]
-    assert [each["source"] for each in result["skipped"]] == list(bad)
+    assert [page["file"] for page in result["pages"]] == ["page.html"]
+    assert [each["file"] for each in result["skipped"]] == list(bad)
     for each, (_body, word) in zip(result["skipped"], bad.values(), strict=True):
         assert word in each["reason"]
     assert "Skipped empty.html: the file is empty." in shown
@@ -227,5 +227,5 @@ def test_a_place_that_cannot_be_written_keeps_the_texts_before_it() -> None:
     envelope = envelope_of("a.html", "b.html", "--out", "out")
 
     assert envelope["error"]["code"] == "not_writable"
-    assert [page["source"] for page in envelope["result"]["pages"]] == ["a.html"]
+    assert [page["file"] for page in envelope["result"]["pages"]] == ["a.html"]
     assert envelope["files"] == [str(Path("out", "a.html.txt").resolve())]

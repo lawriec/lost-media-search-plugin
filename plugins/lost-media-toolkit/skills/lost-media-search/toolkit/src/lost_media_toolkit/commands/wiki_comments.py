@@ -9,9 +9,8 @@ import click
 
 from lost_media_toolkit.client import files, http, terminal
 from lost_media_toolkit.commands import output
-from lost_media_toolkit.commands.output import count_text
 from lost_media_toolkit.commands.params import PATH
-from lost_media_toolkit.models.results import Result, Shown
+from lost_media_toolkit.models.results import Result, Shown, count_text
 from lost_media_toolkit.services import wiki_api
 from lost_media_toolkit.services import wiki_comments as service
 from lost_media_toolkit.services.wiki_comments import Article

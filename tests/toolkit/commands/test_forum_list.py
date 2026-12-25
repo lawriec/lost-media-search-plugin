@@ -80,7 +80,7 @@ def test_a_board_of_the_forum(web: FakeWeb) -> None:
     assert first["url"] == f"https://{FORUM}/thread/11497"
     assert first["author"] == "member-6"
     assert first["last_post"] == "2026-07-27T13:06:48Z"
-    assert (first["replies"], first["sticky"], first["created"]) == (92, True, None)
+    assert (first["reply_count"], first["sticky"], first["created"]) == (92, True, None)
     assert first["first_words"].startswith("Hello everyone!")
     assert second["sticky"] is False
     assert result["board"]["name"] == "Lost media"

@@ -26,6 +26,13 @@ CLOSED = r"closed|done|finished|resolved|withdrawn|dropped|dead end"
 CLOSED_FIELD = re.compile(rf"(?:{CLOSED})(?: on)?(?: \d{{4}}-\d\d-\d\d)?")
 # "Closed captions" and "done in part" call nothing closed.
 AFTER_CLOSED = r"[\s*_`]*(?:$|[^\w\s(]|\d{4}-\d|(?:on|because)\b)"
+# These forms are not so clear, so the list has the item, and no point is about it.
+SEEMS_CLOSED = re.compile(
+    rf"\W*(?:{CLOSED})\b(?!\W*(?:in part|part(?:ly|ially))\b)"
+    r"\W*(?:$|[(\[]|\d{4}|(?:on|because|by)\b)"
+    rf"|.*\((?:{CLOSED})\)\W*$|(?:{CLOSED}) (?:leads|entries)\W*$",
+    re.IGNORECASE,
+)
 CHECKED = re.compile(r"\s*[-*+]\s*\[x\]", re.IGNORECASE)
 STATE = re.compile(r"[\W_]*state\W*:(.*)", re.IGNORECASE)
 
@@ -94,15 +101,29 @@ def _open_items(found: Section, kind: Kind, not_read: list[Note]) -> list[Item]:
         rest = kind.start.sub("", full, 1)
         texts = [each.strip(" :*") for each in FIELD_END.split(rest)]
         fields = [each for each in texts if each] or [""]
-        if not _is_closed(found.lines[index:end], fields, kind):
-            text = "\n".join(each for _, each in found.lines[index:end])
-            items.append(Item(found.lines[index][0], name, fields, text))
+        lines = found.lines[index:end]
+        if not _is_closed(lines, fields, kind):
+            text = "\n".join(each for _, each in lines)
+            above = _heading_above(found.lines[:index])
+            states = [*_states(lines), fields[0], fields[-1], above]
+            closed = any(map(SEEMS_CLOSED.match, states))
+            items.append(Item(lines[0][0], name, fields, text, closed))
     return items
 
 
-def _is_closed(lines: list[tuple[int, str]], fields: list[str], kind: Kind) -> bool:
+def _states(lines: list[tuple[int, str]]) -> list[str]:
+    """Give the text of each line `State` of an item."""
     below = [STATE.match(text) for _, text in lines[1:]]
-    states = [state[1].strip() for state in below if state]
+    return [state[1].strip() for state in below if state]
+
+
+def _heading_above(lines: list[tuple[int, str]]) -> str:
+    headings = (HEADING.match(text) for _, text in reversed(lines))
+    return next((heading[2] for heading in headings if heading), "")
+
+
+def _is_closed(lines: list[tuple[int, str]], fields: list[str], kind: Kind) -> bool:
+    states = _states(lines)
     if not HEADING.match(lines[0][1]):
         # The fields between them tell what the lead is, such as "Closed in 1983".
         states += [fields[0], fields[-1]]

@@ -92,8 +92,8 @@ def test_a_thread_comes_from_its_newest_capture_and_reddit_gets_no_request(
     assert result["pages"] == [
         {
             "number": 1,
-            "source": "wayback",
-            "capture_time": "2025-04-03T01:09:31Z",
+            "archive": "wayback",
+            "timestamp": "2025-04-03T01:09:31Z",
             "posts": 5,
         }
     ]
@@ -106,7 +106,7 @@ def test_a_thread_comes_from_its_newest_capture_and_reddit_gets_no_request(
     )
     assert thread["title"].startswith("[Partially lost] Kids in the Hall sketch")
     assert (thread["author"], thread["board"]) == ("member-1", "r/lostmedia")
-    assert (thread["created"], thread["replies"]) == ("2024-03-28T17:41:49Z", 24)
+    assert (thread["created"], thread["reply_count"]) == ("2024-03-28T17:41:49Z", 24)
 
 
 @pytest.mark.parametrize("name", ["old", "present"])
@@ -137,7 +137,7 @@ def test_a_page_of_2018_to_2023_has_its_facts_in_a_script(web: FakeWeb) -> None:
     text = read(result)
     assert result["thread"]["title"] == "Missing 'Planes' short."
     assert result["thread"]["created"] == "2020-11-24T12:56:59Z"
-    assert result["thread"]["replies"] == COUNTED
+    assert result["thread"]["reply_count"] == COUNTED
     assert head_of(text, 3).endswith("| 2020-11-24T13:55:52Z | reply to #2")
     assert head_of(text, 4).endswith("| edited 2020-11-26T21:44:53Z")
     assert "- https://foodfunfamily.com/planes-fire-rescue-blu-ray/" in text
@@ -166,7 +166,7 @@ def test_a_capture_with_no_comments_gives_way_to_an_older_one(web: FakeWeb) -> N
 
     result = passed("thread", THREAD)
 
-    assert result["pages"][0]["capture_time"] == "2024-01-01T00:00:00Z"
+    assert result["pages"][0]["timestamp"] == "2024-01-01T00:00:00Z"
     assert len(web.to(PLAYBACK)) == CAPTURES
 
 
@@ -178,7 +178,7 @@ def test_a_thread_with_no_captured_comment_gives_its_first_post(web: FakeWeb) ->
 
     assert code == 0
     result = envelope["result"]
-    assert result["pages"][0]["capture_time"] == "2025-01-01T00:00:00Z"
+    assert result["pages"][0]["timestamp"] == "2025-01-01T00:00:00Z"
     assert result["pages"][0]["posts"] == 1
     assert result["thread"]["last_post"] is None
     warnings = " ".join(envelope["warnings"])
@@ -214,7 +214,7 @@ def test_an_old_page_can_have_a_count_with_no_number(web: FakeWeb) -> None:
     """The link to the comments then has only the word."""
     captured(web, page("old", (">24 comments<", ">comment<")))
 
-    assert passed("thread", THREAD)["thread"]["replies"] == 0
+    assert passed("thread", THREAD)["thread"]["reply_count"] == 0
 
 
 def test_a_post_can_be_a_link_or_a_picture(web: FakeWeb) -> None:
@@ -306,7 +306,7 @@ def test_a_page_with_no_thread_gives_way_to_an_older_capture(web: FakeWeb) -> No
 
     result = passed("thread", THREAD)
 
-    assert result["pages"][0]["capture_time"] == "2024-01-01T00:00:00Z"
+    assert result["pages"][0]["timestamp"] == "2024-01-01T00:00:00Z"
 
 
 def test_a_thread_with_no_good_capture_has_its_own_code(web: FakeWeb) -> None:
@@ -467,7 +467,7 @@ def test_each_capture_of_a_short_list_is_tried(web: FakeWeb) -> None:
     nothing = [html_answer(200, "<html>Log in</html>") for _ in range(4)]
     captured(web, *nothing, page("present"))
 
-    assert passed("thread", THREAD)["pages"][0]["capture_time"].startswith("2021")
+    assert passed("thread", THREAD)["pages"][0]["timestamp"].startswith("2021")
 
 
 def test_a_long_list_tells_how_many_captures_were_not_tried(web: FakeWeb) -> None:

@@ -8,7 +8,11 @@ from typing import Any
 import httpx
 
 from lost_media_toolkit.client import http, terminal
-from lost_media_toolkit.models.errors import InvalidInputError, ToolkitError
+from lost_media_toolkit.models.errors import (
+    NOTHING_SENT,
+    InvalidInputError,
+    ToolkitError,
+)
 from lost_media_toolkit.models.threads import (
     Board,
     BoardPage,
@@ -59,7 +63,7 @@ def _part(url: httpx.URL, form: re.Pattern[str], example: str) -> re.Match[str]:
     message = f"{url} is not the address that this command needs."
     raise InvalidInputError(
         message,
-        not_done="the command sent no request.",
+        not_done=NOTHING_SENT,
         next_step=f"give an address such as https://{url.host}{example}.",
         code="invalid_input",
     )
@@ -74,7 +78,7 @@ def _thread(base: str, data: Data) -> Thread:
         title=data["title"] or "",
         author=data["createdBy"]["name"],
         created=utc(data["creationDate"]["epochSecond"]),
-        replies=data["postCount"],
+        reply_count=data["postCount"],
         board=data["forumName"],
     )
 
@@ -243,7 +247,7 @@ def _end(reading: ThreadReading, number: int, read: int) -> None:
     reading.page_count = number
     last = reading.pages[-1].posts[-1].created
     reading.thread = replace(reading.thread, last_post=last)
-    total = reading.thread.replies or 0
+    total = reading.thread.reply_count or 0
     if read == 0 and total > PAGE:
         raise form_changed(reading.thread.url, f"it has no reply, and counts {total}")
     if read < total:
