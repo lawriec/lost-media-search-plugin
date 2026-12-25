@@ -251,3 +251,8 @@ def test_the_charset_of_a_binary_body_is_in_small_letters() -> None:
     """The header gives it, and nothing decodes the body."""
     assert pages.charset_of(b"%PDF", "application/pdf; charset=UTF-8") == "utf-8"
     assert pages.charset_of(b"%PDF", "application/pdf") is None
+
+
+def test_a_binary_body_has_no_charset() -> None:
+    """Its many NUL characters are no damage of a text."""
+    assert pages.detect(bytes(range(256)) + b"\0" * 100) is None

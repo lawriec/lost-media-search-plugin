@@ -21,7 +21,6 @@ from lost_media_toolkit.services import html_page
 BINARY = "bin"
 # These charsets decode almost each body, and a page in one of them has a mark.
 WIDE = ("utf-16", "utf-32")
-CONTROL = re.compile(rb"[\x01-\x08\x0e-\x1a\x1c-\x1f]")
 # ISO-8859-1 decodes each body. Such a character shows that it is the wrong charset.
 C1_CONTROL = re.compile("[\x80-\x9f]")
 # Many old pages name the smaller charset, and use characters that only the larger one
@@ -135,18 +134,16 @@ def _is_utf_8(body: bytes) -> bool:
 def detect(body: bytes) -> str | None:
     """Give the charset of a body that declares none, or None for a binary body."""
     if b"\0" in body:
-        # A long text in Japanese or Chinese in UTF-16 has only some NUL characters.
+        # Each byte of a Russian text in UTF-16 can be ASCII, and a long text in
+        # Japanese has only some NUL characters.
         wide = chardet.detect(body)["encoding"]
         if wide and wide.lower().startswith(WIDE):
             return wide.lower()
-    most = len(body) * MOST_DAMAGED
-    # A text in UTF-16 has many NUL or control characters, and all its bytes can be
-    # ASCII. A few of them in another text are damage.
-    is_wide = body.count(0) > most or len(CONTROL.findall(body)) > most
-    if not is_wide:
+    if body.count(0) < len(body) * MOST_DAMAGED:
+        # A few NUL characters are damage of a text.
         body = body.replace(b"\0", b"")
     # ISO-2022-JP has only ASCII bytes, with escape characters.
-    if not is_wide and b"\x1b" not in body and _is_utf_8(body):
+    if b"\x1b" not in body and _is_utf_8(body):
         return "ascii" if body.isascii() else "utf-8"
     found = chardet.detect(
         body, encoding_era=EncodingEra.MODERN_WEB, prefer_superset=True
