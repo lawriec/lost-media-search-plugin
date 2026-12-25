@@ -42,6 +42,8 @@ The table has each option for a thing that more than one command can have, and t
 - `--resume` of `archive list` stands alone, and `wiki` needs the arguments of the first command again.
 - An option that limits the work, and not the results, has its own name: `--max-size`, `--max-crawls` and `--pages`.
 - `--in` names the archive in `lmt archive`, and the parent folder of the new folder in `lmt init`.
+- `--word` of `archive list` and `archive summary` takes one text, which the address must hold as it is.
+  `--words` of `forum list` takes words, and a thread must hold each one of them.
 - An option has one name, and the help shows it.
 
 ## The fields of a result

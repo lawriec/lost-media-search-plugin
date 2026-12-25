@@ -49,7 +49,7 @@ def test_with_no_address_the_command_gives_the_boards(web: FakeWeb) -> None:
     assert f"Lost media | {BOARD}/lost-media" in call("list").stdout
 
 
-@pytest.mark.parametrize("option", ["--match", "--from", "--limit", "--pages"])
+@pytest.mark.parametrize("option", ["--words", "--from", "--limit", "--pages"])
 def test_a_filter_needs_a_board(web: FakeWeb, option: str) -> None:
     """The list of the boards has no threads to filter."""
     error = failed("list", option, VALUES.get(option, "2"))["error"]
@@ -59,12 +59,12 @@ def test_a_filter_needs_a_board(web: FakeWeb, option: str) -> None:
     assert not web.requests
 
 
-def test_a_match_reads_each_form_of_an_accent(web: FakeWeb) -> None:
+def test_the_words_agree_with_each_form_of_an_accent(web: FakeWeb) -> None:
     """The accent can be a part of the letter, or a character after it."""
     title = ("The Lost Media and", "The Lost Pok\u00e9mon and")
     web.add(f"{FORUM}/board/2", changed_page("board", title))
 
-    result = passed("list", BOARD, "--match", "Poke\u0301mon", "--pages", "1")
+    result = passed("list", BOARD, "--words", "Poke\u0301mon", "--pages", "1")
 
     assert len(result["threads"]) == 1
 
@@ -117,25 +117,25 @@ def test_a_board_with_no_thread_is_an_error(web: FakeWeb) -> None:
     assert failed("list", BOARD)["error"]["code"] == "form_changed"
 
 
-def test_the_words_of_a_match_are_in_the_title_or_the_first_words(web: FakeWeb) -> None:
-    """The match reads the first pages of the board, and case has no effect."""
+def test_the_words_are_in_the_title_or_the_first_words(web: FakeWeb) -> None:
+    """The command reads the first pages of the board, and case has no effect."""
     pages = [
         changed_page("board", ('"state-selected"><a>1<', f'"state-selected"><a>{n}<'))
         for n in range(1, 6)
     ]
     web.add(f"{FORUM}/board/2", *pages)
 
-    result = passed("list", BOARD, "--match", "HANDBOOK everyone")
+    result = passed("list", BOARD, "--words", "HANDBOOK everyone")
 
     assert titles(result) == ["The Lost Media and Research Handbook"]
     assert result["pages_read"] == [1, 2, 3, 4, 5]
 
 
-def test_a_match_with_no_thread_is_an_empty_list(web: FakeWeb) -> None:
+def test_words_with_no_thread_give_an_empty_list(web: FakeWeb) -> None:
     """The output names the pages that the command read, and the next one."""
     web.add(f"{FORUM}/board/2", page("board"))
 
-    result = call("list", BOARD, "--match", "no such words", "--pages", "1")
+    result = call("list", BOARD, "--words", "no such words", "--pages", "1")
 
     first, last = result.stdout.splitlines()
     assert first == "0 threads for 'no such words' from 1 page of Lost media."

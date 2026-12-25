@@ -73,8 +73,8 @@ A page that opens and holds no post must not look like an empty thread.
 
 ## A list
 
-- `--match` keeps a thread when its title or its first words hold each word, with no difference between capital and small letters.
-  With `--match`, the command reads 5 pages by default, and 1 page without it.
+- `--words` keeps a thread when its title or its first words hold each word, with no difference between capital and small letters.
+  With `--words`, the command reads 5 pages by default, and 1 page without it.
 - `--from` and `--to` use the date of the last post for the forum, and the date of the thread for Fandom, because these dates sort the boards.
   So the command stops at the first page that ends before the period.
   A fixed thread can have each date, and it does not stop the command.
@@ -195,7 +195,7 @@ It sends nothing to the search of a site.
   After a refusal, a rate limit, a query that the service cannot use or a ledger that fails, it sends no more, and this error is the one of the command.
   The groups so far are the partial result of the error.
   When the ledger fails after the service gave its answer, that answer is also a group, because it cost money.
-- With no key, the next step names the web search of the harness with `site:`, and `lmt forum list --match`.
+- With no key, the next step names the web search of the harness with `site:`, and `lmt forum list --words`.
 
 ## The errors
 

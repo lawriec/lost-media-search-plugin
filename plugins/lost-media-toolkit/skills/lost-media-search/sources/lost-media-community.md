@@ -87,7 +87,7 @@ The forum is at `https://forums.lostmediawiki.com/`.
 A browser can fail: `lmt browser` got no page in 30 seconds (checked 2026-12-24).
 
 - `lmt forum list` with the address of a board gives the threads with the newest posts.
-  `--match 'claymation commercial'` keeps the threads with these words in the title or the start, from the first 5 pages.
+  `--words 'claymation commercial'` keeps the threads with these words in the title or the start, from the first 5 pages.
 - `lmt forum thread` with the address of a thread writes all of its posts to one file.
   Search the file for a name, a year or a link, and read the last posts for the newest facts.
   It reads 6 pages in one minute, so read a long thread in parts with `--page` and `--pages`.
@@ -102,7 +102,7 @@ A browser can fail: `lmt browser` got no page in 30 seconds (checked 2026-12-24)
 
 The search page of the forum asks for a captcha (checked 2026-12), so find a thread with these routes:
 
-1. `lmt forum list` with `--match`, on the board that fits the media, for a thread with new posts.
+1. `lmt forum list` with `--words`, on the board that fits the media, for a thread with new posts.
    An empty list tells only about the pages that it read.
 2. A search engine: `lmt forum search 'claymation commercial' --site forum`.
 3. The web archives, for the older text of a thread that changed: `lmt archive list 'https://forums.lostmediawiki.com/thread/<number>/' --match prefix`.
