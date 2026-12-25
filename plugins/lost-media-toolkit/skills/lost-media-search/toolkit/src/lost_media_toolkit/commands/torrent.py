@@ -145,8 +145,9 @@ def search(**options: Unpack[SearchOptions]) -> Result:
     pages gives the page of the torrent in each index.
     Give magnet to lmt torrent info with no change.
 
-    indexes gives the state of each index: ok, empty, refused or failed. link is its
-    search page for a browser, and reason tells why it refused or failed.
+    indexes gives the state of each index: ok, empty, refused or failed.
+    search_url is its search page for a browser, and reason tells why it refused or
+    failed.
     total is the number of torrents that the index says it has. more is true when the
     command did not read them all, and null when the index does not tell.
     When page 2 or later fails, state stays ok, the earlier torrents stay, and reason

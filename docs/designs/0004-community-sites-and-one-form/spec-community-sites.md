@@ -54,7 +54,8 @@ A subcommand that a site does not have gives the code `not_for_this_site`, exit 
 - A date is ISO 8601 in UTC.
 - A reader fails loudly: a page with HTTP 200 and no post, or a post with no place for its author or its date, gives the code `form_changed`, exit code 4.
   It is not an empty result.
-  The next step names the live test of the route and the archive.
+  The next step names the live test of the route, and the archive where the archive can have the page.
+  For a capture of Reddit, it names the user.
 - A thread, a board or a category that the site does not have gives `not_found`, exit code 2.
 
 ## lmt forum thread
@@ -124,7 +125,7 @@ A subcommand that a site does not have gives the code `not_for_this_site`, exit 
   For thread 1clnxrk, that part had 10 comments of 94, and an older capture of the page had 90.
 - `Post` has `reply_to`, the number of the post that a comment answers.
   Without it, a reader of the file cannot see which answer the author confirmed.
-- The result has `source: wayback` and the time of the capture, and a warning says that later posts are missing.
+- The page of the result has `archive: wayback` and the time of the capture as `timestamp`, and a warning says that later posts are missing.
 - With no good capture, the code is `no_capture`, exit code 4, and the next step is the user and the blind spots.
 - **Arctic Shift.**
   When the Reddit package starts, it sends the two requests of the record, section 4.2, and looks at the headers: an answer from a store (`cf-cache-status: STALE`) does not count.

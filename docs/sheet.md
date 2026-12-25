@@ -72,6 +72,7 @@ It has the font of a VGA screen in its code, so the text is the same on each sys
 | Code | Exit code | When |
 | --- | --- | --- |
 | `invalid_input` | 2 | An argument is no item, or each item is skipped with no failure of the service |
+| `too_large` | 2 | Each item has more than 500 MB of frames |
 | `not_writable` | 2 | The place of the sheet cannot be written, and the command sends no request |
 | `http_status`, `no_answer`, `bad_answer`, `not_json` | 4 | Each item is skipped, and the service failed for one or more of them |
 | `dead_proxy`, `proxy_password`, `certificate_not_trusted` | 4 | The way to the archive is blocked, as `docs/http.md` tells |

@@ -112,7 +112,8 @@ def thread(**options: Unpack[ThreadOptions]) -> Result:
     the forum that does not open comes from its newest capture in the Wayback Machine:
     archive is then wayback, and timestamp is the time of the capture. Later posts are
     not in it.
-    missing_pages has the number and the reason of each page that no source gave.
+    missing_pages has the number, the reason and the code of each page that no source
+    gave.
 
     A thread of Reddit is one page, from its newest capture with comments that at most 5
     tries find. reply_count is the number that Reddit counts, and post_count is the
@@ -172,6 +173,7 @@ def thread(**options: Unpack[ThreadOptions]) -> Result:
             "post_count": count,
             "path": str(path),
         },
+        problem=next((each.code for each in reading.missing if each.code), None),
         files=[path],
         subject=title,
         count=count,

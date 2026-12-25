@@ -21,8 +21,10 @@ from lost_media_toolkit.models.clean_text import file_text
 from lost_media_toolkit.services import html_page
 
 BINARY = "bin"
-# Many old pages of Central Europe and Russia are in a charset of ISO.
-OF_THE_WEB = EncodingEra.MODERN_WEB | EncodingEra.LEGACY_ISO
+WITH_ISO = EncodingEra.MODERN_WEB | EncodingEra.LEGACY_ISO
+# Many old pages of Central Europe and Russia are in one of these charsets. The other
+# ones of ISO fit a short text in windows-1252 too easily.
+OLD_ISO = ("iso8859-2", "iso8859-5")
 # These charsets decode almost each body, and a page in one of them has a mark.
 WIDE = ("utf-16", "utf-32")
 # ISO-8859-1 decodes each body. Such a character shows that it is the wrong charset.
@@ -151,9 +153,14 @@ def detect(body: bytes) -> str | None:
     # ISO-2022-JP has only ASCII bytes, with escape characters.
     if b"\x1b" not in body and _is_utf_8(body):
         return "ascii" if body.isascii() else "utf-8"
-    found = chardet.detect(body, encoding_era=OF_THE_WEB, prefer_superset=True)[
-        "encoding"
-    ]
+    old = _detected(body, WITH_ISO)
+    if old and _codec(old) in OLD_ISO and not C1_CONTROL.search(_clean(body, old)):
+        return old
+    return _detected(body, EncodingEra.MODERN_WEB)
+
+
+def _detected(body: bytes, era: EncodingEra) -> str | None:
+    found = chardet.detect(body, encoding_era=era, prefer_superset=True)["encoding"]
     return found and found.lower()
 
 
@@ -177,7 +184,7 @@ def decode(body: bytes, declared: str | None) -> tuple[str, str]:
         for text, name in readings:
             limit = MOST_DAMAGED_UTF_8 if _codec(name) == "utf-8" else most
             if damaged(text) <= limit:
-                if name == WESTERN and not body.isascii() and _decodes(body, "utf-8"):
+                if name == WESTERN and not body.isascii() and _is_utf_8(body):
                     return _clean(body, "utf-8"), "utf-8"
                 return text, name
     found = detect(body) or "utf-8"
@@ -249,7 +256,9 @@ def page_of(
         return None
     text, _charset = decode(body, declared)
     if "html" not in mime_type(content_type):
-        return html_page.Page("", plain_text(text), {}, [])
+        # An old server can give HTML as plain text, so its links also count.
+        links = html_page.read(text, address).links
+        return html_page.Page("", plain_text(text), links, [])
     page = html_page.read(text, address)
     return replace(page, text="\n".join(filter(None, (page.title, page.text))))
 

@@ -1,6 +1,5 @@
 """The command `lmt compare`: the parts that recordings share."""
 
-import json
 from collections import Counter
 from dataclasses import asdict
 from pathlib import Path
@@ -12,7 +11,7 @@ from lost_media_toolkit.client import files as result_files
 from lost_media_toolkit.client import terminal
 from lost_media_toolkit.commands import output
 from lost_media_toolkit.commands.params import PATH
-from lost_media_toolkit.models.clean_text import file_text
+from lost_media_toolkit.models.clean_text import file_text, json_text
 from lost_media_toolkit.models.errors import InvalidInputError
 from lost_media_toolkit.models.results import Result, count_text
 from lost_media_toolkit.services import compare as service
@@ -148,7 +147,7 @@ def compare(**options: Unpack[CompareOptions]) -> Result:
     data = asdict(found)
     written = []
     if out is not None:
-        full = file_text(json.dumps(data, ensure_ascii=False, indent=2))
+        full = file_text(json_text(data, indent=2))
         written = [
             result_files.write_result("compare", out.stem, "json", full, out=out)
         ]

@@ -178,6 +178,7 @@ def test_a_recording_that_is_not_usable_does_not_stop_the_others(
 
     result = finds("clip.wav", *names)
     shown = run("clip.wav", *names).stdout
+    error = error_of("odd.wav", "tape.wav")
 
     assert result["matches"][0]["verdict"] == "match"
     reasons = {each["recording"]: str(each["reason"]) for each in result["skipped"]}
@@ -185,6 +186,7 @@ def test_a_recording_that_is_not_usable_does_not_stop_the_others(
     assert reasons["short.wav"] == "it is shorter than the clip at each speed."
     assert reasons["odd.wav"].startswith("its sound cannot be read")
     assert "Skipped mute.mp4: it has no sound." in shown
+    assert error["code"] == "not_media"
 
 
 def test_a_faster_copy_of_the_clip_alone_is_a_match(tape: np.ndarray) -> None:

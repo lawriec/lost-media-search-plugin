@@ -202,13 +202,26 @@ def _no_sound(message: str, next_step: str) -> InvalidInputError:
     )
 
 
+def _write_samples(path: Path, samples: Path, what: str, next_step: str) -> None:
+    """Write the sound of a file. A sound that ffmpeg cannot decode is no media."""
+    try:
+        ffmpeg.extract_samples(path, samples, rate=RATE)
+    except ServiceFailedError as error:
+        if error.code != "program_failed":
+            raise
+        message = f"{what} cannot be read: {error.message}"
+        raise InvalidInputError(
+            message, not_done=NOTHING_COMPARED, next_step=next_step, code="not_media"
+        ) from error
+
+
 def _read_clip(path: Path, folder: Path, speeds: tuple[float, float]) -> Clip:
     another = "give a clip in which you can hear the sound."
     if not ffmpeg.probe(path).has_audio:
         message = f"{path.name} has no sound."
         raise _no_sound(message, another)
     samples = folder / "clip"
-    ffmpeg.extract_samples(path, samples, rate=RATE)
+    _write_samples(path, samples, f"the sound of {path.name}", another)
     sound = np.fromfile(samples, "<i2").astype("f4")
     if not sound.any():
         message = f"{path.name} holds only silence."
@@ -242,15 +255,7 @@ def _use(recording: Path, clip: Clip, folder: Path, count: int) -> list[Match]:
     if not ffmpeg.probe(recording).has_audio:
         message = "it has no sound."
         raise _no_sound(message, ALL_OF_IT)
-    try:
-        ffmpeg.extract_samples(recording, samples, rate=RATE)
-    except ServiceFailedError as error:
-        if error.code != "program_failed":
-            raise
-        message = f"its sound cannot be read: {error.message}"
-        raise InvalidInputError(
-            message, not_done=NOTHING_COMPARED, next_step=ALL_OF_IT, code="not_media"
-        ) from error
+    _write_samples(recording, samples, "its sound", ALL_OF_IT)
     # A recording can be a slower or a faster copy of the clip alone.
     if samples.stat().st_size // SAMPLE_BYTES < len(clip.sound) * clip.speeds[0]:
         message = "it is shorter than the clip at each speed."

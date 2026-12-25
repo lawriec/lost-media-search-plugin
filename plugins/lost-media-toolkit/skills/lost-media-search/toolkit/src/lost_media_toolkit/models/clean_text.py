@@ -1,5 +1,6 @@
 """The text of a command line with no secret, for a file that other people can read."""
 
+import json
 import re
 from dataclasses import dataclass
 
@@ -119,6 +120,12 @@ def file_text(text: str) -> bytes:
     A site can give half of a character, which UTF-8 cannot write.
     """
     return safe(text).encode(errors="backslashreplace")
+
+
+def json_text(data: object, *, indent: int | None = None) -> str:
+    """Give data as JSON. A character that a terminal obeys is an escape sequence."""
+    text = json.dumps(data, ensure_ascii=False, indent=indent)
+    return _UNSAFE_IN_LINES.sub(lambda found: f"\\u{ord(found[0]):04x}", text)
 
 
 def clean(text: str) -> str:

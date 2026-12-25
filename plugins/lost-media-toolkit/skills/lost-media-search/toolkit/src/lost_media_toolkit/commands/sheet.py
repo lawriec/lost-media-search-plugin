@@ -62,7 +62,7 @@ def sheet(**options: Unpack[SheetOptions]) -> Result:
     no_frames gives the items with no preview frames, such as an item with only sound.
     skipped gives each item that the command cannot use, with the reason.
     The code invalid_input means that an argument is no item, or that no item is
-    usable.
+    usable. The code too_large means that each item has too many frames.
     """
     job = preview_frames.Job(
         items=options["items"],

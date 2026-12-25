@@ -149,7 +149,7 @@ The import of `numpy` makes the start of each command of `lmt` about 75 ms longe
 ### The result of lmt find-clip
 
 - The result has `clip`, `duration` (the length of the clip in seconds), `matches` (`recording`, `at`, `time`, `score`, `speed`, `verdict`) and `skipped` (`recording`, `reason`).
-- `matches` has the places of all recordings, with the highest score first, because stdout gives only the first 5 rows of a long list.
+- `at` counts from the start of the recording, also when its sound starts later, and `matches` has the places of all recordings, with the highest score first, because stdout gives only the first 5 rows of a long list.
   Each usable recording has one row or more, also when nothing agrees.
 - `verdict` is `match` for a score of 0.25 or more, `weak` from 0.12, and `none` below 0.12.
   These limits are from tests with clips of 10 to 30 s, so a shorter or a longer clip gives a warning.

@@ -445,10 +445,11 @@ def test_an_error_keeps_the_comments_before_it(web: FakeWeb) -> None:
     ("text", "shown"),
     [
         ("Hello {{DISPLAYTITLE:a}}\n", "Hello"),
+        ("Hello {{DISPLAYTITLE:{{x}} a}}", "Hello"),
         ("Hello {{DISPLAYTITLE:a}} again", "Hello {{DISPLAYTITLE:a}} again"),
         ("{{DISPLAYTITLE:" * 100_000, "{{DISPLAYTITLE:" * 100_000),
     ],
-    ids=["last", "inside", "many"],
+    ids=["last", "with-a-template", "inside", "many"],
 )
 def test_only_the_title_at_the_end_of_a_comment_is_no_text(
     web: FakeWeb, text: str, shown: str

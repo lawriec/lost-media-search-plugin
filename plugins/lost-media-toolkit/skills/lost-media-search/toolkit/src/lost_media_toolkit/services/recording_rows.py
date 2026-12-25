@@ -164,14 +164,15 @@ def read(
     )
     sound = np.fromfile(samples, "<i2") if media.has_audio else np.empty(0, "<i2")
     cells = np.empty((0, 0))
-    # The file of a music upload often has one picture, which has no change.
+    shown = 0.0
     if media.has_video and pictures.stat().st_size > STEP * PIXELS:
         cells = _brightness(pictures)
+        shown = len(cells) / ROWS_A_SECOND
+        # The file of a music upload often has one picture, which has no change.
         cells = cells if _moves(cells) else cells[:0]
-    if media.has_audio and len(cells):
+    if media.has_audio and shown:
         # A damaged file can give a start after its own end.
-        end = media.duration or len(cells) / ROWS_A_SECOND
-        late = min(ffmpeg.sound_start(source), end)
+        late = min(ffmpeg.sound_start(source), media.duration or shown)
         sound = np.pad(sound, (int(late * RATE), 0))
     with ThreadPoolExecutor(THREADS) as pool:
         # One copy with the silence, because the sound of two hours needs 0.1 GB.
@@ -179,7 +180,7 @@ def read(
         heard = pool.map(lambda speed: _sound_rows(padded, speed), sound_speeds)
         seen = pool.map(lambda speed: _picture_rows(cells, speed), picture_speeds)
         return Recording(
-            max(len(sound) / RATE, len(cells) / ROWS_A_SECOND),
+            max(len(sound) / RATE, shown),
             dict(zip(sound_speeds, heard, strict=True)) if sound.any() else {},
             dict(zip(picture_speeds, seen, strict=True)) if len(cells) else {},
         )

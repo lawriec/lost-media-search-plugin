@@ -103,19 +103,27 @@ def retry_after(
     return max(0.0, (when - (now or datetime.now(UTC))).total_seconds())
 
 
-def check_redirects(rules: HostPolicy, response: httpx.Response) -> None:
-    """Stop when a redirect leads to a place that the rules do not permit."""
-    if rules.redirects == "site" and response.history:
-        asked, given = response.history[0].url.host, response.url.host
-        if _site(asked) != _site(given):
-            raise _other_place(asked, given)
+def note_the_site(rules: HostPolicy, request: httpx.Request) -> None:
+    """Keep the host, so that `check_redirects` can compare the next ones with it."""
+    if rules.redirects == "site":
+        request.extensions = {**request.extensions, "asked_host": request.url.host}
+
+
+def check_redirects(request: httpx.Request) -> None:
+    """Stop before a request that a redirect sends to another site.
+
+    A request after a redirect has the extensions of the first one.
+    """
+    asked, given = request.extensions.get("asked_host"), request.url.host
+    if asked is not None and _site(asked) != _site(given):
+        raise _other_place(asked, given)
 
 
 def _other_place(asked: str, given: str) -> ServiceFailedError:
     message = f"{asked} sent the request on to another site, {given}."
     return ServiceFailedError(
         message,
-        not_done="the command did not use the answer.",
+        not_done="the command sent nothing to that site.",
         next_step="open the address in a browser to see what changed.",
         code="bad_answer",
     )

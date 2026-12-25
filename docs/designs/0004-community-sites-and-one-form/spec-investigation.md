@@ -114,6 +114,7 @@ The build keeps the words of each text close to this file, and it can make a tex
   An entry with no line `Tried` also counts when it has the words "refuse", "script" or "403".
   In an entry with no line `Tried`, the words must tell that a page refused a program, because a script is also a part of a film and a person can also refuse.
   An entry that names a captcha, a proof of a person or a sign-in does not count, and neither does an entry whose heading tells of no page, such as a message, a purchase or a visit.
+  An entry whose heading asks for a search by picture, with no address, also does not count.
   A browser that the line calls not tried is no browser.
 - **Text:** "U8 gives a page to the user, and its line `Tried` names no browser.
   Open the page in the browser of the harness, or with `lmt browser`, before the stop."

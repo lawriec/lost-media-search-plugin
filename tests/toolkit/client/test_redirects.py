@@ -40,6 +40,7 @@ def test_a_redirect_to_another_site_is_no_answer_of_a_community_site(
 
     assert caught.value.code == "bad_answer"
     assert "127.0.0.1" in caught.value.message
+    assert len(web.requests) == 1
 
 
 @pytest.mark.parametrize(
@@ -82,4 +83,5 @@ def test_a_download_stops_at_its_limit_and_keeps_no_file(
         client.download("https://example.org/a.zip", folder / "a.zip", most=10)
 
     assert "more than 10 bytes" in caught.value.message
+    assert caught.value.code == "bad_answer"
     assert list(folder.iterdir()) == []

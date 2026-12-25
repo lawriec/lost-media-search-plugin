@@ -92,7 +92,8 @@ def find_clip(**options: Unpack[FindClipOptions]) -> Result:
     skipped gives each recording that the command cannot use, with the reason. The
     command stops when it can use none of them.
     The code no_sound means that the clip or each recording has no sound. The code
-    not_media means that ffmpeg cannot read such a file.
+    not_media means that ffmpeg cannot read such a file. The code invalid_input means
+    another reason, such as a short clip, or more than one reason.
     """
     compared = clip_match.compare(
         options["clip"],

@@ -82,7 +82,8 @@ The package does the research before it writes the command, and its record is `r
 
 - The command reads a file with the ffmpeg of the toolkit and writes no copy of the media.
 
-- Proposed: `lmt find-clip` stays as it is.
+- Proposed: `lmt find-clip` stays a command of its own.
+  It uses the same words for its reasons and codes: a recording that is not usable goes into `skipped`, and when none is usable, the code is their common one or `invalid_input`.
   If the selected technique also finds a short clip in a long recording with results that are as good, the report of the package proposes to join the two commands, and the maintainer decides.
 
 - The skill tells when to use the command: many uploads with similar titles, before the agent watches or downloads more.
@@ -136,7 +137,7 @@ The package does the research before it writes the command, and its record is `r
   `videos` gives the `number` and the `name` of each video on the sheet.
 - An item that fails does not stop the others.
   An item that does not exist, a dark item and an item with closed frames are in `skipped`.
-  When each item is skipped, the command stops with the error of the service, or with `invalid_input`.
+  When each item is skipped, the command stops with the error of the service, with `too_large` when each one has too many frames, or with `invalid_input`.
 - The requests go through the HTTP client of the toolkit, with the pace of `archive.org`.
 - **YouTube.**
   Nothing is built, and the skill gets no line.

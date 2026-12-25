@@ -124,7 +124,7 @@ class Client:
         """
         self._probe = probe
         self._longest = PROBE_READ if probe else math.inf
-        self._client = network.session(transport)
+        self._client = network.session(transport, policies.check_redirects)
         self._sleep = sleep
         self._jitter = jitter
         self._pace = pace
@@ -260,6 +260,7 @@ class Client:
         host = request.url.host
         rules = policy or policy_of(str(request.url))
         follow_redirects &= rules.redirects != "none"
+        policies.note_the_site(rules, request)
         retries = 0 if self._probe else rules.tries - 1
         tried = f"after {retries} retries" if retries else "to one request"
         attempt = -1
@@ -275,7 +276,6 @@ class Client:
                     response.extensions["attempts"] = attempt + 1
                     status = response.status_code
                     _check_limit(rules, response)
-                    policies.check_redirects(rules, response)
                     reason = _problem(rules, response)
                     is_last = attempt == retries and status not in RETRY_STATUSES
                     if reason is None or is_last:

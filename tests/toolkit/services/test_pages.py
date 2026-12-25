@@ -278,3 +278,30 @@ def test_the_charset_of_a_binary_body_is_in_small_letters() -> None:
 def test_a_binary_body_has_no_charset() -> None:
     """Its many NUL characters are no damage of a text."""
     assert pages.detect(bytes(range(256)) + b"\0" * 100) is None
+
+
+@pytest.mark.parametrize(
+    "text",
+    ["© 1997", "La città perduta", "niños", "¡Mucha Lucha!", "1990\N{EN DASH}1995"],
+)
+def test_a_short_western_text_is_in_the_charset_of_windows(text: str) -> None:
+    """The small charsets of ISO also decode it, with other letters."""
+    assert pages.decode(text.encode("windows-1252"), None)[0] == text
+
+
+def test_a_cut_page_in_utf_8_has_the_charset_of_the_full_page() -> None:
+    """A page can name windows-1252 and be UTF-8, and an archive can cut a page."""
+    body = '<meta charset="windows-1252"><p>Été à la mer</p><p>Télé'.encode()
+
+    assert pages.decode(body, None)[1] == "utf-8"
+    assert pages.decode(body[:-1], None)[1] == "utf-8"
+
+
+def test_a_plain_text_page_gives_its_links() -> None:
+    """An old server can give HTML as plain text."""
+    body = b"<a href='/tape.rm'>tape</a>"
+
+    page = pages.page_of(body, "text/plain", None, "http://example.org/")
+
+    assert page is not None
+    assert set(page.links) == {"http://example.org/tape.rm"}

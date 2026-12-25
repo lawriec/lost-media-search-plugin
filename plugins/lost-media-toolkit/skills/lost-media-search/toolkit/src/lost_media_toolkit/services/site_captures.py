@@ -38,7 +38,8 @@ class SiteCaptures:
     """The captures that one call of a command reads.
 
     After a refusal or a rate limit, the archive gets no more requests. `problem` is
-    the last error, and `limit` is the last rate limit. `tried` counts the captures.
+    the last error, `no_list` is the last one of a list, and `limit` is the last rate
+    limit. `tried` counts the captures.
     """
 
     def __init__(self, client: http.Client, *, works: bool = True) -> None:
@@ -46,6 +47,7 @@ class SiteCaptures:
         self._client = client
         self._works = works
         self.problem: ToolkitError | None = None
+        self.no_list: ToolkitError | None = None
         self.limit: RateLimitedError | None = None
         self.tried = 0
 
@@ -61,6 +63,7 @@ class SiteCaptures:
         except ToolkitError as error:
             terminal.warn(f"the archive gave no list of captures: {error.message}")
             self._note(error)
+            self.no_list = error
             return []
         if more is not None:
             terminal.warn(

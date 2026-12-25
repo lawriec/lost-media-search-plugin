@@ -173,7 +173,9 @@ def board(address: str, span: Span, wanted: Filter) -> Listing:
             except ToolkitError as error:
                 if not found.pages_read:
                     raise
-                found.failure, found.more = error, True
+                # The list can end before the page that the site named as the next one.
+                found.more = error.code != "invalid_input"
+                found.failure = error if found.more else None
                 break
             found.board, found.boards = page.board, page.boards or found.boards
             if page.board is not None:

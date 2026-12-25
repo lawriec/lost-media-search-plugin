@@ -55,7 +55,7 @@ The table has each option for a thing that more than one command can have, and t
 | `file` | One of the files that the user gave, in a result about more than one file. `find-clip` names the long one `recording` | `compare`, `game-names`, `text` | None |
 | `score` and `verdict` | How well two recordings agree, from about 0 to 1, and what the score proves: `match`, `weak` or `none` | `compare`, `find-clip` | None |
 | `speed` | The factor between two recordings. 1.04 means that the clip, or the second file, plays 4% faster | `compare`, `find-clip` | None |
-| `source` | The file or the address that the user gave, as a text. A command that takes only files has `file` | `ask`, `captions`, `frame`, `transcribe --dry-run` | None |
+| `source` | The file or the address that the user gave, as a text | `ask`, `captions`, `frame`, `transcribe --dry-run` | None |
 | `sources` | The sources of one question. Each row has `name`, such as `source 1`, and the fields `source`, `kind`, `duration` and `range` | `ask`, and the ledger of the costs | `AskedMedia.as_dict` |
 | `archive` | The archive that has the page or the capture: `wayback` or `commoncrawl`. In `forum thread`, it is null for a page from the site, and `timestamp` is then also null | `archive`, `forum thread` | None |
 | `more` | True when the site has more rows that the command did not read | `forum list`, `forum thread`, `torrent search` (for each index, or null when the index does not tell), `wiki comments` | None |
@@ -76,7 +76,9 @@ The table has each option for a thing that more than one command can have, and t
 | `attempt_count` | How many times the command sent the request. `attempts` has the dates of the attempts | `ask` | None |
 | `reply_count` | The number of the replies of a thread, as the site counts them, or null | `forum list`, `forum thread` | None |
 | `search_url` | The search page of an index, for a browser | `torrent search` | None |
-| `error` | The code of the error that stopped one part of the work, or null | `archive` (for each archive), `torrent search` (for each index), and the search log | `Result.error` for the search log |
+| `error` of an archive | The error of one archive as an object with `code`, `message` and `next`, or null | `archive` | None |
+| `error` of a line | The code of the error, or null. A line can have a number of results and a code | The search log | `Result.problem` |
+| `missing_pages` | Each page of a thread that no source gave, with `number`, `reason` and `code`, which is the code of the error, or null when there was none | `forum thread` | None |
 | `resume_key` | The value for `--resume`, or null at the end | `archive list`, `wiki` | `state.keep_next_part` |
 | `files` of the envelope | Each file that the command wrote. `files` in the result has the files that the user gave | Each command, and `compare` and `game-names` | `Result.files` |
 

@@ -60,12 +60,14 @@ The counts are from `main` at `8a09ee2`.
 | `lmt wiki history` and `log`: `since`, `until` | Digits | ISO 8601 |
 | `lmt ask`, `lmt transcribe --dry-run`: `source` | An object with `path` or `url`, `kind` and `duration` | `source` is a text as in `frame` and `captions`, and `kind` and `duration` are fields of the result |
 | `lmt search`: `from`, `to`, `sites` | Two days, and the set of `--sites` | `since` and `until`, as in the other commands. `sites` goes, because `site` has the set |
+| `lmt search`: `date` of a row | A time, also when the service gives only a day | A day when the service gives only a day |
+| `lmt find-clip` with no usable recording | `no_sound` | The common code of the recordings, or `invalid_input` |
 | `lmt search`: `duration` of a row | A text, such as `45:02` | A number of seconds, as in the other commands |
 | `lmt wiki page`, and the wiki lists with `--text` | `text_path` | `path`, because it is the only text file of the result |
 | `lmt torrent get` | `dest` | `path` |
 | `lmt ask`: `attempts` | A number | `attempt_count`, because `attempts` has dates in `lmt torrent get` |
 | `lmt torrent info`: `seeds` of `scrape` | A number | `seeders`, as in `lmt torrent search` |
-| `lmt torrent search`: `link` of `indexes` | The search page of the index | `search_url`, because `url` is the page of a torrent |
+| `lmt torrent search`: `link` of `indexes` | The search page of the index | `search_url`, because an address with a role has the form `<role>_url` in all commands |
 | `lmt archive list`: `megabytes` of `crawls_not_read` | A size in MB | `size`, in bytes |
 | `lmt archive list`: `truncated` | A text of the index, or null | True or null, as in `lmt archive get` |
 | `attempts` of `lmt torrent get`, and `time` of the ledger | The end `+00:00` | The end `Z` |

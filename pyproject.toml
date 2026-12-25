@@ -208,7 +208,8 @@ layers = [
 # The community sites are above their readers, and one reader does not import another.
 # The readers of the forum and of Reddit share the choice of the captures of a site, which
 # asks the Wayback Machine. The parser of each one is a part of it, because of the file
-# length, and the two parsers share the text of a post in HTML.
+# length, and the two parsers share the links and the pictures of a post. The text of an
+# HTML element is below each reader of HTML.
 # The Discussions of Fandom and the comments of its articles share one interface.
 name = "The services do not import each other, apart from the shared modules and the parts of a service"
 type = "layers"

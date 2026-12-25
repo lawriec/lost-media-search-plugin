@@ -110,10 +110,14 @@ class ThreadPage:
 
 @dataclass(frozen=True)
 class MissingPage:
-    """One page of a thread that no source gave, and the reason."""
+    """One page of a thread that no source gave, and the reason.
+
+    `code` is the code of the error, or None when each source answered.
+    """
 
     number: int
     reason: str
+    code: str | None
 
 
 @dataclass(frozen=True)
@@ -155,7 +159,7 @@ class ThreadReading:
         """
         self.page_count = max(self.page_count, number)
         self.missing += [
-            MissingPage(each, error.message)
+            MissingPage(each, error.message, error.code)
             for each in range(number, min(last, self.page_count) + 1)
         ]
         if error.code == "form_changed" or isinstance(error, RateLimitedError):

@@ -218,6 +218,7 @@ A binary capture gives a warning and no text file.
     `charset` in the result then has the name of the larger one.
   - A page that names `windows-1252` or a charset inside it, and that is correct UTF-8, is UTF-8.
   - The detection looks only for the charsets of the web, because others, such as `cp852`, fit a short text too easily.
+    From the older charsets of ISO, it uses only `iso-8859-2` and `iso-8859-5`, for the same reason.
   - Trap: some words with an accent can give a wrong charset, so `--charset` of `lmt text` wins over all.
 - **The lines.**
   A block element, such as a `p`, a `br` or a row of a table, starts a new line.

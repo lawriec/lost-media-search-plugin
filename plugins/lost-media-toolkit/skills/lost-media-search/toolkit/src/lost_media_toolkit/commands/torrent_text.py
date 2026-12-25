@@ -19,7 +19,7 @@ def torrent_line(row: dict[str, Any]) -> str:
         row["infohash"],
         row["name"],
         None if row["size"] is None else size_text(row["size"]),
-        None if row["seeders"] is None else count_text(row["seeders"], "seed"),
+        None if row["seeders"] is None else count_text(row["seeders"], "seeder"),
         row["date"],
         ", ".join(row["indexes"]),
         files and f"files: {files}",

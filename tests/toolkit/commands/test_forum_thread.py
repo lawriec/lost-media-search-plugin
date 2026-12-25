@@ -512,6 +512,23 @@ def test_a_refusal_of_the_archive_ends_its_requests(
     assert [row["number"] for row in missing] == [2, 3, 4]
 
 
+def test_a_bad_capture_of_one_page_is_no_reason_for_another_one(web: FakeWeb) -> None:
+    """The archive gave its list, and it has no capture of page 3."""
+    web.add(f"{FORUM}{OLD}", page("thread-first"), *broken(), *broken())
+    rows = page("captures").json()
+    for row in rows[1:]:
+        row[2] = row[2].replace("7678", "9440").replace("page=1", "page=2")
+    web.add(CDX, json_answer(rows))
+    web.add(PLAYBACK, *[html_answer(200, "<p>x</p>") for _ in range(5)])
+
+    result = passed("thread", ADDRESS, "--pages", "3")
+
+    second, third = result["missing_pages"]
+    assert "no good capture" in second["reason"]
+    assert third["reason"].endswith("The archive has no capture of it.")
+    assert (second["code"], third["code"]) == ("http_status", "http_status")
+
+
 def test_a_rate_limit_of_the_forum_is_the_error_of_the_command(web: FakeWeb) -> None:
     """The pages so far are the partial result, and the next step has the next page."""
     limit = [httpx.Response(429, text="Too many") for _ in range(3)]

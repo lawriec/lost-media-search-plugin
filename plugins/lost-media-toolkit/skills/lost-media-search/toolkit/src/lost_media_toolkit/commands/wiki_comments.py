@@ -17,7 +17,6 @@ from lost_media_toolkit.services.wiki_comments import Article
 
 # The most comments in the result on stdout. A file has all of them.
 SHOWN = 25
-# The wiki gives no name, for example for an account that is gone.
 FULL = f"The result here has at most {SHOWN} comments of each page. All of them are in"
 
 type Row = dict[str, Any]

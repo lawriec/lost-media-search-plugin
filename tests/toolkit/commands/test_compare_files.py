@@ -249,6 +249,21 @@ def test_a_video_of_a_still_picture_has_no_moving_picture() -> None:
     assert result["shared_parts"] == []
 
 
+def test_a_late_sound_below_a_still_picture_keeps_its_time() -> None:
+    """The times count from the start of the file, as in lmt find-clip."""
+    make(Path("dot.png"), *PICTURE, codecs=("-frames:v", "1"))
+    save("song", notes(30, seed=1))
+    still = ("-loop", "1", "-framerate", "25", "-i", "dot.png")
+    late = (*still, "-itsoffset", "5", "-i", "song.wav")
+    make(Path("late.mkv"), *late, codecs=("-c:v", "mpeg4"), seconds=35)
+
+    result = compared("song.wav", "late.mkv")
+
+    [part] = result["shared_parts"]
+    assert times(part["b"]) == near(5, 35)
+    assert result["files"][1]["duration"] == pytest.approx(35, abs=0.5)
+
+
 def test_a_time_limit_of_ffmpeg_keeps_its_code(monkeypatch: pytest.MonkeyPatch) -> None:
     """The user can run the command again, so it is no wrong input."""
     for name in ("one", "two"):

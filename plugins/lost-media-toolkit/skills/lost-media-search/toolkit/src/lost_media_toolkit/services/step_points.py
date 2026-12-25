@@ -55,9 +55,7 @@ PROGRAM_REFUSED = re.compile(
 )
 # The agent never does these steps, also not in a browser.
 PERSON_ONLY = re.compile(
-    r"\bgoogle lens\b|\btineye\b|\byandex images\b"
-    r"|\b(?:reverse|by) (?:image|picture)\b"
-    r"|captcha|\bturnstile\b|\bcloudflare (?:check|challenge)"
+    r"captcha|\bturnstile\b|\bcloudflare (?:check|challenge)"
     r"|\b(?:human|robot|person|browser) (?:check|test|proof|verification)"
     r"|\b(?:check|proof|test|verification)s? (?:for|of|that)\b[^.|\n]{0,30}"
     r"\b(?:person|people|human|robot)s?\b"
@@ -69,6 +67,12 @@ PERSON_ONLY = re.compile(
     r"|\bpassword\b|\bpaywall|\bsubscri(?:ption|ber)|\bdiscord\b"
     r"|\bmembers only\b|\bonly (?:for )?members\b|\b(?:private|closed) group\b"
     r"|\bjoin\s+(?:the|a|its|this)\b[^.|\n]{0,30}\b(?:group|server)\b",
+    re.IGNORECASE,
+)
+# Only a person searches with a picture on these sites.
+PICTURE_SEARCH = re.compile(
+    r"\bgoogle lens\b|\btineye\b|\byandex images\b"
+    r"|\b(?:reverse|by) (?:image|picture)\b",
     re.IGNORECASE,
 )
 # The words before such a step that tell that it is not necessary.
@@ -110,6 +114,7 @@ def unopened_pages(entries: list[Item]) -> list[Note]:
             entry.seems_closed
             or not is_page
             or OTHER_STEP.match(heading)
+            or (PICTURE_SEARCH.search(heading) and not ADDRESS.search(heading))
             or _needs_person(entry.text)
         ):
             continue

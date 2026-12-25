@@ -6,7 +6,6 @@ No output shows a key or a proxy password.
 """
 
 import functools
-import json
 import shlex
 from collections.abc import Callable, Iterable
 from dataclasses import dataclass, replace
@@ -18,7 +17,7 @@ import click
 from lost_media_toolkit.client import files, terminal
 from lost_media_toolkit.commands import examples, log_rules
 from lost_media_toolkit.commands.params import folder_option
-from lost_media_toolkit.models.clean_text import UNSAFE, clean, file_text
+from lost_media_toolkit.models.clean_text import clean, file_text, json_text
 from lost_media_toolkit.models.config import VERSION, redact, redact_data
 from lost_media_toolkit.models.errors import (
     NOTHING_SENT,
@@ -90,7 +89,7 @@ class _Run:
 
 
 def _dumps(data: object, *, indent: int | None = None) -> str:
-    return json.dumps(redact_data(data), ensure_ascii=False, indent=indent)
+    return json_text(redact_data(data), indent=indent)
 
 
 def saved(path: Path, text_path: Path | None) -> tuple[list[str], list[Path]]:
@@ -359,8 +358,7 @@ def _envelope(
     }
     envelope = {"ok": error is None, "command": name, "version": VERSION}
     envelope.update({key: redact_data(value) for key, value in told.items()})
-    text = json.dumps(envelope, ensure_ascii=False)
-    return UNSAFE.sub(lambda found: f"\\u{ord(found[0]):04x}", text)
+    return json_text(envelope)
 
 
 def _fail(run: _Run, error: ToolkitError) -> SystemExit:

@@ -23,7 +23,8 @@ The group reads the threads of the forum of the Lost Media Wiki, of the Discussi
 | `services/proboards.py`, `services/proboards_page.py` | The forum: its requests with the captures, and the parser of its pages |
 | `services/fandom_discussions.py` | The Discussions of a wiki of Fandom |
 | `services/reddit_captures.py`, `services/reddit_page.py` | Reddit: the captures of a thread, and the parser of the three forms of its page |
-| `services/site_captures.py`, `services/post_html.py` | What the readers of the forum and of Reddit share: the choice of a capture, and the text of a post in HTML |
+| `services/site_captures.py`, `services/post_html.py` | What the readers of the forum and of Reddit share: the choice of a capture, and the quotes, the links and the pictures of a post |
+| `services/html_text.py` | The text of an HTML element, for each reader and for the archive commands |
 | `services/fandom_api.py` | The interface `wikia.php` of Fandom and the text of a post, for the Discussions and for the comments |
 | `models/threads.py` | The data that each reader gives, and the errors that the readers share |
 
@@ -64,7 +65,7 @@ A page that opens and holds no post must not look like an empty thread.
   A comment of Reddit also has the number of the post that it answers, so a confirmation of an answer is clear.
 - `pages` has the `number`, the `archive`, the `timestamp` and the `posts` of each page.
   `archive` is `wayback` for a capture, and the two are null for a page from the site.
-  `missing_pages` has the number and the reason of each page that no source gave.
+  `missing_pages` has the number, the reason and the code of the error of each page that no source gave.
 - `page_count` is the number of pages of the thread, and `more` tells that the thread has pages after the ones of this call.
 - An error after the first page keeps the pages so far, and names the other pages in `missing_pages`.
   A rate limit and a changed form are also the error of the command, with the pages as its partial result.
@@ -79,6 +80,8 @@ A page that opens and holds no post must not look like an empty thread.
   A fixed thread can have each date, and it does not stop the command.
 - The filters send no request of their own.
   `pages_read` has the numbers of the pages, and `more` tells that the board has more pages that can agree with the period.
+- A list can end before the page that the site named as the next one, because a person can delete a thread.
+  Then the list is complete, and this is no error.
 - With no board, the filters stop with `invalid_input`, because the command then sends no request.
 - A new thread moves the other ones to the next page, so the command leaves out a thread that it already has.
 

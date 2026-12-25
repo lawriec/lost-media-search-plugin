@@ -42,7 +42,7 @@ Each command that sends a request to a service for the investigation adds its ow
   A command sets `count` of its `Result` when this number is not correct, for example 0 for an address that no archive has.
 - The table `RULES` in `commands/log_rules.py` has one entry for each command, or for each group of commands.
   The entry gives the rule that tells if a run of the command writes a line, or `None` for a command that never writes one.
-  - `search`, `archive`, `wiki`, `forum`, `browser`, `sheet` and `torrent` always write a line.
+  - `search`, `archive`, `wiki`, `forum`, `browser`, `sheet` and `torrent` always write a line, but `forum list` with no board sends no request and writes none.
   - `ask` and `transcribe` write one with no `--dry-run`, also for a file of this computer, because the file goes to a service.
   - `frame` writes one only for an address.
   - The commands that read only files of this computer, such as `find-clip` and `compare`, never write one.
@@ -50,7 +50,7 @@ Each command that sends a request to a service for the investigation adds its ow
   With a rule, the command also gets the option `--investigation`, and its result files go to that folder.
   The command does not declare the option and does not get its value.
   A command that needs the folder itself, for the ledger, declares it with `params.investigation_option`.
-- A command that continued after a failure, such as one torrent index that refused, has its results and also the code in `error`.
+- `archive`, `sheet`, `forum thread` and `torrent search` continue after the failure of one service, and then the line has the results and also the code in `error`.
 - An error also gives a line, also when the command stopped before its request, because the log then shows that this search did not run.
   A command line that click refuses gives no line, because no command started.
   A command that the user or the harness interrupts also gives no line, so the agent adds it with `lmt log add`.
@@ -74,7 +74,7 @@ Each command that sends a request to a service for the investigation adds its ow
 - <time> | <command> | <input> | <results or error> | <files>
 ```
 
-- The result is a number, `error:` with the code, the note of the agent, or `done` for a command with no number.
+- The result is a number, `error:` with the code, the two together, the note of the agent, or `done` for a command with no number.
 - With more than 25 entries, stdout has the last 25, and a file has all of them, because a later session needs the last searches first.
 - `--errors` and `--empty` together give the entries of the two kinds.
   A step of `lmt log add` has no number of results, so it is not in `--empty`.
@@ -121,6 +121,8 @@ Neither of them comes when the reason of the stop is a full or a probable find o
   An entry that names `lmt browser` or the harness then does not count.
   The heading must tell of a page, or the entry must give an address to open, so a message, a purchase, a visit or a decision does not count.
   An entry that names a captcha, a proof of a person or a sign-in does not count, because the agent must never do such a step.
+  An entry whose heading asks for a search by picture, such as in Google Lens, does not count, if the heading gives no address.
+- An item that a word calls closed in a form that is not clear gives neither of the two points, and it stays in the list below.
 - **The lead** names no `U<n>`, and no entry names the lead.
   An entry that is `done` also counts, because the lead can wait for a reply.
   The depth `plan only` gives no such point, and `plan and leads` gives one only for a lead of high or medium priority.

@@ -12,8 +12,6 @@ from lost_media_toolkit.models.threads import (
     ThreadReading,
 )
 
-# The site gives no name, for example for an account that is gone.
-
 
 def _quote_lines(quote: Quote) -> Iterator[str]:
     source = f" ({quote.post_url})" if quote.post_url else ""

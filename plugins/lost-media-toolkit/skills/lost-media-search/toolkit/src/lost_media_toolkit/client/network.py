@@ -8,6 +8,7 @@ of a failure.
 import ipaddress
 import ssl
 import urllib.request
+from collections.abc import Callable
 from dataclasses import dataclass
 
 import certifi
@@ -267,11 +268,18 @@ class Network(httpx.BaseTransport):
         return httpx.HTTPTransport(verify=context, proxy=proxy, trust_env=False)
 
 
-def session(transport: httpx.BaseTransport | None = None) -> httpx.Client:
-    """Give the httpx client of the toolkit. A test gives its own transport."""
+def session(
+    transport: httpx.BaseTransport | None = None,
+    *checks: Callable[[httpx.Request], None],
+) -> httpx.Client:
+    """Give the httpx client of the toolkit. A test gives its own transport.
+
+    Each check sees each request before it goes out, also after a redirect.
+    """
     return httpx.Client(
         transport=transport or Network(),
         headers={"User-Agent": USER_AGENT},
         follow_redirects=True,
         trust_env=False,
+        event_hooks={"request": list(checks)},
     )

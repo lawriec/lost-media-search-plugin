@@ -30,10 +30,10 @@ Chromium sends the requests of `lmt browser`, as `docs/browser.md` tells.
   `check_ok` stops at a status that the command does not allow, and `json_body` also stops when the body is not JSON, for example an error page in HTML.
 - `download` writes a body to a temporary file a part at a time, and puts it at its path only when the full body arrived.
   Its `allow` names statuses that are not a success but still have a body to keep, such as an archived 404 page.
-  Its `most` is the largest size in bytes, which stops the download with `too_large`, also when the server names no length.
+  Its `most` is the largest size in bytes, which stops the download with `bad_answer`, also when the server names no length.
   After an error, there is no file.
-- `redirects` of `HostPolicy` tells where a redirect can go: `everywhere`, `site` for the same registered domain, or `none`.
-  The archives, the community sites and Fandom have `site`, so a redirect to a sign-in page of another site is an error.
+- `redirects` of `HostPolicy` tells where a redirect can go: `everywhere`, `site` for a host with the same last two names, or `none`.
+  The Internet Archive, the forum of the Lost Media Wiki and `fandom_api.py` have `site`, so the client sends nothing to another site after a redirect, and gives `bad_answer`.
   The model service has `none`, because its requests hold a key.
 - A redirect gets no wait of its own.
   For example, a zip file of `archive.org` comes from a server such as `ia800406.us.archive.org`.

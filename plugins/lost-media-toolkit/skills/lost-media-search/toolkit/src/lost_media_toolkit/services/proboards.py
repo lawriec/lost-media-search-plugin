@@ -215,12 +215,14 @@ class _Reader:
         reasons = [] if self.problem is None else [self.problem.message]
         if self._has_archive and self._captures_of(number):
             reasons.append("The command found no good capture of it in the archive.")
-        elif self._archive.problem is not None:
-            message = self._archive.problem.message
+        elif self._archive.no_list is not None:
+            message = self._archive.no_list.message
             reasons.append(f"The archive gave no list of its captures: {message}")
         elif self._has_archive:
             reasons.append("The archive has no capture of it.")
-        return MissingPage(number, " ".join(reasons))
+        problem = self.problem or self._archive.no_list
+        code = None if problem is None else problem.code
+        return MissingPage(number, " ".join(reasons), code)
 
 
 def thread(client: http.Client, url: httpx.URL, span: Span) -> ThreadReading:

@@ -241,9 +241,12 @@ def test_a_service_that_failed_next_to_an_empty_one_has_its_code_in_the_line(
     assert "| no results, error: http_status |" in run("log", "--errors").stdout
 
 
-def test_the_main_boards_of_the_forum_are_no_search(web: FakeWeb, folder: Path) -> None:
+@pytest.mark.parametrize("board", [(), ("https://forums.lostmediawiki.com/",)])
+def test_the_main_boards_of_the_forum_are_no_search(
+    web: FakeWeb, folder: Path, board: tuple[str, ...]
+) -> None:
     """The list of the boards is in the toolkit, so the command sends no request."""
-    run("forum", "list")
+    run("forum", "list", *board)
 
     assert not web.requests
     assert not (folder / FILE).exists()

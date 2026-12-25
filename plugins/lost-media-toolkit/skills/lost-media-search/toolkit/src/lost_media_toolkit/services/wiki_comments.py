@@ -5,6 +5,7 @@ CommentStreams, and its semantic data tells the article of a comment. Fandom has
 interface of its own.
 """
 
+import re
 import unicodedata
 from collections.abc import Callable, Iterator, Sequence
 from dataclasses import asdict, dataclass, field
@@ -24,6 +25,7 @@ ARTICLES = 0
 MOST_PAGES = 50
 ROWS = 500
 SHOWN_TITLE = "{{DISPLAYTITLE:"
+BRACES = re.compile(r"\{\{|\}\}")
 
 type Data = dict[str, Any]
 
@@ -258,8 +260,14 @@ def _comment(client: http.Client, wiki: Wiki, page: Data, facts: Data) -> Commen
 def _with_no_title(text: str) -> str:
     """Remove the template at the end of a comment that gives the page its title."""
     start = text.rfind(SHOWN_TITLE)
-    is_last = start >= 0 and text.find("}}", start) == len(text.rstrip()) - 2
-    return (text[:start] if is_last else text).strip()
+    depth = 0
+    # The title can hold another template.
+    for brace in BRACES.finditer(text, max(start, 0)):
+        depth += 1 if brace[0] == "{{" else -1
+        if depth == 0:
+            is_last = start >= 0 and not text[brace.end() :].strip()
+            return (text[:start] if is_last else text).strip()
+    return text.strip()
 
 
 def _fandom(client: http.Client, wiki: Wiki, article: Article) -> None:
@@ -279,8 +287,10 @@ def _fandom(client: http.Client, wiki: Wiki, article: Article) -> None:
             page=str(number),
         )
         if data is None:
-            raise form_changed(url, "the wiki has no such interface")
-        with known_form(url):
+            raise form_changed(
+                url, "the wiki has no such interface", fandom_api.NEXT_STEP
+            )
+        with known_form(url, fandom_api.NEXT_STEP):
             article.total = data["totalCount"]
             rows = [
                 {
@@ -296,7 +306,11 @@ def _fandom(client: http.Client, wiki: Wiki, article: Article) -> None:
             ]
             seen.update(each["id"] for each in data["threads"])
         if article.total and not rows and number == 0:
-            raise form_changed(url, f"it has no comment, and it counts {article.total}")
+            raise form_changed(
+                url,
+                f"it has no comment, and it counts {article.total}",
+                fandom_api.NEXT_STEP,
+            )
         article.comments += rows
         # `links` is an empty list when there is no other page.
         if not data["links"] or "next" not in data["links"]:

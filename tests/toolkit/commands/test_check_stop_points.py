@@ -186,6 +186,13 @@ def test_a_step_that_is_no_page_is_no_point(
     assert told(long_run(tmp_path, entries=text)) == []
 
 
+def test_a_page_that_came_from_a_picture_search_is_a_page(tmp_path: Path) -> None:
+    """Only a heading that asks for such a search is a step of a person."""
+    what = "Open the page https://example.org/a, found with a reverse image search"
+    [point] = told(long_run(tmp_path, entries=entry("curl, HTTP 403", what)))
+    assert "names no browser" in point
+
+
 def test_a_step_with_an_address_is_a_page(tmp_path: Path) -> None:
     """The heading does not have to name a page."""
     text = entry("the Internet Archive: no copy", "Read the programme guides")

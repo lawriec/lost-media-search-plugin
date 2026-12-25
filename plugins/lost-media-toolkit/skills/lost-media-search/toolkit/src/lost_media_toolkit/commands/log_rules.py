@@ -27,7 +27,8 @@ def _with_an_address(options: Mapping[str, object]) -> bool:
 
 
 def _with_a_board(options: Mapping[str, object]) -> bool:
-    return options["url"] != MAIN_BOARDS
+    address = str(options["url"]).partition("://")[2] or str(options["url"])
+    return address.strip("/").lower() != MAIN_BOARDS
 
 
 # The key is the full name of a command, such as "torrent get", or the name of a group.

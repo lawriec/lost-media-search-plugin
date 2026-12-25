@@ -112,7 +112,7 @@ def board(
         missing = "the wiki has no category with this number."
     if data is None:
         raise not_found(address, missing, captures=False)
-    with known_form(asked):
+    with known_form(asked, fandom_api.NEXT_STEP):
         parts_of = data["_embedded"]
         name = "threads" if category is None else "doc:threads"
         # A page after the last one does not have the list.
@@ -134,8 +134,13 @@ def board(
             more="next" in data["_links"],
         )
     if count > 0 and number == 1 and not threads:
-        raise form_changed(asked, f"it has no thread, and the wiki counts {count}")
-    if number > 1 and not threads:
+        raise form_changed(
+            asked,
+            f"it has no thread, and the wiki counts {count}",
+            fandom_api.NEXT_STEP,
+        )
+    # The wiki also counts hidden threads, so a page before the last one can be empty.
+    if number > 1 and not threads and (number - 1) * size >= count:
         raise after_the_end(address, number, max(1, math.ceil(count / size)))
     return found
 
@@ -193,7 +198,7 @@ def _replies(
         raise not_found(
             address, "the wiki has no thread with this number.", captures=False
         )
-    with known_form(asked):
+    with known_form(asked, fandom_api.NEXT_STEP):
         parts = data["_embedded"]
         first = parts["firstPost"] if after is None else []
         replies = parts.get("doc:posts", [])
@@ -203,7 +208,7 @@ def _replies(
         )
         _thread(base, data)
     if after is None and not posts:
-        raise form_changed(asked, "it has no post")
+        raise form_changed(asked, "it has no post", fandom_api.NEXT_STEP)
     return data, posts
 
 
@@ -255,7 +260,11 @@ def _end(reading: ThreadReading, number: int, read: int) -> None:
     reading.thread = replace(reading.thread, last_post=last)
     total = reading.thread.reply_count or 0
     if read == 0 and total > PAGE:
-        raise form_changed(reading.thread.url, f"it has no reply, and counts {total}")
+        raise form_changed(
+            reading.thread.url,
+            f"it has no reply, and counts {total}",
+            fandom_api.NEXT_STEP,
+        )
     if read < total:
         terminal.warn(
             f"the wiki counts {total} replies and gave {read}. It leaves out a removed "

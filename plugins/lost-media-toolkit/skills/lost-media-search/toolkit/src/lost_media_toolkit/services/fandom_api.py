@@ -20,6 +20,11 @@ SCRIPT = "/wikia.php"
 # These nodes end a line of the text.
 BLOCKS = frozenset({"paragraph", "heading", "code_block", "listItem"})
 LISTS = {"bulletList": "- ", "orderedList": "1. "}
+NEXT_STEP = (
+    "open the thread or the article with `lmt browser`. No archive has the posts. In "
+    "the repo of the toolkit, the live tests "
+    "(tests/toolkit/commands/test_live_forum.py) show if the site changed."
+)
 OWN_POLICY = replace(POLICY, redirects="site")
 
 type Data = dict[str, Any]
@@ -45,7 +50,7 @@ def ask(
         return None, url
     data = http.json_body(response)
     if not isinstance(data, dict):
-        raise form_changed(url, "the answer is not an object")
+        raise form_changed(url, "the answer is not an object", NEXT_STEP)
     return data, url
 
 

@@ -1,6 +1,5 @@
 """The commands `lmt archive`: the captures of a page in the two web archives."""
 
-import json
 from typing import Unpack
 
 import click
@@ -30,7 +29,7 @@ from lost_media_toolkit.models.captures import (
     Question,
     problem_of,
 )
-from lost_media_toolkit.models.clean_text import file_text
+from lost_media_toolkit.models.clean_text import file_text, json_text
 from lost_media_toolkit.models.results import Result, count_text
 from lost_media_toolkit.models.timestamps import LATEST, iso
 from lost_media_toolkit.services import archived_page, archives, crawls, page_changes
@@ -192,7 +191,7 @@ def summary(**options: Unpack[ListOptions]) -> Result:
         "archive summary",
         question.url,
         "json",
-        file_text(json.dumps({**data, "counts": full}, ensure_ascii=False, indent=2)),
+        file_text(json_text({**data, "counts": full}, indent=2)),
     )
     total = sum(counts.captures for counts in part.counts.values())
     text = f"{count_text(total, 'capture')} of {archive_text.subject(question)}"

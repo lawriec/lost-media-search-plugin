@@ -246,6 +246,34 @@ def test_a_page_after_the_end_of_a_wiki(web: FakeWeb, name: str | None) -> None:
     assert "has no page 99" in error["message"]
 
 
+def test_a_page_with_only_hidden_threads_does_not_stop_the_list(web: FakeWeb) -> None:
+    """The wiki counts a hidden thread, and it does not give the thread."""
+
+    def hidden(data: Data) -> None:
+        data["_embedded"]["threads"] = []
+        data["_links"].pop("next", None)
+
+    web.add(WIKI, talk("threads"), changed_talk("threads", hidden))
+
+    result = passed("list", TALK, "--pages", "3")
+
+    assert (result["pages_read"], result["more"]) == ([1, 2], False)
+
+
+def test_a_list_that_ends_before_its_next_page_is_complete(web: FakeWeb) -> None:
+    """A person can delete a thread during the read."""
+
+    def after_the_end(data: Data) -> None:
+        data["_embedded"]["threads"] = []
+        data["threadCount"] = 1
+
+    web.add(WIKI, talk("threads"), changed_talk("threads", after_the_end))
+
+    result = passed("list", TALK, "--pages", "3")
+
+    assert (result["pages_read"], result["more"]) == ([1], False)
+
+
 def test_a_list_with_a_count_and_no_thread_is_an_error(web: FakeWeb) -> None:
     """A changed answer must not look like an empty board."""
 
