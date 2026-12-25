@@ -393,7 +393,7 @@ So run each command in the investigation folder, or give it `--investigation DIR
 `lmt` does not see your other steps, so add each one at once with `lmt log add`, also when it found nothing:
 
 - a search or a page in a browser
-- a search or a download with `yt-dlp`
+- a search or a download with `yt-dlp` or `ia`
 - a web search or a page with the tools of the harness
 - a search or a page with `curl`, also through the API of a site
 - a page that the user opened for you

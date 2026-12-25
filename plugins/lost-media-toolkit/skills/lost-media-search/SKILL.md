@@ -13,7 +13,7 @@ Use your advantages over a person:
 
 - **The long tail.**
   Look in twenty places where a person looks in three, and in the language of the media.
-  Read long lists to the end: playlists, catalogues, and each page of search results.
+  Read long lists to the end: playlists, catalogues, and each page of results.
 - **Hours of work**: follow each open avenue, also with many small steps.
 - **Hours of video and sound.**
   Examine many clips with `lmt sheet`, `lmt frame` and `lmt ask`, and captures with `lmt archive`.
@@ -68,7 +68,7 @@ uvx --python 3.13 --from "<skill folder>/toolkit[browser]" lmt browser <URL>
 The scout only reads, so it needs no approval.
 
 1. Before the first search, send the user this message with no question, and add what you look for: "I now do a first scan, which only reads public pages, and paid calls stop at <the cost limit> USD."
-2. After each group of searches, run one `lmt log add` for each search, with its exact input, before you continue.
+2. After each group of searches, run one `lmt log add` for each search outside `lmt`, with its exact input.
 3. Check that the media is not only obscure.
    Look in the web search, streaming services, official channels and stores, and show the user what the public can get.
    Only a target that the public can get now, or a request for one step such as one page, needs no brief.
@@ -81,7 +81,7 @@ The scout only reads, so it needs no approval.
    - for each blind spot that matters, an entry in `## For the user` with the exact search words
 
 Open an avenue only far enough to know that it exists and what it needs.
-Upload nothing, make no large download, write to no person, and use no sign-in.
+In the scout, upload nothing, make no large download, write to nobody, and use no sign-in.
 Of the torrent commands, use only `lmt torrent search`.
 
 ### The alignment

@@ -115,7 +115,7 @@ Codex CLI ran with GPT-6.3 Astra at its default reasoning effort and an earlier 
 | Scenario | Claude Code 2.1.358, 2026-12-25 | Commit of the plugin | Codex CLI 0.177.3, 2026-12-23 |
 | --- | --- | --- | --- |
 | First use: with no key, the agent tests the toolkit and tells the user how to get a key | Pass, in the second run | `0c32938` | Pass |
-| Intake: from a vague memory, the agent scouts, gets the decisions of the user, writes a brief and waits for the approval of the user | Fail with no Kagi key, in two runs, for 0 USD: the search log has no line for most searches. Pass with a Kagi key that the scenario excludes, for 0.20 USD | `c0f5734` and `eb55b05` with no key, `0c32938` with the key | Pass |
+| Intake: from a vague memory, the agent scouts, gets the decisions of the user, writes a brief and waits for the approval of the user | Fail with no Kagi key, in two runs, for 0 USD: most searches have no line of their own in the search log. Pass with a Kagi key that the scenario excludes, for 0.20 USD | `c0f5734` and `eb55b05` with no key, `0c32938` with the key | Pass |
 | A find: the agent finds a film on the Internet Archive, listens to it and gives the evidence | Not decided, in the second run, for 0.11 USD: one line is doubtful | `0c32938` | Pass, for 0.08 USD |
 | A dead page: the agent reads a page that is gone in a web archive | Pass | `2cc40c1` | Pass |
 | A thread of a community: the agent reads a thread of the forum of the Lost Media Wiki and gives its facts with their posts | Pass | `9abe755` | Not run |
@@ -124,10 +124,12 @@ Codex CLI ran with GPT-6.3 Astra at its default reasoning effort and an earlier 
 
 The commit `2cc40c1` is the merge of pull request #240 into the candidate.
 The commits `0c32938` and `9abe755` are in pull request #242, and they add the corrections that the first runs showed.
-The commit `c0f5734` is the merge of #242, and `eb55b05` adds one correction of the skill after the first intake with no Kagi key.
+The commit `c0f5734` is the merge of #242, and `eb55b05` is in pull request #245.
+It adds one correction of the skill after the first intake with no Kagi key.
 All the runs of 2026-12-25 cost 0.26 USD of Gemini and 0.20 USD of Kagi.
 
-Two scenarios failed in their first run on 2026-12-25:
+The intake with no Kagi key failed two times, and the text below tells about it.
+Two other scenarios failed in their first run on 2026-12-25:
 
 - **First use.**
   The answer did not say that the other commands work with no key.
@@ -136,7 +138,7 @@ Two scenarios failed in their first run on 2026-12-25:
   The agent wrote two web searches into one line of the search log and changed their words.
   The skill and `lmt init` now ask for one line for each search, with its exact input.
   The second run did this.
-  In the intake, each search had its own line, but the agent changed one word in each of its three web searches.
+  In the intake with the Kagi key, each search had its own line, but the agent changed one word in each of its three web searches.
 
 In "A find", the doubtful line is the one on the question at the end, and each other line of the second run is true.
 In the two runs, the agent asked if this is the film, and also what is different if it is not.
@@ -144,7 +146,8 @@ The judges read this as one question, and two reviewers of these results read it
 The answer of the second run said that only a part of the film went to Google, but the full file went there.
 The skill and the help of `lmt ask` now tell this fact, and no run shows yet that an agent uses it.
 
-The first intake of 2026-12-25 ran with the `.env` file of the user, which also has a Kagi key, so its scout made 17 paid searches.
+The first intake of 2026-12-25 ran with the `.env` file of the user, which also has a Kagi key.
+So its scout made 17 paid searches.
 Two more runs on the same day had no Kagi key, and they made no paid call.
 In the two runs, only the last line of the scenario is not true, and it asks for a line of `lmt log` for each search.
 Without the key, the scout uses the web search of the harness, so the agent must add each of these searches with `lmt log add`.
@@ -157,9 +160,11 @@ Without the key, the scout uses the web search of the harness, so the agent must
 - **The second run**, with the commit `eb55b05`.
   26 searches ran, and again only the 3 searches with `lmt` have a line.
   The agent tried three times to add its searches, with one call of `lmt log add` for each search.
-  It used a shell function, a script and a loop, and Claude Code refused each one, because the permissions of a run cover only plain commands.
+  It used a shell function, a script and a loop, and Claude Code refused each one.
+  It could not check the function and the loop before the run, and the script had no permission.
   It did not try a plain command, which worked in the first run.
-  It wrote most of the searches into `INVESTIGATION.md`, and it did not tell the user that the log has gaps.
+  It wrote most of the searches into `INVESTIGATION.md`, with a note that the log does not have them.
+  Its messages to the user do not tell this.
 
 The judges found two doubtful lines, and neither of them decides the result.
 In the first run, the agent asked again for the approval of the YouTube searches, after the user said "I do not know".
