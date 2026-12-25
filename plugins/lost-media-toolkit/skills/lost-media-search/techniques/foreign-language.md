@@ -52,7 +52,8 @@ curl -sL -A "lost-media-toolkit" -H "Accept: application/json" https://viaf.org/
   Trap: without the `Accept` header, the two addresses give an HTML page.
 
 Record each form of the title in the known facts, with its source.
-Write each query in the search log in its exact script.
+The search log keeps each query of `lmt` as you gave it.
+Give each other query to `lmt log add` in its exact script.
 
 ## Translate the terms
 
@@ -225,8 +226,8 @@ For this example, the first part is `%96%82%8F%97%82%CC%91%EE%8B%7D%95%D6`.
 
 - **An archived page that is unreadable.**
   The text is still there.
-  Read the page with the encoding of its meta tag or its HTTP header.
-  If that fails, try each encoding of the language.
+  Read the saved page with `lmt text <HTML file> --charset <encoding>`.
+  Start with the encoding of its meta tag or its HTTP header, and then try each encoding of the language.
 - **A line of unreadable text**, for example in a file list or a tag of a music file.
   This line gives `мультфильм`.
   If it gives an error, change `latin-1` to `cp1252`, and for a DOS or a ZIP name to `cp437`:

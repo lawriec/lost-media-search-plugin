@@ -11,7 +11,7 @@ from lost_media_toolkit.models.errors import (
 from lost_media_toolkit.models.results import Check, service_problem
 
 
-def problem(error: type[ToolkitError], code: str | None = None) -> Check:
+def problem(error: type[ToolkitError], code: str = "x") -> Check:
     """Give the check of a service that stopped with this error."""
     raised = error("it stopped.", not_done="x.", next_step="set the key.", code=code)
     return service_problem(

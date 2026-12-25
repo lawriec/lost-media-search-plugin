@@ -1,0 +1,15 @@
+{
+  "service": "The comments of wiki articles",
+  "recorded": "2026-12-24",
+  "request": {
+    "method": "GET",
+    "url": "https://lostmediaarchive.fandom.com/wikia.php?controller=ArticleCommentsController&method=getComments&title=No+such+article+for+lmt&namespace=0&hideDeleted=true&page=0"
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json; charset=utf-8"
+    },
+    "text": "{\"links\": [], \"totalCount\": 0, \"threads\": []}"
+  }
+}

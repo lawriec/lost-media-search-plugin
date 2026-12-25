@@ -95,7 +95,7 @@ def test_a_file_sends_its_sound_one_time_for_all_parts(
     add_upload(web)
     web.add(ASK, answer_with("[00:05] A: one"), answer_with("[01:05] A: two"))
 
-    result = result_of(run(str(film), "--part-minutes", "1"))
+    result = result_of(run(str(film), "--part", "1:00"))
 
     assert web.to(FINISH)[0].read().startswith(b"fLaC")
     assert len(web.to(FINISH)) == 1
@@ -168,7 +168,7 @@ def test_a_limit_at_a_new_upload_still_names_the_finished_parts(
 ) -> None:
     """After 47 hours, the same command sends the sound again."""
     sound = make(tmp_path / "sound.wav", *TONE, seconds=150)
-    args = (str(sound), "--part-minutes", "1")
+    args = (str(sound), "--part", "1:00")
     add_upload(web)
     web.add(ASK, answer_with("[00:05] A: One."), daily_limit())
     path = json.loads(run(*args).stdout)["result"]["path"]
@@ -225,7 +225,7 @@ def test_a_part_that_is_cut_stops_the_command(web: FakeWeb) -> None:
     error = error_of(run(VIDEO, *LONG))
 
     assert (error["code"], error["exit"]) == ("part_not_complete", SERVICE)
-    assert "--part-minutes" in error["next"]
+    assert "--part" in error["next"]
 
 
 def test_a_part_near_a_published_text_keeps_the_paid_parts_and_gives_the_range(
@@ -238,7 +238,7 @@ def test_a_part_near_a_published_text_keeps_the_paid_parts_and_gives_the_range(
 
     error = error_of(stopped)
     assert (error["code"], error["exit"]) == ("recitation", SERVICE)
-    assert "--start 00:10:00 --end 00:30:01 --part-minutes 1." in error["next"]
+    assert "--start 00:10:00 --end 00:30:01 --part 1:00." in error["next"]
     assert "--out" not in error["next"]
     result = json.loads(stopped.stdout)["result"]
     assert (result["parts_done"], result["parts_total"]) == (1, 3)
@@ -256,7 +256,7 @@ def test_the_range_after_a_refused_part_goes_to_the_end_of_a_file(
 
     error = error_of(run(str(sound)))
 
-    assert "--start 00:00:00 --part-minutes 1." in error["next"]
+    assert "--start 00:00:00 --part 1:00." in error["next"]
 
 
 def test_after_a_refused_part_the_same_command_can_also_continue(web: FakeWeb) -> None:
@@ -302,12 +302,12 @@ def test_the_range_after_a_refused_part_needs_another_file(
         (
             ("--end", "80"),
             "--start 00:00:00 --end 00:00:45",
-            "--start 00:00:40 --end 00:01:20 --part-minutes 1.",
+            "--start 00:00:40 --end 00:01:20 --part 1:00.",
         ),
         (
-            ("--start", "60", "--end", "10:00", "--part-minutes", "1"),
+            ("--start", "60", "--end", "10:00", "--part", "1:00"),
             "--start 00:01:00 --end 00:01:38",
-            "--start 00:01:32 --end 00:10:00 --part-minutes 1.",
+            "--start 00:01:32 --end 00:10:00 --part 1:00.",
         ),
     ],
     ids=["short-range", "short-parts"],
@@ -350,7 +350,7 @@ def test_a_file_that_cannot_be_written_keeps_the_paid_part(
     error = error_of(run(VIDEO, "--end", "60", "--out", str(full)))
     result = result_of(run(VIDEO, "--end", "60", "--out", str(path)))
 
-    assert (error["code"], error["exit"]) == ("file_not_written", USAGE)
+    assert (error["code"], error["exit"]) == ("not_writable", USAGE)
     assert "--out" in error["next"]
     assert result["complete"] is True
     assert path.read_text(encoding="utf-8") == "[00:00:05] A: One.\n"

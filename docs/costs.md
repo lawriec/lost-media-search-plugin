@@ -20,23 +20,37 @@ The ledger is `ledger.jsonl` in the investigation folder, so one investigation h
   The result files of a paid command go to the same folder.
 - With no such folder, the command stops with `no_investigation` (2) and sends nothing.
   Otherwise a call would count against a second limit, or against none.
-- `lmt search` and `lmt ask` write one line for each paid call, and `lmt transcribe` writes one for each part.
+- `lmt search` and `lmt ask` write one line for each paid call, `lmt forum search` writes one for each site, and `lmt transcribe` writes one for each part.
 
 ```json
-{"time": "2026-12-23T14:05:11+00:00", "type": "call", "command": "search", "service": "kagi", "requests": 1, "price": {"request": 0.012}, "usd": 0.012}
-{"time": "2026-12-23T14:09:40+00:00", "type": "call", "command": "ask", "service": "gemini", "model": "gemini-helium", "tokens": {"input": 15430, "cached": 0, "output": 3012}, "price": {"input": 1.5, "cached": 0.075, "output": 7.5}, "usd": 0.045735}
-{"time": "2026-12-23T14:20:02+00:00", "type": "limit", "usd": 20.0}
+{"time": "2026-12-23T14:05:11Z", "type": "call", "command": "search", "service": "kagi", "requests": 1, "price": {"request": 0.012}, "usd": 0.012}
+{"time": "2026-12-23T14:09:40Z", "type": "call", "command": "ask", "service": "gemini", "model": "gemini-helium", "tokens": {"input": 15430, "cached": 0, "output": 3012}, "price": {"input": 1.5, "cached": 0.075, "output": 7.5}, "usd": 0.045735}
+{"time": "2026-12-23T14:20:02Z", "type": "limit", "usd": 20.0}
 ```
 
+- The line of a question with `--source` also has `sources`, with the same rows as the result of the command.
 - The price of tokens is for 1 million tokens.
   `input` includes the cached tokens, and `output` includes the thought tokens.
 - The command writes the line as soon as the answer arrives, so an answer that is empty or not complete also counts.
   A request with an error writes no line.
+  When an answer has no token count, the line has the price of the estimate, and a warning tells it.
   A request with no answer in its time limit goes out again, and only the answer has a line.
 - A lock of the state folder covers each read and each write, so processes that write at the same time keep each line.
-- A line that is not a call or a limit, or a file that the command cannot read or write, stops the command with `bad_ledger` (3).
+- A line that is not a call or a limit, or a file that the command cannot read, stops the command with `bad_ledger` (3).
+  A file that the command cannot write gives `not_writable` (2).
   The check before a call finds this, so nothing goes to the service.
   When the file fails after the answer, the call has no line, but the output or the state folder keeps the paid text.
+
+### The warning for the records
+
+A paid command gives a warning when many paid calls ran and nobody changed `INVESTIGATION.md`.
+An agent can otherwise do the work of hours with its results only in its context, and a later session reads only the files.
+
+- `Ledger.add` counts the calls of the ledger whose time is after the last change of `INVESTIGATION.md`.
+  So each paid command has the warning with no code of its own.
+- The warning comes at the 10th, the 20th and the 30th call, and not at the calls between them.
+  After the 30th call it does not come again before a change of the file.
+- The call is paid at that time, so a file that cannot be read gives no warning and no error, and a closed stderr does not stop the command.
 
 ## The prices
 
@@ -61,12 +75,15 @@ The check before a call uses the same calculation.
 | `ask` about a video with a range or `--high-detail` | 100 for each second, or 310 with high detail | 5,300 |
 | `ask` about a full video, where the model selects the parts | The same, but at most 85,000 | 5,300 |
 
+- A question about several sources counts the input tokens of each source, and one answer with the largest number of output tokens.
 - The output numbers and the 85,000 are near the maxima of the benchmark and of a transcript of 9 minutes, so most calls cost less.
   The cost of one clip can change by up to two times between runs.
 - The length of a YouTube video is unknown with no `--end`.
   `lmt ask --dry-run` then gives no estimate, and the check before the call counts 85,000 tokens.
   With `--start` or `--high-detail`, the model loads the full video or all of the rest, so the check counts the 1,048,576 tokens that the model can take.
   A sound file with no length in its header counts the same number, because the model loads all of it.
+- With several sources, one unknown length gives no estimate, and the message names each source that needs a range.
+  The check before the call counts at most 1,048,576 tokens for all sources, because the model takes no more.
 
 ## The cost limit
 

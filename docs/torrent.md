@@ -18,7 +18,7 @@ This file tells how the three torrent commands work.
   The code `libtorrent_not_loaded` is for a library that does not load on the platform, for example when `MSVCP140.dll` is missing on Windows.
   The wheel does not hold this file, so the remedy on Windows is the install of the Microsoft Visual C++ Redistributable.
 - `load_torrent_file` reads a `.torrent` file, and `parse_magnet_uri` reads a magnet.
-  Another source gives `invalid_source` with exit code 2.
+  A path with no file gives `no_file`, and another source gives `invalid_source`, each with exit code 2.
 - The libtorrent wheels need macOS 15 or later, so uv cannot install the extra on an older macOS.
   There is no wheel for Windows on an ARM processor.
 - The session listens on a port that is free for TCP and for UDP, which `ports.free_port` finds, so two runs do not collide.
@@ -36,7 +36,7 @@ This file tells how the three torrent commands work.
   In 74 runs with five torrents that have few seeds, they gave more known addresses.
   They gave no clear gain in the connected peers, in the time to the first peer or in the metadata of a magnet with one seed.
 
-`lmt torrent info <FILE.torrent|MAGNET> [--timeout 90]`:
+`lmt torrent info <FILE.torrent|MAGNET> [--timeout 1:30]`:
 
 - The torrent has the flag `upload_mode`, so no content arrives, and its folder is a temporary folder.
   The session gets no web seed, because a web seed gives only content.
@@ -51,28 +51,29 @@ This file tells how the three torrent commands work.
   There is no scrape, because a scrape of such a torrent says "dead", and its direct web seeds are stale.
   A `.torrent` file of the Internet Archive needs no swarm.
 - The result has `name`, `infohash` (version 1, or the first 20 bytes of the version 2 hash), `metadata`, `private`, `total_size`, `files`, `trackers`, `web_seeds`, `scrape`, `archive_item` and `downloaded`.
+  Each row of `scrape` has `seeders` and `leechers`, as in `lmt torrent search`.
   Each file has `index` (from 0, as in libtorrent), `path` (with `/` on each system, and where libtorrent changes each `..` to `_`), `size` and `flag`.
 - `flag` is `pad`, `unsafe path` (absolute, or with `..`), `double extension` (for example `x.mp4.exe`, but not `Setup 1.2.exe`), `executable` (`.exe`, `.scr`, `.bat`, `.lnk`, `.js`, `.cmd`, `.com`, `.msi`, `.ps1`, `.vbs`), `archive` (`.zip`, `.rar`, `.7z`, `.tar`, `.gz`, `.tgz`, `.bz2`, `.xz`, `.zst`, `.cab`) or null.
 
-`lmt torrent get <FILE.torrent|MAGNET> --files 0,2 --dest DIR [--idle-timeout 600] [--max-size 10]`:
+`lmt torrent get <FILE.torrent|MAGNET> --files 0,2 --out DIR [--idle-timeout 10:00] [--max-size 10GB]`:
 
 - `DIR` is a new folder, or the folder of an earlier attempt for the same torrent.
-  A folder with other files gives `dest_in_use`.
+  A folder with other files gives `folder_exists`.
 - The command checks the selection before the download.
   An index that is not in the list, a pad file, or a file with the flag `unsafe path` gives `invalid_index`.
   A torrent of the Internet Archive gives `use_http` with the HTTP URL of each selected file, because its web seeds stop a download of selected files at 96 to 98%.
-  More than `--max-size` GB (10^9 bytes) gives `too_large`.
+  More than `--max-size` gives `too_large`.
   Each of these has exit code 2.
   A `.torrent` file gets the check before the swarm, and a magnet after its metadata.
-- A magnet gets its metadata for up to `--idle-timeout` seconds, in a torrent with the flag `upload_mode` and a temporary folder, because libtorrent makes each empty file when the metadata arrives.
+- A magnet gets its metadata for up to the time of `--idle-timeout`, in a torrent with the flag `upload_mode` and a temporary folder, because libtorrent makes each empty file when the metadata arrives.
   That torrent gets no web seed also.
   The command then removes that torrent, or stops with `session_stuck` and exit code 4 when libtorrent does not confirm the removal in 10 s.
   The download is a new torrent with the file priorities from the start.
   A seed closes the connection to a peer that wants no data, so `upload_mode` and `default_dont_download` cannot stay during the download.
 - A lock in the state folder lets one `get` run for each torrent, and a second run gives `torrent_busy` with exit code 2.
 - After the check, the command writes `.lmt-torrent.json` in `DIR` with the infohash, the indexes and the date of each attempt, so that the agent calls a torrent dead only after attempts over 7 days.
-  A `DIR` that cannot be written, or a disk error during the download, gives `dest_not_writable` with exit code 2, also when the last piece is complete in memory and the write of it fails.
-- When no byte arrives for `--idle-timeout` seconds, the command saves the resume data in `.lmt-torrent.resume` and stops with `no_peers` and exit code 4.
+  A `DIR` that cannot be written, or a disk error during the download, gives `not_writable` with exit code 2, also when the last piece is complete in memory and the write of it fails.
+- When no byte arrives in the time of `--idle-timeout`, the command saves the resume data in `.lmt-torrent.resume` and stops with `no_peers` and exit code 4.
   It counts bytes and not pieces, because one large piece can take longer than the idle time.
   A magnet with no metadata stops with `no_metadata`, and Ctrl-C and SIGTERM also save the resume data.
   On Windows, a harness ends a process with no signal, so only Ctrl-C saves the resume data there.
@@ -83,11 +84,11 @@ This file tells how the three torrent commands work.
   It never runs or extracts a file.
 - `info` and `get` announce to the trackers and the DHT, so other peers can see the IP address, and during a download the client also uploads.
   A progress line goes to stderr each 10 s.
-- The result has `dest`, `files` (`index`, `path`, `size`, `done`), `progress`, `complete`, `attempts` and `stopped_reason` (`complete`, `no peers` or `no metadata`), and the envelope `files` give the absolute paths.
+- The result has `path` (the folder), `files` (`index`, `path`, `size`, `done`), `progress`, `complete`, `attempts` and `stopped_reason` (`complete`, `no_peers` or `no_metadata`), and the envelope `files` give the absolute paths.
 
 ## The search
 
-`lmt torrent search WORDS [--index NAME]... [--pages N]` asks each torrent index at the same time, and joins the rows by info hash.
+`lmt torrent search WORDS [--index NAME[,NAME...]] [--pages N]` asks each torrent index at the same time, and joins the rows by info hash.
 It works in the base install with no libtorrent.
 It sends nothing to a swarm, so no peer sees the IP address of the user.
 `services/torrent_indexes.py` holds the table of the indexes, the questions, the join and the check of `lmt doctor`.
@@ -130,7 +131,7 @@ It sends nothing to a swarm, so no peer sees the IP address of the user.
 - **The state of an index** is `ok`, `empty`, `refused` or `failed`.
   A page with another form is `failed` and not `empty`, because an agent would otherwise record a false dead end.
   So a reader of HTML looks for the text that gives the number of results.
-  A warning names each index that refused or failed with its `link`, the search page for a browser.
+  A warning names each index that refused or failed with its `search_url`, the search page for a browser.
 - **The errors.**
   An index that fails does not stop the others.
   `indexes_failed` with exit code 4 means that no index answered, and its partial result has `indexes`.
@@ -147,3 +148,13 @@ It sends nothing to a swarm, so no peer sees the IP address of the user.
 - **RSS** goes through `defusedxml`, because the XML comes from an unknown site.
 - **Knaben** is not in the list.
   Its interface `https://api.knaben.org/v2/search` gave only rows of The Pirate Bay, Nyaa and YTS for two free films, and none of Rutracker or 1337x.
+
+## The tests
+
+- The torrent tests use the local swarm of `tests/toolkit/swarm.py`: a seeder and an HTTP tracker on 127.0.0.1, with no DHT, so they use no network.
+  The fixture `local_network` gives the settings of `swarm.local_settings`, with a free port on 127.0.0.1, to each `lt.session` of the toolkit.
+  A torrent test replaces only libtorrent, its import, the clock, or the name of the platform, and not a function of the toolkit.
+  For example, a subclass of `lt.session` gives an alert late and moves the clock past the wait, or sends SIGTERM during the download.
+  The live tests use the free film Sintel of the Blender Foundation.
+- The stub file of libtorrent declares its classes with a metaclass that ty does not accept.
+  Thus ty refuses each property of `torrent_status`, `info_hash_t` and `stats_metric`, and the toolkit uses methods in their place, for example `torrent_file()` and `file_progress()`.

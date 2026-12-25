@@ -9,6 +9,7 @@ import pytest
 from click.testing import CliRunner
 from lost_media_toolkit.commands.cli import main
 from lost_media_toolkit.models.errors import ServiceFailedError
+from lost_media_toolkit.models.timestamps import iso
 
 from tests.toolkit.commands.archive_run import passed, read, run, times
 from tests.toolkit.recorders.common_crawl import GNU, GNU_TIME, OLD
@@ -17,18 +18,12 @@ pytestmark = pytest.mark.live
 
 IN_WAYBACK = ("--in", "wayback")
 IN_CRAWLS = ("--in", "commoncrawl")
-WAYBACK_CAPTURE = "20050601233318"
+WAYBACK_CAPTURE = "2005-06-01T23:33:18Z"
 NEVER_CAPTURED = "lost-media-toolkit.invalid/never-captured"
 EXCLUDED_SITE = "dramafever.com"
-REDIRECT_CAPTURE = "20090108185234"
+REDIRECT_CAPTURE = "2009-01-08T18:52:34Z"
 MANY = 1000
 CHANGED = "www.gnu.org/graphics/meditate.html"
-
-
-@pytest.fixture(autouse=True)
-def state_folder(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
-    """Keep the pacing and the cache of these tests apart from the user's."""
-    monkeypatch.setenv("LMT_HOME", str(tmp_path / "state"))
 
 
 def text_file(result: dict[str, Any]) -> str:
@@ -51,12 +46,12 @@ def test_the_wayback_machine_lists_and_gets_a_known_capture() -> None:
 def test_common_crawl_lists_and_gets_an_arc_record_of_2008() -> None:
     """The oldest crawl has the French page of GNU."""
     listed = passed("list", GNU, *IN_CRAWLS, "--crawl", OLD)
-    assert GNU_TIME in times(listed)
+    assert iso(GNU_TIME) in times(listed)
 
     got = passed("get", GNU, *IN_CRAWLS, "--at", GNU_TIME, "--text")
 
     assert got["format"] == "arc"
-    assert got["timestamp"] == GNU_TIME
+    assert got["timestamp"] == iso(GNU_TIME)
     assert "GNU" in text_file(got)
 
 

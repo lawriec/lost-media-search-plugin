@@ -1,4 +1,4 @@
-"""The terminal: plain text on stdout and stderr, with each secret as ***.
+"""The terminal: stdin, and plain text on stdout and stderr with each secret as ***.
 
 Each warning also stays in a list, for the `warnings` field of the JSON envelope.
 """
@@ -8,6 +8,7 @@ from typing import TYPE_CHECKING, cast
 
 import click
 
+from lost_media_toolkit.models.clean_text import safe
 from lost_media_toolkit.models.config import redact
 
 if TYPE_CHECKING:
@@ -31,9 +32,17 @@ def use_utf_8() -> None:
             )
 
 
+def read_input() -> bytes:
+    """Give all bytes of the standard input, which a program can also close."""
+    return b"" if sys.stdin is None else sys.stdin.buffer.read()
+
+
 def echo(text: str, *, err: bool = False) -> None:
-    """Show text on stdout, or on stderr, with each secret as ***."""
-    click.echo(redact(text), err=err)
+    """Show text on stdout, or on stderr, with each secret as ***.
+
+    A text of a site can hold a character that the terminal reads as a command.
+    """
+    click.echo(safe(redact(text)), err=err)
 
 
 def progress(text: str) -> None:

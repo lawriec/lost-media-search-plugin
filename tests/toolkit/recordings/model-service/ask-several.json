@@ -1,0 +1,47 @@
+{
+  "service": "Gemini API",
+  "recorded": "2026-12-25",
+  "request": {
+    "method": "POST",
+    "url": "https://generativelanguage.googleapis.com/v1/interactions",
+    "body": {
+      "model": "gemini-helium",
+      "input": [
+        {
+          "type": "text",
+          "text": "source 1:"
+        },
+        {
+          "type": "audio",
+          "uri": "https://generativelanguage.googleapis.com/v1/files/45m1vccsaj77",
+          "mime_type": "audio/wav"
+        },
+        {
+          "type": "text",
+          "text": "source 2: The media is only the part from 00:00:10 to 00:00:20 of the full file. Give each time from the start of the full file."
+        },
+        {
+          "type": "video",
+          "uri": "https://www.youtube.com/watch?v=9hE5-98ZeCg",
+          "processing": {
+            "type": "static",
+            "start_offset": "10s",
+            "end_offset": "20s"
+          }
+        },
+        {
+          "type": "text",
+          "text": "Which source has speech? Answer in one line."
+        }
+      ],
+      "store": false
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "text": "{\"status\":\"completed\",\"usage\":{\"total_tokens\":1340,\"total_input_tokens\":1208,\"input_tokens_by_modality\":[{\"modality\":\"text\",\"tokens\":138},{\"modality\":\"video\",\"tokens\":1010},{\"modality\":\"audio\",\"tokens\":60}],\"total_cached_tokens\":0,\"total_output_tokens\":7,\"output_tokens_by_modality\":[{\"modality\":\"text\",\"tokens\":7}],\"total_tool_use_tokens\":0,\"total_thought_tokens\":125,\"initial_input_tokens\":1208},\"created\":\"2026-12-25T00:34:14Z\",\"updated\":\"2026-12-25T00:34:14Z\",\"service_tier\":\"standard\",\"steps\":[{\"signature\":\"***\",\"type\":\"thought\"},{\"content\":[{\"text\":\"Source 2 has speech.\",\"type\":\"text\"}],\"type\":\"model_output\"}],\"object\":\"interaction\",\"model\":\"gemini-helium\"}"
+  }
+}

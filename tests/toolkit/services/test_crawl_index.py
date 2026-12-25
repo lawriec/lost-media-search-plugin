@@ -149,7 +149,7 @@ def test_a_range_above_the_limit_reads_no_block(
 
     # The read starts with the block before the range.
     assert caught.value.blocks == 1 + (200 - 10 + 1)
-    assert caught.value.megabytes >= 0
+    assert caught.value.size > 0
     assert caught.value.key.startswith("com,example)/00")
     assert not any("cdx-" in name for name, _first, _last in crawls.parts)
 
@@ -162,8 +162,7 @@ def test_the_size_of_a_large_range_in_one_file_is_exact(client: http.Client) -> 
     with pytest.raises(TooLargeError, match="needs 100 blocks") as caught:
         index.blocks(KeyRange("com,example)/0000 ", "com,example)/0099 9"))
 
-    size = len(files["cdx-00000.gz"]) / crawl_index.MEGABYTE
-    assert caught.value.megabytes == round(size, 1)
+    assert caught.value.size == len(files["cdx-00000.gz"])
 
 
 def test_a_second_search_near_the_first_one_needs_few_requests(
@@ -271,7 +270,7 @@ def test_a_crawl_with_no_index_file_has_its_own_code(
     with pytest.raises(ServiceFailedError) as caught:
         CrawlIndex(client, CRAWL).blocks(key_range("example.com", "exact"))
 
-    assert caught.value.code == "no_file"
+    assert caught.value.code == "crawl_file_missing"
 
 
 @pytest.mark.parametrize(

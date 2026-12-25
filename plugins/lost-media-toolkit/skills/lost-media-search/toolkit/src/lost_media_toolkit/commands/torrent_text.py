@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING, Any
 
-from lost_media_toolkit.commands import output
+from lost_media_toolkit.models.results import count_text
 from lost_media_toolkit.models.torrent_files import size_text
 from lost_media_toolkit.services.torrent_indexes import MOST_PAGES
 
@@ -19,23 +19,23 @@ def torrent_line(row: dict[str, Any]) -> str:
         row["infohash"],
         row["name"],
         None if row["size"] is None else size_text(row["size"]),
-        None if row["seeders"] is None else output.count_text(row["seeders"], "seed"),
+        None if row["seeders"] is None else count_text(row["seeders"], "seeder"),
         row["date"],
         ", ".join(row["indexes"]),
         files and f"files: {files}",
     )
-    return " | ".join(part for part in parts if part)
+    return " | ".join(filter(None, parts))
 
 
 def _count(answer: Answer) -> str:
     count = str(len(answer.rows) or "none")
-    return f"{count}, of {answer.total}" if answer.more else count
+    return f"{count}, of {answer.total}" if answer.more is True else count
 
 
 def stopped_lines(answers: list[Answer]) -> list[str]:
     """Give one line for each index whose page 2 or later failed."""
     return [
-        f"{answer.index} gave {output.count_text(len(answer.rows), 'torrent')} "
+        f"{answer.index} gave {count_text(len(answer.rows), 'torrent')} "
         f"and then failed: {answer.stopped}"
         for answer in answers
         if answer.stopped is not None
@@ -44,7 +44,9 @@ def stopped_lines(answers: list[Answer]) -> list[str]:
 
 def more_lines(answers: list[Answer], pages: int) -> list[str]:
     """Tell how to read the torrents that an index has and the command did not read."""
-    names = [answer.index for answer in answers if answer.more and not answer.stopped]
+    names = [
+        answer.index for answer in answers if answer.more is True and not answer.stopped
+    ]
     if not names:
         return []
     larger = f"a larger --pages, up to {MOST_PAGES}, or "

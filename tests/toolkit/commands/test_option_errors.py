@@ -31,7 +31,6 @@ def start(
         (("frame", "film.mp4", "--at", "soon"), "frame", "'soon' is not a time"),
         (("torrent", "get", "a.torrent"), "torrent get", "Missing option '--files'"),
         (("doctor", "--fast"), "doctor", "No such option"),
-        (("captions", "none.vtt"), "captions", "'none.vtt' does not exist"),
         (("torrent", "seed"), "torrent", "No such command 'seed'"),
         (("fetch",), "lmt", "No such command 'fetch'"),
         ((), "lmt", "No such option"),

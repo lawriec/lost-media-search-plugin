@@ -9,7 +9,7 @@ from collections.abc import Callable
 from dataclasses import dataclass
 from urllib.parse import quote_from_bytes, unquote_to_bytes, urlsplit
 
-from lost_media_toolkit.models.errors import InvalidInputError
+from lost_media_toolkit.models.errors import NOTHING_SENT, InvalidInputError
 
 SCHEME = re.compile(r"[a-z][a-z0-9+.-]*://", re.IGNORECASE)
 WWW = re.compile(r"^www\d*\.")
@@ -38,8 +38,9 @@ class KeyRange:
 def _bad_address(url: str) -> InvalidInputError:
     return InvalidInputError(
         f"'{url}' is not the address of a page.",
-        not_done="the command sent no request.",
+        not_done=NOTHING_SENT,
         next_step="give an address such as example.com/page.",
+        code="not_a_page",
     )
 
 

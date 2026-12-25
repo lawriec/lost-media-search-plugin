@@ -3,14 +3,20 @@
 from __future__ import annotations
 
 from dataclasses import asdict
-from pathlib import Path
 from typing import TYPE_CHECKING, Any, TypedDict, Unpack
 
 import click
 
 from lost_media_toolkit.client import terminal
 from lost_media_toolkit.commands import output
-from lost_media_toolkit.commands.params import INDEXES
+from lost_media_toolkit.commands.params import (
+    INDEXES,
+    NAMES,
+    PATH,
+    SIZE,
+    TimeType,
+    join,
+)
 from lost_media_toolkit.commands.torrent_text import (
     index_lines,
     more_lines,
@@ -18,20 +24,23 @@ from lost_media_toolkit.commands.torrent_text import (
     torrent_line,
 )
 from lost_media_toolkit.models.errors import (
+    NOTHING_SENT,
     InvalidInputError,
     Partial,
     ServiceFailedError,
 )
-from lost_media_toolkit.models.results import Result
+from lost_media_toolkit.models.results import Result, count_text
 from lost_media_toolkit.models.torrent_files import Facts, FileRow, size_text
 from lost_media_toolkit.services import torrent, torrent_indexes
 
 if TYPE_CHECKING:
+    from pathlib import Path
+
     from lost_media_toolkit.services.torrent import Download
 
 STOP_MESSAGES = {
-    "no metadata": "no metadata arrived in {limit} s.",
-    "no peers": "no data arrived in {limit} s.",
+    "no_metadata": "no metadata arrived in {limit:g} s.",
+    "no_peers": "no data arrived in {limit:g} s.",
 }
 MAGNET_FORM = (
     "Give a hash to `lmt torrent info` in this form: magnet:?xt=urn:btih:<hash>"
@@ -45,7 +54,7 @@ NO_PROOF = (
 def file_line(row: FileRow) -> str:
     """Give one line of the file list: the index, the size, the path and the flag."""
     line = f"{row['index']:>5}  {size_text(row['size']):>9}  {row['path']}"
-    return f"{line}  [{row['flag']}]" if row["flag"] else line
+    return f"{line}  [{row['flag']}]" if row["flag"] is not None else line
 
 
 def scrape_line(answer: dict[str, object]) -> str:
@@ -53,7 +62,7 @@ def scrape_line(answer: dict[str, object]) -> str:
     if "error" in answer:
         return f"Scrape of {answer['tracker']}: {answer['error']}."
     return (
-        f"Scrape of {answer['tracker']}: {answer['seeds']} seeds, "
+        f"Scrape of {answer['tracker']}: {answer['seeders']} seeders, "
         f"{answer['leechers']} leechers."
     )
 
@@ -62,11 +71,11 @@ def info_text(facts: Facts) -> str:
     """Give the plain text above the file list."""
     lines = [
         (
-            f"{facts.name}: {output.count_text(len(facts.files), 'file')}, "
+            f"{facts.name}: {count_text(len(facts.files), 'file')}, "
             f"{size_text(facts.total_size or 0)}, infohash {facts.infohash}."
         ),
         (
-            f"Private: {'yes' if facts.private else 'no'}. "
+            f"Private: {'yes' if facts.private is True else 'no'}. "
             f"Content downloaded: {size_text(facts.downloaded)}."
         ),
         *(f"Tracker: {url}" for url in facts.trackers),
@@ -77,7 +86,7 @@ def info_text(facts: Facts) -> str:
         lines.append(
             "A scrape is advice only: only metadata proves that a torrent lives."
         )
-    if facts.archive_item:
+    if facts.archive_item is not None:
         lines.append(
             f"This torrent comes from the Internet Archive item {facts.archive_item}. "
             "A scrape of such a torrent says that it is dead, and its direct web "
@@ -99,15 +108,17 @@ class SearchOptions(TypedDict):
 @click.argument("words")
 @click.option(
     "--index",
+    type=NAMES,
     multiple=True,
-    metavar="NAME",
-    help="Ask only this index. Give the option again for one more.",
+    callback=join,
+    help="Ask only these indexes.",
 )
 @click.option(
     "--pages",
     type=click.IntRange(1, torrent_indexes.MOST_PAGES),
     default=1,
     show_default=True,
+    metavar="N",
     help="Read at most this number of pages of bitsearch and of filemood.",
 )
 def search(**options: Unpack[SearchOptions]) -> Result:
@@ -134,8 +145,9 @@ def search(**options: Unpack[SearchOptions]) -> Result:
     pages gives the page of the torrent in each index.
     Give magnet to lmt torrent info with no change.
 
-    indexes gives the state of each index: ok, empty, refused or failed. link is its
-    search page for a browser, and reason tells why it refused or failed.
+    indexes gives the state of each index: ok, empty, refused or failed.
+    search_url is its search page for a browser, and reason tells why it refused or
+    failed.
     total is the number of torrents that the index says it has. more is true when the
     command did not read them all, and null when the index does not tell.
     When page 2 or later fails, state stays ok, the earlier torrents stay, and reason
@@ -147,7 +159,7 @@ def search(**options: Unpack[SearchOptions]) -> Result:
         message = "the search has no words."
         raise InvalidInputError(
             message,
-            not_done=torrent_indexes.NOTHING_SENT,
+            not_done=NOTHING_SENT,
             next_step="give a title or a file name, for example "
             "`lmt torrent search sintel`.",
             code="no_query",
@@ -169,7 +181,8 @@ def search(**options: Unpack[SearchOptions]) -> Result:
     stopped = stopped_lines(answers)
     for line in [*index_lines(problems), *stopped]:
         terminal.warn(line)
-    count = output.count_text(len(rows), "torrent") if rows else "no torrents"
+    failures = (answer.error or answer.stopped for answer in answers)
+    count = count_text(len(rows), "torrent") if rows else "no torrents"
     summary = f"{count} for '{words}'"
     heading = [
         f"{summary}{':' if rows else '.'}",
@@ -186,6 +199,7 @@ def search(**options: Unpack[SearchOptions]) -> Result:
         items_field="torrents",
         last_line=MAGNET_FORM if rows else None,
         subject=words,
+        problem=next((each.code for each in failures if each is not None), None),
     )
 
 
@@ -193,7 +207,7 @@ class InfoOptions(TypedDict):
     """The options of `lmt torrent info`."""
 
     source: str
-    timeout: int
+    timeout: float
 
 
 class GetOptions(TypedDict):
@@ -201,9 +215,9 @@ class GetOptions(TypedDict):
 
     source: str
     files: tuple[int, ...]
-    dest: Path
-    idle_timeout: int
-    max_size: float
+    out: Path
+    idle_timeout: float
+    max_size: int
 
 
 @click.group("torrent", short_help="Find a torrent, examine it, or download its files.")
@@ -220,11 +234,11 @@ def group() -> None:
 @click.argument("source", metavar="FILE.torrent|MAGNET")
 @click.option(
     "--timeout",
-    type=click.IntRange(min=1),
-    default=90,
+    type=TimeType(least=1),
+    default="1:30",
     show_default=True,
-    metavar="SECONDS",
-    help="Stop when the metadata does not arrive in this time.",
+    help="Stop when the metadata does not arrive in this time. T is seconds, MM:SS or "
+    "HH:MM:SS.",
 )
 def info(**options: Unpack[InfoOptions]) -> Result:
     """Give the file list and the health of a torrent, with no download of content.
@@ -247,7 +261,7 @@ def info(**options: Unpack[InfoOptions]) -> Result:
     """
     facts = torrent.examine(options["source"], options["timeout"])
     return Result(
-        summary=f"{facts.name}: {output.count_text(len(facts.files), 'file')}, "
+        summary=f"{facts.name}: {count_text(len(facts.files), 'file')}, "
         f"{size_text(facts.total_size or 0)}",
         text=info_text(facts),
         data=asdict(facts),
@@ -257,7 +271,7 @@ def info(**options: Unpack[InfoOptions]) -> Result:
     )
 
 
-def get_data(done: Download) -> dict[str, object]:
+def get_data(done: Download) -> dict[str, Any]:
     """Give the result of `lmt torrent get`."""
     attempt, chosen = done.attempt, done.chosen
     rows = [
@@ -273,7 +287,7 @@ def get_data(done: Download) -> dict[str, object]:
     wanted = sum(attempt.files[index]["size"] for index in chosen if attempt.files)
     got = sum(attempt.progress[index] for index in chosen if attempt.files)
     return {
-        "dest": str(done.dest),
+        "path": str(done.dest),
         "files": rows,
         "progress": got / wanted if wanted else float(attempt.reason == "complete"),
         "complete": attempt.reason == "complete",
@@ -293,7 +307,7 @@ def get_text(done: Download, data: dict[str, object]) -> str:
         if attempt.files
         for row in (attempt.files[index],)
     ]
-    lines.append(f"Folder: {data['dest']}. Attempts: {data['attempts']}.")
+    lines.append(f"Folder: {data['path']}. Attempts: {data['attempts']}.")
     return "\n".join(lines)
 
 
@@ -304,31 +318,32 @@ def get_text(done: Download, data: dict[str, object]) -> str:
 @click.option(
     "--files",
     type=INDEXES,
+    multiple=True,
+    callback=join,
     required=True,
     help="The indexes of the files to get, that lmt torrent info gives.",
 )
 @click.option(
-    "--dest",
-    type=click.Path(file_okay=False, path_type=Path),
+    "--out",
+    type=PATH,
     required=True,
     metavar="DIR",
     help="A new folder, or the folder of an earlier attempt for this torrent.",
 )
 @click.option(
     "--idle-timeout",
-    type=click.IntRange(min=1),
-    default=600,
+    type=TimeType(least=1),
+    default="10:00",
     show_default=True,
-    metavar="SECONDS",
-    help="Stop when no data arrives in this time.",
+    help="Stop when no data arrives in this time. T is seconds, MM:SS or HH:MM:SS.",
 )
 @click.option(
     "--max-size",
-    type=click.FloatRange(min=0, min_open=True),
-    default=10,
+    type=SIZE,
+    default="10GB",
     show_default=True,
-    metavar="GB",
-    help="Stop before the download when the files are larger.",
+    help="Stop before the download when the files are larger, such as 500MB. A number "
+    "with no unit is in GB.",
 )
 def get(**options: Unpack[GetOptions]) -> Result:
     """Download the selected files of a torrent, and stop with no seeding.
@@ -341,13 +356,13 @@ def get(**options: Unpack[GetOptions]) -> Result:
     flag pad or unsafe path.
     The code use_http means that the torrent comes from the Internet Archive, and
     the message gives the address of each file.
-    The folder keeps the state, and the same line with the same --dest continues
+    The folder keeps the state, and the same line with the same --out continues
     the download.
     The file .lmt-torrent.json in the folder keeps the date of each attempt.
     """
     done = torrent.download(
         options["source"],
-        options["dest"],
+        options["out"],
         options["files"],
         idle_timeout=options["idle_timeout"],
         max_size=options["max_size"],
@@ -355,21 +370,23 @@ def get(**options: Unpack[GetOptions]) -> Result:
     data = get_data(done)
     text = get_text(done, data)
     reason, dest = done.attempt.reason, done.dest
+    rows = data["files"]
+    saved = [dest / row["path"] for row in rows if row["done"] == row["size"]]
     if reason != "complete":
         raise ServiceFailedError(
             STOP_MESSAGES[reason].format(limit=options["idle_timeout"]),
             not_done=f"the download is not complete: {data['progress']:.0%}. "
             f"The folder {dest} keeps what arrived.",
-            next_step="no peers now, try again later with the same --dest. "
+            next_step="no peers now, try again later with the same --out. "
             "Call the torrent dead only after attempts over 7 days.",
-            code=reason.replace(" ", "_"),
-            partial=Partial(result=data, text=text),
+            code=reason,
+            partial=Partial(result=data, files=saved, text=text),
         )
     return Result(
-        summary=f"{output.count_text(len(done.chosen), 'file')} complete in {dest}",
+        summary=f"{count_text(len(done.chosen), 'file')} complete in {dest}",
         text=text,
         data=data,
-        files=[dest / done.attempt.files[index]["path"] for index in done.chosen],
+        files=saved,
     )
 
 

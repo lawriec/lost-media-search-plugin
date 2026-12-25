@@ -11,7 +11,7 @@ from pathlib import Path
 import pytest
 from click.testing import CliRunner, Result
 from lost_media_toolkit.commands.cli import main
-from lost_media_toolkit.models.errors import InvalidInputError, ServiceFailedError
+from lost_media_toolkit.models.errors import InvalidInputError
 
 from tests.toolkit.make_media import make
 
@@ -193,7 +193,7 @@ def test_an_srt_file_with_other_empty_lines_keeps_each_cue(
     assert lines == ["[00:00:01] Hello", "[00:00:03] Bye"]
 
 
-def test_a_character_that_is_not_complete_becomes_a_question_mark(
+def test_a_character_that_is_not_complete_becomes_its_code(
     tmp_path: Path,
 ) -> None:
     """JSON can hold one half of a pair, which has no form in UTF-8."""
@@ -201,7 +201,7 @@ def test_a_character_that_is_not_complete_becomes_a_question_mark(
 
     lines = convert(tmp_path, "clip.json3", json.dumps({"events": events}))
 
-    assert lines == ["[00:00:00] a ?"]
+    assert lines == ["[00:00:00] a \\ud83d"]
 
 
 def test_line_ends_and_a_byte_order_mark_of_windows_are_read(tmp_path: Path) -> None:
@@ -317,7 +317,7 @@ def test_an_unknown_format_is_a_usage_error(tmp_path: Path, name: str) -> None:
     result = run(str(source), "--json")
 
     assert result.exit_code == InvalidInputError.exit_code
-    assert error_of(result)["code"] == "unknown_format"
+    assert error_of(result)["code"] == "unsupported_format"
 
 
 @pytest.mark.parametrize(
@@ -336,7 +336,7 @@ def test_an_unknown_format_is_a_usage_error(tmp_path: Path, name: str) -> None:
     ],
     ids=lambda value: value if isinstance(value, str) else "",
 )
-def test_a_file_that_does_not_parse_stops_with_exit_code_4(
+def test_a_file_that_does_not_parse_is_a_bad_input(
     tmp_path: Path, name: str, data: bytes
 ) -> None:
     """A page of an error, a damaged time or an old character set is not captions."""
@@ -345,6 +345,6 @@ def test_a_file_that_does_not_parse_stops_with_exit_code_4(
 
     result = run(str(source), "--json")
 
-    assert result.exit_code == ServiceFailedError.exit_code
+    assert result.exit_code == InvalidInputError.exit_code
     assert error_of(result)["code"] == "captions_not_read"
     assert list(tmp_path.glob("files/*")) == []

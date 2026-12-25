@@ -137,7 +137,7 @@ def _picture_beside(out: Path | None) -> Path | None:
 
 
 def save(
-    url: str, *, wait: int, screenshot: bool, full_page: bool, out: Path | None = None
+    url: str, *, wait: float, screenshot: bool, full_page: bool, out: Path | None = None
 ) -> Saved:
     """Open a page one time, and write its text, its links and its picture to files."""
     _require()

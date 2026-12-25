@@ -2,6 +2,7 @@
 
 import itertools
 import sys
+from typing import override
 
 import click
 
@@ -10,15 +11,20 @@ from lost_media_toolkit.commands import (
     archive,
     browser,
     captions,
+    compare,
     cost,
     doctor,
     find_clip,
+    forum,
     game_names,
     gemini,
     investigation,
+    log,
     media,
     output,
     search,
+    sheet,
+    text,
     torrent,
     wiki,
 )
@@ -28,6 +34,7 @@ from lost_media_toolkit.models.config import VERSION
 class InOrder(click.Group):
     """A group whose help gives the commands in the order of their addition."""
 
+    @override
     def list_commands(self, ctx: click.Context) -> list[str]:
         """Give the names in the order of `add_command`, and not of the alphabet."""
         return sorted(super().list_commands(ctx), key=list(self.commands).index)
@@ -46,16 +53,21 @@ for each in (
     search.search,
     archive.group,
     wiki.group,
+    forum.group,
     browser.browser,
+    text.text,
     gemini.ask,
     gemini.transcribe,
     media.frame,
+    sheet.sheet,
     captions.captions,
     find_clip.find_clip,
+    compare.compare,
     game_names.game_names,
     torrent.group,
     cost.group,
     investigation.init,
+    log.group,
     investigation.check_stop,
     doctor.doctor,
 ):

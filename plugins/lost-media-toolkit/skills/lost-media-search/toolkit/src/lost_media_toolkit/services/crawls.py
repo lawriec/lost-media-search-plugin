@@ -12,6 +12,7 @@ from lost_media_toolkit.models.errors import (
     RateLimitedError,
     ServiceFailedError,
 )
+from lost_media_toolkit.models.timestamps import iso
 
 COLLINFO_URL = "https://index.commoncrawl.org/collinfo.json"
 INDEX_HOST = "index.commoncrawl.org"
@@ -99,7 +100,7 @@ def every_crawl(client: http.Client) -> list[Crawl]:
         terminal.warn(
             f"the list of crawls comes from "
             f"{'the copy in the toolkit' if old is None else 'an old cached file'}, "
-            f"and its newest crawl is {found[-1].id} of {day(found[-1].last)}: "
+            f"and its newest crawl is {found[-1].id} of {iso(found[-1].last)}: "
             f"{error.message}"
         )
         return found
@@ -123,11 +124,6 @@ def _copy() -> bytes:
     return package.joinpath("data", "collinfo.json").read_bytes()
 
 
-def day(timestamp: str) -> str:
-    """Give the day of a timestamp as YYYY-MM-DD."""
-    return f"{timestamp[:4]}-{timestamp[4:6]}-{timestamp[6:8]}"
-
-
 def named(every: list[Crawl], ids: tuple[str, ...]) -> list[Crawl]:
     """Give the crawls that the user named, or stop at an ID that does not exist."""
     known = {crawl.id: crawl for crawl in every}
@@ -145,6 +141,7 @@ def named(every: list[Crawl], ids: tuple[str, ...]) -> list[Crawl]:
             message,
             not_done="the command read no index.",
             next_step=f"{hint} `lmt archive crawls` gives each ID.",
+            code="invalid_input",
         )
     return [crawl for crawl in every if crawl.id in ids]
 

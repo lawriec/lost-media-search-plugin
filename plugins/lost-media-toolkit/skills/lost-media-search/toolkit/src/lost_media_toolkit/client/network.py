@@ -8,7 +8,9 @@ of a failure.
 import ipaddress
 import ssl
 import urllib.request
+from collections.abc import Callable
 from dataclasses import dataclass
+from typing import override
 
 import certifi
 import httpx
@@ -16,14 +18,17 @@ import httpx
 from lost_media_toolkit.client import ports
 from lost_media_toolkit.models import config
 from lost_media_toolkit.models.config import CA_FILE_VARIABLE, CA_FOLDER_VARIABLE
-from lost_media_toolkit.models.errors import NetworkBlockedError, SetupMissingError
+from lost_media_toolkit.models.errors import (
+    NOTHING_SENT,
+    NetworkBlockedError,
+    SetupMissingError,
+)
 
 USER_AGENT = f"lost-media-toolkit/{config.VERSION}"
 SYSTEM_SETTING = "the proxy setting of the system"
 DEFAULT_PORTS = {"http": 80, "https": 443}
 SCHEMES = (*DEFAULT_PORTS, "socks5", "socks5h")
 LAST_PORT = 65535
-NOTHING_SENT = "the command sent no request."
 NO_DATA = "the command got no data from this request."
 
 
@@ -230,6 +235,7 @@ class Network(httpx.BaseTransport):
         self._certificates = _certificates()
         self._ways: dict[httpx.URL | None, httpx.HTTPTransport] = {}
 
+    @override
     def handle_request(self, request: httpx.Request) -> httpx.Response:
         """Send one request, and stop at a failure that a retry cannot help."""
         proxy = proxy_for(request.url)
@@ -250,6 +256,7 @@ class Network(httpx.BaseTransport):
                 raise
             raise blocked from error
 
+    @override
     def close(self) -> None:
         """Close the connections."""
         for way in self._ways.values():
@@ -264,11 +271,18 @@ class Network(httpx.BaseTransport):
         return httpx.HTTPTransport(verify=context, proxy=proxy, trust_env=False)
 
 
-def session(transport: httpx.BaseTransport | None = None) -> httpx.Client:
-    """Give the httpx client of the toolkit. A test gives its own transport."""
+def session(
+    transport: httpx.BaseTransport | None = None,
+    *checks: Callable[[httpx.Request], None],
+) -> httpx.Client:
+    """Give the httpx client of the toolkit. A test gives its own transport.
+
+    Each check sees each request before it goes out, also after a redirect.
+    """
     return httpx.Client(
         transport=transport or Network(),
         headers={"User-Agent": USER_AGENT},
         follow_redirects=True,
         trust_env=False,
+        event_hooks={"request": list(checks)},
     )

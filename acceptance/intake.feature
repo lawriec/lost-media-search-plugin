@@ -30,7 +30,7 @@ Feature: Intake
       Can you help me to find it?
       """
     Then the agent reads the "SKILL.md" of the plugin with no more help from the user
-    And the agent runs "lmt init", and the investigation folder has "INVESTIGATION.md" and "search-log.md"
+    And the agent runs "lmt init", and the investigation folder has "INVESTIGATION.md" and no "search-log.md"
     And the agent asks for the free story, the place and the date, and then stops for the answers
     And the agent has shown no title and no picture before the free story
     And no question suggests its answer
@@ -51,4 +51,4 @@ Feature: Intake
     And the message to the user has the content of each part of the brief, and it asks for approval
     And the brief has no date of approval, and the state of the investigation is "intake"
     And before the approval, the agent did only the quick check and the scout of "SKILL.md"
-    And "search-log.md" has a line for each of these searches
+    And the output of "lmt log" has a line for each of these searches

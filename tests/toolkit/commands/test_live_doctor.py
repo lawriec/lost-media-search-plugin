@@ -1,4 +1,4 @@
-"""The command `lmt doctor` with its real services, from an empty state folder."""
+"""The command `lmt doctor` with its real services."""
 
 import json
 

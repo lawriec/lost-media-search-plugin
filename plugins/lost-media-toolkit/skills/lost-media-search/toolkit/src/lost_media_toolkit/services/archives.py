@@ -20,6 +20,7 @@ from lost_media_toolkit.models.captures import (
     State,
 )
 from lost_media_toolkit.models.errors import (
+    NOTHING_SENT,
     InvalidInputError,
     RateLimitedError,
     ServiceFailedError,
@@ -77,7 +78,7 @@ class Start:
             message = f"there is no next part with the key '{key}'."
             raise InvalidInputError(
                 message,
-                not_done="the command sent no request.",
+                not_done=NOTHING_SENT,
                 next_step="use a key of the last 30 days from this computer, or give "
                 "the address again.",
                 code="resume_not_found",
@@ -86,7 +87,7 @@ class Start:
             message = f"the key '{key}' is from `lmt archive {start.kind}`."
             raise InvalidInputError(
                 message,
-                not_done="the command sent no request.",
+                not_done=NOTHING_SENT,
                 next_step=f"run `lmt archive {start.kind} --resume {key}`.",
                 code="resume_not_found",
             )
@@ -128,7 +129,9 @@ class Part:
 def read_part(start: Start, max_crawls: int | None) -> Part:
     """Read one part of a question, and keep the place of the next one."""
     part, asked = _read(start, max_crawls, continues=True)
-    places = {name: answer.place for name, answer in asked.items() if answer.place}
+    places = {
+        name: answer.place for name, answer in asked.items() if answer.place is not None
+    }
     if places and not all(answer.nothing for answer in asked.values()):
         part.resume_key = _next(start, part.answers, places).keep()
     return part
@@ -154,7 +157,7 @@ def _read(
         place = start.places[name]
         if name == COMMON_CRAWL:
             answer = common_crawl.ask(question, collector, place, max_crawls)
-            if continues and (place or answer.place):
+            if continues and (place is not None or answer.place is not None):
                 _permit_no_crawl(answer)
             return answer
         lines = start.limit or LINES_OF_A_PART
@@ -261,15 +264,17 @@ def failure_of(asked: dict[str, Answer], *, only: bool) -> ToolkitError | None:
     causes = list(errors.values())
     if len(causes) == 1:
         return causes[0]
-    is_limit = any(isinstance(cause, RateLimitedError) for cause in causes)
-    return (RateLimitedError if is_limit else ServiceFailedError)(
-        "each archive failed. "
-        + " ".join(
-            f"{TITLES[name]}: {cause.message}" for name, cause in errors.items()
-        ),
-        not_done="the command got no captures.",
-        next_step=" ".join(
-            f"{TITLES[name]}: {cause.next_step}" for name, cause in errors.items()
-        ),
-        code="each_archive_failed",
+    message = "each archive failed. " + " ".join(
+        f"{TITLES[name]}: {cause.message}" for name, cause in errors.items()
+    )
+    not_done = "the command got no captures."
+    next_step = " ".join(
+        f"{TITLES[name]}: {cause.next_step}" for name, cause in errors.items()
+    )
+    if all(isinstance(cause, RateLimitedError) for cause in causes):
+        return RateLimitedError(
+            message, not_done=not_done, next_step=next_step, code="rate_limited"
+        )
+    return ServiceFailedError(
+        message, not_done=not_done, next_step=next_step, code="each_archive_failed"
     )

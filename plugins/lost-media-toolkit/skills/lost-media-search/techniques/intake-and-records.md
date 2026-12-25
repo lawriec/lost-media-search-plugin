@@ -115,7 +115,7 @@ Use these words with one meaning, in the conversation and in the files.
 - **Obscure media** is media that the public can get, but that is hard to find.
 - **Unidentified media** is media that a person remembers, but cannot name.
 - A **hoax** is a false claim that media exists, or that someone found it.
-  A **recreation** is a new copy that a fan made, and it is not the original.
+  A **recreation** is a new version that a fan made, and it is not the original.
 - An **investigation** is the full effort to find or identify one piece of media, and a **search** is one act of looking in one place.
 - A **lead** is information that the investigation can follow.
   A **contact** is a person or an organisation that can have the media, or knowledge of it.
@@ -259,7 +259,7 @@ The user is responsible for what they approve here.
   Find the source that it used, and give that source.
 - **The user reads the brief.**
   Do not put a title into it that you still hide from the witness.
-  Keep that title in the search log.
+  Keep that title in the search log, with `lmt log add`.
 - **The state** stays `intake` while you wait for the approval.
 - **The approval** covers the brief as it is in the file.
   A step that needs an approval that the brief does not give becomes an entry in `## For the user`.
@@ -272,7 +272,7 @@ Make no folder in the folders below.
 ```text
 <name>/
   INVESTIGATION.md   the entry file
-  search-log.md      one line for each search and each command that gets a page
+  search-log.jsonl   one line for each search and each command that gets a page, which `lmt` writes
   ledger.jsonl       one line for each paid call and each cost limit, which `lmt` writes
   contacts/          one record for each contact
   posts/             drafts of public posts, for the user to post
@@ -321,7 +321,7 @@ Update these two lines of the state during the work:
   When the depth is done, or each open step of it needs the user, no avenue of the depth is `open` or `working`.
   Each one is then `done` or `left out`, or it is `needs the user` and names its entry.
   Also no open lead has a step of the depth that you can do alone.
-  `lmt check-stop` compares the state and the avenues with these rules, so keep the forms of this file.
+  `lmt check-stop` compares the state, the avenues, the leads and the entries with these rules, so keep the forms of this file.
   It also lists each open lead and each open entry, and you look for a step in them that you can do alone.
 
 A gap in the timeline, such as a year with no broadcast, is often a lead.
@@ -356,8 +356,8 @@ The plan and the steps for the user name it.
   Each other avenue has a low priority, and a lead gets its priority in the same way.
 - An avenue has only these five states, so an avenue that is done in part is `working`.
   When only a blind spot is left, the avenue is `done`, and `## Dead ends` holds the blind spot.
-- The avenue of the directories is `done` only when you opened the lists that fit, and `search-log.md` has a line for each one.
-  The line names the sources that you looked at, and tells which ones you added to the plan.
+- The avenue of the directories is `done` only when you opened the lists that fit, and the search log has a line for each one.
+  The line of the avenue names the sources that you looked at, and tells which ones you added to the plan.
 - `left out` is a decision of the user, so it keeps its line and its reason.
 - With the state `needs the user`, the need names the entry in `## For the user`, for example `U2`.
 
@@ -384,23 +384,37 @@ The user can do a step at any time, so each entry must be clear without the conv
 
 ## The search log
 
-`search-log.md` has one line for each search and each command that gets a page, in the order of the work.
+The search log is `search-log.jsonl`, and `lmt log` prints it.
+It has one line for each search and each command that gets a page, in the order of the work.
+Each `lmt` command that searches or gets a page writes its own line.
+The line has the exact input, the number of results or the error, and the files.
+So run each command in the investigation folder, or give it `--investigation DIR`.
 
-```text
-- <date> | <tool or site> | <exact query or input> | <result, with counts> | <lead L<n>, dead end, or nothing new> | <path of the raw result, if any>
+`lmt` does not see your other steps, so add each one at once with `lmt log add`, also when it found nothing:
+
+- a search or a page in a browser
+- a search or a download with `yt-dlp` or `ia`
+- a web search or a page with the tools of the harness
+- a search or a page with `curl`, also through the API of a site
+- a page that the user opened for you
+
+```bash
+lmt log add 'YouTube' '"ルパン三世 CM ペプシ"' --result '20 results, all modern Pepsi NEX ads, dead end for L4'
+lmt log add 'Google Lens' 'files/frame-12.png' --result 'no match' --file files/frame-12.png
 ```
 
-For example:
-
-```text
-- 2026-03-02 | YouTube | "ルパン三世 CM ペプシ" | 20 results, all modern Pepsi NEX ads | dead end | none
-```
-
-- Write the query with its quotes, its operators and its language, and tell what the results were.
-  The query shows the form of the target and the kind of search, such as `--kind images`.
-- Write the full address in each line, because "the same address" is not clear when the log grows.
-- One command that gets many captures is one line, which names each capture.
+- Give each search its own line, also when you send several searches at the same time.
+  One line such as "11 searches with these words" does not show which searches ran.
+  One command can add several lines, with `&&` between the calls of `lmt log add`.
+- Copy the query from the call, and do not write it from memory.
+- Write the query with its quotes, its operators and its language, or the full address.
+  The query shows the form of the target and the kind of search.
+- Tell in `--result` what the results were, with their count.
+  Name the lead, or say that it is a dead end.
 - Trap: a tool can rewrite the search or give results for another query, so write what the tool did.
+- The log has the number of the results of an `lmt` command, and not what they were.
+  Write that into `INVESTIGATION.md`, because a later session reads it first.
+- Do not write into `search-log.jsonl` by hand.
 
 ## Dead ends, leads and findings
 
@@ -417,7 +431,7 @@ Give each lead a number, `L1`, `L2`, and so on, so that the log can name it.
 A lead is information, and an avenue is a place to look, so a lead can open an avenue.
 
 ```text
-- L<n> | <high, medium or low> | <what the lead is> | <source> | <next action>
+- L<n> | <high, medium or low> | <what the lead is> | <source> | <next action, with U<n> when the lead waits for the user>
 ```
 
 This is the form of a finding:
@@ -469,5 +483,8 @@ Write the exact text that went out, because a follow-up must agree with it.
 
 ## Resume
 
-After the sections of `INVESTIGATION.md`, read the end of `search-log.md` for the last searches.
+After the sections of `INVESTIGATION.md`, read the last searches with `lmt log`.
+Compare them with `INVESTIGATION.md`, and write each missing result and dead end into it.
+`lmt log --errors` gives the places to try again, and `lmt log --empty` gives the searches that found nothing.
+An older folder can have a `search-log.md` that an agent wrote by hand, so read its end too.
 Tell the user also each follow-up date that is due.

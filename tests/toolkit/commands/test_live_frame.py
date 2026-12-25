@@ -59,7 +59,7 @@ def test_the_frame_at_0_48_of_the_film_is_the_title_card(tmp_path: Path) -> None
     card, other = frames_of(run(film, "--at", "0:48,1:10"))
 
     assert (card["width"], card["height"]) == SIZE
-    assert card["actual"] == pytest.approx(48, abs=NEAR)
+    assert card["picture"]["at"] == pytest.approx(48, abs=NEAR)
     assert difference(Path(card["path"])) < SAME
     assert difference(Path(other["path"])) > 1
 
@@ -68,6 +68,6 @@ def test_the_same_frame_comes_from_the_url(tmp_path: Path) -> None:
     """Https works with the CA bundle, and the film is not in a file."""
     [card] = frames_of(run(FILM, "--at", "0:48"))
 
-    assert card["actual"] == pytest.approx(48, abs=NEAR)
+    assert card["picture"]["at"] == pytest.approx(48, abs=NEAR)
     assert difference(Path(card["path"])) < SAME
     assert not list(tmp_path.rglob("*.mp4"))

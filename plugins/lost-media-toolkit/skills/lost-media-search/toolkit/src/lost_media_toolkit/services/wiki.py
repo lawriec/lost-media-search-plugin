@@ -4,8 +4,7 @@ import functools
 import itertools
 from collections.abc import Iterable
 from dataclasses import dataclass
-from datetime import datetime
-from typing import Any, Literal
+from typing import Any, Literal, override
 
 import httpx
 
@@ -16,7 +15,12 @@ from lost_media_toolkit.models.errors import (
     ToolkitError,
 )
 from lost_media_toolkit.models.results import Check, DoctorCheck, service_problem
-from lost_media_toolkit.models.timestamps import first_second, last_second
+from lost_media_toolkit.models.timestamps import (
+    first_second,
+    iso,
+    iso_time,
+    last_second,
+)
 from lost_media_toolkit.services import wiki_api
 from lost_media_toolkit.services.wiki_api import CATEGORIES, Found, Listing, Part, Wiki
 from lost_media_toolkit.services.wiki_pages import (
@@ -217,16 +221,17 @@ class Period:
     since: str | None
     until: str | None
 
+    @override
     def __str__(self) -> str:
         """Give the period as words for the summary, or no text for all times."""
-        first = f" from {self.since}" if self.since else ""
-        last = f" up to {self.until}" if self.until else ""
+        first = f" from {iso(self.since)}" if self.since is not None else ""
+        last = f" up to {iso(self.until)}" if self.until is not None else ""
         return first + last
 
     def params(self, prefix: str, *, newest: bool) -> dict[str, str]:
         """Give the parameters `start` and `end` of a list, in the order of its rows."""
-        first = _api_time(first_second(self.since)) if self.since else None
-        last = _api_time(last_second(self.until)) if self.until else None
+        first = iso_time(first_second(self.since)) if self.since is not None else None
+        last = iso_time(last_second(self.until)) if self.until is not None else None
         start, end = (last, first) if newest else (first, last)
         edges = {f"{prefix}start": start, f"{prefix}end": end}
         return {name: value for name, value in edges.items() if value is not None}
@@ -248,10 +253,6 @@ class Logs:
     title: str
     period: Period
     kind: str | None
-
-
-def _api_time(time: datetime) -> str:
-    return time.isoformat().replace("+00:00", "Z")
 
 
 def facts_of(answer: Row) -> Row:
@@ -336,7 +337,10 @@ def check_wiki(name: str, api: str) -> Check:
         if data.get("query") is None:
             message = f"{host} gave an answer with no result."
             raise ServiceFailedError(
-                message, not_done="the check got no data.", next_step="try again later."
+                message,
+                not_done="the check got no data.",
+                next_step="try again later.",
+                code="bad_answer",
             )
     except ToolkitError as error:
         return service_problem(name, error, hosts=host, instead=INSTEAD)

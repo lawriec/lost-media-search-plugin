@@ -195,7 +195,7 @@ Use it early, because a web search shows few torrents.
   Nyaa has anime, music, games and live action.
   Search also with the title in Japanese script.
 - **An index that refused or failed.**
-  Open its `link` in a browser, or run the command again later with `--index <name>`.
+  Open its `search_url` in a browser, or run the command again later with `--index <name>`.
   Record the index as "not checked", and not as a dead end.
 - **Many results.**
   When `more` is true for an index, read more with `--pages 5`.
@@ -263,8 +263,8 @@ lmt torrent info "magnet:?xt=urn:btih:08ada5a7a6183aae1e09d831df6748d566095a10&d
   Get its files over HTTP from the item.
 - **The torrent comes from a private tracker** (`private: true`).
   Only the members of the tracker get its peers, so tell the user its name and its file list.
-- **The log.**
-  Write each torrent in the search log, with its info hash, its name and the result.
+- **The record.**
+  Write each torrent that you examined into `INVESTIGATION.md`, with its info hash, its name and the result.
 
 | Flag of a file | What to do |
 | --- | --- |
@@ -278,13 +278,13 @@ lmt torrent info "magnet:?xt=urn:btih:08ada5a7a6183aae1e09d831df6748d566095a10&d
 1. Select only the files that you need.
 
 2. With no standing approval, give the user the file list, the size and the folder in an entry of `## For the user`.
-   Say that the internet provider can see which files the computer downloads.
+   Say that without a VPN, the internet provider can see which files the computer downloads.
 
 3. With the approval, get the files into a new folder in `files/`.
    Put the date and the source in the name of the folder:
 
    ```bash
-   lmt torrent get "magnet:?xt=urn:btih:08ada5a7a6183aae1e09d831df6748d566095a10&dn=Sintel" --files 1 --dest "files/<date>-torrent-sintel" --json
+   lmt torrent get "magnet:?xt=urn:btih:08ada5a7a6183aae1e09d831df6748d566095a10&dn=Sintel" --files 1 --out "files/<date>-torrent-sintel" --json
    ```
 
 - Give a higher `--max-size` only after the user approves the size, or when a standing approval covers it.
@@ -295,7 +295,7 @@ A torrent of obscure media often has one or two seeds, who are online only at so
 So a download can stop for days and then complete.
 
 1. After `no_metadata`, run `lmt torrent info` again on different days and at different hours.
-2. After `no_peers`, run `lmt torrent get` again with the same `--dest`, on different days and at different hours.
+2. After `no_peers`, run `lmt torrent get` again with the same `--out`, on different days and at different hours.
 3. Call the torrent a dead end only after attempts over at least 7 days.
    Write the info hash, the dates of the attempts and the best progress in the dead end.
    Another person can then try again later.

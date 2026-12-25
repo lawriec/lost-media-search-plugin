@@ -1,0 +1,15 @@
+{
+  "service": "The comments of wiki articles",
+  "recorded": "2026-12-24",
+  "request": {
+    "method": "GET",
+    "url": "https://lostmediawiki.com/w/api.php?action=query&prop=revisions&rvslots=main&rvprop=ids%7Cuser%7Ctimestamp%7Ccontent&titles=CommentStreams%3A1ac90ba041be5146888606c0d6d731c0%7CCommentStreams%3A29be12b39c4fa7d9ad2768020237a3b9%7CCommentStreams%3A926903c4f9f399d6de4af5fe6194c253%7CCommentStreams%3AC5a735b0819f64d1c023a6919c99e317%7CCommentStreams%3ADdb149292a23204892795f094a82b858%7CCommentStreams%3A0913081dedd48817a6af63b4c8c3ee69%7CCommentStreams%3A79c91754a7a29504d02189bdf88dbe2a%7CCommentStreams%3A358bbbd215398265a99e641cc1712900%7CCommentStreams%3AC498659b6ce03faa201780558594c1af%7CCommentStreams%3AB925d08271ef32073fc0de6302e32f95%7CCommentStreams%3AE75681ddd1c89bddefb72b226b5f9155&format=json&formatversion=2"
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json; charset=utf-8"
+    },
+    "text": "{\"batchcomplete\": true, \"query\": {\"pages\": [{\"pageid\": 19095, \"ns\": 844, \"title\": \"CommentStreams:1ac90ba041be5146888606c0d6d731c0\", \"revisions\": [{\"revid\": 71374, \"parentid\": 71373, \"user\": \"member-5\", \"timestamp\": \"2018-02-01T09:01:16Z\", \"slots\": {\"main\": {\"contentmodel\": \"wikitext\", \"contentformat\": \"text/x-wiki\", \"content\": \"In my spare time I like looking through old Australian TV Guides on Trove which is the National Library of Australia website where they listed both Adelaide and Canberra TV Guides. It turns out that b{{DISPLAYTITLE:\\nI found some Info on Stop-Frame's Noddy on ABC-TV in Australia from 1978-1991\\n}}\"}}}]}, {\"pageid\": 25690, \"ns\": 844, \"title\": \"CommentStreams:29be12b39c4fa7d9ad2768020237a3b9\", \"revisions\": [{\"revid\": 97110, \"parentid\": 0, \"user\": \"member-6\", \"timestamp\": \"2019-04-04T00:08:46Z\", \"slots\": {\"main\": {\"contentmodel\": \"wikitext\", \"contentformat\": \"text/x-wiki\", \"content\": \"That's great! :) Any updates?\"}}}]}]}}"
+  }
+}

@@ -6,6 +6,7 @@ import json
 import sys
 from collections.abc import Iterator
 from pathlib import Path
+from typing import override
 
 import pytest
 from lost_media_toolkit.client import browser
@@ -310,6 +311,7 @@ def test_a_download_of_chromium_that_fails_names_the_hosts(fake: FakeBrowser) ->
         "'playwright install' stopped with exit code 1: getaddrinfo ENOTFOUND",
         not_done="x.",
         next_step="y.",
+        code="program_failed",
     )
 
     error = envelope_of(URL)["error"]
@@ -439,6 +441,7 @@ def import_again(monkeypatch: pytest.MonkeyPatch) -> Iterator[None]:
 class BrokenLibrary(importlib.abc.MetaPathFinder):
     """A finder that fails as a Playwright with a missing system library fails."""
 
+    @override
     def find_spec(self, name: str, *_: object) -> None:
         """Fail for Playwright, and let the other finders find each other module."""
         if name == "playwright":

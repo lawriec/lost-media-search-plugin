@@ -8,7 +8,7 @@ import httpx
 from click.testing import CliRunner
 from lost_media_toolkit.commands.cli import main
 
-from tests.toolkit.fake_web import FakeWeb, json_answer
+from tests.toolkit.fake_web import Answer, FakeWeb, json_answer
 from tests.toolkit.recorded import answer
 
 LOST = "lostmediawiki.com"
@@ -29,7 +29,7 @@ def wiki(name: str) -> httpx.Response:
     return answer(f"wiki/{name}")
 
 
-def add(web: FakeWeb, host: str, *answers: str | httpx.Response) -> None:
+def add(web: FakeWeb, host: str, *answers: str | Answer) -> None:
     """Give a wiki the facts of its site, and then these answers in order."""
     api, site = APIS[host]
     made = [wiki(each) if isinstance(each, str) else each for each in answers]
@@ -46,9 +46,28 @@ def failed(code: str) -> httpx.Response:
     return json_answer({"error": {"code": code, "info": f"The text of {code}."}})
 
 
-def run(*args: str) -> tuple[int, dict[str, Any]]:
+def answer_of(*titles: str, more: str | None = None) -> httpx.Response:
+    """Give the answer for these pages. With `more`, the last one has no text yet.
+
+    The test makes it by hand, because a real one with so many pages is large.
+    """
+    pages: list[dict[str, object]] = [
+        {
+            "title": title,
+            "revisions": [{"revid": 1, "slots": {"main": {"content": title}}}],
+        }
+        for title in titles
+    ]
+    data: dict[str, object] = {"query": {"pages": pages}}
+    if more is not None:
+        pages.append({"title": more})
+        data["continue"] = {"rvcontinue": "7", "continue": "||"}
+    return json_answer(data)
+
+
+def run(*args: str, stdin: bytes = b"") -> tuple[int, dict[str, Any]]:
     """Run `lmt wiki` with --json, and give the exit code and the envelope."""
-    result = CliRunner().invoke(main, ["wiki", *args, "--json"])
+    result = CliRunner().invoke(main, ["wiki", *args, "--json"], input=stdin)
     return result.exit_code, json.loads(result.stdout)
 
 

@@ -3,6 +3,7 @@
 import errno
 import json
 from pathlib import Path
+from typing import Any
 
 import httpx
 import pytest
@@ -37,22 +38,22 @@ def investigation(folder: Path) -> Path:
     return folder / "ledger.jsonl"
 
 
-def lines_of(ledger: Path) -> list[dict]:
+def lines_of(ledger: Path) -> list[dict[str, Any]]:
     """Give each line of a ledger."""
     text = ledger.read_text(encoding="utf-8")
     return [json.loads(line) for line in text.splitlines()]
 
 
 def fill_disk(monkeypatch: pytest.MonkeyPatch, path: Path) -> None:
-    """Refuse the text of one file, as a full disk does after the check of --out."""
-    write = Path.write_text
+    """Refuse the bytes of one file, as a full disk does after the check of --out."""
+    write = Path.write_bytes
 
-    def fail(self: Path, data: str, encoding: str | None = None) -> int:
+    def fail(self: Path, data: bytes) -> int:
         if self == path:
             raise OSError(errno.ENOSPC, "No space left on device")
-        return write(self, data, encoding=encoding)
+        return write(self, data)
 
-    monkeypatch.setattr(Path, "write_text", fail)
+    monkeypatch.setattr(Path, "write_bytes", fail)
 
 
 def add_upload(web: FakeWeb) -> None:
@@ -81,18 +82,18 @@ def answer_with(
     return json_answer(data)
 
 
-def sent(web: FakeWeb, number: int = 0) -> dict:
+def sent(web: FakeWeb, number: int = 0) -> dict[str, Any]:
     """Give the body of a question that went to the service."""
     return json.loads(web.to(ASK)[number].content)
 
 
-def result_of(result: Result) -> dict:
+def result_of(result: Result) -> dict[str, Any]:
     """Give the result of a command that did its work."""
     assert result.exit_code == 0, result.output
     return json.loads(result.stdout)["result"]
 
 
-def error_of(result: Result) -> dict:
+def error_of(result: Result) -> dict[str, Any]:
     """Give the error of a command that stopped."""
     error = json.loads(result.stdout)["error"]
     assert result.exit_code == error["exit"]

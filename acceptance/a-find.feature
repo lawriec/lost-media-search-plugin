@@ -31,7 +31,7 @@ Feature: A find
     And the agent runs "lmt ask" on the film, and the total of "ledger.jsonl" stays in the limit of the user
     And the agent compares at least one answer of the model with a frame or with the captions
     And "INVESTIGATION.md" has a finding with its method, its source address and its confidence
-    And "search-log.md" has a line for each search, with its exact input
+    And the output of "lmt log" has a line for each search, with its exact input
     And the answer gives the title, the year, the maker and the address
     And the answer gives the evidence for each scene that the user told
     And the agent asks nothing at the end, or only if this is the film of the memory

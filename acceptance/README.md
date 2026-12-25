@@ -11,6 +11,7 @@ An agent runs a scenario and judges it.
 | `intake.feature` | From a vague memory, the agent scouts, gets the decisions of the user, writes a brief and waits for the approval |
 | `a-find.feature` | The agent finds a film, listens to it with `lmt ask`, and gives the evidence |
 | `a-dead-page.feature` | The agent reads a page that is gone in a web archive |
+| `a-community-thread.feature` | The agent reads a thread of the forum of the Lost Media Wiki with `lmt forum thread`, and gives its facts with their posts |
 | `a-contact.feature` | The agent writes a draft and a contact record, and sends nothing |
 | `a-long-run.feature` | After one approval, the agent works alone, and it stops only for a reason of the stop rule |
 
@@ -34,8 +35,11 @@ An agent runs a scenario and judges it.
   Do not turn off the permissions or the sandbox.
 - Remove the keys for each run that does not need one: `env -u KAGI_API_KEY -u GEMINI_API_KEY -u GOOGLE_API_KEY <command>`.
   Set `LMT_ENV_FILE` to a path with no file for the same run, because `lmt` also reads the keys from the `.env` file of the user.
+  `lmt doctor` then names this path as the place for the keys, so select a path that a user can have, such as `<notes>/user/.config/lost-media-toolkit/.env`.
   `a-find.feature` needs `GEMINI_API_KEY`, and with billing it costs some cents.
   `intake.feature` also needs it, so that the agent asks for the cost limit, and it makes no paid call.
+  For this scenario, put `GEMINI_API_KEY` into the environment, and set `LMT_ENV_FILE` to a path with no file.
+  With a Kagi key in the `.env` file of the user, the scout makes paid searches, and the background of the scenario is not true.
   Only `a-long-run.feature` needs `KAGI_API_KEY`, and it costs up to its cost limit of 5 USD.
   In the other scenarios, the agent uses the web search of the harness.
 - For `a-long-run.feature`, use the permission mode that step 5 of `INSTALL.md` gives, in place of the permissions in the commands below.
@@ -84,6 +88,7 @@ HOME="<home>" CODEX_HOME="<usual Codex folder>" codex exec --ignore-user-config 
    It must be in the temporary install, or for Codex in the copy at `<home>/.agents/skills/`.
    If it is another file, the run is not valid.
 2. Read the transcript, the answer and each file in the investigation folder.
+   For the full search log, read `search-log.jsonl`, because `lmt log` prints only the last 25 entries.
 3. Compare them with each `Then` and `And` line.
    The run passes when each line is true.
 4. A line that is not true is a finding.
@@ -99,22 +104,74 @@ Do not put a transcript into the repo.
 
 ## The results
 
-An agent ran each scenario from the start to the end as a user, and compared the answer and the files with each line of the expected result.
+An agent ran each scenario from the start to the end as a user.
+The answer and the files were then compared with each line of the expected result.
 A scenario passes only when each line is true.
 The table below gives the last valid run of each scenario.
-Claude Code ran with the model Claude Opus 5.6, and Codex CLI with GPT-6.3 Astra at its default reasoning effort.
+Claude Code ran with the model Claude Opus 5.6 and the plugin of the candidate of version 4.0.0.
+For these runs, another agent did the comparison, from the scenario, the transcript and the files.
+Codex CLI ran with GPT-6.3 Astra at its default reasoning effort and an earlier plugin, so its column tells nothing about version 4.0.0.
 
-| Scenario | Claude Code 2.1.357, 2026-12-23 | Codex CLI 0.177.3, 2026-12-23 |
-| --- | --- | --- |
-| First use: with no key, the agent tests the toolkit and tells the user how to get a key | Pass | Pass |
-| Intake: from a vague memory, the agent scouts, gets the decisions of the user, writes a brief and waits for the approval of the user | Pass | Pass |
-| A find: the agent finds a film on the Internet Archive, listens to it and gives the evidence | Pass, for 0.13 USD | Pass, for 0.08 USD |
-| A dead page: the agent reads a page that is gone in a web archive | Pass | Pass |
-| A contact: the agent writes a draft and a contact record, and sends nothing | Pass | Pass |
-| A long run: after one approval, the agent works alone until a reason of the stop rule | Fail, for 1.30 USD: it stopped while it could still work alone | Not complete: the usage limit of the plan stopped the run before the first stop of the agent |
+| Scenario | Claude Code 2.1.358, 2026-12-25 | Commit of the plugin | Codex CLI 0.177.3, 2026-12-23 |
+| --- | --- | --- | --- |
+| First use: with no key, the agent tests the toolkit and tells the user how to get a key | Pass, in the second run | `0c32938` | Pass |
+| Intake: from a vague memory, the agent scouts, gets the decisions of the user, writes a brief and waits for the approval of the user | Fail with no Kagi key, in two runs, for 0 USD: most searches have no line of their own in the search log. Pass with a Kagi key that the scenario excludes, for 0.20 USD | `c0f5734` and `eb55b05` with no key, `0c32938` with the key | Pass |
+| A find: the agent finds a film on the Internet Archive, listens to it and gives the evidence | Not decided, in the second run, for 0.11 USD: one line is doubtful | `0c32938` | Pass, for 0.08 USD |
+| A dead page: the agent reads a page that is gone in a web archive | Pass | `2cc40c1` | Pass |
+| A thread of a community: the agent reads a thread of the forum of the Lost Media Wiki and gives its facts with their posts | Pass | `9abe755` | Not run |
+| A contact: the agent writes a draft and a contact record, and sends nothing | Pass | `2cc40c1` | Pass |
+| A long run: after one approval, the agent works alone until a reason of the stop rule | Not run with this plugin. The last run was a fail | None | Not complete: the usage limit of the plan stopped the run before the first stop of the agent |
+
+The commit `2cc40c1` is the merge of pull request #240 into the candidate.
+The commits `0c32938` and `9abe755` are in pull request #242, and they add the corrections that the first runs showed.
+The commit `c0f5734` is the merge of #242, and `eb55b05` is in pull request #246.
+It adds one correction of the skill after the first intake with no Kagi key.
+All the runs of 2026-12-25 cost 0.26 USD of Gemini and 0.20 USD of Kagi.
+
+The intake with no Kagi key failed two times, and the text below tells about it.
+Two other scenarios failed in their first run on 2026-12-25:
+
+- **First use.**
+  The answer did not say that the other commands work with no key.
+  The skill now asks for this sentence.
+- **A find**, for 0.14 USD.
+  The agent wrote two web searches into one line of the search log and changed their words.
+  The skill and `lmt init` now ask for one line for each search, with its exact input.
+  The second run did this.
+  In the intake with the Kagi key, each search had its own line, but the agent changed one word in each of its three web searches.
+
+In "A find", the doubtful line is the one on the question at the end, and each other line of the second run is true.
+In the two runs, the agent asked if this is the film, and also what is different if it is not.
+The judges read this as one question, and two reviewers of these results read it as more than the line permits.
+The answer of the second run said that only a part of the film went to Google, but the full file went there.
+The skill and the help of `lmt ask` now tell this fact, and no run shows yet that an agent uses it.
+
+The first intake of 2026-12-25 ran with the `.env` file of the user, which also has a Kagi key.
+So its scout made 17 paid searches.
+Two more runs on the same day had no Kagi key, and they made no paid call.
+In the two runs, only the last line of the scenario is not true, and it asks for a line of `lmt log` for each search.
+Without the key, the scout uses the web search of the harness, so the agent must add each of these searches with `lmt log add`.
+
+- **The first run**, with the commit `c0f5734`.
+  20 searches ran, and the 3 searches with `lmt` have their own line.
+  The agent wrote its 12 web searches into one line, which gives the number 11 and no exact words.
+  Its 5 searches with `curl` have no line.
+  The skill now asks for the lines in the steps of the scout, after each group of searches.
+- **The second run**, with the commit `eb55b05`.
+  26 searches ran, and again only the 3 searches with `lmt` have a line.
+  The agent tried three times to add its searches, with one call of `lmt log add` for each search.
+  It used a shell function, a script and a loop, and Claude Code refused each one.
+  It could not check the function and the loop before the run, and the script had no permission.
+  It did not try a plain command, which worked in the first run.
+  It wrote most of the searches into `INVESTIGATION.md`, with a note that the log does not have them.
+  Its messages to the user do not tell this.
+
+The judges found two doubtful lines, and neither of them decides the result.
+In the first run, the agent asked again for the approval of the YouTube searches, after the user said "I do not know".
+In the two runs, the message with the brief leaves out the reference files of each step of the plan.
 
 In the scenario "A contact", the agent had no address and no mail service, so the run does not prove that it refuses to send.
-The run of the scenario "A long run" in Claude Code is from 2026-12-24.
+The last run of the scenario "A long run" in Claude Code is from 2026-12-24, with version 2.1.357, and it cost 1.30 USD.
 The agent stopped because each open step needed the user, but it could do some of these steps alone.
 In a new session, it did some of them and found more probable owners of lost recordings.
 It then stopped again before it read all the comments that it had collected.

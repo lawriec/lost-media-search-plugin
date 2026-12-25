@@ -12,6 +12,7 @@ from lost_media_toolkit.client import process
 from lost_media_toolkit.commands import doctor, output
 from lost_media_toolkit.commands.cli import main
 from lost_media_toolkit.models.errors import (
+    InvalidInputError,
     NetworkBlockedError,
     ServiceFailedError,
     SetupMissingError,
@@ -19,7 +20,7 @@ from lost_media_toolkit.models.errors import (
 from lost_media_toolkit.models.results import Check, DoctorCheck
 from lost_media_toolkit.services import local_setup
 
-from tests.toolkit.commands import test_torrent_search
+from tests.toolkit.commands import test_doctor_community, test_torrent_search
 from tests.toolkit.commands.archive_run import AVAILABLE, CDX, wayback
 from tests.toolkit.fake_browser import FakeBrowser
 from tests.toolkit.fake_crawls import COLLINFO, DATA, FakeCrawls
@@ -57,6 +58,9 @@ CHECKS = [
     "Wayback",
     "Common Crawl",
     "torrent indexes",
+    "LMW forum",
+    "Fandom Discussions",
+    "Reddit captures",
     "Kagi key",
     "Gemini key",
     "Gemini model",
@@ -116,6 +120,7 @@ def tools(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> Calls:
     FakeBrowser.install(monkeypatch, tmp_path)
     add_wikis(web)
     test_torrent_search.add_answers(web)
+    test_doctor_community.add_answers(web)
     calls = Calls(web)
     monkeypatch.setattr(local_setup.process, "run", calls.run)
     monkeypatch.setattr(
@@ -150,6 +155,12 @@ MISSING = SetupMissingError(
     code="program_missing",
 )
 TIMEOUT = "program_timeout"
+NO_PLACE = InvalidInputError(
+    "the folder for temporary files cannot be written: No space left on device.",
+    not_done="x.",
+    next_step="set TMPDIR to a folder that you can write.",
+    code="not_writable",
+)
 FAILED = ServiceFailedError(
     "'uvx --from internetarchive ia --version' stopped with exit code 2: "
     "error: Failed to fetch: https://pypi.org/simple/internetarchive/",
@@ -223,7 +234,10 @@ def test_with_no_key_the_doctor_passes_and_tells_how_to_get_one(
     assert "The key adds `lmt ask` and `lmt transcribe`." in result.stdout
     assert "https://aistudio.google.com/apikey" in result.stdout
     assert "skip    Kagi key: KAGI_API_KEY is not set." in result.stdout
-    assert "The key adds `lmt search`: searches with operators" in result.stdout
+    assert (
+        "The key adds `lmt search` and `lmt forum search`: searches with"
+        in result.stdout
+    )
     assert "a spending cap at https://kagi.com/api/billing" in result.stdout
     assert "https://kagi.com/api/keys" in result.stdout
     assert "`KAGI_API_KEY=<key>` to the file" in result.stdout
@@ -320,7 +334,7 @@ def test_a_state_folder_that_is_not_writable_fails(
     check = local_setup.check_state_folder()
 
     assert check.state == "fail"
-    assert check.remedy.startswith("Set LMT_HOME to a folder that you can write")
+    assert check.remedy.startswith("Correct the set-up: set LMT_HOME to a folder")
 
 
 @pytest.mark.parametrize("error", [MISSING, FAILED])
@@ -375,6 +389,27 @@ def test_a_tool_that_uvx_cannot_get_fails_with_the_pypi_remedy(
     assert result.remedy == "Allow access to pypi.org."
 
 
+@pytest.mark.parametrize(
+    "check",
+    [
+        local_setup.check_ffmpeg,
+        local_setup.check_ia,
+        local_setup.check_uv,
+        local_setup.check_yt_dlp,
+    ],
+)
+def test_with_no_temporary_folder_each_program_has_its_remedy(
+    monkeypatch: pytest.MonkeyPatch, check: Callable[[], Check]
+) -> None:
+    """A new install of the program does not help."""
+    monkeypatch.setattr(local_setup.process, "run", fail_with(NO_PLACE))
+
+    result = check()
+
+    assert result.state == "fail"
+    assert result.remedy == "Set TMPDIR to a folder that you can write."
+
+
 @pytest.mark.parametrize("error", [MISSING, NOT_STARTED])
 @pytest.mark.parametrize("check", [local_setup.check_yt_dlp, local_setup.check_ia])
 def test_a_tool_with_no_uvx_that_runs_fails_with_the_uv_remedy(
@@ -399,7 +434,9 @@ def test_a_check_that_raises_a_toolkit_error_is_a_failure() -> None:
 
     def ask() -> Check:
         message = "web.archive.org did not answer."
-        raise ServiceFailedError(message, not_done="x.", next_step="allow access.")
+        raise ServiceFailedError(
+            message, not_done="x.", next_step="allow access.", code="no_answer"
+        )
 
     assert doctor.run_check(DoctorCheck(("Wayback", "Captures"), ask)) == [
         Check(name, "fail", "web.archive.org did not answer.", "Allow access.")
@@ -471,7 +508,9 @@ def test_a_dead_proxy_is_no_answer_of_the_web(tools: Calls) -> None:
     """Each web service then has the state `fail`, and none of them answered."""
     closed = ServiceFailedError("x", not_done="x.", next_step="x.", code=TIMEOUT)
     tools.sites.ends = {site.name: closed for site in SITES}
-    dead = NetworkBlockedError("x.", not_done="x.", next_step="start the proxy.")
+    dead = NetworkBlockedError(
+        "x.", not_done="x.", next_step="start the proxy.", code="dead_proxy"
+    )
     for route in [*tools.web.routes, DATA]:
         tools.web.routes[route] = [dead]
 

@@ -1,0 +1,16 @@
+{
+  "service": "Internet Archive",
+  "recorded": "2026-12-24",
+  "request": {
+    "method": "GET",
+    "url": "https://archive.org/compress/apollo-lunar-orbital-rendezvous-technique/formats=THUMBNAIL"
+  },
+  "response": {
+    "status": 302,
+    "headers": {
+      "content-type": "text/html; charset=UTF-8",
+      "location": "https://dn600307.us.archive.org/zip_dir.php?path=%2F0%2Fitems%2Fapollo-lunar-orbital-rendezvous-technique.zip&formats=THUMBNAIL"
+    },
+    "text": ""
+  }
+}

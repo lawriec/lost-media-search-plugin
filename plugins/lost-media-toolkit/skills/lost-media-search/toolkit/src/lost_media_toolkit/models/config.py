@@ -4,8 +4,9 @@ No output shows a secret of these two: `redact` changes each one to ***.
 """
 
 import os
+import re
 from importlib.metadata import version
-from urllib.parse import unquote
+from urllib.parse import quote, unquote
 
 from lost_media_toolkit.models import env_file
 from lost_media_toolkit.models.errors import SetupMissingError
@@ -35,6 +36,7 @@ CA_FILE_VARIABLE = "SSL_CERT_FILE"
 CA_FOLDER_VARIABLE = "SSL_CERT_DIR"
 HIDDEN = "***"
 DEFAULT_MODEL = "gemini-helium"
+
 YT_DLP = ("uvx", "--from", "yt-dlp[default,deno,curl-cffi]", "yt-dlp")
 
 
@@ -45,7 +47,7 @@ def _key_remedy(steps: str, name: str) -> str:
         f"{steps} "
         "Do not give the key in the conversation. "
         f"Add the line `{name}=<key>` to the file {found.path}. "
-        f"{problem if found.problem else 'The next command reads it. '}"
+        f"{'The next command reads it. ' if found.problem is None else problem}"
         f"Or set {name} as an environment variable, then start the session again."
     )
 
@@ -174,9 +176,13 @@ def _secrets() -> list[str]:
         password = _password(url or "")
         if password:
             values |= {password, unquote(password)}
-    found = {value for value in values if value}
+    found = set(filter(None, values))
     # An error of a library can show a line break in a value as `\n`.
-    found |= {value.encode("unicode_escape").decode() for value in found}
+    # An address has a value with percent encoding, in large or small letters.
+    escaped = {value.encode("unicode_escape").decode() for value in found}
+    encoded = {quote(value, safe="", errors="replace") for value in found}
+    small = {re.sub("%..", lambda code: code[0].lower(), value) for value in encoded}
+    found |= escaped | encoded | small
     return sorted(found, key=len, reverse=True)
 
 

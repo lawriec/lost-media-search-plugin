@@ -41,8 +41,9 @@ def test_the_result_gives_the_source_the_length_and_each_frame(
         "duration": 4.0,
         "frames": [
             {
-                "requested": 2.05,
-                "actual": 2.04,
+                "at": 2.05,
+                "time": "00:00:02",
+                "picture": {"at": 2.04, "time": "00:00:02"},
                 "path": str(path),
                 "width": 64,
                 "height": 48,
@@ -76,14 +77,14 @@ def test_start_and_end_limit_the_interval(film: Path) -> None:
     ("args", "times", "warning"),
     [
         (
-            ("--every", "1", "--max", "2"),
+            ("--every", "1", "--limit", "2"),
             [0.0, 1.0],
-            "3 frames are left out, because --max is 2. The first one is at 2.0 s.",
+            "3 frames are left out, because --limit is 2. The first one is at 2.0 s.",
         ),
         (
-            ("--at", "1,2,3", "--max", "2"),
+            ("--at", "1,2,3", "--limit", "2"),
             [1.0, 2.0],
-            "1 frame is left out, because --max is 2. The first one is at 3.0 s.",
+            "1 frame is left out, because --limit is 2. The first one is at 3.0 s.",
         ),
     ],
 )
@@ -93,7 +94,7 @@ def test_max_limits_the_frames_and_a_warning_tells_what_is_left_out(
     """The agent can continue from the first time that is left out."""
     envelope = envelope_of(run(film, *args))
 
-    assert [frame["requested"] for frame in envelope["result"]["frames"]] == times
+    assert [frame["at"] for frame in envelope["result"]["frames"]] == times
     assert envelope["warnings"] == [warning]
 
 
@@ -103,7 +104,7 @@ def test_an_interval_writes_200_frames_with_no_max(film: Path) -> None:
 
     assert sum(path.endswith(".png") for path in envelope["files"]) == MOST
     assert envelope["warnings"] == [
-        "201 frames are left out, because --max is 200. The first one is at 2.0 s."
+        "201 frames are left out, because --limit is 200. The first one is at 2.0 s."
     ]
 
 
@@ -153,6 +154,20 @@ def test_out_names_the_folder_and_format_the_image_type(
     ]
 
 
+def test_the_name_of_a_frame_has_no_key(
+    film: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """The name of a file has small letters, so a later search does not find the key."""
+    monkeypatch.setenv("KAGI_API_KEY", "SeCret-Key")
+    source = tmp_path / f"SeCret-Key{film.suffix}"
+    source.write_bytes(film.read_bytes())
+
+    shown(run(source, "--at", "1", "--out", str(tmp_path / "out")))
+
+    [frame] = (tmp_path / "out").iterdir()
+    assert "secret" not in frame.name
+
+
 def test_plain_text_gives_one_line_for_each_frame(film: Path, tmp_path: Path) -> None:
     """The heading gives the count and the length of the video."""
     folder = tmp_path / "out"
@@ -188,7 +203,7 @@ def test_a_disk_that_is_full_keeps_the_frames_that_are_complete(
     envelope = json.loads(result.stdout)
     [saved] = (tmp_path / "files").iterdir()
     assert envelope["files"] == [str(saved)]
-    assert [frame["requested"] for frame in envelope["result"]["frames"]] == [1.0]
+    assert [frame["at"] for frame in envelope["result"]["frames"]] == [1.0]
 
 
 def test_a_file_name_with_a_colon_is_a_file_and_not_a_protocol(

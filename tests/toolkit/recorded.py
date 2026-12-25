@@ -12,6 +12,7 @@ from collections.abc import Callable, Mapping
 from dataclasses import dataclass, field
 from datetime import date
 from pathlib import Path
+from typing import Any
 
 import httpx
 from lost_media_toolkit.client.policies import HostPolicy
@@ -44,6 +45,8 @@ class Request:
 
     The task does not follow a redirect, so a redirect and its target are two
     requests of the recorder.
+
+    `trim` keeps only a part of the answer, for a page with much text of other people.
     """
 
     name: str
@@ -51,6 +54,7 @@ class Request:
     params: Mapping[str, str | list[str]] = field(default_factory=dict)
     headers: dict[str, str] = field(default_factory=dict)
     body: object = None
+    trim: Callable[[str], str] | None = None
 
 
 type Step = Request | Callable[[Mapping[str, httpx.Response]], Request]
@@ -92,7 +96,8 @@ def as_record(
     today: date,
     *,
     hidden: tuple[re.Pattern[str], ...] = (),
-) -> dict:
+    trim: Callable[[str], str] | None = None,
+) -> dict[str, Any]:
     """Give the file content of one answer, with no secret and no home folder.
 
     Only the headers that the toolkit reads stay, because another header, such
@@ -107,7 +112,8 @@ def as_record(
         },
     }
     try:
-        text = _hide(response.content.decode("utf-8"))
+        text = response.content.decode("utf-8")
+        text = _hide(trim(text) if trim is not None else text)
         for pattern in (TRACE, *hidden):
             text = pattern.sub(rf"\g<1>{config.HIDDEN}", text)
         answer["text"] = text
@@ -130,7 +136,7 @@ def as_record(
     }
 
 
-def write(path: Path, record: dict) -> None:
+def write(path: Path, record: dict[str, Any]) -> None:
     """Write a record to its file, and make its folder."""
     path.parent.mkdir(parents=True, exist_ok=True)
     text = json.dumps(record, ensure_ascii=False, indent=2)

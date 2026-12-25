@@ -64,7 +64,9 @@ def test_a_period_with_no_revision_is_empty_and_the_page_exists(web: FakeWeb) ->
     lines, errors = text_of(*HISTORY, "--from", "1990-01", "--to", "1990-06")
 
     assert sent(web) == recorded_params("history-empty-period")
-    assert lines == [f"0 revisions from 199001 up to 199006 of {FILM}, on {WIKIPEDIA}."]
+    assert lines == [
+        f"0 revisions from 1990-01 up to 1990-06 of {FILM}, on {WIKIPEDIA}."
+    ]
     assert errors == ""
 
 
@@ -79,7 +81,7 @@ def test_the_log_of_one_day(web: FakeWeb) -> None:
         "pagetriage-curation",
         "patrol",
     ]
-    assert (result["since"], result["until"]) == ("20241101", "20241101")
+    assert (result["since"], result["until"]) == ("2024-11-01", "2024-11-01")
 
 
 @pytest.mark.parametrize(
@@ -146,9 +148,9 @@ def test_a_period_that_starts_after_its_end_sends_no_request(
     code, envelope = run(*args, "--from", "2007", "--to", "2006-12")
 
     assert code == InvalidInputError.exit_code
-    assert envelope["error"]["code"] == "invalid_input"
+    assert envelope["error"]["code"] == "bad_range"
     assert (
-        "the first time 2007 is after the last time 200612"
+        "the first time 2007 is after the last time 2006-12"
         in (envelope["error"]["message"])
     )
     assert web.requests == []

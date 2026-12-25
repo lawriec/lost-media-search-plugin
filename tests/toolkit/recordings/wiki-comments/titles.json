@@ -1,0 +1,15 @@
+{
+  "service": "The comments of wiki articles",
+  "recorded": "2026-12-24",
+  "request": {
+    "method": "GET",
+    "url": "https://lostmediawiki.com/w/api.php?action=query&prop=revisions&rvprop=ids%7Ctimestamp%7Csize&rvslots=main&titles=Magical+Suite+Prism+Nana+%28partially+found+anime+OVA+series%3B+2015-2016%29%7CNo+such+article+for+lmt%7CTalk%3AMain+Page&redirects=1&format=json&formatversion=2"
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json; charset=utf-8"
+    },
+    "text": "{\"batchcomplete\":true,\"query\":{\"pages\":[{\"ns\":1,\"title\":\"Talk:Main Page\",\"missing\":true},{\"ns\":0,\"title\":\"No such article for lmt\",\"missing\":true},{\"pageid\":34785,\"ns\":0,\"title\":\"Magical Suite Prism Nana (partially found anime OVA series; 2015-2016)\",\"revisions\":[{\"revid\":353774,\"parentid\":353773,\"timestamp\":\"2026-11-15T22:24:49Z\",\"size\":6278}]}]}}"
+  }
+}

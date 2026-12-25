@@ -1,0 +1,15 @@
+{
+  "service": "The captures of Reddit in the Wayback Machine",
+  "recorded": "2026-12-25",
+  "request": {
+    "method": "GET",
+    "url": "https://web.archive.org/cdx/search/cdx?url=https%3A%2F%2Fwww.reddit.com%2Fr%2Flostmedia%2Fcomments%2F1bq1m72&output=json&fl=urlkey%2Ctimestamp%2Coriginal%2Cmimetype%2Cstatuscode%2Cdigest%2Clength&limit=5000&showResumeKey=true&matchType=prefix&filter=statuscode%3A200"
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "text": "[[\"urlkey\", \"timestamp\", \"original\", \"mimetype\", \"statuscode\", \"digest\", \"length\"], [\"com,reddit)/r/lostmedia/comments/1bq1m72/partially_lost_kids_in_the_hall_sketch_that_was\", \"20241213111258\", \"https://www.reddit.com/r/lostmedia/comments/1bq1m72/partially_lost_kids_in_the_hall_sketch_that_was/\", \"text/html\", \"200\", \"6A6MLT37PYTCCMMNRQ4RACPBGYTKW4GK\", \"147732\"], [\"com,reddit)/r/lostmedia/comments/1bq1m72/partially_lost_kids_in_the_hall_sketch_that_was\", \"20250215082407\", \"https://www.reddit.com/r/lostmedia/comments/1bq1m72/partially_lost_kids_in_the_hall_sketch_that_was/\", \"text/html\", \"200\", \"LJ6C6A6DEN62FJNOIHGKO74T2WBZXZLF\", \"138408\"], [\"com,reddit)/r/lostmedia/comments/1bq1m72/partially_lost_kids_in_the_hall_sketch_that_was\", \"20250215082540\", \"https://www.reddit.com/r/lostmedia/comments/1bq1m72/partially_lost_kids_in_the_hall_sketch_that_was/\", \"text/html\", \"200\", \"QBOYJH7GJ7UGTUQDG6Y73Z2ZW4YW4IAR\", \"139264\"], [\"com,reddit)/r/lostmedia/comments/1bq1m72/partially_lost_kids_in_the_hall_sketch_that_was?rdt=54704\", \"20240328201039\", \"https://www.reddit.com/r/lostmedia/comments/1bq1m72/partially_lost_kids_in_the_hall_sketch_that_was/?rdt=54704\", \"text/html\", \"200\", \"5PGQFTP3G656SZMXTMWIZSVVGLHUX54Q\", \"77455\"]]"
+  }
+}

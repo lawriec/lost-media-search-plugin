@@ -4,13 +4,17 @@ import json
 import shlex
 from datetime import date, timedelta
 from pathlib import Path
+from typing import Any
 
 import httpx
 import pytest
 from click.testing import CliRunner
 from lost_media_toolkit.commands.cli import main
-from lost_media_toolkit.commands.search import EXAMPLES, SHORT_SNIPPET, SHOWN_ROWS
+from lost_media_toolkit.commands.examples import EXAMPLES
+from lost_media_toolkit.commands.search import SHOWN_ROWS
+from lost_media_toolkit.commands.search_text import SHORT_SNIPPET
 from lost_media_toolkit.models.site_sets import SITE_SETS
+from lost_media_toolkit.models.timestamps import seconds_of
 
 from tests.toolkit.fake_web import FakeWeb, html_answer
 from tests.toolkit.kagi_web import (
@@ -36,23 +40,21 @@ PARTS = (
     *("--site", "radiotimes.com", "--not-site", "radiotimes.com/tv/sci-fi"),
 )
 FILTERS = {
-    "from": "2005-01-01",
-    "to": "2010-06-30",
+    "since": "2005",
+    "until": "2010-06",
     "site": ["wikis", "a.org"],
     "not_site": ["b.org/c"],
     "filetype": "pdf",
-    "sites": None,
 }
 NO_FILTERS = {
-    "from": None,
-    "to": None,
+    "since": None,
+    "until": None,
     "site": [],
     "not_site": [],
     "filetype": None,
-    "sites": None,
 }
 FILTER_TEXT = {
-    ("--sites", "old-hosts"): ", on old-hosts",
+    ("--site", "old-hosts"): ", on old-hosts",
     ("--site", "a.org"): ", on a.org",
     ("--to", "2001"): ", to 2001-12-31",
 }
@@ -101,9 +103,8 @@ def test_a_plain_search_sends_only_the_query_the_kind_and_safe_search_off(
         (("--region", "jp"), "filters", {"safe_search": False, "region": "JP"}),
         (("--page", "2"), "page", 2),
         (("--site", "wikis"), "lens", {"sites_included": WIKIS}),
-        (("--sites", "wikis"), "lens", {"sites_included": WIKIS}),
         (
-            ("--site", "wikis", "--site", "tvtropes.org", "--site", "a.org/b"),
+            ("--site", "wikis,tvtropes.org", "--site", "a.org/b"),
             "lens",
             {"sites_included": [*WIKIS, "a.org/b"]},
         ),
@@ -178,13 +179,12 @@ def test_each_kind_gives_its_rows_with_their_fields(
         row["url"] for row in rows
     ]
     assert set(result["results"][0]) == fields
-    urls = [row["url"] for row in group(kind, channels)] if channels else []
+    urls = [row["url"] for row in group(kind, channels)] if channels is not None else []
     assert [row["url"] for row in result["channels"]] == urls
-    assert {name: result[name] for name in ("query", "kind", "region", "sites")} == {
+    assert {name: result[name] for name in ("query", "kind", "region")} == {
         "query": QUERY,
         "kind": kind,
         "region": None,
-        "sites": None,
     }
     assert (result["page"], result["service"]) == (1, "kagi")
 
@@ -200,9 +200,8 @@ def test_the_shows_of_a_podcast_search_are_channels(web: FakeWeb) -> None:
     assert [set(row) for row in result["channels"]] == [{"title", "url", "date"}] * len(
         shows
     )
-    assert (
-        result["results"][0]["duration"]
-        == (group("podcasts", "podcast")[0]["props"]["duration"])
+    assert result["results"][0]["duration"] == seconds_of(
+        group("podcasts", "podcast")[0]["props"]["duration"]
     )
 
 
@@ -216,7 +215,7 @@ def test_a_video_and_an_image_have_their_own_facts(web: FakeWeb) -> None:
 
     props = group("videos", "video")[0]["props"]
     assert (video["duration"], video["channel"], video["views"]) == (
-        props["duration"],
+        seconds_of(props["duration"]),
         props["creator_name"],
         props["view_count"],
     )
@@ -255,8 +254,10 @@ def test_the_videos_and_the_archived_pages_of_a_web_search_stay(web: FakeWeb) ->
     assert set(result["videos"][0]) == VIDEO
     assert len(result["videos"]) == len(videos)
     assert "infobox" not in result
-    assert f"and {len(videos)} videos and 1 archived page:" in plain.splitlines()[0]
-    path = Path(plain.rsplit(" are in ", 1)[1].strip().removesuffix("."))
+    first = plain.splitlines()[0]
+    assert f"and {len(videos)} videos and 1 archived page. The first 20 are" in first
+    assert "and all 30 and the other lists are in " in first
+    path = Path(first.rsplit(" are in ", 1)[1].removesuffix("."))
     text = path.read_text(encoding="utf-8")
     assert f"\nArchived pages:\nA page | {old['url']}\n" in text
     assert "\nVideos:\n" in text
@@ -270,10 +271,14 @@ def test_a_region_a_set_and_a_page_are_in_the_result(web: FakeWeb) -> None:
     )
 
     region = result_of(run("黄金バット", "--region", "JP"))
-    sites = result_of(run(QUERY, "--sites", "wikis"))
+    sites = result_of(run(QUERY, "--site", "wikis"))
     page = result_of(run(QUERY, "--page", "2"))
 
-    assert (region["region"], sites["sites"], page["page"]) == ("JP", "wikis", 2)
+    assert (region["region"], sites["site"], page["page"]) == (
+        "JP",
+        ["wikis"],
+        2,
+    )
     assert "ja" in {row["language"] for row in region["results"]}
     hosts = {httpx.URL(row["url"]).host for row in sites["results"]}
     assert all(host.endswith(SITE_SETS["wikis"].hosts) for host in hosts)
@@ -303,7 +308,7 @@ def test_the_recorded_request_of_each_filter_is_the_request_of_the_command(
     assert [row["url"] for row in result["results"]] == recorded
 
 
-def _day_before(row: dict) -> bool:
+def _day_before(row: dict[str, Any]) -> bool:
     """Tell if a recorded row is of the day before the recorded period."""
     return (row.get("time") or "").startswith("2022-12-31")
 
@@ -333,12 +338,12 @@ def test_the_service_obeys_the_recorded_filters() -> None:
 def test_the_first_day_of_a_period_is_complete(web: FakeWeb) -> None:
     """The request asks for the day before, and the command removes its rows.
 
-    The first day is the day after a recorded page that has a time of day. A row of
-    another day stays, because the service can know a second date of its page.
+    A row of another day stays, because the service can know a second date of its page.
     """
     web.add(SEARCH, answer("kagi/period"))
-    recorded = [row["time"] for row in group("period", "search")]
-    before = min(time[:10] for time in recorded if "T00:00:00" not in time)
+    rows = group("period", "search")
+    recorded = [row["time"].removesuffix("T00:00:00Z") for row in rows]
+    before = min(time[:10] for time in recorded if "T" in time)
     first = (date.fromisoformat(before) + timedelta(days=1)).isoformat()
 
     result = saved(json.loads(run(QUERY, "--from", first).stdout))
@@ -348,14 +353,15 @@ def test_the_first_day_of_a_period_is_complete(web: FakeWeb) -> None:
     assert len(dates) < len(recorded)
     assert min(dates) < before
     assert sent(web)["filters"]["after"] == before
-    assert (result["from"], result["to"]) == (first, None)
+    assert (result["since"], result["until"]) == (first, None)
 
 
 @pytest.mark.usefixtures("ledger")
 def test_a_row_with_no_date_stays_in_a_period(web: FakeWeb) -> None:
     """The command cannot tell if such a page is in the period."""
     web.add(SEARCH, answer("kagi/file-type"))
-    recorded = [row.get("time") for row in group("file-type", "search")]
+    times = (row.get("time") or "" for row in group("file-type", "search"))
+    recorded = [time.removesuffix("T00:00:00Z") or None for time in times]
 
     result = saved(json.loads(run(QUERY, "--from", "2025").stdout))
 
@@ -366,23 +372,18 @@ def test_a_row_with_no_date_stays_in_a_period(web: FakeWeb) -> None:
 @pytest.mark.usefixtures("ledger")
 def test_the_filters_are_in_the_summary_and_in_the_result(web: FakeWeb) -> None:
     """The summary gives the first and the last day, and each site one time."""
-    web.add(SEARCH, answer("kagi/web"), answer("kagi/web"), answer("kagi/web"))
-    args = ("--from", "2005", "--to", "2010-06", "--site", "wikis", "--site", "a.org")
+    web.add(SEARCH, answer("kagi/web"), answer("kagi/web"))
+    args = ("--from", "2005", "--to", "2010-06", "--site", "wikis,a.org")
     more = ("--not-site", "b.org/c", "--not-site", "b.org/c", "--filetype", "pdf")
 
     envelope = json.loads(run(QUERY, *args, "--site", "a.org", *more).stdout)
     plain = json.loads(run(QUERY).stdout)
-    one_set = json.loads(run(QUERY, "--sites", "wikis").stdout)
 
     filters = "from 2005-01-01 to 2010-06-30, on wikis, a.org, not on b.org/c, of the"
     assert f"for '{QUERY}', {filters} type pdf." in envelope["summary"]
     assert envelope["result"] | FILTERS == envelope["result"]
     assert plain["result"] | NO_FILTERS == plain["result"]
     assert f"for '{QUERY}'." in plain["summary"]
-    assert (one_set["result"]["sites"], one_set["result"]["site"]) == (
-        "wikis",
-        ["wikis"],
-    )
     assert sent_all(web)[0]["lens"] == {
         "sites_included": [*WIKIS, "a.org"],
         "sites_excluded": ["b.org/c"],
@@ -432,14 +433,14 @@ def test_the_plain_text_has_one_line_for_each_of_the_first_20_rows(
     lines = CliRunner().invoke(main, ["search", "x"]).stdout.splitlines()
     envelope = json.loads(run("x").stdout)
 
-    assert lines[0] == "21 results for 'x':"
-    assert len(lines) == SHOWN_ROWS + 2
+    start = "21 results for 'x'. The first 20 are here, and all 21 are in "
+    assert lines[0].startswith(start)
+    assert len(lines) == SHOWN_ROWS + 1
+    text = Path(lines[0].removeprefix(start).removesuffix(".")).read_text("utf-8")
     start = "Page 0 | https://a.org/0 | 2026-03-13 | "
     assert lines[1].startswith(start)
     assert lines[1].endswith("…")
     assert len(lines[1]) <= len(start) + SHORT_SNIPPET
-    assert lines[-1].startswith("These are 20 of 21 items. All of them are in ")
-    text = Path(lines[-1].rsplit(" are in ", 1)[1].removesuffix(".")).read_text("utf-8")
     assert text.splitlines()[-1].endswith("word word")
     assert len(envelope["result"]["results"][0]["snippet"]) <= SHORT_SNIPPET
     assert saved(envelope)["results"][0]["snippet"] == ("word " * 200).strip()
@@ -458,7 +459,11 @@ def test_a_short_list_also_goes_to_a_file_in_the_folder_of_the_option(
 
     [path] = envelope["files"]
     assert Path(path).parent == ledger.parent / "files"
-    assert len(saved(envelope)["results"]) == len(group("news", "news"))
+    rows = len(group("news", "news"))
+    assert len(saved(envelope)["results"]) == rows
+    # The file has no more rows than stdout, but it has the full snippets.
+    note = f"{rows} results for '{QUERY}'. The full text is in {path}."
+    assert envelope["summary"] == note
     assert len(lines_of(ledger)) == 1
 
 
@@ -530,16 +535,13 @@ def test_a_date_operator_goes_to_the_service_and_names_its_option(
 
 @pytest.mark.usefixtures("ledger")
 def test_each_example_of_the_help_is_a_command_that_works(web: FakeWeb) -> None:
-    """A reader copies an example, so each one has only options that the command has."""
-    text = CliRunner().invoke(main, ["search", "--help"]).stdout
-    examples = [line.strip() for line in text.splitlines() if "  lmt search " in line]
+    """The options of each example go together."""
+    examples = EXAMPLES["search"]
     web.add(SEARCH, *(answer("kagi/web") for _ in examples))
 
     results = [CliRunner().invoke(main, shlex.split(line)[1:]) for line in examples]
 
-    assert examples == list(EXAMPLES)
-    assert [result.exit_code for result in results] == [0] * len(EXAMPLES)
-    assert "--sites" not in text
+    assert [result.exit_code for result in results] == [0] * len(examples)
 
 
 @pytest.mark.usefixtures("ledger")
@@ -548,7 +550,7 @@ def test_each_example_of_the_help_is_a_command_that_works(web: FakeWeb) -> None:
     [
         (('"no such phrase"',), ["these exact words"]),
         (("site:a.org x",), ["`lmt archive`"]),
-        (("x", "--sites", "old-hosts"), ["`lmt archive`"]),
+        (("x", "--site", "old-hosts"), ["`lmt archive`"]),
         (("x", "--site", "a.org"), ["`lmt archive`"]),
         (("x before:2001-01-01",), ["can remove a page with no known date"]),
         (("x", "--to", "2001"), ["can remove a page with no known date"]),
@@ -587,7 +589,7 @@ def test_a_list_with_only_videos_goes_to_a_file(web: FakeWeb) -> None:
 
     assert envelope["result"]["results"] == []
     assert len(saved(envelope)["videos"]) == len(group("web-page-2", "video"))
-    assert "All of them, and the other lists, are in" in envelope["summary"]
+    assert "6 videos. The other lists are in " in envelope["summary"]
 
 
 def test_each_set_has_at_most_15_different_hosts() -> None:

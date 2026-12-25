@@ -4,31 +4,39 @@ A command that costs money gets its ledger with `of_investigation`. It calls `ch
 before anything goes to the service, and `add` as soon as the answer arrives.
 """
 
-import hashlib
 import json
 import math
 from collections.abc import Generator
-from contextlib import contextmanager
+from contextlib import contextmanager, suppress
 from dataclasses import dataclass
 from datetime import UTC, datetime
 from pathlib import Path
 
-from lost_media_toolkit.client import files, state
+from lost_media_toolkit.client import files, state, terminal
+from lost_media_toolkit.models import prices
 from lost_media_toolkit.models.errors import (
+    InvalidInputError,
     RateLimitedError,
     SetupMissingError,
 )
-from lost_media_toolkit.models.prices import DEFAULT_LIMIT, DIGITS, Charge
+from lost_media_toolkit.models.prices import DEFAULT_LIMIT, DIGITS, Charge, Tokens
+from lost_media_toolkit.models.timestamps import iso_time
 
 FILE = "ledger.jsonl"
 CALL, LIMIT = "call", "limit"
 NOTHING_SENT = "nothing went to the service."
+MANY_CALLS = (10, 20, 30)
+READABLE = "make this file a file that you can read and write."
 
 
 @dataclass(frozen=True)
 class _Sums:
     total: float
     limit: float
+
+
+class _UnreadableError(Exception):
+    """The system does not give the content of the ledger."""
 
 
 @dataclass(frozen=True)
@@ -80,7 +88,10 @@ class Ledger:
             )
 
     def add(self, charge: Charge) -> None:
-        """Write the line of one paid call."""
+        """Write the line of one paid call.
+
+        A warning comes when many paid calls ran with no change of the entry file.
+        """
         line = {
             "type": CALL,
             "command": self.command,
@@ -93,15 +104,36 @@ class Ledger:
             "this paid call."
         ):
             self._append(line)
+            count = self._calls_with_no_record()
+        # Each call adds one, so each of these numbers comes one time.
+        if count in MANY_CALLS:
+            # The answer is paid, so a closed stderr must not stop the command.
+            with suppress(OSError):
+                terminal.warn(
+                    f"{files.ENTRY_FILE} did not change in the last {count} paid "
+                    "calls. Write the findings, the leads and the dead ends now, "
+                    "because a later session reads only the files."
+                )
+
+    def _calls_with_no_record(self) -> int:
+        """Count the paid calls after the last change of the entry file.
+
+        The call is paid, so a file that cannot be read gives 0 and no error.
+        """
+        try:
+            changed = files.changed(self.folder / files.ENTRY_FILE)
+            lines = self.path.read_text(encoding="utf-8").splitlines()
+        except (OSError, ValueError):
+            return 0
+        return sum(_is_later_call(line, changed) for line in lines)
 
     @contextmanager
     def _held(self, *, not_done: str) -> Generator[None]:
         """Keep the lock of this ledger, and give each failure of the file its error."""
-        name = hashlib.sha256(str(self.path).encode()).hexdigest()[:32]
         try:
-            with state.held(f"ledger-{name}"):
+            with state.held(files.lock_name("ledger", self.path)):
                 yield from self._guarded(not_done)
-        except SetupMissingError as error:
+        except (InvalidInputError, SetupMissingError) as error:
             # The lock can stay busy, also after the service answered.
             error.not_done = not_done
             raise
@@ -110,9 +142,16 @@ class Ledger:
         try:
             yield
         except OSError as error:
-            message = f"the ledger {self.path} cannot be used: {error.strerror}."
-            next_step = "make this file a file that you can read and write."
-            raise _bad(message, not_done, next_step) from error
+            message = f"the ledger {self.path} cannot be written: {error.strerror}."
+            raise InvalidInputError(
+                message,
+                not_done=not_done,
+                next_step=READABLE,
+                code="not_writable",
+            ) from error
+        except _UnreadableError as error:
+            message = f"the ledger {self.path} cannot be read: {error}."
+            raise _bad(message, not_done, READABLE) from error
         except ValueError as error:
             message = f"the ledger {self.path} is damaged: {error}."
             next_step = "correct this line. Each line is one JSON object."
@@ -123,6 +162,8 @@ class Ledger:
             lines = self.path.read_text(encoding="utf-8").splitlines()
         except FileNotFoundError:
             lines = []
+        except OSError as error:
+            raise _UnreadableError(error.strerror) from error
         costs, limit = [], DEFAULT_LIMIT
         for number, text in enumerate(lines, 1):
             if not text.strip():
@@ -135,13 +176,8 @@ class Ledger:
         return _Sums(round(math.fsum(costs), DIGITS), limit)
 
     def _append(self, line: dict[str, object]) -> None:
-        time = datetime.now(UTC).isoformat(timespec="seconds")
-        text = json.dumps({"time": time, **line})
-        with self.path.open("a+b") as file:
-            # An editor can remove the end of the last line.
-            file.seek(max(0, file.tell() - 1))
-            start = b"" if file.read() in {b"", b"\n"} else b"\n"
-            file.write(start + text.encode() + b"\n")
+        time = iso_time(datetime.now(UTC))
+        files.append_line(self.path, json.dumps({"time": time, **line}).encode())
 
 
 def of_investigation(command: str, folder: Path | None) -> Ledger:
@@ -170,7 +206,26 @@ def _parsed(text: str, number: int) -> tuple[str, float]:
     return kind, usd
 
 
+def _is_later_call(text: str, moment: datetime) -> bool:
+    try:
+        line = json.loads(text)
+        return line["type"] == CALL and datetime.fromisoformat(line["time"]) > moment
+    except (ValueError, KeyError, TypeError):
+        return False
+
+
 def _bad(message: str, not_done: str, next_step: str) -> SetupMissingError:
     return SetupMissingError(
         message, not_done=not_done, next_step=next_step, code="bad_ledger"
     )
+
+
+def price(model: str, used: Tokens, expected: Tokens) -> Charge:
+    """Give the price of an answer, or of the estimate when it has no token count."""
+    if used.input:
+        return prices.gemini(model, used)
+    terminal.warn(
+        "the model service gave no count of the tokens, so the ledger has the "
+        "estimated cost of this call."
+    )
+    return prices.gemini(model, expected)

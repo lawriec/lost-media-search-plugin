@@ -5,6 +5,7 @@ Their forms and their texts are those of the documents and of the forum of Googl
 """
 
 from pathlib import Path
+from typing import Any
 
 import pytest
 from click.testing import CliRunner, Result
@@ -99,7 +100,7 @@ def ask(source: str = VIDEO) -> Result:
     ],
 )
 def test_a_refusal_about_money_names_the_billing_page(
-    web: FakeWeb, body: dict, status: int, page: str
+    web: FakeWeb, body: dict[str, Any], status: int, page: str
 ) -> None:
     """The video is good, and no wait helps, so the command does not try again."""
     web.add(ASK, json_answer(body, status))

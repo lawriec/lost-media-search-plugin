@@ -3,6 +3,7 @@
 `lmt archive` is a group of commands of the toolkit `lmt`, for the Wayback Machine and Common Crawl.
 `docs/toolkit.md` tells how the toolkit works: the start command, the output contract, the shared core and the tests.
 This file tells how the archive commands work, and it is the home of the facts about the two services.
+It also tells how the toolkit makes the text of a page, for these commands and for `lmt text`.
 
 ## The commands
 
@@ -19,7 +20,9 @@ This file tells how the archive commands work, and it is the home of the facts a
 - An option that only Common Crawl has (`--crawl`, `--language`, `--max-crawls`) needs `--in commoncrawl`.
   Without it, the command stops with `invalid_input`, so the Wayback Machine does not go out of the search with no notice.
 - `--crawl` does not go with `--from` and `--to`.
-- A time of `--from`, `--to` and `--at` has 4 to 14 digits, and a month or a day can also have hyphens, such as `2003-06-01`.
+- A time of `--from`, `--to` and `--at`, and each time of a result, has the form that `docs/forms.md` gives.
+  The archives take and give digits, such as `20030601120000`, so `playback_url` and the files of `--resume` keep them.
+  A digit time that is not a real time, such as the day 30 of February, gets the nearest real one in the result.
 - `services/archives.py` tests each row again with the filters of the question, so a filter works in the same way for the two archives.
   `--ext` agrees with the end of the path or of the full address.
   `--word` is plain text in the path or in the query, and the name of the host does not count.
@@ -35,6 +38,7 @@ Each row has `archive`, `timestamp`, `url`, `mime`, `status`, `digest` and `reco
 The Wayback Machine adds `playback_url`.
 Common Crawl adds `crawl`, `filename` and `offset`, and the fields that only some crawls have: `mime_detected`, `languages`, `charset`, `redirect`, `truncated` and `record_id`.
 A field with no value is null.
+`truncated` is true or null, because the index names only the captures that are cut.
 The rows of the two archives are in one list, in the order of the URL key and then of the time.
 
 `archives` has one object for each archive, with `count`, `error` and `state`:
@@ -49,7 +53,7 @@ The rows of the two archives are in one list, in the order of the URL key and th
 | `not_asked` | The command did not ask this archive |
 
 For Common Crawl, `crawls_read` gives each crawl with its number of captures and of addresses.
-`crawls_not_read` gives each other crawl with a reason: `later` (a limit), `too_large` (with `blocks` and `megabytes`), `refused`, `failed` (a missing or damaged file) or `no_language` (the crawl is older than the language field).
+`crawls_not_read` gives each other crawl with a reason: `later` (a limit), `too_large` (with `blocks` and `size`, in bytes), `refused`, `failed` (a missing or damaged file) or `no_language` (the crawl is older than the language field).
 
 ### The next part
 
@@ -64,7 +68,7 @@ For Common Crawl, `crawls_read` gives each crawl with its number of captures and
 - The command never changes the file of a key, so the same key gives the same part again.
   It deletes a file after 30 days, and a key with no file or a damaged file gives `resume_not_found`.
 - A continued `summary` adds its counts to the parts before.
-- A URL that starts with `*.` or ends with `*` stops with `invalid_input`, because only the CDX server knows this form, and `--match` gives the same.
+- A URL that starts with `*.` or ends with `*` stops with `not_a_page`, because only the CDX server knows this form, and `--match` gives the same.
 - `changes` and `get` have no `--resume`: a shorter period, `--at` or `--crawl` gives more.
 
 ### The errors
@@ -74,7 +78,7 @@ For Common Crawl, `crawls_read` gives each crawl with its number of captures and
 | One archive failed, refused or hides the site, and the other one answered | 0, with a warning and the state |
 | Common Crawl refused, and it is the only selected archive | 5, `rate_limited`, with the rows before the refusal and the key of the next part. `changes` gives no rows. `get` gives a capture that it found before the refusal, with a warning |
 | The site is excluded, and the Wayback Machine is the only selected archive | 4, `site_excluded` |
-| The two archives failed | 4, or 5 when one cause is a rate limit, with `each_archive_failed` |
+| The two archives failed | 4, `each_archive_failed`. When the two causes are a rate limit, 5, `rate_limited` |
 | Each selected crawl failed, and the question has one part | 4, `each_crawl_failed` |
 | Each selected crawl is too large, and the question has one part | 2, `too_large` |
 
@@ -176,7 +180,7 @@ With no capture, `path` is null, and `archives` tells what the command asked.
 The bytes go to a hidden file first, so no capture and no error leave a file, and a file at `--out` changes only when a capture arrives.
 A path that cannot be written gives `not_writable`, before the first request.
 The name of a file holds the archive and the address.
-With `--text`, `pages.py` decodes the body with the charset of the header, then of a meta element, then of detection, and writes the text next to it.
+With `--text`, the command also writes the text of the page, as "The text of a page" tells.
 A binary capture gives a warning and no text file.
 
 ## The changes of a page
@@ -193,12 +197,64 @@ A binary capture gives a warning and no text file.
   A capture of ASCII bytes does not tell its charset, so the command keeps the earlier one.
   UTF-16 and ISO-8859-1 decode almost each page, also a page in another charset.
   So the command does not use UTF-16 for the next capture, and it refuses an earlier charset that gives control characters.
-- A link is the address of an `a` or `area` element, a frame, a player, an audio or a video.
+- A line of the text is a line that a browser shows, so other markup or other line ends in the HTML are no change.
+- The links are those of "The text of a page".
 - Each version gives up to 5 examples of each kind, and `diff_path` names a file with the full difference, the links first.
 - The result gives the longest period with captures that are left out, for the next call.
   A page can change and change back in it, also when the two captures at its ends have no difference.
 - A truncated body gives a warning, because its end looks like links that went away.
   An address that is not text gives its versions with no comparison.
+
+## The text of a page
+
+`lmt archive get --text`, `lmt archive changes` and `lmt text` use one code: `pages.py` for the charset, and `html_page.py` for the HTML.
+
+- **The charset.**
+  A byte order mark comes first, then the charset of the header, then a meta element, then UTF-8, then detection with `chardet`.
+  A declared charset with no damaged character wins over one with some, and one with more than 10% of them is wrong.
+  UTF-8 with three correct characters for each damaged one wins over both, because another charset can decode each body.
+  - Many old pages name a small charset, and use characters of the larger one that holds it.
+    So the command always uses the larger one, as a browser does: `windows-1252` for `iso-8859-1`, `cp932` for `shift_jis`, and `euc_jis_2004` for `euc-jp`.
+    `charset` in the result then has the name of the larger one.
+  - A page that names `windows-1252` or a charset inside it, and that is correct UTF-8, is UTF-8.
+  - The detection looks only for the charsets of the web, because others, such as `cp852`, fit a short text too easily.
+    From the older charsets of ISO, it uses only `iso-8859-2` and `iso-8859-5`, for the same reason.
+  - Trap: some words with an accent can give a wrong charset, so `--charset` of `lmt text` wins over all.
+- **The lines.**
+  A block element, such as a `p`, a `br` or a row of a table, starts a new line.
+  An inline element, such as a `b`, does not.
+  Thus a search for a phrase finds it.
+  A tab is between two cells of a row, and a `pre` element keeps its lines.
+- **What the text has.**
+  It has all the text of the page, also at the side, in a menu, in `noscript` and in `noframes`.
+  Many old pages have their headings and their menu in pictures, so the `alt` text of a picture is there in brackets.
+  A script, a style and a comment are not in the text.
+- **The links.**
+  A link is the address of an `a` or `area` element, a frame, a player, an audio, a video, or the page of a refresh.
+  An image, a script, a style, or an address with `about:`, `data:` or `javascript:` is no link.
+- Trap: the HTML parser of some versions of Python gives the content of `noframes`, `noembed` and `iframe` as one text with its markup.
+  So `html_page.py` reads this text again as HTML.
+
+## lmt text
+
+`lmt text FILE...` gives the text of a page that is in a file, for example from `curl` or from "Save as" of a browser.
+
+- The text file has the title, the addresses of the frames, the text, and each link with its address and its name.
+  For a plain text file, it has only the text.
+- A title with no end tag holds the rest of the page, so the command removes its start tag, and the title goes into the text.
+  A longer title is cut at 500 characters.
+- `pages` has for each page `file`, `title`, `charset`, `characters`, `link_count`, `frames` and `path`.
+  The links are only in the file, because a page can have hundreds.
+- A file has no address, so a relative link stays relative, if the page has no `base` element.
+- The text of a frame is not in the file, and a warning names `lmt archive get` for each frame.
+- The bytes tell the type of a file, and not its extension, because people save pages as `.asp`, `.txt` or with no extension.
+  A file with no element of HTML is plain text.
+  With `--charset`, a file with an unknown type is also a page, because an old charset can look like data.
+- A file that is empty, binary, MHTML or a web archive of Safari is in `skipped` with its reason, and does not stop the others.
+  When no file is a page, the command stops with `unsupported_format`.
+- An unknown charset, a missing file, a file of more than 20 MB or a wrong place for the text stops the command before its work.
+- With more than one file, `--out` is a folder.
+  Each text has the name of its page with `.txt`, and a number when the name is in use by a source or by another text.
 
 ## The modules
 
@@ -214,9 +270,11 @@ A binary capture gives a warning and no text file.
 | `services/crawl_reader.py` | The loop over the crawls, with its limits and its place |
 | `services/crawl_index.py` | The search in the files of one crawl, and the kept keys |
 | `services/crawls.py`, `services/url_keys.py` | The list of crawls. The URL keys and their ranges |
-| `services/records.py`, `services/pages.py` | One ARC or WARC record. The extension, the charset, the text and the links of a page |
+| `services/records.py` | One ARC or WARC record |
+| `services/pages.py`, `services/html_page.py` | The extension and the charset of a page. The text and the links of its HTML |
+| `commands/text.py`, `services/saved_page.py` | `lmt text`: its options and its result, and the reader of saved pages |
 | `models/captures.py` | The question, the row, the answer of one archive, the filters and the counts |
-| `models/timestamps.py` | A timestamp of 4 to 14 digits, its period, and the distance between a capture and a period |
+| `models/timestamps.py` | A timestamp of 4 to 14 digits, its period, its form in a result, and the distance between a capture and a period |
 
 `docs/http.md` gives the time limits, the pace and the retries of each host.
 

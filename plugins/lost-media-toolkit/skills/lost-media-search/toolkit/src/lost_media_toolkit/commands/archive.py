@@ -1,7 +1,5 @@
 """The commands `lmt archive`: the captures of a page in the two web archives."""
 
-import json
-from pathlib import Path
 from typing import Unpack
 
 import click
@@ -23,17 +21,20 @@ from lost_media_toolkit.commands.archive_options import (
     start_of,
     with_options,
 )
-from lost_media_toolkit.commands.params import CAPTURE_TIME, period_options
+from lost_media_toolkit.commands.params import CAPTURE_TIME, PATH, period_options
 from lost_media_toolkit.models.captures import (
     TITLES,
     WAYBACK,
     Answer,
     Question,
+    problem_of,
 )
-from lost_media_toolkit.models.results import Result
-from lost_media_toolkit.models.timestamps import LATEST
+from lost_media_toolkit.models.clean_text import file_text, json_text
+from lost_media_toolkit.models.results import Result, count_text
+from lost_media_toolkit.models.timestamps import LATEST, iso
 from lost_media_toolkit.services import archived_page, archives, crawls, page_changes
 
+DAY = len("2026-12-24")
 DEFAULT_LIMIT = 1000
 DEFAULT_VERSIONS = 12
 ONE_PAGE = "give the URL of one page. `lmt archive list` finds the pages."
@@ -43,8 +44,9 @@ ONE_PAGE = "give the URL of one page. `lmt archive list` finds the pages."
 def group() -> None:
     """Search the Wayback Machine and Common Crawl for old copies of pages.
 
-    Give URL with no http:// and no www. A timestamp has 4 to 14 digits, from YYYY
-    to YYYYMMDDhhmmss, and a month or a day can also have hyphens, such as 2003-06-01.
+    Give URL with no http:// and no www. TS is a year, a month, a day or a time in
+    UTC, such as 2003, 2003-06, 2003-06-01 or 2003-06-01T12:30:00Z. It can also have
+    digits only. A timestamp of the result has this form, so you can give it to --at.
 
     In the result, archives gives the state of each archive: complete, more (a limit
     stopped the read, or a crawl is too large or damaged), stopped (it refused after
@@ -64,8 +66,8 @@ def _data(question: Question, answers: dict[str, Answer]) -> dict[str, object]:
     return {
         "url": question.url,
         "match": question.match,
-        "since": question.since,
-        "until": question.until,
+        "since": question.since and iso(question.since),
+        "until": question.until and iso(question.until),
         "archives": {name: answer.as_data() for name, answer in answers.items()},
     }
 
@@ -143,7 +145,7 @@ def list_captures(limit: int | None, **options: Unpack[ListOptions]) -> Result:
     part = _read(start, options["max_crawls"])
     question = part.question
     more = _warn_limits(part.answers, f"Give --resume {part.resume_key}.")
-    count = output.count_text(len(part.rows), "capture")
+    count = count_text(len(part.rows), "capture")
     summary = f"{count} of {archive_text.subject(question)}"
     heading = [
         f"{summary}.",
@@ -156,12 +158,13 @@ def list_captures(limit: int | None, **options: Unpack[ListOptions]) -> Result:
         data={
             **_data(question, part.answers),
             "count": len(part.rows),
-            "captures": [row.as_data() for row in part.rows],
+            "captures": [archive_text.capture_data(row) for row in part.rows],
             "resume_key": part.resume_key,
         },
         items=[archive_text.capture_line(row) for row in part.rows],
         items_field="captures",
         subject=question.url,
+        problem=problem_of(part.answers),
     )
     return _finish("list", part, result)
 
@@ -188,10 +191,10 @@ def summary(**options: Unpack[ListOptions]) -> Result:
         "archive summary",
         question.url,
         "json",
-        json.dumps({**data, "counts": full}, ensure_ascii=False, indent=2).encode(),
+        file_text(json_text({**data, "counts": full}, indent=2)),
     )
     total = sum(counts.captures for counts in part.counts.values())
-    text = f"{output.count_text(total, 'capture')} of {archive_text.subject(question)}"
+    text = f"{count_text(total, 'capture')} of {archive_text.subject(question)}"
     lines = [
         f"{text}.",
         *archive_text.archive_lines(part.answers),
@@ -218,12 +221,14 @@ def summary(**options: Unpack[ListOptions]) -> Result:
         files=[path],
         subject=question.url,
         whole=True,
+        count=total,
+        problem=problem_of(part.answers),
     )
     return _finish("summary", part, result)
 
 
 def _counts(name: str, part: archives.Part, most: int | None) -> dict[str, object]:
-    data = part.counts[name].as_data(most)
+    data = archive_text.counts_data(part.counts[name], most)
     if name == WAYBACK:
         data["by_language"] = None
     return data
@@ -272,7 +277,7 @@ def changes(**options: Unpack[ChangesOptions]) -> Result:
     if found.failure is not None:
         raise found.failure
     more = _warn_limits(found.answers, "Give a shorter period with --from and --to.")
-    count = output.count_text(len(found.versions), "version")
+    count = count_text(len(found.versions), "version")
     return Result(
         f"{count} of {archive_text.subject(question)}{more}",
         text="\n".join(archive_text.changes_lines(found)),
@@ -289,6 +294,7 @@ def changes(**options: Unpack[ChangesOptions]) -> Result:
         files=found.files,
         subject=question.url,
         items_field="versions",
+        problem=problem_of(found.answers),
     )
 
 
@@ -306,11 +312,14 @@ def changes(**options: Unpack[ChangesOptions]) -> Result:
     IN,
     CRAWL,
     click.option(
-        "--text", is_flag=True, help="Also write the text of the page to a file."
+        "--text",
+        is_flag=True,
+        help="Also write the text of the page to a file. The text has no links: "
+        "`lmt text` gives them for the saved page.",
     ),
     click.option(
         "--out",
-        type=click.Path(dir_okay=False, path_type=Path),
+        type=PATH,
         metavar="PATH",
         help="Write the capture to this file and not to files/.",
     ),
@@ -326,11 +335,12 @@ def get(**options: Unpack[GetOptions]) -> Result:
     command gets the capture of the target. truncated is true when the archive has
     only the start of the file. With no capture, path is null.
     """
-    url, requested = options["url"], options["at"]
+    url, at = options["url"], options["at"]
+    requested = at if at == LATEST else iso(at)
     refuse_pattern(url, ONE_PAGE)
     got, answers = archived_page.get(
         archived_page.Target(url, options["out"], options["text"]),
-        requested,
+        at,
         selected_archives(options),
         options["crawl"],
     )
@@ -343,9 +353,11 @@ def get(**options: Unpack[GetOptions]) -> Result:
             text,
             text="\n".join(lines),
             data={**nothing, "requested": requested, "archives": states},
+            count=0,
+            problem=problem_of(answers),
         )
     lines, paths = output.saved(got.path, got.text_path)
-    place = f"{TITLES[got.archive]} at {got.timestamp}"
+    place = f"{TITLES[got.archive]} at {iso(got.timestamp)}"
     detail = f"status {got.status}, {got.mime}, {got.size} bytes"
     return Result(
         f"the capture of {url} in the {place} is in {got.path}",
@@ -354,6 +366,7 @@ def get(**options: Unpack[GetOptions]) -> Result:
         ),
         data={**got.as_data(), "requested": requested, "archives": states},
         files=paths,
+        problem=problem_of(answers),
     )
 
 
@@ -365,16 +378,17 @@ def crawls_list() -> Result:
     with http.Client() as client:
         every = crawls.every_crawl(client)
     rows = [
-        {"id": crawl.id, "first": crawl.first, "last": crawl.last} for crawl in every
+        {"id": crawl.id, "first": iso(crawl.first), "last": iso(crawl.last)}
+        for crawl in every
     ]
-    text = output.count_text(len(every), "crawl")
+    count = count_text(len(every), "crawl")
+    summary = f"{count} of Common Crawl, from {every[0].id} to {every[-1].id}"
     return Result(
-        f"{text} of Common Crawl, from {every[0].id} to {every[-1].id}",
-        text=f"{text} of Common Crawl:",
+        summary,
+        text=f"{summary}:",
         data={"count": len(rows), "crawls": rows},
         items=[
-            f"{crawl.id}  {crawls.day(crawl.first)} to {crawls.day(crawl.last)}"
-            for crawl in every
+            f"{row['id']}  {row['first'][:DAY]} to {row['last'][:DAY]}" for row in rows
         ],
         items_field="crawls",
         subject="crawls",

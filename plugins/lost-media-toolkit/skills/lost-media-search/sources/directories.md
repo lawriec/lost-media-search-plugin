@@ -27,7 +27,7 @@ To read a part of a list on Wikipedia, first get the numbers of its sections:
 lmt wiki page en.wikipedia.org "Wikipedia:List of online newspaper archives"
 ```
 
-The last line of the output names the file with all sections.
+The first line of the output names the file with all sections.
 Search it for the country, and then get that section by its number, here 130 for Mexico:
 
 ```bash
@@ -93,8 +93,8 @@ lmt wiki page wiki.musicbrainz.org "Other Databases Relationship Type/Whitelist"
 
 - **Scans of game magazines, by platform and language**: `Wikipedia:WikiProject Video games/Reference library` on Wikipedia.
   A sub-page has archived copies of dead game sites.
-- **Archives of commercials**: the post "Search resources + tools" of r/LostCommercials, at `reddit.com/comments/1anprhf`, from 2024-02.
-  Reddit refuses a script, so use the routes for Reddit.
+- **Archives of commercials**: the post "Search resources + tools" of r/LostCommercials, at `reddit.com/r/LostCommercials/comments/1anprhf`, from 2024-02.
+  Reddit refuses a script, so read it with `lmt forum thread`.
 
 ## Video sites
 

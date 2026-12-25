@@ -4,6 +4,7 @@ import hashlib
 import json
 from collections.abc import Iterator
 from pathlib import Path
+from typing import Any, override
 
 import httpx
 import pytest
@@ -12,7 +13,7 @@ from filelock import FileLock
 from lost_media_toolkit.client import state
 from lost_media_toolkit.commands.cli import main
 
-from tests.toolkit.fake_web import FakeWeb
+from tests.toolkit.fake_web import FakeWeb, json_answer
 from tests.toolkit.model_web import (
     ASK,
     VIDEO,
@@ -53,6 +54,7 @@ class LateFailure(httpx.SyncByteStream):
         self.path = path
         self.content = content
 
+    @override
     def __iter__(self) -> Iterator[bytes]:
         """Put a folder in the place of a file, or a file in the place of a folder."""
         if self.path.is_dir():
@@ -87,7 +89,7 @@ def test_a_ledger_that_fails_after_the_answer_loses_no_paid_text(
     stopped = run(*args)
 
     error = error_of(stopped)
-    assert (error["code"], error["exit"]) == ("bad_ledger", SETUP)
+    assert (error["code"], error["exit"]) == ("not_writable", 2)
     assert "the service answered" in error["not_done"]
     partial = json.loads(stopped.stdout)["result"]
     if kept is not None:
@@ -100,6 +102,21 @@ def test_a_ledger_that_fails_after_the_answer_loses_no_paid_text(
     assert result_of(run(*args))["path"] == partial["path"]
 
 
+@pytest.mark.parametrize(("part", "minutes"), [("10:00", "10"), ("1:30", "1.5")])
+def test_the_name_of_a_record_holds_the_part_in_minutes(
+    web: FakeWeb, tmp_path: Path, ledger: Path, part: str, minutes: str
+) -> None:
+    """A record with another name is lost, and the user pays again for its parts."""
+    web.add(ASK, late_failure(ledger, "[00:05] A: One."))
+
+    run("transcribe", VIDEO, *TWENTY_MINUTES, "--part", part, "--model", "some-model")
+
+    facts = f'["{VIDEO}", null, 1200.0, {minutes}, "some-model"]'
+    name = hashlib.sha256(facts.encode()).hexdigest()[:32]
+    records = tmp_path / "state" / "transcripts"
+    assert [path.stem for path in records.glob("*.json")] == [name]
+
+
 def test_a_state_folder_that_fails_still_counts_the_part(
     web: FakeWeb, tmp_path: Path, ledger: Path
 ) -> None:
@@ -109,7 +126,10 @@ def test_a_state_folder_that_fails_still_counts_the_part(
 
     stopped = run("transcribe", VIDEO, "--end", "60")
 
-    assert json.loads(stopped.stdout)["ok"] is False
+    assert error_of(stopped)["code"] == "not_writable"
+    partial = json.loads(stopped.stdout)["result"]
+    assert "One." in Path(partial["path"]).read_text(encoding="utf-8")
+    assert "The same command continues" not in stopped.stderr
     assert lines_of(ledger)[0]["usd"] > 0
 
 
@@ -176,5 +196,22 @@ def test_a_ledger_that_cannot_be_used_stops_before_the_service(
     error = error_of(run("ask", VIDEO, "x"))
 
     assert (error["code"], error["exit"]) == ("bad_ledger", SETUP)
+    assert error["next"] == "make this file a file that you can read and write."
     assert error["not_done"] == "nothing went to the service."
     assert not web.requests
+
+
+@pytest.mark.parametrize("usage", [None, {}, {"total_input_tokens": None}])
+@pytest.mark.parametrize("command", [("ask", VIDEO, "What?"), ("transcribe", VIDEO)])
+def test_an_answer_with_no_count_of_the_tokens_gets_the_estimate(
+    web: FakeWeb, ledger: Path, usage: dict[str, Any] | None, command: tuple[str, ...]
+) -> None:
+    """A line of 0 USD would let the next call go above the limit."""
+    data = json.loads(answer_with("[00:05] A: One.").content)
+    web.add(ASK, json_answer({**data, "usage": usage}))
+
+    result = run(*command, "--end", "60")
+
+    assert result_of(result)
+    assert lines_of(ledger)[0]["usd"] > 0
+    assert "gave no count of the tokens" in json.loads(result.stdout)["warnings"][0]

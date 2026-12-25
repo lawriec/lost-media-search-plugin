@@ -6,10 +6,15 @@ import pytest
 from lost_media_toolkit.models.timestamps import (
     clock,
     distance,
+    exact_clock,
     first_day,
     first_second,
+    iso,
+    iso_time,
     last_day,
     last_second,
+    media_time,
+    seconds_of,
 )
 
 
@@ -20,6 +25,20 @@ from lost_media_toolkit.models.timestamps import (
 def test_clock_gives_hours_minutes_and_seconds(seconds: float, text: str) -> None:
     """The hours always show, so that the times sort as text."""
     assert clock(seconds) == text
+
+
+@pytest.mark.parametrize(
+    ("seconds", "text"),
+    [
+        (80, "00:01:20"),
+        (80.5, "00:01:20.5"),
+        (0.125, "00:00:00.125"),
+        (9.9996, "00:00:10"),
+    ],
+)
+def test_the_exact_clock_keeps_the_part_of_a_second(seconds: float, text: str) -> None:
+    """A range of less than a second would otherwise be empty."""
+    assert exact_clock(seconds) == text
 
 
 @pytest.mark.parametrize(
@@ -62,3 +81,54 @@ def test_the_last_second_of_a_period() -> None:
 def test_the_distance_of_a_strange_timestamp() -> None:
     """The capture of 2001-02-30 counts as one of 2001-02-28."""
     assert distance("20010230000000", "20010301000000") == timedelta(days=1)
+
+
+@pytest.mark.parametrize(
+    ("timestamp", "text"),
+    [
+        ("2005", "2005"),
+        ("200506", "2005-06"),
+        ("20050601", "2005-06-01"),
+        ("2005060123", "2005-06-01T23Z"),
+        ("200506012333", "2005-06-01T23:33Z"),
+        ("20050601233318", "2005-06-01T23:33:18Z"),
+        ("20010230000000", "2001-02-28T00:00:00Z"),
+    ],
+)
+def test_a_timestamp_has_the_form_of_iso_8601(timestamp: str, text: str) -> None:
+    """A period keeps its precision, and a day that does not exist gets the nearest."""
+    assert iso(timestamp) == text
+
+
+def test_a_time_has_the_form_of_iso_8601_with_no_fraction() -> None:
+    """Each time of a result is in UTC and ends with Z."""
+    time = datetime(2026, 12, 24, 19, 53, 39, 5, tzinfo=UTC)
+
+    assert iso_time(time) == "2026-12-24T19:53:39Z"
+
+
+def test_a_time_in_media_has_its_seconds_and_its_clock() -> None:
+    """A program reads the number, and a person reads the clock."""
+    assert media_time(3723.5) == {"at": 3723.5, "time": "01:02:03"}
+
+
+@pytest.mark.parametrize(
+    ("text", "seconds"),
+    [
+        ("00:36", 36.0),
+        ("2:38:27", 9507.0),
+        ("1:30.5", 90.5),
+        (".5", 0.5),
+        ("soon", None),
+        ("1e3", None),
+        ("1_0", None),
+        ("+5", None),
+        ("1.5:30", None),
+        ("9" * 11, None),
+        ("9" * 308, None),
+        ("9" * 308 + ":00", None),
+    ],
+)
+def test_the_seconds_of_a_text(text: str, seconds: float | None) -> None:
+    """A service can also give a length that is no time, or that no media has."""
+    assert seconds_of(text) == seconds

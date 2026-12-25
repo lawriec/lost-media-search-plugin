@@ -12,12 +12,13 @@ import av.error
 import av.filter
 from av.container import InputContainer
 from av.stream import Discard, Disposition
+from av.video.codeccontext import VideoCodecContext
 from av.video.stream import VideoStream
 
 from lost_media_toolkit.client import network, web_file
 from lost_media_toolkit.models.errors import (
+    InvalidInputError,
     ServiceFailedError,
-    SetupMissingError,
     ToolkitError,
 )
 
@@ -72,8 +73,13 @@ def is_url(source: str) -> bool:
     return source.lower().startswith(("http://", "https://"))
 
 
+def _context(stream: VideoStream) -> VideoCodecContext | None:
+    """Give the decoder of a stream, or None when PyAV has none for its codec."""
+    return stream.codec_context
+
+
 def _size(stream: VideoStream) -> int:
-    context = stream.codec_context
+    context = _context(stream)
     return context.width * context.height if context is not None else 0
 
 
@@ -135,13 +141,13 @@ class Video:
             return self._failures[0]
         return self._unreadable(str(error.strerror))
 
-    def _unreadable(self, reason: str) -> ServiceFailedError:
+    def _unreadable(self, reason: str) -> InvalidInputError | ServiceFailedError:
         if is_url(self._source):
             return web_file.unreadable(self._source, reason)
         message = f"the video in {self._source} cannot be read: {reason}."
-        return ServiceFailedError(
+        return InvalidInputError(
             message,
-            code="video_not_read",
+            code="not_media",
             not_done=web_file.NOT_DONE,
             next_step="convert the file first, for example with "
             "`ffmpeg -i <file> -c:v libx264 -crf 16 converted.mp4`, "
@@ -177,7 +183,7 @@ class Video:
         ]
         if not videos:
             message = f"{self._source} has no video stream."
-            raise SetupMissingError(
+            raise InvalidInputError(
                 message,
                 code="no_video",
                 not_done="the command wrote no frame.",
@@ -190,8 +196,9 @@ class Video:
         for stream in self._container.streams:
             if stream is not self._stream:
                 stream.discard = Discard.all
-        if self._stream.codec_context is not None:
-            self._stream.codec_context.thread_type = "AUTO"
+        context = _context(self._stream)
+        if context is not None:
+            context.thread_type = "AUTO"
         self._origin = (self._container.start_time or 0) / av.time_base
         self._pictures = self._decoded()
 
@@ -275,15 +282,22 @@ def _drawn(shot: Shot, pixels: str) -> av.VideoFrame:
     return chain.vpull()
 
 
-def image_file(shot: Shot, image_format: str) -> ImageFile:
-    """Give the picture of a shot as the bytes of a PNG or JPEG file."""
+def encoded(image: av.VideoFrame, image_format: str) -> bytes:
+    """Give a picture as the bytes of a PNG or JPEG file.
+
+    The picture has the pixel format of the encoder in `ENCODERS`.
+    """
     name, pixels = ENCODERS[image_format]
-    image = _drawn(shot, pixels)
     encoder = av.CodecContext.create(name, "w")
     encoder.width, encoder.height = image.width, image.height
     encoder.pix_fmt, encoder.time_base = pixels, image.time_base
     # The best quality of a JPEG image.
     encoder.options = {"qmax": "2"}
     packets = [*encoder.encode(image), *encoder.encode(None)]
-    data = b"".join(bytes(packet) for packet in packets)
-    return ImageFile(data, image.width, image.height)
+    return b"".join(bytes(packet) for packet in packets)
+
+
+def image_file(shot: Shot, image_format: str) -> ImageFile:
+    """Give the picture of a shot as the bytes of a PNG or JPEG file."""
+    image = _drawn(shot, ENCODERS[image_format][1])
+    return ImageFile(encoded(image, image_format), image.width, image.height)

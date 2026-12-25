@@ -52,16 +52,21 @@ The agent runs the commands of the toolkit for you:
 | --- | --- | --- |
 | `lmt search` | Searches the web, images, videos, podcasts and news | Kagi |
 | `lmt archive` | Lists, counts, compares and gets old copies of pages in the Wayback Machine and Common Crawl | No |
-| `lmt wiki` | Searches and reads Wikipedia, the Lost Media Wiki, Fandom wikis and Wikidata | No |
-| `lmt ask` | Answers a question about an audio or video file, or about a YouTube video | Gemini |
+| `lmt wiki` | Searches and reads Wikipedia, the Lost Media Wiki, Fandom wikis and Wikidata, with the comments below an article | No |
+| `lmt forum` | Reads the forum of the Lost Media Wiki, the Discussions of Fandom wikis, and old captures of Reddit threads, and searches the web for their threads | Only the search: Kagi |
+| `lmt text` | Gives the text, the title and the links of a saved web page | No |
+| `lmt ask` | Answers a question about one or more audio files, video files or YouTube videos | Gemini |
 | `lmt transcribe` | Writes a transcript with times | Gemini |
 | `lmt frame` | Writes pictures from a video at exact times | No |
+| `lmt sheet` | Puts the preview frames of a video on the Internet Archive on one picture | No |
 | `lmt captions` | Changes a captions file to clean text | No |
 | `lmt find-clip` | Finds a short sound in long recordings | No |
+| `lmt compare` | Finds the parts that two or more recordings share, by their sound and picture | No |
 | `lmt game-names` | Gives the addresses and the file names in a Flash, Shockwave or Java game file | No |
 | `lmt torrent` | Searches five torrent indexes, shows the files of a torrent, and downloads the ones that you select | No |
 | `lmt browser` | Opens one page in a browser window on your screen, when your app has no browser | No |
 | `lmt cost` | Sets the cost limit of an investigation, and gives the total of its paid calls | No |
+| `lmt log` | Gives the list of the searches of an investigation, and adds a search that the agent did with another tool | No |
 | `lmt init`, `lmt check-stop` | Makes the folder of an investigation, and compares its records with the stop rule before the agent stops | No |
 | `lmt doctor` | Tells which tools and services work from your computer | No |
 
@@ -143,9 +148,9 @@ Many investigations depend on a recording: an accent, a logo for two seconds, a 
 
 | | `KAGI_API_KEY` | `GEMINI_API_KEY` |
 | --- | --- | --- |
-| Commands | `lmt search` | `lmt ask` and `lmt transcribe` |
+| Commands | `lmt search` and `lmt forum search` | `lmt ask` and `lmt transcribe` |
 | What it adds | Searches with exact phrases, one site, dates, a country and sets of lost media sites, and the full list of results. Also images, videos, podcasts and news | Questions about sound and video, and transcripts. Also a public YouTube video, when YouTube refuses `yt-dlp` |
-| Price | 0.012 USD for each search | A question about a short sound: about half a cent. A question about a film of 9 minutes: 2 to 9 cents. A transcript of one hour of speech: about 45 cents, calculated from 9 minutes |
+| Price | 0.012 USD for each search. `lmt forum search` makes three | A question about a short sound: about half a cent. A question about a film of 9 minutes: 2 to 9 cents. A transcript of one hour of speech: about 45 cents, calculated from 9 minutes |
 | Free part | None | A free tier with a Google account, with 20 requests a day in December 2026 |
 | Who gets your data | Kagi gets your search words | Google gets each file that the agent examines with these commands |
 | Where to get it | <https://kagi.com/api/keys>, with an account and a payment method | <https://aistudio.google.com/apikey> |
@@ -190,9 +195,9 @@ When a run stops, or stops too early as in our tests, write "Continue the invest
 
 ## What the agent cannot read
 
-- The full text of most Reddit threads, and the search of X, Instagram, TikTok and Facebook.
+- Reddit: the agent reads only old captures of a thread in the Wayback Machine, and many threads have none.
+- The search of X, Instagram, TikTok and Facebook.
 - Discord, private chats, and forums that only members can read.
-- The search page of the forum of the Lost Media Wiki, which asks for a captcha.
 - **A search by picture.**
   The agent cannot search by a picture.
   We examined some services for this.
@@ -267,6 +272,11 @@ Start with none.
 
 You are responsible for what the agent does after your approval.
 This includes the terms of a site that you sign in to, and the copyright of a file that you download.
+
+The terms of the forum of the Lost Media Wiki, of Fandom and of Reddit forbid automated access.
+`lmt forum` reads the three sites, Reddit only from old captures in the Wayback Machine, and `lmt wiki` also reads the wikis of Fandom.
+The toolkit gives its true name and keeps a slow pace, but a site can block your address, and the risk is yours.
+
 Read the approvals in the brief before you agree.
 
 ## Contribute

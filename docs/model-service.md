@@ -8,7 +8,8 @@ This file tells how the two commands use the service, and how the benchmark test
 | Module | Role |
 | --- | --- |
 | `commands/gemini.py` | The options and the results of the two commands |
-| `services/gemini.py` | One question, and the doctor checks of the key and the model |
+| `services/gemini.py` | One question about one source or several ones, and the doctor checks of the key and the model |
+| `services/asked_media.py` | One source of a question: its tokens, its upload, and its part of the request |
 | `services/transcription.py` | The parts of a transcript, the resume and the file |
 | `services/media_source.py` | A file or a YouTube URL: its type, its length, its range and its tokens |
 | `services/model_service.py` | The calls of the service: upload, question, lookup and errors |
@@ -66,33 +67,83 @@ The library makes the start of each command slower, and it does its own retries 
   Between 20 and 50 a second, `ask` gives a warning with the ffmpeg line, which corrected this file.
   A lower count shows that the length in the file is wrong, so it gives no warning.
   In the mode `auto`, a low count is usual, so the command gives no warning there.
-- A file of more than 2 GB needs `--start` and `--end`, and then only a cut of that range goes out.
+- A file of up to 2 GB goes out in full, also with a range.
+- A file of more than 2 GB needs a range, and then only a cut of that range goes out.
+  With no range, the command stops with `too_large` (2), and media that is too long for the model gives the same code.
   The cut has no new encoding, so a video starts at the key picture before the range.
 - A video with no range uses the mode `auto`, where the model loads only the parts that it needs.
   The request must name this mode: with no mode, the service loads the full video.
 - A range uses the static mode, because offsets work only there.
   `--high-detail` also uses it, and then the model loads the full range or the full video.
 - The times in an answer count from the start of the full media, also with offsets.
-  For a cut, the instruction tells the model where the cut starts, and the length of the cut gives that time.
+  A note with the range tells this to the model.
+  With no note, the model gave the time of a word in a sound file from the start of the range in 2 of 4 calls, and with the note in 0 of 8 (checked 2026-12-25).
+  For a cut, a note tells the model where the cut starts, and the length of the cut gives that time.
 - `--dry-run` sends nothing, and gives the tokens and the cost from the length: 30 tokens for each second of audio, 100 of video, and 310 with `--high-detail`.
   For a video in the mode `auto`, the number is at most 85,000.
+
+## Several sources in one question
+
+`lmt ask QUESTION --source SOURCE[@START-END]...` asks one question about at most 10 sources.
+`lmt ask SOURCE QUESTION` is the form for one source, with `--start` and `--end`.
+
+- A source is a file or the address of a YouTube video, and one question can have files, sound and addresses together.
+- The option can repeat, and it takes a list with commas.
+  A value that names an existing file is one source, because a file name can have a comma.
+- Two times after the last `@` are the range of the source.
+  Each other `@` is a part of the name, and the full text of an existing file has no range.
+  An address with another text after an `@` at its end stops the command with `invalid_input`.
+  Otherwise the service would read the full video, because YouTube ignores such an end.
+  `--start` and `--end` do not go with `--source` (`invalid_input`), because one range for all sources would hide which source it cuts.
+- `--high-detail` is for each video of the question.
+- The sources have the names `source 1`, `source 2` and so on, in the order of the command line.
+  In the request, the name stands before its source, with the note on its range.
+  The instruction tells the model to give each time with the name of its source.
+- The result has `sources` in place of the fields of one source, also when `--source` comes one time.
+  Each row has `name`, `source`, `kind`, `duration` and `range`, and the plain text repeats each name with its source.
+- An error about one source names it.
+  When an upload fails after another one, `not_done` names the files that the service already has.
+- The service gives one count of tokens for all sources.
+  The warning about a missing picture thus needs a film file with sound as each source, with a range or `--high-detail`.
+  It comes when the mean count is near that of the sound alone, and it cannot tell which film has the problem.
+  A missing picture in one film of several can also give no warning.
+
+The limits of one request, for `gemini-helium`:
+
+| Sources | The documentation | The calls of 2026-12-25 |
+| --- | --- | --- |
+| YouTube addresses | At most 10 videos, in the part about YouTube addresses | The service took 22 parts of 6 videos |
+| Uploaded videos | No number | It took 22, and it took 60 |
+| Sound files | No number | It took 22 |
+| Uploaded videos, sound files and YouTube addresses together | No number | It took 12, with 4 of each kind |
+
+- The command stops at more than 10 sources with `too_many_sources` (2) before it reads a file.
+  10 is the only number that the documentation gives, and it can start to apply at any time.
+  The limit is the same for sound, so that there is one rule.
+- The answers named the correct colour or sound for each one of 22 uploads.
+  With 22 parts of 6 YouTube videos, the model counted 6 sources.
+- Each video has its own mode, so `auto` and the static mode go together in one request.
+- All sources together must fit into the 1,048,576 tokens of the model, or the command stops with `too_large`.
 
 ## Transcripts
 
 - The command sends only the sound: a FLAC file with one channel, or the audio layer of a YouTube video.
-- A part has `--part-minutes`, with 10 as the default, and the next part starts 5 s before the end of the part.
+  The FLAC file has the sound of the full file, also with a range.
+  When the sound of a film starts after the picture, the file starts with silence of that length, so each time agrees with the film.
+- A part has the length `--part`, which is `10:00` by default and at least `1:00`, and the next part starts 5 s before the end of the part.
   A rest of up to half a part goes with the part before it.
   `transcript.join` removes the lines that two parts share.
 - The length of a YouTube video is unknown to the command, so it needs `--end`.
 - The requests are 13 s apart, which stays below 5 in each minute.
 - After each part, the command writes the file again and keeps the part in `transcripts/` of the state folder.
+  When this folder cannot be written, the command still writes the file, and it stops with `not_writable`, because a new run would pay again for the part.
   When it stops at a limit or an error, the same command continues with the part that has no answer.
   A command never skips a part, because a reader cannot see the gap.
-  The state folder gets each part before the file, so a file that cannot be written (`file_not_written`, 2) loses no paid part.
+  The state folder gets each part before the file, so a file that cannot be written (`not_writable`, 2) loses no paid part.
   A path of `--out` that cannot be written stops the command before the first request (`not_writable`, 2).
-- An answer that stopped before its end gives `part_not_complete` (4), and a smaller `--part-minutes` corrects it.
+- An answer that stopped before its end gives `part_not_complete` (4), and a smaller `--part` corrects it.
 - After a `recitation` refusal, the same command often gets the same refusal.
-  The message thus gives the range from the refused part to the end, with `--part-minutes 1`.
+  The message thus gives the range from the refused part to the end, with `--part 1:00`.
   The finished parts are not in this range, so the user does not pay for them again.
   When parts of 1 minute do not divide the refused part, the message says to try again, and then gives the ranges of two halves.
 - The numbers of the speakers can change from one part to the next.

@@ -7,9 +7,11 @@ from dataclasses import dataclass, field, replace
 from functools import partial
 from pathlib import Path
 
-from lost_media_toolkit.client import ffmpeg, http, state, terminal
+from lost_media_toolkit.client import http, state, terminal
 from lost_media_toolkit.client.files import check_out, result_path
 from lost_media_toolkit.models import config, prices, transcript
+from lost_media_toolkit.models.clean_text import file_text
+from lost_media_toolkit.models.codes import InputCode
 from lost_media_toolkit.models.errors import (
     InvalidInputError,
     Partial,
@@ -20,8 +22,8 @@ from lost_media_toolkit.models.prices import Tokens
 from lost_media_toolkit.models.timestamps import clock
 from lost_media_toolkit.models.transcript import OVERLAP, Line
 from lost_media_toolkit.services import media_source, model_service
-from lost_media_toolkit.services.ledger import Ledger
-from lost_media_toolkit.services.media_source import Source, Span
+from lost_media_toolkit.services.ledger import Ledger, price
+from lost_media_toolkit.services.media_source import FLAC, Source, Span, sound_file
 from lost_media_toolkit.services.model_service import Answer, ModelService
 
 INSTRUCTION = (
@@ -35,7 +37,6 @@ INSTRUCTION = (
     f"If there is no speech and no singing, write only {transcript.NO_SPEECH}."
 )
 REQUEST = "Write the transcript."
-FLAC = "audio/flac"
 FOLDER = "transcripts"
 # The output tokens for each second of speech, with the thought tokens.
 TEXT_RATE = 10
@@ -45,11 +46,11 @@ CONTINUES = " The same command continues with the next part."
 
 @dataclass(frozen=True)
 class Job:
-    """One transcript: the source, its range, the part length and the model."""
+    """One transcript: the source, its range, the seconds of a part, and the model."""
 
     source: Source
     span: Span
-    part_minutes: int
+    part: float
     model: str
     out: Path | None = None
 
@@ -149,7 +150,8 @@ def transcribe(job: Job, ledger: Ledger) -> Transcript:
             _continue(job, service, place, made)
     except ToolkitError as error:
         if made.done:
-            error.partial = _partial(made, error)
+            is_kept = len(_saved(record).done) == len(made.done)
+            error.partial = _partial(made, error, is_kept=is_kept)
         raise
     record.unlink(missing_ok=True)
     return made
@@ -162,8 +164,9 @@ def _continue(job: Job, service: ModelService, place: Place, made: Transcript) -
     for number, (start, end) in enumerate(ranges, 1):
         if number <= len(made.done):
             continue
+        expected = _tokens([(start, end)])
         place.ledger.check(
-            prices.gemini(job.model, _tokens([(start, end)])).usd,
+            prices.gemini(job.model, expected).usd,
             not_done=f"part {number} and the parts after it did not go to the service.",
         )
         terminal.progress(
@@ -171,29 +174,31 @@ def _continue(job: Job, service: ModelService, place: Place, made: Transcript) -
         )
         try:
             answer = service.ask(
-                job.model, INSTRUCTION, _sound(media, start, end), REQUEST
+                job.model, INSTRUCTION, [_sound(media, start, end)], REQUEST
             )
         except ServiceFailedError as error:
             if error.code == model_service.RECITATION:
                 error.next_step = _after_recitation(job, start, end)
             raise
         # The part is paid, so a failure of a file or of the ledger does not stop the
-        # other one. The record gets the part before the file, which can fail.
+        # other ones. The record gets the part before the file, which can fail.
         try:
             if answer.text and answer.complete:
                 _add(made, answer, start)
-                state.write_json(place.record, _as_record(made))
-                _write(made, job, place.ledger.folder)
-                state.write_json(place.record, _as_record(made))
+                try:
+                    _keep(place.record, made)
+                finally:
+                    _write(made, job, place.ledger.folder)
+                _keep(place.record, made)
         finally:
-            place.ledger.add(prices.gemini(job.model, answer.tokens))
+            place.ledger.add(price(job.model, answer.tokens, expected))
         model_service.check_text(answer)
         _check_complete(answer, number)
 
 
 def _parts(job: Job, duration: float | None) -> list[tuple[float, float]]:
     ends = [end for end in (job.span.end, duration) if end is not None]
-    return parts(job.span.start or 0, min(ends), job.part_minutes * MINUTE)
+    return parts(job.span.start or 0, min(ends), job.part)
 
 
 def _media(
@@ -203,17 +208,11 @@ def _media(
     source = job.source
     if source.path is None:
         return media_source.block(source, source.url, None, None), None
-    upload = service.upload(f"{identity}:sound", FLAC, partial(_flac, source.path))
+    upload = service.upload(f"{identity}:sound", FLAC, partial(sound_file, source.path))
     sound = replace(source, kind=media_source.AUDIO, duration=upload.duration)
     # The sound of a film can end before its picture.
     media_source.check_span(sound, job.span)
     return media_source.block(sound, upload.uri, FLAC, None), upload.duration
-
-
-def _flac(path: Path, folder: Path) -> Path:
-    target = folder / "sound.flac"
-    ffmpeg.extract_audio(path, target)
-    return target
 
 
 def _sound(media: dict[str, object], start: float, end: float) -> dict[str, object]:
@@ -229,7 +228,7 @@ def _check_complete(answer: Answer, number: int) -> None:
         raise ServiceFailedError(
             message,
             not_done="the transcript has only the parts before this one.",
-            next_step="run the command again with a smaller --part-minutes. "
+            next_step="run the command again with a smaller --part. "
             "It then starts from the first part.",
             code="part_not_complete",
         )
@@ -252,8 +251,8 @@ def _after_recitation(job: Job, start: float, end: float) -> str:
 
 
 def _rest(job: Job, start: float) -> str:
-    end = f" --end {clock(math.ceil(job.span.end))}" if job.span.end else ""
-    return f"--start {clock(start)}{end} --part-minutes 1."
+    end = f" --end {clock(math.ceil(job.span.end))}" if job.span.end is not None else ""
+    return f"--start {clock(start)}{end} --part 1:00."
 
 
 def _add(made: Transcript, answer: Answer, start: float) -> None:
@@ -281,7 +280,7 @@ def _write(made: Transcript, job: Job, investigation: Path) -> None:
                 investigation=investigation,
             )
         made.path.parent.mkdir(parents=True, exist_ok=True)
-        made.path.write_text(config.redact(transcript.render(lines)), encoding="utf-8")
+        made.path.write_bytes(file_text(config.redact(transcript.render(lines))))
     except OSError as error:
         made.path = None
         message = f"the transcript cannot be written: {error}."
@@ -290,14 +289,15 @@ def _write(made: Transcript, job: Job, investigation: Path) -> None:
             not_done="the transcript has no file. The finished parts are kept.",
             next_step="run the same command with --out and a path that you can write. "
             "It does not pay for the finished parts again.",
-            code="file_not_written",
+            code="not_writable",
         ) from error
 
 
-def _partial(made: Transcript, error: ToolkitError) -> Partial:
+def _partial(made: Transcript, error: ToolkitError, *, is_kept: bool) -> Partial:
     done = f"{len(made.done)} of {made.total} parts are done."
     where = f" They are in {made.path}." if made.path else ""
-    again = "" if error.code == model_service.RECITATION else CONTINUES
+    continues = is_kept and error.code != model_service.RECITATION
+    again = CONTINUES if continues else ""
     return Partial(
         result=made.as_dict(),
         files=[made.path] if made.path else [],
@@ -306,7 +306,10 @@ def _partial(made: Transcript, error: ToolkitError) -> Partial:
 
 
 def _key(job: Job, identity: str) -> str:
-    facts = [identity, job.span.start, job.span.end, job.part_minutes, job.model]
+    # JSON writes 10 and 10.0 in two ways, and a record that waits keeps its key.
+    minutes = job.part / MINUTE
+    part = int(minutes) if minutes.is_integer() else minutes
+    facts = [identity, job.span.start, job.span.end, part, job.model]
     return hashlib.sha256(json.dumps(facts).encode()).hexdigest()[:32]
 
 
@@ -317,6 +320,21 @@ def _as_record(made: Transcript) -> dict[str, object]:
         "done": made.done,
         "model": made.model,
     }
+
+
+def _keep(record: Path, made: Transcript) -> None:
+    try:
+        state.write_json(record, _as_record(made))
+    except OSError as error:
+        message = f"the record {record} cannot be written: {error.strerror}."
+        raise InvalidInputError(
+            message,
+            not_done="the parts after this one did not go to the service. "
+            "A new run pays again for each part that is not in the record.",
+            next_step=f"{state.STATE_REMEDY} Then transcribe the parts that are "
+            "left with --start.",
+            code="not_writable",
+        ) from error
 
 
 def _saved(record: Path) -> Transcript:
@@ -331,7 +349,7 @@ def _saved(record: Path) -> Transcript:
     )
 
 
-def _unusable(message: str, next_step: str, code: str) -> InvalidInputError:
+def _unusable(message: str, next_step: str, code: InputCode) -> InvalidInputError:
     return InvalidInputError(
         message, not_done=media_source.NOTHING_SENT, next_step=next_step, code=code
     )

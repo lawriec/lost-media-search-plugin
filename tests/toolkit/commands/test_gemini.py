@@ -2,6 +2,7 @@
 
 import json
 from pathlib import Path
+from typing import Any
 
 import httpx
 import pytest
@@ -59,15 +60,13 @@ def test_ask_uploads_a_sound_file_and_gives_the_answer(
     assert isinstance(recorded, dict)
     assert result["answer"] == recorded["steps"][-1]["content"][0]["text"]
     assert result["model"] == "gemini-helium"
-    assert result["attempts"] == 1
+    assert result["attempt_count"] == 1
     assert result["range"] is None
-    assert result["source"] == {
-        "path": str(sound),
-        "kind": "audio",
-        "duration": pytest.approx(3, abs=0.1),
-    }
+    assert (result["source"], result["kind"]) == (str(sound), "audio")
+    assert result["duration"] == pytest.approx(3, abs=0.1)
     assert set(result) == {
-        *("answer", "model", "source", "range", "detail", "seconds", "attempts")
+        *("answer", "model", "source", "kind", "duration", "range", "detail"),
+        *("seconds", "attempt_count"),
     }
     body = sent(web)
     media, question = body["input"]
@@ -108,7 +107,8 @@ def test_a_youtube_video_goes_to_the_service_with_no_upload(
 
     result = result_of(run(url, "What is it?"))
 
-    assert result["source"] == {"url": VIDEO, "kind": "video", "duration": None}
+    facts = (result["source"], result["kind"], result["duration"])
+    assert facts == (url, "video", None)
     assert sent(web)["input"][0] == {
         "type": "video",
         "uri": VIDEO,
@@ -124,7 +124,10 @@ def test_a_range_sets_the_static_mode_and_its_offsets(web: FakeWeb) -> None:
         run(VIDEO, "What?", "--start", "0:10", "--end", "20", "--high-detail")
     )
 
-    assert result["range"] == {"start": 10, "end": 20}
+    assert result["range"] == {
+        "start": {"at": 10.0, "time": "00:00:10"},
+        "end": {"at": 20.0, "time": "00:00:20"},
+    }
     assert result["detail"] == "high"
     assert sent(web)["input"][0] == {
         "type": "video",
@@ -136,6 +139,29 @@ def test_a_range_sets_the_static_mode_and_its_offsets(web: FakeWeb) -> None:
         },
         "resolution": "high",
     }
+
+
+@pytest.mark.parametrize(
+    ("options", "words"),
+    [
+        (("--start", "1:00", "--end", "1:30"), "from 00:01:00 to 00:01:30 of the full"),
+        (("--start", "1:00"), "from 00:01:00 to the end of the full"),
+        (("--end", "1:30"), "from 00:00:00 to 00:01:30 of the full"),
+        (("--start", "1.2", "--end", "1.8"), "from 00:00:01.2 to 00:00:01.8 of the"),
+        ((), None),
+    ],
+)
+def test_the_instruction_tells_the_range(
+    web: FakeWeb, options: tuple[str, ...], words: str | None
+) -> None:
+    """The model can otherwise count the times from the start of the range."""
+    web.add(ASK, answer("model-service/ask-video"))
+
+    result_of(run(VIDEO, "What?", *options))
+
+    instruction = sent(web)["system_instruction"]
+    assert ("only the part" in instruction) is (words is not None)
+    assert words is None or words in instruction
 
 
 def test_a_second_question_uses_the_same_upload(web: FakeWeb, tmp_path: Path) -> None:
@@ -267,7 +293,7 @@ def test_a_refusal_of_the_media_shows_the_message_of_the_service(web: FakeWeb) -
 
     assert (error["code"], error["exit"]) == ("request_refused", SERVICE)
     assert "media data is empty" in error["message"]
-    assert "--start" in error["next"]
+    assert "range starts before the end" in error["next"]
 
 
 def test_a_refusal_to_write_a_published_text_says_so_and_gives_what_helps(
@@ -303,7 +329,9 @@ def test_a_refusal_to_write_a_published_text_says_so_and_gives_what_helps(
     ],
     ids=["code", "quota-id"],
 )
-def test_the_daily_limit_stops_with_no_retry(web: FakeWeb, body: dict) -> None:
+def test_the_daily_limit_stops_with_no_retry(
+    web: FakeWeb, body: dict[str, Any]
+) -> None:
     """A retry cannot help before the next day (answers made by hand)."""
     web.add(ASK, json_answer(body, 429))
 
@@ -426,7 +454,7 @@ def test_a_long_film_in_high_detail_needs_a_range(
 
     error = error_of(run(str(film), "What?", "--high-detail"))
 
-    assert (error["code"], error["exit"]) == ("too_long", USAGE)
+    assert (error["code"], error["exit"]) == ("too_large", USAGE)
     assert "--end" in error["next"]
     assert not web.requests
 
@@ -440,7 +468,7 @@ def test_a_file_over_the_limit_needs_a_range_and_goes_out_as_a_cut(
 
     error = error_of(run(str(film), "What?"))
 
-    assert (error["code"], error["exit"]) == ("file_too_large", SETUP)
+    assert (error["code"], error["exit"]) == ("too_large", USAGE)
     assert "--start" in error["next"]
 
     add_upload(web)
@@ -503,7 +531,7 @@ def test_a_dry_run_also_stops_at_a_file_that_is_too_large(
 
     error = error_of(run(str(sound), "What?", "--dry-run"))
 
-    assert error["code"] == "file_too_large"
+    assert error["code"] == "too_large"
     assert not web.requests
 
 

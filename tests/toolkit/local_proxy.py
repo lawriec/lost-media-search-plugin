@@ -4,6 +4,7 @@ import contextlib
 import socket
 import socketserver
 import threading
+from typing import override
 from urllib.parse import urlsplit
 
 HOST = "127.0.0.1"
@@ -30,6 +31,7 @@ class LocalProxy:
         proxy = self
 
         class Handler(socketserver.StreamRequestHandler):
+            @override
             def handle(self) -> None:
                 # The TCP check of the toolkit connects and sends nothing.
                 if not self.connection.recv(1, socket.MSG_PEEK):

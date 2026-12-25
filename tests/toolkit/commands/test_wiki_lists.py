@@ -55,7 +55,7 @@ def test_a_search_reads_the_text_of_the_articles(web: FakeWeb) -> None:
     assert params(web)["srlimit"] == "3"
     assert (result["wiki"], result["searched"]) == (LOST, "text")
     assert result["total"] > len(result["pages"])
-    assert result["text_path"] is None
+    assert result["path"] is None
     first = result["pages"][0]
     assert first["title"] == TITLE
     assert first["url"].startswith(f"{ADDRESS}The_Day_the_Clown_Cried_(partially")
@@ -164,7 +164,7 @@ def test_a_prefix_gives_each_title_that_starts_with_the_words(web: FakeWeb) -> N
     assert [row["size"] for row in result["pages"]] == [9, None]
     address = "https://lostmediaarchive.fandom.com/wiki/Chuckles_The_Clown"
     expected = f"===== Chuckles The Clown | {address} =====\nThe text."
-    assert read(result["text_path"]) == expected
+    assert read(result["path"]) == expected
 
 
 def test_a_prefix_of_a_category_finds_also_one_with_no_page(web: FakeWeb) -> None:
@@ -178,7 +178,7 @@ def test_a_prefix_of_a_category_finds_also_one_with_no_page(web: FakeWeb) -> Non
         "Category:Lost Mandarin Chinese dubs",
         "Category:Lost Mandarin dubs",
     ]
-    assert result["text_path"] is None
+    assert result["path"] is None
 
 
 def test_a_list_of_categories_has_no_texts(web: FakeWeb) -> None:
@@ -311,8 +311,8 @@ def test_a_rate_limit_keeps_the_rows_and_the_key(web: FakeWeb) -> None:
     assert (code, envelope["error"]["code"]) == (5, "rate_limited")
     result = envelope["result"]
     assert len(result["pages"]) == PART
-    assert "0-sen Hayato" in read(result["text_path"])
-    assert envelope["files"] == [result["text_path"]]
+    assert "0-sen Hayato" in read(result["path"])
+    assert envelope["files"] == [result["path"]]
     assert params(web, 1)["cmtype"] == "page"
     run("category", LOST, STATUS, "--text", "--resume", result["resume_key"])
     assert "cmcontinue" in params(web, 4)
@@ -335,6 +335,59 @@ def test_a_category_can_have_the_word_of_its_wiki(
     passed("category", SPANISH, typed, "--limit", "2")
 
     assert params(web)["cmtitle"] == asked
+
+
+OPERATORS = {LOST: "search-operator", FANDOM: "search-operator-fandom"}
+
+
+@pytest.mark.parametrize("host", [LOST, FANDOM])
+@pytest.mark.parametrize("operator", ["intitle:", "insource:"])
+def test_an_empty_list_for_an_operator_tells_the_cause(
+    web: FakeWeb, host: str, operator: str
+) -> None:
+    """Trap: these wikis give an empty list and no error."""
+    words = f"cartoon {operator}clown"
+    add(web, host, OPERATORS[host], OPERATORS[host])
+    cause = f"{host} probably does not know `{operator}`, and such a wiki gives an "
+    cause += "empty list. Search with no operator"
+
+    _code, envelope = run("search", host, words)
+    lines, _errors = text_of("search", host, words)
+
+    assert envelope["summary"] == (
+        f"0 pages for '{words}' in the text of {host}. {cause}"
+    )
+    assert lines == [f"{envelope['summary']}."]
+
+
+@pytest.mark.parametrize(
+    ("host", "words", "answer"),
+    [
+        (WIKIPEDIA, "intitle:clown", "search-operator"),
+        (LOST, "clown", "search-operator"),
+        (LOST, "the word intitle", "search-operator"),
+        (LOST, "intitle:clown", "search-text"),
+    ],
+)
+def test_another_search_does_not_name_the_operator(
+    web: FakeWeb, host: str, words: str, answer: str
+) -> None:
+    """The wiki knows the operator, the words have none, or the list has rows."""
+    add(web, host, answer)
+
+    _code, envelope = run("search", host, words, "--limit", "3")
+
+    assert envelope["summary"].endswith(f" in the text of {host}")
+
+
+def test_a_search_that_the_wiki_stops_does_not_name_the_operator(web: FakeWeb) -> None:
+    """The list is empty because of the limit, and not because of the words."""
+    add(web, LOST, WAITING)
+
+    code, envelope = run("search", LOST, "intitle:clown")
+
+    assert code != 0
+    assert "operator" not in json.dumps(envelope)
 
 
 def test_an_empty_category_tells_how_to_find_its_name(web: FakeWeb) -> None:

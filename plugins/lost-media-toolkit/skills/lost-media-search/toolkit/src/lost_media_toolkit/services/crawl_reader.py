@@ -40,7 +40,7 @@ from lost_media_toolkit.services.url_keys import (
 
 BLOCKS_IN_A_CALL = 256
 # After these errors, the next crawl can still answer.
-DAMAGED = frozenset({"no_file", "bad_answer"})
+DAMAGED = frozenset({"crawl_file_missing", "bad_answer"})
 
 
 def _capture(crawl: Crawl, line: IndexLine) -> Capture:
@@ -81,7 +81,7 @@ def _capture(crawl: Crawl, line: IndexLine) -> Capture:
             "languages": None if languages is None else languages.split(","),
             "charset": text("charset"),
             "redirect": text("redirect"),
-            "truncated": text("truncated"),
+            "truncated": text("truncated") and True,
             "record_id": text("recordid"),
         },
     )
@@ -178,7 +178,7 @@ class Reader:
         ]
 
     def _leave_large(self, crawl: Crawl, error: TooLargeError) -> None:
-        size = {"blocks": error.blocks, "megabytes": error.megabytes}
+        size = {"blocks": error.blocks, "size": error.size}
         self.leave([crawl], "too_large", **size)
         error.next_step = _narrower(self.question, error.key)
         self._too_large = error
@@ -187,7 +187,7 @@ class Reader:
     def _read_crawl(self, crawl: Crawl) -> bool:
         """Read one crawl, and tell if no limit stopped the read."""
         index = CrawlIndex(self.client, crawl.id, self._guess, self.window)
-        facts: dict[str, Any] = {"id": crawl.id, "captures": 0, "addresses": 0}
+        facts = dict[str, Any](id=crawl.id, captures=0, addresses=0)
         finished = False
         try:
             finished = self._offer(crawl, index, facts)
@@ -258,7 +258,7 @@ class Reader:
         self.leave(later, "later")
         gave = bool(self.read_crawls)
         failed = any(crawl["reason"] == "failed" for crawl in self.not_read)
-        is_more = left or later or failed or self._too_large
+        is_more = left or later or failed or self._too_large is not None
         state: State = "more" if is_more else "complete"
         if self.error is not None:
             state = "stopped" if gave else "failed"

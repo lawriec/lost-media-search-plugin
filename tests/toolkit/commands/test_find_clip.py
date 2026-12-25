@@ -2,20 +2,20 @@
 
 import json
 import re
-from collections.abc import Mapping
+from collections.abc import Collection, Mapping, Sequence
 from pathlib import Path
 from typing import Any
 
 import numpy as np
 import pytest
 from click.testing import CliRunner, Result
+from lost_media_toolkit.client import process
 from lost_media_toolkit.commands.cli import main
-from lost_media_toolkit.models.errors import InvalidInputError
+from lost_media_toolkit.models.errors import InvalidInputError, ServiceFailedError
 from lost_media_toolkit.models.timestamps import clock
 
-from tests.toolkit.make_media import PICTURE, make
+from tests.toolkit.make_media import PICTURE, RATE, at_speed, make, notes, save
 
-RATE = 8000
 HOUR = 3600
 # The limits of the verdict: a find, and no find.
 IN_THE_RECORDING = 0.25
@@ -23,27 +23,6 @@ NOT_IN_THE_RECORDING = 0.12
 PLACES = 3
 # Half of a clip cannot give this score.
 COMPLETE = 0.6
-
-
-def notes(seconds: int, seed: int) -> np.ndarray:
-    """Give a melody of random chords, five each second."""
-    rng = np.random.default_rng(seed)
-    time = np.arange(RATE // 5) / RATE
-    chords = rng.uniform(300, 2500, (seconds * 5, 4, 1))
-    return (np.sin(2 * np.pi * chords * time).sum(axis=1) * np.exp(-9 * time)).ravel()
-
-
-def save(name: str, sound: np.ndarray) -> str:
-    """Write a WAV file with the ffmpeg of the toolkit, and give its name."""
-    raw = Path(f"{name}.raw")
-    raw.write_bytes((sound * 5000).astype("<i2").tobytes())
-    source = ("-f", "s16le", "-ar", str(RATE), "-ac", "1", "-i", str(raw))
-    return str(make(Path(f"{name}.wav"), *source, seconds=2 * HOUR))
-
-
-def at_speed(sound: np.ndarray, speed: float) -> np.ndarray:
-    """Give the sound as a player at another speed plays it."""
-    return np.interp(np.arange(0, len(sound), speed), np.arange(len(sound)), sound)
 
 
 def run(*args: str) -> Result:
@@ -94,7 +73,7 @@ def test_a_noisy_clip_at_another_speed_is_found(tape: np.ndarray, speed: float) 
 
     best = result["matches"][0]
     assert result["clip"] == "clip.wav"
-    assert result["clip_seconds"] == pytest.approx(15 / speed, abs=0.1)
+    assert result["duration"] == pytest.approx(15 / speed, abs=0.1)
     assert best["score"] >= IN_THE_RECORDING
     assert (best["at"], best["speed"]) == (pytest.approx(70, abs=0.2), speed)
     assert best["time"] == clock(best["at"])
@@ -119,7 +98,7 @@ def test_a_clip_with_loud_noise_gets_the_verdict_weak(tape: np.ndarray) -> None:
     clip = tape[70 * RATE : 85 * RATE]
     save("clip", clip + np.random.default_rng(2).normal(size=len(clip)) * 2)
 
-    shown = run("clip.wav", "tape.wav", "--places", "1").stdout
+    shown = run("clip.wav", "tape.wav", "--limit", "1").stdout
 
     assert "clip.wav (15.0 s) has only a weak match in 1 of 1 recording" in shown
     assert re.search(r"^weak   score 0\.\d\d  at 00:01:10 ", shown, re.MULTILINE)
@@ -132,7 +111,7 @@ def test_the_places_of_all_recordings_have_the_highest_score_first(
     save("clip", tape[70 * RATE : 85 * RATE])
     save("other", notes(60, seed=5))
 
-    shown = run("clip.wav", "other.wav", "tape.wav", "--places", "2").stdout
+    shown = run("clip.wav", "other.wav", "tape.wav", "--limit", "2").stdout
 
     heading, first, *others = shown.splitlines()
     assert "clip.wav (15.0 s) has a match in 1 of 2 recordings" in heading
@@ -199,6 +178,7 @@ def test_a_recording_that_is_not_usable_does_not_stop_the_others(
 
     result = finds("clip.wav", *names)
     shown = run("clip.wav", *names).stdout
+    error = error_of("odd.wav", "tape.wav")
 
     assert result["matches"][0]["verdict"] == "match"
     reasons = {each["recording"]: str(each["reason"]) for each in result["skipped"]}
@@ -206,6 +186,7 @@ def test_a_recording_that_is_not_usable_does_not_stop_the_others(
     assert reasons["short.wav"] == "it is shorter than the clip at each speed."
     assert reasons["odd.wav"].startswith("its sound cannot be read")
     assert "Skipped mute.mp4: it has no sound." in shown
+    assert error["code"] == "not_media"
 
 
 def test_a_faster_copy_of_the_clip_alone_is_a_match(tape: np.ndarray) -> None:
@@ -213,7 +194,7 @@ def test_a_faster_copy_of_the_clip_alone_is_a_match(tape: np.ndarray) -> None:
     save("clip", tape[: 30 * RATE])
     save("copy", at_speed(tape[: 30 * RATE], 1.04))
 
-    match = finds("clip.wav", "copy.wav", "--places", "1")["matches"][0]
+    match = finds("clip.wav", "copy.wav", "--limit", "1")["matches"][0]
 
     assert (match["at"], match["speed"]) == (pytest.approx(0, abs=0.1), 0.96)
     assert match["verdict"] == "match"
@@ -226,7 +207,7 @@ def test_no_usable_recording_stops_the_command(tape: np.ndarray) -> None:
 
     error = error_of("clip.wav", "short.wav")
 
-    assert error["code"] == "no_sound"
+    assert error["code"] == "invalid_input"
     assert "short.wav: it is shorter than the clip at each speed." in error["message"]
 
 
@@ -244,14 +225,16 @@ def test_a_clip_with_no_sound_stops_the_command() -> None:
     assert "silence.wav holds only silence" in silence["message"]
 
 
-def test_a_file_that_is_not_media_stops_the_command(tape: np.ndarray) -> None:
-    """The command reads the head of each file first, before the long work."""
+def test_a_file_that_is_not_media_does_not_stop_the_others(tape: np.ndarray) -> None:
+    """The command stops when it can use none of the recordings."""
     save("clip", tape[: 15 * RATE])
     Path("page.mp4").write_text("<html>", encoding="utf-8")
 
-    error = error_of("clip.wav", "tape.wav", "page.mp4")
+    result = finds("clip.wav", "page.mp4", "tape.wav")
+    error = error_of("clip.wav", "page.mp4")
 
-    assert "recording 1 of" not in run("clip.wav", "tape.wav", "page.mp4").stderr
+    assert [each["recording"] for each in result["skipped"]] == ["page.mp4"]
+    assert result["matches"][0]["verdict"] == "match"
     assert error["code"] == "not_media"
     assert "page.mp4" in error["message"]
 
@@ -320,3 +303,37 @@ def test_a_wrong_range_of_speeds_is_a_usage_error(speeds: str) -> None:
 
     assert result.exit_code == InvalidInputError.exit_code
     assert "from 0.5 to 2.0, such as 0.90-1.10" in " ".join(result.stderr.split())
+
+
+def test_the_time_of_a_match_counts_from_the_start_of_the_film(
+    tape: np.ndarray,
+) -> None:
+    """The sound of a film can start after its picture."""
+    save("clip", tape[20 * RATE : 35 * RATE])
+    late = ("-itsoffset", "10", "-i", "tape.wav")
+    make(Path("film.mkv"), *PICTURE, *late, seconds=60)
+
+    match = finds("clip.wav", "film.mkv")["matches"][0]
+
+    assert match["at"] == pytest.approx(30, abs=0.2)
+
+
+def test_a_time_limit_of_the_program_keeps_its_code(
+    tape: np.ndarray, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """The user can run the command again, so it is no wrong input."""
+    save("clip", tape[: 15 * RATE])
+    works = process.run
+
+    def slow(
+        args: Sequence[str], *, timeout: float, allow: Collection[int] = ()
+    ) -> process.Completed:
+        is_long = any(arg.endswith("tape.wav") for arg in args) and "s16le" in args
+        return works(args, timeout=0.001 if is_long else timeout, allow=allow)
+
+    monkeypatch.setattr(process, "run", slow)
+
+    result = run("clip.wav", "tape.wav", "--json")
+
+    assert result.exit_code == ServiceFailedError.exit_code
+    assert json.loads(result.stdout)["error"]["code"] == "program_timeout"

@@ -1,27 +1,51 @@
 """The commands `lmt ask` and `lmt transcribe`, which use the model service."""
 
+from collections.abc import Sequence
 from pathlib import Path
-from typing import TypedDict, Unpack
+from typing import TypedDict, Unpack, override
 
 import click
 
 from lost_media_toolkit.client import terminal
 from lost_media_toolkit.commands import output
-from lost_media_toolkit.commands.params import TIME, investigation_option
+from lost_media_toolkit.commands.params import (
+    PATH,
+    TIME,
+    ListType,
+    NameType,
+    TimeType,
+    investigation_option,
+    join,
+    refuse,
+)
 from lost_media_toolkit.models import config, prices
 from lost_media_toolkit.models.prices import Tokens
-from lost_media_toolkit.models.results import Result
-from lost_media_toolkit.services import gemini, ledger, transcription
+from lost_media_toolkit.models.results import Result, count_text
+from lost_media_toolkit.services import gemini, ledger, media_source, transcription
+from lost_media_toolkit.services.asked_media import AskedMedia
 from lost_media_toolkit.services.media_source import Span, resolve
 
 SHOWN_LINES = 5
 
 
+class SourceList(ListType[str]):
+    """A list of sources, where a file name can have a comma."""
+
+    @override
+    def convert(
+        self, value: str, param: click.Parameter | None, ctx: click.Context | None
+    ) -> tuple[str, ...]:
+        """Give one source when the full text names a file, or one for each comma."""
+        if media_source.names_a_file(value):
+            return (value,)
+        return super().convert(value, param, ctx)
+
+
 class AskOptions(TypedDict):
     """The options of `lmt ask`."""
 
-    source: str
-    question: str
+    words: tuple[str, ...]
+    source: tuple[str, ...]
     start: float | None
     end: float | None
     high_detail: bool
@@ -36,7 +60,7 @@ class TranscribeOptions(TypedDict):
     source: str
     start: float | None
     end: float | None
-    part_minutes: int
+    part: float
     model: str | None
     dry_run: bool
     out: Path | None
@@ -57,8 +81,16 @@ def _model(name: str | None) -> str:
 @output.command(
     "ask", short_help="Ask a question about audio or video. It costs money."
 )
-@click.argument("source")
-@click.argument("question")
+@click.argument("words", nargs=-1, metavar="[SOURCE] QUESTION")
+@click.option(
+    "--source",
+    type=SourceList(NameType()),
+    multiple=True,
+    callback=join,
+    metavar="SOURCE[@START-END][,...]",
+    help="A source of a question about several ones, with its range. "
+    "Repeat the option for each source, in place of the argument SOURCE.",
+)
 @click.option("--start", type=TIME, help="Use the media from this time.")
 @click.option("--end", type=TIME, help="Use the media to this time.")
 @click.option(
@@ -76,7 +108,7 @@ def _model(name: str | None) -> str:
 )
 @investigation_option
 def ask(**options: Unpack[AskOptions]) -> Result:
-    """Ask the model service a question about one audio or video file, or a YouTube URL.
+    """Ask the model service a question about audio or video files, or YouTube URLs.
 
     The media goes to Google. The user permits the uploads one time, with the
     brief, and techniques/audio-and-video.md gives the facts of an upload.
@@ -84,10 +116,22 @@ def ask(**options: Unpack[AskOptions]) -> Result:
     SOURCE is an audio or video file, or the URL of a public YouTube video.
     Download media from another site first.
     A file of more than 2 GB needs --start and --end, and then only that part
-    goes out. The questions about one file use one upload for 47 hours.
+    goes out. A smaller file goes out in full, also with --start and --end.
+    The questions about one file use one upload for 47 hours.
 
     T is a time in seconds, MM:SS or HH:MM:SS. The times in an answer count
-    from the start of the full media, also with --start.
+    from the start of the full media, also with --start. range gives the start and
+    the end, each one with at (in seconds) and time.
+
+    For one question about several sources, give only QUESTION as the argument, and
+    at most 10 sources with --source, as the last example shows.
+
+    The range after an @ is in place of --start and --end, and it has the two times.
+    A file with a comma in its name needs its own --source.
+    --high-detail is for each video. The sources have the names "source 1",
+    "source 2" and so on, in their order. Ask for the source of each time.
+    The result repeats each name with its source.
+    Compare many long recordings with `lmt compare`, which costs nothing.
 
     With no range, the model selects the parts of a video itself, and can use
     fewer tokens than the estimate. With a range or --high-detail, it reads the
@@ -98,43 +142,88 @@ def ask(**options: Unpack[AskOptions]) -> Result:
     The command costs money, so it needs an investigation folder, whose ledger gets
     the cost. At the cost limit of the investigation, it stops with cost_limit.
     """
-    question = gemini.Question(
-        source=resolve(options["source"]),
-        text=options["question"],
-        span=Span(options["start"], options["end"]),
-        model=_model(options["model"]),
-        high_detail=options["high_detail"],
-    )
+    question = _question(options)
+    first = question.media[0]
+    several = bool(first.name)
+    rows = [each.as_dict() for each in question.media]
     facts: dict[str, object] = {
-        "source": question.source.as_dict(),
-        "range": question.span.as_dict(),
-        "detail": "high" if question.high_detail else "default",
+        **({"sources": rows} if several else rows[0]),
+        "detail": "high" if options["high_detail"] else "default",
     }
     expected = gemini.estimate(question)
     if options["dry_run"]:
-        return _estimated(question.model, expected, facts)
+        return _estimated(
+            question.model, expected, facts, [each.name for each in question.unknown]
+        )
     config.require_gemini_key()
     book = ledger.of_investigation("ask", options["investigation"])
     answer = gemini.ask(question, ledger=book)
+    names = [
+        ", ".join(filter(None, (f"{each.name}: {each.source.given}", each.range_text)))
+        for each in question.media
+    ]
+    about = count_text(len(names), "source") if several else first.source.name
     return Result(
-        summary=f"{answer.model} answered the question about {question.source.name}",
-        text=f"{answer.text}\n({answer.model}, {answer.seconds:.0f} s)",
+        summary=f"{answer.model} answered the question about {about}",
+        text="\n".join(
+            [
+                answer.text,
+                *(names if several else []),
+                f"({answer.model}, {answer.seconds:.0f} s)",
+            ]
+        ),
         data={
             "answer": answer.text,
             "model": answer.model,
             **facts,
             "seconds": answer.seconds,
-            "attempts": answer.attempts,
+            "attempt_count": answer.attempts,
         },
-        subject=question.source.name,
+        subject=first.source.name,
         folder=book.folder,
     )
 
 
-def _estimated(model: str, tokens: Tokens | None, facts: dict[str, object]) -> Result:
+def _question(options: AskOptions) -> gemini.Question:
+    """Give the question about one source, or about each source of --source."""
+    sources, words = options["source"], options["words"]
+    if len(words) != (1 if sources else 2):
+        message = (
+            "with --source, the one argument is QUESTION."
+            if sources
+            else "give the two arguments SOURCE and QUESTION, or QUESTION and --source."
+        )
+        raise click.UsageError(message, click.get_current_context())
+    high_detail = options["high_detail"]
+    if sources:
+        refuse(
+            ("start", "end"),
+            f"cannot go with --source. Give a range as {media_source.RANGE_FORM}",
+        )
+        model = _model(options["model"])
+        return gemini.named(sources, words[0], model, high_detail=high_detail)
+    source, text = words
+    media = AskedMedia(
+        resolve(source), Span(options["start"], options["end"]), high_detail
+    )
+    return gemini.Question((media,), text, _model(options["model"]))
+
+
+def _estimated(
+    model: str,
+    tokens: Tokens | None,
+    facts: dict[str, object],
+    unknown: Sequence[str] = (),
+) -> Result:
     count = usd = None
     if tokens is None:
+        names = ", ".join(filter(None, unknown))
         summary = "the length is unknown, so there is no estimate. Give --end"
+        if names:
+            summary = (
+                f"the length is unknown for {names}, so there is no estimate. "
+                "Give the range after an @"
+            )
     else:
         count, usd = tokens.input, prices.gemini(model, tokens).usd
         summary = (
@@ -155,12 +244,11 @@ def _estimated(model: str, tokens: Tokens | None, facts: dict[str, object]) -> R
 @click.option("--start", type=TIME, help="Transcribe from this time.")
 @click.option("--end", type=TIME, help="Transcribe to this time.")
 @click.option(
-    "--part-minutes",
-    type=click.IntRange(min=1),
-    default=10,
+    "--part",
+    type=TimeType(least=60),
+    default="10:00",
     show_default=True,
-    metavar="N",
-    help="The length of each part. "
+    help="The length of each part, from 1:00. "
     "A new length starts again from the first part, and you pay for it again.",
 )
 @click.option("--model", metavar="M", help="The model to use, in place of the default.")
@@ -172,7 +260,7 @@ def _estimated(model: str, tokens: Tokens | None, facts: dict[str, object]) -> R
 )
 @click.option(
     "--out",
-    type=click.Path(dir_okay=False, path_type=Path),
+    type=PATH,
     metavar="PATH",
     help="Write the transcript to this file.",
 )
@@ -185,6 +273,7 @@ def transcribe(**options: Unpack[TranscribeOptions]) -> Result:
 
     SOURCE is an audio or video file, or the URL of a public YouTube video.
     Download media from another site first.
+    From a file, the sound of the full file goes out, also with --start and --end.
     A YouTube video needs --end for its length.
     The free tier takes 8 hours of YouTube video a day.
 
@@ -202,14 +291,14 @@ def transcribe(**options: Unpack[TranscribeOptions]) -> Result:
     job = transcription.Job(
         source=resolve(options["source"]),
         span=Span(options["start"], options["end"]),
-        part_minutes=options["part_minutes"],
+        part=options["part"],
         model=_model(options["model"]),
         out=options["out"].resolve() if options["out"] else None,
     )
     tokens, count = transcription.estimate(job)
     if options["dry_run"]:
-        facts: dict[str, object] = {"source": job.source.as_dict()}
-        return _estimated(job.model, tokens, {**facts, "parts_total": count})
+        facts = {**job.source.as_dict(), "parts_total": count}
+        return _estimated(job.model, tokens, facts)
     config.require_gemini_key()
     book = ledger.of_investigation("transcribe", options["investigation"])
     made = transcription.transcribe(job, book)
@@ -226,4 +315,5 @@ def transcribe(**options: Unpack[TranscribeOptions]) -> Result:
         files=[path],
         subject=job.source.name,
         folder=book.folder,
+        count=None if lines else 0,
     )

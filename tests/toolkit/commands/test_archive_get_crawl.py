@@ -7,6 +7,7 @@ from pathlib import Path
 import httpx
 import pytest
 from lost_media_toolkit.models.errors import RateLimitedError, ServiceFailedError
+from lost_media_toolkit.models.timestamps import iso
 from warcio.statusandheaders import StatusAndHeaders
 from warcio.warcwriter import WARCWriter
 
@@ -128,8 +129,8 @@ def test_get_writes_the_body_of_an_old_arc_record(crawls: FakeCrawls) -> None:
     assert "Qu'est-ce qu'un logiciel libre ?" in text
     expected = {
         "archive": "commoncrawl",
-        "requested": "200811",
-        "timestamp": GNU_TIME,
+        "requested": "2008-11",
+        "timestamp": iso(GNU_TIME),
         "url": f"http://{GNU}",
         "status": 200,
         "mime": "text/html",
@@ -161,7 +162,7 @@ def test_get_reads_a_warc_record(crawls: FakeCrawls) -> None:
     result = passed("get", GNU, *ONLY, "--at", "2016", "--crawl", WARC_CRAWL)
 
     assert result["format"] == "warc"
-    assert result["timestamp"] == WARC_TIME
+    assert result["timestamp"] == iso(WARC_TIME)
     assert Path(result["path"]).read_bytes() == body_of("record-gnu-2016")
     assert crawls.read() == [WARC_CRAWL]
 
@@ -173,7 +174,7 @@ def test_get_takes_the_capture_nearest_to_the_timestamp(crawls: FakeCrawls) -> N
     """
     _code, envelope = run("get", GNU, *ONLY, "--at", "20081001")
 
-    assert envelope["result"]["timestamp"] == GNU_TIME
+    assert envelope["result"]["timestamp"] == iso(GNU_TIME)
     assert crawls.read() == [OLD]
     assert "the distance is 49 days" in envelope["warnings"][0]
 
@@ -194,7 +195,7 @@ def test_a_capture_inside_the_period_is_nearer_than_one_before_it(
 
     result = passed("get", GNU, *ONLY, "--at", "2009")
 
-    assert result["timestamp"] == "20090105000000"
+    assert result["timestamp"] == "2009-01-05T00:00:00Z"
 
 
 def test_a_full_timestamp_reads_only_the_crawls_that_hold_it(
@@ -220,7 +221,7 @@ def test_latest_starts_with_the_newest_crawl_and_stops_at_a_capture(
     result = passed("get", GNU, *ONLY)
 
     assert result["requested"] == "latest"
-    assert result["timestamp"] == "20250102000000"
+    assert result["timestamp"] == "2025-01-02T00:00:00Z"
     assert crawls.read() == [newest, second]
     assert third not in read(result)
     assert result["archives"]["commoncrawl"]["state"] == "complete"
@@ -391,7 +392,7 @@ def test_the_nearer_capture_of_the_two_archives_is_the_result(
     _code, envelope = run("get", GNU, "--at", "200811")
 
     assert envelope["result"]["archive"] == "commoncrawl"
-    assert envelope["result"]["timestamp"] == GNU_TIME
+    assert envelope["result"]["timestamp"] == iso(GNU_TIME)
     assert envelope["warnings"] == ["the capture is from Common Crawl."]
 
 
@@ -430,7 +431,7 @@ def test_a_record_that_fails_leaves_the_capture_of_the_wayback_machine(
 
     assert code == 0
     assert envelope["result"]["archive"] == "wayback"
-    assert f"the record at {GNU_TIME} failed" in envelope["warnings"][0]
+    assert f"the record at {iso(GNU_TIME)} failed" in envelope["warnings"][0]
 
 
 def test_common_crawl_answers_for_an_excluded_site(crawls: FakeCrawls) -> None:
@@ -456,7 +457,7 @@ def test_when_the_two_archives_fail_the_error_names_each_one(
 
     code, envelope = run("get", GNU, "--at", "200811")
 
-    assert code == RateLimitedError.exit_code
+    assert code == ServiceFailedError.exit_code
     assert envelope["error"]["code"] == "each_archive_failed"
 
 
@@ -475,7 +476,7 @@ def test_a_refusal_after_a_capture_still_gives_the_capture(crawls: FakeCrawls) -
     code, envelope = run("get", GNU, *ONLY, "--at", "2009")
 
     assert code == 0
-    assert envelope["result"]["timestamp"] == GNU_TIME
+    assert envelope["result"]["timestamp"] == iso(GNU_TIME)
     assert envelope["result"]["archives"]["commoncrawl"]["state"] == "stopped"
     assert reasons(envelope["result"]) == {NEXT: "refused"}
     assert "gave 403" in envelope["warnings"][0]
@@ -527,7 +528,7 @@ def test_the_page_comes_before_its_redirect_of_the_same_period(
 
     found = passed("get", GNU, *ONLY, "--at", at, "--crawl", OLD)
 
-    assert found["timestamp"] == GNU_TIME
+    assert found["timestamp"] == iso(GNU_TIME)
 
 
 def test_a_redirect_names_its_target(crawls: FakeCrawls) -> None:

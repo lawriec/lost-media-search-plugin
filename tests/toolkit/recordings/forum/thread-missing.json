@@ -1,0 +1,15 @@
+{
+  "service": "The forum of the Lost Media Wiki",
+  "recorded": "2026-12-24",
+  "request": {
+    "method": "GET",
+    "url": "https://forums.lostmediawiki.com/thread/99999999?page=1"
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "text/html; charset=utf-8"
+    },
+    "text": "<html><body><div id=\"content\">\n<title>Oops, there was an error! | Forums - The Lost Media Wiki</title>\n<ul class=\"ui-helper-clearfix\" id=\"nav-tree\" itemscope=\"\" itemtype=\"https://schema.org/BreadcrumbList\" role=\"navigation\"><li class=\"nav-tree-branch ui-helper-clearfix has-menu\" id=\"nav-tree-branch-0\" itemprop=\"itemListElement\" itemscope=\"\" itemtype=\"https://schema.org/ListItem\"><div><a href=\"/\" itemprop=\"item\"><span itemprop=\"name\">Forums - The Lost Media Wiki</span></a></div><meta content=\"1\" itemprop=\"position\"/><span class=\"menu_arrow\"><span></span></span></li><li class=\"nav-tree-branch ui-helper-clearfix\" id=\"nav-tree-branch-1\" itemprop=\"itemListElement\" itemscope=\"\" itemtype=\"https://schema.org/ListItem\"><div><a href=\"/\" itemprop=\"item\"><span itemprop=\"name\">Oops, there was an error!</span></a></div><meta content=\"2\" itemprop=\"position\"/><span class=\"menu_arrow\"><span></span></span></li></ul>\n<div class=\"container error\">\n<div class=\"title-bar\">\n<h2>Oops, there was an error!</h2>\n</div>\n<div class=\"content pad-all cap-bottom auto-overflow\">\n\t\tThe thread you are trying to access could not be found.\n\t\t\n\t</div>\n</div>\n</div></body></html>"
+  }
+}

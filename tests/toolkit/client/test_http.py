@@ -4,10 +4,11 @@ import json
 from collections.abc import Callable, Iterator
 from datetime import UTC, datetime
 from pathlib import Path
+from typing import override
 
 import httpx
 import pytest
-from lost_media_toolkit.client import http
+from lost_media_toolkit.client import http, policies
 from lost_media_toolkit.client.policies import DEFAULT_POLICY
 from lost_media_toolkit.models.config import VERSION
 from lost_media_toolkit.models.errors import RateLimitedError, ServiceFailedError
@@ -236,7 +237,7 @@ def test_retry_after_can_be_a_date() -> None:
     )
     now = datetime(2026, 12, 21, 10, 0, 0, tzinfo=UTC)
 
-    assert http.retry_after(response, now=now) == pytest.approx(30.0)
+    assert policies.retry_after(response, now=now) == pytest.approx(30.0)
 
 
 @pytest.mark.parametrize("value", ["", "soon", "Wed, 99 Foo 2026"])
@@ -244,7 +245,7 @@ def test_a_retry_after_that_does_not_parse_is_none(value: str) -> None:
     """A bad header gives the normal wait."""
     response = httpx.Response(503, headers={"Retry-After": value})
 
-    assert http.retry_after(response) is None
+    assert policies.retry_after(response) is None
 
 
 def test_a_retry_after_in_the_past_is_no_wait() -> None:
@@ -253,7 +254,7 @@ def test_a_retry_after_in_the_past_is_no_wait() -> None:
         503, headers={"Retry-After": "Mon, 01 Jan 2001 00:00:00 GMT"}
     )
 
-    assert http.retry_after(response) == 0.0
+    assert policies.retry_after(response) == 0.0
 
 
 def test_another_error_status_comes_back_with_no_retry() -> None:
@@ -366,6 +367,7 @@ def test_download_writes_the_body_of_a_status_that_the_caller_allows(
 class BrokenBody(httpx.SyncByteStream):
     """A body that sends one part, then times out."""
 
+    @override
     def __iter__(self) -> Iterator[bytes]:
         """Give one part, then raise a time-out."""
         yield b"part"
@@ -450,14 +452,14 @@ def test_a_retry_after_date_with_no_zone_is_utc(value: str) -> None:
     response = httpx.Response(503, headers={"Retry-After": value})
     now = datetime(2026, 12, 21, 10, 0, 0, tzinfo=UTC)
 
-    assert http.retry_after(response, now=now) == pytest.approx(30.0)
+    assert policies.retry_after(response, now=now) == pytest.approx(30.0)
 
 
 def test_a_retry_after_with_a_digit_that_is_not_ascii_is_none() -> None:
     """Only the digits 0 to 9 make a number of seconds."""
     response = httpx.Response(503, headers=[(b"Retry-After", "²".encode("latin-1"))])
 
-    assert http.retry_after(response) is None
+    assert policies.retry_after(response) is None
 
 
 def test_post_sends_json_and_gives_the_response() -> None:
@@ -498,7 +500,9 @@ def test_a_refusal_that_the_caller_knows_stops_with_no_retry() -> None:
     recorder = Recorder()
 
     def refused(response: httpx.Response) -> None:
-        raise RateLimitedError(response.text, not_done="x.", next_step="y.")
+        raise RateLimitedError(
+            response.text, not_done="x.", next_step="y.", code="rate_limited"
+        )
 
     with pytest.raises(RateLimitedError, match="daily quota"):
         client(answers(httpx.Response(429, text="daily quota")), recorder).post(

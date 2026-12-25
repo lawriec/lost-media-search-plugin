@@ -112,13 +112,15 @@ A review checks the diff against them.
 | Each commit | The checks in `prek.toml`: lint, format, types, unused code, import layers, file length, the word count of `SKILL.md`, the sentence length of the skill, Markdown, Gherkin, YAML, workflows, TOML, secrets, plugin contents, plugin manifests, the copy of the licence, suppression comments, line-end comments, the skill structure, the design history in a live file, the package limits of the toolkit, and the versions |
 | Each commit message | Conventional Commits, with commitizen |
 | Each push | The branch name, the tests, and a reminder of the review |
+| Each week | The workflow `Live readers` runs the live tests of the community sites |
 | Each pull request | CI runs all checks on all files and the tests, and the tests and a start of the toolkit on Linux and on Windows. It also checks the title and the sections of the body, and the branch name for a branch of this repo |
 
 The limits:
 
 - **ruff** has all rules on.
   `pyproject.toml` gives each rule that is off, and the reason.
-- **ty** runs with its default rules, and a warning fails as an error does.
+- **ty** has all rules on, and a warning fails as an error does.
+  `pyproject.toml` gives each rule that is off, and the reason.
 - **gplint** checks the scenarios in `acceptance/`, and has all rules on.
   `.gplintrc` gives each exception, and the reason.
 - **vulture** finds unused code in `harness/` and in the toolkit, at a confidence of 60.
@@ -190,7 +192,8 @@ A person starts it, and no schedule does.
    The person also sets one cost limit for the full review, and it covers each paid command.
    The main agent makes one folder for the review with `lmt init`, and sets the limit there with `lmt cost limit`.
    Each paid command of the review names this folder with `--investigation`.
-   The main agent reads `INVESTIGATION.md` and `search-log.md` of each folder, and it searches for possible gaps.
+   The main agent reads `INVESTIGATION.md` and the output of `lmt log` for each folder, and it searches for possible gaps.
+   An older folder has its search log in `search-log.md`.
    It gives each gap to the subagent of its dimension:
    - each dead end
    - each blind spot that stayed open
@@ -253,7 +256,17 @@ Two limits can stop a part of the work:
 
 ## Releases and upgrades
 
-Before a release, run `uv run task links`, and correct each address that is gone and that the skill gives as a working one.
+The workflow `Live readers` finds a changed community site.
+When a run fails, read the error code in its log:
+
+- `form_changed`: the site changed its form, so correct the reader.
+- `not_found`: somebody deleted the thread or the article, so give the test another one.
+- `http_status` with 401 or 403: the site refuses the runner.
+  Run `uv run pytest tests/toolkit/commands/test_live_forum.py -m live --no-cov` one time on your computer to see if the route still works.
+- An error of `web.archive.org`: the archive is often busy, so start the workflow again on the next day.
+
+Before a release, start this workflow with `gh workflow run live-readers.yml`.
+Then run `uv run task links`, and correct each address that is gone and that the skill gives as a working one.
 A maintainer does the tests of `acceptance/hand-tests.md`.
 A maintainer runs the scenarios of `acceptance/` with an agent when they want an acceptance test, for example before a release that changes the skill or the toolkit.
 The results go into `acceptance/README.md`.
@@ -282,5 +295,5 @@ The upper limit keeps its form: `<20` for a package whose first number shows a b
 A new package needs its two limits by hand, and the hook `package limits` fails without them.
 `certifi` has the year as its first number, so its limit is one full year later: an old list of certificates is a larger risk than a new one.
 
-New ruff rules can fail after an upgrade.
+New rules of ruff and ty can fail after an upgrade.
 Correct the code.

@@ -2,22 +2,24 @@
 
 from dataclasses import asdict
 from pathlib import Path
-from typing import TypedDict, Unpack
+from typing import TypedDict, Unpack, override
 
 import click
 
 from lost_media_toolkit.commands import output
-from lost_media_toolkit.models.results import Result
+from lost_media_toolkit.commands.params import PATH
+from lost_media_toolkit.models.results import Result, count_text
 from lost_media_toolkit.services import clip_match
 
 VERDICTS = {"match": "a match", "weak": "only a weak match", "none": "no match"}
 
 
-class SpeedsType(click.ParamType):
+class SpeedsType(click.ParamType[tuple[float, float]]):
     """The slowest and the fastest speed of the clip, such as 0.90-1.10."""
 
     name = "FROM-TO"
 
+    @override
     def convert(
         self, value: str, param: click.Parameter | None, ctx: click.Context | None
     ) -> tuple[float, float]:
@@ -41,7 +43,7 @@ class FindClipOptions(TypedDict):
     clip: Path
     recordings: tuple[Path, ...]
     speeds: tuple[float, float]
-    places: int
+    limit: int
 
 
 def match_line(match: clip_match.Match) -> str:
@@ -53,13 +55,13 @@ def match_line(match: clip_match.Match) -> str:
 
 
 @output.command("find-clip", short_help="Find a short sound in long recordings.")
-@click.argument("clip", type=click.Path(exists=True, dir_okay=False, path_type=Path))
+@click.argument("clip", type=PATH)
 @click.argument(
     "recordings",
     metavar="RECORDING...",
     nargs=-1,
     required=True,
-    type=click.Path(exists=True, dir_okay=False, path_type=Path),
+    type=PATH,
 )
 @click.option(
     "--speeds",
@@ -69,7 +71,7 @@ def match_line(match: clip_match.Match) -> str:
     help="The speeds of the clip against the recording to try, in steps of 0.01.",
 )
 @click.option(
-    "--places",
+    "--limit",
     type=click.IntRange(min=1),
     default=3,
     show_default=True,
@@ -82,30 +84,33 @@ def find_clip(**options: Unpack[FindClipOptions]) -> Result:
     CLIP and RECORDING are audio or video files. Give a clip of 10 to 30 seconds,
     and recordings that hold all of it.
 
+    duration is the length of the clip in seconds.
     matches gives the recording, at (in seconds), time, score, speed and verdict of
     each place, with the highest score first. The verdict is match for a score of
     0.25 or more, weak from 0.12, and none below 0.12.
     A speed of 1.04 means that the clip plays 4% faster than the recording.
 
-    skipped gives each recording that the command cannot use, with the reason.
-    The code no_sound means that the clip has no sound, or that no recording is
-    usable. The code not_media means that a file is not audio or video.
+    skipped gives each recording that the command cannot use, with the reason. The
+    command stops when it can use none of them.
+    The code no_sound means that the clip or each recording has no sound. The code
+    not_media means that ffmpeg cannot read such a file. The code invalid_input means
+    another reason, such as a short clip, or more than one reason.
     """
     compared = clip_match.compare(
         options["clip"],
         options["recordings"],
         speeds=options["speeds"],
-        places=options["places"],
+        limit=options["limit"],
     )
     best = compared.matches[0]
     searched = {match.recording for match in compared.matches}
     alike = {
         match.recording for match in compared.matches if match.verdict == best.verdict
     }
-    count = output.count_text(len(searched), "recording")
+    count = count_text(len(searched), "recording")
     where = count if best.verdict == "none" else f"{len(alike)} of {count}"
     summary = (
-        f"{options['clip'].name} ({compared.clip_seconds:.1f} s) has "
+        f"{options['clip'].name} ({compared.duration:.1f} s) has "
         f"{VERDICTS[best.verdict]} in {where}: "
         f"the best score is {best.score:.2f}, at {best.time} of {best.recording}"
     )

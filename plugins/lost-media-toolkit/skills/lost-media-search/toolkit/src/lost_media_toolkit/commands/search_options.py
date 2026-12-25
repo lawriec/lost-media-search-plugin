@@ -3,11 +3,17 @@
 import re
 from collections.abc import Callable, Iterable
 from pathlib import Path
-from typing import TypedDict
+from typing import NamedTuple, TypedDict, override
 
 import click
 
-from lost_media_toolkit.commands.params import DAY
+from lost_media_toolkit.commands.params import (
+    ListType,
+    check_period,
+    date_options,
+    join,
+)
+from lost_media_toolkit.models.codes import InputCode
 from lost_media_toolkit.models.errors import InvalidInputError
 from lost_media_toolkit.models.results import Result
 from lost_media_toolkit.models.search import KINDS, WEB, Query
@@ -25,11 +31,21 @@ NO_SIGN = "because the service does not tell which of the two it obeys"
 FILE_TYPE = re.compile(r"[a-z0-9]{1,10}")
 
 
-class RegionType(click.ParamType):
+class Filter(NamedTuple):
+    """One filter that an option and an operator of the query can both give."""
+
+    option: str
+    thing: str
+    code: InputCode
+    is_given: bool
+
+
+class RegionType(click.ParamType[str]):
     """The code of a country in ISO 3166-1, with two letters, as capital letters."""
 
     name = "CODE"
 
+    @override
     def convert(
         self, value: str, param: click.Parameter | None, ctx: click.Context | None
     ) -> str:
@@ -43,11 +59,12 @@ class RegionType(click.ParamType):
         return code
 
 
-class SiteType(click.ParamType):
+class SiteType(click.ParamType[str]):
     """A host, a part of a site such as a.org/films, or the name of a set of sites."""
 
     name = "SITE"
 
+    @override
     def convert(
         self, value: str, param: click.Parameter | None, ctx: click.Context | None
     ) -> str:
@@ -60,18 +77,19 @@ class SiteType(click.ParamType):
             sets = ", ".join(SITE_SETS)
             message = (
                 f"'{value}' is not a site, such as reddit.com or "
-                f"reddit.com/r/lostmedia, and not one of the sets {sets}. Give the "
-                "option again for each site."
+                f"reddit.com/r/lostmedia, and not one of the sets {sets}. Put a "
+                "comma between two sites."
             )
             self.fail(message, param, ctx)
         return f"{host}{slash}{path}"
 
 
-class FileTypeType(click.ParamType):
+class FileTypeType(click.ParamType[str]):
     """The extension of a file, in small letters and with no dot."""
 
     name = "TYPE"
 
+    @override
     def convert(
         self, value: str, param: click.Parameter | None, ctx: click.Context | None
     ) -> str:
@@ -83,7 +101,7 @@ class FileTypeType(click.ParamType):
 
 
 class SearchOptions(TypedDict):
-    """The options of `lmt search`. `sites` is a second name of `site` for one set."""
+    """The options of `lmt search`."""
 
     query: str
     kind: str
@@ -94,7 +112,6 @@ class SearchOptions(TypedDict):
     site: tuple[str, ...]
     not_sites: tuple[str, ...]
     file_type: str | None
-    sites: str | None
     investigation: Path | None
 
 
@@ -120,34 +137,22 @@ OPTIONS = (
         help=f"The page of results, from 1 to {MAX_PAGE}. Each page is one more paid "
         "call.",
     ),
-    click.option(
-        "--from",
-        "since",
-        type=DAY,
-        help="Only pages with a date from this year, month or day, such as 2005, "
-        "2005-06 or 2005-06-01.",
-    ),
-    click.option(
-        "--to",
-        "until",
-        type=DAY,
-        help="Only pages with a date up to this year, month or day.",
-    ),
+    date_options,
     click.option(
         "--site",
-        type=SiteType(),
+        type=ListType(SiteType()),
         multiple=True,
-        help="Search only this site, such as reddit.com, a part of it, such as "
-        "reddit.com/r/lostmedia, or a set of sites. Give the option again for one "
-        "more.",
+        callback=join,
+        help="Search only these sites. Give a site such as reddit.com, a part of it, "
+        "such as reddit.com/r/lostmedia, or a set of sites.",
     ),
     click.option(
         "--not-site",
         "not_sites",
-        type=SiteType(),
+        type=ListType(SiteType()),
         multiple=True,
-        help="Give no result from this site, part of a site or set. Give the option "
-        "again for one more.",
+        callback=join,
+        help="Give no result from these sites, parts of a site or sets.",
     ),
     click.option(
         "--filetype",
@@ -155,7 +160,6 @@ OPTIONS = (
         type=FileTypeType(),
         help="Only files of this type, such as pdf.",
     ),
-    click.option("--sites", type=click.Choice(tuple(SITE_SETS)), hidden=True),
 )
 
 
@@ -177,7 +181,7 @@ def has_period(query: Query) -> bool:
 
 def given(options: SearchOptions) -> tuple[str, ...]:
     """Give each site and each set that limits the search, as the user gave it."""
-    return tuple(dict.fromkeys((*options["site"], *filter(None, [options["sites"]]))))
+    return tuple(dict.fromkeys(options["site"]))
 
 
 def _hosts(names: Iterable[str]) -> tuple[str, ...]:
@@ -193,7 +197,7 @@ def _hosts(names: Iterable[str]) -> tuple[str, ...]:
 def _twice(query: Query) -> None:
     """Stop when an option and an operator of the query give the same filter."""
     if "site" in query.operators and (
-        query.sites or query.not_sites or query.file_type
+        query.sites or query.not_sites or query.file_type is not None
     ):
         message = (
             "the query has site:, and the service can ignore it in a search with "
@@ -205,12 +209,22 @@ def _twice(query: Query) -> None:
             next_step="take site: out of the query and give the site with --site.",
             code="two_site_filters",
         )
-    days = ("--from and --to", "the period", "two_date_filters", _has_days(query))
-    file_type = ("--filetype", "the type of file", "two_type_filters", query.file_type)
+    days = Filter(
+        "--from and --to",
+        "the period",
+        "two_date_filters",
+        _has_days(query),
+    )
+    file_type = Filter(
+        "--filetype",
+        "the type of file",
+        "two_type_filters",
+        query.file_type is not None,
+    )
     filters = {"before": days, "after": days, "filetype": file_type}
     for operator in sorted(query.operators & set(filters)):
-        option, thing, code, with_option = filters[operator]
-        if with_option:
+        option, thing, code, is_given = filters[operator]
+        if is_given:
             message = (
                 f"the query has {operator}:, which is a second filter for {thing}, "
                 f"next to {option}."
@@ -232,10 +246,11 @@ def question(options: SearchOptions) -> Query:
         raise InvalidInputError(
             message,
             not_done=ledger.NOTHING_SENT,
-            next_step="give a query, for example `lmt search 'lost media'`.",
+            next_step="give some words, such as 'lost media'.",
             code="no_query",
         )
     since, until = options["since"], options["until"]
+    check_period(since, until)
     query = Query(
         text=text,
         kind=options["kind"],
@@ -244,18 +259,9 @@ def question(options: SearchOptions) -> Query:
         sites=_hosts(given(options)),
         not_sites=_hosts(options["not_sites"]),
         file_type=options["file_type"],
-        first_day=first_day(since) if since else None,
-        last_day=last_day(until) if until else None,
+        first_day=None if since is None else first_day(since),
+        last_day=None if until is None else last_day(until),
     )
-    if query.first_day and query.last_day and query.first_day > query.last_day:
-        message = (
-            f"the first day {query.first_day} is after the last day {query.last_day}."
-        )
-        raise InvalidInputError(
-            message,
-            not_done=ledger.NOTHING_SENT,
-            next_step="give a --from that is before the --to.",
-        )
     both = sorted(set(query.sites) & set(query.not_sites))
     if both:
         message = f"{', '.join(both)} is in --site and in --not-site."
@@ -263,6 +269,7 @@ def question(options: SearchOptions) -> Query:
             message,
             not_done=ledger.NOTHING_SENT,
             next_step="give a site to only one of the two options.",
+            code="invalid_input",
         )
     _twice(query)
     return query

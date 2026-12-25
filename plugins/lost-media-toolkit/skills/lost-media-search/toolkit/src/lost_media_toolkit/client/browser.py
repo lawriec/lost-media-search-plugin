@@ -296,7 +296,7 @@ def _first_line(error: sync_api.Error) -> str:
 
 
 def _read(
-    chromium: sync_api.Browser, url: httpx.URL, wait: int, picture: Picture | None
+    chromium: sync_api.Browser, url: httpx.URL, wait: float, picture: Picture | None
 ) -> OpenedPage:
     context = chromium.new_context(
         accept_downloads=False, viewport={"width": WIDTH, "height": HEIGHT}
@@ -335,7 +335,7 @@ def _read(
     )
 
 
-def open_page(url: httpx.URL, *, wait: int, picture: Picture | None) -> OpenedPage:
+def open_page(url: httpx.URL, *, wait: float, picture: Picture | None) -> OpenedPage:
     """Open one page in a new Chromium, wait, and read what the window shows.
 
     The function does nothing on the page. It closes each new window and accepts no

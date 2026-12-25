@@ -3,8 +3,8 @@
 import hashlib
 import re
 import time
-from collections.abc import Callable
-from dataclasses import dataclass
+from collections.abc import Callable, Sequence
+from dataclasses import dataclass, replace
 from pathlib import Path
 from typing import Any
 
@@ -23,10 +23,12 @@ from lost_media_toolkit.models.errors import (
 from lost_media_toolkit.models.prices import Tokens
 
 SITE = "https://generativelanguage.googleapis.com"
-TIME_LIMITS = http.HostPolicy(connect=10, read=120)
+# A redirect could take the key to another host.
+TIME_LIMITS = http.HostPolicy(connect=10, read=120, redirects="none")
 # Many requests one after the other stay below 5 in each minute.
-PACED = http.HostPolicy(connect=10, read=120, interval=13)
+PACED = replace(TIME_LIMITS, interval=13)
 CONTEXT = 1_048_576
+COUNTED = ("input", "tool_use", "cached", "thought", "output")
 MAX_FILE = 2_000_000_000
 # The service deletes a file after 48 hours.
 UPLOAD_LIFE = 47 * 3600
@@ -89,10 +91,10 @@ class ModelService:
         self,
         model: str,
         instruction: str,
-        media: dict[str, object] | None,
+        media: Sequence[dict[str, object]],
         text: str,
     ) -> Answer:
-        """Send one question, with a media part when there is one.
+        """Send one question after its media parts, which can be none.
 
         The text of the answer can be empty. `check_text` stops at such an answer,
         after the caller counted its cost.
@@ -100,7 +102,7 @@ class ModelService:
         body = {
             "model": model,
             "system_instruction": instruction,
-            "input": [*([media] if media else []), {"type": "text", "text": text}],
+            "input": [*media, {"type": "text", "text": text}],
             "store": False,
         }
         started = time.monotonic()
@@ -245,14 +247,18 @@ def _keep(key: str, record: dict[str, Any]) -> None:
 
 def check_size(file: Path) -> None:
     """Stop at a file that is too large for the service."""
-    if file.stat().st_size > MAX_FILE:
-        message = f"{file.name} has more than 2 GB, the limit for one file."
-        raise SetupMissingError(
+    size = file.stat().st_size
+    if size > MAX_FILE:
+        message = (
+            f"{file.name} has {size:,} bytes, and the limit for one file is "
+            f"{MAX_FILE:,} bytes."
+        )
+        raise InvalidInputError(
             message,
             not_done="nothing went to the model service.",
             next_step="give a shorter range with --start and --end, or cut the file: "
             f"ffmpeg -ss <start> -i {file.name} -t <seconds> -c copy part{file.suffix}",
-            code="file_too_large",
+            code="too_large",
         )
 
 
@@ -304,8 +310,8 @@ def _check(response: httpx.Response) -> None:
         raise ServiceFailedError(
             message,
             not_done=NO_ANSWER,
-            next_step="ask about a shorter range with --start and --end, for example "
-            "1 minute. Or ask for a summary, and not for the exact words.",
+            next_step="ask about a shorter range, for example 1 minute. Or ask "
+            "for a summary, and not for the exact words.",
             code=RECITATION,
         )
     told = error.get("message") or f"{response.status_code} {response.reason_phrase}"
@@ -351,8 +357,8 @@ def _refusal(
     return lambda message: ServiceRefusedError(
         message,
         not_done=NO_ANSWER,
-        next_step="check that the video is public, that --start is before its end, "
-        "and that the file plays.",
+        next_step="check that each video is public, that each range starts before "
+        "the end of its media, and that each file plays.",
         code="request_refused",
     )
 
@@ -361,29 +367,28 @@ def _answer(
     data: dict[str, Any], model: str, seconds: float, response: httpx.Response
 ) -> Answer:
     texts = [
-        content.get("text", "")
-        for step in data.get("steps", [])
+        content.get("text") or ""
+        for step in data.get("steps") or []
         if step.get("type") == "model_output"
-        for content in step.get("content", [])
+        for content in step.get("content") or []
     ]
-    used = data.get("usage", {})
-    # The service counts what the model loads from a long video as tool use,
-    # at the price of input.
-    loaded = used.get("total_input_tokens", 0) + used.get("total_tool_use_tokens", 0)
+    used = data.get("usage") or {}
+    count = {key: used.get(f"total_{key}_tokens") or 0 for key in COUNTED}
     media = [
-        part.get("tokens", 0)
-        for part in used.get("input_tokens_by_modality", [])
+        part.get("tokens") or 0
+        for part in used.get("input_tokens_by_modality") or []
         if part.get("modality") != "text"
     ]
     return Answer(
         text="".join(texts).strip(),
-        model=data.get("model", model),
+        model=data.get("model") or model,
         status=str(data.get("status")),
         tokens=Tokens(
-            input=loaded,
-            cached=used.get("total_cached_tokens", 0),
-            output=used.get("total_thought_tokens", 0)
-            + used.get("total_output_tokens", 0),
+            # The service counts what the model loads from a long video as tool use,
+            # at the price of input.
+            input=count["input"] + count["tool_use"],
+            cached=count["cached"],
+            output=count["thought"] + count["output"],
         ),
         media_tokens=sum(media),
         seconds=round(seconds, 1),

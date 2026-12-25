@@ -3,30 +3,47 @@
 Each error has a code, an exit code and a message in three parts.
 """
 
+from collections.abc import Sequence
 from dataclasses import dataclass, field
 from pathlib import Path
+from typing import Final
+
+from lost_media_toolkit.models.codes import (
+    DefectCode,
+    InputCode,
+    LimitCode,
+    NetworkCode,
+    ServiceCode,
+    SetupCode,
+)
 
 SAME_COMMAND = "run the same command again"
 
 
+NOTHING_SENT = "the command sent no request."
+
+
 @dataclass
 class Partial:
-    """What a command saved before it stopped: data, files and plain text."""
+    """What a command saved before it stopped: data, files and plain text.
+
+    `note` tells that `result` has only the first items, and where all of them are.
+    """
 
     result: dict[str, object] | None = None
     files: list[Path] = field(default_factory=list)
     text: str = ""
+    note: str = ""
 
 
-class ToolkitError(Exception):
+class ToolkitError[Code: str = str](Exception):
     """A failure, with what went wrong, what was not done, and the next step.
 
-    The class gives the exit code and the default code.
+    The class gives the exit code, and the codes that go with it.
     The output removes each key and proxy password from the message.
     """
 
     exit_code = 1
-    code = "defect"
 
     def __init__(
         self,
@@ -34,16 +51,15 @@ class ToolkitError(Exception):
         *,
         not_done: str,
         next_step: str,
-        code: str | None = None,
+        code: Code,
         partial: Partial | None = None,
     ) -> None:
-        """Keep the parts of the message, a more exact code, and a partial result."""
+        """Keep the parts of the message, the code, and a partial result."""
         super().__init__(message)
         self.message = message
         self.not_done = not_done
         self.next_step = next_step
-        if code is not None:
-            self.code = code
+        self.code: Final = code
         self.partial = partial or Partial()
 
     def continue_with(self, command: str) -> None:
@@ -51,25 +67,29 @@ class ToolkitError(Exception):
         self.next_step = self.next_step.replace(SAME_COMMAND, command)
 
 
-class InvalidInputError(ToolkitError):
-    """An input that the command cannot use, found after click read the options."""
+class DefectError(ToolkitError[DefectCode]):
+    """An error that the toolkit does not expect."""
+
+
+class InvalidInputError(ToolkitError[InputCode]):
+    """An input that the command cannot use, found after click read the options.
+
+    A folder or a file that the command cannot write is also such an input.
+    """
 
     exit_code = 2
-    code = "invalid_input"
 
 
-class SetupMissingError(ToolkitError):
+class SetupMissingError(ToolkitError[SetupCode]):
     """A missing part of the set-up, such as a key, an extra, ffmpeg or a free port."""
 
     exit_code = 3
-    code = "setup_missing"
 
 
-class ServiceFailedError(ToolkitError):
+class ServiceFailedError(ToolkitError[ServiceCode]):
     """A service that failed after the retries, or a proxy that does not answer."""
 
     exit_code = 4
-    code = "service_failed"
 
 
 class ServiceRefusedError(ServiceFailedError):
@@ -79,7 +99,7 @@ class ServiceRefusedError(ServiceFailedError):
     """
 
 
-class NetworkBlockedError(ToolkitError):
+class NetworkBlockedError(ToolkitError[NetworkCode]):
     """A dead proxy, or a certificate that is not trusted.
 
     It is not a `ServiceFailedError`, because the same request cannot get an answer
@@ -87,11 +107,31 @@ class NetworkBlockedError(ToolkitError):
     """
 
     exit_code = 4
-    code = "network_blocked"
 
 
-class RateLimitedError(ToolkitError):
+class RateLimitedError(ToolkitError[LimitCode]):
     """A rate limit or a daily limit. The command saved its partial result."""
 
     exit_code = 5
-    code = "rate_limited"
+
+
+def no_usable_input(
+    message: str, errors: Sequence[ToolkitError], *, not_done: str
+) -> ToolkitError:
+    """Give the error of a command that can use none of its inputs.
+
+    A program or a service that failed comes first, because a new run can change it.
+    Else the code is the one that all inputs have.
+    """
+    for error in errors:
+        if isinstance(error, ServiceFailedError):
+            return ServiceFailedError(
+                message, not_done=not_done, next_step=error.next_step, code=error.code
+            )
+    codes = {error.code for error in errors if isinstance(error, InvalidInputError)}
+    return InvalidInputError(
+        message,
+        not_done=not_done,
+        next_step=errors[0].next_step,
+        code=codes.pop() if len(codes) == 1 else "invalid_input",
+    )

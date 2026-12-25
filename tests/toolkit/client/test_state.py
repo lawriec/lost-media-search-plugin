@@ -6,7 +6,7 @@ from pathlib import Path
 
 import pytest
 from lost_media_toolkit.client import state
-from lost_media_toolkit.models.errors import SetupMissingError
+from lost_media_toolkit.models.errors import InvalidInputError, SetupMissingError
 
 
 @pytest.fixture(autouse=True)
@@ -46,18 +46,18 @@ def test_ensure_makes_the_folder_and_its_parents(home: Path) -> None:
     assert folder.is_dir()
 
 
-def test_a_state_folder_that_cannot_be_made_is_missing_set_up(
+def test_a_state_folder_that_cannot_be_made_is_an_error(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    """A state folder that is not writable stops the command with exit code 3."""
+    """A state folder that is not writable stops the command with exit code 2."""
     blocker = tmp_path / "file"
     blocker.write_text("", encoding="utf-8")
     monkeypatch.setenv("LMT_HOME", str(blocker / "state"))
 
-    with pytest.raises(SetupMissingError) as caught:
+    with pytest.raises(InvalidInputError) as caught:
         state.ensure()
 
-    assert caught.value.code == "state_not_writable"
+    assert caught.value.code == "not_writable"
     assert "LMT_HOME" in caught.value.next_step
 
 
@@ -74,10 +74,10 @@ def test_a_file_of_the_state_that_cannot_be_written_names_the_folder(
     """The folder exists, but its files are read-only or of another user."""
     (home / name).mkdir(parents=True)
 
-    with pytest.raises(SetupMissingError) as caught:
+    with pytest.raises(InvalidInputError) as caught:
         state.pace("example.org", 1.0, sleep=lambda _: None)
 
-    assert caught.value.code == "state_not_writable"
+    assert caught.value.code == "not_writable"
     assert "LMT_HOME" in caught.value.next_step
 
 
@@ -193,12 +193,12 @@ def test_a_state_folder_that_is_read_only_fails_the_write_check(home: Path) -> N
     home.mkdir()
     home.chmod(0o500)
     try:
-        with pytest.raises(SetupMissingError) as caught:
+        with pytest.raises(InvalidInputError) as caught:
             state.check_writable()
     finally:
         home.chmod(0o700)
 
-    assert caught.value.code == "state_not_writable"
+    assert caught.value.code == "not_writable"
 
 
 @pytest.mark.parametrize("value", ["   ", ""])

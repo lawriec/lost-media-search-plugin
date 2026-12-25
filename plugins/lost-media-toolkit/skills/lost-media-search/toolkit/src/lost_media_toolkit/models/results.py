@@ -23,8 +23,8 @@ class Shown:
     """What stdout gives of a result whose full form always goes to a file.
 
     `lines` takes the place of `items`, and `data` takes the place of `data`.
-    `note` is the text before the path of the file, when a count of the items does
-    not tell what is missing.
+    `note` is the text before the path of the file in the first line, when a count of
+    the items does not tell what is missing.
     """
 
     lines: list[str]
@@ -45,6 +45,10 @@ class Result:
     `last_line` ends the plain text on stdout, also when the items go to a file.
     `folder` is the investigation folder of the command, or None for the nearest one.
     With `whole`, the plain text stays on stdout, also when it is large.
+    `count` is the number of results for the search log, when it is not the number of
+    items: 0 for a command that found nothing, and None for the number of items.
+    `problem` is the code of a service that failed when another one answered, so the log
+    does not show a search that nobody did as a search with no result.
     """
 
     summary: str
@@ -59,6 +63,8 @@ class Result:
     subject: str = ""
     folder: Path | None = None
     whole: bool = False
+    count: int | None = None
+    problem: str | None = None
 
 
 @dataclass(frozen=True)
@@ -94,6 +100,19 @@ class DoctorCheck:
 def sentence(text: str) -> str:
     """Give the text with a capital first letter, for example a remedy of a check."""
     return text[:1].upper() + text[1:]
+
+
+# The author of a post when the site gives none.
+NO_NAME = "no name"
+
+
+def count_text(number: int, noun: str) -> str:
+    """Give a count with its noun, for example "1 page" or "3 entries"."""
+    if number == 1:
+        return f"1 {noun}"
+    if noun.endswith("y"):
+        return f"{number} {noun[:-1]}ies"
+    return f"{number} {noun}{'es' if noun.endswith('s') else 's'}"
 
 
 def closed_network(hosts: str) -> str:

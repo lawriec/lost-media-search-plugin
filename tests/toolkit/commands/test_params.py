@@ -7,9 +7,11 @@ from lost_media_toolkit.commands.params import (
     DAY,
     INDEXES,
     NAMES,
+    SIZE,
     TIME,
     TIMES,
     TIMESTAMP,
+    TimeType,
 )
 
 
@@ -30,7 +32,9 @@ def test_a_time_is_seconds_or_minutes_and_seconds_or_hours(
     assert TIME.convert(text, None, None) == seconds
 
 
-@pytest.mark.parametrize("text", ["", "abc", "-5", "1:2:3:4", "1:75", "1::2", "inf"])
+@pytest.mark.parametrize(
+    "text", ["", "abc", "-5", "1:2:3:4", "1:75", "1::2", "inf", "9" * 308]
+)
 def test_a_time_that_is_not_valid_is_a_usage_error(text: str) -> None:
     """A bad time stops click with a usage error."""
     with pytest.raises(click.BadParameter):
@@ -53,7 +57,7 @@ def test_an_index_list_has_whole_numbers_from_zero() -> None:
     assert INDEXES.convert("0, 2,5", None, None) == (0, 2, 5)
 
 
-@pytest.mark.parametrize("text", ["", "a", "-1", "1,,2", "1.5"])
+@pytest.mark.parametrize("text", ["", "a", "-1", "1,,2", "1.5", "²", "9" * 5000])
 def test_an_index_list_that_is_not_valid_is_a_usage_error(text: str) -> None:
     """An index list holds only whole numbers that are not negative."""
     with pytest.raises(click.BadParameter):
@@ -67,29 +71,40 @@ def test_a_name_list_with_an_empty_name_is_a_usage_error(text: str) -> None:
         NAMES.convert(text, None, None)
 
 
-@pytest.mark.parametrize("text", ["2005", "20051231235959"])
-def test_a_timestamp_has_4_to_14_digits(text: str) -> None:
-    """The archives take a timestamp of 4 to 14 digits."""
-    assert TIMESTAMP.convert(text, None, None) == text
-
-
 @pytest.mark.parametrize(
-    ("text", "digits"), [("2005-12", "200512"), ("2005-12-31", "20051231")]
+    ("text", "digits"),
+    [
+        ("2005", "2005"),
+        ("2005-12", "200512"),
+        ("2005-12-31", "20051231"),
+        ("2005-12-31T23", "2005123123"),
+        ("2005-12-31T23:59Z", "200512312359"),
+        ("2005-12-31T23:59:58Z", "20051231235958"),
+        ("20051231235958", "20051231235958"),
+    ],
 )
-def test_a_month_and_a_day_of_a_timestamp_can_have_hyphens(
-    text: str, digits: str
-) -> None:
-    """The archives get digits only."""
+def test_a_timestamp_is_iso_8601_or_digits(text: str, digits: str) -> None:
+    """A time of a result goes back into a command, and the archives get digits."""
     assert TIMESTAMP.convert(text, None, None) == digits
 
 
 @pytest.mark.parametrize(
     "text",
-    ["200", "2005-1", "2005-12-31-10", "200512312359590", "20050231", "latest"],
+    [
+        "200",
+        "20051",
+        "2005-1",
+        "2005-12-31-10",
+        "2005-12T10",
+        "2005-12-31T23:59:58+01:00",
+        "200512312359590",
+        "20050231",
+        "latest",
+    ],
 )
 def test_a_timestamp_that_is_not_valid_is_a_usage_error(text: str) -> None:
     """A date in another form, with too many digits or not in the calendar is wrong."""
-    with pytest.raises(click.BadParameter, match="such as 2003-06-01"):
+    with pytest.raises(click.BadParameter, match="such as 2003, 2003-06"):
         TIMESTAMP.convert(text, None, None)
 
 
@@ -131,3 +146,41 @@ def test_a_param_type_names_its_form_in_the_help() -> None:
         "T[,T...]",
         "N[,N...]",
     )
+
+
+@pytest.mark.parametrize(
+    ("text", "words"),
+    [
+        ("59", "59 s, and the least is 60 s"),
+        ("1:00:01", "3601 s, and the most is 3600 s"),
+    ],
+)
+def test_a_time_outside_its_limits_names_the_limit(text: str, words: str) -> None:
+    """The message gives the value in seconds, because a user can mean minutes."""
+    with pytest.raises(click.BadParameter, match=words):
+        TimeType(least=60, most=3600).convert(text, None, None)
+
+
+@pytest.mark.parametrize(
+    ("text", "size"),
+    [
+        ("2", 2 * 10**9),
+        ("0.5", 5 * 10**8),
+        ("500MB", 5 * 10**8),
+        ("1.5 gb", 15 * 10**8),
+        ("10kb", 10**4),
+        ("1TB", 10**12),
+    ],
+)
+def test_a_size_has_a_unit_and_gb_is_the_default(text: str, size: int) -> None:
+    """The size is in bytes, with decimal units."""
+    assert SIZE.convert(text, None, None) == size
+
+
+@pytest.mark.parametrize(
+    "text", ["", "0", "0GB", "-1", "5 apples", "5B", "MB", "1,5GB", "9" * 400]
+)
+def test_a_size_that_is_not_valid_is_a_usage_error(text: str) -> None:
+    """The message gives two examples."""
+    with pytest.raises(click.BadParameter, match="such as 500MB or 2GB"):
+        SIZE.convert(text, None, None)

@@ -6,7 +6,8 @@ from typing import TypedDict, Unpack
 import click
 
 from lost_media_toolkit.commands import output
-from lost_media_toolkit.models.results import Result
+from lost_media_toolkit.commands.params import PATH
+from lost_media_toolkit.models.results import Result, count_text
 from lost_media_toolkit.services import captions as service
 
 
@@ -20,10 +21,10 @@ class CaptionsOptions(TypedDict):
 @output.command(
     "captions", short_help="Change a captions file to clean text with times."
 )
-@click.argument("file", type=click.Path(exists=True, dir_okay=False, path_type=Path))
+@click.argument("file", type=PATH)
 @click.option(
     "--out",
-    type=click.Path(dir_okay=False, path_type=Path),
+    type=PATH,
     metavar="PATH",
     help="Write the text to this file.",
 )
@@ -35,7 +36,7 @@ def captions(**options: Unpack[CaptionsOptions]) -> Result:
     """
     source = options["file"]
     made = service.convert(source, out=options["out"])
-    count = output.count_text(len(made.lines), "line")
+    count = count_text(len(made.lines), "line")
     summary = f"{count} of captions from {source.name}"
     return Result(
         f"{summary} are in {made.path}",

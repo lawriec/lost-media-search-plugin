@@ -7,8 +7,8 @@ import click
 
 from lost_media_toolkit.client import files, http, terminal
 from lost_media_toolkit.commands import output, wiki_text
-from lost_media_toolkit.commands.output import count_text
-from lost_media_toolkit.commands.params import period_options, refuse
+from lost_media_toolkit.commands.params import PATH, period_options, refuse
+from lost_media_toolkit.commands.wiki_comments import comments
 from lost_media_toolkit.commands.wiki_options import (
     RESUME,
     TEXT,
@@ -18,15 +18,19 @@ from lost_media_toolkit.commands.wiki_options import (
     SearchOptions,
     limit_option,
     period_of,
+    titles_of,
+    wanted_of,
 )
-from lost_media_toolkit.models.errors import InvalidInputError, ToolkitError
-from lost_media_toolkit.models.results import Result
+from lost_media_toolkit.models.clean_text import file_text
+from lost_media_toolkit.models.errors import ToolkitError
+from lost_media_toolkit.models.results import Result, count_text
 from lost_media_toolkit.services import wiki, wiki_api, wiki_pages, wikidata
-from lost_media_toolkit.services.wiki_api import NOTHING_SENT, Found, Part, Wiki
-from lost_media_toolkit.services.wiki_pages import Texts, Wanted
+from lost_media_toolkit.services.wiki_api import Found, Part, Wiki
+from lost_media_toolkit.services.wiki_pages import Texts
 
 DEFAULT_LIMIT = 50
 DEFAULT_MEMBERS = 500
+NOT_READ = "give the command only the titles in not_read, also with --titles-file"
 DELETED = (
     "lmt wiki log gives the date and the reason when somebody deleted or moved it."
 )
@@ -41,7 +45,7 @@ def group() -> None:
     or lostmedia.fandom.com/es, or the full address of its api.php.
 
     In the result, wiki is the host that answered. A text is wikitext, and it goes to
-    the file in text_path. resume_key continues a list, and it is null at the end.
+    the file in path. resume_key continues a list, and it is null at the end.
 
     Error codes: no_wiki_api (give the full address of api.php), title_search_off (use
     --prefix), wiki_error (the message has the error of the wiki), rate_limited (wait,
@@ -50,7 +54,7 @@ def group() -> None:
 
 
 def _write(command: str, subject: str, texts: Texts, site: Wiki) -> Path:
-    data = texts.joined(site).encode()
+    data = file_text(texts.joined(site))
     return files.write_result(command, subject, "txt", data)
 
 
@@ -74,7 +78,7 @@ def _list_result(
     lines = [f"{result.summary}{':' if found.rows else '.'}"]
     if texts is not None:
         path = _write(command, subject, *texts) if texts[0].of else None
-        data["text_path"] = None if path is None else str(path)
+        data["path"] = path and str(path)
         if path is not None:
             result.files = [path]
             lines.append(f"The text of {count_text(len(texts[0].of), 'page')}: {path}")
@@ -152,7 +156,8 @@ def search(**options: Unpack[SearchOptions]) -> Result:
     if total:
         count = f"{len(found.rows)} of {count_text(total, 'page')}"
     result = Result(
-        f"{count} for '{asked.words}' in {place} of {site.name}",
+        f"{count} for '{asked.words}' in {place} of {site.name}"
+        f"{wiki_text.unknown_operator(site.name, asked.words, found)}",
         data={
             "wiki": site.name,
             "query": asked.words,
@@ -168,7 +173,14 @@ def search(**options: Unpack[SearchOptions]) -> Result:
 
 @output.command("wiki page")
 @click.argument("wiki")
-@click.argument("titles", metavar="TITLE...", nargs=-1, required=True)
+@click.argument("titles", metavar="[TITLE...]", nargs=-1)
+@click.option(
+    "--titles-file",
+    type=PATH,
+    metavar="PATH",
+    help="Also read the titles in this file, with one title on each line. - reads the "
+    "standard input.",
+)
 @click.option(
     "--section",
     type=click.IntRange(min=0),
@@ -188,7 +200,7 @@ def search(**options: Unpack[SearchOptions]) -> Result:
 )
 @click.option(
     "--out",
-    type=click.Path(dir_okay=False, path_type=Path),
+    type=PATH,
     metavar="PATH",
     help="Write the text to this file and not to files/.",
 )
@@ -196,25 +208,26 @@ def page(**options: Unpack[PageOptions]) -> Result:
     """Write the text of one page or of many pages to a file.
 
     One page also gives sections, external_links and languages, which has its titles
-    in the wikis of other languages. Several pages give only their texts, and one
-    request reads 50 of them. not_read has the titles after an error.
+    in the wikis of other languages. Several pages, also from a file, give only their
+    texts, in one file with a line '===== <title> | <address> =====' above each page.
+
+    One request reads 50 titles, with 5 seconds between two requests, so 1,000 titles
+    need about 2 minutes. The command writes the file at its end: run a long list in the
+    background, or give it in parts.
+
+    After an error, it continues with the next titles. It stops at a limit or a refusal
+    of the wiki, at an error of the network set-up, and after three errors in a row.
+    not_read has title and code for each title with no answer, and error the last error.
 
     The command follows a redirect, and redirected_from has the old title. missing is
     true for a page that does not exist. A talk page has the title 'Talk:<title>'.
+
+    For all pages of a category, use lmt wiki category --text. The last example reads
+    only the pages whose titles have a word, from the list that lmt wiki category gave
+    for "Existence unconfirmed". Then search in the file of the texts.
     """
-    titles = options["titles"]
-    wanted = Wanted(
-        titles[0], options["section"], options["revision"], options["plain"]
-    )
-    is_part = wanted.section is not None or wanted.revision is not None
-    if (len(titles) > 1 and (is_part or wanted.plain)) or (is_part and wanted.plain):
-        message = "--section, --revision and --plain do not go with this command line."
-        raise InvalidInputError(
-            message,
-            not_done=NOTHING_SENT,
-            next_step="give one title with these options, and --plain with no other "
-            "one of them.",
-        )
+    titles = titles_of(options)
+    wanted = wanted_of(options, titles)
     files.check_out(options["out"])
     with http.Client() as client:
         site = wiki_api.open_wiki(client, options["wiki"])
@@ -225,35 +238,31 @@ def page(**options: Unpack[PageOptions]) -> Result:
         )
     missing = [row["title"] for row in found.rows if row["missing"]]
     if missing:
-        terminal.warn(f"{site.name} does not have {', '.join(missing)}. {DELETED}")
+        terminal.warn(f"{site.name} does not have {wiki_text.some(missing)}. {DELETED}")
     if not found.has_plain:
         terminal.warn(f"{site.name} gives no plain text, so the file has wikitext.")
-    data: dict[str, object] = {"wiki": site.name}
+    data = {"wiki": site.name, "not_read": found.not_read}
     title = found.rows[0]["title"]
-    if wanted.revision and title.casefold() != titles[0].replace("_", " ").casefold():
+    asked = titles[0].replace("_", " ").casefold()
+    if wanted.revision is not None and title.casefold() != asked:
         terminal.warn(f"revision {wanted.revision} is a text of the page {title}.")
     if len(titles) == 1 and not missing:
         result = wiki_text.one_page(found.rows[0], data)
         text = next(iter(found.texts.of.values()))
     else:
-        read = count_text(len(found.texts.of), "page")
-        left = f". Not read: {' | '.join(found.not_read)}" if found.not_read else ""
-        result = Result(
-            f"{read} of {site.name}{left}",
-            data={**data, "pages": found.rows, "not_read": found.not_read},
-            items=[wiki_text.page_line(row) for row in found.rows],
-            items_field="pages",
-            subject=titles[0],
-        )
+        result = wiki_text.many_pages(found, data)
+        result.subject = titles[0]
         text = found.texts.joined(site)
     path = None
     if found.texts.of:
         path = files.write_result(
-            "wiki page", titles[0], "txt", text.encode(), out=options["out"]
+            "wiki page", titles[0], "txt", file_text(text), out=options["out"]
         )
     wiki_text.add_path(result, path)
     if found.failure is not None:
-        found.failure.continue_with("run the command with the titles in not_read")
+        found.failure.continue_with(NOT_READ)
+        if NOT_READ not in found.failure.next_step:
+            found.failure.next_step += f" Then {NOT_READ}."
     return _finish("wiki page", result, found.failure)
 
 
@@ -274,8 +283,8 @@ def history(**options: Unpack[HistoryOptions]) -> Result:
     have that revision.
 
     --from and --to take a year, a month, a day or a time, such as 2005, 2005-06,
-    2005-06-01 or 20050601120000, in UTC. The list includes the full year, month or day,
-    and one of the two options is enough.
+    2005-06-01 or 2005-06-01T12:00:00Z, in UTC. The list includes the full year, month
+    or day, and one of the two options is enough.
 
     The command does not follow a redirect: is_redirect tells that the title is one
     now, and its history still has the old text of a merged article.
@@ -312,8 +321,8 @@ def log(**options: Unpack[LogOptions]) -> Result:
     of the discussion.
 
     --from and --to take a year, a month, a day or a time, such as 2005, 2005-06,
-    2005-06-01 or 20050601120000, in UTC. The list includes the full year, month or day,
-    and one of the two options is enough.
+    2005-06-01 or 2005-06-01T12:00:00Z, in UTC. The list includes the full year, month
+    or day, and one of the two options is enough.
     """
     title = options["title"]
     asked = wiki.Logs(title, period_of(options), options["kind"])
@@ -387,5 +396,5 @@ def item(name: str, host: str) -> Result:
     return wiki_text.item_result(name, found)
 
 
-for each in (search, page, history, log, category, item):
+for each in (search, page, comments, history, log, category, item):
     group.add_command(each)

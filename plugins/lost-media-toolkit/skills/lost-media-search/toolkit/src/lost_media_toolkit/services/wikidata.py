@@ -41,6 +41,7 @@ def item(client: http.Client, name: str, host: str) -> Row:
                 not_done="the command did not look for the item.",
                 next_step="give --wiki with a Wikipedia, such as ja.wikipedia.org, or "
                 "give a Q number.",
+                code="invalid_input",
             )
         language = wiki.language
         params |= {"sites": wiki.site, "titles": name, "normalize": "1"}

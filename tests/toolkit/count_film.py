@@ -78,6 +78,4 @@ def frames_of(result: Result) -> list[dict[str, Any]]:
 
 def shown(result: Result) -> list[tuple[float, int]]:
     """Give the requested time and the number of the picture for each frame."""
-    return [
-        (frame["requested"], number(Path(frame["path"]))) for frame in frames_of(result)
-    ]
+    return [(frame["at"], number(Path(frame["path"]))) for frame in frames_of(result)]

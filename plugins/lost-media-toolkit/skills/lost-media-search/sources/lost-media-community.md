@@ -6,7 +6,10 @@ This file tells how to find what other people found and tried, on the wikis, the
 - What to record
 - The leads inside an article
 - What the communities do not call lost
+- A search of the three sites
 - The forum of the Lost Media Wiki
+- The Discussions and the comments of the wikis
+- A thread of Reddit
 - Reddit through Arctic Shift
 - Traps of Arctic Shift
 - When Arctic Shift is down
@@ -27,7 +30,7 @@ Many threads do not have the title of the media.
    The community of a country can have its own lost media wiki, with local media that the English wikis do not have.
    The file for the region gives its address.
 4. **The forum of the Lost Media Wiki**, with the routes in the section about the forum.
-5. **r/lostmedia**, with a title search in Arctic Shift, or with a web search when that service is down.
+5. **r/lostmedia**, with a title search in Arctic Shift, or with `lmt forum search` when that service is down.
 6. **r/tipofmytongue, for unidentified media.**
    Search it for a solved thread, with two words of the memory in a title search.
    The answer is in the comments, so look for the reply that the person who asked confirmed.
@@ -65,14 +68,30 @@ Use these as a test before the plan:
 - **Media made with AI, or by a fan, that someone shows as real** is a hoax.
   This includes a false pilot of a real programme.
 
+## A search of the three sites
+
+`lmt forum search 'claymation commercial'` finds threads of the forum, of the Lost Media Archive and of r/lostmedia.
+It is `lmt search` with the limits to these three sites, and it makes one paid search for each one.
+
+- For unidentified media, search r/tipofmytongue with `--site reddit.com/r/tipofmytongue`.
+- For a franchise, search the Discussions of its wiki, such as `--site spongebob.fandom.com/f`.
+- It finds only a part of the threads, so also search with other words.
+
+The terms of the three sites forbid automated access, and the risk is the risk of the user.
+`lmt forum` keeps a slow pace for this reason, so read their threads with it and not with your own code.
+
 ## The forum of the Lost Media Wiki
 
 The forum is at `https://forums.lostmediawiki.com/`.
-A plain request reads its boards and its threads (checked 2026-12-24).
-A browser can fail: `lmt browser` got no page in 30 seconds on that day.
-A thread address has the form `forums.lostmediawiki.com/thread/<number>/<words>`, and `?page=2` gives the second page of a thread or a board.
-Trap: a page number that is too high gives the last page and no error.
-So read the number of the last page in the page links of the first page.
+`lmt forum` reads its boards and its threads.
+A browser can fail: `lmt browser` got no page in 30 seconds (checked 2026-12-24).
+
+- `lmt forum list` with the address of a board gives the threads with the newest posts.
+  `--words 'claymation commercial'` keeps the threads with these words in the title or the start, from the first 5 pages.
+- `lmt forum thread` with the address of a thread writes all of its posts to one file.
+  Search the file for a name, a year or a link, and read the last posts for the newest facts.
+  It reads 6 pages in one minute, so read a long thread in parts with `--page` and `--pages`.
+- A page of a thread that does not open comes from the web archive, and the result tells which pages are missing.
 
 | Board | Address |
 | --- | --- |
@@ -83,23 +102,48 @@ So read the number of the last page in the page links of the first page.
 
 The search page of the forum asks for a captcha (checked 2026-12), so find a thread with these routes:
 
-1. The first pages of the board that fits the media, for a thread with a new post.
-   Each page has 30 threads.
-2. A search engine: `lmt search 'claymation commercial' --site forums.lostmediawiki.com`.
-   It finds only a part of the threads, so also search with other words.
-3. An archived copy of a thread that is gone or that changed, in the web archives.
-   Look for each `?page=` address, because each page of a long thread has its own copy.
+1. `lmt forum list` with `--words`, on the board that fits the media, for a thread with new posts.
+   An empty list tells only about the pages that it read.
+2. A search engine: `lmt forum search 'claymation commercial' --site forum`.
+3. The web archives, for the older text of a thread that changed: `lmt archive list 'https://forums.lostmediawiki.com/thread/<number>/' --match prefix`.
+   Each page of a long thread has its own copy, at its `?page=` address.
+   For a thread that is gone, `lmt forum thread` reads these copies itself.
 4. The user: give the link of the board and the words for its search page.
    Ask for the text of the results.
 
+## The Discussions and the comments of the wikis
+
+- **The Discussions of a wiki of Fandom.**
+  `lmt forum list lostmediaarchive.fandom.com/f` gives the newest threads and the categories, and `lmt forum thread` reads one thread.
+  The two commands also read the wiki of a franchise.
+- **The comments below an article.**
+  `lmt wiki comments lostmediawiki.com '<title>'` gives them, and the command also reads the wikis of Fandom.
+  A comment often tells of a find, a copy or a dead link before somebody corrects the article.
+
+## A thread of Reddit
+
+Reddit refuses a script (HTTP 403, checked 2026-12), so an agent reads only old captures of a thread in the Wayback Machine.
+`lmt forum thread` with the address of the thread finds the newest capture that has comments, and it writes all posts to one file:
+
+```bash
+lmt forum thread https://www.reddit.com/r/lostmedia/comments/1bq1m72/
+```
+
+- The result has the date of the capture, and later comments are not in it.
+  A warning tells when Reddit counts more comments than the capture holds.
+- Many threads have no capture, and the command then stops with `no_capture`.
+  Give the link to the user, and ask for the text with its comments.
+- An address with no subreddit, such as `redd.it/<ID>`, has no capture.
+  Find the full address with a search for the title.
+- `lmt archive list <address> --match prefix` also lists captures of single comments, which can hold a part that the full capture does not have.
+
 ## Reddit through Arctic Shift
 
-Reddit refuses a script (HTTP 403, checked 2026-12).
 Arctic Shift (`arctic-shift.photon-reddit.com`) is a free archive of Reddit with a public API, and it needs no key.
 **The service can be down for days: it was down on 2026-12-24, with no posts after 2026-12-17.**
 Send one of the lines below one time.
 When it fails, use the routes of the section "When Arctic Shift is down".
-Two of them are the captures in the Wayback Machine and the data files.
+Two of them are `lmt forum thread` and the data files.
 The ID of a post is the part after `/comments/` in its address: `reddit.com/r/lostmedia/comments/102vn86/` has the ID `102vn86`.
 
 **Search the titles of one subreddit**, with a date range of one year or less.
@@ -199,17 +243,16 @@ It can also give HTTP 301 to the same address (checked 2026-12-24).
   It can give a stored answer to a request that somebody sent before, while a new query fails.
   Send `-D -` with the request: `cf-cache-status: STALE` and a large `age` show a stored answer.
 - **The routes that stay:**
-  1. Search the web with a limit to the site, which gives the title and the link of threads: `lmt search 'lostmedia claymation commercial' --site reddit.com`.
-  2. Look for a capture of the thread in the Wayback Machine, also at its `old.reddit.com` address.
-     Use `lmt archive list "https://www.reddit.com/r/<subreddit>/comments/<id>" --in wayback --match prefix`.
-     Trap: some threads have no capture, and some captures do not show the comments.
+  1. Search the web with a limit to the subreddit, which gives the title and the link of threads: `lmt forum search 'claymation commercial' --site reddit`.
+  2. Read the thread from its captures: `lmt forum thread`, as the section "A thread of Reddit" tells.
   3. For a thread whose address you know, get the title, the author and the subreddit from its oEmbed address.
      It is `https://www.reddit.com/oembed?url=<address of the thread>` (checked 2026-12).
      Trap: it gives no text and no comments.
   4. Give the link to the user, and ask for the text.
+     Reddit also gives a browser a check for a person (checked 2026-12), so write this into the line `Tried`.
   5. For a large search, use the data files, which are torrents.
      The file about file hosts and torrents gives them, by subreddit and by month.
-- **Later**, do the search again, and write in the search log that it waits.
+- **Later**, do the search again, and write in `INVESTIGATION.md` that it waits.
 
 ## Other communities
 

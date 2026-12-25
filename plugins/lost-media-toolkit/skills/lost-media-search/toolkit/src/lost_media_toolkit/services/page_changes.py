@@ -9,13 +9,14 @@ from typing import Any
 
 from lost_media_toolkit.client import files, terminal
 from lost_media_toolkit.models.captures import Answer, Capture, Question
+from lost_media_toolkit.models.clean_text import file_text
 from lost_media_toolkit.models.errors import (
     NetworkBlockedError,
     RateLimitedError,
     ServiceFailedError,
     ToolkitError,
 )
-from lost_media_toolkit.models.timestamps import first_second
+from lost_media_toolkit.models.timestamps import first_second, iso
 from lost_media_toolkit.services import archived_page, archives, pages
 
 GOOD = 200
@@ -52,7 +53,7 @@ class Changes:
     compared: int = 0
     left_out: int = 0
     no_difference: int = 0
-    longest_gap: tuple[str, str] | None = None
+    longest_gap: dict[str, str] | None = None
     versions: list[dict[str, Any]] = field(default_factory=list)
     files: list[Path] = field(default_factory=list)
     failure: ToolkitError | None = None
@@ -95,30 +96,30 @@ def _read(row: Capture, before: str | None) -> _Page | None:
 
     `before` is the charset of the captures before it, or None when they do not show it.
     """
+    time = iso(row.timestamp)
     got = archived_page.save(row)
     if got is None:
-        terminal.warn(f"the archive has no body for the capture at {row.timestamp}.")
+        terminal.warn(f"the archive has no body for the capture at {time}.")
         return None
     if got.status not in {GOOD, None}:
         # Two crawls of 2015 give no status in their index, and only the record has it.
         got.path.unlink()
-        terminal.warn(f"the capture at {row.timestamp} has the status {got.status}.")
+        terminal.warn(f"the capture at {time} has the status {got.status}.")
         return None
     body = got.path.read_bytes()
     charset = got.charset
     if not got.declares_charset and not body.isascii():
-        if got.truncated:
+        if got.truncated is True:
             body = pages.with_no_cut_character(body)
         charset = pages.charset_after(body, before) or charset
-    text = pages.page_text(body, got.mime, charset)
-    if text is None:
+    page = pages.page_of(body, got.mime, charset, got.url)
+    if page is None:
         got.path.unlink()
-        terminal.warn(f"the capture at {row.timestamp} is {got.mime}, and not text.")
+        terminal.warn(f"the capture at {time} is {got.mime}, and not text.")
         return None
-    links = pages.links(body, got.url, charset)
-    forms = {SITE_FORM.sub(r"\1", link, count=1): link for link in sorted(links)}
+    forms = {SITE_FORM.sub(r"\1", link, count=1): link for link in sorted(page.links)}
     known = None if body.isascii() else charset
-    return _Page(row, got, forms, frozenset(text.splitlines()), known)
+    return _Page(row, got, forms, frozenset(page.text.splitlines()), known)
 
 
 def _pages(chosen: list[Capture]) -> tuple[list[_Page], ToolkitError | None]:
@@ -127,12 +128,13 @@ def _pages(chosen: list[Capture]) -> tuple[list[_Page], ToolkitError | None]:
     failure: ToolkitError | None = None
     charset: str | None = None
     for number, row in enumerate(chosen, start=1):
-        terminal.progress(f"capture {number} of {len(chosen)}: {row.timestamp}")
+        time = iso(row.timestamp)
+        terminal.progress(f"capture {number} of {len(chosen)}: {time}")
         try:
             page = _read(row, charset)
         except (NetworkBlockedError, RateLimitedError, ServiceFailedError) as error:
             failure = error
-            terminal.warn(f"the capture at {row.timestamp} failed: {error.message}")
+            terminal.warn(f"the capture at {time} failed: {error.message}")
             if isinstance(error, ServiceFailedError):
                 continue
             break
@@ -146,7 +148,7 @@ def _version(row: Capture) -> dict[str, Any]:
     return {
         "archive": row.archive,
         "crawl": row.extra.get("crawl"),
-        "timestamp": row.timestamp,
+        "timestamp": iso(row.timestamp),
         "url": row.url,
         "digest": row.digest,
         "path": None,
@@ -169,14 +171,15 @@ def _difference(before: _Page, page: _Page) -> dict[str, list[str]]:
 def _write_difference(
     url: str, before: _Page, page: _Page, found: dict[str, list[str]]
 ) -> Path:
-    head = f"The changes of {url} from {before.row.timestamp} to {page.row.timestamp}"
+    first, last = iso(before.row.timestamp), iso(page.row.timestamp)
+    head = f"The changes of {url} from {first} to {last}"
     parts = [
         f"{kind.replace('_', ' ')}: {len(values)}\n"
         + "".join(f"{'+' if 'added' in kind else '-'} {value}\n" for value in values)
         for kind, values in found.items()
     ]
     text = "\n".join([f"{head}\n", *parts])
-    return files.write_result(COMMAND, f"{url} difference", "txt", text.encode())
+    return files.write_result(COMMAND, f"{url} difference", "txt", file_text(text))
 
 
 def _compare(changes: Changes, read: list[_Page], different: list[Capture]) -> None:
@@ -205,11 +208,11 @@ def _compare(changes: Changes, read: list[_Page], different: list[Capture]) -> N
                 for kind, values in found.items()
             }
         changes.versions.append(version)
-    changes.longest_gap = max(
-        gaps,
-        key=lambda gap: first_second(gap[1]) - first_second(gap[0]),
-        default=None,
-    )
+    if gaps:
+        since, until = max(
+            gaps, key=lambda gap: first_second(gap[1]) - first_second(gap[0])
+        )
+        changes.longest_gap = {"since": iso(since), "until": iso(until)}
 
 
 def changes_of(

@@ -36,13 +36,14 @@ from lost_media_toolkit.models.search import (
     Query,
     Row,
 )
+from lost_media_toolkit.models.timestamps import seconds_of
 from lost_media_toolkit.services.ledger import Ledger
 
 SERVICE = "kagi"
 URL = "https://kagi.com/api/v1/search"
 NO_RESULTS = "the search gave no results."
 INSTEAD = "use the web search of the harness"
-ADDS = "The key adds `lmt search`"
+ADDS = "The key adds `lmt search` and `lmt forum search`"
 
 # The name of each kind in a request, and the group of the answer that holds it.
 WORKFLOWS = {WEB: "search"}
@@ -65,14 +66,16 @@ IMAGE_FACTS = {"url": "url", "width": "width", "height": "height"}
 TOO_MANY = 429
 ONE_DAY = timedelta(days=1)
 DAY_CHARACTERS = len("2026-12-21")
+MIDNIGHT = "T00:00:00Z"
 TAG = re.compile(r"</?[a-zA-Z][^<>]*>")
 
 
-def search(query: Query, ledger: Ledger) -> Found:
+def search(query: Query, ledger: Ledger, paid: list[Found] | None = None) -> Found:
     """Send one paid search, and give what it found.
 
     The cost limit stops the search before the request, and the ledger gets the
-    line as soon as the answer arrives. A failure there still gives the paid answer.
+    line as soon as the answer arrives. A failure there still gives the paid answer,
+    in the error and in `paid`.
     """
     key = config.require_kagi_key()
     charge = prices.kagi()
@@ -88,7 +91,7 @@ def search(query: Query, ledger: Ledger) -> Found:
                 refused=refusals.append,
             )
         if response.is_success:
-            _count(ledger, charge, query, response)
+            _count(ledger, charge, query, response, [] if paid is None else paid)
         _check(response)
         return _found(query, _groups(response))
     except RateLimitedError as error:
@@ -103,7 +106,11 @@ def search(query: Query, ledger: Ledger) -> Found:
 
 
 def _count(
-    ledger: Ledger, charge: Charge, query: Query, response: httpx.Response
+    ledger: Ledger,
+    charge: Charge,
+    query: Query,
+    response: httpx.Response,
+    paid: list[Found],
 ) -> None:
     """Put the search into the ledger, or stop with the paid answer in the error."""
     try:
@@ -111,6 +118,7 @@ def _count(
     except ToolkitError as error:
         with contextlib.suppress(ServiceFailedError):
             found = _found(query, _groups(response))
+            paid.append(found)
             rows = [*found.results, *found.videos, *found.archived, *found.channels]
             error.partial = Partial(
                 result={"results": [row.as_dict() for row in rows]},
@@ -147,7 +155,7 @@ def request_body(query: Query) -> dict[str, object]:
     lens = {
         "sites_included": list(query.sites),
         "sites_excluded": list(query.not_sites),
-        "file_type": query.file_type,
+        "file_type": query.file_type or "",
     }
     body: dict[str, object] = {
         "query": query.text,
@@ -202,7 +210,7 @@ def _message(response: httpx.Response) -> str:
     told = [
         text
         for each in (listed if isinstance(listed, list) else [])
-        if isinstance(each, dict) and (text := _text(each.get("message")))
+        if isinstance(each, dict) and (text := _text(each.get("message")) or "")
     ]
     words = " ".join(told) or f"{response.status_code} {response.reason_phrase}"
     return f"{words.rstrip('.')}."
@@ -271,7 +279,7 @@ def _found(query: Query, groups: Mapping[str, Any]) -> Found:
         return [
             _row(each, url, kind)
             for each in (listed if isinstance(listed, list) else [])
-            if isinstance(each, dict) and (url := _text(each.get("url")))
+            if isinstance(each, dict) and (url := _text(each.get("url")) or "")
         ]
 
     kind = query.kind
@@ -308,6 +316,8 @@ def _facts(data: object, names: Mapping[str, str]) -> dict[str, object]:
 
 def _row(data: Mapping[str, Any], url: str, kind: str) -> Row:
     facts = _facts(data.get("props"), FACTS)
+    length = facts["duration"]
+    facts["duration"] = seconds_of(length) if isinstance(length, str) else None
     if isinstance(data.get("image"), dict):
         facts["image"] = _facts(data["image"], IMAGE_FACTS)
     return Row(
@@ -315,7 +325,8 @@ def _row(data: Mapping[str, Any], url: str, kind: str) -> Row:
         title=_plain(data.get("title")) or url,
         url=url,
         snippet=_plain(data.get("snippet")),
-        date=_text(data.get("time")),
+        # The service gives a day with no known time as its midnight.
+        date=(_text(data.get("time")) or "").removesuffix(MIDNIGHT) or None,
         facts=facts,
     )
 

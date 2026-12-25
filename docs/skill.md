@@ -42,9 +42,10 @@ The skill holds the method of an investigation and the guide to the toolkit.
     In place of an address, a row can have a search for yt-dlp, a `site:` search for `lmt search`, or a search with `lmt wiki search`.
   - An index of one country that is in a table has its place in the table of its kind, with the country in its first cell, and the region file points to the table in words.
   - A row stays only when its address answers a plain request, when it is a search for a tool, or when it says that the user opens the link.
-- `techniques/intake-and-records.md` holds the forms of the alignment, the brief, the avenues, the steps for the user, the search log, the findings and the contact records.
+- `techniques/intake-and-records.md` holds the forms of the alignment, the brief, the avenues, the steps for the user, the findings and the contact records.
+  It also tells how the agent adds a step to the search log, which `lmt` writes.
   `lmt init` writes the headings of `INVESTIGATION.md`, and the file gives the content of each section.
-  It also writes the forms of an avenue, a form of the target, a step for the user, a finding and a line of the search log, the states of the investigation, and the names of the sections of a contact record.
+  It also writes the forms of an avenue, a form of the target, a step for the user and a finding, the states of the investigation, and the names of the sections of a contact record.
   A test compares each of them with the file.
 
 ## The method
@@ -57,6 +58,9 @@ The method has a start, a scout, an alignment, a brief, the work alone and a rep
 - Only a target that the public can get now, or a request for one step such as one page, needs no brief.
   A long run with no brief has no stop rule and no limits.
 - The first questions come before the scout, because a title that the scout finds can change a memory.
+- The scout has its own step for the search log.
+  An agent can send several searches at the same time and then write them into one line.
+  Such a line does not show which searches ran.
 - One approval covers a long run, so the brief holds each decision: the depth, the cost limit, the stop rule and the standing approvals.
   The user approves the brief itself, because an answer at the alignment comes before the plan is written.
 - The alignment has a form for its message, because the user cannot decide on a part that the agent leaves out.
@@ -67,6 +71,8 @@ The method has a start, a scout, an alignment, a brief, the work alone and a rep
   So it runs `lmt check-stop` before each stop, which compares the state and the avenues in `INVESTIGATION.md` with the stop.
   The command finds an open avenue that the agent overlooked, but it cannot tell if the reason is true.
   It lists the open leads and entries, because an agent can give the user a step that another route does.
+  A lead with no entry and a page that nobody opened in a browser are points, because an agent can stop with both.
+  The output also has the errors and the empty results of the search log with a reminder, because an agent forgets to write what a search gave into `INVESTIGATION.md`.
   The state has a line for the reason of the stop, so a stop with no reason is visible in the file.
   The line is empty again when the work continues, because an old reason would hide the next stop with no reason.
   The line of an avenue shows what is open, so an avenue is not `done` while its line names an open part.
@@ -214,14 +220,16 @@ Its text goes out of the skill when this test fails and the WerZatSong project d
 | The hook `skill reference file length` | Each other Markdown file of the skill has at most 500 lines |
 | The hook `skill sentence length` (`harness sentence-length`) | Each sentence of `SKILL.md` and of a reference file has at most 25 words. The section "How the hook counts a sentence" gives its rules |
 | The toolkit test `test_skill_commands.py` | Each `lmt <command>` in a Markdown file of the skill is a command of the toolkit, each option after it is an option of that command, the template of `INVESTIGATION.md` has the level 2 headings that `techniques/intake-and-records.md` describes, and each `curl` line to a web address sends the User-Agent of the product |
-| The toolkit test `test_investigation.py` | `INVESTIGATION.md` holds the stop rule and the condition of a `done` avenue of `SKILL.md`, the four reasons of a stop in the words of the stop rule, and the forms of an avenue, a form of the target, a step for the user and a finding, and the sections of a contact record, that `techniques/intake-and-records.md` gives, with the states, the mark of a possible breakthrough, the headings of the brief and the line of the search log. The form of the alignment has each depth of `SKILL.md` |
-| The toolkit tests `test_check_stop.py`, `test_check_stop_state.py` and `test_check_stop_open_steps.py` | `lmt check-stop` reads the sections, the five states, the lines of the state, the four reasons and the form of an entry of the template |
+| The toolkit test `test_investigation.py` | `INVESTIGATION.md` holds the stop rule and the condition of a `done` avenue of `SKILL.md`, the four reasons of a stop in the words of the stop rule, and the forms of an avenue, a form of the target, a step for the user and a finding, and the sections of a contact record, that `techniques/intake-and-records.md` gives, with the states, the mark of a possible breakthrough, and the headings of the brief. The form of the alignment has each depth of `SKILL.md` |
+| The toolkit tests `test_check_stop.py`, `test_check_stop_state.py`, `test_check_stop_open_steps.py` and `test_check_stop_points.py` | `lmt check-stop` reads the sections, the five states, the lines of the state, the four reasons and the form of an entry of the template, and the forms of a depth, a lead, a finding and a dead end |
+| The toolkit test `test_examples.py` | Each command and each option in an example of the help exists, with the same check as in `test_skill_commands.py`, and click takes each value |
 | The toolkit test `test_help.py` | The help of a command holds each fact that the skill leaves to it |
 | The toolkit test `test_skill_scripts.py` | The line for closed captions and the line for an old encoding give the correct result on made samples. Python knows each encoding of the table |
 
 The Markdown link check does not see a path in a code span, so the hook `skill structure` checks such paths.
 The toolkit test reads `lmt` and the next word as a command, also in prose.
 It reads the long options after the command up to the end of its code span or line, or to `|`, `;`, `&` or `#`, so give an option in the same code span as its command.
+Such a mark in quotes does not end the command.
 So in prose about the toolkit, put `lmt` in a code span.
 The hook `skill structure` reads each `!` before a backtick as a shell injection of one harness, so write a name that ends with `!` outside a code span.
 

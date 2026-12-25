@@ -6,6 +6,7 @@ from typing import TypedDict, Unpack
 import click
 
 from lost_media_toolkit.commands import output
+from lost_media_toolkit.commands.params import PATH, TimeType
 from lost_media_toolkit.models.errors import Partial, ServiceRefusedError
 from lost_media_toolkit.models.results import Result
 from lost_media_toolkit.services import web_page
@@ -20,7 +21,7 @@ class BrowserOptions(TypedDict):
     url: str
     screenshot: bool
     full_page: bool
-    wait: int
+    wait: float
     out: Path | None
 
 
@@ -66,15 +67,15 @@ def _text(saved: Saved) -> str:
 )
 @click.option(
     "--wait",
-    type=click.IntRange(min=0, max=MOST_WAIT),
-    default=5,
+    type=TimeType(most=MOST_WAIT),
+    default="5",
     show_default=True,
-    metavar="SECONDS",
-    help="The time for the scripts of the page, after its document arrived.",
+    help="The time for the scripts of the page, after its document arrived. T is "
+    f"seconds or MM:SS, up to {MOST_WAIT} s.",
 )
 @click.option(
     "--out",
-    type=click.Path(dir_okay=False, path_type=Path),
+    type=PATH,
     metavar="PATH",
     help="Write the text here, and a screenshot to PATH.png.",
 )

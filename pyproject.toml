@@ -118,6 +118,15 @@ ignore = [
   "TID251", # The test starts the toolkit as an agent does, outside the toolkit.
 ]
 
+[tool.ty.rules]
+all = "error"
+# These three rules refuse each value of the type Any that a function returns or yields, or that a variable gets.
+# The answer of a service is JSON, and a library with no types gives the same.
+# For almost all of these, the corrections are a check of each field, or a cast, which hides the finding and checks nothing.
+unsound-assignment = "ignore"
+unsound-return = "ignore"
+unsound-yield = "ignore"
+
 [tool.ty.terminal]
 # This is also the default of ty. With this line, ty ignores another value in the settings file of a developer.
 error-on-warning = true
@@ -175,46 +184,71 @@ type = "layers"
 containers = ["lost_media_toolkit.commands"]
 layers = [
   "cli",
-  "archive | browser | captions | cost | doctor | find_clip | game_names | gemini | investigation | media | search | torrent | wiki",
-  "archive_options | archive_text | search_options | torrent_text | wiki_options | wiki_text",
-  "output | params",
+  "archive | browser | captions | compare | cost | doctor | find_clip | forum | game_names | gemini | investigation | log | media | search | sheet | text | torrent | wiki",
+  "forum_search",
+  "archive_options | archive_text | forum_text | search_text | torrent_text | wiki_comments | wiki_options | wiki_text",
+  "search_options",
+  "output",
+  "examples | log_rules | params",
 ]
 
 [[tool.importlinter.contracts]]
 # The two archive services share only the format of an archived page and the URL key.
 # The modules above them ask the two services: for a list, for one capture and for the
-# changes of a page.
+# changes of a page. The reader of saved pages is not an archive service, but a saved page
+# has the same format, and the reader of HTML is a part of this format in its own module.
 # The loop over the crawls, the search in an index, the list of crawls and the format of a
 # crawl record are parts of the Common Crawl service in their own modules, because the
 # service is too long for one module.
 # The two commands of the model service share the service and the source of the media.
+# One source of a question is a part of the question, because of the file length.
 # The readers of the answers of the torrent indexes are a part of their service, because
 # of the file length.
-# The reader of the leads and the entries, and the reader of the lines of the entry file,
-# are parts of the check of a stop, because of the file length.
-# The ledger is below the paid services, because each of them uses it.
+# The reader of the leads and the entries, the points on them, the count for the report
+# and the reader of the lines of the entry file are parts of the check of a stop, because
+# of the file length.
+# The search for the parts that two recordings share, and the reader of a recording, are
+# parts of the comparison of recordings, because of the file length. The search for a clip
+# and the comparison share the marks of a sound.
+# The ledger is below the paid services, because each of them uses it. The search log is
+# beside it, because it is a file of the investigation that uses no service.
 # The two wiki services share the API of a wiki, and the text of its pages is a part of
 # the wiki service in its own module, because the service is too long for one module.
+# The community sites are above their readers, and one reader does not import another.
+# The readers of the forum and of Reddit share the choice of the captures of a site, which
+# asks the Wayback Machine. The parser of each one is a part of it, because of the file
+# length, and the two parsers share the links and the pictures of a post. The text of an
+# HTML element is below each reader of HTML.
+# The Discussions of Fandom and the comments of its articles share one interface.
 name = "The services do not import each other, apart from the shared modules and the parts of a service"
 type = "layers"
 containers = ["lost_media_toolkit.services"]
 layers = [
   "page_changes",
   "archived_page",
-  "archives",
-  "captions | clip_match | common_crawl | frames | game_names | gemini | investigation | kagi | local_setup | stop_check | torrent | torrent_indexes | transcription | video_sites | wayback_machine | web_page | web_services | wiki | wikidata",
-  "crawl_reader | media_source | model_service | open_steps | pages | records | torrent_rows | wiki_pages",
-  "crawl_index | crawls | entry_file | ledger | wiki_api",
-  "url_keys",
+  "archives | community | community_checks",
+  "fandom_discussions | proboards | reddit_captures | wiki_comments",
+  "site_captures",
+  "captions | clip_match | common_crawl | compare | frames | game_names | gemini | investigation | kagi | local_setup | preview_frames | saved_page | stop_check | torrent | torrent_indexes | transcription | video_sites | wayback_machine | web_page | web_services | wiki | wikidata",
+  "asked_media",
+  "crawl_reader | fandom_api | media_source | model_service | open_steps | pages | proboards_page | records | reddit_page | report_count | shared_parts | step_points | torrent_rows | wiki_pages",
+  "crawl_index | crawls | entry_file | html_page | ledger | post_html | recording_rows | search_log | wiki_api",
+  "html_text | sound_marks | url_keys",
 ]
 
 [[tool.importlinter.contracts]]
-name = "Only the archive services use the shared archive modules"
+name = "Only the archive services use the shared archive modules, and saved_page uses the format of a page"
 type = "forbidden"
 source_modules = [
+  "lost_media_toolkit.services.asked_media",
   "lost_media_toolkit.services.captions",
   "lost_media_toolkit.services.clip_match",
+  "lost_media_toolkit.services.community",
+  "lost_media_toolkit.services.community_checks",
+  "lost_media_toolkit.services.compare",
   "lost_media_toolkit.services.entry_file",
+  "lost_media_toolkit.services.fandom_api",
+  "lost_media_toolkit.services.fandom_discussions",
   "lost_media_toolkit.services.frames",
   "lost_media_toolkit.services.game_names",
   "lost_media_toolkit.services.gemini",
@@ -222,7 +256,22 @@ source_modules = [
   "lost_media_toolkit.services.kagi",
   "lost_media_toolkit.services.ledger",
   "lost_media_toolkit.services.local_setup",
+  "lost_media_toolkit.services.media_source",
+  "lost_media_toolkit.services.model_service",
   "lost_media_toolkit.services.open_steps",
+  "lost_media_toolkit.services.post_html",
+  "lost_media_toolkit.services.preview_frames",
+  "lost_media_toolkit.services.proboards",
+  "lost_media_toolkit.services.proboards_page",
+  "lost_media_toolkit.services.recording_rows",
+  "lost_media_toolkit.services.reddit_captures",
+  "lost_media_toolkit.services.reddit_page",
+  "lost_media_toolkit.services.report_count",
+  "lost_media_toolkit.services.search_log",
+  "lost_media_toolkit.services.shared_parts",
+  "lost_media_toolkit.services.site_captures",
+  "lost_media_toolkit.services.sound_marks",
+  "lost_media_toolkit.services.step_points",
   "lost_media_toolkit.services.stop_check",
   "lost_media_toolkit.services.torrent",
   "lost_media_toolkit.services.torrent_indexes",
@@ -233,6 +282,7 @@ source_modules = [
   "lost_media_toolkit.services.web_services",
   "lost_media_toolkit.services.wiki",
   "lost_media_toolkit.services.wiki_api",
+  "lost_media_toolkit.services.wiki_comments",
   "lost_media_toolkit.services.wiki_pages",
   "lost_media_toolkit.services.wikidata",
 ]
@@ -240,7 +290,20 @@ forbidden_modules = [
   "lost_media_toolkit.services.crawl_index",
   "lost_media_toolkit.services.crawl_reader",
   "lost_media_toolkit.services.crawls",
+  "lost_media_toolkit.services.html_page",
   "lost_media_toolkit.services.pages",
+  "lost_media_toolkit.services.records",
+  "lost_media_toolkit.services.url_keys",
+]
+
+[[tool.importlinter.contracts]]
+name = "The reader of saved pages uses only the format of a page, and no other archive module"
+type = "forbidden"
+source_modules = ["lost_media_toolkit.services.saved_page"]
+forbidden_modules = [
+  "lost_media_toolkit.services.crawl_index",
+  "lost_media_toolkit.services.crawl_reader",
+  "lost_media_toolkit.services.crawls",
   "lost_media_toolkit.services.records",
   "lost_media_toolkit.services.url_keys",
 ]
@@ -254,7 +317,12 @@ source_modules = [
   "lost_media_toolkit.services.captions",
   "lost_media_toolkit.services.clip_match",
   "lost_media_toolkit.services.common_crawl",
+  "lost_media_toolkit.services.community",
+  "lost_media_toolkit.services.community_checks",
+  "lost_media_toolkit.services.compare",
   "lost_media_toolkit.services.entry_file",
+  "lost_media_toolkit.services.fandom_api",
+  "lost_media_toolkit.services.fandom_discussions",
   "lost_media_toolkit.services.frames",
   "lost_media_toolkit.services.game_names",
   "lost_media_toolkit.services.investigation",
@@ -263,6 +331,20 @@ source_modules = [
   "lost_media_toolkit.services.local_setup",
   "lost_media_toolkit.services.open_steps",
   "lost_media_toolkit.services.page_changes",
+  "lost_media_toolkit.services.post_html",
+  "lost_media_toolkit.services.preview_frames",
+  "lost_media_toolkit.services.proboards",
+  "lost_media_toolkit.services.proboards_page",
+  "lost_media_toolkit.services.recording_rows",
+  "lost_media_toolkit.services.reddit_captures",
+  "lost_media_toolkit.services.reddit_page",
+  "lost_media_toolkit.services.report_count",
+  "lost_media_toolkit.services.saved_page",
+  "lost_media_toolkit.services.search_log",
+  "lost_media_toolkit.services.shared_parts",
+  "lost_media_toolkit.services.site_captures",
+  "lost_media_toolkit.services.sound_marks",
+  "lost_media_toolkit.services.step_points",
   "lost_media_toolkit.services.stop_check",
   "lost_media_toolkit.services.torrent",
   "lost_media_toolkit.services.torrent_indexes",
@@ -272,23 +354,27 @@ source_modules = [
   "lost_media_toolkit.services.web_services",
   "lost_media_toolkit.services.wiki",
   "lost_media_toolkit.services.wiki_api",
+  "lost_media_toolkit.services.wiki_comments",
   "lost_media_toolkit.services.wiki_pages",
   "lost_media_toolkit.services.wikidata",
 ]
 forbidden_modules = [
+  "lost_media_toolkit.services.asked_media",
   "lost_media_toolkit.services.media_source",
   "lost_media_toolkit.services.model_service",
 ]
 
 [[tool.importlinter.contracts]]
-name = "Only the wiki services use the API of a wiki"
+name = "Only the wiki services and the readers of Fandom use the API of a wiki"
 type = "forbidden"
 source_modules = [
   "lost_media_toolkit.services.archived_page",
   "lost_media_toolkit.services.archives",
+  "lost_media_toolkit.services.asked_media",
   "lost_media_toolkit.services.captions",
   "lost_media_toolkit.services.clip_match",
   "lost_media_toolkit.services.common_crawl",
+  "lost_media_toolkit.services.compare",
   "lost_media_toolkit.services.crawl_index",
   "lost_media_toolkit.services.crawl_reader",
   "lost_media_toolkit.services.crawls",
@@ -296,6 +382,7 @@ source_modules = [
   "lost_media_toolkit.services.frames",
   "lost_media_toolkit.services.game_names",
   "lost_media_toolkit.services.gemini",
+  "lost_media_toolkit.services.html_page",
   "lost_media_toolkit.services.investigation",
   "lost_media_toolkit.services.kagi",
   "lost_media_toolkit.services.ledger",
@@ -305,7 +392,21 @@ source_modules = [
   "lost_media_toolkit.services.open_steps",
   "lost_media_toolkit.services.page_changes",
   "lost_media_toolkit.services.pages",
+  "lost_media_toolkit.services.post_html",
+  "lost_media_toolkit.services.preview_frames",
+  "lost_media_toolkit.services.proboards",
+  "lost_media_toolkit.services.proboards_page",
+  "lost_media_toolkit.services.recording_rows",
   "lost_media_toolkit.services.records",
+  "lost_media_toolkit.services.reddit_captures",
+  "lost_media_toolkit.services.reddit_page",
+  "lost_media_toolkit.services.report_count",
+  "lost_media_toolkit.services.saved_page",
+  "lost_media_toolkit.services.search_log",
+  "lost_media_toolkit.services.shared_parts",
+  "lost_media_toolkit.services.site_captures",
+  "lost_media_toolkit.services.sound_marks",
+  "lost_media_toolkit.services.step_points",
   "lost_media_toolkit.services.stop_check",
   "lost_media_toolkit.services.torrent",
   "lost_media_toolkit.services.torrent_indexes",
@@ -323,24 +424,27 @@ forbidden_modules = [
 ]
 
 [[tool.importlinter.contracts]]
-name = "The boundaries keep their order: ffmpeg starts a process, and the state folder, the terminal and the ports are below the others"
+name = "The boundaries keep their order: a sheet uses the image encoder, ffmpeg starts a process, and the state folder, the terminal and the ports are below the others"
 type = "layers"
 containers = ["lost_media_toolkit.client"]
 layers = [
+  "contact_sheet",
   "bittorrent | browser | ffmpeg | files | http | video",
   "network | policies | process | web_file",
   "ports | state | terminal",
 ]
 
 [[tool.importlinter.contracts]]
-name = "The models keep their order: the transcript, then the results, then the configuration, then the errors"
+name = "The models keep their order: the transcript and the threads, then the results, then the configuration, then the errors, then the codes"
 type = "layers"
 containers = ["lost_media_toolkit.models"]
 layers = [
-  "transcript",
+  "threads | transcript",
   "captures | media | prices | results | search | site_sets | timestamps | torrent_files",
+  "clean_text",
   "config",
   "errors",
+  "codes",
 ]
 
 [tool.commitizen]

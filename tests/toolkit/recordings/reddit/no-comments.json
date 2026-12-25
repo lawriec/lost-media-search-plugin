@@ -1,0 +1,16 @@
+{
+  "service": "The captures of Reddit in the Wayback Machine",
+  "recorded": "2026-12-24",
+  "request": {
+    "method": "GET",
+    "url": "https://web.archive.org/web/20250915005311id_/https://www.reddit.com/r/lostmedia/comments/1clnxrk/talk_any_lostmedia_cold_cases_comes_to_mind/"
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "text/html; charset=utf-8",
+      "memento-datetime": "Mon, 15 Sep 2025 00:53:11 GMT"
+    },
+    "text": "<html><body>\n<shreddit-post author=\"member-10\" comment-count=\"94\" content-href=\"https://www.reddit.com/r/lostmedia/comments/1clnxrk/talk_any_lostmedia_cold_cases_comes_to_mind/\" created-timestamp=\"2024-05-06T16:53:01.606000+0000\" id=\"t3_1clnxrk\" post-title=\"[talk] Any Lostmedia cold cases comes to mind?\">\n\n<div slot=\"related-community-recommendation\">\n</div> <h1 id=\"post-title-t3_1clnxrk\" slot=\"title\">\n       [talk] Any Lostmedia cold cases comes to mind? <faceplate-perfmark></faceplate-perfmark>\n</h1>\n<shreddit-post-flair slot=\"post-flair\">\n\n</shreddit-post-flair>\n<div slot=\"text-body\">\n<div>\n<div class=\"md\" id=\"t3_1clnxrk-post-rtjson-content\">\n<p>\n      Hello everyone!\n    </p><p>\n      I hope you're all doing well. I'm reaching out to all of you because I'm on a quest for something specific: Lostmedia cold cases. Now, I'm not just talking about any lost media here—I'm after those elusive cases that once had the internet buzzing with excitement, filled with leads, dead ends, and speculation, only to gradually fade into obscurity. You know the type, right?\n    </p><p>\n      What I'm really interested in are the older cases, the ones that have been buried in the depths of internet history but still linger in the back of our minds. So, if you have any such cases in mind, ones that had a lot of talk surrounding them back in the day but have since been forgotten, I'd love to hear about them.\n    </p><p>\n      Feel free to share any sources or information you have—it's all welcome and appreciated. Let's see if we can unearth some of these forgotten gems together!\n    </p><p>\n      Thanks in advance for your help.\n    </p>\n</div>\n<div class=\"md\" id=\"t3_1clnxrk-overflow-cover\"></div>\n\n</div>\n</div>\n<div slot=\"post-archived-banner\"><span> \n<span> Archived post. New comments cannot be posted and votes cannot be cast. </span> </span></div>\n<faceplate-dropdown-menu slot=\"ssr-share-button\">\n\n</faceplate-dropdown-menu>\n</shreddit-post>\n</body></html>"
+  }
+}

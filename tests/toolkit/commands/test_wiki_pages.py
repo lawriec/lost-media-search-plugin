@@ -2,7 +2,6 @@
 
 from pathlib import Path
 
-import httpx
 import pytest
 
 from tests.toolkit.commands.wiki_run import (
@@ -10,6 +9,7 @@ from tests.toolkit.commands.wiki_run import (
     LOST,
     WIKIPEDIA,
     add,
+    answer_of,
     params,
     passed,
     read,
@@ -53,10 +53,10 @@ def test_a_page_gives_its_text_its_sections_and_its_links(web: FakeWeb) -> None:
     assert row["sections"][0] == {"number": "1", "level": 2, "title": "Synopsis"}
     assert "https://youtu.be/LgaTyuBBU7E" in row["external_links"]
     assert row["languages"] == []
-    text = read(result["text_path"])
+    text = read(result["path"])
     assert text.startswith("{{InfoboxLost")
     assert row["characters"] == len(text)
-    assert envelope["files"] == [result["text_path"]]
+    assert envelope["files"] == [result["path"]]
 
 
 def test_a_page_with_many_links_shows_the_start_of_each_list(web: FakeWeb) -> None:
@@ -70,7 +70,7 @@ def test_a_page_with_many_links_shows_the_start_of_each_list(web: FakeWeb) -> No
     assert len(row["external_links"]) == SHOWN
     assert {"language", "title", "url"} == set(row["languages"][0])
     text_path, full = envelope["files"]
-    assert envelope["result"]["text_path"] == text_path
+    assert envelope["result"]["path"] == text_path
     assert "The full lists are in" in envelope["summary"]
     assert read(full).count('"http') > LINKS
 
@@ -84,8 +84,8 @@ def test_the_plain_text_shows_the_start_of_each_list(web: FakeWeb) -> None:
     assert f"External links ({LINKS}):" in lines
     assert f"  and {LINKS - SHOWN} more" in lines
     assert "  1 Plot" in lines
-    assert lines[1].startswith("The text: ")
-    path = lines[-1].rpartition(" ")[2].removesuffix(".")
+    assert lines[2].startswith("The text: ")
+    path = lines[0].rpartition(" ")[2].removesuffix(".")
     assert len(read(path).splitlines()) > len(lines)
 
 
@@ -102,7 +102,7 @@ def test_a_section_and_an_old_revision_are_parts_of_a_page(web: FakeWeb) -> None
     first = section["pages"][0]["sections"][0]
     assert (first["number"], first["title"]) == ("3", "Production")
     assert old["pages"][0]["revision"] == OLD
-    assert old["text_path"] == str(Path("old.txt").resolve())
+    assert old["path"] == str(Path("old.txt").resolve())
 
 
 def test_a_revision_of_another_page_gives_a_warning(web: FakeWeb) -> None:
@@ -126,8 +126,8 @@ def test_a_long_text_shows_the_path_of_the_page(web: FakeWeb) -> None:
 
     lines, _errors = text_of("page", LOST, "A")
 
-    assert lines[1].startswith("The text: ")
-    assert "These are 5 of" in lines[-1]
+    assert lines[0].startswith("The first 5 lines are here, and all ")
+    assert lines[2].startswith("The text: ")
 
 
 def test_plain_gives_the_text_with_no_markup(web: FakeWeb) -> None:
@@ -174,7 +174,7 @@ def test_a_page_that_does_not_exist_names_the_log(web: FakeWeb) -> None:
     assert code == 0
     [row] = envelope["result"]["pages"]
     assert (row["title"], row["missing"]) == (DELETED, True)
-    assert envelope["result"]["text_path"] is None
+    assert envelope["result"]["path"] is None
     assert envelope["files"] == []
     assert "lmt wiki log" in envelope["warnings"][0]
 
@@ -192,7 +192,7 @@ def test_many_pages_go_in_one_request(web: FakeWeb) -> None:
     [found] = [row for row in rows.values() if not row["missing"]]
     assert found["redirected_from"] == OLD_TITLE
     assert found["sections"] is None
-    text = read(envelope["result"]["text_path"])
+    text = read(envelope["result"]["path"])
     assert text.startswith(f"===== {found['title']} | https://lostmediawiki.com/")
     assert "{{InfoboxLost" in text
 
@@ -218,7 +218,7 @@ def test_two_titles_of_one_page_give_a_row_each(web: FakeWeb) -> None:
     rows = result["pages"]
     assert [row["title"] for row in rows] == [current, current]
     assert [row["redirected_from"] for row in rows] == [OLD_TITLE, None]
-    assert read(result["text_path"]).count("=====\n") == 1
+    assert read(result["path"]).count("=====\n") == 1
 
 
 def test_a_page_with_two_old_titles_names_the_typed_one(web: FakeWeb) -> None:
@@ -252,25 +252,6 @@ def test_a_title_of_another_wiki_is_missing(web: FakeWeb) -> None:
     assert "does not have fr:Paris, de:Berlin" in envelope["warnings"][0]
 
 
-def answer_of(*titles: str, more: str | None = None) -> httpx.Response:
-    """Give the answer for these pages. With `more`, the last one has no text yet.
-
-    The test makes it by hand, because a real one with so many pages is large.
-    """
-    pages: list[dict[str, object]] = [
-        {
-            "title": title,
-            "revisions": [{"revid": 1, "slots": {"main": {"content": title}}}],
-        }
-        for title in titles
-    ]
-    data: dict[str, object] = {"query": {"pages": pages}}
-    if more is not None:
-        pages.append({"title": more})
-        data["continue"] = {"rvcontinue": "7", "continue": "||"}
-    return json_answer(data)
-
-
 def test_an_answer_that_is_too_long_comes_in_parts(web: FakeWeb) -> None:
     """The wiki leaves out the text of some pages, and gives a place for the rest."""
     add(web, LOST, answer_of("A", more="B"), answer_of("B"))
@@ -279,7 +260,7 @@ def test_an_answer_that_is_too_long_comes_in_parts(web: FakeWeb) -> None:
 
     assert params(web)["rvcontinue"] == "7"
     assert [row["missing"] for row in result["pages"]] == [False, False]
-    assert read(result["text_path"]).endswith("=====\nB")
+    assert read(result["path"]).endswith("=====\nB")
 
 
 def test_long_titles_go_in_more_requests(web: FakeWeb) -> None:
@@ -291,25 +272,6 @@ def test_long_titles_go_in_more_requests(web: FakeWeb) -> None:
 
     assert [params(web, at)["titles"].count("|") for at in (1, 2)] == [1, 1]
     assert len(result["pages"]) == len(long)
-
-
-def test_a_rate_limit_keeps_the_pages_so_far(web: FakeWeb) -> None:
-    """The first request of a command has nothing to keep."""
-    titles = [f"Page {number}" for number in range(51)]
-    waiting = httpx.Response(429, headers={"Retry-After": "900"})
-    add(web, LOST, answer_of(*titles[:50]), waiting, waiting)
-
-    code, envelope = run("page", LOST, *titles)
-    other, nothing = run("page", LOST, "A", "B")
-
-    assert (code, other) == (5, 5)
-    text_path = envelope["result"]["text_path"]
-    assert text_path in envelope["files"]
-    assert "Page 49" in read(text_path)
-    assert nothing["result"] is None
-    assert envelope["result"]["not_read"] == ["Page 50"]
-    assert "with the titles in not_read" in envelope["error"]["next"]
-    assert "run the same command again" in nothing["error"]["next"]
 
 
 @pytest.mark.parametrize(
@@ -328,3 +290,16 @@ def test_options_that_do_not_go_together_send_nothing(
 
     assert (code, envelope["error"]["code"]) == (2, "invalid_input")
     assert web.requests == []
+
+
+def test_an_answer_with_no_pages_keeps_the_other_texts(web: FakeWeb) -> None:
+    """The titles of that request are in not_read, and the texts so far stay."""
+    titles = [f"Title {number}" for number in range(60)]
+    add(web, LOST, "pages", json_answer({"batchcomplete": True}))
+
+    code, envelope = run("page", LOST, *titles)
+
+    assert code != 0
+    assert envelope["error"]["code"] == "bad_answer"
+    not_read = envelope["result"]["not_read"]
+    assert [each["title"] for each in not_read] == titles[50:]

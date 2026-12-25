@@ -16,6 +16,7 @@ import httpx
 from lost_media_toolkit.client import http, state
 from lost_media_toolkit.client.policies import HostPolicy
 from lost_media_toolkit.models.errors import (
+    NOTHING_SENT,
     SAME_COMMAND,
     InvalidInputError,
     ServiceFailedError,
@@ -42,7 +43,6 @@ FOLDER = "wiki"
 FORM = {"format": "json", "formatversion": "2"}
 SITE = {"action": "query", "meta": "siteinfo", "siprop": "general|namespaces"}
 CATEGORIES = 14
-NOTHING_SENT = "the command sent no request."
 ADDRESS_ADVICE = (
     "give the host of the wiki, such as lostmediawiki.com or "
     "lostmedia.fandom.com/es, or the full address of its api.php."
@@ -207,6 +207,14 @@ def _places(typed: str) -> tuple[str, tuple[str, ...]]:
         return f"{base}{path.removesuffix(SCRIPT)}", (SCRIPT,)
     is_fandom = url.host.endswith(FANDOM)
     return f"{base}{path}", PATHS[::-1] if is_fandom else PATHS
+
+
+def query_of(data: dict[str, Any], api: str) -> dict[str, Any]:
+    """Give the main part of an answer, or stop when it has none."""
+    query = data.get("query")
+    if not isinstance(query, dict):
+        raise _bad_answer(httpx.URL(api).host)
+    return query
 
 
 def _wiki_of(data: dict[str, Any], url: httpx.URL) -> Wiki:

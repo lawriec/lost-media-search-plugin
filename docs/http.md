@@ -11,7 +11,7 @@ Chromium sends the requests of `lmt browser`, as `docs/browser.md` tells.
 
 - The User-Agent is `lost-media-toolkit/<version>`.
 - `HostPolicy` in `client/policies.py` gives the rules for one host: the connect time limit, the read time limit, the minimum interval, the number of tries, the first wait, the shortest wait, the statuses that mean a rate limit, and the temporary errors in a good answer.
-  `POLICIES` holds the archive hosts, the search service and the torrent indexes, and a caller can give its own policy.
+  `POLICIES` holds the archive hosts, the search service, the torrent indexes and the forum of the Lost Media Wiki, and a caller can give its own policy.
 - Before each request to a host with an interval, `state.pace` waits for the rest of the interval.
   The time of the last request is in a file of the state folder, under a lock, so the pacing works across processes.
 - The client sends a request again after 429, 500, 502, 503, 504, a network error, a protocol error of the server, or a time-out, also while the body arrives.
@@ -30,7 +30,13 @@ Chromium sends the requests of `lmt browser`, as `docs/browser.md` tells.
   `check_ok` stops at a status that the command does not allow, and `json_body` also stops when the body is not JSON, for example an error page in HTML.
 - `download` writes a body to a temporary file a part at a time, and puts it at its path only when the full body arrived.
   Its `allow` names statuses that are not a success but still have a body to keep, such as an archived 404 page.
+  Its `most` is the largest size in bytes, which stops the download with `bad_answer`, also when the server names no length.
   After an error, there is no file.
+- `redirects` of `HostPolicy` tells where a redirect can go: `everywhere`, `site` for a host with the same last two names, or `none`.
+  The Internet Archive, the forum of the Lost Media Wiki and `fandom_api.py` have `site`, so the client sends nothing to another site after a redirect, and gives `bad_answer`.
+  The model service has `none`, because its requests hold a key.
+- A redirect gets no wait of its own.
+  For example, a zip file of `archive.org` comes from a server such as `ia800406.us.archive.org`.
 - `get_part` gets a range of bytes of a file.
   A server that ignores the range gives the code `no_range`, and the client does not read the full file.
 - `post` sends JSON data, or the bytes of a file when `body` is a `Path`.
@@ -51,6 +57,7 @@ The rules of each host:
 | `data.commoncrawl.org` | 0.5 s | 3, 10 s, and never less than 10 s | 403, 429 and 503 |
 | `kagi.com` | 0.6 s | 5, 2 s | 429 |
 | `apibay.org`, `bt4gprx.com`, `bitsearch.eu`, `nyaa.si`, `filemood.com` | 5 s | 2, 7 s, and never less than 7 s | 429 |
+| `forums.lostmediawiki.com` | 10 s | 3, 10 s | 429 |
 | Each wiki, also Wikidata, with the policy of `wiki_api.py` | 5 s | 5, 2 s | 429, and the temporary errors that `docs/wiki.md` names |
 | Another host | None | 5, 2 s | 429 |
 | Each host of `lmt browser` | 5 s between two pages | 1 | None |
@@ -92,7 +99,7 @@ yt-dlp, ia and uv are other programs: they get the same environment and read it 
 - Each message names the variable, but `certificate_not_trusted` names the host.
 - The last three codes are a `NetworkBlockedError` and not a `ServiceFailedError`.
   So a service that continues after a failed request stops here, because the cause is usually the same for its next request.
-  `lmt archive` with two archives asks each one, and `each_archive_failed` has the next step of each.
+  `lmt archive` with two archives asks each one, and the error of a call where the two fail has the next step of each.
   `lmt torrent search` continues after `certificate_not_trusted`, because each index is another site.
 - For a check of `lmt doctor`, `certificate_not_trusted` is the state `down`, because the site or the network can be the cause.
   The checks yt-dlp and ia give `fail` for it when `uvx` cannot get the tool.

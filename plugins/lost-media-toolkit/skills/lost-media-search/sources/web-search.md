@@ -46,6 +46,7 @@ lmt search '"About Dressy Sally" Pinwheel'
   Read them too, because they can have an address that the main list does not have.
 - **Reddit.**
   Limit the search to one subreddit: `lmt search 'clockman' --site reddit.com/r/lostmedia`.
+  `lmt forum search` makes this search together with two other community sites, and `lmt forum thread` reads a thread that it found.
 
 ## Operators and filters
 
@@ -103,7 +104,7 @@ Each one takes a year, a month or a day, such as `2005`, `2005-06` or `2005-06-0
 - **Media that became popular.**
   To get the older forum posts, use `--to` with the day before the find or the first article.
 - **News since the last entry in the search log.**
-  Use `--from` with the date of the entry.
+  Use `--from` with the date of the entry, which `lmt log` gives.
 
 ```bash
 lmt search 'lost media found' --from 2026-11-01

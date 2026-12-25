@@ -3,9 +3,9 @@
 import re
 from pathlib import Path
 
-import click
-from lost_media_toolkit.commands.cli import main
 from lost_media_toolkit.services import web_page
+
+from tests.toolkit.command_lines import unknown_commands, unknown_options
 
 SKILL = (
     Path(__file__).resolve().parents[3]
@@ -14,68 +14,8 @@ SKILL = (
     / "skills"
     / "lost-media-search"
 )
-NAMED = re.compile(r"\blmt ([a-z][a-z-]*)(?: ([a-z][a-z-]*))?")
-CALL = re.compile(r"\blmt ([a-z][a-z-]*)((?: [^`\n|;&#]*)?)")
-OPTION = re.compile(r"(?<![\w-])--[a-z][a-z0-9-]*")
-QUOTED = re.compile(r"\"[^\"]*\"|'[^']*'")
 WEB_REQUEST = re.compile(r"\bcurl (?:\\\n|[^`\n])*https?://(?:\\\n|[^`\n])*")
 CLIENT = '-A "lost-media-toolkit"'
-
-
-def unknown_commands(text: str) -> list[str]:
-    """Give each `lmt <command>` in `text` that the toolkit does not have.
-
-    A word after a group, such as `torrent`, must be one of its commands.
-    """
-    context = click.Context(main)
-    unknown: list[str] = []
-    for match in NAMED.finditer(text):
-        name, word = match.groups()
-        command = main.get_command(context, name)
-        if command is None:
-            unknown.append(f"lmt {name}")
-        elif (
-            isinstance(command, click.Group)
-            and word is not None
-            and command.get_command(context, word) is None
-        ):
-            unknown.append(f"lmt {name} {word}")
-    return unknown
-
-
-def options_of(command: click.Command) -> set[str]:
-    """Give each option name of `command`, with its help option."""
-    names: set[str] = set()
-    for param in command.get_params(click.Context(command)):
-        names.update(param.opts)
-        names.update(param.secondary_opts)
-    return names
-
-
-def unknown_options(text: str) -> list[str]:
-    """Give each option after an `lmt` command in `text` that the command does not have.
-
-    The command ends at the end of its code span or line, or at `|`, `;`, `&` or `#`.
-    Text in quotes is an argument, not an option.
-    """
-    context = click.Context(main)
-    unknown: list[str] = []
-    for match in CALL.finditer(text):
-        name, rest = match.groups()
-        command = main.get_command(context, name)
-        label = f"lmt {name}"
-        if isinstance(command, click.Group):
-            word, _, rest = rest.strip().partition(" ")
-            command = command.get_command(context, word)
-            label = f"{label} {word}"
-        if command is None:
-            continue
-        unknown.extend(
-            f"{label} {option}"
-            for option in OPTION.findall(QUOTED.sub("", rest))
-            if option not in options_of(command)
-        )
-    return unknown
 
 
 def unnamed_requests(text: str) -> list[str]:
@@ -127,6 +67,17 @@ def test_an_option_after_a_pipe_belongs_to_the_next_program() -> None:
     text = "`lmt doctor --json | jq --raw-output .ok`"
 
     assert unknown_options(text) == []
+
+
+def test_a_mark_in_quotes_does_not_end_the_command() -> None:
+    """An address can hold `&`, and an apostrophe in prose opens no quotation."""
+    quoted = '`lmt archive get "example.com/?a=1&b=2" --txt`'
+    prose = (
+        "Run lmt text on the page's file; then lmt doctor --bad gives the tool's state"
+    )
+
+    assert unknown_options(quoted) == ["lmt archive get --txt"]
+    assert unknown_options(prose) == ["lmt doctor --bad"]
 
 
 def test_a_quoted_argument_and_a_shell_comment_hold_no_option() -> None:

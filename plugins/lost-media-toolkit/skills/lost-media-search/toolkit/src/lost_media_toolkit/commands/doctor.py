@@ -13,7 +13,7 @@ import click
 
 from lost_media_toolkit.client import terminal
 from lost_media_toolkit.commands import output
-from lost_media_toolkit.commands.params import refuse
+from lost_media_toolkit.commands.params import NAMES, join, refuse
 from lost_media_toolkit.models.errors import (
     InvalidInputError,
     Partial,
@@ -23,6 +23,7 @@ from lost_media_toolkit.models.errors import (
 from lost_media_toolkit.models.results import Check, DoctorCheck, Result, sentence
 from lost_media_toolkit.services import (
     common_crawl,
+    community_checks,
     gemini,
     kagi,
     local_setup,
@@ -45,6 +46,7 @@ WEB: tuple[Source, ...] = (
     wayback_machine.doctor_checks,
     common_crawl.doctor_checks,
     torrent_indexes.doctor_checks,
+    community_checks.doctor_checks,
 )
 OTHERS: tuple[Source, ...] = (
     kagi.doctor_checks,
@@ -169,10 +171,10 @@ def _services(results: list[Check], *, local: bool, only: bool) -> str:
 )
 @click.option(
     "--only",
+    type=NAMES,
     multiple=True,
-    metavar="NAME",
-    help="Run only this check, such as youtube-captions or 'YouTube captions'. You can "
-    "repeat the option.",
+    callback=join,
+    help="Run only these checks, such as youtube-captions or 'YouTube captions'.",
 )
 def doctor(*, local: bool, only: tuple[str, ...]) -> Result:
     """Check each tool and service with one real call, and give each remedy.

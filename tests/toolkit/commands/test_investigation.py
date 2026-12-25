@@ -55,7 +55,7 @@ def headings(entry: str) -> list[str]:
 
 
 def test_init_makes_the_folder_with_the_entry_file(tmp_path: Path) -> None:
-    """The folder holds INVESTIGATION.md, a search log and three folders."""
+    """The folder holds INVESTIGATION.md and three folders."""
     result = CliRunner().invoke(main, ["init", "test-case", "--in", str(tmp_path)])
 
     folder = tmp_path / "test-case"
@@ -65,7 +65,6 @@ def test_init_makes_the_folder_with_the_entry_file(tmp_path: Path) -> None:
         "contacts",
         "files",
         "posts",
-        "search-log.md",
     ]
     assert all((folder / name).is_dir() for name in ("contacts", "posts", "files"))
 
@@ -254,19 +253,6 @@ def test_the_plain_text_gives_the_path_and_the_next_step(tmp_path: Path) -> None
     assert "INVESTIGATION.md" in result.stdout
 
 
-def test_the_search_log_shows_the_form_of_a_line(tmp_path: Path) -> None:
-    """The new log has no search, and a note gives the form that the skill gives."""
-    CliRunner().invoke(main, ["init", "case", "--in", str(tmp_path)])
-
-    log = (tmp_path / "case" / "search-log.md").read_text(encoding="utf-8")
-    records = (SKILL / "techniques" / "intake-and-records.md").read_text("utf-8")
-    form = next(line for line in records.splitlines() if line.startswith("- <date> |"))
-    assert log.startswith("<!-- Write one line for each search")
-    assert "Give the full query or address in each line" in log
-    assert form in log
-    assert log.rstrip().endswith("-->")
-
-
 @pytest.mark.parametrize("options", [(), ("--json",)])
 def test_the_result_tells_the_agent_to_read_the_entry_file_first(
     tmp_path: Path, options: tuple[str, ...]
@@ -286,10 +272,9 @@ def test_the_result_asks_for_the_records_of_a_task_with_no_brief(
 
     next_step = json.loads(result.stdout)["result"]["next"]
     assert "Keep records also when there is no brief." in next_step
-    assert "one line into search-log.md for each search" in next_step
-    form = next_step.splitlines()[-1]
-    assert form.startswith("- <date> |")
-    assert form in (tmp_path / "case" / "search-log.md").read_text(encoding="utf-8")
+    assert "writes its own line into search-log.jsonl" in next_step
+    assert "`lmt log add` for each other search and page" in next_step
+    assert "one line for each, with its exact input" in next_step
     assert f"Run each lmt command in {tmp_path / 'case'}." in next_step
 
 
@@ -346,4 +331,4 @@ def test_a_folder_that_cannot_be_made_is_a_usage_error(tmp_path: Path) -> None:
         parent.chmod(0o700)
 
     assert result.exit_code == click.UsageError.exit_code
-    assert json.loads(result.stdout)["error"]["code"] == "folder_not_made"
+    assert json.loads(result.stdout)["error"]["code"] == "not_writable"

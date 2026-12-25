@@ -90,16 +90,37 @@ def test_a_small_result_shows_each_item() -> None:
 
 
 def test_a_result_with_more_than_25_items_goes_to_a_file(in_tmp: Path) -> None:
-    """Stdout gives the path, the count and the first 5 items."""
+    """The first line gives the count and the path, and the first 5 items follow."""
     result = run(items(26))
 
     path = in_tmp / "files" / "20261221-090507-demo-q.txt"
     assert path.read_text(encoding="utf-8").splitlines()[-1] == "- item 25"
     assert result.stdout.splitlines() == [
+        f"26 results. The first 5 are here, and all 26 are in {path}.",
         "26 results for q:",
         *[f"- item {n}" for n in range(5)],
-        f"These are 5 of 26 items. All of them are in {path}.",
     ]
+
+
+def test_the_first_line_takes_the_place_of_the_heading() -> None:
+    """The count is there one time, and the other lines of the heading stay."""
+    large = items(26)
+    large.text = "26 results:\nA note."
+
+    lines = run(large).stdout.splitlines()
+
+    assert lines[0].startswith("26 results. The first 5 are here, and all 26 are in ")
+    assert lines[1:3] == ["A note.", "- item 0"]
+
+
+def test_a_few_long_items_are_all_on_stdout() -> None:
+    """The file has no more rows, so the first line does not tell of more."""
+    rows = ["x" * 1500] * 3
+
+    lines = run(Result("3 rows", items=rows, items_field="rows")).stdout.splitlines()
+
+    assert lines[0].startswith("3 rows. The full text is in ")
+    assert lines[1:] == rows
 
 
 def test_a_result_with_more_than_4000_characters_goes_to_a_file(in_tmp: Path) -> None:
@@ -109,8 +130,9 @@ def test_a_result_with_more_than_4000_characters_goes_to_a_file(in_tmp: Path) ->
     result = run(long)
 
     assert (in_tmp / "files" / "20261221-090507-demo.txt").exists()
-    assert result.stdout.splitlines()[:5] == ["x" * 100] * 5
-    assert "These are 5 of 41 lines." in result.stdout
+    first, *lines = result.stdout.splitlines()
+    assert first.startswith("The first 5 lines are here, and all 41 are in ")
+    assert lines == ["x" * 100] * 5
 
 
 def test_a_large_json_result_keeps_5_items_and_names_the_file(in_tmp: Path) -> None:
@@ -123,7 +145,7 @@ def test_a_large_json_result_keeps_5_items_and_names_the_file(in_tmp: Path) -> N
     assert envelope["files"] == [str(path)]
     assert (
         envelope["summary"]
-        == f"30 results. These are 5 of 30 items. All of them are in {path}."
+        == f"30 results. The first 5 are here, and all 30 are in {path}."
     )
     assert json.loads(path.read_text(encoding="utf-8")) == items(30).data
 
@@ -145,6 +167,7 @@ def test_an_error_can_keep_a_partial_result(in_tmp: Path) -> None:
             message,
             not_done="parts 3 to 6.",
             next_step="run the same command tomorrow.",
+            code="daily_limit",
             partial=Partial(
                 result={"parts_done": 2},
                 files=[Path("files/t.txt")],
@@ -233,7 +256,9 @@ def test_the_json_summary_counts_the_list_of_the_data() -> None:
 
     envelope = json.loads(run(large, "--json").stdout)
 
-    assert envelope["summary"].startswith("30 rows. These are 5 of 30 items.")
+    assert envelope["summary"].startswith(
+        "30 rows. The first 5 are here, and all 30 are in "
+    )
     assert len(envelope["result"]["rows"]) == output.SHOWN_ITEMS
 
 
@@ -250,3 +275,49 @@ def test_a_large_json_result_in_a_read_only_folder_stays_whole(in_tmp: Path) -> 
     envelope = json.loads(result.stdout)
     assert envelope["result"] == items(30).data
     assert envelope["warnings"][0].startswith("the result file cannot be written")
+
+
+def stopped(rows: Result, *args: str) -> Invocation:
+    """Run a command that a service stops after it has these rows."""
+
+    @output.command("demo")
+    def demo() -> Result:
+        message = "the service stopped."
+        raise RateLimitedError(
+            message,
+            not_done="the other rows.",
+            next_step="wait.",
+            code="rate_limited",
+            partial=output.partial("demo", rows),
+        )
+
+    return CliRunner().invoke(demo, list(args))
+
+
+def test_a_large_partial_result_names_its_file(in_tmp: Path) -> None:
+    """An agent that sees 5 rows must know that there are more.
+
+    Each form of the output writes only the file that it names.
+    """
+    envelope = json.loads(stopped(items(30), "--json").stdout)
+    names = [path.name for path in in_tmp.rglob("*") if path.is_file()]
+    shown = stopped(items(30)).stdout
+
+    [path] = envelope["files"]
+    assert names == [Path(path).name]
+    assert envelope["summary"].startswith("the service stopped. ")
+    assert "The first 5 are here, and all 30 are in" in envelope["summary"]
+    assert "The first 5 are here, and all 30 are in" in shown
+
+
+def test_a_control_character_of_a_site_does_not_reach_the_terminal() -> None:
+    """A terminal reads such a character as a command. JSON gives it as its code."""
+    word = "a\x1b]0;b\x07\u202ec\td"
+    result = Result(summary="one", text=word, data={"word": word})
+
+    plain, given = run(result).stdout, run(result, "--json").stdout
+
+    assert plain == "a]0;bc\td\n"
+    assert "\x1b" not in given
+    assert "\u202e" not in given
+    assert json.loads(given)["result"] == {"word": word}

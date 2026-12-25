@@ -10,17 +10,20 @@ import re
 import textwrap
 from dataclasses import dataclass
 from pathlib import Path
+from typing import override
 
 MAX_QUOTE = 160
 
 COMMENT = re.compile(r"<!--.*?-->", re.DOTALL)
 HEADING = re.compile(r" {0,3}(#{2,6})\s+(.+)")
 # The marks of a list, a table, a heading or a checkbox can stand before a name.
-MARKS = r"[\W_]*(?:x\][\W_]*)?(?:\d+[.)|\s]\s*)?[\W_]*"
+# A long row of marks starts no item, and it must not cost much time.
+MARKS = r"[\W_]{0,60}(?:x\][\W_]{0,20})?(?:\d{1,9}[.)|\s]\s{0,20})?[\W_]{0,20}"
 AVENUE = re.compile(MARKS + r"(?:avenue\s+)?(A\d+[a-z]?)\b[^\w|]*(\|)?", re.IGNORECASE)
 ENTRY_START = re.compile(
     MARKS + r"(?:possible breakthrough\W*)?(U\d+)\b", re.IGNORECASE
 )
+ENTRY_NAME = re.compile(r"\bU\d+\b")
 FIELD_END = re.compile(r"(?<!\\)\|")
 NEW_ITEM = re.compile(r"\s*(?:[-*+•#|]|\d+[.)]\s)")
 LABEL = re.compile(r"\s*[\w ()]{1,40}:(?:\s|$)")
@@ -33,6 +36,7 @@ class Note:
     line: int | None
     text: str
 
+    @override
     def __str__(self) -> str:
         """Give the text with its line, as the plain text of the command shows it."""
         return self.text if self.line is None else f"line {self.line}: {self.text}"
@@ -45,10 +49,12 @@ class Section:
     line: int
     lines: list[tuple[int, str]]
 
-    def text(self) -> str:
-        """Give the text with no heading and no empty line."""
+    def text(self, *, headings: bool = False) -> str:
+        """Give the text with no empty line, and with no heading by default."""
         return "\n".join(
-            text for _, text in self.lines if text.strip() and not HEADING.match(text)
+            text
+            for _, text in self.lines
+            if text.strip() and (headings or not HEADING.match(text))
         )
 
     def own_text(self) -> str:
@@ -89,6 +95,27 @@ class Section:
         return None
 
 
+@dataclass(frozen=True)
+class Item:
+    """One open lead or entry: its line, its name, its fields and its full text.
+
+    `seems_closed` tells that a word calls it closed in a form that is not clear.
+    """
+
+    line: int
+    name: str
+    fields: list[str]
+    text: str
+    seems_closed: bool = False
+
+    def shown(self) -> Note:
+        """Give the start of the item and its last field, which is the next action."""
+        *kept, last = self.fields
+        shown = [quote(" | ".join(kept)), quote(last)]
+        text = " | ".join([self.name, *(each for each in shown if each)])
+        return Note(self.line, text)
+
+
 def _indent(text: str) -> int:
     return len(text) - len(text.lstrip())
 
@@ -114,7 +141,8 @@ def numbered_lines(path: Path) -> list[tuple[int, str]]:
     is_utf_16 = data.startswith((codecs.BOM_UTF16_LE, codecs.BOM_UTF16_BE))
     text = data.decode("utf-16" if is_utf_16 else "utf-8-sig", errors="replace")
     shown = COMMENT.sub(lambda note: "\n" * note[0].count("\n"), text)
-    return list(enumerate(shown.splitlines(), 1))
+    # Other characters, such as a form feed, end no line in an editor.
+    return list(enumerate(re.split(r"\r\n|\r|\n", shown), 1))
 
 
 def section(lines: list[tuple[int, str]], title: str) -> Section | None:

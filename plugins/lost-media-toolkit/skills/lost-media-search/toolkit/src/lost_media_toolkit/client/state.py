@@ -19,14 +19,14 @@ import platformdirs
 from filelock import FileLock, Timeout
 
 from lost_media_toolkit.models.config import HOME_VARIABLE, variable
-from lost_media_toolkit.models.errors import SetupMissingError
+from lost_media_toolkit.models.errors import InvalidInputError, SetupMissingError
 
 APP_NAME = "lost-media-toolkit"
 LOCK_TIMEOUT = 600
 REPLACE_TRIES = 11
 REPLACE_WAIT = 0.1
 STATE_REMEDY = (
-    "set LMT_HOME to a folder that you can write, "
+    "correct the set-up: set LMT_HOME to a folder that you can write, "
     'for example `export LMT_HOME="$PWD/.lmt"`.'
 )
 NEXT_PART_SECONDS = 30 * 24 * 3600
@@ -49,13 +49,7 @@ def ensure(*parts: str) -> Path:
     try:
         folder.mkdir(parents=True, exist_ok=True)
     except OSError as error:
-        message = f"the state folder {folder} cannot be made: {error.strerror}."
-        raise SetupMissingError(
-            message,
-            not_done="the command did not start.",
-            next_step=STATE_REMEDY,
-            code="state_not_writable",
-        ) from error
+        raise _not_writable(folder, error) from error
     return folder
 
 
@@ -80,12 +74,12 @@ def lock(name: str) -> FileLock:
     return FileLock(ensure("locks") / f"{safe_name(name)}.lock", timeout=LOCK_TIMEOUT)
 
 
-def _not_writable(folder: Path, error: OSError) -> SetupMissingError:
-    return SetupMissingError(
-        f"the state folder {folder} is not writable: {error.strerror}.",
+def _not_writable(folder: Path, error: OSError) -> InvalidInputError:
+    return InvalidInputError(
+        f"the state folder {folder} cannot be written: {error.strerror}.",
         not_done="the command did not start.",
         next_step=STATE_REMEDY,
-        code="state_not_writable",
+        code="not_writable",
     )
 
 

@@ -50,9 +50,9 @@ SERVICES = (
             "fields": "id,created_utc",
         },
         "data",
-        "Search with `lmt search 'site:reddit.com <words>'`, and read a capture of the "
-        "thread with `lmt archive`. If this fails too, give the link of the thread to "
-        "the user, and ask for its text. "
+        "Search with `lmt forum search <words> --site reddit`, and read a capture of "
+        "the thread with `lmt forum thread`. If this fails too, give the link of the "
+        "thread to the user, and ask for its text. "
         "https://status.arctic-shift.photon-reddit.com shows the state of the service.",
     ),
 )
@@ -64,7 +64,10 @@ def _ask(service: Service, host: str) -> None:
     if not isinstance(data, dict) or data.get(service.result) is None:
         message = f"{host} gave an answer with no result."
         raise ServiceFailedError(
-            message, not_done="the check got no data.", next_step="try again later."
+            message,
+            not_done="the check got no data.",
+            next_step="try again later.",
+            code="bad_answer",
         )
 
 

@@ -12,7 +12,11 @@ from urllib.parse import urlsplit
 
 from lost_media_toolkit.client import process
 from lost_media_toolkit.models.config import YT_DLP
-from lost_media_toolkit.models.errors import SetupMissingError, ToolkitError
+from lost_media_toolkit.models.errors import (
+    InvalidInputError,
+    SetupMissingError,
+    ToolkitError,
+)
 from lost_media_toolkit.models.results import Check, DoctorCheck, State, closed_network
 
 WAIT = 30
@@ -170,7 +174,7 @@ def _read(site: Site, *options: str) -> tuple[Check, str]:
     command = [*YT_DLP, *READ, *ONE_ATTEMPT, *options, site.url]
     try:
         done = process.run(command, timeout=WAIT, allow=range(256))
-    except SetupMissingError:
+    except (InvalidInputError, SetupMissingError):
         return Check(site.name, "skip", NOT_STARTED), ""
     except ToolkitError as error:
         if error.code == "program_timeout":

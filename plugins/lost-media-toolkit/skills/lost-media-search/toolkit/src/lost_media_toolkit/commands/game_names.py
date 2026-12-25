@@ -7,7 +7,8 @@ from typing import TypedDict, Unpack
 import click
 
 from lost_media_toolkit.commands import output
-from lost_media_toolkit.models.results import Result
+from lost_media_toolkit.commands.params import PATH
+from lost_media_toolkit.models.results import Result, count_text
 from lost_media_toolkit.services import game_names as service
 
 
@@ -25,7 +26,7 @@ class GameNamesOptions(TypedDict):
     metavar="FILE...",
     nargs=-1,
     required=True,
-    type=click.Path(exists=True, dir_okay=False, path_type=Path),
+    type=PATH,
 )
 def game_names(**options: Unpack[GameNamesOptions]) -> Result:
     """Give the addresses and the file names in a .swf, Shockwave or .class file.
@@ -45,7 +46,7 @@ def game_names(**options: Unpack[GameNamesOptions]) -> Result:
     found = service.read(options["files"])
     several = len(found.files) > 1
     where = f"{len(found.files)} files" if several else found.files[0].file
-    summary = f"{output.count_text(len(found.names), 'name')} in {where}"
+    summary = f"{count_text(len(found.names), 'name')} in {where}"
     if not found.names:
         summary += (
             ". Next: the user can open the file with a program that shows its code, "

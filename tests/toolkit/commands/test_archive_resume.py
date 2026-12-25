@@ -4,6 +4,7 @@ import json
 import os
 import time
 from pathlib import Path
+from typing import Any
 
 import httpx
 import pytest
@@ -46,12 +47,14 @@ def crawls(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> FakeCrawls:
     return fake
 
 
-def places(result: dict) -> list[tuple[str, str]]:
+def places(result: dict[str, Any]) -> list[tuple[str, str]]:
     """Give the crawl and the time of each capture."""
     return [(row["crawl"], row["timestamp"]) for row in result["captures"]]
 
 
-def in_parts(first: dict, *options: str) -> tuple[list[dict], list[tuple[str, str]]]:
+def in_parts(
+    first: dict[str, Any], *options: str
+) -> tuple[list[dict[str, Any]], list[tuple[str, str]]]:
     """Follow the resume keys, and give each part and all captures in order."""
     parts = [first]
     while parts[-1]["resume_key"] is not None:
@@ -232,7 +235,7 @@ def test_a_changed_index_starts_the_crawl_again(crawls: FakeCrawls) -> None:
 
     rest = passed("list", "--resume", first["resume_key"])
 
-    assert places(rest) == [(OLD, "20080601000000")]
+    assert places(rest) == [(OLD, "2008-06-01T00:00:00Z")]
 
 
 def test_the_two_archives_continue_apart_from_each_other(crawls: FakeCrawls) -> None:

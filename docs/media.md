@@ -1,13 +1,13 @@
 # The media commands
 
-`lmt frame`, `lmt captions`, `lmt find-clip` and `lmt game-names` are commands of the toolkit `lmt`.
+`lmt frame`, `lmt captions`, `lmt find-clip`, `lmt compare` and `lmt game-names` are commands of the toolkit `lmt`.
 `docs/toolkit.md` tells how the toolkit works: the start command, the output contract, the shared core and the tests.
 This file tells how these commands work.
 They use no model and no key.
 
 ## lmt frame
 
-`lmt frame <FILE|URL> (--at T[,T...] | --every SECONDS [--start T] [--end T]) [--max 200] [--format png|jpg] [--out DIR]` writes full-size frames.
+`lmt frame <FILE|URL> (--at T[,T...] | --every T [--start T] [--end T]) [--limit 200] [--format png|jpg] [--out DIR]` writes full-size frames.
 `commands/media.py` holds the options, and `services/frames.py` holds the times and the files.
 `client/video.py` holds each call to PyAV: the seek, the decode and the image encoders.
 `client/web_file.py` holds the requests for a URL.
@@ -23,7 +23,7 @@ They use no model and no key.
 - `--every` gives a frame at each interval from `--start` to `--end`, and always one more frame at the end.
   With no `--end`, that is the last picture of the file.
   The smallest interval is 0.001 s.
-- `--max` keeps the first times.
+- `--limit` keeps the first times.
   A warning gives the number of frames that are left out and the first time of them, so the agent can continue from there.
 - When the header has no length, the command reads the pts of each packet to find the length.
 - When the last picture ends more than 1 s before a time, that time gets the last picture, and the later times get no frame.
@@ -75,22 +75,25 @@ They use no model and no key.
 
 ### The result and the errors
 
-The result has `source`, `duration` and `frames` (`requested`, `actual`, `path`, `width`, `height`), and the envelope `files` give the images.
+The result has `source`, `duration` and `frames` (`at`, `time`, `picture`, `path`, `width`, `height`), and the envelope `files` give the images.
+`at` and `time` are the time that the user asked for, and `picture` has the `at` and the `time` of the picture that the video shows.
 A frame goes to `files/` of the investigation folder with the subject `<HH-MM-SS-mmm> <name of the source>`.
 With `--out DIR`, its name is `<HH-MM-SS-mmm>-<name of the source>.<format>`, and it replaces an older file with that name.
 
 | Code | Exit code | When |
 | --- | --- | --- |
-| `invalid_input` | 2 | Not one of `--at` and `--every`, `--start` or `--end` with no `--every`, a time after the end, or `--start` after `--end` |
+| `invalid_input` | 2 | Not one of `--at` and `--every`, `--start` or `--end` with no `--every` |
+| `bad_range` | 2 | A time after the end, or `--start` after `--end` |
 | `no_file` | 2 | The file does not exist |
 | `not_writable` | 2 | The folder of `--out` or the folder `files/` cannot be written, and the command stops before it reads the video. Or a file cannot be written, for example on a full disk |
-| `no_video` | 3 | The file has no video stream, or only a cover picture |
+| `no_video` | 2 | The file has no video stream, or only a cover picture |
+| `not_media` | 2 | PyAV cannot open or decode a file on this computer, or the pictures have no times |
 | `bad_proxy`, `proxy_not_supported`, `bad_certificate_file` | 3 | The set-up of the network is wrong, as `docs/http.md` tells |
 | `dead_proxy`, `certificate_not_trusted` | 4 | The way to the server of a URL is blocked, as `docs/http.md` tells |
-| `video_not_read` | 4 | PyAV cannot open or decode the file, or the pictures have no times |
+| `video_not_read` | 4 | PyAV cannot open or decode the video at a URL, or the pictures have no times |
 | `rate_limited` | 5 | The server of a URL limits the requests |
 
-- For a file, the `next` text of `video_not_read` tells the agent to convert it with ffmpeg first.
+- The `next` text of `not_media` tells the agent to convert it with ffmpeg first.
   ffmpeg reads some files that PyAV cannot, such as some RealMedia files, and it gives a time to each picture of a raw stream.
 - An error after the first frame holds the frames that are complete.
 
@@ -115,15 +118,15 @@ With `--out DIR`, its name is `<HH-MM-SS-mmm>-<name of the source>.<format>`, an
   So speech that a person repeats stays, and in a file that does not roll each cue stays.
 - The text always goes to a file, also when it is empty.
   The result has `source`, `format`, `lines` (the number of lines) and `path`.
-- An unknown extension gives `unknown_format` with exit code 2.
-  A file that does not parse, or that is not UTF-8, gives `captions_not_read` with exit code 4.
+- An unknown extension gives `unsupported_format` with exit code 2, and a file that does not exist gives `no_file`.
+  A file that does not parse, or that is not UTF-8, gives `captions_not_read` with exit code 2.
 
 `json3` is the better input, because its events do not roll.
 yt-dlp writes it with `--sub-format json3`.
 
 ## lmt find-clip
 
-`lmt find-clip CLIP RECORDING... [--speeds 0.90-1.10] [--places 3]` finds a short sound in one or more long recordings.
+`lmt find-clip CLIP RECORDING... [--speeds 0.90-1.10] [--limit 3]` finds a short sound in one or more long recordings.
 `commands/find_clip.py` holds the options, and `services/clip_match.py` holds the comparison, with `numpy`.
 The import of `numpy` makes the start of each command of `lmt` about 75 ms longer, on a computer where the start takes 320 ms without it.
 
@@ -132,6 +135,7 @@ The import of `numpy` makes the start of each command of `lmt` about 75 ms longe
 - ffmpeg writes the first sound of each file to a temporary file, with one channel and 8,000 samples a second.
 - Each step of 32 ms gives one row of marks, for 33 bands from 300 to 3,000 Hz.
   A mark tells if the power of a band rises or falls against the next band, from one step to the next.
+  `services/sound_marks.py` makes the marks, also for `lmt compare`.
   Thus noise, a new encode and a change of loudness change only a part of the marks.
 - The score of a place is the part of the marks that agrees: 1 for equal sound, and near 0 for chance.
 - The command compares the clip at each speed of `--speeds`, in steps of 0.01, and each place keeps its best speed.
@@ -144,21 +148,111 @@ The import of `numpy` makes the start of each command of `lmt` about 75 ms longe
 
 ### The result of lmt find-clip
 
-- The result has `clip`, `clip_seconds`, `matches` (`recording`, `at`, `time`, `score`, `speed`, `verdict`) and `skipped` (`recording`, `reason`).
-- `matches` has the places of all recordings, with the highest score first, because stdout gives only the first 5 rows of a long list.
+- The result has `clip`, `duration` (the length of the clip in seconds), `matches` (`recording`, `at`, `time`, `score`, `speed`, `verdict`) and `skipped` (`recording`, `reason`).
+- `at` counts from the start of the recording, also when its sound starts later, and `matches` has the places of all recordings, with the highest score first, because stdout gives only the first 5 rows of a long list.
   Each usable recording has one row or more, also when nothing agrees.
 - `verdict` is `match` for a score of 0.25 or more, `weak` from 0.12, and `none` below 0.12.
   These limits are from tests with clips of 10 to 30 s, so a shorter or a longer clip gives a warning.
 - When the best speed of a recording is at an end of the range, a warning gives a wider `--speeds`.
   There is no warning for the verdict `none`, because its best speed is chance.
-- `skipped` holds a recording with no sound, one that is shorter than the clip at its slowest speed, and one whose sound ffmpeg cannot decode.
+- `skipped` holds a recording that is no media, that has no sound or damaged sound, or that is shorter than the clip at its slowest speed.
   The command continues with the other recordings.
 
 | Code | Exit code | When |
 | --- | --- | --- |
-| `no_sound` | 2 | The clip has no sound or holds only silence, or no recording is usable |
-| `not_media` | 2 | A file is not media. The command examines the head of each file before the comparison starts |
-| `invalid_input` | 2 | The clip is shorter than 1 s |
+| `no_sound` | 2 | The clip has no sound or holds only silence, or no recording has sound |
+| `no_file` | 2 | The clip or a recording does not exist |
+| `not_media` | 2 | The clip is not media, or no recording is |
+| `invalid_input` | 2 | The clip is shorter than 1 s, or the recordings are not usable for different reasons |
+
+## lmt compare
+
+`lmt compare FILE FILE... [--limit 20] [--out PATH]` finds the parts that two or more recordings share, by their sound and by their picture.
+`commands/compare.py` holds the options, and `services/compare.py` holds the files, the pairs and the result.
+`services/recording_rows.py` reads a file, and `services/shared_parts.py` finds the shared parts of two files, with `numpy`.
+
+### The rows of a recording
+
+- One run of ffmpeg writes two files to a temporary folder.
+  One has the first sound, with 8,000 samples a second, and the other one has grey pictures of 64 x 64 pixels, 8 each second.
+  The two start at the start of the file, also when a stream starts later.
+  When ffmpeg cannot decode one of the two, the command uses the other one and gives a warning.
+- Each 1/8 s gives one row for the sound: the marks of `lmt find-clip`, from windows of 0.5 s.
+- Each 1/8 s also gives one row for the picture: the change of the brightness of 36 cells in 0.5 s.
+  The command first removes the edges that are still, such as a black bar or the room around a television.
+  It subtracts the mean change of all cells, because a camera changes its exposure.
+  It divides by the usual size of the changes near the row, so a film with little motion has the same weight.
+
+### The search
+
+- The command compares each window of 10 s of the first file with each place of the second one.
+  It does this at each speed from 0.90 to 1.10, in steps of 0.01 for the sound and 0.02 for the picture.
+  Another speed gives other rows for the second file only.
+- Chance gives a high score for one window, but not for some windows in sequence at places that stay on one line.
+  So the command joins such windows, also over a hole of up to 30 s, because a silent or a still scene proves nothing.
+- Then the agreement of each row gives the start and the end of the part.
+  A part ends when the rows do not agree for more than 3 s, and when the two files have content there.
+  When only one file has content, such as a scene that is black or silent in the other one, it ends after 5 s to 10 s.
+  A shorter such scene does not end it, because the noise of a poor copy in a dark scene looks the same.
+- A part gets the verdict `weak` when each tested minute of it agrees almost as well after a shift of 1 s to 30 s.
+  Examples are a beep, a loop and one light that changes, but a score of 0.90 or more stays a `match`.
+- The command keeps the 30 best places of each window and the 1,000 best chains of windows for each pair and kind.
+  So a long loop gives some rows that are only parts of the true one.
+- A weaker part drops out when stronger parts hold half of it or more in the two files.
+  So music that repeats gives no more rows, and a commercial that one file has two times gives two rows.
+- The sound and the picture make one part when they are on one line and one holds 80% of the other.
+  If not, each one has its own row, and `only_in` always uses the two alone.
+
+### The result of lmt compare
+
+- The result has `files`, `shared_parts`, `only_in` and `skipped`, and the help tells their fields.
+
+- `score` is 1 for equal recordings and near 0 for chance, and a joined part has the higher score of the two.
+
+- `verdict` comes from the score and from the length with content, because chance does not hold a score for a long time.
+  The strength of a part is its score, multiplied by the square root of its length in units of 10 s.
+
+  | | `match` | `weak` | The most that chance gave |
+  | --- | --- | --- | --- |
+  | Sound | A strength of 0.30 and a score of 0.25 | A strength of 0.20 | A strength of about 0.15 |
+  | Picture | A strength of 0.75 and a score of 0.40 | A strength of 0.65 | A strength of about 0.60 |
+
+- A part below `weak` is not in the result.
+
+- `only_in` is the rest of each file after all parts with the verdict `match`, in pieces of 5 s or more.
+  So a `weak` part is also there.
+  The sound and the picture count alone, and `by` tells which one has no match, such as the sound of a dub.
+  A piece where `by` changes has some rows, of 3 s or more.
+
+- `--limit` applies to each pair of files, with a warning for the parts that are left out.
+  `--out` writes the full result as JSON, and `--limit` does not change this file or `only_in`.
+
+- `speed` comes from the line of the windows for a part of 60 s or more.
+  For a shorter part it is the nearest step of the search, so it can be wrong by 0.01, or by 0.02 for a part of the picture.
+
+| Code | Exit code | When |
+| --- | --- | --- |
+| `no_file` | 2 | A file does not exist |
+| `invalid_input` | 2 | The command has fewer than two different files, or the files are not usable for different reasons, or `--out` is one of the recordings |
+| `not_media`, `no_sound` | 2 | Fewer than two files are usable, and each other one has this reason. The message gives the reason for each one |
+| `not_writable` | 2 | The command cannot write to the place of `--out`, before it reads a file |
+
+- A file that is not usable goes into `skipped`, and the command continues with the others.
+  The reasons are: no media, damage, no sound and no moving picture, and a length below 10 s.
+  A picture that stays still, such as a cover, is no moving picture.
+
+### The limits of lmt compare
+
+- It does not find a part of less than about 10 s with certainty.
+- By the picture, it does not find a mirrored or a turned copy, or a still picture.
+  It also does not find a picture whose black bars change in the file.
+  The sound finds such a copy when the two files have the same sound.
+- It does not find a copy whose speed differs by more than 10%.
+- The start and the end of a part are correct to about 1 s, and to about 3 s for a part near 10 s.
+  Silence or a black picture at the end of a part can stay outside it.
+- No test has a real recording with a camera in front of a television, so its score is not known.
+- Two recordings of two hours need about 3 minutes on a computer with 12 cores, and 1.3 GB for `lmt` and 0.6 GB for ffmpeg.
+  Each recording more adds its own time to decode, and about 10 to 40 s for each pair.
 
 ## lmt game-names
 
@@ -176,6 +270,7 @@ The command reads each file as data and does not run it.
   A Flash file can have a length byte directly after a name, and the command misses the name when this byte is a letter or a digit.
 - The result has `files` (`file`, `format`, `complete`) and `names` (`name`, `kind`, `file`).
   `kind` is `address` or `file`, and each name is there one time for each file.
+- A file that does not exist gives `no_file` with exit code 2, and the command then reads no file.
 - A file whose end is missing, or whose data is damaged, gives the names up to that point.
 - The command stops at 200 MB of unpacked data for each file, because a small file can fill the memory.
 - `complete` is false, with a warning, at this limit, when a stream is damaged, or when the file has less data than the size in its head.
@@ -186,7 +281,7 @@ The command reads each file as data and does not run it.
 
 ## The files
 
-`lmt frame` and `lmt captions` write each file with `files.write_result`.
+`lmt frame`, `lmt captions` and `lmt compare` write each file with `files.write_result`.
 The data goes to a hidden `.part` file first, and the file gets its name when the data is complete.
 
 ## Tests
@@ -198,6 +293,8 @@ The data goes to a hidden `.part` file first, and the file gets its name when th
 - The caption files in the form of YouTube are made by hand, because the licence of a real one is not certain.
   The SRT transcript in the form of the Internet Archive is the start of a real one.
 - The tests of `lmt find-clip` make their sounds with `numpy`, and one recording is longer than one hour.
-  The tests of `lmt game-names` make each kind of game file.
+- The tests of `lmt compare` make films of random grey areas with `numpy`.
+  One test puts a film into a still room, as a camera in front of a television does.
+- The tests of `lmt game-names` make each kind of game file.
 - The live tests in `tests/toolkit/commands/test_live_frame.py` get the film Duck and Cover from the Internet Archive, and compare the frame at 0:48 with a small thumbnail of the title card.
 - The live test in `tests/toolkit/commands/test_live_captions.py` gets the captions of a public NASA video from the Internet Archive, and checks that no line comes two times in sequence.

@@ -5,6 +5,7 @@ from pathlib import Path
 
 import pytest
 from lost_media_toolkit.models.errors import InvalidInputError, RateLimitedError
+from lost_media_toolkit.models.timestamps import iso
 
 from tests.toolkit.commands.archive_run import (
     CDX,
@@ -58,8 +59,8 @@ def test_the_counts_of_a_site(crawls: FakeCrawls) -> None:
     assert result["counts"]["commoncrawl"] == {
         "captures": 5,
         "addresses": 4,
-        "first": TIME,
-        "last": "20240302000000",
+        "first": iso(TIME),
+        "last": "2024-03-02T00:00:00Z",
         "by_path": {"/video/": 3, "/": 2},
         "by_status": {"200": 3, "404": 1, "none": 1},
         "by_mime": {"text/html": 3, "application/x-flash": 1, "none": 1},
@@ -230,7 +231,7 @@ def test_a_crawl_that_is_too_large_is_named_next_to_the_others(
     assert reasons(result) == {CRAWL: "too_large"}
     [large] = result["archives"]["commoncrawl"]["crawls_not_read"]
     assert large["blocks"] == BLOCKS
-    assert "megabytes" in large
+    assert large["size"] > 0
     assert result["archives"]["commoncrawl"]["state"] == "more"
     assert result["resume_key"] is None
     assert "narrower path" in envelope["warnings"][0]
