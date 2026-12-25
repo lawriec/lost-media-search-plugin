@@ -78,6 +78,7 @@ The answer holds one list for each group that has a result.
 - `image.url` is a copy at Kagi, and the page in `url` has the original.
 - stdout shows the first 20 rows of `results`, with at most 300 characters of each snippet.
   Known pages were often at places 11 to 20 in the tests, so a shorter list hides them.
+  The first line gives the number of the results and the path of the file, because an agent can cut the end of the output.
 - The result repeats the filters in `since`, `until`, `site`, `not_site` and `filetype`.
 - The service gives the length of a video as text, such as `45:02`, and `duration` has it as a number of seconds.
 - Each search with a result writes a file with all rows and the full snippets, because the user paid for it.

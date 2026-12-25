@@ -253,7 +253,17 @@ Two limits can stop a part of the work:
 
 ## Releases and upgrades
 
-Before a release, run `uv run task links`, and correct each address that is gone and that the skill gives as a working one.
+The workflow `Live readers` finds a changed community site.
+When a run fails, read the error code in its log:
+
+- `form_changed`: the site changed its form, so correct the reader.
+- `not_found`: somebody deleted the thread or the article, so give the test another one.
+- `http_status` with 401 or 403: the site refuses the runner.
+  Run `uv run pytest tests/toolkit/commands/test_live_forum.py -m live --no-cov` one time on your computer to see if the route still works.
+- An error of `web.archive.org`: the archive is often busy, so start the workflow again on the next day.
+
+Before a release, start this workflow with `gh workflow run live-readers.yml`.
+Then run `uv run task links`, and correct each address that is gone and that the skill gives as a working one.
 A maintainer does the tests of `acceptance/hand-tests.md`.
 A maintainer runs the scenarios of `acceptance/` with an agent when they want an acceptance test, for example before a release that changes the skill or the toolkit.
 The results go into `acceptance/README.md`.

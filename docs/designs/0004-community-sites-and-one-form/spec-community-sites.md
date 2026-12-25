@@ -240,4 +240,5 @@ The requests to Fandom use `POLICY` of `services/wiki_api.py`, which has 5 s now
 
 - The cause of the HTTP 406 that the skill records for the forum.
   No test of 2026-12-24 gave it, and the build of the readers did not meet it.
-- Which routes a GitHub runner can reach.
+- Which routes a GitHub runner can reach: all of them.
+  On 2026-12-25, each live test of the forum, of Fandom and of the captures of Reddit passed on an Ubuntu runner, so no test has a mark that keeps it out of the schedule.

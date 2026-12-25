@@ -337,6 +337,59 @@ def test_a_category_can_have_the_word_of_its_wiki(
     assert params(web)["cmtitle"] == asked
 
 
+OPERATORS = {LOST: "search-operator", FANDOM: "search-operator-fandom"}
+
+
+@pytest.mark.parametrize("host", [LOST, FANDOM])
+@pytest.mark.parametrize("operator", ["intitle:", "insource:"])
+def test_an_empty_list_for_an_operator_tells_the_cause(
+    web: FakeWeb, host: str, operator: str
+) -> None:
+    """Trap: these wikis give an empty list and no error."""
+    words = f"cartoon {operator}clown"
+    add(web, host, OPERATORS[host], OPERATORS[host])
+    cause = f"{host} probably does not know `{operator}`, and such a wiki gives an "
+    cause += "empty list. Search with no operator"
+
+    _code, envelope = run("search", host, words)
+    lines, _errors = text_of("search", host, words)
+
+    assert envelope["summary"] == (
+        f"0 pages for '{words}' in the text of {host}. {cause}"
+    )
+    assert lines == [f"{envelope['summary']}."]
+
+
+@pytest.mark.parametrize(
+    ("host", "words", "answer"),
+    [
+        (WIKIPEDIA, "intitle:clown", "search-operator"),
+        (LOST, "clown", "search-operator"),
+        (LOST, "the word intitle", "search-operator"),
+        (LOST, "intitle:clown", "search-text"),
+    ],
+)
+def test_another_search_does_not_name_the_operator(
+    web: FakeWeb, host: str, words: str, answer: str
+) -> None:
+    """The wiki knows the operator, the words have none, or the list has rows."""
+    add(web, host, answer)
+
+    _code, envelope = run("search", host, words, "--limit", "3")
+
+    assert envelope["summary"].endswith(f" in the text of {host}")
+
+
+def test_a_search_that_the_wiki_stops_does_not_name_the_operator(web: FakeWeb) -> None:
+    """The list is empty because of the limit, and not because of the words."""
+    add(web, LOST, WAITING)
+
+    code, envelope = run("search", LOST, "intitle:clown")
+
+    assert code != 0
+    assert "operator" not in json.dumps(envelope)
+
+
 def test_an_empty_category_tells_how_to_find_its_name(web: FakeWeb) -> None:
     """A wiki gives the same answer for a category that does not exist."""
     add(web, LOST, json_answer({"query": {"categorymembers": []}}))

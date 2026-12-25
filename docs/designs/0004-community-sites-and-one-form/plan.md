@@ -168,6 +168,7 @@ A new question goes onto the list for the end, as the section "When the build st
 - The structure of a post of a guest, and of a post with an uploaded file, on the forum (L2).
   The section on the forum of [spec-community-sites.md](spec-community-sites.md) has the answer.
 - Which sites a GitHub runner can reach (L3).
+  It reaches the three of them.
 - If Arctic Shift answers (L3).
   It did not, and the section "Reddit" of the same specification has the answer.
 - The technique of `lmt compare` and its thresholds (L6).

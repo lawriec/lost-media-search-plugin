@@ -112,15 +112,20 @@ The build keeps the words of each text close to this file, and it can make a tex
 - **Where:** a point of `lmt check-stop`.
 - **Condition:** an open entry of `## For the user` has a line `Tried`, and that line does not have the word "browser".
   An entry with no line `Tried` also counts when it has the words "refuse", "script" or "403".
-  An entry that names a captcha, a proof of a person or a sign-in does not count.
+  In an entry with no line `Tried`, the words must tell that a page refused a program, because a script is also a part of a film and a person can also refuse.
+  An entry that names a captcha, a proof of a person or a sign-in does not count, and neither does an entry whose heading tells of no page, such as a message, a purchase or a visit.
+  A browser that the line calls not tried is no browser.
 - **Text:** "U8 gives a page to the user, and its line `Tried` names no browser.
   Open the page in the browser of the harness, or with `lmt browser`, before the stop."
+  With no such line, the text is "and it has no line `Tried` with a route".
 - **Evidence:** 3 of 3 runs (the record, M2).
 
 ### 2. An open lead with no entry
 
 - **Where:** a point of `lmt check-stop`.
 - **Condition:** the brief is approved, a lead is open, and its line names no entry `U<n>`.
+  A lead that an entry names has an owner, for example in the line `For`, so it gives no point.
+  This is also true for an entry that is done, because the lead can wait for a reply.
   With the depth `plan only` there is no point.
   With `plan and leads`, only a lead of high or medium priority counts.
 - **Text:** "L26 (high) is open, and its line names no entry `U<n>`.
@@ -131,6 +136,7 @@ The build keeps the words of each text close to this file, and it can make a tex
 
 - **Where:** the next step of `lmt check-stop`.
 - **Condition:** the brief is approved, and the command found no point.
+  A section with no finding or no dead end, or with a form that is not clear, gives no number, and a blind spot is no dead end.
 - **Text:** "INVESTIGATION.md has 17 findings (F1 to F17) and 14 dead ends.
   The report gives a line for each one, with its method, and the status word."
 - The package makes the present texts `DECIDE` and `LOOK_FURTHER` of `commands/investigation.py` shorter in the same change, so that the points stay easy to see.
@@ -141,11 +147,12 @@ The build keeps the words of each text close to this file, and it can make a tex
 - **Where:** a warning of each paid command.
   The check is in `services/ledger.py`, which each paid command calls, so `lmt forum search` gets it with no code of its own.
 - **Condition:** the last 10 paid calls in `ledger.jsonl` are all newer than the last change of `INVESTIGATION.md`.
-  The warning comes when the count of the calls after that change reaches or passes 10, 20 and 30, and not at each call.
-  One command can make three paid calls, so the count can pass a number and not stop at it.
+  The warning comes when the count of the calls after that change reaches 10, 20 and 30, and not at each call.
+  The check runs after each call and not after each command, so no command can pass a number.
+  After 30, the warning does not come again before a change of the file.
 - **Text:** "INVESTIGATION.md did not change in the last 10 paid calls.
   Write the findings, the leads and the dead ends now, because a later session reads only the files."
-- The number 10 is a proposal and not a measurement.
+- The number 10 is a selected number and not a measurement.
 - **Evidence:** 2 of 3 runs, and one real folder (the record, M5).
 
 ### 5. The line with the file, at the start
@@ -153,22 +160,28 @@ The build keeps the words of each text close to this file, and it can make a tex
 - **Where:** the first line of each list of a result, in `commands/output.py`.
 - **Condition:** the file has more rows than the output shows, as now.
 - **Text:** "34 results for '...'.
-  The first 20 are here, and all are in `<file>`."
+  The first 20 are here, and all 34 are in `<file>`."
+  The second number is there because the summary can also give a larger number, which the service has.
   The line is no longer at the end.
+- When the file has no more rows, the line does not tell of more rows.
+  It gives the path with "The full text is in", because the file of `lmt search` has the full snippets.
 - **Evidence:** 3 of 3 runs (the record, M6).
 
 ### 6. An operator that a wiki does not know
 
 - **Where:** the result of `lmt wiki search`.
 - **Condition:** the result is empty, the words have `intitle:` or `insource:`, and `is_wikimedia` of `services/wiki_api.py` is false.
-- **Text:** "lostmediawiki.com does not know `intitle:` and then gives an empty list.
+- **Text:** "lostmediawiki.com probably does not know `intitle:`, and such a wiki gives an empty list.
   Search with no operator."
+  The word "probably" is there because another wiki can have the search engine of Wikimedia.
+  The text is in the summary, so the plain text and the JSON output have it.
 - **Evidence:** the trap is a fact of the service (`docs/wiki.md`).
   No run shows the error of an agent (the record, M10).
 
 ### Rules for the messages
 
-- A point of `lmt check-stop` does not come for a stop because the full target is found, as for the present points.
+- The points of the messages 1 and 2 do not come for a stop because of a find, full or probable, of the full target.
+  The present points come, and `next` tells when an open avenue agrees with such a stop.
 - Each message has a test for its condition and a test for the case where it must not print.
 - The tests of `lmt check-stop` make their files from the template, as now.
 - `docs/investigation.md` and `docs/toolkit.md` tell each message with its condition.
@@ -176,9 +189,11 @@ The build keeps the words of each text close to this file, and it can make a tex
 
 ## Open points
 
-- The threshold of message 4.
+None.
 
 Settled by the build:
 
+- The threshold of message 4 stays 10, 20 and 30 calls.
+  No measurement gives a better number, and the next long run can give one.
 - `lmt check-stop` does not read a hand-written `search-log.md` of an older folder for its section.
   The skill tells the agent to read the end of such a file when it continues an older investigation.

@@ -1,8 +1,8 @@
 """The open leads and the open entries for the user in INVESTIGATION.md.
 
 They are a list that the agent reads before a stop. The reader also shows a lead or an
-entry whose state it does not know, because a missing
-line costs more than a line too many.
+entry whose state it does not know, because a missing line costs more than a line too
+many.
 """
 
 import re
@@ -13,14 +13,17 @@ from lost_media_toolkit.services.entry_file import (
     FIELD_END,
     HEADING,
     MARKS,
+    Item,
     Note,
     Section,
     no_section,
-    quote,
+    plain,
     section,
 )
 
 CLOSED = r"closed|done|finished|resolved|withdrawn|dropped|dead end"
+# The full field, because "Closed in 1983" can tell what the lead is.
+CLOSED_FIELD = re.compile(rf"(?:{CLOSED})(?: on)?(?: \d{{4}}-\d\d-\d\d)?")
 # "Closed captions" and "done in part" call nothing closed.
 AFTER_CLOSED = r"[\s*_`]*(?:$|[^\w\s(]|\d{4}-\d|(?:on|because)\b)"
 CHECKED = re.compile(r"\s*[-*+]\s*\[x\]", re.IGNORECASE)
@@ -52,7 +55,7 @@ ENTRY = Kind(
 )
 
 
-def leads(lines: list[tuple[int, str]], not_read: list[Note]) -> list[Note]:
+def leads(lines: list[tuple[int, str]], not_read: list[Note]) -> list[Item]:
     """Give each lead that no word calls closed, with its next action."""
     found = section(lines, LEAD.title)
     if found is None:
@@ -61,13 +64,13 @@ def leads(lines: list[tuple[int, str]], not_read: list[Note]) -> list[Note]:
     return _open_items(found, LEAD, not_read)
 
 
-def entries(lines: list[tuple[int, str]], not_read: list[Note]) -> list[Note]:
+def entries(lines: list[tuple[int, str]], not_read: list[Note]) -> list[Item]:
     """Give each entry for the user that no word calls done, refused or closed."""
     found = section(lines, ENTRY.title)
     return [] if found is None else _open_items(found, ENTRY, not_read)
 
 
-def _open_items(found: Section, kind: Kind, not_read: list[Note]) -> list[Note]:
+def _open_items(found: Section, kind: Kind, not_read: list[Note]) -> list[Item]:
     starts = [
         (index, name[1])
         for index, (_, text) in enumerate(found.lines)
@@ -92,7 +95,8 @@ def _open_items(found: Section, kind: Kind, not_read: list[Note]) -> list[Note]:
         texts = [each.strip(" :*") for each in FIELD_END.split(rest)]
         fields = [each for each in texts if each] or [""]
         if not _is_closed(found.lines[index:end], fields, kind):
-            items.append(_shown(found.lines[index][0], name, fields))
+            text = "\n".join(each for _, each in found.lines[index:end])
+            items.append(Item(found.lines[index][0], name, fields, text))
     return items
 
 
@@ -103,11 +107,5 @@ def _is_closed(lines: list[tuple[int, str]], fields: list[str], kind: Kind) -> b
         # The fields between them tell what the lead is, such as "Closed in 1983".
         states += [fields[0], fields[-1]]
     is_checked = CHECKED.match(lines[0][1]) is not None
-    return is_checked or any(kind.closed.match(state) for state in states)
-
-
-def _shown(number: int, name: str, fields: list[str]) -> Note:
-    """Give the start of the item and its last field, which is the next action."""
-    *kept, last = fields
-    shown = [quote(" | ".join(kept)), quote(last)]
-    return Note(number, " | ".join([name, *(text for text in shown if text)]))
+    is_closed = any(CLOSED_FIELD.fullmatch(plain(each)) for each in fields)
+    return is_checked or is_closed or any(map(kind.closed.match, states))

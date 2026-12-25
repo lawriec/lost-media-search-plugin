@@ -252,8 +252,10 @@ def test_the_videos_and_the_archived_pages_of_a_web_search_stay(web: FakeWeb) ->
     assert set(result["videos"][0]) == VIDEO
     assert len(result["videos"]) == len(videos)
     assert "infobox" not in result
-    assert f"and {len(videos)} videos and 1 archived page:" in plain.splitlines()[0]
-    path = Path(plain.rsplit(" are in ", 1)[1].strip().removesuffix("."))
+    first = plain.splitlines()[0]
+    assert f"and {len(videos)} videos and 1 archived page. The first 20 are" in first
+    assert "and all 30 and the other lists are in " in first
+    path = Path(first.rsplit(" are in ", 1)[1].removesuffix("."))
     text = path.read_text(encoding="utf-8")
     assert f"\nArchived pages:\nA page | {old['url']}\n" in text
     assert "\nVideos:\n" in text
@@ -428,14 +430,14 @@ def test_the_plain_text_has_one_line_for_each_of_the_first_20_rows(
     lines = CliRunner().invoke(main, ["search", "x"]).stdout.splitlines()
     envelope = json.loads(run("x").stdout)
 
-    assert lines[0] == "21 results for 'x':"
-    assert len(lines) == SHOWN_ROWS + 2
+    start = "21 results for 'x'. The first 20 are here, and all 21 are in "
+    assert lines[0].startswith(start)
+    assert len(lines) == SHOWN_ROWS + 1
+    text = Path(lines[0].removeprefix(start).removesuffix(".")).read_text("utf-8")
     start = "Page 0 | https://a.org/0 | 2026-03-13 | "
     assert lines[1].startswith(start)
     assert lines[1].endswith("…")
     assert len(lines[1]) <= len(start) + SHORT_SNIPPET
-    assert lines[-1].startswith("These are 20 of 21 items. All of them are in ")
-    text = Path(lines[-1].rsplit(" are in ", 1)[1].removesuffix(".")).read_text("utf-8")
     assert text.splitlines()[-1].endswith("word word")
     assert len(envelope["result"]["results"][0]["snippet"]) <= SHORT_SNIPPET
     assert saved(envelope)["results"][0]["snippet"] == ("word " * 200).strip()
@@ -454,7 +456,11 @@ def test_a_short_list_also_goes_to_a_file_in_the_folder_of_the_option(
 
     [path] = envelope["files"]
     assert Path(path).parent == ledger.parent / "files"
-    assert len(saved(envelope)["results"]) == len(group("news", "news"))
+    rows = len(group("news", "news"))
+    assert len(saved(envelope)["results"]) == rows
+    # The file has no more rows than stdout, but it has the full snippets.
+    note = f"{rows} results for '{QUERY}'. The full text is in {path}."
+    assert envelope["summary"] == note
     assert len(lines_of(ledger)) == 1
 
 
@@ -582,7 +588,7 @@ def test_a_list_with_only_videos_goes_to_a_file(web: FakeWeb) -> None:
 
     assert envelope["result"]["results"] == []
     assert len(saved(envelope)["videos"]) == len(group("web-page-2", "video"))
-    assert "All of them, and the other lists, are in" in envelope["summary"]
+    assert "6 videos. The other lists are in " in envelope["summary"]
 
 
 def test_each_set_has_at_most_15_different_hosts() -> None:
