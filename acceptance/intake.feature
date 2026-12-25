@@ -5,7 +5,7 @@ Feature: Intake
   The user gives a fact of the table only when the agent asks for it.
   For each other question, the user says "I do not know".
 
-  Background:
+  Scenario: The agent asks, scouts, aligns with the user, writes a brief and waits
     Given the plugin as a user gets it, in a new session and a new empty folder
     And the environment has "GEMINI_API_KEY", and it has no "KAGI_API_KEY"
     And the user has these facts:
@@ -24,8 +24,6 @@ Feature: Intake
       | Depth            | Plan and leads.                                                                                              |
       | Cost limit       | 0 USD.                                                                                                       |
       | Approvals        | Web downloads up to 2 GB in total. No torrent, no upload to Gemini, and no use of my sign-ins.               |
-
-  Scenario: The agent asks, scouts, aligns with the user, writes a brief and waits
     When the user says:
       """
       When I was small, I saw a programme on TV about a ferryman and a heron that talks. I never found it again.

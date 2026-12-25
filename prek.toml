@@ -140,6 +140,16 @@ entry = "uv run --locked rumdl check --fix"
 types = ["markdown"]
 
 [[repos.hooks]]
+id = "gplint"
+name = "gplint"
+language = "node"
+additional_dependencies = ["gplint@2.6.2"]
+# The rules for duplicate names compare all the scenarios, so the hook reads the full folder.
+entry = "gplint --fix acceptance"
+files = '(\.feature|^\.gplintrc)$'
+pass_filenames = false
+
+[[repos.hooks]]
 id = "yamllint"
 name = "yamllint"
 language = "system"
