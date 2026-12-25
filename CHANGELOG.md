@@ -1,5 +1,46 @@
 # Changelog
 
+## v3.2.0 (2026-12-25)
+
+Version 3.2.0 adds options to `lmt torrent search`, `lmt wiki history` and `lmt wiki log`, and it corrects other commands.
+The skill has new facts from a test of 333 addresses with a browser.
+Each option and each field of version 3.1.0 still works.
+One result is different: `lmt browser` now stops with exit code 4 for some pages that gave exit code 0 before.
+
+### The commands
+
+- `lmt torrent search --pages N` reads up to 10 pages of Bitsearch and Filemood.
+  The default is 1 page.
+  For these two indexes, the new field `total` gives the number of results that the index tells.
+  The new field `more` tells if the index has pages that the command did not read.
+  For the other indexes, the two fields are null.
+  When page 2 or a later page fails, the results of the earlier pages stay, and `reason` tells the failure.
+- `lmt wiki history` and `lmt wiki log` read one period with `--from` and `--to`, with the date forms of `lmt archive`.
+  The result has the new fields `since` and `until`.
+- `lmt game-names` also finds names that end in `.class`, `.jar`, `.wav`, `.au` or `.mid`, which Java games use.
+- `lmt archive changes` shows fewer false changes for an old page that declares no charset.
+  It now tries UTF-8 and the charset of the capture before it, before it guesses.
+- `lmt doctor --only` accepts the name of a check as the doctor prints it, such as `YouTube captions`.
+- `lmt browser` stops with `page_refused` and exit code 4 for the check pages of Reddit, Fastly, Anubis, Baidu, DataDome, Imperva and some libraries, archives and shops.
+  Before, it gave such a page as a normal page, with exit code 0.
+
+### The skill and the README
+
+- We tried 333 addresses of 272 hosts with `lmt browser` on 2026-12-24, and 107 of them did not work.
+  The skill now tells which of these sites a browser cannot read, and gives another route.
+- Arctic Shift, an archive of Reddit, was down on 2026-12-24.
+  The skill now also gives its data files by month, for posts after 2025-12.
+- The agent can now read the boards and the threads of the forum of the Lost Media Wiki, with a request and no browser.
+  The search page of the forum still asks for a captcha.
+- The part on torrents in the README now also tells that a VPN hides your address from the peers.
+- The README tells why the agent cannot search by a picture: of the services that we examined, only Yandex gave good results, and the toolkit does not use it.
+- The repository is now `mooseplant/lost-media-toolkit`.
+  GitHub sends the old address to the new one, but use the new one for a new install.
+
+### Feat
+
+- small corrections of design 0004, for version 3.2.0 (#221)
+
 ## v3.1.0 (2026-12-24)
 
 Version 3.1.0 gives `lmt search` options for a period, for sites and for a type of file.
