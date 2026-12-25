@@ -152,6 +152,7 @@ A new code goes into `models/codes.py` and into the table below.
 | `indexes_failed` | 4 | Each torrent index failed |
 | `no_answer` | 4 | A service gave no answer in the time limit, or closed the connection |
 | `no_answer_text` | 4 | The answer of the model has no text |
+| `no_capture` | 4 | The Wayback Machine has no capture that holds the thread |
 | `no_metadata` | 4 | No peer gave the metadata of the magnet link in the time limit |
 | `no_peers` | 4 | No data arrived in the time limit of a download |
 | `no_range` | 4 | A server gave a full file in place of a part |

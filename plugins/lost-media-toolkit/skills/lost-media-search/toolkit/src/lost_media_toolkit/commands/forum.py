@@ -8,6 +8,7 @@ import click
 
 from lost_media_toolkit.client import files, terminal
 from lost_media_toolkit.commands import output
+from lost_media_toolkit.commands.forum_search import search
 from lost_media_toolkit.commands.forum_text import (
     board_line,
     missing_lines,
@@ -35,16 +36,21 @@ MOST_BOARD_PAGES = 5
 def group() -> None:
     """Read the threads of the community sites, with each post in one form.
 
-    It reads the forum of the Lost Media Wiki (forums.lostmediawiki.com) and the
-    Discussions of each wiki of Fandom (such as lostmediaarchive.fandom.com/f). The
-    address selects the reader, and no other site works.
+    It reads the forum of the Lost Media Wiki (forums.lostmediawiki.com), the
+    Discussions of each wiki of Fandom (such as lostmediaarchive.fandom.com/f), and
+    Reddit. The address selects the reader, and no other site works.
 
-    The pace is slow: one request each 10 seconds to the forum, and one each 5 seconds
-    to a wiki of Fandom.
+    Reddit reads only from old captures of a thread in the Wayback Machine. Many
+    threads have no capture, and a capture does not have the later comments.
+
+    The terms of these sites forbid automated access, and the risk is the risk of the
+    user. So the pace is slow: one request each 10 seconds to the forum, and one each 5
+    seconds to a wiki of Fandom. Reddit gets no request.
 
     Error codes: unknown_site and not_for_this_site (the next step names the other
-    way), not_found (a deleted thread can have a capture), form_changed (the site
-    changed its pages, so this is not an empty result) and rate_limited (wait).
+    way), not_found (a deleted thread can have a capture), no_capture (the archive
+    does not have the thread of Reddit), form_changed (the site changed its pages, so
+    this is not an empty result) and rate_limited (wait).
     """
 
 
@@ -98,17 +104,22 @@ def thread(**options: Unpack[ThreadOptions]) -> Result:
     """Write all posts of one thread to one text file.
 
     URL is the address of the thread, such as
-    https://forums.lostmediawiki.com/thread/9440 or
-    https://lostmediaarchive.fandom.com/f/p/4400000000000090693. The command reads
-    from the first page, also when the address names another page.
+    https://forums.lostmediawiki.com/thread/9440,
+    https://lostmediaarchive.fandom.com/f/p/4400000000000090693 or
+    https://www.reddit.com/r/lostmedia/comments/1bq1m72. The command reads from the
+    first page, also when the address names another page or one comment.
 
     The file, in path, has each post with its number, author, date, text, links and
     pictures, and each quote apart from the new text. Search it for a name or a year.
+    On Reddit, the line of a comment also has the number of the post that it answers.
 
     A page of the forum has 15 posts, and a page of Fandom has 100 replies. A page of
     the forum that does not open comes from its newest capture in the Wayback Machine:
     source is then wayback, and capture_time is its date. Later posts are not in it.
     missing_pages has the number and the reason of each page that no source gave.
+
+    A thread of Reddit is one page, from its newest capture with comments. replies is
+    the number that Reddit counts, and post_count is the number in the file.
 
     A long thread needs time: 15 pages of the forum need more than 2 minutes, and 50
     need more than 8. The file comes at the end, so read a long thread in parts with
@@ -247,7 +258,8 @@ def list_(**options: Unpack[ListOptions]) -> Result:
     --match and the period send no request of their own: they filter the pages that the
     command reads. pages_read has their numbers, and more is true when the board has
     more pages that can agree with the period. So an empty list is no proof that no
-    thread exists. lmt search with --site forums.lostmediawiki.com finds older threads.
+    thread exists. lmt forum search finds older threads, and those of Reddit, which
+    has no list.
     """
     check_period(options["since"], options["until"])
     pages = options["pages"] or (MOST_BOARD_PAGES if options["match"] else 1)
@@ -295,5 +307,5 @@ def list_(**options: Unpack[ListOptions]) -> Result:
     return result
 
 
-for each in (list_, thread):
+for each in (search, list_, thread):
     group.add_command(each)

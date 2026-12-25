@@ -33,7 +33,9 @@ def _address_lines(part: Post | Quote) -> Iterator[str]:
 
 def _post_lines(post: Post) -> Iterator[str]:
     edited = f" | edited {post.edited}" if post.edited else ""
-    yield f"--- #{post.number} | {post.author or NO_NAME} | {post.created}{edited}"
+    answers = f" | reply to #{post.reply_to}" if post.reply_to else ""
+    head = f"--- #{post.number} | {post.author or NO_NAME} | {post.created}"
+    yield f"{head}{edited}{answers}"
     yield post.url
     yield ""
     if post.removed:

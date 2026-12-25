@@ -20,7 +20,7 @@ from lost_media_toolkit.models.errors import (
 from lost_media_toolkit.models.results import Check, DoctorCheck
 from lost_media_toolkit.services import local_setup
 
-from tests.toolkit.commands import test_torrent_search
+from tests.toolkit.commands import test_doctor_community, test_torrent_search
 from tests.toolkit.commands.archive_run import AVAILABLE, CDX, wayback
 from tests.toolkit.fake_browser import FakeBrowser
 from tests.toolkit.fake_crawls import COLLINFO, DATA, FakeCrawls
@@ -58,6 +58,9 @@ CHECKS = [
     "Wayback",
     "Common Crawl",
     "torrent indexes",
+    "LMW forum",
+    "Fandom Discussions",
+    "Reddit captures",
     "Kagi key",
     "Gemini key",
     "Gemini model",
@@ -117,6 +120,7 @@ def tools(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> Calls:
     FakeBrowser.install(monkeypatch, tmp_path)
     add_wikis(web)
     test_torrent_search.add_answers(web)
+    test_doctor_community.add_answers(web)
     calls = Calls(web)
     monkeypatch.setattr(local_setup.process, "run", calls.run)
     monkeypatch.setattr(

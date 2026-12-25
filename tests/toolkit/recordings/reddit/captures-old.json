@@ -1,0 +1,15 @@
+{
+  "service": "The captures of Reddit in the Wayback Machine",
+  "recorded": "2026-12-24",
+  "request": {
+    "method": "GET",
+    "url": "https://web.archive.org/cdx/search/cdx?url=https%3A%2F%2Fold.reddit.com%2Fr%2Flostmedia%2Fcomments%2F1bq1m72%2F&output=json&fl=urlkey%2Ctimestamp%2Coriginal%2Cmimetype%2Cstatuscode%2Cdigest%2Clength&limit=5000&showResumeKey=true&matchType=prefix&filter=statuscode%3A200"
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "text": "[[\"urlkey\", \"timestamp\", \"original\", \"mimetype\", \"statuscode\", \"digest\", \"length\"], [\"com,reddit,old)/r/lostmedia/comments/1bq1m72/partially_lost_kids_in_the_hall_sketch_that_was\", \"20250403010931\", \"https://old.reddit.com/r/lostmedia/comments/1bq1m72/partially_lost_kids_in_the_hall_sketch_that_was/\", \"text/html\", \"200\", \"A2G23ZQLMGL2UTKHU2KO4BEZJ3EUSI5Y\", \"28193\"]]"
+  }
+}

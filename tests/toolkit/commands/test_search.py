@@ -9,7 +9,8 @@ import httpx
 import pytest
 from click.testing import CliRunner
 from lost_media_toolkit.commands.cli import main
-from lost_media_toolkit.commands.search import EXAMPLES, SHORT_SNIPPET, SHOWN_ROWS
+from lost_media_toolkit.commands.search import EXAMPLES, SHOWN_ROWS
+from lost_media_toolkit.commands.search_text import SHORT_SNIPPET
 from lost_media_toolkit.models.site_sets import SITE_SETS
 from lost_media_toolkit.models.timestamps import seconds_of
 

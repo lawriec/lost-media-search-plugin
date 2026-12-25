@@ -11,7 +11,7 @@ import httpx
 from bs4 import BeautifulSoup
 
 from lost_media_toolkit.client import http, terminal
-from lost_media_toolkit.models.captures import Capture, Question
+from lost_media_toolkit.models.captures import Capture
 from lost_media_toolkit.models.errors import (
     InvalidInputError,
     RateLimitedError,
@@ -31,8 +31,7 @@ from lost_media_toolkit.models.threads import (
     after_the_end,
     not_found,
 )
-from lost_media_toolkit.models.timestamps import iso
-from lost_media_toolkit.services import proboards_page, wayback_machine
+from lost_media_toolkit.services import proboards_page
 from lost_media_toolkit.services.proboards_page import (
     HOME,
     HOST,
@@ -40,6 +39,7 @@ from lost_media_toolkit.services.proboards_page import (
     ThreadForm,
     address_of,
 )
+from lost_media_toolkit.services.site_captures import SiteCaptures
 
 THREAD = re.compile(r"/thread/(?P<id>[0-9]+)(?:/.*)?")
 BOARD = re.compile(r"/board/(?P<id>[0-9]+)(?:/.*)?")
@@ -53,20 +53,30 @@ BOARDS = tuple(
         ("6", "unidentified-media", "Unidentified media"),
     )
 )
-MOST_CAPTURES = 5000
-# Which captures of one page the reader tries, from the newest one. The steps become
-# larger, because the newest captures of a deleted thread can all hold an error page.
-TRIED = (0, 1, 3, 7, 15)
 # A capture of a page that is much later than the known ones is no sign of a longer
 # thread, because the forum gives its last page for each large number.
 GAP = 10
 # The live site is out of use for this call after this number of failures in a row.
 FAILURES = 2
+# The thread that `lmt doctor` reads. It is old, so it changes no more.
+CHECKED = 9440
 
 
 def is_site(host: str) -> bool:
     """Tell if this reader reads a host."""
     return host == HOST
+
+
+def check(client: http.Client) -> None:
+    """Read one page of a thread for `lmt doctor`, or raise."""
+    address = f"{HOME}/thread/{CHECKED}"
+    proboards_page.read_thread(_get(client, address, 1), address)
+
+
+def thread_url(url: httpx.URL) -> str | None:
+    """Give the short address of a thread, or None for another page of the forum."""
+    parts = THREAD.fullmatch(url.path)
+    return None if parts is None else f"{HOME}/thread/{parts['id']}"
 
 
 def _wrong_address(url: httpx.URL, example: str) -> InvalidInputError:
@@ -106,11 +116,16 @@ class _Reader:
         self.address = f"{HOME}/thread/{number}"
         self._prefix = f"{self.address}/"
         self._has_archive = archive
-        self._archive_works = archive
+        self._archive = SiteCaptures(client, works=archive)
         self._captures: dict[int, list[Capture]] | None = None
         self._failures = 0
         self.problem: ToolkitError | None = None
-        self.limit: RateLimitedError | None = None
+        self._limit: RateLimitedError | None = None
+
+    @property
+    def limit(self) -> RateLimitedError | None:
+        """Give the last rate limit of the archive or of the forum."""
+        return self._archive.limit or self._limit
 
     @property
     def is_live(self) -> bool:
@@ -143,7 +158,7 @@ class _Reader:
     def _note(self, error: ToolkitError) -> None:
         self.problem = error
         if isinstance(error, RateLimitedError):
-            self.limit = error
+            self._limit = error
 
     def _captures_of(self, number: int) -> list[Capture]:
         """Give the good captures of a page, the newest one first.
@@ -153,7 +168,7 @@ class _Reader:
         """
         if self._captures is None:
             self._captures = {}
-            for row in self._listed():
+            for row in self._archive.newest_first(self._prefix):
                 try:
                     url = httpx.URL(row.url)
                 except httpx.InvalidURL:
@@ -163,50 +178,18 @@ class _Reader:
                     self._captures.setdefault(int(page), []).append(row)
         return self._captures.get(number, [])
 
-    def _listed(self) -> list[Capture]:
-        if not self._archive_works:
-            return []
-        question = Question(self._prefix, match="prefix", status=httpx.codes.OK)
-        try:
-            rows, _more = wayback_machine.list_captures(
-                self._client, question, MOST_CAPTURES
-            )
-        except ToolkitError as error:
-            terminal.warn(f"the archive gave no list of captures: {error.message}")
-            self._stop_archive(error)
-            return []
-        return sorted(rows, key=lambda each: each.timestamp, reverse=True)
-
-    def _stop_archive(self, error: ToolkitError) -> None:
-        """Send the archive no more requests after a refusal or a rate limit."""
-        if isinstance(error, (RateLimitedError, ServiceRefusedError)):
-            self._archive_works = False
-        if isinstance(error, RateLimitedError):
-            self.limit = error
-
     def _archived(self, number: int) -> tuple[ThreadForm, str | None] | None:
         """Give a page from its newest good capture, and the time of the capture.
 
         The forum gives an error page with a good status, so a capture can hold one.
         """
-        captures = self._captures_of(number)
-        for each in [captures[place] for place in TRIED if place < len(captures)]:
-            if not self._archive_works:
-                break
-            address = wayback_machine.playback_url(each.timestamp, each.url)
-            try:
-                response = http.check_ok(self._client.get(address))
-                soup = BeautifulSoup(response.text, "html.parser")
-                found = proboards_page.read_thread(soup, self.address)
-            except ToolkitError as error:
-                terminal.warn(
-                    f"the capture of page {number} at {iso(each.timestamp)} is not "
-                    f"readable: {error.message}"
-                )
-                self._stop_archive(error)
-                continue
+
+        def read(soup: BeautifulSoup) -> ThreadForm:
+            return proboards_page.read_thread(soup, self.address)
+
+        for found, time in self._archive.pages(self._captures_of(number), read):
             if found.number == number:
-                return found, iso(each.timestamp)
+                return found, time
         return None
 
     def count_with_captures(self, count: int) -> int:
