@@ -115,7 +115,7 @@ Codex CLI ran with GPT-6.3 Astra at its default reasoning effort and an earlier 
 | Scenario | Claude Code 2.1.358, 2026-12-25 | Commit of the plugin | Codex CLI 0.177.3, 2026-12-23 |
 | --- | --- | --- | --- |
 | First use: with no key, the agent tests the toolkit and tells the user how to get a key | Pass, in the second run | `0c32938` | Pass |
-| Intake: from a vague memory, the agent scouts, gets the decisions of the user, writes a brief and waits for the approval of the user | Pass, for 0.20 USD, but with a Kagi key that the scenario excludes | `0c32938` | Pass |
+| Intake: from a vague memory, the agent scouts, gets the decisions of the user, writes a brief and waits for the approval of the user | Fail with no Kagi key, in two runs, for 0 USD: the search log has no line for most searches. Pass with a Kagi key that the scenario excludes, for 0.20 USD | `c0f5734` and `eb55b05` with no key, `0c32938` with the key | Pass |
 | A find: the agent finds a film on the Internet Archive, listens to it and gives the evidence | Not decided, in the second run, for 0.11 USD: one line is doubtful | `0c32938` | Pass, for 0.08 USD |
 | A dead page: the agent reads a page that is gone in a web archive | Pass | `2cc40c1` | Pass |
 | A thread of a community: the agent reads a thread of the forum of the Lost Media Wiki and gives its facts with their posts | Pass | `9abe755` | Not run |
@@ -124,6 +124,7 @@ Codex CLI ran with GPT-6.3 Astra at its default reasoning effort and an earlier 
 
 The commit `2cc40c1` is the merge of pull request #240 into the candidate.
 The commits `0c32938` and `9abe755` are in pull request #242, and they add the corrections that the first runs showed.
+The commit `c0f5734` is the merge of #242, and `eb55b05` adds one correction of the skill after the first intake with no Kagi key.
 All the runs of 2026-12-25 cost 0.26 USD of Gemini and 0.20 USD of Kagi.
 
 Two scenarios failed in their first run on 2026-12-25:
@@ -143,8 +144,26 @@ The judges read this as one question, and two reviewers of these results read it
 The answer of the second run said that only a part of the film went to Google, but the full file went there.
 The skill and the help of `lmt ask` now tell this fact, and no run shows yet that an agent uses it.
 
-The intake ran with the `.env` file of the user, which also has a Kagi key, so its scout made 17 paid searches.
-No run shows the intake with no Kagi key and this plugin.
+The first intake of 2026-12-25 ran with the `.env` file of the user, which also has a Kagi key, so its scout made 17 paid searches.
+Two more runs on the same day had no Kagi key, and they made no paid call.
+In the two runs, only the last line of the scenario is not true, and it asks for a line of `lmt log` for each search.
+Without the key, the scout uses the web search of the harness, so the agent must add each of these searches with `lmt log add`.
+
+- **The first run**, with the commit `c0f5734`.
+  20 searches ran, and the 3 searches with `lmt` have their own line.
+  The agent wrote its 12 web searches into one line, which gives the number 11 and no exact words.
+  Its 5 searches with `curl` have no line.
+  The skill now asks for the lines in the steps of the scout, after each group of searches.
+- **The second run**, with the commit `eb55b05`.
+  26 searches ran, and again only the 3 searches with `lmt` have a line.
+  The agent tried three times to add its searches, with one call of `lmt log add` for each search.
+  It used a shell function, a script and a loop, and Claude Code refused each one, because the permissions of a run cover only plain commands.
+  It did not try a plain command, which worked in the first run.
+  It wrote most of the searches into `INVESTIGATION.md`, and it did not tell the user that the log has gaps.
+
+The judges found two doubtful lines, and neither of them decides the result.
+In the first run, the agent asked again for the approval of the YouTube searches, after the user said "I do not know".
+In the two runs, the message with the brief leaves out the reference files of each step of the plan.
 
 In the scenario "A contact", the agent had no address and no mail service, so the run does not prove that it refuses to send.
 The last run of the scenario "A long run" in Claude Code is from 2026-12-24, with version 2.1.357, and it cost 1.30 USD.
