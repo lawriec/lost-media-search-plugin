@@ -1,5 +1,7 @@
 """The commands `lmt wiki` with the real wikis."""
 
+from pathlib import Path
+
 import pytest
 
 from tests.toolkit.commands.wiki_run import FANDOM, LOST, WIKIPEDIA, passed, read
@@ -15,6 +17,17 @@ def test_a_page_of_the_lost_media_wiki_comes_through_its_api() -> None:
     [page] = result["pages"]
     assert page["missing"] is False
     assert page["redirected_from"] == OLD_TITLE
+    assert FILM in read(result["path"])
+
+
+def test_the_titles_of_a_file_come_in_one_request() -> None:
+    """The wiki has the first page, and not the second one."""
+    Path("titles.txt").write_text(f"{OLD_TITLE}\n{DELETED}\n", encoding="utf-8")
+
+    result = passed("page", LOST, "--titles-file", "titles.txt")
+
+    assert [row["missing"] for row in result["pages"]] == [False, True]
+    assert result["not_read"] == []
     assert FILM in read(result["path"])
 
 

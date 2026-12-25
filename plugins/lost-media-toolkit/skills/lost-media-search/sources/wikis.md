@@ -61,6 +61,7 @@ lmt wiki page en.wikipedia.org "The Day the Clown Cried"
   Add `--plain` for one page of Wikipedia or the Lost Media Wiki, because Fandom does not have it.
 - **Many pages.**
   Give all the titles in one command, because one request reads 50 of them.
+  For a long list, write one title on each line of a file, and use `--titles-file`.
 
 ## Edit history and old revisions
 
@@ -147,6 +148,7 @@ lmt wiki category lostmediawiki.com "Existence unconfirmed"
   ```
 
   Use `--resume` for the next 50.
+  For only some pages of a category, the help of `lmt wiki page` has an example with `--titles-file`.
 
 ## Fandom wikis
 

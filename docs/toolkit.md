@@ -41,9 +41,10 @@ The toolkit runs on Linux, macOS and Windows.
 | `lmt archive list`, `summary`, `changes`, `get`, `crawls` | `archive.py` | The captures of a page or a site in the Wayback Machine and Common Crawl | `docs/archives.md` |
 | `lmt wiki search`, `page`, `comments`, `history`, `log`, `category`, `item` | `wiki.py` | The pages and the lists of a MediaWiki site, and the items of Wikidata | `docs/wiki.md` |
 | `lmt forum list`, `thread` | `forum.py` | The boards and the threads of the community sites | `docs/community.md` |
-| `lmt ask` | `gemini.py` | A question to the model service about audio or video | `docs/model-service.md` |
-| `lmt transcribe` | `gemini.py` | A transcript with times, in parts | `docs/model-service.md` |
+| `lmt text` | `text.py` | The text, the title and the links of a saved web page | `docs/archives.md` |
+| `lmt ask`, `lmt transcribe` | `gemini.py` | A question to the model service about audio or video, and a transcript with times, in parts | `docs/model-service.md` |
 | `lmt frame` | `media.py` | Full-size frames at exact times or at an interval | `docs/media.md` |
+| `lmt sheet` | `sheet.py` | The preview frames of an item of the Internet Archive on one picture | `docs/sheet.md` |
 | `lmt captions` | `captions.py` | Downloaded captions as clean text with times | `docs/media.md` |
 | `lmt find-clip` | `find_clip.py` | The places of a short sound in long recordings | `docs/media.md` |
 | `lmt compare` | `compare.py` | The parts that recordings share, by their sound and picture | `docs/media.md` |
@@ -56,7 +57,7 @@ The toolkit runs on Linux, macOS and Windows.
 | `lmt check-stop` | `investigation.py` | What in `INVESTIGATION.md` does not agree with a stop, its open leads and entries, and its search log | `docs/investigation.md` |
 | `lmt doctor` | `doctor.py` | One real call for each tool and service, or for one of them with `--only` | `docs/doctor.md` |
 
-`lmt <command> --help` gives the options of each command, and for `search`, `archive`, `browser`, `check-stop`, `log`, `wiki`, `forum`, `find-clip`, `compare`, `game-names` and `torrent` also the result fields and the error codes that need a decision, and the skill does not repeat them.
+`lmt <command> --help` gives the options of each command, and for `search`, `archive`, `browser`, `text`, `check-stop`, `log`, `wiki`, `forum`, `sheet`, `find-clip`, `compare`, `game-names` and `torrent` also the result fields and the error codes that need a decision, and the skill does not repeat them.
 
 ## How a command is made
 
@@ -94,8 +95,8 @@ A layer imports only the layers below it.
 | Layer | Role | Modules |
 | --- | --- | --- |
 | `commands` | The options and the result of each command | `cli.py`, a module for each command in the table above, `archive_options.py`, `archive_text.py`, `forum_text.py`, `search_options.py`, `torrent_text.py`, `wiki_comments.py`, `wiki_options.py`, `wiki_text.py`, `output.py`, `log_rules.py` and `params.py` |
-| `services` | The logic for one external service or one job | `archives.py`, `archived_page.py`, `page_changes.py`, `wayback_machine.py`, `common_crawl.py`, `crawl_reader.py`, `crawl_index.py`, `crawls.py`, `url_keys.py`, `pages.py`, `records.py`, `wiki.py`, `wikidata.py`, `wiki_pages.py`, `wiki_comments.py`, `wiki_api.py`, `community.py`, `proboards.py`, `proboards_page.py`, `fandom_discussions.py`, `fandom_api.py`, `frames.py`, `captions.py`, `clip_match.py`, `compare.py`, `shared_parts.py`, `recording_rows.py`, `sound_marks.py`, `game_names.py`, `torrent.py`, `investigation.py`, `stop_check.py`, `open_steps.py`, `step_points.py`, `report_count.py`, `entry_file.py`, `local_setup.py`, `video_sites.py`, `web_services.py`, `web_page.py`, `gemini.py`, `transcription.py`, `media_source.py`, `model_service.py`, `kagi.py`, `ledger.py`, `search_log.py`, `torrent_indexes.py` and `torrent_rows.py` |
-| `client` | Each boundary to the outside | `http.py`, `policies.py` (the rules for each host), `network.py` (the proxy and the certificates), `ports.py` (a TCP check, and a free port), `process.py`, `ffmpeg.py`, `state.py`, `bittorrent.py` (libtorrent and the swarm), `browser.py` (Playwright and Chromium), `video.py` (PyAV), `web_file.py` (a video at a URL), `files.py` (the investigation folder) and `terminal.py` (stdout and stderr) |
+| `services` | The logic for one external service or one job | `archives.py`, `archived_page.py`, `page_changes.py`, `wayback_machine.py`, `common_crawl.py`, `crawl_reader.py`, `crawl_index.py`, `crawls.py`, `url_keys.py`, `pages.py`, `html_page.py`, `saved_page.py`, `records.py`, `wiki.py`, `wikidata.py`, `wiki_pages.py`, `wiki_comments.py`, `wiki_api.py`, `community.py`, `proboards.py`, `proboards_page.py`, `fandom_discussions.py`, `fandom_api.py`, `frames.py`, `preview_frames.py`, `captions.py`, `clip_match.py`, `compare.py`, `shared_parts.py`, `recording_rows.py`, `sound_marks.py`, `game_names.py`, `torrent.py`, `investigation.py`, `stop_check.py`, `open_steps.py`, `step_points.py`, `report_count.py`, `entry_file.py`, `local_setup.py`, `video_sites.py`, `web_services.py`, `web_page.py`, `gemini.py`, `transcription.py`, `media_source.py`, `model_service.py`, `kagi.py`, `ledger.py`, `search_log.py`, `torrent_indexes.py` and `torrent_rows.py` |
+| `client` | Each boundary to the outside | `http.py`, `policies.py` (the rules for each host), `network.py` (the proxy and the certificates), `ports.py` (a TCP check, and a free port), `process.py`, `ffmpeg.py`, `state.py`, `bittorrent.py` (libtorrent and the swarm), `browser.py` (Playwright and Chromium), `video.py` (PyAV), `contact_sheet.py` (a sheet of pictures with text), `web_file.py` (a video at a URL), `files.py` (the investigation folder) and `terminal.py` (stdin, stdout and stderr) |
 | `models` | The data types, the errors and the configuration | `results.py`, `captures.py`, `timestamps.py`, `codes.py`, `errors.py`, `config.py`, `clean_text.py`, `torrent_files.py`, `media.py`, `prices.py`, `search.py`, `site_sets.py`, `threads.py` and `transcript.py` |
 
 Where a new module goes:
@@ -115,15 +116,15 @@ The contracts of `[tool.importlinter]` in the `pyproject.toml` at the repo root 
   `archive_options.py` and `archive_text.py` are parts of `archive.py`, `forum_text.py` is a part of `forum.py`, `search_options.py` is a part of `search.py`, `torrent_text.py` is a part of `torrent.py`, and `wiki_comments.py`, `wiki_options.py` and `wiki_text.py` are parts of `wiki.py`, because of the file length.
 - The services do not import each other, apart from the modules below them.
   `archives.py`, `archived_page.py` and `page_changes.py` are above the two archive services, because they ask the two.
-  `pages.py` is the format of an archived page, and `url_keys.py` makes the URL key, which the two archive services share.
+  `pages.py` is the format of a page with its part `html_page.py`, and `url_keys.py` makes the URL key, which the two archive services share.
   `crawl_reader.py`, `crawl_index.py`, `crawls.py` and `records.py` are parts of the Common Crawl service, because of the file length.
-  No other service uses these six modules.
+  No other service uses these seven modules, but `saved_page.py` uses the two for the format of a page.
   `wiki_api.py` has the calls of the API of a wiki, and `wiki_pages.py` above it reads the pages, and only the wiki services and the readers of Fandom use them.
   `community.py` is above the readers of the community sites, `proboards_page.py` is the parser of `proboards.py`, which also asks `wayback_machine.py`, and `fandom_api.py` is below the two that read Fandom.
   `model_service.py` and `media_source.py` are the calls of the model service and the media of a question, and no service other than `gemini.py` and `transcription.py` uses them.
   `torrent_rows.py` is a part of `torrent_indexes.py`, and `shared_parts.py` and `recording_rows.py` are parts of `compare.py`, because of the file length.
   `ledger.py` and `search_log.py` are files of the investigation, and they are below the services that use them.
-- In `client`, `ports.py`, `state.py` and `terminal.py` are the lowest modules, then `network.py`, `policies.py`, `process.py` and `web_file.py`, and then the others.
+- In `client`, `ports.py`, `state.py` and `terminal.py` are the lowest modules, then `network.py`, `policies.py`, `process.py` and `web_file.py`, then the others, and `contact_sheet.py` above them.
 - In `models`, `transcript.py` and `threads.py` are above the other data types, and those are above `clean_text.py`, which is above `config.py`, `config.py` is above `errors.py`, and `errors.py` is above `codes.py`.
 
 ### The shared core
@@ -139,14 +140,14 @@ The commands and the services use these modules for each task that two of them s
 | `models/timestamps.py` | `moment`, the time of a timestamp of 4 to 14 digits, `valid_timestamp`, `in_period`, `distance`, `first_second`, `last_second`, `first_day` and `last_day` of a period, `iso` and `iso_time`, a time as ISO 8601, and for a time in media `clock`, `seconds_of` and `media_time` |
 | `client/state.py` | `state_dir`, `ensure`, `held`, `lock`, `pace`, `write_private`, `write_json`, `read_json`, `write_cache`, `read_cache`, `drop_oldest`, `drop_older`, `keep_next_part` and `next_part` (the place of a list that `--resume` continues), and `replace`, which waits up to 1 s while another process has the file open |
 | `client/files.py` | `find_investigation`, `selected` (the folder of `--investigation` for all files of a command), `require_investigation` (which stops the command when there is none), `investigation_folder`, `append_line`, `lock_name`, `changed`, `result_path`, `check_out` (the check of the place of a result file), `require_file` (the check of a file that the user names), `write_result` (a file in one step), `part_file` (a hidden file for the bytes that arrive), `slugify` and `now` |
-| `client/terminal.py` | `warn`, `progress`, `echo` and `use_utf_8` |
+| `client/terminal.py` | `warn`, `progress`, `echo`, `use_utf_8` and `read_input`, the bytes of stdin |
 | `client/http.py` | `Client` with `get`, `get_part`, `post` and `download`, `check_ok`, `json_body` and `retry_after`: the one client for the services of the web, as `docs/http.md` tells |
 | `client/policies.py` | `HostPolicy`, the time limits, the pace, the retries and the temporary errors of one host, and `policy_of` |
 | `client/ports.py`, `client/network.py` | `refusal`, the reason why a host does not accept a connection, and `free_port`. `session`, the httpx client with the proxy and the certificates, and `check` |
 | `client/process.py` | `run`: the one place that starts a process, as `docs/processes.md` tells |
 | `client/ffmpeg.py` | `probe`, the length and the streams of a file, `extract_audio`, `extract_samples`, `extract_for_comparison` and `cut` |
 | `commands/output.py` | `command`, `usage_error`, `partial`, a result with an error, `count_text`, and `saved` for the lines of a saved file and its text |
-| `services/pages.py`, `services/sound_marks.py` | The extension, the charset and the text of an archived page, and `write_text`. `marks`, the marks of a sound for `lmt find-clip` and `lmt compare` |
+| `services/pages.py`, `services/sound_marks.py` | The extension, the charset and the text of a page, and `write_text`. `marks`, the marks of a sound for `lmt find-clip` and `lmt compare` |
 
 ### The environment
 
@@ -215,7 +216,7 @@ A record that does not exist or does not parse reads as `None`.
   `note` of `shown` is the text before the path of the file in the first line, and `more` holds lines that follow the items in the text file.
   `last_line` ends the plain text on stdout, also when the items go to a file.
 - When the file cannot be written, for example in a read-only folder, stdout holds the full result, with a warning.
-  A command whose result is a file stops with `not_writable` before its work: `archive get`, `summary` and `changes`, `wiki page`, `wiki comments`, `forum thread`, the wiki lists with `--text`, `browser`, `frame` and `captions`.
+  A command whose result is a file stops with `not_writable` before its work: `archive get`, `summary` and `changes`, `wiki page`, `wiki comments`, `forum thread`, the wiki lists with `--text`, `browser`, `frame`, `sheet`, `captions` and `text`.
 
 ### A partial result
 
@@ -268,7 +269,7 @@ Each test runs in a temporary folder with its own `LMT_HOME`, and `docs/communit
 Thus a test writes nothing into the state folder of the user, and two test runs at the same time do not share a lock.
 
 - The tests are in four folders of `tests/toolkit/`, one for each layer.
-  The shared helpers are at the top: `conftest.py`, `fake_web.py`, `fake_browser.py`, `fake_crawls.py`, `kagi_web.py`, `log_run.py`, `crawl_list.py`, `make_media.py`, `count_film.py`, `media_server.py`, `local_proxy.py`, `model_web.py`, `recorded.py`, `record.py`, `trimmed.py` and `swarm.py`, with tests in `test_recorded.py`, `test_trimmed.py` and `test_crawl_list.py`.
+  The shared helpers are at the top: `conftest.py`, `fake_web.py`, `fake_browser.py`, `fake_crawls.py`, `kagi_web.py`, `log_run.py`, `crawl_list.py`, `make_media.py`, `count_film.py`, `media_server.py`, `local_proxy.py`, `model_web.py`, `recorded.py`, `record.py`, `sheet_run.py`, `trimmed.py` and `swarm.py`, with tests in `test_recorded.py`, `test_trimmed.py` and `test_crawl_list.py`.
   The folder `recorders/` holds one recorder module for each service.
   The folder `benchmark/` holds the benchmark of the model service, with its tests in `test_benchmark.py`.
   A test of a command goes through the command line, so it is in `commands/`.
@@ -291,10 +292,4 @@ Thus a test writes nothing into the state folder of the user, and two test runs 
 - `tests/test_packages.py` checks that each package that the harness or the toolkit imports is in its `pyproject.toml`.
   The environment also holds the packages of the tools, so without this test, an import of one of them fails only for a user.
 - The environment holds the toolkit with the extras `browser` and `torrent`.
-  The torrent tests use the local swarm of `tests/toolkit/swarm.py`: a seeder and an HTTP tracker on 127.0.0.1, with no DHT, so they use no network.
-  The fixture `local_network` gives the settings of `swarm.local_settings`, with a free port on 127.0.0.1, to each `lt.session` of the toolkit.
-  A torrent test replaces only libtorrent, its import, the clock, or the name of the platform, and not a function of the toolkit.
-  For example, a subclass of `lt.session` gives an alert late and moves the clock past the wait, or sends SIGTERM during the download.
-  The live tests use the free film Sintel of the Blender Foundation.
-- The stub file of libtorrent declares its classes with a metaclass that ty does not accept.
-  Thus ty refuses each property of `torrent_status`, `info_hash_t` and `stats_metric`, and the toolkit uses methods in their place, for example `torrent_file()` and `file_progress()`.
+  `docs/torrent.md` tells how the torrent tests run with no network.

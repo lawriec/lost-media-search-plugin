@@ -12,8 +12,8 @@ The table has each option for a thing that more than one command can have, and t
 
 | Option | What it takes | Commands | Helper |
 | --- | --- | --- | --- |
-| `--out PATH` | The file or the folder of the result | `archive get`, `browser`, `captions`, `compare`, `frame`, `log`, `torrent get`, `transcribe`, `wiki page`, `wiki comments`, `forum thread` | `files.check_out` before the first request, and `files.result_path`. `torrent get` makes its folder only after the check of the selection. `log` writes only over a file that it wrote itself |
-| `--limit N` | The most results, from 1, and from 2 for `archive changes` | `archive list`, `archive changes`, `compare` (for each pair of files), `find-clip`, `frame`, `forum list`, `wiki` | `click.IntRange(min=1)` |
+| `--out PATH` | The file or the folder of the result | `archive get`, `browser`, `captions`, `compare`, `frame`, `log`, `sheet`, `text`, `torrent get`, `transcribe`, `wiki page`, `wiki comments`, `forum thread` | `files.check_out` before the first request, and `files.result_path`. `torrent get` makes its folder only after the check of the selection. `log` writes only over a file that it wrote itself |
+| `--limit N` | The most results, from 1, from 2 for `archive changes`, and from 2 to 300 for `sheet` | `archive list`, `archive changes`, `compare` (for each pair of files), `find-clip`, `frame`, `forum list`, `sheet`, `wiki` | `click.IntRange(min=1)` |
 | `--pages N` | The most pages to read | `forum`, `torrent search` | `click.IntRange` |
 | `--page N` | The page of the results to give, or the first page to read | `forum`, `search` | `click.IntRange` |
 | `--from DATE`, `--to DATE` | A period of dates | `archive`, `forum list`, `log`, `search`, `wiki history`, `wiki log` | `period_options`, and `check_period`. `search` has the type `DAY` |
@@ -22,6 +22,7 @@ The table has each option for a thing that more than one command can have, and t
 | `--every T`, `--part T`, `--timeout T`, `--idle-timeout T`, `--wait T` | A length of time | `frame`, `transcribe`, `torrent info`, `torrent get`, `browser` | `TimeType(least=..., most=...)` |
 | `--max-size SIZE` | A size | `torrent get` | `SIZE` |
 | `--resume KEY` | The place where a list continues | `archive list`, `wiki` | `state.keep_next_part` and `state.next_part` |
+| `--titles-file PATH` | A text file in UTF-8 with one value on each line. `-` reads the standard input | `wiki page` | `files.require_file`, and `terminal.read_input` for `-` |
 | `--investigation DIR` | The investigation folder | Each command that writes into the search log, `check-stop`, `cost`, `log` | `output.command` adds it with the table of `commands/log_rules.py`. A paid command and `cost` use `investigation_option`, and `check-stop` and `log` use `folder_option` |
 | `--only`, `--index`, `--crawl`, `--site`, `--not-site`, `--ext`, `--files`, `--file` of `log add`, and `--at` of `frame` | One value or more | See the help | `ListType` with `multiple=True` and `callback=join` |
 | `--json` | The result as one JSON object | Each command | `output.command` |
@@ -53,14 +54,20 @@ The table has each option for a thing that more than one command can have, and t
 | `file` | One of the files that the user gave, in a result about more than one file. `find-clip` names the long one `recording` | `compare`, `game-names` | None |
 | `score` and `verdict` | How well two recordings agree, from about 0 to 1, and what the score proves: `match`, `weak` or `none` | `compare`, `find-clip` | None |
 | `speed` | The factor between two recordings. 1.04 means that the clip, or the second file, plays 4% faster | `compare`, `find-clip` | None |
-| `skipped` | Each file that the command cannot use, with the `reason` | `compare`, `find-clip` | None |
-| `source` | The file or the address that the user gave, as a text | `ask`, `captions`, `frame`, `transcribe --dry-run` | None |
+| `source` | The file or the address that the user gave, as a text | `ask`, `captions`, `frame`, `text`, `transcribe --dry-run` | None |
 | `source` of a row in `pages` | The place that gave the page: `live` or `wayback` | `forum thread` | None |
 | `more` | True when the site has more rows that the command did not read | `forum`, `wiki comments` | None |
-| `not_read` | The names that the command did not read | `wiki comments`, `wiki page` | None |
+| `characters` | The number of characters of the text of a page | `browser`, `text`, `wiki page` | None |
+| `link_count` | The number of the links of a page | `browser`, `text` | None |
+| `frames` of a result | Each frame of a video in a file, with its times and its `path` | `frame` | None |
+| `frames` of a row in `pages` | The address of each frame of an HTML page | `text` | None |
+| `frame_count`, `of` | The number of preview frames on a sheet, and the number that the item has | `sheet` | None |
+| `skipped` | Each input that the command cannot use, as `recording`, `item` or `source`, with its `reason`, which is a sentence. The other inputs still give a result | `compare`, `find-clip`, `sheet`, `text` | None |
+| `charset` | The name of the charset that decoded a page, in small letters. For a file that is not text, it is the one of the header, or null | `archive get`, `text` | `pages.decode` |
 | `path` | The main file or folder of a result, or of one row | Each command that writes a file | None |
 | `seconds` | How long a call to a service took | `ask` | None |
 | `stopped_reason` | `complete`, or the code of the error that stopped the work | `torrent get` | None |
+| `not_read` | What the command did not read. In `wiki`, each row has `title` and `code`, which is the code of the error, or null when there was none. In `check-stop`, it has `line` and `text` | `wiki comments`, `wiki page`, `check-stop` | None |
 | `text_path`, `screenshot_path`, `diff_path` | A second file of the same result or row, with its kind before `_path` | `archive get`, `browser`, `archive changes` | None |
 | `size` | A size in bytes | `archive get`, `torrent`, `wiki` | None |
 | `resume_key` | The value for `--resume`, or null at the end | `archive list`, `wiki` | `state.keep_next_part` |

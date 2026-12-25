@@ -30,6 +30,7 @@ All other commands here work on this computer, with no key and no cost.
    Change a caption file to clean text with times: `lmt captions "files/film.en.vtt"`.
 2. Look at frames yourself with `lmt frame`, when a picture answers the question.
    Examples are a title card, a logo and a date.
+   For a video item of the Internet Archive, look at the preview frames first: `lmt sheet <identifier>`.
 3. When you must hear or watch the media, ask a question with `lmt ask`.
    Do not write a request to the Gemini API yourself.
 4. Get a full transcript with `lmt transcribe`, when you must search all of the speech.

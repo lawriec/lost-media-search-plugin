@@ -127,7 +127,7 @@ uvx --from internetarchive ia search 'collection:adviews AND title:cereal' -f ti
   The first command at the end of this section gives a list of all the complaints, with the brand and the date of each report.
   In the saved HTML file, the link of the brand has a number, and the second command reads the complaint with that number.
   The page often names the agency too.
-  Trap: the text file has no links, so take the number from the HTML file.
+  Trap: the text file has no links, so take the number from the links of `lmt text <HTML file>`.
   For the numbers 951 to 955, remove `.html` from the address.
 - **The later rulings of the Advertising Standards Authority (UK).**
   The address of a ruling starts with the name of the advertiser, with hyphens, so list the archived rulings by that name: `lmt archive list "asa.org.uk/rulings/<name>" --match prefix --collapse urlkey --status 200`.
