@@ -40,7 +40,7 @@ The toolkit runs on Linux, macOS and Windows.
 | `lmt search` | `search.py` | A paid web search with operators, a period, sites, a type of file, a region and five kinds | `docs/search.md` |
 | `lmt archive list`, `summary`, `changes`, `get`, `crawls` | `archive.py` | The captures of a page or a site in the Wayback Machine and Common Crawl | `docs/archives.md` |
 | `lmt wiki search`, `page`, `comments`, `history`, `log`, `category`, `item` | `wiki.py` | The pages and the lists of a MediaWiki site, and the items of Wikidata | `docs/wiki.md` |
-| `lmt forum list`, `thread` | `forum.py` | The boards and the threads of the community sites | `docs/community.md` |
+| `lmt forum list`, `thread`, `search` | `forum.py` | The boards and the threads of the community sites, and a paid web search for them | `docs/community.md` |
 | `lmt text` | `text.py` | The text, the title and the links of a saved web page | `docs/archives.md` |
 | `lmt ask`, `lmt transcribe` | `gemini.py` | A question to the model service about audio or video, and a transcript with times, in parts | `docs/model-service.md` |
 | `lmt frame` | `media.py` | Full-size frames at exact times or at an interval | `docs/media.md` |
@@ -94,8 +94,8 @@ A layer imports only the layers below it.
 
 | Layer | Role | Modules |
 | --- | --- | --- |
-| `commands` | The options and the result of each command | `cli.py`, a module for each command in the table above, `archive_options.py`, `archive_text.py`, `forum_text.py`, `search_options.py`, `torrent_text.py`, `wiki_comments.py`, `wiki_options.py`, `wiki_text.py`, `output.py`, `log_rules.py` and `params.py` |
-| `services` | The logic for one external service or one job | `archives.py`, `archived_page.py`, `page_changes.py`, `wayback_machine.py`, `common_crawl.py`, `crawl_reader.py`, `crawl_index.py`, `crawls.py`, `url_keys.py`, `pages.py`, `html_page.py`, `saved_page.py`, `records.py`, `wiki.py`, `wikidata.py`, `wiki_pages.py`, `wiki_comments.py`, `wiki_api.py`, `community.py`, `proboards.py`, `proboards_page.py`, `fandom_discussions.py`, `fandom_api.py`, `frames.py`, `preview_frames.py`, `captions.py`, `clip_match.py`, `compare.py`, `shared_parts.py`, `recording_rows.py`, `sound_marks.py`, `game_names.py`, `torrent.py`, `investigation.py`, `stop_check.py`, `open_steps.py`, `step_points.py`, `report_count.py`, `entry_file.py`, `local_setup.py`, `video_sites.py`, `web_services.py`, `web_page.py`, `gemini.py`, `asked_media.py`, `transcription.py`, `media_source.py`, `model_service.py`, `kagi.py`, `ledger.py`, `search_log.py`, `torrent_indexes.py` and `torrent_rows.py` |
+| `commands` | The options and the result of each command | `cli.py`, a module for each command in the table above, `archive_options.py`, `archive_text.py`, `forum_search.py`, `forum_text.py`, `search_options.py`, `search_text.py`, `torrent_text.py`, `wiki_comments.py`, `wiki_options.py`, `wiki_text.py`, `output.py`, `log_rules.py` and `params.py` |
+| `services` | The logic for one external service or one job | `archives.py`, `archived_page.py`, `page_changes.py`, `wayback_machine.py`, `common_crawl.py`, `crawl_reader.py`, `crawl_index.py`, `crawls.py`, `url_keys.py`, `pages.py`, `html_page.py`, `saved_page.py`, `records.py`, `wiki.py`, `wikidata.py`, `wiki_pages.py`, `wiki_comments.py`, `wiki_api.py`, `community.py`, `community_checks.py`, `proboards.py`, `proboards_page.py`, `reddit_captures.py`, `reddit_page.py`, `site_captures.py`, `post_html.py`, `fandom_discussions.py`, `fandom_api.py`, `frames.py`, `preview_frames.py`, `captions.py`, `clip_match.py`, `compare.py`, `shared_parts.py`, `recording_rows.py`, `sound_marks.py`, `game_names.py`, `torrent.py`, `investigation.py`, `stop_check.py`, `open_steps.py`, `step_points.py`, `report_count.py`, `entry_file.py`, `local_setup.py`, `video_sites.py`, `web_services.py`, `web_page.py`, `gemini.py`, `asked_media.py`, `transcription.py`, `media_source.py`, `model_service.py`, `kagi.py`, `ledger.py`, `search_log.py`, `torrent_indexes.py` and `torrent_rows.py` |
 | `client` | Each boundary to the outside | `http.py`, `policies.py` (the rules for each host), `network.py` (the proxy and the certificates), `ports.py` (a TCP check, and a free port), `process.py`, `ffmpeg.py`, `state.py`, `bittorrent.py` (libtorrent and the swarm), `browser.py` (Playwright and Chromium), `video.py` (PyAV), `contact_sheet.py` (a sheet of pictures with text), `web_file.py` (a video at a URL), `files.py` (the investigation folder) and `terminal.py` (stdin, stdout and stderr) |
 | `models` | The data types, the errors and the configuration | `results.py`, `captures.py`, `timestamps.py`, `codes.py`, `errors.py`, `config.py`, `clean_text.py`, `torrent_files.py`, `media.py`, `prices.py`, `search.py`, `site_sets.py`, `threads.py` and `transcript.py` |
 
@@ -113,14 +113,15 @@ The contracts of `[tool.importlinter]` in the `pyproject.toml` at the repo root 
 
 - The modules of `commands` do not import each other.
   `cli.py` is above them, `output.py` is below them, and `log_rules.py` and `params.py` are below `output.py`.
-  `archive_options.py` and `archive_text.py` are parts of `archive.py`, `forum_text.py` is a part of `forum.py`, `search_options.py` is a part of `search.py`, `torrent_text.py` is a part of `torrent.py`, and `wiki_comments.py`, `wiki_options.py` and `wiki_text.py` are parts of `wiki.py`, because of the file length.
+  `archive_options.py` and `archive_text.py` are parts of `archive.py`, `forum_text.py` and `forum_search.py` are parts of `forum.py`, `search_options.py` and `search_text.py` are parts of `search.py` that `forum_search.py` also uses, `torrent_text.py` is a part of `torrent.py`, and `wiki_comments.py`, `wiki_options.py` and `wiki_text.py` are parts of `wiki.py`, because of the file length.
 - The services do not import each other, apart from the modules below them.
   `archives.py`, `archived_page.py` and `page_changes.py` are above the two archive services, because they ask the two.
   `pages.py` is the format of a page with its part `html_page.py`, and `url_keys.py` makes the URL key, which the two archive services share.
   `crawl_reader.py`, `crawl_index.py`, `crawls.py` and `records.py` are parts of the Common Crawl service, because of the file length.
   No other service uses these seven modules, but `saved_page.py` uses the two for the format of a page.
   `wiki_api.py` has the calls of the API of a wiki, and `wiki_pages.py` above it reads the pages, and only the wiki services and the readers of Fandom use them.
-  `community.py` is above the readers of the community sites, `proboards_page.py` is the parser of `proboards.py`, which also asks `wayback_machine.py`, and `fandom_api.py` is below the two that read Fandom.
+  `community.py` and `community_checks.py` are above the readers of the community sites, `proboards_page.py` and `reddit_page.py` are the parsers of two of them, and `fandom_api.py` is below the two that read Fandom.
+  `site_captures.py` asks `wayback_machine.py` for these two readers, and `post_html.py` has the text of a post for the two parsers.
   `model_service.py` and `media_source.py` are the calls of the model service and the media of a question, `asked_media.py` is a part of `gemini.py` because of the file length, and no service other than `gemini.py`, `asked_media.py` and `transcription.py` uses them.
   `torrent_rows.py` is a part of `torrent_indexes.py`, and `shared_parts.py` and `recording_rows.py` are parts of `compare.py`, because of the file length.
   `ledger.py` and `search_log.py` are files of the investigation, and they are below the services that use them.
@@ -153,7 +154,7 @@ The commands and the services use these modules for each task that two of them s
 
 | Variable | Use | Default |
 | --- | --- | --- |
-| `KAGI_API_KEY` | The key for `search` | None: this command stops with exit code 3 and names the web search of the harness |
+| `KAGI_API_KEY` | The key for `search` and `forum search` | None: these two commands stop with exit code 3 and name the web search of the harness |
 | `GEMINI_API_KEY` | The key for `ask` and `transcribe` | None: these two commands stop with exit code 3 and `gemini_remedy()` |
 | `LMT_GEMINI_MODEL` | The model for `ask` and `transcribe` | `gemini-helium` |
 | `LMT_HOME` | The state folder | The state folder of the platform, from `platformdirs` |
@@ -212,7 +213,7 @@ A record that does not exist or does not parse reads as `None`.
   When the plain text has more than 4,000 characters or more than 25 items, the full text goes to a `.txt` file, and stdout gives a first line with the count and the path, then the rest of the heading and the first 5 items.
   With `--json`, the full result goes to a `.json` file, the list in `result` keeps the first 5 items, `files` names the file, and `summary` gives the count and the path.
   A command that sets `whole` keeps its text on stdout: `lmt doctor` and `lmt check-stop`, because the agent needs each check and each point, `lmt log` with at most 25 entries, and `lmt archive summary`, which writes its own file.
-  A command that sets `shown` always writes the file, and stdout gives the lines and the data of `shown`: `lmt search` with 20 rows and short snippets, `lmt log` with the last 25 of more entries, and `lmt wiki page`, `item` and `comments` when a list has more than 25 rows.
+  A command that sets `shown` always writes the file, and stdout gives the lines and the data of `shown`: `lmt search` with 20 rows and short snippets, `lmt forum search` with 10 such rows for each site, `lmt log` with the last 25 of more entries, and `lmt wiki page`, `item` and `comments` when a list has more than 25 rows.
   `note` of `shown` is the text before the path of the file in the first line, and `more` holds lines that follow the items in the text file.
   `last_line` ends the plain text on stdout, also when the items go to a file.
 - When the file cannot be written, for example in a read-only folder, stdout holds the full result, with a warning.
@@ -269,7 +270,7 @@ Each test runs in a temporary folder with its own `LMT_HOME`, and `docs/communit
 Thus a test writes nothing into the state folder of the user, and two test runs at the same time do not share a lock.
 
 - The tests are in four folders of `tests/toolkit/`, one for each layer.
-  The shared helpers are at the top: `conftest.py`, `fake_web.py`, `fake_browser.py`, `fake_crawls.py`, `kagi_web.py`, `log_run.py`, `crawl_list.py`, `make_media.py`, `count_film.py`, `media_server.py`, `local_proxy.py`, `model_web.py`, `recorded.py`, `record.py`, `sheet_run.py`, `trimmed.py` and `swarm.py`, with tests in `test_recorded.py`, `test_trimmed.py` and `test_crawl_list.py`.
+  The shared helpers are at the top: `conftest.py`, `fake_web.py`, `fake_browser.py`, `fake_crawls.py`, `kagi_web.py`, `log_run.py`, `crawl_list.py`, `make_media.py`, `count_film.py`, `media_server.py`, `local_proxy.py`, `model_web.py`, `recorded.py`, `record.py`, `sheet_run.py`, `trimmed.py`, `trimmed_reddit.py` and `swarm.py`, with tests in `test_recorded.py`, `test_trimmed.py` and `test_crawl_list.py`.
   The folder `recorders/` holds one recorder module for each service.
   The folder `benchmark/` holds the benchmark of the model service, with its tests in `test_benchmark.py`.
   A test of a command goes through the command line, so it is in `commands/`.
@@ -281,8 +282,7 @@ Thus a test writes nothing into the state folder of the user, and two test runs 
 - `uv run task live` runs the tests with the mark `live`, which call real services, and all start tests, so it needs a display.
   Those of the paid commands cost money.
   CI does not run those with the mark `live`.
-  The workflow `Live on Windows` runs those of `lmt frame` and `lmt doctor`.
-  A person starts it with `gh workflow run live.yml --ref <branch>`.
+  A person starts the workflow `Live on Windows` for those of `lmt frame` and `lmt doctor`, with `gh workflow run live.yml --ref <branch>`, and `Live readers` runs those of the community sites each week.
 - A fake answer of a service is a recorded answer of the real service, apart from the cases that `docs/recordings.md` gives.
   That file also tells how the recorder works.
 - `uv run task bench` runs the audio and the video benchmark of the model service, as `docs/model-service.md` tells.

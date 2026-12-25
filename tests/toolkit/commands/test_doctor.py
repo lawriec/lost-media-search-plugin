@@ -20,7 +20,7 @@ from lost_media_toolkit.models.errors import (
 from lost_media_toolkit.models.results import Check, DoctorCheck
 from lost_media_toolkit.services import local_setup
 
-from tests.toolkit.commands import test_torrent_search
+from tests.toolkit.commands import test_doctor_community, test_torrent_search
 from tests.toolkit.commands.archive_run import AVAILABLE, CDX, wayback
 from tests.toolkit.fake_browser import FakeBrowser
 from tests.toolkit.fake_crawls import COLLINFO, DATA, FakeCrawls
@@ -58,6 +58,9 @@ CHECKS = [
     "Wayback",
     "Common Crawl",
     "torrent indexes",
+    "LMW forum",
+    "Fandom Discussions",
+    "Reddit captures",
     "Kagi key",
     "Gemini key",
     "Gemini model",
@@ -117,6 +120,7 @@ def tools(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> Calls:
     FakeBrowser.install(monkeypatch, tmp_path)
     add_wikis(web)
     test_torrent_search.add_answers(web)
+    test_doctor_community.add_answers(web)
     calls = Calls(web)
     monkeypatch.setattr(local_setup.process, "run", calls.run)
     monkeypatch.setattr(
@@ -230,7 +234,10 @@ def test_with_no_key_the_doctor_passes_and_tells_how_to_get_one(
     assert "The key adds `lmt ask` and `lmt transcribe`." in result.stdout
     assert "https://aistudio.google.com/apikey" in result.stdout
     assert "skip    Kagi key: KAGI_API_KEY is not set." in result.stdout
-    assert "The key adds `lmt search`: searches with operators" in result.stdout
+    assert (
+        "The key adds `lmt search` and `lmt forum search`: searches with"
+        in result.stdout
+    )
     assert "a spending cap at https://kagi.com/api/billing" in result.stdout
     assert "https://kagi.com/api/keys" in result.stdout
     assert "`KAGI_API_KEY=<key>` to the file" in result.stdout

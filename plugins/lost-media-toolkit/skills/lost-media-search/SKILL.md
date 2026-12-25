@@ -1,7 +1,7 @@
 ---
 name: lost-media-search
 description: 'Find lost, obscure and unidentified media: TV episodes, films, commercials, bumpers, broadcasts, music, radio, video games, software, web content and print that people remember but cannot find. Use this skill when the user mentions lost media, a deleted or missing video, episode or song, "something I saw as a kid", "it used to be on YouTube", or media they cannot name; when the user gives a Lost Media Wiki page or an r/lostmedia or r/tipofmytongue thread; when the user asks to run `lmt` or a command such as `lmt doctor`, or to check or set up the Lost Media Toolkit; when the user asks to continue an investigation folder that holds INVESTIGATION.md; or when the user wants to check if a claimed find is genuine, examine an old clip or recording for facts about its source, or contact a person who can have the media. Do not use it for media that a normal web search or a streaming service finds at once, or for a review or a recommendation of media.'
-compatibility: Needs uv and open network access. The search command lmt search needs KAGI_API_KEY, and the audio and video commands need GEMINI_API_KEY.
+compatibility: Needs uv and open network access. The web search commands need KAGI_API_KEY, and the audio and video commands need GEMINI_API_KEY.
 license: MIT
 ---
 

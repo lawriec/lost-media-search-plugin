@@ -4,36 +4,42 @@
 `docs/toolkit.md` tells how the toolkit works: the start command, the output contract, the shared core and the tests.
 This file tells how the group reads the community sites, and what each site gives.
 
-The group reads the threads of the forum of the Lost Media Wiki and of the Discussions of Fandom.
+The group reads the threads of the forum of the Lost Media Wiki, of the Discussions of Fandom, and of Reddit from old captures.
 `docs/wiki.md` has the comments below an article, which `lmt wiki comments` reads.
-The commands cost nothing and need no key.
+`lmt forum search` costs money and needs the Kagi key, and the two other commands cost nothing and need no key.
 
 | Command | What it reads |
 | --- | --- |
 | `lmt forum list [BOARD]` | The threads of a board, with a filter for words and for a period, or the main boards of the forum |
 | `lmt forum thread URL` | All posts of a thread, in one text file |
+| `lmt forum search WORDS` | The threads that a paid web search finds on the three sites |
 
 | Module | Role |
 | --- | --- |
-| `commands/forum.py`, `commands/forum_text.py` | The two commands, and their plain text |
-| `services/community.py` | The site of an address, and the filter of a list |
+| `commands/forum.py`, `commands/forum_text.py` | `list` and `thread`, and their plain text |
+| `commands/forum_search.py` | `search` |
+| `services/community.py` | The site of an address, the filter of a list, and one paid search for each site |
+| `services/community_checks.py` | The checks of the three sites for `lmt doctor` |
 | `services/proboards.py`, `services/proboards_page.py` | The forum: its requests with the captures, and the parser of its pages |
 | `services/fandom_discussions.py` | The Discussions of a wiki of Fandom |
+| `services/reddit_captures.py`, `services/reddit_page.py` | Reddit: the captures of a thread, and the parser of the three forms of its page |
+| `services/site_captures.py`, `services/post_html.py` | What the readers of the forum and of Reddit share: the choice of a capture, and the text of a post in HTML |
 | `services/fandom_api.py` | The interface `wikia.php` of Fandom and the text of a post, for the Discussions and for the comments |
 | `models/threads.py` | The data that each reader gives, and the errors that the readers share |
 
 ## A site and its reader
 
 - One reader reads one site, and no reader imports another one.
-- `SITES` in `community.py` has one entry for each site: the hosts, the function for a thread, the function for a page of a board, and the date that sorts its boards.
+- `SITES` in `community.py` has one entry for each site: the hosts, the address of a thread, the function for a thread, the function for a page of a board, and the date that sorts its boards.
   A new site needs one reader module and one entry.
-- An entry with no function for a command gives `not_for_this_site`, and its field `instead` tells the user the other way.
-  Reddit has such an entry, and the command sends it no request.
+- An entry with no function for a board gives `not_for_this_site`, and its field `instead` tells the user the other way.
+  Reddit has such an entry.
 - An address with no entry gives `unknown_site`.
 - Each reader gives the same data: `Thread`, `Post`, `Quote` and `Board`.
   A field that a site does not give is null.
 - The toolkit sends its true client name, and it does not sign in and does not try a captcha.
-  The terms of the two sites do not permit a program, so the pace is slow and the number of pages has a limit.
+  The terms of the three sites forbid automated access, so the pace is slow and the number of pages has a limit.
+  The help and the README tell the user that the risk is theirs.
 
 ## A changed page
 
@@ -47,6 +53,7 @@ A page that opens and holds no post must not look like an empty thread.
 - The message names `tests/toolkit/commands/test_live_forum.py`, which has a live test of each route.
   These tests share one state folder, so the pace of a site also holds from one test to the next one.
   Run them in one process, because another process has another folder.
+  The workflow `Live readers` runs them each week, and `CONTRIBUTING.md` tells what to do after a failure.
 
 ## A thread
 
@@ -54,6 +61,7 @@ A page that opens and holds no post must not look like an empty thread.
   A page number in the typed address has no effect.
 - The file has a heading for each page with its source, and then each post with its number, author, date, edit, text, links and pictures.
   `text` has the new words of a post, and each quote is apart from it with its author, its links and the address of its post.
+  A comment of Reddit also has the number of the post that it answers, so a confirmation of an answer is clear.
 - `pages` has the number, the source, the time of the capture and the count of the posts of each page.
   `missing_pages` has the number and the reason of each page that no source gave.
 - `page_count` is the number of pages of the thread, and `more` tells that the thread has pages after the ones of this call.
@@ -125,6 +133,61 @@ A wiki with no Discussions gives the status 404, and the command gives `not_foun
   A list has no date of the last post.
 - The Wayback Machine has no posts of the Discussions, so a page that fails is missing.
 
+## Reddit
+
+Reddit gives a program the status 403 or a sign-in, and a captcha to `lmt browser` (checked 2026-12-24).
+So `lmt forum thread` reads a thread only from its captures in the Wayback Machine, and Reddit gets no request.
+There is no list of threads, and `lmt forum search` finds them.
+
+- The address must have the subreddit and the ID: `/r/<name>/comments/<id>`, with anything after it.
+  A post on a profile has `/user/<name>/` in the place of the subreddit.
+  The address of one comment gives the full thread.
+  The archive had no capture at `redd.it/<id>` or at `/comments/<id>`, so such an address gives `invalid_input` with no request.
+- The archive keeps `www.reddit.com` and `old.reddit.com` apart, so the reader asks for two lists of captures.
+  When one list fails, the reader continues with the other one and gives a warning.
+  It uses only the address of a full thread, and not the one of a comment or of the data of the page.
+- The reader takes the newest capture that has comments, from at most 5 tries with larger steps to the older ones.
+  With 5 captures or fewer, it tries each one.
+  A capture of the present form often has only the first post, because the page loads its comments later.
+  When no tried capture has comments, the newest one with the first post is the result.
+  When a rate limit of the archive stopped the tries, this result is the partial one of the error `rate_limited`.
+- A thread is one page, with `source` `wayback` and `capture_time`.
+  `replies` is the count of Reddit, and `last_post` is null when the capture does not have all of the comments.
+  A warning then gives the two counts, and names `lmt archive list --match prefix` for the captures of single comments.
+- With no capture that has the thread, the error is `no_capture`, and the next step is the user.
+  When the archive itself failed, the error is the one of the archive.
+- `--page` above 1 and `--no-archive` leave nothing to read, so they give `invalid_input`.
+
+A capture has one of three forms:
+
+| Form | Sign | Where the facts are |
+| --- | --- | --- |
+| The old one: `old.reddit.com`, and all pages before about 2018 | `div.thing.link` | In the visible elements, because an old capture has no attributes for the author and the date |
+| About 2018 to 2023 | `[data-test-id=post-content]` | In the JSON of `window.___r`, and the text is in the elements |
+| The present one | `shreddit-post` | In the attributes of `shreddit-post` and `shreddit-comment` |
+
+- When a page has none of the signs, such as a page that asks for a sign-in, the reader tries an older capture.
+- A removed comment has no author and no text.
+  In a capture of 2015 it also has no ID, so its address is the one of the thread.
+
+## A search of the three sites
+
+`lmt forum search` is `lmt search` with the limits to the three sites: `forums.lostmediawiki.com`, `lostmediaarchive.fandom.com/f` and `reddit.com/r/lostmedia`.
+It sends nothing to the search of a site.
+`docs/search.md` tells how the search works, and `docs/costs.md` tells about the money.
+
+- Each site is one paid request, so each site has its own full list of results.
+  `--site` takes the names `forum`, `fandom` and `reddit`, or a part of a site that a reader reads.
+  A place inside another one of the same call gets no request of its own.
+- The command uses the options, the request, the rows, the ledger and the log of `lmt search`.
+  `search_options.py` and `search_text.py` hold the parts that the two commands share.
+- `groups` has the results of each site, and `thread_url` of a row is the address for `lmt forum thread`, or null for another page.
+- The cost limit counts all requests before the first one.
+- When the service fails for one site, the command continues with the next one, and `not_read` names the site.
+  After a refusal, a rate limit, a query that the service cannot use or a ledger that fails, it sends no more, and this error is the one of the command.
+  The groups so far are the partial result of the error.
+- With no key, the next step names the web search of the harness with `site:`, and `lmt forum list --match`.
+
 ## The errors
 
 | Code | Exit code | When |
@@ -132,6 +195,9 @@ A wiki with no Discussions gives the status 404, and the command gives `not_foun
 | `unknown_site` | 2 | No reader reads the host of the address |
 | `not_for_this_site` | 2 | The site has no such command, and the next step names another way |
 | `not_found` | 2 | The site does not have the thread, the board or the category |
-| `invalid_input` | 2 | The address is not the one of a thread or of a board, or `--page` is after the end |
+| `invalid_input` | 2 | The address is not the one of a thread or of a board, or `--page` is after the end. For Reddit, also a short address or `--no-archive` |
 | `form_changed` | 4 | A page opened, and the reader does not know its form |
+| `no_capture` | 4 | The Wayback Machine has no capture that holds the thread of Reddit |
 | `bad_answer` | 4 | The forum gave another message in place of the page |
+
+`lmt forum search` also gives the errors of a paid search, which `docs/search.md` and `docs/costs.md` have.

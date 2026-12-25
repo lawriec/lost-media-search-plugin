@@ -271,14 +271,13 @@ def test_an_address_with_no_reader(web: FakeWeb, address: str) -> None:
     assert not web.requests
 
 
-@pytest.mark.parametrize("command", ["list", "thread"])
 @pytest.mark.parametrize("host", ["www.reddit.com", "old.reddit.com", "redd.it"])
-def test_reddit_has_another_way(web: FakeWeb, command: str, host: str) -> None:
-    """The next step gives the commands for a capture."""
-    error = failed(command, f"https://{host}/r/lostmedia/")["error"]
+def test_reddit_has_no_list(web: FakeWeb, host: str) -> None:
+    """The next step gives the command that finds its threads."""
+    error = failed("list", f"https://{host}/r/lostmedia/")["error"]
 
     assert error["code"] == "not_for_this_site"
-    assert "lmt archive list" in error["next"]
+    assert "lmt forum search" in error["next"]
     assert not web.requests
 
 

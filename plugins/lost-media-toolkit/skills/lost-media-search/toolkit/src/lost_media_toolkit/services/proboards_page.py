@@ -19,6 +19,7 @@ from lost_media_toolkit.models.threads import (
     known_form,
     utc,
 )
+from lost_media_toolkit.services.post_html import media_of, one, text_of
 
 SITE = "forum"
 HOST = "forums.lostmediawiki.com"
@@ -27,7 +28,6 @@ POSTS = 15
 PAGE = re.compile(r"[?&]page=([0-9]+)")
 # The pictures of the forum itself, such as a smiley.
 OWN_PICTURES = "storage.proboards.com/forum/images/"
-BLOCKS = ("div", "p", "li", "ul", "ol", "blockquote", "h1", "h2", "h3", "tr", "table")
 
 
 @dataclass(frozen=True)
@@ -62,22 +62,14 @@ def _pages(soup: BeautifulSoup) -> tuple[int, int]:
 
     The page itself has no link in the list of the pages.
     """
-    listed = _one(soup, "ul.ui-pagination")
-    number = int(_one(listed, "li.state-selected").get_text())
+    listed = one(soup, "ul.ui-pagination")
+    number = int(one(listed, "li.state-selected").get_text())
     links = PAGE.findall(" ".join(str(a["href"]) for a in listed.select("a[href]")))
     return number, max([number, *map(int, links)])
 
 
-def _one(element: Tag, selector: str) -> Tag:
-    """Give the first element of a selector, or stop when the page has none."""
-    found = element.select_one(selector)
-    if found is None:
-        raise ValueError(selector)
-    return found
-
-
 def _time(element: Tag, selector: str = "abbr.o-timestamp") -> str:
-    return utc(int(str(_one(element, selector)["data-timestamp"])) / 1000)
+    return utc(int(str(one(element, selector)["data-timestamp"])) / 1000)
 
 
 def _name(element: Tag) -> str:
@@ -96,26 +88,6 @@ def address_of(link: str) -> str:
     return full_address(HOME, link)
 
 
-def _text(element: Tag) -> str:
-    """Give the text of an element, with the line ends that a person sees."""
-    for each in element.find_all("br"):
-        each.replace_with("\n")
-    for each in element.find_all(BLOCKS):
-        each.insert_before("\n")
-        each.append("\n")
-    lines = (" ".join(line.split()) for line in element.get_text().splitlines())
-    return re.sub(r"\n{3,}", "\n\n", "\n".join(lines)).strip()
-
-
-def _media(element: Tag) -> tuple[tuple[str, ...], tuple[str, ...]]:
-    """Give the links and the pictures of a text. A video is also a link."""
-    links = [str(each["href"]) for each in element.select("a[href]")]
-    links += [str(each["src"]) for each in element.select("iframe[src]")]
-    images = [str(each["src"]) for each in element.select("img[src]")]
-    pictures = [address_of(each) for each in images if OWN_PICTURES not in each]
-    return tuple(dict.fromkeys(map(address_of, links))), tuple(dict.fromkeys(pictures))
-
-
 def _quotes(message: Tag) -> tuple[Quote, ...]:
     """Take each quote out of a message. An inner quote comes after its outer one."""
     elements = message.select("div.quote")
@@ -128,12 +100,12 @@ def _quotes(message: Tag) -> tuple[Quote, ...]:
         for part in each.select(".quote_header, .quote_avatar_container"):
             part.extract()
         source = each.get("source")
-        links, images = _media(each)
+        links, images = media_of(each, HOME, without=OWN_PICTURES)
         quotes.append(
             Quote(
                 author=name.get_text(strip=True) if name else account or None,
                 post_url=address_of(str(source)) if source else None,
-                text=_text(each),
+                text=text_of(each),
                 links=links,
                 images=images,
             )
@@ -143,21 +115,21 @@ def _quotes(message: Tag) -> tuple[Quote, ...]:
 
 def _post(row: Tag, address: str, page: int, place: int) -> Post:
     number = str(row["id"]).removeprefix("post-")
-    message = _one(row, "div.message")
+    message = one(row, "div.message")
     # The word "Attachments:", above the links of the uploaded files.
     for each in message.select(".post_attachments > b"):
         each.extract()
     edited = row.select_one(".edited_by")
     quotes = _quotes(message)
-    links, images = _media(message)
+    links, images = media_of(message, HOME, without=OWN_PICTURES)
     return Post(
         number=(page - 1) * POSTS + place,
         id=number,
         url=f"{address}?page={page}#post-{number}",
-        author=_name(_one(row, ".mini-profile")),
+        author=_name(one(row, ".mini-profile")),
         created=_time(row),
         edited=None if edited is None else _time(edited),
-        text=_text(message),
+        text=text_of(message),
         quotes=quotes,
         links=links,
         images=images,
@@ -171,7 +143,7 @@ def read_thread(soup: BeautifulSoup, address: str) -> ThreadForm:
         rows = soup.select("tr.post")
         places = soup.select("#nav-tree a[href*='/board/']")
         found = ThreadForm(
-            title=_one(soup, "a.js-thread__link").get_text(strip=True),
+            title=one(soup, "a.js-thread__link").get_text(strip=True),
             board=places[-1].get_text(strip=True) if places else None,
             number=number,
             count=count,
@@ -189,7 +161,7 @@ def read_board(soup: BeautifulSoup, address: str) -> BoardForm:
     """Read a page of a board. A page with no thread stops the reader."""
     with known_form(address):
         number, count = _pages(soup)
-        name = _one(soup, "h1").get_text(strip=True)
+        name = one(soup, "h1").get_text(strip=True)
         threads = tuple(_row(row, name) for row in soup.select("tr.thread"))
     if not threads:
         raise form_changed(address, "it has no thread")
@@ -198,16 +170,16 @@ def read_board(soup: BeautifulSoup, address: str) -> BoardForm:
 
 def _row(row: Tag, board_name: str) -> Thread:
     number = str(row["id"]).removeprefix("thread-")
-    replies = _one(row, "td.replies").get_text(strip=True)
+    replies = one(row, "td.replies").get_text(strip=True)
     return Thread(
         site=SITE,
         id=number,
         url=f"{HOME}/thread/{number}",
-        title=_one(row, "a.js-thread__link").get_text(strip=True),
-        author=_name(_one(row, "td.created-by")),
+        title=one(row, "a.js-thread__link").get_text(strip=True),
+        author=_name(one(row, "td.created-by")),
         last_post=_time(row, "td.latest abbr.o-timestamp"),
         replies=int(replies.replace(",", "")),
         board=board_name,
-        first_words=first_words(str(_one(row, "td.main").get("title", ""))),
+        first_words=first_words(str(one(row, "td.main").get("title", ""))),
         sticky="sticky" in (row.get("class") or []),
     )

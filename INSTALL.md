@@ -132,7 +132,7 @@ The exit code is 0 when the set-up is correct.
 
 These parts are optional:
 
-- `Kagi key`: the command `lmt search`, with operators, a region, dates and sets of sites.
+- `Kagi key`: the commands `lmt search` and `lmt forum search`, with operators, a region, dates and sets of sites.
 - `Gemini key`: the commands that hear and watch a recording.
   With no key, `Gemini model` also has the state `skip`.
 - `torrent`: the commands that examine or download a torrent.
@@ -149,7 +149,7 @@ Each key is optional, and each other command works with no key.
 
 | Key | What it opens | Where the user gets it |
 | --- | --- | --- |
-| `KAGI_API_KEY` | `lmt search`. With no key, the agent uses the web search of the harness | Make an account at <https://kagi.com>. Add a payment method and a spending cap at <https://kagi.com/api/billing>. Copy the key from <https://kagi.com/api/keys> |
+| `KAGI_API_KEY` | `lmt search` and `lmt forum search`. With no key, the agent uses the web search of the harness | Make an account at <https://kagi.com>. Add a payment method and a spending cap at <https://kagi.com/api/billing>. Copy the key from <https://kagi.com/api/keys> |
 | `GEMINI_API_KEY` | `lmt ask` and `lmt transcribe`, with which the agent can hear and watch a recording | <https://aistudio.google.com/apikey>, with a Google account |
 
 Each search with the Kagi key costs 0.012 USD, and there is no free part.

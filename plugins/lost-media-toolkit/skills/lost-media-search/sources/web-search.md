@@ -46,6 +46,7 @@ lmt search '"About Dressy Sally" Pinwheel'
   Read them too, because they can have an address that the main list does not have.
 - **Reddit.**
   Limit the search to one subreddit: `lmt search 'clockman' --site reddit.com/r/lostmedia`.
+  `lmt forum search` makes this search together with two other community sites, and `lmt forum thread` reads a thread that it found.
 
 ## Operators and filters
 

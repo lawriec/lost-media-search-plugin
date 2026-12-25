@@ -5,36 +5,33 @@ from typing import Unpack
 
 import click
 
-from lost_media_toolkit.client import terminal
 from lost_media_toolkit.commands import output
 from lost_media_toolkit.commands.params import investigation_option
 from lost_media_toolkit.commands.search_options import (
-    DATES,
     SearchOptions,
     given,
     has_period,
     question,
     with_options,
 )
+from lost_media_toolkit.commands.search_text import (
+    NO_PROOF,
+    row_line,
+    short_fields,
+    warn_of_dates,
+)
 from lost_media_toolkit.models import config
 from lost_media_toolkit.models.results import Result, Shown, sentence
-from lost_media_toolkit.models.search import NEWS, Found, Query, Row
+from lost_media_toolkit.models.search import NEWS, Found, Query
 from lost_media_toolkit.models.site_sets import SITE_SETS
-from lost_media_toolkit.models.timestamps import clock, iso
+from lost_media_toolkit.models.timestamps import iso
 from lost_media_toolkit.services import kagi, ledger
 
 SHOWN_ROWS = 20
-SHORT_SNIPPET = 300
-DATE_CHARACTERS = len("2026-12-21")
-# The option for each date operator, which the service does not document in a query.
-IN_ITS_PLACE = {"before": "--to", "after": "--from"}
 EXAMPLES = (
     """lmt search '"Pinwheel" Nickelodeon' --to 2011""",
     "lmt search 'clockman' --site reddit.com/r/lostmedia",
     """lmt search '"Nickelodeon" schedule' --filetype pdf --from 2005 --to 2010""",
-)
-NO_PROOF = (
-    "The service gives no reason, so an empty list does not prove that no page exists."
 )
 
 
@@ -98,53 +95,10 @@ def search(**options: Unpack[SearchOptions]) -> Result:
     config.require_kagi_key()
     book = ledger.of_investigation("search", options["investigation"])
     found = kagi.search(query, book)
-    _warn(query)
+    warn_of_dates(query)
     result = _result(query, options, found)
     result.folder = book.folder
     return result
-
-
-def _warn(query: Query) -> None:
-    """Give the warnings for a date filter."""
-    for operator in sorted(query.operators & DATES):
-        terminal.warn(
-            f"the search service does not document {operator}: in a query, so it can "
-            f"stop working with no sign. Use {IN_ITS_PLACE[operator]} in its place, "
-            "which also includes the day that you give."
-        )
-    if has_period(query):
-        terminal.warn(
-            "a date filter can remove pages with no known date, and the media can "
-            "have another date than its page. Search also with no date."
-        )
-
-
-def _short(row: Row) -> dict[str, object]:
-    """Give the fields of a row with a snippet that is not too long for stdout."""
-    fields = row.as_dict()
-    if row.snippet and "snippet" in fields:
-        fields["snippet"] = _cut(row.snippet)
-    return fields
-
-
-def _cut(snippet: str) -> str:
-    if len(snippet) <= SHORT_SNIPPET:
-        return snippet
-    return f"{snippet[: SHORT_SNIPPET - 1].rstrip()}…"
-
-
-def _line(row: Row, *, full: bool) -> str:
-    snippet = " ".join((row.snippet or "").split())
-    duration = row.facts.get("duration")
-    parts = (
-        " ".join(row.title.split()),
-        row.url,
-        (row.date or "")[:DATE_CHARACTERS],
-        clock(duration) if isinstance(duration, float) else None,
-        row.facts.get("channel"),
-        snippet if full else _cut(snippet),
-    )
-    return " | ".join(str(part) for part in parts if part)
 
 
 def _causes(query: Query) -> list[str]:
@@ -223,15 +177,22 @@ def _result(query: Query, options: SearchOptions, found: Found) -> Result:
         heading += [f"- {cause}" for cause in _causes(query)]
     for noun, rows in others.values():
         if rows:
-            more += ["", f"{noun.capitalize()}s:", *(_line(r, full=True) for r in rows)]
+            more += [
+                "",
+                f"{noun.capitalize()}s:",
+                *(row_line(r, full=True) for r in rows),
+            ]
     first = found.results[:SHOWN_ROWS]
     groups = {"results": found.results, **{name: r for name, (_, r) in others.items()}}
     shown = Shown(
-        lines=[_line(row, full=False) for row in first],
+        lines=[row_line(row, full=False) for row in first],
         data={
             **facts,
-            **{name: [_short(row) for row in rows] for name, rows in groups.items()},
-            "results": [_short(row) for row in first],
+            **{
+                name: [short_fields(row) for row in rows]
+                for name, rows in groups.items()
+            },
+            "results": [short_fields(row) for row in first],
         },
     )
     return Result(
@@ -241,7 +202,7 @@ def _result(query: Query, options: SearchOptions, found: Found) -> Result:
             **facts,
             **{name: [row.as_dict() for row in rows] for name, rows in groups.items()},
         },
-        items=[_line(row, full=True) for row in found.results],
+        items=[row_line(row, full=True) for row in found.results],
         items_field="results",
         shown=shown if any(groups.values()) else None,
         more=more,
