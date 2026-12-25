@@ -6,8 +6,10 @@ This file tells how to find what other people found and tried, on the wikis, the
 - What to record
 - The leads inside an article
 - What the communities do not call lost
+- A search of the three sites
 - The forum of the Lost Media Wiki
 - The Discussions and the comments of the wikis
+- A thread of Reddit
 - Reddit through Arctic Shift
 - Traps of Arctic Shift
 - When Arctic Shift is down
@@ -28,7 +30,7 @@ Many threads do not have the title of the media.
    The community of a country can have its own lost media wiki, with local media that the English wikis do not have.
    The file for the region gives its address.
 4. **The forum of the Lost Media Wiki**, with the routes in the section about the forum.
-5. **r/lostmedia**, with a title search in Arctic Shift, or with a web search when that service is down.
+5. **r/lostmedia**, with a title search in Arctic Shift, or with `lmt forum search` when that service is down.
 6. **r/tipofmytongue, for unidentified media.**
    Search it for a solved thread, with two words of the memory in a title search.
    The answer is in the comments, so look for the reply that the person who asked confirmed.
@@ -66,6 +68,19 @@ Use these as a test before the plan:
 - **Media made with AI, or by a fan, that someone shows as real** is a hoax.
   This includes a false pilot of a real programme.
 
+## A search of the three sites
+
+`lmt forum search 'claymation commercial'` finds threads of the forum, of the Lost Media Archive and of r/lostmedia.
+It is `lmt search` with the limits to these three sites, so it costs three searches.
+
+- `--site` selects one site or a part of one: `--site reddit.com/r/tipofmytongue` or `--site spongebob.fandom.com/f`.
+- `thread_url` of a result is the address for `lmt forum thread`.
+- It finds only a part of the threads, so also search with other words.
+- With no Kagi key, use the web search of the harness with `site:`.
+
+The terms of the three sites forbid automated access, and the risk is the risk of the user.
+`lmt forum` keeps a slow pace for this reason, so do not read these sites with your own code.
+
 ## The forum of the Lost Media Wiki
 
 The forum is at `https://forums.lostmediawiki.com/`.
@@ -90,8 +105,7 @@ The search page of the forum asks for a captcha (checked 2026-12), so find a thr
 
 1. `lmt forum list` with `--match`, on the board that fits the media, for a thread with new posts.
    An empty list tells only about the pages that it read.
-2. A search engine: `lmt search 'claymation commercial' --site forums.lostmediawiki.com`.
-   It finds only a part of the threads, so also search with other words.
+2. A search engine: `lmt forum search 'claymation commercial' --site forum`.
 3. The web archives, for the older text of a thread that changed: `lmt archive list 'https://forums.lostmediawiki.com/thread/<number>/' --match prefix`.
    Each page of a long thread has its own copy, at its `?page=` address.
    For a thread that is gone, `lmt forum thread` reads these copies itself.
@@ -107,14 +121,30 @@ The search page of the forum asks for a captcha (checked 2026-12), so find a thr
   `lmt wiki comments lostmediawiki.com '<title>'` gives them, and the command also reads the wikis of Fandom.
   A comment often tells of a find, a copy or a dead link before somebody corrects the article.
 
+## A thread of Reddit
+
+Reddit refuses a script (HTTP 403, checked 2026-12), so an agent reads only old captures of a thread in the Wayback Machine.
+`lmt forum thread` with the address of the thread finds the newest capture that has comments, and it writes all posts to one file:
+
+```bash
+lmt forum thread https://www.reddit.com/r/lostmedia/comments/1bq1m72/
+```
+
+- The result has the date of the capture, and later comments are not in it.
+  A warning tells when Reddit counts more comments than the capture holds.
+- Many threads have no capture, and the command then stops with `no_capture`.
+  Give the link to the user, and ask for the text with its comments.
+- An address with no subreddit, such as `redd.it/<ID>`, has no capture.
+  Find the full address with a search for the title.
+- `lmt archive list <address> --match prefix` also lists captures of single comments, which can hold a part that the full capture does not have.
+
 ## Reddit through Arctic Shift
 
-Reddit refuses a script (HTTP 403, checked 2026-12).
 Arctic Shift (`arctic-shift.photon-reddit.com`) is a free archive of Reddit with a public API, and it needs no key.
 **The service can be down for days: it was down on 2026-12-24, with no posts after 2026-12-17.**
 Send one of the lines below one time.
 When it fails, use the routes of the section "When Arctic Shift is down".
-Two of them are the captures in the Wayback Machine and the data files.
+Two of them are `lmt forum thread` and the data files.
 The ID of a post is the part after `/comments/` in its address: `reddit.com/r/lostmedia/comments/102vn86/` has the ID `102vn86`.
 
 **Search the titles of one subreddit**, with a date range of one year or less.
@@ -214,10 +244,8 @@ It can also give HTTP 301 to the same address (checked 2026-12-24).
   It can give a stored answer to a request that somebody sent before, while a new query fails.
   Send `-D -` with the request: `cf-cache-status: STALE` and a large `age` show a stored answer.
 - **The routes that stay:**
-  1. Search the web with a limit to the site, which gives the title and the link of threads: `lmt search 'lostmedia claymation commercial' --site reddit.com`.
-  2. Look for a capture of the thread in the Wayback Machine, also at its `old.reddit.com` address.
-     Use `lmt archive list "https://www.reddit.com/r/<subreddit>/comments/<id>" --in wayback --match prefix`.
-     Trap: some threads have no capture, and some captures do not show the comments.
+  1. Search the web with a limit to the subreddit, which gives the title and the link of threads: `lmt forum search 'claymation commercial' --site reddit`.
+  2. Read the thread from its captures: `lmt forum thread`, as the section "A thread of Reddit" tells.
   3. For a thread whose address you know, get the title, the author and the subreddit from its oEmbed address.
      It is `https://www.reddit.com/oembed?url=<address of the thread>` (checked 2026-12).
      Trap: it gives no text and no comments.

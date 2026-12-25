@@ -25,7 +25,7 @@ The recorder is `tests/toolkit/record.py`, and `tests/toolkit/recorded.py` reads
   A `Request` with a `body` is a POST, and another one is a GET.
   A parameter with a list of values goes out one time for each value.
   `trim` of a `Request` keeps only a part of the answer.
-  The pages of a community site hold much text of other people, so each recorder of such a site uses a function of `tests/toolkit/trimmed.py`.
+  The pages of a community site hold much text of other people, so each recorder of such a site uses a function of `tests/toolkit/trimmed.py`, or of `trimmed_reddit.py` for a capture of Reddit.
   It keeps the rows that a test reads, gives each person an invented name, and removes the profile and the signature.
   Read the text of each new file, and leave out a row that tells something bad about a person.
   A step can also be a function that makes the request from the answers before it, for example for the address of an upload.

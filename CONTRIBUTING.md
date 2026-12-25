@@ -112,6 +112,7 @@ A review checks the diff against them.
 | Each commit | The checks in `prek.toml`: lint, format, types, unused code, import layers, file length, the word count of `SKILL.md`, the sentence length of the skill, Markdown, YAML, workflows, TOML, secrets, plugin contents, plugin manifests, the copy of the licence, suppression comments, line-end comments, the skill structure, the design history in a live file, the package limits of the toolkit, and the versions |
 | Each commit message | Conventional Commits, with commitizen |
 | Each push | The branch name, the tests, and a reminder of the review |
+| Each week | The workflow `Live readers` runs the live tests of the community sites |
 | Each pull request | CI runs all checks on all files and the tests, and the tests and a start of the toolkit on Linux and on Windows. It also checks the title and the sections of the body, and the branch name for a branch of this repo |
 
 The limits:

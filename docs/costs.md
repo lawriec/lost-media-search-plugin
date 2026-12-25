@@ -20,7 +20,7 @@ The ledger is `ledger.jsonl` in the investigation folder, so one investigation h
   The result files of a paid command go to the same folder.
 - With no such folder, the command stops with `no_investigation` (2) and sends nothing.
   Otherwise a call would count against a second limit, or against none.
-- `lmt search` and `lmt ask` write one line for each paid call, and `lmt transcribe` writes one for each part.
+- `lmt search` and `lmt ask` write one line for each paid call, `lmt forum search` writes one for each site, and `lmt transcribe` writes one for each part.
 
 ```json
 {"time": "2026-12-23T14:05:11Z", "type": "call", "command": "search", "service": "kagi", "requests": 1, "price": {"request": 0.012}, "usd": 0.012}

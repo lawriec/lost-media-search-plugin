@@ -30,7 +30,7 @@ from lost_media_toolkit.services import community, ledger
 from lost_media_toolkit.services.community import PLACES, SiteSearch
 
 SHOWN_ROWS = 10
-IS_SEARCH = "This is `lmt search` with the three community sites."
+IS_SEARCH = "This is `lmt search` with the three community sites"
 NOTE = f"These are at most {SHOWN_ROWS} results of each site. All of them are in"
 
 

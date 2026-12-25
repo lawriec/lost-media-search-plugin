@@ -3,6 +3,7 @@
 A failure with the code not_found means that a person deleted the thread or the
 article, so the test needs another one. A failure with the code form_changed, or in a
 later check, means that the site changed its form, so the reader needs a correction.
+The threads of Reddit come from the Wayback Machine, and Reddit gets no request.
 """
 
 from pathlib import Path
@@ -15,6 +16,7 @@ from tests.toolkit.commands import wiki_run
 from tests.toolkit.commands.forum_run import FORUM, SCROLLS, Data, failed, read, run
 from tests.toolkit.recorders.fandom import ARCHIVE, CATEGORY, LONG_THREAD, THREAD
 from tests.toolkit.recorders.proboards import ARCHIVED_THREAD, OLD_THREAD
+from tests.toolkit.recorders.reddit import SOLVED
 from tests.toolkit.recorders.wiki_comments import ANIME, DUBS
 
 pytestmark = pytest.mark.live
@@ -23,6 +25,7 @@ FIRST_PAGE = 15
 FIRST_REPLIES = 101
 BOARD_ROWS = 30
 LONG_REPLIES = 400
+REDDIT_POSTS = 20
 
 
 @pytest.fixture(scope="module")
@@ -140,6 +143,20 @@ def test_a_new_form_of_a_thread_of_fandom() -> None:
     text = read(live("thread", f"{ARCHIVE}/f/p/{THREAD}"))
 
     assert "Ah yes, V O I D" in text, f"{CHANGED} the text"
+
+
+def test_a_thread_of_reddit_from_the_archive() -> None:
+    """The newest capture has the comments, and a comment names the post it answers."""
+    result = live("thread", f"https://www.reddit.com{SOLVED}")
+
+    text = read(result)
+    [captured] = result["pages"]
+    assert captured["source"] == "wayback"
+    assert captured["capture_time"] >= "2025-04-03", f"{CHANGED} the captures"
+    assert result["post_count"] > REDDIT_POSTS, f"{CHANGED} the comments"
+    assert result["thread"]["created"] == "2024-03-28T17:41:49Z", f"{CHANGED} the date"
+    assert "Very refreshing post and write up." in text, f"{CHANGED} the text"
+    assert "| reply to #" in text, f"{CHANGED} the order of the comments"
 
 
 def test_the_comments_of_the_lost_media_wiki() -> None:

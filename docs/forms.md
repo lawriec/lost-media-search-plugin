@@ -16,7 +16,7 @@ The table has each option for a thing that more than one command can have, and t
 | `--limit N` | The most results, from 1, and from 2 for `archive changes` | `archive list`, `archive changes`, `find-clip`, `frame`, `forum list`, `wiki` | `click.IntRange(min=1)` |
 | `--pages N` | The most pages to read | `forum`, `torrent search` | `click.IntRange` |
 | `--page N` | The page of the results to give, or the first page to read | `forum`, `search` | `click.IntRange` |
-| `--from DATE`, `--to DATE` | A period of dates | `archive`, `forum list`, `log`, `search`, `wiki history`, `wiki log` | `period_options`, and `check_period`. `search` has the type `DAY` |
+| `--from DATE`, `--to DATE` | A period of dates | `archive`, `forum list`, `forum search`, `log`, `search`, `wiki history`, `wiki log` | `period_options`, and `check_period`. `search` and `forum search` have the type `DAY` |
 | `--at` | A time: of a capture in `archive get`, and in the media in `frame` | `archive get`, `frame` | `CAPTURE_TIME`, `TIMES` |
 | `--start T`, `--end T` | A range in media | `ask`, `frame`, `transcribe` | `TIME` |
 | `--every T`, `--part T`, `--timeout T`, `--idle-timeout T`, `--wait T` | A length of time | `frame`, `transcribe`, `torrent info`, `torrent get`, `browser` | `TimeType(least=..., most=...)` |
@@ -49,11 +49,11 @@ The table has each option for a thing that more than one command can have, and t
 | `at` and `time` | A time in media, as a number of seconds and as `HH:MM:SS`. An object that has more than one time has one object with the two fields for each | `find-clip`, `frame` (`picture` is the time of the picture), `ask` (`start` and `end` of `range`) | `timestamps.media_time` |
 | `duration` | The length of media, as a number of seconds | `ask`, `find-clip`, `frame`, `search`, `transcribe --dry-run` | None |
 | `timestamp`, `first`, `last`, `date`, `created`, `edited`, `last_post`, `capture_time`, `requested`, `attempts`, and `time` in the ledger and in the search log | A date and time in UTC in the form of ISO 8601, such as `2026-12-24T19:53:39Z`. A date with no known time is a day, such as `2026-12-24`, and `requested` can be `latest` | `archive`, `forum`, `wiki`, `search`, `torrent get`, `torrent search`, `log`, `check-stop`, and the ledger of the costs | `timestamps.iso` for digits, and `timestamps.iso_time` for a `datetime` |
-| `since`, `until` | The period that the user gave, or the period of a gap, in the same form. A year is `2005` and a month is `2005-06` | `archive`, `forum list`, `search`, `wiki history`, `wiki log` | `timestamps.iso` |
+| `since`, `until` | The period that the user gave, or the period of a gap, in the same form. A year is `2005` and a month is `2005-06` | `archive`, `forum list`, `forum search`, `search`, `wiki history`, `wiki log` | `timestamps.iso` |
 | `source` | The file or the address that the user gave, as a text | `ask`, `captions`, `frame`, `transcribe --dry-run` | None |
 | `source` of a row in `pages` | The place that gave the page: `live` or `wayback` | `forum thread` | None |
 | `more` | True when the site has more rows that the command did not read | `forum`, `wiki comments` | None |
-| `not_read` | The names that the command did not read | `wiki comments`, `wiki page` | None |
+| `not_read` | The names or the sites that the command did not read | `forum search`, `wiki comments`, `wiki page` | None |
 | `path` | The main file or folder of a result, or of one row | Each command that writes a file | None |
 | `seconds` | How long a call to a service took | `ask` | None |
 | `stopped_reason` | `complete`, or the code of the error that stopped the work | `torrent get` | None |

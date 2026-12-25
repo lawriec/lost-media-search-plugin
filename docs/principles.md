@@ -51,6 +51,12 @@ The interface of a command:
 - **An option uses a documented interface.**
   An option sends only what the service documents.
   A thing that works, but that the service does not document, can be in the help in plain words.
+- **The one exception for a community site.**
+  The readers of three community sites use the interface that the pages of the site use, because the site documents no other.
+  The sites are the forum of the Lost Media Wiki, the Discussions and the article comments of Fandom, and Reddit.
+  A live test for each route shows when the site changes it.
+  These sites are too important for a search for lost media to leave out.
+  The exception is for the named sites only, and `lmt` gets no general scraper.
 - **An option or syntax.**
   A filter for the full request is an option.
   A thing that applies to one word of a query is syntax in the text of the query.

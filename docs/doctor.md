@@ -27,7 +27,7 @@ Each check gives `name`, `state`, `detail` and `remedy`, in plain text and in th
   A service that refuses or is down is not a defect of the set-up, so the exit code is then 0.
 - One warning names each service with the state `refused` or `down`.
 - A closed network looks the same as a service that is down.
-  So the check `network` fails when no video site, web service, wiki, archive or torrent index answers or refuses, because the cause is then the network of this computer.
+  So the check `network` fails when no video site, web service, wiki, archive, torrent index or community site answers or refuses, because the cause is then the network of this computer.
 - A dead proxy, a wrong password of the proxy, or a wrong variable gives the state `fail` to each HTTP check.
   yt-dlp reads the variables itself.
   So a dead proxy or a wrong password gives `down` to the checks of the video sites.
@@ -53,7 +53,7 @@ The first run gets yt-dlp and ia from PyPI, and the checks of the video sites ha
 | proxy and certificates | Read the variables of the network, such as `HTTPS_PROXY` and `SSL_CERT_FILE`, with no request | `local_setup.py` |
 
 The other checks run after them, all at the same time.
-Those from YouTube to the torrent indexes give the state of `network`, which sends no request.
+Those from YouTube to Reddit captures give the state of `network`, which sends no request.
 
 | Check | Call | Service module |
 | --- | --- | --- |
@@ -66,6 +66,9 @@ Those from YouTube to the torrent indexes give the state of `network`, which sen
 | Wayback | The availability API and one CDX line for `example.com` | `wayback_machine.py` |
 | Common Crawl | The start of the index of the newest crawl. The list of crawls is one more request when its cache is too old, and a warning tells when the list is an old one | `common_crawl.py` |
 | torrent indexes | One search for the free film Sintel in each index but Filemood, which can refuse a second request. The state is `ok` when one index finds the film, and `detail` has the error of each other one | `torrent_indexes.py` |
+| LMW forum | One page of an old thread of the forum of the Lost Media Wiki | `community_checks.py` |
+| Fandom Discussions | The two newest threads of the Lost Media Archive | `community_checks.py` |
+| Reddit captures | One capture of a thread of Reddit in the Wayback Machine. Reddit gets no request | `community_checks.py` |
 | Kagi key | `KAGI_API_KEY` is set, and from which place, with no request, because a search costs money. With no key, the state is `skip`, because only `search` needs it, and `remedy` tells how to get one. A key with a character that is not permitted gives `fail` | `kagi.py` |
 | Gemini key | `GEMINI_API_KEY` is set, and from which place, and a warning when `GOOGLE_API_KEY` is also set. With no key, the state is `skip`, because only `ask` and `transcribe` need it, and `remedy` tells how to get one. A key with a character that is not permitted gives `fail` | `gemini.py` |
 | Gemini model | A lookup of the selected model, and the list of models while the default is in use. With no key, the state is `skip` | `gemini.py` |
@@ -73,6 +76,8 @@ Those from YouTube to the torrent indexes give the state of `network`, which sen
 | browser | Open an empty page in Chromium. With no extra, no display or no Chromium, the state is `skip`, and the check downloads nothing | `web_page.py` |
 
 A service has a check when many parts of the skill use it.
+Each community site has one, because its reader uses the pages of the site, and the site can change them on each day.
+The check reads the answer with the parser of the reader, so an answer in an unknown form gives `down`.
 A video site has one when at least two files of the skill name it, on at least seven lines.
 The torrent indexes have one check together, because such a site often stops or refuses.
 Wikidata has none, because its interface runs on the same system as the one of Wikipedia.
@@ -99,7 +104,7 @@ Wikidata has none, because its interface runs on the same system as the one of W
   One run of yt-dlp can send more than one request, as each command of the skill does.
 - An HTTP check waits up to 10 s for a connection and up to 20 s for data, and yt-dlp gets 30 s for one site.
   A run takes about 10 s when the services answer.
-  Such a run sends about 29 requests to the web: 15 of yt-dlp for the five video sites, and 14 to the web services, the wikis, the archives, the torrent indexes and Gemini.
+  Such a run sends about 32 requests to the web: 15 of yt-dlp for the five video sites, and 17 to the web services, the wikis, the archives, the torrent indexes, the community sites and Gemini.
   Wayback, Common Crawl and Gemini send up to two requests, one after the other, so a run with a slow service can take one minute.
   The first run also gets yt-dlp and ia, which takes about one minute.
 - CI sends none of these requests: its tests replace the services, and its start tests use `--local`.
