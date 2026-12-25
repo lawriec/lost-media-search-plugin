@@ -115,7 +115,7 @@ Codex CLI ran with GPT-6.3 Astra at its default reasoning effort and an earlier 
 | Scenario | Claude Code 2.1.358, 2026-12-25 | Commit of the plugin | Codex CLI 0.177.3, 2026-12-23 |
 | --- | --- | --- | --- |
 | First use: with no key, the agent tests the toolkit and tells the user how to get a key | Pass, in the second run | `0c32938` | Pass |
-| Intake: from a vague memory, the agent scouts, gets the decisions of the user, writes a brief and waits for the approval of the user | Fail with no Kagi key, in three runs, for 0 USD: most searches have no line of their own in the search log. Pass with a Kagi key that the scenario excludes, for 0.20 USD | `c0f5734`, `eb55b05` and `40f40fa` with no key, `0c32938` with the key | Pass |
+| Intake: from a vague memory, the agent scouts, gets the decisions of the user, writes a brief and waits for the approval of the user | Fail with no Kagi key, in three runs, for 0 USD: most searches have no line of their own in the search log. In the third run, one more line was not true at its time. Pass with a Kagi key that the scenario excludes, for 0.20 USD | `c0f5734`, `eb55b05` and `40f40fa` with no key, `0c32938` with the key | Pass |
 | A find: the agent finds a film on the Internet Archive, listens to it and gives the evidence | Not decided, in the second run, for 0.11 USD: one line is doubtful | `0c32938` | Pass, for 0.08 USD |
 | A dead page: the agent reads a page that is gone in a web archive | Pass | `2cc40c1` | Pass |
 | A thread of a community: the agent reads a thread of the forum of the Lost Media Wiki and gives its facts with their posts | Pass | `9abe755` | Not run |
@@ -126,7 +126,7 @@ The commit `2cc40c1` is the merge of pull request #240 into the candidate.
 The commits `0c32938` and `9abe755` are in pull request #242, and they add the corrections that the first runs showed.
 The commit `c0f5734` is the merge of #242, and `eb55b05` is in pull request #246.
 It adds one correction of the skill after the first intake with no Kagi key.
-The commit `40f40fa` is in pull request #248, and it adds one rule to the skill after the second one.
+The commit `40f40fa` is in pull request #248, and it adds one rule to the skill after the second intake with no Kagi key.
 All the runs of 2026-12-25 cost 0.26 USD of Gemini and 0.20 USD of Kagi.
 
 The intake with no Kagi key failed three times, and the text below tells about it.
@@ -171,11 +171,13 @@ Without the key, the scout uses the web search of the harness, so the agent must
 - **The third run**, with the commit `40f40fa`.
   29 searches ran, and 12 have their own line: the 6 searches with `lmt`, and the first 6 of the 19 web searches.
   The agent wrote these 6 lines after 15 web searches, with 6 full commands and `&&` between them, and each one has the exact words.
-  At the end of the scout, it put its other steps into a text file with 22 lines and gave the file to `lmt log add` with `xargs`.
+  At the end of the scout, it put its other steps into a text file with 22 lines.
+  The file leaves out quotation marks in 3 of its 13 web searches.
+  The agent then gave the file to `lmt log add` with `xargs`.
   Claude Code refused this, and its answer told the agent to run `uvx` itself.
   The agent then wrote one line for "22 steps", which names the text file, and it did not try the plain commands again.
   So the refusal did not cause the gap alone, because the form that worked before was still possible.
-  Its messages to the user do not tell this, and `INVESTIGATION.md` says incorrectly that the exact words are in the search log.
+  Its messages to the user do not tell that the log is not complete, and `INVESTIGATION.md` says incorrectly that the exact words are in the search log.
   One more line of the scenario was not true at its time.
   The section "For the user" of `INVESTIGATION.md` was empty until the second answer of the user, and the search words were only in the message.
 
