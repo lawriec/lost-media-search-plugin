@@ -208,7 +208,7 @@ I did not test clips shorter than 10 s, which `lmt compare` refuses, or recordin
 | Two uploads of 351 | One match of the full 1,641 s by the two, 0.89 |
 | Two uploads of 723 | One match of the full 1,731 s by the two, 0.99 |
 | Two uploads of 426 | The sound matches for the full 1,731 s, 0.60. The picture matches in two parts, 0.88 and 0.86, because it differs for 7 s in the middle |
-| 426 and 470 | Only the opening of 21 s and the ending of about 28 s match |
+| 426 and 470 | Only the opening of 21 s matches by the picture, and two parts of the ending, 7.5 s and 17 s, by the sound. The picture of the ending is `weak`, just below the limit |
 | `N1` | Two `weak` parts by the sound, together 52 s, scores 0.17 and 0.14. They are on one line at speed 1.00, so the two episodes probably have the same music under other voices |
 | `N2`, `N3` | No part |
 | Apollo 11 | Two matches and one `weak` part by the sound. The picture is upside down in a part of the tape, and the command does not find it |
@@ -220,11 +220,12 @@ I did not test clips shorter than 10 s, which `lmt compare` refuses, or recordin
 
 The pair of 2 hours holds the films and the shows in another order, and each file has material that the other one does not have.
 
-- The result has nine parts, and each one is true: Big Buck Bunny with 723, Sintel, 426, and the opening and the ending that 426 and 470 share.
+- The result has nine parts, eight `match` and one `weak`, and each one is true: Big Buck Bunny with 723, Sintel, 426, and the opening and the ending that 426 and 470 share.
 - `only_in` names 351, Tears of Steel, 470 and Elephants Dream, which only one file has.
   It also names the 7 s where the pictures of the two copies of 426 differ.
 - The sound of 426 comes in two parts, with 3 s between them.
-- The run needed 157 s and 1.3 GB, on a computer with 12 cores that also ran other tests.
+- The run needed 157 s and 1.3 GB, on a computer with 12 cores that also ran other work.
+  Together with the full test suite of the repo, it needed 249 s.
   ffmpeg used 393 s of processor time of them, and 0.6 GB in its own process.
 
 ## Requests and money

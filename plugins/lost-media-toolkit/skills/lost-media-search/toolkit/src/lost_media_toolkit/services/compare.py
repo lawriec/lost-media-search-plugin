@@ -29,7 +29,7 @@ SAME_LINE = 1.0
 MOST = 0.8
 # A shorter piece can come from the error of the ends of a part.
 SHORTEST_PIECE = 5
-ERROR_OF_AN_END = 1
+ERROR_OF_AN_END = 3
 
 type Time = dict[str, object]
 # What agrees, and the start and the end in seconds.

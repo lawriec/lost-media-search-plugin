@@ -124,9 +124,10 @@ def compare(**options: Unpack[CompareOptions]) -> Result:
     files are the same: two episodes of a show can share their opening or their music.
 
     only_in gives the parts of 5 seconds or more of each file that have no match in
-    another file. by tells what has no match: a new sound or a changed scene has only
-    one of the two. A weak part is also there. Look at such a part before you say
-    that no other copy has it, because it can be black, silent or damaged.
+    another file. by tells what has no match: a new sound or a changed scene has
+    only one of the two. A part has shorter rows when by changes in it. A weak part
+    is also there. Look at such a part before you say that no other copy has it,
+    because it can be black, silent or damaged.
 
     The picture does not find a copy that is mirrored or turned, or a picture that is
     still. The sound can find such a copy.
