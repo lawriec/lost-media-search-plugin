@@ -7,8 +7,8 @@ from functools import partial
 from pathlib import Path
 
 from lost_media_toolkit.client import ffmpeg
-from lost_media_toolkit.models.errors import InvalidInputError, ToolkitError
-from lost_media_toolkit.models.timestamps import clock
+from lost_media_toolkit.models.errors import ToolkitError
+from lost_media_toolkit.models.timestamps import clock, exact_clock
 from lost_media_toolkit.services import media_source, model_service
 from lost_media_toolkit.services.media_source import Source, Span
 from lost_media_toolkit.services.model_service import ModelService, Upload
@@ -20,10 +20,13 @@ CUT_NOTE = (
 # With no such note, the model often counts the times of a sound from the start of the
 # range.
 RANGE_NOTE = (
-    " The media is only the part from {start} to {end} of the full file. "
+    " The media is only the part from {range} of the full file. "
     "Give each time from the start of the full file."
 )
 FLAC = "audio/flac"
+OF_ITS_RANGE = frozenset({"bad_range", "too_large"})
+# Other errors of an upload, such as a bad key, are not about one source.
+OF_ONE_SOURCE = OF_ITS_RANGE | {"file_not_ready", "unsupported_format"}
 # The output tokens of an answer, with the thought tokens, as the benchmark had them.
 SOUND_ANSWER, FILM_ANSWER = 1_500, 5_300
 
@@ -47,11 +50,12 @@ class AskedMedia:
         return {"name": self.name, **facts} if self.name else facts
 
     @property
-    def written(self) -> str:
-        """Give the source in the form SOURCE[@START-END], with the times in seconds."""
+    def range_text(self) -> str:
+        """Give the range in words, or an empty text for all of the source."""
         if not self.span:
-            return self.source.given
-        return f"{self.source.given}@{self.span.start:g}-{self.span.end:g}"
+            return ""
+        end = "the end" if self.span.end is None else exact_clock(self.span.end)
+        return f"{exact_clock(self.span.start or 0)} to {end}"
 
     @property
     def seconds(self) -> float | None:
@@ -100,7 +104,8 @@ class AskedMedia:
 
         Give its part of the request, and a note on its times or an empty text.
         """
-        source, span, note = self.source, self.span, self._range_note()
+        source, span = self.source, self.span
+        note = RANGE_NOTE.format(range=self.range_text) if span else ""
         if source.path is None:
             uri, mime = source.url, None
         else:
@@ -129,12 +134,6 @@ class AskedMedia:
             return media_source.AUDIO_RATE
         return media_source.HIGH_RATE if self.high_detail else media_source.VIDEO_RATE
 
-    def _range_note(self) -> str:
-        if not self.span:
-            return ""
-        end = "the end" if self.span.end is None else clock(self.span.end)
-        return RANGE_NOTE.format(start=clock(self.span.start or 0), end=end)
-
     def _processing(self, span: Span) -> str | dict[str, object] | None:
         if self._static:
             return media_source.static(span)
@@ -143,20 +142,17 @@ class AskedMedia:
 
     @contextmanager
     def _named(self) -> Generator[None]:
-        """Put the name of the source into an error, when the question has several."""
+        """Put the name of the source into an error that this source causes."""
         try:
             yield
         except ToolkitError as error:
-            if self.name:
+            if self.name and error.code in OF_ONE_SOURCE:
                 error.message = f"{self.name}, {self.source.name}: {error.message}"
-                if isinstance(error, InvalidInputError) and error.code in {
-                    "bad_range",
-                    "too_large",
-                }:
-                    error.next_step = (
-                        f"give another range of {self.name}: "
-                        f"{media_source.range_example(self.source.given)}"
-                    )
+            if self.name and error.code in OF_ITS_RANGE:
+                error.next_step = (
+                    f"give another range of {self.name}, in the form "
+                    f"{media_source.RANGE_FORM}."
+                )
             raise
 
 

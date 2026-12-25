@@ -78,7 +78,7 @@ def test_one_question_about_two_short_clips(ledger: Path, tmp_path: Path) -> Non
     assert "01:" in result["answer"]
     assert [each["name"] for each in result["sources"]] == ["source 1", "source 2"]
     [line] = lines_of(ledger)
-    assert line["sources"] == sources
+    assert line["sources"] == result["sources"]
     assert line["tokens"]["input"] > LEAST_TOKENS
 
 

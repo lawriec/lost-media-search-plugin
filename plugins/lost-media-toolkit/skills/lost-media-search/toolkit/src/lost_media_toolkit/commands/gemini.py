@@ -107,7 +107,7 @@ def _model(name: str | None) -> str:
 )
 @investigation_option
 def ask(**options: Unpack[AskOptions]) -> Result:
-    r"""Ask the model service a question about audio or video files, or YouTube URLs.
+    """Ask the model service a question about audio or video files, or YouTube URLs.
 
     The media goes to Google. The user permits the uploads one time, with the
     brief, and techniques/audio-and-video.md gives the facts of an upload.
@@ -121,15 +121,16 @@ def ask(**options: Unpack[AskOptions]) -> Result:
     from the start of the full media, also with --start. range gives the start and
     the end, each one with at (in seconds) and time.
 
-    For one question about several sources, such as "Is this the same episode?",
-    give only QUESTION as the argument, and at most 10 sources with --source:
+    For one question about several sources, give only QUESTION as the argument, and
+    at most 10 sources with --source:
 
-    \b
-      lmt ask "Which copy is longer?" --source a.mp4 --source b.mp4@0:10-1:05
+    lmt ask "Who speaks, and when?" --source a.mp4 --source b.mp4@0:10-1:05
 
-    The sources have the names "source 1", "source 2" and so on, in their order.
-    Ask for the source of each time. The result repeats each name with its source.
-    The range after an @ is in place of --start and --end.
+    The range after an @ is in place of --start and --end, and it has the two times.
+    A file with a comma in its name needs its own --source.
+    --high-detail is for each video. The sources have the names "source 1",
+    "source 2" and so on, in their order. Ask for the source of each time.
+    The result repeats each name with its source.
     Compare many long recordings with `lmt compare`, which costs nothing.
 
     With no range, the model selects the parts of a video itself, and can use
@@ -157,7 +158,10 @@ def ask(**options: Unpack[AskOptions]) -> Result:
     config.require_gemini_key()
     book = ledger.of_investigation("ask", options["investigation"])
     answer = gemini.ask(question, ledger=book)
-    names = [f"{each.name}: {each.source.given}" for each in question.media]
+    names = [
+        ", ".join(filter(None, (f"{each.name}: {each.source.given}", each.range_text)))
+        for each in question.media
+    ]
     about = output.count_text(len(names), "source") if several else first.source.name
     return Result(
         summary=f"{answer.model} answered the question about {about}",
@@ -194,8 +198,7 @@ def _question(options: AskOptions) -> gemini.Question:
     if sources:
         refuse(
             ("start", "end"),
-            "cannot go with --source. Give a range after an @, such as "
-            f"{media_source.range_example('film.mp4')}",
+            f"cannot go with --source. Give a range as {media_source.RANGE_FORM}",
         )
         model = _model(options["model"])
         return gemini.named(sources, words[0], model, high_detail=high_detail)

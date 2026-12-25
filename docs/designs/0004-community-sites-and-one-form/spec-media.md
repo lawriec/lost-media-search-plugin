@@ -100,7 +100,7 @@ The package does the research before it writes the command, and its record is `r
   With the option, the command takes the question as its one argument, and `--start` and `--end` are not permitted.
 - The package first reads the limits in the documentation of the model service, and tests them with real calls: the most uploaded videos, the most YouTube addresses, audio files, and a mix.
   On 2026-12-24, the documentation gave at most 10 videos in one request for a Gemini 2.5 model or a later one, in its part about YouTube addresses.
-  On 2026-12-25, the service took more in each test: 60 uploaded videos, 22 YouTube addresses, 22 sound files, and a mix of 12.
+  On 2026-12-25, the service took more in each test: 60 uploaded videos, 22 parts of 6 YouTube videos, 22 sound files, and a mix of 12.
 - The command stops before the call with `too_many_sources` when there are more than 10 sources.
   This is the documented limit, and it applies to each kind of source.
 - The estimate, `--dry-run` and the cost limit count all sources before the call.
@@ -186,4 +186,4 @@ The package does the research before it writes the command, and its record is `r
   Answer: the documentation gives 10 videos, the service took more in each test, and the command permits 10 sources.
 - If `yt-dlp` gives the preview pictures of YouTube.
 - The form of `--source` when a file name holds the character `@`.
-  Answer: the last `@` with two valid times after it is the mark.
+  Answer: the last `@` with two valid times after it is the mark, but not when the full text names an existing file.

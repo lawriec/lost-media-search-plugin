@@ -104,7 +104,7 @@ def named(
     """
     if len(sources) > MAX_SOURCES:
         message = (
-            f"the question has {len(sources)} sources, and the model takes at most "
+            f"the question has {len(sources)} sources, and the command takes at most "
             f"{MAX_SOURCES}."
         )
         raise InvalidInputError(
@@ -129,8 +129,11 @@ def estimate(question: Question) -> Tokens | None:
     total = sum(count or 0 for count in counts)
     if total > model_service.CONTEXT:
         next_step = "give a shorter range with --start and --end."
-        if len(question.media) > 1:
-            next_step = "give shorter ranges after an @, or ask about fewer sources."
+        if question.media[0].name:
+            next_step = (
+                "ask about fewer sources, or give shorter ranges in the form "
+                f"{media_source.RANGE_FORM}."
+            )
         message = (
             f"the question needs about {total:,} tokens, "
             f"and the model takes {model_service.CONTEXT:,}."
@@ -166,12 +169,14 @@ def ask(
     if not answer.complete:
         terminal.warn("the answer is not complete. Ask for less in one question.")
     if _had_no_picture(question, answer):
-        names = ", ".join(each.source.name for each in question.media)
-        lines = (media_source.conversion(each.source) for each in question.media)
+        # Two ranges of one film are one film here.
+        films = dict.fromkeys(each.source for each in question.media)
+        names = ", ".join(each.name for each in films)
+        some = "one or more of these films: " if len(films) > 1 else ""
         terminal.warn(
-            f"the service possibly read only the sound of {names}, and no "
+            f"the service possibly read only the sound of {some}{names}, and no "
             "picture. If the picture matters, convert the video and ask again: "
-            f"{'; '.join(lines)}"
+            f"{'; '.join(map(media_source.conversion, films))}"
         )
     return answer
 
@@ -182,8 +187,19 @@ def _request(
     """Give the media parts of the request, each with its name, and the instruction."""
     parts: list[dict[str, object]] = []
     instruction = ABOUT_ONE
+    uploaded: list[str] = []
     for each in question.media:
-        block, note = each.request(service)
+        try:
+            block, note = each.request(service)
+        except ToolkitError as error:
+            if uploaded:
+                error.not_done = (
+                    "no question went to the model service, but it has the file of "
+                    f"{', '.join(uploaded)}."
+                )
+            raise
+        if each.source.path:
+            uploaded.append(each.name)
         if each.name:
             instruction = ABOUT_SEVERAL
             parts.append({"type": "text", "text": f"{each.name}:{note}"})
@@ -230,7 +246,11 @@ def _expected(question: Question, tokens: int) -> Tokens:
 def _count(ledger: Ledger, question: Question, answer: Answer) -> None:
     """Put the call into the ledger. A failure there still gives the paid answer."""
     charge = prices.gemini(question.model, answer.tokens)
-    sources = [clean(each.written) for each in question.media if each.name]
+    sources = [
+        {**each.as_dict(), "source": clean(each.source.given)}
+        for each in question.media
+        if each.name
+    ]
     if sources:
         charge = replace(charge, facts={**charge.facts, "sources": sources})
     try:

@@ -120,7 +120,7 @@ The contracts of `[tool.importlinter]` in the `pyproject.toml` at the repo root 
   No other service uses these six modules.
   `wiki_api.py` has the calls of the API of a wiki, and `wiki_pages.py` above it reads the pages, and only the wiki services and the readers of Fandom use them.
   `community.py` is above the readers of the community sites, `proboards_page.py` is the parser of `proboards.py`, which also asks `wayback_machine.py`, and `fandom_api.py` is below the two that read Fandom.
-  `model_service.py` and `media_source.py` are the calls of the model service and the media of a question, and no service other than `gemini.py`, `asked_media.py` and `transcription.py` uses them.
+  `model_service.py` and `media_source.py` are the calls of the model service and the media of a question, `asked_media.py` is a part of `gemini.py` because of the file length, and no service other than `gemini.py`, `asked_media.py` and `transcription.py` uses them.
   `torrent_rows.py` is a part of `torrent_indexes.py`, and `shared_parts.py` and `recording_rows.py` are parts of `compare.py`, because of the file length.
   `ledger.py` and `search_log.py` are files of the investigation, and they are below the services that use them.
 - In `client`, `ports.py`, `state.py` and `terminal.py` are the lowest modules, then `network.py`, `policies.py`, `process.py` and `web_file.py`, and then the others.

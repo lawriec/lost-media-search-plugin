@@ -146,6 +146,7 @@ def test_a_range_sets_the_static_mode_and_its_offsets(web: FakeWeb) -> None:
         (("--start", "1:00", "--end", "1:30"), "from 00:01:00 to 00:01:30 of the full"),
         (("--start", "1:00"), "from 00:01:00 to the end of the full"),
         (("--end", "1:30"), "from 00:00:00 to 00:01:30 of the full"),
+        (("--start", "1.2", "--end", "1.8"), "from 00:00:01.2 to 00:00:01.8 of the"),
         ((), None),
     ],
 )

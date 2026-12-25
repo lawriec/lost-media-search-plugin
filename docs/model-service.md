@@ -67,7 +67,7 @@ The library makes the start of each command slower, and it does its own retries 
   Between 20 and 50 a second, `ask` gives a warning with the ffmpeg line, which corrected this file.
   A lower count shows that the length in the file is wrong, so it gives no warning.
   In the mode `auto`, a low count is usual, so the command gives no warning there.
-- A file of more than 2 GB needs `--start` and `--end`, and then only a cut of that range goes out.
+- A file of more than 2 GB needs a range, and then only a cut of that range goes out.
   Without them, the command stops with `too_large` (2), and media that is too long for the model gives the same code.
   The cut has no new encoding, so a video starts at the key picture before the range.
 - A video with no range uses the mode `auto`, where the model loads only the parts that it needs.
@@ -77,7 +77,7 @@ The library makes the start of each command slower, and it does its own retries 
 - The times in an answer count from the start of the full media, also with offsets.
   A note with the range tells this to the model.
   With no note, the model gave the time of a word in a sound file from the start of the range in 2 of 4 calls, and with the note in 0 of 8 (checked 2026-12-25).
-  For a cut, the instruction tells the model where the cut starts, and the length of the cut gives that time.
+  For a cut, a note tells the model where the cut starts, and the length of the cut gives that time.
 - `--dry-run` sends nothing, and gives the tokens and the cost from the length: 30 tokens for each second of audio, 100 of video, and 310 with `--high-detail`.
   For a video in the mode `auto`, the number is at most 85,000.
 
@@ -90,7 +90,9 @@ The library makes the start of each command slower, and it does its own retries 
 - The option can repeat, and it takes a list with commas.
   A value that names an existing file is one source, because a file name can have a comma.
 - Two times after the last `@` are the range of the source.
-  Each other `@` is a part of the name.
+  Each other `@` is a part of the name, and the full text of an existing file has no range.
+  An address that ends in an `@` with another text that starts as a time stops the command with `invalid_input`.
+  Otherwise the service would read the full video, because YouTube ignores such an end.
   `--start` and `--end` do not go with `--source` (`invalid_input`), because one range for all sources would hide which source it cuts.
 - `--high-detail` is for each video of the question.
 - The sources have the names `source 1`, `source 2` and so on, in the order of the command line.
@@ -99,21 +101,23 @@ The library makes the start of each command slower, and it does its own retries 
 - The result has `sources` in place of the fields of one source, also when `--source` comes one time.
   Each row has `name`, `source`, `kind`, `duration` and `range`, and the plain text repeats each name with its source.
 - An error about one source names it.
+  When an upload fails after another one, `not_done` names the files that the service already has.
 - The service gives one count of tokens for all sources.
-  So the warning about a missing picture comes only when each source is a film file with sound, with a range or `--high-detail`, and the count for all of them is the count of the sound alone.
-  A missing picture in one film of several gives no warning.
+  The warning about a missing picture thus needs a film file with sound as each source, with a range or `--high-detail`.
+  It comes when the mean count is near that of the sound alone, and it cannot tell which film has the problem.
+  A missing picture in one film of several can also give no warning.
 
 The limits of one request, for `gemini-helium`:
 
 | Sources | The documentation | The calls of 2026-12-25 |
 | --- | --- | --- |
-| YouTube addresses | At most 10 videos, in the part about YouTube addresses | The service took 11, and it took 22 |
+| YouTube addresses | At most 10 videos, in the part about YouTube addresses | The service took 22 parts of 6 videos |
 | Uploaded videos | No number | It took 22, and it took 60 |
 | Sound files | No number | It took 22 |
 | Uploaded videos, sound files and YouTube addresses together | No number | It took 12, with 4 of each kind |
 
 - The command stops at more than 10 sources with `too_many_sources` (2) before it reads a file.
-  10 is the only number that the documentation gives, and it can start to apply at each time.
+  10 is the only number that the documentation gives, and it can start to apply at any time.
   The limit is the same for sound, so that there is one rule.
 - The answers named the correct colour or sound for each one of 22 uploads.
   With 22 parts of 6 YouTube videos, the model counted 6 sources.

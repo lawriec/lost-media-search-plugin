@@ -56,7 +56,7 @@ The table has each option for a thing that more than one command can have, and t
 | `speed` | The factor between two recordings. 1.04 means that the clip, or the second file, plays 4% faster | `compare`, `find-clip` | None |
 | `skipped` | Each file that the command cannot use, with the `reason` | `compare`, `find-clip` | None |
 | `source` | The file or the address that the user gave, as a text | `ask`, `captions`, `frame`, `transcribe --dry-run` | None |
-| `sources` | The sources of one question. Each row has `name`, such as `source 1`, and the fields of one source | `ask` | `AskedMedia.as_dict` |
+| `sources` | The sources of one question. Each row has `name`, such as `source 1`, and the fields `source`, `kind`, `duration` and `range` | `ask`, and the ledger of the costs | `AskedMedia.as_dict` |
 | `source` of a row in `pages` | The place that gave the page: `live` or `wayback` | `forum thread` | None |
 | `more` | True when the site has more rows that the command did not read | `forum`, `wiki comments` | None |
 | `not_read` | The names that the command did not read | `wiki comments`, `wiki page` | None |
@@ -119,7 +119,7 @@ A new code goes into `models/codes.py` and into the table below.
 | `resume_not_found` | 2 | The key of `--resume` is unknown or too old |
 | `title_search_off` | 2 | The wiki refuses a search in only the titles |
 | `too_large` | 2 | An input is larger or longer than a limit. The message gives the limit and the measured value |
-| `too_many_sources` | 2 | A question has more sources than the model takes |
+| `too_many_sources` | 2 | A question has more than 10 sources |
 | `torrent_busy` | 2 | Another process downloads the same torrent |
 | `two_date_filters` | 2 | An option and an operator of the query filter the dates |
 | `two_site_filters` | 2 | An option and an operator of the query filter the sites |
