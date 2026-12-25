@@ -272,6 +272,7 @@ def transcribe(**options: Unpack[TranscribeOptions]) -> Result:
 
     SOURCE is an audio or video file, or the URL of a public YouTube video.
     Download media from another site first.
+    From a file, the sound of the full file goes out, also with --start and --end.
     A YouTube video needs --end for its length.
     The free tier takes 8 hours of YouTube video a day.
 

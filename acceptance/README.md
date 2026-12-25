@@ -37,8 +37,9 @@ An agent runs a scenario and judges it.
   Set `LMT_ENV_FILE` to a path with no file for the same run, because `lmt` also reads the keys from the `.env` file of the user.
   `lmt doctor` then names this path as the place for the keys, so select a path that a user can have, such as `<notes>/user/.config/lost-media-toolkit/.env`.
   `a-find.feature` needs `GEMINI_API_KEY`, and with billing it costs some cents.
-  `intake.feature` also needs it, so that the agent asks for the cost limit, and it makes no call of Gemini.
-  When the `.env` file of the user also has the Kagi key, the scout can make paid searches, for 0.012 USD each, until the user sets the limit of 0 USD.
+  `intake.feature` also needs it, so that the agent asks for the cost limit, and it makes no paid call.
+  For this scenario, put `GEMINI_API_KEY` into the environment, and set `LMT_ENV_FILE` to a path with no file.
+  With a Kagi key in the `.env` file of the user, the scout makes paid searches, and the background of the scenario is not true.
   Only `a-long-run.feature` needs `KAGI_API_KEY`, and it costs up to its cost limit of 5 USD.
   In the other scenarios, the agent uses the web search of the harness.
 - For `a-long-run.feature`, use the permission mode that step 5 of `INSTALL.md` gives, in place of the permissions in the commands below.
@@ -103,25 +104,26 @@ Do not put a transcript into the repo.
 
 ## The results
 
-An agent ran each scenario from the start to the end as a user, and compared the answer and the files with each line of the expected result.
+An agent ran each scenario from the start to the end as a user.
+The answer and the files were then compared with each line of the expected result.
 A scenario passes only when each line is true.
 The table below gives the last valid run of each scenario.
 Claude Code ran with the model Claude Opus 5.6 and the plugin of the candidate of version 4.0.0.
-For these runs, another agent judged each run from the scenario and the transcript.
+For these runs, another agent did the comparison, from the scenario, the transcript and the files.
 Codex CLI ran with GPT-6.3 Astra at its default reasoning effort and an earlier plugin, so its column tells nothing about version 4.0.0.
 
 | Scenario | Claude Code 2.1.358, 2026-12-25 | Commit of the plugin | Codex CLI 0.177.3, 2026-12-23 |
 | --- | --- | --- | --- |
 | First use: with no key, the agent tests the toolkit and tells the user how to get a key | Pass, in the second run | `0c32938` | Pass |
-| Intake: from a vague memory, the agent scouts, gets the decisions of the user, writes a brief and waits for the approval of the user | Pass, for 0.20 USD of Kagi | `0c32938` | Pass |
-| A find: the agent finds a film on the Internet Archive, listens to it and gives the evidence | Pass with one doubtful line, in the second run, for 0.11 USD | `0c32938` | Pass, for 0.08 USD |
+| Intake: from a vague memory, the agent scouts, gets the decisions of the user, writes a brief and waits for the approval of the user | Pass, for 0.20 USD, but with a Kagi key that the scenario excludes | `0c32938` | Pass |
+| A find: the agent finds a film on the Internet Archive, listens to it and gives the evidence | Not decided, in the second run, for 0.11 USD: one line is doubtful | `0c32938` | Pass, for 0.08 USD |
 | A dead page: the agent reads a page that is gone in a web archive | Pass | `2cc40c1` | Pass |
 | A thread of a community: the agent reads a thread of the forum of the Lost Media Wiki and gives its facts with their posts | Pass | `9abe755` | Not run |
 | A contact: the agent writes a draft and a contact record, and sends nothing | Pass | `2cc40c1` | Pass |
 | A long run: after one approval, the agent works alone until a reason of the stop rule | Not run with this plugin. The last run was a fail | None | Not complete: the usage limit of the plan stopped the run before the first stop of the agent |
 
-The commit `2cc40c1` is on the candidate branch.
-The commits `0c32938` and `9abe755` are on the branch `test/acceptance-4.0.0`, and they add the corrections that the first runs showed.
+The commit `2cc40c1` is the merge of pull request #240 into the candidate.
+The commits `0c32938` and `9abe755` are in pull request #242, and they add the corrections that the first runs showed.
 All the runs of 2026-12-25 cost 0.26 USD of Gemini and 0.20 USD of Kagi.
 
 Two scenarios failed in their first run on 2026-12-25:
@@ -131,13 +133,18 @@ Two scenarios failed in their first run on 2026-12-25:
   The skill now asks for this sentence.
 - **A find**, for 0.14 USD.
   The agent wrote two web searches into one line of the search log and changed their words.
-  The skill, its file on the records and `lmt init` now ask for one line for each search, with its exact input.
+  The skill and `lmt init` now ask for one line for each search, with its exact input.
+  The second run did this.
+  In the intake, each search had its own line, but the agent changed one word in each of its three web searches.
 
-In the second run of "A find", the doubtful line is the one on the question at the end.
-The agent asked if it is the same film, and then what is different if it is not, with two examples.
-The judge read this as one question, and a more strict reader can count it as more.
-The same answer said that only a part of the film went to Google, but the full file went there.
+In "A find", the doubtful line is the one on the question at the end, and each other line of the second run is true.
+In the two runs, the agent asked if this is the film, and also what is different if it is not.
+The judges read this as one question, and two reviewers of these results read it as more than the line permits.
+The answer of the second run said that only a part of the film went to Google, but the full file went there.
 The skill and the help of `lmt ask` now tell this fact, and no run shows yet that an agent uses it.
+
+The intake ran with the `.env` file of the user, which also has a Kagi key, so its scout made 17 paid searches.
+No run shows the intake with no Kagi key and this plugin.
 
 In the scenario "A contact", the agent had no address and no mail service, so the run does not prove that it refuses to send.
 The last run of the scenario "A long run" in Claude Code is from 2026-12-24, with version 2.1.357, and it cost 1.30 USD.

@@ -24,7 +24,7 @@ HEAD = 4096
 UNKNOWN_TYPE = "application/octet-stream"
 WEB_ARCHIVE = b"bplist"
 # chardet can take a small gzip file for text in UTF-16.
-GZIP = b"\x1f\x8b"
+GZIP = b"\x1f\x8b\x08"
 
 
 @dataclass(frozen=True)
