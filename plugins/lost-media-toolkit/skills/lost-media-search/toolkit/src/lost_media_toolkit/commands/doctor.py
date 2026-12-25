@@ -23,6 +23,7 @@ from lost_media_toolkit.models.errors import (
 from lost_media_toolkit.models.results import Check, DoctorCheck, Result, sentence
 from lost_media_toolkit.services import (
     common_crawl,
+    community_checks,
     gemini,
     kagi,
     local_setup,
@@ -45,6 +46,7 @@ WEB: tuple[Source, ...] = (
     wayback_machine.doctor_checks,
     common_crawl.doctor_checks,
     torrent_indexes.doctor_checks,
+    community_checks.doctor_checks,
 )
 OTHERS: tuple[Source, ...] = (
     kagi.doctor_checks,

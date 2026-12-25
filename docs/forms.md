@@ -14,9 +14,9 @@ The table has each option for a thing that more than one command can have, and t
 | --- | --- | --- | --- |
 | `--out PATH` | The file or the folder of the result | `archive get`, `browser`, `captions`, `compare`, `frame`, `log`, `sheet`, `text`, `torrent get`, `transcribe`, `wiki page`, `wiki comments`, `forum thread` | `files.check_out` before the first request, and `files.result_path`. `torrent get` makes its folder only after the check of the selection. `log` writes only over a file that it wrote itself |
 | `--limit N` | The most results, from 1, from 2 for `archive changes`, and from 2 to 300 for `sheet` | `archive list`, `archive changes`, `compare` (for each pair of files), `find-clip`, `frame`, `forum list`, `sheet`, `wiki` | `click.IntRange(min=1)` |
-| `--pages N` | The most pages to read | `forum`, `torrent search` | `click.IntRange` |
-| `--page N` | The page of the results to give, or the first page to read | `forum`, `search` | `click.IntRange` |
-| `--from DATE`, `--to DATE` | A period of dates | `archive`, `forum list`, `log`, `search`, `wiki history`, `wiki log` | `period_options`, and `check_period`. `search` has the type `DAY` |
+| `--pages N` | The most pages to read | `forum list`, `forum thread`, `torrent search` | `click.IntRange` |
+| `--page N` | The page of the results to give, or the first page to read | `forum list`, `forum thread`, `search` | `click.IntRange` |
+| `--from DATE`, `--to DATE` | A period of dates | `archive`, `forum list`, `forum search`, `log`, `search`, `wiki history`, `wiki log` | `period_options`, and `check_period`. `search` and `forum search` have the type `DAY` |
 | `--at` | A time: of a capture in `archive get`, and in the media in `frame` | `archive get`, `frame` | `CAPTURE_TIME`, `TIMES` |
 | `--start T`, `--end T` | A range in media | `ask`, `frame`, `transcribe` | `TIME` |
 | `--every T`, `--part T`, `--timeout T`, `--idle-timeout T`, `--wait T` | A length of time | `frame`, `transcribe`, `torrent info`, `torrent get`, `browser` | `TimeType(least=..., most=...)` |
@@ -30,7 +30,7 @@ The table has each option for a thing that more than one command can have, and t
 - A time in media and a length of time have the type `TIME`: seconds, `MM:SS` or `HH:MM:SS`, such as `90`, `1:30` or `0:01:30`.
   A decimal part of the seconds is permitted.
 - A date is a year, a month, a day or a time in UTC, such as `2003`, `2003-06`, `2003-06-01` or `2003-06-01T12:30:00Z`.
-  `search` takes no time of a day, because its service filters by full days.
+  `search` and `forum search` take no time of a day, because their service filters by full days.
   Digits only are also permitted.
   So a time of a result and a time in the address of a capture go into the command as they are.
 - A size is a number with `KB`, `MB`, `GB` or `TB`, such as `500MB`, and a number with no unit is in GB.
@@ -50,13 +50,13 @@ The table has each option for a thing that more than one command can have, and t
 | `at` and `time` | A time in media, as a number of seconds and as `HH:MM:SS`. An object that has more than one time has one object with the two fields for each | `find-clip`, `frame` (`picture` is the time of the picture), `ask` (`start` and `end` of `range`), `compare` (`start` and `end` of a part) | `timestamps.media_time` |
 | `duration` | The length of media or of a part of it, as a number of seconds | `ask`, `compare`, `find-clip`, `frame`, `search`, `transcribe --dry-run` | None |
 | `timestamp`, `first`, `last`, `date`, `created`, `edited`, `last_post`, `capture_time`, `requested`, `attempts`, and `time` in the ledger and in the search log | A date and time in UTC in the form of ISO 8601, such as `2026-12-24T19:53:39Z`. A date with no known time is a day, such as `2026-12-24`, and `requested` can be `latest` | `archive`, `forum`, `wiki`, `search`, `torrent get`, `torrent search`, `log`, `check-stop`, and the ledger of the costs | `timestamps.iso` for digits, and `timestamps.iso_time` for a `datetime` |
-| `since`, `until` | The period that the user gave, or the period of a gap, in the same form. A year is `2005` and a month is `2005-06` | `archive`, `forum list`, `search`, `wiki history`, `wiki log` | `timestamps.iso` |
+| `since`, `until` | The period that the user gave, or the period of a gap, in the same form. A year is `2005` and a month is `2005-06` | `archive`, `forum list`, `forum search`, `search`, `wiki history`, `wiki log` | `timestamps.iso` |
 | `file` | One of the files that the user gave, in a result about more than one file. `find-clip` names the long one `recording` | `compare`, `game-names` | None |
 | `score` and `verdict` | How well two recordings agree, from about 0 to 1, and what the score proves: `match`, `weak` or `none` | `compare`, `find-clip` | None |
 | `speed` | The factor between two recordings. 1.04 means that the clip, or the second file, plays 4% faster | `compare`, `find-clip` | None |
 | `source` | The file or the address that the user gave, as a text | `ask`, `captions`, `frame`, `text`, `transcribe --dry-run` | None |
 | `source` of a row in `pages` | The place that gave the page: `live` or `wayback` | `forum thread` | None |
-| `more` | True when the site has more rows that the command did not read | `forum`, `wiki comments` | None |
+| `more` | True when the site has more rows that the command did not read | `forum list`, `forum thread`, `wiki comments` | None |
 | `characters` | The number of characters of the text of a page | `browser`, `text`, `wiki page` | None |
 | `link_count` | The number of the links of a page | `browser`, `text` | None |
 | `frames` of a result | Each frame of a video in a file, with its times and its `path` | `frame` | None |
@@ -67,7 +67,7 @@ The table has each option for a thing that more than one command can have, and t
 | `path` | The main file or folder of a result, or of one row | Each command that writes a file | None |
 | `seconds` | How long a call to a service took | `ask` | None |
 | `stopped_reason` | `complete`, or the code of the error that stopped the work | `torrent get` | None |
-| `not_read` | What the command did not read. In `wiki`, each row has `title` and `code`, which is the code of the error, or null when there was none. In `check-stop`, it has `line` and `text` | `wiki comments`, `wiki page`, `check-stop` | None |
+| `not_read` | What the command did not read. In `forum search`, it has the sites. In `wiki`, each row has `title` and `code`, which is the code of the error, or null when there was none. In `check-stop`, it has `line` and `text` | `forum search`, `wiki comments`, `wiki page`, `check-stop` | None |
 | `text_path`, `screenshot_path`, `diff_path` | A second file of the same result or row, with its kind before `_path` | `archive get`, `browser`, `archive changes` | None |
 | `size` | A size in bytes | `archive get`, `torrent`, `wiki` | None |
 | `resume_key` | The value for `--resume`, or null at the end | `archive list`, `wiki` | `state.keep_next_part` |
@@ -163,6 +163,7 @@ A new code goes into `models/codes.py` and into the table below.
 | `indexes_failed` | 4 | Each torrent index failed |
 | `no_answer` | 4 | A service gave no answer in the time limit, or closed the connection |
 | `no_answer_text` | 4 | The answer of the model has no text |
+| `no_capture` | 4 | The Wayback Machine has no capture that holds the thread |
 | `no_metadata` | 4 | No peer gave the metadata of the magnet link in the time limit |
 | `no_peers` | 4 | No data arrived in the time limit of a download |
 | `no_range` | 4 | A server gave a full file in place of a part |

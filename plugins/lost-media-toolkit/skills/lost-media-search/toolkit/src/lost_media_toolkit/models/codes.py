@@ -78,6 +78,7 @@ type ServiceCode = Literal[
     "indexes_failed",
     "no_answer",
     "no_answer_text",
+    "no_capture",
     "no_metadata",
     "no_peers",
     "no_range",

@@ -250,7 +250,7 @@ def question(options: SearchOptions) -> Query:
         raise InvalidInputError(
             message,
             not_done=ledger.NOTHING_SENT,
-            next_step="give a query, for example `lmt search 'lost media'`.",
+            next_step="give some words, such as 'lost media'.",
             code="no_query",
         )
     since, until = options["since"], options["until"]

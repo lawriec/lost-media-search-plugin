@@ -27,6 +27,7 @@ from lost_media_toolkit.models.threads import (
 from lost_media_toolkit.services import fandom_api
 
 SITE = "fandom"
+ARCHIVE = "lostmediaarchive.fandom.com"
 PAGE = 100
 THREADS = "DiscussionThread"
 FORUMS = "DiscussionForum"
@@ -40,6 +41,14 @@ type Data = dict[str, Any]
 def is_site(host: str) -> bool:
     """Tell if this reader reads a host."""
     return fandom_api.is_fandom(host)
+
+
+def thread_url(url: httpx.URL) -> str | None:
+    """Give the address of a thread, or None for another page of the wiki."""
+    parts = THREAD.fullmatch(url.path)
+    if parts is None:
+        return None
+    return f"https://{url.host}{parts['wiki']}/f/p/{parts['id']}"
 
 
 def _part(url: httpx.URL, form: re.Pattern[str], example: str) -> re.Match[str]:
@@ -80,11 +89,13 @@ def _board(base: str, data: Data) -> Board:
     )
 
 
-def board(client: http.Client, url: httpx.URL, number: int) -> BoardPage:
+def board(
+    client: http.Client, url: httpx.URL, number: int, *, size: int = PAGE
+) -> BoardPage:
     """Read one page of a category, or of all categories, the newest thread first."""
     parts = _part(url, BOARD, example="/f")
     base = f"https://{url.host}{parts['wiki']}"
-    params = {"limit": str(PAGE), "page": str(number - 1), "sortKey": "creation_date"}
+    params = {"limit": str(size), "page": str(number - 1), "sortKey": "creation_date"}
     category = url.params.get("catId")
     if category is None:
         data, asked = fandom_api.ask(client, base, THREADS, "getThreads", **params)

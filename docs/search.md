@@ -7,10 +7,12 @@ This file tells how the search works.
 `lmt search '<query>'` sends one query to the Kagi Search API, with the key `KAGI_API_KEY`.
 Each search costs money, so it follows the rules of `docs/costs.md` for a paid command.
 With no key, the command stops with `no_key` (3), and the agent uses the web search of its harness.
+`lmt forum search` sends the same request for each of three community sites, and `docs/community.md` tells about it.
 
 | Module | Role |
 | --- | --- |
-| `commands/search.py` | The help with its examples, the warnings, the text and the JSON result |
+| `commands/search.py` | The help with its examples, the warning for an empty result, and the result |
+| `commands/search_text.py` | The line of a result, the short snippet, and the warnings for dates, also for `lmt forum search` |
 | `commands/search_options.py` | The options, the checks of their combinations, and the query that they make |
 | `services/kagi.py` | The request, the reading of the answer, the errors, and the key check of `lmt doctor` |
 | `models/search.py` | `Query`, `Row`, `Found`, the names of the kinds, and the fields of each kind of row |
@@ -156,5 +158,5 @@ With no key, the state is `skip`, and the remedy gives the steps to get a key an
 - `uv run task record -- kagi` records them again with 14 paid requests.
   The recorder asks for fewer images and podcasts than the command, because the lists are long and the texts of podcasts hold mail addresses.
 - The answers for 403, 429 and 500 are made by hand.
-- `tests/toolkit/commands/test_live_search.py` sends one paid search.
+- `tests/toolkit/commands/test_live_search.py` sends two paid searches, one of them for `lmt forum search`.
   A person runs it, and no workflow runs it.

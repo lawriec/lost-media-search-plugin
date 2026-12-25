@@ -64,10 +64,13 @@ class Quote:
 
 @dataclass(frozen=True)
 class Post:
-    """One post. `text` is the new text only, and a removed post has none."""
+    """One post. `text` is the new text only, and a removed post has none.
+
+    `reply_to` is the number of the post that this one answers, when the site gives it.
+    """
 
     number: int
-    id: str
+    id: str | None
     url: str
     author: str | None
     created: str
@@ -77,6 +80,7 @@ class Post:
     links: tuple[str, ...] = ()
     images: tuple[str, ...] = ()
     removed: bool = False
+    reply_to: int | None = None
 
 
 @dataclass(frozen=True)

@@ -50,10 +50,15 @@ uvx --python 3.13 --from "<skill folder>/toolkit" lmt <command>
 - `lmt doctor` tells which tools and services work from your computer.
 - `lmt --help` lists the commands.
 
+The terms of the forum of the Lost Media Wiki, of Fandom and of Reddit forbid automated access.
+`lmt forum` and `lmt wiki` read these sites with a slow pace, and the risk is yours: a site can block your address.
+A thread of Reddit comes only from old captures in the Wayback Machine, so many threads are not readable.
+
 ## The keys
 
-`lmt search` searches the web, and it needs the key `KAGI_API_KEY`.
+`lmt search` and `lmt forum search` search the web, and they need the key `KAGI_API_KEY`.
 Each search costs 0.012 USD, and there is no free part.
+`lmt forum search` makes one search for each of three community sites.
 With no key, the agent uses the web search of your app.
 
 `lmt ask` and `lmt transcribe` hear and watch a recording, and they need the key `GEMINI_API_KEY`.
