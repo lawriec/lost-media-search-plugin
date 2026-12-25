@@ -135,7 +135,7 @@ A subcommand that a site does not have gives the code `not_for_this_site`, exit 
 
 ## lmt forum list
 
-`lmt forum list <board URL> [--match WORDS] [--limit N] [--from DATE] [--to DATE] [--page N] [--pages N]`
+`lmt forum list <board URL> [--words WORDS] [--limit N] [--from DATE] [--to DATE] [--page N] [--pages N]`
 
 - The result has `board`, `threads`, `boards`, `pages_read`, `more`, `since` and `until`.
 - **The forum.**
@@ -143,14 +143,14 @@ A subcommand that a site does not have gives the code `not_for_this_site`, exit 
   A thread is a row `tr` with the ID `thread-<id>`, and the record, section 2.3, gives its cells.
   `first_words` comes from the attribute `title` of `td.main`.
   `--page` gives the first page, and `--pages` the most pages for one call, from 1 to 5.
-  Proposed: the default is 1 page, and 5 pages with `--match`.
+  Proposed: the default is 1 page, and 5 pages with `--words`.
   With no board, the command gives the four boards that the skill names.
 - **Fandom.**
   The request is `controller=DiscussionThread&method=getThreads&limit=100&sortKey=creation_date`, or `controller=DiscussionForum&method=getForum&forumId=<id>` for one category.
   The answer of `getThreads` also has the categories, and the command gives them in `boards` when the address names no category.
 - **Reddit.**
   `not_for_this_site`, unless Arctic Shift answers.
-- `--match` keeps a thread when its title or its first words hold each word, with no difference between capital and small letters.
+- `--words` keeps a thread when its title or its first words hold each word, with no difference between capital and small letters.
   It sends no request.
 - `--from` and `--to` use the date of the last post for the forum, and the date of the thread for Fandom.
   The help says so.
@@ -166,7 +166,7 @@ A subcommand that a site does not have gives the code `not_for_this_site`, exit 
 - The result has `groups`, one for each site, and each row has the fields of a result of `lmt search`.
   Proposed: a row whose address is a thread also has `thread_url`, the address for `lmt forum thread`.
 - The help and the summary of the result say: "This is `lmt search` with the three community sites."
-- With no key, the code is `no_key`, and the next step names the web search of the harness with `site:`, and `lmt forum list --match`.
+- With no key, the code is `no_key`, and the next step names the web search of the harness with `site:`, and `lmt forum list --words`.
 - When one request fails, the other groups stay as the partial result of the error, and `not_read` names the sites with no result.
   After a refusal, a rate limit or a query that the service cannot use, the command sends no more requests.
 

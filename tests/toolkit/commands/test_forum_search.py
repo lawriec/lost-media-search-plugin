@@ -172,7 +172,7 @@ def test_with_no_key_the_next_step_is_the_other_way(
 
     assert (error["exit"], error["code"]) == (SETUP, "no_key")
     assert f"'{WORDS} site:{FORUM}'" in error["next"]
-    assert "lmt forum list <board> --match" in error["next"]
+    assert "lmt forum list <board> --words" in error["next"]
     assert "For the forum and for Fandom" in error["next"]
     assert not web.requests
 

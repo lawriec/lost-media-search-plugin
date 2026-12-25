@@ -201,7 +201,7 @@ class ListOptions(TypedDict):
     """The options of `lmt forum list`."""
 
     url: str
-    match: str | None
+    words: str | None
     limit: int | None
     since: str | None
     until: str | None
@@ -212,7 +212,7 @@ class ListOptions(TypedDict):
 @output.command("forum list")
 @click.argument("url", metavar="[BOARD]", default=MAIN_BOARDS)
 @click.option(
-    "--match",
+    "--words",
     metavar="WORDS",
     help="Keep a thread when its title or its first words hold each of these words. "
     "Capital and small letters are the same.",
@@ -237,7 +237,7 @@ class ListOptions(TypedDict):
     type=click.IntRange(1, MOST_BOARD_PAGES),
     metavar="N",
     help="Read at most this number of pages.  "
-    f"[default: 1, or {MOST_BOARD_PAGES} with --match]",
+    f"[default: 1, or {MOST_BOARD_PAGES} with --words]",
 )
 def list_(**options: Unpack[ListOptions]) -> Result:
     """List the threads of one board.
@@ -257,16 +257,16 @@ def list_(**options: Unpack[ListOptions]) -> Result:
     the newest thread first, with 100 on a page. --from and --to use the date of the
     last post on the forum, and the date of the thread on Fandom.
 
-    --match and the period send no request of their own: they filter the pages that the
+    --words and the period send no request of their own: they filter the pages that the
     command reads. pages_read has their numbers, and more is true when the board has
     more pages that can agree with the period. So an empty list is no proof that no
     thread exists. lmt forum search finds older threads, and those of Reddit, which
     has no list.
     """
     check_period(options["since"], options["until"])
-    pages = options["pages"] or (MOST_BOARD_PAGES if options["match"] else 1)
+    pages = options["pages"] or (MOST_BOARD_PAGES if options["words"] else 1)
     wanted = community.Filter(
-        options["match"], options["since"], options["until"], options["limit"]
+        options["words"], options["since"], options["until"], options["limit"]
     )
     found = community.board(options["url"], Span(options["page"], pages), wanted)
     data = {
@@ -280,7 +280,7 @@ def list_(**options: Unpack[ListOptions]) -> Result:
     }
     boards = [board_line(each) for each in found.boards]
     if found.board is None:
-        names = ("match", "limit", "since", "until", "page", "pages")
+        names = ("words", "limit", "since", "until", "page", "pages")
         refuse(names, "needs the address of a board")
         summary = f"the {len(boards)} main boards of {MAIN_BOARDS}"
         lines = [f"{summary}:", *boards]
