@@ -23,6 +23,8 @@ HTML = re.compile(
 HEAD = 4096
 UNKNOWN_TYPE = "application/octet-stream"
 WEB_ARCHIVE = b"bplist"
+# chardet can take a small gzip file for text in UTF-16.
+GZIP = b"\x1f\x8b\x08"
 
 
 @dataclass(frozen=True)
@@ -71,9 +73,9 @@ def _refusal(body: bytes, charset: str | None) -> str | None:
         return f"the file is a web archive of Safari. {whole}"
     if message_from_bytes(body[:HEAD]).get_content_type() == "multipart/related":
         return f"the file is MHTML, with a page and its pictures. {whole}"
-    kind = pages.binary_type(body)
-    if kind == "application/gzip":
+    if body.startswith(GZIP):
         return "the file is packed with gzip. Unpack it, or use `curl --compressed`."
+    kind = pages.binary_type(body)
     if charset is not None and kind == UNKNOWN_TYPE:
         return None
     return kind and f"the file is not text, but {kind}."

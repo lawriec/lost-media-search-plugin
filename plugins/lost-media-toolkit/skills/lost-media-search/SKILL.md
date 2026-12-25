@@ -45,6 +45,7 @@ uvx --python 3.13 --from "<skill folder>/toolkit[browser]" lmt browser <URL>
   - `fail` is a defect of the set-up: do its remedy.
   - `refused` and `down`: the service does not work from here now, so plan with the route in the remedy.
   - `skip` is an optional part: for each unset key, tell the user what it adds, its variable, and where to get it.
+    Also tell them that the other commands need no key.
     With no Kagi key, use the web search of the harness.
 - With no `uvx`, tell the user to install uv: `https://docs.astral.sh/uv/`.
 - With no writable uv cache, set `UV_CACHE_DIR` and `UV_TOOL_DIR` to temporary folders outside the investigation.
@@ -260,6 +261,7 @@ Keep these also for a short task.
 
 - `lmt` writes its own lines into the search log.
   Add each other search and page at once with `lmt log add`, also when you found nothing.
+  Write one line for each, with its exact input.
 - Write each dead end with its exact method.
 - Give each finding its confidence and method chain: tool, exact input, source and reasoning.
 - Keep downloads, frames and transcripts in `files/`, and a copy of each page that a finding depends on.

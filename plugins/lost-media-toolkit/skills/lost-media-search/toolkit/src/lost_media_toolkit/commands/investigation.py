@@ -86,7 +86,7 @@ def init(**options: Unpack[InitOptions]) -> Result:
         f"and each step for the user into {files.ENTRY_FILE}. "
         f"Each lmt command that searches or gets a page writes its own line into "
         f"{search_log.FILE}. Use `lmt log add` for each other search and page, also "
-        "when you found nothing."
+        "when you found nothing. Write one line for each, with its exact input."
     )
     return Result(
         summary=f"made the investigation folder {folder}",

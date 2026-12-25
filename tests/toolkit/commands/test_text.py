@@ -147,7 +147,7 @@ def test_one_bad_file_does_not_stop_the_others() -> None:
     Path("page.html").write_text(PAGE, encoding="utf-8")
     bad = {
         "empty.html": (b" \n", "empty"),
-        "page.html.gz": (gzip.compress(PAGE.encode()), "gzip"),
+        "page.html.gz": (gzip.compress(PAGE.encode(), mtime=1), "gzip"),
         "logo.html": (b"\x89PNG\r\n\x1a\n" + bytes(20), "image/png"),
         "page.webarchive": (b"bplist00" + PAGE.encode(), "Safari"),
         "page.mhtml": (MHTML, "MHTML"),
@@ -163,6 +163,14 @@ def test_one_bad_file_does_not_stop_the_others() -> None:
     for each, (_body, word) in zip(result["skipped"], bad.values(), strict=True):
         assert word in each["reason"]
     assert "Skipped empty.html: the file is empty." in shown
+
+
+@pytest.mark.parametrize("mtime", [0, 1, 256])
+def test_a_gzip_file_is_no_page_with_each_time_in_its_header(mtime: int) -> None:
+    """Many servers write the time 0, and the bytes then look like UTF-16."""
+    Path("page.html").write_bytes(gzip.compress(PAGE.encode(), mtime=mtime))
+
+    assert "gzip" in error_of("page.html")["message"]
 
 
 def test_a_file_that_is_no_page_gives_an_error() -> None:

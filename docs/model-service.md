@@ -67,6 +67,7 @@ The library makes the start of each command slower, and it does its own retries 
   Between 20 and 50 a second, `ask` gives a warning with the ffmpeg line, which corrected this file.
   A lower count shows that the length in the file is wrong, so it gives no warning.
   In the mode `auto`, a low count is usual, so the command gives no warning there.
+- A file of up to 2 GB goes out in full, also with a range.
 - A file of more than 2 GB needs a range, and then only a cut of that range goes out.
   With no range, the command stops with `too_large` (2), and media that is too long for the model gives the same code.
   The cut has no new encoding, so a video starts at the key picture before the range.
@@ -127,6 +128,7 @@ The limits of one request, for `gemini-helium`:
 ## Transcripts
 
 - The command sends only the sound: a FLAC file with one channel, or the audio layer of a YouTube video.
+  The FLAC file has the sound of the full file, also with a range.
   When the sound of a film starts after the picture, the file starts with silence of that length, so each time agrees with the film.
 - A part has the length `--part`, which is `10:00` by default and at least `1:00`, and the next part starts 5 s before the end of the part.
   A rest of up to half a part goes with the part before it.

@@ -1,6 +1,6 @@
 # 0004: Community sites, the search log and one form, technical specification of the forms and the corrections
 
-Status: Active
+Status: Complete
 
 For [PRD 0004](prd.md).
 
