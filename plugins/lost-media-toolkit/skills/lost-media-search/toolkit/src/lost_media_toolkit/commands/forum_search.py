@@ -99,7 +99,7 @@ def search(**options: Unpack[ForumSearchOptions]) -> Result:
     thread exists. Search also with other words.
 
     The command needs KAGI_API_KEY. With no key it stops with no_key: use the web
-    search of the harness with site:, and lmt forum list with --match.
+    search of the harness with site:, and lmt forum list with --words.
 
     The command costs money, so it needs an investigation folder, whose ledger gets
     the cost. At the cost limit of the investigation, it stops with cost_limit before
@@ -127,8 +127,8 @@ def search(**options: Unpack[ForumSearchOptions]) -> Result:
             error.next_step = (
                 "use the web search of the harness with site:, such as "
                 f"{shlex.quote(f'{query.text} site:{places[0]}')}. "
-                "For the forum and for Fandom, `lmt forum list <board> --match "
-                "<words>` also finds the newest threads. The key is optional, and "
+                "For the forum and for Fandom, `lmt forum list <board> --words "
+                "'<words>'` also finds the newest threads. The key is optional, and "
                 "`lmt doctor` tells how to get one."
             )
         raise

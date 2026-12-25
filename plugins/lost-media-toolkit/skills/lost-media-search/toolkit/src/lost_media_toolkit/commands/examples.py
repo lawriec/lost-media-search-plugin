@@ -74,7 +74,7 @@ EXAMPLES: dict[str, tuple[str, ...]] = {
         "lmt forum list",
         (
             "lmt forum list https://forums.lostmediawiki.com/board/2/lost-media "
-            "--match cartoon"
+            "--words cartoon"
         ),
         "lmt forum list lostmediaarchive.fandom.com/f --from 2024 --pages 3",
     ),

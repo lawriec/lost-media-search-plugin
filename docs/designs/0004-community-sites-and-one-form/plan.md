@@ -66,7 +66,8 @@ A package is done when all of these are true:
 - The file for the part at the root of `docs/` tells how the part works now, and `AGENTS.md` lists each new file.
 - Each line that names a changed command agrees with the new command.
   These lines are in the skill, the README files, `INSTALL.md` and `acceptance/`.
-- The pull request updates each decision of an earlier PRD that the package replaces.
+- The files of the earlier designs did not change.
+  The PRD of this design applies where it disagrees with an earlier PRD, and `docs/forms.md` gives the present forms.
 - Each open point of the specification that the package settled has its answer in the specification.
 - The pull request has a `Review` section from an independent review by an agent.
   The review compares the change with the rules of the repo, the PRD and the specification.

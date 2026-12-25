@@ -68,7 +68,8 @@ _Avoid_: Topic, discussion
 
 **Post**: One message in a thread.
 A comment on Reddit is a post.
-_Avoid_: Reply, comment
+In a thread, a reply is each post after the first one.
+_Avoid_: Comment
 
 **Comment**: A message below an article of a wiki.
 _Avoid_: Post

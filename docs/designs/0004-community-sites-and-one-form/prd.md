@@ -8,7 +8,8 @@ It gives each option and each error code one form, and it adds commands for work
 
 It replaces the search log that the agent writes by hand, which the specifications of the skill of designs 0002 and 0003 give.
 It adds one exception to principle 3.
-Where this PRD and an earlier PRD disagree, this PRD applies, and the pull request that makes a change updates the earlier PRD.
+Where this PRD and an earlier PRD disagree, this PRD applies.
+The files of the earlier designs did not change, and `docs/forms.md` gives the present forms.
 
 The research reports and the design discussion are in `records/` of this folder.
 
@@ -85,7 +86,7 @@ The research reports and the design discussion are in `records/` of this folder.
   - It sends no request to the search of a site.
     The search form of the forum has a captcha, and in one test the search of Fandom did not find the words of a reply.
 
-- `lmt forum list` has `--match WORDS`, which keeps the threads whose title or first words hold the words.
+- `lmt forum list` has `--words WORDS`, which keeps the threads whose title or first words hold the words.
   One call reads at most 5 pages of a board, and no command copies a full board.
 
 - `lmt wiki comments <wiki> TITLE...` gives the comments below an article.
@@ -129,6 +130,7 @@ The research reports and the design discussion are in `records/` of this folder.
 - `lmt log add` records a step that `lmt` does not see, such as a search in a browser or with `yt-dlp`.
   Two of the three long test runs missed log lines for such searches.
 - At each stop, `lmt check-stop` prints a short summary of the log and a reminder to compare the log with `INVESTIGATION.md` and to update the file.
+  For an empty log, it prints one sentence that names `lmt log add`, and no reminder.
   The summary is a list for the agent to compare, and it is not a point, because the command cannot know what the agent read.
 
 ### The messages at the moment of use
@@ -138,13 +140,15 @@ Each one has a condition, and it prints only when the condition is true.
 
 | Message | Where | It prints when |
 | --- | --- | --- |
-| "Did you try a browser?" | `lmt check-stop`, a point | An entry gives a page to the user, and its line `Tried` names no browser |
-| "A lead that nobody owns" | `lmt check-stop`, a point | A lead is open, and its line names no entry for the user |
+| "Did you try a browser?" | `lmt check-stop`, a point | An open entry gives a page to the user, and its line `Tried` names no browser. With no line `Tried`, the entry must tell that the page refused a program. A captcha, a sign-in and a search by picture with no address give no point |
+| "A lead that nobody owns" | `lmt check-stop`, a point | A lead is open, its line names no entry for the user, and no such entry names the lead. The depth `plan only` gives no point, and `plan and leads` gives one only for a lead of high or medium priority |
 | "Count for the report" | `lmt check-stop`, the next step | The command found no point. The sentence gives the number of findings and of dead ends that the report must name |
 | "Write it down" | A warning of the paid commands | 10 paid calls came with no change of `INVESTIGATION.md`, and then again at 20 and at 30 |
 | The line with the file | Each list, the first line | The file has more rows than the output shows. The line moves from the end to the start |
 | "This wiki does not know `intitle:`" | `lmt wiki search`, the result | The result is empty, the query has `intitle:` or `insource:`, and the wiki is not a wiki of Wikimedia |
 
+- The first two messages do not print for a stop because of a full or a probable find of the full target.
+  `docs/investigation.md` gives each of their exceptions, and each exception stops a false point.
 - The reminder of the search log at a stop is general, and the maintainer wants it.
 - No long test run shows the effect of these messages.
   Each one has evidence for the error, and none for the remedy.
@@ -180,7 +184,8 @@ Each one has a condition, and it prints only when the condition is true.
 
 ### The other new commands
 
-- `lmt sheet` makes one sheet of the preview frames of one or more items of archive.org, with the time and the item at each frame.
+- `lmt sheet` takes one or more items of archive.org.
+  It makes one PNG of the preview frames for each item, with the time at each frame and the item at the top.
   It tells which items have no frames.
 - `lmt text` gives the readable text of a saved web page.
   The build compares the present code of the toolkit with the large libraries on old pages, and a library comes in only if it gives more of the text.
@@ -203,7 +208,8 @@ Each one has a condition, and it prints only when the condition is true.
   The test runs on a real screen, because the product forbids a virtual display.
 - `lmt browser` learns the words of each check page that the test finds and that the command does not know.
 - The skill gets the true facts on Arctic Shift.
-  It also loses the two sentences that are wrong now: that the forum of the Lost Media Wiki refuses a script, and that it gave a browser no answer.
+  It also loses the sentence that is wrong now: that the forum of the Lost Media Wiki refuses a script.
+  A plain request reads the forum, and `lmt browser` got no page from it in the tests on 2026-12-24 and 2026-12-25.
 
 ### The README
 
