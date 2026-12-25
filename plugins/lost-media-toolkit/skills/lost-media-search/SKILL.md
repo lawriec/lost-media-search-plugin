@@ -261,6 +261,7 @@ Keep these also for a short task.
 
 - `lmt` writes its own lines into the search log.
   Add each other search and page at once with `lmt log add`, also when you found nothing.
+  Write one line for each, with its exact input.
 - Write each dead end with its exact method.
 - Give each finding its confidence and method chain: tool, exact input, source and reasoning.
 - Keep downloads, frames and transcripts in `files/`, and a copy of each page that a finding depends on.

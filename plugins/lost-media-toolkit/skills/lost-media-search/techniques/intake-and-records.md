@@ -402,6 +402,7 @@ lmt log add 'YouTube' '"ルパン三世 CM ペプシ"' --result '20 results, all
 lmt log add 'Google Lens' 'files/frame-12.png' --result 'no match' --file files/frame-12.png
 ```
 
+- Write one line for each search, and do not put two of them into one line.
 - Write the query with its quotes, its operators and its language, or the full address.
   The query shows the form of the target and the kind of search.
 - Tell in `--result` what the results were, with their count.

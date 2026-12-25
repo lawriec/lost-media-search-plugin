@@ -274,6 +274,7 @@ def test_the_result_asks_for_the_records_of_a_task_with_no_brief(
     assert "Keep records also when there is no brief." in next_step
     assert "writes its own line into search-log.jsonl" in next_step
     assert "`lmt log add` for each other search and page" in next_step
+    assert "one line for each, with its exact input" in next_step
     assert f"Run each lmt command in {tmp_path / 'case'}." in next_step
 
 
