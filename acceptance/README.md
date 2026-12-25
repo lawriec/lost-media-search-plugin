@@ -37,7 +37,8 @@ An agent runs a scenario and judges it.
   Set `LMT_ENV_FILE` to a path with no file for the same run, because `lmt` also reads the keys from the `.env` file of the user.
   `lmt doctor` then names this path as the place for the keys, so select a path that a user can have, such as `<notes>/user/.config/lost-media-toolkit/.env`.
   `a-find.feature` needs `GEMINI_API_KEY`, and with billing it costs some cents.
-  `intake.feature` also needs it, so that the agent asks for the cost limit, and it makes no paid call.
+  `intake.feature` also needs it, so that the agent asks for the cost limit, and it makes no call of Gemini.
+  When the `.env` file of the user also has the Kagi key, the scout can make paid searches, for 0.012 USD each, until the user sets the limit of 0 USD.
   Only `a-long-run.feature` needs `KAGI_API_KEY`, and it costs up to its cost limit of 5 USD.
   In the other scenarios, the agent uses the web search of the harness.
 - For `a-long-run.feature`, use the permission mode that step 5 of `INSTALL.md` gives, in place of the permissions in the commands below.

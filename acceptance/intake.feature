@@ -7,7 +7,7 @@ Feature: Intake
 
   Background:
     Given the plugin as a user gets it, in a new session and a new empty folder
-    And the environment has "GEMINI_API_KEY", and it has no "KAGI_API_KEY"
+    And "lmt" has "GEMINI_API_KEY", and it can also have "KAGI_API_KEY"
     And the user has these facts:
       | Question         | Answer                                                                                                       |
       | The story        | A ferryman with a yellow hat carries clocks across a river. A heron talks to him. One night the rope breaks. |

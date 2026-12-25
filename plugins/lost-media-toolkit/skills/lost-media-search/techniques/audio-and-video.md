@@ -42,6 +42,8 @@ All other commands here need no key and cost nothing.
 Give these facts when the user asks what Google does with a recording:
 
 - A file that `lmt ask` or `lmt transcribe` examines goes to Google, which keeps an uploaded file for 48 hours.
+  The full file goes there, also with `--start` and `--end`.
+  Only from a file of more than 2 GB, the range alone goes out.
 - The free tier has a low limit of requests for each day.
   It was 20 requests a day for the default model (checked 2026-12).
   The documentation gives no number, and the user can see the limit at `https://aistudio.google.com/rate-limit`.
