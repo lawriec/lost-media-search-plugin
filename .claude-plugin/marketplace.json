@@ -11,7 +11,7 @@
       "name": "lost-media-toolkit",
       "source": "./plugins/lost-media-toolkit",
       "description": "Find lost, obscure and unidentified media.",
-      "version": "3.2.0",
+      "version": "4.0.0",
       "license": "MIT"
     }
   ]
