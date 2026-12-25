@@ -1,12 +1,19 @@
 """The text and the links of an HTML page, in the lines that a browser shows."""
 
 import re
+import warnings
 from collections.abc import Iterator
 from dataclasses import dataclass
 from itertools import islice
 from urllib.parse import urldefrag, urljoin
 
-from bs4 import BeautifulSoup, NavigableString, Tag
+from bs4 import (
+    BeautifulSoup,
+    MarkupResemblesLocatorWarning,
+    NavigableString,
+    Tag,
+    XMLParsedAsHTMLWarning,
+)
 
 NOT_TEXT = frozenset({"script", "style", "template"})
 # The parser of some versions of Python gives the content of these elements as one text
@@ -14,7 +21,13 @@ NOT_TEXT = frozenset({"script", "style", "template"})
 RAW = ("iframe", "noembed", "noframes")
 FRAMES = ("frame", "iframe")
 MOST_TITLE = 500
-NO_TITLE = "div-title"
+# A title with no end tag holds the rest of the page.
+OPEN_TITLE = re.compile(
+    r"<title\b[^<>]*>(?!(?:(?!<title\b).)*?</title)", re.IGNORECASE | re.DOTALL
+)
+# A terminal reads a control character as a command. The others turn the direction of
+# the text around them.
+UNSAFE = re.compile(r"[\x00-\x1f\x7f-\x9f\u202a-\u202e\u2066-\u2069]")
 CELLS = frozenset({"td", "th"})
 # Each of these elements starts a new line, and so does the text after it.
 BLOCKS = re.compile(
@@ -63,17 +76,16 @@ class Page:
 
 
 def _parsed(markup: str) -> BeautifulSoup:
-    # The library shows a warning for a text with no markup, such as an address.
-    return BeautifulSoup(markup if "<" in markup else f"<wbr>{markup}", "html.parser")
+    with warnings.catch_warnings():
+        # The input is a page of another person, and the advice is for a programmer.
+        warnings.simplefilter("ignore", MarkupResemblesLocatorWarning)
+        warnings.simplefilter("ignore", XMLParsedAsHTMLWarning)
+        return BeautifulSoup(markup, "html.parser")
 
 
 def _soup(text: str) -> BeautifulSoup:
-    soup = _parsed(text)
-    title = soup.title
-    if title is not None and len(title.get_text()) > MOST_TITLE:
-        # A title with no end tag holds the rest of the page.
-        title.name = NO_TITLE
-    for element in soup.find_all((*RAW, NO_TITLE)):
+    soup = _parsed(OPEN_TITLE.sub("", text))
+    for element in soup.find_all(RAW):
         for markup in element.find_all(string=True, recursive=False):
             markup.replace_with(*list(_parsed(markup).contents))
     return soup
@@ -82,11 +94,6 @@ def _soup(text: str) -> BeautifulSoup:
 def one_line(text: str) -> str:
     """Give the words of a text with one space between two words."""
     return " ".join(text.split())
-
-
-def _shown(text: str) -> str:
-    """Give a text with no control character, because it goes to a terminal."""
-    return "".join(filter(str.isprintable, text))
 
 
 def _picture(element: Tag) -> str:
@@ -191,6 +198,10 @@ def read(text: str, address: str = "") -> Page:
     """Read an HTML page. With no `address` of the page, a relative link stays so."""
     # An old page of a Macintosh has only CR at the end of a line.
     soup = _soup(text.replace("\r\n", "\n").replace("\r", "\n"))
-    title = "" if soup.title is None else _shown(one_line(soup.title.get_text()))
+    title = (
+        ""
+        if soup.title is None
+        else one_line(UNSAFE.sub(" ", soup.title.get_text()))[:MOST_TITLE]
+    )
     named, frames = _links(soup, address)
     return Page(title, _lines(soup), named, frames)

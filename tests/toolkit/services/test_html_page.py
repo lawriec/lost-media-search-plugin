@@ -3,6 +3,8 @@
 import pytest
 from lost_media_toolkit.services import html_page
 
+XML = '<?xml version="1.0"?>'
+
 
 @pytest.mark.parametrize(
     ("markup", "text"),
@@ -122,13 +124,45 @@ def test_a_title_with_no_end_tag_does_not_hide_the_page() -> None:
     assert page.links == {"b.html": "next"}
 
 
-def test_a_title_has_no_control_character() -> None:
-    """The title goes to a terminal, and such a character is a command there."""
-    assert html_page.read("<title>\x1b[31mred\x07</title>").title == "[31mred"
+def test_an_open_title_does_not_hide_the_frames_of_a_short_page() -> None:
+    """The title of a picture in the page is also not the title of the page."""
+    markup = "<title>Index<frameset><frame src=menu.html></frameset>"
+
+    assert html_page.read(markup).frames == ["menu.html"]
+    assert html_page.read(f"{markup}<svg><title>Icon</title>").frames == ["menu.html"]
+
+
+def test_an_open_title_does_not_change_an_escaped_tag() -> None:
+    """The tag is text of the page, and not markup."""
+    page = html_page.read("<title>Help<p>Use &lt;style&gt; here.<p>Last line")
+
+    assert page.text == "Help\nUse <style> here.\nLast line"
+
+
+def test_a_long_title_is_cut() -> None:
+    """The title has an end tag, so it is still the title."""
+    page = html_page.read(f"<title>{'word ' * 200}</title><p>text")
+
+    assert page.title == ("word " * 100)
+    assert page.text == "text"
+
+
+@pytest.mark.parametrize(
+    ("title", "shown"),
+    [
+        ("\x1b[31mred\x07", "[31mred"),
+        ("one\x07two", "one two"),
+        ("abc\u202etxt", "abc txt"),
+        ("\u0645\u06cc\u200c\u062e", "\u0645\u06cc\u200c\u062e"),
+    ],
+)
+def test_a_title_has_no_control_character(title: str, shown: str) -> None:
+    """The title goes to a terminal. A joiner of Persian is a part of the word."""
+    assert html_page.read(f"<title>{title}</title>").title == shown
 
 
 @pytest.mark.filterwarnings("error")
-@pytest.mark.parametrize("form", ["{}", "<noframes>{}</noframes>"])
+@pytest.mark.parametrize("form", ["{}", "<noframes>{}</noframes>", XML + "{}"])
 def test_a_text_that_is_only_an_address_gives_no_warning(form: str) -> None:
     """The parser warns about it, because a program can give an address by error."""
     address = "http://example.com/index.html"

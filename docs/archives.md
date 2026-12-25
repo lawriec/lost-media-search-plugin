@@ -211,7 +211,7 @@ A binary capture gives a warning and no text file.
 - **The charset.**
   The charset of the header comes first, then a byte order mark, then a meta element, then UTF-8, then detection with `chardet`.
   A declared charset with no damaged character wins over one with some, and one with more than 10% of them is wrong.
-  A body with some damaged bytes is still UTF-8, by the same limit.
+  UTF-8 with three correct characters for each damaged one wins over both, because another charset can decode each body.
   - Many old pages name a small charset, and use characters of the larger one that holds it.
     So the command always uses the larger one, as a browser does: `windows-1252` for `iso-8859-1`, and `cp932` for `shift_jis`.
     `charset` in the result then has the name of the larger one.
@@ -238,7 +238,8 @@ A binary capture gives a warning and no text file.
 
 - The text file has the title, the addresses of the frames, the text, and each link with its address and its name.
   For a plain text file, it has only the text.
-- A title of more than 500 characters has no end tag, and it holds the rest of the page, so it goes into the text.
+- A title with no end tag holds the rest of the page, so the command removes its start tag, and the title goes into the text.
+  A longer title is cut at 500 characters.
 - `pages` has for each page `source`, `title`, `charset`, `characters`, `link_count`, `frames` and `path`.
   The links are only in the file, because a page can have hundreds.
 - A file has no address, so a relative link stays relative, if the page has no `base` element.

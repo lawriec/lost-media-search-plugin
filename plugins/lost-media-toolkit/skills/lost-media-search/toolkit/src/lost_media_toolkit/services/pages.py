@@ -1,7 +1,7 @@
 """The bytes of a page: the file extension, the charset and the text.
 
 An old page can use a charset such as windows-1252. When no charset is known, a page
-is UTF-8 only if each of its bytes agrees with it.
+is UTF-8 if almost all its bytes agree with it.
 """
 
 import codecs
@@ -21,8 +21,8 @@ from lost_media_toolkit.services import html_page
 BINARY = "bin"
 # These charsets decode almost each body, and a page in one of them has a mark.
 WIDE = ("utf-16", "utf-32")
-# ISO-8859-1 decodes each body. Such a character shows that it is the wrong charset.
 CONTROL = re.compile(rb"[\x01-\x08\x0e-\x1a\x1c-\x1f]")
+# ISO-8859-1 decodes each body. Such a character shows that it is the wrong charset.
 C1_CONTROL = re.compile("[\x80-\x9f]")
 # Many old pages name the smaller charset, and use characters that only the larger one
 # has. A key is the name in Python, or a name that Python does not have.
@@ -41,6 +41,9 @@ LARGER = {
 }
 # With a larger share of damaged characters, a text is in another charset.
 MOST_DAMAGED = 0.1
+# Text in another charset almost never has a correct character of UTF-8, so UTF-8 with
+# three correct characters for each damaged one is still UTF-8.
+MOST_DAMAGED_UTF_8 = 0.25
 
 
 def mime_type(content_type: str) -> str:
@@ -126,11 +129,16 @@ def _declared(body: bytes, header: str | None) -> Iterator[str]:
 def _is_utf_8(body: bytes) -> bool:
     """Tell if a body is UTF-8. A few damaged bytes in a long page do not change it."""
     text = body.decode("utf-8", errors="replace")
-    return text.isascii() or damaged(text) <= MOST_DAMAGED
+    return text.isascii() or damaged(text) <= MOST_DAMAGED_UTF_8
 
 
 def detect(body: bytes) -> str | None:
     """Give the charset of a body that declares none, or None for a binary body."""
+    if b"\0" in body:
+        # A long text in Japanese or Chinese in UTF-16 has only some NUL characters.
+        wide = chardet.detect(body)["encoding"]
+        if wide and wide.lower().startswith(WIDE):
+            return wide.lower()
     most = len(body) * MOST_DAMAGED
     # A text in UTF-16 has many NUL or control characters, and all its bytes can be
     # ASCII. A few of them in another text are damage.
@@ -157,12 +165,14 @@ def decode(body: bytes, declared: str | None) -> tuple[str, str]:
 
     The charset of the header comes first, then a byte order mark, then a meta
     element, then UTF-8, then detection. A declared charset is wrong when it gives
-    many damaged characters. A few of them are damage of the page itself.
+    many damaged characters. A few of them are damage of the page itself. UTF-8 with a
+    few of them wins, because another charset can decode each body.
     """
     readings = [decode_as(body, name) for name in _declared(body, declared)]
     for most in (0, MOST_DAMAGED):
         for text, name in readings:
-            if damaged(text) <= most:
+            limit = MOST_DAMAGED_UTF_8 if _codec(name) == "utf-8" else most
+            if damaged(text) <= limit:
                 return text, name
     found = detect(body) or "utf-8"
     return _clean(body, found), found

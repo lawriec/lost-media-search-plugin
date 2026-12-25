@@ -7,6 +7,7 @@ request for the data of the item and one for the zip file.
 
 import lzma
 import re
+import shlex
 import zipfile
 import zlib
 from dataclasses import asdict, dataclass, field
@@ -201,7 +202,8 @@ def _frames(client: http.Client, item: str) -> list[Frame]:
     rows = [
         (row, found)
         for row in data["files"]
-        if row.get("format") == FORMAT
+        if isinstance(row, dict)
+        and row.get("format") == FORMAT
         and (found := FRAME.fullmatch(str(row.get("name"))))
     ]
     public = [
@@ -209,7 +211,7 @@ def _frames(client: http.Client, item: str) -> list[Frame]:
             row["name"],
             str(row.get("original") or found["video"]),
             int(found["at"]),
-            int(row.get("size") or 0),
+            int(size) if (size := str(row.get("size"))).isdecimal() else 0,
         )
         for row, found in rows
         if row.get("private") != "true"
@@ -285,8 +287,8 @@ def _sheet(client: http.Client, item: str, job: Job, out: Path | None) -> Sheet 
     pictures = _pictures(client, item, selected, job, out)
     damaged = sum(picture is None for picture in pictures)
     if damaged == len(pictures):
-        reason = "none of its frames can be read."
-        raise _UnusableError(reason)
+        message = f"none of the frames of {item} can be read."
+        raise _bad_answer(message)
     names = dict.fromkeys(frame.video for frame in selected)
     videos = {name: Video(number, name) for number, name in enumerate(names, start=1)}
     several = {frame.video for frame in frames}
@@ -329,7 +331,7 @@ def _stop(error: ToolkitError, made: Made, left: list[str], out: Path | None) ->
     rest = " ".join(left)
     if out is not None and len(left) == 1:
         # With one item, --out is a file and not the folder.
-        rest += f" --out {out}"
+        rest += f" --out {shlex.quote(str(out))}"
     error.continue_with(f"run the command for the other items: {rest}")
     error.partial = Partial(made.data(), made.paths(), made.text())
 

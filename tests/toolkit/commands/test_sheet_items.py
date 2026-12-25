@@ -1,5 +1,6 @@
 """The items that give no sheet to `lmt sheet`, and the errors that stop it."""
 
+import shlex
 from pathlib import Path
 
 import httpx
@@ -105,7 +106,7 @@ def test_an_item_with_too_much_data_is_skipped(web: FakeWeb) -> None:
     ("data", "reason"),
     [
         (b"no zip file", "archive.org gave a damaged zip file for bad."),
-        (zip_file({}), "none of its frames can be read."),
+        (zip_file({}), "none of the frames of bad can be read."),
     ],
 )
 def test_a_damaged_zip_file_skips_its_item(
@@ -159,9 +160,9 @@ def test_the_next_step_gives_the_last_item_its_file(web: FakeWeb) -> None:
     """With one item, --out is a file, and the folder of the first command is there."""
     web.add("archive.org/metadata/two", httpx.Response(429, headers=LATER))
 
-    _, envelope = run("tape", "two", "--out", "sheets")
+    _, envelope = run("tape", "two", "--out", "my sheets")
 
-    place = Path("sheets", "two.png")
+    place = shlex.quote(str(Path("my sheets", "two.png")))
     assert f"for the other items: two --out {place}" in envelope["error"]["next"]
 
 
@@ -191,13 +192,14 @@ def test_data_with_an_unknown_form_does_not_stop_the_others(
     assert [each["item"] for each in envelope["result"]["sheets"]] == ["tape"]
 
 
+@pytest.mark.parametrize("size", ["", None, "1.5"])
 def test_a_frame_with_no_size_and_no_name_of_its_video_is_on_the_sheet(
-    web: FakeWeb,
+    web: FakeWeb, size: str | None
 ) -> None:
     """The name of the frame gives the video. The rows are made by hand."""
     name = "odd.thumbs/a_000001.jpg"
-    row = {"name": name, "format": "Thumbnail", "size": "", "original": None}
-    web.add("archive.org/metadata/odd", json_answer({"files": [row]}))
+    row = {"name": name, "format": "Thumbnail", "size": size, "original": None}
+    web.add("archive.org/metadata/odd", json_answer({"files": ["a row", row]}))
     zip_answer(web, "odd", zip_file({name: jpeg()}))
 
     _, envelope = run("odd")

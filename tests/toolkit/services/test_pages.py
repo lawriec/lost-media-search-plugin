@@ -210,6 +210,34 @@ def test_one_damaged_byte_does_not_change_a_page_in_utf_8(bad: bytes) -> None:
     assert pages.charset_after(body, "windows-1252") == "utf-8"
 
 
+def test_one_damaged_byte_does_not_change_a_short_page() -> None:
+    """Most of its characters outside ASCII are correct in UTF-8."""
+    body = "<p>Une émission très rare, à voir</p>".encode() + b"\xa9"
+
+    assert pages.decode(body, None)[1] == "utf-8"
+
+
+def test_a_wrong_meta_charset_does_not_win_over_utf_8_with_damage() -> None:
+    """The charset of the meta element decodes each body with no damage."""
+    body = "<meta charset=iso-8859-1><p>Émission très rare, à voir".encode() + b"\xa9"
+
+    text, charset = pages.decode(body, "UTF-8")
+
+    assert charset == "utf-8"
+    assert "Émission très rare" in text
+
+
+@pytest.mark.parametrize("name", ["utf-16-le", "utf-16-be"])
+@pytest.mark.parametrize(
+    "sentence", ["失われたテレビ番組を探す。", "这个节目已经丢失了。"]
+)
+def test_a_long_text_in_utf_16_has_few_nul_characters(name: str, sentence: str) -> None:
+    """Only its markup has them, and they are no damage."""
+    text = f"<html><title>1995</title><p>{sentence * 40}</p></html>"
+
+    assert pages.decode(text.encode(name), None) == (text, name)
+
+
 @pytest.mark.parametrize("name", ["utf-16-le", "utf-16-be"])
 @pytest.mark.parametrize("markup", ["", "<html><title></title><p>"])
 def test_a_russian_text_in_utf_16_is_not_ascii(name: str, markup: str) -> None:

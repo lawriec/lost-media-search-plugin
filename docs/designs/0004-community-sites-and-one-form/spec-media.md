@@ -144,7 +144,8 @@ The package does the research before it writes the command, and its record is `r
 `lmt text FILE... [--out PATH] [--charset NAME]`
 
 - It gives the readable text of a saved HTML page, with its title and its links, as `lmt archive get --text` gives it for a capture.
-  - The text file has the form of the file of `lmt browser`: the title, the text, and then each link with its address and its name.
+  - The text file has the title, the addresses of the frames, the text, and then each link with its address and its name.
+    For a plain text file, it has only the text.
   - `pages` of the result has `source`, `title`, `charset`, `characters`, `link_count`, `frames` and `path` for each page, and `skipped` names each file that is no page.
   - The links are only in the file, because a page can have hundreds.
 - A file that is empty, binary, MHTML or a web archive of Safari does not stop the others.
@@ -163,7 +164,7 @@ The package does the research before it writes the command, and its record is `r
   - These corrections also change the text of `lmt archive get --text` and the lines of `lmt archive changes`.
 - The command uses the charset rules of `lmt archive`, with the correction of issue #190.
   The package adds `chardet`, because Beautiful Soup detects no charset with only the packages of a user.
-  A page can also use the characters of the larger charset that holds the one that it names.
+  The code always uses the larger charset that holds the one that a page names, as a browser does.
 - For a page with frames, the result names the address of each frame.
 - The record of the comparison is `records/2026-12-24-compare-page-text.md`.
 - `docs/archives.md` tells how the text is made, and the skill names the command where it now tells the agent to write a script.
