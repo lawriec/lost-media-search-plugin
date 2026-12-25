@@ -1,6 +1,5 @@
 """The options of the commands of `lmt wiki`."""
 
-import inspect
 import unicodedata
 from collections.abc import Callable
 from pathlib import Path
@@ -17,11 +16,6 @@ from lost_media_toolkit.services.wiki_api import NOTHING_SENT
 from lost_media_toolkit.services.wiki_pages import Wanted
 
 STANDARD_INPUT = "-"
-PAGE_EXAMPLES = (
-    'lmt wiki category lostmediawiki.com "Existence unconfirmed"',
-    "grep -h pilot files/*-existence-unconfirmed.txt | sed 's/ | .*//' > titles.txt",
-    "lmt wiki page lostmediawiki.com --titles-file titles.txt",
-)
 
 type Decorator = Callable[[Callable[..., Result]], Callable[..., Result]]
 
@@ -99,14 +93,6 @@ class PageOptions(TypedDict):
     revision: int | None
     plain: bool
     out: Path | None
-
-
-def with_page_examples[F: Callable[..., Result]](func: F) -> F:
-    """Put the examples at the end of the help, each one on its own line."""
-    lines = "\n".join(f"  {example}" for example in PAGE_EXAMPLES)
-    text = inspect.cleandoc(func.__doc__ or "")
-    func.__doc__ = f"{text}\n\nExamples:\n\n\b\n{lines}"
-    return func
 
 
 def titles_of(options: PageOptions) -> list[str]:

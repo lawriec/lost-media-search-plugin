@@ -258,6 +258,7 @@ def add(**options: Unpack[AddOptions]) -> Result:
     invoke_without_command=True,
     params=show.params,
     help=show.help,
+    epilog=show.epilog,
     short_help="Print the search log, or add a step to it.",
 )
 @click.pass_context

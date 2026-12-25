@@ -16,7 +16,7 @@ from typing import cast
 import click
 
 from lost_media_toolkit.client import files, terminal
-from lost_media_toolkit.commands import log_rules
+from lost_media_toolkit.commands import examples, log_rules
 from lost_media_toolkit.commands.params import folder_option
 from lost_media_toolkit.models.clean_text import clean
 from lost_media_toolkit.models.config import VERSION, redact, redact_data
@@ -114,6 +114,7 @@ def command(
     """Make a click command from a function that returns a Result.
 
     The command gets the option --json, and each toolkit error gives its exit code.
+    Its help ends with its lines of the table of `examples`.
     A command that the table of `log_rules` names also gets its line in the search log,
     and the option --investigation when it does not have it.
     `name` is the full name, for example "torrent info".
@@ -138,7 +139,10 @@ def command(
             )
 
         made = click.command(
-            name.rsplit(maxsplit=1)[-1], cls=_Command, short_help=short_help
+            name.rsplit(maxsplit=1)[-1],
+            cls=_Command,
+            short_help=short_help,
+            epilog=examples.help_of(name),
         )(run)
         has_folder = any(param.name == FOLDER for param in made.params)
         if rule is not None and not has_folder:

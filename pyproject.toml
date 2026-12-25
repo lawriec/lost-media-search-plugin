@@ -180,7 +180,7 @@ layers = [
   "archive_options | archive_text | forum_text | search_text | torrent_text | wiki_comments | wiki_options | wiki_text",
   "search_options",
   "output",
-  "log_rules | params",
+  "examples | log_rules | params",
 ]
 
 [[tool.importlinter.contracts]]

@@ -4,7 +4,6 @@ import json
 import os
 import re
 import sys
-from collections.abc import Iterator
 from concurrent.futures import ProcessPoolExecutor
 from datetime import UTC, datetime
 from multiprocessing import get_context
@@ -15,11 +14,11 @@ import pytest
 from click.testing import CliRunner
 from lost_media_toolkit.client import files, state
 from lost_media_toolkit.commands import log_rules, output
-from lost_media_toolkit.commands.cli import main
 from lost_media_toolkit.models.results import Result
 from lost_media_toolkit.services import search_log
 from lost_media_toolkit.services.search_log import Entry
 
+from tests.toolkit.command_lines import NAMES, found
 from tests.toolkit.commands.wiki_run import LOST, WIKIDATA, add, wiki
 from tests.toolkit.count_film import count_film
 from tests.toolkit.fake_web import FakeWeb, html_answer, json_answer
@@ -35,29 +34,6 @@ CDX = "web.archive.org/cdx/search/cdx"
 ONE = ("archive", "list", "example.com", "--in", "wayback")
 SIGNED = "https://ann:pass-1@example.org/a"
 WRITERS, LINES = 4, 25
-
-
-def commands_of(command: click.Command, path: str = "") -> Iterator[str]:
-    """Give the full name of each command, and of a group that is also a command."""
-    if not isinstance(command, click.Group):
-        yield path
-        return
-    if command.invoke_without_command:
-        yield path
-    for name, child in command.commands.items():
-        yield from commands_of(child, f"{path} {name}".strip())
-
-
-NAMES = list(commands_of(main))
-
-
-def found(name: str) -> click.Command:
-    """Give the command with this full name."""
-    command: click.Command = main
-    for word in name.split():
-        assert isinstance(command, click.Group)
-        command = command.commands[word]
-    return command
 
 
 @pytest.fixture

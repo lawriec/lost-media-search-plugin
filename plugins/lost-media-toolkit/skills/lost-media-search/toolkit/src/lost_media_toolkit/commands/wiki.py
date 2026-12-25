@@ -21,7 +21,6 @@ from lost_media_toolkit.commands.wiki_options import (
     period_of,
     titles_of,
     wanted_of,
-    with_page_examples,
 )
 from lost_media_toolkit.models.errors import ToolkitError
 from lost_media_toolkit.models.results import Result
@@ -205,7 +204,6 @@ def search(**options: Unpack[SearchOptions]) -> Result:
     metavar="PATH",
     help="Write the text to this file and not to files/.",
 )
-@with_page_examples
 def page(**options: Unpack[PageOptions]) -> Result:
     """Write the text of one page or of many pages to a file.
 
@@ -224,8 +222,9 @@ def page(**options: Unpack[PageOptions]) -> Result:
     The command follows a redirect, and redirected_from has the old title. missing is
     true for a page that does not exist. A talk page has the title 'Talk:<title>'.
 
-    For all pages of a category, use lmt wiki category --text. The examples read the
-    pages of a category whose titles have a word. Then search in the file of the texts.
+    For all pages of a category, use lmt wiki category --text. The last example reads
+    only the pages whose titles have a word, from the file of lmt wiki category. Then
+    search in the file of the texts.
     """
     titles = titles_of(options)
     wanted = wanted_of(options, titles)
