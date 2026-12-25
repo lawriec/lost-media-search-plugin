@@ -10,6 +10,7 @@ import re
 import textwrap
 from dataclasses import dataclass
 from pathlib import Path
+from typing import override
 
 MAX_QUOTE = 160
 
@@ -35,6 +36,7 @@ class Note:
     line: int | None
     text: str
 
+    @override
     def __str__(self) -> str:
         """Give the text with its line, as the plain text of the command shows it."""
         return self.text if self.line is None else f"line {self.line}: {self.text}"

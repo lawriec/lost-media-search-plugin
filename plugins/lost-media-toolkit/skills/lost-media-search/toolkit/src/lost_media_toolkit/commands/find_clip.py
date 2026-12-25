@@ -2,7 +2,7 @@
 
 from dataclasses import asdict
 from pathlib import Path
-from typing import TypedDict, Unpack
+from typing import TypedDict, Unpack, override
 
 import click
 
@@ -14,11 +14,12 @@ from lost_media_toolkit.services import clip_match
 VERDICTS = {"match": "a match", "weak": "only a weak match", "none": "no match"}
 
 
-class SpeedsType(click.ParamType):
+class SpeedsType(click.ParamType[tuple[float, float]]):
     """The slowest and the fastest speed of the clip, such as 0.90-1.10."""
 
     name = "FROM-TO"
 
+    @override
     def convert(
         self, value: str, param: click.Parameter | None, ctx: click.Context | None
     ) -> tuple[float, float]:

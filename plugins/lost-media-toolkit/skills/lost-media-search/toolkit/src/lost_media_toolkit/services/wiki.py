@@ -4,7 +4,7 @@ import functools
 import itertools
 from collections.abc import Iterable
 from dataclasses import dataclass
-from typing import Any, Literal
+from typing import Any, Literal, override
 
 import httpx
 
@@ -221,16 +221,17 @@ class Period:
     since: str | None
     until: str | None
 
+    @override
     def __str__(self) -> str:
         """Give the period as words for the summary, or no text for all times."""
-        first = f" from {iso(self.since)}" if self.since else ""
-        last = f" up to {iso(self.until)}" if self.until else ""
+        first = f" from {iso(self.since)}" if self.since is not None else ""
+        last = f" up to {iso(self.until)}" if self.until is not None else ""
         return first + last
 
     def params(self, prefix: str, *, newest: bool) -> dict[str, str]:
         """Give the parameters `start` and `end` of a list, in the order of its rows."""
-        first = iso_time(first_second(self.since)) if self.since else None
-        last = iso_time(last_second(self.until)) if self.until else None
+        first = iso_time(first_second(self.since)) if self.since is not None else None
+        last = iso_time(last_second(self.until)) if self.until is not None else None
         start, end = (last, first) if newest else (first, last)
         edges = {f"{prefix}start": start, f"{prefix}end": end}
         return {name: value for name, value in edges.items() if value is not None}

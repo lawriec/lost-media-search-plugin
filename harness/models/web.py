@@ -4,7 +4,7 @@ import socket
 import threading
 import time
 from dataclasses import dataclass
-from typing import Self
+from typing import Self, override
 
 import httpx
 
@@ -66,6 +66,7 @@ class PacedTransport(httpx.HTTPTransport):
         self._wait = wait
         self._turns: dict[str, Turn] = {}
 
+    @override
     def handle_request(self, request: httpx.Request) -> httpx.Response:
         """Wait for the turn of the host, then send the request."""
         turn = self._turns.setdefault(request.url.host, Turn(threading.Lock()))

@@ -202,7 +202,7 @@ def examine(source: str, scratch: Path, timeout: float) -> Facts:
     )
     if params.ti is not None:
         _describe(facts, params.ti)
-        if facts.archive_item:
+        if facts.archive_item is not None:
             return facts
     params.save_path = str(scratch)
     params.flags |= lt.torrent_flags.upload_mode
@@ -223,7 +223,7 @@ def examine(source: str, scratch: Path, timeout: float) -> Facts:
                 partial=Partial(result=asdict(facts)),
             )
         _describe(facts, info)
-        if not facts.archive_item:
+        if facts.archive_item is None:
             facts.scrape = _scrape(session, handle, facts.trackers)
         facts.downloaded = sum(handle.file_progress())
     finally:

@@ -10,7 +10,7 @@ import shlex
 from collections.abc import Callable, Iterable
 from dataclasses import dataclass, replace
 from pathlib import Path
-from typing import cast
+from typing import cast, override
 
 import click
 
@@ -39,6 +39,7 @@ FOLDER = "investigation"
 class _Command(click.Command):
     """A command that keeps the words of its command line for the search log."""
 
+    @override
     def parse_args(self, ctx: click.Context, args: list[str]) -> list[str]:
         """Read the options, after a copy of the words."""
         ctx.meta[WORDS] = tuple(args)

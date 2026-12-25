@@ -7,7 +7,7 @@ import os
 import signal
 import stat
 import sys
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Any, override
 
 import libtorrent as lt
 import pytest
@@ -62,12 +62,12 @@ def run_get(source: str, files: str, dest: Path, *args: str) -> Result:
     )
 
 
-def envelope_of(result: Result) -> dict:
+def envelope_of(result: Result) -> dict[str, Any]:
     """Give the JSON envelope of a run."""
     return json.loads(result.stdout)
 
 
-def record_of(dest: Path) -> dict:
+def record_of(dest: Path) -> dict[str, Any]:
     """Give the state file of a download folder."""
     return json.loads((dest / torrent.STATE_FILE).read_text(encoding="utf-8"))
 
@@ -244,6 +244,7 @@ def test_the_progress_goes_to_stderr(
     """
 
     class Slow(lt.session):
+        @override
         def pop_alerts(self) -> list[lt.alert]:
             clock.advance(bittorrent.PROGRESS_INTERVAL)
             return super().pop_alerts()
@@ -520,6 +521,7 @@ def test_a_complete_download_is_on_the_disk_before_the_cleanup(
     path = tmp_path / "dest" / "Item" / "b.ogv"
 
     class Watched(lt.session):
+        @override
         def pop_alerts(self) -> list[lt.alert]:
             alerts = super().pop_alerts()
             events.append(
@@ -527,6 +529,7 @@ def test_a_complete_download_is_on_the_disk_before_the_cleanup(
             )
             return alerts
 
+        @override
         def remove_torrent(self, _handle: lt.torrent_handle, option: int = 0) -> None:
             events.append(path.read_bytes() if path.exists() else None)
             super().remove_torrent(_handle, option)
@@ -559,12 +562,14 @@ def test_the_resume_data_can_come_later_and_after_other_alerts(
     class LateResume(lt.session):
         stopped = False
 
+        @override
         def wait_for_alert(self, _ms: int) -> bool:
             if not self.stopped:
                 self.stopped = True
                 signal.raise_signal(signal.SIGTERM)
             return super().wait_for_alert(_ms)
 
+        @override
         def pop_alerts(self) -> list[lt.alert]:
             alerts = super().pop_alerts() if given else []
             given.append([is_resume(alert) for alert in alerts])

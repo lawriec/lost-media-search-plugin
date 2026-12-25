@@ -5,7 +5,7 @@ import errno
 import itertools
 import socket
 from collections.abc import Iterator
-from typing import ClassVar
+from typing import ClassVar, override
 
 import pytest
 from lost_media_toolkit.client import ports
@@ -51,6 +51,7 @@ class GivesPorts(socket.socket):
     given: ClassVar[Iterator[int]] = iter(())
     reserved_for_udp: ClassVar[range] = range(0)
 
+    @override
     def bind(self, address: object, /) -> None:
         """For the port 0, use the next port of the test that is free for TCP."""
         assert isinstance(address, tuple)
@@ -69,6 +70,7 @@ class HasNoPort(socket.socket):
 
     tries: ClassVar[list[object]] = []
 
+    @override
     def bind(self, address: object, /) -> None:
         """Keep the address, and refuse it."""
         self.tries.append(address)

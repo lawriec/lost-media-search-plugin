@@ -173,7 +173,9 @@ def thread(**options: Unpack[ThreadOptions]) -> Result:
             "post_count": count,
             "path": str(path),
         },
-        problem=next((each.code for each in reading.missing if each.code), None),
+        problem=next(
+            (each.code for each in reading.missing if each.code is not None), None
+        ),
         files=[path],
         subject=title,
         count=count,
@@ -264,9 +266,10 @@ def list_(**options: Unpack[ListOptions]) -> Result:
     has no list.
     """
     check_period(options["since"], options["until"])
-    pages = options["pages"] or (MOST_BOARD_PAGES if options["words"] else 1)
+    words = options["words"] or ""
+    pages = options["pages"] or (MOST_BOARD_PAGES if words else 1)
     wanted = community.Filter(
-        options["words"], options["since"], options["until"], options["limit"]
+        words, options["since"], options["until"], options["limit"]
     )
     found = community.board(options["url"], Span(options["page"], pages), wanted)
     data = {
@@ -299,7 +302,7 @@ def list_(**options: Unpack[ListOptions]) -> Result:
         items=[thread_line(each) for each in found.threads],
         items_field="threads",
         last_line=_next_line(found),
-        subject=f"{found.board.name} {wanted.words or ''}",
+        subject=f"{found.board.name} {wanted.words}",
     )
     if found.failure is not None:
         after = found.pages_read[-1] + 1

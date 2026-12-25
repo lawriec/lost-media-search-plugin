@@ -24,12 +24,12 @@ def torrent_line(row: dict[str, Any]) -> str:
         ", ".join(row["indexes"]),
         files and f"files: {files}",
     )
-    return " | ".join(part for part in parts if part)
+    return " | ".join(filter(None, parts))
 
 
 def _count(answer: Answer) -> str:
     count = str(len(answer.rows) or "none")
-    return f"{count}, of {answer.total}" if answer.more else count
+    return f"{count}, of {answer.total}" if answer.more is True else count
 
 
 def stopped_lines(answers: list[Answer]) -> list[str]:
@@ -44,7 +44,9 @@ def stopped_lines(answers: list[Answer]) -> list[str]:
 
 def more_lines(answers: list[Answer], pages: int) -> list[str]:
     """Tell how to read the torrents that an index has and the command did not read."""
-    names = [answer.index for answer in answers if answer.more and not answer.stopped]
+    names = [
+        answer.index for answer in answers if answer.more is True and not answer.stopped
+    ]
     if not names:
         return []
     larger = f"a larger --pages, up to {MOST_PAGES}, or "

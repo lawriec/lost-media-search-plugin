@@ -4,6 +4,7 @@ import json
 import socket
 from collections.abc import Iterator
 from pathlib import Path
+from typing import override
 
 import httpx
 import pytest
@@ -330,6 +331,7 @@ def test_a_page_that_names_a_challenge_far_down_is_an_answer(
 class BrokenBody(httpx.SyncByteStream):
     """A body that does not arrive."""
 
+    @override
     def __iter__(self) -> Iterator[bytes]:
         """Stop with the error of the client."""
         message = "timed out"
@@ -349,6 +351,7 @@ def test_the_status_of_a_missing_page_needs_no_body(
 class LargeFile(httpx.SyncByteStream):
     """A body that fails the test when somebody reads it to its end."""
 
+    @override
     def __iter__(self) -> Iterator[bytes]:
         """Give the first part only."""
         yield bytes(1 << 16)

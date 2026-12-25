@@ -233,9 +233,12 @@ def test_another_address_below_the_thread_is_no_capture_of_a_page(
     assert passed("thread", RULES_ADDRESS)["page_count"] == len(web.to(PLAYBACK))
 
 
-def test_a_page_with_no_path_has_no_board(web: FakeWeb) -> None:
+@pytest.mark.parametrize("change", [("nav-tree", "path"), (">Lost media<", "><")])
+def test_a_page_with_no_name_of_a_board_has_no_board(
+    web: FakeWeb, change: tuple[str, str]
+) -> None:
     """The path above the thread is not needed to read the posts."""
-    web.add(f"{FORUM}{OLD}", changed_page("thread-first", ("nav-tree", "path")))
+    web.add(f"{FORUM}{OLD}", changed_page("thread-first", change))
 
     result = passed("thread", ADDRESS, *ONE_PAGE)
 

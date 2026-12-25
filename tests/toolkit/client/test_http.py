@@ -4,6 +4,7 @@ import json
 from collections.abc import Callable, Iterator
 from datetime import UTC, datetime
 from pathlib import Path
+from typing import override
 
 import httpx
 import pytest
@@ -366,6 +367,7 @@ def test_download_writes_the_body_of_a_status_that_the_caller_allows(
 class BrokenBody(httpx.SyncByteStream):
     """A body that sends one part, then times out."""
 
+    @override
     def __iter__(self) -> Iterator[bytes]:
         """Give one part, then raise a time-out."""
         yield b"part"

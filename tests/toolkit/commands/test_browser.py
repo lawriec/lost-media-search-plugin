@@ -6,6 +6,7 @@ import json
 import sys
 from collections.abc import Iterator
 from pathlib import Path
+from typing import override
 
 import pytest
 from lost_media_toolkit.client import browser
@@ -440,6 +441,7 @@ def import_again(monkeypatch: pytest.MonkeyPatch) -> Iterator[None]:
 class BrokenLibrary(importlib.abc.MetaPathFinder):
     """A finder that fails as a Playwright with a missing system library fails."""
 
+    @override
     def find_spec(self, name: str, *_: object) -> None:
         """Fail for Playwright, and let the other finders find each other module."""
         if name == "playwright":
