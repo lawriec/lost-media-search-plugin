@@ -175,7 +175,7 @@ type = "layers"
 containers = ["lost_media_toolkit.commands"]
 layers = [
   "cli",
-  "archive | browser | captions | compare | cost | doctor | find_clip | forum | game_names | gemini | investigation | log | media | search | torrent | wiki",
+  "archive | browser | captions | compare | cost | doctor | find_clip | forum | game_names | gemini | investigation | log | media | search | sheet | text | torrent | wiki",
   "forum_search",
   "archive_options | archive_text | forum_text | search_text | torrent_text | wiki_comments | wiki_options | wiki_text",
   "search_options",
@@ -186,7 +186,8 @@ layers = [
 [[tool.importlinter.contracts]]
 # The two archive services share only the format of an archived page and the URL key.
 # The modules above them ask the two services: for a list, for one capture and for the
-# changes of a page.
+# changes of a page. The reader of saved pages is not an archive service, but a saved page
+# has the same format, and the reader of HTML is a part of this format in its own module.
 # The loop over the crawls, the search in an index, the list of crawls and the format of a
 # crawl record are parts of the Common Crawl service in their own modules, because the
 # service is too long for one module.
@@ -217,14 +218,14 @@ layers = [
   "archives | community | community_checks",
   "fandom_discussions | proboards | reddit_captures | wiki_comments",
   "site_captures",
-  "captions | clip_match | common_crawl | compare | frames | game_names | gemini | investigation | kagi | local_setup | stop_check | torrent | torrent_indexes | transcription | video_sites | wayback_machine | web_page | web_services | wiki | wikidata",
+  "captions | clip_match | common_crawl | compare | frames | game_names | gemini | investigation | kagi | local_setup | preview_frames | saved_page | stop_check | torrent | torrent_indexes | transcription | video_sites | wayback_machine | web_page | web_services | wiki | wikidata",
   "crawl_reader | fandom_api | media_source | model_service | open_steps | pages | proboards_page | records | reddit_page | report_count | shared_parts | step_points | torrent_rows | wiki_pages",
-  "crawl_index | crawls | entry_file | ledger | post_html | recording_rows | search_log | wiki_api",
+  "crawl_index | crawls | entry_file | html_page | ledger | post_html | recording_rows | search_log | wiki_api",
   "sound_marks | url_keys",
 ]
 
 [[tool.importlinter.contracts]]
-name = "Only the archive services use the shared archive modules"
+name = "Only the archive services use the shared archive modules, and saved_page uses the format of a page"
 type = "forbidden"
 source_modules = [
   "lost_media_toolkit.services.captions",
@@ -243,6 +244,7 @@ source_modules = [
   "lost_media_toolkit.services.local_setup",
   "lost_media_toolkit.services.open_steps",
   "lost_media_toolkit.services.post_html",
+  "lost_media_toolkit.services.preview_frames",
   "lost_media_toolkit.services.proboards",
   "lost_media_toolkit.services.proboards_page",
   "lost_media_toolkit.services.reddit_captures",
@@ -269,7 +271,20 @@ forbidden_modules = [
   "lost_media_toolkit.services.crawl_index",
   "lost_media_toolkit.services.crawl_reader",
   "lost_media_toolkit.services.crawls",
+  "lost_media_toolkit.services.html_page",
   "lost_media_toolkit.services.pages",
+  "lost_media_toolkit.services.records",
+  "lost_media_toolkit.services.url_keys",
+]
+
+[[tool.importlinter.contracts]]
+name = "The reader of saved pages uses only the format of a page, and no other archive module"
+type = "forbidden"
+source_modules = ["lost_media_toolkit.services.saved_page"]
+forbidden_modules = [
+  "lost_media_toolkit.services.crawl_index",
+  "lost_media_toolkit.services.crawl_reader",
+  "lost_media_toolkit.services.crawls",
   "lost_media_toolkit.services.records",
   "lost_media_toolkit.services.url_keys",
 ]
@@ -297,11 +312,13 @@ source_modules = [
   "lost_media_toolkit.services.open_steps",
   "lost_media_toolkit.services.page_changes",
   "lost_media_toolkit.services.post_html",
+  "lost_media_toolkit.services.preview_frames",
   "lost_media_toolkit.services.proboards",
   "lost_media_toolkit.services.proboards_page",
   "lost_media_toolkit.services.reddit_captures",
   "lost_media_toolkit.services.reddit_page",
   "lost_media_toolkit.services.report_count",
+  "lost_media_toolkit.services.saved_page",
   "lost_media_toolkit.services.search_log",
   "lost_media_toolkit.services.site_captures",
   "lost_media_toolkit.services.step_points",
@@ -339,6 +356,7 @@ source_modules = [
   "lost_media_toolkit.services.frames",
   "lost_media_toolkit.services.game_names",
   "lost_media_toolkit.services.gemini",
+  "lost_media_toolkit.services.html_page",
   "lost_media_toolkit.services.investigation",
   "lost_media_toolkit.services.kagi",
   "lost_media_toolkit.services.ledger",
@@ -349,12 +367,14 @@ source_modules = [
   "lost_media_toolkit.services.page_changes",
   "lost_media_toolkit.services.pages",
   "lost_media_toolkit.services.post_html",
+  "lost_media_toolkit.services.preview_frames",
   "lost_media_toolkit.services.proboards",
   "lost_media_toolkit.services.proboards_page",
   "lost_media_toolkit.services.records",
   "lost_media_toolkit.services.reddit_captures",
   "lost_media_toolkit.services.reddit_page",
   "lost_media_toolkit.services.report_count",
+  "lost_media_toolkit.services.saved_page",
   "lost_media_toolkit.services.search_log",
   "lost_media_toolkit.services.site_captures",
   "lost_media_toolkit.services.step_points",
@@ -375,10 +395,11 @@ forbidden_modules = [
 ]
 
 [[tool.importlinter.contracts]]
-name = "The boundaries keep their order: ffmpeg starts a process, and the state folder, the terminal and the ports are below the others"
+name = "The boundaries keep their order: a sheet uses the image encoder, ffmpeg starts a process, and the state folder, the terminal and the ports are below the others"
 type = "layers"
 containers = ["lost_media_toolkit.client"]
 layers = [
+  "contact_sheet",
   "bittorrent | browser | ffmpeg | files | http | video",
   "network | policies | process | web_file",
   "ports | state | terminal",

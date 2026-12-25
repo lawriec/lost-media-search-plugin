@@ -58,12 +58,13 @@ Read `docs/principles.md` before you propose a command, a tool, a key, a rule fo
   - `docs/doctor.md`: the command `lmt doctor` of the toolkit, which is its checks, their states, and what each check proves.
   - `docs/investigation.md`: the search log, and the commands `lmt init`, `lmt log` and `lmt check-stop` of the toolkit.
   - `docs/search.md`: the command `lmt search` of the toolkit, with its requests to Kagi, its result, its errors and the sets of sites.
-  - `docs/archives.md`: the archive commands `lmt archive` of the toolkit, and the facts about the Wayback Machine and Common Crawl.
+  - `docs/archives.md`: the archive commands `lmt archive` and the command `lmt text` of the toolkit, and the facts about the Wayback Machine and Common Crawl.
   - `docs/wiki.md`: the wiki commands `lmt wiki` of the toolkit, and the facts about the API of MediaWiki, Fandom and Wikidata.
   - `docs/community.md`: the command `lmt forum` of the toolkit, with the readers of the community sites and the facts about each site.
   - `docs/torrent.md`: the torrent commands `lmt torrent search`, `lmt torrent info` and `lmt torrent get` of the toolkit.
   - `docs/browser.md`: the command `lmt browser` of the toolkit, with its rules, the download of Chromium, and where Chromium starts.
   - `docs/media.md`: the commands `lmt frame`, `lmt captions`, `lmt find-clip`, `lmt compare` and `lmt game-names` of the toolkit.
+  - `docs/sheet.md`: the command `lmt sheet` of the toolkit, with the preview frames of the Internet Archive and the text on a sheet.
   - `docs/model-service.md`: the commands `lmt ask` and `lmt transcribe` of the toolkit, the calls of the model service, and the benchmark.
   - `docs/costs.md`: the money of the paid commands, which is the ledger, the prices, the estimate, the cost limit and the command `lmt cost`.
   - `docs/http.md`: how the toolkit sends an HTTP request, with its time limits, its pacing, its retries, the proxy and the certificates.

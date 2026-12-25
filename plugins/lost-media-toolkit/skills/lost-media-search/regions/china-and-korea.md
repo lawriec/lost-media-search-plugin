@@ -205,7 +205,7 @@ Each advertisement has a number, the `ukey`, and a higher number is usually a la
    lmt archive get "https://www.adic.or.kr/search/search.cjsp?keyword=현대자동차" --text
    ```
 
-   - The numbers are in the links of the HTML file (`ukey=`), and an archived page shows only the first results.
+   - The numbers are in the links (`ukey=`), which `lmt text <HTML file>` lists, and an archived page shows only the first results.
    - `lmt archive list "www.adic.or.kr/search/search.cjsp" --match prefix --collapse urlkey` lists the archived searches, about 940.
      Read the list for other names of the brand.
    - A web search with `site:adic.or.kr` can still give the title and the number.

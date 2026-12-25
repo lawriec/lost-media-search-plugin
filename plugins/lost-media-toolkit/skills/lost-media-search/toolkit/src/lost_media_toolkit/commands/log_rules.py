@@ -35,6 +35,8 @@ RULES: dict[str, Rule | None] = {
     "ask": _not_a_dry_run,
     "transcribe": _not_a_dry_run,
     "frame": _with_an_address,
+    "sheet": _always,
+    "text": None,
     "captions": None,
     "find-clip": None,
     "compare": None,

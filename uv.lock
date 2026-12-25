@@ -101,6 +101,22 @@ wheels = [
 ]
 
 [[package]]
+name = "chardet"
+version = "7.8.0"
+source = { registry = "https://pypi.org/simple" }
+sdist = { url = "https://files.pythonhosted.org/packages/56/25/a608572652722e09ece8dcc078b86ecb4a6d21d5b6e8cec99c76ff5c38cf/chardet-7.8.0.tar.gz", hash = "sha256:6151f924ce02ecd5309740338e8b20968dfdc275ddaa2aa7fc8541ef2c208935", size = 1116570, upload-time = "2026-12-24T00:33:40.597Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/eb/3b/fa4c4e93494ad691b694dbf4a3af921cf332107ce33061cfbee24d33b681/chardet-7.8.0-cp313-cp313-macosx_10_13_x86_64.whl", hash = "sha256:26d712a44b4b67badfdc934bf35b59d2c7cf3bd01da3d0ede69f951fc71a6648", size = 1310127, upload-time = "2026-12-24T00:32:56.404Z" },
+    { url = "https://files.pythonhosted.org/packages/bd/d6/05ff4f0d03c685cad2800279e51e664b8b53b05d97d1d8d0c9bc8891904b/chardet-7.8.0-cp313-cp313-macosx_11_0_arm64.whl", hash = "sha256:c131e7fef56d8dd5706c01a1e3dc7d261233386ea775521bfb7080ff9b874210", size = 1273899, upload-time = "2026-12-24T00:32:58.322Z" },
+    { url = "https://files.pythonhosted.org/packages/0f/9f/51606897ca592bb972e07667c0649852724f83c44742ec8970007c4ab921/chardet-7.8.0-cp313-cp313-manylinux2014_aarch64.manylinux_2_17_aarch64.manylinux_2_28_aarch64.whl", hash = "sha256:73a94f3e4262299aba65808de17cd2dad899d544cf426286708f1b7dc8f59390", size = 1776199, upload-time = "2026-12-24T00:32:59.87Z" },
+    { url = "https://files.pythonhosted.org/packages/40/a6/89eddba04049953d9b74fc4cbcee6b9abd247e9e57905703637cdb9fa21c/chardet-7.8.0-cp313-cp313-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl", hash = "sha256:c0dd665e0c3143aa9679587913d44acd3836d372342a2d966e1dd549ee304421", size = 1814773, upload-time = "2026-12-24T00:33:01.885Z" },
+    { url = "https://files.pythonhosted.org/packages/ea/e2/67d70d8e0fc3cdbf985a8a9f32f7c028a902b0105a56945fbec85307e389/chardet-7.8.0-cp313-cp313-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl", hash = "sha256:f9a028e5aff9f90b0773a310e9692daddbd0f64a383ac2a81d7d3cb44e7b9964", size = 1746996, upload-time = "2026-12-24T00:33:03.396Z" },
+    { url = "https://files.pythonhosted.org/packages/c8/a3/3b1bdadd0ae22b64a1c704f89790ca025662e4c33586b504694b2ee50e82/chardet-7.8.0-cp313-cp313-win_amd64.whl", hash = "sha256:b3ac0f158a328a49193ed9e0161c4d2a2ebe7062e394417d66ce086c4ee89023", size = 1383592, upload-time = "2026-12-24T00:33:04.877Z" },
+    { url = "https://files.pythonhosted.org/packages/db/18/a5d6d24e75a65aaab1742e75e7b4c79cb3da19cf3e07a5082ce998269eb2/chardet-7.8.0-cp313-cp313-win_arm64.whl", hash = "sha256:8aa9a4f3e362b75fa5297864448927f957d88db43ac0cfb4434a74f7bb95d642", size = 1375585, upload-time = "2026-12-24T00:33:06.225Z" },
+    { url = "https://files.pythonhosted.org/packages/59/19/700d651d8c439d5558b909276bb4c957b5b0da5096b142a0ade252b7dab9/chardet-7.8.0-py3-none-any.whl", hash = "sha256:e3cb7e2dd1522269dc1ac66be97f7c15275d302d08038e43d1cf605fbc63bd11", size = 739534, upload-time = "2026-12-24T00:33:39.024Z" },
+]
+
+[[package]]
 name = "charset-normalizer"
 version = "3.5.3"
 source = { registry = "https://pypi.org/simple" }
@@ -484,6 +500,7 @@ dependencies = [
     { name = "av" },
     { name = "beautifulsoup4" },
     { name = "certifi" },
+    { name = "chardet" },
     { name = "click" },
     { name = "defusedxml" },
     { name = "filelock" },
@@ -508,6 +525,7 @@ requires-dist = [
     { name = "av", specifier = ">=19.1.0,<20" },
     { name = "beautifulsoup4", specifier = ">=4.15.0,<4.16" },
     { name = "certifi", specifier = ">=2026.11.20,<2028" },
+    { name = "chardet", specifier = ">=7.8.0,<8" },
     { name = "click", specifier = ">=8.5.1,<8.6" },
     { name = "defusedxml", specifier = ">=0.7.1,<0.8" },
     { name = "filelock", specifier = ">=4.7.0,<5" },

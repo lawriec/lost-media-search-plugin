@@ -187,7 +187,8 @@ A subcommand that a site does not have gives the code `not_for_this_site`, exit 
   It takes the text from `jsonModel`, and from `renderedContent` for an old comment.
 - Each other wiki gives `no_comments_interface`, exit code 2.
 - The result has, for each title, `missing`, `total`, `more` and `comments`, with `author`, `created`, `edited`, `title`, `text`, `links`, `images` and `replies`.
-  A title with no comments gives an empty list, and a title that fails goes into `not_read`.
+  A title with no comments gives an empty list, and a title that fails goes into `not_read`, with `title` and `code`.
+  `code` is the code of the error, or null for a page that is no article.
 
 ## The pace and the limits
 

@@ -53,11 +53,12 @@ The agent runs the commands of the toolkit for you:
 | `lmt search` | Searches the web, images, videos, podcasts and news | Kagi |
 | `lmt archive` | Lists, counts, compares and gets old copies of pages in the Wayback Machine and Common Crawl | No |
 | `lmt wiki` | Searches and reads Wikipedia, the Lost Media Wiki, Fandom wikis and Wikidata, with the comments below an article | No |
-| `lmt forum list`, `lmt forum thread` | Reads the forum of the Lost Media Wiki, the Discussions of Fandom wikis, and old captures of Reddit threads | No |
-| `lmt forum search` | Searches the web for threads of these three sites | Kagi |
+| `lmt forum` | Reads the forum of the Lost Media Wiki, the Discussions of Fandom wikis, and old captures of Reddit threads, and searches the web for their threads | Only the search: Kagi |
+| `lmt text` | Gives the text, the title and the links of a saved web page | No |
 | `lmt ask` | Answers a question about an audio or video file, or about a YouTube video | Gemini |
 | `lmt transcribe` | Writes a transcript with times | Gemini |
 | `lmt frame` | Writes pictures from a video at exact times | No |
+| `lmt sheet` | Puts the preview frames of a video on the Internet Archive on one picture | No |
 | `lmt captions` | Changes a captions file to clean text | No |
 | `lmt find-clip` | Finds a short sound in long recordings | No |
 | `lmt compare` | Finds the parts that two or more recordings share, by their sound and picture | No |
@@ -274,8 +275,7 @@ This includes the terms of a site that you sign in to, and the copyright of a fi
 
 The terms of the forum of the Lost Media Wiki, of Fandom and of Reddit forbid automated access.
 `lmt forum` reads the three sites, and `lmt wiki` also reads the wikis of Fandom.
-The toolkit gives its true name and keeps a slow pace, and `lmt forum` sends no request to Reddit itself.
-The risk is yours: a site can block your address.
+The toolkit gives its true name and keeps a slow pace, but a site can block your address, and the risk is yours.
 
 Read the approvals in the brief before you agree.
 
