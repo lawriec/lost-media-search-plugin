@@ -459,6 +459,7 @@ def test_a_rate_limit_after_the_first_post_is_not_silent(web: FakeWeb) -> None:
     envelope = failed("thread", NO_COMMENTS)
 
     assert envelope["error"]["code"] == "rate_limited"
+    assert "--page" not in envelope["error"]["next"]
     assert envelope["result"]["pages"][0]["posts"] == 1
 
 
@@ -467,17 +468,68 @@ def test_each_capture_of_a_short_list_is_tried(web: FakeWeb) -> None:
     nothing = [html_answer(200, "<html>Log in</html>") for _ in range(4)]
     captured(web, *nothing, page("present"))
 
-    assert passed("thread", THREAD)["pages"][0]["timestamp"].startswith("2021")
+    _code, envelope = run("thread", THREAD)
+
+    assert envelope["result"]["pages"][0]["timestamp"].startswith("2021")
+    assert "tried" not in " ".join(envelope["warnings"])
 
 
-def test_a_long_list_tells_how_many_captures_were_not_tried(web: FakeWeb) -> None:
-    """Another capture can have the comments."""
-    many = [page("no-comments") for _ in range(6)]
+@pytest.mark.parametrize(
+    ("count", "years"),
+    [(6, [0, 1, 2, 3, 4]), (8, [0, 1, 2, 3, 7]), (20, [0, 1, 3, 7, 15])],
+)
+def test_a_long_list_tells_how_many_captures_were_not_tried(
+    web: FakeWeb, count: int, years: list[int]
+) -> None:
+    """The reader always tries five of them. Another one can have the comments."""
+    many = [page("no-comments") for _ in range(count)]
     captured(web, *many, address=NO_COMMENTS)
 
     _code, envelope = run("thread", NO_COMMENTS)
 
-    assert "tried 5 of 6 captures" in " ".join(envelope["warnings"])
+    tried = [each.url.path.split("/")[2][:4] for each in web.to(PLAYBACK)]
+    assert tried == [str(2025 - year) for year in years]
+    assert f"tried 5 of {count} captures" in " ".join(envelope["warnings"])
+
+
+def test_a_cut_list_of_captures_gives_a_warning(web: FakeWeb) -> None:
+    """The archive gives the oldest rows first, so the newest ones are not there."""
+    facts = ["key", "20250101000000", THREAD, "text/html", "200", "A", "1"]
+    cut = json_answer([HEADER, facts, [], ["com,reddit)/r/lostmedia 2025"]])
+    web.add(CDX, cut, json_answer([]))
+    web.add(PLAYBACK, page("present"))
+
+    _code, envelope = run("thread", THREAD)
+
+    assert "a newer one can exist" in " ".join(envelope["warnings"])
+
+
+def test_a_capture_with_a_changed_form_names_the_capture(web: FakeWeb) -> None:
+    """Reddit gave no page, and it gives `lmt browser` a captcha."""
+    captured(web, page("present", ("post-title=", "other=")))
+
+    error = failed("thread", THREAD)["error"]
+
+    assert error["code"] == "form_changed"
+    assert error["message"].startswith("https://web.archive.org/web/20250101000000id_/")
+    assert "browser" not in error["next"]
+
+
+def test_a_thread_can_point_to_another_thread(web: FakeWeb) -> None:
+    """The old form gives the address with no host."""
+    old = 'href="/r/lostmedia/comments/1bq1m72/'
+    text = answer("reddit/old").text
+    start = text.index('class="title')
+    place = text.index(old, start) if old in text[start:] else -1
+    assert place > 0
+    end = text.index('"', place + len('href="'))
+    other = "/r/kidsinthehall/comments/abc123/a_title/"
+    changed = f'{text[:place]}href="{other}{text[end:]}'
+    captured(web, html_answer(200, changed))
+
+    first = read(passed("thread", THREAD)).split("--- #2 ")[0]
+
+    assert f"https://www.reddit.com{other}" in first
 
 
 def test_a_profile_has_one_form_of_its_address(web: FakeWeb) -> None:

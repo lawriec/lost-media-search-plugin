@@ -229,6 +229,23 @@ def test_a_wiki_with_no_such_board(web: FakeWeb, address: str) -> None:
     assert failed("list", address)["error"]["code"] == "not_found"
 
 
+@pytest.mark.parametrize("name", ["threads", None])
+def test_a_page_after_the_end_of_a_wiki(web: FakeWeb, name: str | None) -> None:
+    """An answer after the last page has an empty list, or none."""
+
+    def empty(data: Data) -> None:
+        del data["_embedded"]["threads"]
+        if name is not None:
+            data["_embedded"][name] = []
+
+    web.add(WIKI, changed_talk("threads", empty))
+
+    error = failed("list", TALK, "--page", "99")["error"]
+
+    assert error["code"] == "invalid_input"
+    assert "has no page 99" in error["message"]
+
+
 def test_a_list_with_a_count_and_no_thread_is_an_error(web: FakeWeb) -> None:
     """A changed answer must not look like an empty board."""
 

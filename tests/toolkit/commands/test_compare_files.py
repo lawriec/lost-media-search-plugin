@@ -1,9 +1,12 @@
 """The files that `lmt compare` reads, also the odd ones, and its errors."""
 
+import json
 from pathlib import Path
 
 import numpy as np
 import pytest
+from lost_media_toolkit.client import ffmpeg
+from lost_media_toolkit.models.errors import ServiceFailedError
 
 from tests.toolkit.compared import (
     BOTH,
@@ -53,7 +56,7 @@ def test_a_file_that_is_not_usable_does_not_stop_the_others() -> None:
     reasons = {each["file"]: each["reason"] for each in result["skipped"]}
     assert "not an audio or video file" in reasons["page.mp4"]
     assert "lmt find-clip" in reasons["short.wav"]
-    assert "no sound and no moving picture" in reasons["silence.wav"]
+    assert "no sound, or only silence, and no moving picture" in reasons["silence.wav"]
     assert "Skipped page.mp4" in run(*args).stdout
 
 
@@ -196,7 +199,7 @@ def test_one_file_is_too_few(args: tuple[str, ...]) -> None:
 
 
 @pytest.mark.parametrize(
-    ("name", "code"), [("silence.wav", "invalid_input"), ("page.mp4", "not_media")]
+    ("name", "code"), [("silence.wav", "no_sound"), ("page.mp4", "not_media")]
 )
 def test_one_usable_file_is_too_few(name: str, code: str) -> None:
     """The code tells if ffmpeg could read the other file."""
@@ -217,3 +220,42 @@ def test_an_error_stops_the_command_before_the_work() -> None:
 
     assert error_of("one.wav", "none.wav")["code"] == "no_file"
     assert error_of("one.wav", "one.wav", "--out", "folder")["code"] == "not_writable"
+
+
+def test_a_name_that_looks_like_a_protocol_is_a_file() -> None:
+    """Ffmpeg reads the start of such a name as a protocol."""
+    for name in ("one", "two"):
+        save(name, notes(15, seed=1))
+    Path("one.wav").rename("concat:one.wav")
+
+    result = compared("concat:one.wav", "two.wav")
+
+    assert len(result["shared_parts"]) == 1
+
+
+def test_a_video_of_a_still_picture_has_no_moving_picture() -> None:
+    """The encoder changes a still picture a little, and this is no moving picture."""
+    make(Path("dot.png"), *PICTURE, codecs=("-frames:v", "1"))
+    still = ("-loop", "1", "-framerate", "25", "-i", "dot.png")
+    codecs = ("-c:v", "mpeg4", "-b:v", "60k")
+    for number in (1, 2):
+        save(f"song{number}", notes(20, seed=number))
+        inputs = (*still, "-i", f"song{number}.wav")
+        make(Path(f"{number}.mkv"), *inputs, codecs=codecs, seconds=20)
+
+    result = compared("1.mkv", "2.mkv")
+
+    assert [each["picture"] for each in result["files"]] == [False, False]
+    assert result["shared_parts"] == []
+
+
+def test_a_time_limit_of_ffmpeg_keeps_its_code(monkeypatch: pytest.MonkeyPatch) -> None:
+    """The user can run the command again, so it is no wrong input."""
+    for name in ("one", "two"):
+        save(name, notes(15, seed=1))
+    monkeypatch.setattr(ffmpeg, "WORK_WAIT", 0.001)
+
+    result = run("one.wav", "two.wav", "--json")
+
+    assert result.exit_code == ServiceFailedError.exit_code
+    assert json.loads(result.stdout)["error"]["code"] == "program_timeout"

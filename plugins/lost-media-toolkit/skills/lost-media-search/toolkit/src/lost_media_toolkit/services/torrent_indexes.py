@@ -170,6 +170,15 @@ def _bad_form(index: Index, detail: str) -> ServiceFailedError:
     )
 
 
+def _same_page(index: Index, number: int) -> ServiceFailedError:
+    return ServiceFailedError(
+        f"page {number} of {index.name} has only torrents of the pages before it.",
+        not_done="the command read no more pages of this index.",
+        next_step="open its search page.",
+        code="bad_answer",
+    )
+
+
 def _ask(index: Index, words: str, most: int, *, probe: bool) -> Answer:
     """Ask one index for its pages, up to `most` of them or to its last one."""
     answer = Answer(index.name, f"{index.page}{quote_plus(words)}")
@@ -187,6 +196,8 @@ def _ask(index: Index, words: str, most: int, *, probe: bool) -> Answer:
                 return _failed(answer, error)
             # A list that changes between two requests can give one torrent again.
             rows = {row.infohash: row for row in [*answer.rows, *page.rows]}
+            if number > 1 and len(rows) == len(answer.rows):
+                return _failed(answer, _same_page(index, number))
             answer = replace(
                 answer, rows=list(rows.values()), total=page.total, pages=number
             )

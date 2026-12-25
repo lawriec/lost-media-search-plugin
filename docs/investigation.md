@@ -50,6 +50,7 @@ Each command that sends a request to a service for the investigation adds its ow
   With a rule, the command also gets the option `--investigation`, and its result files go to that folder.
   The command does not declare the option and does not get its value.
   A command that needs the folder itself, for the ledger, declares it with `params.investigation_option`.
+- A command that continued after a failure, such as one torrent index that refused, has its results and also the code in `error`.
 - An error also gives a line, also when the command stopped before its request, because the log then shows that this search did not run.
   A command line that click refuses gives no line, because no command started.
   A command that the user or the harness interrupts also gives no line, so the agent adds it with `lmt log add`.

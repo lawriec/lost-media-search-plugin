@@ -44,7 +44,7 @@ A subcommand that a site does not have gives the code `not_for_this_site`, exit 
 
 | Thing | Fields |
 | --- | --- |
-| `Thread` | `site`, `id`, `url`, `title`, `author`, `created`, `last_post`, `replies`, `board`, `first_words`, `sticky` |
+| `Thread` | `site`, `id`, `url`, `title`, `author`, `created`, `last_post`, `reply_count`, `board`, `first_words`, `sticky` |
 | `Post` | `number`, `id`, `url`, `author`, `created`, `edited`, `text`, `quotes`, `links`, `images`, `removed`, `reply_to` |
 | A quote | `author`, `post_url`, `text`, `links`, `images` |
 | `Board` | `site`, `id`, `url`, `name`, `thread_count` |
@@ -63,8 +63,8 @@ A subcommand that a site does not have gives the code `not_for_this_site`, exit 
 
 - The command reads each page of the thread and writes one text file.
   The file has the title, the address, and each post with its number, author, date, text, quotes and links.
-- The result has `thread`, `pages` (for each page: `number`, `source`, `capture_time`, `posts`), `missing_pages`, `page_count`, `more`, `post_count` and `path`.
-  `source` is `live` or `wayback`.
+- The result has `thread`, `pages` (for each page: `number`, `archive`, `timestamp`, `posts`), `missing_pages`, `page_count`, `more`, `post_count` and `path`.
+  `archive` is `wayback` for a capture, and the two are null for a page from the site.
 - Proposed: `--page` is the first page to read, and `--pages` is the most pages for one call, as in `lmt torrent search`.
   The default is 50 pages, which is also the most.
   With more pages, the result tells which pages it read, and `--page 51` reads the next ones.

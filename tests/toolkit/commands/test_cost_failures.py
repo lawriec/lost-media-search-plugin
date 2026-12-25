@@ -12,7 +12,7 @@ from filelock import FileLock
 from lost_media_toolkit.client import state
 from lost_media_toolkit.commands.cli import main
 
-from tests.toolkit.fake_web import FakeWeb
+from tests.toolkit.fake_web import FakeWeb, json_answer
 from tests.toolkit.model_web import (
     ASK,
     VIDEO,
@@ -197,3 +197,19 @@ def test_a_ledger_that_cannot_be_used_stops_before_the_service(
     assert error["next"] == "make this file a file that you can read and write."
     assert error["not_done"] == "nothing went to the service."
     assert not web.requests
+
+
+@pytest.mark.parametrize("usage", [None, {}, {"total_input_tokens": None}])
+@pytest.mark.parametrize("command", [("ask", VIDEO, "What?"), ("transcribe", VIDEO)])
+def test_an_answer_with_no_count_of_the_tokens_gets_the_estimate(
+    web: FakeWeb, ledger: Path, usage: dict | None, command: tuple[str, ...]
+) -> None:
+    """A line of 0 USD would let the next call go above the limit."""
+    data = json.loads(answer_with("[00:05] A: One.").content)
+    web.add(ASK, json_answer({**data, "usage": usage}))
+
+    result = run(*command, "--end", "60")
+
+    assert result_of(result)
+    assert lines_of(ledger)[0]["usd"] > 0
+    assert "gave no count of the tokens" in json.loads(result.stdout)["warnings"][0]

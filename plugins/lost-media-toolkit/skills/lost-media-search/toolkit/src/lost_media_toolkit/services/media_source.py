@@ -60,6 +60,7 @@ LIKE_A_RANGE = re.compile(r"(?<![/=])@[^@/&=]*$")
 RANGE_OPTIONS = "with --start and --end"
 RANGE_FORM = "SOURCE@START-END, such as film.mp4@0:10-0:40"
 NOTHING_SENT = "nothing went to the model service."
+FLAC = "audio/flac"
 
 
 @dataclass(frozen=True)
@@ -266,3 +267,10 @@ def _unusable(message: str, next_step: str, code: InputCode) -> InvalidInputErro
     return InvalidInputError(
         message, not_done=NOTHING_SENT, next_step=next_step, code=code
     )
+
+
+def sound_file(path: Path, folder: Path) -> Path:
+    """Write the sound of a file as FLAC into a folder, and give its path."""
+    target = folder / "sound.flac"
+    ffmpeg.extract_audio(path, target)
+    return target

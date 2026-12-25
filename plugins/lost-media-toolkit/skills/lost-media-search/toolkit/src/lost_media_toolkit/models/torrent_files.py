@@ -15,7 +15,7 @@ ARCHIVES = frozenset(
     {".zip", ".rar", ".7z", ".tar", ".gz", ".tgz", ".bz2", ".xz", ".zst", ".cab"}
 )
 ARCHIVE_ORG = "archive.org"
-SIZE_UNITS = (("GB", 10**9), ("MB", 10**6), ("kB", 10**3))
+SIZE_UNITS = (("TB", 10**12), ("GB", 10**9), ("MB", 10**6), ("kB", 10**3))
 
 
 class FileRow(TypedDict):

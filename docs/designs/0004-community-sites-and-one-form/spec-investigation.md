@@ -28,7 +28,7 @@ The rules for each new command are in [spec-forms.md](spec-forms.md).
   | `command` | The command and its subcommand, such as `archive list` |
   | `input` | The arguments and the options, as the agent gave them |
   | `results` | The number of results, or `null` when the command has no number or stopped with an error |
-  | `error` | The code of the error, or `null` |
+  | `error` | The code of the error, or `null`. A command that continued after a failure has the code and its results |
   | `files` | The paths of the result files, relative to the investigation folder |
   | `note` | The text of `lmt log add`, or `null` |
   | `by` | `lmt`, or `agent` for a line of `lmt log add` |

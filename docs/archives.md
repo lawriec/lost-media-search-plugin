@@ -38,6 +38,7 @@ Each row has `archive`, `timestamp`, `url`, `mime`, `status`, `digest` and `reco
 The Wayback Machine adds `playback_url`.
 Common Crawl adds `crawl`, `filename` and `offset`, and the fields that only some crawls have: `mime_detected`, `languages`, `charset`, `redirect`, `truncated` and `record_id`.
 A field with no value is null.
+`truncated` is true or null, because the index names only the captures that are cut.
 The rows of the two archives are in one list, in the order of the URL key and then of the time.
 
 `archives` has one object for each archive, with `count`, `error` and `state`:
@@ -52,7 +53,7 @@ The rows of the two archives are in one list, in the order of the URL key and th
 | `not_asked` | The command did not ask this archive |
 
 For Common Crawl, `crawls_read` gives each crawl with its number of captures and of addresses.
-`crawls_not_read` gives each other crawl with a reason: `later` (a limit), `too_large` (with `blocks` and `megabytes`), `refused`, `failed` (a missing or damaged file) or `no_language` (the crawl is older than the language field).
+`crawls_not_read` gives each other crawl with a reason: `later` (a limit), `too_large` (with `blocks` and `size`, in bytes), `refused`, `failed` (a missing or damaged file) or `no_language` (the crawl is older than the language field).
 
 ### The next part
 
@@ -209,12 +210,13 @@ A binary capture gives a warning and no text file.
 `lmt archive get --text`, `lmt archive changes` and `lmt text` use one code: `pages.py` for the charset, and `html_page.py` for the HTML.
 
 - **The charset.**
-  The charset of the header comes first, then a byte order mark, then a meta element, then UTF-8, then detection with `chardet`.
+  A byte order mark comes first, then the charset of the header, then a meta element, then UTF-8, then detection with `chardet`.
   A declared charset with no damaged character wins over one with some, and one with more than 10% of them is wrong.
   UTF-8 with three correct characters for each damaged one wins over both, because another charset can decode each body.
   - Many old pages name a small charset, and use characters of the larger one that holds it.
-    So the command always uses the larger one, as a browser does: `windows-1252` for `iso-8859-1`, and `cp932` for `shift_jis`.
+    So the command always uses the larger one, as a browser does: `windows-1252` for `iso-8859-1`, `cp932` for `shift_jis`, and `euc_jis_2004` for `euc-jp`.
     `charset` in the result then has the name of the larger one.
+  - A page that names `windows-1252` or a charset inside it, and that is correct UTF-8, is UTF-8.
   - The detection looks only for the charsets of the web, because others, such as `cp852`, fit a short text too easily.
   - Trap: some words with an accent can give a wrong charset, so `--charset` of `lmt text` wins over all.
 - **The lines.**
@@ -228,7 +230,7 @@ A binary capture gives a warning and no text file.
   A script, a style and a comment are not in the text.
 - **The links.**
   A link is the address of an `a` or `area` element, a frame, a player, an audio, a video, or the page of a refresh.
-  An image, a script or a style is no link.
+  An image, a script, a style, or an address with `about:`, `data:` or `javascript:` is no link.
 - Trap: the HTML parser of some versions of Python gives the content of `noframes`, `noembed` and `iframe` as one text with its markup.
   So `html_page.py` reads this text again as HTML.
 
@@ -240,12 +242,13 @@ A binary capture gives a warning and no text file.
   For a plain text file, it has only the text.
 - A title with no end tag holds the rest of the page, so the command removes its start tag, and the title goes into the text.
   A longer title is cut at 500 characters.
-- `pages` has for each page `source`, `title`, `charset`, `characters`, `link_count`, `frames` and `path`.
+- `pages` has for each page `file`, `title`, `charset`, `characters`, `link_count`, `frames` and `path`.
   The links are only in the file, because a page can have hundreds.
 - A file has no address, so a relative link stays relative, if the page has no `base` element.
 - The text of a frame is not in the file, and a warning names `lmt archive get` for each frame.
 - The bytes tell the type of a file, and not its extension, because people save pages as `.asp`, `.txt` or with no extension.
   A file with no element of HTML is plain text.
+  With `--charset`, a file with an unknown type is also a page, because an old charset can look like data.
 - A file that is empty, binary, MHTML or a web archive of Safari is in `skipped` with its reason, and does not stop the others.
   When no file is a page, the command stops with `unsupported_format`.
 - An unknown charset, a missing file, a file of more than 20 MB or a wrong place for the text stops the command before its work.

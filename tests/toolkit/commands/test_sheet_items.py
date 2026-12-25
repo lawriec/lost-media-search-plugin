@@ -98,7 +98,9 @@ def test_an_item_with_too_much_data_is_skipped(web: FakeWeb) -> None:
     _, envelope = run("big", "tape")
 
     [skipped] = envelope["result"]["skipped"]
-    assert skipped["reason"] == "its 1 frames have 600 MB, and the most is 500 MB."
+    assert skipped["reason"] == (
+        "its 1 frames have 600000000 bytes, and the most is 500000000 bytes."
+    )
     assert web.to("archive.org/compress/big") == []
 
 
@@ -151,7 +153,8 @@ def test_a_rate_limit_keeps_the_sheets_and_names_the_other_items(
     code, envelope = run("tape", "two", "three")
 
     assert (code, envelope["error"]["code"]) == (5, "rate_limited")
-    assert "run the command for the other items: two three" in envelope["error"]["next"]
+    step = "run the command with the same options for the other items: two three"
+    assert step in envelope["error"]["next"]
     assert [sheet["item"] for sheet in envelope["result"]["sheets"]] == ["tape"]
     assert len(envelope["files"]) == 1
 

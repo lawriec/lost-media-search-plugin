@@ -120,6 +120,17 @@ def _brightness(path: Path) -> np.ndarray:
     return np.concatenate(parts).reshape(-1, GRID * GRID)
 
 
+def _moves(cells: np.ndarray) -> bool:
+    """Tell if a picture changes for one second or more.
+
+    A still picture also changes a little, because of the encoder.
+    """
+    changes = cells[STEP:] - cells[:-STEP]
+    changes -= changes.mean(axis=1, keepdims=True)
+    size = np.sqrt((changes**2).mean(axis=1))
+    return int((size > NOISE).sum()) >= ROWS_A_SECOND
+
+
 def _picture_rows(cells: np.ndarray, speed: float) -> Rows:
     """Give the rows of a picture that plays `speed` times as fast as the other one."""
     places = np.arange(int(len(cells) * speed)) / speed
@@ -156,6 +167,7 @@ def read(
     # The file of a music upload often has one picture, which has no change.
     if media.has_video and pictures.stat().st_size > STEP * PIXELS:
         cells = _brightness(pictures)
+        cells = cells if _moves(cells) else cells[:0]
     if media.has_audio and len(cells):
         # A damaged file can give a start after its own end.
         end = media.duration or len(cells) / ROWS_A_SECOND

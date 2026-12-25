@@ -33,6 +33,7 @@ The ledger is `ledger.jsonl` in the investigation folder, so one investigation h
   `input` includes the cached tokens, and `output` includes the thought tokens.
 - The command writes the line as soon as the answer arrives, so an answer that is empty or not complete also counts.
   A request with an error writes no line.
+  When an answer has no token count, the line has the price of the estimate, and a warning tells it.
   A request with no answer in its time limit goes out again, and only the answer has a line.
 - A lock of the state folder covers each read and each write, so processes that write at the same time keep each line.
 - A line that is not a call or a limit, or a file that the command cannot read, stops the command with `bad_ledger` (3).

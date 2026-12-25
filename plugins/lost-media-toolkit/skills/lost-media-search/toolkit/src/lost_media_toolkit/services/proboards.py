@@ -185,7 +185,7 @@ class _Reader:
         The forum gives an error page with a good status, so a capture can hold one.
         """
 
-        def read(soup: BeautifulSoup) -> ThreadForm:
+        def read(soup: BeautifulSoup, _capture: str) -> ThreadForm:
             return proboards_page.read_thread(soup, self.address)
 
         for found, time in self._archive.pages(self._captures_of(number), read):
@@ -215,8 +215,11 @@ class _Reader:
         reasons = [] if self.problem is None else [self.problem.message]
         if self._has_archive and self._captures_of(number):
             reasons.append("The command found no good capture of it in the archive.")
+        elif self._archive.problem is not None:
+            message = self._archive.problem.message
+            reasons.append(f"The archive gave no list of its captures: {message}")
         elif self._has_archive:
-            reasons.append("The archive gave no capture of it.")
+            reasons.append("The archive has no capture of it.")
         return MissingPage(number, " ".join(reasons))
 
 
@@ -319,10 +322,11 @@ def _with(reading: ThreadReading, page: ThreadForm) -> Thread:
     if page.number == 1:
         first = page.posts[0]
         facts = replace(facts, author=first.author, created=first.created)
-    if page.number == reading.page_count:
-        last = page.posts[-1]
-        facts = replace(facts, last_post=last.created, reply_count=last.number - 1)
-    return facts
+    if page.number != reading.page_count:
+        # An old capture can be the last page of its time, and give the two facts.
+        return replace(facts, last_post=None, reply_count=None)
+    last = page.posts[-1]
+    return replace(facts, last_post=last.created, reply_count=last.number - 1)
 
 
 def board(client: http.Client, url: httpx.URL, number: int) -> BoardPage:

@@ -195,7 +195,7 @@ Use it early, because a web search shows few torrents.
   Nyaa has anime, music, games and live action.
   Search also with the title in Japanese script.
 - **An index that refused or failed.**
-  Open its `link` in a browser, or run the command again later with `--index <name>`.
+  Open its `search_url` in a browser, or run the command again later with `--index <name>`.
   Record the index as "not checked", and not as a dead end.
 - **Many results.**
   When `more` is true for an index, read more with `--pages 5`.

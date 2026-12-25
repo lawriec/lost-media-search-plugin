@@ -1,9 +1,14 @@
 """The rules of the client for each host: time limits, pacing, tries and rate limits."""
 
+import email.utils
 from collections.abc import Callable, Mapping
 from dataclasses import dataclass
+from datetime import UTC, datetime
+from typing import Literal
 
 import httpx
+
+from lost_media_toolkit.models.errors import ServiceFailedError
 
 RETRY_STATUSES = frozenset({429, 500, 502, 503, 504})
 DEFAULT_TRIES = 5
@@ -27,6 +32,8 @@ class HostPolicy:
     status stops the command at once.
     `temporary` reads an answer whose status is good, and gives the temporary error
     that its body holds, or None. The client sends such a request again.
+    `redirects` tells where a redirect can lead. With `site`, one that leads to
+    another site is an error. With `none`, the client follows none.
     """
 
     connect: float = 10.0
@@ -37,15 +44,18 @@ class HostPolicy:
     least_wait: float = 0.0
     limits: frozenset[int] = frozenset({httpx.codes.TOO_MANY_REQUESTS})
     temporary: Callable[[httpx.Response], str | None] = _no_problem
+    redirects: Literal["everywhere", "site", "none"] = "everywhere"
 
 
-ARCHIVE_ORG = HostPolicy(connect=10, read=70, interval=2.5)
+ARCHIVE_ORG = HostPolicy(connect=10, read=70, interval=2.5, redirects="site")
 # After a 429, Filemood gave no answer for some seconds, also with "Retry-After: 0".
 TORRENT_INDEX = HostPolicy(
     connect=10, read=30, interval=5, tries=2, first_wait=7, least_wait=7
 )
 # The terms of the forum do not permit a program, so the pace is slow.
-COMMUNITY_FORUM = HostPolicy(connect=10, read=45, interval=10, tries=3, first_wait=10)
+COMMUNITY_FORUM = HostPolicy(
+    connect=10, read=45, interval=10, tries=3, first_wait=10, redirects="site"
+)
 POLICIES: Mapping[str, HostPolicy] = {
     "web.archive.org": ARCHIVE_ORG,
     "archive.org": ARCHIVE_ORG,
@@ -75,3 +85,42 @@ DEFAULT_POLICY = HostPolicy()
 def policy_of(url: str) -> HostPolicy:
     """Give the rules for the host of a URL."""
     return POLICIES.get(httpx.URL(url).host, DEFAULT_POLICY)
+
+
+def retry_after(
+    response: httpx.Response, *, now: datetime | None = None
+) -> float | None:
+    """Give the wait of a Retry-After header in seconds, or None when there is none."""
+    value = response.headers.get("Retry-After", "").strip()
+    if value.isascii() and value.isdecimal():
+        return float(value)
+    try:
+        when = email.utils.parsedate_to_datetime(value)
+    except (TypeError, ValueError):
+        return None
+    if when.tzinfo is None:
+        when = when.replace(tzinfo=UTC)
+    return max(0.0, (when - (now or datetime.now(UTC))).total_seconds())
+
+
+def check_redirects(rules: HostPolicy, response: httpx.Response) -> None:
+    """Stop when a redirect leads to a place that the rules do not permit."""
+    if rules.redirects == "site" and response.history:
+        asked, given = response.history[0].url.host, response.url.host
+        if _site(asked) != _site(given):
+            raise _other_place(asked, given)
+
+
+def _other_place(asked: str, given: str) -> ServiceFailedError:
+    message = f"{asked} sent the request on to another site, {given}."
+    return ServiceFailedError(
+        message,
+        not_done="the command did not use the answer.",
+        next_step="open the address in a browser to see what changed.",
+        code="bad_answer",
+    )
+
+
+def _site(host: str) -> str:
+    """Give the last two names of a host, which the hosts of one site share."""
+    return ".".join(host.split(".")[-2:])

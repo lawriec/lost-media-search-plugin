@@ -111,10 +111,12 @@ def board(
         address = f"{base}/f?catId={category}"
         missing = "the wiki has no category with this number."
     if data is None:
-        raise not_found(address, missing)
+        raise not_found(address, missing, captures=False)
     with known_form(asked):
         parts_of = data["_embedded"]
-        rows = parts_of["threads" if category is None else "doc:threads"]
+        name = "threads" if category is None else "doc:threads"
+        # A page after the last one does not have the list.
+        rows = parts_of.get(name, []) if number > 1 else parts_of[name]
         threads = tuple(_row(base, each) for each in rows)
         count = data["threadCount"]
         found = BoardPage(
@@ -133,6 +135,8 @@ def board(
         )
     if count > 0 and number == 1 and not threads:
         raise form_changed(asked, f"it has no thread, and the wiki counts {count}")
+    if number > 1 and not threads:
+        raise after_the_end(address, number, max(1, math.ceil(count / size)))
     return found
 
 
@@ -186,7 +190,9 @@ def _replies(
         params["pivot"] = after
     data, asked = fandom_api.ask(client, base, THREADS, "getThread", **params)
     if data is None:
-        raise not_found(address, "the wiki has no thread with this number.")
+        raise not_found(
+            address, "the wiki has no thread with this number.", captures=False
+        )
     with known_form(asked):
         parts = data["_embedded"]
         first = parts["firstPost"] if after is None else []

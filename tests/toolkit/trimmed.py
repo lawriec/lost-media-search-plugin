@@ -89,6 +89,7 @@ def forum_page(members: Members, *rows: str) -> Trim:
                 profile.clear()
                 profile.extend([person] if person else [])
             _rename(each, members)
+            _without_traces(each)
         body = "\n".join(str(each) for each in kept)
         return members.hide(f'<html><body><div id="content">\n{body}\n</div></body>')
 
@@ -112,6 +113,22 @@ def _rename(element: Tag, members: Members) -> None:
         avatar["title"] = avatar["class"] = "avatar-wrapper"
         for picture in avatar.select("img"):
             picture["alt"], picture["src"] = "Avatar", "//storage.proboards.com/a.png"
+
+
+def _without_traces(element: Tag) -> None:
+    """Remove what tells of a person: an uploaded picture, a shared link, old posts."""
+    for picture in element.select(".post_attachments img"):
+        picture["src"] = "//storage.proboards.com/a.png"
+    for link in element.select("a[href*='?is=']"):
+        address = str(link["href"]).partition("?is=")[0]
+        link["href"], link.string = address, address.removeprefix("https://")
+    if element.select_one(".mini-profile .user-deleted") is None:
+        return
+    # The person deleted the account, so the words of the post stay on the site.
+    for message in element.select("div.message"):
+        for text in message.find_all(string=True):
+            if text.strip() and text.find_parent(class_="post_attachments") is None:
+                text.replace_with("Some words.")
 
 
 def _short(data: object, members: Members) -> object:

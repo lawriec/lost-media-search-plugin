@@ -223,7 +223,7 @@ layers = [
   "asked_media",
   "crawl_reader | fandom_api | media_source | model_service | open_steps | pages | proboards_page | records | reddit_page | report_count | shared_parts | step_points | torrent_rows | wiki_pages",
   "crawl_index | crawls | entry_file | html_page | ledger | post_html | recording_rows | search_log | wiki_api",
-  "sound_marks | url_keys",
+  "html_text | sound_marks | url_keys",
 ]
 
 [[tool.importlinter.contracts]]

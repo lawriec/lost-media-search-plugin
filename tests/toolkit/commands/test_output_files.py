@@ -275,3 +275,49 @@ def test_a_large_json_result_in_a_read_only_folder_stays_whole(in_tmp: Path) -> 
     envelope = json.loads(result.stdout)
     assert envelope["result"] == items(30).data
     assert envelope["warnings"][0].startswith("the result file cannot be written")
+
+
+def stopped(rows: Result, *args: str) -> Invocation:
+    """Run a command that a service stops after it has these rows."""
+
+    @output.command("demo")
+    def demo() -> Result:
+        message = "the service stopped."
+        raise RateLimitedError(
+            message,
+            not_done="the other rows.",
+            next_step="wait.",
+            code="rate_limited",
+            partial=output.partial("demo", rows),
+        )
+
+    return CliRunner().invoke(demo, list(args))
+
+
+def test_a_large_partial_result_names_its_file(in_tmp: Path) -> None:
+    """An agent that sees 5 rows must know that there are more.
+
+    Each form of the output writes only the file that it names.
+    """
+    envelope = json.loads(stopped(items(30), "--json").stdout)
+    names = [path.name for path in in_tmp.rglob("*") if path.is_file()]
+    shown = stopped(items(30)).stdout
+
+    [path] = envelope["files"]
+    assert names == [Path(path).name]
+    assert envelope["summary"].startswith("the service stopped. ")
+    assert "The first 5 are here, and all 30 are in" in envelope["summary"]
+    assert "The first 5 are here, and all 30 are in" in shown
+
+
+def test_a_control_character_of_a_site_does_not_reach_the_terminal() -> None:
+    """A terminal reads such a character as a command. JSON gives it as its code."""
+    word = "a\x1b]0;b\x07\u202ec\td"
+    result = Result(summary="one", text=word, data={"word": word})
+
+    plain, given = run(result).stdout, run(result, "--json").stdout
+
+    assert plain == "a]0;bc\td\n"
+    assert "\x1b" not in given
+    assert "\u202e" not in given
+    assert json.loads(given)["result"] == {"word": word}

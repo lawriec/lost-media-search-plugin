@@ -19,6 +19,21 @@ from lost_media_toolkit.models.timestamps import iso_time
 
 FIRST_WORDS = 200
 
+OPEN_THE_PAGE = (
+    "open the page with `lmt browser`, or look for a capture with `lmt archive list`. "
+    "In the repo of the toolkit, the live tests "
+    "(tests/toolkit/commands/test_live_forum.py) show if the site changed."
+)
+# What a parser raises when an answer does not have a part, or is much too deep.
+FORM_ERRORS = (
+    AttributeError,
+    IndexError,
+    KeyError,
+    RecursionError,
+    TypeError,
+    ValueError,
+)
+
 
 @dataclass(frozen=True)
 class Board:
@@ -120,13 +135,17 @@ class Span:
 
 @dataclass
 class ThreadReading:
-    """What a reader got of one thread. `failure` is the error that stopped it."""
+    """What a reader got of one thread. `failure` is the error that stopped it.
+
+    `has_pages` is false for a site that gives each thread as one page.
+    """
 
     thread: Thread
     page_count: int
     pages: list[ThreadPage] = field(default_factory=list)
     missing: list[MissingPage] = field(default_factory=list)
     failure: ToolkitError | None = None
+    has_pages: bool = True
 
     def stop(self, number: int, last: int, error: ToolkitError) -> None:
         """Name each page from `number` that an error did not give.
@@ -175,35 +194,42 @@ def first_words(text: str) -> str:
     return words if len(words) <= FIRST_WORDS else f"{words[:FIRST_WORDS]}..."
 
 
-def form_changed(url: str, detail: str) -> ServiceFailedError:
+def form_changed(
+    url: str, detail: str, next_step: str = OPEN_THE_PAGE
+) -> ServiceFailedError:
     """Give the error for a page that opens and has another form."""
     return ServiceFailedError(
         f"{url} opened, and the reader does not know its form: {detail}.",
         not_done="the command did not read this page. It is not an empty result.",
-        next_step="open the page with `lmt browser`, or look for a capture with "
-        "`lmt archive list`. In the repo of the toolkit, the live tests "
-        "(tests/toolkit/commands/test_live_forum.py) show if the site changed.",
+        next_step=next_step,
         code="form_changed",
     )
 
 
 @contextmanager
-def known_form(url: str) -> Generator[None]:
+def known_form(url: str, next_step: str = OPEN_THE_PAGE) -> Generator[None]:
     """Stop with `form_changed` when a parser does not find a part of an answer."""
     try:
         yield
-    except (AttributeError, IndexError, KeyError, TypeError, ValueError) as error:
+    except FORM_ERRORS as error:
         detail = f"{type(error).__name__}: {error}"
-        raise form_changed(url, detail) from error
+        raise form_changed(url, detail, next_step) from error
 
 
-def not_found(url: str, reason: str) -> InvalidInputError:
-    """Give the error for a thread or a board that the site does not have."""
+def not_found(url: str, reason: str, *, captures: bool = True) -> InvalidInputError:
+    """Give the error for a thread or a board that the site does not have.
+
+    `captures` tells if the Wayback Machine keeps the pages of the site.
+    """
+    step = (
+        f'look for a capture with `lmt archive list "{url}" --match prefix`.'
+        if captures
+        else "ask the user for a copy. No archive has the threads of this site."
+    )
     return InvalidInputError(
         f"{url} does not exist: {reason}",
         not_done="the command read no posts and no threads.",
-        next_step="check the address. A person can also delete a thread, so look for "
-        f'a capture with `lmt archive list "{url}" --match prefix`.',
+        next_step=f"check the address. A person can also delete a thread, so {step}",
         code="not_found",
     )
 

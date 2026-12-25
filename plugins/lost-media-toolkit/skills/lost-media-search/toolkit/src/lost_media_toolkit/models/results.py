@@ -102,6 +102,10 @@ def sentence(text: str) -> str:
     return text[:1].upper() + text[1:]
 
 
+# The author of a post when the site gives none.
+NO_NAME = "no name"
+
+
 def count_text(number: int, noun: str) -> str:
     """Give a count with its noun, for example "1 page" or "3 entries"."""
     if number == 1:

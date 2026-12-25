@@ -161,7 +161,7 @@ The package does the research before it writes the command, and its record is `r
 - It gives the readable text of a saved HTML page, with its title and its links, as `lmt archive get --text` gives it for a capture.
   - The text file has the title, the addresses of the frames, the text, and then each link with its address and its name.
     For a plain text file, it has only the text.
-  - `pages` of the result has `source`, `title`, `charset`, `characters`, `link_count`, `frames` and `path` for each page, and `skipped` names each file that is no page.
+  - `pages` of the result has `file`, `title`, `charset`, `characters`, `link_count`, `frames` and `path` for each page, and `skipped` names each file that is no page.
   - The links are only in the file, because a page can have hundreds.
 - A file that is empty, binary, MHTML or a web archive of Safari does not stop the others.
   A missing file, a file of more than 20 MB, an unknown charset or a wrong place of `--out` stops the command before its work.

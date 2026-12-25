@@ -23,7 +23,7 @@ from lost_media_toolkit.models.results import (
 )
 from lost_media_toolkit.services import media_source, model_service
 from lost_media_toolkit.services.asked_media import AskedMedia
-from lost_media_toolkit.services.ledger import Ledger
+from lost_media_toolkit.services.ledger import Ledger, price
 from lost_media_toolkit.services.model_service import Answer, ModelService
 
 HOST = "generativelanguage.googleapis.com"
@@ -164,7 +164,7 @@ def ask(
         media, instruction = _request(question, service)
         answer = service.ask(question.model, instruction, media, question.text)
     if ledger is not None:
-        _count(ledger, question, answer)
+        _count(ledger, question, answer, expected)
     model_service.check_text(answer)
     if not answer.complete:
         terminal.warn("the answer is not complete. Ask for less in one question.")
@@ -245,9 +245,11 @@ def _expected(question: Question, tokens: int) -> Tokens:
     return Tokens(input=tokens, cached=0, output=output)
 
 
-def _count(ledger: Ledger, question: Question, answer: Answer) -> None:
+def _count(
+    ledger: Ledger, question: Question, answer: Answer, expected: Tokens
+) -> None:
     """Put the call into the ledger. A failure there still gives the paid answer."""
-    charge = prices.gemini(question.model, answer.tokens)
+    charge = price(question.model, answer.tokens, expected)
     sources = [
         {**each.as_dict(), "source": clean(each.source.given)}
         for each in question.media

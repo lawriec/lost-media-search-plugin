@@ -286,7 +286,13 @@ def test_a_ledger_that_fails_keeps_the_paid_answer(web: FakeWeb) -> None:
     envelope = failed("search", WORDS)
 
     assert "ledger" in envelope["error"]["message"]
-    assert "/thread/1" in json.dumps(envelope["result"])
+    assert "results" not in envelope["result"]
+    assert envelope["result"]["not_read"] == [FORUM, REDDIT]
+    [group] = envelope["result"]["groups"]
+    assert group["site"] == FANDOM
+    assert [row["thread_url"] for row in group["results"]] == [
+        f"https://{FORUM}/thread/1"
+    ]
 
 
 def test_a_spending_cap_after_a_failure_is_the_error(web: FakeWeb) -> None:
@@ -313,12 +319,35 @@ def test_a_damaged_address_does_not_lose_the_paid_results(web: FakeWeb) -> None:
 
 def test_one_page_in_two_groups_of_the_service_is_one_result(web: FakeWeb) -> None:
     """The service can give a page also as a video."""
-    page = row(f"https://{FORUM}/thread/1")
-    web.add(SEARCH, groups(search=[page], video=[page]))
+    pages = [row(f"https://{FORUM}/thread/{number}") for number in (1, 2, 3)]
+    web.add(SEARCH, groups(search=pages, video=pages[:1]))
 
     [group] = passed("search", WORDS, "--site", "forum")["groups"]
 
-    assert len(group["results"]) == 1
+    assert [each["url"] for each in group["results"]] == [each["url"] for each in pages]
+
+
+@pytest.mark.parametrize(
+    ("sites", "asked"),
+    [
+        ("reddit.com,old.reddit.com", ["reddit.com"]),
+        ("reddit.com/r/lostmedia,reddit.com", ["reddit.com"]),
+        (
+            "reddit.com/r/lost,reddit.com/r/lostmedia",
+            ["reddit.com/r/lost", "reddit.com/r/lostmedia"],
+        ),
+    ],
+)
+def test_a_part_of_another_site_gets_no_second_paid_search(
+    web: FakeWeb, sites: str, asked: list[str]
+) -> None:
+    """A search of a host also finds its subdomains."""
+    web.add(SEARCH, found(), found())
+
+    passed("search", WORDS, "--site", sites)
+
+    given = [body["lens"]["sites_included"] for body in sent_all(web)]
+    assert given == [[place] for place in asked]
 
 
 @pytest.mark.parametrize("name", ["forums", "wikis", "x"])

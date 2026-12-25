@@ -102,6 +102,25 @@ _PRIVATE_PARTS = (
 )
 
 
+# A terminal and some editors read a control character as a command. The others turn the
+# direction of the text around them.
+UNSAFE = re.compile(r"[\x00-\x1f\x7f-\x9f\u202a-\u202e\u2066-\u2069]")
+_UNSAFE_IN_LINES = re.compile(rf"(?![\t\n]){UNSAFE.pattern}")
+
+
+def safe(text: str) -> str:
+    """Give a text of a site with its lines and tabs, and no other control character."""
+    return _UNSAFE_IN_LINES.sub("", text)
+
+
+def file_text(text: str) -> bytes:
+    """Give a text as the bytes of a file in UTF-8.
+
+    A site can give half of a character, which UTF-8 cannot write.
+    """
+    return safe(text).encode(errors="backslashreplace")
+
+
 def clean(text: str) -> str:
     """Give a word of a command line as text that a file can hold.
 

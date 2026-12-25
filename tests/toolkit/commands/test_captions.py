@@ -193,7 +193,7 @@ def test_an_srt_file_with_other_empty_lines_keeps_each_cue(
     assert lines == ["[00:00:01] Hello", "[00:00:03] Bye"]
 
 
-def test_a_character_that_is_not_complete_becomes_a_question_mark(
+def test_a_character_that_is_not_complete_becomes_its_code(
     tmp_path: Path,
 ) -> None:
     """JSON can hold one half of a pair, which has no form in UTF-8."""
@@ -201,7 +201,7 @@ def test_a_character_that_is_not_complete_becomes_a_question_mark(
 
     lines = convert(tmp_path, "clip.json3", json.dumps({"events": events}))
 
-    assert lines == ["[00:00:00] a ?"]
+    assert lines == ["[00:00:00] a \\ud83d"]
 
 
 def test_line_ends_and_a_byte_order_mark_of_windows_are_read(tmp_path: Path) -> None:

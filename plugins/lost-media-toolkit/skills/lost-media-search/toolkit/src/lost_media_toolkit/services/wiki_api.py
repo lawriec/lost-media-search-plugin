@@ -209,6 +209,14 @@ def _places(typed: str) -> tuple[str, tuple[str, ...]]:
     return f"{base}{path}", PATHS[::-1] if is_fandom else PATHS
 
 
+def query_of(data: dict[str, Any], api: str) -> dict[str, Any]:
+    """Give the main part of an answer, or stop when it has none."""
+    query = data.get("query")
+    if not isinstance(query, dict):
+        raise _bad_answer(httpx.URL(api).host)
+    return query
+
+
 def _wiki_of(data: dict[str, Any], url: httpx.URL) -> Wiki:
     query = data.get("query")
     facts = query.get("general") if isinstance(query, dict) else None

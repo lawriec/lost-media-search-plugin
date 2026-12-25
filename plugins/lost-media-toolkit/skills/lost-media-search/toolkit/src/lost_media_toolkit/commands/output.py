@@ -18,7 +18,7 @@ import click
 from lost_media_toolkit.client import files, terminal
 from lost_media_toolkit.commands import examples, log_rules
 from lost_media_toolkit.commands.params import folder_option
-from lost_media_toolkit.models.clean_text import clean
+from lost_media_toolkit.models.clean_text import UNSAFE, clean, file_text
 from lost_media_toolkit.models.config import VERSION, redact, redact_data
 from lost_media_toolkit.models.errors import (
     NOTHING_SENT,
@@ -264,9 +264,7 @@ def _write(name: str, result: Result, extension: str, text: str) -> Path | None:
         path = files.result_path(
             name, result.subject, extension, investigation=result.folder
         )
-        # A file name can have a byte that is not UTF-8, which Python keeps as a
-        # character that UTF-8 cannot write.
-        path.write_text(text, encoding="utf-8", errors="backslashreplace")
+        path.write_bytes(file_text(text))
     except OSError as error:
         terminal.warn(
             f"the result file cannot be written ({error.strerror}), "
@@ -306,9 +304,12 @@ def _plain(name: str, result: Result, *, large: bool) -> tuple[str, list[Path]]:
 def partial(name: str, result: Result) -> Partial:
     """Give the result of a command that a service stopped, for its error."""
     large = _is_large(result)
-    short = _short(name, result, large=large)
+    if click.get_current_context().params["json_output"]:
+        short = _short(name, result, large=large)
+        note = "" if short is result else sentence(short.summary)
+        return Partial(result=short.data, files=short.files, note=note)
     text, paths = _plain(name, result, large=large)
-    return Partial(result=short.data, files=[*short.files, *paths], text=text)
+    return Partial(files=[*result.files, *paths], text=text)
 
 
 def _short(name: str, result: Result, *, large: bool) -> Result:
@@ -358,13 +359,15 @@ def _envelope(
     }
     envelope = {"ok": error is None, "command": name, "version": VERSION}
     envelope.update({key: redact_data(value) for key, value in told.items()})
-    return json.dumps(envelope, ensure_ascii=False)
+    text = json.dumps(envelope, ensure_ascii=False)
+    return UNSAFE.sub(lambda found: f"\\u{ord(found[0]):04x}", text)
 
 
 def _fail(run: _Run, error: ToolkitError) -> SystemExit:
     run.write_line(error.partial.files, error=error.code)
     if run.json_output:
-        click.echo(_envelope(run.name, summary=error.message, result=None, error=error))
+        summary = " ".join(filter(None, (error.message, error.partial.note)))
+        click.echo(_envelope(run.name, summary=summary, result=None, error=error))
     else:
         if error.partial.text:
             terminal.echo(error.partial.text)

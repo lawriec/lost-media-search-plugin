@@ -32,7 +32,9 @@ def test_a_time_is_seconds_or_minutes_and_seconds_or_hours(
     assert TIME.convert(text, None, None) == seconds
 
 
-@pytest.mark.parametrize("text", ["", "abc", "-5", "1:2:3:4", "1:75", "1::2", "inf"])
+@pytest.mark.parametrize(
+    "text", ["", "abc", "-5", "1:2:3:4", "1:75", "1::2", "inf", "9" * 308]
+)
 def test_a_time_that_is_not_valid_is_a_usage_error(text: str) -> None:
     """A bad time stops click with a usage error."""
     with pytest.raises(click.BadParameter):
@@ -55,7 +57,7 @@ def test_an_index_list_has_whole_numbers_from_zero() -> None:
     assert INDEXES.convert("0, 2,5", None, None) == (0, 2, 5)
 
 
-@pytest.mark.parametrize("text", ["", "a", "-1", "1,,2", "1.5"])
+@pytest.mark.parametrize("text", ["", "a", "-1", "1,,2", "1.5", "²", "9" * 5000])
 def test_an_index_list_that_is_not_valid_is_a_usage_error(text: str) -> None:
     """An index list holds only whole numbers that are not negative."""
     with pytest.raises(click.BadParameter):

@@ -2,7 +2,7 @@
 
 from collections.abc import Iterator
 
-from lost_media_toolkit.models.results import count_text
+from lost_media_toolkit.models.results import NO_NAME, count_text
 from lost_media_toolkit.models.threads import (
     Board,
     Post,
@@ -13,7 +13,6 @@ from lost_media_toolkit.models.threads import (
 )
 
 # The site gives no name, for example for an account that is gone.
-NO_NAME = "no name"
 
 
 def _quote_lines(quote: Quote) -> Iterator[str]:

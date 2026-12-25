@@ -22,6 +22,7 @@ from lost_media_toolkit.commands.params import (
     period_options,
     refuse,
 )
+from lost_media_toolkit.models.clean_text import file_text
 from lost_media_toolkit.models.results import Result, count_text
 from lost_media_toolkit.models.threads import Span
 from lost_media_toolkit.models.timestamps import iso
@@ -51,11 +52,6 @@ def group() -> None:
     does not have the thread of Reddit), form_changed (the site changed its pages, so
     this is not an empty result) and rate_limited (wait).
     """
-
-
-def _bytes(text: str) -> bytes:
-    """Give the bytes of a text. A site can give a character that UTF-8 cannot write."""
-    return text.encode(errors="backslashreplace")
 
 
 class ThreadOptions(TypedDict):
@@ -138,7 +134,7 @@ def thread(**options: Unpack[ThreadOptions]) -> Result:
     text = thread_text(reading)
     title = reading.thread.title
     path = files.write_result(
-        "forum thread", title, "txt", _bytes(text), out=options["out"]
+        "forum thread", title, "txt", file_text(text), out=options["out"]
     )
     old = [page for page in reading.pages if page.archive is not None]
     if old:
@@ -183,7 +179,8 @@ def thread(**options: Unpack[ThreadOptions]) -> Result:
     if reading.failure is not None:
         absent_numbers = [each.number for each in reading.missing]
         first = min(absent_numbers, default=reading.pages[-1].number + 1)
-        reading.failure.continue_with(f"run the command with --page {first}")
+        if reading.has_pages:
+            reading.failure.continue_with(f"run the command with --page {first}")
         reading.failure.partial = output.partial("forum thread", result)
         raise reading.failure
     return result

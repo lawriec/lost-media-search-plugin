@@ -28,7 +28,7 @@ The command uses no model and no key.
 - The zip file is data of another person.
   It goes to a hidden file, and the command reads its members in the memory, at most 10 MB of each.
   It never writes a member to the path in the zip file.
-- An item with more than 500 MB of frames is skipped before the download.
+- An item with more than 500 MB of frames is skipped before the download, and a download that goes above this size stops.
 - The files of a closed item have `private` set to true, and the server closes the connection for their zip file.
   So the command skips such an item with no request for the zip file.
 

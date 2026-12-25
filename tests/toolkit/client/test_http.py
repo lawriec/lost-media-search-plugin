@@ -7,7 +7,7 @@ from pathlib import Path
 
 import httpx
 import pytest
-from lost_media_toolkit.client import http
+from lost_media_toolkit.client import http, policies
 from lost_media_toolkit.client.policies import DEFAULT_POLICY
 from lost_media_toolkit.models.config import VERSION
 from lost_media_toolkit.models.errors import RateLimitedError, ServiceFailedError
@@ -236,7 +236,7 @@ def test_retry_after_can_be_a_date() -> None:
     )
     now = datetime(2026, 12, 21, 10, 0, 0, tzinfo=UTC)
 
-    assert http.retry_after(response, now=now) == pytest.approx(30.0)
+    assert policies.retry_after(response, now=now) == pytest.approx(30.0)
 
 
 @pytest.mark.parametrize("value", ["", "soon", "Wed, 99 Foo 2026"])
@@ -244,7 +244,7 @@ def test_a_retry_after_that_does_not_parse_is_none(value: str) -> None:
     """A bad header gives the normal wait."""
     response = httpx.Response(503, headers={"Retry-After": value})
 
-    assert http.retry_after(response) is None
+    assert policies.retry_after(response) is None
 
 
 def test_a_retry_after_in_the_past_is_no_wait() -> None:
@@ -253,7 +253,7 @@ def test_a_retry_after_in_the_past_is_no_wait() -> None:
         503, headers={"Retry-After": "Mon, 01 Jan 2001 00:00:00 GMT"}
     )
 
-    assert http.retry_after(response) == 0.0
+    assert policies.retry_after(response) == 0.0
 
 
 def test_another_error_status_comes_back_with_no_retry() -> None:
@@ -450,14 +450,14 @@ def test_a_retry_after_date_with_no_zone_is_utc(value: str) -> None:
     response = httpx.Response(503, headers={"Retry-After": value})
     now = datetime(2026, 12, 21, 10, 0, 0, tzinfo=UTC)
 
-    assert http.retry_after(response, now=now) == pytest.approx(30.0)
+    assert policies.retry_after(response, now=now) == pytest.approx(30.0)
 
 
 def test_a_retry_after_with_a_digit_that_is_not_ascii_is_none() -> None:
     """Only the digits 0 to 9 make a number of seconds."""
     response = httpx.Response(503, headers=[(b"Retry-After", "²".encode("latin-1"))])
 
-    assert http.retry_after(response) is None
+    assert policies.retry_after(response) is None
 
 
 def test_post_sends_json_and_gives_the_response() -> None:

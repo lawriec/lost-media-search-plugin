@@ -30,9 +30,10 @@ AFTER_CLOSED = r"[\s*_`]*(?:$|[^\w\s(]|\d{4}-\d|(?:on|because)\b)"
 SEEMS_CLOSED = re.compile(
     rf"\W*(?:{CLOSED})\b(?!\W*(?:in part|part(?:ly|ially))\b)"
     r"\W*(?:$|[(\[]|\d{4}|(?:on|because|by)\b)"
-    rf"|.*\((?:{CLOSED})\)\W*$|(?:{CLOSED}) (?:leads|entries)\W*$",
+    rf"|.*\((?:{CLOSED})\)\W*$",
     re.IGNORECASE,
 )
+CLOSED_GROUP = re.compile(rf"(?:{CLOSED})(?: leads| entries)?")
 CHECKED = re.compile(r"\s*[-*+]\s*\[x\]", re.IGNORECASE)
 STATE = re.compile(r"[\W_]*state\W*:(.*)", re.IGNORECASE)
 
@@ -104,9 +105,10 @@ def _open_items(found: Section, kind: Kind, not_read: list[Note]) -> list[Item]:
         lines = found.lines[index:end]
         if not _is_closed(lines, fields, kind):
             text = "\n".join(each for _, each in lines)
-            above = _heading_above(found.lines[:index])
-            states = [*_states(lines), fields[0], fields[-1], above]
-            closed = any(map(SEEMS_CLOSED.match, states))
+            states = [*_states(lines), fields[0], fields[-1]]
+            above = plain(_heading_above(found.lines[:index]))
+            closed = bool(CLOSED_GROUP.fullmatch(above))
+            closed = closed or any(map(SEEMS_CLOSED.match, states))
             items.append(Item(lines[0][0], name, fields, text, closed))
     return items
 

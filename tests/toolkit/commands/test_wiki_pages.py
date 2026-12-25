@@ -290,3 +290,16 @@ def test_options_that_do_not_go_together_send_nothing(
 
     assert (code, envelope["error"]["code"]) == (2, "invalid_input")
     assert web.requests == []
+
+
+def test_an_answer_with_no_pages_keeps_the_other_texts(web: FakeWeb) -> None:
+    """The titles of that request are in not_read, and the texts so far stay."""
+    titles = [f"Title {number}" for number in range(60)]
+    add(web, LOST, "pages", json_answer({"batchcomplete": True}))
+
+    code, envelope = run("page", LOST, *titles)
+
+    assert code != 0
+    assert envelope["error"]["code"] == "bad_answer"
+    not_read = envelope["result"]["not_read"]
+    assert [each["title"] for each in not_read] == titles[50:]

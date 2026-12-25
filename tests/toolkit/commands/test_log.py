@@ -382,3 +382,15 @@ def test_the_help_of_the_log_gives_its_options_and_its_command() -> None:
 def test_the_help_of_add_names_the_steps(case_of_use: str) -> None:
     """The agent must know which steps the toolkit does not see."""
     assert case_of_use in " ".join(run("log", "add", "--help").stdout.split())
+
+
+def test_out_writes_no_secret(folder: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """A person shares this file, and a line can be older than the key."""
+    write(folder, line(input="film k-123456789"))
+    monkeypatch.setenv("KAGI_API_KEY", "k-123456789")
+
+    assert run("log", "--out", "log.md").exit_code == 0
+
+    text = Path("log.md").read_text(encoding="utf-8")
+    assert "film ***" in text
+    assert "k-123456789" not in text

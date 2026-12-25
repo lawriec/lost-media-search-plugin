@@ -4,6 +4,7 @@ from pathlib import Path
 
 import httpx
 import pytest
+from lost_media_toolkit.services.site_captures import MOST_CAPTURES
 
 from tests.toolkit.commands.forum_run import (
     CDX,
@@ -215,7 +216,7 @@ def test_a_bad_capture_gives_way_to_an_older_one(web: FakeWeb) -> None:
 
     addresses = [str(each.url) for each in web.to(PLAYBACK)]
     assert addresses == list(dict.fromkeys(addresses))
-    assert addresses[-1].startswith("https://web.archive.org/web/20260929224652id_/")
+    assert addresses[-1].startswith("https://web.archive.org/web/20261002040749id_/")
     assert result["pages"][0]["archive"] == "wayback"
 
 
@@ -252,7 +253,7 @@ def test_a_page_with_no_source_is_missing(web: FakeWeb) -> None:
     assert result.exit_code == 0
     assert "Page 2 is missing: " in result.stdout
     assert "500" in result.stderr
-    assert "The archive gave no capture of it." in result.stderr
+    assert "The archive has no capture of it." in result.stderr
     path = Path(result.stdout.split("The text: ")[1].splitlines()[0])
     assert "===== page 2 is missing =====" in path.read_text(encoding="utf-8")
 
@@ -266,6 +267,8 @@ def test_an_archive_that_fails_does_not_stop_the_command(web: FakeWeb) -> None:
 
     assert result.exit_code == 0
     assert "the archive gave no list of captures" in result.stderr
+    assert "The archive gave no list of its captures: " in result.stderr
+    assert "has no capture" not in result.stderr
 
 
 def test_the_reader_stops_at_the_forum_after_two_failures(web: FakeWeb) -> None:
@@ -277,6 +280,21 @@ def test_the_reader_stops_at_the_forum_after_two_failures(web: FakeWeb) -> None:
     assert [row["number"] for row in result["missing_pages"]] == [2, 3, 4, 5]
     assert "archive" not in result["missing_pages"][0]["reason"]
     assert [each.url.params["page"] for each in web.requests] == [*"1", *"222", *"333"]
+
+
+def test_a_good_page_starts_the_count_of_the_failures_again(web: FakeWeb) -> None:
+    """Only two failures one after the other stop the live site."""
+    first, last = '"state-selected"><a>1<', '"state-selected"><a>{}<'
+    good = [
+        changed_page("thread-first", (first, last.format(number))) for number in (3, 5)
+    ]
+    answers = [page("thread-first"), *broken(), good[0], *broken(), good[1]]
+    web.add(f"{FORUM}{OLD}", *answers)
+
+    result = passed("thread", ADDRESS, "--no-archive", "--pages", "5")
+
+    assert [row["number"] for row in result["pages"]] == [1, 3, 5]
+    assert [row["number"] for row in result["missing_pages"]] == [2, 4]
 
 
 def test_a_refused_request_is_not_sent_again(web: FakeWeb) -> None:
@@ -378,6 +396,37 @@ def test_a_count_from_an_old_capture_does_not_end_a_live_thread(web: FakeWeb) ->
     assert result["page_count"] == RULES_PAGES
 
 
+def test_a_capture_gives_no_count_of_a_thread_that_has_more_pages(
+    web: FakeWeb,
+) -> None:
+    """The capture is the last page of its time, and the live page is not the last."""
+    old = changed_page("capture-1", ("?page=2", "?page=1"))
+    next_page = '<li><a href="/thread/7678?page=3">3</a></li><li class="next'
+    second = changed_page("capture-2", ('<li class="next', next_page))
+    web.add(f"{FORUM}{RULES}", *broken(), second)
+    rows = [row for row in page("captures").json() if "page=2" not in row[2]]
+    web.add(CDX, json_answer(rows))
+    web.add(PLAYBACK, old)
+
+    result = passed("thread", RULES_ADDRESS, "--pages", "2")
+
+    assert (result["page_count"], result["more"]) == (3, True)
+    assert result["thread"]["reply_count"] is None
+    assert result["thread"]["last_post"] is None
+
+
+def test_the_archive_gives_only_the_good_captures(web: FakeWeb) -> None:
+    """A list of all captures can be longer than the limit."""
+    web.add(f"{FORUM}{RULES}", page("thread-missing"))
+    archived(web, page("capture-1"), page("capture-2"))
+
+    passed("thread", RULES_ADDRESS)
+
+    [asked] = [dict(each.url.params.multi_items()) for each in web.to(CDX)]
+    assert asked["filter"] == "statuscode:200"
+    assert int(asked["limit"]) == MOST_CAPTURES
+
+
 def test_a_thread_ends_when_no_source_has_a_later_page(web: FakeWeb) -> None:
     """The forum fails also for the page after the captured one."""
     old = changed_page("capture-1", ("?page=2", "?page=1"))
@@ -423,11 +472,14 @@ def test_a_capture_does_not_change_the_count_of_the_forum(web: FakeWeb) -> None:
     assert (result["page_count"], result["missing_pages"]) == (2, [])
 
 
-def test_a_capture_with_a_large_page_number_adds_no_pages(web: FakeWeb) -> None:
+@pytest.mark.parametrize("number", [RULES_PAGES + 11, 999])
+def test_a_capture_with_a_large_page_number_adds_no_pages(
+    web: FakeWeb, number: int
+) -> None:
     """The forum gives its last page for such a number, and a capture can hold it."""
     web.add(f"{FORUM}{RULES}", page("thread-missing"))
     rows = page("captures").json()
-    rows[1][2] += "a-title?page=999"
+    rows[1][2] += f"a-title?page={number}"
     rows.append([*rows[2][:2], "https://[/", *rows[2][3:]])
     rows.append([*rows[2][:2], "https://a:b/", *rows[2][3:]])
     web.add(CDX, json_answer(rows))
@@ -437,7 +489,7 @@ def test_a_capture_with_a_large_page_number_adds_no_pages(web: FakeWeb) -> None:
 
     assert code == 0
     assert envelope["result"]["page_count"] == RULES_PAGES
-    assert "captures of page 999" in " ".join(envelope["warnings"])
+    assert f"captures of page {number}" in " ".join(envelope["warnings"])
 
 
 @pytest.mark.parametrize(("status", "exit_code"), [(403, 0), (429, 5)])

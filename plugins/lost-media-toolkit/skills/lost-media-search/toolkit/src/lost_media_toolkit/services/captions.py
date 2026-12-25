@@ -7,6 +7,7 @@ from dataclasses import dataclass, replace
 from pathlib import Path
 
 from lost_media_toolkit.client import files
+from lost_media_toolkit.models.clean_text import file_text
 from lost_media_toolkit.models.errors import InvalidInputError
 from lost_media_toolkit.models.timestamps import clock
 
@@ -170,6 +171,6 @@ def convert(source: Path, *, out: Path | None) -> Converted:
         )
     files.check_out(out)
     lines = [line for cue in _read(source, kind) if (line := _line(cue))]
-    data = "".join(f"{line}\n" for line in lines).encode(errors="replace")
+    data = file_text("".join(f"{line}\n" for line in lines))
     path = files.write_result("captions", source.name, "txt", data, out=out)
     return Converted(format=kind, lines=lines, path=path)

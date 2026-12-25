@@ -25,7 +25,7 @@ from lost_media_toolkit.models.threads import (
 )
 from lost_media_toolkit.services import reddit_page, wayback_machine
 from lost_media_toolkit.services.reddit_page import HOME, ThreadForm
-from lost_media_toolkit.services.site_captures import TRIED, SiteCaptures
+from lost_media_toolkit.services.site_captures import SiteCaptures
 
 SITE = "reddit"
 NAMES = (".reddit.com", ".redd.it")
@@ -56,8 +56,10 @@ def check(client: http.Client) -> None:
     address = wayback_machine.playback_url(CHECKED_AT, CHECKED)
     response = http.check_ok(client.get(address))
     soup = BeautifulSoup(response.text, "html.parser")
-    if reddit_page.read_thread(soup, address, CHECKED_ID) is None:
-        raise form_changed(address, "the capture shows no thread")
+    if reddit_page.read_thread(soup, CHECKED, CHECKED_ID, address) is None:
+        raise form_changed(
+            address, "the capture shows no thread", reddit_page.NEXT_STEP
+        )
 
 
 def thread_url(url: httpx.URL) -> str | None:
@@ -85,7 +87,10 @@ def thread(client: http.Client, url: httpx.URL, span: Span) -> ThreadReading:
 
     without = None
     for found, time in archive.pages(
-        captures, lambda soup: reddit_page.read_thread(soup, address, parts["id"])
+        captures,
+        lambda soup, capture: reddit_page.read_thread(
+            soup, address, parts["id"], capture
+        ),
     ):
         if found is None:
             continue
@@ -93,11 +98,11 @@ def thread(client: http.Client, url: httpx.URL, span: Span) -> ThreadReading:
             return _reading(parts, address, found, time)
         without = without or (found, time)
     if without is None:
-        raise archive.problem or _no_capture(address, len(captures))
-    if len(captures) > len(TRIED):
+        raise archive.problem or _no_capture(address, archive.tried, len(captures))
+    if len(captures) > archive.tried:
         terminal.warn(
-            f"the command tried {len(TRIED)} of {len(captures)} captures of the full "
-            "thread, so another one can have the comments."
+            f"the command tried {archive.tried} of {len(captures)} captures of the "
+            "full thread, so another one can have the comments."
         )
     reading = _reading(parts, address, *without)
     reading.failure = archive.limit
@@ -179,17 +184,17 @@ def _reading(
         reply_count=found.count,
         board=parts["board"],
     )
-    return ThreadReading(facts, 1, [ThreadPage(1, found.posts, WAYBACK, time)])
+    page = ThreadPage(1, found.posts, WAYBACK, time)
+    return ThreadReading(facts, 1, [page], has_pages=False)
 
 
 def _list_command(address: str) -> str:
     return f"lmt archive list {address.rstrip('/')} --match prefix"
 
 
-def _no_capture(address: str, count: int) -> ServiceFailedError:
+def _no_capture(address: str, tried: int, count: int) -> ServiceFailedError:
     message = f"the Wayback Machine has no capture of the full thread {address}."
     if count:
-        tried = min(count, len(TRIED))
         message = (
             f"the command tried {tried} of {count} captures of {address}, and none of "
             "them holds the thread."

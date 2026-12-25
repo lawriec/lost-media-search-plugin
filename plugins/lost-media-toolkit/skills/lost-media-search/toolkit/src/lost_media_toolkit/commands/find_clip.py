@@ -89,9 +89,10 @@ def find_clip(**options: Unpack[FindClipOptions]) -> Result:
     0.25 or more, weak from 0.12, and none below 0.12.
     A speed of 1.04 means that the clip plays 4% faster than the recording.
 
-    skipped gives each recording that the command cannot use, with the reason.
-    The code no_sound means that the clip has no sound, or that no recording is
-    usable. The code not_media means that a file is not audio or video.
+    skipped gives each recording that the command cannot use, with the reason. The
+    command stops when it can use none of them.
+    The code no_sound means that the clip or each recording has no sound. The code
+    not_media means that ffmpeg cannot read such a file.
     """
     compared = clip_match.compare(
         options["clip"],

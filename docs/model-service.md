@@ -127,6 +127,7 @@ The limits of one request, for `gemini-helium`:
 ## Transcripts
 
 - The command sends only the sound: a FLAC file with one channel, or the audio layer of a YouTube video.
+  When the sound of a film starts after the picture, the file starts with silence of that length, so each time agrees with the film.
 - A part has the length `--part`, which is `10:00` by default and at least `1:00`, and the next part starts 5 s before the end of the part.
   A rest of up to half a part goes with the part before it.
   `transcript.join` removes the lines that two parts share.

@@ -1,5 +1,6 @@
 """The command `lmt forum search`: `lmt search` with the community sites built in."""
 
+import shlex
 from collections.abc import Callable, Iterator
 from pathlib import Path
 from typing import Any, TypedDict, Unpack
@@ -8,8 +9,8 @@ import click
 
 from lost_media_toolkit.commands import output
 from lost_media_toolkit.commands.params import (
-    DAY,
     ListType,
+    date_options,
     investigation_option,
     join,
 )
@@ -21,7 +22,7 @@ from lost_media_toolkit.commands.search_text import (
     warn_of_dates,
 )
 from lost_media_toolkit.models import config
-from lost_media_toolkit.models.errors import Partial, SetupMissingError
+from lost_media_toolkit.models.errors import SetupMissingError
 from lost_media_toolkit.models.results import Result, Shown, count_text
 from lost_media_toolkit.models.search import WEB, Row
 from lost_media_toolkit.models.timestamps import iso
@@ -76,18 +77,7 @@ class ForumSearchOptions(TypedDict):
     "reddit.com/r/tipofmytongue or spongebob.fandom.com/f. Each site is one paid "
     "call.  [default: forum,fandom,reddit]",
 )
-@click.option(
-    "--from",
-    "since",
-    type=DAY,
-    help="Only pages with a date from this year, month or day, such as 2005-06.",
-)
-@click.option(
-    "--to",
-    "until",
-    type=DAY,
-    help="Only pages with a date up to this year, month or day.",
-)
+@date_options
 @investigation_option
 def search(**options: Unpack[ForumSearchOptions]) -> Result:
     """Find the threads of the community sites for WORDS.
@@ -136,9 +126,10 @@ def search(**options: Unpack[ForumSearchOptions]) -> Result:
         if error.code == "no_key":
             error.next_step = (
                 "use the web search of the harness with site:, such as "
-                f"'{query.text} site:{places[0]}'. For the forum and for Fandom, "
-                "`lmt forum list <board> --match <words>` also finds the newest "
-                "threads. The key is optional, and `lmt doctor` tells how to get one."
+                f"{shlex.quote(f'{query.text} site:{places[0]}')}. "
+                "For the forum and for Fandom, `lmt forum list <board> --match "
+                "<words>` also finds the newest threads. The key is optional, and "
+                "`lmt doctor` tells how to get one."
             )
         raise
     book = ledger.of_investigation("forum search", options["investigation"])
@@ -149,14 +140,7 @@ def search(**options: Unpack[ForumSearchOptions]) -> Result:
     if searched.failure is None:
         return result
     if searched.found:
-        # The ledger can fail after the answer, and the error then has a paid result.
-        paid = searched.failure.partial
-        kept = output.partial("forum search", result)
-        searched.failure.partial = Partial(
-            result={**(kept.result or {}), **(paid.result or {})},
-            files=kept.files,
-            text="\n".join(filter(None, (kept.text, paid.text))),
-        )
+        searched.failure.partial = output.partial("forum search", result)
     raise searched.failure
 
 
@@ -166,8 +150,16 @@ def _apart(places: tuple[str, ...]) -> tuple[str, ...]:
     return tuple(
         place
         for folded, place in known.items()
-        if not any(folded.startswith(f"{other}/") for other in known)
+        if not any(_is_inside(folded, other) for other in known if other != folded)
     )
+
+
+def _is_inside(place: str, other: str) -> bool:
+    """Tell if a search of `other` finds `place`: a host covers its subdomains."""
+    host, _, path = place.partition("/")
+    large, _, start = other.partition("/")
+    is_part = not start or f"{path}/".startswith(f"{start}/")
+    return is_part and f".{host}".endswith(f".{large}")
 
 
 def _lines(

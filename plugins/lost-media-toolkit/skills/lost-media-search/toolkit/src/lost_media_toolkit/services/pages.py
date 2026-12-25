@@ -8,6 +8,7 @@ import codecs
 import mimetypes
 import re
 from collections.abc import Iterator
+from dataclasses import replace
 from email.message import Message
 from pathlib import Path
 
@@ -16,26 +17,31 @@ from bs4.dammit import EncodingDetector
 from chardet import EncodingEra
 
 from lost_media_toolkit.client import files, terminal
+from lost_media_toolkit.models.clean_text import file_text
 from lost_media_toolkit.services import html_page
 
 BINARY = "bin"
+# Many old pages of Central Europe and Russia are in a charset of ISO.
+OF_THE_WEB = EncodingEra.MODERN_WEB | EncodingEra.LEGACY_ISO
 # These charsets decode almost each body, and a page in one of them has a mark.
 WIDE = ("utf-16", "utf-32")
 # ISO-8859-1 decodes each body. Such a character shows that it is the wrong charset.
 C1_CONTROL = re.compile("[\x80-\x9f]")
+WESTERN = "windows-1252"
 # Many old pages name the smaller charset, and use characters that only the larger one
 # has. A key is the name in Python, or a name that Python does not have.
 LARGER = {
-    "ascii": "windows-1252",
+    "ascii": WESTERN,
     "big5": "cp950",
+    "euc_jp": "euc_jis_2004",
     "euc_kr": "cp949",
     "gb2312": "gb18030",
-    "iso8859-1": "windows-1252",
+    "iso8859-1": WESTERN,
     "iso8859-9": "windows-1254",
     "shift_jis": "cp932",
     "tis-620": "cp874",
     "windows-874": "cp874",
-    "x-euc-jp": "euc_jp",
+    "x-euc-jp": "euc_jis_2004",
     "x-sjis": "cp932",
 }
 # With a larger share of damaged characters, a text is in another charset.
@@ -122,7 +128,7 @@ def _declared(body: bytes, header: str | None) -> Iterator[str]:
     if in_page and (_codec(in_page) or "").startswith(WIDE):
         # Its name is readable as ASCII, so the page is not in this charset.
         in_page = None
-    return (name for name in (header, mark, in_page) if name and is_charset(name))
+    return (name for name in (mark, header, in_page) if name and is_charset(name))
 
 
 def _is_utf_8(body: bytes) -> bool:
@@ -145,9 +151,9 @@ def detect(body: bytes) -> str | None:
     # ISO-2022-JP has only ASCII bytes, with escape characters.
     if b"\x1b" not in body and _is_utf_8(body):
         return "ascii" if body.isascii() else "utf-8"
-    found = chardet.detect(
-        body, encoding_era=EncodingEra.MODERN_WEB, prefer_superset=True
-    )["encoding"]
+    found = chardet.detect(body, encoding_era=OF_THE_WEB, prefer_superset=True)[
+        "encoding"
+    ]
     return found and found.lower()
 
 
@@ -160,16 +166,19 @@ def binary_type(body: bytes) -> str | None:
 def decode(body: bytes, declared: str | None) -> tuple[str, str]:
     """Give the text of a body and the charset that decoded it.
 
-    The charset of the header comes first, then a byte order mark, then a meta
+    A byte order mark comes first, then the charset of the header, then a meta
     element, then UTF-8, then detection. A declared charset is wrong when it gives
     many damaged characters. A few of them are damage of the page itself. UTF-8 with a
-    few of them wins, because another charset can decode each body.
+    few of them wins, because another charset can decode each body. For the same
+    reason, a page that declares windows-1252 and is good UTF-8 is UTF-8.
     """
     readings = [decode_as(body, name) for name in _declared(body, declared)]
     for most in (0, MOST_DAMAGED):
         for text, name in readings:
             limit = MOST_DAMAGED_UTF_8 if _codec(name) == "utf-8" else most
             if damaged(text) <= limit:
+                if name == WESTERN and not body.isascii() and _decodes(body, "utf-8"):
+                    return _clean(body, "utf-8"), "utf-8"
                 return text, name
     found = detect(body) or "utf-8"
     return _clean(body, found), found
@@ -228,20 +237,21 @@ def plain_text(text: str) -> str:
     return "\n".join(filter(None, map(html_page.one_line, text.splitlines())))
 
 
-def page_text(body: bytes, content_type: str, declared: str | None) -> str | None:
-    """Give the readable text of a page, or None for a binary body."""
+def page_of(
+    body: bytes, content_type: str, declared: str | None, address: str = ""
+) -> html_page.Page | None:
+    """Give the text and the links of a page, or None for a binary body.
+
+    The title is the first line of the text. With no `address` of the page, a relative
+    link stays so.
+    """
     if not is_text(content_type):
         return None
     text, _charset = decode(body, declared)
-    if "html" in mime_type(content_type):
-        page = html_page.read(text)
-        return "\n".join(filter(None, (page.title, page.text)))
-    return plain_text(text)
-
-
-def links(body: bytes, address: str, declared: str | None) -> set[str]:
-    """Give the absolute address of each link of a page, with no fragment."""
-    return set(html_page.read(decode(body, declared)[0], address).links)
+    if "html" not in mime_type(content_type):
+        return html_page.Page("", plain_text(text), {}, [])
+    page = html_page.read(text, address)
+    return replace(page, text="\n".join(filter(None, (page.title, page.text))))
 
 
 def text_beside(path: Path) -> Path:
@@ -257,8 +267,8 @@ def write_text(
     The text file goes next to a file that the user named, or else to the files
     of the investigation. A capture with no text gives a warning and no file.
     """
-    text = page_text(path.read_bytes(), content_type, charset(content_type))
-    if text is None:
+    page = page_of(path.read_bytes(), content_type, charset(content_type))
+    if page is None:
         kind = mime_type(content_type) or "of no type"
         terminal.warn(f"the capture is {kind}, so it has no text to write.")
         return None
@@ -267,5 +277,5 @@ def write_text(
         if out is None
         else text_beside(path)
     )
-    text_path.write_text(f"{text}\n", encoding="utf-8")
+    text_path.write_bytes(file_text(f"{page.text}\n"))
     return text_path

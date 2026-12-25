@@ -19,7 +19,8 @@ from lost_media_toolkit.models.threads import (
     known_form,
     utc,
 )
-from lost_media_toolkit.services.post_html import media_of, one, text_of
+from lost_media_toolkit.services.html_text import text_of
+from lost_media_toolkit.services.post_html import media_of, one
 
 SITE = "forum"
 HOST = "forums.lostmediawiki.com"

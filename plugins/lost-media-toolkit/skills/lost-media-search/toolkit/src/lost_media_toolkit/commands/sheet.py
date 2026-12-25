@@ -84,6 +84,7 @@ def sheet(**options: Unpack[SheetOptions]) -> Result:
         files=made.paths(),
         items=made.lines(),
         count=len(made.sheets),
+        problem=made.problem,
         items_field="sheets",
         subject=made.sheets[0].item if made.sheets else made.no_frames[0],
     )

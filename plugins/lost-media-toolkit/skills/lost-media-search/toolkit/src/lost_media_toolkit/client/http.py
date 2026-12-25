@@ -1,13 +1,11 @@
 """The one HTTP client of the toolkit: User-Agent, time limits, retries and pacing."""
 
-import email.utils
 import math
 import os
 import random
 import tempfile
 import time
 from collections.abc import Callable, Iterator, Mapping
-from datetime import UTC, datetime
 from pathlib import Path
 from typing import Self
 
@@ -54,22 +52,6 @@ def _retry_each(_: httpx.Response) -> None:
 def attempts(response: httpx.Response) -> int:
     """Give how many times the client sent the request of this response."""
     return response.extensions["attempts"]
-
-
-def retry_after(
-    response: httpx.Response, *, now: datetime | None = None
-) -> float | None:
-    """Give the wait of a Retry-After header in seconds, or None when there is none."""
-    value = response.headers.get("Retry-After", "").strip()
-    if value.isascii() and value.isdecimal():
-        return float(value)
-    try:
-        when = email.utils.parsedate_to_datetime(value)
-    except (TypeError, ValueError):
-        return None
-    if when.tzinfo is None:
-        when = when.replace(tzinfo=UTC)
-    return max(0.0, (when - (now or datetime.now(UTC))).total_seconds())
 
 
 def is_challenge(response: httpx.Response) -> bool:
@@ -219,16 +201,15 @@ class Client:
         url: str,
         path: Path,
         *,
-        headers: Mapping[str, str] | None = None,
-        policy: HostPolicy | None = None,
         allow: tuple[int, ...] = (),
+        most: float = math.inf,
     ) -> httpx.Response:
         """Write the body of a GET request to `path`, a part at a time.
 
-        The status is a success or in `allow`.
+        The status is a success or in `allow`, and `most` is the most bytes.
         The file appears only when the full body arrived.
         """
-        request = self._request(url, params=None, headers=headers, policy=policy)
+        request = self._request(url, params=None, headers=None, policy=None)
         path.parent.mkdir(parents=True, exist_ok=True)
 
         def write(response: httpx.Response) -> httpx.Response:
@@ -239,13 +220,14 @@ class Client:
                 with os.fdopen(handle, "wb") as file:
                     for chunk in response.iter_bytes(CHUNK):
                         file.write(chunk)
+                        _check_length(response, file.tell(), most)
                 state.replace(temporary, path)
             except BaseException:
                 temporary.unlink()
                 raise
             return response
 
-        return self._send(request, policy, write)
+        return self._send(request, None, write)
 
     def _request(
         self,
@@ -277,6 +259,7 @@ class Client:
     ) -> T:
         host = request.url.host
         rules = policy or policy_of(str(request.url))
+        follow_redirects &= rules.redirects != "none"
         retries = 0 if self._probe else rules.tries - 1
         tried = f"after {retries} retries" if retries else "to one request"
         attempt = -1
@@ -292,6 +275,7 @@ class Client:
                     response.extensions["attempts"] = attempt + 1
                     status = response.status_code
                     _check_limit(rules, response)
+                    policies.check_redirects(rules, response)
                     reason = _problem(rules, response)
                     is_last = attempt == retries and status not in RETRY_STATUSES
                     if reason is None or is_last:
@@ -307,7 +291,7 @@ class Client:
                 continue
             except httpx.RequestError as error:
                 raise _no_answer(host, error) from error
-            asked = retry_after(response)
+            asked = policies.retry_after(response)
             if asked is not None and asked > MAX_RETRY_AFTER:
                 raise _limit(host, reason, f"and asked for a wait of {asked:.0f} s")
             if attempt == retries:
@@ -342,6 +326,17 @@ class Client:
 def _read(response: httpx.Response) -> httpx.Response:
     response.read()
     return response
+
+
+def _check_length(response: httpx.Response, length: int, most: float) -> None:
+    if length > most:
+        message = f"{response.url.host} gave more than {most} bytes for one file."
+        raise ServiceFailedError(
+            message,
+            not_done="the command did not keep the file.",
+            next_step="open the address in a browser.",
+            code="bad_answer",
+        )
 
 
 def _read_part(response: httpx.Response) -> httpx.Response:

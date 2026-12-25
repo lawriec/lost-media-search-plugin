@@ -5,7 +5,6 @@ CommentStreams, and its semantic data tells the article of a comment. Fandom has
 interface of its own.
 """
 
-import re
 import unicodedata
 from collections.abc import Callable, Iterator, Sequence
 from dataclasses import asdict, dataclass, field
@@ -24,7 +23,7 @@ ARTICLES = 0
 # The most pages with comments of one article of Fandom, with 20 comments each.
 MOST_PAGES = 50
 ROWS = 500
-SHOWN_TITLE = re.compile(r"\s*\{\{DISPLAYTITLE:.*?\}\}\s*\Z", re.DOTALL)
+SHOWN_TITLE = "{{DISPLAYTITLE:"
 
 type Data = dict[str, Any]
 
@@ -250,10 +249,17 @@ def _comment(client: http.Client, wiki: Wiki, page: Data, facts: Data) -> Commen
     return Comment(
         author=author.get("user", ""),
         created=utc(int(facts["Creation date"][0]["timestamp"])),
-        text=SHOWN_TITLE.sub("", wiki_pages.text_of(newest)).strip(),
+        text=_with_no_title(wiki_pages.text_of(newest)),
         title=title[0] if title else None,
         edited=edited,
     )
+
+
+def _with_no_title(text: str) -> str:
+    """Remove the template at the end of a comment that gives the page its title."""
+    start = text.rfind(SHOWN_TITLE)
+    is_last = start >= 0 and text.find("}}", start) == len(text.rstrip()) - 2
+    return (text[:start] if is_last else text).strip()
 
 
 def _fandom(client: http.Client, wiki: Wiki, article: Article) -> None:

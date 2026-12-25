@@ -12,7 +12,12 @@ from pathlib import Path
 import numpy as np
 
 from lost_media_toolkit.client import ffmpeg, files, process, terminal
-from lost_media_toolkit.models.errors import InvalidInputError, ServiceFailedError
+from lost_media_toolkit.models.errors import (
+    InvalidInputError,
+    ServiceFailedError,
+    ToolkitError,
+    no_usable_input,
+)
 from lost_media_toolkit.models.timestamps import clock
 from lost_media_toolkit.services import sound_marks
 
@@ -38,6 +43,7 @@ SHORTEST, LONGEST = 10, 30
 # A shorter clip gives too few marks at the slowest speed.
 LEAST_SECONDS = 1
 NOTHING_COMPARED = "the command compared no sound."
+ALL_OF_IT = "give a recording that holds all of the clip."
 
 
 @dataclass(frozen=True)
@@ -150,12 +156,17 @@ def _verdict(score: float) -> str:
 def _places(
     recording: Path, score: np.ndarray, speeds: np.ndarray, count: int
 ) -> Iterator[Match]:
-    """Give the best places. The first one is there also when nothing agrees."""
+    """Give the best places. The first one is there also when nothing agrees.
+
+    The sound of a film can start after its picture, and a time is one of the film.
+    """
+    late = ffmpeg.sound_start(recording) if ffmpeg.probe(recording).has_video else 0
     for number in range(count):
         best = int(score.argmax())
         if number and score[best] <= 0:
             return
-        at, shown = round(best * HOP / RATE, 1), round(float(score[best]), 2)
+        at = round(late + best * HOP / RATE, 1)
+        shown = round(float(score[best]), 2)
         yield Match(
             recording=str(recording),
             at=at,
@@ -225,16 +236,30 @@ def _read_clip(path: Path, folder: Path, speeds: tuple[float, float]) -> Clip:
     return Clip(sound, speeds)
 
 
-def _use(recording: Path, clip: Clip, folder: Path, count: int) -> list[Match] | str:
-    """Give the best places in a recording, or the reason why it is not usable."""
+def _use(recording: Path, clip: Clip, folder: Path, count: int) -> list[Match]:
+    """Give the best places in a recording, or stop when it is not usable."""
     samples = folder / "recording"
+    if not ffmpeg.probe(recording).has_audio:
+        message = "it has no sound."
+        raise _no_sound(message, ALL_OF_IT)
     try:
         ffmpeg.extract_samples(recording, samples, rate=RATE)
     except ServiceFailedError as error:
-        return f"its sound cannot be read: {error.message}"
+        if error.code != "program_failed":
+            raise
+        message = f"its sound cannot be read: {error.message}"
+        raise InvalidInputError(
+            message, not_done=NOTHING_COMPARED, next_step=ALL_OF_IT, code="not_media"
+        ) from error
     # A recording can be a slower or a faster copy of the clip alone.
     if samples.stat().st_size // SAMPLE_BYTES < len(clip.sound) * clip.speeds[0]:
-        return "it is shorter than the clip at each speed."
+        message = "it is shorter than the clip at each speed."
+        raise InvalidInputError(
+            message,
+            not_done=NOTHING_COMPARED,
+            next_step=ALL_OF_IT,
+            code="invalid_input",
+        )
     return list(_places(recording, *_search(samples, clip), count))
 
 
@@ -248,17 +273,19 @@ def compare(
     """Search each recording for the clip, and give at most `limit` places in each."""
     for path in (clip_path, *recordings):
         files.require_file(path, not_done=NOTHING_COMPARED)
-    # A wrong file stops the command here, before the long work.
-    with_sound = {path: ffmpeg.probe(path).has_audio for path in recordings}
+    paths = list(dict.fromkeys(recordings))
+    errors: list[ToolkitError] = []
     with process.temporary_folder() as name:
         folder = Path(name)
         clip = _read_clip(clip_path, folder, speeds)
         result = Comparison(str(clip_path), round(len(clip.sound) / RATE, 1))
-        for number, (path, has_sound) in enumerate(with_sound.items(), start=1):
-            terminal.progress(f"recording {number} of {len(with_sound)}: {path.name}")
-            used = _use(path, clip, folder, limit) if has_sound else "it has no sound."
-            if isinstance(used, str):
-                result.skipped.append(Skipped(str(path), used))
+        for number, path in enumerate(paths, start=1):
+            terminal.progress(f"recording {number} of {len(paths)}: {path.name}")
+            try:
+                used = _use(path, clip, folder, limit)
+            except (InvalidInputError, ServiceFailedError) as error:
+                result.skipped.append(Skipped(str(path), error.message))
+                errors.append(error)
                 continue
             _warn_of_the_speed(used[0], speeds)
             result.matches += used
@@ -267,6 +294,6 @@ def compare(
             f"{Path(each.recording).name}: {each.reason}" for each in result.skipped
         )
         message = f"no recording is usable. {reasons}"
-        raise _no_sound(message, "give a recording that holds all of the clip.")
+        raise no_usable_input(message, errors, not_done=NOTHING_COMPARED)
     result.matches.sort(key=lambda match: match.score, reverse=True)
     return result

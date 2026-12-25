@@ -50,28 +50,33 @@ The table has each option for a thing that more than one command can have, and t
 | --- | --- | --- | --- |
 | `at` and `time` | A time in media, as a number of seconds and as `HH:MM:SS`. An object that has more than one time has one object with the two fields for each | `find-clip`, `frame` (`picture` is the time of the picture), `ask` (`start` and `end` of `range`), `compare` (`start` and `end` of a part) | `timestamps.media_time` |
 | `duration` | The length of media or of a part of it, as a number of seconds | `ask`, `compare`, `find-clip`, `frame`, `search`, `transcribe --dry-run` | None |
-| `timestamp`, `first`, `last`, `date`, `created`, `edited`, `last_post`, `capture_time`, `requested`, `attempts`, and `time` in the ledger and in the search log | A date and time in UTC in the form of ISO 8601, such as `2026-12-24T19:53:39Z`. A date with no known time is a day, such as `2026-12-24`, and `requested` can be `latest` | `archive`, `forum`, `wiki`, `search`, `torrent get`, `torrent search`, `log`, `check-stop`, and the ledger of the costs | `timestamps.iso` for digits, and `timestamps.iso_time` for a `datetime` |
+| `timestamp`, `first`, `last`, `date`, `created`, `edited`, `last_post`, `requested`, `attempts`, and `time` in the ledger and in the search log | A date and time in UTC in the form of ISO 8601, such as `2026-12-24T19:53:39Z`. A date with no known time is a day, such as `2026-12-24`, and `requested` can be `latest` | `archive`, `forum`, `wiki`, `search`, `torrent get`, `torrent search`, `log`, `check-stop`, and the ledger of the costs | `timestamps.iso` for digits, and `timestamps.iso_time` for a `datetime` |
 | `since`, `until` | The period that the user gave, or the period of a gap, in the same form. A year is `2005` and a month is `2005-06` | `archive`, `forum list`, `forum search`, `search`, `wiki history`, `wiki log` | `timestamps.iso` |
-| `file` | One of the files that the user gave, in a result about more than one file. `find-clip` names the long one `recording` | `compare`, `game-names` | None |
+| `file` | One of the files that the user gave, in a result about more than one file. `find-clip` names the long one `recording` | `compare`, `game-names`, `text` | None |
 | `score` and `verdict` | How well two recordings agree, from about 0 to 1, and what the score proves: `match`, `weak` or `none` | `compare`, `find-clip` | None |
 | `speed` | The factor between two recordings. 1.04 means that the clip, or the second file, plays 4% faster | `compare`, `find-clip` | None |
-| `source` | The file or the address that the user gave, as a text | `ask`, `captions`, `frame`, `text`, `transcribe --dry-run` | None |
+| `source` | The file or the address that the user gave, as a text. A command that takes only files has `file` | `ask`, `captions`, `frame`, `transcribe --dry-run` | None |
 | `sources` | The sources of one question. Each row has `name`, such as `source 1`, and the fields `source`, `kind`, `duration` and `range` | `ask`, and the ledger of the costs | `AskedMedia.as_dict` |
-| `source` of a row in `pages` | The place that gave the page: `live` or `wayback` | `forum thread` | None |
+| `archive` | The archive that has the page or the capture: `wayback` or `commoncrawl`. In `forum thread`, it is null for a page from the site, and `timestamp` is then also null | `archive`, `forum thread` | None |
 | `more` | True when the site has more rows that the command did not read | `forum list`, `forum thread`, `torrent search` (for each index, or null when the index does not tell), `wiki comments` | None |
 | `characters` | The number of characters of the text of a page | `browser`, `text`, `wiki page` | None |
 | `link_count` | The number of the links of a page | `browser`, `text` | None |
 | `frames` of a result | Each frame of a video in a file, with its times and its `path` | `frame` | None |
 | `frames` of a row in `pages` | The address of each frame of an HTML page | `text` | None |
 | `frame_count`, `of` | The number of preview frames on a sheet, and the number that the item has | `sheet` | None |
-| `skipped` | Each input that the command cannot use, as `file`, `recording`, `item` or `source`, with its `reason`, which is a sentence. The other inputs still give a result | `compare`, `find-clip`, `sheet`, `text` | None |
+| `skipped` | Each input that the command cannot use, as `file`, `recording` or `item`, with its `reason`, which is a sentence. The other inputs still give a result | `compare`, `find-clip`, `sheet`, `text` | None |
 | `charset` | The name of the charset that decoded a page, in small letters. For a file that is not text, it is the one of the header, or null | `archive get`, `text` | `pages.decode` |
 | `path` | The main file or folder of a result, or of one row | Each command that writes a file | None |
 | `seconds` | How long a call to a service took | `ask` | None |
 | `stopped_reason` | `complete`, or the code of the error that stopped the work | `torrent get` | None |
 | `not_read` | What the command did not read. In `forum search`, it has the sites. In `wiki`, each row has `title` and `code`, which is the code of the error, or null when there was none. In `check-stop`, it has `line` and `text` | `forum search`, `wiki comments`, `wiki page`, `check-stop` | None |
 | `text_path`, `screenshot_path`, `diff_path` | A second file of the same result or row, with its kind before `_path` | `archive get`, `browser`, `archive changes` | None |
-| `size` | A size in bytes | `archive get`, `torrent`, `wiki` | None |
+| `size` | A size in bytes | `archive get`, `archive list` (in `crawls_not_read`), `torrent`, `wiki` | None |
+| `truncated` | True for a capture that holds only a part of its file, and null when the archive does not tell | `archive get`, `archive list` | None |
+| `attempt_count` | How many times the command sent the request. `attempts` has the dates of the attempts | `ask` | None |
+| `reply_count` | The number of the replies of a thread, as the site counts them, or null | `forum list`, `forum thread` | None |
+| `search_url` | The search page of an index, for a browser | `torrent search` | None |
+| `error` | The code of the error that stopped one part of the work, or null | `archive` (for each archive), `torrent search` (for each index), and the search log | `Result.error` for the search log |
 | `resume_key` | The value for `--resume`, or null at the end | `archive list`, `wiki` | `state.keep_next_part` |
 | `files` of the envelope | Each file that the command wrote. `files` in the result has the files that the user gave | Each command, and `compare` and `game-names` | `Result.files` |
 

@@ -7,7 +7,12 @@ from typing import NamedTuple, TypedDict
 
 import click
 
-from lost_media_toolkit.commands.params import DAY, ListType, check_period, join
+from lost_media_toolkit.commands.params import (
+    ListType,
+    check_period,
+    date_options,
+    join,
+)
 from lost_media_toolkit.models.codes import InputCode
 from lost_media_toolkit.models.errors import InvalidInputError
 from lost_media_toolkit.models.results import Result
@@ -129,19 +134,7 @@ OPTIONS = (
         help=f"The page of results, from 1 to {MAX_PAGE}. Each page is one more paid "
         "call.",
     ),
-    click.option(
-        "--from",
-        "since",
-        type=DAY,
-        help="Only pages with a date from this year, month or day, such as 2005, "
-        "2005-06 or 2005-06-01.",
-    ),
-    click.option(
-        "--to",
-        "until",
-        type=DAY,
-        help="Only pages with a date up to this year, month or day.",
-    ),
+    date_options,
     click.option(
         "--site",
         type=ListType(SiteType()),

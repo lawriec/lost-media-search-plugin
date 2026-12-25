@@ -70,11 +70,12 @@ MIDNIGHT = "T00:00:00Z"
 TAG = re.compile(r"</?[a-zA-Z][^<>]*>")
 
 
-def search(query: Query, ledger: Ledger) -> Found:
+def search(query: Query, ledger: Ledger, paid: list[Found] | None = None) -> Found:
     """Send one paid search, and give what it found.
 
     The cost limit stops the search before the request, and the ledger gets the
-    line as soon as the answer arrives. A failure there still gives the paid answer.
+    line as soon as the answer arrives. A failure there still gives the paid answer,
+    in the error and in `paid`.
     """
     key = config.require_kagi_key()
     charge = prices.kagi()
@@ -90,7 +91,7 @@ def search(query: Query, ledger: Ledger) -> Found:
                 refused=refusals.append,
             )
         if response.is_success:
-            _count(ledger, charge, query, response)
+            _count(ledger, charge, query, response, [] if paid is None else paid)
         _check(response)
         return _found(query, _groups(response))
     except RateLimitedError as error:
@@ -105,7 +106,11 @@ def search(query: Query, ledger: Ledger) -> Found:
 
 
 def _count(
-    ledger: Ledger, charge: Charge, query: Query, response: httpx.Response
+    ledger: Ledger,
+    charge: Charge,
+    query: Query,
+    response: httpx.Response,
+    paid: list[Found],
 ) -> None:
     """Put the search into the ledger, or stop with the paid answer in the error."""
     try:
@@ -113,6 +118,7 @@ def _count(
     except ToolkitError as error:
         with contextlib.suppress(ServiceFailedError):
             found = _found(query, _groups(response))
+            paid.append(found)
             rows = [*found.results, *found.videos, *found.archived, *found.channels]
             error.partial = Partial(
                 result={"results": [row.as_dict() for row in rows]},

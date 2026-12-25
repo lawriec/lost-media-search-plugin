@@ -7,7 +7,12 @@ from pathlib import Path
 
 from lost_media_toolkit.client import ffmpeg, files, process, terminal
 from lost_media_toolkit.models.codes import InputCode
-from lost_media_toolkit.models.errors import InvalidInputError, ServiceFailedError
+from lost_media_toolkit.models.errors import (
+    InvalidInputError,
+    ServiceFailedError,
+    ToolkitError,
+    no_usable_input,
+)
 from lost_media_toolkit.models.media import Media
 from lost_media_toolkit.models.timestamps import media_time
 from lost_media_toolkit.services import recording_rows
@@ -21,6 +26,7 @@ from lost_media_toolkit.services.shared_parts import (
 )
 
 NOTHING_COMPARED = "the command compared no recordings."
+TWO_FILES = "give two different audio or video files or more."
 LEAST_FILES = 2
 SHORTEST_FILE = WINDOW / recording_rows.ROWS_A_SECOND
 # The sound and the picture are one part when their times agree to this number of
@@ -106,7 +112,12 @@ def _read(path: Path, *, is_first: bool) -> recording_rows.Recording:
     try:
         return _read_streams(path, media, is_first=is_first)
     except ServiceFailedError as error:
-        failure = error
+        # After a time limit, the same work with one stream needs too much time again.
+        if error.code != "program_failed":
+            raise
+        failure = _unusable(error.message, "not_media")
+    if not (media.has_audio and media.has_video):
+        raise failure
     for lost, alone in (
         ("sound", replace(media, has_audio=False)),
         ("picture", replace(media, has_video=False)),
@@ -116,7 +127,9 @@ def _read(path: Path, *, is_first: bool) -> recording_rows.Recording:
         except ServiceFailedError:
             continue
         if recording.sound or recording.picture:
-            terminal.warn(f"ffmpeg cannot decode the {lost} of {path.name}.")
+            terminal.warn(
+                f"ffmpeg cannot decode the {lost} of {path.name}: {failure.message}"
+            )
             return recording
     raise failure
 
@@ -135,16 +148,21 @@ def _read_streams(
         )
 
 
-def _why_not(recording: recording_rows.Recording) -> str | None:
-    """Give the reason why the search cannot use a recording, or None."""
+def _check(recording: recording_rows.Recording) -> None:
+    """Stop for a recording that the search cannot use."""
     if not recording.sound and not recording.picture:
-        return "it has no sound and no moving picture."
+        message = "it has no sound, or only silence, and no moving picture."
+        raise _unusable(message, "no_sound")
     if recording.seconds < SHORTEST_FILE:
-        return (
-            f"it is shorter than {SHORTEST_FILE:g} s. "
-            "`lmt find-clip` finds a short sound in a long recording."
-        )
-    return None
+        message = f"it is shorter than {SHORTEST_FILE:g} s. "
+        message += "`lmt find-clip` finds a short sound in a long recording."
+        raise _unusable(message)
+
+
+def _unusable(message: str, code: InputCode = "invalid_input") -> InvalidInputError:
+    return InvalidInputError(
+        message, not_done=NOTHING_COMPARED, next_step=TWO_FILES, code=code
+    )
 
 
 def _at(part: Part, time: float) -> float:
@@ -232,7 +250,7 @@ def compare(paths: Sequence[Path]) -> Comparison:
         files.require_file(path, not_done=NOTHING_COMPARED)
     if len(paths) < LEAST_FILES:
         message = "the command has only one file."
-        raise _too_few(message)
+        raise _unusable(message)
     result = Comparison()
     recordings = _read_all(paths, result)
     matched: dict[Path, list[Held]] = {path: [] for path in recordings}
@@ -299,18 +317,15 @@ def _read_all(
 ) -> dict[Path, recording_rows.Recording]:
     """Read each file, and write into the result which files the command can use."""
     recordings: dict[Path, recording_rows.Recording] = {}
-    code: InputCode = "invalid_input"
+    errors: list[ToolkitError] = []
     for number, path in enumerate(paths, start=1):
         terminal.progress(f"file {number} of {len(paths)}: {path.name}")
         try:
             recording = _read(path, is_first=not recordings)
+            _check(recording)
         except (InvalidInputError, ServiceFailedError) as error:
             result.skipped.append(Skipped(str(path), error.message))
-            code = "not_media"
-            continue
-        reason = _why_not(recording)
-        if reason:
-            result.skipped.append(Skipped(str(path), reason))
+            errors.append(error)
             continue
         recordings[path] = recording
         heard, seen = bool(recording.sound), bool(recording.picture)
@@ -318,14 +333,6 @@ def _read_all(
         result.files.append(Compared(str(path), length, sound=heard, picture=seen))
     if len(recordings) < LEAST_FILES:
         reasons = [f"{Path(each.file).name}: {each.reason}" for each in result.skipped]
-        raise _too_few(" ".join(["fewer than two files are usable.", *reasons]), code)
+        message = " ".join(["fewer than two files are usable.", *reasons])
+        raise no_usable_input(message, errors, not_done=NOTHING_COMPARED)
     return recordings
-
-
-def _too_few(message: str, code: InputCode = "invalid_input") -> InvalidInputError:
-    return InvalidInputError(
-        message,
-        not_done=NOTHING_COMPARED,
-        next_step="give two different audio or video files or more.",
-        code=code,
-    )

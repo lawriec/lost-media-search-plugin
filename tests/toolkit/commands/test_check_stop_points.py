@@ -175,6 +175,7 @@ def test_a_line_tried_with_no_route_is_the_same_as_no_line(
         "The tapes at the Paley Center",
         "Check your old VHS tapes for the episode",
         "Read the microfilm at the library",
+        "Search the frame in Google Lens, Yandex Images and TinEye",
     ],
 )
 def test_a_step_that_is_no_page_is_no_point(
@@ -197,6 +198,54 @@ def test_a_closed_entry_is_no_point(tmp_path: Path) -> None:
     text = entry("a plain request").replace("State: open", "State: done")
 
     assert told(long_run(tmp_path, entries=text)) == []
+
+
+@pytest.mark.parametrize(
+    "state", ["done (2026-12-24)", "done by the user on 2026-12-24", "Closed (no copy)"]
+)
+def test_an_entry_that_seems_closed_is_in_the_list_and_is_no_point(
+    tmp_path: Path, state: str
+) -> None:
+    """A point must show a step that the agent forgot."""
+    text = entry("a plain request").replace("open on 2026-12-24", state)
+
+    result = check(long_run(tmp_path, entries=text))
+
+    assert result["points"] == []
+    assert len(result["open_entries"]) == 1
+
+
+@pytest.mark.parametrize(
+    "lead",
+    [
+        "- L1 | high | a tape | F8 | closed (no copy)",
+        "- L1 | high | a tape | F8 | done (F2)",
+        "- L1 | high | a tape | F8 | closed by F2",
+        "### L1: a tape (closed)\n\n- Priority: high",
+        "### Closed leads\n\n- L1 | high | a tape | F8 | read it",
+    ],
+)
+def test_a_lead_that_seems_closed_is_no_point(tmp_path: Path, lead: str) -> None:
+    """The form of the state is not clear, so only the list has the lead."""
+    result = check(with_leads(tmp_path, lead))
+
+    assert result["points"] == []
+    assert len(result["open_leads"]) == 1
+
+
+def test_a_closed_lead_closes_no_other_lead(tmp_path: Path) -> None:
+    """The heading of the first lead is above the second one."""
+    leads = ("### L1: a tape (closed)\n", "### L2: a film\n\n- Priority: high\n")
+
+    assert told(with_leads(tmp_path, *leads)) == [f"L2 (high) {NO_ENTRY}"]
+
+
+@pytest.mark.parametrize("state", ["done in part", "done (partly)", "closed captions"])
+def test_a_lead_that_is_done_in_part_is_a_point(tmp_path: Path, state: str) -> None:
+    """The work is not complete."""
+    lead = f"- L1 | high | a tape | F8 | {state}"
+
+    assert told(with_leads(tmp_path, lead)) == [f"L1 (high) {NO_ENTRY}"]
 
 
 def test_an_entry_in_one_line_is_read(tmp_path: Path) -> None:
@@ -318,6 +367,12 @@ BLIND = "- Discord, `clown`, 2026-12-24: blind spot, it needs an account\n"
         ),
         ("- F4 | a tape", "", "1 finding (F4)"),
         ("- F1 | a tape\n- F3 | a film", "- none", "2 findings"),
+        ("### F1: A tape\n\n- F7 of the old report agrees", "", "1 finding (F1)"),
+        (
+            "",
+            "- YouTube: 0\n- Facebook is a blind spot\n- Discord — blind spot — no key",
+            "1 dead end",
+        ),
         ("", "1. YouTube: 0\n2. BNA: 0\n\n### Blind spots\n\n- Discord", "2 dead ends"),
         ("", " 9. YouTube: 0\n10. BNA: 0", "2 dead ends"),
         ("", "- YouTube: 0\n\n---\n\n- BNA: 0", "2 dead ends"),

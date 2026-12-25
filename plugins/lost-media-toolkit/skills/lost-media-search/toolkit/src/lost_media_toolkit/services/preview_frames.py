@@ -18,11 +18,13 @@ from urllib.parse import unquote, urlsplit
 import numpy as np
 
 from lost_media_toolkit.client import contact_sheet, files, http, terminal
+from lost_media_toolkit.models.codes import InputCode
 from lost_media_toolkit.models.errors import (
     InvalidInputError,
     Partial,
     ServiceFailedError,
     ToolkitError,
+    no_usable_input,
 )
 from lost_media_toolkit.models.results import count_text
 from lost_media_toolkit.models.timestamps import clock
@@ -34,6 +36,10 @@ IDENTIFIER = re.compile(r"[A-Za-z0-9_][A-Za-z0-9._-]*")
 FRAME = re.compile(r"[^/]+\.thumbs/(?P<video>.+)_(?P<at>[0-9]+)\.jpg")
 FORMAT = "Thumbnail"
 NOT_DONE = "the command made no sheet."
+CHECK_ITEM = (
+    f"check the identifiers. The page of an item is {SITE}/details/<identifier>."
+)
+SMALLER_ITEM = "give an item with fewer frames, or watch the item on its page."
 MOST_FRAMES = 300
 MEGABYTE = 10**6
 MOST_IN_ITEM = 500 * MEGABYTE
@@ -107,11 +113,15 @@ class Skipped:
 
 @dataclass
 class Made:
-    """The sheets, the items with no frames, and the items that the command skipped."""
+    """The sheets, the items with no frames, and the items that the command skipped.
+
+    `problem` is the code of the service when it failed for one of these items.
+    """
 
     sheets: list[Sheet] = field(default_factory=list)
     no_frames: list[str] = field(default_factory=list)
     skipped: list[Skipped] = field(default_factory=list)
+    problem: str | None = None
 
     def heading(self) -> str:
         """Give the number of sheets, and the items that have none."""
@@ -145,11 +155,17 @@ class Made:
     def data(self) -> dict[str, object]:
         """Give the fields of the JSON result."""
         sheets = [{**asdict(sheet), "path": str(sheet.path)} for sheet in self.sheets]
-        return {**asdict(self), "sheets": sheets}
+        skipped = [asdict(each) for each in self.skipped]
+        return {"sheets": sheets, "no_frames": self.no_frames, "skipped": skipped}
 
 
-class _UnusableError(Exception):
-    """An item that can give no sheet, with the reason as its text."""
+class _UnusableError(InvalidInputError):
+    """An item that can give no sheet. Each other wrong input stops the command."""
+
+    def __init__(self, reason: str, code: InputCode = "invalid_input") -> None:
+        """Keep the reason, and the next step for it."""
+        step = SMALLER_ITEM if code == "too_large" else CHECK_ITEM
+        super().__init__(reason, not_done=NOT_DONE, next_step=step, code=code)
 
 
 def _not_an_item(text: str) -> NoReturn:
@@ -223,10 +239,10 @@ def _frames(client: http.Client, item: str) -> list[Frame]:
     size = sum(frame.size for frame in public)
     if size > MOST_IN_ITEM:
         reason = (
-            f"its {len(public)} frames have {size // MEGABYTE} MB, and the most is "
-            f"{MOST_IN_ITEM // MEGABYTE} MB."
+            f"its {len(public)} frames have {size} bytes, and the most is "
+            f"{MOST_IN_ITEM} bytes."
         )
-        raise _UnusableError(reason)
+        raise _UnusableError(reason, "too_large")
     return sorted(public, key=lambda frame: (frame.video, frame.at))
 
 
@@ -257,7 +273,9 @@ def _pictures(
     the zip file, because such a path can lead to another folder.
     """
     with files.part_file(out) as path:
-        client.download(f"{SITE}/compress/{item}/formats={FORMAT.upper()}", path)
+        client.download(
+            f"{SITE}/compress/{item}/formats={FORMAT.upper()}", path, most=MOST_IN_ITEM
+        )
         try:
             with zipfile.ZipFile(path) as archive:
                 return [_picture(archive, frame.name, job.columns) for frame in frames]
@@ -310,16 +328,11 @@ def _sheet(client: http.Client, item: str, job: Job, out: Path | None) -> Sheet 
     return Sheet(item, count, len(frames), list(videos.values()), path)
 
 
-def _nothing(made: Made, failed: ServiceFailedError | None) -> ToolkitError:
+def _nothing(made: Made, errors: list[ToolkitError]) -> ToolkitError:
     """Give the error of a command that could use no item."""
     reasons = " ".join(f"{each.item}: {each.reason}" for each in made.skipped)
-    error = failed or InvalidInputError(
-        f"no item gives a sheet. {reasons}",
-        not_done=NOT_DONE,
-        next_step="check the identifiers. The page of an item is "
-        f"{SITE}/details/<identifier>.",
-        code="invalid_input",
-    )
+    message = f"no item gives a sheet. {reasons}"
+    error = no_usable_input(message, errors, not_done=NOT_DONE)
     error.partial = Partial(made.data())
     return error
 
@@ -333,7 +346,9 @@ def _stop(error: ToolkitError, made: Made, left: list[str], out: Path | None) ->
     if out is not None and len(left) == 1:
         # With one item, --out is a file and not the folder.
         rest += f" --out {shlex.quote(str(out))}"
-    error.continue_with(f"run the command for the other items: {rest}")
+    error.continue_with(
+        f"run the command with the same options for the other items: {rest}"
+    )
     error.partial = Partial(made.data(), made.paths(), made.text())
 
 
@@ -346,7 +361,7 @@ def make(job: Job) -> Made:
     several = len(items) > 1
     files.check_out(job.out, folder=several)
     made = Made()
-    failed = None
+    errors: list[ToolkitError] = []
     with http.Client() as client:
         for place, item in enumerate(items):
             if several:
@@ -354,10 +369,8 @@ def make(job: Job) -> Made:
             out = job.out / f"{item}.png" if job.out and several else job.out
             try:
                 sheet = _sheet(client, item, job, out)
-            except _UnusableError as error:
-                made.skipped.append(Skipped(item, str(error)))
-            except ServiceFailedError as error:
-                failed = failed or error
+            except (_UnusableError, ServiceFailedError) as error:
+                errors.append(error)
                 made.skipped.append(Skipped(item, error.message))
             except ToolkitError as error:
                 _stop(error, made, items[place:], out if several else None)
@@ -368,8 +381,11 @@ def make(job: Job) -> Made:
                 else:
                     made.sheets.append(sheet)
     if not made.sheets and not made.no_frames:
-        raise _nothing(made, failed)
-    if failed is not None:
+        raise _nothing(made, errors)
+    made.problem = next(
+        (each.code for each in errors if isinstance(each, ServiceFailedError)), None
+    )
+    if made.problem is not None:
         terminal.warn(
             "the Internet Archive failed for one or more of the skipped items. Run the "
             "command for them again."

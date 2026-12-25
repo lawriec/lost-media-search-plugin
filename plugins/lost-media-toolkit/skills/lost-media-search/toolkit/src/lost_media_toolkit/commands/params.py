@@ -225,6 +225,24 @@ def period_options[F: Callable[..., Result]](func: F) -> F:
     return first(last(func))
 
 
+def date_options[F: Callable[..., Result]](func: F) -> F:
+    """Add --from and --to for a search, whose service takes only a day."""
+    last = click.option(
+        "--to",
+        "until",
+        type=DAY,
+        help="Only pages with a date up to this year, month or day.",
+    )
+    first = click.option(
+        "--from",
+        "since",
+        type=DAY,
+        help="Only pages with a date from this year, month or day, such as 2005, "
+        "2005-06 or 2005-06-01.",
+    )
+    return first(last(func))
+
+
 def check_period(since: str | None, until: str | None) -> None:
     """Stop when a period starts after its end."""
     if since is not None and until is not None and after(since, until):

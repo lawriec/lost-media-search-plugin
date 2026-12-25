@@ -3,7 +3,7 @@
 import time
 
 import pytest
-from lost_media_toolkit.models.clean_text import clean
+from lost_media_toolkit.models.clean_text import clean, file_text
 
 SHORT_TIME = 2.0
 
@@ -56,6 +56,19 @@ SHORT_TIME = 2.0
             "http://a.org/0123456789abcdef0123/announce",
             "http://a.org/***/announce",
         ),
+        ("https://a.org/0123456789abcdef0123/scrape", "https://a.org/***/scrape"),
+        (
+            "https://a.org/announce/0123456789abcdef0123",
+            "https://a.org/announce/***",
+        ),
+        (
+            "magnet:?tr=https%3A%2F%2Fa.org%2Fannounce%2F0123456789abcdef0123&dn=b",
+            "magnet:?tr=https%3A%2F%2Fa.org%2Fannounce%2F***&dn=b",
+        ),
+        (
+            "https://a.org/oembed?url=https%3A%2F%2Fann%3Apw%40b.org%2F%40one.two",
+            "https://a.org/oembed?url=https%3A%2F%2Fb.org%2F%40one.two",
+        ),
     ],
 )
 def test_a_cleaned_text_has_no_sign_in(text: str, cleaned: str) -> None:
@@ -95,6 +108,9 @@ def test_a_cleaned_text_has_no_sign_in(text: str, cleaned: str) -> None:
         "Batman:Year.mp4@10.5-20.5",
         "a.mp4@0:5-0:9,me@home.mp4@0:1-0:2",
         '"exact words" site:a.org',
+        "https://a.org/oembed?url=https%3A%2F%2Fb.org%2F%40scout.2015%2Fvideo%2F67",
+        "https://a.org/find?q=uploader%3Ajoe%40mail.com&fl=identifier",
+        "https://a.org/announce/newsletter2024",
     ],
 )
 def test_a_cleaned_text_keeps_each_other_word(text: str) -> None:
@@ -121,3 +137,8 @@ def test_a_long_text_is_cleaned_in_a_short_time(part: str) -> None:
     clean(text)
 
     assert time.process_time() - start < SHORT_TIME
+
+
+def test_the_text_of_a_file_has_its_lines_and_no_control_character() -> None:
+    """UTF-8 cannot write half of a character, so the file has its code."""
+    assert file_text("one\n\ttwo\x1b[1m \x9b \ud83d") == b"one\n\ttwo[1m  \\ud83d"

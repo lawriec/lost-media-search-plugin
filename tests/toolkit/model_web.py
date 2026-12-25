@@ -44,15 +44,15 @@ def lines_of(ledger: Path) -> list[dict]:
 
 
 def fill_disk(monkeypatch: pytest.MonkeyPatch, path: Path) -> None:
-    """Refuse the text of one file, as a full disk does after the check of --out."""
-    write = Path.write_text
+    """Refuse the bytes of one file, as a full disk does after the check of --out."""
+    write = Path.write_bytes
 
-    def fail(self: Path, data: str, encoding: str | None = None) -> int:
+    def fail(self: Path, data: bytes) -> int:
         if self == path:
             raise OSError(errno.ENOSPC, "No space left on device")
-        return write(self, data, encoding=encoding)
+        return write(self, data)
 
-    monkeypatch.setattr(Path, "write_text", fail)
+    monkeypatch.setattr(Path, "write_bytes", fail)
 
 
 def add_upload(web: FakeWeb) -> None:

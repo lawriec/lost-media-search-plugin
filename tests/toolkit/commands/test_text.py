@@ -229,3 +229,15 @@ def test_a_place_that_cannot_be_written_keeps_the_texts_before_it() -> None:
     assert envelope["error"]["code"] == "not_writable"
     assert [page["file"] for page in envelope["result"]["pages"]] == ["a.html"]
     assert envelope["files"] == [str(Path("out", "a.html.txt").resolve())]
+
+
+def test_with_a_charset_of_the_user_a_short_odd_text_is_a_page() -> None:
+    """The end mark of an old DOS file makes a short text look like data."""
+    Path("page.html").write_bytes(b"<p>tape</p>\x1a")
+    Path("photo.html").write_bytes(b"\xff\xd8\xff\xe0\x00\x10JFIF" + bytes(50))
+
+    page = envelope_of("page.html", "--charset", "windows-1252")["result"]["pages"][0]
+    refused = error_of("photo.html", "--charset", "windows-1252")
+
+    assert "tape" in Path(page["path"]).read_text(encoding="utf-8")
+    assert "image/jpeg" in refused["message"]

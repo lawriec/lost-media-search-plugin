@@ -50,7 +50,8 @@ A page that opens and holds no post must not look like an empty thread.
 - A page with no post, a post with no place for its author or its date, and a list with a count and no thread also give `form_changed`.
 - An account that is gone can have no name, and then `author` is null.
 - The archive does not hide this error, because the reader then needs a correction.
-- The message names `tests/toolkit/commands/test_live_forum.py`, which has a live test of each route.
+- For a capture, the message names the address of the capture, because the reader cannot send the user to the site for it.
+- For a page of a site, the message names `tests/toolkit/commands/test_live_forum.py`, which has a live test of each route.
   Run them in one process, because the pace of a site holds only in one run, as `docs/toolkit.md` tells.
   The workflow `Live readers` runs them each week, and `CONTRIBUTING.md` tells what to do after a failure.
 
@@ -61,7 +62,8 @@ A page that opens and holds no post must not look like an empty thread.
 - The file has a heading for each page with its source, and then each post with its number, author, date, edit, text, links and pictures.
   `text` has the new words of a post, and each quote is apart from it with its author, its links and the address of its post.
   A comment of Reddit also has the number of the post that it answers, so a confirmation of an answer is clear.
-- `pages` has the number, the source, the time of the capture and the count of the posts of each page.
+- `pages` has the `number`, the `archive`, the `timestamp` and the `posts` of each page.
+  `archive` is `wayback` for a capture, and the two are null for a page from the site.
   `missing_pages` has the number and the reason of each page that no source gave.
 - `page_count` is the number of pages of the thread, and `more` tells that the thread has pages after the ones of this call.
 - An error after the first page keeps the pages so far, and names the other pages in `missing_pages`.
@@ -87,6 +89,7 @@ The forum runs on ProBoards, and it has no interface for a program (checked 2026
 - The addresses are `/thread/<id>?page=<n>` and `/board/<id>?page=<n>`, and the words of the title are not necessary.
   A page has 15 posts, or 30 threads and the fixed ones.
 - The interval is 10 s, in `client/policies.py`.
+- The reader knows `reply_count` and `last_post` only from the last page, so without it they are null.
 - A page number after the end gives the last page, so the reader compares the number with the selected page of the page list.
 - A thread or a board that does not exist gives the status 200 and a page with an error message.
   The reader gives `not_found` for it, and `bad_answer` for another message, such as one for a board with a sign-in.
@@ -103,6 +106,8 @@ When a page of a thread does not open, the reader takes its newest good capture 
   So one request with `matchType=prefix` for `/thread/<id>/` gives the captures of all pages.
 - A capture can hold the error page of the forum.
   So the reader tries at most 5 captures of a page, with larger steps to the older ones.
+- The reason in `missing_pages` tells if the archive has no capture, if its captures hold no post, or if it gave no list.
+- The archive gives at most 5,000 captures in one list, and a warning tells when the list is cut.
 - A capture can be older than the last pages of a thread.
   So its count of the pages ends the read only when the forum gives nothing more, and the captures of later pages add to the count.
   A warning tells when the count is not from the forum, and it names captures of much larger page numbers.
@@ -130,7 +135,8 @@ A wiki with no Discussions gives the status 404, and the command gives `not_foun
 - `modificationDate` also changes at a vote, so the time of an edit comes from the newest revision.
 - `getThreads` also gives the categories with their addresses, and `getForum` gives the threads of one category.
   A list has no date of the last post.
-- The Wayback Machine has no posts of the Discussions, so a page that fails is missing.
+- The Wayback Machine has no posts of the Discussions, so a page that fails is missing, and no next step names the archive.
+- A page of a list after the end gives `invalid_input`, as for a thread.
 
 ## Reddit
 
@@ -146,12 +152,11 @@ There is no list of threads, and `lmt forum search` finds them.
   When one list fails, the reader continues with the other one and gives a warning.
   It uses only the address of a full thread, and not the one of a comment or of the data of the page.
 - The reader takes the newest capture that has comments, from at most 5 tries with larger steps to the older ones.
-  With 5 captures or fewer, it tries each one.
   A capture of the present form often has only the first post, because the page loads its comments later.
   When no tried capture has comments, the newest one with the first post is the result.
   When a rate limit of the archive stopped the tries, this result is the partial one of the error `rate_limited`.
-- A thread is one page, with `source` `wayback` and `capture_time`.
-  `replies` is the count of Reddit, and `last_post` is null when the capture does not have all of the comments.
+- A thread is one page, with `archive` `wayback`, so no next step names `--page`.
+  `reply_count` is the count of Reddit, and `last_post` is null when the capture does not have all of the comments.
   A warning then gives the two counts, and names `lmt archive list --match prefix` for the captures of single comments.
 - With no capture that has the thread, the error is `no_capture`, and the next step is the user.
   When the archive itself failed, the error is the one of the archive.
@@ -177,7 +182,7 @@ It sends nothing to the search of a site.
 
 - Each site is one paid request, so each site has its own full list of results.
   `--site` takes the names `forum`, `fandom` and `reddit`, or a part of a site that a reader reads.
-  A place inside another one of the same call gets no request of its own.
+  A place inside another one of the same call, also a subdomain, gets no request of its own.
 - The command uses the options, the request, the rows, the ledger and the log of `lmt search`.
   `search_options.py` and `search_text.py` hold the parts that the two commands share.
 - `groups` has the results of each site, and `thread_url` of a row is the address for `lmt forum thread`, or null for another page.
@@ -185,6 +190,7 @@ It sends nothing to the search of a site.
 - When the service fails for one site, the command continues with the next one, and `not_read` names the site.
   After a refusal, a rate limit, a query that the service cannot use or a ledger that fails, it sends no more, and this error is the one of the command.
   The groups so far are the partial result of the error.
+  When the ledger fails after the service gave its answer, that answer is also a group, because it cost money.
 - With no key, the next step names the web search of the harness with `site:`, and `lmt forum list --match`.
 
 ## The errors
