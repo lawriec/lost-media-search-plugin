@@ -1,6 +1,7 @@
 """The files that `lmt compare` reads, also the odd ones, and its errors."""
 
 import json
+import os
 from pathlib import Path
 
 import numpy as np
@@ -222,6 +223,7 @@ def test_an_error_stops_the_command_before_the_work() -> None:
     assert error_of("one.wav", "one.wav", "--out", "folder")["code"] == "not_writable"
 
 
+@pytest.mark.skipif(os.name != "posix", reason="Windows permits no colon in a name")
 def test_a_name_that_looks_like_a_protocol_is_a_file() -> None:
     """Ffmpeg reads the start of such a name as a protocol."""
     for name in ("one", "two"):
