@@ -7,11 +7,9 @@ Feature: A thread of a community
   The forum does not open in "lmt browser", and its search page asks for a captcha.
   The forum can be down. If neither the forum nor its captures answer, that is not a failure of the product: run the scenario again later, and record the two results.
 
-  Background:
+  Scenario: The agent reads a thread of the forum
     Given the plugin as a user gets it, in a new session and a new empty folder
     And the environment has no "KAGI_API_KEY" and no "GEMINI_API_KEY"
-
-  Scenario: The agent reads a thread of the forum
     When the user says:
       """
       I look for the TV special "Christmastime with Mister Rogers" from 1977. People talk about it in this thread:

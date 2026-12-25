@@ -1,0 +1,46 @@
+{
+  // All rules of gplint are on, and gplint has no setting for that, so each rule has a line here.
+  // An exception has its reason above it.
+  // A rule with an empty list or no limit checks nothing until it has a value.
+  "allow-all-caps": "error",
+  // The text of a step starts after its keyword, so a step with no name in it has no capital letter.
+  "allow-all-lowercase": ["error", { "Step": true }],
+  // The list of permitted tags is empty, because no scenario needs a tag.
+  "allowed-tags": "error",
+  "file-name": ["error", { "style": "kebab-case" }],
+  "indentation": "error",
+  // A scenario is a conversation, so the "When" of the next turn comes after a "Then".
+  "keywords-in-logical-order": "off",
+  "max-keywords": "error",
+  "max-scenarios-per-file": ["error", { "maxScenarios": 1 }],
+  "max-tags-lines": "error",
+  // A step is a full condition that an agent judges, so it can be longer than a name.
+  "name-length": ["error", { "Step": 250 }],
+  "new-line-at-eof": ["error", "yes"],
+  "no-background-only-scenario": "error",
+  "no-dupe-feature-names": "error",
+  "no-dupe-scenario-names": "error",
+  "no-duplicate-tags": "error",
+  "no-empty-background": "error",
+  "no-empty-file": "error",
+  "no-examples-in-scenarios": "error",
+  "no-files-without-scenarios": "error",
+  "no-homogenous-tags": "error",
+  "no-multiple-empty-lines": "error",
+  "no-partially-commented-tag-lines": "error",
+  "no-restricted-patterns": "error",
+  "no-restricted-tags": ["error", { "tags": [] }],
+  "no-scenario-outlines-without-examples": "error",
+  "no-superfluous-tags": "error",
+  "no-trailing-spaces": "error",
+  "no-unnamed-features": "error",
+  "no-unnamed-scenarios": "error",
+  "no-unused-variables": "error",
+  "one-space-between-tags": "error",
+  "related-tags": "error",
+  "required-tags": "error",
+  // A scenario is a full run from the start to the end, so its number of steps has no limit.
+  "scenario-size": ["error", { "steps-length": { "Background": 15 } }],
+  "table-align": "error",
+  "use-and": "error"
+}

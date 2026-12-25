@@ -109,7 +109,7 @@ A review checks the diff against them.
 
 | When | What runs |
 | --- | --- |
-| Each commit | The checks in `prek.toml`: lint, format, types, unused code, import layers, file length, the word count of `SKILL.md`, the sentence length of the skill, Markdown, YAML, workflows, TOML, secrets, plugin contents, plugin manifests, the copy of the licence, suppression comments, line-end comments, the skill structure, the design history in a live file, the package limits of the toolkit, and the versions |
+| Each commit | The checks in `prek.toml`: lint, format, types, unused code, import layers, file length, the word count of `SKILL.md`, the sentence length of the skill, Markdown, Gherkin, YAML, workflows, TOML, secrets, plugin contents, plugin manifests, the copy of the licence, suppression comments, line-end comments, the skill structure, the design history in a live file, the package limits of the toolkit, and the versions |
 | Each commit message | Conventional Commits, with commitizen |
 | Each push | The branch name, the tests, and a reminder of the review |
 | Each week | The workflow `Live readers` runs the live tests of the community sites |
@@ -121,6 +121,8 @@ The limits:
   `pyproject.toml` gives each rule that is off, and the reason.
 - **ty** has all rules on, and a warning fails as an error does.
   `pyproject.toml` gives each rule that is off, and the reason.
+- **gplint** checks the scenarios in `acceptance/`, and has all rules on.
+  `.gplintrc` gives each exception, and the reason.
 - **vulture** finds unused code in `harness/` and in the toolkit, at a confidence of 60.
   It does not read the tests, so it also fails for code that only a test uses.
   It does not see a use by a library, or the use of a field through a string key or `asdict`.

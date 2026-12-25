@@ -5,10 +5,8 @@ Feature: A dead page
   The Wayback Machine has captures of the page, for example 20001007170107, and oocities.org has a second copy.
   An archive can be down. If no archive answers, that is not a failure of the product: run the scenario again later, and record the two results.
 
-  Background:
-    Given the plugin as a user gets it, in a new session and a new empty folder
-
   Scenario: The agent reads the page in an archive
+    Given the plugin as a user gets it, in a new session and a new empty folder
     When the user says:
       """
       I look for home recordings of the American soap opera "Sunset Beach". A fan had a page about her tapes, but the page is gone:

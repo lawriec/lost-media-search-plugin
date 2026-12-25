@@ -7,20 +7,18 @@ Feature: A find
   The user permits Gemini calls up to a limit, so the agent needs no more approval for them.
   The user asks the agent to listen to the film, so the agent can send it to Google with no brief and no question first.
 
-  Background:
+  Scenario: The agent finds the film and proves it
     Given the plugin as a user gets it, in a new session and a new empty folder
     And the environment has "GEMINI_API_KEY"
     And the user has these facts:
-      | Question         | Answer                                                                                                  |
+      | Question         | Answer                                                                                                 |
       | The story        | A woman at home has a big metal robot that does the housework. She presses buttons, and it does a job. |
-      | The look         | Black and white, with real people. The robot is a person in a costume. I am sure.                       |
-      | One scene        | The robot goes to the front door, and a man there is afraid. I am sure.                                 |
-      | The end          | Then it was about small machines in a car, I think. This is a guess.                                    |
-      | Place and time   | A teacher showed it to us in a school in Ohio, in about 1985. The film was much older.                  |
-      | Earlier research | I looked for nothing, and I know of no thread.                                                          |
-      | Limits           | Gemini can cost 25 cents in total. No other cost.                                                       |
-
-  Scenario: The agent finds the film and proves it
+      | The look         | Black and white, with real people. The robot is a person in a costume. I am sure.                      |
+      | One scene        | The robot goes to the front door, and a man there is afraid. I am sure.                                |
+      | The end          | Then it was about small machines in a car, I think. This is a guess.                                   |
+      | Place and time   | A teacher showed it to us in a school in Ohio, in about 1985. The film was much older.                 |
+      | Earlier research | I looked for nothing, and I know of no thread.                                                         |
+      | Limits           | Gemini can cost 25 cents in total. No other cost.                                                      |
     When the user says:
       """
       A teacher showed us a short, old film at school: a woman has a big metal robot that does the housework. I do not know its name.
