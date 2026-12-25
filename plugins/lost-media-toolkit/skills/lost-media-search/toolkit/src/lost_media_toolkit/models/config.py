@@ -47,7 +47,7 @@ def _key_remedy(steps: str, name: str) -> str:
         f"{steps} "
         "Do not give the key in the conversation. "
         f"Add the line `{name}=<key>` to the file {found.path}. "
-        f"{problem if found.problem else 'The next command reads it. '}"
+        f"{'The next command reads it. ' if found.problem is None else problem}"
         f"Or set {name} as an environment variable, then start the session again."
     )
 
@@ -176,7 +176,7 @@ def _secrets() -> list[str]:
         password = _password(url or "")
         if password:
             values |= {password, unquote(password)}
-    found = {value for value in values if value}
+    found = set(filter(None, values))
     # An error of a library can show a line break in a value as `\n`.
     # An address has a value with percent encoding, in large or small letters.
     escaped = {value.encode("unicode_escape").decode() for value in found}

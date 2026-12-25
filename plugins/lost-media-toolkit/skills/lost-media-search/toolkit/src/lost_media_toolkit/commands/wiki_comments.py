@@ -41,7 +41,7 @@ def _article_line(article: Article) -> str:
         return f"missing: {article.title}"
     replies = sum(len(each["replies"]) for each in article.comments)
     old = article.redirected_from
-    moved = f" | redirected from {old}" if old else ""
+    moved = f" | redirected from {old}" if old is not None else ""
     counts = f"{count_text(article.total, 'comment')}, {count_text(replies, 'reply')}"
     return f"{article.title} | {article.url} | {counts}{moved}"
 
@@ -115,7 +115,7 @@ def comments(wiki: str, titles: tuple[str, ...], out: Path | None) -> Result:
     lines = [
         f"{summary}.",
         where,
-        *([left] if left else []),
+        *([] if left is None else [left]),
         *map(_article_line, found.articles),
     ]
     rows = [asdict(each) for each in found.articles]

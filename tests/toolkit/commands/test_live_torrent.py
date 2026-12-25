@@ -5,6 +5,7 @@ Sintel is an open film of the Blender Foundation, under the licence CC BY.
 
 import json
 from pathlib import Path
+from typing import Any
 
 import pytest
 from click.testing import CliRunner
@@ -17,7 +18,7 @@ SINTEL = "magnet:?xt=urn:btih:08ada5a7a6183aae1e09d831df6748d566095a10&dn=Sintel
 SUBTITLES = "Sintel/Sintel.en.srt"
 
 
-def envelope_of(*args: str) -> dict:
+def envelope_of(*args: str) -> dict[str, Any]:
     """Run `lmt torrent` with --json, and give the envelope."""
     result = CliRunner().invoke(main, ["torrent", *args, "--json"])
     return json.loads(result.stdout)

@@ -243,7 +243,8 @@ def page(**options: Unpack[PageOptions]) -> Result:
         terminal.warn(f"{site.name} gives no plain text, so the file has wikitext.")
     data = {"wiki": site.name, "not_read": found.not_read}
     title = found.rows[0]["title"]
-    if wanted.revision and title.casefold() != titles[0].replace("_", " ").casefold():
+    asked = titles[0].replace("_", " ").casefold()
+    if wanted.revision is not None and title.casefold() != asked:
         terminal.warn(f"revision {wanted.revision} is a text of the page {title}.")
     if len(titles) == 1 and not missing:
         result = wiki_text.one_page(found.rows[0], data)

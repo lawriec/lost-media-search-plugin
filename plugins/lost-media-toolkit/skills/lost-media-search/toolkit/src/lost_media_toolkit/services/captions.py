@@ -170,7 +170,7 @@ def convert(source: Path, *, out: Path | None) -> Converted:
             "writes json3 with --sub-format json3.",
         )
     files.check_out(out)
-    lines = [line for cue in _read(source, kind) if (line := _line(cue))]
+    lines = [line for cue in _read(source, kind) if (line := _line(cue)) is not None]
     data = file_text("".join(f"{line}\n" for line in lines))
     path = files.write_result("captions", source.name, "txt", data, out=out)
     return Converted(format=kind, lines=lines, path=path)

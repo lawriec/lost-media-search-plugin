@@ -14,7 +14,7 @@ from lost_media_toolkit.models.threads import (
 
 
 def _quote_lines(quote: Quote) -> Iterator[str]:
-    source = f" ({quote.post_url})" if quote.post_url else ""
+    source = f" ({quote.post_url})" if quote.post_url is not None else ""
     yield f"> {quote.author or 'somebody'} wrote{source}:"
     yield from (f"> {line}".rstrip() for line in quote.text.splitlines())
     yield from (f"> {line}" for line in _address_lines(quote))
@@ -29,8 +29,8 @@ def _address_lines(part: Post | Quote) -> Iterator[str]:
 
 
 def _post_lines(post: Post) -> Iterator[str]:
-    edited = f" | edited {post.edited}" if post.edited else ""
-    answers = f" | reply to #{post.reply_to}" if post.reply_to else ""
+    edited = f" | edited {post.edited}" if post.edited is not None else ""
+    answers = f" | reply to #{post.reply_to}" if post.reply_to is not None else ""
     head = f"--- #{post.number} | {post.author or NO_NAME} | {post.created}"
     yield f"{head}{edited}{answers}"
     yield post.url
@@ -58,7 +58,7 @@ def thread_text(reading: ThreadReading) -> str:
     """Give the text file of a thread, with each post and each missing page."""
     thread = reading.thread
     lines = [thread.title, thread.url]
-    if thread.board:
+    if thread.board is not None:
         lines.append(f"Board: {thread.board}")
     lines.append(f"The thread has {count_text(reading.page_count, 'page')}.")
     lines += missing_lines(reading)
@@ -80,7 +80,7 @@ def thread_line(thread: Thread) -> str:
     count = thread.reply_count
     replies = None if count is None else count_text(count, "reply")
     parts = (
-        f"{'[fixed] ' if thread.sticky else ''}{thread.title}",
+        f"{'[fixed] ' if thread.sticky is True else ''}{thread.title}",
         thread.url,
         thread.author,
         thread.created and f"started {thread.created}",
@@ -88,11 +88,11 @@ def thread_line(thread: Thread) -> str:
         replies,
         thread.first_words,
     )
-    return " | ".join(part for part in parts if part)
+    return " | ".join(filter(None, parts))
 
 
 def board_line(board: Board) -> str:
     """Give one board of a site: its name, its address and its count of threads."""
     count = board.thread_count
     threads = None if count is None else count_text(count, "thread")
-    return " | ".join(part for part in (board.name, board.url, threads) if part)
+    return " | ".join(filter(None, (board.name, board.url, threads)))

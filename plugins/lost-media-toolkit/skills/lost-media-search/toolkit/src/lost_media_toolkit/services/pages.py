@@ -69,7 +69,7 @@ def charset(content_type: str) -> str | None:
 def extension(content_type: str) -> str:
     """Give the file extension for a MIME type, or 'bin' when there is none."""
     guess = mimetypes.guess_extension(mime_type(content_type), strict=False)
-    return guess.removeprefix(".") if guess else BINARY
+    return BINARY if guess is None else guess.removeprefix(".")
 
 
 def is_text(content_type: str) -> bool:
@@ -127,10 +127,14 @@ def decode_as(body: bytes, name: str) -> tuple[str, str]:
 def _declared(body: bytes, header: str | None) -> Iterator[str]:
     mark = EncodingDetector.strip_byte_order_mark(body)[1]
     in_page = EncodingDetector.find_declared_encoding(body, is_html=True)
-    if in_page and (_codec(in_page) or "").startswith(WIDE):
+    if in_page is not None and (_codec(in_page) or "").startswith(WIDE):
         # Its name is readable as ASCII, so the page is not in this charset.
         in_page = None
-    return (name for name in (mark, header, in_page) if name and is_charset(name))
+    return (
+        name
+        for name in (mark, header, in_page)
+        if name is not None and is_charset(name)
+    )
 
 
 def _is_utf_8(body: bytes) -> bool:
@@ -145,7 +149,7 @@ def detect(body: bytes) -> str | None:
         # Each byte of a Russian text in UTF-16 can be ASCII, and a long text in
         # Japanese has only some NUL characters.
         wide = chardet.detect(body)["encoding"]
-        if wide and wide.lower().startswith(WIDE):
+        if wide is not None and wide.lower().startswith(WIDE):
             return wide.lower()
     if body.count(0) < len(body) * MOST_DAMAGED:
         # A few NUL characters are damage of a text.
@@ -154,7 +158,11 @@ def detect(body: bytes) -> str | None:
     if b"\x1b" not in body and _is_utf_8(body):
         return "ascii" if body.isascii() else "utf-8"
     old = _detected(body, WITH_ISO)
-    if old and _codec(old) in OLD_ISO and not C1_CONTROL.search(_clean(body, old)):
+    if (
+        old is not None
+        and _codec(old) in OLD_ISO
+        and not C1_CONTROL.search(_clean(body, old))
+    ):
         return old
     return _detected(body, EncodingEra.MODERN_WEB)
 

@@ -93,7 +93,7 @@ PLACES = {
 class Filter:
     """Which threads of a board to keep: words, a period, and the most threads."""
 
-    words: str | None = None
+    words: str = ""
     since: str | None = None
     until: str | None = None
     limit: int | None = None
@@ -201,7 +201,7 @@ def _is_full(wanted: Filter, found: Listing) -> bool:
 
 def _keeps(wanted: Filter, thread: Thread, date: str | None) -> bool:
     text = _folded(f"{thread.title} {thread.first_words or ''}")
-    words = _folded(wanted.words or "").split()
+    words = _folded(wanted.words).split()
     return all(word in text for word in words) and _in_period(wanted, date or "")
 
 
@@ -212,15 +212,18 @@ def _folded(text: str) -> str:
 
 def _in_period(wanted: Filter, date: str) -> bool:
     """Tell if a date is in the period, which includes its full last day."""
-    first = wanted.since and iso_time(first_second(wanted.since))
-    last = wanted.until and iso_time(last_second(wanted.until))
-    return (not first or date >= first) and (not last or date <= last)
+    since, until = wanted.since, wanted.until
+    return (since is None or date >= iso_time(first_second(since))) and (
+        until is None or date <= iso_time(last_second(until))
+    )
 
 
 def _is_past(wanted: Filter, page: BoardPage, site: Site) -> bool:
     """Tell if a page ends before the period. A fixed thread can have each date."""
-    dates = [site.date_of(each) or "" for each in page.threads if not each.sticky]
-    if not wanted.since or not dates:
+    dates = [
+        site.date_of(each) or "" for each in page.threads if each.sticky is not True
+    ]
+    if wanted.since is None or not dates:
         return False
     return dates[-1] < iso_time(first_second(wanted.since))
 

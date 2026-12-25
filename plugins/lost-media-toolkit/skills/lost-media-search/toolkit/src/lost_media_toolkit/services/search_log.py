@@ -64,16 +64,17 @@ class Entry:
 
     def _result(self) -> str:
         if self.error is not None:
-            count = "" if self.results is None else f"{self._count()}, "
+            count = "" if self.results is None else f"{_count(self.results)}, "
             return f"{count}error: {self.error}"
         if self.note is not None:
             return self.note
         if self.results is None:
             return "done"
-        return self._count()
+        return _count(self.results)
 
-    def _count(self) -> str:
-        return count_text(self.results, "result") if self.results else "no results"
+
+def _count(results: int) -> str:
+    return count_text(results, "result") if results else "no results"
 
 
 @dataclass(frozen=True)

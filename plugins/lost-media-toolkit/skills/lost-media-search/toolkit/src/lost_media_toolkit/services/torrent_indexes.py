@@ -201,7 +201,7 @@ def _ask(index: Index, words: str, most: int, *, probe: bool) -> Answer:
             answer = replace(
                 answer, rows=list(rows.values()), total=page.total, pages=number
             )
-            if not answer.more:
+            if answer.more is not True:
                 break
     return answer
 
@@ -294,7 +294,7 @@ def _joined(infohash: str, found: list[tuple[str, Row]]) -> dict[str, Any]:
         "file_count": _first(row.file_count for row in rows),
         "seeders": _highest(row.seeders for row in rows),
         "leechers": _highest(row.leechers for row in rows),
-        "date": min((row.date for row in rows if row.date), default=None),
+        "date": min(filter(None, (row.date for row in rows)), default=None),
         "indexes": list(dict.fromkeys(name for name, _ in found)),
         "matched_files": next((r.matched_files for r in rows if r.matched_files), []),
         "torrent_url": _first(row.torrent_url for row in rows),

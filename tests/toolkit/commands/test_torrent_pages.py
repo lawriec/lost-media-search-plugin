@@ -3,6 +3,7 @@
 import math
 import re
 from pathlib import Path
+from typing import Any
 
 import httpx
 import pytest
@@ -39,7 +40,7 @@ def web(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> FakeWeb:
     return FakeWeb.install(monkeypatch, tmp_path / "state")
 
 
-def index_of(envelope: dict, name: str) -> dict:
+def index_of(envelope: dict[str, Any], name: str) -> dict[str, Any]:
     """Give the row of one index."""
     [row] = [row for row in envelope["result"]["indexes"] if row["name"] == name]
     return row

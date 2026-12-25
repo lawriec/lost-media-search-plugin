@@ -12,6 +12,7 @@ from collections.abc import Iterator
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from threading import Thread
+from typing import override
 
 import pytest
 from lost_media_toolkit.client import ports, process
@@ -68,6 +69,7 @@ class Site:
                 self.end_headers()
                 self.wfile.write(body)
 
+            @override
             def log_request(self, code: int | str = "-", size: int | str = "-") -> None:
                 """Keep the test output clean. An error still shows."""
 

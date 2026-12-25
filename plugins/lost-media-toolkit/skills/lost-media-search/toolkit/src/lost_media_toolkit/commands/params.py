@@ -9,6 +9,7 @@ import re
 from collections.abc import Callable, Iterable
 from itertools import chain
 from pathlib import Path
+from typing import override
 
 import click
 from click.core import ParameterSource
@@ -40,7 +41,7 @@ def _digits(value: str) -> str:
     return NO_DIGITS.sub("", value) if WRITTEN.fullmatch(value) else value
 
 
-class TimeType(click.ParamType):
+class TimeType(click.ParamType[float]):
     """A time or a length of time in seconds, MM:SS or HH:MM:SS, as seconds."""
 
     name = "T"
@@ -50,6 +51,7 @@ class TimeType(click.ParamType):
         self.least = least
         self.most = most
 
+    @override
     def convert(
         self, value: str, param: click.Parameter | None, ctx: click.Context | None
     ) -> float:
@@ -66,11 +68,12 @@ class TimeType(click.ParamType):
         return seconds
 
 
-class SizeType(click.ParamType):
+class SizeType(click.ParamType[int]):
     """A size such as 500MB or 2GB, as bytes. A number with no unit is in GB."""
 
     name = "SIZE"
 
+    @override
     def convert(
         self, value: str, param: click.Parameter | None, ctx: click.Context | None
     ) -> int:
@@ -89,21 +92,22 @@ class SizeType(click.ParamType):
         return size
 
 
-class ListType(click.ParamType):
+class ListType[Item](click.ParamType[tuple[Item, ...]]):
     """A list with commas, where each item has the type `item`.
 
     An option with several values also has `multiple` and the callback `join`, so the
     user can also repeat it.
     """
 
-    def __init__(self, item: click.ParamType) -> None:
+    def __init__(self, item: click.ParamType[Item]) -> None:
         """Keep the type of each item."""
         self.item = item
         self.name = f"{item.name}[,{item.name}...]"
 
+    @override
     def convert(
         self, value: str, param: click.Parameter | None, ctx: click.Context | None
-    ) -> tuple[object, ...]:
+    ) -> tuple[Item, ...]:
         """Give a tuple with one converted item for each comma."""
         return tuple(
             self.item.convert(item.strip(), param, ctx) for item in value.split(",")
@@ -117,11 +121,12 @@ def join(
     return tuple(chain(*lists))
 
 
-class IndexType(click.ParamType):
+class IndexType(click.ParamType[int]):
     """A whole number from 0."""
 
     name = "N"
 
+    @override
     def convert(
         self, value: str, param: click.Parameter | None, ctx: click.Context | None
     ) -> int:
@@ -131,11 +136,12 @@ class IndexType(click.ParamType):
         return int(value)
 
 
-class NameType(click.ParamType):
+class NameType(click.ParamType[str]):
     """A name that has text."""
 
     name = "NAME"
 
+    @override
     def convert(
         self, value: str, param: click.Parameter | None, ctx: click.Context | None
     ) -> str:
@@ -145,7 +151,7 @@ class NameType(click.ParamType):
         return value
 
 
-class TimestampType(click.ParamType):
+class TimestampType(click.ParamType[str]):
     """A year, a month, a day or a time in UTC, as 4 to 14 digits.
 
     The forms are ISO 8601, such as 2003-06-01T12:30:00Z, and digits only.
@@ -158,6 +164,7 @@ class TimestampType(click.ParamType):
         self.latest = latest
         self.name = "TS|latest" if latest else "TS"
 
+    @override
     def convert(
         self, value: str, param: click.Parameter | None, ctx: click.Context | None
     ) -> str:
@@ -176,12 +183,13 @@ class TimestampType(click.ParamType):
         return digits
 
 
-class DayType(click.ParamType):
+class DayType(click.ParamType[str]):
     """A year, a month or a day, with or without hyphens, as 4, 6 or 8 digits."""
 
     name = "DATE"
     pattern = re.compile(r"[0-9]{4}([0-9]{2}){0,2}")
 
+    @override
     def convert(
         self, value: str, param: click.Parameter | None, ctx: click.Context | None
     ) -> str:

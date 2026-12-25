@@ -2,6 +2,7 @@
 
 import json
 from pathlib import Path
+from typing import Any
 
 import httpx
 from click.testing import CliRunner, Result
@@ -21,25 +22,25 @@ def run(*args: str) -> Result:
     return CliRunner().invoke(main, ["search", *args, "--json"])
 
 
-def sent(web: FakeWeb) -> dict:
+def sent(web: FakeWeb) -> dict[str, Any]:
     """Give the body of the one request."""
     [request] = web.to(SEARCH)
     return json.loads(request.content)
 
 
-def sent_all(web: FakeWeb) -> list[dict]:
+def sent_all(web: FakeWeb) -> list[dict[str, Any]]:
     """Give the body of each request, in their order."""
     return [json.loads(request.content) for request in web.to(SEARCH)]
 
 
-def group(name: str, key: str) -> list[dict]:
+def group(name: str, key: str) -> list[dict[str, Any]]:
     """Give one group of a recorded answer."""
     data = json_of(f"kagi/{name}")
     assert isinstance(data, dict)
     return data["data"][key]
 
 
-def groups(**rows: list[dict]) -> httpx.Response:
+def groups(**rows: list[dict[str, Any]]) -> httpx.Response:
     """Give an answer with these groups, in the form of the recorded answers."""
     return json_answer({"meta": {}, "data": rows})
 
@@ -50,7 +51,7 @@ def failure(status: int, *messages: str, name: str = "errors") -> httpx.Response
     return json_answer({"meta": {}, "data": None, name: errors}, status)
 
 
-def saved(envelope: dict) -> dict:
+def saved(envelope: dict[str, Any]) -> dict[str, Any]:
     """Give the full result in the file that the envelope names."""
     [path] = envelope["files"]
     return json.loads(Path(path).read_text(encoding="utf-8"))

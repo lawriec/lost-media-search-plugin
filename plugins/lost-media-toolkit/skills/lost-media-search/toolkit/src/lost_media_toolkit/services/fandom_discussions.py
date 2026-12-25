@@ -79,7 +79,7 @@ def _thread(base: str, data: Data) -> Thread:
         author=data["createdBy"]["name"],
         created=utc(data["creationDate"]["epochSecond"]),
         reply_count=data["postCount"],
-        board=data["forumName"],
+        board=data["forumName"] or None,
     )
 
 

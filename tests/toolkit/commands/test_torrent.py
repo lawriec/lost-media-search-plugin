@@ -9,6 +9,7 @@ import sys
 import tempfile
 from collections.abc import Callable, Iterator
 from pathlib import Path
+from typing import Any, override
 
 import libtorrent as lt
 import pytest
@@ -50,7 +51,7 @@ def invoke(*args: str) -> Result:
     return CliRunner().invoke(main, ["torrent", *args])
 
 
-def run_info(*args: str) -> dict:
+def run_info(*args: str) -> dict[str, Any]:
     """Run `lmt torrent info` with --json, and give the envelope."""
     return json.loads(invoke("info", *args, "--json").stdout)
 
@@ -139,6 +140,7 @@ def test_a_failed_scrape_is_an_answer_and_not_an_error(
     """
 
     class RefusalThenTimeOut(lt.session):
+        @override
         def pop_alerts(self) -> list[lt.alert]:
             alerts = super().pop_alerts()
             if any(isinstance(alert, lt.scrape_failed_alert) for alert in alerts):
@@ -165,6 +167,7 @@ def test_a_tracker_with_no_answer_in_time_is_named(
     """The scrape waits a fixed time, and then gives the trackers with no answer."""
 
     class SlowAlerts(lt.session):
+        @override
         def pop_alerts(self) -> list[lt.alert]:
             clock.advance(HOUR)
             return super().pop_alerts()
@@ -354,6 +357,7 @@ BROKEN = "DLL load failed while importing libtorrent: MSVCP140.dll is missing"
 class BrokenLibrary(importlib.abc.MetaPathFinder):
     """A finder that fails as a libtorrent with a missing system library fails."""
 
+    @override
     def find_spec(self, name: str, *_: object) -> None:
         """Fail for libtorrent, and let the other finders find each other module."""
         if name == "libtorrent":

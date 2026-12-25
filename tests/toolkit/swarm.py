@@ -16,6 +16,7 @@ from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
+from typing import override
 
 import libtorrent as lt
 from lost_media_toolkit.client import ports
@@ -113,7 +114,7 @@ def make_torrent(
             b"length": len(data),
             b"path": [part.encode() for part in relative.split("/")],
         }
-        if attributes and relative in attributes:
+        if attributes is not None and relative in attributes:
             entry[b"attr"] = attributes[relative]
         entries.append(entry)
     info: dict[bytes, Bencoded] = {
@@ -139,6 +140,7 @@ class QuietServer(ThreadingHTTPServer):
     libtorrent closes the connection of a "stopped" announce when its session ends.
     """
 
+    @override
     def handle_error(
         self,
         request: socket.socket | tuple[bytes, socket.socket],
@@ -166,6 +168,7 @@ class Tracker:
         tracker = self
 
         class Handler(BaseHTTPRequestHandler):
+            @override
             def log_request(self, code: int | str = "-", size: int | str = "-") -> None:
                 """Keep the test output clean. An error still shows."""
 
@@ -196,7 +199,7 @@ class Tracker:
             mine = query["port"][0] == str(self.seeder_port)
             peers: list[Bencoded] = (
                 [{b"ip": b"127.0.0.1", b"port": self.seeder_port}]
-                if self.gives_peers and self.seeder_port and not mine
+                if self.gives_peers and self.seeder_port is not None and not mine
                 else []
             )
             return bencode({b"interval": 1800, b"peers": peers})
@@ -239,6 +242,7 @@ def late(clock: Clock, is_late: Callable[[lt.alert], bool]) -> type[lt.session]:
     """
 
     class Late(lt.session):
+        @override
         def pop_alerts(self) -> list[lt.alert]:
             alerts = super().pop_alerts()
             if any(is_late(alert) for alert in alerts):
@@ -284,6 +288,7 @@ def with_disk_error(seeder: "Seeder", folder: Path) -> type[lt.session]:
     class Broken(lt.session):
         other = broken
 
+        @override
         def pop_alerts(self) -> list[lt.alert]:
             alerts = super().pop_alerts()
             flushed = any(isinstance(alert, lt.cache_flushed_alert) for alert in alerts)
@@ -302,6 +307,7 @@ def stopped_by_sigterm() -> type[lt.session]:
     class Stopped(lt.session):
         stopped = False
 
+        @override
         def wait_for_alert(self, _ms: int) -> bool:
             if not self.stopped:
                 self.stopped = True

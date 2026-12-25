@@ -3,7 +3,7 @@
 import shlex
 from collections.abc import Callable, Iterator
 from pathlib import Path
-from typing import Any, TypedDict, Unpack
+from typing import Any, TypedDict, Unpack, override
 
 import click
 
@@ -38,6 +38,7 @@ NOTE = f"These are at most {SHOWN_ROWS} results of each site. All of them are in
 class PlaceType(SiteType):
     """The short name of a community site, or a part of one."""
 
+    @override
     def convert(
         self, value: str, param: click.Parameter | None, ctx: click.Context | None
     ) -> str:

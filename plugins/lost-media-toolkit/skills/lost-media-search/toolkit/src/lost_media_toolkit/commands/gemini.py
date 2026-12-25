@@ -2,7 +2,7 @@
 
 from collections.abc import Sequence
 from pathlib import Path
-from typing import TypedDict, Unpack
+from typing import TypedDict, Unpack, override
 
 import click
 
@@ -28,12 +28,13 @@ from lost_media_toolkit.services.media_source import Span, resolve
 SHOWN_LINES = 5
 
 
-class SourceList(ListType):
+class SourceList(ListType[str]):
     """A list of sources, where a file name can have a comma."""
 
+    @override
     def convert(
         self, value: str, param: click.Parameter | None, ctx: click.Context | None
-    ) -> tuple[object, ...]:
+    ) -> tuple[str, ...]:
         """Give one source when the full text names a file, or one for each comma."""
         if media_source.names_a_file(value):
             return (value,)

@@ -4,6 +4,7 @@ import json
 import os
 import sys
 from pathlib import Path
+from typing import Any
 
 import click
 import pytest
@@ -68,7 +69,7 @@ def test_the_log_is_a_markdown_list_in_the_order_of_the_time(folder: Path) -> No
     ],
 )
 def test_the_filters_keep_the_entries_that_fit(
-    folder: Path, options: tuple[str, ...], times: list[dict]
+    folder: Path, options: tuple[str, ...], times: list[dict[str, Any]]
 ) -> None:
     """The dates are in UTC, and they include their full day or year."""
     write(folder, FOUND, EMPTY, FAILED, DONE, STEP)

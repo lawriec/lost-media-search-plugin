@@ -3,7 +3,7 @@
 import re
 from collections.abc import Callable, Iterable
 from pathlib import Path
-from typing import NamedTuple, TypedDict
+from typing import NamedTuple, TypedDict, override
 
 import click
 
@@ -40,11 +40,12 @@ class Filter(NamedTuple):
     is_given: bool
 
 
-class RegionType(click.ParamType):
+class RegionType(click.ParamType[str]):
     """The code of a country in ISO 3166-1, with two letters, as capital letters."""
 
     name = "CODE"
 
+    @override
     def convert(
         self, value: str, param: click.Parameter | None, ctx: click.Context | None
     ) -> str:
@@ -58,11 +59,12 @@ class RegionType(click.ParamType):
         return code
 
 
-class SiteType(click.ParamType):
+class SiteType(click.ParamType[str]):
     """A host, a part of a site such as a.org/films, or the name of a set of sites."""
 
     name = "SITE"
 
+    @override
     def convert(
         self, value: str, param: click.Parameter | None, ctx: click.Context | None
     ) -> str:
@@ -82,11 +84,12 @@ class SiteType(click.ParamType):
         return f"{host}{slash}{path}"
 
 
-class FileTypeType(click.ParamType):
+class FileTypeType(click.ParamType[str]):
     """The extension of a file, in small letters and with no dot."""
 
     name = "TYPE"
 
+    @override
     def convert(
         self, value: str, param: click.Parameter | None, ctx: click.Context | None
     ) -> str:
@@ -194,7 +197,7 @@ def _hosts(names: Iterable[str]) -> tuple[str, ...]:
 def _twice(query: Query) -> None:
     """Stop when an option and an operator of the query give the same filter."""
     if "site" in query.operators and (
-        query.sites or query.not_sites or query.file_type
+        query.sites or query.not_sites or query.file_type is not None
     ):
         message = (
             "the query has site:, and the service can ignore it in a search with "
@@ -256,8 +259,8 @@ def question(options: SearchOptions) -> Query:
         sites=_hosts(given(options)),
         not_sites=_hosts(options["not_sites"]),
         file_type=options["file_type"],
-        first_day=first_day(since) if since else None,
-        last_day=last_day(until) if until else None,
+        first_day=None if since is None else first_day(since),
+        last_day=None if until is None else last_day(until),
     )
     both = sorted(set(query.sites) & set(query.not_sites))
     if both:

@@ -5,6 +5,7 @@ as an example.
 """
 
 from pathlib import Path
+from typing import Any
 
 import pytest
 from click.testing import CliRunner
@@ -30,7 +31,7 @@ def ledger(tmp_path: Path) -> Path:
     return investigation(tmp_path)
 
 
-def run(*args: str) -> dict:
+def run(*args: str) -> dict[str, Any]:
     """Run a command that does its work, and give its result."""
     return result_of(CliRunner().invoke(main, [*args, "--json"]))
 

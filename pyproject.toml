@@ -118,6 +118,15 @@ ignore = [
   "TID251", # The test starts the toolkit as an agent does, outside the toolkit.
 ]
 
+[tool.ty.rules]
+all = "error"
+# These three rules refuse each value of the type Any that a function returns or yields, or that a variable gets.
+# The answer of a service is JSON, and a library with no types gives the same.
+# For almost all of these, the corrections are a check of each field, or a cast, which hides the finding and checks nothing.
+unsound-assignment = "ignore"
+unsound-return = "ignore"
+unsound-yield = "ignore"
+
 [tool.ty.terminal]
 # This is also the default of ty. With this line, ty ignores another value in the settings file of a developer.
 error-on-warning = true

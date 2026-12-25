@@ -296,6 +296,21 @@ def test_a_rate_limit_is_the_error_of_the_command(web: FakeWeb) -> None:
     assert [row["number"] for row in envelope["result"]["pages"]] == [1]
 
 
+def test_a_category_with_an_empty_name_is_no_board(web: FakeWeb) -> None:
+    """The file has no line for the board."""
+
+    def change(data: Data) -> None:
+        small(data)
+        data["forumName"] = ""
+
+    web.add(WIKI, changed_talk("thread", change))
+
+    result = passed("thread", ADDRESS)
+
+    assert result["thread"]["board"] is None
+    assert "Board:" not in read(result)
+
+
 def test_an_account_with_no_name_and_half_a_character(web: FakeWeb) -> None:
     """The file tells that the name is not there, and it has the rest of the text."""
 

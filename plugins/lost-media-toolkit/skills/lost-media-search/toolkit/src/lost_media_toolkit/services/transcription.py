@@ -251,7 +251,7 @@ def _after_recitation(job: Job, start: float, end: float) -> str:
 
 
 def _rest(job: Job, start: float) -> str:
-    end = f" --end {clock(math.ceil(job.span.end))}" if job.span.end else ""
+    end = f" --end {clock(math.ceil(job.span.end))}" if job.span.end is not None else ""
     return f"--start {clock(start)}{end} --part 1:00."
 
 
