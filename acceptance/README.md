@@ -126,7 +126,7 @@ The commit `2cc40c1` is the merge of pull request #240 into the candidate.
 The commits `0c32938` and `9abe755` are in pull request #242, and they add the corrections that the first runs showed.
 The commit `c0f5734` is the merge of #242, and `eb55b05` is in pull request #246.
 It adds one correction of the skill after the first intake with no Kagi key.
-The commit `40f40fa` is in pull request #248, and it adds one rule to the skill after the second intake with no Kagi key.
+The commit `40f40fa` is in pull request #249, and it adds one rule to the skill after the second intake with no Kagi key.
 All the runs of 2026-12-25 cost 0.26 USD of Gemini and 0.20 USD of Kagi.
 
 The intake with no Kagi key failed three times, and the text below tells about it.
