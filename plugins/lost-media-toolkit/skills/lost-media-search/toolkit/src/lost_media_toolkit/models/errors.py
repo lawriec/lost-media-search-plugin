@@ -3,6 +3,7 @@
 Each error has a code, an exit code and a message in three parts.
 """
 
+from collections.abc import Sequence
 from dataclasses import dataclass, field
 from pathlib import Path
 
@@ -18,13 +19,20 @@ from lost_media_toolkit.models.codes import (
 SAME_COMMAND = "run the same command again"
 
 
+NOTHING_SENT = "the command sent no request."
+
+
 @dataclass
 class Partial:
-    """What a command saved before it stopped: data, files and plain text."""
+    """What a command saved before it stopped: data, files and plain text.
+
+    `note` tells that `result` has only the first items, and where all of them are.
+    """
 
     result: dict[str, object] | None = None
     files: list[Path] = field(default_factory=list)
     text: str = ""
+    note: str = ""
 
 
 class ToolkitError[Code: str](Exception):
@@ -104,3 +112,25 @@ class RateLimitedError(ToolkitError[LimitCode]):
     """A rate limit or a daily limit. The command saved its partial result."""
 
     exit_code = 5
+
+
+def no_usable_input(
+    message: str, errors: Sequence[ToolkitError], *, not_done: str
+) -> ToolkitError:
+    """Give the error of a command that can use none of its inputs.
+
+    A program or a service that failed comes first, because a new run can change it.
+    Else the code is the one that all inputs have.
+    """
+    for error in errors:
+        if isinstance(error, ServiceFailedError):
+            return ServiceFailedError(
+                message, not_done=not_done, next_step=error.next_step, code=error.code
+            )
+    codes = {error.code for error in errors if isinstance(error, InvalidInputError)}
+    return InvalidInputError(
+        message,
+        not_done=not_done,
+        next_step=errors[0].next_step,
+        code=codes.pop() if len(codes) == 1 else "invalid_input",
+    )

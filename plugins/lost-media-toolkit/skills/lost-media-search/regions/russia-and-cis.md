@@ -108,7 +108,7 @@ Russian was the common language of TV and press there for many years.
 
 - **Telepedia (Телепедия).**
   Use it to date a clip by its logo or ident, and to find the old name of a channel.
-  Search it with `lmt wiki search telepedia.fandom.com/ru` for the channel with the word `Оформление` (graphics) or `Архив программ` (old programmes).
+  Search it for the channel with the word `Оформление` (graphics) or `Архив программ` (old programmes): `lmt wiki search telepedia.fandom.com/ru "Оформление <channel>"`.
 
 - **The Ukrainian site on broadcasts, `https://ukrtvr.org/`.**
   Its forum has a long topic of recordings from the air (Записи з ефіру), at `https://forum.ukrtvr.org/index.php?topic=1902.0`.

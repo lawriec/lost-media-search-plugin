@@ -20,6 +20,7 @@ from lost_media_toolkit.models.captures import (
     State,
 )
 from lost_media_toolkit.models.errors import (
+    NOTHING_SENT,
     InvalidInputError,
     RateLimitedError,
     ServiceFailedError,
@@ -77,7 +78,7 @@ class Start:
             message = f"there is no next part with the key '{key}'."
             raise InvalidInputError(
                 message,
-                not_done="the command sent no request.",
+                not_done=NOTHING_SENT,
                 next_step="use a key of the last 30 days from this computer, or give "
                 "the address again.",
                 code="resume_not_found",
@@ -86,7 +87,7 @@ class Start:
             message = f"the key '{key}' is from `lmt archive {start.kind}`."
             raise InvalidInputError(
                 message,
-                not_done="the command sent no request.",
+                not_done=NOTHING_SENT,
                 next_step=f"run `lmt archive {start.kind} --resume {key}`.",
                 code="resume_not_found",
             )

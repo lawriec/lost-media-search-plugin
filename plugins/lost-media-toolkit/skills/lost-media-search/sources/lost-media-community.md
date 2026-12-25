@@ -90,7 +90,7 @@ A browser can fail: `lmt browser` got no page in 30 seconds (checked 2026-12-24)
   `--match 'claymation commercial'` keeps the threads with these words in the title or the start, from the first 5 pages.
 - `lmt forum thread` with the address of a thread writes all of its posts to one file.
   Search the file for a name, a year or a link, and read the last posts for the newest facts.
-  It reads 6 pages in one minute, so read a long thread in parts with `--pages`.
+  It reads 6 pages in one minute, so read a long thread in parts with `--page` and `--pages`.
 - A page of a thread that does not open comes from the web archive, and the result tells which pages are missing.
 
 | Board | Address |
@@ -249,6 +249,7 @@ It can also give HTTP 301 to the same address (checked 2026-12-24).
      It is `https://www.reddit.com/oembed?url=<address of the thread>` (checked 2026-12).
      Trap: it gives no text and no comments.
   4. Give the link to the user, and ask for the text.
+     Reddit also gives a browser a check for a person (checked 2026-12), so write this into the line `Tried`.
   5. For a large search, use the data files, which are torrents.
      The file about file hosts and torrents gives them, by subreddit and by month.
 - **Later**, do the search again, and write in `INVESTIGATION.md` that it waits.

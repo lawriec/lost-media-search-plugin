@@ -9,6 +9,7 @@ from urllib.parse import unquote, urlsplit
 from lost_media_toolkit.client import files, terminal, video
 from lost_media_toolkit.models.clean_text import clean
 from lost_media_toolkit.models.errors import InvalidInputError, Partial, ToolkitError
+from lost_media_toolkit.models.results import count_text
 from lost_media_toolkit.models.timestamps import clock, media_time
 
 FEW = 5
@@ -53,8 +54,8 @@ class Written:
 
     def heading(self) -> str:
         """Give the number of frames, the source and its length."""
-        noun = "frame" if len(self.frames) == 1 else "frames"
-        return f"{len(self.frames)} {noun} of {self.source} ({self.duration} s long)"
+        count = count_text(len(self.frames), "frame")
+        return f"{count} of {self.source} ({self.duration} s long)"
 
     def lines(self) -> list[str]:
         """Give one line of plain text for each frame."""
@@ -135,7 +136,7 @@ def _permitted(job: Job, duration: float) -> list[float]:
     count, times = _asked(job, duration)
     left = count - job.maximum
     if left > 0:
-        frames = "1 frame is" if left == 1 else f"{left} frames are"
+        frames = f"{count_text(left, 'frame')} {'is' if left == 1 else 'are'}"
         terminal.warn(
             f"{frames} left out, because --limit is {job.maximum}. "
             f"The first one is at {times[-1]} s."

@@ -129,7 +129,32 @@ def test_a_changed_second_page_keeps_the_first_one(web: FakeWeb) -> None:
     assert [row["posts"] for row in envelope["result"]["pages"]] == [3]
 
 
-def test_a_removed_post_keeps_its_place_and_no_text(web: FakeWeb) -> None:
+def test_a_post_that_is_much_too_deep_is_a_changed_form(web: FakeWeb) -> None:
+    """The reader follows the parts of a post inside each other."""
+
+    def deepen(data: Data) -> None:
+        small(data)
+        part: Data = {"type": "text", "text": "deep"}
+        for _ in range(3000):
+            part = {"type": "paragraph", "content": [part]}
+        data["_embedded"]["firstPost"][0]["jsonModel"] = nested(part)
+
+    web.add(WIKI, changed_talk("thread", deepen))
+
+    assert failed("thread", ADDRESS)["error"]["code"] == "form_changed"
+
+
+def nested(part: Data) -> str:
+    """Give the JSON of parts that are too deep for the encoder of Python."""
+    heads = []
+    while "content" in part:
+        heads.append(f'{{"type": "{part["type"]}", "content": [')
+        [part] = part["content"]
+    return f"{''.join(heads)}{json.dumps(part)}{']}' * len(heads)}"
+
+
+@pytest.mark.parametrize("sign", ["isDeleted", "isContentSuppressed"])
+def test_a_removed_post_keeps_its_place_and_no_text(web: FakeWeb, sign: str) -> None:
     """The file tells that the site removed it."""
 
     def remove(data: Data) -> None:
@@ -139,7 +164,7 @@ def test_a_removed_post_keeps_its_place_and_no_text(web: FakeWeb) -> None:
             for each in data["_embedded"]["doc:posts"]
             if each["position"] == EDITED_POST
         ]
-        post["isDeleted"] = True
+        post[sign] = True
 
     web.add(WIKI, changed_talk("thread", remove))
 
@@ -210,14 +235,20 @@ def test_an_answer_that_is_no_object_is_an_error(web: FakeWeb) -> None:
     """A list is another form."""
     web.add(WIKI, json_answer([]))
 
-    assert failed("thread", ADDRESS)["error"]["code"] == "form_changed"
+    error = failed("thread", ADDRESS)["error"]
+
+    assert error["code"] == "form_changed"
+    assert "lmt archive" not in error["next"]
 
 
 def test_a_thread_that_does_not_exist(web: FakeWeb) -> None:
     """The wiki gives the status 404."""
     web.add(WIKI, talk("thread-missing"))
 
-    assert failed("thread", ADDRESS)["error"]["code"] == "not_found"
+    error = failed("thread", ADDRESS)["error"]
+
+    assert error["code"] == "not_found"
+    assert "lmt archive" not in error["next"]
 
 
 def test_an_article_is_not_a_thread(web: FakeWeb) -> None:

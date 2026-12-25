@@ -62,7 +62,7 @@ This file tells how to name unidentified media from a memory, a frame, a sound o
    A part can be a logo, a title, a character or the face of a performer.
    Remove black borders and subtitles.
    An engine matches the full composition, so each crop can find a different match.
-3. Search each crop in Google Lens, Yandex Images and TinEye, because each engine has a different index.
+3. Let the user search each crop in Google Lens, Yandex Images and TinEye, because each engine has a different index.
    In TinEye, sort the results by the oldest, to find the first appearance of the image.
 4. Record each engine, each crop and each result with `lmt log add`.
 

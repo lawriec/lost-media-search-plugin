@@ -1,7 +1,7 @@
 """The timestamps of 4 to 14 digits, from YYYY to YYYYMMDDhhmmss, and times in media."""
 
 import calendar
-import math
+import re
 from datetime import UTC, date, datetime, timedelta
 
 TIMESTAMP_FORMAT = "%Y%m%d%H%M%S"
@@ -13,7 +13,10 @@ ISO_LENGTHS = {4: 4, 6: 7, 8: 10, 10: 13, 12: 16}
 FULL_LENGTH = 19
 DAY_DIGITS = 8
 SECONDS_IN_A_MINUTE = 60
-MOST_PARTS = 3
+# No media is longer than some days. A much larger number is an error, and the work for
+# it does not end.
+MOST_SECONDS = 10**7
+MEDIA_TIME = re.compile(r"[0-9]+(?::[0-9]{1,2}){0,2}(?:\.[0-9]*)?|\.[0-9]+")
 
 
 def moment(timestamp: str) -> datetime:
@@ -102,21 +105,18 @@ def iso(timestamp: str) -> str:
 
 
 def seconds_of(text: str) -> float | None:
-    """Give a time in seconds, MM:SS or HH:MM:SS as seconds, or None."""
-    try:
-        numbers = [float(part) for part in text.split(":")]
-    except ValueError:
+    """Give a time in seconds, MM:SS or HH:MM:SS as seconds.
+
+    A text of another form, or a time of more than about 115 days, gives None.
+    """
+    if not MEDIA_TIME.fullmatch(text):
         return None
-    if (
-        len(numbers) > MOST_PARTS
-        or not all(math.isfinite(number) and number >= 0 for number in numbers)
-        or any(number >= SECONDS_IN_A_MINUTE for number in numbers[1:])
-    ):
+    seconds, *others = map(float, text.split(":"))
+    if any(number >= SECONDS_IN_A_MINUTE for number in others):
         return None
-    seconds = 0.0
-    for number in numbers:
+    for number in others:
         seconds = seconds * SECONDS_IN_A_MINUTE + number
-    return seconds
+    return seconds if seconds <= MOST_SECONDS else None
 
 
 def media_time(seconds: float) -> dict[str, object]:

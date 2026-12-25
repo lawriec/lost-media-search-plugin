@@ -107,7 +107,7 @@ def read(
     place: dict[str, str] | None = {}
     while place is not None:
         data = wiki_api.ask(client, wiki.api, {**params, **place})
-        part = data["query"]
+        part = wiki_api.query_of(data, wiki.api)
         for name, titles in (("normalized", got.normal), ("redirects", got.targets)):
             titles |= {each["from"]: each["to"] for each in part.get(name, [])}
         # A page that somebody deleted since the search has only its number.

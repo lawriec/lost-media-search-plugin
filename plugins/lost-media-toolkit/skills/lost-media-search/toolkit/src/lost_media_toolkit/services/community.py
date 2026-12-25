@@ -11,15 +11,15 @@ from dataclasses import dataclass, field, replace
 import httpx
 
 from lost_media_toolkit.client import http
-from lost_media_toolkit.client.network import NOTHING_SENT
 from lost_media_toolkit.models import prices
 from lost_media_toolkit.models.errors import (
+    NOTHING_SENT,
     InvalidInputError,
     ServiceFailedError,
     ServiceRefusedError,
     ToolkitError,
 )
-from lost_media_toolkit.models.search import Query, Row
+from lost_media_toolkit.models.search import Found, Query, Row
 from lost_media_toolkit.models.threads import (
     Board,
     BoardPage,
@@ -173,7 +173,9 @@ def board(address: str, span: Span, wanted: Filter) -> Listing:
             except ToolkitError as error:
                 if not found.pages_read:
                     raise
-                found.failure, found.more = error, True
+                # The list can end before the page that the site named as the next one.
+                found.more = error.code != "invalid_input"
+                found.failure = error if found.more else None
                 break
             found.board, found.boards = page.board, page.boards or found.boards
             if page.board is not None:
@@ -257,21 +259,27 @@ def search(query: Query, places: Sequence[str], ledger: Ledger) -> SiteSearch:
         if not is_open:
             results.not_read.append(place)
             continue
+        paid: list[Found] = []
         try:
-            found = kagi.search(replace(query, sites=(place,)), ledger)
+            found = kagi.search(replace(query, sites=(place,)), ledger, paid)
         except ToolkitError as error:
-            results.not_read.append(place)
+            if paid:
+                results.found[place] = _pages(paid[0])
+            else:
+                results.not_read.append(place)
             is_open = isinstance(error, ServiceFailedError) and not isinstance(
                 error, ServiceRefusedError
             )
-            # Such an error can hold a paid answer.
             if results.failure is None or not is_open:
                 results.failure = error
         else:
-            rows = [*found.results, *found.videos, *found.archived]
-            # The service can give one page in two groups.
-            results.found[place] = list(
-                {row.url: row for row in reversed(rows)}.values()
-            )
-            results.found[place].reverse()
+            results.found[place] = _pages(found)
     return results
+
+
+def _pages(found: Found) -> list[Row]:
+    """Give each page one time, because the service can give it in two groups."""
+    pages: dict[str, Row] = {}
+    for row in (*found.results, *found.videos, *found.archived):
+        pages.setdefault(row.url, row)
+    return list(pages.values())

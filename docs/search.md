@@ -73,7 +73,7 @@ The answer holds one list for each group that has a result.
 - The command leaves out each other group, because these are mostly noise.
 - It keeps the order of the service.
   In a title and a snippet, it removes the HTML tags and decodes the entities.
-- `date` is the day when the page was made or changed.
+- `date` is the day when the page was made or changed, and it has a time only when the service gives one.
   So a period also finds an old article that changed, and a search with a period gives a warning.
 - `image.url` is a copy at Kagi, and the page in `url` has the original.
 - stdout shows the first 20 rows of `results`, with at most 300 characters of each snippet.

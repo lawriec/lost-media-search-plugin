@@ -9,17 +9,14 @@ import click
 
 from lost_media_toolkit.client import files, http, terminal
 from lost_media_toolkit.commands import output
-from lost_media_toolkit.commands.output import count_text
 from lost_media_toolkit.commands.params import PATH
-from lost_media_toolkit.models.results import Result, Shown
+from lost_media_toolkit.models.results import NO_NAME, Result, Shown, count_text
 from lost_media_toolkit.services import wiki_api
 from lost_media_toolkit.services import wiki_comments as service
 from lost_media_toolkit.services.wiki_comments import Article
 
 # The most comments in the result on stdout. A file has all of them.
 SHOWN = 25
-# The wiki gives no name, for example for an account that is gone.
-NO_NAME = "no name"
 FULL = f"The result here has at most {SHOWN} comments of each page. All of them are in"
 
 type Row = dict[str, Any]

@@ -8,7 +8,7 @@ import click
 
 from lost_media_toolkit.commands import output
 from lost_media_toolkit.commands.params import PATH
-from lost_media_toolkit.models.results import Result
+from lost_media_toolkit.models.results import Result, count_text
 from lost_media_toolkit.services import clip_match
 
 VERDICTS = {"match": "a match", "weak": "only a weak match", "none": "no match"}
@@ -89,9 +89,11 @@ def find_clip(**options: Unpack[FindClipOptions]) -> Result:
     0.25 or more, weak from 0.12, and none below 0.12.
     A speed of 1.04 means that the clip plays 4% faster than the recording.
 
-    skipped gives each recording that the command cannot use, with the reason.
-    The code no_sound means that the clip has no sound, or that no recording is
-    usable. The code not_media means that a file is not audio or video.
+    skipped gives each recording that the command cannot use, with the reason. The
+    command stops when it can use none of them.
+    The code no_sound means that the clip or each recording has no sound. The code
+    not_media means that ffmpeg cannot read such a file. The code invalid_input means
+    another reason, such as a short clip, or more than one reason.
     """
     compared = clip_match.compare(
         options["clip"],
@@ -104,7 +106,7 @@ def find_clip(**options: Unpack[FindClipOptions]) -> Result:
     alike = {
         match.recording for match in compared.matches if match.verdict == best.verdict
     }
-    count = output.count_text(len(searched), "recording")
+    count = count_text(len(searched), "recording")
     where = count if best.verdict == "none" else f"{len(alike)} of {count}"
     summary = (
         f"{options['clip'].name} ({compared.duration:.1f} s) has "

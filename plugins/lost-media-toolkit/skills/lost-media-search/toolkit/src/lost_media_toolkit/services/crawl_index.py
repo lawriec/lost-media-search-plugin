@@ -68,17 +68,18 @@ class IndexLine:
 class TooLargeError(InvalidInputError):
     """A question that needs too many blocks of one crawl. It read no block."""
 
-    def __init__(self, blocks: int, megabytes: float, key: str) -> None:
+    def __init__(self, blocks: int, size: int, key: str) -> None:
         """Keep the size, and a key in the range for an example of a narrower path."""
         super().__init__(
             f"the address needs {blocks} blocks of the index, about "
-            f"{megabytes:.0f} MB, and the limit for one crawl is {MAX_BLOCKS} blocks.",
+            f"{size / MEGABYTE:.0f} MB, and the limit for one crawl is {MAX_BLOCKS} "
+            "blocks.",
             not_done="the command read no block of this crawl.",
             next_step="give a narrower path.",
             code="too_large",
         )
         self.blocks = blocks
-        self.megabytes = round(megabytes, 1)
+        self.size = size
         self.key = key
 
 
@@ -198,7 +199,7 @@ class CrawlIndex:
             if last.file == first.file
             else blocks * sum(block.length for block in found) / len(found)
         )
-        return TooLargeError(blocks, size / MEGABYTE, found[len(found) // 2].key)
+        return TooLargeError(blocks, round(size), found[len(found) // 2].key)
 
     def _last_before(self, target: str) -> Block:
         """Give the last block whose key is smaller, or else the first block."""

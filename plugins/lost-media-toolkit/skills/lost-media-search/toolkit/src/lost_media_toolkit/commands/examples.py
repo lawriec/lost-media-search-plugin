@@ -18,12 +18,12 @@ EXAMPLES: dict[str, tuple[str, ...]] = {
     ),
     "archive list": (
         "lmt archive list lostmediawiki.com/Cry_Baby_Lane --match prefix --in wayback",
-        "lmt archive list www.gnu.org/graphics/ --match prefix --ext jpg --to 2004",
+        "lmt archive list www.spacejam.com/cmp/ --match prefix --ext jpg --to 2004",
         "lmt archive list gnu.org/graphics/ --match prefix --in commoncrawl --to 2012",
     ),
     "archive summary": (
         "lmt archive summary geocities.com/Area51/ --in commoncrawl --to 2012",
-        "lmt archive summary www.gnu.org/graphics/ --from 2000 --to 2004",
+        "lmt archive summary www.spacejam.com/cmp/ --from 2000 --to 2004",
     ),
     "archive changes": (
         "lmt archive changes www.gnu.org/graphics/meditate.html --to 2004",

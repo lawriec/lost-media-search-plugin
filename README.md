@@ -274,7 +274,7 @@ You are responsible for what the agent does after your approval.
 This includes the terms of a site that you sign in to, and the copyright of a file that you download.
 
 The terms of the forum of the Lost Media Wiki, of Fandom and of Reddit forbid automated access.
-`lmt forum` reads the three sites, and `lmt wiki` also reads the wikis of Fandom.
+`lmt forum` reads the three sites, Reddit only from old captures in the Wayback Machine, and `lmt wiki` also reads the wikis of Fandom.
 The toolkit gives its true name and keeps a slow pace, but a site can block your address, and the risk is yours.
 
 Read the approvals in the brief before you agree.

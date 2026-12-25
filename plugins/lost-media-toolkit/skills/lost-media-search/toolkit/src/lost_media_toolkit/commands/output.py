@@ -6,7 +6,6 @@ No output shows a key or a proxy password.
 """
 
 import functools
-import json
 import shlex
 from collections.abc import Callable, Iterable
 from dataclasses import dataclass, replace
@@ -18,9 +17,10 @@ import click
 from lost_media_toolkit.client import files, terminal
 from lost_media_toolkit.commands import examples, log_rules
 from lost_media_toolkit.commands.params import folder_option
-from lost_media_toolkit.models.clean_text import clean
+from lost_media_toolkit.models.clean_text import clean, file_text, json_text
 from lost_media_toolkit.models.config import VERSION, redact, redact_data
 from lost_media_toolkit.models.errors import (
+    NOTHING_SENT,
     DefectError,
     InvalidInputError,
     Partial,
@@ -89,16 +89,7 @@ class _Run:
 
 
 def _dumps(data: object, *, indent: int | None = None) -> str:
-    return json.dumps(redact_data(data), ensure_ascii=False, indent=indent)
-
-
-def count_text(number: int, noun: str) -> str:
-    """Give a count with its noun, for example "1 page" or "3 entries"."""
-    if number == 1:
-        return f"1 {noun}"
-    if noun.endswith("y"):
-        return f"{number} {noun[:-1]}ies"
-    return f"{number} {noun}{'es' if noun.endswith('s') else 's'}"
+    return json_text(redact_data(data), indent=indent)
 
 
 def saved(path: Path, text_path: Path | None) -> tuple[list[str], list[Path]]:
@@ -182,9 +173,7 @@ def _run(
     terminal.clear_warnings()
     time = search_log.now()
     try:
-        place = folder and files.require_investigation(
-            folder, not_done="the command sent no request."
-        )
+        place = folder and files.require_investigation(folder, not_done=NOTHING_SENT)
     except ToolkitError as error:
         raise _fail(run, error) from error
     with files.selected(place):
@@ -274,9 +263,7 @@ def _write(name: str, result: Result, extension: str, text: str) -> Path | None:
         path = files.result_path(
             name, result.subject, extension, investigation=result.folder
         )
-        # A file name can have a byte that is not UTF-8, which Python keeps as a
-        # character that UTF-8 cannot write.
-        path.write_text(text, encoding="utf-8", errors="backslashreplace")
+        path.write_bytes(file_text(text))
     except OSError as error:
         terminal.warn(
             f"the result file cannot be written ({error.strerror}), "
@@ -291,11 +278,11 @@ def _succeed(run: _Run, result: Result) -> None:
     count = _item_count(result) if result.count is None else result.count
     if run.json_output:
         short = _short(run.name, result, large=large)
-        run.write_line(short.files, results=count)
+        run.write_line(short.files, results=count, error=result.problem)
         click.echo(_envelope(run.name, summary=short.summary, result=short, error=None))
         return
     text, paths = _plain(run.name, result, large=large)
-    run.write_line([*result.files, *paths], results=count)
+    run.write_line([*result.files, *paths], results=count, error=result.problem)
     terminal.echo(text or result.summary)
 
 
@@ -316,9 +303,12 @@ def _plain(name: str, result: Result, *, large: bool) -> tuple[str, list[Path]]:
 def partial(name: str, result: Result) -> Partial:
     """Give the result of a command that a service stopped, for its error."""
     large = _is_large(result)
-    short = _short(name, result, large=large)
+    if click.get_current_context().params["json_output"]:
+        short = _short(name, result, large=large)
+        note = "" if short is result else sentence(short.summary)
+        return Partial(result=short.data, files=short.files, note=note)
     text, paths = _plain(name, result, large=large)
-    return Partial(result=short.data, files=[*short.files, *paths], text=text)
+    return Partial(files=[*result.files, *paths], text=text)
 
 
 def _short(name: str, result: Result, *, large: bool) -> Result:
@@ -368,13 +358,14 @@ def _envelope(
     }
     envelope = {"ok": error is None, "command": name, "version": VERSION}
     envelope.update({key: redact_data(value) for key, value in told.items()})
-    return json.dumps(envelope, ensure_ascii=False)
+    return json_text(envelope)
 
 
 def _fail(run: _Run, error: ToolkitError) -> SystemExit:
     run.write_line(error.partial.files, error=error.code)
     if run.json_output:
-        click.echo(_envelope(run.name, summary=error.message, result=None, error=error))
+        summary = " ".join(filter(None, (error.message, error.partial.note)))
+        click.echo(_envelope(run.name, summary=summary, result=None, error=error))
     else:
         if error.partial.text:
             terminal.echo(error.partial.text)

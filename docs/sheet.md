@@ -23,12 +23,12 @@ The command uses no model and no key.
   A new frame has the size of the video, such as 720x480, and an old one is 160 pixels wide.
 - `https://archive.org/compress/<identifier>/formats=THUMBNAIL` gives all frames in one zip file, with no sign-in.
   The blog of the Internet Archive documents this address.
-  So an item needs two requests, and a sheet of 302 frames needed 10 s for 13 MB.
+  So an item needs two requests, and a sheet of 302 frames needed 9 s for 13 MB.
   With one request for each frame, 120 frames would need 5 minutes at the pace of the archive.
 - The zip file is data of another person.
   It goes to a hidden file, and the command reads its members in the memory, at most 10 MB of each.
   It never writes a member to the path in the zip file.
-- An item with more than 500 MB of frames is skipped before the download.
+- An item with more than 500 MB of frames is skipped before the download, and a download that goes above this size stops.
 - The files of a closed item have `private` set to true, and the server closes the connection for their zip file.
   So the command skips such an item with no request for the zip file.
 
@@ -72,6 +72,7 @@ It has the font of a VGA screen in its code, so the text is the same on each sys
 | Code | Exit code | When |
 | --- | --- | --- |
 | `invalid_input` | 2 | An argument is no item, or each item is skipped with no failure of the service |
+| `too_large` | 2 | Each item has more than 500 MB of frames |
 | `not_writable` | 2 | The place of the sheet cannot be written, and the command sends no request |
 | `http_status`, `no_answer`, `bad_answer`, `not_json` | 4 | Each item is skipped, and the service failed for one or more of them |
 | `dead_proxy`, `proxy_password`, `certificate_not_trusted` | 4 | The way to the archive is blocked, as `docs/http.md` tells |

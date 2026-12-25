@@ -7,6 +7,7 @@ from email import message_from_bytes
 from pathlib import Path
 
 from lost_media_toolkit.client import files, terminal
+from lost_media_toolkit.models.clean_text import file_text
 from lost_media_toolkit.models.errors import InvalidInputError, Partial
 from lost_media_toolkit.services import html_page, pages
 
@@ -20,6 +21,7 @@ HTML = re.compile(
     re.IGNORECASE,
 )
 HEAD = 4096
+UNKNOWN_TYPE = "application/octet-stream"
 WEB_ARCHIVE = b"bplist"
 
 
@@ -27,7 +29,7 @@ WEB_ARCHIVE = b"bplist"
 class SavedPage:
     """One page, with the file of its text. `frames` has the address of each frame."""
 
-    source: str
+    file: str
     title: str
     charset: str
     characters: int
@@ -40,7 +42,7 @@ class SavedPage:
 class Skipped:
     """A file that has no text to give, and the reason."""
 
-    source: str
+    file: str
     reason: str
 
 
@@ -57,8 +59,11 @@ class Texts:
         return {"pages": pages, "skipped": [asdict(each) for each in self.skipped]}
 
 
-def _refusal(body: bytes) -> str | None:
-    """Give the reason why a file is no page, or None."""
+def _refusal(body: bytes, charset: str | None) -> str | None:
+    """Give the reason why a file is no page, or None.
+
+    With a charset of the user, a file of no known type is a text.
+    """
     if not body.strip():
         return "the file is empty."
     whole = "Save the page again as HTML."
@@ -69,6 +74,8 @@ def _refusal(body: bytes) -> str | None:
     kind = pages.binary_type(body)
     if kind == "application/gzip":
         return "the file is packed with gzip. Unpack it, or use `curl --compressed`."
+    if charset is not None and kind == UNKNOWN_TYPE:
+        return None
     return kind and f"the file is not text, but {kind}."
 
 
@@ -100,10 +107,9 @@ def _convert(
     else:
         content = pages.plain_text(text)
         page = html_page.Page("", content, {}, [])
-    # An entity such as `&#xD800;` gives half of a character, which UTF-8 does not have.
-    data = f"{content}\n".encode(errors="replace")
+    data = file_text(f"{content}\n")
     return SavedPage(
-        source=str(source),
+        file=str(source),
         title=page.title,
         charset=used,
         characters=len(page.text),
@@ -143,10 +149,7 @@ def _check(sources: Sequence[Path], out: Path | None, charset: str | None) -> No
         files.require_file(source, not_done=NOT_DONE)
         size = source.stat().st_size
         if size > MOST_SIZE:
-            message = (
-                f"{source} has {size / 10**6:.0f} MB, and the limit is "
-                f"{MOST_SIZE // 10**6} MB."
-            )
+            message = f"{source} has {size} bytes, and the limit is {MOST_SIZE} bytes."
             raise InvalidInputError(
                 message,
                 not_done=NOT_DONE,
@@ -180,7 +183,7 @@ def convert(
     result = Texts()
     for source, place in zip(sources, places, strict=True):
         body = source.read_bytes()
-        reason = _refusal(body)
+        reason = _refusal(body, charset)
         if reason is not None:
             result.skipped.append(Skipped(str(source), reason))
             continue
@@ -192,7 +195,7 @@ def convert(
             error.partial = Partial(result.data(), paths, done if paths else "")
             raise
     if not result.pages:
-        reasons = " ".join(f"{each.source}: {each.reason}" for each in result.skipped)
+        reasons = " ".join(f"{each.file}: {each.reason}" for each in result.skipped)
         message = f"no file is a page. {reasons}"
         raise InvalidInputError(
             message,

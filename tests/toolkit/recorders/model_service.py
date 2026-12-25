@@ -10,6 +10,7 @@ public domain. The service does not tell what a refused request costs.
 """
 
 import math
+import re
 import struct
 import tempfile
 import wave
@@ -27,6 +28,8 @@ MODEL = "gemini-helium"
 VIDEO = "https://www.youtube.com/watch?v=9hE5-98ZeCg"
 RATE = 16000
 SECONDS = 2
+# The model signs its thoughts with a long text, which no command reads.
+SIGNATURE = re.compile(r'("signature":\s*")[^"]*')
 
 
 def tone() -> Path:
@@ -70,6 +73,7 @@ SOUND = tone()
 RECORDER = Recorder(
     service="Gemini API",
     folder="model-service",
+    hidden=(SIGNATURE,),
     requests=(
         Request("models", f"{HOST}/v1/models", {"pageSize": "1000"}, KEY),
         Request("model", f"{HOST}/v1/models/{MODEL}", headers=KEY),

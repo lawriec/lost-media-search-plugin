@@ -80,7 +80,7 @@ def test_a_board_of_the_forum(web: FakeWeb) -> None:
     assert first["url"] == f"https://{FORUM}/thread/11497"
     assert first["author"] == "member-6"
     assert first["last_post"] == "2026-07-27T13:06:48Z"
-    assert (first["replies"], first["sticky"], first["created"]) == (92, True, None)
+    assert (first["reply_count"], first["sticky"], first["created"]) == (92, True, None)
     assert first["first_words"].startswith("Hello everyone!")
     assert second["sticky"] is False
     assert result["board"]["name"] == "Lost media"
@@ -227,6 +227,51 @@ def test_a_wiki_with_no_such_board(web: FakeWeb, address: str) -> None:
     web.add(WIKI, talk("thread-missing"))
 
     assert failed("list", address)["error"]["code"] == "not_found"
+
+
+@pytest.mark.parametrize("name", ["threads", None])
+def test_a_page_after_the_end_of_a_wiki(web: FakeWeb, name: str | None) -> None:
+    """An answer after the last page has an empty list, or none."""
+
+    def empty(data: Data) -> None:
+        del data["_embedded"]["threads"]
+        if name is not None:
+            data["_embedded"][name] = []
+
+    web.add(WIKI, changed_talk("threads", empty))
+
+    error = failed("list", TALK, "--page", "99")["error"]
+
+    assert error["code"] == "invalid_input"
+    assert "has no page 99" in error["message"]
+
+
+def test_a_page_with_only_hidden_threads_does_not_stop_the_list(web: FakeWeb) -> None:
+    """The wiki counts a hidden thread, and it does not give the thread."""
+
+    def hidden(data: Data) -> None:
+        data["_embedded"]["threads"] = []
+        data["_links"].pop("next", None)
+
+    web.add(WIKI, talk("threads"), changed_talk("threads", hidden))
+
+    result = passed("list", TALK, "--pages", "3")
+
+    assert (result["pages_read"], result["more"]) == ([1, 2], False)
+
+
+def test_a_list_that_ends_before_its_next_page_is_complete(web: FakeWeb) -> None:
+    """A person can delete a thread during the read."""
+
+    def after_the_end(data: Data) -> None:
+        data["_embedded"]["threads"] = []
+        data["threadCount"] = 1
+
+    web.add(WIKI, talk("threads"), changed_talk("threads", after_the_end))
+
+    result = passed("list", TALK, "--pages", "3")
+
+    assert (result["pages_read"], result["more"]) == ([1], False)
 
 
 def test_a_list_with_a_count_and_no_thread_is_an_error(web: FakeWeb) -> None:

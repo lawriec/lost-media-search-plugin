@@ -19,7 +19,8 @@ from lost_media_toolkit.models.threads import (
     known_form,
     utc,
 )
-from lost_media_toolkit.services.post_html import media_of, one, text_of
+from lost_media_toolkit.services.html_text import text_of
+from lost_media_toolkit.services.post_html import media_of, one
 
 SITE = "forum"
 HOST = "forums.lostmediawiki.com"
@@ -178,7 +179,7 @@ def _row(row: Tag, board_name: str) -> Thread:
         title=one(row, "a.js-thread__link").get_text(strip=True),
         author=_name(one(row, "td.created-by")),
         last_post=_time(row, "td.latest abbr.o-timestamp"),
-        replies=int(replies.replace(",", "")),
+        reply_count=int(replies.replace(",", "")),
         board=board_name,
         first_words=first_words(str(one(row, "td.main").get("title", ""))),
         sticky="sticky" in (row.get("class") or []),

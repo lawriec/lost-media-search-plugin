@@ -2,15 +2,16 @@
 
 import json
 import re
-from collections.abc import Mapping
+from collections.abc import Collection, Mapping, Sequence
 from pathlib import Path
 from typing import Any
 
 import numpy as np
 import pytest
 from click.testing import CliRunner, Result
+from lost_media_toolkit.client import process
 from lost_media_toolkit.commands.cli import main
-from lost_media_toolkit.models.errors import InvalidInputError
+from lost_media_toolkit.models.errors import InvalidInputError, ServiceFailedError
 from lost_media_toolkit.models.timestamps import clock
 
 from tests.toolkit.make_media import PICTURE, RATE, at_speed, make, notes, save
@@ -177,6 +178,7 @@ def test_a_recording_that_is_not_usable_does_not_stop_the_others(
 
     result = finds("clip.wav", *names)
     shown = run("clip.wav", *names).stdout
+    error = error_of("odd.wav", "tape.wav")
 
     assert result["matches"][0]["verdict"] == "match"
     reasons = {each["recording"]: str(each["reason"]) for each in result["skipped"]}
@@ -184,6 +186,7 @@ def test_a_recording_that_is_not_usable_does_not_stop_the_others(
     assert reasons["short.wav"] == "it is shorter than the clip at each speed."
     assert reasons["odd.wav"].startswith("its sound cannot be read")
     assert "Skipped mute.mp4: it has no sound." in shown
+    assert error["code"] == "not_media"
 
 
 def test_a_faster_copy_of_the_clip_alone_is_a_match(tape: np.ndarray) -> None:
@@ -204,7 +207,7 @@ def test_no_usable_recording_stops_the_command(tape: np.ndarray) -> None:
 
     error = error_of("clip.wav", "short.wav")
 
-    assert error["code"] == "no_sound"
+    assert error["code"] == "invalid_input"
     assert "short.wav: it is shorter than the clip at each speed." in error["message"]
 
 
@@ -222,14 +225,16 @@ def test_a_clip_with_no_sound_stops_the_command() -> None:
     assert "silence.wav holds only silence" in silence["message"]
 
 
-def test_a_file_that_is_not_media_stops_the_command(tape: np.ndarray) -> None:
-    """The command reads the head of each file first, before the long work."""
+def test_a_file_that_is_not_media_does_not_stop_the_others(tape: np.ndarray) -> None:
+    """The command stops when it can use none of the recordings."""
     save("clip", tape[: 15 * RATE])
     Path("page.mp4").write_text("<html>", encoding="utf-8")
 
-    error = error_of("clip.wav", "tape.wav", "page.mp4")
+    result = finds("clip.wav", "page.mp4", "tape.wav")
+    error = error_of("clip.wav", "page.mp4")
 
-    assert "recording 1 of" not in run("clip.wav", "tape.wav", "page.mp4").stderr
+    assert [each["recording"] for each in result["skipped"]] == ["page.mp4"]
+    assert result["matches"][0]["verdict"] == "match"
     assert error["code"] == "not_media"
     assert "page.mp4" in error["message"]
 
@@ -298,3 +303,37 @@ def test_a_wrong_range_of_speeds_is_a_usage_error(speeds: str) -> None:
 
     assert result.exit_code == InvalidInputError.exit_code
     assert "from 0.5 to 2.0, such as 0.90-1.10" in " ".join(result.stderr.split())
+
+
+def test_the_time_of_a_match_counts_from_the_start_of_the_film(
+    tape: np.ndarray,
+) -> None:
+    """The sound of a film can start after its picture."""
+    save("clip", tape[20 * RATE : 35 * RATE])
+    late = ("-itsoffset", "10", "-i", "tape.wav")
+    make(Path("film.mkv"), *PICTURE, *late, seconds=60)
+
+    match = finds("clip.wav", "film.mkv")["matches"][0]
+
+    assert match["at"] == pytest.approx(30, abs=0.2)
+
+
+def test_a_time_limit_of_the_program_keeps_its_code(
+    tape: np.ndarray, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """The user can run the command again, so it is no wrong input."""
+    save("clip", tape[: 15 * RATE])
+    works = process.run
+
+    def slow(
+        args: Sequence[str], *, timeout: float, allow: Collection[int] = ()
+    ) -> process.Completed:
+        is_long = any(arg.endswith("tape.wav") for arg in args) and "s16le" in args
+        return works(args, timeout=0.001 if is_long else timeout, allow=allow)
+
+    monkeypatch.setattr(process, "run", slow)
+
+    result = run("clip.wav", "tape.wav", "--json")
+
+    assert result.exit_code == ServiceFailedError.exit_code
+    assert json.loads(result.stdout)["error"]["code"] == "program_timeout"

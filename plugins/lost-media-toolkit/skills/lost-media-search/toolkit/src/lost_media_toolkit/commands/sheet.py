@@ -8,7 +8,7 @@ import click
 from lost_media_toolkit.client.contact_sheet import MOST_COLUMNS
 from lost_media_toolkit.commands import output
 from lost_media_toolkit.commands.params import PATH
-from lost_media_toolkit.models.results import Result
+from lost_media_toolkit.models.results import Result, count_text
 from lost_media_toolkit.services import preview_frames
 
 
@@ -62,7 +62,7 @@ def sheet(**options: Unpack[SheetOptions]) -> Result:
     no_frames gives the items with no preview frames, such as an item with only sound.
     skipped gives each item that the command cannot use, with the reason.
     The code invalid_input means that an argument is no item, or that no item is
-    usable.
+    usable. The code too_large means that each item has too many frames.
     """
     job = preview_frames.Job(
         items=options["items"],
@@ -71,12 +71,12 @@ def sheet(**options: Unpack[SheetOptions]) -> Result:
         out=options["out"],
     )
     made = preview_frames.make(job)
-    summary = output.count_text(len(made.sheets), "sheet")
+    summary = count_text(len(made.sheets), "sheet")
     if made.no_frames:
-        count = output.count_text(len(made.no_frames), "item")
+        count = count_text(len(made.no_frames), "item")
         summary += f", {count} with no preview frames"
     if made.skipped:
-        summary += f", {output.count_text(len(made.skipped), 'item')} skipped"
+        summary += f", {count_text(len(made.skipped), 'item')} skipped"
     return Result(
         summary,
         text=made.heading(),
@@ -84,6 +84,7 @@ def sheet(**options: Unpack[SheetOptions]) -> Result:
         files=made.paths(),
         items=made.lines(),
         count=len(made.sheets),
+        problem=made.problem,
         items_field="sheets",
         subject=made.sheets[0].item if made.sheets else made.no_frames[0],
     )

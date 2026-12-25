@@ -4,8 +4,7 @@ import re
 from pathlib import Path
 from typing import Any
 
-from lost_media_toolkit.commands.output import count_text
-from lost_media_toolkit.models.results import Result, Shown
+from lost_media_toolkit.models.results import Result, Shown, count_text
 from lost_media_toolkit.models.timestamps import iso
 from lost_media_toolkit.services.wiki import History, Logs, facts_of
 from lost_media_toolkit.services.wiki_api import Found, is_wikimedia

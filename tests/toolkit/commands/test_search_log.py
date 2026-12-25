@@ -224,6 +224,34 @@ def test_an_error_has_its_code_in_the_line(
     assert (written["error"], written["results"]) == ("rate_limited", None)
 
 
+@pytest.mark.parametrize("options", [(), ("--json",)])
+def test_a_service_that_failed_next_to_an_empty_one_has_its_code_in_the_line(
+    web: FakeWeb, folder: Path, options: tuple[str, ...]
+) -> None:
+    """The exit code is 0, but nobody proved that there is no torrent."""
+    web.add("apibay.org/q.php", html_answer(403))
+    web.add("nyaa.si/", answer("torrent-indexes/nyaa-nothing"))
+
+    args = ("torrent", "search", "clockman", "--index", "piratebay,nyaa")
+    result = run(*args, *options)
+
+    assert result.exit_code == 0, result.output
+    [written] = lines_of(folder)
+    assert (written["error"], written["results"]) == ("http_status", 0)
+    assert "| no results, error: http_status |" in run("log", "--errors").stdout
+
+
+@pytest.mark.parametrize("board", [(), ("https://forums.lostmediawiki.com/",)])
+def test_the_main_boards_of_the_forum_are_no_search(
+    web: FakeWeb, folder: Path, board: tuple[str, ...]
+) -> None:
+    """The list of the boards is in the toolkit, so the command sends no request."""
+    run("forum", "list", *board)
+
+    assert not web.requests
+    assert not (folder / FILE).exists()
+
+
 def test_a_part_of_a_result_has_its_files_in_the_line(
     web: FakeWeb, folder: Path
 ) -> None:
@@ -458,3 +486,15 @@ def test_a_file_with_no_path_from_the_folder_keeps_its_full_path(
     path = tmp_path / "page.txt"
 
     assert search_log.paths_from(Path("another-drive"), [path]) == (str(path),)
+
+
+def test_a_file_name_with_a_key_is_hidden_in_the_log(
+    folder: Path, web: FakeWeb
+) -> None:
+    """The user can give each name with --out."""
+    web.add("example.org/", html_answer(200, "<p>x</p>"))
+    entry = Entry("2026-12-20T10:00:00Z", "text", "a", files=(f"files/{KAGI_KEY}.txt",))
+
+    search_log.add(folder, entry)
+
+    assert lines_of(folder)[0]["files"] == ["files/***.txt"]

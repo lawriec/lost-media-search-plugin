@@ -71,6 +71,8 @@ def test_a_charset_that_python_does_not_know_falls_back_to_detection() -> None:
         ("iso-8859-1", "windows-1252", "The show\u2019s \u201clost\u201d tape"),
         ("shift_jis", "cp932", "第①話"),
         ("x-sjis", "cp932", "第①話 アニメ"),
+        ("euc-jp", "euc_jis_2004", "第①話のエピソード"),
+        ("x-euc-jp", "euc_jis_2004", "㈱東映アニメ"),
         ("euc-kr", "cp949", "똠방각하"),
         ("gb2312", "gb18030", "朱镕基"),
     ],
@@ -119,6 +121,8 @@ def test_a_page_that_is_readable_as_ascii_is_not_in_utf_16() -> None:
         ("windows-1252", "Försvunna avsnitt av barnprogram från åttiotalet"),
         ("windows-1250", "Zaginione odcinki: książki, taśmy i wspomnienia widzów"),
         ("windows-1251", "Утраченные серии советских мультфильмов"),
+        ("iso-8859-2", "Lista zaginionych filmów, o których mówią widzowie z książki"),
+        ("iso-8859-5", "Утраченные серии советских мультфильмов"),
         ("koi8-r", "Утраченные серии советских мультфильмов"),
         ("cp932", "失われたアニメのエピソードを探しています"),
         ("iso-2022-jp", "失われたアニメのエピソードを探しています"),
@@ -133,6 +137,22 @@ def test_the_detection_reads_a_page_that_names_no_charset(
     found, _charset = pages.decode(f"<p>{text}</p>".encode(charset), None)
 
     assert found == f"<p>{text}</p>"
+
+
+@pytest.mark.parametrize("name", ["iso-8859-1", "windows-1252"])
+@pytest.mark.parametrize("word", ["Télé", "Télé \u201dperdue\u201d"])
+def test_a_page_in_utf_8_stays_so_when_the_server_names_another_charset(
+    name: str, word: str
+) -> None:
+    """Some servers name one charset for each page, and it decodes each page."""
+    assert pages.decode(f"<p>{word}</p>".encode(), name) == (f"<p>{word}</p>", "utf-8")
+
+
+def test_a_byte_order_mark_wins_over_the_charset_of_the_server() -> None:
+    """A browser reads the mark first."""
+    text, charset = pages.decode("<p>Télé</p>".encode("utf-16"), "iso-8859-1")
+
+    assert (text, charset) == ("<p>Télé</p>", "utf-16le")
 
 
 def test_a_nul_character_is_no_part_of_the_text() -> None:
@@ -159,21 +179,23 @@ def test_the_text_of_an_html_page_has_no_script_and_no_markup() -> None:
         b"</noscript></body></html>"
     )
 
-    text = pages.page_text(body, "text/html", None)
+    page = pages.page_of(body, "text/html", None)
 
-    assert text == "Show\nEpisode 1\nAired in 1987.\nClick here"
+    assert page is not None
+    assert page.text == "Show\nEpisode 1\nAired in 1987.\nClick here"
 
 
 def test_the_text_of_a_plain_text_page_is_the_decoded_body() -> None:
     """A text type that is not HTML keeps its lines."""
-    assert pages.page_text(b"line 1\nline 2\n", "text/plain", "utf-8") == (
-        "line 1\nline 2"
-    )
+    page = pages.page_of(b"line 1\nline 2\n", "text/plain", "utf-8")
+
+    assert page is not None
+    assert page.text == "line 1\nline 2"
 
 
 def test_a_binary_body_has_no_text() -> None:
     """An image or a video gives no text."""
-    assert pages.page_text(b"\xff\xd8\xff", "image/jpeg", None) is None
+    assert pages.page_of(b"\xff\xd8\xff", "image/jpeg", None) is None
 
 
 def test_the_mime_type_of_a_content_type_has_no_parameters() -> None:
@@ -256,3 +278,30 @@ def test_the_charset_of_a_binary_body_is_in_small_letters() -> None:
 def test_a_binary_body_has_no_charset() -> None:
     """Its many NUL characters are no damage of a text."""
     assert pages.detect(bytes(range(256)) + b"\0" * 100) is None
+
+
+@pytest.mark.parametrize(
+    "text",
+    ["© 1997", "La città perduta", "niños", "¡Mucha Lucha!", "1990\N{EN DASH}1995"],
+)
+def test_a_short_western_text_is_in_the_charset_of_windows(text: str) -> None:
+    """The small charsets of ISO also decode it, with other letters."""
+    assert pages.decode(text.encode("windows-1252"), None)[0] == text
+
+
+def test_a_cut_page_in_utf_8_has_the_charset_of_the_full_page() -> None:
+    """A page can name windows-1252 and be UTF-8, and an archive can cut a page."""
+    body = '<meta charset="windows-1252"><p>Été à la mer</p><p>Télé'.encode()
+
+    assert pages.decode(body, None)[1] == "utf-8"
+    assert pages.decode(body[:-1], None)[1] == "utf-8"
+
+
+def test_a_plain_text_page_gives_its_links() -> None:
+    """An old server can give HTML as plain text."""
+    body = b"<a href='/tape.rm'>tape</a>"
+
+    page = pages.page_of(body, "text/plain", None, "http://example.org/")
+
+    assert page is not None
+    assert set(page.links) == {"http://example.org/tape.rm"}

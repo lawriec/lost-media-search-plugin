@@ -337,12 +337,12 @@ def test_the_service_obeys_the_recorded_filters() -> None:
 def test_the_first_day_of_a_period_is_complete(web: FakeWeb) -> None:
     """The request asks for the day before, and the command removes its rows.
 
-    The first day is the day after a recorded page that has a time of day. A row of
-    another day stays, because the service can know a second date of its page.
+    A row of another day stays, because the service can know a second date of its page.
     """
     web.add(SEARCH, answer("kagi/period"))
-    recorded = [row["time"] for row in group("period", "search")]
-    before = min(time[:10] for time in recorded if "T00:00:00" not in time)
+    rows = group("period", "search")
+    recorded = [row["time"].removesuffix("T00:00:00Z") for row in rows]
+    before = min(time[:10] for time in recorded if "T" in time)
     first = (date.fromisoformat(before) + timedelta(days=1)).isoformat()
 
     result = saved(json.loads(run(QUERY, "--from", first).stdout))
@@ -359,7 +359,8 @@ def test_the_first_day_of_a_period_is_complete(web: FakeWeb) -> None:
 def test_a_row_with_no_date_stays_in_a_period(web: FakeWeb) -> None:
     """The command cannot tell if such a page is in the period."""
     web.add(SEARCH, answer("kagi/file-type"))
-    recorded = [row.get("time") for row in group("file-type", "search")]
+    times = (row.get("time") or "" for row in group("file-type", "search"))
+    recorded = [time.removesuffix("T00:00:00Z") or None for time in times]
 
     result = saved(json.loads(run(QUERY, "--from", "2025").stdout))
 

@@ -1,6 +1,5 @@
 """The command `lmt compare`: the parts that recordings share."""
 
-import json
 from collections import Counter
 from dataclasses import asdict
 from pathlib import Path
@@ -12,8 +11,9 @@ from lost_media_toolkit.client import files as result_files
 from lost_media_toolkit.client import terminal
 from lost_media_toolkit.commands import output
 from lost_media_toolkit.commands.params import PATH
+from lost_media_toolkit.models.clean_text import file_text, json_text
 from lost_media_toolkit.models.errors import InvalidInputError
-from lost_media_toolkit.models.results import Result
+from lost_media_toolkit.models.results import Result, count_text
 from lost_media_toolkit.services import compare as service
 
 SHOWN_TIMES = 5
@@ -50,7 +50,8 @@ def own_line(file: str, parts: list[service.OwnPart]) -> str:
     ]
     shown = ", ".join(times[:SHOWN_TIMES]) or "nothing"
     more = len(times) - SHOWN_TIMES
-    return f"Only in {file}: {shown}{f' and {more} more' if more > 0 else ''}"
+    rest = f" and {more} more, which --json gives in only_in" if more > 0 else ""
+    return f"Only in {file}: {shown}{rest}"
 
 
 def longest(
@@ -119,7 +120,8 @@ def compare(**options: Unpack[CompareOptions]) -> Result:
     listen to the two files.
 
     A match is strong evidence that the two files have this part from one recording.
-    A part that also agrees at other times, such as a beep or a loop, is weak. A match
+    A part that also agrees at other times, such as a beep or a loop, is weak, unless
+    its score is 0.90 or more. A match
     does not prove which file is the older one. It also does not prove that the full
     files are the same: two episodes of a show can share their opening or their music.
 
@@ -133,8 +135,9 @@ def compare(**options: Unpack[CompareOptions]) -> Result:
     still. The sound can find such a copy.
 
     skipped gives each file that the command cannot use, with the reason. The command
-    stops when fewer than two files are usable. The code is not_media when ffmpeg
-    cannot read a file, and invalid_input for each other reason.
+    stops when fewer than two files are usable. The code is
+    not_media when ffmpeg cannot read a file, no_sound when the others have no sound
+    and no moving picture, and invalid_input for another reason or for more than one.
     """
     out = options["out"]
     if out is not None:
@@ -144,20 +147,20 @@ def compare(**options: Unpack[CompareOptions]) -> Result:
     data = asdict(found)
     written = []
     if out is not None:
-        full = json.dumps(data, ensure_ascii=False, indent=2).encode()
+        full = file_text(json_text(data, indent=2))
         written = [
             result_files.write_result("compare", out.stem, "json", full, out=out)
         ]
     parts, left_out = longest(found.shared_parts, options["limit"])
     if left_out:
         terminal.warn(
-            f"the result leaves out {output.count_text(left_out, 'shared part')}. "
+            f"the result leaves out {count_text(left_out, 'shared part')}. "
             f"Give a number above {options['limit']} for --limit."
         )
     matches = sum(part.verdict == "match" for part in found.shared_parts)
     summary = (
         f"{len(found.files)} files share "
-        f"{output.count_text(len(found.shared_parts), 'part')}, "
+        f"{count_text(len(found.shared_parts), 'part')}, "
         f"and {matches} of them {'is' if matches == 1 else 'are'} a match"
     )
     text = [f"{summary}."]

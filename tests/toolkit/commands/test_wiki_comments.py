@@ -439,3 +439,29 @@ def test_an_error_keeps_the_comments_before_it(web: FakeWeb) -> None:
     assert article["more"] is True
     assert article["comments"]
     assert envelope["result"]["not_read"] == [{"title": DUBS, "code": "http_status"}]
+
+
+@pytest.mark.parametrize(
+    ("text", "shown"),
+    [
+        ("Hello {{DISPLAYTITLE:a}}\n", "Hello"),
+        ("Hello {{DISPLAYTITLE:{{x}} a}}", "Hello"),
+        ("Hello {{DISPLAYTITLE:a}} again", "Hello {{DISPLAYTITLE:a}} again"),
+        ("{{DISPLAYTITLE:" * 100_000, "{{DISPLAYTITLE:" * 100_000),
+    ],
+    ids=["last", "with-a-template", "inside", "many"],
+)
+def test_only_the_title_at_the_end_of_a_comment_is_no_text(
+    web: FakeWeb, text: str, shown: str
+) -> None:
+    """The wiki adds this template, and a comment with many of them needs no hours."""
+
+    def write(data: Data) -> None:
+        for page in data["query"]["pages"]:
+            page["revisions"][0]["slots"]["main"]["content"] = text
+
+    lost(web, "titles", "pages", changed("texts", write))
+
+    [article] = passed("comments", LOST, ANIME)["pages"]
+
+    assert article["comments"][0]["text"] == shown

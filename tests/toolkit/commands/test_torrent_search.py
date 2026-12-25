@@ -305,10 +305,10 @@ def test_an_index_that_gives_nothing_does_not_stop_the_others(
     [bad] = [row for row in envelope["result"]["indexes"] if row["state"] != "ok"]
     assert (bad["name"], bad["state"], bad["count"]) == ("bitsearch", state, 0)
     assert reason in bad["reason"]
-    assert bad["link"] == "https://bitsearch.eu/search?q=big+buck+bunny"
+    assert bad["search_url"] == "https://bitsearch.eu/search?q=big+buck+bunny"
     [warning] = envelope["warnings"]
     assert warning.startswith(f"bitsearch {state}: ")
-    assert bad["link"] in warning
+    assert bad["search_url"] in warning
 
 
 def test_a_rate_limit_gets_one_retry_after_some_seconds(web: FakeWeb) -> None:
@@ -388,7 +388,7 @@ def test_the_command_fails_when_no_index_answers(web: FakeWeb) -> None:
     assert envelope["error"]["code"] == "indexes_failed"
     assert envelope["error"]["exit"] == ServiceFailedError.exit_code
     assert states(envelope) == dict.fromkeys(INDEXES, "failed")
-    links = [row["link"] for row in envelope["result"]["indexes"]]
+    links = [row["search_url"] for row in envelope["result"]["indexes"]]
     assert links[0] == "https://thepiratebay.org/search.php?q=sintel"
     assert plain.exit_code == ServiceFailedError.exit_code
     assert all(link in plain.stdout for link in links)

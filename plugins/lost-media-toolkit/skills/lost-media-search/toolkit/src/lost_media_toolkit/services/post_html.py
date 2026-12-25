@@ -1,12 +1,8 @@
-"""The text and the media of a post in HTML, for the parsers of the community sites."""
-
-import re
+"""The parts and the media of a post in HTML, for the parsers of the community sites."""
 
 from bs4 import Tag
 
 from lost_media_toolkit.models.threads import full_address
-
-BLOCKS = ("div", "p", "li", "ul", "ol", "blockquote", "h1", "h2", "h3", "tr", "table")
 
 
 def one(element: Tag, selector: str) -> Tag:
@@ -15,17 +11,6 @@ def one(element: Tag, selector: str) -> Tag:
     if found is None:
         raise ValueError(selector)
     return found
-
-
-def text_of(element: Tag) -> str:
-    """Give the text of an element, with the line ends that a person sees."""
-    for each in element.find_all("br"):
-        each.replace_with("\n")
-    for each in element.find_all(BLOCKS):
-        each.insert_before("\n")
-        each.append("\n")
-    lines = (" ".join(line.split()) for line in element.get_text().splitlines())
-    return re.sub(r"\n{3,}", "\n\n", "\n".join(lines)).strip()
 
 
 def media_of(

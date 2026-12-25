@@ -13,12 +13,13 @@ from datetime import UTC, datetime
 from pathlib import Path
 
 from lost_media_toolkit.client import files, state, terminal
+from lost_media_toolkit.models import prices
 from lost_media_toolkit.models.errors import (
     InvalidInputError,
     RateLimitedError,
     SetupMissingError,
 )
-from lost_media_toolkit.models.prices import DEFAULT_LIMIT, DIGITS, Charge
+from lost_media_toolkit.models.prices import DEFAULT_LIMIT, DIGITS, Charge, Tokens
 from lost_media_toolkit.models.timestamps import iso_time
 
 FILE = "ledger.jsonl"
@@ -217,3 +218,14 @@ def _bad(message: str, not_done: str, next_step: str) -> SetupMissingError:
     return SetupMissingError(
         message, not_done=not_done, next_step=next_step, code="bad_ledger"
     )
+
+
+def price(model: str, used: Tokens, expected: Tokens) -> Charge:
+    """Give the price of an answer, or of the estimate when it has no token count."""
+    if used.input:
+        return prices.gemini(model, used)
+    terminal.warn(
+        "the model service gave no count of the tokens, so the ledger has the "
+        "estimated cost of this call."
+    )
+    return prices.gemini(model, expected)

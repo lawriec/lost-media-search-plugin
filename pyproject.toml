@@ -208,7 +208,8 @@ layers = [
 # The community sites are above their readers, and one reader does not import another.
 # The readers of the forum and of Reddit share the choice of the captures of a site, which
 # asks the Wayback Machine. The parser of each one is a part of it, because of the file
-# length, and the two parsers share the text of a post in HTML.
+# length, and the two parsers share the links and the pictures of a post. The text of an
+# HTML element is below each reader of HTML.
 # The Discussions of Fandom and the comments of its articles share one interface.
 name = "The services do not import each other, apart from the shared modules and the parts of a service"
 type = "layers"
@@ -223,7 +224,7 @@ layers = [
   "asked_media",
   "crawl_reader | fandom_api | media_source | model_service | open_steps | pages | proboards_page | records | reddit_page | report_count | shared_parts | step_points | torrent_rows | wiki_pages",
   "crawl_index | crawls | entry_file | html_page | ledger | post_html | recording_rows | search_log | wiki_api",
-  "sound_marks | url_keys",
+  "html_text | sound_marks | url_keys",
 ]
 
 [[tool.importlinter.contracts]]
@@ -235,6 +236,7 @@ source_modules = [
   "lost_media_toolkit.services.clip_match",
   "lost_media_toolkit.services.community",
   "lost_media_toolkit.services.community_checks",
+  "lost_media_toolkit.services.compare",
   "lost_media_toolkit.services.entry_file",
   "lost_media_toolkit.services.fandom_api",
   "lost_media_toolkit.services.fandom_discussions",
@@ -245,16 +247,21 @@ source_modules = [
   "lost_media_toolkit.services.kagi",
   "lost_media_toolkit.services.ledger",
   "lost_media_toolkit.services.local_setup",
+  "lost_media_toolkit.services.media_source",
+  "lost_media_toolkit.services.model_service",
   "lost_media_toolkit.services.open_steps",
   "lost_media_toolkit.services.post_html",
   "lost_media_toolkit.services.preview_frames",
   "lost_media_toolkit.services.proboards",
   "lost_media_toolkit.services.proboards_page",
+  "lost_media_toolkit.services.recording_rows",
   "lost_media_toolkit.services.reddit_captures",
   "lost_media_toolkit.services.reddit_page",
   "lost_media_toolkit.services.report_count",
   "lost_media_toolkit.services.search_log",
+  "lost_media_toolkit.services.shared_parts",
   "lost_media_toolkit.services.site_captures",
+  "lost_media_toolkit.services.sound_marks",
   "lost_media_toolkit.services.step_points",
   "lost_media_toolkit.services.stop_check",
   "lost_media_toolkit.services.torrent",
@@ -303,6 +310,7 @@ source_modules = [
   "lost_media_toolkit.services.common_crawl",
   "lost_media_toolkit.services.community",
   "lost_media_toolkit.services.community_checks",
+  "lost_media_toolkit.services.compare",
   "lost_media_toolkit.services.entry_file",
   "lost_media_toolkit.services.fandom_api",
   "lost_media_toolkit.services.fandom_discussions",
@@ -318,12 +326,15 @@ source_modules = [
   "lost_media_toolkit.services.preview_frames",
   "lost_media_toolkit.services.proboards",
   "lost_media_toolkit.services.proboards_page",
+  "lost_media_toolkit.services.recording_rows",
   "lost_media_toolkit.services.reddit_captures",
   "lost_media_toolkit.services.reddit_page",
   "lost_media_toolkit.services.report_count",
   "lost_media_toolkit.services.saved_page",
   "lost_media_toolkit.services.search_log",
+  "lost_media_toolkit.services.shared_parts",
   "lost_media_toolkit.services.site_captures",
+  "lost_media_toolkit.services.sound_marks",
   "lost_media_toolkit.services.step_points",
   "lost_media_toolkit.services.stop_check",
   "lost_media_toolkit.services.torrent",
@@ -354,6 +365,7 @@ source_modules = [
   "lost_media_toolkit.services.captions",
   "lost_media_toolkit.services.clip_match",
   "lost_media_toolkit.services.common_crawl",
+  "lost_media_toolkit.services.compare",
   "lost_media_toolkit.services.crawl_index",
   "lost_media_toolkit.services.crawl_reader",
   "lost_media_toolkit.services.crawls",
@@ -375,13 +387,16 @@ source_modules = [
   "lost_media_toolkit.services.preview_frames",
   "lost_media_toolkit.services.proboards",
   "lost_media_toolkit.services.proboards_page",
+  "lost_media_toolkit.services.recording_rows",
   "lost_media_toolkit.services.records",
   "lost_media_toolkit.services.reddit_captures",
   "lost_media_toolkit.services.reddit_page",
   "lost_media_toolkit.services.report_count",
   "lost_media_toolkit.services.saved_page",
   "lost_media_toolkit.services.search_log",
+  "lost_media_toolkit.services.shared_parts",
   "lost_media_toolkit.services.site_captures",
+  "lost_media_toolkit.services.sound_marks",
   "lost_media_toolkit.services.step_points",
   "lost_media_toolkit.services.stop_check",
   "lost_media_toolkit.services.torrent",

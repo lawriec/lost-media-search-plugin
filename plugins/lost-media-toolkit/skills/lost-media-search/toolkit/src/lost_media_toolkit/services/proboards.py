@@ -11,8 +11,9 @@ import httpx
 from bs4 import BeautifulSoup
 
 from lost_media_toolkit.client import http, terminal
-from lost_media_toolkit.models.captures import Capture
+from lost_media_toolkit.models.captures import WAYBACK, Capture
 from lost_media_toolkit.models.errors import (
+    NOTHING_SENT,
     InvalidInputError,
     RateLimitedError,
     ServiceFailedError,
@@ -83,7 +84,7 @@ def _wrong_address(url: httpx.URL, example: str) -> InvalidInputError:
     message = f"{url} is not the address that this command needs."
     return InvalidInputError(
         message,
-        not_done="the command sent no request.",
+        not_done=NOTHING_SENT,
         next_step=f"give an address such as {HOME}{example}.",
         code="invalid_input",
     )
@@ -184,7 +185,7 @@ class _Reader:
         The forum gives an error page with a good status, so a capture can hold one.
         """
 
-        def read(soup: BeautifulSoup) -> ThreadForm:
+        def read(soup: BeautifulSoup, _capture: str) -> ThreadForm:
             return proboards_page.read_thread(soup, self.address)
 
         for found, time in self._archive.pages(self._captures_of(number), read):
@@ -214,9 +215,14 @@ class _Reader:
         reasons = [] if self.problem is None else [self.problem.message]
         if self._has_archive and self._captures_of(number):
             reasons.append("The command found no good capture of it in the archive.")
+        elif self._archive.no_list is not None:
+            message = self._archive.no_list.message
+            reasons.append(f"The archive gave no list of its captures: {message}")
         elif self._has_archive:
-            reasons.append("The archive gave no capture of it.")
-        return MissingPage(number, " ".join(reasons))
+            reasons.append("The archive has no capture of it.")
+        problem = self.problem or self._archive.no_list
+        code = None if problem is None else problem.code
+        return MissingPage(number, " ".join(reasons), code)
 
 
 def thread(client: http.Client, url: httpx.URL, span: Span) -> ThreadReading:
@@ -280,14 +286,13 @@ def _read_pages(reader: _Reader, reading: ThreadReading, span: Span) -> bool:
             reading.page_count, is_sure = page.number, True
             break
         if time is None:
-            source, is_sure = "live", True
+            is_sure = True
             reading.page_count = page.count
-        else:
-            source = "wayback"
+        archive = None if time is None else WAYBACK
         if not is_sure:
             count = reader.count_with_captures(page.count)
             reading.page_count = max(reading.page_count, count)
-        reading.pages.append(ThreadPage(number, page.posts, source, time))
+        reading.pages.append(ThreadPage(number, page.posts, archive, time))
         reading.thread = _with(reading, page)
     return is_sure
 
@@ -319,10 +324,11 @@ def _with(reading: ThreadReading, page: ThreadForm) -> Thread:
     if page.number == 1:
         first = page.posts[0]
         facts = replace(facts, author=first.author, created=first.created)
-    if page.number == reading.page_count:
-        last = page.posts[-1]
-        facts = replace(facts, last_post=last.created, replies=last.number - 1)
-    return facts
+    if page.number != reading.page_count:
+        # An old capture can be the last page of its time, and give the two facts.
+        return replace(facts, last_post=None, reply_count=None)
+    last = page.posts[-1]
+    return replace(facts, last_post=last.created, reply_count=last.number - 1)
 
 
 def board(client: http.Client, url: httpx.URL, number: int) -> BoardPage:

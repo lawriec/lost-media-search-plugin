@@ -231,7 +231,7 @@ def test_a_crawl_that_is_too_large_is_named_next_to_the_others(
     assert reasons(result) == {CRAWL: "too_large"}
     [large] = result["archives"]["commoncrawl"]["crawls_not_read"]
     assert large["blocks"] == BLOCKS
-    assert "megabytes" in large
+    assert large["size"] > 0
     assert result["archives"]["commoncrawl"]["state"] == "more"
     assert result["resume_key"] is None
     assert "narrower path" in envelope["warnings"][0]

@@ -399,44 +399,16 @@ def test_a_long_list_of_versions_goes_to_a_file(web: FakeWeb) -> None:
     assert version_times(full) == times
 
 
-def test_the_links_of_a_page() -> None:
-    """A frame, a player, an audio and a video are links, and a picture is not."""
-    page = b"""
-        <base href="/base/"><a href="one#part">1</a><a name="no">2</a>
-        <map><area href="//b.com/map"></map><iframe src="frame"></iframe>
-        <object data="o.swf"><param name="Movie" value="m.swf">
-        <param name="quality" value="high"><embed src="e.swf"></object>
-        <audio src="a.mp3"></audio><video><source src="v.mp4"></video>
-        <img src="i.gif"><script src="s.js"></script>
-        <a href="javascript:void(0)">3</a><a href="JavaScript:x()">3</a>
-        <a href="http://[bad">4</a><a href="">5</a>
-    """
-
-    found = pages.links(page, "http://a.com/x/y", None)
-
-    assert found == {
-        "http://a.com/base/",
-        "http://a.com/base/one",
-        "http://b.com/map",
-        "http://a.com/base/frame",
-        "http://a.com/base/o.swf",
-        "http://a.com/base/m.swf",
-        "http://a.com/base/e.swf",
-        "http://a.com/base/a.mp3",
-        "http://a.com/base/v.mp4",
-    }
-
-
-def test_the_links_of_a_page_with_no_base_or_a_bad_one() -> None:
-    """The address of the page is then the start of each link."""
-    assert pages.links(b"<a href=b>", "http://a.com/x/", None) == {"http://a.com/x/b"}
-    bad = b"<base href='http://[bad'><a href=b>"
-    assert pages.links(bad, "http://a.com/x/", None) == {"http://a.com/x/b"}
+def page_text(body: bytes) -> str:
+    """Give the text of a page that declares no charset."""
+    page = pages.page_of(body, "text/html", None)
+    assert page is not None
+    return page.text
 
 
 FRENCH = "<p>Été à la plage, déjà vu</p>".encode("cp1252")
 IN_UTF_8 = "<p>café</p>".encode()
-FRENCH_AS_READ = pages.page_text(FRENCH, "text/html", None)
+FRENCH_AS_READ = page_text(FRENCH)
 
 
 def raw_page(body: bytes) -> httpx.Response:
@@ -555,7 +527,7 @@ def test_a_charset_that_decodes_each_page_does_not_make_noise(
 
     _first, last = passed("changes", "a.com", *ONLY)["versions"]
 
-    expected = line or pages.page_text(body, "text/html", None)
+    expected = line or page_text(body)
     assert last["lines_added"]["examples"] == [expected]
 
 

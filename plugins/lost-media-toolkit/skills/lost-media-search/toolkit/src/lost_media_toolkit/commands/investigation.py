@@ -9,7 +9,7 @@ import click
 from lost_media_toolkit.client import files
 from lost_media_toolkit.commands import output
 from lost_media_toolkit.commands.params import PATH, folder_option
-from lost_media_toolkit.models.results import Result
+from lost_media_toolkit.models.results import Result, count_text
 from lost_media_toolkit.services import (
     investigation,
     report_count,
@@ -100,7 +100,7 @@ def _last(entries: list[Entry], kind: str) -> list[str]:
     """Give the last entries of one kind, each one on a line that is not too long."""
     if not entries:
         return []
-    count = f"{output.count_text(len(entries), 'entry')} with {kind}"
+    count = f"{count_text(len(entries), 'entry')} with {kind}"
     if len(entries) > MOST_ENTRIES:
         count = f"{count}, and these are the last {MOST_ENTRIES}"
     lines = [entry.text() for entry in entries[-MOST_ENTRIES:]]
@@ -120,10 +120,10 @@ def _for_the_report(entry: Path) -> str:
         names = f"F{first}" if first == last else f"F{first} to F{last}"
         # With a gap in the numbers, the names do not agree with the count.
         is_full = last - first + 1 == len(findings)
-        count = output.count_text(len(findings), "finding")
+        count = count_text(len(findings), "finding")
         parts.append(f"{count} ({names})" if is_full else count)
     if dead_ends:
-        parts.append(output.count_text(dead_ends, "dead end"))
+        parts.append(count_text(dead_ends, "dead end"))
     if not parts:
         return ""
     return (
@@ -142,7 +142,7 @@ def _search_log(folder: Path) -> tuple[list[str], dict[str, object]]:
     problems = log.problems()
     lines = [EMPTY_LOG]
     if log.entries or problems:
-        count = output.count_text(len(log.entries), "entry")
+        count = count_text(len(log.entries), "entry")
         count = f"{count}, and {len(later)} after the last change of {files.ENTRY_FILE}"
         lines = [
             f"{count}. `lmt log` gives the full list.",
@@ -202,7 +202,7 @@ def check_stop(**options: Unpack[CheckStopOptions]) -> Result:
         next_step = NO_LONG_RUN
     elif count:
         verb = "does" if count == 1 else "do"
-        points = output.count_text(count, "point")
+        points = count_text(count, "point")
         summary = f"{points} in {entry} {verb} not agree with a stop"
         next_step = DECIDE
     else:

@@ -115,7 +115,7 @@ Use these words with one meaning, in the conversation and in the files.
 - **Obscure media** is media that the public can get, but that is hard to find.
 - **Unidentified media** is media that a person remembers, but cannot name.
 - A **hoax** is a false claim that media exists, or that someone found it.
-  A **recreation** is a new copy that a fan made, and it is not the original.
+  A **recreation** is a new version that a fan made, and it is not the original.
 - An **investigation** is the full effort to find or identify one piece of media, and a **search** is one act of looking in one place.
 - A **lead** is information that the investigation can follow.
   A **contact** is a person or an organisation that can have the media, or knowledge of it.
@@ -357,7 +357,7 @@ The plan and the steps for the user name it.
 - An avenue has only these five states, so an avenue that is done in part is `working`.
   When only a blind spot is left, the avenue is `done`, and `## Dead ends` holds the blind spot.
 - The avenue of the directories is `done` only when you opened the lists that fit, and the search log has a line for each one.
-  The line names the sources that you looked at, and tells which ones you added to the plan.
+  The line of the avenue names the sources that you looked at, and tells which ones you added to the plan.
 - `left out` is a decision of the user, so it keeps its line and its reason.
 - With the state `needs the user`, the need names the entry in `## For the user`, for example `U2`.
 
@@ -386,7 +386,8 @@ The user can do a step at any time, so each entry must be clear without the conv
 
 The search log is `search-log.jsonl`, and `lmt log` prints it.
 It has one line for each search and each command that gets a page, in the order of the work.
-Each `lmt` command writes its own line, with its exact input, the number of results or the error, and its files.
+Each `lmt` command that searches or gets a page writes its own line.
+The line has the exact input, the number of results or the error, and the files.
 So run each command in the investigation folder, or give it `--investigation DIR`.
 
 `lmt` does not see your other steps, so add each one at once with `lmt log add`, also when it found nothing:

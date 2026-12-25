@@ -7,9 +7,10 @@ from dataclasses import dataclass, field, replace
 from functools import partial
 from pathlib import Path
 
-from lost_media_toolkit.client import ffmpeg, http, state, terminal
+from lost_media_toolkit.client import http, state, terminal
 from lost_media_toolkit.client.files import check_out, result_path
 from lost_media_toolkit.models import config, prices, transcript
+from lost_media_toolkit.models.clean_text import file_text
 from lost_media_toolkit.models.codes import InputCode
 from lost_media_toolkit.models.errors import (
     InvalidInputError,
@@ -21,8 +22,8 @@ from lost_media_toolkit.models.prices import Tokens
 from lost_media_toolkit.models.timestamps import clock
 from lost_media_toolkit.models.transcript import OVERLAP, Line
 from lost_media_toolkit.services import media_source, model_service
-from lost_media_toolkit.services.ledger import Ledger
-from lost_media_toolkit.services.media_source import Source, Span
+from lost_media_toolkit.services.ledger import Ledger, price
+from lost_media_toolkit.services.media_source import FLAC, Source, Span, sound_file
 from lost_media_toolkit.services.model_service import Answer, ModelService
 
 INSTRUCTION = (
@@ -36,7 +37,6 @@ INSTRUCTION = (
     f"If there is no speech and no singing, write only {transcript.NO_SPEECH}."
 )
 REQUEST = "Write the transcript."
-FLAC = "audio/flac"
 FOLDER = "transcripts"
 # The output tokens for each second of speech, with the thought tokens.
 TEXT_RATE = 10
@@ -164,8 +164,9 @@ def _continue(job: Job, service: ModelService, place: Place, made: Transcript) -
     for number, (start, end) in enumerate(ranges, 1):
         if number <= len(made.done):
             continue
+        expected = _tokens([(start, end)])
         place.ledger.check(
-            prices.gemini(job.model, _tokens([(start, end)])).usd,
+            prices.gemini(job.model, expected).usd,
             not_done=f"part {number} and the parts after it did not go to the service.",
         )
         terminal.progress(
@@ -190,7 +191,7 @@ def _continue(job: Job, service: ModelService, place: Place, made: Transcript) -
                     _write(made, job, place.ledger.folder)
                 _keep(place.record, made)
         finally:
-            place.ledger.add(prices.gemini(job.model, answer.tokens))
+            place.ledger.add(price(job.model, answer.tokens, expected))
         model_service.check_text(answer)
         _check_complete(answer, number)
 
@@ -207,17 +208,11 @@ def _media(
     source = job.source
     if source.path is None:
         return media_source.block(source, source.url, None, None), None
-    upload = service.upload(f"{identity}:sound", FLAC, partial(_flac, source.path))
+    upload = service.upload(f"{identity}:sound", FLAC, partial(sound_file, source.path))
     sound = replace(source, kind=media_source.AUDIO, duration=upload.duration)
     # The sound of a film can end before its picture.
     media_source.check_span(sound, job.span)
     return media_source.block(sound, upload.uri, FLAC, None), upload.duration
-
-
-def _flac(path: Path, folder: Path) -> Path:
-    target = folder / "sound.flac"
-    ffmpeg.extract_audio(path, target)
-    return target
 
 
 def _sound(media: dict[str, object], start: float, end: float) -> dict[str, object]:
@@ -285,7 +280,7 @@ def _write(made: Transcript, job: Job, investigation: Path) -> None:
                 investigation=investigation,
             )
         made.path.parent.mkdir(parents=True, exist_ok=True)
-        made.path.write_text(config.redact(transcript.render(lines)), encoding="utf-8")
+        made.path.write_bytes(file_text(config.redact(transcript.render(lines))))
     except OSError as error:
         made.path = None
         message = f"the transcript cannot be written: {error}."

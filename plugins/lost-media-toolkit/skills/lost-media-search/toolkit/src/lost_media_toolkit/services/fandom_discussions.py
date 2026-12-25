@@ -8,7 +8,11 @@ from typing import Any
 import httpx
 
 from lost_media_toolkit.client import http, terminal
-from lost_media_toolkit.models.errors import InvalidInputError, ToolkitError
+from lost_media_toolkit.models.errors import (
+    NOTHING_SENT,
+    InvalidInputError,
+    ToolkitError,
+)
 from lost_media_toolkit.models.threads import (
     Board,
     BoardPage,
@@ -59,7 +63,7 @@ def _part(url: httpx.URL, form: re.Pattern[str], example: str) -> re.Match[str]:
     message = f"{url} is not the address that this command needs."
     raise InvalidInputError(
         message,
-        not_done="the command sent no request.",
+        not_done=NOTHING_SENT,
         next_step=f"give an address such as https://{url.host}{example}.",
         code="invalid_input",
     )
@@ -74,7 +78,7 @@ def _thread(base: str, data: Data) -> Thread:
         title=data["title"] or "",
         author=data["createdBy"]["name"],
         created=utc(data["creationDate"]["epochSecond"]),
-        replies=data["postCount"],
+        reply_count=data["postCount"],
         board=data["forumName"],
     )
 
@@ -107,10 +111,12 @@ def board(
         address = f"{base}/f?catId={category}"
         missing = "the wiki has no category with this number."
     if data is None:
-        raise not_found(address, missing)
-    with known_form(asked):
+        raise not_found(address, missing, captures=False)
+    with known_form(asked, fandom_api.NEXT_STEP):
         parts_of = data["_embedded"]
-        rows = parts_of["threads" if category is None else "doc:threads"]
+        name = "threads" if category is None else "doc:threads"
+        # A page after the last one does not have the list.
+        rows = parts_of.get(name, []) if number > 1 else parts_of[name]
         threads = tuple(_row(base, each) for each in rows)
         count = data["threadCount"]
         found = BoardPage(
@@ -128,7 +134,14 @@ def board(
             more="next" in data["_links"],
         )
     if count > 0 and number == 1 and not threads:
-        raise form_changed(asked, f"it has no thread, and the wiki counts {count}")
+        raise form_changed(
+            asked,
+            f"it has no thread, and the wiki counts {count}",
+            fandom_api.NEXT_STEP,
+        )
+    # The wiki also counts hidden threads, so a page before the last one can be empty.
+    if number > 1 and not threads and (number - 1) * size >= count:
+        raise after_the_end(address, number, max(1, math.ceil(count / size)))
     return found
 
 
@@ -182,8 +195,10 @@ def _replies(
         params["pivot"] = after
     data, asked = fandom_api.ask(client, base, THREADS, "getThread", **params)
     if data is None:
-        raise not_found(address, "the wiki has no thread with this number.")
-    with known_form(asked):
+        raise not_found(
+            address, "the wiki has no thread with this number.", captures=False
+        )
+    with known_form(asked, fandom_api.NEXT_STEP):
         parts = data["_embedded"]
         first = parts["firstPost"] if after is None else []
         replies = parts.get("doc:posts", [])
@@ -193,7 +208,7 @@ def _replies(
         )
         _thread(base, data)
     if after is None and not posts:
-        raise form_changed(asked, "it has no post")
+        raise form_changed(asked, "it has no post", fandom_api.NEXT_STEP)
     return data, posts
 
 
@@ -243,9 +258,13 @@ def _end(reading: ThreadReading, number: int, read: int) -> None:
     reading.page_count = number
     last = reading.pages[-1].posts[-1].created
     reading.thread = replace(reading.thread, last_post=last)
-    total = reading.thread.replies or 0
+    total = reading.thread.reply_count or 0
     if read == 0 and total > PAGE:
-        raise form_changed(reading.thread.url, f"it has no reply, and counts {total}")
+        raise form_changed(
+            reading.thread.url,
+            f"it has no reply, and counts {total}",
+            fandom_api.NEXT_STEP,
+        )
     if read < total:
         terminal.warn(
             f"the wiki counts {total} replies and gave {read}. It leaves out a removed "

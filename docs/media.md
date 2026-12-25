@@ -149,21 +149,21 @@ The import of `numpy` makes the start of each command of `lmt` about 75 ms longe
 ### The result of lmt find-clip
 
 - The result has `clip`, `duration` (the length of the clip in seconds), `matches` (`recording`, `at`, `time`, `score`, `speed`, `verdict`) and `skipped` (`recording`, `reason`).
-- `matches` has the places of all recordings, with the highest score first, because stdout gives only the first 5 rows of a long list.
+- `at` counts from the start of the recording, also when its sound starts later, and `matches` has the places of all recordings, with the highest score first, because stdout gives only the first 5 rows of a long list.
   Each usable recording has one row or more, also when nothing agrees.
 - `verdict` is `match` for a score of 0.25 or more, `weak` from 0.12, and `none` below 0.12.
   These limits are from tests with clips of 10 to 30 s, so a shorter or a longer clip gives a warning.
 - When the best speed of a recording is at an end of the range, a warning gives a wider `--speeds`.
   There is no warning for the verdict `none`, because its best speed is chance.
-- `skipped` holds a recording with no sound, one that is shorter than the clip at its slowest speed, and one whose sound ffmpeg cannot decode.
+- `skipped` holds a recording that is no media, that has no sound or damaged sound, or that is shorter than the clip at its slowest speed.
   The command continues with the other recordings.
 
 | Code | Exit code | When |
 | --- | --- | --- |
-| `no_sound` | 2 | The clip has no sound or holds only silence, or no recording is usable |
+| `no_sound` | 2 | The clip has no sound or holds only silence, or no recording has sound |
 | `no_file` | 2 | The clip or a recording does not exist |
-| `not_media` | 2 | A file is not media. The command examines the head of each file before the comparison starts |
-| `invalid_input` | 2 | The clip is shorter than 1 s |
+| `not_media` | 2 | The clip is not media, or no recording is |
+| `invalid_input` | 2 | The clip is shorter than 1 s, or the recordings are not usable for different reasons |
 
 ## lmt compare
 
@@ -225,21 +225,21 @@ The import of `numpy` makes the start of each command of `lmt` about 75 ms longe
   A piece where `by` changes has some rows, of 3 s or more.
 
 - `--limit` applies to each pair of files, with a warning for the parts that are left out.
-  `--out` writes the full result as JSON, with each part.
-  `--limit` does not change this file or `only_in`.
+  `--out` writes the full result as JSON, and `--limit` does not change this file or `only_in`.
 
 - `speed` comes from the line of the windows for a part of 60 s or more.
-  For a shorter part it is a step of the search, so it can be wrong by 0.01.
+  For a shorter part it is the nearest step of the search, so it can be wrong by 0.01, or by 0.02 for a part of the picture.
 
 | Code | Exit code | When |
 | --- | --- | --- |
 | `no_file` | 2 | A file does not exist |
-| `invalid_input` | 2 | The command has fewer than two different files, or fewer than two that it can use, or `--out` is one of the recordings |
-| `not_media` | 2 | Fewer than two files are usable, and ffmpeg cannot read one of them. The message gives the reason for each one |
+| `invalid_input` | 2 | The command has fewer than two different files, or the files are not usable for different reasons, or `--out` is one of the recordings |
+| `not_media`, `no_sound` | 2 | Fewer than two files are usable, and each other one has this reason. The message gives the reason for each one |
 | `not_writable` | 2 | The command cannot write to the place of `--out`, before it reads a file |
 
 - A file that is not usable goes into `skipped`, and the command continues with the others.
   The reasons are: no media, damage, no sound and no moving picture, and a length below 10 s.
+  A picture that stays still, such as a cover, is no moving picture.
 
 ### The limits of lmt compare
 

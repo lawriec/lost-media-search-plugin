@@ -7,7 +7,6 @@ import click
 
 from lost_media_toolkit.client import files, http, terminal
 from lost_media_toolkit.commands import output, wiki_text
-from lost_media_toolkit.commands.output import count_text
 from lost_media_toolkit.commands.params import PATH, period_options, refuse
 from lost_media_toolkit.commands.wiki_comments import comments
 from lost_media_toolkit.commands.wiki_options import (
@@ -22,8 +21,9 @@ from lost_media_toolkit.commands.wiki_options import (
     titles_of,
     wanted_of,
 )
+from lost_media_toolkit.models.clean_text import file_text
 from lost_media_toolkit.models.errors import ToolkitError
-from lost_media_toolkit.models.results import Result
+from lost_media_toolkit.models.results import Result, count_text
 from lost_media_toolkit.services import wiki, wiki_api, wiki_pages, wikidata
 from lost_media_toolkit.services.wiki_api import Found, Part, Wiki
 from lost_media_toolkit.services.wiki_pages import Texts
@@ -54,7 +54,7 @@ def group() -> None:
 
 
 def _write(command: str, subject: str, texts: Texts, site: Wiki) -> Path:
-    data = texts.joined(site).encode()
+    data = file_text(texts.joined(site))
     return files.write_result(command, subject, "txt", data)
 
 
@@ -255,7 +255,7 @@ def page(**options: Unpack[PageOptions]) -> Result:
     path = None
     if found.texts.of:
         path = files.write_result(
-            "wiki page", titles[0], "txt", text.encode(), out=options["out"]
+            "wiki page", titles[0], "txt", file_text(text), out=options["out"]
         )
     wiki_text.add_path(result, path)
     if found.failure is not None:

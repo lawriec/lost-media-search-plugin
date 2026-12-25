@@ -60,9 +60,16 @@ The counts are from `main` at `8a09ee2`.
 | `lmt wiki history` and `log`: `since`, `until` | Digits | ISO 8601 |
 | `lmt ask`, `lmt transcribe --dry-run`: `source` | An object with `path` or `url`, `kind` and `duration` | `source` is a text as in `frame` and `captions`, and `kind` and `duration` are fields of the result |
 | `lmt search`: `from`, `to`, `sites` | Two days, and the set of `--sites` | `since` and `until`, as in the other commands. `sites` goes, because `site` has the set |
+| `lmt search`: `date` of a row | A time, also when the service gives only a day | A day when the service gives only a day |
+| `lmt find-clip` with no usable recording | `no_sound` | The common code of the recordings, or `invalid_input` |
 | `lmt search`: `duration` of a row | A text, such as `45:02` | A number of seconds, as in the other commands |
 | `lmt wiki page`, and the wiki lists with `--text` | `text_path` | `path`, because it is the only text file of the result |
 | `lmt torrent get` | `dest` | `path` |
+| `lmt ask`: `attempts` | A number | `attempt_count`, because `attempts` has dates in `lmt torrent get` |
+| `lmt torrent info`: `seeds` of `scrape` | A number | `seeders`, as in `lmt torrent search` |
+| `lmt torrent search`: `link` of `indexes` | The search page of the index | `search_url`, because an address with a role has the form `<role>_url` in all commands |
+| `lmt archive list`: `megabytes` of `crawls_not_read` | A size in MB | `size`, in bytes |
+| `lmt archive list`: `truncated` | A text of the index, or null | True or null, as in `lmt archive get` |
 | `attempts` of `lmt torrent get`, and `time` of the ledger | The end `+00:00` | The end `Z` |
 
 ### Error codes
@@ -136,7 +143,7 @@ The package moves it to the new base, compares it with each issue, and completes
 | #209 | `lmt wiki history` and `lmt wiki log` get `--from` and `--to`, with the date forms of `lmt archive` and `lmt search` | One call gives the revisions, or the log entries, of one period |
 | #210 | No filter. The issue closes with the evidence of (2026-12-24-research-messages.md), section 4 | The pull request names the decision |
 | #191 | The lines on Arctic Shift in `sources/lost-media-community.md` say that the service can be down, and they name the capture in the Wayback Machine and the data files | The skill agrees with the state of the service on the day of the package |
-| None | `sources/lost-media-community.md` and the row "Forums with a block for scripts" of `sources/blind-spots.md` lose the two wrong sentences on the forum of the Lost Media Wiki. The new text says that a plain request reads its threads and its boards, with the date of the test | The skill agrees with the record of the research. Package L3 writes the text for the new commands |
+| None | `sources/lost-media-community.md` and the row "Forums with a block for scripts" of `sources/blind-spots.md` lose the wrong sentence that the forum of the Lost Media Wiki refuses a script. The sentence that it gave a browser no answer stays, with its date, because the test of #198 gave the same result. The new text says that a plain request reads its threads and its boards, with the date of the test | The skill agrees with the record of the research. Package L3 writes the text for the new commands |
 | #198 | See below | Each line has a result with its date |
 
 ### The test of the addresses with a browser (#198)

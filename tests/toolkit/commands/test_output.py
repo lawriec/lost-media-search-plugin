@@ -18,7 +18,7 @@ from lost_media_toolkit.models.errors import (
     SetupMissingError,
     ToolkitError,
 )
-from lost_media_toolkit.models.results import Result
+from lost_media_toolkit.models.results import Result, count_text
 
 
 @pytest.fixture
@@ -188,7 +188,7 @@ def test_each_error_class_has_its_code_and_exit_code(
 )
 def test_a_count_has_the_correct_noun(count: int, noun: str, expected: str) -> None:
     """One is singular, and each other count is plural."""
-    assert output.count_text(count, noun) == expected
+    assert count_text(count, noun) == expected
 
 
 @pytest.mark.usefixtures("in_folder")

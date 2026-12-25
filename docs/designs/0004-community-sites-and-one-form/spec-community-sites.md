@@ -44,7 +44,7 @@ A subcommand that a site does not have gives the code `not_for_this_site`, exit 
 
 | Thing | Fields |
 | --- | --- |
-| `Thread` | `site`, `id`, `url`, `title`, `author`, `created`, `last_post`, `replies`, `board`, `first_words`, `sticky` |
+| `Thread` | `site`, `id`, `url`, `title`, `author`, `created`, `last_post`, `reply_count`, `board`, `first_words`, `sticky` |
 | `Post` | `number`, `id`, `url`, `author`, `created`, `edited`, `text`, `quotes`, `links`, `images`, `removed`, `reply_to` |
 | A quote | `author`, `post_url`, `text`, `links`, `images` |
 | `Board` | `site`, `id`, `url`, `name`, `thread_count` |
@@ -54,7 +54,8 @@ A subcommand that a site does not have gives the code `not_for_this_site`, exit 
 - A date is ISO 8601 in UTC.
 - A reader fails loudly: a page with HTTP 200 and no post, or a post with no place for its author or its date, gives the code `form_changed`, exit code 4.
   It is not an empty result.
-  The next step names the live test of the route and the archive.
+  The next step names the live test of the route, and the archive where the archive can have the page.
+  For a capture of Reddit, it names the user.
 - A thread, a board or a category that the site does not have gives `not_found`, exit code 2.
 
 ## lmt forum thread
@@ -63,12 +64,12 @@ A subcommand that a site does not have gives the code `not_for_this_site`, exit 
 
 - The command reads each page of the thread and writes one text file.
   The file has the title, the address, and each post with its number, author, date, text, quotes and links.
-- The result has `thread`, `pages` (for each page: `number`, `source`, `capture_time`, `posts`), `missing_pages`, `page_count`, `more`, `post_count` and `path`.
-  `source` is `live` or `wayback`.
+- The result has `thread`, `pages` (for each page: `number`, `archive`, `timestamp`, `posts`), `missing_pages`, `page_count`, `more`, `post_count` and `path`.
+  `archive` is `wayback` for a capture, and the two are null for a page from the site.
 - Proposed: `--page` is the first page to read, and `--pages` is the most pages for one call, as in `lmt torrent search`.
   The default is 50 pages, which is also the most.
   With more pages, the result tells which pages it read, and `--page 51` reads the next ones.
-- A rate limit gives exit code 5 with the pages so far as the partial result, and another failed page goes into `missing_pages` with exit code 0.
+- A rate limit (exit code 5) or `form_changed` (exit code 4) is the error of the command, with the pages so far as the partial result, and another failed page goes into `missing_pages` with exit code 0.
 - `--no-archive` reads only the live site, and a page that does not open goes into `missing_pages`.
 
 ### The forum of the Lost Media Wiki
@@ -124,7 +125,7 @@ A subcommand that a site does not have gives the code `not_for_this_site`, exit 
   For thread 1clnxrk, that part had 10 comments of 94, and an older capture of the page had 90.
 - `Post` has `reply_to`, the number of the post that a comment answers.
   Without it, a reader of the file cannot see which answer the author confirmed.
-- The result has `source: wayback` and the time of the capture, and a warning says that later posts are missing.
+- The page of the result has `archive: wayback` and the time of the capture as `timestamp`, and a warning says that later posts are missing.
 - With no good capture, the code is `no_capture`, exit code 4, and the next step is the user and the blind spots.
 - **Arctic Shift.**
   When the Reddit package starts, it sends the two requests of the record, section 4.2, and looks at the headers: an answer from a store (`cf-cache-status: STALE`) does not count.
@@ -239,7 +240,7 @@ The requests to Fandom use `POLICY` of `services/wiki_api.py`, which has 5 s now
 
 ## Open points
 
-- The cause of the HTTP 406 that the skill records for the forum.
-  No test of 2026-12-24 gave it, and the build of the readers did not meet it.
+- The cause of the HTTP 406 that the skill recorded for the forum: not settled.
+  No test of 2026-12-24 gave it, and the build of the readers did not meet it, so the skill no longer has it.
 - Which routes a GitHub runner can reach: all of them.
   On 2026-12-25, each live test of the forum, of Fandom and of the captures of Reddit passed on an Ubuntu runner, so no test has a mark that keeps it out of the schedule.

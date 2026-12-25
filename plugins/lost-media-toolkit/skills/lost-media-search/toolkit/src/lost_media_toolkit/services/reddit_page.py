@@ -12,9 +12,10 @@ from datetime import UTC, datetime
 
 from bs4 import BeautifulSoup, Tag
 
-from lost_media_toolkit.models.threads import Post, known_form, utc
+from lost_media_toolkit.models.threads import Post, full_address, known_form, utc
 from lost_media_toolkit.models.timestamps import iso_time
-from lost_media_toolkit.services.post_html import media_of, one, text_of
+from lost_media_toolkit.services.html_text import text_of
+from lost_media_toolkit.services.post_html import media_of, one
 
 HOME = "https://www.reddit.com"
 # The pictures of the site itself, such as an emoji.
@@ -32,6 +33,12 @@ GONE_LINE = re.compile(r"Comment (?:deleted|removed) by .*")
 # A button above the text of a moderator.
 NO_TEXT = "shreddit-mod-comment > faceplate-tracker"
 COUNT = re.compile(r"[0-9]+")
+# Reddit gives `lmt browser` a captcha.
+NEXT_STEP = (
+    "give the link of the thread to the user, and ask for its text. In the repo of the "
+    "toolkit, the live tests (tests/toolkit/commands/test_live_forum.py) show if the "
+    "form changed."
+)
 
 
 @dataclass(frozen=True)
@@ -78,11 +85,16 @@ class _Page:
     target: str
 
 
-def read_thread(soup: BeautifulSoup, address: str, number: str) -> ThreadForm | None:
-    """Read a page, or give None when it holds no thread, such as a sign-in page."""
+def read_thread(
+    soup: BeautifulSoup, address: str, number: str, capture: str
+) -> ThreadForm | None:
+    """Read a capture, or give None when it holds no thread, such as a sign-in page.
+
+    `address` is the one of the thread, and `capture` is the one in the archive.
+    """
     for selector, read in FORMS.items():
         if soup.select_one(selector) is not None:
-            with known_form(address):
+            with known_form(capture, NEXT_STEP):
                 page = read(soup, number)
                 rows = [page.first, *page.comments]
                 first, *others = (
@@ -136,8 +148,9 @@ def _with_media(first: Post, page: _Page) -> Post:
     outside = [
         each for each in links if "://" in each and OWN_ADDRESS.match(each) is None
     ]
-    if "://" in page.target and f"/comments/{first.id}" not in page.target:
-        outside.insert(0, page.target)
+    target = full_address(HOME, page.target) if page.target else ""
+    if target and f"/comments/{first.id}" not in target:
+        outside.insert(0, target)
     pictures = [each for each in [*outside, *sources] if PICTURE.match(each)]
     images: dict[str, str] = {}
     for each in [*first.images, *pictures]:

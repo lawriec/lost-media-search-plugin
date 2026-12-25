@@ -113,8 +113,22 @@ def test_a_time_in_media_has_its_seconds_and_its_clock() -> None:
 
 
 @pytest.mark.parametrize(
-    ("text", "seconds"), [("00:36", 36.0), ("2:38:27", 9507.0), ("soon", None)]
+    ("text", "seconds"),
+    [
+        ("00:36", 36.0),
+        ("2:38:27", 9507.0),
+        ("1:30.5", 90.5),
+        (".5", 0.5),
+        ("soon", None),
+        ("1e3", None),
+        ("1_0", None),
+        ("+5", None),
+        ("1.5:30", None),
+        ("9" * 11, None),
+        ("9" * 308, None),
+        ("9" * 308 + ":00", None),
+    ],
 )
 def test_the_seconds_of_a_text(text: str, seconds: float | None) -> None:
-    """A service can also give a length that is no time."""
+    """A service can also give a length that is no time, or that no media has."""
     assert seconds_of(text) == seconds

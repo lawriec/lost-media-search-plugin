@@ -7,7 +7,7 @@ import click
 
 from lost_media_toolkit.commands import output
 from lost_media_toolkit.commands.params import PATH
-from lost_media_toolkit.models.results import Result
+from lost_media_toolkit.models.results import Result, count_text
 from lost_media_toolkit.services import captions as service
 
 
@@ -36,7 +36,7 @@ def captions(**options: Unpack[CaptionsOptions]) -> Result:
     """
     source = options["file"]
     made = service.convert(source, out=options["out"])
-    count = output.count_text(len(made.lines), "line")
+    count = count_text(len(made.lines), "line")
     summary = f"{count} of captions from {source.name}"
     return Result(
         f"{summary} are in {made.path}",

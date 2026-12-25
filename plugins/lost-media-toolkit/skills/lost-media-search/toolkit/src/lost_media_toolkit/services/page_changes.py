@@ -9,6 +9,7 @@ from typing import Any
 
 from lost_media_toolkit.client import files, terminal
 from lost_media_toolkit.models.captures import Answer, Capture, Question
+from lost_media_toolkit.models.clean_text import file_text
 from lost_media_toolkit.models.errors import (
     NetworkBlockedError,
     RateLimitedError,
@@ -111,15 +112,14 @@ def _read(row: Capture, before: str | None) -> _Page | None:
         if got.truncated:
             body = pages.with_no_cut_character(body)
         charset = pages.charset_after(body, before) or charset
-    text = pages.page_text(body, got.mime, charset)
-    if text is None:
+    page = pages.page_of(body, got.mime, charset, got.url)
+    if page is None:
         got.path.unlink()
         terminal.warn(f"the capture at {time} is {got.mime}, and not text.")
         return None
-    links = pages.links(body, got.url, charset)
-    forms = {SITE_FORM.sub(r"\1", link, count=1): link for link in sorted(links)}
+    forms = {SITE_FORM.sub(r"\1", link, count=1): link for link in sorted(page.links)}
     known = None if body.isascii() else charset
-    return _Page(row, got, forms, frozenset(text.splitlines()), known)
+    return _Page(row, got, forms, frozenset(page.text.splitlines()), known)
 
 
 def _pages(chosen: list[Capture]) -> tuple[list[_Page], ToolkitError | None]:
@@ -179,7 +179,7 @@ def _write_difference(
         for kind, values in found.items()
     ]
     text = "\n".join([f"{head}\n", *parts])
-    return files.write_result(COMMAND, f"{url} difference", "txt", text.encode())
+    return files.write_result(COMMAND, f"{url} difference", "txt", file_text(text))
 
 
 def _compare(changes: Changes, read: list[_Page], different: list[Capture]) -> None:

@@ -12,15 +12,30 @@ from tests.toolkit.local_proxy import VARIABLES
 from tests.toolkit.swarm import Clock, SilentTracker, Tracker, local_settings
 
 
+@pytest.fixture(scope="session")
+def state_of_the_live_tests(tmp_path_factory: pytest.TempPathFactory) -> Path:
+    """Give the one state folder of all live tests of a run.
+
+    The time of the last request to a host is in the state folder, so one folder keeps
+    the pace of each host from one live test to the next one.
+    """
+    return tmp_path_factory.mktemp("lmt-state")
+
+
 @pytest.fixture(autouse=True)
-def in_a_temporary_folder(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+def in_a_temporary_folder(
+    request: pytest.FixtureRequest, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
     """Run each test in a temporary folder, with its own state folder and `.env` file.
 
     Thus no test reads the keys of the user, or writes into the repo or into the
     state folder of the user, and two test runs at the same time do not share a lock.
     """
+    state = tmp_path / "lmt-state"
+    if request.node.get_closest_marker("live") is not None:
+        state = request.getfixturevalue("state_of_the_live_tests")
     monkeypatch.chdir(tmp_path)
-    monkeypatch.setenv("LMT_HOME", str(tmp_path / "lmt-state"))
+    monkeypatch.setenv("LMT_HOME", str(state))
     monkeypatch.setenv("LMT_ENV_FILE", str(tmp_path / "keys.env"))
 
 

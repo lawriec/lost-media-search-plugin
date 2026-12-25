@@ -26,12 +26,6 @@ MANY = 1000
 CHANGED = "www.gnu.org/graphics/meditate.html"
 
 
-@pytest.fixture(autouse=True)
-def state_folder(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
-    """Keep the pacing and the cache of these tests apart from the user's."""
-    monkeypatch.setenv("LMT_HOME", str(tmp_path / "state"))
-
-
 def text_file(result: dict[str, Any]) -> str:
     """Give the text file of a capture."""
     return Path(result["text_path"]).read_text(encoding="utf-8")

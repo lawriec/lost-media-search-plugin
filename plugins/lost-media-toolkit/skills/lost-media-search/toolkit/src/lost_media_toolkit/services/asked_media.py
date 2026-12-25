@@ -10,7 +10,7 @@ from lost_media_toolkit.client import ffmpeg
 from lost_media_toolkit.models.errors import ToolkitError
 from lost_media_toolkit.models.timestamps import clock, exact_clock
 from lost_media_toolkit.services import media_source, model_service
-from lost_media_toolkit.services.media_source import Source, Span
+from lost_media_toolkit.services.media_source import FLAC, Source, Span, sound_file
 from lost_media_toolkit.services.model_service import ModelService, Upload
 
 CUT_NOTE = (
@@ -23,7 +23,6 @@ RANGE_NOTE = (
     " The media is only the part from {range} of the full file. "
     "Give each time from the start of the full file."
 )
-FLAC = "audio/flac"
 OF_ITS_RANGE = frozenset({"bad_range", "too_large"})
 # Other errors of an upload, such as a bad key, are not about one source.
 OF_ONE_SOURCE = OF_ITS_RANGE | {"file_not_ready", "unsupported_format"}
@@ -176,7 +175,7 @@ def _sendable(
             partial(_cut, source, path, cut),
         )
     if source.mime is None:
-        return f"{key}:sound", FLAC, partial(_sound, path)
+        return f"{key}:sound", FLAC, partial(sound_file, path)
     return key, source.mime, lambda _folder: path
 
 
@@ -184,10 +183,4 @@ def _cut(source: Source, path: Path, span: Span, folder: Path) -> Path:
     target = folder / f"cut{path.suffix}"
     ffmpeg.cut(path, target, start=span.start or 0, end=span.end)
     # The copy of a part of a FLAC file keeps the length of the source in its header.
-    return _sound(target, folder) if source.kind == media_source.AUDIO else target
-
-
-def _sound(path: Path, folder: Path) -> Path:
-    target = folder / "sound.flac"
-    ffmpeg.extract_audio(path, target)
-    return target
+    return sound_file(target, folder) if source.kind == media_source.AUDIO else target

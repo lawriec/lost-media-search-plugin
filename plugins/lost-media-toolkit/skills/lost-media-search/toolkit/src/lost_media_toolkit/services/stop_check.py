@@ -11,6 +11,7 @@ from pathlib import Path
 from lost_media_toolkit.services import open_steps, step_points
 from lost_media_toolkit.services.entry_file import (
     AVENUE,
+    ENTRY_NAME,
     ENTRY_START,
     FIELD_END,
     HEADING,
@@ -40,7 +41,6 @@ FORM = "`A<n> | priority | state`"
 REASON_LINE = "Reason of the stop"
 TOTAL_LINE = "Total of the downloads"
 
-ENTRY = re.compile(r"\bU\d+\b")
 # "They do not read letters" tells what other people do, and not an open part.
 OPEN_PART = re.compile(
     r"(?<!\bdo )(?<!\bdoes )\bnot (?:yet |fully )?"
@@ -281,7 +281,7 @@ def _open_part(rest: str) -> str:
 
 
 def _missing_entry(rest: str, entries: set[str] | None) -> str:
-    named = set(ENTRY.findall(rest))
+    named = set(ENTRY_NAME.findall(rest))
     if not named:
         return (
             "is `needs the user`, and its line names no entry `U<n>` "

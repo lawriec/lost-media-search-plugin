@@ -122,7 +122,7 @@ def test_a_capture_has_the_shared_fields_and_the_place_of_its_record(
             "languages": ["jpn", "eng"],
             "charset": "UTF-8",
             "redirect": "https://b.com/",
-            "truncated": "length",
+            "truncated": True,
             "record_id": None,
         }
     ]

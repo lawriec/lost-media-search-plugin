@@ -2,6 +2,7 @@
 
 import json
 import re
+import time
 from pathlib import Path
 
 import click
@@ -21,6 +22,8 @@ from tests.toolkit.commands.stop_run import (
     note_of,
     told,
 )
+
+SHORT_TIME = 1.0
 
 
 def test_a_file_that_agrees_with_a_stop_gives_no_point(tmp_path: Path) -> None:
@@ -300,6 +303,30 @@ def test_the_last_line_of_the_file_can_have_a_second_line(tmp_path: Path) -> Non
     )
 
     assert told(path) == []
+
+
+def test_a_form_feed_ends_no_line(tmp_path: Path) -> None:
+    """The number of a line is the one that an editor shows."""
+    path = long_run(tmp_path, "- A1 | high | nearly | a \f book")
+    text = path.read_text(encoding="utf-8").split("\n")
+
+    [point] = check(path)["points"]
+
+    assert text[point["line"] - 1].startswith("- A1")
+
+
+@pytest.mark.parametrize("character", [" ", "-", "1. "])
+def test_a_long_line_of_marks_does_not_stop_the_command(
+    tmp_path: Path, character: str
+) -> None:
+    """A page that somebody copied into the file can have such a line."""
+    path = long_run(tmp_path)
+    change(path, "## Leads\n", f"## Leads\n\n{character * 20_000}\n")
+    start = time.process_time()
+
+    check(path)
+
+    assert time.process_time() - start < SHORT_TIME
 
 
 def test_a_byte_that_is_not_utf_8_does_not_stop_the_command(tmp_path: Path) -> None:

@@ -6,10 +6,15 @@ this. For an unclear text, the list of the open steps is sufficient.
 
 import re
 
-from lost_media_toolkit.services.entry_file import Item, Note, Section, plain
+from lost_media_toolkit.services.entry_file import (
+    ENTRY_NAME,
+    Item,
+    Note,
+    Section,
+    plain,
+)
 
 PLAN_ONLY, PLAN_AND_LEADS = "plan only", "plan and leads"
-ENTRY_NAME = re.compile(r"\bU\d+\b")
 PRIORITY = re.compile(
     r"\W*(high|medium|low)\b(?:\s+priority\b)?(?!\s+\w)", re.IGNORECASE
 )
@@ -64,6 +69,12 @@ PERSON_ONLY = re.compile(
     r"|\bjoin\s+(?:the|a|its|this)\b[^.|\n]{0,30}\b(?:group|server)\b",
     re.IGNORECASE,
 )
+# Only a person searches with a picture on these sites.
+PICTURE_SEARCH = re.compile(
+    r"\bgoogle lens\b|\btineye\b|\byandex images\b"
+    r"|\b(?:reverse|by) (?:image|picture)\b",
+    re.IGNORECASE,
+)
 # The words before such a step that tell that it is not necessary.
 NOT_NECESSARY = re.compile(
     r"\bno (?:\w+ (?:or|and) )?(?:an? )?(?:\w+ )?$"
@@ -99,7 +110,13 @@ def unopened_pages(entries: list[Item]) -> list[Note]:
         # A step such as "Read the tapes" is for a page only when it gives the address.
         is_step = PAGE_STEP.match(heading) and ADDRESS.search(rest)
         is_page = is_step or PAGE.search(heading)
-        if not is_page or OTHER_STEP.match(heading) or _needs_person(entry.text):
+        if (
+            entry.seems_closed
+            or not is_page
+            or OTHER_STEP.match(heading)
+            or (PICTURE_SEARCH.search(heading) and not ADDRESS.search(heading))
+            or _needs_person(entry.text)
+        ):
             continue
         if not tried or NO_ROUTE.match(tried):
             is_refused = PROGRAM_REFUSED.search(entry.text) is not None
@@ -160,7 +177,7 @@ def forgotten_leads(
         priority = _priority(lead)
         in_depth = depth != PLAN_AND_LEADS or priority in {"high", "medium"}
         has_entry = ENTRY_NAME.search(lead.text) or lead.name.casefold() in owned
-        if in_depth and not has_entry:
+        if in_depth and not has_entry and not lead.seems_closed:
             who = f"{lead.name} ({priority})" if priority else lead.name
             text = f"{who} is open, and its line names no entry `U<n>`. "
             text += "Do its next action, or write the entry for the user."

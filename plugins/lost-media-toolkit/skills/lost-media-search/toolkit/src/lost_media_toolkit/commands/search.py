@@ -21,7 +21,7 @@ from lost_media_toolkit.commands.search_text import (
     warn_of_dates,
 )
 from lost_media_toolkit.models import config
-from lost_media_toolkit.models.results import Result, Shown, sentence
+from lost_media_toolkit.models.results import Result, Shown, count_text, sentence
 from lost_media_toolkit.models.search import NEWS, Found, Query
 from lost_media_toolkit.models.site_sets import SITE_SETS
 from lost_media_toolkit.models.timestamps import iso
@@ -117,10 +117,6 @@ def _causes(query: Query) -> list[str]:
     ]
 
 
-def _count(number: int, noun: str) -> str:
-    return f"{number or 'no'} {noun}{'' if number == 1 else 's'}"
-
-
 def _filters(query: Query, options: SearchOptions) -> str:
     """Give the filters of the options as text for the summary."""
     period = [
@@ -146,9 +142,10 @@ def _result(query: Query, options: SearchOptions, found: Found) -> Result:
         "archived": ("archived page", found.archived),
         "channels": ("channel", found.channels),
     }
-    summary = f"{_count(len(found.results), 'result')} for '{query.text}'"
+    count = count_text(len(found.results), "result") if found.results else "no results"
+    summary = f"{count} for '{query.text}'"
     summary = f"{summary}{_filters(query, options)}"
-    also = [_count(len(rows), noun) for noun, rows in others.values() if rows]
+    also = [count_text(len(rows), noun) for noun, rows in others.values() if rows]
     if also:
         summary = f"{summary}, and {' and '.join(also)}"
     facts = {

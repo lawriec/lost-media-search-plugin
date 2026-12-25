@@ -81,7 +81,7 @@ def _capture(crawl: Crawl, line: IndexLine) -> Capture:
             "languages": None if languages is None else languages.split(","),
             "charset": text("charset"),
             "redirect": text("redirect"),
-            "truncated": text("truncated"),
+            "truncated": text("truncated") and True,
             "record_id": text("recordid"),
         },
     )
@@ -178,7 +178,7 @@ class Reader:
         ]
 
     def _leave_large(self, crawl: Crawl, error: TooLargeError) -> None:
-        size = {"blocks": error.blocks, "megabytes": error.megabytes}
+        size = {"blocks": error.blocks, "size": error.size}
         self.leave([crawl], "too_large", **size)
         error.next_step = _narrower(self.question, error.key)
         self._too_large = error

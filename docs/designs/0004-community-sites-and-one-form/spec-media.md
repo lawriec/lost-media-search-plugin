@@ -82,7 +82,8 @@ The package does the research before it writes the command, and its record is `r
 
 - The command reads a file with the ffmpeg of the toolkit and writes no copy of the media.
 
-- Proposed: `lmt find-clip` stays as it is.
+- Proposed: `lmt find-clip` stays a command of its own.
+  It uses the same words for its reasons and codes: a recording that is not usable goes into `skipped`, and when none is usable, the code is their common one or `invalid_input`.
   If the selected technique also finds a short clip in a long recording with results that are as good, the report of the package proposes to join the two commands, and the maintainer decides.
 
 - The skill tells when to use the command: many uploads with similar titles, before the agent watches or downloads more.
@@ -136,7 +137,7 @@ The package does the research before it writes the command, and its record is `r
   `videos` gives the `number` and the `name` of each video on the sheet.
 - An item that fails does not stop the others.
   An item that does not exist, a dark item and an item with closed frames are in `skipped`.
-  When each item is skipped, the command stops with the error of the service, or with `invalid_input`.
+  When each item is skipped, the command stops with the error of the service, with `too_large` when each one has too many frames, or with `invalid_input`.
 - The requests go through the HTTP client of the toolkit, with the pace of `archive.org`.
 - **YouTube.**
   Nothing is built, and the skill gets no line.
@@ -161,7 +162,7 @@ The package does the research before it writes the command, and its record is `r
 - It gives the readable text of a saved HTML page, with its title and its links, as `lmt archive get --text` gives it for a capture.
   - The text file has the title, the addresses of the frames, the text, and then each link with its address and its name.
     For a plain text file, it has only the text.
-  - `pages` of the result has `source`, `title`, `charset`, `characters`, `link_count`, `frames` and `path` for each page, and `skipped` names each file that is no page.
+  - `pages` of the result has `file`, `title`, `charset`, `characters`, `link_count`, `frames` and `path` for each page, and `skipped` names each file that is no page.
   - The links are only in the file, because a page can have hundreds.
 - A file that is empty, binary, MHTML or a web archive of Safari does not stop the others.
   A missing file, a file of more than 20 MB, an unknown charset or a wrong place of `--out` stops the command before its work.

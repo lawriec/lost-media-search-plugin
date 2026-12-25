@@ -4,9 +4,8 @@ The Discussions and the comments of an article share the two.
 """
 
 import json
-import re
 from collections.abc import Iterator
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from typing import Any
 
 import httpx
@@ -14,12 +13,19 @@ from bs4 import BeautifulSoup
 
 from lost_media_toolkit.client import http
 from lost_media_toolkit.models.threads import form_changed, full_address
+from lost_media_toolkit.services.html_text import text_of
 from lost_media_toolkit.services.wiki_api import POLICY
 
 SCRIPT = "/wikia.php"
 # These nodes end a line of the text.
 BLOCKS = frozenset({"paragraph", "heading", "code_block", "listItem"})
 LISTS = {"bulletList": "- ", "orderedList": "1. "}
+NEXT_STEP = (
+    "open the thread or the article with `lmt browser`. No archive has the posts. In "
+    "the repo of the toolkit, the live tests "
+    "(tests/toolkit/commands/test_live_forum.py) show if the site changed."
+)
+OWN_POLICY = replace(POLICY, redirects="site")
 
 type Data = dict[str, Any]
 
@@ -38,13 +44,13 @@ def ask(
     when the wiki does not have the thing.
     """
     asked = {"controller": controller, "method": method, **params}
-    response = client.get(f"{base}{SCRIPT}", params=asked, policy=POLICY)
+    response = client.get(f"{base}{SCRIPT}", params=asked, policy=OWN_POLICY)
     url = str(response.url)
     if response.status_code == httpx.codes.NOT_FOUND:
         return None, url
     data = http.json_body(response)
     if not isinstance(data, dict):
-        raise form_changed(url, "the answer is not an object")
+        raise form_changed(url, "the answer is not an object", NEXT_STEP)
     return data, url
 
 
@@ -72,9 +78,7 @@ def content(address: str, post: Data, attachments: Data) -> Content:
         found.text = (post["rawContent"] or "").strip()
     else:
         soup = BeautifulSoup(post["renderedContent"], "html.parser")
-        for each in soup.select("br, li, p, div"):
-            each.append("\n")
-        found.text = re.sub(r"\n{3,}", "\n\n", soup.get_text()).strip()
+        found.text = text_of(soup)
         for name, places in (("href", found.links), ("src", found.images)):
             places += [
                 full_address(address, str(each[name]))

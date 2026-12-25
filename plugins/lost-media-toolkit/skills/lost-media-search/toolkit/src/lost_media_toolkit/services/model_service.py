@@ -4,7 +4,7 @@ import hashlib
 import re
 import time
 from collections.abc import Callable, Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from pathlib import Path
 from typing import Any
 
@@ -23,10 +23,12 @@ from lost_media_toolkit.models.errors import (
 from lost_media_toolkit.models.prices import Tokens
 
 SITE = "https://generativelanguage.googleapis.com"
-TIME_LIMITS = http.HostPolicy(connect=10, read=120)
+# A redirect could take the key to another host.
+TIME_LIMITS = http.HostPolicy(connect=10, read=120, redirects="none")
 # Many requests one after the other stay below 5 in each minute.
-PACED = http.HostPolicy(connect=10, read=120, interval=13)
+PACED = replace(TIME_LIMITS, interval=13)
 CONTEXT = 1_048_576
+COUNTED = ("input", "tool_use", "cached", "thought", "output")
 MAX_FILE = 2_000_000_000
 # The service deletes a file after 48 hours.
 UPLOAD_LIFE = 47 * 3600
@@ -365,29 +367,28 @@ def _answer(
     data: dict[str, Any], model: str, seconds: float, response: httpx.Response
 ) -> Answer:
     texts = [
-        content.get("text", "")
-        for step in data.get("steps", [])
+        content.get("text") or ""
+        for step in data.get("steps") or []
         if step.get("type") == "model_output"
-        for content in step.get("content", [])
+        for content in step.get("content") or []
     ]
-    used = data.get("usage", {})
-    # The service counts what the model loads from a long video as tool use,
-    # at the price of input.
-    loaded = used.get("total_input_tokens", 0) + used.get("total_tool_use_tokens", 0)
+    used = data.get("usage") or {}
+    count = {key: used.get(f"total_{key}_tokens") or 0 for key in COUNTED}
     media = [
-        part.get("tokens", 0)
-        for part in used.get("input_tokens_by_modality", [])
+        part.get("tokens") or 0
+        for part in used.get("input_tokens_by_modality") or []
         if part.get("modality") != "text"
     ]
     return Answer(
         text="".join(texts).strip(),
-        model=data.get("model", model),
+        model=data.get("model") or model,
         status=str(data.get("status")),
         tokens=Tokens(
-            input=loaded,
-            cached=used.get("total_cached_tokens", 0),
-            output=used.get("total_thought_tokens", 0)
-            + used.get("total_output_tokens", 0),
+            # The service counts what the model loads from a long video as tool use,
+            # at the price of input.
+            input=count["input"] + count["tool_use"],
+            cached=count["cached"],
+            output=count["thought"] + count["output"],
         ),
         media_tokens=sum(media),
         seconds=round(seconds, 1),

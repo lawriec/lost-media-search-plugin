@@ -21,7 +21,7 @@ It has each ffmpeg line for the examination of a file.
 `lmt ask` and `lmt transcribe` send the media to Gemini, a model service of Google, and need `GEMINI_API_KEY`.
 They also need an investigation folder, whose `ledger.jsonl` gets each paid call.
 In another folder, name it with `--investigation`.
-All other commands here work on this computer, with no key and no cost.
+All other commands here need no key and cost nothing.
 
 ## The order of work
 

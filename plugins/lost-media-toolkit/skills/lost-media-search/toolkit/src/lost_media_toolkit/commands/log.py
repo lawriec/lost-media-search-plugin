@@ -17,8 +17,10 @@ from lost_media_toolkit.commands.params import (
     join,
     period_options,
 )
+from lost_media_toolkit.models.clean_text import file_text
+from lost_media_toolkit.models.config import redact
 from lost_media_toolkit.models.errors import InvalidInputError
-from lost_media_toolkit.models.results import Result, Shown, sentence
+from lost_media_toolkit.models.results import Result, Shown, count_text, sentence
 from lost_media_toolkit.models.timestamps import first_second, last_second
 from lost_media_toolkit.services import search_log
 from lost_media_toolkit.services.search_log import Entry
@@ -159,7 +161,7 @@ def show(**options: Unpack[LogOptions]) -> Result:
     for problem in log.problems():
         terminal.warn(problem)
     found = [entry for entry in log.entries if _fits(entry, options)]
-    count = output.count_text(len(log.entries), "entry")
+    count = count_text(len(log.entries), "entry")
     if len(found) < len(log.entries):
         count = f"{len(found)} of {count}"
     summary = f"{count} in the search log"
@@ -192,9 +194,7 @@ def _written(out: Path, folder: Path, summary: str, lines: list[str]) -> Result:
     _check_own(out, folder)
     files.check_out(out)
     text = "\n".join([START, *lines])
-    path = files.write_result(
-        "log", "", "md", f"{text}\n".encode(errors="backslashreplace"), out=out
-    )
+    path = files.write_result("log", "", "md", file_text(redact(f"{text}\n")), out=out)
     summary = f"{summary}: {path}"
     return Result(
         summary,

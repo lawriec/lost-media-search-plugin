@@ -51,6 +51,7 @@ This file tells how the three torrent commands work.
   There is no scrape, because a scrape of such a torrent says "dead", and its direct web seeds are stale.
   A `.torrent` file of the Internet Archive needs no swarm.
 - The result has `name`, `infohash` (version 1, or the first 20 bytes of the version 2 hash), `metadata`, `private`, `total_size`, `files`, `trackers`, `web_seeds`, `scrape`, `archive_item` and `downloaded`.
+  Each row of `scrape` has `seeders` and `leechers`, as in `lmt torrent search`.
   Each file has `index` (from 0, as in libtorrent), `path` (with `/` on each system, and where libtorrent changes each `..` to `_`), `size` and `flag`.
 - `flag` is `pad`, `unsafe path` (absolute, or with `..`), `double extension` (for example `x.mp4.exe`, but not `Setup 1.2.exe`), `executable` (`.exe`, `.scr`, `.bat`, `.lnk`, `.js`, `.cmd`, `.com`, `.msi`, `.ps1`, `.vbs`), `archive` (`.zip`, `.rar`, `.7z`, `.tar`, `.gz`, `.tgz`, `.bz2`, `.xz`, `.zst`, `.cab`) or null.
 
@@ -130,7 +131,7 @@ It sends nothing to a swarm, so no peer sees the IP address of the user.
 - **The state of an index** is `ok`, `empty`, `refused` or `failed`.
   A page with another form is `failed` and not `empty`, because an agent would otherwise record a false dead end.
   So a reader of HTML looks for the text that gives the number of results.
-  A warning names each index that refused or failed with its `link`, the search page for a browser.
+  A warning names each index that refused or failed with its `search_url`, the search page for a browser.
 - **The errors.**
   An index that fails does not stop the others.
   `indexes_failed` with exit code 4 means that no index answered, and its partial result has `indexes`.

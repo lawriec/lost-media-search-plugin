@@ -1,6 +1,5 @@
 """The commands `lmt archive`: the captures of a page in the two web archives."""
 
-import json
 from typing import Unpack
 
 import click
@@ -28,8 +27,10 @@ from lost_media_toolkit.models.captures import (
     WAYBACK,
     Answer,
     Question,
+    problem_of,
 )
-from lost_media_toolkit.models.results import Result
+from lost_media_toolkit.models.clean_text import file_text, json_text
+from lost_media_toolkit.models.results import Result, count_text
 from lost_media_toolkit.models.timestamps import LATEST, iso
 from lost_media_toolkit.services import archived_page, archives, crawls, page_changes
 
@@ -144,7 +145,7 @@ def list_captures(limit: int | None, **options: Unpack[ListOptions]) -> Result:
     part = _read(start, options["max_crawls"])
     question = part.question
     more = _warn_limits(part.answers, f"Give --resume {part.resume_key}.")
-    count = output.count_text(len(part.rows), "capture")
+    count = count_text(len(part.rows), "capture")
     summary = f"{count} of {archive_text.subject(question)}"
     heading = [
         f"{summary}.",
@@ -163,6 +164,7 @@ def list_captures(limit: int | None, **options: Unpack[ListOptions]) -> Result:
         items=[archive_text.capture_line(row) for row in part.rows],
         items_field="captures",
         subject=question.url,
+        problem=problem_of(part.answers),
     )
     return _finish("list", part, result)
 
@@ -189,10 +191,10 @@ def summary(**options: Unpack[ListOptions]) -> Result:
         "archive summary",
         question.url,
         "json",
-        json.dumps({**data, "counts": full}, ensure_ascii=False, indent=2).encode(),
+        file_text(json_text({**data, "counts": full}, indent=2)),
     )
     total = sum(counts.captures for counts in part.counts.values())
-    text = f"{output.count_text(total, 'capture')} of {archive_text.subject(question)}"
+    text = f"{count_text(total, 'capture')} of {archive_text.subject(question)}"
     lines = [
         f"{text}.",
         *archive_text.archive_lines(part.answers),
@@ -220,6 +222,7 @@ def summary(**options: Unpack[ListOptions]) -> Result:
         subject=question.url,
         whole=True,
         count=total,
+        problem=problem_of(part.answers),
     )
     return _finish("summary", part, result)
 
@@ -274,7 +277,7 @@ def changes(**options: Unpack[ChangesOptions]) -> Result:
     if found.failure is not None:
         raise found.failure
     more = _warn_limits(found.answers, "Give a shorter period with --from and --to.")
-    count = output.count_text(len(found.versions), "version")
+    count = count_text(len(found.versions), "version")
     return Result(
         f"{count} of {archive_text.subject(question)}{more}",
         text="\n".join(archive_text.changes_lines(found)),
@@ -291,6 +294,7 @@ def changes(**options: Unpack[ChangesOptions]) -> Result:
         files=found.files,
         subject=question.url,
         items_field="versions",
+        problem=problem_of(found.answers),
     )
 
 
@@ -350,6 +354,7 @@ def get(**options: Unpack[GetOptions]) -> Result:
             text="\n".join(lines),
             data={**nothing, "requested": requested, "archives": states},
             count=0,
+            problem=problem_of(answers),
         )
     lines, paths = output.saved(got.path, got.text_path)
     place = f"{TITLES[got.archive]} at {iso(got.timestamp)}"
@@ -361,6 +366,7 @@ def get(**options: Unpack[GetOptions]) -> Result:
         ),
         data={**got.as_data(), "requested": requested, "archives": states},
         files=paths,
+        problem=problem_of(answers),
     )
 
 
@@ -375,7 +381,7 @@ def crawls_list() -> Result:
         {"id": crawl.id, "first": iso(crawl.first), "last": iso(crawl.last)}
         for crawl in every
     ]
-    count = output.count_text(len(every), "crawl")
+    count = count_text(len(every), "crawl")
     summary = f"{count} of Common Crawl, from {every[0].id} to {every[-1].id}"
     return Result(
         summary,

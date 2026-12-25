@@ -4,6 +4,7 @@ import math
 import re
 from pathlib import Path
 
+import httpx
 import pytest
 from lost_media_toolkit.models.errors import InvalidInputError, NetworkBlockedError
 from lost_media_toolkit.services.torrent_indexes import MOST_PAGES
@@ -20,6 +21,7 @@ from tests.toolkit.fake_web import Answer, FakeWeb, html_answer
 from tests.toolkit.recorded import answer
 
 PAGE = 20
+HASH = re.compile(r"\b[0-9a-fA-F]{2}([0-9a-fA-F]{38})\b")
 
 
 def total_of(name: str) -> int:
@@ -49,6 +51,12 @@ def add_pages(web: FakeWeb, name: str, *others: Answer) -> None:
     web.add(HOSTS[name], answer(f"torrent-indexes/{name}-film"), *second)
 
 
+def page_with_new_hashes(name: str, number: int) -> httpx.Response:
+    """Give the first recorded page of an index with an info hash of its own."""
+    text = answer(f"torrent-indexes/{name}-film").text
+    return html_answer(200, HASH.sub(rf"{number:02x}\1", text))
+
+
 @pytest.mark.parametrize(
     ("name", "turn"), [("bitsearch", ("page", "2")), ("filemood", ("f", "20"))]
 )
@@ -69,26 +77,30 @@ def test_the_command_reads_a_second_page(
     assert PAGE < row["count"] == len(full(envelope)) <= 2 * PAGE
 
 
-def test_a_torrent_of_two_pages_counts_one_time(web: FakeWeb) -> None:
-    """A list can change between two requests. Here page 2 is equal to page 1."""
-    for _ in range(2):
-        add_pages(web, "filemood", answer("torrent-indexes/filemood-film"))
+def test_an_index_that_gives_page_1_again_has_more_torrents(web: FakeWeb) -> None:
+    """The command did not read the other torrents, so it does not look complete."""
+    add_pages(web, "filemood", answer("torrent-indexes/filemood-film"))
 
-    envelope = search("sintel", "--index", "filemood", "--pages", "2")
-    plain = invoke("sintel", "--index", "filemood", "--pages", "2").stdout
+    envelope = search("sintel", "--index", "filemood", "--pages", "9")
 
-    assert index_of(envelope, "filemood")["count"] == len(full(envelope)) == PAGE
-    assert f"filemood ({PAGE}, of {total_of('filemood')})" in plain
+    row = index_of(envelope, "filemood")
+    assert row["count"] == len(full(envelope)) == PAGE
+    assert (row["total"], row["more"]) == (total_of("filemood"), True)
+    assert (
+        "page 2 of filemood has only torrents of the pages before it" in (row["reason"])
+    )
+    assert len(web.requests) == len(("page 1", "page 2"))
 
 
 def test_the_command_stops_at_the_last_page(web: FakeWeb) -> None:
     """A page after the last one has no torrents, and it looks like a failure.
 
-    The number of the page tells the end, also when a page gives a torrent again.
+    The number of the page tells the end.
     """
-    second = answer("torrent-indexes/bitsearch-film-2")
     total = total_of("bitsearch")
-    add_pages(web, "bitsearch", *[second] * 9)
+    add_pages(
+        web, "bitsearch", *(page_with_new_hashes("bitsearch", n) for n in range(9))
+    )
 
     envelope = search("sintel", "--index", "bitsearch", "--pages", "10")
 
@@ -187,8 +199,8 @@ def test_at_the_most_pages_there_is_no_advice_for_a_larger_number(
     web: FakeWeb,
 ) -> None:
     """The index has more pages than the command reads at most."""
-    page = answer("torrent-indexes/filemood-film")
-    web.add(HOSTS["filemood"], *[page] * 10)
+    pages = [page_with_new_hashes("filemood", number) for number in range(10)]
+    web.add(HOSTS["filemood"], *pages)
 
     plain = invoke("sintel", "--index", "filemood", "--pages", "10").stdout
 

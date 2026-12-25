@@ -106,3 +106,14 @@ def test_a_platform_with_no_ffmpeg_is_a_missing_part_of_the_set_up(
         ffmpeg.probe(tmp_path / "film.mp4")
 
     assert caught.value.code == "no_ffmpeg"
+
+
+def test_extract_audio_keeps_the_time_of_a_sound_that_starts_late(
+    tmp_path: Path,
+) -> None:
+    """The model gives its times from the start of the film."""
+    late = make(tmp_path / "late.mkv", *PICTURE, "-itsoffset", "2", *TONE, seconds=5)
+
+    ffmpeg.extract_audio(late, tmp_path / "sound.flac")
+
+    assert ffmpeg.probe(tmp_path / "sound.flac").duration == pytest.approx(5, abs=0.1)

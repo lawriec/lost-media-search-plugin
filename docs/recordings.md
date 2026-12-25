@@ -28,6 +28,7 @@ The recorder is `tests/toolkit/record.py`, and `tests/toolkit/recorded.py` reads
   `trim` of a `Request` keeps only a part of the answer.
   The pages of a community site hold much text of other people, so each recorder of such a site uses a function of `tests/toolkit/trimmed.py`, or of `trimmed_reddit.py` for a capture of Reddit.
   It keeps the rows that a test reads, gives each person an invented name, and removes the profile and the signature.
+  It also removes the address of an uploaded picture, the ID of a shared link, and the words of a person who deleted the account.
   Read the text of each new file, and leave out a row that tells something bad about a person.
   A step can also be a function that makes the request from the answers before it, for example for the address of an upload.
 - A test gets a recorded answer with `recorded.answer("<folder>/<name>")`, also for a request with other parameters when it does not check the parts that are different.

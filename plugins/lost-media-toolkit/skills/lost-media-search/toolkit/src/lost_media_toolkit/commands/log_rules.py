@@ -8,6 +8,9 @@ from collections.abc import Callable, Mapping
 
 from lost_media_toolkit.client import video
 
+# With this value, `lmt forum list` gives the main boards and sends no request.
+MAIN_BOARDS = "forums.lostmediawiki.com"
+
 type Rule = Callable[[Mapping[str, object]], bool]
 
 
@@ -23,6 +26,11 @@ def _with_an_address(options: Mapping[str, object]) -> bool:
     return video.is_url(str(options["source"]))
 
 
+def _with_a_board(options: Mapping[str, object]) -> bool:
+    address = str(options["url"]).partition("://")[2] or str(options["url"])
+    return address.strip("/").lower() != MAIN_BOARDS
+
+
 # The key is the full name of a command, such as "torrent get", or the name of a group.
 # The rule of a group is for each of its commands that has no entry of its own.
 # None is the rule of a command that sends no request for the investigation.
@@ -31,6 +39,7 @@ RULES: dict[str, Rule | None] = {
     "archive": _always,
     "wiki": _always,
     "forum": _always,
+    "forum list": _with_a_board,
     "browser": _always,
     "ask": _not_a_dry_run,
     "transcribe": _not_a_dry_run,
