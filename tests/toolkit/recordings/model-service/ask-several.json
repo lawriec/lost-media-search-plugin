@@ -1,0 +1,47 @@
+{
+  "service": "Gemini API",
+  "recorded": "2026-12-25",
+  "request": {
+    "method": "POST",
+    "url": "https://generativelanguage.googleapis.com/v1/interactions",
+    "body": {
+      "model": "gemini-helium",
+      "input": [
+        {
+          "type": "text",
+          "text": "source 1:"
+        },
+        {
+          "type": "audio",
+          "uri": "https://generativelanguage.googleapis.com/v1/files/0gbi0bocserb",
+          "mime_type": "audio/wav"
+        },
+        {
+          "type": "text",
+          "text": "source 2:"
+        },
+        {
+          "type": "video",
+          "uri": "https://www.youtube.com/watch?v=9hE5-98ZeCg",
+          "processing": {
+            "type": "static",
+            "start_offset": "10s",
+            "end_offset": "20s"
+          }
+        },
+        {
+          "type": "text",
+          "text": "Which source has speech? Answer in one line."
+        }
+      ],
+      "store": false
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "text": "{\"status\":\"completed\",\"usage\":{\"total_tokens\":1251,\"total_input_tokens\":1166,\"input_tokens_by_modality\":[{\"modality\":\"text\",\"tokens\":96},{\"modality\":\"video\",\"tokens\":1010},{\"modality\":\"audio\",\"tokens\":60}],\"total_cached_tokens\":0,\"total_output_tokens\":7,\"output_tokens_by_modality\":[{\"modality\":\"text\",\"tokens\":7}],\"total_tool_use_tokens\":0,\"total_thought_tokens\":78,\"initial_input_tokens\":1166},\"created\":\"2026-12-25T00:18:44Z\",\"updated\":\"2026-12-25T00:18:44Z\",\"service_tier\":\"standard\",\"steps\":[{\"signature\":\"EvoDCvcDAVjVB3uhbcSUnXg8MECIx2JLyuOhUnPMjPpQDQxO4kjolJASX+30C3xVgwa2JQNnPVmCcZsp9bxgt5Lsy9zTK/W0faAR5TvcvAHq/c2i2Han3MH40T274BJpcVBjmJhiptOAJZabfCV7u5BiMSKekmWViPeiZIaX9YecUe66RNWJGuZbqm/+pASFTgsPgfTQK/PHC3MGc0c5Sg5Nxtsxg2wSKNReD1AGnO4EV2Uqu5WP4XnEEcisWLhGpIhyNXVqKCpf+yvW7X/oOjxjiUflgkq3ClGr5JHO5OaiXkLDHEZFEiaQo9yW1swbqU25Fg+yWbTcBXTxuADXOOo62Lhu+j/n6LptzBjSfwZzIRS/BQu01wWVcHaz/rEHG/zawDRuF0jCfasDfT5/AHUaSjNWANrMZBrIFETkvjlUtsXU2NNUAru4Dl5OyrJkgQ0nWRR3ka4NlTRydelr5jDTdJ8Dg8Yvxpe/DyGtC/mhWwWC7SISL+ZBKjFsz/MuYz/baNtFFwcSAHPAsZnRSBGB19OUzoMZ7E+ywWdsMGizx+xHB9uwoCf4V5j4m1vstffWi3MzKVwn6g+yRtw4zmDlUZ4lX+mR2wpar23DA+VUPuNbXxGwr8e7SLbxt9L6+61HPXKscgn/I/4SKVMBSLQ1dFh51gUQW5Qmf2s=\",\"type\":\"thought\"},{\"content\":[{\"text\":\"Source 2 has speech.\",\"type\":\"text\"}],\"type\":\"model_output\"}],\"object\":\"interaction\",\"model\":\"gemini-helium\"}"
+  }
+}

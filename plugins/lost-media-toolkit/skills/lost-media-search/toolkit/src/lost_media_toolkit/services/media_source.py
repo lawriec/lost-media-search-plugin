@@ -9,7 +9,7 @@ from urllib.parse import parse_qs, urlsplit
 from lost_media_toolkit.client import ffmpeg, files
 from lost_media_toolkit.models.codes import InputCode
 from lost_media_toolkit.models.errors import InvalidInputError
-from lost_media_toolkit.models.timestamps import media_time
+from lost_media_toolkit.models.timestamps import media_time, seconds_of
 
 AUDIO, VIDEO = "audio", "video"
 # The service takes these formats. It also takes Matroska, which its docs do not say.
@@ -128,6 +128,40 @@ def resolve(text: str) -> Source:
         has_audio=media.has_audio,
         given=text,
     )
+
+
+def divide(text: str) -> tuple[str, Span]:
+    """Give the source and the range of a text in the form SOURCE[@START-END].
+
+    A file name can also hold an @, so only two times after the last one are a range.
+    """
+    source, _, ends = text.rpartition("@")
+    first, _, last = ends.partition("-")
+    start, end = seconds_of(first), seconds_of(last)
+    if not source or start is None or end is None:
+        return text, Span()
+    return source, Span(start, end)
+
+
+def names_a_file(text: str) -> bool:
+    """Tell if a text SOURCE[@START-END] names a file, whose name can have a comma."""
+    return files.is_file(Path(divide(text)[0]))
+
+
+def resolve_range(text: str) -> tuple[Source, Span]:
+    """Give the source and the range that a text SOURCE[@START-END] names."""
+    given, span = divide(text)
+    try:
+        return resolve(given), span
+    except InvalidInputError as error:
+        if error.code == "no_file" and "@" in given:
+            error.next_step += f" A range has this form: {range_example('film.mp4')}"
+        raise
+
+
+def range_example(given: str) -> str:
+    """Give a source with a range, as the user writes it."""
+    return f"{given}@0:10-0:40"
 
 
 def check_span(source: Source, span: Span) -> None:

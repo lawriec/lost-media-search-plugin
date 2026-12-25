@@ -113,6 +113,29 @@ RECORDER = Recorder(
             },
             "What do you hear? Answer in five words.",
         ),
+        lambda got: Request(
+            "ask-several",
+            ASK,
+            headers=KEY,
+            body={
+                "model": MODEL,
+                "input": [
+                    {"type": "text", "text": "source 1:"},
+                    {
+                        "type": "audio",
+                        "uri": got["upload-finish"].json()["file"]["uri"],
+                        "mime_type": "audio/wav",
+                    },
+                    {"type": "text", "text": "source 2:"},
+                    video(10, 20),
+                    {
+                        "type": "text",
+                        "text": "Which source has speech? Answer in one line.",
+                    },
+                ],
+                "store": False,
+            },
+        ),
         Request("file-gone", f"{HOST}/v1/files/lmtnotthere0", headers=KEY),
         question("ask-video", video(10, 20), "What do you see? Answer in one line."),
         question(

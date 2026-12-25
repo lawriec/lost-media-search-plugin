@@ -8,7 +8,8 @@ This file tells how the two commands use the service, and how the benchmark test
 | Module | Role |
 | --- | --- |
 | `commands/gemini.py` | The options and the results of the two commands |
-| `services/gemini.py` | One question, and the doctor checks of the key and the model |
+| `services/gemini.py` | One question about one source or several ones, and the doctor checks of the key and the model |
+| `services/asked_media.py` | One source of a question: its tokens, its upload, and its part of the request |
 | `services/transcription.py` | The parts of a transcript, the resume and the file |
 | `services/media_source.py` | A file or a YouTube URL: its type, its length, its range and its tokens |
 | `services/model_service.py` | The calls of the service: upload, question, lookup and errors |
@@ -74,9 +75,50 @@ The library makes the start of each command slower, and it does its own retries 
 - A range uses the static mode, because offsets work only there.
   `--high-detail` also uses it, and then the model loads the full range or the full video.
 - The times in an answer count from the start of the full media, also with offsets.
+  A note with the range tells this to the model.
+  With no note, the model gave the time of a word in a sound file from the start of the range in 2 of 4 calls, and with the note in 0 of 8 (checked 2026-12-25).
   For a cut, the instruction tells the model where the cut starts, and the length of the cut gives that time.
 - `--dry-run` sends nothing, and gives the tokens and the cost from the length: 30 tokens for each second of audio, 100 of video, and 310 with `--high-detail`.
   For a video in the mode `auto`, the number is at most 85,000.
+
+## Several sources in one question
+
+`lmt ask QUESTION --source SOURCE[@START-END]...` asks one question about at most 10 sources.
+`lmt ask SOURCE QUESTION` is the form for one source, with `--start` and `--end`.
+
+- A source is a file or the address of a YouTube video, and one question can have files, sound and addresses together.
+- The option can repeat, and it takes a list with commas.
+  A value that names an existing file is one source, because a file name can have a comma.
+- Two times after the last `@` are the range of the source.
+  Each other `@` is a part of the name.
+  `--start` and `--end` do not go with `--source` (`invalid_input`), because one range for all sources would hide which source it cuts.
+- `--high-detail` is for each video of the question.
+- The sources have the names `source 1`, `source 2` and so on, in the order of the command line.
+  In the request, the name stands before its source, with the note on its range.
+  The instruction tells the model to give each time with the name of its source.
+- The result has `sources` in place of the fields of one source, also when `--source` comes one time.
+  Each row has `name`, `source`, `kind`, `duration` and `range`, and the plain text repeats each name with its source.
+- An error about one source names it.
+- The service gives one count of tokens for all sources.
+  So the warning about a missing picture comes only when each source is a film file with sound, with a range or `--high-detail`, and the count for all of them is the count of the sound alone.
+  A missing picture in one film of several gives no warning.
+
+The limits of one request, for `gemini-helium`:
+
+| Sources | The documentation | The calls of 2026-12-25 |
+| --- | --- | --- |
+| YouTube addresses | At most 10 videos, in the part about YouTube addresses | The service took 11, and it took 22 |
+| Uploaded videos | No number | It took 22, and it took 60 |
+| Sound files | No number | It took 22 |
+| Uploaded videos, sound files and YouTube addresses together | No number | It took 12, with 4 of each kind |
+
+- The command stops at more than 10 sources with `too_many_sources` (2) before it reads a file.
+  10 is the only number that the documentation gives, and it can start to apply at each time.
+  The limit is the same for sound, so that there is one rule.
+- The answers named the correct colour or sound for each one of 22 uploads.
+  With 22 parts of 6 YouTube videos, the model counted 6 sources.
+- Each video has its own mode, so `auto` and the static mode go together in one request.
+- All sources together must fit into the 1,048,576 tokens of the model, or the command stops with `too_large`.
 
 ## Transcripts
 

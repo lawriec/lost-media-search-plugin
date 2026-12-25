@@ -75,6 +75,17 @@ lmt ask "film.mp4" "Which company names are on the screen or in the speech, and 
 lmt ask "film.mp4" "What does the title card say, word for word?" --start 0:44 --end 0:52 --high-detail
 ```
 
+- To compare a few short clips, ask one question about all of them.
+  Examples are the same voice in two clips, or the copy that shows more of the picture.
+  Give at most 10 sources, and put the range of a source after an `@`:
+
+```bash
+lmt ask "Is it the same presenter in each source? Give the source and the time of the evidence." --source "one.mp4@0:10-0:40" --source "two.mp4" --json
+```
+
+- The answer names the clips `source 1`, `source 2` and so on, in the order of your command.
+  Ask for the source of each time, and check the times with `lmt frame`.
+- Do not send many long recordings together, because each source costs tokens.
 - Trap: the service can read only the sound of some old files, such as a DivX file in AVI.
   A warning, or an answer about a black picture, shows this.
   Convert the video with the line for a copy in "Cut and convert", and ask again.
