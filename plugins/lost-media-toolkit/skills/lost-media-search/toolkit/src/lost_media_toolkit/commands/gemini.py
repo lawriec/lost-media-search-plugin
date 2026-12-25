@@ -114,9 +114,9 @@ def ask(**options: Unpack[AskOptions]) -> Result:
 
     SOURCE is an audio or video file, or the URL of a public YouTube video.
     Download media from another site first.
-    The full file goes out, also with --start and --end. Only a file of more
-    than 2 GB needs them, and then only that part goes out. The questions about
-    one file use one upload for 47 hours.
+    A file of more than 2 GB needs --start and --end, and then only that part
+    goes out. A smaller file goes out in full, also with --start and --end.
+    The questions about one file use one upload for 47 hours.
 
     T is a time in seconds, MM:SS or HH:MM:SS. The times in an answer count
     from the start of the full media, also with --start. range gives the start and

@@ -59,6 +59,7 @@ def test_the_help_tells_that_a_paid_call_needs_an_investigation(command: str) ->
     "fact",
     [
         "A file of more than 2 GB needs --start and --end",
+        "A smaller file goes out in full, also with --start and --end",
         "With no range, the model selects the parts of a video itself",
         "count from the start of the full media",
         "costs about three times as much for each second",
