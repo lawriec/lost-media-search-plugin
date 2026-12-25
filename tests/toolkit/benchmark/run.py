@@ -15,6 +15,7 @@ from lost_media_toolkit.client import ffmpeg, http, state
 from lost_media_toolkit.models import config, prices
 from lost_media_toolkit.models.errors import ToolkitError
 from lost_media_toolkit.services import gemini, media_source, model_service
+from lost_media_toolkit.services.asked_media import AskedMedia
 from lost_media_toolkit.services.media_source import Span
 from lost_media_toolkit.services.model_service import Answer, ModelService
 
@@ -135,7 +136,7 @@ class Run:
     def ask(self, job: Job, file: Path) -> None:
         """Ask one question with the code of `lmt ask`."""
         question = gemini.Question(
-            media_source.resolve(str(file)), job.question, Span(), model=self.model
+            (AskedMedia(media_source.resolve(str(file))),), job.question, self.model
         )
         answer = gemini.ask(question, self._policy)
         self.results[job.id] = {
@@ -157,7 +158,7 @@ class Run:
         )
         with http.Client() as client:
             reply = ModelService(client, self._policy).ask(
-                self._judge, JUDGE_INSTRUCTION, None, text
+                self._judge, JUDGE_INSTRUCTION, [], text
             )
         model_service.check_text(reply)
         word, *reason = reply.text.split(maxsplit=1)

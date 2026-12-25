@@ -173,7 +173,7 @@ def _continue(job: Job, service: ModelService, place: Place, made: Transcript) -
         )
         try:
             answer = service.ask(
-                job.model, INSTRUCTION, _sound(media, start, end), REQUEST
+                job.model, INSTRUCTION, [_sound(media, start, end)], REQUEST
             )
         except ServiceFailedError as error:
             if error.code == model_service.RECITATION:

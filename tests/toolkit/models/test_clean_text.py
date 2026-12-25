@@ -16,6 +16,9 @@ SHORT_TIME = 2.0
         ("https://ann:pa@ss@a.org/b", "https://a.org/b"),
         ("https://ann:pa#s/s@a.org/b", "https://a.org/b"),
         ("ann:pass@a.org/b", "a.org/b"),
+        ("ann@24-7.com:pass@a.org", "a.org"),
+        ("ann@1-2-3.tv:pass@a.org:8080", "a.org:8080"),
+        ("ann@10-20:pass@a.org", "a.org"),
         (
             "web.archive.org/web/2005/http://ann:pass@a.org/",
             "web.archive.org/web/2005/http://a.org/",
@@ -85,6 +88,12 @@ def test_a_cleaned_text_has_no_sign_in(text: str, cleaned: str) -> None:
         "https://a.org/watch?v=abc#t=1",
         "magnet:?xt=urn:btih:abc&dn=Show@Home",
         "write to ann@a.org",
+        "one.wav@0:00.2-0:00.9,two.wav@1.5-2.5",
+        "a.mp4@0:10-1:05,b.mp4@0.5-10",
+        "a.mp4@1:00:10-1:01:05,me@home.mp4@0:05-0:10",
+        "a.mp4@10-1:05,me@home.mp4@0:05-0:10",
+        "Batman:Year.mp4@10.5-20.5",
+        "a.mp4@0:5-0:9,me@home.mp4@0:1-0:2",
         '"exact words" site:a.org',
     ],
 )

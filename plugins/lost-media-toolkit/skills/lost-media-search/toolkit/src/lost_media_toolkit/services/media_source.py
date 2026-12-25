@@ -9,7 +9,7 @@ from urllib.parse import parse_qs, urlsplit
 from lost_media_toolkit.client import ffmpeg, files
 from lost_media_toolkit.models.codes import InputCode
 from lost_media_toolkit.models.errors import InvalidInputError
-from lost_media_toolkit.models.timestamps import media_time
+from lost_media_toolkit.models.timestamps import media_time, seconds_of
 
 AUDIO, VIDEO = "audio", "video"
 # The service takes these formats. It also takes Matroska, which its docs do not say.
@@ -54,6 +54,11 @@ YOUTUBE_HOSTS = frozenset(
 )
 YOUTUBE_ID = re.compile(r"[\w-]{11}")
 YOUTUBE_FOLDERS = frozenset({"embed", "live", "shorts", "v"})
+# A part after an @ that a user can mean as a range. The @ of a channel comes after a
+# slash or an equals sign.
+LIKE_A_RANGE = re.compile(r"(?<![/=])@[^@/&=]*$")
+RANGE_OPTIONS = "with --start and --end"
+RANGE_FORM = "SOURCE@START-END, such as film.mp4@0:10-0:40"
 NOTHING_SENT = "nothing went to the model service."
 
 
@@ -113,12 +118,24 @@ class Span:
         return min(ends) - (self.start or 0) if ends else None
 
 
-def resolve(text: str) -> Source:
-    """Give the source that a command line names, or stop when it is not usable."""
+def resolve(text: str, *, how: str = RANGE_OPTIONS) -> Source:
+    """Give the source that a command line names, or stop when it is not usable.
+
+    `how` tells how the form of the command gives a range.
+    """
+    like_a_range = LIKE_A_RANGE.search(text)
     if "://" in text:
+        if like_a_range:
+            # YouTube ignores this end, so the service would read the full video.
+            message = f"the end of {text} after the @ is not a part of an address."
+            step = f"remove this end, or give a range {how}."
+            raise _unusable(message, step, "invalid_input")
         return Source(kind=VIDEO, url=_youtube(text), given=text)
     path = Path(text).resolve()
-    files.require_file(path, not_done=NOTHING_SENT)
+    more = f" Give a range {how}." if like_a_range else ""
+    files.require_file(
+        path, not_done=NOTHING_SENT, next_step=f"check the path of the file.{more}"
+    )
     media = ffmpeg.probe(path)
     kind = VIDEO if media.has_video else AUDIO
     return Source(
@@ -128,6 +145,41 @@ def resolve(text: str) -> Source:
         has_audio=media.has_audio,
         given=text,
     )
+
+
+def divide(text: str) -> tuple[str, Span]:
+    """Give the source and the range of a text in the form SOURCE[@START-END].
+
+    A file name can also hold an @, so only two times after the last one are a range,
+    and a text that is the name of a file has no range.
+    """
+    if files.is_file(Path(text)):
+        return text, Span()
+    source, _, ends = text.rpartition("@")
+    first, _, last = ends.partition("-")
+    start, end = seconds_of(first), seconds_of(last)
+    if not source or start is None or end is None:
+        return text, Span()
+    return source, Span(start, end)
+
+
+def names_a_file(text: str) -> bool:
+    """Tell if a text SOURCE[@START-END] names a file, whose name can have a comma."""
+    return files.is_file(Path(divide(text)[0]))
+
+
+def resolve_range(text: str) -> tuple[Source, Span]:
+    """Give the source and the range that a text SOURCE[@START-END] names."""
+    given, span = divide(text)
+    try:
+        return resolve(given, how=f"in the form {RANGE_FORM}"), span
+    except InvalidInputError as error:
+        if error.code == "no_file":
+            error.next_step += (
+                " A comma divides two sources, so a file with a comma in its name "
+                "needs its own --source."
+            )
+        raise
 
 
 def check_span(source: Source, span: Span) -> None:

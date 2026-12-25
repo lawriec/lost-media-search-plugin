@@ -3,7 +3,7 @@
 import hashlib
 import re
 import time
-from collections.abc import Callable
+from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
@@ -89,10 +89,10 @@ class ModelService:
         self,
         model: str,
         instruction: str,
-        media: dict[str, object] | None,
+        media: Sequence[dict[str, object]],
         text: str,
     ) -> Answer:
-        """Send one question, with a media part when there is one.
+        """Send one question after its media parts, which can be none.
 
         The text of the answer can be empty. `check_text` stops at such an answer,
         after the caller counted its cost.
@@ -100,7 +100,7 @@ class ModelService:
         body = {
             "model": model,
             "system_instruction": instruction,
-            "input": [*([media] if media else []), {"type": "text", "text": text}],
+            "input": [*media, {"type": "text", "text": text}],
             "store": False,
         }
         started = time.monotonic()
@@ -308,8 +308,8 @@ def _check(response: httpx.Response) -> None:
         raise ServiceFailedError(
             message,
             not_done=NO_ANSWER,
-            next_step="ask about a shorter range with --start and --end, for example "
-            "1 minute. Or ask for a summary, and not for the exact words.",
+            next_step="ask about a shorter range, for example 1 minute. Or ask "
+            "for a summary, and not for the exact words.",
             code=RECITATION,
         )
     told = error.get("message") or f"{response.status_code} {response.reason_phrase}"
@@ -355,8 +355,8 @@ def _refusal(
     return lambda message: ServiceRefusedError(
         message,
         not_done=NO_ANSWER,
-        next_step="check that the video is public, that --start is before its end, "
-        "and that the file plays.",
+        next_step="check that each video is public, that each range starts before "
+        "the end of its media, and that each file plays.",
         code="request_refused",
     )
 

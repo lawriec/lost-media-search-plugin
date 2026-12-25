@@ -94,15 +94,20 @@ The package does the research before it writes the command, and its record is `r
 
 `lmt ask QUESTION --source SOURCE[@START-END] ...`, and the present form `lmt ask SOURCE QUESTION` stays for one source.
 
-- Proposed: `--source` can repeat.
+- `--source` can repeat, and it also takes a list with commas, as [the forms](spec-forms.md) ask for each option with several values.
+  A value that names an existing file is one source, because a file name can have a comma.
   A source is a file or a YouTube address, and `@START-END` gives its part with two times of the type `TIME`.
-  With the option, the command takes the question as its one argument.
+  With the option, the command takes the question as its one argument, and `--start` and `--end` are not permitted.
 - The package first reads the limits in the documentation of the model service, and tests them with real calls: the most uploaded videos, the most YouTube addresses, audio files, and a mix.
   On 2026-12-24, the documentation gave at most 10 videos in one request for a Gemini 2.5 model or a later one, in its part about YouTube addresses.
-- The command stops before the call with `too_many_sources` when the sources are more than the limit of the model.
+  On 2026-12-25, the service took more in each test: 60 uploaded videos, 22 parts of 6 YouTube videos, 22 sound files, and a mix of 12.
+- The command stops before the call with `too_many_sources` when there are more than 10 sources.
+  This is the documented limit, and it applies to each kind of source.
 - The estimate, `--dry-run` and the cost limit count all sources before the call.
 - The command gives each source a name in the request: `source 1`, `source 2`, in the order of the command line.
   The help tells the agent to ask for the source of each time, and the result repeats the list of the names with their files.
+- The command tells the model the range of each source, also in the form for one source.
+  With no such note, the model often counted the times of a sound file from the start of the range.
 - The ledger gets one line for the call, with each source.
 - The skill tells to use this for a few short clips, and `lmt compare` for many long recordings.
 - `docs/model-service.md` gets the limits with the date of the test.
@@ -217,6 +222,7 @@ The package does the research before it writes the command, and its record is `r
 - Settled: `lmt compare` aligns rows of the sound and rows of the picture, with a search over the speed and only `numpy`.
   [The record](records/2026-12-24-research-compare-recordings.md) gives the measurements and the reason, and `docs/media.md` gives the thresholds.
 - The limits of the model service for several sources.
+  Answer: the documentation gives 10 videos, the service took more in each test, and the command permits 10 sources.
 - If `yt-dlp` gives the preview pictures of YouTube: settled, and the section "lmt sheet" gives the answer.
 - The form of `--source` when a file name holds the character `@`.
-  Proposed: the last `@` with two valid times after it is the mark.
+  Answer: the last `@` with two valid times after it is the mark, but not when the full text names an existing file.

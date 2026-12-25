@@ -19,6 +19,7 @@ The table has each option for a thing that more than one command can have, and t
 | `--from DATE`, `--to DATE` | A period of dates | `archive`, `forum list`, `forum search`, `log`, `search`, `wiki history`, `wiki log` | `period_options`, and `check_period`. `search` and `forum search` have the type `DAY` |
 | `--at` | A time: of a capture in `archive get`, and in the media in `frame` | `archive get`, `frame` | `CAPTURE_TIME`, `TIMES` |
 | `--start T`, `--end T` | A range in media | `ask`, `frame`, `transcribe` | `TIME` |
+| `--source SOURCE[@START-END]` | Several sources for one question, each one with its range | `ask` | `SourceList`, a `ListType` that keeps the name of an existing file with a comma, and `media_source.divide` |
 | `--every T`, `--part T`, `--timeout T`, `--idle-timeout T`, `--wait T` | A length of time | `frame`, `transcribe`, `torrent info`, `torrent get`, `browser` | `TimeType(least=..., most=...)` |
 | `--max-size SIZE` | A size | `torrent get` | `SIZE` |
 | `--resume KEY` | The place where a list continues | `archive list`, `wiki` | `state.keep_next_part` and `state.next_part` |
@@ -55,6 +56,7 @@ The table has each option for a thing that more than one command can have, and t
 | `score` and `verdict` | How well two recordings agree, from about 0 to 1, and what the score proves: `match`, `weak` or `none` | `compare`, `find-clip` | None |
 | `speed` | The factor between two recordings. 1.04 means that the clip, or the second file, plays 4% faster | `compare`, `find-clip` | None |
 | `source` | The file or the address that the user gave, as a text | `ask`, `captions`, `frame`, `text`, `transcribe --dry-run` | None |
+| `sources` | The sources of one question. Each row has `name`, such as `source 1`, and the fields `source`, `kind`, `duration` and `range` | `ask`, and the ledger of the costs | `AskedMedia.as_dict` |
 | `source` of a row in `pages` | The place that gave the page: `live` or `wayback` | `forum thread` | None |
 | `more` | True when the site has more rows that the command did not read | `forum list`, `forum thread`, `wiki comments` | None |
 | `characters` | The number of characters of the text of a page | `browser`, `text`, `wiki page` | None |
@@ -124,6 +126,7 @@ A new code goes into `models/codes.py` and into the table below.
 | `resume_not_found` | 2 | The key of `--resume` is unknown or too old |
 | `title_search_off` | 2 | The wiki refuses a search in only the titles |
 | `too_large` | 2 | An input is larger or longer than a limit. The message gives the limit and the measured value |
+| `too_many_sources` | 2 | A question has more than 10 sources |
 | `torrent_busy` | 2 | Another process downloads the same torrent |
 | `two_date_filters` | 2 | An option and an operator of the query filter the dates |
 | `two_site_filters` | 2 | An option and an operator of the query filter the sites |

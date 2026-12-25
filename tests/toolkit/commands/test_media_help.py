@@ -63,11 +63,22 @@ def test_the_help_tells_that_a_paid_call_needs_an_investigation(command: str) ->
         "count from the start of the full media",
         "costs about three times as much for each second",
         "one upload for 47 hours",
+        "--high-detail is for each video",
+        "A file with a comma in its name needs its own --source",
     ],
 )
 def test_the_help_of_ask_tells_how_a_range_and_the_detail_work(fact: str) -> None:
     """A wrong range or detail costs money, so the help tells what each one does."""
     assert fact in help_of("ask")
+
+
+def test_the_help_of_ask_has_an_example_that_a_shell_can_run() -> None:
+    """The example is one full line, with no mark of the help text."""
+    lines = CliRunner().invoke(main, ["ask", "--help"]).stdout.splitlines()
+
+    [example] = [line.split() for line in lines if line.strip().startswith("lmt ask")]
+    assert example[-4:] == ["--source", "a.mp4", "--source", "b.mp4@0:10-1:05"]
+    assert not any("\\" in line for line in lines)
 
 
 @pytest.mark.parametrize(
