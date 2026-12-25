@@ -75,6 +75,7 @@ def test_a_time_shows_its_type_and_not_a_unit(option: click.Option) -> None:
         ("frame", "none.mp4", "--at", "1"),
         ("captions", "none.vtt"),
         ("find-clip", "none.wav", "tape.wav"),
+        ("compare", "none.mp4", "tape.mp4"),
         ("game-names", "none.swf"),
         ("torrent", "info", "none.torrent"),
         ("torrent", "get", "none.torrent", "--files", "0", "--out", "out"),
@@ -151,6 +152,7 @@ def test_the_names_of_a_game_can_come_from_a_pipe(tmp_path: Path) -> None:
     [
         ("captions",),
         ("find-clip", "case"),
+        ("compare", "case"),
         ("frame", "--at", "1"),
         ("game-names",),
         ("torrent", "info"),

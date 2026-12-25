@@ -60,6 +60,7 @@ The agent runs the commands of the toolkit for you:
 | `lmt sheet` | Puts the preview frames of a video on the Internet Archive on one picture | No |
 | `lmt captions` | Changes a captions file to clean text | No |
 | `lmt find-clip` | Finds a short sound in long recordings | No |
+| `lmt compare` | Finds the parts that two or more recordings share, by their sound and picture | No |
 | `lmt game-names` | Gives the addresses and the file names in a Flash, Shockwave or Java game file | No |
 | `lmt torrent` | Searches five torrent indexes, shows the files of a torrent, and downloads the ones that you select | No |
 | `lmt browser` | Opens one page in a browser window on your screen, when your app has no browser | No |
