@@ -84,8 +84,8 @@ def test_the_plain_text_shows_the_start_of_each_list(web: FakeWeb) -> None:
     assert f"External links ({LINKS}):" in lines
     assert f"  and {LINKS - SHOWN} more" in lines
     assert "  1 Plot" in lines
-    assert lines[1].startswith("The text: ")
-    path = lines[-1].rpartition(" ")[2].removesuffix(".")
+    assert lines[2].startswith("The text: ")
+    path = lines[0].rpartition(" ")[2].removesuffix(".")
     assert len(read(path).splitlines()) > len(lines)
 
 
@@ -126,8 +126,8 @@ def test_a_long_text_shows_the_path_of_the_page(web: FakeWeb) -> None:
 
     lines, _errors = text_of("page", LOST, "A")
 
-    assert lines[1].startswith("The text: ")
-    assert "These are 5 of" in lines[-1]
+    assert lines[0].startswith("The first 5 lines are here, and all ")
+    assert lines[2].startswith("The text: ")
 
 
 def test_plain_gives_the_text_with_no_markup(web: FakeWeb) -> None:

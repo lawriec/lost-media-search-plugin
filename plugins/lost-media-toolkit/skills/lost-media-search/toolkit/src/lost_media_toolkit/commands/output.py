@@ -26,7 +26,7 @@ from lost_media_toolkit.models.errors import (
     Partial,
     ToolkitError,
 )
-from lost_media_toolkit.models.results import Result
+from lost_media_toolkit.models.results import Result, sentence
 from lost_media_toolkit.services import search_log
 
 MAX_CHARACTERS = 4000
@@ -244,11 +244,25 @@ def _is_large(result: Result) -> bool:
     return characters > MAX_CHARACTERS or (_item_count(result) or 0) > MAX_ITEMS
 
 
-def _note(result: Result, shown: int, total: int, kind: str, path: Path) -> str:
+def _note(result: Result, shown: int, total: int, unit: str, path: Path) -> str:
+    """Give the sentence that names the file, and tells if the file has more rows."""
     if result.shown is not None and result.shown.note:
         return f"{result.shown.note} {path}."
-    others = ", and the other lists," if result.more else ""
-    return f"These are {shown} of {total} {kind}. All of them{others} are in {path}."
+    if shown < total:
+        # The summary can also give a larger number, which the service has.
+        every = f"all {total}{' and the other lists' if result.more else ''}"
+        return f"The first {shown}{unit} are here, and {every} are in {path}."
+    if not result.more:
+        return f"The full text is in {path}."
+    return f"The {'full text and the ' if total else ''}other lists are in {path}."
+
+
+def _with_note(result: Result, lines: list[str], note: str) -> list[str]:
+    """Put the note into the first line, because an agent can cut the output."""
+    summary = sentence(result.summary).rstrip(".")
+    if lines and sentence(lines[0]).rstrip(".:") == summary:
+        return [f"{summary}. {note}", *lines[1:]]
+    return [note if result.items is None else f"{summary}. {note}", *lines]
 
 
 def _write(name: str, result: Result, extension: str, text: str) -> Path | None:
@@ -289,10 +303,10 @@ def _plain(name: str, result: Result, *, large: bool) -> tuple[str, list[Path]]:
     path = _write(name, result, "txt", redact(text) + "\n") if large else None
     if path is None:
         return text, []
-    kind = "items" if result.items is not None else "lines"
     shown = _shown_lines(result, body)
-    note = _note(result, len(shown), len(body), kind, path)
-    return "\n".join([*heading, *shown, note, *last]), [path]
+    unit = " lines" if result.items is None else ""
+    note = _note(result, len(shown), len(body), unit, path)
+    return "\n".join([*_with_note(result, [*heading, *shown], note), *last]), [path]
 
 
 def partial(name: str, result: Result) -> Partial:
@@ -313,7 +327,7 @@ def _short(name: str, result: Result, *, large: bool) -> Result:
             kept = {**data, field_name: data[field_name][:SHOWN_ITEMS]}
             if result.shown is not None:
                 kept = result.shown.data
-            note = _note(result, len(kept[field_name]), count, "items", path)
+            note = _note(result, len(kept[field_name]), count, "", path)
             return Result(
                 summary=f"{result.summary}. {note}",
                 data=kept,

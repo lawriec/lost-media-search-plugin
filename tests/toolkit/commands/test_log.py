@@ -102,9 +102,9 @@ def test_a_long_log_shows_its_end_and_a_file_has_all_of_it(folder: Path) -> None
     plain = run("log").stdout.splitlines()
     result = envelope("log")
 
-    assert len(plain) == 1 + SHOWN_ENTRIES + 1
-    assert f"word {MANY - 1}" in plain[-2]
-    path = Path(plain[-1].partition(f"All {MANY} are in ")[2].rstrip("."))
+    assert len(plain) == 1 + SHOWN_ENTRIES
+    assert f"word {MANY - 1}" in plain[-1]
+    path = Path(plain[0].partition(f"All {MANY} are in ")[2].rstrip("."))
     assert "word 0 " in path.read_text(encoding="utf-8")
     assert path.parent == folder / "files"
     assert len(result["result"]["entries"]) == SHOWN_ENTRIES

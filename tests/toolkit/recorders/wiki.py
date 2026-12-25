@@ -149,6 +149,8 @@ RECORDER = Recorder(
         _search("search-old-status", LOST, OLD_STATUSES, "text", "3"),
         _current_status,
         _search("search-fandom", FANDOM, "clown", "text", "3"),
+        _search("search-operator", LOST, "intitle:clown", "text", "50"),
+        _search("search-operator-fandom", FANDOM, "intitle:clown", "text", "50"),
         _search("search-no-titles", FANDOM, "clown", "title", "3"),
         _ask(
             "search-prefix",

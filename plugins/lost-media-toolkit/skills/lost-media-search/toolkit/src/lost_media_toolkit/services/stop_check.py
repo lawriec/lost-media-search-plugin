@@ -8,7 +8,7 @@ import re
 from dataclasses import dataclass, field
 from pathlib import Path
 
-from lost_media_toolkit.services import open_steps
+from lost_media_toolkit.services import open_steps, step_points
 from lost_media_toolkit.services.entry_file import (
     AVENUE,
     ENTRY_START,
@@ -33,6 +33,9 @@ REASONS = (
     "each open step of the depth needs the user",
     "only the user can confirm a probable find of the full target",
 )
+# With a find of the full target, open steps agree with the stop.
+FINDS = frozenset({REASONS[0], REASONS[3]})
+DEPTH = re.compile(r"plan only|plan and leads|all avenues", re.IGNORECASE)
 FORM = "`A<n> | priority | state`"
 REASON_LINE = "Reason of the stop"
 TOTAL_LINE = "Total of the downloads"
@@ -88,15 +91,32 @@ def read(path: Path) -> StopCheck:
     state = section(lines, "State")
     if not _has_brief(lines, state, check):
         return StopCheck(brief=False)
+    is_find = False
     if state is None:
         check.not_read.append(no_section("## State"))
     else:
-        _check_reason(state, check)
+        is_find = _check_reason(state, check)
         _check_downloads(state, check)
     _check_avenues(lines, check)
-    check.open_leads = open_steps.leads(lines, check.not_read)
-    check.open_entries = open_steps.entries(lines, check.not_read)
+    leads = open_steps.leads(lines, check.not_read)
+    entries = open_steps.entries(lines, check.not_read)
+    if not is_find:
+        check.points += step_points.unopened_pages(entries)
+        for_the_user = section(lines, "For the user")
+        check.points += step_points.forgotten_leads(leads, for_the_user, _depth(lines))
+    check.open_leads = [each.shown() for each in leads]
+    check.open_entries = [each.shown() for each in entries]
     return check
+
+
+def _depth(lines: list[tuple[int, str]]) -> str:
+    """Give the depth of the approved brief, or the default when it is not clear."""
+    depth, brief = section(lines, "Depth"), section(lines, "Brief")
+    text = "" if depth is None else depth.text()
+    if not text and brief is not None:
+        text = brief.own_text()
+    named = {each.casefold() for each in DEPTH.findall(text)}
+    return named.pop() if len(named) == 1 else step_points.PLAN_AND_LEADS
 
 
 def _has_brief(
@@ -116,12 +136,13 @@ def _has_brief(
     return brief is not None and APPROVED.search(brief.own_text()) is not None
 
 
-def _check_reason(state: Section, check: StopCheck) -> None:
+def _check_reason(state: Section, check: StopCheck) -> bool:
+    """Check the reason, and tell if it is a find of the full target."""
     found = state.value(REASON_LINE)
     if found is None:
         text = f"The state has no line `{REASON_LINE}`."
         check.points.append(Note(state.line, text))
-        return
+        return False
     number, parts = found
     # A line below a correct reason can be a remark with no mark of its own.
     starts = [plain(" ".join(parts[:end])) for end in range(1, len(parts) + 1)]
@@ -131,6 +152,7 @@ def _check_reason(state: Section, check: StopCheck) -> None:
         text = f"The reason of the stop is `{quote(' '.join(parts))}`, "
         text += f"which is not one of the four reasons: {'; '.join(REASONS)}."
         check.points.append(Note(number, text))
+    return bool(set(starts) & FINDS)
 
 
 def _check_downloads(state: Section, check: StopCheck) -> None:

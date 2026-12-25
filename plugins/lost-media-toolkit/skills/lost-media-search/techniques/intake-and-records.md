@@ -321,7 +321,7 @@ Update these two lines of the state during the work:
   When the depth is done, or each open step of it needs the user, no avenue of the depth is `open` or `working`.
   Each one is then `done` or `left out`, or it is `needs the user` and names its entry.
   Also no open lead has a step of the depth that you can do alone.
-  `lmt check-stop` compares the state and the avenues with these rules, so keep the forms of this file.
+  `lmt check-stop` compares the state, the avenues, the leads and the entries with these rules, so keep the forms of this file.
   It also lists each open lead and each open entry, and you look for a step in them that you can do alone.
 
 A gap in the timeline, such as a year with no broadcast, is often a lead.
@@ -425,7 +425,7 @@ Give each lead a number, `L1`, `L2`, and so on, so that the log can name it.
 A lead is information, and an avenue is a place to look, so a lead can open an avenue.
 
 ```text
-- L<n> | <high, medium or low> | <what the lead is> | <source> | <next action>
+- L<n> | <high, medium or low> | <what the lead is> | <source> | <next action, with U<n> when the lead waits for the user>
 ```
 
 This is the form of a finding:

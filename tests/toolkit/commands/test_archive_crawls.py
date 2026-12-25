@@ -37,6 +37,9 @@ def test_crawls_gives_each_crawl_with_its_period(crawls: FakeCrawls) -> None:
     assert result["count"] == len(every_crawl())
     assert result["crawls"][0]["id"] == OLD
     assert result["crawls"][0]["first"].startswith("2008")
+    count = f"{len(every_crawl())} crawls of Common Crawl, from {OLD} to "
+    assert lines[0].startswith(count)
+    assert ". The first 5 are here, and all " in lines[0]
     assert lines[1].startswith(f"{OLD}  2008-")
     assert crawls.parts == []
 
