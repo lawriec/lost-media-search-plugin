@@ -126,6 +126,7 @@ def media_time(seconds: float) -> dict[str, object]:
 
 def exact_clock(seconds: float) -> str:
     """Give a time in seconds as HH:MM:SS, with its part of a second when it has one."""
+    seconds = round(seconds, 3)
     part = f"{seconds % 1:.3f}".rstrip("0").rstrip(".")[1:]
     return f"{clock(seconds)}{part}"
 

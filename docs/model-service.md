@@ -91,7 +91,7 @@ The library makes the start of each command slower, and it does its own retries 
   A value that names an existing file is one source, because a file name can have a comma.
 - Two times after the last `@` are the range of the source.
   Each other `@` is a part of the name, and the full text of an existing file has no range.
-  An address that ends in an `@` with another text that starts as a time stops the command with `invalid_input`.
+  An address with another text after an `@` at its end stops the command with `invalid_input`.
   Otherwise the service would read the full video, because YouTube ignores such an end.
   `--start` and `--end` do not go with `--source` (`invalid_input`), because one range for all sources would hide which source it cuts.
 - `--high-detail` is for each video of the question.

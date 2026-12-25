@@ -15,6 +15,7 @@ _ADDRESS_FIELDS = (
     r"(?:[\w-]{1,40}[_-])?(?:secret|sig|signature|token)"
     r"|(?:(?:access|consumer|private|secret|subscription)[_-]?)?key"
 )
+_TIME = r"\d{1,6}(?::\d\d?){0,2}(?:\.\d{1,6})?"
 # A search operator, the name of a wiki page, a time, a drive of Windows and a file with
 # a range such as film.mp4@0:10-0:40 are no user name, although an address with no
 # scheme can have the same form.
@@ -22,7 +23,7 @@ _NO_USER = (
     r"-?(?:acct|allin\w+|author|bcc|category|cc|creator|e-?mail|file|from|image"
     r"|inanchor|intext|intitle|inurl|mailto|media|news|sender|site|sip|talk|template"
     r"|to|uploader|xmpp):|\d{1,2}:\d\d@|[a-z]:\\"
-    r"|[\w.+~%@-]{1,100}@\d{1,6}(?::\d\d){0,2}(?:\.\d{1,6})?-\d"
+    rf"|[\w.+~%@-]{{1,100}}@{_TIME}-{_TIME}(?=[\s\"',]|$)"
 )
 # The range of a file in seconds, such as 1.5-2.5, is no host.
 _HOST = (

@@ -6,6 +6,7 @@ import pytest
 from lost_media_toolkit.models.timestamps import (
     clock,
     distance,
+    exact_clock,
     first_day,
     first_second,
     iso,
@@ -24,6 +25,20 @@ from lost_media_toolkit.models.timestamps import (
 def test_clock_gives_hours_minutes_and_seconds(seconds: float, text: str) -> None:
     """The hours always show, so that the times sort as text."""
     assert clock(seconds) == text
+
+
+@pytest.mark.parametrize(
+    ("seconds", "text"),
+    [
+        (80, "00:01:20"),
+        (80.5, "00:01:20.5"),
+        (0.125, "00:00:00.125"),
+        (9.9996, "00:00:10"),
+    ],
+)
+def test_the_exact_clock_keeps_the_part_of_a_second(seconds: float, text: str) -> None:
+    """A range of less than a second would otherwise be empty."""
+    assert exact_clock(seconds) == text
 
 
 @pytest.mark.parametrize(

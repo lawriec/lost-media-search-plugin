@@ -271,6 +271,7 @@ def test_a_source_that_the_command_cannot_use_is_named(
         "https://youtu.be/9hE5-98ZeCg?si=abc@0:10-",
         "https://youtu.be/9hE5-98ZeCg?si=abc@0:10-1:75",
         "https://youtu.be/9hE5-98ZeCg?si=abc@10s-20s",
+        "https://youtu.be/9hE5-98ZeCg?si=abc@start-0:40",
         f"{VIDEO}&t=5@",
     ],
 )
@@ -283,6 +284,19 @@ def test_a_wrong_range_of_an_address_does_not_pay_for_the_full_video(
     assert (error["code"], error["exit"]) == ("invalid_input", USAGE)
     assert source in error["message"]
     assert "SOURCE@START-END" in error["next"]
+    assert "--start" not in error["next"]
+    assert not web.requests
+
+
+def test_the_address_of_a_channel_is_no_wrong_range(web: FakeWeb) -> None:
+    """Its name comes after an @, and it can start with a digit."""
+    video = f"{VIDEO}&ab_channel=@60minutes"
+
+    channel = error_of(run("--source", "https://www.youtube.com/@60minutes"))
+    result = result_of(run("--source", video, "--dry-run"))
+
+    assert channel["code"] == "not_youtube"
+    assert result["sources"][0]["source"] == video
     assert not web.requests
 
 
@@ -296,6 +310,7 @@ def test_a_range_after_the_argument_source_tells_the_options(web: FakeWeb) -> No
 
     assert error["code"] == "invalid_input"
     assert "--start and --end" in error["next"]
+    assert "--source" not in error["next"]
     assert not web.requests
 
 
@@ -343,6 +358,7 @@ def test_an_upload_that_the_service_does_not_prepare_is_named(
     assert error["code"] == "file_not_ready"
     assert error["message"].startswith("source 2, tone.wav: ")
     assert "ffmpeg" in error["next"]
+    assert "it has the file of source 2." in error["not_done"]
     assert not web.to(ASK)
 
 

@@ -192,6 +192,8 @@ def _request(
         try:
             block, note = each.request(service)
         except ToolkitError as error:
+            if each.name and error.code == "file_not_ready":
+                uploaded.append(each.name)
             if uploaded:
                 error.not_done = (
                     "no question went to the model service, but it has the file of "
