@@ -156,7 +156,7 @@ EXAMPLES: dict[str, tuple[str, ...]] = {
     ),
     "init": (
         'lmt init "Pinwheel"',
-        'lmt init "Cry Baby Lane" --in investigations',
+        'lmt init "Cry Baby Lane" --in ..',
     ),
     "log": (
         "lmt log",
