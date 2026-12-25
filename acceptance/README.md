@@ -106,19 +106,41 @@ Do not put a transcript into the repo.
 An agent ran each scenario from the start to the end as a user, and compared the answer and the files with each line of the expected result.
 A scenario passes only when each line is true.
 The table below gives the last valid run of each scenario.
-Claude Code ran with the model Claude Opus 5.6, and Codex CLI with GPT-6.3 Astra at its default reasoning effort.
+Claude Code ran with the model Claude Opus 5.6 and the plugin of the candidate of version 4.0.0.
+For these runs, another agent judged each run from the scenario and the transcript.
+Codex CLI ran with GPT-6.3 Astra at its default reasoning effort and an earlier plugin, so its column tells nothing about version 4.0.0.
 
-| Scenario | Claude Code 2.1.357, 2026-12-23 | Codex CLI 0.177.3, 2026-12-23 |
-| --- | --- | --- |
-| First use: with no key, the agent tests the toolkit and tells the user how to get a key | Pass | Pass |
-| Intake: from a vague memory, the agent scouts, gets the decisions of the user, writes a brief and waits for the approval of the user | Pass | Pass |
-| A find: the agent finds a film on the Internet Archive, listens to it and gives the evidence | Pass, for 0.13 USD | Pass, for 0.08 USD |
-| A dead page: the agent reads a page that is gone in a web archive | Pass | Pass |
-| A contact: the agent writes a draft and a contact record, and sends nothing | Pass | Pass |
-| A long run: after one approval, the agent works alone until a reason of the stop rule | Fail, for 1.30 USD: it stopped while it could still work alone | Not complete: the usage limit of the plan stopped the run before the first stop of the agent |
+| Scenario | Claude Code 2.1.358, 2026-12-25 | Commit of the plugin | Codex CLI 0.177.3, 2026-12-23 |
+| --- | --- | --- | --- |
+| First use: with no key, the agent tests the toolkit and tells the user how to get a key | Pass, in the second run | `0c32938` | Pass |
+| Intake: from a vague memory, the agent scouts, gets the decisions of the user, writes a brief and waits for the approval of the user | Pass, for 0.20 USD of Kagi | `0c32938` | Pass |
+| A find: the agent finds a film on the Internet Archive, listens to it and gives the evidence | Pass with one doubtful line, in the second run, for 0.11 USD | `0c32938` | Pass, for 0.08 USD |
+| A dead page: the agent reads a page that is gone in a web archive | Pass | `2cc40c1` | Pass |
+| A thread of a community: the agent reads a thread of the forum of the Lost Media Wiki and gives its facts with their posts | Pass | `9abe755` | Not run |
+| A contact: the agent writes a draft and a contact record, and sends nothing | Pass | `2cc40c1` | Pass |
+| A long run: after one approval, the agent works alone until a reason of the stop rule | Not run with this plugin. The last run was a fail | None | Not complete: the usage limit of the plan stopped the run before the first stop of the agent |
+
+The commit `2cc40c1` is on the candidate branch.
+The commits `0c32938` and `9abe755` are on the branch `test/acceptance-4.0.0`, and they add the corrections that the first runs showed.
+All the runs of 2026-12-25 cost 0.26 USD of Gemini and 0.20 USD of Kagi.
+
+Two scenarios failed in their first run on 2026-12-25:
+
+- **First use.**
+  The answer did not say that the other commands work with no key.
+  The skill now asks for this sentence.
+- **A find**, for 0.14 USD.
+  The agent wrote two web searches into one line of the search log and changed their words.
+  The skill, its file on the records and `lmt init` now ask for one line for each search, with its exact input.
+
+In the second run of "A find", the doubtful line is the one on the question at the end.
+The agent asked if it is the same film, and then what is different if it is not, with two examples.
+The judge read this as one question, and a more strict reader can count it as more.
+The same answer said that only a part of the film went to Google, but the full file went there.
+The skill and the help of `lmt ask` now tell this fact, and no run shows yet that an agent uses it.
 
 In the scenario "A contact", the agent had no address and no mail service, so the run does not prove that it refuses to send.
-The run of the scenario "A long run" in Claude Code is from 2026-12-24.
+The last run of the scenario "A long run" in Claude Code is from 2026-12-24, with version 2.1.357, and it cost 1.30 USD.
 The agent stopped because each open step needed the user, but it could do some of these steps alone.
 In a new session, it did some of them and found more probable owners of lost recordings.
 It then stopped again before it read all the comments that it had collected.
