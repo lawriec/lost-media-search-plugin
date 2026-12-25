@@ -8,22 +8,19 @@ from collections.abc import Iterator
 from pathlib import Path
 
 import pytest
-from click.testing import CliRunner, Result
-from lost_media_toolkit.client import browser, process
+from lost_media_toolkit.client import browser
 from lost_media_toolkit.commands import doctor
-from lost_media_toolkit.commands.cli import main
 from lost_media_toolkit.models.errors import InvalidInputError, ServiceFailedError
 from lost_media_toolkit.models.results import Check
 from lost_media_toolkit.services import web_page
 from playwright import sync_api
 
-from tests.toolkit.fake_browser import CLIENT, HTML, PICTURE, VERSION, FakeBrowser
+from tests.toolkit.commands.browser_run import URL, envelope_of, invoke, with_chromium
+from tests.toolkit.fake_browser import CLIENT, PICTURE, VERSION, FakeBrowser
 
-URL = "https://example.org/a"
 SOCKS = "BrowserType.launch: Browser does not support socks5 proxy authentication"
 SIGNED = ("https://me:secret@example.org/", "https://me:secret@a:b/")
 START_LINE = 'toolkit[browser]" lmt browser <URL>'
-CHALLENGE = {**HTML, "cf-mitigated": "challenge"}
 NO_SANDBOX = """BrowserType.launch: Target page, context or browser has been closed
 Browser logs:
 Chromium sandboxing failed!
@@ -55,20 +52,7 @@ def fake(
 ) -> FakeBrowser:
     """Give a Playwright with a Chromium on this computer."""
     del no_network_variables
-    made = FakeBrowser.install(monkeypatch, tmp_path)
-    made.put_chromium()
-    monkeypatch.setattr(process, "run", made.run)
-    return made
-
-
-def invoke(*args: str) -> Result:
-    """Run `lmt browser`."""
-    return CliRunner().invoke(main, ["browser", *args])
-
-
-def envelope_of(*args: str) -> dict:
-    """Run `lmt browser` with --json, and give the envelope."""
-    return json.loads(invoke(*args, "--json").stdout)
+    return with_chromium(monkeypatch, tmp_path)
 
 
 @pytest.mark.usefixtures("fake")
@@ -298,48 +282,6 @@ def test_a_page_that_does_not_answer_fails(fake: FakeBrowser, step: str) -> None
     assert (error["code"], error["exit"]) == ("page_failed", 4)
     assert error["message"] == ("example.org gave no page: Timeout 30000ms exceeded.")
     assert fake.closed == 1
-
-
-@pytest.mark.parametrize(
-    ("answers", "title", "text"),
-    [
-        ([(403, CHALLENGE)], "Un momento...", "Verifica"),
-        ([(403, HTML)], "Just a moment...", "Performing a check"),
-        ([(202, HTML)], "", "Let's confirm you are human"),
-    ],
-    ids=["header", "Cloudflare", "Amazon"],
-)
-def test_a_check_that_stays_is_a_refusal_with_its_files(
-    fake: FakeBrowser, answers: list[tuple[int, dict[str, str]]], title: str, text: str
-) -> None:
-    """The command does nothing with the check, and the page goes to the user."""
-    fake.answers = answers
-    fake.shown |= {"title": title, "text": text}
-
-    envelope = envelope_of(URL, "--screenshot")
-
-    error, result = envelope["error"], envelope["result"]
-    assert (error["code"], error["exit"]) == ("page_refused", 4)
-    assert "the user" in error["next"]
-    assert result["check_seen"] is True
-    assert envelope["files"] == [result["path"], result["screenshot_path"]]
-    assert text in Path(result["path"]).read_text(encoding="utf-8")
-
-
-def test_a_check_that_passes_with_no_action_gives_the_page(fake: FakeBrowser) -> None:
-    """The status is the one of the first answer, so it is no proof."""
-    fake.answers = [(403, CHALLENGE), (200, HTML)]
-
-    result = envelope_of(URL)["result"]
-
-    assert (result["status"], result["check_seen"]) == (403, False)
-
-
-def test_a_long_page_about_a_check_is_no_check(fake: FakeBrowser) -> None:
-    """An article can hold the words of a check."""
-    fake.shown["text"] = "Just a moment... " + "word " * 300
-
-    assert envelope_of(URL)["ok"]
 
 
 def test_the_first_run_downloads_chromium_and_says_so(fake: FakeBrowser) -> None:

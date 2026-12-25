@@ -47,7 +47,7 @@ Put the title or the file name with the host name: `"mega.nz" "<title>"` or `sit
 | 4shared (`4shared.com`) | `https://www.4shared.com/web/q?query=<words>` | It answers a plain request (checked 2026-12), and `&offset=12` gives the next page. Most results are of low quality. It deletes a free account and its files after 180 days with no log-in. |
 | Webshare (`webshare.cz`), Czech | Its API, below | It answers a plain request (checked 2026-12). |
 | Datoid (`datoid.cz`), Czech and Slovak | `https://datoid.cz/s/<words>` | It answers a plain request with names, sizes and run times (checked 2026-12). A download costs credits. |
-| Přehraj.to (`prehraj.to`), Czech and Slovak | `https://prehraj.to/hledej/<words>` | The page gives a script no results (checked 2026-12), so use a browser. With no account, a video plays for 5 minutes only. |
+| Přehraj.to (`prehraj.to`), Czech and Slovak | `https://prehraj.to/hledej/<words>` | The page gives a script and a browser no results (checked 2026-12). So give the user the link. With no account, a video plays for 5 minutes only. |
 | Chomikuj (`chomikuj.pl`), Polish | By file name, with a free account that the user makes | Each download costs paid credits, and many files are scams, so tell the user both facts. |
 | Uloz.to (`uloz.to`), Czech | None: it is now a private backup service (checked 2026-12) | An old link still gives the file name. |
 
@@ -121,8 +121,8 @@ Universities, companies and people put files on FTP servers with an anonymous lo
 | Search | Address | State (checked 2026-12) |
 | --- | --- | --- |
 | Mamont | `https://www.mmnt.ru/int/get?st=<words>` | It answers a plain request. After some requests it can stop for minutes, so send few, and try again later. |
-| NAPALM FTP Indexer | `https://www.searchftps.net/` | It refuses a script with a Cloudflare challenge, so use a browser. |
-| FileSearching | `http://www.filesearching.com/cgi-bin/s?q=<words>&t=f&w=a` | It refuses a script (HTTP 403), so use a browser. |
+| NAPALM FTP Indexer | `https://www.searchftps.net/` | It blocks a script and a browser, so give the user the link. |
+| FileSearching | `http://www.filesearching.com/cgi-bin/s?q=<words>&t=f&w=a` | It refuses a script and a browser (HTTP 403), so give the user the link. |
 
 - **Mamont.**
   It matches the words in the path and in the file name.
@@ -198,7 +198,9 @@ Use it early, because a web search shows few torrents.
   Open its `link` in a browser, or run the command again later with `--index <name>`.
   Record the index as "not checked", and not as a dead end.
 - **Many results.**
-  Add a year, a format or a group name, because an index gives only its first page.
+  When `more` is true for an index, read more with `--pages 5`.
+  The command reads more pages only from Bitsearch and Filemood.
+  For a long list of another index, add a year, a format or a group name.
 - **Results that do not fit.**
   Filemood finds a part of a word, such as "sintel" in "macosintel".
   It reads a hyphen as a space, ignores quotation marks, and can leave out a short word such as "no".
@@ -231,6 +233,11 @@ grep -i -A2 '<title>.*subreddit' files/academictorrents.xml
   It has two files for each of about 40,000 subreddits: `<subreddit>_comments.zst` and `<subreddit>_submissions.zst`.
   Read a file with `zstd -dc --long=31 "<file>" | grep -i "<words>"`, which gives one JSON line for each post.
   Trap: the full item has about 4 TB, so select only the files of one subreddit, and never the full torrent.
+- **Reddit by month.**
+  Use it for a period after 2025-12, which is the last month of the item by subreddit (checked 2026-12-24).
+  The months go up to 2026-11, and `https://github.com/ArthurHeitmann/arctic_shift/blob/master/download_links.md` lists their torrents.
+  `RS_<month>.zst` has the posts, and `RC_<month>.zst` has the comments.
+  Trap: a month has all of Reddit (72 GB for 2026-11), so filter the lines also by the name of the subreddit.
 - **Lists of old torrents.**
   "RARBG torrent database" (394 MB) and "MagnetDB" (28 GB) hold names of torrents whose sites can be dead.
   A name with its info hash is evidence of a copy, and you can then examine the hash.

@@ -29,12 +29,16 @@ from lost_media_toolkit.services.torrent_rows import (
     BITSEARCH,
     FILEMOOD,
     INFO_HASH,
+    Listing,
     Row,
 )
 
 NOTHING_SENT = "the command sent no request."
 REFUSALS = (ServiceRefusedError, RateLimitedError)
 CHECK_WORDS = "sintel"
+# Bitsearch and Filemood give this number of torrents on a full page.
+PAGE_ROWS = 20
+MOST_PAGES = 10
 INSTEAD = (
     "Search with `lmt search`, or open the search pages that `lmt torrent search` "
     "names in a browser."
@@ -43,23 +47,40 @@ INSTEAD = (
 
 @dataclass(frozen=True)
 class Index:
-    """One index: its request, the reader of its answer, and its search page."""
+    """One index: its request, the reader of its answer, and its search page.
+
+    `turn` gives the parameters of page 2 and later. It is None for an index that gives
+    the same rows again.
+    """
 
     name: str
     url: str
     params: Mapping[str, str]
-    read: Callable[[httpx.Response], list[Row]]
+    read: Callable[[httpx.Response], Listing]
     page: str
+    turn: Callable[[int], Mapping[str, str]] | None = None
 
 
 @dataclass(frozen=True)
 class Answer:
-    """What one index gave: its rows, or the error that stopped it."""
+    """What one index gave: its rows, or the error that stopped it.
+
+    `total` is the number of torrents that the index says it has, and `pages` is how
+    many of its pages the command read. `stopped` is the error of page 2 or later.
+    """
 
     index: str
     link: str
     rows: list[Row] = field(default_factory=list)
     error: ToolkitError | None = None
+    total: int | None = None
+    pages: int = 0
+    stopped: ToolkitError | None = None
+
+    @property
+    def more(self) -> bool | None:
+        """Tell if the index has pages that the command did not read."""
+        return None if self.total is None else self.pages * PAGE_ROWS < self.total
 
     @property
     def state(self) -> str:
@@ -70,11 +91,14 @@ class Answer:
 
     def as_dict(self) -> dict[str, Any]:
         """Give the fields of the index for the result of the command."""
+        problem = self.error or self.stopped
         return {
             "name": self.index,
             "state": self.state,
             "count": len(self.rows),
-            "reason": None if self.error is None else self.error.message,
+            "total": self.total,
+            "more": self.more,
+            "reason": None if problem is None else problem.message,
             "link": self.link,
         }
 
@@ -102,6 +126,7 @@ INDEXES = {
             {},
             torrent_rows.bitsearch,
             f"{BITSEARCH}/search?q=",
+            lambda number: {"page": str(number)},
         ),
         Index(
             "nyaa",
@@ -116,22 +141,23 @@ INDEXES = {
             {},
             torrent_rows.filemood,
             f"{FILEMOOD}/result?q=",
+            lambda number: {"f": str(PAGE_ROWS * (number - 1))},
         ),
     )
 }
 
 
-def _read(index: Index, response: httpx.Response) -> list[Row]:
-    """Give the rows of an answer, or stop when it does not have the usual form."""
+def _read(index: Index, response: httpx.Response) -> Listing:
+    """Give one page of an index, or stop when it does not have the usual form."""
     http.check_ok(response)
     try:
         found = index.read(response)
     except BAD_FORM as error:
         raise _bad_form(index, f"{type(error).__name__}: {error}") from error
-    rows = [row for row in found if INFO_HASH.fullmatch(row.infohash)]
-    if found and not rows:
+    rows = [row for row in found.rows if INFO_HASH.fullmatch(row.infohash)]
+    if found.rows and not rows:
         raise _bad_form(index, "no row has an info hash.")
-    return rows
+    return replace(found, rows=rows)
 
 
 def _bad_form(index: Index, detail: str) -> ServiceFailedError:
@@ -144,33 +170,57 @@ def _bad_form(index: Index, detail: str) -> ServiceFailedError:
     )
 
 
-def _ask(index: Index, words: str, *, probe: bool = False) -> Answer:
-    """Ask one index. Its failure is a part of the answer, and does not stop another."""
-    link = f"{index.page}{quote_plus(words)}"
-    try:
-        with http.Client(probe=probe) as client:
-            response = client.get(index.url, params={**index.params, "q": words})
-        return Answer(index.name, link, _read(index, response))
-    except (ServiceFailedError, RateLimitedError) as error:
-        return Answer(index.name, link, error=error)
-    except NetworkBlockedError as error:
-        # One site can have a wrong certificate. A dead proxy stops each index.
-        if error.code != "certificate_not_trusted":
-            raise
-        return Answer(index.name, link, error=error)
+def _ask(index: Index, words: str, most: int, *, probe: bool) -> Answer:
+    """Ask one index for its pages, up to `most` of them or to its last one."""
+    answer = Answer(index.name, f"{index.page}{quote_plus(words)}")
+    with http.Client(probe=probe) as client:
+        for number in range(1, most + 1 if index.turn else 2):
+            turn = index.turn(number) if index.turn and number > 1 else {}
+            try:
+                response = client.get(
+                    index.url, params={**index.params, "q": words, **turn}
+                )
+                page = _read(index, response)
+                if number > 1 and not page.rows:
+                    raise _bad_form(index, "a later page has no torrents.")
+            except (ServiceFailedError, RateLimitedError, NetworkBlockedError) as error:
+                return _failed(answer, error)
+            # A list that changes between two requests can give one torrent again.
+            rows = {row.infohash: row for row in [*answer.rows, *page.rows]}
+            answer = replace(
+                answer, rows=list(rows.values()), total=page.total, pages=number
+            )
+            if not answer.more:
+                break
+    return answer
+
+
+def _failed(answer: Answer, error: ToolkitError) -> Answer:
+    """Add an error to an answer, so that it does not stop another index."""
+    if answer.pages:
+        return replace(answer, stopped=error)
+    # One site can have a wrong certificate. A dead proxy stops each index.
+    if (
+        isinstance(error, NetworkBlockedError)
+        and error.code != "certificate_not_trusted"
+    ):
+        raise error
+    return replace(answer, error=error)
 
 
 def _ask_all(
-    indexes: Iterable[Index], words: str, *, probe: bool = False
+    indexes: Iterable[Index], words: str, most: int = 1, *, probe: bool = False
 ) -> list[Answer]:
     """Ask the indexes at the same time."""
     chosen = list(indexes)
     with ThreadPoolExecutor(max_workers=len(chosen)) as pool:
-        return list(pool.map(lambda index: _ask(index, words, probe=probe), chosen))
+        return list(
+            pool.map(lambda index: _ask(index, words, most, probe=probe), chosen)
+        )
 
 
-def search(words: str, names: Iterable[str]) -> list[Answer]:
-    """Ask each index in `names`, or each index of the table when there is no name."""
+def search(words: str, names: Iterable[str], most: int) -> list[Answer]:
+    """Ask each index in `names`, or each one of the table, for at most `most` pages."""
     chosen = tuple(dict.fromkeys(names)) or tuple(INDEXES)
     unknown = [name for name in chosen if name not in INDEXES]
     if unknown:
@@ -181,7 +231,7 @@ def search(words: str, names: Iterable[str]) -> list[Answer]:
             next_step=f"use one of these names: {', '.join(INDEXES)}.",
             code="unknown_index",
         )
-    return _ask_all((INDEXES[name] for name in chosen), words)
+    return _ask_all((INDEXES[name] for name in chosen), words, most)
 
 
 def no_answer(answers: list[Answer], partial: Partial) -> ToolkitError:

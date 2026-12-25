@@ -1,10 +1,12 @@
-"""The plain text of the results of `lmt wiki`, and the results with several lists."""
+"""The results of `lmt wiki`, and their plain text."""
 
 from pathlib import Path
 from typing import Any
 
 from lost_media_toolkit.commands.output import count_text
 from lost_media_toolkit.models.results import Result, Shown
+from lost_media_toolkit.services.wiki import History, Logs, facts_of
+from lost_media_toolkit.services.wiki_api import Found
 
 DAY = len("2026-12-23")
 # The most rows of one list on stdout. A file has the full lists.
@@ -42,6 +44,43 @@ def log_line(row: Row) -> str:
     moved = f" to {row['moved_to']}" if row["moved_to"] else ""
     line = f"{row['timestamp']} {row['type']}/{row['action']}{moved} {user}"
     return f"{line}: {comment}" if comment else line
+
+
+def history_result(wiki: str, asked: History, found: Found) -> Result:
+    """Give the result of `lmt wiki history`."""
+    is_redirect = facts_of(found.first).get("redirect", False)
+    now = ", which is a redirect now" if is_redirect else ""
+    count = count_text(len(found.rows), "revision")
+    return Result(
+        f"{count}{asked.period} of {asked.title}{now}, on {wiki}",
+        data={
+            "wiki": wiki,
+            "title": asked.title,
+            "is_redirect": is_redirect,
+            "since": asked.period.since,
+            "until": asked.period.until,
+            "revisions": found.rows,
+        },
+        items=[revision_line(row) for row in found.rows],
+        items_field="revisions",
+    )
+
+
+def log_result(wiki: str, asked: Logs, found: Found) -> Result:
+    """Give the result of `lmt wiki log`."""
+    count = count_text(len(found.rows), "entry")
+    return Result(
+        f"{count}{asked.period} in the logs for {asked.title}, on {wiki}",
+        data={
+            "wiki": wiki,
+            "title": asked.title,
+            "since": asked.period.since,
+            "until": asked.period.until,
+            "entries": found.rows,
+        },
+        items=[log_line(row) for row in found.rows],
+        items_field="entries",
+    )
 
 
 def page_line(row: Row) -> str:

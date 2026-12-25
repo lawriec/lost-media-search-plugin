@@ -12,15 +12,15 @@ The command costs nothing and needs no key.
 | --- | --- |
 | `lmt wiki search WIKI WORDS` | A search in the text of the articles, in the titles, or for the start of a title |
 | `lmt wiki page WIKI TITLE...` | The text of one page, with its sections, its external links and its titles in other languages, or the texts of many pages |
-| `lmt wiki history WIKI TITLE` | The revisions of a page |
-| `lmt wiki log WIKI TITLE` | The logs of a title, for example its deletion |
+| `lmt wiki history WIKI TITLE` | The revisions of a page, also of one period |
+| `lmt wiki log WIKI TITLE` | The logs of a title, for example its deletion, also of one period |
 | `lmt wiki category WIKI NAME` | The pages of a category |
 | `lmt wiki item NAME` | The Wikidata item of a person or a work: its names and its IDs in other databases |
 
 | Module | Role |
 | --- | --- |
 | `commands/wiki.py` | The six commands, with their JSON result |
-| `commands/wiki_options.py`, `commands/wiki_text.py` | Parts of `wiki.py`: the options, and the lines of plain text |
+| `commands/wiki_options.py`, `commands/wiki_text.py` | Parts of `wiki.py`: the options, and the results with their lines of plain text |
 | `services/wiki.py` | The search, the category, the history, the logs, and the checks of `lmt doctor` |
 | `services/wikidata.py` | The item |
 | `services/wiki_pages.py` | The text of pages, for `page` and for the option `--text` of a list |
@@ -63,6 +63,21 @@ The command costs nothing and needs no key.
 - When an error stops the list after the first part, the partial result has the rows, the texts and a `resume_key`.
   An error in the first part gives no partial result, so the same command starts again.
 - `--text` writes the text of each page into one file, each one below a line with its title and its address.
+
+## A period
+
+`history` and `log` take `--from` and `--to`.
+
+- The two options are the ones of `lmt archive`, and `docs/archives.md` gives the forms of a time.
+  The period includes the full year, month or day, and the times are in UTC.
+- The API takes the start and the end in the order of the list.
+  So `log`, and `history` with `--newest`, send the end of the period as the start.
+- For a period with no revision, the API gives the page and leaves out its list of revisions.
+  Only a page with no `pageid` is missing, so an empty period gives no warning.
+- `since` and `until` in the result are the two times, and the summary names them.
+  A `resume_key` continues only the list of the same period.
+- `change` of the oldest revision in a period is null, unless it is the first one of the page.
+- `--from` after `--to` stops with `invalid_input`, and the command sends no request.
 
 ## The search
 
@@ -113,7 +128,7 @@ The command costs nothing and needs no key.
 | `no_wiki_api` | 2 | The text is not an address, or the paths give no API |
 | `title_search_off` | 2 | The wiki refuses `--titles` |
 | `resume_not_found` | 2 | The key is not from this list, or it is too old |
-| `invalid_input` | 2 | `--text` with a list of categories, options of `page` that do not go together, or an `item` from a wiki that is not of Wikimedia |
+| `invalid_input` | 2 | `--text` with a list of categories, a `--from` after the `--to`, options of `page` that do not go together, or an `item` from a wiki that is not of Wikimedia |
 | `wiki_error` | 4 | Another error of the API, or a temporary one after the retries. The message has the code and the text of the wiki |
 | `http_status` | 4 | The wiki refuses the program |
 | `rate_limited` | 5 | The limit of the wiki, with the partial result when a part was complete |

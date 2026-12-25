@@ -30,13 +30,15 @@ COMMAND = "archive changes"
 class _Page:
     """The links and the text lines of one capture in a file.
 
-    `links` has the address of each link by its form with no scheme.
+    `links` has the address of each link by its form with no scheme. `charset` is None
+    when the bytes are ASCII, which many charsets decode.
     """
 
     row: Capture
     got: archived_page.Got
     links: dict[str, str]
     lines: frozenset[str]
+    charset: str | None
 
 
 @dataclass
@@ -88,8 +90,11 @@ def _is_text(rows: list[Capture]) -> bool:
     return kinds[True] >= kinds[False]
 
 
-def _read(row: Capture) -> _Page | None:
-    """Get one capture, or give a warning and None when it has no text."""
+def _read(row: Capture, before: str | None) -> _Page | None:
+    """Get one capture, or give a warning and None when it has no text.
+
+    `before` is the charset of the captures before it, or None when they do not show it.
+    """
     got = archived_page.save(row)
     if got is None:
         terminal.warn(f"the archive has no body for the capture at {row.timestamp}.")
@@ -100,24 +105,31 @@ def _read(row: Capture) -> _Page | None:
         terminal.warn(f"the capture at {row.timestamp} has the status {got.status}.")
         return None
     body = got.path.read_bytes()
-    text = pages.page_text(body, got.mime, got.charset)
+    charset = got.charset
+    if not got.declares_charset and not body.isascii():
+        if got.truncated:
+            body = pages.with_no_cut_character(body)
+        charset = pages.charset_after(body, before) or charset
+    text = pages.page_text(body, got.mime, charset)
     if text is None:
         got.path.unlink()
         terminal.warn(f"the capture at {row.timestamp} is {got.mime}, and not text.")
         return None
-    links = pages.links(body, got.url, got.charset)
+    links = pages.links(body, got.url, charset)
     forms = {SITE_FORM.sub(r"\1", link, count=1): link for link in sorted(links)}
-    return _Page(row, got, forms, frozenset(text.splitlines()))
+    known = None if body.isascii() else charset
+    return _Page(row, got, forms, frozenset(text.splitlines()), known)
 
 
 def _pages(chosen: list[Capture]) -> tuple[list[_Page], ToolkitError | None]:
     """Get the captures, and stop at a rate limit, which the next one also meets."""
     read: list[_Page] = []
     failure: ToolkitError | None = None
+    charset: str | None = None
     for number, row in enumerate(chosen, start=1):
         terminal.progress(f"capture {number} of {len(chosen)}: {row.timestamp}")
         try:
-            page = _read(row)
+            page = _read(row, charset)
         except (NetworkBlockedError, RateLimitedError, ServiceFailedError) as error:
             failure = error
             terminal.warn(f"the capture at {row.timestamp} failed: {error.message}")
@@ -126,6 +138,7 @@ def _pages(chosen: list[Capture]) -> tuple[list[_Page], ToolkitError | None]:
             break
         if page is not None:
             read.append(page)
+            charset = page.charset or charset
     return read, failure
 
 
