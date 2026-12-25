@@ -37,6 +37,7 @@ RULES: dict[str, Rule | None] = {
     "frame": _with_an_address,
     "captions": None,
     "find-clip": None,
+    "compare": None,
     "game-names": None,
     "torrent": _always,
     "cost": None,

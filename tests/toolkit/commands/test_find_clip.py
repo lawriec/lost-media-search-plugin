@@ -13,9 +13,8 @@ from lost_media_toolkit.commands.cli import main
 from lost_media_toolkit.models.errors import InvalidInputError
 from lost_media_toolkit.models.timestamps import clock
 
-from tests.toolkit.make_media import PICTURE, make
+from tests.toolkit.make_media import PICTURE, RATE, at_speed, make, notes, save
 
-RATE = 8000
 HOUR = 3600
 # The limits of the verdict: a find, and no find.
 IN_THE_RECORDING = 0.25
@@ -23,27 +22,6 @@ NOT_IN_THE_RECORDING = 0.12
 PLACES = 3
 # Half of a clip cannot give this score.
 COMPLETE = 0.6
-
-
-def notes(seconds: int, seed: int) -> np.ndarray:
-    """Give a melody of random chords, five each second."""
-    rng = np.random.default_rng(seed)
-    time = np.arange(RATE // 5) / RATE
-    chords = rng.uniform(300, 2500, (seconds * 5, 4, 1))
-    return (np.sin(2 * np.pi * chords * time).sum(axis=1) * np.exp(-9 * time)).ravel()
-
-
-def save(name: str, sound: np.ndarray) -> str:
-    """Write a WAV file with the ffmpeg of the toolkit, and give its name."""
-    raw = Path(f"{name}.raw")
-    raw.write_bytes((sound * 5000).astype("<i2").tobytes())
-    source = ("-f", "s16le", "-ar", str(RATE), "-ac", "1", "-i", str(raw))
-    return str(make(Path(f"{name}.wav"), *source, seconds=2 * HOUR))
-
-
-def at_speed(sound: np.ndarray, speed: float) -> np.ndarray:
-    """Give the sound as a player at another speed plays it."""
-    return np.interp(np.arange(0, len(sound), speed), np.arange(len(sound)), sound)
 
 
 def run(*args: str) -> Result:
