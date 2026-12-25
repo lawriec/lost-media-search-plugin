@@ -45,6 +45,7 @@ Each command that sends a request to a service for the investigation adds its ow
   - `search`, `archive`, `wiki`, `forum`, `browser` and `torrent` always write a line.
   - `ask` and `transcribe` write one with no `--dry-run`, also for a file of this computer, because the file goes to a service.
   - `frame` writes one only for an address.
+  - The commands that read only files of this computer, such as `find-clip` and `compare`, never write one.
 - A new command gets one entry in this table, and a test fails for a command that is not there.
   With a rule, the command also gets the option `--investigation`, and its result files go to that folder.
   The command does not declare the option and does not get its value.

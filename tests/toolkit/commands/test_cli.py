@@ -24,6 +24,7 @@ COMMANDS = (
     "frame",
     "captions",
     "find-clip",
+    "compare",
     "game-names",
     "torrent",
     "cost",
