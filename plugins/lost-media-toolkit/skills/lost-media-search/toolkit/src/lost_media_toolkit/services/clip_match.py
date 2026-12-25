@@ -1,9 +1,7 @@
 """The search for a short sound in long recordings, with no model.
 
-The marks of a sound tell if the power of a band rises or falls against the next band,
-from one moment to the next. They stay almost the same after noise, a new encode or a
-change of loudness. The score is the part of the marks that agrees: 1 for equal sound,
-and near 0 for chance.
+The score is the part of the marks of the sound that agrees: 1 for equal sound, and near
+0 for chance.
 """
 
 from collections.abc import Iterator, Sequence
@@ -16,14 +14,13 @@ import numpy as np
 from lost_media_toolkit.client import ffmpeg, files, process, terminal
 from lost_media_toolkit.models.errors import InvalidInputError, ServiceFailedError
 from lost_media_toolkit.models.timestamps import clock
+from lost_media_toolkit.services import sound_marks
 
 RATE = 8000
 SAMPLE_BYTES = 2
 WINDOW = 2048
 HOP = 256
 BAND_EDGES = (np.geomspace(300, 3000, 34) * WINDOW / RATE).astype(int)
-# The Fourier transform of this number of windows at a time needs about 100 MB.
-WINDOWS_AT_ONCE = 4096
 # A recording of some hours does not fit in the memory of each computer, so the search
 # reads one hour at a time.
 PART_ROWS = 3600 * RATE // HOP
@@ -74,16 +71,9 @@ class Comparison:
 
 
 def _marks(sound: np.ndarray) -> np.ndarray:
-    """Give one row for each step of time, with 1, 0 or -1 for each pair of bands."""
-    windows = np.lib.stride_tricks.sliding_window_view(sound, WINDOW)[::HOP]
-    power = [
-        np.add.reduceat(
-            abs(np.fft.rfft(some * np.hanning(WINDOW))) ** 2, BAND_EDGES, axis=1
-        )[:, :-1]
-        for some in np.array_split(windows, len(windows) // WINDOWS_AT_ONCE + 1)
-    ]
-    loudness = np.log(np.concatenate(power) + 1)
-    return np.sign(np.diff(np.diff(loudness, axis=1), axis=0)).astype("f4")
+    """Give one row of marks for each step of time."""
+    starts = np.arange(0, len(sound) - WINDOW + 1, HOP)
+    return sound_marks.marks(sound, starts, window=WINDOW, edges=BAND_EDGES)
 
 
 @dataclass

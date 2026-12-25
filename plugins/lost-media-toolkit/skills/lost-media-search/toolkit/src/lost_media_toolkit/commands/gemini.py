@@ -114,8 +114,8 @@ def ask(**options: Unpack[AskOptions]) -> Result:
 
     SOURCE is an audio or video file, or the URL of a public YouTube video.
     Download media from another site first.
-    A file of more than 2 GB needs a range, and then only that part goes out.
-    The questions about one file use one upload for 47 hours.
+    A file of more than 2 GB needs --start and --end, and then only that part
+    goes out. The questions about one file use one upload for 47 hours.
 
     T is a time in seconds, MM:SS or HH:MM:SS. The times in an answer count
     from the start of the full media, also with --start. range gives the start and
@@ -129,11 +129,13 @@ def ask(**options: Unpack[AskOptions]) -> Result:
 
     The sources have the names "source 1", "source 2" and so on, in their order.
     Ask for the source of each time. The result repeats each name with its source.
+    The range after an @ is in place of --start and --end.
+    Compare many long recordings with `lmt compare`, which costs nothing.
 
     With no range, the model selects the parts of a video itself, and can use
     fewer tokens than the estimate. With a range or --high-detail, it reads the
     full range, or the full video.
-    A YouTube video needs the end of a range for the estimate of --dry-run.
+    A YouTube video needs --end for the estimate of --dry-run.
     The free tier takes 8 hours of YouTube video a day.
 
     The command costs money, so it needs an investigation folder, whose ledger gets

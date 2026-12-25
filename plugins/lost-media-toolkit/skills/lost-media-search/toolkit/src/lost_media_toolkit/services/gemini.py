@@ -200,7 +200,11 @@ def _check(ledger: Ledger, question: Question, expected: Tokens) -> None:
         long = [each for each in question.unknown if each.is_full]
         if long:
             ends = ", ".join(each.name for each in long)
-            how = f"the range of {ends} after an @" if ends else "the end with --end"
+            how = (
+                f"the range of {ends} after an @"
+                if ends
+                else "the end of the range with --end"
+            )
             error.next_step = (
                 f"give {how}, because this call counts as a very long recording. "
                 f"If that does not help, {error.next_step}"

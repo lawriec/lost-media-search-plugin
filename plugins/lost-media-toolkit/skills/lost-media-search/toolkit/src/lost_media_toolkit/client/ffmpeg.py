@@ -27,6 +27,7 @@ ONE_CHANNEL = ("-ac", "1", "-ar", "16000")
 DURATION = re.compile(r"^  Duration: (\d+):(\d+):([\d.]+)", re.MULTILINE)
 STREAM = re.compile(r"^\s+Stream #\S+.*?: (Video|Audio): (.*)$", re.MULTILINE)
 COVER = "(attached pic)"
+FIRST_SOUND = re.compile(r"pts_time:(-?[\d.]+)")
 
 
 def program() -> str:
@@ -80,6 +81,50 @@ def extract_samples(source: Path, target: Path, *, rate: int) -> None:
     """Write the first sound of a file as raw samples of 16 bits, in one channel."""
     form = ("-ac", "1", "-ar", str(rate), "-f", "s16le")
     _write(target, "-i", str(source), "-map", "0:a:0", *form)
+
+
+def extract_for_comparison(
+    source: Path, media: Media, folder: Path, *, rate: int, small: tuple[int, int]
+) -> tuple[Path, Path]:
+    """Write the first sound as raw samples, and small grey pictures as raw bytes.
+
+    `small` is the number of pictures for each second, and the pixels of a side. One run
+    gives the two files, because the decode is most of the work. The pictures start at
+    the start of the media, and the sound starts at `sound_start`.
+    """
+    samples, pictures = folder / "samples", folder / "pictures"
+    outputs: list[str] = []
+    if media.has_audio:
+        # ffmpeg makes the filter again when the channels change, so the filter must not
+        # put the silence before a late sound: it does this again at each change.
+        gaps = ("-af", "aresample=async=1")
+        form = ("-ac", "1", "-ar", str(rate), "-f", "s16le")
+        outputs += ["-map", "0:a:0", *gaps, *form, str(samples)]
+    if media.has_video:
+        each_second, side = small
+        shrink = (
+            f"fps={each_second}:start_time=0,scale={side}:{side}:flags=area,format=gray"
+        )
+        outputs += ["-map", "0:V:0", "-vf", shrink, "-f", "rawvideo", str(pictures)]
+    process.run(
+        [program(), "-v", "error", "-y", "-i", str(source), *outputs],
+        timeout=WORK_WAIT,
+    )
+    return samples, pictures
+
+
+def sound_start(source: Path) -> float:
+    """Give the seconds from the start of a video to the start of its first sound."""
+    # ffmpeg counts the time from the first stream that it reads, so it needs the two.
+    picture = ("-map", "0:V:0", "-c:v", "copy", "-frames:v", "1", "-f", "null", "-")
+    sound = ("-map", "0:a:0", "-frames:a", "1", "-af", "ashowinfo", "-f", "null", "-")
+    done = process.run(
+        [program(), "-hide_banner", "-i", str(source), *picture, *sound],
+        timeout=PROBE_WAIT,
+        allow=EACH_CODE,
+    )
+    found = FIRST_SOUND.search(done.stderr)
+    return max(0.0, float(found[1])) if found else 0.0
 
 
 def cut(source: Path, target: Path, *, start: float, end: float | None) -> None:

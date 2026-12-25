@@ -12,8 +12,8 @@ The table has each option for a thing that more than one command can have, and t
 
 | Option | What it takes | Commands | Helper |
 | --- | --- | --- | --- |
-| `--out PATH` | The file or the folder of the result | `archive get`, `browser`, `captions`, `frame`, `log`, `torrent get`, `transcribe`, `wiki page`, `wiki comments`, `forum thread` | `files.check_out` before the first request, and `files.result_path`. `torrent get` makes its folder only after the check of the selection. `log` writes only over a file that it wrote itself |
-| `--limit N` | The most results, from 1, and from 2 for `archive changes` | `archive list`, `archive changes`, `find-clip`, `frame`, `forum list`, `wiki` | `click.IntRange(min=1)` |
+| `--out PATH` | The file or the folder of the result | `archive get`, `browser`, `captions`, `compare`, `frame`, `log`, `torrent get`, `transcribe`, `wiki page`, `wiki comments`, `forum thread` | `files.check_out` before the first request, and `files.result_path`. `torrent get` makes its folder only after the check of the selection. `log` writes only over a file that it wrote itself |
+| `--limit N` | The most results, from 1, and from 2 for `archive changes` | `archive list`, `archive changes`, `compare` (for each pair of files), `find-clip`, `frame`, `forum list`, `wiki` | `click.IntRange(min=1)` |
 | `--pages N` | The most pages to read | `forum`, `torrent search` | `click.IntRange` |
 | `--page N` | The page of the results to give, or the first page to read | `forum`, `search` | `click.IntRange` |
 | `--from DATE`, `--to DATE` | A period of dates | `archive`, `forum list`, `log`, `search`, `wiki history`, `wiki log` | `period_options`, and `check_period`. `search` has the type `DAY` |
@@ -47,10 +47,14 @@ The table has each option for a thing that more than one command can have, and t
 
 | Field | What it holds | Commands | Helper |
 | --- | --- | --- | --- |
-| `at` and `time` | A time in media, as a number of seconds and as `HH:MM:SS`. An object that has more than one time has one object with the two fields for each | `find-clip`, `frame` (`picture` is the time of the picture), `ask` (`start` and `end` of `range`) | `timestamps.media_time` |
-| `duration` | The length of media, as a number of seconds | `ask`, `find-clip`, `frame`, `search`, `transcribe --dry-run` | None |
+| `at` and `time` | A time in media, as a number of seconds and as `HH:MM:SS`. An object that has more than one time has one object with the two fields for each | `find-clip`, `frame` (`picture` is the time of the picture), `ask` (`start` and `end` of `range`), `compare` (`start` and `end` of a part) | `timestamps.media_time` |
+| `duration` | The length of media or of a part of it, as a number of seconds | `ask`, `compare`, `find-clip`, `frame`, `search`, `transcribe --dry-run` | None |
 | `timestamp`, `first`, `last`, `date`, `created`, `edited`, `last_post`, `capture_time`, `requested`, `attempts`, and `time` in the ledger and in the search log | A date and time in UTC in the form of ISO 8601, such as `2026-12-24T19:53:39Z`. A date with no known time is a day, such as `2026-12-24`, and `requested` can be `latest` | `archive`, `forum`, `wiki`, `search`, `torrent get`, `torrent search`, `log`, `check-stop`, and the ledger of the costs | `timestamps.iso` for digits, and `timestamps.iso_time` for a `datetime` |
 | `since`, `until` | The period that the user gave, or the period of a gap, in the same form. A year is `2005` and a month is `2005-06` | `archive`, `forum list`, `search`, `wiki history`, `wiki log` | `timestamps.iso` |
+| `file` | One of the files that the user gave, in a result about more than one file. `find-clip` names the long one `recording` | `compare`, `game-names` | None |
+| `score` and `verdict` | How well two recordings agree, from about 0 to 1, and what the score proves: `match`, `weak` or `none` | `compare`, `find-clip` | None |
+| `speed` | The factor between two recordings. 1.04 means that the clip, or the second file, plays 4% faster | `compare`, `find-clip` | None |
+| `skipped` | Each file that the command cannot use, with the `reason` | `compare`, `find-clip` | None |
 | `source` | The file or the address that the user gave, as a text | `ask`, `captions`, `frame`, `transcribe --dry-run` | None |
 | `sources` | The sources of one question. Each row has `name`, such as `source 1`, and the fields of one source | `ask` | `AskedMedia.as_dict` |
 | `source` of a row in `pages` | The place that gave the page: `live` or `wayback` | `forum thread` | None |
@@ -62,7 +66,7 @@ The table has each option for a thing that more than one command can have, and t
 | `text_path`, `screenshot_path`, `diff_path` | A second file of the same result or row, with its kind before `_path` | `archive get`, `browser`, `archive changes` | None |
 | `size` | A size in bytes | `archive get`, `torrent`, `wiki` | None |
 | `resume_key` | The value for `--resume`, or null at the end | `archive list`, `wiki` | `state.keep_next_part` |
-| `files` of the envelope | Each file that the command wrote | Each command | `Result.files` |
+| `files` of the envelope | Each file that the command wrote. `files` in the result has the files that the user gave | Each command, and `compare` and `game-names` | `Result.files` |
 
 - A service can give a time in another form.
   The service module of the toolkit changes it, and keeps the digits only where a request needs them.
