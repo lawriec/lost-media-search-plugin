@@ -69,6 +69,17 @@ def test_an_option_after_a_pipe_belongs_to_the_next_program() -> None:
     assert unknown_options(text) == []
 
 
+def test_a_mark_in_quotes_does_not_end_the_command() -> None:
+    """An address can hold `&`, and an apostrophe in prose opens no quotation."""
+    quoted = '`lmt archive get "example.com/?a=1&b=2" --txt`'
+    prose = (
+        "Run lmt text on the page's file; then lmt doctor --bad gives the tool's state"
+    )
+
+    assert unknown_options(quoted) == ["lmt archive get --txt"]
+    assert unknown_options(prose) == ["lmt doctor --bad"]
+
+
 def test_a_quoted_argument_and_a_shell_comment_hold_no_option() -> None:
     """A query in quotes and the text after `#` are not options of the command."""
     text = '`lmt search "--lang" --region jp  # then grep --color`'

@@ -223,8 +223,8 @@ def page(**options: Unpack[PageOptions]) -> Result:
     true for a page that does not exist. A talk page has the title 'Talk:<title>'.
 
     For all pages of a category, use lmt wiki category --text. The last example reads
-    only the pages whose titles have a word, from the file of lmt wiki category. Then
-    search in the file of the texts.
+    only the pages whose titles have a word, from the list that lmt wiki category gave
+    for "Existence unconfirmed". Then search in the file of the texts.
     """
     titles = titles_of(options)
     wanted = wanted_of(options, titles)

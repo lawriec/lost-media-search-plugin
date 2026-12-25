@@ -103,7 +103,7 @@ def help_of(command: str) -> str:
         ("wiki page", "after three errors in a row"),
         ("wiki page", "Several pages, also from a file, give only their texts"),
         ("wiki page", "- reads the standard input"),
-        ("wiki page", "from the file of lmt wiki category"),
+        ("wiki page", "from the list that lmt wiki category gave"),
         ("wiki page", "use lmt wiki category --text"),
         ("wiki item", "the original title or name first"),
         ("wiki log", "The comment of a deletion gives its reason"),

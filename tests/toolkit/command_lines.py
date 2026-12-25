@@ -9,10 +9,12 @@ from lost_media_toolkit.commands.cli import main
 
 NAMED = re.compile(r"\blmt ([a-z][a-z-]*)(?: ([a-z][a-z-]*))?")
 CALL = re.compile(
-    r"\blmt ([a-z][a-z-]*)((?: (?:\"[^\"`\n]*\"|'[^'`\n]*'|[^`\n|;&#])*)?)"
+    r"\blmt ([a-z][a-z-]*)"
+    r"((?: (?:(?<=[ =])\"[^\"`\n]*\"|(?<=[ =])'[^'`\n]*'|[^`\n|;&#])*)?)"
 )
 OPTION = re.compile(r"(?<![\w-])--[a-z][a-z0-9-]*")
-QUOTED = re.compile(r"\"[^\"]*\"|'[^']*'")
+QUOTED = re.compile(r"(?<=[ =])(?:\"[^\"]*\"|'[^']*')")
+PIPE = "|"
 
 
 def commands_of(command: click.Command, path: str = "") -> Iterator[str]:
@@ -71,7 +73,8 @@ def options_of(command: click.Command) -> set[str]:
 def unknown_options(text: str) -> list[str]:
     """Give each option after an `lmt` command in `text` that the command does not have.
 
-    The command ends at the end of its code span or line, or at `|`, `;`, `&` or `#`.
+    The command ends at the end of its code span or line, or at `|`, `;`, `&` or `#`
+    outside of quotes.
     Text in quotes is an argument, not an option.
     """
     context = click.Context(main)
@@ -95,12 +98,24 @@ def unknown_options(text: str) -> list[str]:
 
 
 def wrong_values(line: str) -> list[str]:
-    """Give the error of click for the one `lmt` command of a line, or nothing.
+    """Give the error of the one `lmt` command in a shell line, or nothing.
 
     Click reads the options and changes each value to its type, and no command runs.
+    A character that the shell reads as an operator is an error, apart from a pipe.
     """
-    words = shlex.split(line)
+    lexer = shlex.shlex(line, posix=True, punctuation_chars=True)
+    lexer.whitespace_split = True
+    lexer.commenters = ""
+    try:
+        words = list(lexer)
+    except ValueError as error:
+        return [f"{error}: {line}"]
+    operators = [word for word in words if word != PIPE and set(word) <= set("();<>|&")]
+    if operators:
+        return [f"the shell reads {operators[0]} as an operator: {line}"]
     del words[: words.index("lmt") + 1]
+    if PIPE in words:
+        del words[words.index(PIPE) :]
     command: click.Command = main
     while words and isinstance(command, click.Group) and words[0] in command.commands:
         command = command.commands[words.pop(0)]

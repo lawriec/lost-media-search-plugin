@@ -1,6 +1,7 @@
 """The examples at the end of each help: one table for all commands.
 
-`commands/output.py` puts them into the help. Each line is one full command line.
+`commands/output.py` puts them into the help. Each line is one full command line, and
+the key is the full name of its command, such as "torrent get".
 """
 
 _CLOWN = '"The Day the Clown Cried"'
@@ -9,7 +10,6 @@ _ANIME = '"Magical Suite Prism Nana (partially found anime OVA series; 2015-2016
 _DUCK = "https://archive.org/download/DuckandC1951/DuckandC1951.mp4"
 _SINTEL = '"magnet:?xt=urn:btih:08ada5a7a6183aae1e09d831df6748d566095a10&dn=Sintel"'
 
-# The key is the full name of a command, such as "torrent get".
 EXAMPLES: dict[str, tuple[str, ...]] = {
     "search": (
         """lmt search '"Pinwheel" Nickelodeon' --to 2011""",
@@ -19,10 +19,10 @@ EXAMPLES: dict[str, tuple[str, ...]] = {
     "archive list": (
         "lmt archive list lostmediawiki.com/Cry_Baby_Lane --match prefix --in wayback",
         "lmt archive list www.gnu.org/graphics/ --match prefix --ext jpg --to 2004",
-        "lmt archive list www.gnu.org --in commoncrawl --from 2012 --to 2016",
+        "lmt archive list gnu.org/graphics/ --match prefix --in commoncrawl --to 2012",
     ),
     "archive summary": (
-        "lmt archive summary geocities.com/Area51/ --in commoncrawl",
+        "lmt archive summary geocities.com/Area51/ --in commoncrawl --to 2012",
         "lmt archive summary www.gnu.org/graphics/ --from 2000 --to 2004",
     ),
     "archive changes": (
@@ -44,7 +44,7 @@ EXAMPLES: dict[str, tuple[str, ...]] = {
     ),
     "wiki page": (
         f"lmt wiki page en.wikipedia.org {_CLOWN} --plain",
-        f"lmt wiki page lostmediawiki.com {_BABY}",
+        f'lmt wiki page en.wikipedia.org {_CLOWN} "Spirited Away"',
         (
             "grep -h pilot files/*-existence-unconfirmed.txt | sed 's/ | .*//' "
             "| lmt wiki page lostmediawiki.com --titles-file -"
@@ -89,9 +89,8 @@ EXAMPLES: dict[str, tuple[str, ...]] = {
         "lmt forum search 'clockman' --site reddit.com/r/tipofmytongue --to 2015",
     ),
     "browser": (
-        "lmt browser https://lostmediawiki.com/Home",
-        "lmt browser https://www.discogs.com/release/249504 --screenshot",
-        "lmt browser https://www.nicovideo.jp/search/cm --wait 15 --out search.txt",
+        "lmt browser https://www.discogs.com/release/249504",
+        "lmt browser https://www.nicovideo.jp/search/cm --wait 15 --screenshot",
     ),
     "text": (
         "lmt text page.html",
@@ -123,8 +122,8 @@ EXAMPLES: dict[str, tuple[str, ...]] = {
         "lmt sheet DuckandC1951 AboutBan1935 --columns 5",
     ),
     "captions": (
-        "lmt captions nasa.en.vtt",
-        "lmt captions nasa.en-orig.json3 --out nasa.txt",
+        "lmt captions film.en.vtt",
+        "lmt captions film.en-orig.json3 --out speech.txt",
     ),
     "find-clip": (
         "lmt find-clip clip.wav DuckandC1951.mp4",
@@ -143,8 +142,8 @@ EXAMPLES: dict[str, tuple[str, ...]] = {
         "lmt torrent search 'big buck bunny' --index bitsearch,filemood --pages 3",
     ),
     "torrent info": (
-        f"lmt torrent info {_SINTEL}",
-        "lmt torrent info sintel.torrent --timeout 3:00",
+        "lmt torrent info sintel.torrent",
+        f"lmt torrent info {_SINTEL} --timeout 3:00",
     ),
     "torrent get": (
         f"lmt torrent get {_SINTEL} --files 1 --out files/sintel",

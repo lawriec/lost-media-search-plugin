@@ -59,6 +59,7 @@ The toolkit runs on Linux, macOS and Windows.
 
 `lmt <command> --help` gives the options of each command, and for `search`, `archive`, `browser`, `text`, `check-stop`, `log`, `wiki`, `forum`, `sheet`, `find-clip`, `compare`, `game-names` and `torrent` also the result fields and the error codes that need a decision, and the skill does not repeat them.
 The help of each command ends with the part "Examples", which has two or three full command lines with real values.
+A group that only holds commands, such as `lmt archive`, has no examples.
 
 ## How a command is made
 
@@ -78,9 +79,9 @@ def captions(**options: Unpack[CaptionsOptions]) -> Result:
 
 - `output.command` adds `--json`, runs the body, and changes each error into its output and its exit code.
   A new command also gets one entry in the table of `log_rules.py`, which tells if it writes a line into the search log, as `docs/investigation.md` tells.
-- `output.command` also puts the examples of the command at the end of its help, and a new command gets one entry in the table of `examples.py`.
-  An example names only a free work or a target that the skill or the tests also use, and it is a line that works.
-  `test_examples.py` fails for a command with no example, and for an example with a command, an option or a value that the toolkit does not take.
+- `output.command` also puts the examples of the command at the end of its help, from the table of `examples.py`, where a new command gets one entry.
+  An example names only a free work, or a target that this repo also uses in another place.
+  `test_examples.py` fails for a command with no example, and for an example with a command, an option or a value that click does not take, but it does not run the command.
 - `short_help` of `output.command` and of a group is the line in the list of `lmt --help`.
   Click cuts the first sentence of the help when it is too long for this line, so such a command needs a `short_help`.
 - The body calls a service, and returns a `Result` of `models/results.py`, or raises an error of `models/errors.py`.

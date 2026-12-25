@@ -1,4 +1,4 @@
-"""The examples at the end of the help of each command are lines that work."""
+"""The examples at the end of the help of each command have a form that click takes."""
 
 import click
 import pytest
@@ -52,6 +52,11 @@ def test_no_help_shows_the_mark_that_keeps_the_lines(name: str) -> None:
     assert "\\b" not in CliRunner().invoke(found(name), ["--help"]).stdout
 
 
+def test_the_command_ends_at_a_pipe() -> None:
+    """The words after the pipe are for the next program."""
+    assert problems("lmt archive list example.com --json | jq .result") == []
+
+
 def test_the_table_has_examples_only_for_a_command() -> None:
     """An entry for a command that is gone is in no help."""
     assert set(EXAMPLES) == set(NAMES)
@@ -80,6 +85,9 @@ def test_a_command_with_no_entry_in_the_table_has_no_examples() -> None:
         ("lmt search 'tape' --kind music", "'music' is not one of"),
         ("lmt torrent get film.torrent --out x", "Missing option '--files'"),
         ("lmt archive get", "Missing argument 'URL'"),
+        ("lmt torrent info magnet:?a&dn=b", "reads & as an operator"),
+        ("lmt wiki page en.wikipedia.org Film (1972)", "reads ( as an operator"),
+        ("lmt wiki page en.wikipedia.org 'Film", "No closing quotation"),
     ],
 )
 def test_a_line_that_does_not_work_is_found(line: str, problem: str) -> None:
