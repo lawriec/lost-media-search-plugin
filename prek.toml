@@ -145,8 +145,9 @@ name = "gplint"
 language = "node"
 additional_dependencies = ["gplint@2.6.2"]
 # The rules for duplicate names compare all the scenarios, so the hook reads the full folder.
-entry = "gplint --fix acceptance"
-files = '(\.feature|^\.gplintrc)$'
+# gplint gives exit code 0 when it crashes, so the hook also reads its output.
+entry = """bash -c 'output=$(gplint --fix acceptance 2>&1); code=$?; echo "$output"; [[ $output != *"Error running gplint"* ]] && exit $code; exit 1'"""
+files = '^(acceptance/.*\.feature|\.gplintrc)$'
 pass_filenames = false
 
 [[repos.hooks]]

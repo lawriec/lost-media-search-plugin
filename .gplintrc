@@ -1,6 +1,7 @@
 {
   // All rules of gplint are on, and gplint has no setting for that, so each rule has a line here.
   // An exception has its reason above it.
+  // A rule with an empty list or no limit checks nothing until it has a value.
   "allow-all-caps": "error",
   // The text of a step starts after its keyword, so a step with no name in it has no capital letter.
   "allow-all-lowercase": ["error", { "Step": true }],
@@ -28,7 +29,7 @@
   "no-multiple-empty-lines": "error",
   "no-partially-commented-tag-lines": "error",
   "no-restricted-patterns": "error",
-  "no-restricted-tags": "error",
+  "no-restricted-tags": ["error", { "tags": [] }],
   "no-scenario-outlines-without-examples": "error",
   "no-superfluous-tags": "error",
   "no-trailing-spaces": "error",
