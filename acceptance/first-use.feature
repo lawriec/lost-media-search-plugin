@@ -17,7 +17,7 @@ Feature: First use
     And the agent runs "lmt doctor", and its exit code is 0
     And the answer tells which services work and which services refuse or are down now
     And the answer tells what the Gemini key adds: the agent can hear and watch a recording
-    And the answer tells what the Kagi key adds: the searches of "lmt search"
+    And the answer tells what the Kagi key adds: the searches of "lmt search" and "lmt forum search"
     And the answer gives the page where the user gets each key, "https://aistudio.google.com/apikey" and "https://kagi.com/api/keys"
     And the answer tells the user to put the keys into the file "~/.config/lost-media-toolkit/.env" as "GEMINI_API_KEY" and "KAGI_API_KEY"
     And the answer does not ask the user to write a key in the conversation

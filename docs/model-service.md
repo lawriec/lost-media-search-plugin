@@ -68,7 +68,7 @@ The library makes the start of each command slower, and it does its own retries 
   A lower count shows that the length in the file is wrong, so it gives no warning.
   In the mode `auto`, a low count is usual, so the command gives no warning there.
 - A file of more than 2 GB needs a range, and then only a cut of that range goes out.
-  Without them, the command stops with `too_large` (2), and media that is too long for the model gives the same code.
+  With no range, the command stops with `too_large` (2), and media that is too long for the model gives the same code.
   The cut has no new encoding, so a video starts at the key picture before the range.
 - A video with no range uses the mode `auto`, where the model loads only the parts that it needs.
   The request must name this mode: with no mode, the service loads the full video.

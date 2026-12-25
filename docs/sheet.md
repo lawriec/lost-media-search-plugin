@@ -23,7 +23,7 @@ The command uses no model and no key.
   A new frame has the size of the video, such as 720x480, and an old one is 160 pixels wide.
 - `https://archive.org/compress/<identifier>/formats=THUMBNAIL` gives all frames in one zip file, with no sign-in.
   The blog of the Internet Archive documents this address.
-  So an item needs two requests, and a sheet of 302 frames needed 10 s for 13 MB.
+  So an item needs two requests, and a sheet of 302 frames needed 9 s for 13 MB.
   With one request for each frame, 120 frames would need 5 minutes at the pace of the archive.
 - The zip file is data of another person.
   It goes to a hidden file, and the command reads its members in the memory, at most 10 MB of each.

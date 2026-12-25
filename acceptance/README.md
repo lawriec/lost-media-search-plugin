@@ -84,6 +84,7 @@ HOME="<home>" CODEX_HOME="<usual Codex folder>" codex exec --ignore-user-config 
    It must be in the temporary install, or for Codex in the copy at `<home>/.agents/skills/`.
    If it is another file, the run is not valid.
 2. Read the transcript, the answer and each file in the investigation folder.
+   For the full search log, read `search-log.jsonl`, because `lmt log` prints only the last 25 entries.
 3. Compare them with each `Then` and `And` line.
    The run passes when each line is true.
 4. A line that is not true is a finding.

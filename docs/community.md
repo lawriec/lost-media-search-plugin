@@ -51,8 +51,7 @@ A page that opens and holds no post must not look like an empty thread.
 - An account that is gone can have no name, and then `author` is null.
 - The archive does not hide this error, because the reader then needs a correction.
 - The message names `tests/toolkit/commands/test_live_forum.py`, which has a live test of each route.
-  These tests share one state folder, so the pace of a site also holds from one test to the next one.
-  Run them in one process, because another process has another folder.
+  Run them in one process, because the pace of a site holds only in one run, as `docs/toolkit.md` tells.
   The workflow `Live readers` runs them each week, and `CONTRIBUTING.md` tells what to do after a failure.
 
 ## A thread

@@ -57,7 +57,8 @@ The toolkit runs on Linux, macOS and Windows.
 | `lmt check-stop` | `investigation.py` | What in `INVESTIGATION.md` does not agree with a stop, its open leads and entries, and its search log | `docs/investigation.md` |
 | `lmt doctor` | `doctor.py` | One real call for each tool and service, or for one of them with `--only` | `docs/doctor.md` |
 
-`lmt <command> --help` gives the options of each command, and for `search`, `archive`, `browser`, `text`, `check-stop`, `log`, `wiki`, `forum`, `sheet`, `find-clip`, `compare`, `game-names` and `torrent` also the result fields and the error codes that need a decision, and the skill does not repeat them.
+`lmt <command> --help` gives the options of each command, and the skill does not repeat them.
+The help of most commands also gives the fields of the result and the error codes that need a decision.
 
 ## How a command is made
 
@@ -97,7 +98,7 @@ A layer imports only the layers below it.
 | `commands` | The options and the result of each command | `cli.py`, a module for each command in the table above, `archive_options.py`, `archive_text.py`, `forum_search.py`, `forum_text.py`, `search_options.py`, `search_text.py`, `torrent_text.py`, `wiki_comments.py`, `wiki_options.py`, `wiki_text.py`, `output.py`, `log_rules.py` and `params.py` |
 | `services` | The logic for one external service or one job | `archives.py`, `archived_page.py`, `page_changes.py`, `wayback_machine.py`, `common_crawl.py`, `crawl_reader.py`, `crawl_index.py`, `crawls.py`, `url_keys.py`, `pages.py`, `html_page.py`, `saved_page.py`, `records.py`, `wiki.py`, `wikidata.py`, `wiki_pages.py`, `wiki_comments.py`, `wiki_api.py`, `community.py`, `community_checks.py`, `proboards.py`, `proboards_page.py`, `reddit_captures.py`, `reddit_page.py`, `site_captures.py`, `post_html.py`, `fandom_discussions.py`, `fandom_api.py`, `frames.py`, `preview_frames.py`, `captions.py`, `clip_match.py`, `compare.py`, `shared_parts.py`, `recording_rows.py`, `sound_marks.py`, `game_names.py`, `torrent.py`, `investigation.py`, `stop_check.py`, `open_steps.py`, `step_points.py`, `report_count.py`, `entry_file.py`, `local_setup.py`, `video_sites.py`, `web_services.py`, `web_page.py`, `gemini.py`, `asked_media.py`, `transcription.py`, `media_source.py`, `model_service.py`, `kagi.py`, `ledger.py`, `search_log.py`, `torrent_indexes.py` and `torrent_rows.py` |
 | `client` | Each boundary to the outside | `http.py`, `policies.py` (the rules for each host), `network.py` (the proxy and the certificates), `ports.py` (a TCP check, and a free port), `process.py`, `ffmpeg.py`, `state.py`, `bittorrent.py` (libtorrent and the swarm), `browser.py` (Playwright and Chromium), `video.py` (PyAV), `contact_sheet.py` (a sheet of pictures with text), `web_file.py` (a video at a URL), `files.py` (the investigation folder) and `terminal.py` (stdin, stdout and stderr) |
-| `models` | The data types, the errors and the configuration | `results.py`, `captures.py`, `timestamps.py`, `codes.py`, `errors.py`, `config.py`, `clean_text.py`, `torrent_files.py`, `media.py`, `prices.py`, `search.py`, `site_sets.py`, `threads.py` and `transcript.py` |
+| `models` | The data types, the errors and the configuration | `results.py`, `captures.py`, `timestamps.py`, `codes.py`, `errors.py`, `config.py`, `env_file.py`, `clean_text.py`, `torrent_files.py`, `media.py`, `prices.py`, `search.py`, `site_sets.py`, `threads.py` and `transcript.py` |
 
 Where a new module goes:
 
@@ -124,6 +125,8 @@ The contracts of `[tool.importlinter]` in the `pyproject.toml` at the repo root 
   `site_captures.py` asks `wayback_machine.py` for these two readers, and `post_html.py` has the text of a post for the two parsers.
   `model_service.py` and `media_source.py` are the calls of the model service and the media of a question, `asked_media.py` is a part of `gemini.py` because of the file length, and no service other than `gemini.py`, `asked_media.py` and `transcription.py` uses them.
   `torrent_rows.py` is a part of `torrent_indexes.py`, and `shared_parts.py` and `recording_rows.py` are parts of `compare.py`, because of the file length.
+  `sound_marks.py` has the marks that `clip_match.py` and `compare.py` share.
+  `open_steps.py`, `step_points.py` and `report_count.py` are parts of `stop_check.py`, and `entry_file.py` below them is the file of lines that `ledger.py` and `search_log.py` share.
   `ledger.py` and `search_log.py` are files of the investigation, and they are below the services that use them.
 - In `client`, `ports.py`, `state.py` and `terminal.py` are the lowest modules, then `network.py`, `policies.py`, `process.py` and `web_file.py`, then the others, and `contact_sheet.py` above them.
 - In `models`, `transcript.py` and `threads.py` are above the other data types, and those are above `clean_text.py`, which is above `config.py`, `config.py` is above `errors.py`, and `errors.py` is above `codes.py`.
@@ -145,8 +148,8 @@ The commands and the services use these modules for each task that two of them s
 | `client/http.py` | `Client` with `get`, `get_part`, `post` and `download`, `check_ok`, `json_body` and `retry_after`: the one client for the services of the web, as `docs/http.md` tells |
 | `client/policies.py` | `HostPolicy`, the time limits, the pace, the retries and the temporary errors of one host, and `policy_of` |
 | `client/ports.py`, `client/network.py` | `refusal`, the reason why a host does not accept a connection, and `free_port`. `session`, the httpx client with the proxy and the certificates, and `check` |
-| `client/process.py` | `run`: the one place that starts a process, as `docs/processes.md` tells |
-| `client/ffmpeg.py` | `probe`, the length and the streams of a file, `extract_audio`, `extract_samples`, `extract_for_comparison` and `cut` |
+| `client/process.py` | `run`, the one place that starts a process, and `temporary_folder`, as `docs/processes.md` tells |
+| `client/ffmpeg.py` | `probe`, the length and the streams of a file, `extract_audio`, `extract_samples`, `extract_for_comparison`, `sound_start` and `cut` |
 | `commands/output.py` | `command`, `usage_error`, `partial`, a result with an error, `count_text`, and `saved` for the lines of a saved file and its text |
 | `services/pages.py`, `services/sound_marks.py` | The extension, the charset and the text of a page, and `write_text`. `marks`, the marks of a sound for `lmt find-clip` and `lmt compare` |
 
@@ -217,7 +220,7 @@ A record that does not exist or does not parse reads as `None`.
   `note` of `shown` is the text before the path of the file in the first line, and `more` holds lines that follow the items in the text file.
   `last_line` ends the plain text on stdout, also when the items go to a file.
 - When the file cannot be written, for example in a read-only folder, stdout holds the full result, with a warning.
-  A command whose result is a file stops with `not_writable` before its work: `archive get`, `summary` and `changes`, `wiki page`, `wiki comments`, `forum thread`, the wiki lists with `--text`, `browser`, `frame`, `sheet`, `captions` and `text`.
+  A command whose result is a file stops with `not_writable` before its work: `archive get`, `summary` and `changes`, `wiki page`, `wiki comments`, `forum thread`, the wiki lists with `--text`, `browser`, `frame`, `sheet`, `captions` and `text`, and `compare`, `log` and `transcribe` with `--out`.
 
 ### A partial result
 
@@ -266,11 +269,12 @@ The repo is one uv workspace with two project files, and `uv.lock` at the root i
 
 The harness and the toolkit run on one Python version, and one environment holds the packages of the two.
 The toolkit goes into the environment as a normal package, not as an editable one, so a test run writes nothing into the plugin folder.
-Each test runs in a temporary folder with its own `LMT_HOME`, and `docs/community.md` gives the one exception.
+Each test runs in a temporary folder with its own `LMT_HOME`.
+The live tests of one run share one `LMT_HOME`, because the time of the last request to each host is there: so run live tests in one process, and not in parallel.
 Thus a test writes nothing into the state folder of the user, and two test runs at the same time do not share a lock.
 
 - The tests are in four folders of `tests/toolkit/`, one for each layer.
-  The shared helpers are at the top: `conftest.py`, `fake_web.py`, `fake_browser.py`, `fake_crawls.py`, `kagi_web.py`, `log_run.py`, `crawl_list.py`, `make_media.py`, `count_film.py`, `media_server.py`, `local_proxy.py`, `model_web.py`, `recorded.py`, `record.py`, `sheet_run.py`, `trimmed.py`, `trimmed_reddit.py` and `swarm.py`, with tests in `test_recorded.py`, `test_trimmed.py` and `test_crawl_list.py`.
+  The shared helpers are at the top: `conftest.py`, `fake_web.py`, `fake_browser.py`, `fake_crawls.py`, `kagi_web.py`, `log_run.py`, `crawl_list.py`, `make_media.py`, `count_film.py`, `compared.py`, `media_server.py`, `local_proxy.py`, `model_web.py`, `recorded.py`, `record.py`, `sheet_run.py`, `trimmed.py`, `trimmed_reddit.py` and `swarm.py`, with tests in `test_recorded.py`, `test_trimmed.py` and `test_crawl_list.py`.
   The folder `recorders/` holds one recorder module for each service.
   The folder `benchmark/` holds the benchmark of the model service, with its tests in `test_benchmark.py`.
   A test of a command goes through the command line, so it is in `commands/`.
@@ -280,7 +284,7 @@ Thus a test writes nothing into the state folder of the user, and two test runs 
 - CI runs the first command on Linux, and no workflow runs a test on macOS.
   The workflow `Systems` runs the tests of the toolkit with no coverage, then the start tests and those of `lmt browser`, on Linux and on Windows.
 - `uv run task live` runs the tests with the mark `live`, which call real services, and all start tests, so it needs a display.
-  Those of the paid commands cost money.
+  Those of the paid commands cost money, and they find a key only in the environment variables `KAGI_API_KEY` and `GEMINI_API_KEY`, because no test reads the `.env` file of the user.
   CI does not run those with the mark `live`.
   A person starts the workflow `Live on Windows` for those of `lmt frame` and `lmt doctor`, with `gh workflow run live.yml --ref <branch>`, and `Live readers` runs those of the community sites each week.
 - A fake answer of a service is a recorded answer of the real service, apart from the cases that `docs/recordings.md` gives.

@@ -165,6 +165,7 @@ A new question goes onto the list for the end, as the section "When the build st
 ## Facts that the build settles
 
 - The full list of the error codes with two meanings (L1).
+  The section "Error codes" of [spec-forms.md](spec-forms.md) has it.
 - The structure of a post of a guest, and of a post with an uploaded file, on the forum (L2).
   The section on the forum of [spec-community-sites.md](spec-community-sites.md) has the answer.
 - Which sites a GitHub runner can reach (L3).
@@ -174,3 +175,5 @@ A new question goes onto the list for the end, as the section "When the build st
 - The technique of `lmt compare` and its thresholds (L6).
 - The limits of the model service for several sources (L7).
 - If `yt-dlp` gives the preview pictures of YouTube, and which code makes the text of a saved page (L8).
+
+The sections of the commands and "Open points" of [spec-media.md](spec-media.md) have the answers of L6, L7 and L8.

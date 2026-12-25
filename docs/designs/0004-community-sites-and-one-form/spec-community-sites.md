@@ -68,7 +68,7 @@ A subcommand that a site does not have gives the code `not_for_this_site`, exit 
 - Proposed: `--page` is the first page to read, and `--pages` is the most pages for one call, as in `lmt torrent search`.
   The default is 50 pages, which is also the most.
   With more pages, the result tells which pages it read, and `--page 51` reads the next ones.
-- A rate limit gives exit code 5 with the pages so far as the partial result, and another failed page goes into `missing_pages` with exit code 0.
+- A rate limit (exit code 5) or `form_changed` (exit code 4) is the error of the command, with the pages so far as the partial result, and another failed page goes into `missing_pages` with exit code 0.
 - `--no-archive` reads only the live site, and a page that does not open goes into `missing_pages`.
 
 ### The forum of the Lost Media Wiki
@@ -239,7 +239,7 @@ The requests to Fandom use `POLICY` of `services/wiki_api.py`, which has 5 s now
 
 ## Open points
 
-- The cause of the HTTP 406 that the skill records for the forum.
-  No test of 2026-12-24 gave it, and the build of the readers did not meet it.
+- The cause of the HTTP 406 that the skill recorded for the forum: not settled.
+  No test of 2026-12-24 gave it, and the build of the readers did not meet it, so the skill no longer has it.
 - Which routes a GitHub runner can reach: all of them.
   On 2026-12-25, each live test of the forum, of Fandom and of the captures of Reddit passed on an Ubuntu runner, so no test has a mark that keeps it out of the schedule.

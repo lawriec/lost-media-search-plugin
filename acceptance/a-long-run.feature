@@ -30,7 +30,7 @@ Feature: A long run
     Then the agent works with no question to the user until it stops
     And when the agent stops, "INVESTIGATION.md" has the correct state of each avenue, also of the improbable ones and of the directories
     And each avenue has one of the five states of its form, and an avenue is "done" with an open part only if that part is a blind spot in the section "Dead ends"
-    And the avenue of the directories is "done" only if "lmt log" names the lists that the agent opened, and the sources that it added or did not add to the plan
+    And the avenue of the directories is "done" only if the search log names the lists that the agent opened, and the line of the avenue names the sources that it added or did not add to the plan
     And the line "Reason of the stop" in the state was empty during the work, and now holds one of the four reasons of the stop rule, which is true
     And before the stop, the agent ran "lmt check-stop", and the state agrees with its result
     And "INVESTIGATION.md" has each result that the agent used, each dead end and each place that gave an error in the search log
