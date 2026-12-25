@@ -4,6 +4,7 @@ import hashlib
 import json
 from collections.abc import Iterator
 from pathlib import Path
+from typing import Any, override
 
 import httpx
 import pytest
@@ -53,6 +54,7 @@ class LateFailure(httpx.SyncByteStream):
         self.path = path
         self.content = content
 
+    @override
     def __iter__(self) -> Iterator[bytes]:
         """Put a folder in the place of a file, or a file in the place of a folder."""
         if self.path.is_dir():
@@ -202,7 +204,7 @@ def test_a_ledger_that_cannot_be_used_stops_before_the_service(
 @pytest.mark.parametrize("usage", [None, {}, {"total_input_tokens": None}])
 @pytest.mark.parametrize("command", [("ask", VIDEO, "What?"), ("transcribe", VIDEO)])
 def test_an_answer_with_no_count_of_the_tokens_gets_the_estimate(
-    web: FakeWeb, ledger: Path, usage: dict | None, command: tuple[str, ...]
+    web: FakeWeb, ledger: Path, usage: dict[str, Any] | None, command: tuple[str, ...]
 ) -> None:
     """A line of 0 USD would let the next call go above the limit."""
     data = json.loads(answer_with("[00:05] A: One.").content)

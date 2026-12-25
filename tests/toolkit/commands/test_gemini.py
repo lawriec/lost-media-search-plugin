@@ -2,6 +2,7 @@
 
 import json
 from pathlib import Path
+from typing import Any
 
 import httpx
 import pytest
@@ -328,7 +329,9 @@ def test_a_refusal_to_write_a_published_text_says_so_and_gives_what_helps(
     ],
     ids=["code", "quota-id"],
 )
-def test_the_daily_limit_stops_with_no_retry(web: FakeWeb, body: dict) -> None:
+def test_the_daily_limit_stops_with_no_retry(
+    web: FakeWeb, body: dict[str, Any]
+) -> None:
     """A retry cannot help before the next day (answers made by hand)."""
     web.add(ASK, json_answer(body, 429))
 

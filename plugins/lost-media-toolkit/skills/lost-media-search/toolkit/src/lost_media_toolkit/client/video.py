@@ -12,6 +12,7 @@ import av.error
 import av.filter
 from av.container import InputContainer
 from av.stream import Discard, Disposition
+from av.video.codeccontext import VideoCodecContext
 from av.video.stream import VideoStream
 
 from lost_media_toolkit.client import network, web_file
@@ -72,8 +73,13 @@ def is_url(source: str) -> bool:
     return source.lower().startswith(("http://", "https://"))
 
 
+def _context(stream: VideoStream) -> VideoCodecContext | None:
+    """Give the decoder of a stream, or None when PyAV has none for its codec."""
+    return stream.codec_context
+
+
 def _size(stream: VideoStream) -> int:
-    context = stream.codec_context
+    context = _context(stream)
     return context.width * context.height if context is not None else 0
 
 
@@ -190,8 +196,9 @@ class Video:
         for stream in self._container.streams:
             if stream is not self._stream:
                 stream.discard = Discard.all
-        if self._stream.codec_context is not None:
-            self._stream.codec_context.thread_type = "AUTO"
+        context = _context(self._stream)
+        if context is not None:
+            context.thread_type = "AUTO"
         self._origin = (self._container.start_time or 0) / av.time_base
         self._pictures = self._decoded()
 

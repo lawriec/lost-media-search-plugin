@@ -87,7 +87,7 @@ def forum_page(members: Members, *rows: str) -> Trim:
                 # The rest of a profile has the texts that the person wrote for it.
                 person = profile.select_one("a.user-link, .user-deleted")
                 profile.clear()
-                profile.extend([person] if person else [])
+                profile.extend([] if person is None else [person])
             _rename(each, members)
             _without_traces(each)
         body = "\n".join(str(each) for each in kept)

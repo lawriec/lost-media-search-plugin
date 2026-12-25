@@ -129,7 +129,9 @@ class Part:
 def read_part(start: Start, max_crawls: int | None) -> Part:
     """Read one part of a question, and keep the place of the next one."""
     part, asked = _read(start, max_crawls, continues=True)
-    places = {name: answer.place for name, answer in asked.items() if answer.place}
+    places = {
+        name: answer.place for name, answer in asked.items() if answer.place is not None
+    }
     if places and not all(answer.nothing for answer in asked.values()):
         part.resume_key = _next(start, part.answers, places).keep()
     return part
@@ -155,7 +157,7 @@ def _read(
         place = start.places[name]
         if name == COMMON_CRAWL:
             answer = common_crawl.ask(question, collector, place, max_crawls)
-            if continues and (place or answer.place):
+            if continues and (place is not None or answer.place is not None):
                 _permit_no_crawl(answer)
             return answer
         lines = start.limit or LINES_OF_A_PART

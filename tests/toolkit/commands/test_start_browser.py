@@ -11,6 +11,7 @@ from collections.abc import Iterator
 from http import HTTPStatus
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
+from typing import Any, override
 
 import pytest
 from lost_media_toolkit.client.ports import free_port
@@ -59,6 +60,7 @@ class LocalSite:
                 self.end_headers()
                 self.wfile.write(PAGE.encode())
 
+            @override
             def log_request(self, code: int | str = "-", size: int | str = "-") -> None:
                 """Keep the test output clean. An error still shows."""
 
@@ -97,7 +99,7 @@ def skill(tmp_path_factory: pytest.TempPathFactory) -> Path:
     return Path(shutil.copytree(SKILL, copy))
 
 
-def open_page(skill: Path, home: Path, *args: str) -> dict:
+def open_page(skill: Path, home: Path, *args: str) -> dict[str, Any]:
     """Run `lmt browser` with its extra, and give the envelope."""
     done = start(
         skill,

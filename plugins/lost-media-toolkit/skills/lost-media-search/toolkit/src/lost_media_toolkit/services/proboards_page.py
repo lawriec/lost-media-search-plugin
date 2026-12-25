@@ -100,12 +100,12 @@ def _quotes(message: Tag) -> tuple[Quote, ...]:
         account = str(each.get("author", "")).removeprefix("@")
         for part in each.select(".quote_header, .quote_avatar_container"):
             part.extract()
-        source = each.get("source")
+        source = str(each.get("source", ""))
         links, images = media_of(each, HOME, without=OWN_PICTURES)
         quotes.append(
             Quote(
-                author=name.get_text(strip=True) if name else account or None,
-                post_url=address_of(str(source)) if source else None,
+                author=account or None if name is None else name.get_text(strip=True),
+                post_url=address_of(source) if source else None,
                 text=text_of(each),
                 links=links,
                 images=images,
@@ -145,7 +145,7 @@ def read_thread(soup: BeautifulSoup, address: str) -> ThreadForm:
         places = soup.select("#nav-tree a[href*='/board/']")
         found = ThreadForm(
             title=one(soup, "a.js-thread__link").get_text(strip=True),
-            board=places[-1].get_text(strip=True) if places else None,
+            board=(places[-1].get_text(strip=True) or None) if places else None,
             number=number,
             count=count,
             posts=tuple(

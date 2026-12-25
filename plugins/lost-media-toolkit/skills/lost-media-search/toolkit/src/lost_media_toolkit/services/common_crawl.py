@@ -43,8 +43,8 @@ def _candidates(reader: Reader, every: list[Crawl]) -> tuple[list[Crawl], int]:
         found = [crawl for crawl in every if crawl.overlaps(since, until)]
     if not found:
         _warn_no_crawl(
-            f"from {iso(since) if since else 'the start'} "
-            f"to {iso(until) if until else 'now'}"
+            f"from {'the start' if since is None else iso(since)} "
+            f"to {'now' if until is None else iso(until)}"
         )
     if question.language is not None:
         old = [crawl for crawl in found if not crawl.has_languages]
@@ -56,7 +56,7 @@ def _candidates(reader: Reader, every: list[Crawl]) -> tuple[list[Crawl], int]:
                 f"language, so the command did not read {len(old)} of them."
             )
     ordered, years = by_year(found)
-    is_whole = not (since or until or question.crawls)
+    is_whole = since is None and until is None and not question.crawls
     return ordered, years if is_whole else CRAWLS_IN_A_CALL
 
 

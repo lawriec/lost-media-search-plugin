@@ -32,7 +32,7 @@ def warn_of_dates(query: Query) -> None:
 def short_fields(row: Row) -> dict[str, object]:
     """Give the fields of a row with a snippet that is not too long for stdout."""
     fields = row.as_dict()
-    if row.snippet and "snippet" in fields:
+    if row.snippet is not None and "snippet" in fields:
         fields["snippet"] = _cut(row.snippet)
     return fields
 

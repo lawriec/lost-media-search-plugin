@@ -10,6 +10,7 @@ import ssl
 import urllib.request
 from collections.abc import Callable
 from dataclasses import dataclass
+from typing import override
 
 import certifi
 import httpx
@@ -234,6 +235,7 @@ class Network(httpx.BaseTransport):
         self._certificates = _certificates()
         self._ways: dict[httpx.URL | None, httpx.HTTPTransport] = {}
 
+    @override
     def handle_request(self, request: httpx.Request) -> httpx.Response:
         """Send one request, and stop at a failure that a retry cannot help."""
         proxy = proxy_for(request.url)
@@ -254,6 +256,7 @@ class Network(httpx.BaseTransport):
                 raise
             raise blocked from error
 
+    @override
     def close(self) -> None:
         """Close the connections."""
         for way in self._ways.values():

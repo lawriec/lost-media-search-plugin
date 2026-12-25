@@ -2,6 +2,7 @@
 
 import json
 from pathlib import Path
+from typing import Any
 
 import httpx
 import pytest
@@ -62,12 +63,12 @@ def bench(data: Path, *args: str) -> Result:
     return CliRunner().invoke(run.main, [*fixed, *args])
 
 
-def bodies(web: FakeWeb) -> list[dict]:
+def bodies(web: FakeWeb) -> list[dict[str, Any]]:
     """Give the body of each question and each mark."""
     return [json.loads(each.content) for each in web.to(ASK)]
 
 
-def results(name: str = "gemini-helium") -> dict:
+def results(name: str = "gemini-helium") -> dict[str, Any]:
     """Give the result file of a run."""
     return json.loads(Path(f"work/{name}.json").read_text(encoding="utf-8"))
 

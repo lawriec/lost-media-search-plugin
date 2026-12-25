@@ -41,7 +41,7 @@ def found_line(row: Row) -> str:
         (row["timestamp"] or "")[:DAY],
         row["snippet"],
     )
-    return " | ".join(part for part in parts if part)
+    return " | ".join(filter(None, parts))
 
 
 def revision_line(row: Row) -> str:

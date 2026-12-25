@@ -119,7 +119,8 @@ The limits:
 
 - **ruff** has all rules on.
   `pyproject.toml` gives each rule that is off, and the reason.
-- **ty** runs with its default rules, and a warning fails as an error does.
+- **ty** has all rules on, and a warning fails as an error does.
+  `pyproject.toml` gives each rule that is off, and the reason.
 - **vulture** finds unused code in `harness/` and in the toolkit, at a confidence of 60.
   It does not read the tests, so it also fails for code that only a test uses.
   It does not see a use by a library, or the use of a field through a string key or `asdict`.
@@ -292,5 +293,5 @@ The upper limit keeps its form: `<20` for a package whose first number shows a b
 A new package needs its two limits by hand, and the hook `package limits` fails without them.
 `certifi` has the year as its first number, so its limit is one full year later: an old list of certificates is a larger risk than a new one.
 
-New ruff rules can fail after an upgrade.
+New rules of ruff and ty can fail after an upgrade.
 Correct the code.

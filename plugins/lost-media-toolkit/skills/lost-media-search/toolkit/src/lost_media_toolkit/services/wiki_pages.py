@@ -268,7 +268,9 @@ def _number(index: str, section: int | None) -> str:
     In the answer for one section, the numbers start again at 1. A section of a
     template has no number of the page.
     """
-    return str(int(index) + section - 1) if section and index.isdecimal() else index
+    if section in {None, 0} or not index.isdecimal():
+        return index
+    return str(int(index) + section - 1)
 
 
 def _extract(client: http.Client, wiki: Wiki, title: str) -> str | None:

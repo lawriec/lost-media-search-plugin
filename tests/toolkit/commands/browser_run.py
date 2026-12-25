@@ -2,6 +2,7 @@
 
 import json
 from pathlib import Path
+from typing import Any
 
 import pytest
 from click.testing import CliRunner, Result
@@ -26,6 +27,6 @@ def invoke(*args: str) -> Result:
     return CliRunner().invoke(main, ["browser", *args])
 
 
-def envelope_of(*args: str) -> dict:
+def envelope_of(*args: str) -> dict[str, Any]:
     """Run `lmt browser` with --json, and give the envelope."""
     return json.loads(invoke(*args, "--json").stdout)

@@ -96,7 +96,7 @@ def _links(soup: BeautifulSoup, address: str) -> tuple[dict[str, str], list[str]
     frames: list[str] = []
     for element in soup.find_all(list(LINKS)):
         value = _address(element)
-        link = None if value is None else _joined(start, value)
+        link = "" if value is None else _joined(start, value) or ""
         if not link or NO_PAGE.match(link):
             continue
         named[link] = named.get(link) or _name(element)

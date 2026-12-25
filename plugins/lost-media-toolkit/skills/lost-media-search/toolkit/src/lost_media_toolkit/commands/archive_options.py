@@ -174,7 +174,7 @@ def selected_archives(options: Selection) -> tuple[str, ...]:
             "can only go with --in commoncrawl",
         )
     since, until = options.get("since"), options.get("until")
-    if options["crawl"] and (since or until):
+    if options["crawl"] and (since is not None or until is not None):
         refuse(("since", "until"), "cannot go with --crawl")
     check_period(since, until)
     return tuple(TITLES) if only is None else (only,)

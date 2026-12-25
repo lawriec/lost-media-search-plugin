@@ -187,7 +187,7 @@ class Reader:
     def _read_crawl(self, crawl: Crawl) -> bool:
         """Read one crawl, and tell if no limit stopped the read."""
         index = CrawlIndex(self.client, crawl.id, self._guess, self.window)
-        facts: dict[str, Any] = {"id": crawl.id, "captures": 0, "addresses": 0}
+        facts = dict[str, Any](id=crawl.id, captures=0, addresses=0)
         finished = False
         try:
             finished = self._offer(crawl, index, facts)
@@ -258,7 +258,7 @@ class Reader:
         self.leave(later, "later")
         gave = bool(self.read_crawls)
         failed = any(crawl["reason"] == "failed" for crawl in self.not_read)
-        is_more = left or later or failed or self._too_large
+        is_more = left or later or failed or self._too_large is not None
         state: State = "more" if is_more else "complete"
         if self.error is not None:
             state = "stopped" if gave else "failed"
