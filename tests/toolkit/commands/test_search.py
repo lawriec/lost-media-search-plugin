@@ -9,7 +9,8 @@ import httpx
 import pytest
 from click.testing import CliRunner
 from lost_media_toolkit.commands.cli import main
-from lost_media_toolkit.commands.search import EXAMPLES, SHOWN_ROWS
+from lost_media_toolkit.commands.examples import EXAMPLES
+from lost_media_toolkit.commands.search import SHOWN_ROWS
 from lost_media_toolkit.commands.search_text import SHORT_SNIPPET
 from lost_media_toolkit.models.site_sets import SITE_SETS
 from lost_media_toolkit.models.timestamps import seconds_of
@@ -533,15 +534,13 @@ def test_a_date_operator_goes_to_the_service_and_names_its_option(
 
 @pytest.mark.usefixtures("ledger")
 def test_each_example_of_the_help_is_a_command_that_works(web: FakeWeb) -> None:
-    """A reader copies an example, so each one has only options that the command has."""
-    text = CliRunner().invoke(main, ["search", "--help"]).stdout
-    examples = [line.strip() for line in text.splitlines() if "  lmt search " in line]
+    """The options of each example go together."""
+    examples = EXAMPLES["search"]
     web.add(SEARCH, *(answer("kagi/web") for _ in examples))
 
     results = [CliRunner().invoke(main, shlex.split(line)[1:]) for line in examples]
 
-    assert examples == list(EXAMPLES)
-    assert [result.exit_code for result in results] == [0] * len(EXAMPLES)
+    assert [result.exit_code for result in results] == [0] * len(examples)
 
 
 @pytest.mark.usefixtures("ledger")

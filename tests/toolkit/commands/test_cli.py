@@ -60,7 +60,8 @@ def test_each_command_has_one_full_line_in_the_list(group: str | None) -> None:
     args = ["--help"] if group is None else [group, "--help"]
     result = CliRunner().invoke(main, args)
 
-    lines = result.output.split("Commands:\n")[1].splitlines()
+    section = result.output.split("Commands:\n")[1]
+    lines = section.split("\n\n")[0].splitlines()
     owner = main if group is None else main.commands[group]
     assert isinstance(owner, click.Group)
     assert {line.split()[0] for line in lines} == set(owner.commands)

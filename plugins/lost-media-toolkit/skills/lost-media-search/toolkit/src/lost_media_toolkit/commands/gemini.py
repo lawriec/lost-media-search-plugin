@@ -122,9 +122,7 @@ def ask(**options: Unpack[AskOptions]) -> Result:
     the end, each one with at (in seconds) and time.
 
     For one question about several sources, give only QUESTION as the argument, and
-    at most 10 sources with --source:
-
-    lmt ask "Who speaks, and when?" --source a.mp4 --source b.mp4@0:10-1:05
+    at most 10 sources with --source, as the last example shows.
 
     The range after an @ is in place of --start and --end, and it has the two times.
     A file with a comma in its name needs its own --source.

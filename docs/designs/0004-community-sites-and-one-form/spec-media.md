@@ -210,11 +210,15 @@ The package does the research before it writes the command, and its record is `r
 
 - The help of each command ends with a part "Examples", with two or three complete lines.
   `lmt search` has this part now, and it gives the form.
+  The part comes after the options, so it is the end of the help also for `lmt search`.
+  One table, `commands/examples.py`, has the lines of all commands, and `output.command` prints them.
+  A group that only holds commands, such as `lmt archive`, has no examples of its own.
 - Each example shows one typical task with real values.
   The record `records/2026-12-24-research-messages.md`, section 4, gives candidates.
 - A test finds each example line in each help text and checks it against the real command: the subcommand exists, each option exists, and the values have a valid form.
   The test fails for an example with an option that the command does not have.
-  Proposed: it uses the checker that now checks the `lmt` lines of the skill.
+  It uses the checker that checks the `lmt` lines of the skill, which is in `tests/toolkit/command_lines.py`.
+  The checker of the skill reads only names, so for the values the test also gives the line to the parser of click, which runs no command.
 - This package is the last one of version 4.0.0, so that each example has the final options.
 
 ## Open points

@@ -59,6 +59,7 @@ The toolkit runs on Linux, macOS and Windows.
 
 `lmt <command> --help` gives the options of each command, and the skill does not repeat them.
 The help of most commands also gives the fields of the result and the error codes that need a decision.
+The help of each command ends with the part "Examples", which has two or three full command lines with real values.
 
 ## How a command is made
 
@@ -78,6 +79,9 @@ def captions(**options: Unpack[CaptionsOptions]) -> Result:
 
 - `output.command` adds `--json`, runs the body, and changes each error into its output and its exit code.
   A new command also gets one entry in the table of `log_rules.py`, which tells if it writes a line into the search log, as `docs/investigation.md` tells.
+- `output.command` also puts the examples of the command at the end of its help, from the table of `examples.py`, where a new command gets one entry.
+  An example names only a free work, or a target that this repo also uses in another place.
+  `test_examples.py` fails for a command with no example, and for an example with a command, an option or a value that click does not take, but it does not run the command.
 - `short_help` of `output.command` and of a group is the line in the list of `lmt --help`.
   Click cuts the first sentence of the help when it is too long for this line, so such a command needs a `short_help`.
 - The body calls a service, and returns a `Result` of `models/results.py`, or raises an error of `models/errors.py`.
@@ -86,7 +90,6 @@ def captions(**options: Unpack[CaptionsOptions]) -> Result:
 - `commands/params.py` holds the parameter types that several commands share, as `docs/forms.md` tells.
   It also holds `folder_option` for the investigation folder, `investigation_option`, which is the same option for the paid commands, and `period_options` for `--from` and `--to`.
   `refuse` stops a command for options that do not go together, and `check_period` for a period that starts after its end.
-- `docs/forms.md` gives the one name and the one type of each option, field and error code, and a new command uses them.
 
 ## The layers
 
@@ -95,7 +98,7 @@ A layer imports only the layers below it.
 
 | Layer | Role | Modules |
 | --- | --- | --- |
-| `commands` | The options and the result of each command | `cli.py`, a module for each command in the table above, `archive_options.py`, `archive_text.py`, `forum_search.py`, `forum_text.py`, `search_options.py`, `search_text.py`, `torrent_text.py`, `wiki_comments.py`, `wiki_options.py`, `wiki_text.py`, `output.py`, `log_rules.py` and `params.py` |
+| `commands` | The options and the result of each command | `cli.py`, a module for each command in the table above, `archive_options.py`, `archive_text.py`, `forum_search.py`, `forum_text.py`, `search_options.py`, `search_text.py`, `torrent_text.py`, `wiki_comments.py`, `wiki_options.py`, `wiki_text.py`, `output.py`, `examples.py`, `log_rules.py` and `params.py` |
 | `services` | The logic for one external service or one job | `archives.py`, `archived_page.py`, `page_changes.py`, `wayback_machine.py`, `common_crawl.py`, `crawl_reader.py`, `crawl_index.py`, `crawls.py`, `url_keys.py`, `pages.py`, `html_page.py`, `saved_page.py`, `records.py`, `wiki.py`, `wikidata.py`, `wiki_pages.py`, `wiki_comments.py`, `wiki_api.py`, `community.py`, `community_checks.py`, `proboards.py`, `proboards_page.py`, `reddit_captures.py`, `reddit_page.py`, `site_captures.py`, `post_html.py`, `fandom_discussions.py`, `fandom_api.py`, `frames.py`, `preview_frames.py`, `captions.py`, `clip_match.py`, `compare.py`, `shared_parts.py`, `recording_rows.py`, `sound_marks.py`, `game_names.py`, `torrent.py`, `investigation.py`, `stop_check.py`, `open_steps.py`, `step_points.py`, `report_count.py`, `entry_file.py`, `local_setup.py`, `video_sites.py`, `web_services.py`, `web_page.py`, `gemini.py`, `asked_media.py`, `transcription.py`, `media_source.py`, `model_service.py`, `kagi.py`, `ledger.py`, `search_log.py`, `torrent_indexes.py` and `torrent_rows.py` |
 | `client` | Each boundary to the outside | `http.py`, `policies.py` (the rules for each host), `network.py` (the proxy and the certificates), `ports.py` (a TCP check, and a free port), `process.py`, `ffmpeg.py`, `state.py`, `bittorrent.py` (libtorrent and the swarm), `browser.py` (Playwright and Chromium), `video.py` (PyAV), `contact_sheet.py` (a sheet of pictures with text), `web_file.py` (a video at a URL), `files.py` (the investigation folder) and `terminal.py` (stdin, stdout and stderr) |
 | `models` | The data types, the errors and the configuration | `results.py`, `captures.py`, `timestamps.py`, `codes.py`, `errors.py`, `config.py`, `env_file.py`, `clean_text.py`, `torrent_files.py`, `media.py`, `prices.py`, `search.py`, `site_sets.py`, `threads.py` and `transcript.py` |
@@ -113,7 +116,7 @@ Where a new module goes:
 The contracts of `[tool.importlinter]` in the `pyproject.toml` at the repo root check these rules in each layer:
 
 - The modules of `commands` do not import each other.
-  `cli.py` is above them, `output.py` is below them, and `log_rules.py` and `params.py` are below `output.py`.
+  `cli.py` is above them, `output.py` is below them, and `examples.py`, `log_rules.py` and `params.py` are below `output.py`.
   `archive_options.py` and `archive_text.py` are parts of `archive.py`, `forum_text.py` and `forum_search.py` are parts of `forum.py`, `search_options.py` and `search_text.py` are parts of `search.py` that `forum_search.py` also uses, `torrent_text.py` is a part of `torrent.py`, and `wiki_comments.py`, `wiki_options.py` and `wiki_text.py` are parts of `wiki.py`, because of the file length.
 - The services do not import each other, apart from the modules below them.
   `archives.py`, `archived_page.py` and `page_changes.py` are above the two archive services, because they ask the two.
@@ -126,7 +129,7 @@ The contracts of `[tool.importlinter]` in the `pyproject.toml` at the repo root 
   `model_service.py` and `media_source.py` are the calls of the model service and the media of a question, `asked_media.py` is a part of `gemini.py` because of the file length, and no service other than `gemini.py`, `asked_media.py` and `transcription.py` uses them.
   `torrent_rows.py` is a part of `torrent_indexes.py`, and `shared_parts.py` and `recording_rows.py` are parts of `compare.py`, because of the file length.
   `sound_marks.py` has the marks that `clip_match.py` and `compare.py` share.
-  `open_steps.py`, `step_points.py` and `report_count.py` are parts of `stop_check.py`, and `entry_file.py` below them is the file of lines that `ledger.py` and `search_log.py` share.
+  `open_steps.py`, `step_points.py` and `report_count.py` are parts of `stop_check.py`, and `entry_file.py` below them reads the lines of `INVESTIGATION.md`.
   `ledger.py` and `search_log.py` are files of the investigation, and they are below the services that use them.
 - In `client`, `ports.py`, `state.py` and `terminal.py` are the lowest modules, then `network.py`, `policies.py`, `process.py` and `web_file.py`, then the others, and `contact_sheet.py` above them.
 - In `models`, `transcript.py` and `threads.py` are above the other data types, and those are above `clean_text.py`, which is above `config.py`, `config.py` is above `errors.py`, and `errors.py` is above `codes.py`.
@@ -139,7 +142,7 @@ The commands and the services use these modules for each task that two of them s
 | --- | --- |
 | `models/config.py`, `clean_text.py` | `VERSION`, `gemini_key()`, `require_gemini_key()`, `kagi_key()`, `require_kagi_key()`, `model()`, `mask(url)`, `redact(text)`, `redact_data(data)`, `clean(text)` (a text with no secret, for a file), `KEY_VARIABLES`, `gemini_remedy()`, `kagi_remedy()` and `YT_DLP`, the start command of yt-dlp |
 | `models/errors.py`, `models/codes.py` | The error classes, `Partial` for what a command saved before it stopped, and each code |
-| `models/results.py` | `Result`, `Shown`, `Check`, `service_problem` and `sentence` |
+| `models/results.py` | `Result`, `Shown`, `Check`, `service_problem`, `sentence` and `count_text`, a count with its noun |
 | `models/prices.py`, `services/ledger.py` | The cost of a paid call, and the ledger with the check before the call, as `docs/costs.md` tells |
 | `models/timestamps.py` | `moment`, the time of a timestamp of 4 to 14 digits, `valid_timestamp`, `in_period`, `distance`, `first_second`, `last_second`, `first_day` and `last_day` of a period, `iso` and `iso_time`, a time as ISO 8601, and for a time in media `clock`, `seconds_of` and `media_time` |
 | `client/state.py` | `state_dir`, `ensure`, `held`, `lock`, `pace`, `write_private`, `write_json`, `read_json`, `write_cache`, `read_cache`, `drop_oldest`, `drop_older`, `keep_next_part` and `next_part` (the place of a list that `--resume` continues), and `replace`, which waits up to 1 s while another process has the file open |
@@ -150,7 +153,7 @@ The commands and the services use these modules for each task that two of them s
 | `client/ports.py`, `client/network.py` | `refusal`, the reason why a host does not accept a connection, and `free_port`. `session`, the httpx client with the proxy and the certificates, and `check` |
 | `client/process.py` | `run`, the one place that starts a process, and `temporary_folder`, as `docs/processes.md` tells |
 | `client/ffmpeg.py` | `probe`, the length and the streams of a file, `extract_audio`, `extract_samples`, `extract_for_comparison`, `sound_start` and `cut` |
-| `commands/output.py` | `command`, `usage_error`, `partial`, a result with an error, `count_text`, and `saved` for the lines of a saved file and its text |
+| `commands/output.py` | `command`, `usage_error`, `partial`, a result with an error, and `saved` for the lines of a saved file and its text |
 | `services/pages.py`, `services/sound_marks.py` | The extension, the charset and the text of a page, and `write_text`. `marks`, the marks of a sound for `lmt find-clip` and `lmt compare` |
 
 ### The environment
@@ -274,7 +277,7 @@ The live tests of one run share one `LMT_HOME`, because the time of the last req
 Thus a test writes nothing into the state folder of the user, and two test runs at the same time do not share a lock.
 
 - The tests are in four folders of `tests/toolkit/`, one for each layer.
-  The shared helpers are at the top: `conftest.py`, `fake_web.py`, `fake_browser.py`, `fake_crawls.py`, `kagi_web.py`, `log_run.py`, `crawl_list.py`, `make_media.py`, `count_film.py`, `compared.py`, `media_server.py`, `local_proxy.py`, `model_web.py`, `recorded.py`, `record.py`, `sheet_run.py`, `trimmed.py`, `trimmed_reddit.py` and `swarm.py`, with tests in `test_recorded.py`, `test_trimmed.py` and `test_crawl_list.py`.
+  The shared helpers are at the top: `conftest.py`, `command_lines.py`, `fake_web.py`, `fake_browser.py`, `fake_crawls.py`, `kagi_web.py`, `log_run.py`, `crawl_list.py`, `make_media.py`, `count_film.py`, `compared.py`, `media_server.py`, `local_proxy.py`, `model_web.py`, `recorded.py`, `record.py`, `sheet_run.py`, `trimmed.py`, `trimmed_reddit.py` and `swarm.py`, with tests in `test_recorded.py`, `test_trimmed.py` and `test_crawl_list.py`.
   The folder `recorders/` holds one recorder module for each service.
   The folder `benchmark/` holds the benchmark of the model service, with its tests in `test_benchmark.py`.
   A test of a command goes through the command line, so it is in `commands/`.
@@ -288,8 +291,6 @@ Thus a test writes nothing into the state folder of the user, and two test runs 
   CI does not run those with the mark `live`.
   A person starts the workflow `Live on Windows` for those of `lmt frame` and `lmt doctor`, with `gh workflow run live.yml --ref <branch>`, and `Live readers` runs those of the community sites each week.
 - A fake answer of a service is a recorded answer of the real service, apart from the cases that `docs/recordings.md` gives.
-  That file also tells how the recorder works.
-- `uv run task bench` runs the audio and the video benchmark of the model service, as `docs/model-service.md` tells.
 - ruff and ty check the harness, the toolkit and the tests with one set of rules, and they read the Python version from `requires-python`.
 - The hook `unused code` checks the harness and the toolkit, and `CONTRIBUTING.md` tells how it works.
 - The hook `import layers` checks the layers of "The layers", and that the harness and the toolkit do not import each other.
