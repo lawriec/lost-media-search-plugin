@@ -72,15 +72,6 @@ def test_the_help_of_ask_tells_how_a_range_and_the_detail_work(fact: str) -> Non
     assert fact in help_of("ask")
 
 
-def test_the_help_of_ask_has_an_example_that_a_shell_can_run() -> None:
-    """The example is one full line, with no mark of the help text."""
-    lines = CliRunner().invoke(main, ["ask", "--help"]).stdout.splitlines()
-
-    [example] = [line.split() for line in lines if line.strip().startswith("lmt ask")]
-    assert example[-4:] == ["--source", "a.mp4", "--source", "b.mp4@0:10-1:05"]
-    assert not any("\\" in line for line in lines)
-
-
 @pytest.mark.parametrize(
     "fact",
     [

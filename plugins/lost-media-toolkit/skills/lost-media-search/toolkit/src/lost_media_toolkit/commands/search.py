@@ -28,23 +28,15 @@ from lost_media_toolkit.models.timestamps import iso
 from lost_media_toolkit.services import kagi, ledger
 
 SHOWN_ROWS = 20
-EXAMPLES = (
-    """lmt search '"Pinwheel" Nickelodeon' --to 2011""",
-    "lmt search 'clockman' --site reddit.com/r/lostmedia",
-    """lmt search '"Nickelodeon" schedule' --filetype pdf --from 2005 --to 2010""",
-)
 
 
-def _with_examples_and_sets[F](func: F) -> F:
-    """Put the examples after the paragraph on the query, and the sets at the end."""
-    parts = inspect.cleandoc(func.__doc__ or "").split("\n\n")
-    lines = "\n".join(f"  {example}" for example in EXAMPLES)
-    examples = f"Examples:\n\n\b\n{lines}"
+def _with_sets[F](func: F) -> F:
+    """Put the sets of sites at the end of the text of the help."""
     sets = [
         f"{name}, {each.description}: {', '.join(each.hosts)}."
         for name, each in SITE_SETS.items()
     ]
-    func.__doc__ = "\n\n".join([*parts[:2], examples, *parts[2:], *sets])
+    func.__doc__ = "\n\n".join([inspect.cleandoc(func.__doc__ or ""), *sets])
     return func
 
 
@@ -52,7 +44,7 @@ def _with_examples_and_sets[F](func: F) -> F:
 @click.argument("query")
 @with_options
 @investigation_option
-@_with_examples_and_sets
+@_with_sets
 def search(**options: Unpack[SearchOptions]) -> Result:
     """Search the web.
 

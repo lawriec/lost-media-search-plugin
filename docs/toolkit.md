@@ -58,6 +58,8 @@ The toolkit runs on Linux, macOS and Windows.
 | `lmt doctor` | `doctor.py` | One real call for each tool and service, or for one of them with `--only` | `docs/doctor.md` |
 
 `lmt <command> --help` gives the options of each command, and for `search`, `archive`, `browser`, `text`, `check-stop`, `log`, `wiki`, `forum`, `sheet`, `find-clip`, `compare`, `game-names` and `torrent` also the result fields and the error codes that need a decision, and the skill does not repeat them.
+The help of each command ends with the part "Examples", which has two or three full command lines with real values.
+A group that only holds commands, such as `lmt archive`, has no examples.
 
 ## How a command is made
 
@@ -77,6 +79,9 @@ def captions(**options: Unpack[CaptionsOptions]) -> Result:
 
 - `output.command` adds `--json`, runs the body, and changes each error into its output and its exit code.
   A new command also gets one entry in the table of `log_rules.py`, which tells if it writes a line into the search log, as `docs/investigation.md` tells.
+- `output.command` also puts the examples of the command at the end of its help, from the table of `examples.py`, where a new command gets one entry.
+  An example names only a free work, or a target that this repo also uses in another place.
+  `test_examples.py` fails for a command with no example, and for an example with a command, an option or a value that click does not take, but it does not run the command.
 - `short_help` of `output.command` and of a group is the line in the list of `lmt --help`.
   Click cuts the first sentence of the help when it is too long for this line, so such a command needs a `short_help`.
 - The body calls a service, and returns a `Result` of `models/results.py`, or raises an error of `models/errors.py`.
@@ -94,7 +99,7 @@ A layer imports only the layers below it.
 
 | Layer | Role | Modules |
 | --- | --- | --- |
-| `commands` | The options and the result of each command | `cli.py`, a module for each command in the table above, `archive_options.py`, `archive_text.py`, `forum_search.py`, `forum_text.py`, `search_options.py`, `search_text.py`, `torrent_text.py`, `wiki_comments.py`, `wiki_options.py`, `wiki_text.py`, `output.py`, `log_rules.py` and `params.py` |
+| `commands` | The options and the result of each command | `cli.py`, a module for each command in the table above, `archive_options.py`, `archive_text.py`, `forum_search.py`, `forum_text.py`, `search_options.py`, `search_text.py`, `torrent_text.py`, `wiki_comments.py`, `wiki_options.py`, `wiki_text.py`, `output.py`, `examples.py`, `log_rules.py` and `params.py` |
 | `services` | The logic for one external service or one job | `archives.py`, `archived_page.py`, `page_changes.py`, `wayback_machine.py`, `common_crawl.py`, `crawl_reader.py`, `crawl_index.py`, `crawls.py`, `url_keys.py`, `pages.py`, `html_page.py`, `saved_page.py`, `records.py`, `wiki.py`, `wikidata.py`, `wiki_pages.py`, `wiki_comments.py`, `wiki_api.py`, `community.py`, `community_checks.py`, `proboards.py`, `proboards_page.py`, `reddit_captures.py`, `reddit_page.py`, `site_captures.py`, `post_html.py`, `fandom_discussions.py`, `fandom_api.py`, `frames.py`, `preview_frames.py`, `captions.py`, `clip_match.py`, `compare.py`, `shared_parts.py`, `recording_rows.py`, `sound_marks.py`, `game_names.py`, `torrent.py`, `investigation.py`, `stop_check.py`, `open_steps.py`, `step_points.py`, `report_count.py`, `entry_file.py`, `local_setup.py`, `video_sites.py`, `web_services.py`, `web_page.py`, `gemini.py`, `asked_media.py`, `transcription.py`, `media_source.py`, `model_service.py`, `kagi.py`, `ledger.py`, `search_log.py`, `torrent_indexes.py` and `torrent_rows.py` |
 | `client` | Each boundary to the outside | `http.py`, `policies.py` (the rules for each host), `network.py` (the proxy and the certificates), `ports.py` (a TCP check, and a free port), `process.py`, `ffmpeg.py`, `state.py`, `bittorrent.py` (libtorrent and the swarm), `browser.py` (Playwright and Chromium), `video.py` (PyAV), `contact_sheet.py` (a sheet of pictures with text), `web_file.py` (a video at a URL), `files.py` (the investigation folder) and `terminal.py` (stdin, stdout and stderr) |
 | `models` | The data types, the errors and the configuration | `results.py`, `captures.py`, `timestamps.py`, `codes.py`, `errors.py`, `config.py`, `clean_text.py`, `torrent_files.py`, `media.py`, `prices.py`, `search.py`, `site_sets.py`, `threads.py` and `transcript.py` |
@@ -112,7 +117,7 @@ Where a new module goes:
 The contracts of `[tool.importlinter]` in the `pyproject.toml` at the repo root check these rules in each layer:
 
 - The modules of `commands` do not import each other.
-  `cli.py` is above them, `output.py` is below them, and `log_rules.py` and `params.py` are below `output.py`.
+  `cli.py` is above them, `output.py` is below them, and `examples.py`, `log_rules.py` and `params.py` are below `output.py`.
   `archive_options.py` and `archive_text.py` are parts of `archive.py`, `forum_text.py` and `forum_search.py` are parts of `forum.py`, `search_options.py` and `search_text.py` are parts of `search.py` that `forum_search.py` also uses, `torrent_text.py` is a part of `torrent.py`, and `wiki_comments.py`, `wiki_options.py` and `wiki_text.py` are parts of `wiki.py`, because of the file length.
 - The services do not import each other, apart from the modules below them.
   `archives.py`, `archived_page.py` and `page_changes.py` are above the two archive services, because they ask the two.
@@ -270,7 +275,7 @@ Each test runs in a temporary folder with its own `LMT_HOME`, and `docs/communit
 Thus a test writes nothing into the state folder of the user, and two test runs at the same time do not share a lock.
 
 - The tests are in four folders of `tests/toolkit/`, one for each layer.
-  The shared helpers are at the top: `conftest.py`, `fake_web.py`, `fake_browser.py`, `fake_crawls.py`, `kagi_web.py`, `log_run.py`, `crawl_list.py`, `make_media.py`, `count_film.py`, `media_server.py`, `local_proxy.py`, `model_web.py`, `recorded.py`, `record.py`, `sheet_run.py`, `trimmed.py`, `trimmed_reddit.py` and `swarm.py`, with tests in `test_recorded.py`, `test_trimmed.py` and `test_crawl_list.py`.
+  The shared helpers are at the top: `conftest.py`, `command_lines.py`, `fake_web.py`, `fake_browser.py`, `fake_crawls.py`, `kagi_web.py`, `log_run.py`, `crawl_list.py`, `make_media.py`, `count_film.py`, `media_server.py`, `local_proxy.py`, `model_web.py`, `recorded.py`, `record.py`, `sheet_run.py`, `trimmed.py`, `trimmed_reddit.py` and `swarm.py`, with tests in `test_recorded.py`, `test_trimmed.py` and `test_crawl_list.py`.
   The folder `recorders/` holds one recorder module for each service.
   The folder `benchmark/` holds the benchmark of the model service, with its tests in `test_benchmark.py`.
   A test of a command goes through the command line, so it is in `commands/`.

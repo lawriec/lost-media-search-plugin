@@ -219,12 +219,14 @@ Its text goes out of the skill when this test fails and the WerZatSong project d
 | The toolkit test `test_skill_commands.py` | Each `lmt <command>` in a Markdown file of the skill is a command of the toolkit, each option after it is an option of that command, the template of `INVESTIGATION.md` has the level 2 headings that `techniques/intake-and-records.md` describes, and each `curl` line to a web address sends the User-Agent of the product |
 | The toolkit test `test_investigation.py` | `INVESTIGATION.md` holds the stop rule and the condition of a `done` avenue of `SKILL.md`, the four reasons of a stop in the words of the stop rule, and the forms of an avenue, a form of the target, a step for the user and a finding, and the sections of a contact record, that `techniques/intake-and-records.md` gives, with the states, the mark of a possible breakthrough, and the headings of the brief. The form of the alignment has each depth of `SKILL.md` |
 | The toolkit tests `test_check_stop.py`, `test_check_stop_state.py`, `test_check_stop_open_steps.py` and `test_check_stop_points.py` | `lmt check-stop` reads the sections, the five states, the lines of the state, the four reasons and the form of an entry of the template, and the forms of a depth, a lead, a finding and a dead end |
+| The toolkit test `test_examples.py` | Each command and each option in an example of the help exists, with the same check as in `test_skill_commands.py`, and click takes each value |
 | The toolkit test `test_help.py` | The help of a command holds each fact that the skill leaves to it |
 | The toolkit test `test_skill_scripts.py` | The line for closed captions and the line for an old encoding give the correct result on made samples. Python knows each encoding of the table |
 
 The Markdown link check does not see a path in a code span, so the hook `skill structure` checks such paths.
 The toolkit test reads `lmt` and the next word as a command, also in prose.
 It reads the long options after the command up to the end of its code span or line, or to `|`, `;`, `&` or `#`, so give an option in the same code span as its command.
+Such a mark in quotes does not end the command.
 So in prose about the toolkit, put `lmt` in a code span.
 The hook `skill structure` reads each `!` before a backtick as a shell injection of one harness, so write a name that ends with `!` outside a code span.
 

@@ -11,7 +11,7 @@ With no key, the command stops with `no_key` (3), and the agent uses the web sea
 
 | Module | Role |
 | --- | --- |
-| `commands/search.py` | The help with its examples, the warning for an empty result, and the result |
+| `commands/search.py` | The help with the sets of sites, the warning for an empty result, and the result |
 | `commands/search_text.py` | The line of a result, the short snippet, and the warnings for dates, also for `lmt forum search` |
 | `commands/search_options.py` | The options, the checks of their combinations, and the query that they make |
 | `services/kagi.py` | The request, the reading of the answer, the errors, and the key check of `lmt doctor` |
