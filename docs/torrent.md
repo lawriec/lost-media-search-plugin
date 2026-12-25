@@ -147,3 +147,13 @@ It sends nothing to a swarm, so no peer sees the IP address of the user.
 - **RSS** goes through `defusedxml`, because the XML comes from an unknown site.
 - **Knaben** is not in the list.
   Its interface `https://api.knaben.org/v2/search` gave only rows of The Pirate Bay, Nyaa and YTS for two free films, and none of Rutracker or 1337x.
+
+## The tests
+
+- The torrent tests use the local swarm of `tests/toolkit/swarm.py`: a seeder and an HTTP tracker on 127.0.0.1, with no DHT, so they use no network.
+  The fixture `local_network` gives the settings of `swarm.local_settings`, with a free port on 127.0.0.1, to each `lt.session` of the toolkit.
+  A torrent test replaces only libtorrent, its import, the clock, or the name of the platform, and not a function of the toolkit.
+  For example, a subclass of `lt.session` gives an alert late and moves the clock past the wait, or sends SIGTERM during the download.
+  The live tests use the free film Sintel of the Blender Foundation.
+- The stub file of libtorrent declares its classes with a metaclass that ty does not accept.
+  Thus ty refuses each property of `torrent_status`, `info_hash_t` and `stats_metric`, and the toolkit uses methods in their place, for example `torrent_file()` and `file_progress()`.

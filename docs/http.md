@@ -31,6 +31,8 @@ Chromium sends the requests of `lmt browser`, as `docs/browser.md` tells.
 - `download` writes a body to a temporary file a part at a time, and puts it at its path only when the full body arrived.
   Its `allow` names statuses that are not a success but still have a body to keep, such as an archived 404 page.
   After an error, there is no file.
+- A redirect gets no wait of its own.
+  For example, a zip file of `archive.org` comes from a server such as `ia800406.us.archive.org`.
 - `get_part` gets a range of bytes of a file.
   A server that ignores the range gives the code `no_range`, and the client does not read the full file.
 - `post` sends JSON data, or the bytes of a file when `body` is a `Path`.

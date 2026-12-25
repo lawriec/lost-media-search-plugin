@@ -82,8 +82,8 @@ def comments(wiki: str, titles: tuple[str, ...], out: Path | None) -> Result:
     does not tell if a comment has an edit.
 
     missing is true for a page that does not exist, and an article with no comments has
-    an empty list. not_read has the titles after an error, and the pages that are no
-    article. The command follows a redirect.
+    an empty list. not_read has title and code for each title after an error. For a page
+    that is no article, code is null. The command follows a redirect.
 
     Fandom gives 20 comments with each request, and one request each 5 seconds. So an
     article with 1,000 comments needs more than 4 minutes.
@@ -112,7 +112,8 @@ def comments(wiki: str, titles: tuple[str, ...], out: Path | None) -> Result:
             text.encode(errors="backslashreplace"),
             out=out,
         )
-    left = f"Not read: {' | '.join(found.not_read)}" if found.not_read else None
+    names = " | ".join(each["title"] for each in found.not_read)
+    left = f"Not read: {names}" if names else None
     where = "no comments" if path is None else f"The text: {path}"
     lines = [
         f"{summary}.",

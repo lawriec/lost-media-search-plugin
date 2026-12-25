@@ -89,6 +89,10 @@ Use this for a site that you do not know, before you read its pages.
 - **The HTML.**
   Read the HTML, and not only the text.
   The addresses of images, sounds, videos and players are only in the HTML.
+  `lmt text <HTML file>` lists each link of the page, with its text and its address.
+- **A page with frames.**
+  Many pages of about 1996 to 2005 have no text of their own, but only the addresses of their frames.
+  `lmt text <HTML file>` gives these addresses, and `lmt archive get` gets each one.
 - **The date.**
   The nearest capture can be years away, so read the `warnings`.
 - **An incomplete capture.**
@@ -184,6 +188,7 @@ curl -sL -m 120 -A "lost-media-toolkit" "https://wayback.archive-it.org/all/time
 - Each line gives the address and the date of one capture.
 - For the original HTML, put `id_` after the timestamp in the address of the capture.
   When the address has `mp_` there, put `id_` in its place.
+  Save it to a file, and read it with `lmt text <HTML file>`.
 - Trap: an answer that is an HTML page is a refusal, and not an empty list.
 - Trap: the front page of a large site can give a list of 50 MB or more, so ask for the exact page.
 - **More archives with such a list**: `https://raw.githubusercontent.com/oduwsdl/MemGator/master/docs/archives.json` gives the address `timemap` of each.

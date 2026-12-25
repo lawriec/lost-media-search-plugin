@@ -105,6 +105,7 @@ curl -sG -A "lost-media-toolkit" "https://groups.google.com/g/alt.video.tape-tra
 
 - **Read the result.**
   It is an HTML page of about 1 MB with 30 threads.
+  Save it, and `lmt text <HTML file>` gives the first lines and the address of each thread.
   A thread has the address `https://groups.google.com/g/<group>/c/<thread>`, and a message has `/m/<message>` after it.
 - **Search all groups.**
   This search sends a reader with no account to the log-in page (checked 2026-12).

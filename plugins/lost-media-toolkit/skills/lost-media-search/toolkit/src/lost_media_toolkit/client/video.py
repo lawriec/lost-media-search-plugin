@@ -275,15 +275,22 @@ def _drawn(shot: Shot, pixels: str) -> av.VideoFrame:
     return chain.vpull()
 
 
-def image_file(shot: Shot, image_format: str) -> ImageFile:
-    """Give the picture of a shot as the bytes of a PNG or JPEG file."""
+def encoded(image: av.VideoFrame, image_format: str) -> bytes:
+    """Give a picture as the bytes of a PNG or JPEG file.
+
+    The picture has the pixel format of the encoder in `ENCODERS`.
+    """
     name, pixels = ENCODERS[image_format]
-    image = _drawn(shot, pixels)
     encoder = av.CodecContext.create(name, "w")
     encoder.width, encoder.height = image.width, image.height
     encoder.pix_fmt, encoder.time_base = pixels, image.time_base
     # The best quality of a JPEG image.
     encoder.options = {"qmax": "2"}
     packets = [*encoder.encode(image), *encoder.encode(None)]
-    data = b"".join(bytes(packet) for packet in packets)
-    return ImageFile(data, image.width, image.height)
+    return b"".join(bytes(packet) for packet in packets)
+
+
+def image_file(shot: Shot, image_format: str) -> ImageFile:
+    """Give the picture of a shot as the bytes of a PNG or JPEG file."""
+    image = _drawn(shot, ENCODERS[image_format][1])
+    return ImageFile(encoded(image, image_format), image.width, image.height)
