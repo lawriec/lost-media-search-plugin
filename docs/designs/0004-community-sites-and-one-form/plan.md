@@ -169,6 +169,7 @@ A new question goes onto the list for the end, as the section "When the build st
   The section on the forum of [spec-community-sites.md](spec-community-sites.md) has the answer.
 - Which sites a GitHub runner can reach (L3).
 - If Arctic Shift answers (L3).
+  It did not, and the section "Reddit" of the same specification has the answer.
 - The technique of `lmt compare` and its thresholds (L6).
 - The limits of the model service for several sources (L7).
 - If `yt-dlp` gives the preview pictures of YouTube, and which code makes the text of a saved page (L8).

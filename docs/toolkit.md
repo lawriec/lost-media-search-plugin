@@ -153,7 +153,7 @@ The commands and the services use these modules for each task that two of them s
 
 | Variable | Use | Default |
 | --- | --- | --- |
-| `KAGI_API_KEY` | The key for `search` | None: this command stops with exit code 3 and names the web search of the harness |
+| `KAGI_API_KEY` | The key for `search` and `forum search` | None: these two commands stop with exit code 3 and name the web search of the harness |
 | `GEMINI_API_KEY` | The key for `ask` and `transcribe` | None: these two commands stop with exit code 3 and `gemini_remedy()` |
 | `LMT_GEMINI_MODEL` | The model for `ask` and `transcribe` | `gemini-helium` |
 | `LMT_HOME` | The state folder | The state folder of the platform, from `platformdirs` |
@@ -212,7 +212,7 @@ A record that does not exist or does not parse reads as `None`.
   When the plain text has more than 4,000 characters or more than 25 items, the full text goes to a `.txt` file, and stdout gives the heading, the first 5 items and the path.
   With `--json`, the full result goes to a `.json` file, the list in `result` keeps the first 5 items, `files` names the file, and `summary` gives the count and the path.
   A command that sets `whole` keeps its text on stdout: `lmt doctor` and `lmt check-stop`, because the agent needs each check and each point, `lmt log` with at most 25 entries, and `lmt archive summary`, which writes its own file.
-  A command that sets `shown` always writes the file, and stdout gives the lines and the data of `shown`: `lmt search` with 20 rows and short snippets, `lmt log` with the last 25 of more entries, and `lmt wiki page`, `item` and `comments` when a list has more than 25 rows.
+  A command that sets `shown` always writes the file, and stdout gives the lines and the data of `shown`: `lmt search` with 20 rows and short snippets, `lmt forum search` with 10 such rows for each site, `lmt log` with the last 25 of more entries, and `lmt wiki page`, `item` and `comments` when a list has more than 25 rows.
   `note` of `shown` is the text before the path of the file, and `more` holds lines that follow the items in the text file.
   `last_line` ends the plain text on stdout, also when the items go to a file.
 - When the file cannot be written, for example in a read-only folder, stdout holds the full result, with a warning.

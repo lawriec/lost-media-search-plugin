@@ -14,8 +14,8 @@ The table has each option for a thing that more than one command can have, and t
 | --- | --- | --- | --- |
 | `--out PATH` | The file or the folder of the result | `archive get`, `browser`, `captions`, `frame`, `log`, `torrent get`, `transcribe`, `wiki page`, `wiki comments`, `forum thread` | `files.check_out` before the first request, and `files.result_path`. `torrent get` makes its folder only after the check of the selection. `log` writes only over a file that it wrote itself |
 | `--limit N` | The most results, from 1, and from 2 for `archive changes` | `archive list`, `archive changes`, `find-clip`, `frame`, `forum list`, `wiki` | `click.IntRange(min=1)` |
-| `--pages N` | The most pages to read | `forum`, `torrent search` | `click.IntRange` |
-| `--page N` | The page of the results to give, or the first page to read | `forum`, `search` | `click.IntRange` |
+| `--pages N` | The most pages to read | `forum list`, `forum thread`, `torrent search` | `click.IntRange` |
+| `--page N` | The page of the results to give, or the first page to read | `forum list`, `forum thread`, `search` | `click.IntRange` |
 | `--from DATE`, `--to DATE` | A period of dates | `archive`, `forum list`, `forum search`, `log`, `search`, `wiki history`, `wiki log` | `period_options`, and `check_period`. `search` and `forum search` have the type `DAY` |
 | `--at` | A time: of a capture in `archive get`, and in the media in `frame` | `archive get`, `frame` | `CAPTURE_TIME`, `TIMES` |
 | `--start T`, `--end T` | A range in media | `ask`, `frame`, `transcribe` | `TIME` |
@@ -29,7 +29,7 @@ The table has each option for a thing that more than one command can have, and t
 - A time in media and a length of time have the type `TIME`: seconds, `MM:SS` or `HH:MM:SS`, such as `90`, `1:30` or `0:01:30`.
   A decimal part of the seconds is permitted.
 - A date is a year, a month, a day or a time in UTC, such as `2003`, `2003-06`, `2003-06-01` or `2003-06-01T12:30:00Z`.
-  `search` takes no time of a day, because its service filters by full days.
+  `search` and `forum search` take no time of a day, because their service filters by full days.
   Digits only are also permitted.
   So a time of a result and a time in the address of a capture go into the command as they are.
 - A size is a number with `KB`, `MB`, `GB` or `TB`, such as `500MB`, and a number with no unit is in GB.
@@ -52,7 +52,7 @@ The table has each option for a thing that more than one command can have, and t
 | `since`, `until` | The period that the user gave, or the period of a gap, in the same form. A year is `2005` and a month is `2005-06` | `archive`, `forum list`, `forum search`, `search`, `wiki history`, `wiki log` | `timestamps.iso` |
 | `source` | The file or the address that the user gave, as a text | `ask`, `captions`, `frame`, `transcribe --dry-run` | None |
 | `source` of a row in `pages` | The place that gave the page: `live` or `wayback` | `forum thread` | None |
-| `more` | True when the site has more rows that the command did not read | `forum`, `wiki comments` | None |
+| `more` | True when the site has more rows that the command did not read | `forum list`, `forum thread`, `wiki comments` | None |
 | `not_read` | The names or the sites that the command did not read | `forum search`, `wiki comments`, `wiki page` | None |
 | `path` | The main file or folder of a result, or of one row | Each command that writes a file | None |
 | `seconds` | How long a call to a service took | `ask` | None |

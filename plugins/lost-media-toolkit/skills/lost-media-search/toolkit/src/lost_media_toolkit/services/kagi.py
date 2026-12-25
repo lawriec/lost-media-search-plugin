@@ -43,7 +43,7 @@ SERVICE = "kagi"
 URL = "https://kagi.com/api/v1/search"
 NO_RESULTS = "the search gave no results."
 INSTEAD = "use the web search of the harness"
-ADDS = "The key adds `lmt search`"
+ADDS = "The key adds `lmt search` and `lmt forum search`"
 
 # The name of each kind in a request, and the group of the answer that holds it.
 WORKFLOWS = {WEB: "search"}

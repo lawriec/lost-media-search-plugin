@@ -20,8 +20,8 @@ from lost_media_toolkit.models.timestamps import iso
 from lost_media_toolkit.services import wayback_machine
 
 MOST_CAPTURES = 5000
-# Which captures of one page a reader tries, from the newest one. The steps become
-# larger, because the newest captures of a page can all hold the same error page.
+# Which captures of one page a reader tries when it has more, from the newest one. The
+# steps grow, because the newest ones can all hold the same error page.
 TRIED = (0, 1, 3, 7, 15)
 
 
@@ -58,7 +58,13 @@ class SiteCaptures:
         self, captures: Sequence[Capture], read: Callable[[BeautifulSoup], T]
     ) -> Iterator[tuple[T, str]]:
         """Read some of the captures, and give each good page with its time."""
-        for each in [captures[place] for place in TRIED if place < len(captures)]:
+        is_short = len(captures) <= len(TRIED)
+        tried = (
+            captures
+            if is_short
+            else [captures[place] for place in TRIED if place < len(captures)]
+        )
+        for each in tried:
             if not self._works:
                 return
             address = wayback_machine.playback_url(each.timestamp, each.url)

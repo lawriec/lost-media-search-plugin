@@ -50,7 +50,8 @@ def test_each_site_gets_one_search_and_one_group(web: FakeWeb) -> None:
     talk = "https://lostmediaarchive.fandom.com/f/p/4400000000000090693/r/44000"
     post = "https://www.reddit.com/r/lostmedia/comments/1bq1m72/a_title/"
     board = f"https://{FORUM}/board/2/lost-media"
-    web.add(SEARCH, found(thread, board), found(talk), found(post))
+    category = "https://lostmediaarchive.fandom.com/f?catId=646325"
+    web.add(SEARCH, found(thread, board), found(talk, category), found(post))
 
     result = passed("search", WORDS)
 
@@ -64,7 +65,7 @@ def test_each_site_gets_one_search_and_one_group(web: FakeWeb) -> None:
     ]
     assert addresses == [
         [f"https://{FORUM}/thread/9440", None],
-        ["https://lostmediaarchive.fandom.com/f/p/4400000000000090693"],
+        ["https://lostmediaarchive.fandom.com/f/p/4400000000000090693", None],
         ["https://www.reddit.com/r/lostmedia/comments/1bq1m72/"],
     ]
     assert result["groups"][0]["results"][0]["title"] == "A page"
@@ -93,7 +94,9 @@ def test_the_search_log_gets_one_line_with_all_results(web: FakeWeb) -> None:
     [
         ("forum", FORUM),
         ("fandom", FANDOM),
-        ("reddit", REDDIT),
+        ("Reddit", REDDIT),
+        ("reddit,https://www.reddit.com/r/LostMedia/", "reddit.com/r/LostMedia"),
+        ("reddit,reddit.com", "reddit.com"),
         ("reddit.com/r/tipofmytongue", "reddit.com/r/tipofmytongue"),
         ("spongebob.fandom.com/f", "spongebob.fandom.com/f"),
     ],
@@ -170,6 +173,7 @@ def test_with_no_key_the_next_step_is_the_other_way(
     assert (error["exit"], error["code"]) == (SETUP, "no_key")
     assert f"'{WORDS} site:{FORUM}'" in error["next"]
     assert "lmt forum list <board> --match" in error["next"]
+    assert "For the forum and for Fandom" in error["next"]
     assert not web.requests
 
 
@@ -250,4 +254,66 @@ def test_empty_words_send_nothing(web: FakeWeb, words: str) -> None:
 
     assert code != 0
     assert envelope["error"]["code"]
+    assert not web.requests
+
+
+def test_a_ledger_that_fails_keeps_the_paid_answer(web: FakeWeb) -> None:
+    """An earlier failure of the service does not hide this error."""
+    asked = []
+
+    def server(request: httpx.Request) -> httpx.Response:
+        asked.append(request)
+        if len(asked) <= TRIES:
+            return failure(500, "Oops")
+        Path("ledger.jsonl").unlink()
+        Path("ledger.jsonl").mkdir()
+        return found(f"https://{FORUM}/thread/1")
+
+    web.serve("kagi.com", server)
+
+    envelope = failed("search", WORDS)
+
+    assert "ledger" in envelope["error"]["message"]
+    assert "/thread/1" in json.dumps(envelope["result"])
+
+
+def test_a_spending_cap_after_a_failure_is_the_error(web: FakeWeb) -> None:
+    """The user must know that the service stops the key."""
+    limit = [failure(429, "Too many requests.")] * TRIES
+    web.add(SEARCH, *[failure(500, "Oops")] * TRIES, *limit)
+
+    error = failed("search", WORDS)["error"]
+
+    assert (error["exit"], error["code"]) == (LIMIT, "kagi_limit")
+
+
+def test_a_damaged_address_does_not_lose_the_paid_results(web: FakeWeb) -> None:
+    """The row stays, and it has no address of a thread."""
+    web.add(SEARCH, found("https://xn--/x", f"https://{FORUM}/thread/1"))
+
+    [group] = passed("search", WORDS, "--site", "forum")["groups"]
+
+    assert [row["thread_url"] for row in group["results"]] == [
+        None,
+        f"https://{FORUM}/thread/1",
+    ]
+
+
+def test_one_page_in_two_groups_of_the_service_is_one_result(web: FakeWeb) -> None:
+    """The service can give a page also as a video."""
+    page = row(f"https://{FORUM}/thread/1")
+    web.add(SEARCH, groups(search=[page], video=[page]))
+
+    [group] = passed("search", WORDS, "--site", "forum")["groups"]
+
+    assert len(group["results"]) == 1
+
+
+@pytest.mark.parametrize("name", ["forums", "wikis", "x"])
+def test_a_wrong_name_gives_the_names_of_the_sites(web: FakeWeb, name: str) -> None:
+    """The sets of lmt search are not for this command."""
+    result = call("search", WORDS, "--site", name)
+
+    assert result.exit_code == USAGE
+    assert "forum, fandom, reddit" in result.output
     assert not web.requests

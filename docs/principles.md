@@ -55,6 +55,7 @@ The interface of a command:
   The readers of three community sites use the interface that the pages of the site use, because the site documents no other.
   The sites are the forum of the Lost Media Wiki, the Discussions and the article comments of Fandom, and Reddit.
   A live test for each route shows when the site changes it.
+  The reader of Reddit takes the pages only from their captures in the Wayback Machine.
   These sites are too important for a search for lost media to leave out.
   The exception is for the named sites only, and `lmt` gets no general scraper.
 - **An option or syntax.**

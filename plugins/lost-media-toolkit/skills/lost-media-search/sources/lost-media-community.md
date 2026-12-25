@@ -71,15 +71,14 @@ Use these as a test before the plan:
 ## A search of the three sites
 
 `lmt forum search 'claymation commercial'` finds threads of the forum, of the Lost Media Archive and of r/lostmedia.
-It is `lmt search` with the limits to these three sites, so it costs three searches.
+It is `lmt search` with the limits to these three sites, and it makes one paid search for each one.
 
-- `--site` selects one site or a part of one: `--site reddit.com/r/tipofmytongue` or `--site spongebob.fandom.com/f`.
-- `thread_url` of a result is the address for `lmt forum thread`.
+- For unidentified media, search r/tipofmytongue with `--site reddit.com/r/tipofmytongue`.
+- For a franchise, search the Discussions of its wiki, such as `--site spongebob.fandom.com/f`.
 - It finds only a part of the threads, so also search with other words.
-- With no Kagi key, use the web search of the harness with `site:`.
 
 The terms of the three sites forbid automated access, and the risk is the risk of the user.
-`lmt forum` keeps a slow pace for this reason, so do not read these sites with your own code.
+`lmt forum` keeps a slow pace for this reason, so read their threads with it and not with your own code.
 
 ## The forum of the Lost Media Wiki
 

@@ -19,8 +19,10 @@ Proposed:
 | --- | --- | --- |
 | `commands` | `forum.py`, with `forum_text.py` | The options and the results of `lmt forum` |
 | `commands` | `wiki_comments.py`, a part of `wiki.py` | The new subcommand `comments` |
-| `services` | `community.py` | The site of an address, and the three subcommands for each site |
-| `services` | `proboards.py` with `proboards_page.py`, `fandom_discussions.py`, `reddit_captures.py` | One reader for each site: the requests and the parser |
+| `commands` | `forum_search.py`, a part of `forum.py`, and `search_text.py` | The subcommand `search`, and the parts that it shares with `lmt search` |
+| `services` | `community.py`, `community_checks.py` | The site of an address, the three subcommands for each site, and the checks of `lmt doctor` |
+| `services` | `proboards.py` with `proboards_page.py`, `fandom_discussions.py`, `reddit_captures.py` with `reddit_page.py` | One reader for each site: the requests and the parser |
+| `services` | `site_captures.py`, `post_html.py` | What the readers of the forum and of Reddit share |
 | `services` | `fandom_api.py` | The call of `wikia.php` and the text of a post, for the Discussions and the comments of an article |
 | `services` | `wiki_comments.py` | The comments of an article, for CommentStreams and for Fandom |
 | `models` | `threads.py` | `Board`, `Thread`, `Post` and `Quote`, which each reader gives, and the errors that the readers share |
@@ -43,7 +45,7 @@ A subcommand that a site does not have gives the code `not_for_this_site`, exit 
 | Thing | Fields |
 | --- | --- |
 | `Thread` | `site`, `id`, `url`, `title`, `author`, `created`, `last_post`, `replies`, `board`, `first_words`, `sticky` |
-| `Post` | `number`, `id`, `url`, `author`, `created`, `edited`, `text`, `quotes`, `links`, `images`, `removed` |
+| `Post` | `number`, `id`, `url`, `author`, `created`, `edited`, `text`, `quotes`, `links`, `images`, `removed`, `reply_to` |
 | A quote | `author`, `post_url`, `text`, `links`, `images` |
 | `Board` | `site`, `id`, `url`, `name`, `thread_count` |
 
@@ -110,16 +112,25 @@ A subcommand that a site does not have gives the code `not_for_this_site`, exit 
 ### Reddit
 
 - The command sends no request to Reddit.
-- It lists the captures of the thread address in the Wayback Machine, for `www.reddit.com` and `old.reddit.com`, and takes the newest capture with status 200.
-- The record, section 4.3, found three forms of a capture: `shreddit-comment` elements, `div.thing.comment` elements, and a separate part at `/svc/shreddit/comments/`.
-  Proposed: the reader parses the first two forms into posts.
-  For the third form, it gives the text of the first post and a warning that the capture holds no comments.
+- It lists the captures of the thread address in the Wayback Machine, for `www.reddit.com` and `old.reddit.com`, and takes the newest capture with status 200 that holds comments.
+  It tries at most 5 captures, with larger steps to the older ones.
+  With no such capture, it takes the newest one with the first post, and a warning says that the capture holds no comments.
+- The address needs the subreddit and the ID.
+  A short address such as `redd.it/<id>` gives `invalid_input`, because the archive had no capture of it.
+  `--no-archive` and `--page` above 1 also give it, because they leave nothing to read.
+- The reader parses three forms of a page into posts: `shreddit-comment` elements, `div.thing.comment` elements, and the form of about 2018 to 2023, whose facts are in the script `window.___r`.
+  The record, section 4.3, does not name the last one: the build found it in captures from 2020 and 2021.
+- The reader does not read the part at `/svc/shreddit/comments/`.
+  For thread 1clnxrk, that part had 10 comments of 94, and an older capture of the page had 90.
+- `Post` has `reply_to`, the number of the post that a comment answers.
+  Without it, a reader of the file cannot see which answer the author confirmed.
 - The result has `source: wayback` and the time of the capture, and a warning says that later posts are missing.
 - With no good capture, the code is `no_capture`, exit code 4, and the next step is the user and the blind spots.
 - **Arctic Shift.**
   When the Reddit package starts, it sends the two requests of the record, section 4.2, and looks at the headers: an answer from a store (`cf-cache-status: STALE`) does not count.
   If the service answers, `thread` first asks `/api/comments/tree`, and `list` asks `/api/posts/search` for one subreddit.
   If it does not answer, the package builds none of this, and its report proposes an issue.
+  It did not answer on 2026-12-24 at 23:39 UTC, so the package built none of this.
 
 ## lmt forum list
 
@@ -148,13 +159,15 @@ A subcommand that a site does not have gives the code `not_for_this_site`, exit 
 `lmt forum search WORDS [--site NAME] [--from DATE] [--to DATE]`
 
 - The command runs the search of `lmt search` one time for each site, with these limits: `forums.lostmediawiki.com`, `lostmediaarchive.fandom.com/f` and `reddit.com/r/lostmedia`.
-- `--site` takes `forum`, `fandom` or `reddit`, or a part of a site such as `reddit.com/r/tipofmytongue` or `spongebob.fandom.com/f`, and it then sends one request.
+- `--site` takes `forum`, `fandom` or `reddit`, or a part of a site such as `reddit.com/r/tipofmytongue` or `spongebob.fandom.com/f`.
+  It takes one value or more, and each one is one paid request.
 - It is a paid command: it needs the Kagi key and an investigation folder, each request goes into the ledger, and the cost limit applies before the first request.
 - The result has `groups`, one for each site, and each row has the fields of a result of `lmt search`.
   Proposed: a row whose address is a thread also has `thread_url`, the address for `lmt forum thread`.
 - The help and the summary of the result say: "This is `lmt search` with the three community sites."
 - With no key, the code is `no_key`, and the next step names the web search of the harness with `site:`, and `lmt forum list --match`.
-- When one request fails, the other groups stay, and the result is partial.
+- When one request fails, the other groups stay as the partial result of the error, and `not_read` names the sites with no result.
+  After a refusal, a rate limit or a query that the service cannot use, the command sends no more requests.
 
 ## lmt wiki comments
 

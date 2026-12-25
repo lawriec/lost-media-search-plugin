@@ -69,7 +69,7 @@ Those from YouTube to Reddit captures give the state of `network`, which sends n
 | LMW forum | One page of an old thread of the forum of the Lost Media Wiki | `community_checks.py` |
 | Fandom Discussions | The two newest threads of the Lost Media Archive | `community_checks.py` |
 | Reddit captures | One capture of a thread of Reddit in the Wayback Machine. Reddit gets no request | `community_checks.py` |
-| Kagi key | `KAGI_API_KEY` is set, and from which place, with no request, because a search costs money. With no key, the state is `skip`, because only `search` needs it, and `remedy` tells how to get one. A key with a character that is not permitted gives `fail` | `kagi.py` |
+| Kagi key | `KAGI_API_KEY` is set, and from which place, with no request, because a search costs money. With no key, the state is `skip`, because only `search` and `forum search` need it, and `remedy` tells how to get one. A key with a character that is not permitted gives `fail` | `kagi.py` |
 | Gemini key | `GEMINI_API_KEY` is set, and from which place, and a warning when `GOOGLE_API_KEY` is also set. With no key, the state is `skip`, because only `ask` and `transcribe` need it, and `remedy` tells how to get one. A key with a character that is not permitted gives `fail` | `gemini.py` |
 | Gemini model | A lookup of the selected model, and the list of models while the default is in use. With no key, the state is `skip` | `gemini.py` |
 | torrent | Load `libtorrent`. With no extra, the state is `skip` | `torrent.py` |
@@ -78,6 +78,7 @@ Those from YouTube to Reddit captures give the state of `network`, which sends n
 A service has a check when many parts of the skill use it.
 Each community site has one, because its reader uses the pages of the site, and the site can change them on each day.
 The check reads the answer with the parser of the reader, so an answer in an unknown form gives `down`.
+A thread that somebody deleted also gives `down`, because the set-up is still good.
 A video site has one when at least two files of the skill name it, on at least seven lines.
 The torrent indexes have one check together, because such a site often stops or refuses.
 Wikidata has none, because its interface runs on the same system as the one of Wikipedia.

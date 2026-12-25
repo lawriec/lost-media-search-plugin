@@ -140,18 +140,22 @@ So `lmt forum thread` reads a thread only from its captures in the Wayback Machi
 There is no list of threads, and `lmt forum search` finds them.
 
 - The address must have the subreddit and the ID: `/r/<name>/comments/<id>`, with anything after it.
+  A post on a profile has `/user/<name>/` in the place of the subreddit.
   The address of one comment gives the full thread.
   The archive had no capture at `redd.it/<id>` or at `/comments/<id>`, so such an address gives `invalid_input` with no request.
 - The archive keeps `www.reddit.com` and `old.reddit.com` apart, so the reader asks for two lists of captures.
   When one list fails, the reader continues with the other one and gives a warning.
   It uses only the address of a full thread, and not the one of a comment or of the data of the page.
 - The reader takes the newest capture that has comments, from at most 5 tries with larger steps to the older ones.
+  With 5 captures or fewer, it tries each one.
   A capture of the present form often has only the first post, because the page loads its comments later.
   When no tried capture has comments, the newest one with the first post is the result.
+  When a rate limit of the archive stopped the tries, this result is the partial one of the error `rate_limited`.
 - A thread is one page, with `source` `wayback` and `capture_time`.
   `replies` is the count of Reddit, and `last_post` is null when the capture does not have all of the comments.
   A warning then gives the two counts, and names `lmt archive list --match prefix` for the captures of single comments.
 - With no capture that has the thread, the error is `no_capture`, and the next step is the user.
+  When the archive itself failed, the error is the one of the archive.
 - `--page` above 1 and `--no-archive` leave nothing to read, so they give `invalid_input`.
 
 A capture has one of three forms:
@@ -162,7 +166,7 @@ A capture has one of three forms:
 | About 2018 to 2023 | `[data-test-id=post-content]` | In the JSON of `window.___r`, and the text is in the elements |
 | The present one | `shreddit-post` | In the attributes of `shreddit-post` and `shreddit-comment` |
 
-- A page with none of the signs, such as a page that asks for a sign-in, gives way to an older capture.
+- When a page has none of the signs, such as a page that asks for a sign-in, the reader tries an older capture.
 - A removed comment has no author and no text.
   In a capture of 2015 it also has no ID, so its address is the one of the thread.
 
@@ -174,12 +178,13 @@ It sends nothing to the search of a site.
 
 - Each site is one paid request, so each site has its own full list of results.
   `--site` takes the names `forum`, `fandom` and `reddit`, or a part of a site that a reader reads.
+  A place inside another one of the same call gets no request of its own.
 - The command uses the options, the request, the rows, the ledger and the log of `lmt search`.
   `search_options.py` and `search_text.py` hold the parts that the two commands share.
 - `groups` has the results of each site, and `thread_url` of a row is the address for `lmt forum thread`, or null for another page.
 - The cost limit counts all requests before the first one.
 - When the service fails for one site, the command continues with the next one, and `not_read` names the site.
-  After a refusal, a rate limit or a query that the service cannot use, it sends no more.
+  After a refusal, a rate limit, a query that the service cannot use or a ledger that fails, it sends no more, and this error is the one of the command.
   The groups so far are the partial result of the error.
 - With no key, the next step names the web search of the harness with `site:`, and `lmt forum list --match`.
 
@@ -190,7 +195,9 @@ It sends nothing to the search of a site.
 | `unknown_site` | 2 | No reader reads the host of the address |
 | `not_for_this_site` | 2 | The site has no such command, and the next step names another way |
 | `not_found` | 2 | The site does not have the thread, the board or the category |
-| `invalid_input` | 2 | The address is not the one of a thread or of a board, or `--page` is after the end |
+| `invalid_input` | 2 | The address is not the one of a thread or of a board, or `--page` is after the end. For Reddit, also a short address or `--no-archive` |
 | `form_changed` | 4 | A page opened, and the reader does not know its form |
 | `no_capture` | 4 | The Wayback Machine has no capture that holds the thread of Reddit |
 | `bad_answer` | 4 | The forum gave another message in place of the page |
+
+`lmt forum search` also gives the errors of a paid search, which `docs/search.md` and `docs/costs.md` have.

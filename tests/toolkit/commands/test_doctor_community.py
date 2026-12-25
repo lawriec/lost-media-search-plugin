@@ -94,3 +94,13 @@ def test_a_page_with_a_new_form_is_no_good_state(
 
     assert check["state"] == "down"
     assert "does not know its form" in check["detail"]
+
+
+def test_a_deleted_thread_is_no_defect_of_the_set_up(web: FakeWeb) -> None:
+    """The user cannot correct it, so the state is not `fail`."""
+    web.add(ROUTES["LMW forum"], page("thread-missing"))
+
+    check = states("LMW forum")["LMW forum"]
+
+    assert check["state"] == "down"
+    assert "lmt forum search" in check["remedy"]

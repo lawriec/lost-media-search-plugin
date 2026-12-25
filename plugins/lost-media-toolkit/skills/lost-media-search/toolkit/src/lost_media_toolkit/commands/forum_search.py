@@ -31,6 +31,7 @@ from lost_media_toolkit.services.community import PLACES, SiteSearch
 
 SHOWN_ROWS = 10
 IS_SEARCH = "This is `lmt search` with the three community sites"
+IS_LIMITED = "This is `lmt search` with a limit to community sites"
 NOTE = f"These are at most {SHOWN_ROWS} results of each site. All of them are in"
 
 
@@ -40,8 +41,19 @@ class PlaceType(SiteType):
     def convert(
         self, value: str, param: click.Parameter | None, ctx: click.Context | None
     ) -> str:
-        """Give the part of the web to search, or stop with a usage error."""
-        return PLACES.get(value) or super().convert(value, param, ctx)
+        """Give the part of the web to search, or stop when no reader reads it."""
+        place = PLACES.get(value.lower())
+        if place is not None:
+            return place
+        if "." not in value:
+            names = ", ".join(PLACES)
+            self.fail(
+                f"'{value}' is not one of {names}, and not a part of a site such as "
+                "reddit.com/r/tipofmytongue.",
+                param,
+                ctx,
+            )
+        return super().convert(value, param, ctx)
 
 
 class ForumSearchOptions(TypedDict):
@@ -105,7 +117,7 @@ def search(**options: Unpack[ForumSearchOptions]) -> Result:
     the first call. When one call fails, the groups of the others are the partial
     result, and not_read names the sites with no result.
     """
-    places = tuple(dict.fromkeys(options["site"] or PLACES.values()))
+    places = _apart(options["site"] or tuple(PLACES.values()))
     for place in places:
         community.site_of(place)
     query = question(
@@ -125,9 +137,9 @@ def search(**options: Unpack[ForumSearchOptions]) -> Result:
         if error.code == "no_key":
             error.next_step = (
                 "use the web search of the harness with site:, such as "
-                f"'{query.text} site:{places[0]}', and read the newest threads with "
-                "`lmt forum list <board> --match <words>`. The key is optional, and "
-                "`lmt doctor` tells how to get one."
+                f"'{query.text} site:{places[0]}'. For the forum and for Fandom, "
+                "`lmt forum list <board> --match <words>` also finds the newest "
+                "threads. The key is optional, and `lmt doctor` tells how to get one."
             )
         raise
     book = ledger.of_investigation("forum search", options["investigation"])
@@ -147,6 +159,16 @@ def search(**options: Unpack[ForumSearchOptions]) -> Result:
             text="\n".join(filter(None, (kept.text, paid.text))),
         )
     raise searched.failure
+
+
+def _apart(places: tuple[str, ...]) -> tuple[str, ...]:
+    """Leave out a place that is a part of another one, because each one costs money."""
+    known = {place.lower(): place for place in places}
+    return tuple(
+        place
+        for folded, place in known.items()
+        if not any(folded.startswith(f"{other}/") for other in known)
+    )
 
 
 def _lines(
@@ -188,7 +210,9 @@ def _result(options: ForumSearchOptions, searched: SiteSearch) -> Result:
         for place, rows in searched.found.items()
     ]
     count = sum(map(len, searched.found.values()))
-    summary = f"{', '.join(counts)} for '{facts['query']}'. {IS_SEARCH}"
+    is_full = [*searched.found, *searched.not_read] == list(PLACES.values())
+    kind = IS_SEARCH if is_full else IS_LIMITED
+    summary = f"{', '.join(counts)} for '{facts['query']}'. {kind}"
     shown = Shown(
         lines=list(_lines(searched, most=SHOWN_ROWS, full=False)),
         data={**facts, "groups": _groups(searched, short_fields, SHOWN_ROWS)},

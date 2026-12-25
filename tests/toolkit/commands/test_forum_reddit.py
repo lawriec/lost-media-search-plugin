@@ -19,8 +19,8 @@ from tests.toolkit.recorded import answer
 
 THREAD = "https://www.reddit.com/r/lostmedia/comments/1bq1m72/"
 SLUG = "partially_lost_kids_in_the_hall_sketch_that_was/"
-OLDER_THREAD = "https://www.reddit.com/r/lostmedia/comments/k04hqo/"
-SCRIPT_THREAD = "https://www.reddit.com/r/tipofmytongue/comments/3aprtu/"
+THREAD_OF_2020 = "https://www.reddit.com/r/lostmedia/comments/k04hqo/"
+THREAD_OF_2015 = "https://www.reddit.com/r/tipofmytongue/comments/3aprtu/"
 NO_COMMENTS = "https://www.reddit.com/r/lostmedia/comments/1clnxrk/"
 HEADER = [
     "urlkey",
@@ -84,7 +84,8 @@ def test_a_thread_comes_from_its_newest_capture_and_reddit_gets_no_request(
     result = passed("thread", f"{THREAD}{SLUG}?utm_source=share")
 
     asked = [each.url.params["url"] for each in web.to(CDX)]
-    assert asked == [THREAD, THREAD.replace("www.", "old.")]
+    prefix = THREAD.rstrip("/")
+    assert asked == [prefix, prefix.replace("www.", "old.")]
     [capture] = web.to(PLAYBACK)
     assert f"/web/{NEWEST}id_/https://old.reddit.com/" in str(capture.url)
     assert {each.url.host for each in web.requests} == {"web.archive.org"}
@@ -129,9 +130,9 @@ def test_a_comment_has_its_time_its_edit_and_the_post_that_it_answers(
 
 def test_a_page_of_2018_to_2023_has_its_facts_in_a_script(web: FakeWeb) -> None:
     """The text and the links are in the elements."""
-    captured(web, page("middle"), address=OLDER_THREAD)
+    captured(web, page("middle"), address=THREAD_OF_2020)
 
-    result = passed("thread", OLDER_THREAD)
+    result = passed("thread", THREAD_OF_2020)
 
     text = read(result)
     assert result["thread"]["title"] == "Missing 'Planes' short."
@@ -145,16 +146,16 @@ def test_a_page_of_2018_to_2023_has_its_facts_in_a_script(web: FakeWeb) -> None:
 
 def test_a_removed_comment_of_an_old_capture_can_have_no_id(web: FakeWeb) -> None:
     """Its reply still names it, and its address is the one of the thread."""
-    captured(web, page("old-2015"), address=SCRIPT_THREAD)
+    captured(web, page("old-2015"), address=THREAD_OF_2015)
 
-    text = read(passed("thread", SCRIPT_THREAD))
+    text = read(passed("thread", THREAD_OF_2015))
 
     assert head_of(text, 1).endswith(
         "2015-06-22T14:46:46Z | edited 2015-06-23T08:16:56Z"
     )
     removed = text.split("--- #4 ")[1].split("--- #5 ")[0]
     assert "| no name | 2015-06-23T04:18:56Z" in removed
-    assert f"{SCRIPT_THREAD}\n" in removed
+    assert f"{THREAD_OF_2015}\n" in removed
     assert head_of(text, 5).endswith("| reply to #4")
 
 
@@ -182,7 +183,7 @@ def test_a_thread_with_no_captured_comment_gives_its_first_post(web: FakeWeb) ->
     assert result["thread"]["last_post"] is None
     warnings = " ".join(envelope["warnings"])
     assert "counts 94 comments, and the capture holds none of them" in warnings
-    assert f"`lmt archive list {NO_COMMENTS} --match prefix`" in warnings
+    assert f"`lmt archive list {NO_COMMENTS.rstrip('/')} --match prefix`" in warnings
 
 
 def test_a_complete_thread_has_the_time_of_its_last_post(web: FakeWeb) -> None:
@@ -247,13 +248,22 @@ def test_a_post_that_names_another_thread_gives_its_address(web: FakeWeb) -> Non
     assert f"- {other}" in first
 
 
-def test_a_text_that_a_moderator_removed_is_a_removed_post(web: FakeWeb) -> None:
+@pytest.mark.parametrize("name", ["old", "present"])
+@pytest.mark.parametrize("words", ["[removed]", "[ Removed by Reddit ]"])
+def test_a_text_that_a_moderator_removed_is_a_removed_post(
+    web: FakeWeb, name: str, words: str
+) -> None:
     """Reddit writes a word in the place of the text."""
-    captured(web, page("old", ("Very refreshing post and write up", "[removed]<!--")))
+    whole = (
+        "Very refreshing post and write up. It\N{RIGHT SINGLE QUOTATION MARK}s such a "
+        "shame that threads like this have mostly disappeared from this sub."
+    )
+    captured(web, page(name, (whole, words)))
 
     text = read(passed("thread", THREAD))
 
-    assert "[removed]" not in text
+    assert words not in text
+    assert "removed" in text.split("--- #2 ")[1].split("--- #3 ")[0]
 
 
 def test_a_removed_comment_of_the_middle_form_has_no_text(web: FakeWeb) -> None:
@@ -263,9 +273,9 @@ def test_a_removed_comment_of_the_middle_form_has_no_text(web: FakeWeb) -> None:
         '"isDeleted": true, "p": ""',
     )
     change = ('"p": ""', '"parentId": "t1_gdfx7du"')
-    captured(web, page("middle", marks, change), address=OLDER_THREAD)
+    captured(web, page("middle", marks, change), address=THREAD_OF_2020)
 
-    text = read(passed("thread", OLDER_THREAD))
+    text = read(passed("thread", THREAD_OF_2020))
 
     assert "not the only one" not in text
     assert head_of(text, 3).endswith("| reply to #2")
@@ -276,8 +286,8 @@ def test_a_removed_comment_of_the_middle_form_has_no_text(web: FakeWeb) -> None:
     [
         ("present", THREAD, ('slot="comment"', 'slot="reply"')),
         ("present", THREAD, ("post-title=", "title=")),
-        ("middle", OLDER_THREAD, ('data-test-id="comment"', 'data-test-id="reply"')),
-        ("middle", OLDER_THREAD, ("numComments", "count")),
+        ("middle", THREAD_OF_2020, ('data-test-id="comment"', 'data-test-id="reply"')),
+        ("middle", THREAD_OF_2020, ("numComments", "count")),
         ("old", THREAD, ("tagline", "line")),
     ],
 )
@@ -306,7 +316,8 @@ def test_a_thread_with_no_good_capture_has_its_own_code(web: FakeWeb) -> None:
     error = failed("thread", THREAD)["error"]
 
     assert (error["exit"], error["code"]) == (4, "no_capture")
-    assert "no good capture that holds the full thread" in error["message"]
+    assert "tried 1 of 1 captures" in error["message"]
+    assert "none of them holds the thread" in error["message"]
 
 
 def test_only_the_address_of_a_full_thread_is_a_capture_of_it(web: FakeWeb) -> None:
@@ -320,7 +331,7 @@ def test_only_the_address_of_a_full_thread_is_a_capture_of_it(web: FakeWeb) -> N
             ("20250101000000", f"{base}/a_title.json"),
             ("20250101000000", f"{base}.json"),
             ("20250101000000", f"{base}5/another_thread/"),
-            ("20250101000000", "https://[/"),
+            ("20250101000000", "https://a:b/"),
         ),
         json_answer([]),
     )
@@ -329,7 +340,7 @@ def test_only_the_address_of_a_full_thread_is_a_capture_of_it(web: FakeWeb) -> N
 
     assert error["code"] == "no_capture"
     assert "no capture of the full thread" in error["message"]
-    assert f"`lmt archive list {THREAD} --match prefix`" in error["next"]
+    assert f"`lmt archive list {base} --match prefix`" in error["next"]
     assert not web.to(PLAYBACK)
 
 
@@ -390,3 +401,90 @@ def test_the_text_output_names_the_source(web: FakeWeb) -> None:
 
     assert result.exit_code == 0
     assert "1 page came from the Wayback Machine" in result.stderr
+
+
+def test_a_comment_about_a_removed_comment_keeps_its_text(web: FakeWeb) -> None:
+    """Only the line in the place of a text tells that a comment is removed."""
+    words = "Comment removed by moderators, said the uploader"
+    captured(web, page("present", ("Very refreshing post and write up", words)))
+
+    assert words in read(passed("thread", THREAD))
+
+
+def test_a_button_above_the_text_of_a_moderator_is_no_text(web: FakeWeb) -> None:
+    """The present form has the text of a moderator below such a button."""
+    words = "Very refreshing post and write up."
+    button = (
+        '<faceplate-tracker>Announcement <a href="#">Read More</a></faceplate-tracker>'
+    )
+    note = f"<shreddit-mod-comment>{button}<p>{words}</p></shreddit-mod-comment>"
+    captured(web, page("present", (words, note)))
+
+    text = read(passed("thread", THREAD))
+
+    assert words in text
+    assert "Read More" not in text
+
+
+def test_a_post_that_reddit_removed_has_no_text(web: FakeWeb) -> None:
+    """The script of the middle form tells it, and the page has no text."""
+    removed = ('"source": null', '"source": null, "removedByCategory": "reddit"')
+    body = ("RichTextJSON-root", "other")
+    kept = ('data-test-id="comment"', 'data-test-id="comment" id="c"')
+    captured(web, page("middle", removed, body, kept), address=THREAD_OF_2020)
+
+    first = read(passed("thread", THREAD_OF_2020)).split("--- #2 ")[0]
+
+    assert "removed" in first.split("--- #1 ")[1]
+
+
+def test_one_picture_in_two_sizes_is_one_picture(web: FakeWeb) -> None:
+    """A gallery has a link to the large one, and shows a small one."""
+    large = "https://preview.redd.it/c.png?width=4032"
+    small = "https://preview.redd.it/c.png?width=960"
+    media = f'<a href="{large}">x</a><img src="{small}"/></shreddit-post>'
+    captured(web, page("present", ("</shreddit-post>", media)))
+
+    first = read(passed("thread", THREAD)).split("--- #2 ")[0]
+
+    assert large in first
+    assert small not in first
+
+
+def test_a_rate_limit_after_the_first_post_is_not_silent(web: FakeWeb) -> None:
+    """An older capture can have the comments, so the read is not complete."""
+    limit = httpx.Response(429, headers={"Retry-After": "500"})
+    captured(web, page("no-comments"), limit, address=NO_COMMENTS)
+
+    envelope = failed("thread", NO_COMMENTS)
+
+    assert envelope["error"]["code"] == "rate_limited"
+    assert envelope["result"]["pages"][0]["posts"] == 1
+
+
+def test_each_capture_of_a_short_list_is_tried(web: FakeWeb) -> None:
+    """The steps to older captures are only for a long list."""
+    nothing = [html_answer(200, "<html>Log in</html>") for _ in range(4)]
+    captured(web, *nothing, page("present"))
+
+    assert passed("thread", THREAD)["pages"][0]["capture_time"].startswith("2021")
+
+
+def test_a_long_list_tells_how_many_captures_were_not_tried(web: FakeWeb) -> None:
+    """Another capture can have the comments."""
+    many = [page("no-comments") for _ in range(6)]
+    captured(web, *many, address=NO_COMMENTS)
+
+    _code, envelope = run("thread", NO_COMMENTS)
+
+    assert "tried 5 of 6 captures" in " ".join(envelope["warnings"])
+
+
+def test_a_profile_has_one_form_of_its_address(web: FakeWeb) -> None:
+    """Reddit has the same post at two addresses, and the archive has the long one."""
+    address = "https://www.reddit.com/user/somebody/comments/1bq1m72/"
+    captured(web, page("present"), address=address)
+
+    result = passed("thread", address.replace("/user/", "/u/"))
+
+    assert result["thread"]["url"] == address

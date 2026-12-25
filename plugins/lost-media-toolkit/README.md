@@ -50,6 +50,10 @@ uvx --python 3.13 --from "<skill folder>/toolkit" lmt <command>
 - `lmt doctor` tells which tools and services work from your computer.
 - `lmt --help` lists the commands.
 
+The terms of the forum of the Lost Media Wiki, of Fandom and of Reddit forbid automated access.
+`lmt forum` and `lmt wiki` read these sites with a slow pace, and the risk is yours: a site can block your address.
+A thread of Reddit comes only from old captures in the Wayback Machine, so many threads are not readable.
+
 ## The keys
 
 `lmt search` and `lmt forum search` search the web, and they need the key `KAGI_API_KEY`.

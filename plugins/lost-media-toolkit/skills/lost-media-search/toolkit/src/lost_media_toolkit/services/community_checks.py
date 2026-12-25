@@ -11,8 +11,6 @@ from lost_media_toolkit.models.errors import ToolkitError
 from lost_media_toolkit.models.results import Check, DoctorCheck, service_problem
 from lost_media_toolkit.services import fandom_discussions, proboards, reddit_captures
 
-WIKI = "lostmediaarchive.fandom.com"
-
 
 @dataclass(frozen=True)
 class Route:
@@ -36,9 +34,9 @@ ROUTES = (
     ),
     Route(
         "Fandom Discussions",
-        WIKI,
+        fandom_discussions.ARCHIVE,
         lambda client: fandom_discussions.board(
-            client, httpx.URL(f"https://{WIKI}/f"), 1, size=2
+            client, httpx.URL(f"https://{fandom_discussions.ARCHIVE}/f"), 1, size=2
         ),
         "the wiki gives its newest threads.",
         "Search with `lmt forum search <words> --site fandom`, and give the link of a "
@@ -61,6 +59,9 @@ def check_route(route: Route) -> Check:
         with http.Client(probe=True) as client:
             route.read(client)
     except ToolkitError as error:
+        if error.code == "not_found":
+            # Somebody can delete the thread, and the set-up is then still good.
+            return Check(route.name, "down", error.message, route.instead)
         return service_problem(
             route.name, error, hosts=route.host, instead=route.instead
         )

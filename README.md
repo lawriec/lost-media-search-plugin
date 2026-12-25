@@ -273,7 +273,7 @@ This includes the terms of a site that you sign in to, and the copyright of a fi
 
 The terms of the forum of the Lost Media Wiki, of Fandom and of Reddit forbid automated access.
 `lmt forum` reads the three sites, and `lmt wiki` also reads the wikis of Fandom.
-The toolkit gives its true name, keeps a slow pace, and sends no request to Reddit itself.
+The toolkit gives its true name and keeps a slow pace, and `lmt forum` sends no request to Reddit itself.
 The risk is yours: a site can block your address.
 
 Read the approvals in the brief before you agree.

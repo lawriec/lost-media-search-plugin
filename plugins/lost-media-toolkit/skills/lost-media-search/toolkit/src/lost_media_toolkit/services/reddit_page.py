@@ -25,8 +25,12 @@ OWN_ADDRESS = re.compile(
 PICTURE = re.compile(r"https://(?:i|preview)\.redd\.it/(?!award_images/)")
 FACTS = "window.___r = "
 NO_AUTHOR = "[deleted]"
-# The text in the place of a post that its author or a moderator took away.
-GONE = re.compile(r"\[(?:deleted|removed)\]|Comment (?:deleted|removed) by .*")
+# The text in the place of a post that its author, a moderator or Reddit took away.
+GONE = re.compile(r"\[(?:deleted|removed)\]|\[ Removed by Reddit \]")
+# The present form has such a line in the place of the element with the text.
+GONE_LINE = re.compile(r"Comment (?:deleted|removed) by .*")
+# A button above the text of a moderator.
+NO_TEXT = "shreddit-mod-comment > faceplate-tracker"
 COUNT = re.compile(r"[0-9]+")
 
 
@@ -134,14 +138,16 @@ def _with_media(first: Post, page: _Page) -> Post:
     ]
     if "://" in page.target and f"/comments/{first.id}" not in page.target:
         outside.insert(0, page.target)
-    images = dict.fromkeys(
-        [*first.images, *(each for each in [*outside, *sources] if PICTURE.match(each))]
-    )
+    pictures = [each for each in [*outside, *sources] if PICTURE.match(each)]
+    images: dict[str, str] = {}
+    for each in [*first.images, *pictures]:
+        # The page has one picture in more than one size.
+        images.setdefault(each.partition("?")[0], each)
     kept = dict.fromkeys([*first.links, *outside])
     return replace(
         first,
-        links=tuple(each for each in kept if each not in images),
-        images=tuple(images),
+        links=tuple(each for each in kept if each not in pictures),
+        images=tuple(images.values()),
     )
 
 
@@ -179,12 +185,15 @@ def _present_row(row: Tag) -> _Row:
     times = one(row, ":scope > [slot=commentMeta]").select("faceplate-timeago[ts]")
     body = row.select_one(":scope > [slot=comment]")
     removed = body is None and any(
-        GONE.fullmatch(" ".join(each.get_text(" ").split()))
+        GONE_LINE.fullmatch(" ".join(each.get_text(" ").split()))
         for each in row.find_all(recursive=False)
     )
     if body is None and not removed:
         message = "a comment with no text"
         raise ValueError(message)
+    if body is not None:
+        for button in body.select(NO_TEXT):
+            button.decompose()
     return _Row(
         id=_bare(row["thingid"]),
         author=str(row["author"]),
@@ -226,11 +235,13 @@ def _middle(soup: BeautifulSoup, number: str) -> _Page:
                 removed=facts["isDeleted"],
             )
         )
+    text = media.select_one(".RichTextJSON-root")
     first = _Row(
         id=number,
         author=post["author"],
         created=utc(post["created"] / 1000),
-        body=media.select_one(".RichTextJSON-root"),
+        body=text,
+        removed=text is None and bool(post.get("removedByCategory")),
     )
     target = (post.get("source") or {}).get("url") or ""
     return _Page(post["title"], post["numComments"], first, comments, media, target)

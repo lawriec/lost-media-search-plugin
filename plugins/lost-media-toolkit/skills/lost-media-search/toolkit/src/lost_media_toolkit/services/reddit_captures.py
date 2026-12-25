@@ -9,6 +9,7 @@ import httpx
 from bs4 import BeautifulSoup
 
 from lost_media_toolkit.client import http, terminal
+from lost_media_toolkit.client.network import NOTHING_SENT
 from lost_media_toolkit.models.captures import Capture
 from lost_media_toolkit.models.errors import InvalidInputError, ServiceFailedError
 from lost_media_toolkit.models.threads import (
@@ -21,7 +22,7 @@ from lost_media_toolkit.models.threads import (
 )
 from lost_media_toolkit.services import reddit_page, wayback_machine
 from lost_media_toolkit.services.reddit_page import HOME, ThreadForm
-from lost_media_toolkit.services.site_captures import SiteCaptures
+from lost_media_toolkit.services.site_captures import TRIED, SiteCaptures
 
 SITE = "reddit"
 NAMES = (".reddit.com", ".redd.it")
@@ -40,7 +41,6 @@ CHECKED = (
     f"https://old.reddit.com/r/lostmedia/comments/{CHECKED_ID}/"
     "partially_lost_kids_in_the_hall_sketch_that_was/"
 )
-NOTHING_SENT = "the command sent no request."
 
 
 def is_site(host: str) -> bool:
@@ -64,7 +64,9 @@ def thread_url(url: httpx.URL) -> str | None:
 
 
 def _place(parts: re.Match[str]) -> str:
-    return f"/{parts['board']}/comments/{parts['id']}/"
+    # Reddit has the same page at the two forms of the address of a profile.
+    board = re.sub("^u/", "user/", parts["board"])
+    return f"/{board}/comments/{parts['id']}/"
 
 
 def thread(client: http.Client, url: httpx.URL, span: Span) -> ThreadReading:
@@ -87,9 +89,16 @@ def thread(client: http.Client, url: httpx.URL, span: Span) -> ThreadReading:
         if len(found.posts) > 1 or found.count == 0:
             return _reading(parts, address, found, time)
         without = without or (found, time)
-    if without is not None:
-        return _reading(parts, address, *without)
-    raise archive.problem or _no_capture(address, len(captures))
+    if without is None:
+        raise archive.problem or _no_capture(address, len(captures))
+    if len(captures) > len(TRIED):
+        terminal.warn(
+            f"the command tried {len(TRIED)} of {len(captures)} captures of the full "
+            "thread, so another one can have the comments."
+        )
+    reading = _reading(parts, address, *without)
+    reading.failure = archive.limit
+    return reading
 
 
 def _parts(url: httpx.URL, span: Span) -> re.Match[str]:
@@ -107,7 +116,9 @@ def _parts(url: httpx.URL, span: Span) -> re.Match[str]:
             code="invalid_input",
         )
     if not span.archive:
-        message = "Reddit reads only from captures, so --no-archive leaves nothing."
+        message = (
+            "a thread of Reddit comes only from captures, which --no-archive stops."
+        )
         raise InvalidInputError(
             message,
             not_done=NOTHING_SENT,
@@ -121,10 +132,12 @@ def _parts(url: httpx.URL, span: Span) -> re.Match[str]:
 
 def _captures(archive: SiteCaptures, place: str) -> list[Capture]:
     """Give the captures of the full thread on the two sites, the newest one first."""
+    # With a slash at its end, the prefix can leave out the address with no title.
+    prefix = place.rstrip("/")
     rows = [
-        row for host in HOSTS for row in archive.newest_first(f"https://{host}{place}")
+        row for host in HOSTS for row in archive.newest_first(f"https://{host}{prefix}")
     ]
-    whole = [row for row in rows if _is_whole(row.url, place.rstrip("/"))]
+    whole = [row for row in rows if _is_whole(row.url, prefix)]
     return sorted(whole, key=lambda each: each.timestamp, reverse=True)
 
 
@@ -148,8 +161,8 @@ def _reading(
         held = f"only {count}" if count else "none"
         terminal.warn(
             f"Reddit counts {found.count} comments, and the capture holds {held} of "
-            f"them. Look for more with `lmt archive list {address} --match prefix`: a "
-            "capture of one comment has the comments near it."
+            f"them. Look for more with `{_list_command(address)}`: a capture of one "
+            "comment has the comments near it."
         )
     first = found.posts[0]
     facts = Thread(
@@ -166,13 +179,23 @@ def _reading(
     return ThreadReading(facts, 1, [ThreadPage(1, found.posts, "wayback", time)])
 
 
+def _list_command(address: str) -> str:
+    return f"lmt archive list {address.rstrip('/')} --match prefix"
+
+
 def _no_capture(address: str, count: int) -> ServiceFailedError:
-    what = "no good capture that holds" if count else "no capture of"
+    message = f"the Wayback Machine has no capture of the full thread {address}."
+    if count:
+        tried = min(count, len(TRIED))
+        message = (
+            f"the command tried {tried} of {count} captures of {address}, and none of "
+            "them holds the thread."
+        )
     return ServiceFailedError(
-        f"the Wayback Machine has {what} the full thread {address}.",
+        message,
         not_done="the command read no post. It does not mean that the thread is gone.",
         next_step="give the link to the user, and ask for the text of the thread with "
-        "its comments. A capture of one comment can exist: "
-        f"`lmt archive list {address} --match prefix`.",
+        "its comments. Until you have it, record the thread as a blind spot. Another "
+        f"capture, or one of a single comment, can exist: `{_list_command(address)}`.",
         code="no_capture",
     )

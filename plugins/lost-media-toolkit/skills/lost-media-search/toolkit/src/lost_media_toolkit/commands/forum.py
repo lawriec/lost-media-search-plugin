@@ -40,7 +40,7 @@ def group() -> None:
     Discussions of each wiki of Fandom (such as lostmediaarchive.fandom.com/f), and
     Reddit. The address selects the reader, and no other site works.
 
-    Reddit reads only from old captures of a thread in the Wayback Machine. Many
+    A thread of Reddit comes only from old captures in the Wayback Machine. Many
     threads have no capture, and a capture does not have the later comments.
 
     The terms of these sites forbid automated access, and the risk is the risk of the
@@ -118,8 +118,10 @@ def thread(**options: Unpack[ThreadOptions]) -> Result:
     source is then wayback, and capture_time is its date. Later posts are not in it.
     missing_pages has the number and the reason of each page that no source gave.
 
-    A thread of Reddit is one page, from its newest capture with comments. replies is
-    the number that Reddit counts, and post_count is the number in the file.
+    A thread of Reddit is one page, from its newest capture with comments that at most 5
+    tries find. replies is the number that Reddit counts, and post_count is the number
+    in the file. The address needs the subreddit and the ID, so redd.it does not work.
+    --no-archive and a higher --page leave nothing to read, so they give an error.
 
     A long thread needs time: 15 pages of the forum need more than 2 minutes, and 50
     need more than 8. The file comes at the end, so read a long thread in parts with

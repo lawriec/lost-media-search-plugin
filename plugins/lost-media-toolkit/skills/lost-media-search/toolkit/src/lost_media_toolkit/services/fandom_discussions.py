@@ -27,6 +27,7 @@ from lost_media_toolkit.models.threads import (
 from lost_media_toolkit.services import fandom_api
 
 SITE = "fandom"
+ARCHIVE = "lostmediaarchive.fandom.com"
 PAGE = 100
 THREADS = "DiscussionThread"
 FORUMS = "DiscussionForum"

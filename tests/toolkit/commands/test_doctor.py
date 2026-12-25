@@ -234,7 +234,10 @@ def test_with_no_key_the_doctor_passes_and_tells_how_to_get_one(
     assert "The key adds `lmt ask` and `lmt transcribe`." in result.stdout
     assert "https://aistudio.google.com/apikey" in result.stdout
     assert "skip    Kagi key: KAGI_API_KEY is not set." in result.stdout
-    assert "The key adds `lmt search`: searches with operators" in result.stdout
+    assert (
+        "The key adds `lmt search` and `lmt forum search`: searches with"
+        in result.stdout
+    )
     assert "a spending cap at https://kagi.com/api/billing" in result.stdout
     assert "https://kagi.com/api/keys" in result.stdout
     assert "`KAGI_API_KEY=<key>` to the file" in result.stdout

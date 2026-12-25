@@ -11,6 +11,7 @@ from dataclasses import dataclass, field, replace
 import httpx
 
 from lost_media_toolkit.client import http
+from lost_media_toolkit.client.network import NOTHING_SENT
 from lost_media_toolkit.models import prices
 from lost_media_toolkit.models.errors import (
     InvalidInputError,
@@ -34,8 +35,6 @@ from lost_media_toolkit.services import (
     reddit_captures,
 )
 from lost_media_toolkit.services.ledger import Ledger
-
-NOTHING_SENT = "the command sent no request."
 
 
 @dataclass(frozen=True)
@@ -85,7 +84,7 @@ SITES = (
 # The part of each site that a search reads, by its short name.
 PLACES = {
     "forum": proboards.HOST,
-    "fandom": "lostmediaarchive.fandom.com/f",
+    "fandom": f"{fandom_discussions.ARCHIVE}/f",
     "reddit": "reddit.com/r/lostmedia",
 }
 
@@ -121,10 +120,12 @@ def site_of(address: str) -> tuple[Site, httpx.URL]:
     text = address.strip()
     try:
         url = httpx.URL(text if "://" in text else f"https://{text}")
-    except httpx.InvalidURL:
-        url = httpx.URL("")
+        host = url.host
+    except (httpx.InvalidURL, UnicodeError):
+        # The host of an address can also be damaged in its form for other alphabets.
+        url, host = httpx.URL(""), ""
     for site in SITES:
-        if url.scheme in {"http", "https"} and site.is_site(url.host):
+        if url.scheme in {"http", "https"} and site.is_site(host):
             return site, url
     message = f"lmt forum does not read '{address}'."
     raise InvalidInputError(
@@ -224,7 +225,10 @@ def _is_past(wanted: Filter, page: BoardPage, site: Site) -> bool:
 
 @dataclass
 class SiteSearch:
-    """The pages that a search found in each place. `failure` is the first error."""
+    """The pages that a search found in each place.
+
+    `failure` is the error that stopped the search, or else the first one.
+    """
 
     found: dict[str, list[Row]] = field(default_factory=dict)
     not_read: list[str] = field(default_factory=list)
@@ -257,10 +261,17 @@ def search(query: Query, places: Sequence[str], ledger: Ledger) -> SiteSearch:
             found = kagi.search(replace(query, sites=(place,)), ledger)
         except ToolkitError as error:
             results.not_read.append(place)
-            results.failure = results.failure or error
             is_open = isinstance(error, ServiceFailedError) and not isinstance(
                 error, ServiceRefusedError
             )
+            # Such an error can hold a paid answer.
+            if results.failure is None or not is_open:
+                results.failure = error
         else:
-            results.found[place] = [*found.results, *found.videos, *found.archived]
+            rows = [*found.results, *found.videos, *found.archived]
+            # The service can give one page in two groups.
+            results.found[place] = list(
+                {row.url: row for row in reversed(rows)}.values()
+            )
+            results.found[place].reverse()
     return results

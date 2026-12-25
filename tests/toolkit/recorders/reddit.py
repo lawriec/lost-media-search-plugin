@@ -21,7 +21,7 @@ def _captures(name: str, host: str) -> Request:
         name,
         "https://web.archive.org/cdx/search/cdx",
         {
-            "url": f"https://{host}{SOLVED}",
+            "url": f"https://{host}{SOLVED}".rstrip("/"),
             "output": "json",
             "fl": FIELDS,
             "limit": "5000",
