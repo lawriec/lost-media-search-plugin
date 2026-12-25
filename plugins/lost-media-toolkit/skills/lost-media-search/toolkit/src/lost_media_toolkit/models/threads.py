@@ -19,9 +19,10 @@ from lost_media_toolkit.models.timestamps import iso_time
 
 FIRST_WORDS = 200
 
-OPEN_THE_PAGE = (
-    "open the page with `lmt browser`, or look for a capture with `lmt archive list`. "
-    "In the repo of the toolkit, the live tests "
+# The Lost Media Wiki and its forum give `lmt browser` no page.
+FIND_THE_PAGE = (
+    "look for a capture with `lmt archive list`, or open the page in the browser of "
+    "the harness. In the repo of the toolkit, the live tests "
     "(tests/toolkit/commands/test_live_forum.py) show if the site changed."
 )
 # What a parser raises when an answer does not have a part, or is much too deep.
@@ -199,7 +200,7 @@ def first_words(text: str) -> str:
 
 
 def form_changed(
-    url: str, detail: str, next_step: str = OPEN_THE_PAGE
+    url: str, detail: str, next_step: str = FIND_THE_PAGE
 ) -> ServiceFailedError:
     """Give the error for a page that opens and has another form."""
     return ServiceFailedError(
@@ -211,7 +212,7 @@ def form_changed(
 
 
 @contextmanager
-def known_form(url: str, next_step: str = OPEN_THE_PAGE) -> Generator[None]:
+def known_form(url: str, next_step: str = FIND_THE_PAGE) -> Generator[None]:
     """Stop with `form_changed` when a parser does not find a part of an answer."""
     try:
         yield

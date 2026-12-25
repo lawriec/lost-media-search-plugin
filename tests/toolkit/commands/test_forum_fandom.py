@@ -235,7 +235,10 @@ def test_an_answer_that_is_no_object_is_an_error(web: FakeWeb) -> None:
     """A list is another form."""
     web.add(WIKI, json_answer([]))
 
-    assert failed("thread", ADDRESS)["error"]["code"] == "form_changed"
+    error = failed("thread", ADDRESS)["error"]
+
+    assert error["code"] == "form_changed"
+    assert "lmt archive" not in error["next"]
 
 
 def test_a_thread_that_does_not_exist(web: FakeWeb) -> None:

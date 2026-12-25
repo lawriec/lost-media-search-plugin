@@ -102,6 +102,7 @@ The forum runs on ProBoards, and it has no interface for a program (checked 2026
 - The reader takes the first text of the profile as the author, so it also reads a name with no link.
   No test saw a post of a guest.
 - A search page of the forum asks for a captcha, so the commands do not use it.
+- The forum gives `lmt browser` no page in 30 s (checked 2026-12-25), so no next step names it.
 
 When a page of a thread does not open, the reader takes its newest good capture from the Wayback Machine.
 

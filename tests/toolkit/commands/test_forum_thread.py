@@ -347,6 +347,7 @@ def test_a_changed_page_is_an_error_and_not_an_empty_thread(
     error = failed("thread", ADDRESS)["error"]
 
     assert error["code"] == "form_changed"
+    assert "lmt browser" not in error["next"]
     assert not web.to("web.archive.org")
 
 
