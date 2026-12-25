@@ -240,6 +240,18 @@ def test_a_refusal_stops_the_other_searches(web: FakeWeb) -> None:
     assert len(web.requests) == len((FORUM, FANDOM))
 
 
+def test_two_failures_of_the_service_keep_the_third_search(web: FakeWeb) -> None:
+    """The first failure is the error of the command."""
+    first, second = [failure(500, "One")] * TRIES, [failure(502, "Two")] * TRIES
+    web.add(SEARCH, *first, *second, found("https://a.org/1"))
+
+    envelope = failed("search", WORDS)
+
+    assert "500" in envelope["error"]["message"]
+    assert envelope["result"]["not_read"] == [FORUM, FANDOM]
+    assert "a.org/1" in json.dumps(envelope["result"])
+
+
 def test_a_first_refusal_gives_no_partial_result(web: FakeWeb) -> None:
     """There is no group to keep."""
     web.add(SEARCH, failure(403, "bad key"))
