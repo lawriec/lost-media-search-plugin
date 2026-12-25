@@ -63,6 +63,8 @@ def test_the_help_tells_that_a_paid_call_needs_an_investigation(command: str) ->
         "count from the start of the full media",
         "costs about three times as much for each second",
         "one upload for 47 hours",
+        "--high-detail is for each video",
+        "A file with a comma in its name needs its own --source",
     ],
 )
 def test_the_help_of_ask_tells_how_a_range_and_the_detail_work(fact: str) -> None:

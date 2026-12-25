@@ -1,6 +1,6 @@
 """The requests of the model service, as the commands send them.
 
-These requests cost about one cent in total, so record this module only when the
+These requests cost about 2 cents in total, so record this module only when the
 service changed. The sound is a tone of 2 s that the recorder makes. The video is
 "Gemini 2.0 - Multimodal live streaming demo" of the channel of Google, which the
 documents of the service use as their example. The model `gemini-0-missing` and
@@ -16,6 +16,7 @@ import wave
 from pathlib import Path
 
 from lost_media_toolkit.models import config
+from lost_media_toolkit.services.asked_media import RANGE_NOTE
 
 from tests.toolkit.recorded import Recorder, Request
 
@@ -112,6 +113,33 @@ RECORDER = Recorder(
                 "mime_type": "audio/wav",
             },
             "What do you hear? Answer in five words.",
+        ),
+        lambda got: Request(
+            "ask-several",
+            ASK,
+            headers=KEY,
+            body={
+                "model": MODEL,
+                "input": [
+                    {"type": "text", "text": "source 1:"},
+                    {
+                        "type": "audio",
+                        "uri": got["upload-finish"].json()["file"]["uri"],
+                        "mime_type": "audio/wav",
+                    },
+                    {
+                        "type": "text",
+                        "text": "source 2:"
+                        + RANGE_NOTE.format(range="00:00:10 to 00:00:20"),
+                    },
+                    video(10, 20),
+                    {
+                        "type": "text",
+                        "text": "Which source has speech? Answer in one line.",
+                    },
+                ],
+                "store": False,
+            },
         ),
         Request("file-gone", f"{HOST}/v1/files/lmtnotthere0", headers=KEY),
         question("ask-video", video(10, 20), "What do you see? Answer in one line."),

@@ -33,6 +33,7 @@ type InputCode = Literal[
     "resume_not_found",
     "title_search_off",
     "too_large",
+    "too_many_sources",
     "torrent_busy",
     "two_date_filters",
     "two_site_filters",

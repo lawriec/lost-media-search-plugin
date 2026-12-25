@@ -1,12 +1,11 @@
-"""The question of `lmt ask` about one media file or one YouTube video."""
+"""The question of `lmt ask` about media files and YouTube videos."""
 
-from collections.abc import Callable
-from dataclasses import dataclass
-from functools import partial
-from pathlib import Path
+from collections.abc import Sequence
+from dataclasses import dataclass, replace
 
-from lost_media_toolkit.client import ffmpeg, http, terminal
+from lost_media_toolkit.client import http, terminal
 from lost_media_toolkit.models import config, prices
+from lost_media_toolkit.models.clean_text import clean
 from lost_media_toolkit.models.errors import (
     InvalidInputError,
     Partial,
@@ -22,11 +21,10 @@ from lost_media_toolkit.models.results import (
     sentence,
     service_problem,
 )
-from lost_media_toolkit.models.timestamps import clock
 from lost_media_toolkit.services import media_source, model_service
+from lost_media_toolkit.services.asked_media import AskedMedia
 from lost_media_toolkit.services.ledger import Ledger
-from lost_media_toolkit.services.media_source import Source, Span
-from lost_media_toolkit.services.model_service import Answer, ModelService, Upload
+from lost_media_toolkit.services.model_service import Answer, ModelService
 
 HOST = "generativelanguage.googleapis.com"
 INSTEAD = (
@@ -39,20 +37,25 @@ LATER = "Try `lmt ask` and `lmt transcribe` again later."
 COUNTRY = "location is not supported"
 
 INSTRUCTION = (
-    "You answer questions about one audio recording or one video. "
-    "Use only what you hear and see in it. Answer briefly. "
-    "Give times as MM:SS from the start of the file. "
+    "You answer questions about {media}. "
+    "Use only what you hear and see in {it}. Answer briefly. "
+    "Give times as MM:SS from the start of the file{named}. "
     "Quote text on the screen exactly. "
     "If the thing that the question asks about is not in the media, "
     "or if the media cannot show it, say so plainly. Do not guess."
 )
-CUT_NOTE = (
-    " The media is a cut of a longer file, and it starts at {start} of that file. "
-    "Give each time from the start of the longer file."
+ABOUT_ONE = INSTRUCTION.format(
+    media="one audio recording or one video", it="it", named=""
 )
-FLAC = "audio/flac"
-# The output tokens of an answer, with the thought tokens, as the benchmark had them.
-SOUND_ANSWER, FILM_ANSWER = 1_500, 5_300
+ABOUT_SEVERAL = INSTRUCTION.format(
+    media="several audio recordings and videos, and the text before each one is its "
+    "name",
+    it="them",
+    named=", each one with the name of its source, such as 'source 1 at 01:23'",
+)
+# The documents of the service permit this number of videos in one request, and they
+# give no number for sound. The service also took more, but no document promises that.
+MAX_SOURCES = 10
 MODEL_REMEDY = "Set LMT_GEMINI_MODEL to a model that your key can use."
 # The general models of the service when DEFAULT_MODEL passed the benchmark.
 KNOWN_MODELS = frozenset(
@@ -80,59 +83,68 @@ OTHER_TASKS = ("banana", "embedding", "image", "live", "omni", "preview", "tts")
 
 @dataclass(frozen=True)
 class Question:
-    """One question about one source, with its range and its detail."""
+    """One question about one source, or about several ones that have a name."""
 
-    source: Source
+    media: tuple[AskedMedia, ...]
     text: str
-    span: Span
     model: str
-    high_detail: bool = False
 
     @property
-    def static(self) -> bool:
-        """Tell if the model loads all of a video, and not only parts of its choice."""
-        return bool(self.span) or self.high_detail
+    def unknown(self) -> list[AskedMedia]:
+        """Give each source whose length is unknown."""
+        return [each for each in self.media if each.seconds is None]
 
-    @property
-    def rate(self) -> int:
-        """Give the tokens for each second of this question in static mode."""
-        if self.source.kind == media_source.AUDIO:
-            return media_source.AUDIO_RATE
-        return media_source.HIGH_RATE if self.high_detail else media_source.VIDEO_RATE
 
-    @property
-    def answer_tokens(self) -> int:
-        """Give the most output tokens that an answer usually needs."""
-        return SOUND_ANSWER if self.source.kind == media_source.AUDIO else FILM_ANSWER
+def named(
+    sources: Sequence[str], text: str, model: str, *, high_detail: bool
+) -> Question:
+    """Give a question about sources in the form SOURCE[@START-END].
+
+    Their names are "source 1", "source 2" and so on, in their order.
+    """
+    if len(sources) > MAX_SOURCES:
+        message = (
+            f"the question has {len(sources)} sources, and the command takes at most "
+            f"{MAX_SOURCES}."
+        )
+        raise InvalidInputError(
+            message,
+            not_done=media_source.NOTHING_SENT,
+            next_step=f"ask about {MAX_SOURCES} sources or fewer in one question.",
+            code="too_many_sources",
+        )
+    media = tuple(
+        AskedMedia(*media_source.resolve_range(each), high_detail, f"source {number}")
+        for number, each in enumerate(sources, 1)
+    )
+    return Question(media, text, model)
 
 
 def estimate(question: Question) -> Tokens | None:
-    """Give the estimated tokens, or None when the length is unknown.
+    """Give the estimated tokens, or None when the length of a source is unknown.
 
     Stop when the model cannot take the media.
     """
-    media_source.check_span(question.source, question.span)
-    media_source.check_format(question.source)
-    if question.source.path and not question.span:
-        model_service.check_size(question.source.path)
-    tokens = media_source.tokens(question.source, question.span, question.rate)
-    limited = question.static or question.source.kind == media_source.AUDIO
-    if tokens is not None and tokens > model_service.CONTEXT and limited:
+    counts = [each.tokens() for each in question.media]
+    total = sum(count or 0 for count in counts)
+    if total > model_service.CONTEXT:
+        next_step = "give a shorter range with --start and --end."
+        if question.media[0].name:
+            next_step = (
+                "ask about fewer sources, or give shorter ranges in the form "
+                f"{media_source.RANGE_FORM}."
+            )
         message = (
-            f"the question needs about {tokens:,} tokens, "
+            f"the question needs about {total:,} tokens, "
             f"and the model takes {model_service.CONTEXT:,}."
         )
         raise InvalidInputError(
             message,
             not_done=media_source.NOTHING_SENT,
-            next_step="give a shorter range with --start and --end.",
+            next_step=next_step,
             code="too_large",
         )
-    if tokens is None:
-        return None
-    if not limited:
-        tokens = min(tokens, media_source.AUTOMATIC_TOKENS)
-    return Tokens(input=tokens, cached=0, output=question.answer_tokens)
+    return None if None in counts else _expected(question, total)
 
 
 def ask(
@@ -140,139 +152,127 @@ def ask(
     policy: http.HostPolicy = model_service.TIME_LIMITS,
     ledger: Ledger | None = None,
 ) -> Answer:
-    """Send the question, with an upload when the source is a file.
+    """Send the question, with an upload of each source that is a file.
 
-    With a ledger, the cost limit is checked before the upload.
+    With a ledger, the cost limit is checked before the first upload.
     """
-    expected = estimate(question) or _most_tokens(question)
+    expected = estimate(question) or _most(question)
     with http.Client() as client:
         service = ModelService(client, policy)
         if ledger is not None:
             _check(ledger, question, expected)
-        source, span = question.source, question.span
-        note = ""
-        if source.path is None:
-            uri, mime = source.url, None
-        else:
-            cut = bool(span) and source.path.stat().st_size > model_service.MAX_FILE
-            upload = service.upload(
-                *_sendable(source, source.path, span if cut else None)
-            )
-            uri, mime = upload.uri, upload.mime
-            if cut:
-                note = CUT_NOTE.format(start=clock(_cut_start(source, span, upload)))
-                span = Span()
-        processing = _processing(source, span, static=question.static)
-        media = media_source.block(source, uri, mime, processing)
-        if question.high_detail and source.kind == media_source.VIDEO:
-            media["resolution"] = "high"
-        answer = service.ask(question.model, INSTRUCTION + note, media, question.text)
+        media, instruction = _request(question, service)
+        answer = service.ask(question.model, instruction, media, question.text)
     if ledger is not None:
-        _count(ledger, question.model, answer)
+        _count(ledger, question, answer)
     model_service.check_text(answer)
     if not answer.complete:
         terminal.warn("the answer is not complete. Ask for less in one question.")
     if _had_no_picture(question, answer):
+        # Two ranges of one film are one film here.
+        films = dict.fromkeys(each.source for each in question.media)
+        names = ", ".join(each.name for each in films)
+        some = "one or more of these films: " if len(films) > 1 else ""
         terminal.warn(
-            f"the service possibly read only the sound of {source.name}, and no "
+            f"the service possibly read only the sound of {some}{names}, and no "
             "picture. If the picture matters, convert the video and ask again: "
-            f"{media_source.conversion(source)}"
+            f"{'; '.join(map(media_source.conversion, films))}"
         )
     return answer
+
+
+def _request(
+    question: Question, service: ModelService
+) -> tuple[list[dict[str, object]], str]:
+    """Give the media parts of the request, each with its name, and the instruction."""
+    parts: list[dict[str, object]] = []
+    instruction = ABOUT_ONE
+    uploaded: list[str] = []
+    for each in question.media:
+        try:
+            block, note = each.request(service)
+        except ToolkitError as error:
+            if each.name and error.code == "file_not_ready":
+                uploaded.append(each.name)
+            if uploaded:
+                error.not_done = (
+                    "no question went to the model service, but it has the file of "
+                    f"{', '.join(uploaded)}."
+                )
+            raise
+        if each.source.path:
+            uploaded.append(each.name)
+        if each.name:
+            instruction = ABOUT_SEVERAL
+            parts.append({"type": "text", "text": f"{each.name}:{note}"})
+        else:
+            instruction += note
+        parts.append(block)
+    return parts, instruction
 
 
 def _check(ledger: Ledger, question: Question, expected: Tokens) -> None:
     try:
         ledger.check(prices.gemini(question.model, expected).usd)
     except RateLimitedError as error:
-        length = question.span.seconds(question.source.duration)
-        if _is_full(question) and length is None:
+        long = [each for each in question.unknown if each.is_full]
+        if long:
+            ends = ", ".join(each.name for each in long)
+            how = (
+                f"the range of {ends} after an @"
+                if ends
+                else "the end of the range with --end"
+            )
             error.next_step = (
-                "give the end of the range with --end, because this call counts as a "
-                f"very long recording. If that does not help, {error.next_step}"
+                f"give {how}, because this call counts as a very long recording. "
+                f"If that does not help, {error.next_step}"
             )
         raise
 
 
-def _is_full(question: Question) -> bool:
-    """Tell if the model loads all of the media: only a video has an automatic mode."""
-    return question.static or question.source.kind == media_source.AUDIO
+def _most(question: Question) -> Tokens:
+    """Give the tokens to count when the length of a source is unknown."""
+    counts = [
+        each.most_tokens if count is None else count
+        for each in question.media
+        for count in (each.tokens(),)
+    ]
+    return _expected(question, min(sum(counts), model_service.CONTEXT))
 
 
-def _most_tokens(question: Question) -> Tokens:
-    """Give the tokens to count for media with no known length."""
-    full = _is_full(question)
-    loaded = model_service.CONTEXT if full else media_source.AUTOMATIC_TOKENS
-    return Tokens(input=loaded, cached=0, output=question.answer_tokens)
+def _expected(question: Question, tokens: int) -> Tokens:
+    output = max(each.answer_tokens for each in question.media)
+    return Tokens(input=tokens, cached=0, output=output)
 
 
-def _count(ledger: Ledger, model: str, answer: Answer) -> None:
+def _count(ledger: Ledger, question: Question, answer: Answer) -> None:
     """Put the call into the ledger. A failure there still gives the paid answer."""
+    charge = prices.gemini(question.model, answer.tokens)
+    sources = [
+        {**each.as_dict(), "source": clean(each.source.given)}
+        for each in question.media
+        if each.name
+    ]
+    if sources:
+        charge = replace(charge, facts={**charge.facts, "sources": sources})
     try:
-        ledger.add(prices.gemini(model, answer.tokens))
+        ledger.add(charge)
     except ToolkitError as error:
         error.partial = Partial(result={"answer": answer.text}, text=answer.text)
         raise
 
 
 def _had_no_picture(question: Question, answer: Answer) -> bool:
-    """Tell if the service used only as many tokens as the sound of a video file needs.
+    """Tell if the service used only as many tokens as the sound of the films needs.
 
-    In the automatic mode, a low count is usual, so it shows nothing.
+    The service gives one count for all sources, so each one must be a film with a
+    known length that the model loads in full.
     """
-    source = question.source
-    film = source.path and source.kind == media_source.VIDEO and source.has_audio
-    length = question.span.seconds(source.duration)
-    if not (film and question.static and length):
+    lengths = [each.film_seconds or 0 for each in question.media]
+    if not all(lengths):
         return False
     low, high = media_source.SOUND_ONLY
-    return low < answer.media_tokens / length < high
-
-
-def _cut_start(source: Source, span: Span, cut: Upload) -> float:
-    """Give the start of a cut, which can be at an earlier key picture."""
-    length = cut.duration or 0
-    early = length - (span.seconds(source.duration) or length)
-    return max(0, round((span.start or 0) - max(0, early)))
-
-
-def _processing(
-    source: Source, span: Span, *, static: bool
-) -> str | dict[str, object] | None:
-    if static:
-        return media_source.static(span)
-    # With no mode in the request, the service loads all of a long video.
-    return "auto" if source.kind == media_source.VIDEO else None
-
-
-def _sendable(
-    source: Source, path: Path, cut: Span | None
-) -> tuple[str, str, Callable[[Path], Path]]:
-    """Give the upload key, the type, and the function that gives the file."""
-    key = model_service.file_key(path)
-    if cut is not None:
-        mime = FLAC if source.kind == media_source.AUDIO else source.mime or ""
-        return (
-            f"{key}:{cut.start}-{cut.end}",
-            mime,
-            partial(_cut, source, path, cut),
-        )
-    if source.mime is None:
-        return f"{key}:sound", FLAC, partial(_sound, path)
-    return key, source.mime, lambda _folder: path
-
-
-def _cut(source: Source, path: Path, span: Span, folder: Path) -> Path:
-    target = folder / f"cut{path.suffix}"
-    ffmpeg.cut(path, target, start=span.start or 0, end=span.end)
-    # The copy of a part of a FLAC file keeps the length of the source in its header.
-    return _sound(target, folder) if source.kind == media_source.AUDIO else target
-
-
-def _sound(path: Path, folder: Path) -> Path:
-    target = folder / "sound.flac"
-    ffmpeg.extract_audio(path, target)
-    return target
+    return low < answer.media_tokens / sum(lengths) < high
 
 
 def check_key() -> Check:

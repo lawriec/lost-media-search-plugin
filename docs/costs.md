@@ -28,6 +28,7 @@ The ledger is `ledger.jsonl` in the investigation folder, so one investigation h
 {"time": "2026-12-23T14:20:02Z", "type": "limit", "usd": 20.0}
 ```
 
+- The line of a question with `--source` also has `sources`, with the same rows as the result of the command.
 - The price of tokens is for 1 million tokens.
   `input` includes the cached tokens, and `output` includes the thought tokens.
 - The command writes the line as soon as the answer arrives, so an answer that is empty or not complete also counts.
@@ -73,12 +74,15 @@ The check before a call uses the same calculation.
 | `ask` about a video with a range or `--high-detail` | 100 for each second, or 310 with high detail | 5,300 |
 | `ask` about a full video, where the model selects the parts | The same, but at most 85,000 | 5,300 |
 
+- A question about several sources counts the input tokens of each source, and one answer with the largest number of output tokens.
 - The output numbers and the 85,000 are near the maxima of the benchmark and of a transcript of 9 minutes, so most calls cost less.
   The cost of one clip can change by up to two times between runs.
 - The length of a YouTube video is unknown with no `--end`.
   `lmt ask --dry-run` then gives no estimate, and the check before the call counts 85,000 tokens.
   With `--start` or `--high-detail`, the model loads the full video or all of the rest, so the check counts the 1,048,576 tokens that the model can take.
   A sound file with no length in its header counts the same number, because the model loads all of it.
+- With several sources, one unknown length gives no estimate, and the message names each source that needs a range.
+  The check before the call counts at most 1,048,576 tokens for all sources, because the model takes no more.
 
 ## The cost limit
 

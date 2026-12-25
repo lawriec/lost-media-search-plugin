@@ -30,7 +30,7 @@ def now() -> datetime:
     return datetime.now().astimezone()
 
 
-def _is_file(path: Path, *, or_pipe: bool = False) -> bool:
+def is_file(path: Path, *, or_pipe: bool = False) -> bool:
     """Tell if a file is there, also when the system does not permit the question."""
     try:
         return path.is_file() or (or_pipe and path.is_fifo())
@@ -65,7 +65,7 @@ def find_investigation(start: Path | None = None) -> Path | None:
         return _selected[-1]
     first = (start or Path.cwd()).resolve()
     return next(
-        (each for each in (first, *first.parents) if _is_file(each / ENTRY_FILE)),
+        (each for each in (first, *first.parents) if is_file(each / ENTRY_FILE)),
         None,
     )
 
@@ -82,7 +82,7 @@ def require_investigation(folder: Path | None, *, not_done: str) -> Path:
         message = "the current folder is not in an investigation folder: "
         message += f"no folder upward has the file {ENTRY_FILE}."
     else:
-        found = folder.resolve() if _is_file(folder / ENTRY_FILE) else None
+        found = folder.resolve() if is_file(folder / ENTRY_FILE) else None
         message = f"{folder} is no investigation folder: it has no {ENTRY_FILE}."
     if found is None:
         raise InvalidInputError(
@@ -141,7 +141,7 @@ def require_file(
 
     `or_pipe` also permits a pipe, for a command that reads its file only one time.
     """
-    if not _is_file(path, or_pipe=or_pipe):
+    if not is_file(path, or_pipe=or_pipe):
         message = f"there is no file {path}."
     elif not os.access(path, os.R_OK):
         message = f"you do not have the permission to read the file {path}."

@@ -104,6 +104,10 @@ EXAMPLES: dict[str, tuple[str, ...]] = {
             'lmt ask DuckandC1951.mp4 "What does the title card say, word for word?" '
             "--start 0:44 --end 0:52 --high-detail"
         ),
+        (
+            'lmt ask "Who speaks, and when?" --source DuckandC1951.mp4@0:10-1:05 '
+            "--source tape.mp4"
+        ),
     ),
     "transcribe": (
         "lmt transcribe DuckandC1951.mp4 --dry-run",

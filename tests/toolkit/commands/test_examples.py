@@ -46,6 +46,12 @@ def test_each_example_is_a_command_line_of_the_toolkit(name: str) -> None:
     ] == []
 
 
+@pytest.mark.parametrize("name", NAMES)
+def test_no_help_shows_the_mark_that_keeps_the_lines(name: str) -> None:
+    """In a raw docstring, click prints this mark as text."""
+    assert "\\b" not in CliRunner().invoke(found(name), ["--help"]).stdout
+
+
 def test_the_table_has_examples_only_for_a_command() -> None:
     """An entry for a command that is gone is in no help."""
     assert set(EXAMPLES) == set(NAMES)

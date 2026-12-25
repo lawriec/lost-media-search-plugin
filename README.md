@@ -55,7 +55,7 @@ The agent runs the commands of the toolkit for you:
 | `lmt wiki` | Searches and reads Wikipedia, the Lost Media Wiki, Fandom wikis and Wikidata, with the comments below an article | No |
 | `lmt forum` | Reads the forum of the Lost Media Wiki, the Discussions of Fandom wikis, and old captures of Reddit threads, and searches the web for their threads | Only the search: Kagi |
 | `lmt text` | Gives the text, the title and the links of a saved web page | No |
-| `lmt ask` | Answers a question about an audio or video file, or about a YouTube video | Gemini |
+| `lmt ask` | Answers a question about one or more audio files, video files or YouTube videos | Gemini |
 | `lmt transcribe` | Writes a transcript with times | Gemini |
 | `lmt frame` | Writes pictures from a video at exact times | No |
 | `lmt sheet` | Puts the preview frames of a video on the Internet Archive on one picture | No |

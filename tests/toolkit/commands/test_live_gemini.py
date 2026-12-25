@@ -63,6 +63,25 @@ def test_two_questions_about_a_file_use_one_upload(tmp_path: Path) -> None:
     assert ["upload of" in each.stderr for each in results] == [True, False]
 
 
+def test_one_question_about_two_short_clips(ledger: Path, tmp_path: Path) -> None:
+    """The answer names the source, and its time counts from the start of the file."""
+    sound = tmp_path / "reading.mp3"
+    with http.Client() as client:
+        client.download(READING, sound)
+    question = "Which source has the word 'syllable', and at what time?"
+    sources = [f"{VIDEO}@60-90", f"{sound}@60-90"]
+
+    result = run("ask", question, "--source", sources[0], "--source", sources[1])
+
+    assert "source 2" in result["answer"].lower()
+    assert "source 1 at" not in result["answer"].lower()
+    assert "01:" in result["answer"]
+    assert [each["name"] for each in result["sources"]] == ["source 1", "source 2"]
+    [line] = lines_of(ledger)
+    assert line["sources"] == result["sources"]
+    assert line["tokens"]["input"] > LEAST_TOKENS
+
+
 def test_a_transcript_of_a_youtube_video(tmp_path: Path) -> None:
     """The times count from the start of the full video."""
     path = tmp_path / "video.txt"

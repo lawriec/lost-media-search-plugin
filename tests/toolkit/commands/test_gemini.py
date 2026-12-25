@@ -140,6 +140,29 @@ def test_a_range_sets_the_static_mode_and_its_offsets(web: FakeWeb) -> None:
     }
 
 
+@pytest.mark.parametrize(
+    ("options", "words"),
+    [
+        (("--start", "1:00", "--end", "1:30"), "from 00:01:00 to 00:01:30 of the full"),
+        (("--start", "1:00"), "from 00:01:00 to the end of the full"),
+        (("--end", "1:30"), "from 00:00:00 to 00:01:30 of the full"),
+        (("--start", "1.2", "--end", "1.8"), "from 00:00:01.2 to 00:00:01.8 of the"),
+        ((), None),
+    ],
+)
+def test_the_instruction_tells_the_range(
+    web: FakeWeb, options: tuple[str, ...], words: str | None
+) -> None:
+    """The model can otherwise count the times from the start of the range."""
+    web.add(ASK, answer("model-service/ask-video"))
+
+    result_of(run(VIDEO, "What?", *options))
+
+    instruction = sent(web)["system_instruction"]
+    assert ("only the part" in instruction) is (words is not None)
+    assert words is None or words in instruction
+
+
 def test_a_second_question_uses_the_same_upload(web: FakeWeb, tmp_path: Path) -> None:
     """The service keeps a file for 48 hours, so the bytes go out one time."""
     sound = make(tmp_path / "tone.wav", *TONE)
@@ -269,7 +292,7 @@ def test_a_refusal_of_the_media_shows_the_message_of_the_service(web: FakeWeb) -
 
     assert (error["code"], error["exit"]) == ("request_refused", SERVICE)
     assert "media data is empty" in error["message"]
-    assert "--start" in error["next"]
+    assert "range starts before the end" in error["next"]
 
 
 def test_a_refusal_to_write_a_published_text_says_so_and_gives_what_helps(
