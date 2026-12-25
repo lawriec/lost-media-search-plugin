@@ -68,7 +68,7 @@ def check_env_file() -> Check:
     if bad:
         detail = f"{found.path} has a wrong line: {', '.join(map(str, bad))}."
         return Check(ENV_FILE, "skip", detail, WRONG_LINE_REMEDY)
-    given = [name for name in FILE_VARIABLES if found.values.get(name)]
+    given = [name for name in FILE_VARIABLES if found.values.get(name, "")]
     detail = f"{found.path} gives {', '.join(given) or 'no value'}."
     if os.name == "posix" and found.path.stat().st_mode & OTHERS:
         detail += (

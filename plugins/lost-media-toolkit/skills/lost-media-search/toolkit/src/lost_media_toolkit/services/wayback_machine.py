@@ -184,11 +184,11 @@ def list_captures(
     is_exact = question.match == "exact"
     collapses = is_exact or question.collapse == BY_ADDRESS
     optional = {
-        "matchType": None if is_exact else question.match,
-        "from": question.since,
-        "to": question.until,
-        "collapse": question.collapse if collapses else None,
-        "resumeKey": resume,
+        "matchType": "" if is_exact else question.match,
+        "from": question.since or "",
+        "to": question.until or "",
+        "collapse": (question.collapse or "") if collapses else "",
+        "resumeKey": resume or "",
     }
     params.update({key: value for key, value in optional.items() if value})
     filters = _filters(question)

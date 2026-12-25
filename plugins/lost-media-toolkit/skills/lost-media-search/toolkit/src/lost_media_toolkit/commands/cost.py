@@ -2,7 +2,7 @@
 
 import math
 from pathlib import Path
-from typing import TypedDict, Unpack
+from typing import TypedDict, Unpack, override
 
 import click
 
@@ -12,11 +12,12 @@ from lost_media_toolkit.models.results import Result
 from lost_media_toolkit.services import ledger
 
 
-class AmountType(click.ParamType):
+class AmountType(click.ParamType[float]):
     """An amount of money in USD, from 0."""
 
     name = "USD"
 
+    @override
     def convert(
         self, value: str, param: click.Parameter | None, ctx: click.Context | None
     ) -> float:

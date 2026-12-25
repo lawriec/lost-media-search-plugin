@@ -7,6 +7,7 @@ The threads of Reddit come from the Wayback Machine, and Reddit gets no request.
 """
 
 import functools
+from typing import override
 
 import httpx
 import pytest
@@ -73,12 +74,14 @@ class ClosedForum(httpx.BaseTransport):
         """Start with the network of the toolkit."""
         self._network = network.Network()
 
+    @override
     def handle_request(self, request: httpx.Request) -> httpx.Response:
         """Give the answer of the network, or a refusal of the forum."""
         if FORUM.endswith(request.url.host):
             return httpx.Response(httpx.codes.FORBIDDEN)
         return self._network.handle_request(request)
 
+    @override
     def close(self) -> None:
         """Close the connections."""
         self._network.close()

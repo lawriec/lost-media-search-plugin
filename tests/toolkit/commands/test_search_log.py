@@ -8,6 +8,7 @@ from concurrent.futures import ProcessPoolExecutor
 from datetime import UTC, datetime
 from multiprocessing import get_context
 from pathlib import Path
+from typing import Any
 
 import click
 import pytest
@@ -150,7 +151,7 @@ def test_a_file_outside_the_folder_has_a_path_from_it(
 
 @pytest.mark.parametrize("rows", [[], [{"title": "A", "url": "https://a.org"}]])
 def test_a_search_counts_each_kind_of_result(
-    web: FakeWeb, folder: Path, rows: list[dict]
+    web: FakeWeb, folder: Path, rows: list[dict[str, Any]]
 ) -> None:
     """A search that found only videos did not find nothing."""
     web.add(SEARCH, groups(search=[], video=rows))

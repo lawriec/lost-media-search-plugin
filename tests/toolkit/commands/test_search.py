@@ -4,6 +4,7 @@ import json
 import shlex
 from datetime import date, timedelta
 from pathlib import Path
+from typing import Any
 
 import httpx
 import pytest
@@ -178,7 +179,7 @@ def test_each_kind_gives_its_rows_with_their_fields(
         row["url"] for row in rows
     ]
     assert set(result["results"][0]) == fields
-    urls = [row["url"] for row in group(kind, channels)] if channels else []
+    urls = [row["url"] for row in group(kind, channels)] if channels is not None else []
     assert [row["url"] for row in result["channels"]] == urls
     assert {name: result[name] for name in ("query", "kind", "region")} == {
         "query": QUERY,
@@ -307,7 +308,7 @@ def test_the_recorded_request_of_each_filter_is_the_request_of_the_command(
     assert [row["url"] for row in result["results"]] == recorded
 
 
-def _day_before(row: dict) -> bool:
+def _day_before(row: dict[str, Any]) -> bool:
     """Tell if a recorded row is of the day before the recorded period."""
     return (row.get("time") or "").startswith("2022-12-31")
 

@@ -2,6 +2,7 @@
 
 import json
 from pathlib import Path
+from typing import Any
 
 import httpx
 import pytest
@@ -34,7 +35,7 @@ def web(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> FakeWeb:
     return fake
 
 
-def row(url: str, title: str = "A page") -> dict:
+def row(url: str, title: str = "A page") -> dict[str, Any]:
     """Give one result in the form of the recorded answers."""
     return {"url": url, "title": title, "snippet": "Some words."}
 

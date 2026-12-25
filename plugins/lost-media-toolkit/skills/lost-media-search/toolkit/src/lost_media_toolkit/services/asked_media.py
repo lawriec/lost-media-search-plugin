@@ -70,7 +70,11 @@ class AskedMedia:
     def film_seconds(self) -> float | None:
         """Give the length of a film file with sound that the model loads in full."""
         source = self.source
-        film = source.path and source.kind == media_source.VIDEO and source.has_audio
+        film = (
+            source.path is not None
+            and source.kind == media_source.VIDEO
+            and source.has_audio
+        )
         return self.seconds if film and self._static else None
 
     @property

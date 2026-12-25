@@ -163,7 +163,7 @@ def _check_downloads(state: Section, check: StopCheck) -> None:
         return
     number, value = found[0], " ".join(found[1])
     sizes = list(SIZE.finditer(value))
-    is_pair = len(sizes) > 1 and OF_BEFORE.search(value[: sizes[1].start()])
+    is_pair = len(sizes) > 1 and OF_BEFORE.search(value[: sizes[1].start()]) is not None
     if is_pair and not MORE_SIZES.search(value[sizes[1].end() :]):
         sizes = sizes[:2]
     limit = _limit(sizes, value)

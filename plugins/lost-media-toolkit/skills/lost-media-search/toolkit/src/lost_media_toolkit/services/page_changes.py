@@ -109,7 +109,7 @@ def _read(row: Capture, before: str | None) -> _Page | None:
     body = got.path.read_bytes()
     charset = got.charset
     if not got.declares_charset and not body.isascii():
-        if got.truncated:
+        if got.truncated is True:
             body = pages.with_no_cut_character(body)
         charset = pages.charset_after(body, before) or charset
     page = pages.page_of(body, got.mime, charset, got.url)

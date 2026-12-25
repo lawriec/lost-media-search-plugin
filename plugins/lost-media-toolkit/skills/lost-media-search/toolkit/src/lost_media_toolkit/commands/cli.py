@@ -2,6 +2,7 @@
 
 import itertools
 import sys
+from typing import override
 
 import click
 
@@ -33,6 +34,7 @@ from lost_media_toolkit.models.config import VERSION
 class InOrder(click.Group):
     """A group whose help gives the commands in the order of their addition."""
 
+    @override
     def list_commands(self, ctx: click.Context) -> list[str]:
         """Give the names in the order of `add_command`, and not of the alphabet."""
         return sorted(super().list_commands(ctx), key=list(self.commands).index)

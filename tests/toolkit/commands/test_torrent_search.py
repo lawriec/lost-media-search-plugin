@@ -3,6 +3,7 @@
 import json
 import re
 from pathlib import Path
+from typing import Any
 
 import httpx
 import pytest
@@ -52,12 +53,12 @@ def invoke(*args: str) -> Result:
     return CliRunner().invoke(main, ["torrent", "search", *args])
 
 
-def search(*args: str) -> dict:
+def search(*args: str) -> dict[str, Any]:
     """Run `lmt torrent search` with --json, and give the envelope."""
     return json.loads(invoke(*args, "--json").stdout)
 
 
-def full(envelope: dict) -> list[dict]:
+def full(envelope: dict[str, Any]) -> list[dict[str, Any]]:
     """Give each row of the result, from the file when there is one."""
     if not envelope["files"]:
         return envelope["result"]["torrents"]
@@ -65,12 +66,12 @@ def full(envelope: dict) -> list[dict]:
     return json.loads(Path(path).read_text(encoding="utf-8"))["torrents"]
 
 
-def states(envelope: dict) -> dict[str, str]:
+def states(envelope: dict[str, Any]) -> dict[str, str]:
     """Give the state of each index by its name."""
     return {row["name"]: row["state"] for row in envelope["result"]["indexes"]}
 
 
-def by_hash(envelope: dict) -> dict[str, dict]:
+def by_hash(envelope: dict[str, Any]) -> dict[str, dict[str, Any]]:
     """Give each row by its info hash."""
     return {row["infohash"]: row for row in full(envelope)}
 

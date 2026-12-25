@@ -54,7 +54,7 @@ NO_PROOF = (
 def file_line(row: FileRow) -> str:
     """Give one line of the file list: the index, the size, the path and the flag."""
     line = f"{row['index']:>5}  {size_text(row['size']):>9}  {row['path']}"
-    return f"{line}  [{row['flag']}]" if row["flag"] else line
+    return f"{line}  [{row['flag']}]" if row["flag"] is not None else line
 
 
 def scrape_line(answer: dict[str, object]) -> str:
@@ -75,7 +75,7 @@ def info_text(facts: Facts) -> str:
             f"{size_text(facts.total_size or 0)}, infohash {facts.infohash}."
         ),
         (
-            f"Private: {'yes' if facts.private else 'no'}. "
+            f"Private: {'yes' if facts.private is True else 'no'}. "
             f"Content downloaded: {size_text(facts.downloaded)}."
         ),
         *(f"Tracker: {url}" for url in facts.trackers),
@@ -86,7 +86,7 @@ def info_text(facts: Facts) -> str:
         lines.append(
             "A scrape is advice only: only metadata proves that a torrent lives."
         )
-    if facts.archive_item:
+    if facts.archive_item is not None:
         lines.append(
             f"This torrent comes from the Internet Archive item {facts.archive_item}. "
             "A scrape of such a torrent says that it is dead, and its direct web "

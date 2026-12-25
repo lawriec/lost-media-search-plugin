@@ -6,6 +6,7 @@ Each error has a code, an exit code and a message in three parts.
 from collections.abc import Sequence
 from dataclasses import dataclass, field
 from pathlib import Path
+from typing import Final
 
 from lost_media_toolkit.models.codes import (
     DefectCode,
@@ -35,7 +36,7 @@ class Partial:
     note: str = ""
 
 
-class ToolkitError[Code: str](Exception):
+class ToolkitError[Code: str = str](Exception):
     """A failure, with what went wrong, what was not done, and the next step.
 
     The class gives the exit code, and the codes that go with it.
@@ -58,7 +59,7 @@ class ToolkitError[Code: str](Exception):
         self.message = message
         self.not_done = not_done
         self.next_step = next_step
-        self.code = code
+        self.code: Final = code
         self.partial = partial or Partial()
 
     def continue_with(self, command: str) -> None:

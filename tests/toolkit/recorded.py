@@ -12,6 +12,7 @@ from collections.abc import Callable, Mapping
 from dataclasses import dataclass, field
 from datetime import date
 from pathlib import Path
+from typing import Any
 
 import httpx
 from lost_media_toolkit.client.policies import HostPolicy
@@ -96,7 +97,7 @@ def as_record(
     *,
     hidden: tuple[re.Pattern[str], ...] = (),
     trim: Callable[[str], str] | None = None,
-) -> dict:
+) -> dict[str, Any]:
     """Give the file content of one answer, with no secret and no home folder.
 
     Only the headers that the toolkit reads stay, because another header, such
@@ -135,7 +136,7 @@ def as_record(
     }
 
 
-def write(path: Path, record: dict) -> None:
+def write(path: Path, record: dict[str, Any]) -> None:
     """Write a record to its file, and make its folder."""
     path.parent.mkdir(parents=True, exist_ok=True)
     text = json.dumps(record, ensure_ascii=False, indent=2)

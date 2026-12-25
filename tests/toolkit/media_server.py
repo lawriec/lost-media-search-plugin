@@ -8,6 +8,7 @@ from datetime import UTC, datetime, timedelta
 from http import HTTPStatus
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
+from typing import override
 
 from cryptography import x509
 from cryptography.hazmat.primitives import hashes, serialization
@@ -145,6 +146,7 @@ class MediaServer:
                 with contextlib.suppress(OSError):
                     self.wfile.write(data[start:][: server.cut])
 
+            @override
             def log_request(self, code: int | str = "-", size: int | str = "-") -> None:
                 """Keep the test output clean. An error still shows."""
 

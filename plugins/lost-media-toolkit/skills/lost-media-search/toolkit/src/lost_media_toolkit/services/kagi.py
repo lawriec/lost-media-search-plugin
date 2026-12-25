@@ -155,7 +155,7 @@ def request_body(query: Query) -> dict[str, object]:
     lens = {
         "sites_included": list(query.sites),
         "sites_excluded": list(query.not_sites),
-        "file_type": query.file_type,
+        "file_type": query.file_type or "",
     }
     body: dict[str, object] = {
         "query": query.text,
@@ -210,7 +210,7 @@ def _message(response: httpx.Response) -> str:
     told = [
         text
         for each in (listed if isinstance(listed, list) else [])
-        if isinstance(each, dict) and (text := _text(each.get("message")))
+        if isinstance(each, dict) and (text := _text(each.get("message")) or "")
     ]
     words = " ".join(told) or f"{response.status_code} {response.reason_phrase}"
     return f"{words.rstrip('.')}."
@@ -279,7 +279,7 @@ def _found(query: Query, groups: Mapping[str, Any]) -> Found:
         return [
             _row(each, url, kind)
             for each in (listed if isinstance(listed, list) else [])
-            if isinstance(each, dict) and (url := _text(each.get("url")))
+            if isinstance(each, dict) and (url := _text(each.get("url")) or "")
         ]
 
     kind = query.kind

@@ -2,7 +2,7 @@
 
 from dataclasses import asdict
 from pathlib import Path
-from typing import TypedDict, Unpack
+from typing import TypedDict, Unpack, override
 
 import click
 from click.core import ParameterSource
@@ -42,12 +42,13 @@ def _exists(path: Path) -> bool:
         return False
 
 
-class PathsType(ListType):
+class PathsType(ListType[Path]):
     """A list of paths with commas. The name of a file can also have a comma."""
 
+    @override
     def convert(
         self, value: str, param: click.Parameter | None, ctx: click.Context | None
-    ) -> tuple[object, ...]:
+    ) -> tuple[Path, ...]:
         """Give one path when a file has this name, or else one for each comma."""
         if value and _exists(Path(value)):
             return (Path(value),)
