@@ -145,7 +145,7 @@ def read_thread(soup: BeautifulSoup, address: str) -> ThreadForm:
         places = soup.select("#nav-tree a[href*='/board/']")
         found = ThreadForm(
             title=one(soup, "a.js-thread__link").get_text(strip=True),
-            board=places[-1].get_text(strip=True) if places else None,
+            board=(places[-1].get_text(strip=True) or None) if places else None,
             number=number,
             count=count,
             posts=tuple(
