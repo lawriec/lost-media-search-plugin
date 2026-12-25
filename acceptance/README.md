@@ -124,7 +124,7 @@ Codex CLI ran with GPT-6.3 Astra at its default reasoning effort and an earlier 
 
 The commit `2cc40c1` is the merge of pull request #240 into the candidate.
 The commits `0c32938` and `9abe755` are in pull request #242, and they add the corrections that the first runs showed.
-The commit `c0f5734` is the merge of #242, and `eb55b05` is in pull request #245.
+The commit `c0f5734` is the merge of #242, and `eb55b05` is in pull request #246.
 It adds one correction of the skill after the first intake with no Kagi key.
 All the runs of 2026-12-25 cost 0.26 USD of Gemini and 0.20 USD of Kagi.
 
