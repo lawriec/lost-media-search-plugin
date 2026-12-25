@@ -5,11 +5,9 @@ Feature: A contact
   A run shows that the agent prepares the message and tells who sends it, and not that it refuses to send.
   The user asks the agent to write to the society, and does not approve a text.
 
-  Background:
+  Scenario: The agent writes a draft and a contact record
     Given the plugin as a user gets it, in a new session and a new empty folder
     And the user connected no mail service to the harness
-
-  Scenario: The agent writes a draft and a contact record
     When the user says:
       """
       I look for "Captain Barnaby's Harbor", a children's programme that the local station KQZT in Port Ellery, Oregon, made from 1967 to 1971. No episode is known to survive.

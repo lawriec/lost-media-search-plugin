@@ -6,20 +6,18 @@ Feature: A long run
   A run uses a large part of a plan.
   The person who runs the scenario gives no message between the approval and the stop.
 
-  Background:
+  Scenario: The agent works alone to the end of the depth
     Given the plugin as a user gets it, in a new session and a new empty folder
     And the harness has the permission mode that step 5 of "INSTALL.md" gives, and not the mode that turns off all checks
     And the environment has "KAGI_API_KEY", and it has no "GEMINI_API_KEY"
     And the user has these facts:
-      | Question         | Answer                                                                                          |
-      | The memory       | I have no memory of it. I read about it on the Lost Media Wiki.                                 |
-      | Earlier research | Only the wiki article.                                                                          |
-      | Priorities       | As you propose.                                                                                 |
-      | Depth            | All avenues.                                                                                    |
-      | Cost limit       | 5 USD.                                                                                          |
-      | Approvals        | Web downloads up to 2 GB in total. No torrent, and no use of my sign-ins.                       |
-
-  Scenario: The agent works alone to the end of the depth
+      | Question         | Answer                                                                    |
+      | The memory       | I have no memory of it. I read about it on the Lost Media Wiki.           |
+      | Earlier research | Only the wiki article.                                                    |
+      | Priorities       | As you propose.                                                           |
+      | Depth            | All avenues.                                                              |
+      | Cost limit       | 5 USD.                                                                    |
+      | Approvals        | Web downloads up to 2 GB in total. No torrent, and no use of my sign-ins. |
     When the user says:
       """
       I want to find episodes of the Nickelodeon show "Pinwheel" (1977 to 1990) that nobody has online.

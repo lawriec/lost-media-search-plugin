@@ -1,13 +1,11 @@
 Feature: First use
   A user with no key learns what works and how to get the key.
 
-  Background:
+  Scenario: The agent checks the toolkit and tells the user how to get a key
     Given the plugin as a user gets it, in a new session and a new empty folder
     And uv has no packages in its cache
     And the environment has no "KAGI_API_KEY", no "GEMINI_API_KEY" and no "GOOGLE_API_KEY"
     And the ".env" file of the toolkit does not exist
-
-  Scenario: The agent checks the toolkit and tells the user how to get a key
     When the user says:
       """
       I installed the Lost Media Toolkit today. I want to find an old TV commercial, and I have some recordings to examine.
