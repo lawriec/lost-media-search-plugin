@@ -375,10 +375,11 @@ def crawls_list() -> Result:
         {"id": crawl.id, "first": iso(crawl.first), "last": iso(crawl.last)}
         for crawl in every
     ]
-    text = output.count_text(len(every), "crawl")
+    count = output.count_text(len(every), "crawl")
+    summary = f"{count} of Common Crawl, from {every[0].id} to {every[-1].id}"
     return Result(
-        f"{text} of Common Crawl, from {every[0].id} to {every[-1].id}",
-        text=f"{text} of Common Crawl:",
+        summary,
+        text=f"{summary}:",
         data={"count": len(rows), "crawls": rows},
         items=[
             f"{row['id']}  {row['first'][:DAY]} to {row['last'][:DAY]}" for row in rows

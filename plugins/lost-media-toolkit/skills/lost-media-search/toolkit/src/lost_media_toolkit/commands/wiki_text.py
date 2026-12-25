@@ -1,5 +1,6 @@
 """The results of `lmt wiki`, and their plain text."""
 
+import re
 from pathlib import Path
 from typing import Any
 
@@ -7,16 +8,28 @@ from lost_media_toolkit.commands.output import count_text
 from lost_media_toolkit.models.results import Result, Shown
 from lost_media_toolkit.models.timestamps import iso
 from lost_media_toolkit.services.wiki import History, Logs, facts_of
-from lost_media_toolkit.services.wiki_api import Found
+from lost_media_toolkit.services.wiki_api import Found, is_wikimedia
 from lost_media_toolkit.services.wiki_pages import Pages
 
 DAY = len("2026-12-23")
 # The most rows of one list on stdout. A file has the full lists.
 SHOWN = 25
 FULL = f"Each list here has at most {SHOWN} rows. The full lists are in"
+OPERATOR = re.compile(r"(?<!\w)(?:intitle|insource):", re.IGNORECASE)
 LISTS = ("sections", "languages", "external_links")
 
 type Row = dict[str, Any]
+
+
+def unknown_operator(wiki: str, words: str, found: Found) -> str:
+    """Tell that an operator can be the cause of an empty list, or give no text."""
+    operator = OPERATOR.search(words)
+    if found.rows or found.failure or operator is None or is_wikimedia(wiki):
+        return ""
+    return (
+        f". {wiki} probably does not know `{operator[0].lower()}`, and such a wiki "
+        "gives an empty list. Search with no operator"
+    )
 
 
 def found_line(row: Row) -> str:

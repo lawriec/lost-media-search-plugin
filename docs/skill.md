@@ -68,6 +68,7 @@ The method has a start, a scout, an alignment, a brief, the work alone and a rep
   So it runs `lmt check-stop` before each stop, which compares the state and the avenues in `INVESTIGATION.md` with the stop.
   The command finds an open avenue that the agent overlooked, but it cannot tell if the reason is true.
   It lists the open leads and entries, because an agent can give the user a step that another route does.
+  A lead with no entry and a page that nobody opened in a browser are points, because an agent can stop with both.
   The output also has the errors and the empty results of the search log with a reminder, because an agent forgets to write what a search gave into `INVESTIGATION.md`.
   The state has a line for the reason of the stop, so a stop with no reason is visible in the file.
   The line is empty again when the work continues, because an old reason would hide the next stop with no reason.
@@ -217,7 +218,7 @@ Its text goes out of the skill when this test fails and the WerZatSong project d
 | The hook `skill sentence length` (`harness sentence-length`) | Each sentence of `SKILL.md` and of a reference file has at most 25 words. The section "How the hook counts a sentence" gives its rules |
 | The toolkit test `test_skill_commands.py` | Each `lmt <command>` in a Markdown file of the skill is a command of the toolkit, each option after it is an option of that command, the template of `INVESTIGATION.md` has the level 2 headings that `techniques/intake-and-records.md` describes, and each `curl` line to a web address sends the User-Agent of the product |
 | The toolkit test `test_investigation.py` | `INVESTIGATION.md` holds the stop rule and the condition of a `done` avenue of `SKILL.md`, the four reasons of a stop in the words of the stop rule, and the forms of an avenue, a form of the target, a step for the user and a finding, and the sections of a contact record, that `techniques/intake-and-records.md` gives, with the states, the mark of a possible breakthrough, and the headings of the brief. The form of the alignment has each depth of `SKILL.md` |
-| The toolkit tests `test_check_stop.py`, `test_check_stop_state.py` and `test_check_stop_open_steps.py` | `lmt check-stop` reads the sections, the five states, the lines of the state, the four reasons and the form of an entry of the template |
+| The toolkit tests `test_check_stop.py`, `test_check_stop_state.py`, `test_check_stop_open_steps.py` and `test_check_stop_points.py` | `lmt check-stop` reads the sections, the five states, the lines of the state, the four reasons and the form of an entry of the template, and the forms of a depth, a lead, a finding and a dead end |
 | The toolkit test `test_help.py` | The help of a command holds each fact that the skill leaves to it |
 | The toolkit test `test_skill_scripts.py` | The line for closed captions and the line for an old encoding give the correct result on made samples. Python knows each encoding of the table |
 

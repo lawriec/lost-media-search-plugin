@@ -251,11 +251,11 @@ def test_the_plain_text_names_the_titles_with_no_answer_first(web: FakeWeb) -> N
     result = CliRunner().invoke(main, ["wiki", "page", LOST, *names])
 
     lines = result.stdout.splitlines()
-    assert lines[0] == f"1 page of {LOST}, and 50 titles not read"
+    assert lines[0].startswith(f"1 page of {LOST}, and 50 titles not read. ")
     assert lines[1].startswith("The text: ")
     assert lines[2] == "not read (http_status): Page 0"
-    assert len(lines) == SHOWN + len(["heading", "path", "note"])
-    path = lines[-1].rpartition(" ")[2].removesuffix(".")
+    assert len(lines) == SHOWN + len(["heading", "path"])
+    path = lines[0].rpartition(" ")[2].removesuffix(".")
     assert "Page 50 | https://" in read(path)
     assert "next: check the URL, or try again later. Then give" in result.stderr
 
@@ -267,5 +267,5 @@ def test_a_warning_names_only_some_of_many_missing_pages(web: FakeWeb) -> None:
 
     lines, errors = text_of("page", LOST, *names)
 
-    assert lines[0] == f"0 pages of {LOST}"
+    assert lines[0].startswith(f"0 pages of {LOST}. ")
     assert "Page 24 and 2 more. lmt wiki log" in errors

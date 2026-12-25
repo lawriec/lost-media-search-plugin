@@ -192,8 +192,9 @@ layers = [
 # The two commands of the model service share the service and the source of the media.
 # The readers of the answers of the torrent indexes are a part of their service, because
 # of the file length.
-# The reader of the leads and the entries, and the reader of the lines of the entry file,
-# are parts of the check of a stop, because of the file length.
+# The reader of the leads and the entries, the points on them, the count for the report
+# and the reader of the lines of the entry file are parts of the check of a stop, because
+# of the file length.
 # The ledger is below the paid services, because each of them uses it. The search log is
 # beside it, because it is a file of the investigation that uses no service.
 # The two wiki services share the API of a wiki, and the text of its pages is a part of
@@ -211,7 +212,7 @@ layers = [
   "archives | community",
   "fandom_discussions | proboards | wiki_comments",
   "captions | clip_match | common_crawl | frames | game_names | gemini | investigation | kagi | local_setup | preview_frames | saved_page | stop_check | torrent | torrent_indexes | transcription | video_sites | wayback_machine | web_page | web_services | wiki | wikidata",
-  "crawl_reader | fandom_api | media_source | model_service | open_steps | pages | proboards_page | records | torrent_rows | wiki_pages",
+  "crawl_reader | fandom_api | media_source | model_service | open_steps | pages | proboards_page | records | report_count | step_points | torrent_rows | wiki_pages",
   "crawl_index | crawls | entry_file | html_page | ledger | search_log | wiki_api",
   "url_keys",
 ]
@@ -237,7 +238,9 @@ source_modules = [
   "lost_media_toolkit.services.preview_frames",
   "lost_media_toolkit.services.proboards",
   "lost_media_toolkit.services.proboards_page",
+  "lost_media_toolkit.services.report_count",
   "lost_media_toolkit.services.search_log",
+  "lost_media_toolkit.services.step_points",
   "lost_media_toolkit.services.stop_check",
   "lost_media_toolkit.services.torrent",
   "lost_media_toolkit.services.torrent_indexes",
@@ -298,8 +301,10 @@ source_modules = [
   "lost_media_toolkit.services.preview_frames",
   "lost_media_toolkit.services.proboards",
   "lost_media_toolkit.services.proboards_page",
+  "lost_media_toolkit.services.report_count",
   "lost_media_toolkit.services.saved_page",
   "lost_media_toolkit.services.search_log",
+  "lost_media_toolkit.services.step_points",
   "lost_media_toolkit.services.stop_check",
   "lost_media_toolkit.services.torrent",
   "lost_media_toolkit.services.torrent_indexes",
@@ -348,8 +353,10 @@ source_modules = [
   "lost_media_toolkit.services.proboards",
   "lost_media_toolkit.services.proboards_page",
   "lost_media_toolkit.services.records",
+  "lost_media_toolkit.services.report_count",
   "lost_media_toolkit.services.saved_page",
   "lost_media_toolkit.services.search_log",
+  "lost_media_toolkit.services.step_points",
   "lost_media_toolkit.services.stop_check",
   "lost_media_toolkit.services.torrent",
   "lost_media_toolkit.services.torrent_indexes",

@@ -157,7 +157,8 @@ def search(**options: Unpack[SearchOptions]) -> Result:
     if total:
         count = f"{len(found.rows)} of {count_text(total, 'page')}"
     result = Result(
-        f"{count} for '{asked.words}' in {place} of {site.name}",
+        f"{count} for '{asked.words}' in {place} of {site.name}"
+        f"{wiki_text.unknown_operator(site.name, asked.words, found)}",
         data={
             "wiki": site.name,
             "query": asked.words,
@@ -224,8 +225,7 @@ def page(**options: Unpack[PageOptions]) -> Result:
     true for a page that does not exist. A talk page has the title 'Talk:<title>'.
 
     For all pages of a category, use lmt wiki category --text. The examples read the
-    pages of a category whose titles have a word. Then search in the file of the texts
-    with the tools of your harness.
+    pages of a category whose titles have a word. Then search in the file of the texts.
     """
     titles = titles_of(options)
     wanted = wanted_of(options, titles)
