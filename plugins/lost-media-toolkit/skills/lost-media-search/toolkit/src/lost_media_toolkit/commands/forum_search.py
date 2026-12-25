@@ -128,7 +128,7 @@ def search(**options: Unpack[ForumSearchOptions]) -> Result:
                 "use the web search of the harness with site:, such as "
                 f"{shlex.quote(f'{query.text} site:{places[0]}')}. "
                 "For the forum and for Fandom, `lmt forum list <board> --words "
-                "<words>` also finds the newest threads. The key is optional, and "
+                "'<words>'` also finds the newest threads. The key is optional, and "
                 "`lmt doctor` tells how to get one."
             )
         raise
