@@ -406,6 +406,8 @@ lmt log add 'Google Lens' 'files/frame-12.png' --result 'no match' --file files/
 - Give each search its own line, also when you send several searches at the same time.
   One line such as "11 searches with these words" does not show which searches ran.
   One command can add several lines, with `&&` between the calls of `lmt log add`.
+- Write each call as a plain command with the full start line.
+  A harness can refuse a shell function, a script, a loop or a variable.
 - Copy the query from the call, and do not write it from memory.
 - Write the query with its quotes, its operators and its language, or the full address.
   The query shows the form of the target and the kind of search.
