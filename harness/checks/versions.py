@@ -1,6 +1,6 @@
 """The versions rule: the plugin and its packages have one version.
 
-The files are the plugin manifest, the marketplace file and the packages.
+The files are the plugin manifests, the marketplace file and the packages.
 Claude Code gives a user new files only when the version changes,
 and the release updates all of these files together.
 """

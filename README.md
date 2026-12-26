@@ -1,4 +1,4 @@
-# Lost Media Toolkit
+# ![Lost Media Toolkit](docs/assets/banner.svg)
 
 The Lost Media Toolkit helps an AI agent to find lost, obscure and unidentified media: a missing episode, a deleted video, an old commercial, or a song that nobody can name.
 It is a skill with a command-line tool, so each agent that reads Agent Skills and runs commands can use it.
@@ -199,9 +199,7 @@ When a run stops, or stops too early as in our tests, write "Continue the invest
 - The search of X, Instagram, TikTok and Facebook.
 - Discord, private chats, and forums that only members can read.
 - **A search by picture.**
-  The agent cannot search by a picture.
-  We examined some services for this.
-  Only the one of Yandex gave good results, and the toolkit does not use it now.
+  Of the services that we examined, only the one of Yandex gave good results, and the toolkit does not use it now.
 - Most paid newspaper archives.
   The card of a library often opens them for you.
 - Tapes, films and paper that nobody scanned.

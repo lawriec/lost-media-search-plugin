@@ -213,7 +213,7 @@ Its text goes out of the skill when this test fails and the WerZatSong project d
 | --- | --- |
 | The hook `skill structure` (`harness skill`) | The frontmatter; each reference file is in exactly one row of the routing table, and each row names a file that exists or a file that is not written yet; each path in a code span that starts with a reference folder or `toolkit/` exists; no variable of one harness |
 | The hook `design history` (`harness design-history`) | No live file names the design history: its folder, its designs and their files, or a package number. `CONTRIBUTING.md` names the live files |
-| The hook `versions` (`harness versions`) | The plugin manifest, the marketplace file, the toolkit package and the root package have one version |
+| The hook `versions` (`harness versions`) | The two plugin manifests, the marketplace file, the toolkit package and the root package have one version |
 | The hook `licence copy` (`harness copies`) | `LICENSE` in the skill folder is equal to `LICENSE` at the repo root |
 | The hook `SKILL.md file length` | `SKILL.md` has at most 350 lines |
 | The hook `SKILL.md word count` (`harness word-count`) | `SKILL.md` has at most 4,000 words, as `wc -w` counts them. The line limit does not see a long line |
