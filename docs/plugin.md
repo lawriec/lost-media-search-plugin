@@ -35,8 +35,10 @@ The plugin has one manifest for each product, and the paths of the pictures in t
 - When the two manifests disagree, Codex CLI uses the version of `.codex-plugin/plugin.json`.
 - The display name is "Lost Media Toolkit", and the brand colour is `#0F3F3D`, which is the background of the icon.
 - The icon is a magnifying glass with a film reel as its lens and a strip of film as its handle.
-  `assets/icon.svg` is the source, and `README.md` shows it.
+  `assets/icon.svg` is the source.
   `assets/icon.png` is the same picture with 512 by 512 pixels and a transparent outside, so make it again after each change of the source.
+- The title of `README.md` is a banner, with the picture of the icon and the name.
+  The file is `docs/assets/banner.svg`, outside the plugin, because a user of the plugin does not need it.
 - Claude Code does not use `icon` when it loads the plugin: the field is for the plugin directory of Anthropic.
 
 A test on 2026-12-26 with Claude Code 2.1.358 and Codex CLI 0.180.0 installed the plugin from a local marketplace in each one:

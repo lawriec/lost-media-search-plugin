@@ -471,5 +471,3 @@ reflow-mode = "sentence-per-line"
 [tool.rumdl.per-file-ignores]
 # GitHub puts the template under the title of the pull request, so the template starts with a level 2 heading.
 ".github/pull_request_template.md" = ["MD041"]
-# The icon is above the title, and only HTML can give a picture its size.
-"README.md" = ["MD033", "MD041"]
