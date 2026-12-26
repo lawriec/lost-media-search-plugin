@@ -182,7 +182,7 @@ types = ["toml"]
 id = "plugin-contents"
 name = "plugin contents"
 language = "system"
-entry = "uv run --locked harness plugin-contents --allow .claude-plugin --allow skills --allow scripts --allow README.md plugins/lost-media-toolkit"
+entry = "uv run --locked harness plugin-contents --allow .claude-plugin --allow .codex-plugin --allow assets --allow skills --allow scripts --allow README.md plugins/lost-media-toolkit"
 pass_filenames = false
 always_run = true
 
@@ -239,7 +239,7 @@ always_run = true
 id = "versions"
 name = "versions"
 language = "system"
-entry = "uv run --locked harness versions plugins/lost-media-toolkit/.claude-plugin/plugin.json .claude-plugin/marketplace.json plugins/lost-media-toolkit/skills/lost-media-search/toolkit/pyproject.toml pyproject.toml"
+entry = "uv run --locked harness versions plugins/lost-media-toolkit/.claude-plugin/plugin.json plugins/lost-media-toolkit/.codex-plugin/plugin.json .claude-plugin/marketplace.json plugins/lost-media-toolkit/skills/lost-media-search/toolkit/pyproject.toml pyproject.toml"
 pass_filenames = false
 files = '(^|/)(plugin\.json|marketplace\.json|pyproject\.toml)$'
 

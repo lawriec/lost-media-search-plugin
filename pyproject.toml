@@ -455,6 +455,7 @@ tag_format = "v$version"
 update_changelog_on_bump = true
 version_files = [
   "plugins/lost-media-toolkit/.claude-plugin/plugin.json:\"version\"",
+  "plugins/lost-media-toolkit/.codex-plugin/plugin.json:\"version\"",
   ".claude-plugin/marketplace.json:\"version\"",
   "plugins/lost-media-toolkit/skills/lost-media-search/toolkit/pyproject.toml:^version",
 ]

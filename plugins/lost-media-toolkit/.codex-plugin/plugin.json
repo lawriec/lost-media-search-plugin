@@ -1,0 +1,13 @@
+{
+  "name": "lost-media-toolkit",
+  "version": "4.0.0",
+  "description": "Find lost, obscure and unidentified media.",
+  "interface": {
+    "displayName": "Lost Media Toolkit",
+    "shortDescription": "Find and examine lost media.",
+    "developerName": "mooseplant",
+    "brandColor": "#0F3F3D",
+    "composerIcon": "./assets/icon.svg",
+    "logo": "./assets/icon.png"
+  }
+}

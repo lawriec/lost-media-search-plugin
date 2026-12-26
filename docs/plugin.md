@@ -4,7 +4,7 @@ The plugin and the marketplace have the name `lost-media-toolkit`.
 The plugin is in `plugins/lost-media-toolkit/`, and its skill `lost-media-search` holds the toolkit in `skills/lost-media-search/toolkit/`.
 `docs/toolkit.md` tells how the toolkit works.
 
-The plugin folder holds `.claude-plugin/`, `skills/` and `README.md`.
+The plugin folder holds `.claude-plugin/`, `.codex-plugin/`, `assets/`, `skills/` and `README.md`.
 It can also hold `scripts/`, and no other entry.
 `harness plugin-contents` checks this, and it also stops an `AGENTS.md` or a `CLAUDE.md` at any depth.
 The plugin has no MCP server, no hooks and no folder `bin/`: Claude chat and Cowork refuse a plugin with a top-level `bin/`.
@@ -18,6 +18,32 @@ The plugin has no MCP server, no hooks and no folder `bin/`: Claude chat and Cow
   It is for a user who has the plugin: how to start, what the skill does, the toolkit and the keys.
   The results of the acceptance tests are in `acceptance/README.md`, because they are for a contributor.
 - The address of the repository is in `README.md` and one time in `INSTALL.md`, and in no other live file.
+
+## The manifests and the icon
+
+The plugin has one manifest for each product, and the paths of the pictures in the two files start at the plugin folder:
+
+| Manifest | Who reads it | Its fields for the display |
+| --- | --- | --- |
+| `.claude-plugin/plugin.json` | Claude Code | `displayName` and `icon` ([documentation](https://code.claude.com/docs/en/plugins-reference)) |
+| `.codex-plugin/plugin.json` | Codex | `displayName`, `shortDescription`, `developerName`, `brandColor`, `composerIcon` and `logo`, in the object `interface` ([documentation](https://developers.openai.com/plugins/deploy/submission)) |
+
+- Codex also accepts a `plugin.json` at the top of the plugin folder, and its [documentation](https://developers.openai.com/plugins/build/plugins) recommends that place for a new plugin.
+  This plugin uses `.codex-plugin/`, so that each manifest is in the folder of its product.
+  The documentation names this place a fallback that stays supported.
+- The Codex manifest has the fields that Codex uses for the display, and not each field that a submission to the plugin directory of OpenAI needs.
+- When the two manifests disagree, Codex CLI uses the version of `.codex-plugin/plugin.json`.
+- The display name is "Lost Media Toolkit", and the brand colour is `#0F3F3D`, which is the background of the icon.
+- The icon is a magnifying glass with a film reel as its lens and a strip of film as its handle.
+  `assets/icon.svg` is the source, and `README.md` shows it.
+  `assets/icon.png` is the same picture with 512 by 512 pixels and a transparent outside, so make it again after each change of the source.
+- Claude Code does not use `icon` when it loads the plugin: the field is for the plugin directory of Anthropic.
+
+A test on 2026-12-26 with Claude Code 2.1.358 and Codex CLI 0.180.0 installed the plugin from a local marketplace in each one:
+
+- Each one loaded the skill, and showed the display name in its plugin menu.
+- Codex CLI resolved the brand colour and the two pictures, and its menu shows no picture.
+- No test shows where the desktop apps and the cloud apps show the icon.
 
 ## The harnesses
 
@@ -33,7 +59,8 @@ These facts are from the documentation of each product, or from a test where the
 | ChatGPT desktop app | The plugin that the user installed in Codex CLI, from `~/.codex/plugins/` (a test on 2026-12-24). Also a marketplace file of an open repo ([documentation](https://developers.openai.com/plugins/build/plugins)), or a folder in `~/.agents/skills/` ([documentation](https://learn.chatgpt.com/docs/build-skills)) | The computer of the user for a local chat, in the same sandbox |
 | ChatGPT on the web | A ZIP file, or an import of the marketplace by an administrator of a workspace ([documentation](https://help.openai.com/en/articles/20001256)) | A cloud computer |
 
-Claude Code and Codex CLI read the same two files, `.claude-plugin/marketplace.json` and the manifest of the plugin.
+Claude Code and Codex CLI read the same marketplace file, `.claude-plugin/marketplace.json`, and each one reads its own manifest of the plugin.
+
 A test with Claude Code 2.1.355 and Codex CLI 0.177.3 installed the plugin from GitHub in each one.
 
 **The network.**
@@ -144,13 +171,13 @@ Claude Code keeps one source for each marketplace name on the computer, so the c
 
 The licence is MIT.
 Its text is in `LICENSE` at the repo root, and that file is the source.
-`plugin.json`, `marketplace.json`, the `pyproject.toml` of the toolkit, the `pyproject.toml` at the repo root and the frontmatter of `SKILL.md` name it in the field `license`.
+`.claude-plugin/plugin.json`, `marketplace.json`, the `pyproject.toml` of the toolkit, the `pyproject.toml` at the repo root and the frontmatter of `SKILL.md` name it in the field `license`.
 The licence asks that its text goes with each copy, and a harness can copy only the skill folder.
 Thus the skill folder holds a copy, `LICENSE`, and the hook `licence copy` (`harness copies`) fails when it is not equal to the source.
 
 ## Versions
 
-The plugin version is in `plugins/lost-media-toolkit/.claude-plugin/plugin.json`, `.claude-plugin/marketplace.json`, the `pyproject.toml` of the toolkit and the `pyproject.toml` at the repo root.
+The plugin version is in the two manifests of the plugin, `.claude-plugin/plugin.json` and `.codex-plugin/plugin.json`, in `.claude-plugin/marketplace.json` at the repo root, the `pyproject.toml` of the toolkit and the `pyproject.toml` at the repo root.
 `uv.lock` also records the version of the two packages, and `uv run task release` updates it.
 Claude Code gives a user new plugin files only when the version changes.
 A plugin change reaches users only through a release.
