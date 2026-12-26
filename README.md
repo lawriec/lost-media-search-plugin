@@ -1,6 +1,6 @@
-# Lost Media Toolkit
+<img src="plugins/lost-media-toolkit/assets/icon.svg" alt="The icon of the Lost Media Toolkit: a magnifying glass with a film reel as its lens" width="120">
 
-![The icon of the Lost Media Toolkit: a magnifying glass with a film reel as its lens](plugins/lost-media-toolkit/assets/icon.svg)
+# Lost Media Toolkit
 
 The Lost Media Toolkit helps an AI agent to find lost, obscure and unidentified media: a missing episode, a deleted video, an old commercial, or a song that nobody can name.
 It is a skill with a command-line tool, so each agent that reads Agent Skills and runs commands can use it.
