@@ -63,7 +63,7 @@ tasks:
       - uv run harness raise-limits plugins/lost-media-toolkit/skills/lost-media-search/toolkit/pyproject.toml
       - uv lock --upgrade
       - uv sync
-      - uv run prek auto-update
+      - uv run prek update
       - task: crawls
       - task: check
       - task: test
